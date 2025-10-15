@@ -89,11 +89,51 @@ function App() {
           <div className="hero-content">
             <div className="hero-text">
               <h1>MODIFY</h1>
-              <p className="hero-subtitle">MARKETPLACE DE MODA ÚNICO</p>
-              <p className="hero-description">Plataforma (app + web) que conecta pessoas a marcas e designers independentes, com peças exclusivas, guias de medidas personalizados e transparência de tecidos para uma compra segura e consciente.</p>
-              <button className="cta-primary">
-                <span>EM BREVE</span>
-              </button>
+              <p className="hero-subtitle">MARKETPLACE DE MODA INDEPENDENTE</p>
+              <p className="hero-description">
+                Descubra peças autênticas de designers brasileiros.
+                <br />
+                Transparência total, do caimento a qualidade. Compre com confiança.
+              </p>
+              
+              <div className="hero-buttons">
+                <a href="#cta-section" className="cta-primary">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" fill="currentColor"/>
+                  </svg>
+                  <span>Baixar o App</span>
+                </a>
+                <a href="#sobre" className="cta-secondary">
+                  <span>Saiba Mais</span>
+                </a>
+              </div>
+
+              <div className="hero-features">
+                <div className="feature-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
+                  </svg>
+                  <span>Marcas Curadas</span>
+                </div>
+                <div className="feature-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
+                  </svg>
+                  <span>Guias de Medidas</span>
+                </div>
+                <div className="feature-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
+                  </svg>
+                  <span>Transparência de Materiais</span>
+                </div>
+                <div className="feature-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
+                  </svg>
+                  <span>100% Seguro</span>
+                </div>
+              </div>
             </div>
             <div className="hero-visual">
               <div className="hero-image">
@@ -108,41 +148,59 @@ function App() {
         </div>
       </section>
 
-      {/* Sobre Section */}
-      <section id="sobre" className="section">
+      {/* Moda Com Propósito Section */}
+      <section id="sobre" className="section purpose-section">
         <div className="container">
-          <div className="section-content">
-            <div className="section-text">
-              <h3>Sobre</h3>
-              <p>A venda online ficou cara para quem cria e confusa para quem compra. Nesse contexto nasce a Modify, um marketplace de moda, focado em pequenas marcas com insights de performance e uma operação simples do cadastro ao pós-venda.</p>
+          <div className="purpose-content">
+            <div className="purpose-text">
+              <h4 className="purpose-subheader">O QUE É A MODIFY</h4>
+              <h3 className="purpose-title">Moda com propósito e compra com clareza</h3>
+              <p className="purpose-description">
+                A Modify é mais que um marketplace. Somos uma <strong>comunidade</strong> que valoriza criatividade, qualidade e processos responsáveis.
+              </p>
+              <p className="purpose-description">
+                Conectamos você com pequenas marcas brasileiras que criam peças únicas, autênticas e feitas com propósito. Aqui, cada produto vem com contexto: do tecido ao caimento, você sabe exatamente o que está levando, como foi feito e por quem. Comprar fica mais simples, consciente e certeiro.
+              </p>
+              
+              <div className="purpose-promises">
+                <div className="promise-item">
+                  <span className="promise-number">100%</span>
+                  <span className="promise-text">Marcas Autênticas</span>
+                </div>
+                <div className="promise-item">
+                  <span className="promise-number">Zero</span>
+                  <span className="promise-text">Incerteza na Compra</span>
+                </div>
+                <div className="promise-item">
+                  <span className="promise-number">Estilo único</span>
+                  <span className="promise-text">Descoberta personalizada</span>
+                </div>
+              </div>
             </div>
-            <div className="section-image">
-              <img 
-                src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                alt="Fashion atelier workspace" 
-                className="section-image-real"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Quem Somos Section */}
-      <section id="filosofia" className="section section-alt">
-        <div className="container">
-          <div className="section-content">
-            <div className="section-image">
-              <img 
-                src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                alt="Fashion community and creativity" 
-                className="section-image-real"
-              />
-            </div>
-            <div className="section-text">
-              <h3>Quem Somos</h3>
-              <p>Aqui, cada produto é apresentado com contexto e transparência, para uma experiência mais moderna, consciente e confiável.</p>
-              <p>Somos uma comunidade que valoriza criatividade, qualidade e processos responsáveis. Unimos guias de medidas intuitivos e transparência de materiais para reduzir dúvidas e trocas, enquanto damos aos designers sistemas práticos e público qualificado.</p>
-              <p>Da captação à entrega, tudo o que sua marca precisa em um só lugar.</p>
+            
+            <div className="purpose-cards">
+              <div className="purpose-card">
+                <div className="card-icon">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2l2.5 5.5L20 7l-4 3.5L17.5 16L12 13L6.5 16L8 10.5L4 7l5.5 0.5L12 2z" fill="currentColor"/>
+                    <path d="M4 4l2 2-2 2-2-2 2-2z" fill="currentColor" opacity="0.6"/>
+                    <path d="M20 4l2 2-2 2-2-2 2-2z" fill="currentColor" opacity="0.6"/>
+                    <path d="M12 20l-2-2 2-2 2 2-2 2z" fill="currentColor" opacity="0.6"/>
+                  </svg>
+                </div>
+                <h4 className="card-title">Exclusividade</h4>
+                <p className="card-description">Peças que você não encontra em grandes redes</p>
+              </div>
+              
+              <div className="purpose-card">
+                <div className="card-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke="currentColor" strokeWidth="2" fill="none"/>
+                  </svg>
+                </div>
+                <h4 className="card-title">Autenticidade</h4>
+                <p className="card-description">Conheça marcas que você se identifique</p>
+              </div>
             </div>
           </div>
         </div>
@@ -157,26 +215,43 @@ function App() {
             {/* Problemas */}
             <div className="problems-grid">
               <div className="problem-card">
-                <div className="card-icon">$</div>
-                <h3>Venda Online Cara</h3>
-                <p>Comissões altas e taxas abusivas em marketplaces tradicionais</p>
+                <div className="card-icon">
+                  <div className="icon-container">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                      <path d="M3 3h18v18H3z" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M9 9h6v6H9z" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="currentColor" strokeWidth="1"/>
+                    </svg>
+                  </div>
+                </div>
+                <h3>Tamanho Incerto</h3>
+                <p>Será que vai servir? A modelagem varia tanto...</p>
               </div>
               
               <div className="problem-card">
                 <div className="card-icon">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-                    <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2"/>
-                    <path d="m21 21-4.35-4.35" stroke="currentColor" strokeWidth="2"/>
-                  </svg>
+                  <div className="icon-container">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                      <path d="M3 3h18v18H3z" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M8 8h8v8H8z" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="1"/>
+                    </svg>
+                  </div>
                 </div>
-                <h3>Dificuldade de Destaque</h3>
-                <p>Pequenas marcas se perdem em oceanos de produtos sem contexto</p>
+                <h3>Qualidade Duvidosa</h3>
+                <p>Como é o tecido de verdade? Vale o preço?</p>
               </div>
               
               <div className="problem-card">
-                <div className="card-icon">?</div>
-                <h3>Experiência Confusa</h3>
-                <p>Compradores se perdem sem transparência de materiais e medidas</p>
+                <div className="card-icon">
+                  <div className="icon-container">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                      <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                </div>
+                <h3>Tudo Igual</h3>
+                <p>Mesmas peças em todas as lojas. Onde está a exclusividade?</p>
               </div>
             </div>
 
@@ -239,6 +314,114 @@ function App() {
                 <p>Guias de medidas e materiais para reduzir dúvidas</p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Call to Action Section */}
+      <section id="cta-section" className="cta-section">
+        <div className="container">
+          <div className="cta-content">
+            <h2 className="cta-title">Pronto para uma Nova Experiência?</h2>
+            <p className="cta-subtitle">Baixe o app Modify e descubra moda que combina com você</p>
+            
+            <div className="qr-code-container">
+              <div className="qr-code-card">
+                {/* QR Code - baseado na imagem real */}
+                <div className="qr-code">
+                  <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                    {/* Fundo branco */}
+                    <rect width="120" height="120" fill="white"/>
+                    
+                    {/* QR Code pattern mais fiel à imagem */}
+                    {/* Top-left corner (grande) */}
+                    <rect x="10" y="10" width="30" height="30" fill="black"/>
+                    <rect x="12" y="12" width="26" height="26" fill="white"/>
+                    <rect x="14" y="14" width="22" height="22" fill="black"/>
+                    <rect x="16" y="16" width="18" height="18" fill="white"/>
+                    <rect x="18" y="18" width="14" height="14" fill="black"/>
+                    <rect x="20" y="20" width="10" height="10" fill="white"/>
+                    <rect x="22" y="22" width="6" height="6" fill="black"/>
+                    <rect x="24" y="24" width="2" height="2" fill="white"/>
+                    
+                    {/* Top-right corner (grande) */}
+                    <rect x="80" y="10" width="30" height="30" fill="black"/>
+                    <rect x="82" y="12" width="26" height="26" fill="white"/>
+                    <rect x="84" y="14" width="22" height="22" fill="black"/>
+                    <rect x="86" y="16" width="18" height="18" fill="white"/>
+                    <rect x="88" y="18" width="14" height="14" fill="black"/>
+                    <rect x="90" y="20" width="10" height="10" fill="white"/>
+                    <rect x="92" y="22" width="6" height="6" fill="black"/>
+                    <rect x="94" y="24" width="2" height="2" fill="white"/>
+                    
+                    {/* Bottom-left corner (grande) */}
+                    <rect x="10" y="80" width="30" height="30" fill="black"/>
+                    <rect x="12" y="82" width="26" height="26" fill="white"/>
+                    <rect x="14" y="84" width="22" height="22" fill="black"/>
+                    <rect x="16" y="86" width="18" height="18" fill="white"/>
+                    <rect x="18" y="88" width="14" height="14" fill="black"/>
+                    <rect x="20" y="90" width="10" height="10" fill="white"/>
+                    <rect x="22" y="92" width="6" height="6" fill="black"/>
+                    <rect x="24" y="94" width="2" height="2" fill="white"/>
+                    
+                    {/* Bottom-right small square */}
+                    <rect x="82" y="82" width="16" height="16" fill="black"/>
+                    <rect x="84" y="84" width="12" height="12" fill="white"/>
+                    <rect x="86" y="86" width="8" height="8" fill="black"/>
+                    <rect x="88" y="88" width="4" height="4" fill="white"/>
+                    <rect x="90" y="90" width="2" height="2" fill="black"/>
+                    
+                    {/* Padrão interno denso */}
+                    {/* Linhas de timing */}
+                    <rect x="52" y="10" width="2" height="30" fill="black"/>
+                    <rect x="58" y="10" width="2" height="30" fill="black"/>
+                    <rect x="64" y="10" width="2" height="30" fill="black"/>
+                    <rect x="70" y="10" width="2" height="30" fill="black"/>
+                    <rect x="76" y="10" width="2" height="30" fill="black"/>
+                    
+                    <rect x="10" y="52" width="30" height="2" fill="black"/>
+                    <rect x="10" y="58" width="30" height="2" fill="black"/>
+                    <rect x="10" y="64" width="30" height="2" fill="black"/>
+                    <rect x="10" y="70" width="30" height="2" fill="black"/>
+                    <rect x="10" y="76" width="30" height="2" fill="black"/>
+                    
+                    {/* Dados aleatórios */}
+                    <rect x="52" y="52" width="2" height="2" fill="black"/>
+                    <rect x="56" y="52" width="2" height="2" fill="black"/>
+                    <rect x="62" y="52" width="2" height="2" fill="black"/>
+                    <rect x="68" y="52" width="2" height="2" fill="black"/>
+                    <rect x="74" y="52" width="2" height="2" fill="black"/>
+                    
+                    <rect x="52" y="56" width="2" height="2" fill="black"/>
+                    <rect x="56" y="56" width="2" height="2" fill="white"/>
+                    <rect x="62" y="56" width="2" height="2" fill="black"/>
+                    <rect x="68" y="56" width="2" height="2" fill="white"/>
+                    <rect x="74" y="56" width="2" height="2" fill="black"/>
+                    
+                    <rect x="52" y="62" width="2" height="2" fill="black"/>
+                    <rect x="56" y="62" width="2" height="2" fill="black"/>
+                    <rect x="62" y="62" width="2" height="2" fill="white"/>
+                    <rect x="68" y="62" width="2" height="2" fill="black"/>
+                    <rect x="74" y="62" width="2" height="2" fill="white"/>
+                    
+                    <rect x="52" y="68" width="2" height="2" fill="white"/>
+                    <rect x="56" y="68" width="2" height="2" fill="black"/>
+                    <rect x="62" y="68" width="2" height="2" fill="black"/>
+                    <rect x="68" y="68" width="2" height="2" fill="white"/>
+                    <rect x="74" y="68" width="2" height="2" fill="black"/>
+                    
+                    <rect x="52" y="74" width="2" height="2" fill="black"/>
+                    <rect x="56" y="74" width="2" height="2" fill="white"/>
+                    <rect x="62" y="74" width="2" height="2" fill="white"/>
+                    <rect x="68" y="74" width="2" height="2" fill="black"/>
+                    <rect x="74" y="74" width="2" height="2" fill="black"/>
+                  </svg>
+                </div>
+                <p className="qr-text">Escaneie para baixar</p>
+              </div>
+            </div>
+            
+            <p className="cta-availability">Disponível em breve na App Store e Google Play</p>
           </div>
         </div>
       </section>
