@@ -1,0 +1,141 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuthSupabase } from './use-auth-supabase';
+import { supabase } from '../lib/supabase';
+
+interface AuthNavigationOptions {
+  requireAuth?: boolean;
+  redirectTo?: string;
+  showAuthModal?: boolean;
+}
+
+export const useAuthNavigation = () => {
+  const { isAuthenticated, user, clearAuthCache, forceAuthCheck } = useAuthSupabase();
+  const navigate = useNavigate();
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
+
+  const navigateWithAuth = (
+    route: string, 
+    options: AuthNavigationOptions = {}
+  ) => {
+    const {
+      requireAuth = false,
+      redirectTo = route,
+      showAuthModal = true
+    } = options;
+
+    // Se não requer autenticação ou usuário já está autenticado
+    if (!requireAuth || isAuthenticated) {
+      navigate(route);
+      return;
+    }
+
+    // Se requer autenticação mas usuário não está logado
+    if (showAuthModal) {
+      setPendingNavigation(redirectTo);
+      setShowAuthModal(true);
+    } else {
+      // Redirecionar para login sem mostrar modal
+      navigate('/login');
+    }
+  };
+
+  const handleAuthModalClose = () => {
+    setShowAuthModal(false);
+    setPendingNavigation(null);
+  };
+
+  const handleAuthSuccess = () => {
+    setShowAuthModal(false);
+    if (pendingNavigation) {
+      navigate(pendingNavigation);
+      setPendingNavigation(null);
+    }
+  };
+
+  // Funções específicas para funcionalidades que requerem autenticação
+  const navigateToProfile = async () => {
+    if (!isAuthenticated) {
+      setShowAuthModal(true);
+      return;
+    }
+
+    // Se está autenticado, verificar o tipo de usuário
+    try {
+      const { data: userProfile, error } = await supabase
+        .from("users")
+        .select("user_type")
+        .eq("id", user?.id)
+        .single();
+
+      if (error) {
+        navigate("/home");
+        return;
+      }
+
+      // Redirecionar baseado no tipo de usuário
+      if (userProfile?.user_type === "SELLER") {
+        navigate("/seller-dashboard");
+      } else {
+        navigate("/user");
+      }
+    } catch (error) {
+      navigate("/user");
+    }
+  };
+
+  const navigateToOrders = () => {
+    navigateWithAuth('/user/orders', { requireAuth: true });
+  };
+
+  const navigateToWishlist = () => {
+    navigateWithAuth('/wishlist', { requireAuth: true });
+  };
+
+  const navigateToCart = () => {
+    navigateWithAuth('/cart', { requireAuth: true });
+  };
+
+  const navigateToCheckout = () => {
+    navigateWithAuth('/checkout', { requireAuth: true });
+  };
+
+  const navigateToChats = () => {
+    navigateWithAuth('/user/chats', { requireAuth: true });
+  };
+
+  const navigateToAddresses = () => {
+    navigateWithAuth('/user/addresses', { requireAuth: true });
+  };
+
+  // Função para navegar sem login (limpa cache de autenticação)
+  const navigateWithoutLogin = async (route: string) => {
+    await clearAuthCache();
+    navigate(route);
+  };
+
+  return {
+    // Estado
+    isAuthenticated,
+    user,
+    showAuthModal,
+    pendingNavigation,
+    
+    // Funções de navegação
+    navigateWithAuth,
+    navigateToProfile,
+    navigateToOrders,
+    navigateToWishlist,
+    navigateToCart,
+    navigateToCheckout,
+    navigateToChats,
+    navigateToAddresses,
+    navigateWithoutLogin,
+    
+    // Controle do modal
+    setShowAuthModal,
+    handleAuthModalClose,
+    handleAuthSuccess,
+  };
+};

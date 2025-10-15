@@ -1,0 +1,483 @@
+// lib/size-tables.ts
+import { supabase } from './supabase';
+
+// Tipos para tabelas de tamanho
+export interface SizeTable {
+  id: string;
+  name: string;
+  description?: string;
+  sizes: SizeData[];
+  gender: 'MASCULINO' | 'FEMININO' | 'UNISEX';
+  is_active: boolean;
+  is_default: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SizeData {
+  size: string;
+  measurements: string;
+  bust_min?: number;
+  bust_max?: number;
+  waist_min?: number;
+  waist_max?: number;
+  hips_min?: number;
+  hips_max?: number;
+  length_min?: number;
+  length_max?: number;
+  sleeve_min?: number;
+  sleeve_max?: number;
+}
+
+export interface CategorySizeTable extends SizeTable {
+  category_id: string;
+  created_by?: string;
+}
+
+export interface SubcategorySizeTable extends SizeTable {
+  subcategory_id: string;
+  created_by?: string;
+}
+
+export interface SizeTableTemplate {
+  id: string;
+  name: string;
+  description?: string;
+  template_type: 'size_color' | 'size_only' | 'color_only' | 'simple';
+  size_table_config: any;
+  color_matrix_config?: any;
+  category_id?: string;
+  subcategory_id?: string;
+  is_public: boolean;
+  usage_count: number;
+  created_by?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+// Função para buscar tabelas de categoria
+export async function getCategorySizeTables(
+  categoryId?: string,
+  gender?: string,
+  activeOnly: boolean = true
+): Promise<CategorySizeTable[]> {
+  try {
+    let query = supabase
+      .from('category_size_tables')
+      .select(`
+        *,
+        product_categories!inner(name, slug)
+      `)
+      .order('sort_order', { ascending: true });
+
+    if (categoryId) {
+      query = query.eq('category_id', categoryId);
+    }
+
+    if (gender) {
+      query = query.eq('gender', gender);
+    }
+
+    if (activeOnly) {
+      query = query.eq('is_active', true);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error('Erro ao buscar tabelas de categoria:', error);
+      throw error;
+    }
+
+    return data || [];
+  } catch (error) {
+    console.error('Erro ao buscar tabelas de categoria:', error);
+    return [];
+  }
+}
+
+// Função para buscar tabelas de subcategoria
+export async function getSubcategorySizeTables(
+  subcategoryId?: string,
+  gender?: string,
+  activeOnly: boolean = true
+): Promise<SubcategorySizeTable[]> {
+  try {
+    let query = supabase
+      .from('subcategory_size_tables')
+      .select(`
+        *,
+        product_subcategories!inner(name, slug)
+      `)
+      .order('sort_order', { ascending: true });
+
+    if (subcategoryId) {
+      query = query.eq('subcategory_id', subcategoryId);
+    }
+
+    if (gender) {
+      query = query.eq('gender', gender);
+    }
+
+    if (activeOnly) {
+      query = query.eq('is_active', true);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error('Erro ao buscar tabelas de subcategoria:', error);
+      throw error;
+    }
+
+    return data || [];
+  } catch (error) {
+    console.error('Erro ao buscar tabelas de subcategoria:', error);
+    return [];
+  }
+}
+
+// Função para buscar templates de tabela
+export async function getSizeTableTemplates(
+  categoryId?: string,
+  subcategoryId?: string,
+  publicOnly: boolean = true
+): Promise<SizeTableTemplate[]> {
+  try {
+    let query = supabase
+      .from('size_table_templates')
+      .select('*')
+      .order('usage_count', { ascending: false });
+
+    if (categoryId) {
+      query = query.eq('category_id', categoryId);
+    }
+
+    if (subcategoryId) {
+      query = query.eq('subcategory_id', subcategoryId);
+    }
+
+    if (publicOnly) {
+      query = query.eq('is_public', true);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error('Erro ao buscar templates de tabela:', error);
+      throw error;
+    }
+
+    return data || [];
+  } catch (error) {
+    console.error('Erro ao buscar templates de tabela:', error);
+    return [];
+  }
+}
+
+// Função para buscar tabela de tamanho de um produto
+export async function getProductSizeChart(productId: string): Promise<{
+  categoryTable?: CategorySizeTable;
+  subcategoryTable?: SubcategorySizeTable;
+}> {
+  try {
+    // Buscar produto com suas categorias
+    const { data: product, error: productError } = await supabase
+      .from('products')
+      .select(`
+        id,
+        category_id,
+        subcategory_id,
+        size_chart_id,
+        subcategory_size_chart_id
+      `)
+      .eq('id', productId)
+      .single();
+
+    if (productError) {
+      console.error('Erro ao buscar produto:', productError);
+      throw productError;
+    }
+
+    const result: {
+      categoryTable?: CategorySizeTable;
+      subcategoryTable?: SubcategorySizeTable;
+    } = {};
+
+    // Buscar tabela de categoria se existir
+    if (product.size_chart_id) {
+      const { data: categoryTable, error: categoryError } = await supabase
+        .from('category_size_tables')
+        .select(`
+          *,
+          product_categories!inner(name, slug)
+        `)
+        .eq('id', product.size_chart_id)
+        .single();
+
+      if (!categoryError && categoryTable) {
+        result.categoryTable = categoryTable;
+      }
+    }
+
+    // Buscar tabela de subcategoria se existir
+    if (product.subcategory_size_chart_id) {
+      const { data: subcategoryTable, error: subcategoryError } = await supabase
+        .from('subcategory_size_tables')
+        .select(`
+          *,
+          product_subcategories!inner(name, slug)
+        `)
+        .eq('id', product.subcategory_size_chart_id)
+        .single();
+
+      if (!subcategoryError && subcategoryTable) {
+        result.subcategoryTable = subcategoryTable;
+      }
+    }
+
+    return result;
+  } catch (error) {
+    console.error('Erro ao buscar tabela de tamanho do produto:', error);
+    return {};
+  }
+}
+
+// Função para criar nova tabela de categoria
+export async function createCategorySizeTable(
+  categoryId: string,
+  data: {
+    name: string;
+    description?: string;
+    sizes: SizeData[];
+    gender: 'MASCULINO' | 'FEMININO' | 'UNISEX';
+    is_default?: boolean;
+    created_by?: string;
+  }
+): Promise<CategorySizeTable> {
+  try {
+    const { data: result, error } = await supabase
+      .from('category_size_tables')
+      .insert({
+        category_id: categoryId,
+        name: data.name,
+        description: data.description,
+        sizes: data.sizes,
+        gender: data.gender,
+        is_default: data.is_default || false,
+        is_active: true,
+        sort_order: 0,
+        created_by: data.created_by
+      })
+      .select(`
+        *,
+        product_categories!inner(name, slug)
+      `)
+      .single();
+
+    if (error) {
+      console.error('Erro ao criar tabela de categoria:', error);
+      throw error;
+    }
+
+    return result;
+  } catch (error) {
+    console.error('Erro ao criar tabela de categoria:', error);
+    throw error;
+  }
+}
+
+// Função para criar nova tabela de subcategoria
+export async function createSubcategorySizeTable(
+  subcategoryId: string,
+  data: {
+    name: string;
+    description?: string;
+    sizes: SizeData[];
+    gender: 'MASCULINO' | 'FEMININO' | 'UNISEX';
+    is_default?: boolean;
+    created_by?: string;
+  }
+): Promise<SubcategorySizeTable> {
+  try {
+    const { data: result, error } = await supabase
+      .from('subcategory_size_tables')
+      .insert({
+        subcategory_id: subcategoryId,
+        name: data.name,
+        description: data.description,
+        sizes: data.sizes,
+        gender: data.gender,
+        is_default: data.is_default || false,
+        is_active: true,
+        sort_order: 0,
+        created_by: data.created_by
+      })
+      .select(`
+        *,
+        product_subcategories!inner(name, slug)
+      `)
+      .single();
+
+    if (error) {
+      console.error('Erro ao criar tabela de subcategoria:', error);
+      throw error;
+    }
+
+    return result;
+  } catch (error) {
+    console.error('Erro ao criar tabela de subcategoria:', error);
+    throw error;
+  }
+}
+
+// Função para atualizar tabela de categoria
+export async function updateCategorySizeTable(
+  id: string,
+  updates: Partial<{
+    name: string;
+    description: string;
+    sizes: SizeData[];
+    gender: 'MASCULINO' | 'FEMININO' | 'UNISEX';
+    is_active: boolean;
+    is_default: boolean;
+    sort_order: number;
+  }>
+): Promise<CategorySizeTable> {
+  try {
+    const { data, error } = await supabase
+      .from('category_size_tables')
+      .update(updates)
+      .eq('id', id)
+      .select(`
+        *,
+        product_categories!inner(name, slug)
+      `)
+      .single();
+
+    if (error) {
+      console.error('Erro ao atualizar tabela de categoria:', error);
+      throw error;
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Erro ao atualizar tabela de categoria:', error);
+    throw error;
+  }
+}
+
+// Função para atualizar tabela de subcategoria
+export async function updateSubcategorySizeTable(
+  id: string,
+  updates: Partial<{
+    name: string;
+    description: string;
+    sizes: SizeData[];
+    gender: 'MASCULINO' | 'FEMININO' | 'UNISEX';
+    is_active: boolean;
+    is_default: boolean;
+    sort_order: number;
+  }>
+): Promise<SubcategorySizeTable> {
+  try {
+    const { data, error } = await supabase
+      .from('subcategory_size_tables')
+      .update(updates)
+      .eq('id', id)
+      .select(`
+        *,
+        product_subcategories!inner(name, slug)
+      `)
+      .single();
+
+    if (error) {
+      console.error('Erro ao atualizar tabela de subcategoria:', error);
+      throw error;
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Erro ao atualizar tabela de subcategoria:', error);
+    throw error;
+  }
+}
+
+// Função para deletar tabela de categoria
+export async function deleteCategorySizeTable(id: string): Promise<void> {
+  try {
+    const { error } = await supabase
+      .from('category_size_tables')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Erro ao deletar tabela de categoria:', error);
+      throw error;
+    }
+  } catch (error) {
+    console.error('Erro ao deletar tabela de categoria:', error);
+    throw error;
+  }
+}
+
+// Função para deletar tabela de subcategoria
+export async function deleteSubcategorySizeTable(id: string): Promise<void> {
+  try {
+    const { error } = await supabase
+      .from('subcategory_size_tables')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Erro ao deletar tabela de subcategoria:', error);
+      throw error;
+    }
+  } catch (error) {
+    console.error('Erro ao deletar tabela de subcategoria:', error);
+    throw error;
+  }
+}
+
+// Função para buscar tabelas disponíveis para uma categoria
+export async function getAvailableSizeTablesForCategory(
+  categoryId: string,
+  gender?: string
+): Promise<{
+  categoryTables: CategorySizeTable[];
+  subcategoryTables: SubcategorySizeTable[];
+}> {
+  try {
+    const [categoryTables, subcategoryTables] = await Promise.all([
+      getCategorySizeTables(categoryId, gender, true),
+      // Buscar subcategorias da categoria
+      supabase
+        .from('product_subcategories')
+        .select(`
+          id,
+          subcategory_size_tables!inner(*)
+        `)
+        .eq('category_id', categoryId)
+        .then(({ data }) => {
+          if (!data) return [];
+          return data.flatMap(sub => 
+            sub.subcategory_size_tables?.filter((table: any) => 
+              !gender || table.gender === gender
+            ) || []
+          );
+        })
+    ]);
+
+    return {
+      categoryTables,
+      subcategoryTables
+    };
+  } catch (error) {
+    console.error('Erro ao buscar tabelas disponíveis:', error);
+    return {
+      categoryTables: [],
+      subcategoryTables: []
+    };
+  }
+}

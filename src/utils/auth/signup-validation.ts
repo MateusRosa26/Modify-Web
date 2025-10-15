@@ -1,0 +1,227 @@
+// =====================================================
+// VALIDAÇÃO PRÉVIA PARA CADASTRO DE VENDEDOR
+// Evita criação de usuários órfãos
+// =====================================================
+
+import { supabase } from '../../lib/supabase';
+
+export interface SignupValidationResult {
+  isValid: boolean;
+  errors: string[];
+  warnings: string[];
+}
+
+export interface SignupData {
+  email: string;
+  password: string;
+  fullName: string;
+  phone: string;
+  birthDate: string;
+  cpf?: string;
+  cnpj?: string;
+  endereco_completo: string;
+  cep: string;
+  instagram?: string;
+  nomeFantasia?: string;
+  tipoVendedor: 'PESSOA_FISICA' | 'PESSOA_JURIDICA';
+}
+
+/**
+ * Valida todos os dados ANTES de criar qualquer registro
+ * @param data - Dados do formulário de cadastro
+ * @returns Resultado da validação
+ */
+export async function validateSignupData(data: SignupData): Promise<SignupValidationResult> {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+
+  try {
+    // 1. Validação de email único
+    console.log('🔍 Validando email único:', data.email);
+    const { data: existingUser, error: emailError } = await supabase
+      .from('users')
+      .select('id, email')
+      .eq('email', data.email)
+      .single();
+
+    if (emailError && emailError.code !== 'PGRST116') {
+      errors.push(`Erro ao verificar email: ${emailError.message}`);
+    } else if (existingUser) {
+      errors.push('Este email já está cadastrado no sistema');
+    }
+
+    // 2. Validação de CPF único (se pessoa física)
+    if (data.tipoVendedor === 'PESSOA_FISICA' && data.cpf) {
+      console.log('🔍 Validando CPF único:', data.cpf);
+      const { data: existingCPF, error: cpfError } = await supabase
+        .from('seller_profiles')
+        .select('id, cpf')
+        .eq('cpf', data.cpf)
+        .single();
+
+      if (cpfError && cpfError.code !== 'PGRST116') {
+        errors.push(`Erro ao verificar CPF: ${cpfError.message}`);
+      } else if (existingCPF) {
+        errors.push('Este CPF já está cadastrado no sistema');
+      }
+    }
+
+    // 3. Validação de CNPJ único (se pessoa jurídica)
+    if (data.tipoVendedor === 'PESSOA_JURIDICA' && data.cnpj) {
+      console.log('🔍 Validando CNPJ único:', data.cnpj);
+      const { data: existingCNPJ, error: cnpjError } = await supabase
+        .from('seller_profiles')
+        .select('id, cnpj')
+        .eq('cnpj', data.cnpj)
+        .single();
+
+      if (cnpjError && cnpjError.code !== 'PGRST116') {
+        errors.push(`Erro ao verificar CNPJ: ${cnpjError.message}`);
+      } else if (existingCNPJ) {
+        errors.push('Este CNPJ já está cadastrado no sistema');
+      }
+    }
+
+    // 4. Validação de dados obrigatórios
+    if (!data.email || !data.email.includes('@')) {
+      errors.push('Email é obrigatório e deve ser válido');
+    }
+
+    if (!data.password || data.password.length < 6) {
+      errors.push('Senha deve ter pelo menos 6 caracteres');
+    }
+
+    if (!data.fullName || data.fullName.trim().length < 2) {
+      errors.push('Nome completo é obrigatório');
+    }
+
+    if (!data.phone || data.phone.replace(/\D/g, '').length < 10) {
+      errors.push('Telefone é obrigatório e deve ser válido');
+    }
+
+    if (!data.birthDate) {
+      errors.push('Data de nascimento é obrigatória');
+    }
+
+    if (!data.endereco_completo || data.endereco_completo.trim().length < 10) {
+      errors.push('Endereço completo é obrigatório');
+    }
+
+    if (!data.cep || data.cep.replace(/\D/g, '').length !== 8) {
+      errors.push('CEP é obrigatório e deve ter 8 dígitos');
+    }
+
+    // 5. Validação de formato de CPF
+    if (data.tipoVendedor === 'PESSOA_FISICA' && data.cpf) {
+      const cpfDigits = data.cpf.replace(/\D/g, '');
+      if (cpfDigits.length !== 11) {
+        errors.push('CPF deve ter 11 dígitos');
+      } else if (!isValidCPF(cpfDigits)) {
+        errors.push('CPF inválido');
+      }
+    }
+
+    // 6. Validação de formato de CNPJ
+    if (data.tipoVendedor === 'PESSOA_JURIDICA' && data.cnpj) {
+      const cnpjDigits = data.cnpj.replace(/\D/g, '');
+      if (cnpjDigits.length !== 14) {
+        errors.push('CNPJ deve ter 14 dígitos');
+      } else if (!isValidCNPJ(cnpjDigits)) {
+        errors.push('CNPJ inválido');
+      }
+    }
+
+    // 7. Validação de idade mínima
+    if (data.birthDate) {
+      const birthDate = new Date(data.birthDate.split('/').reverse().join('-'));
+      const today = new Date();
+      const age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        // Ainda não fez aniversário este ano
+        if (age < 18) {
+          errors.push('É necessário ter pelo menos 18 anos para se cadastrar');
+        }
+      } else if (age < 18) {
+        errors.push('É necessário ter pelo menos 18 anos para se cadastrar');
+      }
+    }
+
+    // 8. Validação de Instagram (opcional)
+    if (data.instagram && data.instagram.trim()) {
+      const instagramHandle = data.instagram.replace('@', '').trim();
+      if (instagramHandle.length < 3) {
+        warnings.push('Handle do Instagram muito curto');
+      }
+    }
+
+    console.log('✅ Validação concluída:', {
+      isValid: errors.length === 0,
+      errorsCount: errors.length,
+      warningsCount: warnings.length
+    });
+
+    return {
+      isValid: errors.length === 0,
+      errors,
+      warnings
+    };
+
+  } catch (error) {
+    console.error('❌ Erro na validação:', error);
+    return {
+      isValid: false,
+      errors: ['Erro interno na validação. Tente novamente.'],
+      warnings: []
+    };
+  }
+}
+
+/**
+ * Valida CPF brasileiro
+ */
+function isValidCPF(cpf: string): boolean {
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+  
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    sum += parseInt(cpf[i]) * (10 - i);
+  }
+  let digit1 = 11 - (sum % 11);
+  if (digit1 >= 10) digit1 = 0;
+  
+  sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += parseInt(cpf[i]) * (11 - i);
+  }
+  let digit2 = 11 - (sum % 11);
+  if (digit2 >= 10) digit2 = 0;
+  
+  return digit1 === parseInt(cpf[9]) && digit2 === parseInt(cpf[10]);
+}
+
+/**
+ * Valida CNPJ brasileiro
+ */
+function isValidCNPJ(cnpj: string): boolean {
+  if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+  
+  let sum = 0;
+  let weight = 2;
+  for (let i = 11; i >= 0; i--) {
+    sum += parseInt(cnpj[i]) * weight;
+    weight = weight === 9 ? 2 : weight + 1;
+  }
+  let digit1 = sum % 11 < 2 ? 0 : 11 - (sum % 11);
+  
+  sum = 0;
+  weight = 2;
+  for (let i = 12; i >= 0; i--) {
+    sum += parseInt(cnpj[i]) * weight;
+    weight = weight === 9 ? 2 : weight + 1;
+  }
+  let digit2 = sum % 11 < 2 ? 0 : 11 - (sum % 11);
+  
+  return digit1 === parseInt(cnpj[12]) && digit2 === parseInt(cnpj[13]);
+}
