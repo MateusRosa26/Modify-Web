@@ -45,18 +45,19 @@ function App() {
     <div className="app">
       <QueryClientProvider client={queryClient}>
       {/* Header */}
-      <header className="header">
+      <header className="header" role="banner">
         <div className="container">
           <div className="nav-brand">
             <h1>MODIFY</h1>
           </div>
-          <nav className="nav-links">
-            <a href="#sobre">SOBRE</a>
-            <a href="#filosofia">QUEM SOMOS</a>
-            <a href="#porque">SOLUÇÃO</a>
+          <nav className="nav-links" role="navigation" aria-label="Navegação principal">
+            <a href="#sobre" aria-label="Ir para seção Sobre">SOBRE</a>
+            <a href="#filosofia" aria-label="Ir para seção Quem Somos">QUEM SOMOS</a>
+            <a href="#porque" aria-label="Ir para seção Solução">SOLUÇÃO</a>
             <button 
               className="login-btn"
               onClick={() => setShowLogin(!showLogin)}
+              aria-label="Abrir modal de login"
             >
               LOGIN
             </button>
@@ -66,11 +67,12 @@ function App() {
 
       {/* Login Modal */}
       {showLogin && (
-        <div className="login-modal">
+        <div className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
           <div className="login-modal-content">
             <button 
               className="close-btn"
               onClick={() => setShowLogin(false)}
+              aria-label="Fechar modal de login"
             >
               ×
             </button>
@@ -80,14 +82,14 @@ function App() {
       )}
 
       {/* Hero Section */}
-      <section className="hero">
-        <div className="hero-background">
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero-background" aria-hidden="true">
           <div className="tech-grid"></div>
         </div>
         <div className="container">
           <div className="hero-content">
             <div className="hero-text">
-              <h1>MODIFY</h1>
+              <h1 id="hero-title">MODIFY</h1>
               <p className="hero-subtitle">MARKETPLACE DE MODA INDEPENDENTE</p>
               <p className="hero-description">
                 Descubra peças autênticas de marcas brasileiras.
@@ -96,38 +98,38 @@ function App() {
               </p>
               
               <div className="hero-buttons">
-                <a href="#cta-section" className="cta-primary">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <a href="#cta-section" className="cta-primary" aria-label="Baixar o aplicativo Modify">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" fill="currentColor"/>
                   </svg>
                   <span>Baixar o App</span>
                 </a>
-                <a href="#sobre" className="cta-secondary">
+                <a href="#sobre" className="cta-secondary" aria-label="Saiba mais sobre a Modify">
                   <span>Saiba Mais</span>
                 </a>
               </div>
 
               <div className="hero-features">
                 <div className="feature-item">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
                   </svg>
                   <span>Marcas Curadas</span>
                 </div>
                 <div className="feature-item">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
                   </svg>
                   <span>Guias de Medidas</span>
                 </div>
                 <div className="feature-item">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
                   </svg>
                   <span>Transparência de Materiais</span>
                 </div>
                 <div className="feature-item">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
                   </svg>
                   <span>100% Seguro</span>
@@ -138,8 +140,9 @@ function App() {
               <div className="hero-image">
                 <img 
                   src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
-                  alt="Fashion marketplace lifestyle" 
+                  alt="Araras de roupas de marcas brasileiras independentes disponíveis na Modify - marketplace de moda autoral" 
                   className="hero-image-real"
+                  loading="eager"
                 />
               </div>
             </div>
@@ -148,12 +151,12 @@ function App() {
       </section>
 
       {/* Moda Com Propósito Section */}
-      <section id="sobre" className="section purpose-section">
+      <section id="sobre" className="section purpose-section" aria-labelledby="purpose-title">
         <div className="container">
           <div className="purpose-content">
             <div className="purpose-text">
               <h4 className="purpose-subheader">O QUE É A MODIFY</h4>
-              <h3 className="purpose-title">Moda com propósito e escolha com confiança</h3>
+              <h3 id="purpose-title" className="purpose-title">Moda com propósito e escolha com confiança</h3>
               <p className="purpose-description">
                 A Modify é mais que um marketplace. Somos uma <strong>comunidade</strong> que valoriza criatividade, qualidade e processos responsáveis.
               </p>
@@ -180,7 +183,7 @@ function App() {
             <div className="purpose-cards">
               <div className="purpose-card">
                 <div className="card-icon">
-                  <svg width="56" height="56" viewBox="0 0 1200 1200" fill="none">
+                  <svg width="56" height="56" viewBox="0 0 1200 1200" fill="none" aria-hidden="true">
                     <path d="m480 854.4c-7.1992 0-13.199-4.8008-14.398-12-32.398-174-54-195.6-228-228-7.1992-1.1992-12-7.1992-12-14.398s4.8008-13.199 12-14.398c174-32.398 195.6-54 228-228 1.1992-7.1992 7.1992-12 14.398-12s13.199 4.8008 14.398 12c32.398 174 54 195.6 228 228 7.1992 1.1992 12 7.1992 12 14.398s-4.8008 13.199-12 14.398c-174 32.398-195.6 54-228 228-1.1992 7.2031-7.1992 12-14.398 12zm-168-254.4c105.6 26.398 141.6 62.398 168 168 26.398-105.6 62.398-141.6 168-168-105.6-26.398-141.6-62.398-168-168-26.398 105.6-62.398 141.6-168 168z" fill="currentColor" stroke="currentColor" strokeWidth="40"/>
                     <path d="m780 930c-7.1992 0-13.199-4.8008-14.398-10.801-24-85.199-39.602-100.8-123.6-123.6-6-1.1992-10.801-7.1992-10.801-14.398s4.8008-13.199 10.801-14.398c85.199-24 100.8-39.602 123.6-123.6 1.1992-6 7.1992-10.801 14.398-10.801s13.199 4.8008 14.398 10.801c24 84 39.602 100.8 123.6 123.6 6 2.3984 10.801 7.1992 10.801 14.398s-4.8008 13.199-10.801 14.398c-85.199 24-100.8 39.602-123.6 123.6-1.1992 6-7.1992 9.6016-14.398 10.801zm-85.199-150c45.602 18 67.199 39.602 85.199 85.199 18-45.602 39.602-67.199 86.398-85.199-45.602-18-68.398-40.801-86.398-85.199-16.801 44.398-39.602 67.199-85.199 85.199z" fill="currentColor" stroke="currentColor" strokeWidth="40"/>
                     <path d="m750 494.4c-7.1992 0-13.199-4.8008-14.398-10.801-15.602-55.199-24-63.602-79.199-79.199-6-2.3984-10.801-7.1992-10.801-14.398s4.8008-13.199 10.801-14.398c55.199-15.602 63.602-24 79.199-79.199 2.3984-6 7.1992-10.801 14.398-10.801s13.199 4.8008 14.398 10.801c15.602 55.199 24 63.602 79.199 79.199 6 2.3984 10.801 7.1992 10.801 14.398s-4.8008 13.199-10.801 14.398c-55.199 15.602-63.602 24-79.199 79.199-1.1992 7.2031-7.1992 10.801-14.398 10.801zm-44.398-104.4c21.602 10.801 34.801 22.801 44.398 44.398 10.801-21.602 22.801-34.801 44.398-44.398-21.602-10.801-34.801-22.801-44.398-44.398-10.801 21.598-22.801 33.598-44.398 44.398z" fill="currentColor" stroke="currentColor" strokeWidth="40"/>
@@ -192,7 +195,7 @@ function App() {
               
               <div className="purpose-card">
                 <div className="card-icon">
-                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke="currentColor" strokeWidth="2" fill="none"/>
                   </svg>
                 </div>
@@ -205,11 +208,11 @@ function App() {
       </section>
 
       {/* Cansado de Comprar no Escuro Section */}
-      <section className="section complaints-section">
+      <section className="section complaints-section" aria-labelledby="complaints-title">
         <div className="container">
           <div className="complaints-content">
             <h4 className="complaints-subheader">O PROBLEMA</h4>
-            <h2 className="complaints-title">Cansado de comprar no escuro?</h2>
+            <h2 id="complaints-title" className="complaints-title">Cansado de comprar no escuro?</h2>
             <p className="complaints-intro">
               Sabemos que comprar roupa online pode ser frustrante.
             </p>
@@ -284,12 +287,12 @@ function App() {
       </section>
 
       {/* A Solução Section */}
-      <section id="porque" className="section solution-section">
+      <section id="porque" className="section solution-section" aria-labelledby="solution-title">
         <div className="container">
           <div className="solution-content">
             <div className="solution-text">
               <h4 className="solution-subheader">A SOLUÇÃO</h4>
-              <h3 className="solution-title">A Modify traz clareza</h3>
+              <h3 id="solution-title" className="solution-title">A Modify traz clareza</h3>
               <h5 className="solution-subtitle">Criamos um marketplace que valoriza a transparência.</h5>
               <p className="solution-description">
                 Cada peça mostra caimento, materiais e construção, em um layout visual e fácil de ler. Para você escolher com confiança e valorizar quem cria.
@@ -333,8 +336,9 @@ function App() {
               <div className="solution-image">
                 <img 
                   src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" 
-                  alt="Paisagem de plantas naturais com texturas suaves" 
+                  alt="Paisagem natural com plantas e texturas suaves representando sustentabilidade e transparência na moda" 
                   className="solution-image-real"
+                  loading="lazy"
                 />
               </div>
             </div>
@@ -343,11 +347,11 @@ function App() {
       </section>
 
       {/* Nossos Diferenciais Section */}
-      <section className="section differentials-section">
+      <section className="section differentials-section" aria-labelledby="differentials-title">
         <div className="container">
           <div className="differentials-content">
             <h4 className="differentials-subheader">NOSSA PROPOSTA</h4>
-            <h2 className="differentials-title">Como fazemos diferente</h2>
+            <h2 id="differentials-title" className="differentials-title">Como fazemos diferente</h2>
             
             <div className="differentials-grid">
               <div className="differential-card">
@@ -445,11 +449,11 @@ function App() {
       </section>
 
       {/* Quem Somos Section */}
-      <section id="filosofia" className="section about-section">
+      <section id="filosofia" className="section about-section" aria-labelledby="about-title">
         <div className="container">
           <div className="about-content">
             <h4 className="about-subheader">QUEM SOMOS</h4>
-            <h2 className="about-title">Nossa História</h2>
+            <h2 id="about-title" className="about-title">Nossa História</h2>
             <p className="about-subtitle">
               Nascemos para quebrar o padrão da moda massificada
             </p>
@@ -507,11 +511,11 @@ function App() {
       </section>
 
       {/* Nossos Pilares Section */}
-      <section className="section pillars-section">
+      <section className="section pillars-section" aria-labelledby="pillars-title">
         <div className="container">
           <div className="pillars-content">
             <h4 className="pillars-subheader">NOSSOS PILARES</h4>
-            <h2 className="pillars-title">Missão, Visão e Valores</h2>
+            <h2 id="pillars-title" className="pillars-title">Missão, Visão e Valores</h2>
             
             <div className="pillars-grid">
               <div className="pillar-card">
@@ -592,45 +596,45 @@ function App() {
       {/* Call to Action Section - Temporariamente removida */}
 
       {/* Footer */}
-      <footer className="footer">
-        <div className="footer-top-line"></div>
+      <footer className="footer" role="contentinfo">
+        <div className="footer-top-line" aria-hidden="true"></div>
         <div className="container">
           <div className="footer-content">
             <div className="footer-brand">
               <h4>Modify</h4>
               <p>Moda única com transparência</p>
-              <div className="footer-social-links">
-                <a href="https://www.instagram.com/modifybr/?hl=en" target="_blank" rel="noopener noreferrer">
+              <div className="footer-social-links" role="navigation" aria-label="Links de redes sociais">
+                <a href="https://www.instagram.com/modifybr/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Siga-nos no Instagram">
                   Instagram
                 </a>
-                <a href="#" target="_blank" rel="noopener noreferrer">
+                <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Siga-nos no TikTok">
                   TikTok
                 </a>
               </div>
             </div>
             
-            <div className="footer-links-group">
+            <nav className="footer-links-group" role="navigation" aria-label="Links do rodapé">
               <div className="footer-column">
                 <h5>Empresa</h5>
-                <a href="#sobre">Sobre Nós</a>
-                <a href="#">Trabalhe Conosco</a>
-                <a href="#">Imprensa</a>
+                <a href="#sobre" aria-label="Sobre a Modify">Sobre Nós</a>
+                <a href="#" aria-label="Trabalhe conosco na Modify">Trabalhe Conosco</a>
+                <a href="#" aria-label="Área de imprensa">Imprensa</a>
               </div>
               
               <div className="footer-column">
                 <h5>Suporte</h5>
-                <a href="#">FAQ</a>
-                <a href="#">Contato</a>
-                <a href="#">Central de Ajuda</a>
+                <a href="#" aria-label="Perguntas frequentes">FAQ</a>
+                <a href="#" aria-label="Entre em contato conosco">Contato</a>
+                <a href="#" aria-label="Central de ajuda">Central de Ajuda</a>
               </div>
               
               <div className="footer-column">
                 <h5>Legal</h5>
-                <a href="#">Privacidade</a>
-                <a href="#">Termos de Uso</a>
-                <a href="#">Política de Trocas</a>
+                <a href="#" aria-label="Política de privacidade">Privacidade</a>
+                <a href="#" aria-label="Termos de uso">Termos de Uso</a>
+                <a href="#" aria-label="Política de trocas e devoluções">Política de Trocas</a>
               </div>
-            </div>
+            </nav>
           </div>
           
           <div className="footer-bottom">
