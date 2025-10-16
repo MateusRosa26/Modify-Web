@@ -13,6 +13,7 @@ import { SizeStep } from './ProductWizard/steps/SizeStep';
 import { ColorStep } from './ProductWizard/steps/ColorStep';
 import { ExclusivityStep } from './ProductWizard/steps/ExclusivityStep';
 import { StockStep } from './ProductWizard/steps/StockStep';
+import { ImageUploadStep } from './ProductWizard/steps/ImageUploadStep';
 import './ProductWizard.css';
 
 const queryClient = new QueryClient();
@@ -138,16 +139,26 @@ export const ProductWizard: React.FC = () => {
           isLoading={false}
         />
       )}
-      {state.currentStep === 8 && (
-        <StockStep
-          data={state.data}
-          onUpdate={updateData}
-          onNext={handleNext}
-          onPrevious={handlePrevious}
-          errors={state.errors}
-          isLoading={false}
-        />
-      )}
+                   {state.currentStep === 8 && (
+                     <StockStep
+                       data={state.data}
+                       onUpdate={updateData}
+                       onNext={handleNext}
+                       onPrevious={handlePrevious}
+                       errors={state.errors}
+                       isLoading={false}
+                     />
+                   )}
+                   {state.currentStep === 9 && (
+                     <ImageUploadStep
+                       data={state.data}
+                       onUpdate={updateData}
+                       onNext={handleNext}
+                       onPrevious={handlePrevious}
+                       errors={state.errors}
+                       isLoading={false}
+                     />
+                   )}
           </div>
         </div>
 

@@ -52,6 +52,16 @@ export interface WizardData {
   }>;
   totalStock?: number;
   
+  // Passo 9: Upload de Imagens
+  productImages?: Array<{
+    id: string;
+    file: File;
+    preview: string;
+    isMain: boolean;
+    colorId?: string;
+    colorName?: string;
+  }>;
+  
   // Outros campos serão adicionados conforme necessário
 }
 
@@ -193,10 +203,12 @@ export function useProductWizard() {
         return state.data.selectedColors.length > 0;
       case 7: // Exclusividade
         return state.data.exclusivityType !== null && state.data.exclusivityType !== undefined;
-      case 8: // Estoque
-        return state.data.totalStock !== null && state.data.totalStock !== undefined && state.data.totalStock > 0;
-      default:
-        return true;
+          case 8: // Estoque
+            return state.data.totalStock !== null && state.data.totalStock !== undefined && state.data.totalStock > 0;
+          case 9: // Upload de Imagens
+            return state.data.productImages !== null && state.data.productImages !== undefined && state.data.productImages.length >= 3;
+          default:
+            return true;
     }
   }, [state.data]);
 
