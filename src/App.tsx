@@ -53,7 +53,6 @@ function App() {
           <nav className="nav-links">
             <a href="#sobre">SOBRE</a>
             <a href="#filosofia">QUEM SOMOS</a>
-            <a href="#dores">PROBLEMA</a>
             <a href="#porque">SOLUÇÃO</a>
             <button 
               className="login-btn"
@@ -206,112 +205,250 @@ function App() {
         </div>
       </section>
 
-      {/* Problema e Solução Section */}
-      <section id="dores" className="section">
+      {/* Cansado de Comprar no Escuro Section */}
+      <section className="section complaints-section">
         <div className="container">
-          <div className="problems-solutions-container">
-            <h2 className="section-title">Problema e Nossas Soluções</h2>
+          <div className="complaints-content">
+            <h2 className="complaints-title">Cansado de Comprar no Escuro?</h2>
+            <p className="complaints-intro">
+              Sabemos que comprar roupa online pode ser frustrante.
+            </p>
+            <p className="complaints-intro-secondary">
+              Você não está sozinho.
+            </p>
             
-            {/* Problemas */}
-            <div className="problems-grid">
-              <div className="problem-card">
+            <div className="complaints-grid">
+              <div className="complaint-card">
                 <div className="card-icon">
                   <div className="icon-container">
+                    {/* Ruler icon */}
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-                      <path d="M3 3h18v18H3z" stroke="currentColor" strokeWidth="2"/>
-                      <path d="M9 9h6v6H9z" stroke="currentColor" strokeWidth="2"/>
-                      <path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="currentColor" strokeWidth="1"/>
+                      <rect x="2" y="8" width="20" height="8" rx="1" fill="currentColor"/>
+                      <path d="M4 10h1M7 10h1M10 10h1M13 10h1M16 10h1M19 10h1" stroke="white" strokeWidth="1"/>
+                      <path d="M3 12h2M6 12h2M9 12h2M12 12h2M15 12h2M18 12h2" stroke="white" strokeWidth="1"/>
+                      <path d="M4 14h1M7 14h1M10 14h1M13 14h1M16 14h1M19 14h1" stroke="white" strokeWidth="1"/>
                     </svg>
                   </div>
                 </div>
-                <h3>Tamanho Incerto</h3>
-                <p>Será que vai servir? A modelagem varia tanto...</p>
+                <h3 className="card-title">Tamanho Incerto</h3>
+                <p className="card-description">
+                  Será que vai servir? A modelagem varia tanto...
+                </p>
               </div>
               
-              <div className="problem-card">
+              <div className="complaint-card">
                 <div className="card-icon">
                   <div className="icon-container">
+                    {/* Box icon */}
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-                      <path d="M3 3h18v18H3z" stroke="currentColor" strokeWidth="2"/>
-                      <path d="M8 8h8v8H8z" stroke="currentColor" strokeWidth="2"/>
-                      <path d="M12 8v8M8 12h8" stroke="currentColor" strokeWidth="1"/>
+                      <path d="M4 6h16l-1 12H5z" fill="currentColor"/>
+                      <path d="M4 6l8-4 8 4" stroke="currentColor" strokeWidth="2" fill="none"/>
+                      <path d="M8 6v10M16 6v10" stroke="white" strokeWidth="1.5"/>
+                      <path d="M6 15h12" stroke="white" strokeWidth="1"/>
                     </svg>
                   </div>
                 </div>
-                <h3>Qualidade Duvidosa</h3>
-                <p>Como é o tecido de verdade? Vale o preço?</p>
+                <h3 className="card-title">Qualidade Duvidosa</h3>
+                <p className="card-description">
+                  Como é o tecido de verdade? Vale o preço?
+                </p>
               </div>
               
-              <div className="problem-card">
+              <div className="complaint-card">
                 <div className="card-icon">
                   <div className="icon-container">
+                    {/* Padlock icon */}
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                      <rect x="4" y="11" width="16" height="10" rx="2" fill="currentColor"/>
+                      <path d="M6 11V7a6 6 0 0 1 12 0v4" stroke="currentColor" strokeWidth="2" fill="none"/>
+                      <circle cx="12" cy="16" r="2" fill="white"/>
+                    </svg>
+                  </div>
+                </div>
+                <h3 className="card-title">Segurança</h3>
+                <p className="card-description">
+                  Vai chegar como na foto? Dá para confiar?
+                </p>
+              </div>
+              
+              <div className="complaint-card">
+                <div className="card-icon">
+                  <div className="icon-container">
+                    {/* Lightning icon */}
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
                       <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" strokeWidth="2"/>
                     </svg>
                   </div>
                 </div>
-                <h3>Tudo Igual</h3>
-                <p>Mesmas peças em todas as lojas. Onde está a exclusividade?</p>
+                <h3 className="card-title">Tudo Igual</h3>
+                <p className="card-description">
+                  As mesmas peças em todo lugar. Onde está a personalidade?
+                </p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            {/* Setas de conexão */}
-            <div className="connection-arrows">
-              <div className="arrow arrow-1">
-                <svg width="40" height="80" viewBox="0 0 40 80">
-                  <path d="M20 10 L20 60 L15 55 M20 60 L25 55" stroke="#666666" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </div>
-              <div className="arrow arrow-2">
-                <svg width="40" height="80" viewBox="0 0 40 80">
-                  <path d="M20 10 L20 60 L15 55 M20 60 L25 55" stroke="#666666" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </div>
-              <div className="arrow arrow-3">
-                <svg width="40" height="80" viewBox="0 0 40 80">
-                  <path d="M20 10 L20 60 L15 55 M20 60 L25 55" stroke="#666666" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+      {/* A Solução Section */}
+      <section id="porque" className="section solution-section">
+        <div className="container">
+          <div className="solution-content">
+            <div className="solution-text">
+              <h4 className="solution-subheader">A SOLUÇÃO</h4>
+              <h3 className="solution-title">A Modify traz clareza</h3>
+              <h5 className="solution-subtitle">Criamos um marketplace que valoriza a transparência.</h5>
+              <p className="solution-description">
+                Cada peça mostra caimento, materiais e construção, em um layout visual e fácil de ler. Para você escolher com confiança e valorizar quem cria.
+              </p>
+              <p className="solution-description">
+                Chega de incerteza: você compra sabendo exatamente como veste e no que está investindo — menos dúvidas, menos trocas, mais uso real.
+              </p>
+              
+              <div className="solution-chips">
+                <div className="solution-chip">
+                  <div className="chip-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="2"/>
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                  <span>Transparência Total</span>
+                </div>
+                <div className="solution-chip">
+                  <div className="chip-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                  <span>Compra Segura</span>
+                </div>
+                <div className="solution-chip">
+                  <div className="chip-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                      <path d="M2 3h6l2 2 3-3 3 3 2-2h6v6l-2 2 2 3v6l-2 2H2l-2-2v-6l2-3-2-2V3z" stroke="currentColor" strokeWidth="2"/>
+                      <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                    </svg>
+                  </div>
+                  <span>Qualidade Verificada</span>
+                </div>
               </div>
             </div>
+            
+            <div className="solution-visual">
+              <div className="solution-image">
+                <img 
+                  src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" 
+                  alt="Paisagem de plantas naturais com texturas suaves" 
+                  className="solution-image-real"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            {/* Soluções */}
-            <div className="solutions-grid">
-              <div className="solution-card">
+      {/* Nossos Diferenciais Section */}
+      <section className="section differentials-section">
+        <div className="container">
+          <div className="differentials-content">
+            <h4 className="differentials-subheader">NOSSOS DIFERENCIAIS</h4>
+            <h2 className="differentials-title">Como Fazemos Diferente</h2>
+            
+            <div className="differentials-grid">
+              <div className="differential-card">
                 <div className="card-icon">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-                    <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="2"/>
-                    <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2"/>
-                  </svg>
+                  <div className="icon-container">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                      <rect x="2" y="8" width="20" height="8" rx="1" fill="currentColor"/>
+                      <path d="M4 10h1M7 10h1M10 10h1M13 10h1M16 10h1M19 10h1" stroke="white" strokeWidth="1"/>
+                      <path d="M3 12h2M6 12h2M9 12h2M12 12h2M15 12h2M18 12h2" stroke="white" strokeWidth="1"/>
+                      <path d="M4 14h1M7 14h1M10 14h1M13 14h1M16 14h1M19 14h1" stroke="white" strokeWidth="1"/>
+                    </svg>
+                  </div>
                 </div>
-                <h3>Comissões Justas</h3>
-                <p>Taxas transparentes e acessíveis para pequenas marcas</p>
+                <h3 className="card-title">Guia de Medidas por Peça</h3>
+                <p className="card-description">
+                  Cada produto tem um guia completo de medidas por peça. Escolha com confiança, reduza trocas. Nunca mais erre o tamanho.
+                </p>
               </div>
               
-              <div className="solution-card">
+              <div className="differential-card">
                 <div className="card-icon">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2"/>
-                    <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2"/>
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="2"/>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="2"/>
-                  </svg>
+                  <div className="icon-container">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                      <path d="M4 6h16l-1 12H5z" fill="currentColor"/>
+                      <path d="M4 6l8-4 8 4" stroke="currentColor" strokeWidth="2" fill="none"/>
+                      <path d="M8 6v10M16 6v10" stroke="white" strokeWidth="1.5"/>
+                      <path d="M6 15h12" stroke="white" strokeWidth="1"/>
+                    </svg>
+                  </div>
                 </div>
-                <h3>Público Qualificado</h3>
-                <p>Algoritmo que conecta marcas com seu público ideal</p>
+                <h3 className="card-title">Transparência de Materiais</h3>
+                <p className="card-description">
+                  Construção e qualidade traduzida em tags. Saiba o que você está comprando e por que vale a pena.
+                </p>
               </div>
               
-              <div className="solution-card">
+              <div className="differential-card">
                 <div className="card-icon">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" strokeWidth="2"/>
-                    <path d="M14 2v6h6" stroke="currentColor" strokeWidth="2"/>
-                    <path d="M16 13H8" stroke="currentColor" strokeWidth="2"/>
-                    <path d="M16 17H8" stroke="currentColor" strokeWidth="2"/>
-                    <path d="M10 9H8" stroke="currentColor" strokeWidth="2"/>
-                  </svg>
+                  <div className="icon-container">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2"/>
+                      <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  </div>
                 </div>
-                <h3>Transparência Total</h3>
-                <p>Guias de medidas e materiais para reduzir dúvidas</p>
+                <h3 className="card-title">Marcas Curadas</h3>
+                <p className="card-description">
+                  Trabalhamos apenas com marcas brasileiras. Autenticidade e qualidade garantidas em cada peça.
+                </p>
+              </div>
+              
+              <div className="differential-card">
+                <div className="card-icon">
+                  <div className="icon-container">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 2l2.5 5.5L20 7l-4 3.5L17.5 16L12 13L6.5 16L8 10.5L4 7l5.5 0.5L12 2z" fill="currentColor"/>
+                    </svg>
+                  </div>
+                </div>
+                <h3 className="card-title">Peças Únicas</h3>
+                <p className="card-description">
+                  Fuja do padrão da moda massificada. Encontre peças exclusivas e de tiragem limitada que expressam sua verdadeira identidade.
+                </p>
+              </div>
+              
+              <div className="differential-card">
+                <div className="card-icon">
+                  <div className="icon-container">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2"/>
+                      <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="2"/>
+                    </svg>
+                  </div>
+                </div>
+                <h3 className="card-title">Checkout Seguro</h3>
+                <p className="card-description">
+                  Pagamento integrado e seguro. Rastreamento em tempo real. Suporte dedicado do início ao fim da sua experiência.
+                </p>
+              </div>
+              
+              <div className="differential-card">
+                <div className="card-icon">
+                  <div className="icon-container">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                      <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75S7 8 17 8z" fill="currentColor"/>
+                    </svg>
+                  </div>
+                </div>
+                <h3 className="card-title">Consumo Consciente</h3>
+                <p className="card-description">
+                  Apoie pequenos criadores e processos sustentáveis. Compre menos, compre melhor. Moda com propósito.
+                </p>
               </div>
             </div>
           </div>
