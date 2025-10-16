@@ -59,8 +59,17 @@ export const StockStep: React.FC<StepProps> = ({
       });
       
       setStockEntries(entries);
+      
+      // Se for "Peça Única", atualizar dados automaticamente
+      if (data.exclusivityType === 'unique_piece') {
+        const total = entries.reduce((sum, entry) => sum + entry.quantity, 0);
+        onUpdate({
+          stockEntries: entries,
+          totalStock: total
+        });
+      }
     }
-  }, [data.selectedSizes, data.selectedColors, data.colorMatrix, colorsData?.availableColors, data.exclusivityType]);
+  }, [data.selectedSizes, data.selectedColors, data.colorMatrix, colorsData?.availableColors, data.exclusivityType, onUpdate]);
 
   // Calcular estoque total
   useEffect(() => {

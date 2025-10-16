@@ -40,15 +40,20 @@ export const ColorStep: React.FC<StepProps> = ({
 
   // Inicializar matriz de cores quando tamanhos mudarem
   useEffect(() => {
-    if (data.selectedSizes && data.selectedSizes.length > 0) {
+    if (data.selectedSizes && data.selectedSizes.length > 0 && selectedColors.length > 0) {
       const initialMatrix: {[sizeName: string]: string[]} = {};
       data.selectedSizes.forEach((size: string) => {
-        // Manter dados existentes se disponíveis
-        initialMatrix[size] = data.colorMatrix?.[size] || [];
+        // Se já existe dados, manter. Senão, preencher com todas as cores selecionadas
+        if (data.colorMatrix?.[size]) {
+          initialMatrix[size] = data.colorMatrix[size];
+        } else {
+          // Preencher automaticamente com todas as cores selecionadas
+          initialMatrix[size] = [...selectedColors];
+        }
       });
       setColorMatrix(initialMatrix);
     }
-  }, [data.selectedSizes, data.colorMatrix]);
+  }, [data.selectedSizes, selectedColors, data.colorMatrix]);
 
   const handleColorToggle = (colorId: string) => {
     const newSelectedColors = selectedColors.includes(colorId) 
@@ -57,14 +62,32 @@ export const ColorStep: React.FC<StepProps> = ({
     
     setSelectedColors(newSelectedColors);
     
+    // Atualizar matriz: se adicionando cor, adicionar a todos os tamanhos
+    // Se removendo cor, remover de todos os tamanhos
+    const newColorMatrix = { ...colorMatrix };
+    Object.keys(newColorMatrix).forEach(sizeName => {
+      if (newSelectedColors.includes(colorId)) {
+        // Adicionando cor: adicionar a todos os tamanhos se não estiver
+        if (!newColorMatrix[sizeName].includes(colorId)) {
+          newColorMatrix[sizeName] = [...newColorMatrix[sizeName], colorId];
+        }
+      } else {
+        // Removendo cor: remover de todos os tamanhos
+        newColorMatrix[sizeName] = newColorMatrix[sizeName].filter(id => id !== colorId);
+      }
+    });
+    
+    setColorMatrix(newColorMatrix);
+    
     // Atualizar dados automaticamente
     onUpdate({
       selectedColors: newSelectedColors,
-      colorMatrix: colorMatrix
+      colorMatrix: newColorMatrix
     });
   };
 
   const handleSizeColorToggle = (sizeName: string, colorId: string) => {
+    // Permitir tanto adicionar quanto remover combinações
     const newColorMatrix = {
       ...colorMatrix,
       [sizeName]: colorMatrix[sizeName]?.includes(colorId)
@@ -336,7 +359,11 @@ export const ColorStep: React.FC<StepProps> = ({
       {/* Matriz tamanho x cor */}
       {selectedColors.length > 0 && data.selectedSizes && data.selectedSizes.length > 0 && (
         <div className="color-matrix">
-          <h4>Configurar cores por tamanho:</h4>
+          <h4>Configurar combinações de tamanho e cor:</h4>
+          <p className="matrix-description">
+            Por padrão, todas as cores estão disponíveis para todos os tamanhos. 
+            Marque/desmarque as combinações conforme desejar.
+          </p>
           <div className="matrix-table">
             <div className="matrix-header">
               <div className="size-column">Tamanho</div>
