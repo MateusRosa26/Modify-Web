@@ -1,0 +1,237 @@
+import React, { useState, useEffect } from 'react';
+import { useProductColors } from '../../../hooks/product/use-product-colors';
+
+interface StepProps {
+  data: any;
+  onUpdate: (data: any) => void;
+  onNext: () => void;
+  onPrevious: () => void;
+  errors: any;
+  isLoading: boolean;
+}
+
+interface StockEntry {
+  sizeName: string;
+  colorId: string;
+  colorName: string;
+  colorHex: string;
+  quantity: number;
+}
+
+export const StockStep: React.FC<StepProps> = ({
+  data,
+  onUpdate,
+  onNext,
+  onPrevious,
+  errors,
+  isLoading
+}) => {
+  const [stockEntries, setStockEntries] = useState<StockEntry[]>([]);
+  const [totalStock, setTotalStock] = useState(0);
+
+  // Buscar informações das cores
+  const { colorsData } = useProductColors(data.sellerId);
+
+  // Inicializar entradas de estoque baseadas nos tamanhos e cores selecionados
+  useEffect(() => {
+    if (data.selectedSizes && data.selectedColors && data.colorMatrix && colorsData?.availableColors) {
+      const entries: StockEntry[] = [];
+      
+      // Verificar se é "Peça Única" - quantidade fixa em 1
+      const isUniquePiece = data.exclusivityType === 'unique_piece';
+      
+      data.selectedSizes.forEach((sizeName: string) => {
+        const colorsForSize = data.colorMatrix[sizeName] || [];
+        colorsForSize.forEach((colorId: string) => {
+          // Buscar informações reais da cor
+          const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
+          const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
+          const colorHex = colorInfo?.hexCode || '#000000';
+          
+          entries.push({
+            sizeName,
+            colorId,
+            colorName,
+            colorHex,
+            quantity: isUniquePiece ? 1 : 0 // Peça Única = 1, outros = 0
+          });
+        });
+      });
+      
+      setStockEntries(entries);
+    }
+  }, [data.selectedSizes, data.selectedColors, data.colorMatrix, colorsData?.availableColors, data.exclusivityType]);
+
+  // Calcular estoque total
+  useEffect(() => {
+    const total = stockEntries.reduce((sum, entry) => sum + entry.quantity, 0);
+    setTotalStock(total);
+  }, [stockEntries]);
+
+  const handleQuantityChange = (index: number, quantity: number) => {
+    // Se for "Peça Única", não permitir alterações
+    if (data.exclusivityType === 'unique_piece') {
+      return; // Não faz nada - quantidade fica fixa em 1
+    }
+    
+    const newEntries = [...stockEntries];
+    newEntries[index].quantity = Math.max(0, quantity);
+    setStockEntries(newEntries);
+    
+    // Atualizar dados automaticamente
+    onUpdate({
+      stockEntries: newEntries,
+      totalStock: newEntries.reduce((sum, entry) => sum + entry.quantity, 0)
+    });
+  };
+
+  const handleNext = () => {
+    // Para "Peça Única", sempre tem estoque (1 por combinação)
+    if (data.exclusivityType === 'unique_piece') {
+      onNext();
+      return;
+    }
+    
+    if (totalStock === 0) {
+      alert('Defina pelo menos uma quantidade de estoque para continuar');
+      return;
+    }
+    onNext();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="stock-step loading-spinner">
+        <div className="spinner"></div>
+        <p>Carregando configuração de estoque...</p>
+      </div>
+    );
+  }
+
+  // Se não há tamanhos ou cores selecionados
+  if (!data.selectedSizes || data.selectedSizes.length === 0 || !data.selectedColors || data.selectedColors.length === 0) {
+    return (
+      <div className="stock-step">
+        <div className="step-header">
+          <h3>Estoque</h3>
+          <p>Configure as quantidades de estoque para cada combinação de tamanho e cor.</p>
+        </div>
+        
+        <div className="no-stock-message">
+          <div className="message-icon">📦</div>
+          <h4>Configure tamanhos e cores primeiro</h4>
+          <p>Selecione tamanhos e cores nos passos anteriores para configurar o estoque.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="stock-step">
+      <div className="step-header">
+        <h3>Estoque</h3>
+        <p>Configure as quantidades de estoque para cada combinação de tamanho e cor.</p>
+      </div>
+
+      {/* Resumo do estoque */}
+      <div className="stock-summary">
+        <div className="summary-card">
+          <div className="summary-icon">📊</div>
+          <div className="summary-content">
+            <h4>Resumo do Estoque</h4>
+            <div className="summary-stats">
+              <div className="stat">
+                <span className="stat-label">Total de peças:</span>
+                <span className="stat-value">{totalStock}</span>
+              </div>
+              <div className="stat">
+                <span className="stat-label">Combinações:</span>
+                <span className="stat-value">{stockEntries.length}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Configuração de estoque */}
+      <div className="stock-configuration">
+        <h4>Configurar Quantidades</h4>
+        <div className="stock-grid">
+          {stockEntries.map((entry, index) => (
+            <div key={`${entry.sizeName}-${entry.colorId}`} className="stock-entry">
+              <div className="entry-info">
+                <div className="size-info">
+                  <span className="size-label">Tamanho:</span>
+                  <span className="size-value">{entry.sizeName}</span>
+                </div>
+                <div className="color-info">
+                  <div 
+                    className="color-preview" 
+                    style={{ backgroundColor: entry.colorHex }}
+                  ></div>
+                  <span className="color-name">{entry.colorName}</span>
+                </div>
+              </div>
+              
+              <div className="quantity-control">
+                <label htmlFor={`quantity-${index}`}>
+                  Quantidade:
+                  {data.exclusivityType === 'unique_piece' && (
+                    <span className="unique-piece-badge">(Peça Única)</span>
+                  )}
+                </label>
+                <div className="quantity-input-group">
+                  <button
+                    type="button"
+                    className="quantity-btn decrease"
+                    onClick={() => handleQuantityChange(index, entry.quantity - 1)}
+                    disabled={entry.quantity <= 0 || data.exclusivityType === 'unique_piece'}
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    id={`quantity-${index}`}
+                    className={`quantity-input ${data.exclusivityType === 'unique_piece' ? 'disabled' : ''}`}
+                    value={entry.quantity}
+                    onChange={(e) => handleQuantityChange(index, parseInt(e.target.value) || 0)}
+                    min="0"
+                    max="999"
+                    disabled={data.exclusivityType === 'unique_piece'}
+                    readOnly={data.exclusivityType === 'unique_piece'}
+                  />
+                  <button
+                    type="button"
+                    className="quantity-btn increase"
+                    onClick={() => handleQuantityChange(index, entry.quantity + 1)}
+                    disabled={data.exclusivityType === 'unique_piece'}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Validação */}
+      {totalStock === 0 && (
+        <div className="validation-message">
+          <p>Defina pelo menos uma quantidade de estoque para continuar</p>
+        </div>
+      )}
+
+      {/* Informações sobre exclusividade */}
+      {data.exclusivityType && (
+        <div className="exclusivity-impact">
+          <h4>ℹ️ Impacto da Exclusividade</h4>
+          <p>
+            A exclusividade selecionada ({data.exclusivityDisplayTag}) pode afetar 
+            as regras de estoque e reabastecimento.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};

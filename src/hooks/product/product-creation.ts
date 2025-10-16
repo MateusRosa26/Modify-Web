@@ -1,0 +1,486 @@
+// =====================================================
+// HOOK: useProductCreation
+// Criação de produtos com sistema de estoque
+// =====================================================
+
+import { useState, useCallback } from 'react';
+import { supabase } from '../../lib/supabase';
+
+interface ProductData {
+  // Campos básicos
+  name: string;
+  description: string;
+  price: number;
+  categoryId: string;
+  subcategoryId?: string;
+  sellerId: string;
+  images: string[];
+  isActive: boolean;
+  
+  // Campos de gênero
+  gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
+  
+  // Campos de produto (apenas os que vendedor pode definir)
+  cuidadosConservacao?: string;
+  tipoEstampa?: string;
+  
+  // Campos de tamanhos
+  selectedSizes?: string[];
+  sizeTableId?: string;
+  subcategorySizeTableId?: string;
+  
+  // Campos de cores
+  selectedColors?: string[];
+  customColors?: Array<{
+    id: string;
+    name: string;
+    hex: string;
+  }>;
+  colorImages?: any[];
+  colorVariants?: any[];
+  
+  // Campos de envio (considerar tabela separada product_shipping)
+  weight?: number;                    // products.weight (gramas)
+  packageLength?: number;            // products.package_length (cm)
+  packageWidth?: number;             // products.package_width (cm)
+  packageHeight?: number;            // products.package_height (cm)
+  packageType?: string;             // products.package_type
+  fragility?: string;                // products.fragility
+  
+  // Campos de exclusividade
+  exclusivityType?: 'open_collection' | 'unique_piece' | 'drop' | 'on_demand' | 'upcycling';
+  exclusivityData?: any;
+  exclusivityMetadata?: any;
+  exclusivityId?: string;
+  
+  // Campos de qualidade
+  qualityLevel?: 'basico' | 'qualidade' | 'premium' | 'alta_qualidade' | 'luxo';
+  fabricId?: string;
+  finishingIds?: string[];
+  performanceIds?: string[];
+  constructionIds?: string[];
+  grammage?: number;
+  
+  // Campos de configuração (apenas os que vendedor pode definir)
+  status?: 'DRAFT' | 'ACTIVE' | 'SOLD_OUT' | 'DISCONTINUED' | 'ARCHIVED';
+  publishDate?: Date;
+  
+  // REMOVIDOS: Campos controlados pelo sistema
+  // sku - Gerado automaticamente pelo sistema
+  // slug - Gerado automaticamente pelo sistema  
+  // isFeatured - Lógica interna do sistema
+  // trackInventory - Sempre true, não alterável pelo vendedor
+  // salePrice - Sistema de promoções separado
+  // tags - Tags são do vendedor, não do produto
+}
+
+interface InventoryItem {
+  sizeId?: string;
+  colorId?: string;
+  quantity: number;
+  isActive: boolean;
+}
+
+interface ExclusivityData {
+  exclusivityType: 'open_collection' | 'unique_piece' | 'drop' | 'on_demand' | 'upcycling';
+  displayTag: string;
+  isHighlighted: boolean;
+  allowRestock: boolean;
+  maxQuantity?: number;
+  deliveryDays?: number;
+}
+
+interface CreateProductResult {
+  success: boolean;
+  productId?: string;
+  error?: string;
+}
+
+interface UseProductCreationReturn {
+  isCreating: boolean;
+  error: string | null;
+  
+  // Criação de produto
+  createProduct: (productData: ProductData) => Promise<CreateProductResult>;
+  createProductWithInventory: (
+    productData: ProductData, 
+    inventoryItems: InventoryItem[],
+    exclusivityData?: ExclusivityData
+  ) => Promise<CreateProductResult>;
+  
+  // Validações
+  validateProductData: (productData: ProductData) => { isValid: boolean; errors: string[] };
+  validateInventoryItems: (inventoryItems: InventoryItem[]) => { isValid: boolean; errors: string[] };
+  validateExclusivityData: (exclusivityData: ExclusivityData) => { isValid: boolean; errors: string[] };
+}
+
+export function useProductCreation(): UseProductCreationReturn {
+  const [isCreating, setIsCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Validar dados do produto
+  const validateProductData = useCallback((productData: ProductData): { isValid: boolean; errors: string[] } => {
+    const errors: string[] = [];
+
+    if (!productData.name || productData.name.trim().length < 3) {
+      errors.push('Nome do produto deve ter pelo menos 3 caracteres');
+    }
+
+    if (!productData.description || productData.description.trim().length < 10) {
+      errors.push('Descrição deve ter pelo menos 10 caracteres');
+    }
+
+    if (!productData.price || productData.price <= 0) {
+      errors.push('Preço deve ser maior que 0');
+    }
+
+    if (!productData.categoryId) {
+      errors.push('Categoria é obrigatória');
+    }
+
+    if (!productData.sellerId) {
+      errors.push('Vendedor é obrigatório');
+    }
+
+    if (!productData.images || productData.images.length === 0) {
+      errors.push('Pelo menos uma imagem é obrigatória');
+    }
+
+    return {
+      isValid: errors.length === 0,
+      errors
+    };
+  }, []);
+
+  // Validar itens de estoque
+  const validateInventoryItems = useCallback((inventoryItems: InventoryItem[]): { isValid: boolean; errors: string[] } => {
+    const errors: string[] = [];
+
+    if (!inventoryItems || inventoryItems.length === 0) {
+      errors.push('Pelo menos um item de estoque é obrigatório');
+      return { isValid: false, errors };
+    }
+
+    inventoryItems.forEach((item, index) => {
+      if (item.quantity < 0) {
+        errors.push(`Item ${index + 1}: Quantidade não pode ser negativa`);
+      }
+
+      if (item.quantity === 0 && item.isActive) {
+        errors.push(`Item ${index + 1}: Quantidade não pode ser 0 se estiver ativo`);
+      }
+    });
+
+    return {
+      isValid: errors.length === 0,
+      errors
+    };
+  }, []);
+
+  // Validar dados de exclusividade
+  const validateExclusivityData = useCallback((exclusivityData: ExclusivityData): { isValid: boolean; errors: string[] } => {
+    const errors: string[] = [];
+
+    if (!exclusivityData.exclusivityType) {
+      errors.push('Tipo de exclusividade é obrigatório');
+    }
+
+    if (!exclusivityData.displayTag || exclusivityData.displayTag.trim().length < 2) {
+      errors.push('Tag de exibição deve ter pelo menos 2 caracteres');
+    }
+
+    if (exclusivityData.maxQuantity && exclusivityData.maxQuantity <= 0) {
+      errors.push('Quantidade máxima deve ser maior que 0');
+    }
+
+    if (exclusivityData.deliveryDays && exclusivityData.deliveryDays <= 0) {
+      errors.push('Dias de entrega devem ser maiores que 0');
+    }
+
+    // Validações específicas por tipo
+    switch (exclusivityData.exclusivityType) {
+      case 'unique_piece':
+        if (exclusivityData.maxQuantity && exclusivityData.maxQuantity !== 1) {
+          errors.push('Peça única: quantidade máxima deve ser 1');
+        }
+        if (exclusivityData.allowRestock) {
+          errors.push('Peça única: não pode permitir re-estoque');
+        }
+        break;
+      
+      case 'drop':
+        if (!exclusivityData.maxQuantity || exclusivityData.maxQuantity <= 0) {
+          errors.push('Drop: quantidade máxima é obrigatória');
+        }
+        if (exclusivityData.allowRestock) {
+          errors.push('Drop: não pode permitir re-estoque');
+        }
+        break;
+      
+      case 'on_demand':
+        if (exclusivityData.maxQuantity) {
+          errors.push('Sob demanda: não deve ter quantidade máxima');
+        }
+        if (!exclusivityData.deliveryDays || exclusivityData.deliveryDays < 7) {
+          errors.push('Sob demanda: dias de entrega devem ser pelo menos 7');
+        }
+        break;
+    }
+
+    return {
+      isValid: errors.length === 0,
+      errors
+    };
+  }, []);
+
+  // Criar produto básico
+  const createProduct = useCallback(async (productData: ProductData): Promise<CreateProductResult> => {
+    setIsCreating(true);
+    setError(null);
+
+    try {
+      // Validar dados
+      const validation = validateProductData(productData);
+      if (!validation.isValid) {
+        return {
+          success: false,
+          error: validation.errors.join(', ')
+        };
+      }
+
+      // Criar produto
+      const { data, error: createError } = await supabase
+        .from('products')
+        .insert({
+          // Campos básicos
+          name: productData.name,
+          description: productData.description,
+          price: productData.price,
+          category_id: productData.categoryId,
+          subcategory_id: productData.subcategoryId,
+          seller_id: productData.sellerId,
+          images: productData.images,
+          is_active: productData.isActive,
+          total_stock: 0,
+          is_in_stock: false,
+          
+          // Campos de gênero
+          gender: productData.gender,
+          
+          // Campos de produto (apenas os que vendedor pode definir)
+          cuidados_conservacao: productData.cuidadosConservacao,
+          tipo_estampa: productData.tipoEstampa,
+          
+          // Campos de tamanhos
+          size_data: productData.selectedSizes,
+          size_chart_id: productData.sizeTableId,
+          subcategory_size_chart_id: productData.subcategorySizeTableId,
+          
+          // Campos de cores
+          color_data: productData.selectedColors,
+          color_images: productData.colorImages,
+          color_variants: productData.colorVariants,
+          
+          // Campos de envio
+          weight: productData.weight,
+          package_length: productData.packageLength,
+          package_width: productData.packageWidth,
+          package_height: productData.packageHeight,
+          package_type: productData.packageType,
+          fragility: productData.fragility,
+          
+          // Campos de exclusividade
+          exclusivity_type: productData.exclusivityType,
+          exclusivity_data: productData.exclusivityData,
+          exclusivity_metadata: productData.exclusivityMetadata,
+          exclusivity_id: productData.exclusivityId,
+          
+          // Campos de qualidade
+          quality_level: productData.qualityLevel,
+          fabric_id: productData.fabricId,
+          finishing_ids: productData.finishingIds,
+          performance_ids: productData.performanceIds,
+          construction_ids: productData.constructionIds,
+          grammage: productData.grammage,
+          
+          // Campos de configuração (apenas os que vendedor pode definir)
+          status: productData.status || 'DRAFT',
+          published_at: productData.publishDate?.toISOString(),
+          
+          // Campos controlados pelo sistema (não inseridos)
+          // sku - Gerado automaticamente pelo sistema
+          // slug - Gerado automaticamente pelo sistema
+          // is_featured - Lógica interna do sistema
+          // track_inventory - Sempre true, padrão do banco
+          // sale_price - Sistema de promoções separado
+          // tags - Tags são do vendedor, não do produto
+          
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        })
+        .select()
+        .single();
+
+      if (createError) throw createError;
+
+      return {
+        success: true,
+        productId: data.id
+      };
+
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao criar produto';
+      setError(errorMessage);
+      return {
+        success: false,
+        error: errorMessage
+      };
+    } finally {
+      setIsCreating(false);
+    }
+  }, [validateProductData]);
+
+  // Criar produto com estoque
+  const createProductWithInventory = useCallback(async (
+    productData: ProductData,
+    inventoryItems: InventoryItem[],
+    exclusivityData?: ExclusivityData
+  ): Promise<CreateProductResult> => {
+    setIsCreating(true);
+    setError(null);
+
+    try {
+      // Validar dados do produto
+      const productValidation = validateProductData(productData);
+      if (!productValidation.isValid) {
+        return {
+          success: false,
+          error: productValidation.errors.join(', ')
+        };
+      }
+
+      // Validar itens de estoque
+      const inventoryValidation = validateInventoryItems(inventoryItems);
+      if (!inventoryValidation.isValid) {
+        return {
+          success: false,
+          error: inventoryValidation.errors.join(', ')
+        };
+      }
+
+      // Validar exclusividade se fornecida
+      if (exclusivityData) {
+        const exclusivityValidation = validateExclusivityData(exclusivityData);
+        if (!exclusivityValidation.isValid) {
+          return {
+            success: false,
+            error: exclusivityValidation.errors.join(', ')
+          };
+        }
+      }
+
+      // Criar produto
+      const { data: product, error: productError } = await supabase
+        .from('products')
+        .insert({
+          name: productData.name,
+          description: productData.description,
+          price: productData.price,
+          category_id: productData.categoryId,
+          subcategory_id: productData.subcategoryId,
+          seller_id: productData.sellerId,
+          images: productData.images,
+          tags: productData.tags,
+          is_active: productData.isActive,
+          total_stock: inventoryItems.reduce((sum, item) => sum + item.quantity, 0),
+          is_in_stock: inventoryItems.some(item => item.quantity > 0 && item.isActive),
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        })
+        .select()
+        .single();
+
+      if (productError) throw productError;
+
+      // Criar itens de estoque
+      const inventoryData = inventoryItems.map(item => ({
+        product_id: product.id,
+        size_table_id: item.sizeId || null,
+        subcategory_size_table_id: null,
+        size_name: null,
+        standard_color_id: item.colorId || null,
+        seller_custom_color_id: null,
+        color_name: null,
+        quantity: item.quantity,
+        reserved_quantity: 0,
+        is_active: item.isActive,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }));
+
+      const { error: inventoryError } = await supabase
+        .from('product_inventory')
+        .insert(inventoryData);
+
+      if (inventoryError) throw inventoryError;
+
+      // Criar exclusividade se fornecida
+      if (exclusivityData) {
+        const { error: exclusivityError } = await supabase
+          .from('product_exclusivity')
+          .insert({
+            product_id: product.id,
+            exclusivity_type: exclusivityData.exclusivityType,
+            display_tag: exclusivityData.displayTag,
+            is_highlighted: exclusivityData.isHighlighted,
+            allow_restock: exclusivityData.allowRestock,
+            max_quantity: exclusivityData.maxQuantity || null,
+            delivery_days: exclusivityData.deliveryDays || null,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          });
+
+        if (exclusivityError) throw exclusivityError;
+
+        // Atualizar produto com exclusivity_id
+        const { data: exclusivity, error: fetchExclusivityError } = await supabase
+          .from('product_exclusivity')
+          .select('id')
+          .eq('product_id', product.id)
+          .single();
+
+        if (fetchExclusivityError) throw fetchExclusivityError;
+
+        await supabase
+          .from('products')
+          .update({ exclusivity_id: exclusivity.id })
+          .eq('id', product.id);
+      }
+
+      return {
+        success: true,
+        productId: product.id
+      };
+
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao criar produto com estoque';
+      setError(errorMessage);
+      return {
+        success: false,
+        error: errorMessage
+      };
+    } finally {
+      setIsCreating(false);
+    }
+  }, [validateProductData, validateInventoryItems, validateExclusivityData]);
+
+  return {
+    isCreating,
+    error,
+    createProduct,
+    createProductWithInventory,
+    validateProductData,
+    validateInventoryItems,
+    validateExclusivityData
+  };
+}

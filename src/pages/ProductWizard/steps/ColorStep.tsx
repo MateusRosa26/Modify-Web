@@ -1,0 +1,380 @@
+import React, { useState, useEffect } from 'react';
+import { useProductColors } from '../../../hooks/product/use-product-colors';
+
+interface StepProps {
+  data: any;
+  onUpdate: (data: any) => void;
+  onNext: () => void;
+  onPrevious: () => void;
+  errors: any;
+  isLoading: boolean;
+}
+
+export const ColorStep: React.FC<StepProps> = ({
+  data,
+  onUpdate,
+  onNext,
+  onPrevious,
+  errors,
+  isLoading
+}) => {
+  const [selectedColors, setSelectedColors] = useState<string[]>(data.selectedColors || []);
+  const [colorMatrix, setColorMatrix] = useState<{[sizeName: string]: string[]}>(data.colorMatrix || {});
+  const [showCreateColor, setShowCreateColor] = useState(false);
+  const [newColorName, setNewColorName] = useState('');
+  const [newColorHex, setNewColorHex] = useState('#000000');
+  const [deleteMode, setDeleteMode] = useState(false);
+
+  // Hook para gerenciar cores (usando sellerId do wizard)
+  const {
+    colorsData,
+    isLoading: loadingColors,
+    error: colorsError,
+    createCustomColor,
+    deleteCustomColor,
+    isCreatingColor,
+    isDeletingColor,
+    createColorError,
+    deleteColorError
+  } = useProductColors(data.sellerId);
+
+  // Inicializar matriz de cores quando tamanhos mudarem
+  useEffect(() => {
+    if (data.selectedSizes && data.selectedSizes.length > 0) {
+      const initialMatrix: {[sizeName: string]: string[]} = {};
+      data.selectedSizes.forEach((size: string) => {
+        // Manter dados existentes se disponíveis
+        initialMatrix[size] = data.colorMatrix?.[size] || [];
+      });
+      setColorMatrix(initialMatrix);
+    }
+  }, [data.selectedSizes, data.colorMatrix]);
+
+  const handleColorToggle = (colorId: string) => {
+    const newSelectedColors = selectedColors.includes(colorId) 
+      ? selectedColors.filter(id => id !== colorId)
+      : [...selectedColors, colorId];
+    
+    setSelectedColors(newSelectedColors);
+    
+    // Atualizar dados automaticamente
+    onUpdate({
+      selectedColors: newSelectedColors,
+      colorMatrix: colorMatrix
+    });
+  };
+
+  const handleSizeColorToggle = (sizeName: string, colorId: string) => {
+    const newColorMatrix = {
+      ...colorMatrix,
+      [sizeName]: colorMatrix[sizeName]?.includes(colorId)
+        ? colorMatrix[sizeName].filter(id => id !== colorId)
+        : [...(colorMatrix[sizeName] || []), colorId]
+    };
+    
+    setColorMatrix(newColorMatrix);
+    
+    // Atualizar dados automaticamente
+    onUpdate({
+      selectedColors: selectedColors,
+      colorMatrix: newColorMatrix
+    });
+  };
+
+  const handleCreateColor = async () => {
+    if (!newColorName.trim() || !newColorHex) return;
+
+    try {
+      await createCustomColor({
+        name: newColorName.trim(),
+        hexCode: newColorHex
+      });
+      
+      setNewColorName('');
+      setNewColorHex('#000000');
+      setShowCreateColor(false);
+    } catch (error) {
+      console.error('Erro ao criar cor:', error);
+    }
+  };
+
+  const handleDeleteColor = async (colorId: string) => {
+    if (!deleteMode) return;
+
+    try {
+      await deleteCustomColor(colorId);
+      // Remover da seleção se estiver selecionada
+      setSelectedColors(prev => prev.filter(id => id !== colorId));
+      // Remover da matriz de cores
+      setColorMatrix(prev => {
+        const newMatrix = { ...prev };
+        Object.keys(newMatrix).forEach(size => {
+          newMatrix[size] = newMatrix[size].filter(id => id !== colorId);
+        });
+        return newMatrix;
+      });
+    } catch (error) {
+      console.error('Erro ao deletar cor:', error);
+    }
+  };
+
+  const handleNext = () => {
+    // Validar se pelo menos uma cor está selecionada para cada tamanho
+    const hasValidMatrix = Object.values(colorMatrix).every(colors => colors.length > 0);
+    
+    if (selectedColors.length === 0) {
+      alert('Selecione pelo menos uma cor para continuar');
+      return;
+    }
+
+    if (!hasValidMatrix) {
+      alert('Cada tamanho deve ter pelo menos uma cor selecionada');
+      return;
+    }
+
+    onUpdate({
+      selectedColors,
+      colorMatrix
+    });
+    onNext();
+  };
+
+  // Se não há cores disponíveis
+  if (colorsData && !colorsData.hasColors) {
+    return (
+      <div className="color-step">
+        <div className="step-header">
+          <h3>Cores</h3>
+          <p>Nenhuma cor disponível no sistema</p>
+        </div>
+
+        <div className="no-colors-message">
+          <div className="message-icon">🎨</div>
+          <h4>Nenhuma cor disponível</h4>
+          <p>Entre em contato com o suporte para configurar cores no sistema.</p>
+        </div>
+
+        <div className="step-navigation">
+          <button 
+            type="button" 
+            className="btn-secondary"
+            onClick={onPrevious}
+          >
+            ← Anterior
+          </button>
+          <button 
+            type="button" 
+            className="btn-primary"
+            onClick={onNext}
+          >
+            Pular passo →
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadingColors) {
+    return (
+      <div className="color-step">
+        <div className="step-header">
+          <h3>Cores</h3>
+          <p>Carregando cores disponíveis...</p>
+        </div>
+        <div className="loading-spinner">
+          <div className="spinner"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (colorsError) {
+    return (
+      <div className="color-step">
+        <div className="step-header">
+          <h3>Cores</h3>
+          <p>Erro ao carregar cores</p>
+        </div>
+        <div className="error-message">
+          <p>Erro: {colorsError.message}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const availableColors = colorsData?.availableColors || [];
+
+  return (
+    <div className="color-step">
+      <div className="step-header">
+        <h3>Cores</h3>
+        <p>Selecione as cores disponíveis para cada tamanho</p>
+      </div>
+
+      {/* Criação e gerenciamento de cores customizadas */}
+      <div className="create-color-section">
+        <div className="color-management-buttons">
+          <button 
+            type="button"
+            className="btn-create-color"
+            onClick={() => setShowCreateColor(!showCreateColor)}
+          >
+            + Criar cor customizada
+          </button>
+          
+          {colorsData?.availableColors.some(color => color.isCustom) && (
+            <button 
+              type="button"
+              className={`btn-delete-mode ${deleteMode ? 'active' : ''}`}
+              onClick={() => setDeleteMode(!deleteMode)}
+            >
+              {deleteMode ? '✓ Sair do modo exclusão' : '🗑️ Deletar cores'}
+            </button>
+          )}
+        </div>
+
+        {showCreateColor && (
+          <div className="create-color-form">
+            <div className="form-group">
+              <label htmlFor="colorName">Nome da cor:</label>
+              <input
+                type="text"
+                id="colorName"
+                value={newColorName}
+                onChange={(e) => setNewColorName(e.target.value)}
+                placeholder="Ex: Azul Marinho"
+                maxLength={50}
+              />
+            </div>
+            
+            <div className="form-group">
+              <label htmlFor="colorHex">Cor (hex):</label>
+              <div className="color-input-group">
+                <input
+                  type="color"
+                  id="colorHex"
+                  value={newColorHex}
+                  onChange={(e) => setNewColorHex(e.target.value)}
+                  className="color-picker"
+                />
+                <input
+                  type="text"
+                  value={newColorHex}
+                  onChange={(e) => setNewColorHex(e.target.value)}
+                  placeholder="#000000"
+                  className="hex-input"
+                  maxLength={7}
+                />
+              </div>
+            </div>
+
+            <div className="form-actions">
+              <button 
+                type="button"
+                className="btn-secondary"
+                onClick={() => setShowCreateColor(false)}
+              >
+                Cancelar
+              </button>
+              <button 
+                type="button"
+                className="btn-primary"
+                onClick={handleCreateColor}
+                disabled={!newColorName.trim() || isCreatingColor}
+              >
+                {isCreatingColor ? 'Criando...' : 'Criar cor'}
+              </button>
+            </div>
+
+            {createColorError && (
+              <div className="form-error">
+                Erro ao criar cor: {createColorError.message}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Seleção de cores */}
+      <div className="colors-selection">
+        <h4>Cores disponíveis:</h4>
+        {deleteMode && (
+          <div className="delete-mode-instruction">
+            <p>🗑️ Modo exclusão ativo: Clique nas cores customizadas para deletá-las</p>
+          </div>
+        )}
+        <div className="colors-grid">
+          {availableColors.map(color => (
+            <div 
+              key={color.id} 
+              className={`color-option ${deleteMode && color.isCustom ? 'delete-mode' : ''} ${selectedColors.includes(color.id) ? 'selected' : ''}`}
+              onClick={() => {
+                if (deleteMode && color.isCustom) {
+                  handleDeleteColor(color.id);
+                } else if (!deleteMode) {
+                  handleColorToggle(color.id);
+                }
+              }}
+            >
+              {deleteMode && color.isCustom ? (
+                <div className="color-delete-indicator">
+                  {isDeletingColor ? '⏳' : '🗑️'}
+                </div>
+              ) : (
+                <div className="color-checkbox">
+                  {selectedColors.includes(color.id) && '✓'}
+                </div>
+              )}
+              <div className="color-preview" style={{ backgroundColor: color.hexCode }}></div>
+              <span className="color-name">{color.displayName}</span>
+              {color.isCustom && <span className="color-badge">Custom</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Matriz tamanho x cor */}
+      {selectedColors.length > 0 && data.selectedSizes && data.selectedSizes.length > 0 && (
+        <div className="color-matrix">
+          <h4>Configurar cores por tamanho:</h4>
+          <div className="matrix-table">
+            <div className="matrix-header">
+              <div className="size-column">Tamanho</div>
+              {selectedColors.map(colorId => {
+                const color = availableColors.find(c => c.id === colorId);
+                return color ? (
+                  <div key={colorId} className="color-column">
+                    <div className="color-preview" style={{ backgroundColor: color.hexCode }}></div>
+                    <span className="color-name">{color.displayName}</span>
+                  </div>
+                ) : null;
+              })}
+            </div>
+            
+            {data.selectedSizes.map((size: string) => (
+              <div key={size} className="matrix-row">
+                <div className="size-column">{size}</div>
+                {selectedColors.map(colorId => (
+                  <div key={colorId} className="color-column">
+                    <input
+                      type="checkbox"
+                      checked={colorMatrix[size]?.includes(colorId) || false}
+                      onChange={() => handleSizeColorToggle(size, colorId)}
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Validação */}
+      {selectedColors.length === 0 && (
+        <div className="validation-message">
+          <p>Selecione pelo menos uma cor para continuar</p>
+        </div>
+      )}
+    </div>
+  );
+};

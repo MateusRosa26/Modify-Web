@@ -3,13 +3,14 @@ import './App.css'
 import { TestAuth } from './pages/TestAuth'
 import { SellerDashboard } from './pages/SellerDashboard'
 import { OrdersManagement } from './pages/OrdersManagement'
+import { ProductWizard } from './pages/ProductWizard'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const queryClient = new QueryClient()
 
 function App() {
   const [showLogin, setShowLogin] = useState(false)
-  const [currentPage, setCurrentPage] = useState<'dashboard' | 'orders' | null>(null)
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'orders' | 'product-wizard' | null>(null)
 
   // Se mostrar dashboard ou orders, renderizar a página correspondente
   if (currentPage) {
@@ -36,6 +37,7 @@ function App() {
           </button>
           {currentPage === 'dashboard' && <SellerDashboard onNavigate={(page) => setCurrentPage(page)} />}
           {currentPage === 'orders' && <OrdersManagement onNavigate={(page) => setCurrentPage(page)} />}
+          {currentPage === 'product-wizard' && <ProductWizard />}
         </QueryClientProvider>
       </div>
     );
