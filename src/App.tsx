@@ -52,8 +52,10 @@ function App() {
           </div>
           <nav className="nav-links" role="navigation" aria-label="Navegação principal">
             <a href="#sobre" aria-label="Ir para seção Sobre">SOBRE</a>
-            <a href="#filosofia" aria-label="Ir para seção Quem Somos">QUEM SOMOS</a>
             <a href="#porque" aria-label="Ir para seção Solução">SOLUÇÃO</a>
+            <a href="#differentials" aria-label="Ir para seção Nossa Proposta">PROPOSTA</a>
+            <a href="#pillars" aria-label="Ir para seção Nossos Pilares">PILARES</a>
+            <a href="#cta" className="download-btn" aria-label="Baixar o aplicativo">BAIXE O APP</a>
             <button 
               className="login-btn"
               onClick={() => setShowLogin(!showLogin)}
@@ -92,8 +94,7 @@ function App() {
               <h1 id="hero-title">MODIFY</h1>
               <p className="hero-subtitle">MARKETPLACE DE MODA INDEPENDENTE</p>
               <p className="hero-description">
-                Descubra peças autênticas de marcas brasileiras.
-                <br />
+                Descubra peças autênticas de marcas brasileiras.<br />
                 Transparência total, do caimento a qualidade. Compre com confiança.
               </p>
               
@@ -347,7 +348,7 @@ function App() {
       </section>
 
       {/* Nossos Diferenciais Section */}
-      <section className="section differentials-section" aria-labelledby="differentials-title">
+      <section id="differentials" className="section differentials-section" aria-labelledby="differentials-title">
         <div className="container">
           <div className="differentials-content">
             <h4 className="differentials-subheader">NOSSA PROPOSTA</h4>
@@ -448,70 +449,9 @@ function App() {
         </div>
       </section>
 
-      {/* Quem Somos Section */}
-      <section id="filosofia" className="section about-section" aria-labelledby="about-title">
-        <div className="container">
-          <div className="about-content">
-            <h4 className="about-subheader">QUEM SOMOS</h4>
-            <h2 id="about-title" className="about-title">Nossa História</h2>
-            <p className="about-subtitle">
-              Nascemos para quebrar o padrão da moda massificada
-            </p>
-            
-            <div className="about-grid">
-              <div className="about-card">
-                <div className="card-icon">
-                  <div className="icon-container">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
-                      <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </div>
-                </div>
-                <h3 className="card-title">O Problema</h3>
-                <p className="card-description">
-                  A moda se tornou padronizada. Mesmas peças, mesmos estilos, zero personalidade. Marcas promissoras lutavam para ser vistas, enquanto consumidores buscavam algo único.
-                </p>
-              </div>
-              
-              <div className="about-card">
-                <div className="card-icon">
-                  <div className="icon-container">
-                    <svg width="56" height="56" viewBox="0 0 1200 1200" fill="none">
-                    <path d="m480 854.4c-7.1992 0-13.199-4.8008-14.398-12-32.398-174-54-195.6-228-228-7.1992-1.1992-12-7.1992-12-14.398s4.8008-13.199 12-14.398c174-32.398 195.6-54 228-228 1.1992-7.1992 7.1992-12 14.398-12s13.199 4.8008 14.398 12c32.398 174 54 195.6 228 228 7.1992 1.1992 12 7.1992 12 14.398s-4.8008 13.199-12 14.398c-174 32.398-195.6 54-228 228-1.1992 7.2031-7.1992 12-14.398 12zm-168-254.4c105.6 26.398 141.6 62.398 168 168 26.398-105.6 62.398-141.6 168-168-105.6-26.398-141.6-62.398-168-168-26.398 105.6-62.398 141.6-168 168z" fill="currentColor" stroke="currentColor" strokeWidth="40"/>
-                    <path d="m780 930c-7.1992 0-13.199-4.8008-14.398-10.801-24-85.199-39.602-100.8-123.6-123.6-6-1.1992-10.801-7.1992-10.801-14.398s4.8008-13.199 10.801-14.398c85.199-24 100.8-39.602 123.6-123.6 1.1992-6 7.1992-10.801 14.398-10.801s13.199 4.8008 14.398 10.801c24 84 39.602 100.8 123.6 123.6 6 2.3984 10.801 7.1992 10.801 14.398s-4.8008 13.199-10.801 14.398c-85.199 24-100.8 39.602-123.6 123.6-1.1992 6-7.1992 9.6016-14.398 10.801zm-85.199-150c45.602 18 67.199 39.602 85.199 85.199 18-45.602 39.602-67.199 86.398-85.199-45.602-18-68.398-40.801-86.398-85.199-16.801 44.398-39.602 67.199-85.199 85.199z" fill="currentColor" stroke="currentColor" strokeWidth="40"/>
-                    <path d="m750 494.4c-7.1992 0-13.199-4.8008-14.398-10.801-15.602-55.199-24-63.602-79.199-79.199-6-2.3984-10.801-7.1992-10.801-14.398s4.8008-13.199 10.801-14.398c55.199-15.602 63.602-24 79.199-79.199 2.3984-6 7.1992-10.801 14.398-10.801s13.199 4.8008 14.398 10.801c15.602 55.199 24 63.602 79.199 79.199 6 2.3984 10.801 7.1992 10.801 14.398s-4.8008 13.199-10.801 14.398c-55.199 15.602-63.602 24-79.199 79.199-1.1992 7.2031-7.1992 10.801-14.398 10.801zm-44.398-104.4c21.602 10.801 34.801 22.801 44.398 44.398 10.801-21.602 22.801-34.801 44.398-44.398-21.602-10.801-34.801-22.801-44.398-44.398-10.801 21.598-22.801 33.598-44.398 44.398z" fill="currentColor" stroke="currentColor" strokeWidth="40"/>
-                    </svg>
-                  </div>
-                </div>
-                <h3 className="card-title">A Solução</h3>
-                <p className="card-description">
-                  Criamos um espaço onde criatividade e individualidade se encontram. Um marketplace que valoriza o trabalho artesanal, a transparência e a conexão genuína entre quem cria e quem veste.
-                </p>
-              </div>
-              
-              <div className="about-card">
-                <div className="card-icon">
-                  <div className="icon-container">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
-                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="1.5"/>
-                      <path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </div>
-                </div>
-                <h3 className="card-title">Nossa Missão</h3>
-                <p className="card-description">
-                  Modernizar a compra de moda no Brasil, conectando pessoas a peças autorais com informação clara por peça e quebrando a padronização da moda. Mais confiança na compra — menos dúvidas e devoluções, mais valor para quem cria e para quem veste.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Nossos Pilares Section */}
-      <section className="section pillars-section" aria-labelledby="pillars-title">
+      <section id="pillars" className="section pillars-section" aria-labelledby="pillars-title">
         <div className="container">
           <div className="pillars-content">
             <h4 className="pillars-subheader">NOSSOS PILARES</h4>
@@ -593,7 +533,75 @@ function App() {
         </div>
       </section>
 
-      {/* Call to Action Section - Temporariamente removida */}
+      {/* Call to Action Section */}
+      <section id="cta" className="section cta-section">
+        <div className="container">
+          <div className="cta-content">
+            <div className="cta-badge">FAÇA PARTE DA COMUNIDADE MODIFY</div>
+            
+            <h2 className="cta-title">Pronto Para Uma Nova Experiência?</h2>
+            
+            <p className="cta-description">
+              Baixe o app Modify e descubra moda que combina com você.
+            </p>
+            
+            <div className="cta-qr-container">
+              <div className="qr-code-wrapper">
+                <svg viewBox="0 0 120 120" className="qr-code" aria-hidden="true">
+                  {/* QR Code simplificado */}
+                  <rect x="0" y="0" width="120" height="120" fill="white" rx="8"/>
+                  
+                  {/* Top-left corner */}
+                  <rect x="10" y="10" width="30" height="30" fill="#2c3e50"/>
+                  <rect x="14" y="14" width="22" height="22" fill="white"/>
+                  <rect x="18" y="18" width="14" height="14" fill="#2c3e50"/>
+                  
+                  {/* Top-right corner */}
+                  <rect x="80" y="10" width="30" height="30" fill="#2c3e50"/>
+                  <rect x="84" y="14" width="22" height="22" fill="white"/>
+                  <rect x="88" y="18" width="14" height="14" fill="#2c3e50"/>
+                  
+                  {/* Bottom-left corner */}
+                  <rect x="10" y="80" width="30" height="30" fill="#2c3e50"/>
+                  <rect x="14" y="84" width="22" height="22" fill="white"/>
+                  <rect x="18" y="88" width="14" height="14" fill="#2c3e50"/>
+                  
+                  {/* Data pattern */}
+                  <rect x="50" y="10" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="58" y="10" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="66" y="10" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="50" y="18" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="58" y="18" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="66" y="18" width="4" height="4" fill="#2c3e50"/>
+                  
+                  <rect x="10" y="50" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="10" y="58" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="10" y="66" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="18" y="50" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="26" y="58" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="34" y="66" width="4" height="4" fill="#2c3e50"/>
+                  
+                  <rect x="50" y="50" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="58" y="54" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="62" y="50" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="54" y="58" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="66" y="62" width="4" height="4" fill="#2c3e50"/>
+                  
+                  <rect x="50" y="80" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="58" y="88" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="66" y="96" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="80" y="50" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="88" y="58" width="4" height="4" fill="#2c3e50"/>
+                  <rect x="96" y="66" width="4" height="4" fill="#2c3e50"/>
+                  </svg>
+                <p className="qr-text">Escaneie para baixar</p>
+              </div>
+            </div>
+            
+            <p className="cta-availability">Em breve disponível na App Store e Google Play</p>
+          </div>
+        </div>
+      </section>
 
       {/* Footer */}
       <footer className="footer" role="contentinfo">
@@ -607,8 +615,11 @@ function App() {
                 <a href="https://www.instagram.com/modifybr/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Siga-nos no Instagram">
                   Instagram
                 </a>
-                <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Siga-nos no TikTok">
+                <a href="https://www.tiktok.com/@modifybr" target="_blank" rel="noopener noreferrer" aria-label="Siga-nos no TikTok">
                   TikTok
+                </a>
+                <a href="https://www.youtube.com/@modifybr" target="_blank" rel="noopener noreferrer" aria-label="Siga-nos no YouTube">
+                  YouTube
                 </a>
               </div>
             </div>
@@ -641,9 +652,10 @@ function App() {
             <div className="footer-bottom-content">
               <div className="footer-copyright">
                 <p>© 2025 Modify. Todos os direitos reservados.</p>
+                <p>CNPJ: 62.671.289/0001-28</p>
                 <p>Feito com ♥ para quem valoriza moda autoral</p>
               </div>
-            </div>
+      </div>
           </div>
         </div>
       </footer>
