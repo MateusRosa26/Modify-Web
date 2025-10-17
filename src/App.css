@@ -8,7 +8,7 @@
 body {
   font-family: 'SF Pro Display', 'Helvetica Neue', 'Arial', sans-serif;
   line-height: 1.6;
-  color: #1d1d1f;
+  color: #343434;
   background: #ffffff;
   margin: 0;
   padding: 0;
@@ -66,7 +66,7 @@ body {
 
 .nav-links a {
   text-decoration: none;
-  color: #1d1d1f;
+  color: #343434;
   font-weight: 400;
   font-size: 17px;
   letter-spacing: 0px;
@@ -233,7 +233,7 @@ body {
   font-weight: 600;
   line-height: 1.1;
   margin: 0 0 30px 0;
-  color: #1d1d1f;
+  color: #343434;
   letter-spacing: -2px;
   animation: fadeInUp 1s ease-out;
 }
@@ -572,7 +572,7 @@ body {
 }
 
 .purpose-card:hover .card-title {
-  color: #1d1d1f;
+  color: #343434;
 }
 
 .purpose-card .card-description {
@@ -615,7 +615,7 @@ body {
   font-size: 48px;
   font-weight: 600;
   margin-bottom: 30px;
-  color: #1d1d1f;
+  color: #343434;
   letter-spacing: -1px;
   animation: fadeInLeft 1s ease-out;
 }
@@ -1282,7 +1282,7 @@ body {
   font-size: 48px;
   font-weight: 600;
   margin: 0 0 30px 0;
-  color: #1d1d1f;
+  color: #343434;
   letter-spacing: -1px;
   line-height: 1.2;
   animation: fadeInUp 1s ease-out 0.2s both;
@@ -1414,11 +1414,20 @@ body {
 }
 
 .complaint-card:hover .card-title {
-  color: #1d1d1f;
+  color: #343434;
 }
 
 .complaint-card:hover .card-description {
   color: #555555;
+}
+
+/* Thread and Needle Icon Positioning */
+.thread-needle-icon {
+  transform: translateX(3px);
+}
+
+.complaint-card:hover .thread-needle-icon {
+  transform: translateX(3px) !important;
 }
 
 /* Animação sutil para os cards */
@@ -1886,7 +1895,7 @@ body {
   font-size: 48px;
   font-weight: 600;
   margin: 0 0 30px 0;
-  color: #1d1d1f;
+  color: #343434;
   letter-spacing: -1px;
   line-height: 1.2;
   animation: fadeInUp 1s ease-out 0.2s both;
@@ -1990,7 +1999,7 @@ body {
 }
 
 .differential-card:hover .card-title {
-  color: #1d1d1f;
+  color: #343434;
 }
 
 .differential-card .card-description {
