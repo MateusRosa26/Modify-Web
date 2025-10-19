@@ -128,6 +128,12 @@ export async function compressImage(
   const startTime = Date.now();
   
   const config = COMPRESSION_CONFIG[type];
+  
+  // Validar se o tipo existe na configuração
+  if (!config) {
+    throw new Error(`Tipo de imagem não suportado: ${type}. Tipos disponíveis: ${Object.keys(COMPRESSION_CONFIG).join(', ')}`);
+  }
+  
   const finalMaxSize = options?.maxWidth || options?.maxHeight || config.maxWidthOrHeight;
   const finalQuality = options?.quality || config.quality;
   

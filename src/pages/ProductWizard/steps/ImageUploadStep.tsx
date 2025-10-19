@@ -1,6 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { useImageUpload } from '../../../hooks/use-image-upload';
-import { useAuthSupabase } from '../../../hooks/use-auth-supabase';
+import React, { useState, useEffect, useRef } from 'react';
 
 interface StepProps {
   data: any;
@@ -12,7 +10,7 @@ interface StepProps {
 }
 
 interface UploadedImage {
-  id: string;
+  id: string; // ID temporário local
   file: File;
   preview: string;
   isMain: boolean;
@@ -28,20 +26,9 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   errors,
   isLoading
 }) => {
-  const { user } = useAuthSupabase();
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
   const [dragActive, setDragActive] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-
-  // Configurar hook de upload
-  const imageUpload = useImageUpload({
-    userType: 'seller',
-    area: 'products',
-    entityId: data.productId || 'temp', // Será atualizado quando produto for criado
-    maxImages: calculateMaxImages(),
-    compressionLevel: 'high',
-    securityLevel: 'high',
-  });
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Calcular máximo de imagens baseado nas cores selecionadas
   function calculateMaxImages(): number {
@@ -59,7 +46,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   const canProceed = uploadedImages.length >= calculateMinImages() && 
                     uploadedImages.length <= calculateMaxImages();
 
-  // Upload de imagem
+  // Preparar imagem localmente (sem upload para o banco)
   const handleImageUpload = async (files: FileList) => {
     const fileArray = Array.from(files);
     
@@ -70,39 +57,50 @@ export const ImageUploadStep: React.FC<StepProps> = ({
       }
 
       try {
-        setUploadProgress(0);
-        
-        // Upload da imagem
-        const result = await imageUpload.uploadImage(file);
-        
-        if (result.success && result.image) {
-          const newImage: UploadedImage = {
-            id: result.image.id,
-            file: file,
-            preview: result.image.webpUrl,
-            isMain: uploadedImages.length === 0, // Primeira imagem é principal
-          };
-
-          setUploadedImages(prev => [...prev, newImage]);
-          
-          // Atualizar dados do wizard
-          onUpdate({
-            productImages: [...uploadedImages, newImage]
-          });
-        } else {
-          alert(`Erro no upload: ${result.errors.join(', ')}`);
+        // Validar tipo de arquivo
+        if (!file.type.startsWith('image/')) {
+          alert('Por favor, selecione apenas arquivos de imagem');
+          continue;
         }
+
+        // Validar tamanho (máximo 10MB)
+        if (file.size > 10 * 1024 * 1024) {
+          alert('Arquivo muito grande. Máximo permitido: 10MB');
+          continue;
+        }
+
+        // Criar preview local
+        const preview = URL.createObjectURL(file);
+        
+        const newImage: UploadedImage = {
+          id: `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`, // ID temporário
+          file: file,
+          preview: preview,
+          isMain: uploadedImages.length === 0, // Primeira imagem é principal
+        };
+
+        setUploadedImages(prev => [...prev, newImage]);
+        
+        // Atualizar dados do wizard
+        onUpdate({
+          productImages: [...uploadedImages, newImage]
+        });
       } catch (error) {
-        console.error('Erro no upload:', error);
-        alert('Erro no upload da imagem');
+        console.error('Erro ao processar imagem:', error);
+        alert('Erro ao processar a imagem');
       }
     }
   };
 
-  // Remover imagem
-  const handleRemoveImage = async (imageId: string) => {
+  // Remover imagem (apenas localmente)
+  const handleRemoveImage = (imageId: string) => {
     try {
-      await imageUpload.deleteImage(imageId);
+      // Encontrar a imagem para limpar o URL do objeto
+      const imageToRemove = uploadedImages.find(img => img.id === imageId);
+      if (imageToRemove) {
+        URL.revokeObjectURL(imageToRemove.preview);
+      }
+      
       setUploadedImages(prev => prev.filter(img => img.id !== imageId));
       
       // Atualizar dados do wizard
@@ -154,6 +152,13 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     }
   };
 
+  // Handler para clique na área de upload
+  const handleUploadAreaClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
   // Próximo passo
   const handleNext = () => {
     if (canProceed) {
@@ -185,6 +190,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
       {/* Área de Upload */}
       <div 
         className={`upload-area ${dragActive ? 'drag-active' : ''}`}
+        onClick={handleUploadAreaClick}
         onDragEnter={handleDrag}
         onDragLeave={handleDrag}
         onDragOver={handleDrag}
@@ -195,27 +201,17 @@ export const ImageUploadStep: React.FC<StepProps> = ({
           <h4>Arraste e solte suas imagens aqui</h4>
           <p>ou clique para selecionar arquivos</p>
           <input
+            ref={fileInputRef}
             type="file"
             multiple
             accept="image/*"
             onChange={handleFileInput}
             className="file-input"
+            style={{ display: 'none' }}
           />
         </div>
       </div>
 
-      {/* Progress Bar */}
-      {uploadProgress > 0 && uploadProgress < 100 && (
-        <div className="upload-progress">
-          <div className="progress-bar">
-            <div 
-              className="progress-fill" 
-              style={{ width: `${uploadProgress}%` }}
-            />
-          </div>
-          <span>Uploading... {uploadProgress}%</span>
-        </div>
-      )}
 
       {/* Galeria de Imagens */}
       {uploadedImages.length > 0 && (

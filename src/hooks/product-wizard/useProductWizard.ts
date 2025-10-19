@@ -204,6 +204,10 @@ export function useProductWizard() {
       case 7: // Exclusividade
         return state.data.exclusivityType !== null && state.data.exclusivityType !== undefined;
           case 8: // Estoque
+            // Para "Peça Única", sempre válido. Para outros, verificar se há estoque configurado
+            if (state.data.exclusivityType === 'unique_piece') {
+              return true; // Peça única sempre tem estoque (1 por combinação)
+            }
             return state.data.totalStock !== null && state.data.totalStock !== undefined && state.data.totalStock > 0;
           case 9: // Upload de Imagens
             return state.data.productImages !== null && state.data.productImages !== undefined && state.data.productImages.length >= 3;

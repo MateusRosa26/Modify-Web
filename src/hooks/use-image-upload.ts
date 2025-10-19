@@ -324,15 +324,15 @@ export function useImageUpload(config: UseImageUploadConfig) {
   // Função para determinar tipo de imagem baseado na área
   function getImageTypeFromArea(area: ImageArea): string {
     const typeMap: Record<ImageArea, string> = {
-      profile: 'avatar',
-      products: 'main',
-      reviews: 'image',
-      banners: 'banner',
-      branding: 'logo',
-      cards: 'card',
+      profile: 'seller_avatar',
+      products: 'product_main',
+      reviews: 'review_image',
+      banners: 'admin_banner',
+      branding: 'admin_logo',
+      cards: 'admin_card',
     };
     
-    return typeMap[area] || 'main';
+    return typeMap[area] || 'product_main';
   }
 
   // Função para deletar imagem

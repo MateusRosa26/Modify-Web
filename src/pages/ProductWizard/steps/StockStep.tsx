@@ -34,30 +34,64 @@ export const StockStep: React.FC<StepProps> = ({
 
   // Inicializar entradas de estoque baseadas nos tamanhos e cores selecionados
   useEffect(() => {
-    if (data.selectedSizes && data.selectedColors && data.colorMatrix && colorsData?.availableColors) {
+    console.log('🔍 StockStep - Debug data:', {
+      selectedSizes: data.selectedSizes,
+      selectedColors: data.selectedColors,
+      colorMatrix: data.colorMatrix,
+      hasColorsData: !!colorsData?.availableColors,
+      exclusivityType: data.exclusivityType
+    });
+
+    if (data.selectedSizes && data.selectedSizes.length > 0 && data.selectedColors && data.selectedColors.length > 0 && colorsData?.availableColors) {
       const entries: StockEntry[] = [];
       
       // Verificar se é "Peça Única" - quantidade fixa em 1
       const isUniquePiece = data.exclusivityType === 'unique_piece';
       
-      data.selectedSizes.forEach((sizeName: string) => {
-        const colorsForSize = data.colorMatrix[sizeName] || [];
-        colorsForSize.forEach((colorId: string) => {
-          // Buscar informações reais da cor
-          const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
-          const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
-          const colorHex = colorInfo?.hexCode || '#000000';
-          
-          entries.push({
-            sizeName,
-            colorId,
-            colorName,
-            colorHex,
-            quantity: isUniquePiece ? 1 : 0 // Peça Única = 1, outros = 0
+      // Se existe colorMatrix, usar ela. Senão, criar combinações de todas as cores para todos os tamanhos
+      if (data.colorMatrix && Object.keys(data.colorMatrix).length > 0) {
+        console.log('🔍 StockStep - Usando colorMatrix existente');
+        // Usar colorMatrix existente
+        data.selectedSizes.forEach((sizeName: string) => {
+          const colorsForSize = data.colorMatrix[sizeName] || [];
+          console.log(`🔍 StockStep - Tamanho ${sizeName}: cores`, colorsForSize);
+          colorsForSize.forEach((colorId: string) => {
+            // Buscar informações reais da cor
+            const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
+            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
+            const colorHex = colorInfo?.hexCode || '#000000';
+            
+            entries.push({
+              sizeName,
+              colorId,
+              colorName,
+              colorHex,
+              quantity: isUniquePiece ? 1 : 0 // Peça Única = 1, outros = 0
+            });
           });
         });
-      });
+      } else {
+        console.log('🔍 StockStep - Usando fallback: todas as cores para todos os tamanhos');
+        // Fallback: criar combinações de todas as cores para todos os tamanhos
+        data.selectedSizes.forEach((sizeName: string) => {
+          data.selectedColors.forEach((colorId: string) => {
+            // Buscar informações reais da cor
+            const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
+            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
+            const colorHex = colorInfo?.hexCode || '#000000';
+            
+            entries.push({
+              sizeName,
+              colorId,
+              colorName,
+              colorHex,
+              quantity: isUniquePiece ? 1 : 0 // Peça Única = 1, outros = 0
+            });
+          });
+        });
+      }
       
+      console.log('🔍 StockStep - Entradas criadas:', entries);
       setStockEntries(entries);
       
       // Se for "Peça Única", atualizar dados automaticamente
@@ -68,6 +102,8 @@ export const StockStep: React.FC<StepProps> = ({
           totalStock: total
         });
       }
+    } else {
+      console.log('🔍 StockStep - Condições não atendidas para criar entradas');
     }
   }, [data.selectedSizes, data.selectedColors, data.colorMatrix, colorsData?.availableColors, data.exclusivityType, onUpdate]);
 
