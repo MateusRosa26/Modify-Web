@@ -1,105 +1,94 @@
-// apps/mobile/utils/image-compression.ts
-// Sistema de compressão WebP ultra-otimizado
+// src/utils/image-compression.ts
+// Sistema de compressão WebP ultra-otimizado para Web
 
-import * as ImageManipulator from 'expo-image-manipulator';
+import imageCompression from 'browser-image-compression';
 
 // Configurações de compressão por tipo de imagem
 export const COMPRESSION_CONFIG = {
   // Vendedor - Avatar
   seller_avatar: {
-    width: 400,
-    height: 400,
-    quality: 90,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.9,
+    maxWidthOrHeight: 400,
+    quality: 0.9,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
   
   // Vendedor - Cover
   seller_cover: {
-    width: 1920,
-    height: 1080,
-    quality: 85,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.85,
+    maxWidthOrHeight: 1920,
+    quality: 0.85,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
   
   // Produto - Principal
   product_main: {
-    width: 1920,
-    height: 1080,
-    quality: 85,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.85,
+    maxWidthOrHeight: 1920,
+    quality: 0.85,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
   
   // Produto - Galeria
   product_gallery: {
-    width: 1200,
-    height: 800,
-    quality: 80,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.8,
+    maxWidthOrHeight: 1200,
+    quality: 0.8,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
   
   // Avaliação
   review_image: {
-    width: 800,
-    height: 600,
-    quality: 80,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.8,
+    maxWidthOrHeight: 800,
+    quality: 0.8,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
   
   // Admin - Banner
   admin_banner: {
-    width: 1920,
-    height: 600,
-    quality: 90,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.9,
+    maxWidthOrHeight: 1920,
+    quality: 0.9,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
   
   // Admin - Logo
   admin_logo: {
-    width: 200,
-    height: 200,
-    quality: 95,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.95,
+    maxWidthOrHeight: 200,
+    quality: 0.95,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
   
   // Admin - Card
   admin_card: {
-    width: 300,
-    height: 200,
-    quality: 85,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.85,
+    maxWidthOrHeight: 300,
+    quality: 0.85,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
 } as const;
 
 // Configurações de thumbnails
 export const THUMBNAIL_CONFIG = {
   small: {
-    width: 150,
-    height: 150,
-    quality: 75,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.75,
+    maxWidthOrHeight: 150,
+    quality: 0.75,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
   medium: {
-    width: 600,
-    height: 400,
-    quality: 80,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.8,
+    maxWidthOrHeight: 600,
+    quality: 0.8,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
   micro: {
-    width: 50,
-    height: 50,
-    quality: 70,
-    format: ImageManipulator.SaveFormat.WEBP,
-    compress: 0.7,
+    maxWidthOrHeight: 50,
+    quality: 0.7,
+    fileType: 'image/webp',
+    useWebWorker: true,
   },
 } as const;
 
@@ -128,7 +117,7 @@ export interface ThumbnailResult {
 
 // Função principal de compressão
 export async function compressImage(
-  imageUri: string,
+  imageFile: File,
   type: ImageType,
   options?: {
     maxWidth?: number;
@@ -139,40 +128,38 @@ export async function compressImage(
   const startTime = Date.now();
   
   const config = COMPRESSION_CONFIG[type];
-  const finalWidth = options?.maxWidth || config.width;
-  const finalHeight = options?.maxHeight || config.height;
+  const finalMaxSize = options?.maxWidth || options?.maxHeight || config.maxWidthOrHeight;
   const finalQuality = options?.quality || config.quality;
   
   try {
-    const result = await ImageManipulator.manipulateAsync(
-      imageUri,
-      [
-        {
-          resize: {
-            width: finalWidth,
-            height: finalHeight,
-          },
-        },
-      ],
-      {
-        compress: config.compress,
-        format: config.format,
-        base64: false,
-      }
-    );
+    // Configuração para compressão
+    const compressionOptions = {
+      maxWidthOrHeight: finalMaxSize,
+      quality: finalQuality,
+      fileType: config.fileType,
+      useWebWorker: config.useWebWorker,
+    };
+    
+    const compressedFile = await imageCompression(imageFile, compressionOptions);
+    
+    // Criar URL para o arquivo comprimido
+    const uri = URL.createObjectURL(compressedFile);
+    
+    // Obter dimensões da imagem
+    const dimensions = await getImageDimensions(compressedFile);
     
     const processingTime = Date.now() - startTime;
     
-    // Calcular ratio de compressão (aproximado)
-    const compressionRatio = result.width && result.height 
-      ? (result.width * result.height) / (finalWidth * finalHeight)
-      : 1;
+    // Calcular ratio de compressão
+    const originalSize = imageFile.size;
+    const compressedSize = compressedFile.size;
+    const compressionRatio = originalSize > 0 ? compressedSize / originalSize : 1;
     
     return {
-      uri: result.uri,
-      width: result.width,
-      height: result.height,
-      size: 0, // Será calculado depois
+      uri,
+      width: dimensions.width,
+      height: dimensions.height,
+      size: compressedSize,
       format: 'webp',
       quality: finalQuality,
       compressionRatio,
@@ -186,7 +173,7 @@ export async function compressImage(
 
 // Função para gerar thumbnails
 export async function generateThumbnails(
-  imageUri: string,
+  imageFile: File,
   sizes: ThumbnailSize[] = ['small', 'medium', 'micro']
 ): Promise<ThumbnailResult> {
   const thumbnails: ThumbnailResult = {};
@@ -194,33 +181,27 @@ export async function generateThumbnails(
   try {
     const promises = sizes.map(async (size) => {
       const config = THUMBNAIL_CONFIG[size];
-      const result = await ImageManipulator.manipulateAsync(
-        imageUri,
-        [
-          {
-            resize: {
-              width: config.width,
-              height: config.height,
-            },
-          },
-        ],
-        {
-          compress: config.compress,
-          format: config.format,
-          base64: false,
-        }
-      );
+      
+      const compressedFile = await imageCompression(imageFile, {
+        maxWidthOrHeight: config.maxWidthOrHeight,
+        quality: config.quality,
+        fileType: config.fileType,
+        useWebWorker: config.useWebWorker,
+      });
+      
+      const uri = URL.createObjectURL(compressedFile);
+      const dimensions = await getImageDimensions(compressedFile);
       
       return {
         size,
         result: {
-          uri: result.uri,
-          width: result.width,
-          height: result.height,
-          size: 0,
+          uri,
+          width: dimensions.width,
+          height: dimensions.height,
+          size: compressedFile.size,
           format: 'webp',
           quality: config.quality,
-          compressionRatio: 1,
+          compressionRatio: imageFile.size > 0 ? compressedFile.size / imageFile.size : 1,
           processingTime: 0,
         },
       };
@@ -239,69 +220,73 @@ export async function generateThumbnails(
   }
 }
 
-// Função para validar tipo de arquivo (adaptada para React Native)
-export function validateImageFile(file: any): boolean {
+// Função para obter dimensões da imagem
+async function getImageDimensions(file: File): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// Função para validar tipo de arquivo (adaptada para Web)
+export function validateImageFile(file: File): boolean {
   const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
   return file && file.type && allowedTypes.includes(file.type);
 }
 
 // Função para calcular tamanho do arquivo
-export async function getFileSize(uri: string): Promise<number> {
-  try {
-    const response = await fetch(uri);
-    const blob = await response.blob();
-    return blob.size;
-  } catch (error) {
-    console.error('Erro ao calcular tamanho do arquivo:', error);
-    return 0;
-  }
+export function getFileSize(file: File): number {
+  return file.size;
 }
 
-// Função para gerar hash de segurança (simplificada para React Native)
+// Função para gerar hash de segurança (usando Web Crypto API)
 export async function generateSecurityHash(
   userId: string,
   timestamp: number,
   fileHash: string
 ): Promise<string> {
-  // Usar uma implementação simples baseada em string para React Native
   const data = `${userId}_${timestamp}_${fileHash}`;
   
-  // Implementação manual de base64 para React Native
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  let result = '';
-  let i = 0;
-  
-  while (i < data.length) {
-    const a = data.charCodeAt(i++);
-    const b = i < data.length ? data.charCodeAt(i++) : 0;
-    const c = i < data.length ? data.charCodeAt(i++) : 0;
-    
-    const bitmap = (a << 16) | (b << 8) | c;
-    
-    result += chars.charAt((bitmap >> 18) & 63);
-    result += chars.charAt((bitmap >> 12) & 63);
-    result += i - 2 < data.length ? chars.charAt((bitmap >> 6) & 63) : '=';
-    result += i - 1 < data.length ? chars.charAt(bitmap & 63) : '=';
-  }
-  
-  return result.replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);
-}
-
-// Função para gerar hash do arquivo (simplificada para React Native)
-export async function generateFileHash(file: any): Promise<string> {
-  // Implementação simplificada para React Native
   try {
-    const buffer = await file.arrayBuffer();
-    const uint8Array = new Uint8Array(buffer);
-    let hash = 0;
+    const encoder = new TextEncoder();
+    const dataBuffer = encoder.encode(data);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', dataBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').substring(0, 32);
+  } catch (error) {
+    // Fallback para navegadores sem Web Crypto API
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    let result = '';
+    let i = 0;
     
-    for (let i = 0; i < uint8Array.length; i++) {
-      const char = uint8Array[i];
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; // Convert to 32-bit integer
+    while (i < data.length) {
+      const a = data.charCodeAt(i++);
+      const b = i < data.length ? data.charCodeAt(i++) : 0;
+      const c = i < data.length ? data.charCodeAt(i++) : 0;
+      
+      const bitmap = (a << 16) | (b << 8) | c;
+      
+      result += chars.charAt((bitmap >> 18) & 63);
+      result += chars.charAt((bitmap >> 12) & 63);
+      result += i - 2 < data.length ? chars.charAt((bitmap >> 6) & 63) : '=';
+      result += i - 1 < data.length ? chars.charAt(bitmap & 63) : '=';
     }
     
-    return Math.abs(hash).toString(16).padStart(8, '0');
+    return result.replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);
+  }
+}
+
+// Função para gerar hash do arquivo (usando Web Crypto API)
+export async function generateFileHash(file: File): Promise<string> {
+  try {
+    const buffer = await file.arrayBuffer();
+    const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
   } catch (error) {
     // Fallback: usar timestamp e dados do arquivo
     const timestamp = Date.now();

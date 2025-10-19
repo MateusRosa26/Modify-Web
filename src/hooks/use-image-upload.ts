@@ -9,27 +9,13 @@ import {
   compressImage, 
   generateThumbnails, 
   getFileSize,
+  generateFileHash,
+  generateSecurityHash,
+  validateImageFile,
   type ImageType,
   type CompressionResult,
   type ThumbnailResult 
 } from '../utils/image-compression';
-// Funções de fallback simples para React Native
-const generateFileHash = async (file: any): Promise<string> => {
-  const timestamp = Date.now();
-  const name = file.name || 'unknown';
-  const size = file.size || 0;
-  return `${timestamp}_${name}_${size}`.replace(/[^a-zA-Z0-9]/g, '').substring(0, 16);
-};
-
-const generateSecurityHash = async (userId: string, timestamp: number, fileHash: string): Promise<string> => {
-  const data = `${userId}_${timestamp}_${fileHash}`;
-  return data.replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);
-};
-
-const validateImageFile = (file: any): boolean => {
-  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-  return file && file.type && allowedTypes.includes(file.type);
-};
 
 const checkRateLimit = async (userId: string, userType: string): Promise<{ allowed: boolean; resetTime?: number }> => {
   // Implementação simples - sempre permite
@@ -136,17 +122,14 @@ export function useImageUpload(config: UseImageUploadConfig) {
         setUploadProgress(10);
 
         // 1. Validar arquivo
-        const validation = await validateImageFile(file, config.userType, config.area);
-        if (!validation.isValid) {
+        if (!validateImageFile(file)) {
           return {
             success: false,
-            errors: validation.errors,
-            warnings: validation.warnings,
+            errors: ['Tipo de arquivo não suportado. Use JPEG, PNG, WebP ou GIF.'],
+            warnings: [],
             processingTime: Date.now() - startTime,
           };
         }
-
-        warnings.push(...validation.warnings);
         setUploadProgress(20);
 
         // 2. Verificar rate limiting
@@ -173,15 +156,14 @@ export function useImageUpload(config: UseImageUploadConfig) {
         const imageType = getImageTypeFromArea(config.area);
         
         // 5. Comprimir imagem
-        const fileUri = URL.createObjectURL(file);
-        const compressedImage = await compressImage(fileUri, imageType as ImageType);
-        const originalSize = await getFileSize(fileUri);
-        const compressedSize = await getFileSize(compressedImage.uri);
+        const compressedImage = await compressImage(file, imageType as ImageType);
+        const originalSize = getFileSize(file);
+        const compressedSize = compressedImage.size;
 
         setUploadProgress(60);
 
         // 6. Gerar thumbnails
-        const thumbnails = await generateThumbnails(compressedImage.uri, ['small', 'medium', 'micro']);
+        const thumbnails = await generateThumbnails(file, ['small', 'medium', 'micro']);
 
         setUploadProgress(70);
 
@@ -190,10 +172,13 @@ export function useImageUpload(config: UseImageUploadConfig) {
         const storagePath = generateStoragePath(config.userType, user.id, config.area, config.entityId);
         const fullPath = `${storagePath}/${fileName}`;
 
-        // 8. Upload para Supabase Storage
+        // 8. Converter URL de blob para File
+        const compressedFile = await fetch(compressedImage.uri).then(r => r.blob());
+        
+        // 9. Upload para Supabase Storage
         const { data: uploadData, error: uploadError } = await supabase.storage
           .from('images')
-          .upload(fullPath, compressedImage.uri, {
+          .upload(fullPath, compressedFile, {
             cacheControl: '3600',
             upsert: false,
           });
@@ -214,9 +199,10 @@ export function useImageUpload(config: UseImageUploadConfig) {
         for (const [size, thumbnail] of Object.entries(thumbnails)) {
           if (thumbnail) {
             const thumbPath = `${storagePath}/thumb_${size}_${fileName}`;
+            const thumbFile = await fetch(thumbnail.uri).then(r => r.blob());
             const { data: thumbUploadData, error: thumbError } = await supabase.storage
               .from('images')
-              .upload(thumbPath, thumbnail.uri, {
+              .upload(thumbPath, thumbFile, {
                 cacheControl: '3600',
                 upsert: false,
               });
