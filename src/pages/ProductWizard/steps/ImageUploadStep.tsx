@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 
 interface StepProps {
   data: any;
@@ -22,8 +22,6 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   data,
   onUpdate,
   onNext,
-  onPrevious,
-  errors,
   isLoading
 }) => {
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
@@ -159,14 +157,6 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     }
   };
 
-  // Próximo passo
-  const handleNext = () => {
-    if (canProceed) {
-      onNext();
-    } else {
-      alert(`Adicione pelo menos ${calculateMinImages()} imagens para continuar`);
-    }
-  };
 
   if (isLoading) {
     return (

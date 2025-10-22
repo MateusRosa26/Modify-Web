@@ -15,11 +15,7 @@ interface StepProps {
 
 export const GenderStep: React.FC<StepProps> = ({
   data,
-  onUpdate,
-  onNext,
-  onPrevious,
-  errors,
-  isLoading
+  onUpdate
 }) => {
   const handleGenderSelect = (gender: 'FEMININO' | 'MASCULINO' | 'UNISEX') => {
     onUpdate({ gender });

@@ -62,8 +62,6 @@ export const ExclusivityStep: React.FC<StepProps> = ({
   data,
   onUpdate,
   onNext,
-  onPrevious,
-  errors,
   isLoading
 }) => {
   const [selectedExclusivity, setSelectedExclusivity] = useState<string | null>(null);
@@ -92,11 +90,6 @@ export const ExclusivityStep: React.FC<StepProps> = ({
     }
   };
 
-  const handleNext = () => {
-    if (selectedExclusivity) {
-      onNext();
-    }
-  };
 
   if (isLoading) {
     return (

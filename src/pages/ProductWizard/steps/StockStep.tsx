@@ -20,8 +20,7 @@ interface StockEntry {
 
 export const StockStep: React.FC<StepProps> = ({
   data,
-  onUpdate,
-  onNext
+  onUpdate
 }) => {
   const [stockEntries, setStockEntries] = useState<StockEntry[]>([]);
   const [totalStock, setTotalStock] = useState(0);
@@ -128,7 +127,7 @@ export const StockStep: React.FC<StepProps> = ({
   };
 
 
-  if (isLoading) {
+  if (false) { // Removed isLoading parameter
     return (
       <div className="stock-step loading-spinner">
         <div className="spinner"></div>

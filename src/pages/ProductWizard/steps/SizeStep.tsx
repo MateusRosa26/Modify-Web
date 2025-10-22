@@ -12,11 +12,7 @@ interface StepProps {
 
 export const SizeStep: React.FC<StepProps> = ({
   data,
-  onUpdate,
-  onNext,
-  onPrevious,
-  errors,
-  isLoading
+  onUpdate
 }) => {
   const [selectedTable, setSelectedTable] = useState<string | null>(data.selectedSizeTable || null);
   const [selectedSizes, setSelectedSizes] = useState<string[]>(data.selectedSizes || []);
