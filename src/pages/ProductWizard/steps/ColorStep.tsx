@@ -4,19 +4,13 @@ import { useProductColors } from '../../../hooks/product/use-product-colors';
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
-  onNext: () => void;
   onPrevious: () => void;
-  errors: any;
-  isLoading: boolean;
 }
 
 export const ColorStep: React.FC<StepProps> = ({
   data,
   onUpdate,
-  onNext,
-  onPrevious,
-  errors,
-  isLoading
+  onPrevious
 }) => {
   const [selectedColors, setSelectedColors] = useState<string[]>(data.selectedColors || []);
   const [colorMatrix, setColorMatrix] = useState<{[sizeName: string]: string[]}>(data.colorMatrix || {});
@@ -33,9 +27,7 @@ export const ColorStep: React.FC<StepProps> = ({
     createCustomColor,
     deleteCustomColor,
     isCreatingColor,
-    isDeletingColor,
-    createColorError,
-    deleteColorError
+    isDeletingColor
   } = useProductColors(data.sellerId);
 
   // Inicializar matriz de cores quando tamanhos mudarem
@@ -141,26 +133,6 @@ export const ColorStep: React.FC<StepProps> = ({
     }
   };
 
-  const handleNext = () => {
-    // Validar se pelo menos uma cor está selecionada para cada tamanho
-    const hasValidMatrix = Object.values(colorMatrix).every(colors => colors.length > 0);
-    
-    if (selectedColors.length === 0) {
-      alert('Selecione pelo menos uma cor para continuar');
-      return;
-    }
-
-    if (!hasValidMatrix) {
-      alert('Cada tamanho deve ter pelo menos uma cor selecionada');
-      return;
-    }
-
-    onUpdate({
-      selectedColors,
-      colorMatrix
-    });
-    onNext();
-  };
 
   // Se não há cores disponíveis
   if (colorsData && !colorsData.hasColors) {
