@@ -4,13 +4,19 @@ import { useProductColors } from '../../../hooks/product/use-product-colors';
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
+  onNext: () => void;
   onPrevious: () => void;
+  errors: Record<string, string[]>;
+  isLoading: boolean;
 }
 
 export const ColorStep: React.FC<StepProps> = ({
   data,
   onUpdate,
-  onPrevious
+  onNext,
+  onPrevious,
+  errors,
+  isLoading
 }) => {
   const [selectedColors, setSelectedColors] = useState<string[]>(data.selectedColors || []);
   const [colorMatrix, setColorMatrix] = useState<{[sizeName: string]: string[]}>(data.colorMatrix || {});
@@ -27,7 +33,8 @@ export const ColorStep: React.FC<StepProps> = ({
     createCustomColor,
     deleteCustomColor,
     isCreatingColor,
-    isDeletingColor
+    isDeletingColor,
+    createColorError
   } = useProductColors(data.sellerId);
 
   // Inicializar matriz de cores quando tamanhos mudarem

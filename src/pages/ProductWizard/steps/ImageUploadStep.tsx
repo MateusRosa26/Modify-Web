@@ -3,6 +3,9 @@ import React, { useState, useRef } from 'react';
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
+  onNext: () => void;
+  onPrevious: () => void;
+  errors: Record<string, string[]>;
   isLoading: boolean;
 }
 
@@ -18,6 +21,9 @@ interface UploadedImage {
 export const ImageUploadStep: React.FC<StepProps> = ({
   data,
   onUpdate,
+  onNext,
+  onPrevious,
+  errors,
   isLoading
 }) => {
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);

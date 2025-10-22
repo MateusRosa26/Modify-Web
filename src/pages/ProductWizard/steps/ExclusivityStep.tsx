@@ -3,6 +3,9 @@ import React, { useState, useEffect } from 'react';
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
+  onNext: () => void;
+  onPrevious: () => void;
+  errors: Record<string, string[]>;
   isLoading: boolean;
 }
 
@@ -58,6 +61,9 @@ const EXCLUSIVITY_OPTIONS: ExclusivityOption[] = [
 export const ExclusivityStep: React.FC<StepProps> = ({
   data,
   onUpdate,
+  onNext,
+  onPrevious,
+  errors,
   isLoading
 }) => {
   const [selectedExclusivity, setSelectedExclusivity] = useState<string | null>(null);

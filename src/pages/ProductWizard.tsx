@@ -25,7 +25,6 @@ export const ProductWizard: React.FC = () => {
     nextStep,
     previousStep,
     resetWizard,
-    validateStep,
     isStepValid
   } = useProductWizard();
 
