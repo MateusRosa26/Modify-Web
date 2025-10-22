@@ -44,7 +44,7 @@ function App() {
   return (
     <div className="app">
       <QueryClientProvider client={queryClient}>
-      {/* Header */}
+        {/* Header */}
       <header className="header">
         <div className="container">
           <div className="nav-brand">
@@ -605,92 +605,6 @@ function App() {
                 </div>
                 <p className="qr-text">Escaneie para baixar</p>
               </div>
-                  </svg>
-                    {/* Top-left corner (grande) */}
-                    <rect x="10" y="10" width="30" height="30" fill="black"/>
-                    <rect x="12" y="12" width="26" height="26" fill="white"/>
-                    <rect x="14" y="14" width="22" height="22" fill="black"/>
-                    <rect x="16" y="16" width="18" height="18" fill="white"/>
-                    <rect x="18" y="18" width="14" height="14" fill="black"/>
-                    <rect x="20" y="20" width="10" height="10" fill="white"/>
-                    <rect x="22" y="22" width="6" height="6" fill="black"/>
-                    <rect x="24" y="24" width="2" height="2" fill="white"/>
-                    
-                    {/* Top-right corner (grande) */}
-                    <rect x="80" y="10" width="30" height="30" fill="black"/>
-                    <rect x="82" y="12" width="26" height="26" fill="white"/>
-                    <rect x="84" y="14" width="22" height="22" fill="black"/>
-                    <rect x="86" y="16" width="18" height="18" fill="white"/>
-                    <rect x="88" y="18" width="14" height="14" fill="black"/>
-                    <rect x="90" y="20" width="10" height="10" fill="white"/>
-                    <rect x="92" y="22" width="6" height="6" fill="black"/>
-                    <rect x="94" y="24" width="2" height="2" fill="white"/>
-                    
-                    {/* Bottom-left corner (grande) */}
-                    <rect x="10" y="80" width="30" height="30" fill="black"/>
-                    <rect x="12" y="82" width="26" height="26" fill="white"/>
-                    <rect x="14" y="84" width="22" height="22" fill="black"/>
-                    <rect x="16" y="86" width="18" height="18" fill="white"/>
-                    <rect x="18" y="88" width="14" height="14" fill="black"/>
-                    <rect x="20" y="90" width="10" height="10" fill="white"/>
-                    <rect x="22" y="92" width="6" height="6" fill="black"/>
-                    <rect x="24" y="94" width="2" height="2" fill="white"/>
-                    
-                    {/* Bottom-right small square */}
-                    <rect x="82" y="82" width="16" height="16" fill="black"/>
-                    <rect x="84" y="84" width="12" height="12" fill="white"/>
-                    <rect x="86" y="86" width="8" height="8" fill="black"/>
-                    <rect x="88" y="88" width="4" height="4" fill="white"/>
-                    <rect x="90" y="90" width="2" height="2" fill="black"/>
-                    
-                    {/* Padrão interno denso */}
-                    {/* Linhas de timing */}
-                    <rect x="52" y="10" width="2" height="30" fill="black"/>
-                    <rect x="58" y="10" width="2" height="30" fill="black"/>
-                    <rect x="64" y="10" width="2" height="30" fill="black"/>
-                    <rect x="70" y="10" width="2" height="30" fill="black"/>
-                    <rect x="76" y="10" width="2" height="30" fill="black"/>
-                    
-                    <rect x="10" y="52" width="30" height="2" fill="black"/>
-                    <rect x="10" y="58" width="30" height="2" fill="black"/>
-                    <rect x="10" y="64" width="30" height="2" fill="black"/>
-                    <rect x="10" y="70" width="30" height="2" fill="black"/>
-                    <rect x="10" y="76" width="30" height="2" fill="black"/>
-                    
-                    {/* Dados aleatórios */}
-                    <rect x="52" y="52" width="2" height="2" fill="black"/>
-                    <rect x="56" y="52" width="2" height="2" fill="black"/>
-                    <rect x="62" y="52" width="2" height="2" fill="black"/>
-                    <rect x="68" y="52" width="2" height="2" fill="black"/>
-                    <rect x="74" y="52" width="2" height="2" fill="black"/>
-                    
-                    <rect x="52" y="56" width="2" height="2" fill="black"/>
-                    <rect x="56" y="56" width="2" height="2" fill="white"/>
-                    <rect x="62" y="56" width="2" height="2" fill="black"/>
-                    <rect x="68" y="56" width="2" height="2" fill="white"/>
-                    <rect x="74" y="56" width="2" height="2" fill="black"/>
-                    
-                    <rect x="52" y="62" width="2" height="2" fill="black"/>
-                    <rect x="56" y="62" width="2" height="2" fill="black"/>
-                    <rect x="62" y="62" width="2" height="2" fill="white"/>
-                    <rect x="68" y="62" width="2" height="2" fill="black"/>
-                    <rect x="74" y="62" width="2" height="2" fill="white"/>
-                    
-                    <rect x="52" y="68" width="2" height="2" fill="white"/>
-                    <rect x="56" y="68" width="2" height="2" fill="black"/>
-                    <rect x="62" y="68" width="2" height="2" fill="black"/>
-                    <rect x="68" y="68" width="2" height="2" fill="white"/>
-                    <rect x="74" y="68" width="2" height="2" fill="black"/>
-                    
-                    <rect x="52" y="74" width="2" height="2" fill="black"/>
-                    <rect x="56" y="74" width="2" height="2" fill="white"/>
-                    <rect x="62" y="74" width="2" height="2" fill="white"/>
-                    <rect x="68" y="74" width="2" height="2" fill="black"/>
-                    <rect x="74" y="74" width="2" height="2" fill="black"/>
-                  </svg>
-                </div>
-                <p className="qr-text">Escaneie para baixar</p>
-              </div>
             </div>
             
             <p className="cta-availability">Disponível em breve na App Store e Google Play</p>
@@ -751,7 +665,7 @@ function App() {
         </div>
       </footer>
       </QueryClientProvider>
-      </div>
+    </div>
   )
 }
 
