@@ -77,11 +77,6 @@ export const SizeStep: React.FC<StepProps> = ({
     });
   };
 
-  const handleNext = () => {
-    if (selectedSizes.length > 0) {
-      onNext();
-    }
-  };
 
   // Se não há tabelas disponíveis, pular o passo
   if (sizeTablesData && !sizeTablesData.hasTables) {

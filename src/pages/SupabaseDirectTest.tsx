@@ -101,7 +101,7 @@ export const SupabaseDirectTest: React.FC = () => {
       
     } catch (error) {
       console.error("❌ Erro geral:", error);
-      setResults({ error: error.message });
+      setResults({ error: error instanceof Error ? error.message : 'Erro desconhecido' });
     }
     setLoading(false);
   };

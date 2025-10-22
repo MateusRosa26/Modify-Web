@@ -2,7 +2,23 @@
 // Fase 8.2.3: Utilitários de Limpeza
 // Sistema de limpeza automática de eventos antigos
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+// Web-compatible storage utilities
+const storage = {
+  getItem: (key: string): string | null => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (key: string, value: string): void => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Silently fail if localStorage is not available
+    }
+  }
+};
 import { supabase } from '../../lib/supabase';
 
 // Configurações de limpeza
@@ -110,7 +126,7 @@ export const cleanupOldPendingEvents = async (): Promise<number> => {
   try {
     const cutoffDate = getCutoffDate(CLEANUP_CONFIG.PENDING_EVENTS_RETENTION_DAYS);
     
-    const eventsJson = await AsyncStorage.getItem(CLEANUP_CONFIG.STORAGE_KEYS.PENDING_EVENTS);
+    const eventsJson = storage.getItem(CLEANUP_CONFIG.STORAGE_KEYS.PENDING_EVENTS);
     if (!eventsJson) return 0;
     
     const events = JSON.parse(eventsJson);
@@ -121,7 +137,7 @@ export const cleanupOldPendingEvents = async (): Promise<number> => {
     const removedCount = events.length - recentEvents.length;
     
     if (removedCount > 0) {
-      await AsyncStorage.setItem(
+      storage.setItem(
         CLEANUP_CONFIG.STORAGE_KEYS.PENDING_EVENTS,
         JSON.stringify(recentEvents)
       );
@@ -137,7 +153,7 @@ export const cleanupOldPendingEvents = async (): Promise<number> => {
 // Verificar se deve executar limpeza
 export const shouldRunCleanup = async (): Promise<boolean> => {
   try {
-    const lastCleanupJson = await AsyncStorage.getItem(CLEANUP_CONFIG.STORAGE_KEYS.LAST_CLEANUP);
+    const lastCleanupJson = storage.getItem(CLEANUP_CONFIG.STORAGE_KEYS.LAST_CLEANUP);
     if (!lastCleanupJson) return true;
     
     const lastCleanup = new Date(lastCleanupJson);
@@ -154,7 +170,7 @@ export const shouldRunCleanup = async (): Promise<boolean> => {
 // Marcar limpeza como executada
 export const markCleanupExecuted = async (): Promise<void> => {
   try {
-    await AsyncStorage.setItem(
+    storage.setItem(
       CLEANUP_CONFIG.STORAGE_KEYS.LAST_CLEANUP,
       new Date().toISOString()
     );

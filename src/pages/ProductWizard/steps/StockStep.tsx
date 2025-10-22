@@ -21,10 +21,7 @@ interface StockEntry {
 export const StockStep: React.FC<StepProps> = ({
   data,
   onUpdate,
-  onNext,
-  onPrevious,
-  errors,
-  isLoading
+  onNext
 }) => {
   const [stockEntries, setStockEntries] = useState<StockEntry[]>([]);
   const [totalStock, setTotalStock] = useState(0);
@@ -130,19 +127,6 @@ export const StockStep: React.FC<StepProps> = ({
     });
   };
 
-  const handleNext = () => {
-    // Para "Peça Única", sempre tem estoque (1 por combinação)
-    if (data.exclusivityType === 'unique_piece') {
-      onNext();
-      return;
-    }
-    
-    if (totalStock === 0) {
-      alert('Defina pelo menos uma quantidade de estoque para continuar');
-      return;
-    }
-    onNext();
-  };
 
   if (isLoading) {
     return (

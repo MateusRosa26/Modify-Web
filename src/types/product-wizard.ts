@@ -51,7 +51,6 @@ export interface WizardData {
   price: number;                   // products.price (NOT NULL)
   salePrice?: number;             // products.sale_price
   images: string[];               // products.images (via product_images)
-  coverImageIndex: number;        // Índice da imagem escolhida como capa
   sku?: string;                   // products.sku
   slug?: string;                  // products.slug
   cuidadosConservacao?: string;    // products.cuidados_conservacao
@@ -110,7 +109,7 @@ export interface WizardData {
   grammage: number | null;
   
   // Cover Image
-  coverImageIndex?: number;
+  coverImageIndex: number;        // Índice da imagem escolhida como capa
   
   // Passo 10: Configurações (tabela products)
   status: ProductStatus;          // products.status (NOT NULL, default 'DRAFT')

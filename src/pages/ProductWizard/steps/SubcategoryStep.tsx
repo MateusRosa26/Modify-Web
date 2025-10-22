@@ -12,11 +12,7 @@ interface StepProps {
 
 export const SubcategoryStep: React.FC<StepProps> = ({
   data,
-  onUpdate,
-  onNext,
-  onPrevious,
-  errors,
-  isLoading
+  onUpdate
 }) => {
   console.log('🔍 SubcategoryStep - data.categoryId:', data.categoryId);
   const { data: subcategories, isLoading: subcategoriesLoading, error: subcategoriesError } = useProductSubcategories(data.categoryId);
