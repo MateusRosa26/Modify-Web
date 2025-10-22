@@ -4,7 +4,8 @@
 // =====================================================
 
 import { supabase } from '../../lib/supabase';
-import { SignupData, validateSignupData } from './signup-validation';
+import type { SignupData } from './signup-validation';
+import { validateSignupData } from './signup-validation';
 
 export interface SafeSignupResult {
   success: boolean;
@@ -85,7 +86,7 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
 
     // 4. CRIAR REGISTRO NA TABELA USERS (com rollback se falhar)
     console.log('4️⃣ Criando registro na tabela users...');
-    const { error: usersError, data: usersData } = await supabase
+    const { error: usersError } = await supabase
       .from('users')
       .insert([
         {

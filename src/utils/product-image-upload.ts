@@ -84,7 +84,7 @@ export async function uploadProductImages(
       const compressedFile = await fetch(compressedImage.uri).then(r => r.blob());
       
       // 7. Upload para Supabase Storage
-      const { data: uploadData, error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('images')
         .upload(fullPath, compressedFile, {
           cacheControl: '3600',
@@ -106,7 +106,7 @@ export async function uploadProductImages(
         if (thumbnail) {
           const thumbPath = `${storagePath}/thumb_${size}_${fileName}`;
           const thumbFile = await fetch(thumbnail.uri).then(r => r.blob());
-          const { data: thumbUploadData, error: thumbError } = await supabase.storage
+          const { error: thumbError } = await supabase.storage
             .from('images')
             .upload(thumbPath, thumbFile, {
               cacheControl: '3600',

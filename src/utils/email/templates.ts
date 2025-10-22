@@ -22,7 +22,7 @@ export interface TemplateData {
  * Template de verificação de email
  */
 export function verificationTemplate(data: TemplateData): EmailTemplate {
-  const { email, token, fallbackCode } = data;
+  const { token, fallbackCode } = data;
   
   return {
     subject: 'Verifique seu email - Modify',
@@ -113,7 +113,7 @@ export function verificationTemplate(data: TemplateData): EmailTemplate {
  * Template de recuperação de senha
  */
 export function passwordResetTemplate(data: TemplateData): EmailTemplate {
-  const { email, code } = data;
+  const { code } = data;
   
   return {
     subject: 'Recuperação de Senha - Modify',
@@ -186,7 +186,7 @@ export function passwordResetTemplate(data: TemplateData): EmailTemplate {
  * Template de boas-vindas
  */
 export function welcomeTemplate(data: TemplateData): EmailTemplate {
-  const { email, name } = data;
+  const { name } = data;
   
   return {
     subject: 'Bem-vindo ao Modify!',

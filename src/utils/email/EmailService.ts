@@ -114,7 +114,10 @@ export class EmailService {
       const emailData: EmailData = {
         to: 'contato@modifybr.com', // Email de destino para receber tickets
         template: 'support_ticket',
-        data: ticketData
+        data: {
+          ...ticketData,
+          email: ticketData.userEmail // Adicionar email obrigatório
+        }
       };
 
       return await this.sendEmail(emailData);

@@ -1,8 +1,28 @@
-// apps/mobile/utils/analytics/connectivity-utils.ts
+// src/utils/analytics/connectivity-utils.ts
 // Fase 8.2.2: Utilitários de Conectividade
 // Sistema de detecção de conectividade e retry automático
 
-import NetInfo from '@react-native-community/netinfo';
+// Web-compatible connectivity detection
+const getNetworkInfo = async () => {
+  if ('connection' in navigator) {
+    const connection = (navigator as any).connection;
+    return {
+      isConnected: navigator.onLine,
+      isInternetReachable: navigator.onLine,
+      type: connection?.effectiveType || 'unknown',
+      downlink: connection?.downlink || 0,
+      rtt: connection?.rtt || 0
+    };
+  }
+  
+  return {
+    isConnected: navigator.onLine,
+    isInternetReachable: navigator.onLine,
+    type: 'unknown',
+    downlink: 0,
+    rtt: 0
+  };
+};
 
 // Interface para estado de conectividade
 export interface ConnectivityState {
@@ -35,11 +55,11 @@ export const isSlowConnection = (type: string | null): boolean => {
 // Obter estado de conectividade atual
 export const getCurrentConnectivity = async (): Promise<ConnectivityState> => {
   try {
-    const state = await NetInfo.fetch();
+    const state = await getNetworkInfo();
     
     return {
-      isConnected: state.isConnected ?? false,
-      isInternetReachable: state.isInternetReachable ?? false,
+      isConnected: state.isConnected,
+      isInternetReachable: state.isInternetReachable,
       type: state.type,
       isConnectedFast: isFastConnection(state.type),
       isConnectedSlow: isSlowConnection(state.type)

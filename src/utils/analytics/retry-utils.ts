@@ -1,8 +1,27 @@
-// apps/mobile/utils/analytics/retry-utils.ts
+// src/utils/analytics/retry-utils.ts
 // Fase 8.2.1: Utilitários de Retry Inteligente
 // Sistema de retry com backoff exponencial e jitter
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
+// Web-compatible storage using localStorage
+const storage = {
+  async getItem(key: string): Promise<string | null> {
+    try {
+      return localStorage.getItem(key);
+    } catch (error) {
+      console.error('Erro ao acessar localStorage:', error);
+      return null;
+    }
+  },
+  
+  async setItem(key: string, value: string): Promise<void> {
+    try {
+      localStorage.setItem(key, value);
+    } catch (error) {
+      console.error('Erro ao salvar no localStorage:', error);
+      throw error;
+    }
+  }
+};
 
 // Interface para eventos pendentes
 export interface PendingEvent {
@@ -40,7 +59,7 @@ export const calculateRetryDelay = (attempt: number): number => {
   return Math.floor(finalDelay);
 };
 
-// Salvar evento pendente no AsyncStorage
+// Salvar evento pendente no storage
 export const savePendingEvent = async (eventData: any): Promise<string> => {
   try {
     const eventId = generateEventId();
@@ -56,7 +75,7 @@ export const savePendingEvent = async (eventData: any): Promise<string> => {
     const existingEvents = await getPendingEvents();
     const updatedEvents = [...existingEvents, pendingEvent];
     
-    await AsyncStorage.setItem(
+    await storage.setItem(
       RETRY_CONFIG.STORAGE_KEY, 
       JSON.stringify(updatedEvents)
     );
@@ -68,10 +87,10 @@ export const savePendingEvent = async (eventData: any): Promise<string> => {
   }
 };
 
-// Buscar eventos pendentes do AsyncStorage
+// Buscar eventos pendentes do storage
 export const getPendingEvents = async (): Promise<PendingEvent[]> => {
   try {
-    const eventsJson = await AsyncStorage.getItem(RETRY_CONFIG.STORAGE_KEY);
+    const eventsJson = await storage.getItem(RETRY_CONFIG.STORAGE_KEY);
     return eventsJson ? JSON.parse(eventsJson) : [];
   } catch (error) {
     console.error('Erro ao buscar eventos pendentes:', error);
@@ -79,13 +98,13 @@ export const getPendingEvents = async (): Promise<PendingEvent[]> => {
   }
 };
 
-// Remover evento pendente do AsyncStorage
+// Remover evento pendente do storage
 export const removePendingEvent = async (eventId: string): Promise<void> => {
   try {
     const events = await getPendingEvents();
     const filteredEvents = events.filter(event => event.id !== eventId);
     
-    await AsyncStorage.setItem(
+    await storage.setItem(
       RETRY_CONFIG.STORAGE_KEY, 
       JSON.stringify(filteredEvents)
     );
@@ -110,7 +129,7 @@ export const updatePendingEventAttempts = async (eventId: string): Promise<void>
       return event;
     });
     
-    await AsyncStorage.setItem(
+    await storage.setItem(
       RETRY_CONFIG.STORAGE_KEY, 
       JSON.stringify(updatedEvents)
     );
@@ -133,7 +152,7 @@ export const cleanupOldPendingEvents = async (): Promise<number> => {
     
     const removedCount = events.length - recentEvents.length;
     
-    await AsyncStorage.setItem(
+    await storage.setItem(
       RETRY_CONFIG.STORAGE_KEY, 
       JSON.stringify(recentEvents)
     );

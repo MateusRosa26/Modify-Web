@@ -190,7 +190,6 @@ export async function generateThumbnails(
       
       const compressedFile = await imageCompression(imageFile, {
         maxWidthOrHeight: config.maxWidthOrHeight,
-        quality: config.quality,
         fileType: config.fileType,
         useWebWorker: config.useWebWorker,
       });
@@ -241,7 +240,7 @@ async function getImageDimensions(file: File): Promise<{ width: number; height: 
 // Função para validar tipo de arquivo (adaptada para Web)
 export function validateImageFile(file: File): boolean {
   const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-  return file && file.type && allowedTypes.includes(file.type);
+  return !!(file && file.type && allowedTypes.includes(file.type));
 }
 
 // Função para calcular tamanho do arquivo

@@ -11,4 +11,4 @@ export {
   welcomeTemplate 
 } from './templates';
 
-export type { EmailData, EmailTemplate, TemplateData } from './EmailService';
+export type { EmailData, EmailTemplate } from './EmailService';

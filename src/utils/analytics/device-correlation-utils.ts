@@ -1,4 +1,4 @@
-// apps/mobile/utils/analytics/device-correlation-utils.ts
+// src/utils/analytics/device-correlation-utils.ts
 // Fase 8.3.2: Utilitários de Correlação de Dispositivos
 // Sistema de correlação e merge de dados entre dispositivos
 // 
@@ -14,7 +14,25 @@
 // - Melhorar precisão das analytics
 
 import { supabase } from '../../lib/supabase';
-import { DeviceFingerprint } from '../device-fingerprint';
+
+// Web-compatible device fingerprint interface
+export interface DeviceFingerprint {
+  id: string;
+  deviceInfo: {
+    platform: string;
+    version: string;
+    timezone: string;
+    locale: string;
+    appVersion: string;
+    isEmulator: boolean;
+    hasNotch: boolean;
+    screenWidth: number;
+    screenHeight: number;
+    pixelDensity: number;
+  };
+  confidence: number;
+  createdAt: string;
+}
 
 // Configurações de correlação
 const CORRELATION_CONFIG = {
