@@ -3,7 +3,10 @@ import React from 'react';
 interface StepProps {
   data: any; // Usar WizardData do useProductWizard
   onUpdate: (updates: any) => void;
+  onNext?: () => void;
+  onPrevious?: () => void;
   errors: any;
+  isLoading?: boolean;
 }
 
 export const BasicInfoStep: React.FC<StepProps> = ({

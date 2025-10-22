@@ -89,13 +89,13 @@ export function useSellerDashboardReviews() {
         throw new Error("Erro ao buscar avaliações");
       }
 
-      const dashboardReviews: SellerDashboardReview[] = (data || []).map(review => ({
+      const dashboardReviews: SellerDashboardReview[] = (data || []).map((review: any) => ({
         id: review.id,
         product_id: review.product_id,
-        product_name: review.products.name,
-        product_image: review.products.product_images?.[0]?.image || '',
-        user_id: review.users.id,
-        user_name: `${review.users.first_name || ''} ${review.users.last_name || ''}`.trim() || 'Usuário',
+        product_name: review.products?.name || '',
+        product_image: review.products?.product_images?.[0]?.image || '',
+        user_id: review.users?.id || '',
+        user_name: `${review.users?.first_name || ''} ${review.users?.last_name || ''}`.trim() || 'Usuário',
         rating: review.rating,
         quality_rating: review.quality_rating,
         fit_rating: review.fit_rating,

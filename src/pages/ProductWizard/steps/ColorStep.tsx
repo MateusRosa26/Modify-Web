@@ -4,6 +4,10 @@ import { useProductColors } from '../../../hooks/product/use-product-colors';
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
+  onNext?: () => void;
+  onPrevious?: () => void;
+  errors?: any;
+  isLoading?: boolean;
 }
 
 export const ColorStep: React.FC<StepProps> = ({

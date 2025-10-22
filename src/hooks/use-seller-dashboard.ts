@@ -117,7 +117,7 @@ export const useSellerDashboard = () => {
         const totalSales =
           orders?.reduce((sum, order) => sum + (order.total_amount || 0), 0) ||
           0;
-        const averageTicket = totalOrders > 0 ? totalSales / totalOrders : 0;
+        // const averageTicket = totalOrders > 0 ? totalSales / totalOrders : 0;
         const activeProducts = products?.filter((p) => p.is_active).length || 0;
         const pendingOrders =
           orders?.filter((o) => o.status === "pending").length || 0;
@@ -171,7 +171,7 @@ export const useSellerDashboard = () => {
         };
       } catch (error) {
         console.log("❌ ERRO NO HOOK use-seller-dashboard:", error);
-        console.log("❌ Stack trace:", error.stack);
+        console.log("❌ Stack trace:", (error as Error).stack);
         console.log("⚠️ Usando dados mock devido a erro:", error);
         // Retornar dados mock se houver erro
         return {

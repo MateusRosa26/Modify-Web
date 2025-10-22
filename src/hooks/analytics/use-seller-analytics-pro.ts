@@ -161,7 +161,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
       
       if (__DEV__) {
         console.log("📊 Buscando analytics PRO do vendedor para período:", period);
-        console.log("📊 User ID:", user.id);
+        console.log("📊 User ID:", user?.id);
       }
       if (!user) {
         throw new Error("Usuário não autenticado");
@@ -323,7 +323,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .gte('created_at', startDate.toISOString());
 
         const cart_abandonment = cartEvents && cartEvents.length > 0 
-          ? ((cartEvents.length - saleEvents.length) / cartEvents.length) * 100 
+          ? ((cartEvents.length - (saleEvents?.length || 0)) / cartEvents.length) * 100 
           : 0;
 
         // 2. REPEAT CUSTOMERS

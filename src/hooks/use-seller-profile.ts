@@ -160,7 +160,7 @@ export const useSellerProfile = () => {
       const filePath = `seller-profiles/${fileName}`;
 
       // Upload para Supabase Storage
-      const { data: uploadData, error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabase.storage
         .from('images')
         .upload(filePath, file, {
           cacheControl: '3600',

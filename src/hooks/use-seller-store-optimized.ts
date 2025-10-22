@@ -106,7 +106,7 @@ export function useSellerStoreOptimized(sellerId: string) {
 
       return {
         seller: sellerResult.data as OptimizedSeller,
-        products: (productsResult.data || []) as OptimizedProduct[],
+        products: (productsResult.data || []) as unknown as OptimizedProduct[],
       };
     },
     enabled: !!sellerId,

@@ -4,7 +4,7 @@
 // =====================================================
 
 import { useState, useCallback } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../../lib/supabase';
 
 interface InventorySelection {
   productId: string;
@@ -54,7 +54,7 @@ export function useInventorySelection(productId: string): UseInventorySelectionR
         .eq('is_active', true)
         .limit(1);
 
-      const hasColors = inventoryData?.some(item => 
+      const hasColors = inventoryData?.some((item: any) => 
         item.standard_color_id || item.seller_custom_color_id || item.color_name
       ) || false;
 

@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '../lib/supabase';
-import { useAuthSupabase } from './use-auth-supabase';
+import { supabase } from '../../lib/supabase';
+import { useAuthSupabase } from '../use-auth-supabase';
 
 export interface UserSubscription {
   id: string;
@@ -103,7 +103,7 @@ export const useSubscriptionManagement = () => {
 
   // Cancelar assinatura
   const cancelSubscription = useMutation({
-    mutationFn: async (reason?: string) => {
+    mutationFn: async (_reason?: string) => {
       if (!user || !currentSubscription) {
         throw new Error('Usuário não autenticado ou sem assinatura ativa');
       }
@@ -129,14 +129,14 @@ export const useSubscriptionManagement = () => {
       queryClient.invalidateQueries({ queryKey: ['user-subscription-history'] });
       queryClient.invalidateQueries({ queryKey: ['profile'] });
     },
-    onError: (error) => {
+    onError: (_error) => {
       // Erro será tratado pelo componente que usa o hook
     },
   });
 
   // Fazer downgrade da assinatura
   const downgradeSubscription = useMutation({
-    mutationFn: async ({ new_plan_slug, reason }: SubscriptionChangeRequest) => {
+    mutationFn: async ({ new_plan_slug, reason: _reason }: SubscriptionChangeRequest) => {
       if (!user || !currentSubscription) {
         throw new Error('Usuário não autenticado ou sem assinatura ativa');
       }
@@ -195,14 +195,14 @@ export const useSubscriptionManagement = () => {
       queryClient.invalidateQueries({ queryKey: ['user-subscription-history'] });
       queryClient.invalidateQueries({ queryKey: ['profile'] });
     },
-    onError: (error) => {
+    onError: (_error) => {
       // Erro será tratado pelo componente que usa o hook
     },
   });
 
   // Fazer upgrade da assinatura
   const upgradeSubscription = useMutation({
-    mutationFn: async ({ new_plan_slug, reason }: SubscriptionChangeRequest) => {
+    mutationFn: async ({ new_plan_slug, reason: _reason }: SubscriptionChangeRequest) => {
       if (!user) {
         throw new Error('Usuário não autenticado');
       }
@@ -256,7 +256,7 @@ export const useSubscriptionManagement = () => {
       queryClient.invalidateQueries({ queryKey: ['user-subscription-history'] });
       queryClient.invalidateQueries({ queryKey: ['profile'] });
     },
-    onError: (error) => {
+    onError: (_error) => {
       // Erro será tratado pelo componente que usa o hook
     },
   });
@@ -286,7 +286,7 @@ export const useSubscriptionManagement = () => {
       queryClient.invalidateQueries({ queryKey: ['user-subscription-history'] });
       queryClient.invalidateQueries({ queryKey: ['profile'] });
     },
-    onError: (error) => {
+    onError: (_error) => {
       // Erro será tratado pelo componente que usa o hook
     },
   });

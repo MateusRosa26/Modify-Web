@@ -1,7 +1,5 @@
 import { useMemo } from 'react';
-import { useProfile } from './use-profile';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '../lib/supabase';
+import { useProfile } from '../use-profile';
 
 /**
  * Hook centralizado para controle de acesso às funcionalidades de analytics

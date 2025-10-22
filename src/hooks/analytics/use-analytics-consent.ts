@@ -16,7 +16,7 @@ const AsyncStorage = {
   setItem: (key: string, value: string) => localStorage.setItem(key, value),
   removeItem: (key: string) => localStorage.removeItem(key)
 };
-import { supabase } from '../lib/supabase';
+import { supabase } from '../../lib/supabase';
 // Web-compatible device fingerprint functions
 const generateAnonymousFingerprint = async () => {
   return 'anonymous_' + Math.random().toString(36).substring(2, 15);

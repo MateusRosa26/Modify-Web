@@ -3,6 +3,10 @@ import React, { useState, useRef } from 'react';
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
+  onNext?: () => void;
+  onPrevious?: () => void;
+  errors?: any;
+  isLoading?: boolean;
 }
 
 interface UploadedImage {

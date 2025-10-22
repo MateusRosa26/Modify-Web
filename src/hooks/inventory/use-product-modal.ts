@@ -3,8 +3,8 @@
 // Gerenciar estado do modal de produto com seleção interativa
 // =====================================================
 
-import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../lib/supabase';
+import { useState, useCallback } from 'react';
+import { supabase } from '../../lib/supabase';
 
 interface ProductModalState {
   productId: string;
@@ -85,17 +85,17 @@ export function useProductModal(): UseProductModalReturn {
       if (inventoryError) throw inventoryError;
 
       // Processar dados para detectar se tem tamanhos/cores
-      const hasSizes = inventoryData?.some(item => 
+      const hasSizes = inventoryData?.some((item: any) => 
         item.size_table_id || item.subcategory_size_table_id || item.size_name
       ) || false;
 
-      const hasColors = inventoryData?.some(item => 
+      const hasColors = inventoryData?.some((item: any) => 
         item.standard_color_id || item.seller_custom_color_id || item.color_name
       ) || false;
 
       // Processar tamanhos
       const sizesMap = new Map();
-      inventoryData?.forEach(item => {
+      inventoryData?.forEach((item: any) => {
         if (item.size_table_id || item.subcategory_size_table_id || item.size_name) {
           const sizeId = item.size_table_id || item.subcategory_size_table_id;
           const sizeName = item.category_size_tables?.name || 
@@ -119,7 +119,7 @@ export function useProductModal(): UseProductModalReturn {
 
       // Processar cores
       const colorsMap = new Map();
-      inventoryData?.forEach(item => {
+      inventoryData?.forEach((item: any) => {
         if (item.standard_color_id || item.seller_custom_color_id || item.color_name) {
           const colorId = item.standard_color_id || item.seller_custom_color_id;
           const colorName = item.standard_colors?.display_name || 
@@ -187,7 +187,7 @@ export function useProductModal(): UseProductModalReturn {
 
       // Processar cores para o tamanho selecionado
       const colorsMap = new Map();
-      inventoryData?.forEach(item => {
+      inventoryData?.forEach((item: any) => {
         if (item.standard_color_id || item.seller_custom_color_id || item.color_name) {
           const colorId = item.standard_color_id || item.seller_custom_color_id;
           const colorName = item.standard_colors?.display_name || 

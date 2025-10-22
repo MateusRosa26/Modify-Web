@@ -22,7 +22,7 @@ export const DatabaseTest: React.FC = () => {
       return { error: null, data, count: data?.length || 0 };
     } catch (err) {
       console.error(`❌ Erro geral na tabela ${tableName}:`, err);
-      return { error: err.message, data: null };
+      return { error: (err as Error).message, data: null };
     }
   };
 
@@ -93,7 +93,7 @@ export const DatabaseTest: React.FC = () => {
       }
     } catch (error) {
       console.error("❌ Erro ao testar dados do usuário:", error);
-      setResults({ error: error.message });
+      setResults({ error: (error as Error).message });
     }
     setLoading(false);
   };

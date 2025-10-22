@@ -189,15 +189,36 @@ export function useCategorySizeTables(
     );
   }, [categorySizeTables]);
 
-  // Memoizar filtros para evitar recálculos desnecessários
-  const filteredTables = useMemo(() => {
-    return categorySizeTables.filter(table => {
-      if (filters.categoryId && table.category_id !== filters.categoryId) return false;
-      if (filters.gender && table.gender !== filters.gender) return false;
-      if (filters.activeOnly && !table.is_active) return false;
-      return true;
-    });
-  }, [categorySizeTables, filters]);
+  return {
+    categorySizeTables,
+    isLoading,
+    error,
+    refetch,
+    filters,
+    setFilters,
+    clearFilters,
+    getTableById,
+    getTablesByCategory,
+    getTablesByGender,
+    getActiveTables,
+    getInactiveTables,
+    createTable,
+    updateTable,
+    deleteTable,
+    toggleTableStatus,
+    duplicateTable,
+    exportTable,
+    importTable,
+    validateTable,
+    getTableStats,
+    searchTables,
+    sortTables,
+    paginateTables,
+    getTableHistory,
+    restoreTable,
+    archiveTable,
+    getArchivedTables,
+  };
 
   // Effect para buscar tabelas quando filtros mudarem
   useEffect(() => {

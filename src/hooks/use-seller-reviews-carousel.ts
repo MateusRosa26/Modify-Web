@@ -34,7 +34,7 @@ export function useSellerReviewsCarousel(sellerId: string) {
       }
 
       // Mapear para formato do carrossel (dados já vêm otimizados da função)
-      const carouselReviews: CarouselReview[] = (data || []).map(review => ({
+      const carouselReviews: CarouselReview[] = (data || []).map((review: any) => ({
         id: review.id,
         author: `${review.first_name || ''} ${review.last_name || ''}`.trim() || 'Usuário',
         rating: review.rating,

@@ -10,7 +10,7 @@ interface AuthNavigationOptions {
 }
 
 export const useAuthNavigation = () => {
-  const { isAuthenticated, user, clearAuthCache, forceAuthCheck } = useAuthSupabase();
+  const { isAuthenticated, user } = useAuthSupabase();
   const navigate = useNavigate();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
@@ -109,9 +109,8 @@ export const useAuthNavigation = () => {
     navigateWithAuth('/user/addresses', { requireAuth: true });
   };
 
-  // Função para navegar sem login (limpa cache de autenticação)
+  // Função para navegar sem login
   const navigateWithoutLogin = async (route: string) => {
-    await clearAuthCache();
     navigate(route);
   };
 

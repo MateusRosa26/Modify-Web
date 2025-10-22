@@ -73,12 +73,12 @@ export const DirectSupabaseTest: React.FC = () => {
       const totalSales = orders?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
       
       // Usar produtos que funcionaram (sellerId ou user.id)
-      const finalProducts = products?.length > 0 ? products : productsByUser;
+      const finalProducts = (products?.length || 0) > 0 ? products : productsByUser;
       const activeProducts = finalProducts?.filter((p) => p.is_active).length || 0;
       const pendingOrders = orders?.filter((o) => o.status === "pending").length || 0;
       
       // Usar analytics que funcionaram (sellerId ou user.id)
-      const finalAnalytics = analytics?.length > 0 ? analytics : analyticsByUser;
+      const finalAnalytics = (analytics?.length || 0) > 0 ? analytics : analyticsByUser;
       
       // Analytics dos últimos 30 dias
       const last30Days = finalAnalytics?.filter(day => {
@@ -129,7 +129,7 @@ export const DirectSupabaseTest: React.FC = () => {
       
     } catch (error) {
       console.error("❌ Erro no teste direto:", error);
-      setResults({ error: error.message });
+      setResults({ error: (error as Error).message });
     }
     setLoading(false);
   };

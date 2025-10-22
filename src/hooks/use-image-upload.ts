@@ -12,25 +12,23 @@ import {
   generateFileHash,
   generateSecurityHash,
   validateImageFile,
-  type ImageType,
-  type CompressionResult,
-  type ThumbnailResult 
+  type ImageType
 } from '../utils/image-compression';
 
-const checkRateLimit = async (userId: string, userType: string): Promise<{ allowed: boolean; resetTime?: number }> => {
+const checkRateLimit = async (_userId: string, _userType: string): Promise<{ allowed: boolean; resetTime?: number }> => {
   // Implementação simples - sempre permite
   return { allowed: true };
 };
 
-const generateSecureFileName = (userId: string, area: string, imageType: string, timestamp: number, fileHash: string): string => {
-  return `${userId}_${area}_${imageType}_${timestamp}_${fileHash}.webp`;
+const generateSecureFileName = (_userId: string, area: string, imageType: string, timestamp: number, fileHash: string): string => {
+  return `${_userId}_${area}_${imageType}_${timestamp}_${fileHash}.webp`;
 };
 
 const generateStoragePath = (userType: string, userId: string, area: string, entityId?: string): string => {
   return `${userType}/${userId}/${area}/${entityId || 'default'}`;
 };
 
-const logImageAction = async (userId: string, action: string, details: any): Promise<void> => {
+const logImageAction = async (_userId: string, action: string, details: any): Promise<void> => {
   console.log(`Image action: ${action}`, details);
 };
 
@@ -137,7 +135,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
         if (!rateLimit.allowed) {
           return {
             success: false,
-            errors: [`Rate limit excedido. Tente novamente em ${Math.ceil((rateLimit.resetTime - Date.now()) / 1000)} segundos`],
+            errors: [`Rate limit excedido. Tente novamente em ${Math.ceil((rateLimit.resetTime! - Date.now()) / 1000)} segundos`],
             warnings,
             processingTime: Date.now() - startTime,
           };
@@ -176,7 +174,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
         const compressedFile = await fetch(compressedImage.uri).then(r => r.blob());
         
         // 9. Upload para Supabase Storage
-        const { data: uploadData, error: uploadError } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
           .from('images')
           .upload(fullPath, compressedFile, {
             cacheControl: '3600',
@@ -200,7 +198,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
           if (thumbnail) {
             const thumbPath = `${storagePath}/thumb_${size}_${fileName}`;
             const thumbFile = await fetch(thumbnail.uri).then(r => r.blob());
-            const { data: thumbUploadData, error: thumbError } = await supabase.storage
+            const { error: thumbError } = await supabase.storage
               .from('images')
               .upload(thumbPath, thumbFile, {
                 cacheControl: '3600',
@@ -254,7 +252,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
         setUploadProgress(100);
 
         // 12. Registrar auditoria
-        await logImageAction(imageData.id, 'upload', user.id, {
+        await logImageAction(imageData.id, 'upload', {
           area: config.area,
           imageType,
           originalSize,

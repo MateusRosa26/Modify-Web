@@ -12,13 +12,13 @@
 // - Interface idêntica para o desenvolvedor
 // - Conformidade legal total (LGPD/GDPR)
 
-import { useAuthSupabase } from './use-auth-supabase';
+import { useAuthSupabase } from '../use-auth-supabase';
 import { useAnalytics } from './use-analytics';
 import { useAnalyticsConsent } from './use-analytics-consent';
-import { useAnalyticsRetry } from './analytics/use-analytics-retry';
-import { useConnectivity } from './analytics/use-connectivity';
-import { useAnalyticsCleanup } from './analytics/use-analytics-cleanup';
-import { useDeviceTrackingContext } from './analytics/use-device-tracking-context';
+import { useAnalyticsRetry } from './use-analytics-retry';
+import { useConnectivity } from './use-connectivity';
+import { useAnalyticsCleanup } from './use-analytics-cleanup';
+import { useDeviceTrackingContext } from './use-device-tracking-context';
 
 // Re-exportar tipos do useAnalytics para compatibilidade
 export type {
