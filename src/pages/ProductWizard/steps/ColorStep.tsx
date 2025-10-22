@@ -12,7 +12,9 @@ interface StepProps {
 
 export const ColorStep: React.FC<StepProps> = ({
   data,
-  onUpdate
+  onUpdate,
+  onNext,
+  onPrevious
 }) => {
   const [selectedColors, setSelectedColors] = useState<string[]>(data.selectedColors || []);
   const [colorMatrix, setColorMatrix] = useState<{[sizeName: string]: string[]}>(data.colorMatrix || {});

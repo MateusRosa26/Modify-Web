@@ -185,7 +185,7 @@ export const useAnalytics = () => {
               // Não falhar, apenas logar o warning
             } else {
               // Comparar com o seller_id do evento (que é auth.users.id)
-              if (sellerProfile.id !== eventData.seller_id) {
+              if (sellerProfile.user_id !== eventData.seller_id) {
                 console.warn("⚠️ Produto não pertence ao vendedor especificado, continuando sem validação");
                 // Não falhar, apenas logar o warning
               }

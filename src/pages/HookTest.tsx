@@ -5,7 +5,7 @@ export const HookTest: React.FC = () => {
   console.log("🔍 HookTest: Iniciando teste dos hooks");
   
   // Testar useAuthSupabase
-  const { user, isLoading: authLoading } = useAuthSupabase();
+  const { user, isLoading: authLoading, error: authError } = useAuthSupabase();
   
   console.log("🔍 HookTest: useAuthSupabase resultado", {
     user,

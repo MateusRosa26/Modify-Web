@@ -371,7 +371,7 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
       const { data, error } = await buildQuery();
 
       if (error) throw error;
-      return (data as ProductBase[]) || [];
+      return data || [];
     },
     enabled: config.cache?.enabled,
   });

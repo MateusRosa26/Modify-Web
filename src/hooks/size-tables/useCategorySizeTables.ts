@@ -189,41 +189,117 @@ export function useCategorySizeTables(
     );
   }, [categorySizeTables]);
 
-  return {
-    categorySizeTables,
-    isLoading,
-    error,
-    refetch,
-    filters,
-    setFilters,
-    clearFilters,
-    getTableById,
-    getTablesByCategory,
-    getTablesByGender,
-    getActiveTables,
-    getInactiveTables,
-    createTable,
-    updateTable,
-    deleteTable,
-    toggleTableStatus,
-    duplicateTable,
-    exportTable,
-    importTable,
-    validateTable,
-    getTableStats,
-    searchTables,
-    sortTables,
-    paginateTables,
-    getTableHistory,
-    restoreTable,
-    archiveTable,
-    getArchivedTables,
-  };
+  // Funções auxiliares que estavam faltando
+  const getTableById = useCallback((id: string) => {
+    return categorySizeTables.find(table => table.id === id);
+  }, [categorySizeTables]);
 
-  // Effect para buscar tabelas quando filtros mudarem
-  useEffect(() => {
-    fetchTables();
-  }, [fetchTables]);
+  const getTablesByCategory = useCallback((categoryId: string) => {
+    return categorySizeTables.filter(table => table.category_id === categoryId);
+  }, [categorySizeTables]);
+
+  const getInactiveTables = useCallback(() => {
+    return categorySizeTables.filter(table => !table.is_active);
+  }, [categorySizeTables]);
+
+  const toggleTableStatus = useCallback(async (id: string) => {
+    const table = getTableById(id);
+    if (table) {
+      await updateTable(id, { is_active: !table.is_active });
+    }
+  }, [getTableById, updateTable]);
+
+  const duplicateTable = useCallback(async (id: string) => {
+    const table = getTableById(id);
+    if (table) {
+      await createTable({
+        categoryId: table.category_id,
+        name: `${table.name} (Cópia)`,
+        description: table.description,
+        sizes: table.sizes,
+        gender: table.gender,
+        is_default: false
+      });
+    }
+  }, [getTableById, createTable]);
+
+  const exportTable = useCallback((id: string) => {
+    const table = getTableById(id);
+    if (table) {
+      const dataStr = JSON.stringify(table, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `tabela-${table.name}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  }, [getTableById]);
+
+  const importTable = useCallback(async (file: File) => {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    await createTable(data);
+  }, [createTable]);
+
+  const validateTable = useCallback((table: CategorySizeTable) => {
+    const errors: string[] = [];
+    if (!table.name) errors.push('Nome é obrigatório');
+    if (!table.category_id) errors.push('Categoria é obrigatória');
+    if (!table.sizes || table.sizes.length === 0) errors.push('Pelo menos um tamanho é obrigatório');
+    return { isValid: errors.length === 0, errors };
+  }, []);
+
+  const getTableStats = useCallback(() => {
+    return {
+      total: categorySizeTables.length,
+      active: categorySizeTables.filter(t => t.is_active).length,
+      inactive: categorySizeTables.filter(t => !t.is_active).length,
+      byGender: {
+        MASCULINO: categorySizeTables.filter(t => t.gender === 'MASCULINO').length,
+        FEMININO: categorySizeTables.filter(t => t.gender === 'FEMININO').length,
+        UNISEX: categorySizeTables.filter(t => t.gender === 'UNISEX').length
+      }
+    };
+  }, [categorySizeTables]);
+
+  const sortTables = useCallback((field: keyof CategorySizeTable, direction: 'asc' | 'desc' = 'asc') => {
+    return [...categorySizeTables].sort((a, b) => {
+      const aVal = a[field];
+      const bVal = b[field];
+      if (typeof aVal === 'string' && typeof bVal === 'string') {
+        return direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+      }
+      if (typeof aVal === 'number' && typeof bVal === 'number') {
+        return direction === 'asc' ? aVal - bVal : bVal - aVal;
+      }
+      return 0;
+    });
+  }, [categorySizeTables]);
+
+  const paginateTables = useCallback((page: number, limit: number) => {
+    const start = (page - 1) * limit;
+    const end = start + limit;
+    return categorySizeTables.slice(start, end);
+  }, [categorySizeTables]);
+
+  const getTableHistory = useCallback((id: string) => {
+    // Implementação básica - em produção seria uma consulta ao banco
+    return [];
+  }, []);
+
+  const restoreTable = useCallback(async (id: string) => {
+    await updateTable(id, { is_active: true });
+  }, [updateTable]);
+
+  const archiveTable = useCallback(async (id: string) => {
+    await updateTable(id, { is_active: false });
+  }, [updateTable]);
+
+  const getArchivedTables = useCallback(() => {
+    return getInactiveTables();
+  }, [getInactiveTables]);
 
   return {
     categorySizeTables,
@@ -239,6 +315,21 @@ export function useCategorySizeTables(
     searchTables,
     filterByCategory,
     filterByGender,
-    filterByActive
+    filterByActive,
+    getTableById,
+    getTablesByCategory,
+    getInactiveTables,
+    toggleTableStatus,
+    duplicateTable,
+    exportTable,
+    importTable,
+    validateTable,
+    getTableStats,
+    sortTables,
+    paginateTables,
+    getTableHistory,
+    restoreTable,
+    archiveTable,
+    getArchivedTables
   };
 }

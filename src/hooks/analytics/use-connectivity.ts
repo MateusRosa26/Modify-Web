@@ -2,6 +2,9 @@
 export const useConnectivity = () => {
   return {
     isOnline: navigator.onLine,
-    isConnected: true
+    isConnected: true,
+    isInternetReachable: true,
+    type: 'wifi',
+    connectionStable: true
   };
 };
