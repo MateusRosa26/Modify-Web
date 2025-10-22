@@ -48,9 +48,9 @@ interface UseCategorySizeTablesReturn {
   getTablesByCategory: (categoryId: string) => CategorySizeTable[];
   getInactiveTables: () => CategorySizeTable[];
   toggleTableStatus: (id: string) => Promise<void>;
-  duplicateTable: (id: string) => Promise<CategorySizeTable>;
-  exportTable: (id: string) => string;
-  importTable: (file: File) => Promise<CategorySizeTable>;
+  duplicateTable: (id: string) => Promise<void>;
+  exportTable: (id: string) => void;
+  importTable: (file: File) => Promise<void>;
   validateTable: (table: CategorySizeTable) => { isValid: boolean; errors: string[] };
   getTableStats: () => { total: number; active: number; inactive: number; byGender: Record<string, number> };
   sortTables: (field: keyof CategorySizeTable, direction?: 'asc' | 'desc') => void;
