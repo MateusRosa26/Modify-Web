@@ -5,6 +5,7 @@ import { SellerDashboard } from './pages/SellerDashboard'
 import { OrdersManagement } from './pages/OrdersManagement'
 import { ProductWizard } from './pages/ProductWizard'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthProvider } from './contexts/AuthContext'
 
 const queryClient = new QueryClient()
 
@@ -17,26 +18,28 @@ function App() {
     return (
       <div className="app">
         <QueryClientProvider client={queryClient}>
-          <button 
-            onClick={() => setCurrentPage(null)}
-            style={{ 
-              position: 'fixed', 
-              top: '20px', 
-              left: '20px', 
-              zIndex: 1000,
-              padding: '10px 20px',
-              backgroundColor: '#e6a57e',
-              color: 'white',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer'
-            }}
-          >
-            ← Voltar ao Site
-          </button>
-          {currentPage === 'dashboard' && <SellerDashboard onNavigate={(page) => setCurrentPage(page)} />}
-          {currentPage === 'orders' && <OrdersManagement onNavigate={(page) => setCurrentPage(page)} />}
-          {currentPage === 'product-wizard' && <ProductWizard />}
+          <AuthProvider>
+            <button 
+              onClick={() => setCurrentPage(null)}
+              style={{ 
+                position: 'fixed', 
+                top: '20px', 
+                left: '20px', 
+                zIndex: 1000,
+                padding: '10px 20px',
+                backgroundColor: '#e6a57e',
+                color: 'white',
+                border: 'none',
+                borderRadius: '5px',
+                cursor: 'pointer'
+              }}
+            >
+              ← Voltar ao Site
+            </button>
+            {currentPage === 'dashboard' && <SellerDashboard onNavigate={(page) => setCurrentPage(page)} />}
+            {currentPage === 'orders' && <OrdersManagement onNavigate={(page) => setCurrentPage(page)} />}
+            {currentPage === 'product-wizard' && <ProductWizard />}
+          </AuthProvider>
         </QueryClientProvider>
       </div>
     );
