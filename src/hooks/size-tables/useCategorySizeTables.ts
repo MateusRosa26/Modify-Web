@@ -1,5 +1,5 @@
 // hooks/size-tables/useCategorySizeTables.ts
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useCallback } from 'react';
 import {
   getCategorySizeTables,
   createCategorySizeTable,
@@ -44,6 +44,7 @@ interface UseCategorySizeTablesReturn {
   getActiveTables: () => CategorySizeTable[];
   getDefaultTable: () => CategorySizeTable | undefined;
   searchTables: (query: string) => CategorySizeTable[];
+  getTableById: (id: string) => CategorySizeTable | undefined;
   
   // Filtros
   filterByCategory: (categoryId: string) => void;
@@ -284,7 +285,7 @@ export function useCategorySizeTables(
     return categorySizeTables.slice(start, end);
   }, [categorySizeTables]);
 
-  const getTableHistory = useCallback((id: string) => {
+  const getTableHistory = useCallback((_id: string) => {
     // Implementação básica - em produção seria uma consulta ao banco
     return [];
   }, []);

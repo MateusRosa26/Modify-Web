@@ -245,9 +245,9 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
   }), [options]);
 
   // Usar React Query em vez de useState
-  const { data: products = [], isLoading, error, refetch } = useQuery({
+  const { data: products = [], isLoading, error, refetch } = useQuery<ProductBase[]>({
     queryKey: ['products', config],
-    queryFn: async () => {
+    queryFn: async (): Promise<ProductBase[]> => {
       // Função para construir query Supabase
       const buildQuery = () => {
         let selectFields = `
