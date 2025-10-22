@@ -377,7 +377,12 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
         return [];
       }
       
-      return data as ProductBase[];
+      // Type guard to ensure we have ProductBase objects, not GenericStringError
+      const validProducts = data.filter((item): item is ProductBase => {
+        return item && typeof item === 'object' && 'id' in item && 'name' in item;
+      });
+      
+      return validProducts;
     },
     enabled: config.cache?.enabled,
   });

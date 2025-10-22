@@ -47,6 +47,7 @@ interface UseCategorySizeTablesReturn {
   getTableById: (id: string) => CategorySizeTable | undefined;
   getTablesByCategory: (categoryId: string) => CategorySizeTable[];
   getInactiveTables: () => CategorySizeTable[];
+  toggleTableStatus: (id: string) => Promise<void>;
   
   // Filtros
   filterByCategory: (categoryId: string) => void;
