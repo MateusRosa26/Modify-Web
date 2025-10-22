@@ -46,6 +46,7 @@ interface UseCategorySizeTablesReturn {
   searchTables: (query: string) => CategorySizeTable[];
   getTableById: (id: string) => CategorySizeTable | undefined;
   getTablesByCategory: (categoryId: string) => CategorySizeTable[];
+  getInactiveTables: () => CategorySizeTable[];
   
   // Filtros
   filterByCategory: (categoryId: string) => void;
