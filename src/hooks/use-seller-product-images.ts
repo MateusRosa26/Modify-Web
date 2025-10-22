@@ -45,7 +45,7 @@ export function useSellerProductImages(productId?: string) {
   // Configuração do hook universal
   const imageUpload = useImageUpload({
     userType: 'seller',
-    area: 'products',
+    area: 'product',
     entityId: productId,
     maxImages: 10, // Máximo 10 imagens por produto
     compressionLevel: 'high',
@@ -63,7 +63,7 @@ export function useSellerProductImages(productId?: string) {
         .select('*')
         .eq('user_id', user.id)
         .eq('user_type', 'seller')
-        .eq('area', 'products')
+        .eq('area', 'product')
         .eq('entity_id', productId)
         .eq('is_active', true)
         .order('display_order', { ascending: true })

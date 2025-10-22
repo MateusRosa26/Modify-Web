@@ -8,19 +8,13 @@ import { useProductCategories } from '../../../hooks/product/use-product-categor
 interface StepProps {
   data: any;
   onUpdate: (updates: any) => void;
-  onNext: () => void;
-  onPrevious: () => void;
   errors: any;
-  isLoading: boolean;
 }
 
 export const CategoryStep: React.FC<StepProps> = ({
   data,
   onUpdate,
-  onNext,
-  onPrevious,
-  errors,
-  isLoading
+  errors
 }) => {
   console.log('🔍 CategoryStep - data.gender:', data.gender);
   const { data: categories, isLoading: categoriesLoading, error: categoriesError } = useProductCategories(data.gender);

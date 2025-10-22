@@ -35,7 +35,7 @@ const logImageAction = async (userId: string, action: string, details: any): Pro
 };
 
 type UserType = 'seller' | 'user' | 'admin';
-type ImageArea = 'product' | 'profile' | 'review' | 'banner';
+type ImageArea = 'product' | 'profile' | 'review' | 'banner' | 'branding' | 'cards';
 
 // Interface para configuração do upload
 export interface UseImageUploadConfig {
@@ -240,7 +240,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
             height: compressedImage.height,
             format: compressedImage.format,
             quality: compressedImage.quality,
-            is_public: config.area === 'products', // Produtos são públicos
+            is_public: config.area === 'product', // Produtos são públicos
             is_active: true,
             display_order: 0,
           })
@@ -325,9 +325,9 @@ export function useImageUpload(config: UseImageUploadConfig) {
   function getImageTypeFromArea(area: ImageArea): string {
     const typeMap: Record<ImageArea, string> = {
       profile: 'seller_avatar',
-      products: 'product_main',
-      reviews: 'review_image',
-      banners: 'admin_banner',
+      product: 'product_main',
+      review: 'review_image',
+      banner: 'admin_banner',
       branding: 'admin_logo',
       cards: 'admin_card',
     };

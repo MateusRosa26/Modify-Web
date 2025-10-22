@@ -1,9 +1,8 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { LoginPage } from './pages/LoginPage';
-import { ProtectedRoute } from './components/ProtectedRoute';
-import { Dashboard } from './pages/Dashboard';
+import { SellerDashboard } from './pages/SellerDashboard';
 import './App.css';
 
 // Componente para rotas protegidas
@@ -21,19 +20,12 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <>{children}</>;
 };
 
-// Página de Dashboard (exemplo)
-const Dashboard: React.FC = () => {
-  const { user, signOut } = useAuth();
-  
+// Landing page component
+const LandingPage: React.FC = () => {
   return (
-    <div className="dashboard">
-      <header>
-        <h1>Dashboard</h1>
-        <button onClick={signOut}>Sair</button>
-      </header>
-      <main>
-        <p>Bem-vindo, {user?.email}!</p>
-      </main>
+    <div className="landing-page">
+      <h1>Modify Web</h1>
+      <p>Bem-vindo à plataforma de vendas</p>
     </div>
   );
 };
@@ -50,7 +42,7 @@ function App() {
               path="/dashboard" 
               element={
                 <ProtectedRoute>
-                  <Dashboard />
+                  <SellerDashboard />
                 </ProtectedRoute>
               } 
             />

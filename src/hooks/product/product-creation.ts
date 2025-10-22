@@ -23,6 +23,7 @@ interface ProductData {
   // Campos de produto (apenas os que vendedor pode definir)
   cuidadosConservacao?: string;
   tipoEstampa?: string;
+  tags?: string[];
   
   // Campos de tamanhos
   selectedSizes?: string[];

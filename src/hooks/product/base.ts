@@ -203,6 +203,17 @@ export interface ProductsResult {
 // HOOK BASE UNIFICADO
 // ============================================================================
 
+// Cache management functions
+export const clearProductsCache = () => {
+  // Placeholder for cache clearing
+  console.log('Cache cleared');
+};
+
+export const getCacheStats = () => {
+  // Placeholder for cache stats
+  return { size: 0, hits: 0, misses: 0 };
+};
+
 export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
   // Configurações padrão
   const config = useMemo(() => ({

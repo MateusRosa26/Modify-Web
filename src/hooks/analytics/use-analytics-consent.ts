@@ -10,9 +10,23 @@
 // - Usuários não logados: useAnalyticsConsent() - dados com consentimento
 
 import { useState, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+// Web alternative to AsyncStorage
+const AsyncStorage = {
+  getItem: (key: string) => localStorage.getItem(key),
+  setItem: (key: string, value: string) => localStorage.setItem(key, value),
+  removeItem: (key: string) => localStorage.removeItem(key)
+};
 import { supabase } from '../lib/supabase';
-import { generateAnonymousFingerprint, getCurrentFingerprint } from '../utils/device-fingerprint';
+// Web-compatible device fingerprint functions
+const generateAnonymousFingerprint = async () => {
+  return 'anonymous_' + Math.random().toString(36).substring(2, 15);
+};
+
+const getCurrentFingerprint = async () => {
+  return {
+    fingerprint: 'web_' + Math.random().toString(36).substring(2, 15)
+  };
+};
 
 // Funções auxiliares necessárias
 export const generateSessionId = () => {

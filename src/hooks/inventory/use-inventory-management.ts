@@ -99,16 +99,7 @@ interface RefundResult {
   availableQuantity?: number;
 }
 
-interface ValidationResult {
-  isValid: boolean;
-  errors: string[];
-}
-
-interface RestockRules {
-  canRestock: boolean;
-  maxQuantity: number | null;
-  deliveryDays: number | null;
-}
+// Removed unused interfaces
 
 interface UseInventoryManagementReturn {
   // Estado do estoque
@@ -191,13 +182,13 @@ export function useInventoryManagement(productId: string): UseInventoryManagemen
         productId: item.product_id,
         sizeId: item.size_table_id || item.subcategory_size_table_id,
         colorId: item.standard_color_id || item.seller_custom_color_id,
-        sizeName: item.category_size_tables?.name || 
-                 item.subcategory_size_tables?.name || 
+        sizeName: item.category_size_tables?.[0]?.name || 
+                 item.subcategory_size_tables?.[0]?.name || 
                  item.size_name || 'N/A',
-        colorName: item.standard_colors?.display_name || 
-                  item.seller_custom_colors?.display_name ||
-                  item.standard_colors?.name ||
-                  item.seller_custom_colors?.name ||
+        colorName: item.standard_colors?.[0]?.display_name || 
+                  item.seller_custom_colors?.[0]?.display_name ||
+                  item.standard_colors?.[0]?.name ||
+                  item.seller_custom_colors?.[0]?.name ||
                   item.color_name || 'N/A',
         quantity: item.quantity,
         reservedQuantity: item.reserved_quantity,
@@ -266,11 +257,21 @@ export function useInventoryManagement(productId: string): UseInventoryManagemen
   // Processar reembolso
   const processRefund = useCallback(async (refundData: RefundData): Promise<RefundResult> => {
     try {
-      // Adicionar estoque de volta
+      // Fetch current quantity and update
+      const { data: currentItem, error: fetchError } = await supabase
+        .from('product_inventory')
+        .select('quantity')
+        .eq('product_id', refundData.productId)
+        .or(`size_table_id.eq.${refundData.sizeId},subcategory_size_table_id.eq.${refundData.sizeId}`)
+        .or(`standard_color_id.eq.${refundData.colorId},seller_custom_color_id.eq.${refundData.colorId}`)
+        .single();
+
+      if (fetchError) throw fetchError;
+
       const { error: refundError } = await supabase
         .from('product_inventory')
         .update({ 
-          quantity: supabase.raw('quantity + ?', [refundData.quantity]),
+          quantity: (currentItem?.quantity || 0) + refundData.quantity,
           updated_at: new Date().toISOString()
         })
         .eq('product_id', refundData.productId)
@@ -310,10 +311,21 @@ export function useInventoryManagement(productId: string): UseInventoryManagemen
   // Adicionar estoque
   const addStock = useCallback(async (stockData: StockData) => {
     try {
+      // Fetch current quantity first
+      const { data: currentItem, error: fetchError } = await supabase
+        .from('product_inventory')
+        .select('quantity')
+        .eq('product_id', stockData.productId)
+        .or(`size_table_id.eq.${stockData.sizeId},subcategory_size_table_id.eq.${stockData.sizeId}`)
+        .or(`standard_color_id.eq.${stockData.colorId},seller_custom_color_id.eq.${stockData.colorId}`)
+        .single();
+
+      if (fetchError) throw fetchError;
+
       const { error: addError } = await supabase
         .from('product_inventory')
         .update({ 
-          quantity: supabase.raw('quantity + ?', [stockData.quantity]),
+          quantity: (currentItem?.quantity || 0) + stockData.quantity,
           updated_at: new Date().toISOString()
         })
         .eq('product_id', stockData.productId)
@@ -343,10 +355,21 @@ export function useInventoryManagement(productId: string): UseInventoryManagemen
   // Ajustar estoque
   const adjustStock = useCallback(async (adjustmentData: AdjustmentData) => {
     try {
+      // Fetch current quantity first
+      const { data: currentItem, error: fetchError } = await supabase
+        .from('product_inventory')
+        .select('quantity')
+        .eq('product_id', adjustmentData.productId)
+        .or(`size_table_id.eq.${adjustmentData.sizeId},subcategory_size_table_id.eq.${adjustmentData.sizeId}`)
+        .or(`standard_color_id.eq.${adjustmentData.colorId},seller_custom_color_id.eq.${adjustmentData.colorId}`)
+        .single();
+
+      if (fetchError) throw fetchError;
+
       const { error: adjustError } = await supabase
         .from('product_inventory')
         .update({ 
-          quantity: supabase.raw('quantity + ?', [adjustmentData.quantityChange]),
+          quantity: (currentItem?.quantity || 0) + adjustmentData.quantityChange,
           updated_at: new Date().toISOString()
         })
         .eq('product_id', adjustmentData.productId)
@@ -428,13 +451,13 @@ export function useInventoryManagement(productId: string): UseInventoryManagemen
       return data?.map(item => ({
         sizeId: item.size_table_id || item.subcategory_size_table_id,
         colorId: item.standard_color_id || item.seller_custom_color_id,
-        sizeName: item.category_size_tables?.name || 
-                 item.subcategory_size_tables?.name || 
+        sizeName: item.category_size_tables?.[0]?.name || 
+                 item.subcategory_size_tables?.[0]?.name || 
                  item.size_name || 'N/A',
-        colorName: item.standard_colors?.display_name || 
-                  item.seller_custom_colors?.display_name ||
-                  item.standard_colors?.name ||
-                  item.seller_custom_colors?.name ||
+        colorName: item.standard_colors?.[0]?.display_name || 
+                  item.seller_custom_colors?.[0]?.display_name ||
+                  item.standard_colors?.[0]?.name ||
+                  item.seller_custom_colors?.[0]?.name ||
                   item.color_name || 'N/A',
         availableQuantity: item.available_quantity
       })) || [];

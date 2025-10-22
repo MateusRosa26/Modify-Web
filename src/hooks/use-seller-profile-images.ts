@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthSupabase } from './use-auth-supabase';
 import { useImageUpload } from './use-image-upload';
-import { ImageType } from '../utils/image-compression';
+import type { ImageType } from '../utils/image-compression';
 
 // Interface para imagem do perfil
 export interface SellerProfileImage {

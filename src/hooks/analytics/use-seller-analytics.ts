@@ -204,7 +204,8 @@ export const useSellerAnalytics = (period: '7d' | '30d' | '60d' = '30d') => {
           conversion_rate: 0,
           avg_ticket: 0,
           customer_rating: 0,
-          pending_balance: 0
+          pending_balance: 0,
+          order_reviews: 0
         };
       }
     },

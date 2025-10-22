@@ -1,8 +1,10 @@
 // hooks/size-tables/useProductSizeCharts.ts
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   getProductSizeChart,
-  getAvailableSizeTablesForCategory,
+  getAvailableSizeTablesForCategory
+} from '../../lib/size-tables';
+import type {
   CategorySizeTable,
   SubcategorySizeTable
 } from '../../lib/size-tables';

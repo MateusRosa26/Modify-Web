@@ -4,7 +4,9 @@ import {
   getCategorySizeTables,
   createCategorySizeTable,
   updateCategorySizeTable,
-  deleteCategorySizeTable,
+  deleteCategorySizeTable
+} from '../../lib/size-tables';
+import type {
   CategorySizeTable,
   SizeData
 } from '../../lib/size-tables';

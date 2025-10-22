@@ -1,7 +1,9 @@
 // hooks/size-tables/useSizeTableTemplates.ts
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
-  getSizeTableTemplates,
+  getSizeTableTemplates
+} from '../../lib/size-tables';
+import type {
   SizeTableTemplate
 } from '../../lib/size-tables';
 

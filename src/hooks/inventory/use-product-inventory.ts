@@ -94,13 +94,13 @@ export function useProductInventory(productId: string): UseProductInventoryRetur
         productId: item.product_id,
         sizeId: item.size_table_id || item.subcategory_size_table_id,
         colorId: item.standard_color_id || item.seller_custom_color_id,
-        sizeName: item.category_size_tables?.name || 
-                 item.subcategory_size_tables?.name || 
+        sizeName: item.category_size_tables?.[0]?.name || 
+                 item.subcategory_size_tables?.[0]?.name || 
                  item.size_name || 'N/A',
-        colorName: item.standard_colors?.display_name || 
-                  item.seller_custom_colors?.display_name ||
-                  item.standard_colors?.name ||
-                  item.seller_custom_colors?.name ||
+        colorName: item.standard_colors?.[0]?.display_name || 
+                  item.seller_custom_colors?.[0]?.display_name ||
+                  item.standard_colors?.[0]?.name ||
+                  item.seller_custom_colors?.[0]?.name ||
                   item.color_name || 'N/A',
         quantity: item.quantity,
         reservedQuantity: item.reserved_quantity,
@@ -161,10 +161,21 @@ export function useProductInventory(productId: string): UseProductInventoryRetur
   // Liberar estoque
   const releaseStock = useCallback(async (sizeId: string, colorId: string, quantity: number) => {
     try {
+      // Fetch current reserved quantity first
+      const { data: currentItem, error: fetchError } = await supabase
+        .from('product_inventory')
+        .select('reserved_quantity')
+        .eq('product_id', productId)
+        .or(`size_table_id.eq.${sizeId},subcategory_size_table_id.eq.${sizeId}`)
+        .or(`standard_color_id.eq.${colorId},seller_custom_color_id.eq.${colorId}`)
+        .single();
+
+      if (fetchError) throw fetchError;
+
       const { error: releaseError } = await supabase
         .from('product_inventory')
         .update({ 
-          reserved_quantity: supabase.raw('reserved_quantity - ?', [quantity]),
+          reserved_quantity: Math.max(0, (currentItem?.reserved_quantity || 0) - quantity),
           updated_at: new Date().toISOString()
         })
         .eq('product_id', productId)

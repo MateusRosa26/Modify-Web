@@ -1,10 +1,12 @@
 // hooks/size-tables/useSubcategorySizeTables.ts
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   getSubcategorySizeTables,
   createSubcategorySizeTable,
   updateSubcategorySizeTable,
-  deleteSubcategorySizeTable,
+  deleteSubcategorySizeTable
+} from '../../lib/size-tables';
+import type {
   SubcategorySizeTable,
   SizeData
 } from '../../lib/size-tables';

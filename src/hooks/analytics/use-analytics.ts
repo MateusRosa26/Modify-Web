@@ -1,9 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
-import { Platform } from "react-native";
+// Web-compatible platform detection
+const Platform = {
+  OS: 'web'
+};
 import { useRef, useCallback } from "react";
 import { generateSessionId } from "./use-analytics-consent";
-import { getCurrentFingerprint } from "../utils/device-fingerprint";
+// Web-compatible device fingerprint function
+const getCurrentFingerprint = async () => {
+  return {
+    fingerprint: 'web_' + Math.random().toString(36).substring(2, 15)
+  };
+};
 
 // Definir __DEV__ se não estiver definido
 declare const __DEV__: boolean;

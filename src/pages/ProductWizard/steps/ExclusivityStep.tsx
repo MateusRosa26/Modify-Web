@@ -3,10 +3,6 @@ import React, { useState, useEffect } from 'react';
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
-  onNext: () => void;
-  onPrevious: () => void;
-  errors: Record<string, string[]>;
-  isLoading: boolean;
 }
 
 interface ExclusivityOption {
@@ -60,11 +56,7 @@ const EXCLUSIVITY_OPTIONS: ExclusivityOption[] = [
 
 export const ExclusivityStep: React.FC<StepProps> = ({
   data,
-  onUpdate,
-  onNext,
-  onPrevious,
-  errors,
-  isLoading
+  onUpdate
 }) => {
   const [selectedExclusivity, setSelectedExclusivity] = useState<string | null>(null);
 
@@ -93,14 +85,6 @@ export const ExclusivityStep: React.FC<StepProps> = ({
   };
 
 
-  if (isLoading) {
-    return (
-      <div className="exclusivity-step loading-spinner">
-        <div className="spinner"></div>
-        <p>Carregando opções de exclusividade...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="exclusivity-step">

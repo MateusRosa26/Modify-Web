@@ -117,16 +117,16 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       const mappedInventory: ProductInventoryItem[] = data?.map(item => ({
         id: item.id,
         productId: item.product_id,
-        productName: item.products?.name || 'Produto',
+        productName: item.products?.[0]?.name || 'Produto',
         sizeId: item.size_table_id || item.subcategory_size_table_id,
         colorId: item.standard_color_id || item.seller_custom_color_id,
-        sizeName: item.category_size_tables?.name || 
-                 item.subcategory_size_tables?.name || 
+        sizeName: item.category_size_tables?.[0]?.name || 
+                 item.subcategory_size_tables?.[0]?.name || 
                  item.size_name || 'N/A',
-        colorName: item.standard_colors?.display_name || 
-                  item.seller_custom_colors?.display_name ||
-                  item.standard_colors?.name ||
-                  item.seller_custom_colors?.name ||
+        colorName: item.standard_colors?.[0]?.display_name || 
+                  item.seller_custom_colors?.[0]?.display_name ||
+                  item.standard_colors?.[0]?.name ||
+                  item.seller_custom_colors?.[0]?.name ||
                   item.color_name || 'N/A',
         quantity: item.quantity,
         reservedQuantity: item.reserved_quantity,
@@ -147,10 +147,21 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
   // Adicionar estoque
   const addStock = useCallback(async (stockData: StockData) => {
     try {
+      // Fetch current quantity first
+      const { data: currentItem, error: fetchError } = await supabase
+        .from('product_inventory')
+        .select('quantity')
+        .eq('product_id', stockData.productId)
+        .or(`size_table_id.eq.${stockData.sizeId},subcategory_size_table_id.eq.${stockData.sizeId}`)
+        .or(`standard_color_id.eq.${stockData.colorId},seller_custom_color_id.eq.${stockData.colorId}`)
+        .single();
+
+      if (fetchError) throw fetchError;
+
       const { error: addError } = await supabase
         .from('product_inventory')
         .update({ 
-          quantity: supabase.raw('quantity + ?', [stockData.quantity]),
+          quantity: (currentItem?.quantity || 0) + stockData.quantity,
           updated_at: new Date().toISOString()
         })
         .eq('product_id', stockData.productId)
@@ -213,10 +224,21 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
   // Remover estoque
   const removeStock = useCallback(async (stockData: StockData) => {
     try {
+      // Fetch current quantity first
+      const { data: currentItem, error: fetchError } = await supabase
+        .from('product_inventory')
+        .select('quantity')
+        .eq('product_id', stockData.productId)
+        .or(`size_table_id.eq.${stockData.sizeId},subcategory_size_table_id.eq.${stockData.sizeId}`)
+        .or(`standard_color_id.eq.${stockData.colorId},seller_custom_color_id.eq.${stockData.colorId}`)
+        .single();
+
+      if (fetchError) throw fetchError;
+
       const { error: removeError } = await supabase
         .from('product_inventory')
         .update({ 
-          quantity: supabase.raw('quantity - ?', [stockData.quantity]),
+          quantity: Math.max(0, (currentItem?.quantity || 0) - stockData.quantity),
           updated_at: new Date().toISOString()
         })
         .eq('product_id', stockData.productId)
