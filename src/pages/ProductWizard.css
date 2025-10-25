@@ -1610,6 +1610,19 @@
   background: #dc2626;
 }
 
+.btn-secondary.small.active {
+  background: #10b981;
+  color: white;
+  cursor: pointer;
+  border-color: #10b981;
+}
+
+.btn-secondary.small.active:hover {
+  background: #059669;
+  border-color: #059669;
+  transform: translateY(-1px);
+}
+
 .color-info {
   margin: 2rem 0;
   padding: 1rem;
@@ -1891,5 +1904,319 @@
   color: #0c4a6e;
   font-size: 0.9rem;
   line-height: 1.4;
+}
+
+/* =====================================================
+   ESTILOS ESPECÍFICOS PARA PREVIEW STEP
+   ===================================================== */
+
+.more-images {
+  background: #f7fafc;
+  border: 2px dashed #cbd5e0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #718096;
+}
+
+.more-count {
+  font-size: 24px;
+  font-weight: 700;
+  color: #4a5568;
+  margin-bottom: 8px;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.step-actions .btn {
+  min-width: 120px;
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 8px;
+}
+
+/* =====================================================
+   PREVIEW STEP - LAYOUT CORRIGIDO
+   ===================================================== */
+
+.preview-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.preview-section {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+}
+
+.preview-section h3 {
+  margin: 0 0 16px 0;
+  color: #2d3748;
+  font-size: 16px;
+  font-weight: 600;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.preview-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+}
+
+.preview-item .label {
+  font-size: 11px;
+  color: #718096;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.preview-item .value {
+  font-size: 13px;
+  color: #2d3748;
+  font-weight: 500;
+}
+
+.preview-item.total {
+  background: #edf2f7;
+  border: 1px solid #cbd5e0;
+}
+
+/* Imagens do preview - tamanho correto */
+.images-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+}
+
+.image-preview {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  aspect-ratio: 1;
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 4px 6px;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.image-type {
+  font-weight: 600;
+  font-size: 9px;
+}
+
+.image-color {
+  font-size: 8px;
+  opacity: 0.9;
+}
+
+/* Botões de ação */
+.publish-actions {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+}
+
+.publish-actions h3 {
+  margin: 0 0 16px 0;
+  color: #2d3748;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.action-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.action-option {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: white;
+}
+
+.action-option:hover {
+  border-color: #4299e1;
+  background: #f0f9ff;
+}
+
+.action-option.selected {
+  border-color: #3182ce;
+  background: #eff6ff;
+}
+
+.action-option input[type="radio"] {
+  margin-right: 12px;
+  transform: scale(1.2);
+}
+
+.action-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.action-content .icon {
+  font-size: 20px;
+}
+
+.action-content .text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.action-content .title {
+  font-weight: 600;
+  color: #2d3748;
+  font-size: 14px;
+}
+
+.action-content .description {
+  color: #718096;
+  font-size: 12px;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.action-buttons .btn {
+  min-width: 140px;
+}
+
+/* Opções de agendamento */
+.schedule-options {
+  background: #f8fafc;
+  border-radius: 6px;
+  padding: 16px;
+  margin-top: 16px;
+  border: 1px solid #e2e8f0;
+}
+
+.schedule-options .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.schedule-options .form-group:last-child {
+  margin-bottom: 0;
+}
+
+.schedule-options label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a5568;
+}
+
+.schedule-options .form-input {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 14px;
+  background: white;
+  transition: border-color 0.2s ease;
+}
+
+.schedule-options .form-input:focus {
+  outline: none;
+  border-color: #3182ce;
+  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .preview-container {
+    max-width: 100%;
+  }
+  
+  .preview-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .images-preview {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  }
+  
+  .action-options {
+    gap: 8px;
+  }
+  
+  .action-option {
+    padding: 10px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .action-buttons .btn {
+    width: 100%;
+  }
 }
 

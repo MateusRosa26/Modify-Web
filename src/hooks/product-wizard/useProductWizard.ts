@@ -6,72 +6,7 @@ import React, { useState, useCallback } from 'react';
 import { useAuthSupabase } from '../use-auth-supabase';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
-
-// Tipos simplificados apenas para o Passo 1
-export type Gender = 'FEMININO' | 'MASCULINO' | 'UNISEX';
-
-export interface WizardData {
-  // Seller ID (obrigatório para criação do produto)
-  sellerId: string | null;
-  
-  gender: Gender | null;
-  categoryId: string | null;
-  categoryName: string | null;
-  subcategoryId: string | null;
-  subcategoryName: string | null;
-  
-  // Passo 4: Informações Básicas
-  name: string;
-  description: string;
-  price: number;
-  cuidadosConservacao?: string;
-  tipoEstampa?: string;
-  
-  // Passo 5: Tamanhos
-  selectedSizeTable?: string;
-  selectedSizes: string[];
-  
-  // Passo 6: Cores
-  selectedColors: string[];
-  colorMatrix: {[sizeName: string]: string[]};
-  
-  // Passo 7: Exclusividade
-  exclusivityType?: string;
-  exclusivityDisplayTag?: string;
-  exclusivityDescription?: string;
-  exclusivityIsHighlighted?: boolean;
-  exclusivityAllowRestock?: boolean;
-  
-  // Passo 8: Estoque
-  stockEntries?: Array<{
-    sizeName: string;
-    colorId: string;
-    colorName: string;
-    colorHex: string;
-    quantity: number;
-  }>;
-  totalStock?: number;
-  
-  // Passo 9: Upload de Imagens
-  productImages?: Array<{
-    id: string;
-    file: File;
-    preview: string;
-    isMain: boolean;
-    colorId?: string;
-    colorName?: string;
-  }>;
-  
-  // Outros campos serão adicionados conforme necessário
-}
-
-export interface WizardState {
-  currentStep: number;
-  totalSteps: number;
-  data: WizardData;
-  isValid: boolean;
-  errors: Record<string, string[]>;
-}
+import type { WizardData, WizardState } from '../../types/wizard';
 
 const INITIAL_DATA: WizardData = {
   sellerId: null,
@@ -210,7 +145,28 @@ export function useProductWizard() {
             }
             return state.data.totalStock !== null && state.data.totalStock !== undefined && state.data.totalStock > 0;
           case 9: // Upload de Imagens
-            return state.data.productImages !== null && state.data.productImages !== undefined && state.data.productImages.length >= 3;
+            if (!state.data.productImages || state.data.productImages.length < 3) {
+              return false; // Mínimo de 3 imagens
+            }
+            // Calcular máximo baseado nas cores selecionadas
+            const baseImages = 3; // Mínimo obrigatório
+            const colorsCount = state.data.selectedColors?.length || 0;
+            const maxImages = baseImages + colorsCount;
+            return state.data.productImages.length <= maxImages;
+          case 10: // Sistema de Qualidade
+            // Sistema opcional - sempre válido
+            return true;
+          case 11: // Informações de Envio
+            // Validar apenas campos obrigatórios: dimensões e peso
+            if (!state.data.shippingData) return false;
+            const { weight, packageLength, packageWidth, packageHeight } = state.data.shippingData;
+            return weight > 0 && 
+                   packageLength > 0 && 
+                   packageWidth > 0 && 
+                   packageHeight > 0;
+          case 12: // Preview e Publicação
+            // Step sempre válido - é apenas preview
+            return true;
           default:
             return true;
     }

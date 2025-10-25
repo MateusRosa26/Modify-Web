@@ -20,11 +20,39 @@ interface UploadedImage {
 
 export const ImageUploadStep: React.FC<StepProps> = ({
   data,
-  onUpdate
+  onUpdate,
+  onNext,
+  onPrevious,
+  errors,
+  isLoading
 }) => {
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Sincronizar com dados existentes do wizard
+  React.useEffect(() => {
+    if (data.productImages && data.productImages.length > 0) {
+      // Verificar se há múltiplas imagens principais (problema a ser corrigido)
+      const mainImagesCount = data.productImages.filter(img => img.isMain).length;
+      
+      if (mainImagesCount > 1) {
+        // Corrigir: apenas a primeira imagem principal deve ser principal
+        const correctedImages = data.productImages.map((img, index) => ({
+          ...img,
+          isMain: index === 0 // Apenas a primeira imagem é principal
+        }));
+        
+        setUploadedImages(correctedImages);
+        onUpdate({
+          productImages: correctedImages
+        });
+      } else {
+        // Não há problema, apenas sincronizar
+        setUploadedImages(data.productImages);
+      }
+    }
+  }, [data.productImages, onUpdate]);
 
   // Calcular máximo de imagens baseado nas cores selecionadas
   function calculateMaxImages(): number {
@@ -37,6 +65,21 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   function calculateMinImages(): number {
     return 3; // Mínimo obrigatório
   }
+
+  // Função para corrigir múltiplas imagens principais
+  const fixMultipleMainImages = (images: UploadedImage[]): UploadedImage[] => {
+    const mainImages = images.filter(img => img.isMain);
+    
+    if (mainImages.length > 1) {
+      // Se houver múltiplas principais, manter apenas a primeira
+      return images.map((img, index) => ({
+        ...img,
+        isMain: index === 0
+      }));
+    }
+    
+    return images;
+  };
 
   // Verificar se pode prosseguir
   const canProceed = uploadedImages.length >= calculateMinImages() && 
@@ -72,14 +115,22 @@ export const ImageUploadStep: React.FC<StepProps> = ({
           id: `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`, // ID temporário
           file: file,
           preview: preview,
-          isMain: uploadedImages.length === 0, // Primeira imagem é principal
+          isMain: uploadedImages.length === 0, // Apenas a primeira imagem é principal por padrão
         };
 
-        setUploadedImages(prev => [...prev, newImage]);
-        
-        // Atualizar dados do wizard
-        onUpdate({
-          productImages: [...uploadedImages, newImage]
+        setUploadedImages(prev => {
+          // Se esta é a primeira imagem, ela será principal
+          // Se não é a primeira, todas as outras devem ser secundárias
+          const updatedImages = [...prev, newImage].map((img, index) => ({
+            ...img,
+            isMain: index === 0 // Apenas a primeira imagem (índice 0) é principal
+          }));
+          
+          // Atualizar dados do wizard
+          onUpdate({
+            productImages: updatedImages
+          });
+          return updatedImages;
         });
       } catch (error) {
         console.error('Erro ao processar imagem:', error);
@@ -97,12 +148,27 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         URL.revokeObjectURL(imageToRemove.preview);
       }
       
-      setUploadedImages(prev => prev.filter(img => img.id !== imageId));
-      
-      // Atualizar dados do wizard
-      const updatedImages = uploadedImages.filter(img => img.id !== imageId);
-      onUpdate({
-        productImages: updatedImages
+      setUploadedImages(prev => {
+        const updatedImages = prev.filter(img => img.id !== imageId);
+        
+        // Se a imagem removida era principal, definir a primeira restante como principal
+        if (imageToRemove?.isMain && updatedImages.length > 0) {
+          const correctedImages = updatedImages.map((img, index) => ({
+            ...img,
+            isMain: index === 0 // Primeira imagem restante será principal
+          }));
+          
+          onUpdate({
+            productImages: correctedImages
+          });
+          return correctedImages;
+        }
+        
+        // Atualizar dados do wizard
+        onUpdate({
+          productImages: updatedImages
+        });
+        return updatedImages;
       });
     } catch (error) {
       console.error('Erro ao remover imagem:', error);
@@ -110,14 +176,37 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     }
   };
 
-  // Definir imagem principal
+  // Definir imagem principal (apenas uma pode ser principal)
   const handleSetMainImage = (imageId: string) => {
-    setUploadedImages(prev => 
-      prev.map(img => ({
+    setUploadedImages(prev => {
+      const updatedImages = prev.map(img => ({
         ...img,
-        isMain: img.id === imageId
-      }))
-    );
+        isMain: img.id === imageId // Apenas a imagem selecionada será principal
+      }));
+      
+      // Garantir que apenas uma imagem seja principal
+      const mainImages = updatedImages.filter(img => img.isMain);
+      if (mainImages.length > 1) {
+        // Se houver múltiplas principais, manter apenas a selecionada
+        const correctedImages = updatedImages.map(img => ({
+          ...img,
+          isMain: img.id === imageId
+        }));
+        
+        onUpdate({
+          productImages: correctedImages
+        });
+        
+        return correctedImages;
+      }
+      
+      // Atualizar dados do wizard
+      onUpdate({
+        productImages: updatedImages
+      });
+      
+      return updatedImages;
+    });
   };
 
   // Drag and drop handlers
@@ -209,11 +298,10 @@ export const ImageUploadStep: React.FC<StepProps> = ({
                 <div className="image-actions">
                   <button
                     type="button"
-                    className="btn-secondary small"
+                    className={`btn-secondary small ${image.isMain ? 'active' : ''}`}
                     onClick={() => handleSetMainImage(image.id)}
-                    disabled={image.isMain}
                   >
-                    {image.isMain ? 'Principal' : 'Definir como Principal'}
+                    {image.isMain ? '✓ Principal' : 'Definir como Principal'}
                   </button>
                   <button
                     type="button"
@@ -250,6 +338,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
           </p>
         </div>
       )}
+
     </div>
   );
 };

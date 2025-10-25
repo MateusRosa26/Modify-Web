@@ -35,9 +35,18 @@ export const StockStep: React.FC<StepProps> = ({
       selectedColors: data.selectedColors,
       colorMatrix: data.colorMatrix,
       hasColorsData: !!colorsData?.availableColors,
-      exclusivityType: data.exclusivityType
+      exclusivityType: data.exclusivityType,
+      existingStockEntries: data.stockEntries
     });
 
+    // Se já existem dados de estoque, usar eles
+    if (data.stockEntries && data.stockEntries.length > 0) {
+      console.log('🔍 StockStep - Usando dados existentes de estoque');
+      setStockEntries(data.stockEntries);
+      return;
+    }
+
+    // Caso contrário, inicializar com base nos tamanhos e cores
     if (data.selectedSizes && data.selectedSizes.length > 0 && data.selectedColors && data.selectedColors.length > 0 && colorsData?.availableColors) {
       const entries: StockEntry[] = [];
       
@@ -101,7 +110,7 @@ export const StockStep: React.FC<StepProps> = ({
     } else {
       console.log('🔍 StockStep - Condições não atendidas para criar entradas');
     }
-  }, [data.selectedSizes, data.selectedColors, data.colorMatrix, colorsData?.availableColors, data.exclusivityType, onUpdate]);
+  }, [data.selectedSizes, data.selectedColors, data.colorMatrix, data.stockEntries, colorsData?.availableColors, data.exclusivityType, onUpdate]);
 
   // Calcular estoque total
   useEffect(() => {
