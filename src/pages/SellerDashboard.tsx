@@ -4,7 +4,7 @@ import { formatCurrency, formatPercentage } from '../utils/formatters';
 import './SellerDashboard.css';
 
 interface SellerDashboardProps {
-  onNavigate?: (page: 'dashboard' | 'orders' | 'product-wizard') => void;
+  onNavigate?: (page: 'dashboard' | 'orders' | 'product-wizard' | 'my-products') => void;
 }
 
 export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) => {
@@ -56,6 +56,12 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
             onClick={() => onNavigate?.('product-wizard')}
           >
             + Novo Produto
+          </button>
+          <button 
+            className="btn-secondary"
+            onClick={() => onNavigate?.('my-products')}
+          >
+            📦 Meus Produtos
           </button>
           <button className="btn-secondary">Ver Analytics</button>
         </div>
@@ -159,7 +165,12 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
         <div className="content-card">
           <div className="card-header">
             <h3>Produtos</h3>
-            <button className="btn-link">Gerenciar</button>
+            <button 
+              className="btn-link"
+              onClick={() => onNavigate?.('my-products')}
+            >
+              Gerenciar
+            </button>
           </div>
           <div className="card-content">
             {products && products.length > 0 ? (

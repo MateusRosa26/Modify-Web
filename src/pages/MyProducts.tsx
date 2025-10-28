@@ -1,0 +1,570 @@
+import React, { useState } from 'react';
+import { useSellerProducts, ProductFilters } from '../hooks/product/useSellerProducts';
+import { useDiscounts } from '../hooks/discounts/useDiscounts';
+import { formatCurrency, formatPercentage } from '../utils/formatters';
+import './MyProducts.css';
+
+interface MyProductsProps {
+  onNavigate?: (page: 'dashboard' | 'orders' | 'product-wizard') => void;
+}
+
+export const MyProducts: React.FC<MyProductsProps> = ({ onNavigate }) => {
+  const [filters, setFilters] = useState<ProductFilters>({
+    status: 'ACTIVE',
+    sortBy: 'created_at',
+    sortOrder: 'desc'
+  });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [showDiscountModal, setShowDiscountModal] = useState(false);
+
+  const {
+    products,
+    stats,
+    isLoading,
+    error,
+    refetch,
+    toggleProductStatus,
+    deleteProduct,
+    isToggling,
+    isDeleting
+  } = useSellerProducts(filters);
+
+  const {
+    applyDiscount,
+    removeDiscount,
+    isApplyingDiscount,
+    isRemovingDiscount
+  } = useDiscounts();
+
+  // Aplicar busca
+  const filteredProducts = products.filter(product =>
+    product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    product.description.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleFilterChange = (newFilters: Partial<ProductFilters>) => {
+    setFilters(prev => ({ ...prev, ...newFilters }));
+  };
+
+  const handleSearch = (term: string) => {
+    setSearchTerm(term);
+  };
+
+  const handleSelectProduct = (productId: string) => {
+    setSelectedProducts(prev =>
+      prev.includes(productId)
+        ? prev.filter(id => id !== productId)
+        : [...prev, productId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedProducts.length === filteredProducts.length) {
+      setSelectedProducts([]);
+    } else {
+      setSelectedProducts(filteredProducts.map(p => p.id));
+    }
+  };
+
+  const handleToggleStatus = async (productId: string, currentStatus: string) => {
+    try {
+      const newStatus = currentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      await toggleProductStatus({ productId, status: newStatus });
+    } catch (error) {
+      console.error('Erro ao alterar status:', error);
+    }
+  };
+
+  const handleDeleteProduct = async (productId: string) => {
+    if (window.confirm('Tem certeza que deseja deletar este produto?')) {
+      try {
+        await deleteProduct(productId);
+      } catch (error) {
+        console.error('Erro ao deletar produto:', error);
+      }
+    }
+  };
+
+  const handleApplyDiscount = async (discountData: any) => {
+    try {
+      await applyDiscount({
+        ...discountData,
+        products: selectedProducts
+      });
+      setSelectedProducts([]);
+      setShowDiscountModal(false);
+    } catch (error) {
+      console.error('Erro ao aplicar desconto:', error);
+    }
+  };
+
+  const handleRemoveDiscount = async (productIds: string[]) => {
+    try {
+      await removeDiscount(productIds);
+    } catch (error) {
+      console.error('Erro ao remover desconto:', error);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="my-products-loading">
+        <div className="loading-spinner"></div>
+        <h2>Carregando seus produtos...</h2>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="my-products-error">
+        <h2>Erro ao carregar produtos</h2>
+        <p>{error.message}</p>
+        <button onClick={() => refetch()} className="btn-primary">
+          Tentar novamente
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="my-products">
+      {/* Header */}
+      <div className="my-products-header">
+        <div className="header-content">
+          <h1>Meus Produtos</h1>
+          <div className="header-actions">
+            <button 
+              className="btn-primary"
+              onClick={() => onNavigate?.('product-wizard')}
+            >
+              + Novo Produto
+            </button>
+            <button 
+              className="btn-secondary"
+              onClick={() => onNavigate?.('dashboard')}
+            >
+              Dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      {stats && (
+        <div className="stats-grid">
+          <div className="stat-card">
+            <div className="stat-icon">📦</div>
+            <div className="stat-content">
+              <h3>Total de Produtos</h3>
+              <p className="stat-value">{stats.totalProducts}</p>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-icon">✅</div>
+            <div className="stat-content">
+              <h3>Produtos Ativos</h3>
+              <p className="stat-value">{stats.activeProducts}</p>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-icon">💰</div>
+            <div className="stat-content">
+              <h3>Com Desconto</h3>
+              <p className="stat-value">{stats.productsWithDiscount}</p>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-icon">👁️</div>
+            <div className="stat-content">
+              <h3>Visualizações</h3>
+              <p className="stat-value">{stats.totalViews}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Filters and Search */}
+      <div className="filters-section">
+        <div className="search-bar">
+          <input
+            type="text"
+            placeholder="Buscar produtos..."
+            value={searchTerm}
+            onChange={(e) => handleSearch(e.target.value)}
+            className="search-input"
+          />
+        </div>
+
+        <div className="filters-row">
+          <div className="filter-group">
+            <label>Status:</label>
+            <select
+              value={filters.status || ''}
+              onChange={(e) => handleFilterChange({ status: e.target.value as any })}
+              className="filter-select"
+            >
+              <option value="">Todos</option>
+              <option value="ACTIVE">Ativos</option>
+              <option value="INACTIVE">Inativos</option>
+              <option value="DRAFT">Rascunho</option>
+              <option value="ARCHIVED">Arquivados</option>
+            </select>
+          </div>
+
+          <div className="filter-group">
+            <label>Ordenar por:</label>
+            <select
+              value={filters.sortBy || 'created_at'}
+              onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
+              className="filter-select"
+            >
+              <option value="created_at">Data de criação</option>
+              <option value="name">Nome</option>
+              <option value="price">Preço</option>
+              <option value="sales_count">Vendas</option>
+              <option value="views_count">Visualizações</option>
+            </select>
+          </div>
+
+          <div className="filter-group">
+            <label>Ordem:</label>
+            <select
+              value={filters.sortOrder || 'desc'}
+              onChange={(e) => handleFilterChange({ sortOrder: e.target.value as any })}
+              className="filter-select"
+            >
+              <option value="desc">Decrescente</option>
+              <option value="asc">Crescente</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Bulk Actions */}
+      {selectedProducts.length > 0 && (
+        <div className="bulk-actions">
+          <div className="bulk-info">
+            <span>{selectedProducts.length} produto(s) selecionado(s)</span>
+          </div>
+          <div className="bulk-buttons">
+            <button
+              className="btn-secondary"
+              onClick={() => setShowDiscountModal(true)}
+              disabled={isApplyingDiscount}
+            >
+              {isApplyingDiscount ? 'Aplicando...' : 'Aplicar Desconto'}
+            </button>
+            <button
+              className="btn-danger"
+              onClick={() => handleRemoveDiscount(selectedProducts)}
+              disabled={isRemovingDiscount}
+            >
+              {isRemovingDiscount ? 'Removendo...' : 'Remover Desconto'}
+            </button>
+            <button
+              className="btn-outline"
+              onClick={() => setSelectedProducts([])}
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Products Grid */}
+      <div className="products-section">
+        <div className="products-header">
+          <div className="products-info">
+            <h3>Produtos ({filteredProducts.length})</h3>
+            {filteredProducts.length > 0 && (
+              <label className="select-all">
+                <input
+                  type="checkbox"
+                  checked={selectedProducts.length === filteredProducts.length}
+                  onChange={handleSelectAll}
+                />
+                Selecionar todos
+              </label>
+            )}
+          </div>
+        </div>
+
+        {filteredProducts.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-icon">📦</div>
+            <h3>Nenhum produto encontrado</h3>
+            <p>
+              {searchTerm || filters.status !== 'ACTIVE'
+                ? 'Tente ajustar os filtros ou termo de busca.'
+                : 'Comece criando seu primeiro produto.'}
+            </p>
+            <button
+              className="btn-primary"
+              onClick={() => onNavigate?.('product-wizard')}
+            >
+              + Criar Primeiro Produto
+            </button>
+          </div>
+        ) : (
+          <div className="products-grid">
+            {filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                isSelected={selectedProducts.includes(product.id)}
+                onSelect={() => handleSelectProduct(product.id)}
+                onToggleStatus={() => handleToggleStatus(product.id, product.status)}
+                onDelete={() => handleDeleteProduct(product.id)}
+                onRemoveDiscount={() => handleRemoveDiscount([product.id])}
+                isToggling={isToggling}
+                isDeleting={isDeleting}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Discount Modal */}
+      {showDiscountModal && (
+        <DiscountModal
+          selectedProducts={selectedProducts}
+          onApply={handleApplyDiscount}
+          onClose={() => setShowDiscountModal(false)}
+          isApplying={isApplyingDiscount}
+        />
+      )}
+    </div>
+  );
+};
+
+// Componente ProductCard
+interface ProductCardProps {
+  product: any;
+  isSelected: boolean;
+  onSelect: () => void;
+  onToggleStatus: () => void;
+  onDelete: () => void;
+  onRemoveDiscount: () => void;
+  isToggling: boolean;
+  isDeleting: boolean;
+}
+
+const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  isSelected,
+  onSelect,
+  onToggleStatus,
+  onDelete,
+  onRemoveDiscount,
+  isToggling,
+  isDeleting
+}) => {
+  return (
+    <div className={`product-card ${isSelected ? 'selected' : ''}`}>
+      <div className="product-checkbox">
+        <input
+          type="checkbox"
+          checked={isSelected}
+          onChange={onSelect}
+        />
+      </div>
+
+      <div className="product-image">
+        {product.images && product.images.length > 0 ? (
+          <img
+            src={product.images[0].image}
+            alt={product.images[0].alt_text || product.name}
+          />
+        ) : (
+          <div className="no-image">📦</div>
+        )}
+      </div>
+
+      <div className="product-info">
+        <h4 className="product-name">{product.name}</h4>
+        <p className="product-description">{product.description}</p>
+        
+        <div className="product-pricing">
+          {product.hasDiscount ? (
+            <div className="discount-pricing">
+              <span className="original-price">{formatCurrency(product.originalPrice)}</span>
+              <span className="sale-price">{formatCurrency(product.currentPrice)}</span>
+              <span className="discount-badge">
+                -{formatPercentage(product.discountPercentage || 0)}
+              </span>
+            </div>
+          ) : (
+            <span className="regular-price">{formatCurrency(product.price)}</span>
+          )}
+        </div>
+
+        <div className="product-stats">
+          <span className={`stock-status ${product.stockStatus}`}>
+            {product.stockStatus === 'out_of_stock' ? 'Sem estoque' :
+             product.stockStatus === 'low_stock' ? 'Estoque baixo' : 'Em estoque'}
+          </span>
+          <span className="sales-count">{product.salesThisMonth} vendas</span>
+          <span className="views-count">{product.viewsThisMonth} visualizações</span>
+        </div>
+
+        <div className="product-status">
+          <span className={`status-badge status-${product.status.toLowerCase()}`}>
+            {product.status === 'ACTIVE' ? 'Ativo' :
+             product.status === 'INACTIVE' ? 'Inativo' :
+             product.status === 'DRAFT' ? 'Rascunho' :
+             product.status === 'ARCHIVED' ? 'Arquivado' : product.status}
+          </span>
+        </div>
+      </div>
+
+      <div className="product-actions">
+        <button
+          className="btn-sm btn-outline"
+          onClick={onToggleStatus}
+          disabled={isToggling}
+        >
+          {product.status === 'ACTIVE' ? 'Desativar' : 'Ativar'}
+        </button>
+
+        {product.hasDiscount && (
+          <button
+            className="btn-sm btn-danger"
+            onClick={onRemoveDiscount}
+            disabled={isDeleting}
+          >
+            Remover Desconto
+          </button>
+        )}
+
+        <button
+          className="btn-sm btn-danger"
+          onClick={onDelete}
+          disabled={isDeleting}
+        >
+          Deletar
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// Componente DiscountModal
+interface DiscountModalProps {
+  selectedProducts: string[];
+  onApply: (data: any) => void;
+  onClose: () => void;
+  isApplying: boolean;
+}
+
+const DiscountModal: React.FC<DiscountModalProps> = ({
+  selectedProducts,
+  onApply,
+  onClose,
+  isApplying
+}) => {
+  const [discountType, setDiscountType] = useState<'percentage' | 'fixed_amount'>('percentage');
+  const [discountValue, setDiscountValue] = useState('');
+  const [validUntil, setValidUntil] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!discountValue) return;
+
+    onApply({
+      type: discountType,
+      value: parseFloat(discountValue),
+      validUntil: validUntil || undefined,
+      products: selectedProducts
+    });
+  };
+
+  return (
+    <div className="modal-overlay">
+      <div className="modal-content">
+        <div className="modal-header">
+          <h3>Aplicar Desconto</h3>
+          <button className="modal-close" onClick={onClose}>×</button>
+        </div>
+
+        <div className="modal-body">
+          <p>Aplicar desconto a {selectedProducts.length} produto(s) selecionado(s)</p>
+
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Tipo de Desconto:</label>
+              <div className="radio-group">
+                <label>
+                  <input
+                    type="radio"
+                    value="percentage"
+                    checked={discountType === 'percentage'}
+                    onChange={(e) => setDiscountType(e.target.value as any)}
+                  />
+                  Porcentagem (%)
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    value="fixed_amount"
+                    checked={discountType === 'fixed_amount'}
+                    onChange={(e) => setDiscountType(e.target.value as any)}
+                  />
+                  Valor Fixo (R$)
+                </label>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label>
+                {discountType === 'percentage' ? 'Porcentagem' : 'Valor'}:
+              </label>
+              <input
+                type="number"
+                value={discountValue}
+                onChange={(e) => setDiscountValue(e.target.value)}
+                placeholder={discountType === 'percentage' ? 'Ex: 20' : 'Ex: 50'}
+                min="0"
+                max={discountType === 'percentage' ? '90' : undefined}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Válido até (opcional):</label>
+              <input
+                type="date"
+                value={validUntil}
+                onChange={(e) => setValidUntil(e.target.value)}
+                min={new Date().toISOString().split('T')[0]}
+              />
+            </div>
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={onClose}
+                disabled={isApplying}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={isApplying || !discountValue}
+              >
+                {isApplying ? 'Aplicando...' : 'Aplicar Desconto'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};

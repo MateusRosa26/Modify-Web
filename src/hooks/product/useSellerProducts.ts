@@ -1,0 +1,282 @@
+// =====================================================
+// HOOK: useSellerProducts
+// Gestão de produtos do vendedor com funcionalidades de desconto
+// =====================================================
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '../../lib/supabase';
+import { useAuthSupabase } from '../use-auth-supabase';
+import { ProductBase } from './base';
+
+export interface SellerProduct extends ProductBase {
+  // Campos específicos para gestão do vendedor
+  hasDiscount: boolean;
+  discountPercentage?: number;
+  originalPrice: number;
+  currentPrice: number;
+  stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock';
+  salesThisMonth?: number;
+  viewsThisMonth?: number;
+}
+
+export interface ProductFilters {
+  status?: 'ACTIVE' | 'INACTIVE' | 'DRAFT' | 'ARCHIVED';
+  hasDiscount?: boolean;
+  stockStatus?: 'in_stock' | 'low_stock' | 'out_of_stock';
+  search?: string;
+  categoryId?: string;
+  sortBy?: 'name' | 'price' | 'created_at' | 'sales_count' | 'views_count';
+  sortOrder?: 'asc' | 'desc';
+}
+
+export interface ProductStats {
+  totalProducts: number;
+  activeProducts: number;
+  productsWithDiscount: number;
+  totalSales: number;
+  totalViews: number;
+  averagePrice: number;
+}
+
+export function useSellerProducts(filters: ProductFilters = {}) {
+  const queryClient = useQueryClient();
+  const { user } = useAuthSupabase();
+
+  // Buscar produtos do vendedor
+  const {
+    data: products = [],
+    isLoading,
+    error,
+    refetch
+  } = useQuery({
+    queryKey: ['seller-products', user?.id, filters],
+    queryFn: async (): Promise<SellerProduct[]> => {
+      if (!user) {
+        throw new Error('Usuário não autenticado');
+      }
+
+      // Buscar seller_profile para obter o ID correto
+      const { data: sellerProfile, error: profileError } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      const sellerId = profileError || !sellerProfile ? user.id : sellerProfile.id;
+
+      // Construir query base
+      let query = supabase
+        .from('products')
+        .select(`
+          id,
+          name,
+          description,
+          price,
+          sale_price,
+          status,
+          is_featured,
+          stock_quantity,
+          track_inventory,
+          total_stock,
+          is_in_stock,
+          gender,
+          created_at,
+          updated_at,
+          published_at,
+          sales_count,
+          favorites_count,
+          views_count,
+          category_id,
+          seller_id,
+          discount_type,
+          discount_value,
+          discount_valid_until,
+          discount_created_at,
+          categories:category_id(
+            id,
+            name,
+            slug
+          ),
+          images:product_images(
+            id,
+            image,
+            alt_text,
+            is_primary,
+            order
+          )
+        `)
+        .eq('seller_id', sellerId);
+
+      // Aplicar filtros
+      if (filters.status) {
+        query = query.eq('status', filters.status);
+      }
+
+      if (filters.categoryId) {
+        query = query.eq('category_id', filters.categoryId);
+      }
+
+      if (filters.search) {
+        query = query.ilike('name', `%${filters.search}%`);
+      }
+
+      // Aplicar ordenação
+      const sortField = filters.sortBy || 'created_at';
+      const sortOrder = filters.sortOrder || 'desc';
+      query = query.order(sortField, { ascending: sortOrder === 'asc' });
+
+      const { data, error: queryError } = await query;
+
+      if (queryError) {
+        throw queryError;
+      }
+
+      // Transformar dados para SellerProduct
+      return (data || []).map((product): SellerProduct => {
+        const hasDiscount = !!product.sale_price && product.sale_price < product.price;
+        const originalPrice = product.price;
+        const currentPrice = product.sale_price || product.price;
+        const discountPercentage = hasDiscount 
+          ? ((originalPrice - currentPrice) / originalPrice) * 100 
+          : 0;
+
+        // Determinar status do estoque
+        let stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock' = 'in_stock';
+        if (product.stock_quantity === 0 || !product.is_in_stock) {
+          stockStatus = 'out_of_stock';
+        } else if (product.stock_quantity && product.stock_quantity < 5) {
+          stockStatus = 'low_stock';
+        }
+
+        return {
+          ...product,
+          hasDiscount,
+          discountPercentage,
+          originalPrice,
+          currentPrice,
+          stockStatus,
+          salesThisMonth: product.sales_count || 0,
+          viewsThisMonth: product.views_count || 0
+        };
+      });
+    },
+    enabled: !!user,
+  });
+
+  // Buscar estatísticas dos produtos
+  const {
+    data: stats,
+    isLoading: isLoadingStats
+  } = useQuery({
+    queryKey: ['seller-products-stats', user?.id],
+    queryFn: async (): Promise<ProductStats> => {
+      if (!user) return {
+        totalProducts: 0,
+        activeProducts: 0,
+        productsWithDiscount: 0,
+        totalSales: 0,
+        totalViews: 0,
+        averagePrice: 0
+      };
+
+      const { data: sellerProfile } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      const sellerId = sellerProfile?.id || user.id;
+
+      const { data: products } = await supabase
+        .from('products')
+        .select('price, sale_price, status, sales_count, views_count')
+        .eq('seller_id', sellerId);
+
+      if (!products) return {
+        totalProducts: 0,
+        activeProducts: 0,
+        productsWithDiscount: 0,
+        totalSales: 0,
+        totalViews: 0,
+        averagePrice: 0
+      };
+
+      const totalProducts = products.length;
+      const activeProducts = products.filter(p => p.status === 'ACTIVE').length;
+      const productsWithDiscount = products.filter(p => p.sale_price && p.sale_price < p.price).length;
+      const totalSales = products.reduce((sum, p) => sum + (p.sales_count || 0), 0);
+      const totalViews = products.reduce((sum, p) => sum + (p.views_count || 0), 0);
+      const averagePrice = products.length > 0 
+        ? products.reduce((sum, p) => sum + p.price, 0) / products.length 
+        : 0;
+
+      return {
+        totalProducts,
+        activeProducts,
+        productsWithDiscount,
+        totalSales,
+        totalViews,
+        averagePrice
+      };
+    },
+    enabled: !!user,
+  });
+
+  // Ativar/Desativar produto
+  const toggleProductStatus = useMutation({
+    mutationFn: async ({ productId, status }: { productId: string; status: string }) => {
+      const { error } = await supabase
+        .from('products')
+        .update({ 
+          status,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', productId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['seller-products'] });
+      queryClient.invalidateQueries({ queryKey: ['seller-products-stats'] });
+    },
+  });
+
+  // Deletar produto
+  const deleteProduct = useMutation({
+    mutationFn: async (productId: string) => {
+      const { error } = await supabase
+        .from('products')
+        .delete()
+        .eq('id', productId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['seller-products'] });
+      queryClient.invalidateQueries({ queryKey: ['seller-products-stats'] });
+    },
+  });
+
+  // Aplicar filtros adicionais
+  const filteredProducts = products.filter(product => {
+    if (filters.hasDiscount !== undefined && product.hasDiscount !== filters.hasDiscount) {
+      return false;
+    }
+    if (filters.stockStatus && product.stockStatus !== filters.stockStatus) {
+      return false;
+    }
+    return true;
+  });
+
+  return {
+    products: filteredProducts,
+    stats,
+    isLoading: isLoading || isLoadingStats,
+    error,
+    refetch,
+    toggleProductStatus: toggleProductStatus.mutateAsync,
+    deleteProduct: deleteProduct.mutateAsync,
+    isToggling: toggleProductStatus.isPending,
+    isDeleting: deleteProduct.isPending
+  };
+}
