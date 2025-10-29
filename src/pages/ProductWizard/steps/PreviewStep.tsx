@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import type { WizardData } from '../../../types/wizard';
 import { useProductCreation } from '../../../hooks/product/product-creation';
+import { uploadProductImages } from '../../../utils/product-image-upload';
+import { supabase } from '../../../lib/supabase';
+import { useProductColors } from '../../../hooks/product/use-product-colors';
 import '../../ProductWizard.css';
 
 interface PreviewStepProps {
@@ -49,6 +52,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
   onPrevious
 }) => {
   const { createProductWithInventory } = useProductCreation();
+  const { colorsData } = useProductColors(data.sellerId || undefined);
   const [publishAction, setPublishAction] = useState<'draft' | 'publish' | 'schedule'>('draft');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -95,10 +99,18 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
     setSubmitError(null);
 
     try {
+      // Validar imagens antes de criar produto (mínimo 3)
+      if (!data.productImages || data.productImages.length < 3) {
+        setSubmitError('É necessário pelo menos 3 imagens para criar o produto.');
+        setIsSubmitting(false);
+        return;
+      }
+
       // Validar postagem agendada
       if (publishAction === 'schedule') {
         if (!scheduleDate || !scheduleTime) {
           setSubmitError('Por favor, selecione data e hora para a postagem agendada.');
+          setIsSubmitting(false);
           return;
         }
         
@@ -107,6 +119,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         
         if (scheduleDateTime <= now) {
           setSubmitError('A data e hora da postagem agendada devem ser futuras.');
+          setIsSubmitting(false);
           return;
         }
       }
@@ -123,7 +136,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         categoryId: data.categoryId!,
         subcategoryId: data.subcategoryId ?? undefined,
         sellerId: data.sellerId!,
-        images: data.productImages?.map(img => img.preview) || [],
+        images: [], // Não usado mais - imagens serão salvas em product_images separadamente
         isActive: publishAction === 'publish',
         gender: data.gender ?? undefined,
         cuidadosConservacao: data.cuidadosConservacao,
@@ -143,12 +156,62 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
       };
 
       // Mapear estoque
-      const inventoryItems = data.stockEntries?.map(entry => ({
-        sizeId: entry.sizeName,
-        colorId: entry.colorId,
+      // Importante: sizeName é STRING ("P", "M", "G"), não UUID
+      // colorId é UUID de standard_colors OU seller_custom_colors
+      // Precisamos diferenciar para salvar no campo correto
+      
+      // Verificar cores que não foram encontradas no colorsData
+      const missingColorIds = data.stockEntries?.filter(entry => {
+        if (!entry.colorId) return false;
+        const colorInfo = colorsData?.availableColors?.find(c => c.id === entry.colorId);
+        return !colorInfo;
+      }).map(e => e.colorId) || [];
+      
+      // Se houver cores não encontradas, verificar diretamente no banco
+      let customColorIds = new Set<string>();
+      if (missingColorIds.length > 0 && data.sellerId) {
+        try {
+          // Verificar se são cores customizadas do vendedor
+          const { data: customColors } = await supabase
+            .from('seller_custom_colors')
+            .select('id')
+            .eq('seller_id', data.sellerId)
+            .in('id', missingColorIds)
+            .eq('is_active', true);
+          
+          if (customColors) {
+            customColors.forEach(c => customColorIds.add(c.id));
+          }
+        } catch (error) {
+          console.error('Erro ao verificar cores customizadas:', error);
+        }
+      }
+      
+      const inventoryItems = data.stockEntries?.map(entry => {
+        // Verificar se a cor é customizada ou padrão
+        const colorInfo = colorsData?.availableColors?.find(c => c.id === entry.colorId);
+        
+        // Se não encontrou no colorsData, verificar no Set de cores customizadas do banco
+        let isCustomColor = colorInfo?.isCustom ?? false;
+        if (!colorInfo && entry.colorId && customColorIds.has(entry.colorId)) {
+          isCustomColor = true;
+        }
+        
+        // Se ainda não encontrou, assumir padrão (mais seguro)
+        // Mas logar warning para monitoramento
+        if (!colorInfo && entry.colorId && !customColorIds.has(entry.colorId)) {
+          console.warn(`⚠️ Cor ${entry.colorId} não encontrada. Assumindo padrão (standard_colors).`);
+        }
+        
+        return {
+          sizeName: entry.sizeName,  // String do nome do tamanho
+          colorId: entry.colorId,     // UUID da cor
+          colorName: entry.colorName, // Nome da cor para display
+          isCustomColor: isCustomColor, // Flag para diferenciar standard vs custom
         quantity: entry.quantity,
         isActive: true
-      })) || [];
+        };
+      }) || [];
 
       // Mapear exclusividade
       const exclusivityData = data.exclusivityType ? {
@@ -169,7 +232,295 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         exclusivityData
       );
 
-      if (result.success) {
+      if (result.success && result.productId) {
+        // Fazer upload das imagens se houver
+        if (data.productImages && data.productImages.length > 0) {
+          try {
+            console.log('📸 Iniciando upload de imagens...');
+            
+            // Preparar imagens com File objects
+            const imageFiles = data.productImages.map(img => ({
+              id: img.id,
+              file: img.file,
+              preview: img.preview,
+              isMain: img.isMain,
+              colorId: img.colorId,
+              colorName: img.colorName,
+            }));
+            
+            // Upload para Storage + image_uploads
+            const uploadedImages = await uploadProductImages(
+              imageFiles,
+              result.productId,
+              data.sellerId!
+            );
+            
+            console.log(`✅ ${uploadedImages.length} imagens enviadas com sucesso`);
+            
+            // Verificar se todas as imagens foram enviadas com sucesso
+            if (uploadedImages.length !== data.productImages.length) {
+              console.warn(`⚠️ Aviso: ${data.productImages.length - uploadedImages.length} imagem(ns) não foram enviadas com sucesso`);
+            }
+            
+            // Salvar cada imagem em product_images (apenas as que foram enviadas com sucesso)
+            for (const [index, uploaded] of uploadedImages.entries()) {
+              const originalImg = data.productImages[index];
+              
+              // Verificar se imageData existe (se não existir, não salvar)
+              if (!uploaded.imageData?.webpUrl) {
+                console.error(`❌ Imagem ${index} não tem URL válida, pulando salvamento em product_images`);
+                continue;
+              }
+              
+              // Buscar dados completos do image_uploads para pegar width, height, file_hash, security_hash
+              const { data: imageUploadData } = await supabase
+                .from('image_uploads')
+                .select('width, height, file_hash, security_hash')
+                .eq('id', uploaded.imageData.id)
+                .single();
+
+              const { error: imageError } = await supabase
+                .from('product_images')
+                .insert({
+                  product_id: result.productId,
+                  image: uploaded.imageData.webpUrl, // Sempre usar URL do Storage
+                  image_type: originalImg.isMain ? 'MAIN' : 'GALLERY',
+                  is_primary: originalImg.isMain,
+                  order: index,
+                  webp_url: uploaded.imageData.webpUrl,
+                  thumbnail_urls: uploaded.imageData.thumbnailUrls || {},
+                  compression_ratio: uploaded.imageData.compressionRatio || null,
+                  file_size: uploaded.imageData.compressedSize || null,
+                  // Campos adicionais disponíveis do image_uploads
+                  width: imageUploadData?.width || null,
+                  height: imageUploadData?.height || null,
+                  file_hash: imageUploadData?.file_hash || null,
+                  security_hash: imageUploadData?.security_hash || null,
+                  alt_text: originalImg.colorName ? `Imagem ${originalImg.colorName}` : null, // Usar nome da cor como alt_text se disponível
+                });
+              
+              if (imageError) {
+                console.error(`❌ Erro ao salvar imagem ${index} em product_images:`, imageError);
+              } else {
+                console.log(`✅ Imagem ${index} salva em product_images`);
+              }
+            }
+            
+            const savedCount = uploadedImages.filter(u => u.imageData?.webpUrl).length;
+            console.log(`✅ ${savedCount}/${data.productImages.length} imagens salvas em product_images`);
+            
+            console.log('✅ Todas as imagens processadas');
+          } catch (imageError) {
+            console.error('❌ Erro ao fazer upload de imagens:', imageError);
+            // Não falhar o produto por causa das imagens, mas logar o erro
+            alert('Produto criado com sucesso, mas houve um erro ao fazer upload das imagens. Você pode adicionar imagens depois editando o produto.');
+          }
+        }
+
+        // Salvar qualidade se existir seleção
+        if (data.qualitySelection && data.qualitySelection.fabricId) {
+          try {
+            console.log('⭐ Iniciando salvamento de qualidade...');
+
+            // Buscar quality_level_id pelo nome (finalQualityLevelName é o display_name, mas precisamos do name para buscar)
+            let qualityLevelId: string | null = null;
+            if (data.qualitySelection.finalQualityLevelName) {
+              // Mapear display_name para name
+              const nameMap: Record<string, string> = {
+                'Básico': 'basico',
+                'Qualidade': 'qualidade',
+                'Premium': 'premium',
+                'Alta Qualidade': 'alta_qualidade',
+                'Luxo': 'luxo'
+              };
+              
+              const levelName = nameMap[data.qualitySelection.finalQualityLevelName] || data.qualitySelection.finalQualityLevelName.toLowerCase();
+              
+              const { data: qualityLevel } = await supabase
+                .from('quality_levels')
+                .select('id')
+                .eq('name', levelName)
+                .eq('is_active', true)
+                .single();
+
+              if (qualityLevel) {
+                qualityLevelId = qualityLevel.id;
+              } else {
+                console.warn(`⚠️ Nível de qualidade "${levelName}" não encontrado`);
+              }
+            }
+
+            // Se não encontrou pelo nome, buscar o primeiro ativo como fallback
+            if (!qualityLevelId) {
+              const { data: defaultLevel } = await supabase
+                .from('quality_levels')
+                .select('id')
+                .eq('is_active', true)
+                .order('name', { ascending: true })
+                .limit(1)
+                .single();
+
+              if (defaultLevel) {
+                qualityLevelId = defaultLevel.id;
+                console.warn(`⚠️ Usando nível de qualidade padrão como fallback`);
+              }
+            }
+
+            if (!qualityLevelId) {
+              throw new Error('Não foi possível encontrar um nível de qualidade válido');
+            }
+
+            // Calcular pontos REAIS buscando do banco
+            // Cada finishing/performance/construction tem seu próprio valor de pontos
+            let finishingPoints = 0;
+            if (data.qualitySelection.finishingIds && data.qualitySelection.finishingIds.length > 0) {
+              const { data: finishingParams } = await supabase
+                .from('quality_finishing')
+                .select('points')
+                .in('id', data.qualitySelection.finishingIds)
+                .eq('is_active', true);
+              
+              if (finishingParams) {
+                finishingPoints = finishingParams.reduce((sum, p) => sum + (p.points || 0), 0);
+                finishingPoints = Math.min(finishingPoints, 2.0); // Máximo permitido
+              }
+            }
+
+            let performancePoints = 0;
+            if (data.qualitySelection.performanceIds && data.qualitySelection.performanceIds.length > 0) {
+              const { data: performanceParams } = await supabase
+                .from('quality_performance')
+                .select('points')
+                .in('id', data.qualitySelection.performanceIds)
+                .eq('is_active', true);
+              
+              if (performanceParams) {
+                performancePoints = performanceParams.reduce((sum, p) => sum + (p.points || 0), 0);
+                performancePoints = Math.min(performancePoints, 2.0); // Máximo permitido
+              }
+            }
+
+            let constructionPoints = 0;
+            if (data.qualitySelection.constructionIds && data.qualitySelection.constructionIds.length > 0) {
+              const { data: constructionParams } = await supabase
+                .from('quality_construction')
+                .select('points')
+                .in('id', data.qualitySelection.constructionIds)
+                .eq('is_active', true);
+              
+              if (constructionParams) {
+                constructionPoints = constructionParams.reduce((sum, p) => sum + (p.points || 0), 0);
+                constructionPoints = Math.min(constructionPoints, 3.0); // Máximo permitido
+              }
+            }
+
+            // Calcular grammage points baseado na regra da subcategoria
+            let grammagePoints = 0;
+            if (data.qualitySelection.grammageWeight && data.subcategoryId) {
+              const { data: grammageRule } = await supabase
+                .from('quality_grammage_rules')
+                .select('min_weight, points, weight_unit')
+                .eq('clothing_type', data.subcategoryId)
+                .eq('is_applicable', true)
+                .single();
+              
+              if (grammageRule && data.qualitySelection.grammageWeight >= grammageRule.min_weight) {
+                grammagePoints = grammageRule.points || 0;
+                grammagePoints = Math.min(grammagePoints, 1.0); // Máximo permitido
+              }
+            }
+
+            // Total dos pontos
+            const totalPoints = finishingPoints + performancePoints + constructionPoints + grammagePoints;
+            
+            console.log(`📊 Pontos calculados: finishing=${finishingPoints}, performance=${performancePoints}, construction=${constructionPoints}, grammage=${grammagePoints}, total=${totalPoints}`);
+
+            // Criar registro principal de qualidade
+            const { data: productQuality, error: qualityError } = await supabase
+              .from('product_quality')
+              .insert({
+                product_id: result.productId,
+                quality_level_id: qualityLevelId,
+                fabric_id: data.qualitySelection.fabricId,
+                finishing_points: finishingPoints,
+                performance_points: performancePoints,
+                construction_points: constructionPoints,
+                grammage_points: grammagePoints,
+                total_points: totalPoints,
+                is_verified: false,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString()
+              })
+              .select()
+              .single();
+
+            if (qualityError) throw qualityError;
+
+            // Salvar relações de finishing
+            if (data.qualitySelection.finishingIds && data.qualitySelection.finishingIds.length > 0) {
+              const finishingData = data.qualitySelection.finishingIds.map(finishingId => ({
+                product_quality_id: productQuality.id,
+                finishing_id: finishingId,
+                created_at: new Date().toISOString()
+              }));
+
+              const { error: finishingError } = await supabase
+                .from('product_quality_finishing')
+                .insert(finishingData);
+
+              if (finishingError) {
+                console.error('❌ Erro ao salvar finishing:', finishingError);
+              } else {
+                console.log(`✅ ${finishingData.length} finishing salvo(s)`);
+              }
+            }
+
+            // Salvar relações de performance
+            if (data.qualitySelection.performanceIds && data.qualitySelection.performanceIds.length > 0) {
+              const performanceData = data.qualitySelection.performanceIds.map(performanceId => ({
+                product_quality_id: productQuality.id,
+                performance_id: performanceId,
+                created_at: new Date().toISOString()
+              }));
+
+              const { error: performanceError } = await supabase
+                .from('product_quality_performance')
+                .insert(performanceData);
+
+              if (performanceError) {
+                console.error('❌ Erro ao salvar performance:', performanceError);
+              } else {
+                console.log(`✅ ${performanceData.length} performance salvo(s)`);
+              }
+            }
+
+            // Salvar relações de construction
+            if (data.qualitySelection.constructionIds && data.qualitySelection.constructionIds.length > 0) {
+              const constructionData = data.qualitySelection.constructionIds.map(constructionId => ({
+                product_quality_id: productQuality.id,
+                construction_id: constructionId,
+                created_at: new Date().toISOString()
+              }));
+
+              const { error: constructionError } = await supabase
+                .from('product_quality_construction')
+                .insert(constructionData);
+
+              if (constructionError) {
+                console.error('❌ Erro ao salvar construction:', constructionError);
+              } else {
+                console.log(`✅ ${constructionData.length} construction salvo(s)`);
+              }
+            }
+
+            console.log('✅ Qualidade salva com sucesso');
+          } catch (qualityError) {
+            console.error('❌ Erro ao salvar qualidade:', qualityError);
+            // Não bloquear criação do produto se qualidade falhar
+            alert('Produto criado com sucesso, mas houve um erro ao salvar informações de qualidade. Você pode adicionar depois editando o produto.');
+          }
+        }
+        
         const messages = {
           'draft': 'salvo como rascunho',
           'publish': 'publicado',

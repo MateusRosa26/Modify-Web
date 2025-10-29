@@ -76,8 +76,11 @@ interface ProductData {
 }
 
 interface InventoryItem {
-  sizeId?: string;
-  colorId?: string;
+  sizeId?: string;    // UUID de size_table (opcional - não usado no momento)
+  sizeName?: string;  // Nome do tamanho como string (ex: "P", "M", "G")
+  colorId?: string;   // UUID de standard_colors OU seller_custom_colors
+  colorName?: string; // Nome da cor para display
+  isCustomColor?: boolean; // Flag para diferenciar standard_color_id de seller_custom_color_id
   quantity: number;
   isActive: boolean;
 }
@@ -143,9 +146,9 @@ export function useProductCreation(): UseProductCreationReturn {
       errors.push('Vendedor é obrigatório');
     }
 
-    if (!productData.images || productData.images.length === 0) {
-      errors.push('Pelo menos uma imagem é obrigatória');
-    }
+    // Não validar images aqui - imagens serão validadas no PreviewStep antes do upload
+    // images não são mais salvas em products, mas em product_images separadamente
+    // A validação de imagens deve ser feita no frontend antes de chamar createProductWithInventory
 
     return {
       isValid: errors.length === 0,
@@ -260,8 +263,9 @@ export function useProductCreation(): UseProductCreationReturn {
           category_id: productData.categoryId,
           subcategory_id: productData.subcategoryId,
           seller_id: productData.sellerId,
-          images: productData.images,
-          is_active: productData.isActive,
+          // images removido - será salvo em product_images após criar produto
+          // is_active removido - não existe no banco, usar apenas status
+          status: productData.status || (productData.isActive ? 'ACTIVE' : 'DRAFT'),
           total_stock: 0,
           is_in_stock: false,
           
@@ -296,16 +300,10 @@ export function useProductCreation(): UseProductCreationReturn {
           exclusivity_metadata: productData.exclusivityMetadata,
           exclusivity_id: productData.exclusivityId,
           
-          // Campos de qualidade
-          quality_level: productData.qualityLevel,
-          fabric_id: productData.fabricId,
-          finishing_ids: productData.finishingIds,
-          performance_ids: productData.performanceIds,
-          construction_ids: productData.constructionIds,
-          grammage: productData.grammage,
+          // Campos de qualidade - REMOVIDO: serão salvos em product_quality separadamente
+          // quality_level, fabric_id, finishing_ids, etc. não existem em products
           
           // Campos de configuração (apenas os que vendedor pode definir)
-          status: productData.status || 'DRAFT',
           published_at: productData.publishDate?.toISOString(),
           
           // Campos controlados pelo sistema (não inseridos)
@@ -384,17 +382,54 @@ export function useProductCreation(): UseProductCreationReturn {
       const { data: product, error: productError } = await supabase
         .from('products')
         .insert({
+          // Campos básicos
           name: productData.name,
           description: productData.description,
           price: productData.price,
           category_id: productData.categoryId,
           subcategory_id: productData.subcategoryId,
           seller_id: productData.sellerId,
-          images: productData.images,
-          tags: productData.tags,
-          is_active: productData.isActive,
+          // images removido - será salvo em product_images após criar produto
+          // tags removido - não existe no banco (tags são do vendedor, não do produto)
+          // is_active removido - não existe no banco, usar apenas status
+          status: productData.status || (productData.isActive ? 'ACTIVE' : 'DRAFT'),
           total_stock: inventoryItems.reduce((sum, item) => sum + item.quantity, 0),
           is_in_stock: inventoryItems.some(item => item.quantity > 0 && item.isActive),
+          
+          // Campos de gênero
+          gender: productData.gender,
+          
+          // Campos de produto
+          cuidados_conservacao: productData.cuidadosConservacao,
+          tipo_estampa: productData.tipoEstampa,
+          
+          // Campos de tamanhos
+          size_data: productData.selectedSizes,
+          size_chart_id: productData.sizeTableId,
+          subcategory_size_chart_id: productData.subcategorySizeTableId,
+          
+          // Campos de cores
+          color_data: productData.selectedColors,
+          color_images: productData.colorImages,
+          color_variants: productData.colorVariants,
+          
+          // Campos de envio
+          weight: productData.weight,
+          package_length: productData.packageLength,
+          package_width: productData.packageWidth,
+          package_height: productData.packageHeight,
+          package_type: productData.packageType,
+          fragility: productData.fragility,
+          
+          // Campos de exclusividade
+          exclusivity_type: productData.exclusivityType,
+          exclusivity_data: productData.exclusivityData,
+          exclusivity_metadata: productData.exclusivityMetadata,
+          exclusivity_id: productData.exclusivityId,
+          
+          // Campos de configuração
+          published_at: productData.publishDate?.toISOString(),
+          
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         })
@@ -404,14 +439,21 @@ export function useProductCreation(): UseProductCreationReturn {
       if (productError) throw productError;
 
       // Criar itens de estoque
+      // IMPORTANTE: 
+      // - sizeName é STRING (ex: "P", "M", "G") → vai em size_name
+      // - sizeId seria UUID de tabela → vai em size_table_id (por enquanto null)
+      // - colorId é UUID → diferenciar se é standard_colors ou seller_custom_colors usando isCustomColor
+      // - colorName é STRING → vai em color_name (para display)
+      
       const inventoryData = inventoryItems.map(item => ({
         product_id: product.id,
-        size_table_id: item.sizeId || null,
+        size_table_id: null,  // Por enquanto null - pode ser preenchido depois se necessário
         subcategory_size_table_id: null,
-        size_name: null,
-        standard_color_id: item.colorId || null,
-        seller_custom_color_id: null,
-        color_name: null,
+        size_name: item.sizeName || null,  // ✅ String do nome do tamanho
+        // ✅ Diferenciar cores padrão de customizadas
+        standard_color_id: (!item.isCustomColor && item.colorId) ? item.colorId : null,
+        seller_custom_color_id: (item.isCustomColor && item.colorId) ? item.colorId : null,
+        color_name: item.colorName || null,  // ✅ Nome da cor para display
         quantity: item.quantity,
         reserved_quantity: 0,
         is_active: item.isActive,
