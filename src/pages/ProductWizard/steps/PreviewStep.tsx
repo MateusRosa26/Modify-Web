@@ -134,7 +134,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         fragility: data.shippingData?.fragility,
         exclusivityType: data.exclusivityType as any,
         status: publishAction === 'draft' ? 'DRAFT' : 
-                publishAction === 'publish' ? 'ACTIVE' : 'SCHEDULED',
+                publishAction === 'publish' ? 'ACTIVE' : 'DRAFT',
         publishDate: publishAction === 'publish' ? new Date() : 
                      publishAction === 'schedule' ? new Date(`${scheduleDate}T${scheduleTime}`) : undefined
       };
