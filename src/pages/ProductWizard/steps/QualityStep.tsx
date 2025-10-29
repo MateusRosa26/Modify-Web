@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { WizardData } from '../../../types/wizard';
 import { useQualitySystem } from '../../../hooks/quality/useQualitySystem';
-import type { ProductQualitySelection } from '../../../types/quality-system';
+import type { ProductQualitySelection, QualityParameter } from '../../../types/quality-system';
 import '../QualityStep.css';
 
 interface QualityStepProps {
@@ -13,7 +13,7 @@ interface QualityStepProps {
   isLoading: boolean;
 }
 
-export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, onNext, onPrevious }) => {
+export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
   const {
     selection,
     setSelection,
@@ -22,9 +22,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, onNext
     qualitySystemData,
     isLoading,
     calculateQualityPoints,
-    getQualityLevelById,
     getFabricById,
-    getQualityParameterById,
     getGrammageRuleBySubcategory,
     validatePerformanceSelection,
     validateFinishingSelection,
@@ -168,7 +166,21 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, onNext
     title: string,
     icon: string
   ) => {
-    const shortlist = qualitySystemData?.[`category${type.charAt(0).toUpperCase() + type.slice(1)}Shortlist`] || [];
+    // Acessar a shortlist de forma type-safe
+    let shortlist: QualityParameter[] = [];
+    if (qualitySystemData) {
+      switch (type) {
+        case 'finishing':
+          shortlist = qualitySystemData.categoryFinishingShortlist || [];
+          break;
+        case 'performance':
+          shortlist = qualitySystemData.categoryPerformanceShortlist || [];
+          break;
+        case 'construction':
+          shortlist = qualitySystemData.categoryConstructionShortlist || [];
+          break;
+      }
+    }
     const allOptions = qualitySystemData?.[type] || [];
     const optionsToDisplay = showAll[type] ? allOptions : shortlist;
     const selectedIds = selection[`${type}Ids` as keyof ProductQualitySelection] as string[];
@@ -201,7 +213,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, onNext
           </div>
 
           <div className="checkbox-grid">
-            {optionsToDisplay.map(parameter => (
+            {optionsToDisplay.map((parameter: QualityParameter) => (
               <div key={parameter.id} className="checkbox-item">
                 <label className="checkbox-label">
                   <input
@@ -298,9 +310,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, onNext
           </div>
         )}
 
-        {!validateGrammageSelection(selection.grammageWeight, selection.grammageUnit).isValid && (
+        {!validateGrammageSelection(selection.grammageWeight ?? null, selection.grammageUnit ?? null).isValid && (
           <div className="error-message">
-            {validateGrammageSelection(selection.grammageWeight, selection.grammageUnit).error}
+            {validateGrammageSelection(selection.grammageWeight ?? null, selection.grammageUnit ?? null).error}
           </div>
         )}
       </div>

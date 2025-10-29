@@ -37,11 +37,7 @@ const FRAGILITY_LEVELS = [
 
 export const ShippingStep: React.FC<ShippingStepProps> = ({ 
   data, 
-  onUpdate, 
-  onNext, 
-  onPrevious, 
-  errors, 
-  isLoading 
+  onUpdate
 }) => {
   const [shippingData, setShippingData] = useState<ShippingData>({
     weight: data.shippingData?.weight || 0,
@@ -109,24 +105,6 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
     }
   };
 
-  const validateAllFields = (): boolean => {
-    const newErrors: Record<string, string> = {};
-    let isValid = true;
-
-    // Validar apenas campos obrigatórios: dimensões e peso
-    const requiredFields: (keyof ShippingData)[] = ['weight', 'packageLength', 'packageWidth', 'packageHeight'];
-    
-    requiredFields.forEach(field => {
-      const error = validateField(field, shippingData[field]);
-      if (error) {
-        newErrors[field] = error;
-        isValid = false;
-      }
-    });
-
-    setLocalErrors(newErrors);
-    return isValid;
-  };
 
   const calculateVolume = (): number => {
     const { packageLength, packageWidth, packageHeight } = shippingData;

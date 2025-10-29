@@ -52,7 +52,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
   errors, 
   isLoading 
 }) => {
-  const { createProductWithInventory, isCreating, error } = useProductCreation();
+  const { createProductWithInventory } = useProductCreation();
   const [publishAction, setPublishAction] = useState<'draft' | 'publish' | 'schedule'>('draft');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -121,7 +121,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         description: data.description,
         price: data.price,
         categoryId: data.categoryId!,
-        subcategoryId: data.subcategoryId,
+        subcategoryId: data.subcategoryId ?? undefined,
         sellerId: data.sellerId!,
         images: data.productImages?.map(img => img.preview) || [],
         isActive: publishAction === 'publish',
