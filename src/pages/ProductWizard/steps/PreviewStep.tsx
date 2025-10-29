@@ -112,6 +112,10 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
       }
 
       // Mapear dados do wizard para ProductData
+      const productStatus: 'DRAFT' | 'ACTIVE' | 'SOLD_OUT' | 'DISCONTINUED' | 'ARCHIVED' = 
+        publishAction === 'draft' ? 'DRAFT' : 
+        publishAction === 'publish' ? 'ACTIVE' : 'DRAFT';
+
       const productData = {
         name: data.name,
         description: data.description,
@@ -133,8 +137,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         packageType: data.shippingData?.packageType,
         fragility: data.shippingData?.fragility,
         exclusivityType: data.exclusivityType as any,
-        status: publishAction === 'draft' ? 'DRAFT' : 
-                publishAction === 'publish' ? 'ACTIVE' : 'DRAFT',
+        status: productStatus,
         publishDate: publishAction === 'publish' ? new Date() : 
                      publishAction === 'schedule' ? new Date(`${scheduleDate}T${scheduleTime}`) : undefined
       };
