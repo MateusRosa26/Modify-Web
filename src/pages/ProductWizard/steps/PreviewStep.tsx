@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import type { WizardData } from '../../../types/wizard';
 import { useProductCreation } from '../../../hooks/product/product-creation';
 import { uploadProductImages } from '../../../utils/product-image-upload';
 import { supabase } from '../../../lib/supabase';
 import { useProductColors } from '../../../hooks/product/use-product-colors';
+import { useQualitySystem } from '../../../hooks/quality/useQualitySystem';
 import '../../ProductWizard.css';
 
 interface PreviewStepProps {
@@ -53,11 +54,53 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
 }) => {
   const { createProductWithInventory } = useProductCreation();
   const { colorsData } = useProductColors(data.sellerId || undefined);
+  const { getFabricById } = useQualitySystem({
+    categoryId: data.categoryId,
+    subcategoryId: data.subcategoryId,
+    initialSelection: data.qualitySelection || null,
+  });
   const [publishAction, setPublishAction] = useState<'draft' | 'publish' | 'schedule'>('draft');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [scheduleDate, setScheduleDate] = useState<string>('');
   const [scheduleTime, setScheduleTime] = useState<string>('');
+
+  // Buscar nome do tecido
+  const fabricName = useMemo(() => {
+    if (!data.qualitySelection?.fabricId) return 'N/A';
+    const fabric = getFabricById(data.qualitySelection.fabricId);
+    return fabric?.display_name || fabric?.name || data.qualitySelection.fabricId;
+  }, [data.qualitySelection?.fabricId, getFabricById]);
+
+  // Buscar nomes das cores com seus hex codes
+  const colorDisplayList = useMemo(() => {
+    if (!data.selectedColors || data.selectedColors.length === 0) return [];
+    
+    return data.selectedColors.map(colorId => {
+      const colorInfo = colorsData?.availableColors?.find(c => c.id === colorId);
+      if (colorInfo) {
+        return {
+          id: colorId,
+          name: colorInfo.displayName || colorInfo.name,
+          hex: colorInfo.hexCode,
+        };
+      }
+      // Fallback: tentar pegar do stockEntries
+      const stockEntry = data.stockEntries?.find(e => e.colorId === colorId);
+      if (stockEntry) {
+        return {
+          id: colorId,
+          name: stockEntry.colorName || colorId,
+          hex: stockEntry.colorHex || '#000000',
+        };
+      }
+      return {
+        id: colorId,
+        name: colorId,
+        hex: '#000000',
+      };
+    });
+  }, [data.selectedColors, data.stockEntries, colorsData?.availableColors]);
 
   // Construir preview do produto
   const productPreview: ProductPreview = {
@@ -77,7 +120,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
       description: data.exclusivityDescription || 'N/A'
     },
     quality: {
-      fabric: data.qualitySelection?.fabricId || 'N/A',
+      fabric: fabricName,
       level: data.qualitySelection?.finalQualityLevelName || 'N/A'
     },
     shipping: {
@@ -614,7 +657,41 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
             </div>
             <div className="preview-item">
               <span className="label">Cores:</span>
-              <span className="value">{productPreview.colors.join(', ')}</span>
+              <span className="value">
+                <div className="colors-preview" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  {colorDisplayList.length > 0 ? (
+                    colorDisplayList.map((color) => (
+                      <div
+                        key={color.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '4px 8px',
+                          borderRadius: '4px',
+                          backgroundColor: '#f5f5f5',
+                        }}
+                      >
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            width: '16px',
+                            height: '16px',
+                            borderRadius: '50%',
+                            backgroundColor: color.hex,
+                            border: '1px solid #ddd',
+                            flexShrink: 0,
+                          }}
+                          title={color.name}
+                        />
+                        <span>{color.name}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <span>Nenhuma cor selecionada</span>
+                  )}
+                </div>
+              </span>
             </div>
             <div className="preview-item">
               <span className="label">Estoque Total:</span>
