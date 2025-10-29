@@ -26,7 +26,7 @@ export const DiscountCard: React.FC<DiscountCardProps> = ({
 
   const hasDiscount = !!product.sale_price && product.sale_price < product.price;
   const isExpired = product.discount_valid_until && !isDiscountValid(product.discount_valid_until);
-  const discountPercentage = hasDiscount 
+  const discountPercentage = hasDiscount && product.sale_price
     ? ((product.price - product.sale_price) / product.price) * 100 
     : 0;
 

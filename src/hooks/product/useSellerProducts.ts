@@ -6,7 +6,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { useAuthSupabase } from '../use-auth-supabase';
-import { ProductBase } from './base';
+import type { ProductBase } from './base';
 
 export interface SellerProduct extends ProductBase {
   // Campos específicos para gestão do vendedor
@@ -148,8 +148,14 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           stockStatus = 'low_stock';
         }
 
+        // Garantir que categories seja um objeto único ou null
+        const categoryData = Array.isArray(product.categories) 
+          ? product.categories[0] || null
+          : product.categories;
+
         return {
           ...product,
+          categories: categoryData,
           hasDiscount,
           discountPercentage,
           originalPrice,

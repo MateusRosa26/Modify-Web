@@ -161,7 +161,6 @@ interface BulkProductActionsProps {
 export const BulkProductActions: React.FC<BulkProductActionsProps> = ({
   selectedProducts,
   onClearSelection,
-  onApplyDiscount,
   onRemoveDiscount,
   onToggleStatus,
   onDelete,

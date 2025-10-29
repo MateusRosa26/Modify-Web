@@ -20,11 +20,7 @@ interface UploadedImage {
 
 export const ImageUploadStep: React.FC<StepProps> = ({
   data,
-  onUpdate,
-  onNext,
-  onPrevious,
-  errors,
-  isLoading
+  onUpdate
 }) => {
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
   const [dragActive, setDragActive] = useState(false);
@@ -34,11 +30,11 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   React.useEffect(() => {
     if (data.productImages && data.productImages.length > 0) {
       // Verificar se há múltiplas imagens principais (problema a ser corrigido)
-      const mainImagesCount = data.productImages.filter(img => img.isMain).length;
+      const mainImagesCount = data.productImages.filter((img: { isMain: boolean }) => img.isMain).length;
       
       if (mainImagesCount > 1) {
         // Corrigir: apenas a primeira imagem principal deve ser principal
-        const correctedImages = data.productImages.map((img, index) => ({
+        const correctedImages = data.productImages.map((img: { isMain: boolean }, index: number) => ({
           ...img,
           isMain: index === 0 // Apenas a primeira imagem é principal
         }));
@@ -66,20 +62,6 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     return 3; // Mínimo obrigatório
   }
 
-  // Função para corrigir múltiplas imagens principais
-  const fixMultipleMainImages = (images: UploadedImage[]): UploadedImage[] => {
-    const mainImages = images.filter(img => img.isMain);
-    
-    if (mainImages.length > 1) {
-      // Se houver múltiplas principais, manter apenas a primeira
-      return images.map((img, index) => ({
-        ...img,
-        isMain: index === 0
-      }));
-    }
-    
-    return images;
-  };
 
   // Verificar se pode prosseguir
   const canProceed = uploadedImages.length >= calculateMinImages() && 

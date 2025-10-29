@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useSellerProducts, ProductFilters } from '../hooks/product/useSellerProducts';
+import { useSellerProducts } from '../hooks/product/useSellerProducts';
+import type { ProductFilters } from '../hooks/product/useSellerProducts';
 import { useDiscounts } from '../hooks/discounts/useDiscounts';
 import { formatCurrency, formatPercentage } from '../utils/formatters';
 import './MyProducts.css';

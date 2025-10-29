@@ -9,7 +9,7 @@ const queryClient = new QueryClient()
 
 function App() {
   const [showLogin, setShowLogin] = useState(false)
-  const [currentPage, setCurrentPage] = useState<'dashboard' | 'orders' | 'product-wizard' | null>(null)
+  const [currentPage, setCurrentPage] = useState<'dashboard' | 'orders' | 'product-wizard' | 'my-products' | null>(null)
 
   // Se mostrar dashboard ou orders, renderizar a página correspondente
   if (currentPage) {

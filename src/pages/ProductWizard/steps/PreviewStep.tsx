@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { WizardData } from '../../../types/wizard';
 import { useProductCreation } from '../../../hooks/product/product-creation';
 import '../../ProductWizard.css';
@@ -46,11 +46,7 @@ interface ProductPreview {
 
 export const PreviewStep: React.FC<PreviewStepProps> = ({ 
   data, 
-  onUpdate, 
-  onNext, 
-  onPrevious, 
-  errors, 
-  isLoading 
+  onPrevious
 }) => {
   const { createProductWithInventory } = useProductCreation();
   const [publishAction, setPublishAction] = useState<'draft' | 'publish' | 'schedule'>('draft');
@@ -125,7 +121,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         sellerId: data.sellerId!,
         images: data.productImages?.map(img => img.preview) || [],
         isActive: publishAction === 'publish',
-        gender: data.gender,
+        gender: data.gender ?? undefined,
         cuidadosConservacao: data.cuidadosConservacao,
         tipoEstampa: data.tipoEstampa,
         selectedSizes: data.selectedSizes,

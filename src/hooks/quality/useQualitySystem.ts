@@ -115,7 +115,7 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
         if (fsError) throw fsError;
         
         const mappedFabricShortlist = fabricShortlist.map(item => ({
-          ...(item.fabric_matrix as Fabric),
+          ...(item.fabric_matrix as unknown as Fabric),
           quality_level_name: (item.fabric_matrix as unknown as { quality_levels: { name: string } }).quality_levels.name,
         }));
 
@@ -126,7 +126,7 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
           .eq('is_active', true)
           .order('priority');
         if (fisError) throw fisError;
-        const mappedFinishingShortlist = finishingShortlist.map(item => item.quality_finishing as QualityParameter);
+        const mappedFinishingShortlist = finishingShortlist.map(item => item.quality_finishing as unknown as QualityParameter);
 
         const { data: performanceShortlist, error: psError } = await supabase
           .from('category_performance_shortlist')
@@ -135,7 +135,7 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
           .eq('is_active', true)
           .order('priority');
         if (psError) throw psError;
-        const mappedPerformanceShortlist = performanceShortlist.map(item => item.quality_performance as QualityParameter);
+        const mappedPerformanceShortlist = performanceShortlist.map(item => item.quality_performance as unknown as QualityParameter);
 
         const { data: constructionShortlist, error: csError } = await supabase
           .from('category_construction_shortlist')
@@ -144,7 +144,7 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
           .eq('is_active', true)
           .order('priority');
         if (csError) throw csError;
-        const mappedConstructionShortlist = constructionShortlist.map(item => item.quality_construction as QualityParameter);
+        const mappedConstructionShortlist = constructionShortlist.map(item => item.quality_construction as unknown as QualityParameter);
 
         return {
           categoryFabricShortlist: mappedFabricShortlist,

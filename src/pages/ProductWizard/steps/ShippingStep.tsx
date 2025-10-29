@@ -78,32 +78,6 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
     }
   };
 
-  const validateField = (field: keyof ShippingData, value: string | number): string => {
-    switch (field) {
-      case 'weight':
-        if (!value || Number(value) <= 0) return 'Peso deve ser maior que 0';
-        if (Number(value) > 50000) return 'Peso máximo: 50kg';
-        return '';
-      
-      case 'packageLength':
-      case 'packageWidth':
-      case 'packageHeight':
-        if (!value || Number(value) <= 0) return 'Dimensão deve ser maior que 0';
-        if (Number(value) > 200) return 'Dimensão máxima: 200cm';
-        return '';
-      
-      case 'packageType':
-        // Campo opcional - sem validação obrigatória
-        return '';
-      
-      case 'fragility':
-        // Campo opcional - sem validação obrigatória
-        return '';
-      
-      default:
-        return '';
-    }
-  };
 
 
   const calculateVolume = (): number => {

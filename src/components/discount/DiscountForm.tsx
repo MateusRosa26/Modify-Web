@@ -21,9 +21,7 @@ export const DiscountForm: React.FC<DiscountFormProps> = ({
 
   const {
     applyDiscount,
-    isApplyingDiscount,
-    calculateDiscountPrice,
-    calculateDiscountPercentage
+    isApplyingDiscount
   } = useDiscounts();
 
   const validateForm = () => {
