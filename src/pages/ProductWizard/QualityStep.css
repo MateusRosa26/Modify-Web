@@ -388,6 +388,16 @@
   border-left: 4px solid #e53e3e;
 }
 
+.info-message {
+  background: #bee3f8;
+  color: #2c5282;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin: 16px 0;
+  font-weight: 500;
+  border-left: 4px solid #3182ce;
+}
+
 /* LOADING STATE */
 .loading-state {
   text-align: center;

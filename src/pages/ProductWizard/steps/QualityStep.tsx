@@ -68,33 +68,21 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
         ? currentIds.filter(item => item !== id)
         : [...currentIds, id];
 
-      // Validar exclusões mútuas para performance
+      // Validar exclusões mútuas para performance (ainda bloqueia porque são mutuamente exclusivos)
       if (type === 'performance') {
         const validation = validatePerformanceSelection(newIds);
         if (!validation.isValid) {
           setLocalErrors(prev => ({ ...prev, performance: validation.error || null }));
-          return prev; // Não atualizar se inválido
+          return prev; // Não atualizar se inválido (mantém bloqueio para exclusões mútuas)
         }
         setLocalErrors(prev => ({ ...prev, performance: null }));
       }
 
-      // Validar limites de pontos
-      if (type === 'finishing') {
-        const validation = validateFinishingSelection(newIds);
-        if (!validation.isValid) {
-          setLocalErrors(prev => ({ ...prev, finishing: validation.error || null }));
-          return prev;
-        }
-        setLocalErrors(prev => ({ ...prev, finishing: null }));
-      }
-
-      if (type === 'construction') {
-        const validation = validateConstructionSelection(newIds);
-        if (!validation.isValid) {
-          setLocalErrors(prev => ({ ...prev, construction: validation.error || null }));
-          return prev;
-        }
-        setLocalErrors(prev => ({ ...prev, construction: null }));
+      // Para finishing e construction, permite selecionar todos os checkboxes
+      // Os pontos serão limitados automaticamente no cálculo, sem mostrar informações ao usuário
+      if (type === 'finishing' || type === 'construction') {
+        // Limpa qualquer erro anterior e permite a seleção
+        setLocalErrors(prev => ({ ...prev, [type]: null }));
       }
 
       return {

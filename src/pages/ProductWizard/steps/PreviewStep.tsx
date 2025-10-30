@@ -262,7 +262,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         displayTag: data.exclusivityDisplayTag || '',
         isHighlighted: data.exclusivityIsHighlighted || false,
         allowRestock: data.exclusivityAllowRestock || false,
-        maxQuantity: data.exclusivityType === 'unique_piece' ? 1 : undefined,
+        maxQuantity: data.exclusivityType === 'unique_piece' ? 1 : 
+                     data.exclusivityType === 'drop' ? (data.totalStock || 0) : undefined,
         deliveryDays: data.exclusivityType === 'on_demand' ? 14 : undefined
       } : undefined;
 
