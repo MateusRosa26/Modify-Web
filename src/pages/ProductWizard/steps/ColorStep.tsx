@@ -300,7 +300,15 @@ export const ColorStep: React.FC<StepProps> = ({
         <h4>Cores disponíveis:</h4>
         {deleteMode && (
           <div className="delete-mode-instruction">
-            <p>🗑️ Modo exclusão ativo: Clique nas cores customizadas para deletá-las</p>
+            <p>🗑️ <strong>Modo exclusão ativo:</strong> Clique nas cores customizadas para deletá-las</p>
+            <p style={{ fontSize: '0.85rem', margin: 0 }}>Para continuar selecionando cores, clique no botão abaixo para sair do modo exclusão.</p>
+            <button
+              type="button"
+              className="btn-cancel-delete-mode"
+              onClick={() => setDeleteMode(false)}
+            >
+              ✕ Cancelar modo exclusão
+            </button>
           </div>
         )}
         <div className="colors-grid">
