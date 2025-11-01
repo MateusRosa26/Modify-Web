@@ -25,8 +25,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
     getFabricById,
     getGrammageRuleBySubcategory,
     validatePerformanceSelection,
-    validateFinishingSelection,
-    validateConstructionSelection,
     validateGrammageSelection,
   } = useQualitySystem({
     categoryId: data.categoryId,

@@ -1,34 +1,33 @@
-import { useAuthSupabase } from "../use-auth-supabase";
-import { supabase } from '../../lib/supabase';
-import { Alert } from 'react-native';
-import * as Linking from 'expo-linking';
+import { useAuthSupabase } from "../hooks/use-auth-supabase";
+import { supabase } from '../lib/supabase';
 
 export const useMPOAuth = () => {
     const { user } = useAuthSupabase();
 
     const getMPOAuthURL = async () => {
         if (!user) {
-            Alert.alert('Erro', 'Usuário não autenticado');
-            return;
+            console.error('Erro: Usuário não autenticado');
+            return null;
         }
 
-        const redirectUri = Linking.createURL('/seller-dashboard')
+        // Para web, usar window.location.origin
+        const redirectUri = `${window.location.origin}/seller-dashboard`;
 
         const { data, error } = await supabase.functions.invoke('mp-oauth-start', {
             body: {
                 redirect_uri: redirectUri,
             }
-        })
-        console.log('error:', error)
-
+        });
+        
+        console.log('error:', error);
 
         if (error) {
-            Alert.alert('Erro', error.message);
+            console.error('Erro ao obter URL de OAuth:', error.message);
             return null;
         }
 
-        const { auth_url: authURL } = data;
-        return authURL;
+        const { auth_url: authURL } = data || {};
+        return authURL || null;
     };
 
     return {

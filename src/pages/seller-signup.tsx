@@ -1,6 +1,5 @@
 import { useRouter, useLocalSearchParams } from "expo-router";
 import {
-  Image,
   Text,
   TextInput,
   TouchableOpacity,
@@ -23,7 +22,6 @@ import {
   validatePhone,
   validateCNPJCPF,
   validateRazaoSocial,
-  validateStoreName,
   validateStrongPassword,
   validatePasswordConfirmation,
   validateAddress,
@@ -32,7 +30,7 @@ import {
   formatCNPJCPF,
   useValidation
 } from "../utils/validation";
-import { useMPOAuth } from "../hooks/mercado-pago/use-mp-oauth";
+import { useMPOAuth } from "../utils/use-mp-oauth";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {
@@ -209,12 +207,6 @@ export default function SellerSignUp() {
     return isValid;
   };
 
-  // Função para próxima etapa
-  const nextStep = () => {
-    if (validateCurrentStep()) {
-      setCurrentStep(prev => Math.min(prev + 1, 3));
-    }
-  };
 
   // Função para etapa anterior
   const prevStep = () => {
@@ -488,7 +480,7 @@ export default function SellerSignUp() {
                   keyboardType="email-address"
                   autoCapitalize="none"
                   value={formData.email}
-                  onChangeText={(value) => handleInputChange('email', value)}
+                  onChangeText={(value: string) => handleInputChange('email', value)}
                 />
               </View>
               {errors.email && <Text className="text-error-500 text-sm mt-1">{errors.email}</Text>}
@@ -505,7 +497,7 @@ export default function SellerSignUp() {
                   placeholder="Mínimo 8 caracteres"
                   secureTextEntry={!showPassword}
                   value={formData.password}
-                  onChangeText={(value) => handleInputChange('password', value)}
+                  onChangeText={(value: string) => handleInputChange('password', value)}
                 />
                 <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
                   <Ionicons 
@@ -529,7 +521,7 @@ export default function SellerSignUp() {
                   placeholder="Digite a senha novamente"
                   secureTextEntry={!showConfirmPassword}
                   value={formData.confirmPassword}
-                  onChangeText={(value) => handleInputChange('confirmPassword', value)}
+                  onChangeText={(value: string) => handleInputChange('confirmPassword', value)}
                 />
                 <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
                   <Ionicons 
@@ -590,7 +582,7 @@ export default function SellerSignUp() {
                   placeholder={tipoVendedor === 'PESSOA_FISICA' ? 'Nome e sobrenome' : 'Razão social da empresa'}
                   autoCapitalize="words"
                   value={formData.fullName}
-                  onChangeText={(value) => handleInputChange('fullName', value)}
+                  onChangeText={(value: string) => handleInputChange('fullName', value)}
                 />
               </View>
               {errors.fullName && <Text className="text-error-500 text-sm mt-1">{errors.fullName}</Text>}
@@ -607,7 +599,7 @@ export default function SellerSignUp() {
                   placeholder={tipoVendedor === 'PESSOA_FISICA' ? '000.000.000-00' : '00.000.000/0000-00'}
                   keyboardType="numeric"
                   value={tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : formData.cnpj}
-                  onChangeText={(value) => handleInputChange(tipoVendedor === 'PESSOA_FISICA' ? 'cpf' : 'cnpj', value)}
+                  onChangeText={(value: string) => handleInputChange(tipoVendedor === 'PESSOA_FISICA' ? 'cpf' : 'cnpj', value)}
                 />
               </View>
               {(errors.cpf || errors.cnpj) && <Text className="text-error-500 text-sm mt-1">{errors.cpf || errors.cnpj}</Text>}
@@ -625,7 +617,7 @@ export default function SellerSignUp() {
                     placeholder="Nome fantasia da empresa"
                     autoCapitalize="words"
                     value={formData.nomeFantasia}
-                    onChangeText={(value) => handleInputChange('nomeFantasia', value)}
+                    onChangeText={(value: string) => handleInputChange('nomeFantasia', value)}
                   />
                 </View>
               </View>
@@ -643,7 +635,7 @@ export default function SellerSignUp() {
                     placeholder="Inscrição estadual ou municipal"
                     autoCapitalize="characters"
                     value={formData.inscricao_estadual_municipal}
-                    onChangeText={(value) => handleInputChange('inscricao_estadual_municipal', value)}
+                    onChangeText={(value: string) => handleInputChange('inscricao_estadual_municipal', value)}
                   />
                 </View>
                 {errors.inscricao_estadual_municipal && <Text className="text-error-500 text-sm mt-1">{errors.inscricao_estadual_municipal}</Text>}
@@ -661,7 +653,7 @@ export default function SellerSignUp() {
                   placeholder="(11) 99999-9999"
                   keyboardType="phone-pad"
                   value={formData.phone}
-                  onChangeText={(value) => handleInputChange('phone', value)}
+                  onChangeText={(value: string) => handleInputChange('phone', value)}
                 />
               </View>
               {errors.phone && <Text className="text-error-500 text-sm mt-1">{errors.phone}</Text>}
@@ -678,7 +670,7 @@ export default function SellerSignUp() {
                   placeholder="DD/MM/AAAA"
                   keyboardType="numeric"
                   value={formData.birthDate}
-                  onChangeText={(value) => handleInputChange('birthDate', value)}
+                  onChangeText={(value: string) => handleInputChange('birthDate', value)}
                 />
               </View>
               {errors.birthDate && <Text className="text-error-500 text-sm mt-1">{errors.birthDate}</Text>}
@@ -699,7 +691,7 @@ export default function SellerSignUp() {
                     placeholder="00000-000"
                     keyboardType="numeric"
                     value={formData.cep}
-                    onChangeText={(value) => handleInputChange('cep', value)}
+                    onChangeText={(value: string) => handleInputChange('cep', value)}
                   />
                 </View>
                 <TouchableOpacity 
@@ -723,7 +715,7 @@ export default function SellerSignUp() {
                   placeholder="Endereço completo"
                   autoCapitalize="words"
                   value={formData.endereco_completo}
-                  onChangeText={(value) => handleInputChange('endereco_completo', value)}
+                  onChangeText={(value: string) => handleInputChange('endereco_completo', value)}
                 />
               </View>
               {errors.endereco_completo && <Text className="text-error-500 text-sm mt-1">{errors.endereco_completo}</Text>}
@@ -740,7 +732,7 @@ export default function SellerSignUp() {
                   placeholder="@seuusuario"
                   autoCapitalize="none"
                   value={formData.instagram}
-                  onChangeText={(value) => handleInputChange('instagram', value)}
+                  onChangeText={(value: string) => handleInputChange('instagram', value)}
                 />
               </View>
             </View>
@@ -882,12 +874,9 @@ export default function SellerSignUp() {
       >
         {/* Header */}
         <View className="items-center pt-12 pb-8">
-          <Image
-            source={require("../assets/images/logo-modify-green.png")}
-            className="w-32 h-16 mb-4"
-            resizeMode="contain"
-            accessibilityLabel="Logo Modify"
-          />
+          <Text className="text-3xl font-bold mb-4 text-brand-500">
+            Modify
+          </Text>
           <Text className="text-2xl font-bold text-center text-text-primary">
             Criar Conta de Vendedor
           </Text>
@@ -1006,7 +995,7 @@ export default function SellerSignUp() {
               </Text>
             </View>
           )}
-          onError={(syntheticEvent) => {
+          onError={(syntheticEvent: any) => {
             const { nativeEvent } = syntheticEvent;
             console.log('Erro na WebView:', nativeEvent);
             Alert.alert("Erro", "Erro ao carregar a página de autorização");
