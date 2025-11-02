@@ -308,13 +308,14 @@
 }
 
 .navigation-buttons {
-  display: flex;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
   align-items: center;
-  gap: 12px;
+  width: 100%;
+  gap: 0;
 }
 
-.btn {
+.navigation-buttons .btn {
   padding: 12px 24px;
   border-radius: 8px;
   border: none;
@@ -322,8 +323,24 @@
   font-size: 14px;
   cursor: pointer;
   transition: all 0.3s ease;
-  flex: 0 0 auto;
+  width: 130px;
+  min-width: 130px;
+  max-width: 130px;
+  text-align: center;
   white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.navigation-buttons .btn:first-child {
+  justify-self: start;
+}
+
+.navigation-buttons .btn:nth-child(2) {
+  justify-self: center;
+}
+
+.navigation-buttons .btn:last-child {
+  justify-self: end;
 }
 
 .btn-primary {
@@ -432,11 +449,12 @@
     gap: 12px;
   }
   
-  .btn {
+  .navigation-buttons .btn {
     width: 100%;
+    min-width: 100%;
+    max-width: 100%;
     padding: 12px 16px;
     font-size: 14px;
-    flex: none;
   }
   
   /* Exclusividade responsiva */
