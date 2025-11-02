@@ -4,9 +4,10 @@ import { validateEmailForLogin, validatePasswordForLogin } from '../utils/valida
 
 interface TestAuthProps {
   onDashboardAccess?: () => void;
+  onNavigate?: (path: string) => void;
 }
 
-export const TestAuth: React.FC<TestAuthProps> = ({ onDashboardAccess }) => {
+export const TestAuth: React.FC<TestAuthProps> = ({ onDashboardAccess, onNavigate }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -65,23 +66,6 @@ export const TestAuth: React.FC<TestAuthProps> = ({ onDashboardAccess }) => {
     }
   };
 
-  const checkUser = async () => {
-    try {
-      const { data: { user }, error } = await supabase.auth.getUser();
-      
-      if (error) {
-        setMessage(`❌ Erro ao verificar usuário: ${error.message}`);
-      } else if (user) {
-        setMessage(`✅ Usuário logado: ${user.email}`);
-        setUser(user);
-      } else {
-        setMessage('ℹ️ Nenhum usuário logado');
-        setUser(null);
-      }
-    } catch (err) {
-      setMessage(`❌ Erro inesperado: ${err}`);
-    }
-  };
 
   return (
     <div style={{ padding: '20px', maxWidth: '500px', margin: '0 auto' }}>
@@ -155,19 +139,34 @@ export const TestAuth: React.FC<TestAuthProps> = ({ onDashboardAccess }) => {
               backgroundColor: '#007bff', 
               color: 'white', 
               border: 'none',
-              cursor: loading ? 'not-allowed' : 'pointer'
+              cursor: loading ? 'not-allowed' : 'pointer',
+              width: '100%',
+              marginBottom: '10px'
             }}
           >
             {loading ? 'Entrando...' : 'Login'}
           </button>
+          
+          <button 
+            type="button"
+            onClick={() => {
+              if (onNavigate) {
+                onNavigate('/seller/signup');
+              }
+            }}
+            style={{ 
+              padding: '10px 20px', 
+              backgroundColor: '#e6a57e', 
+              color: 'white', 
+              border: 'none',
+              cursor: 'pointer',
+              width: '100%'
+            }}
+          >
+            Cadastrar como Vendedor
+          </button>
         </form>
       )}
-      
-      <div style={{ marginTop: '20px' }}>
-        <button onClick={checkUser} style={{ marginRight: '10px' }}>
-          Verificar Usuário
-        </button>
-      </div>
     </div>
   );
 };

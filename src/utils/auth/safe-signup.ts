@@ -60,7 +60,7 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
           username: data.email,
           first_name: firstName,
           last_name: lastName,
-          user_type: "DESIGNER",
+          user_type: "SELLER",
         },
       },
     });
@@ -95,12 +95,14 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
           username: data.email,
           first_name: firstName,
           last_name: lastName,
-          user_type: "DESIGNER",
+          user_type: "SELLER",
           phone: data.phone.replace(/\D/g, ''),
           birth_date: birthDateISO,
+          cpf: data.tipoVendedor === 'PESSOA_FISICA' ? data.cpf?.replace(/\D/g, '') || null : null,
           is_verified: false,
           is_email_verified: false,
           is_active: true,
+          mp_connected: false,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         },
@@ -146,8 +148,9 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
           cpf: data.tipoVendedor === 'PESSOA_FISICA' ? data.cpf : null,
           cnpj: data.tipoVendedor === 'PESSOA_JURIDICA' ? data.cnpj : null,
           endereco_completo: data.endereco_completo,
-          cep: data.cep,
+          cep: data.cep.replace(/\D/g, ''),
           instagram_handle: data.instagram,
+          inscricao_estadual_municipal: data.tipoVendedor === 'PESSOA_JURIDICA' ? data.inscricao_estadual_municipal : null,
           profile_image: null,
           cover_image: null,
           portfolio_images: [],
@@ -193,7 +196,7 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
     console.log('🎉 Usuário criado com sucesso:', {
       userId,
       email: data.email,
-      userType: 'DESIGNER',
+      userType: 'SELLER',
       sellerType: data.tipoVendedor
     });
 

@@ -11,7 +11,7 @@ export const useMPOAuth = () => {
         }
 
         // Para web, usar window.location.origin
-        const redirectUri = `${window.location.origin}/seller-dashboard`;
+        const redirectUri = `${window.location.origin}/seller/signup/callback`;
 
         const { data, error } = await supabase.functions.invoke('mp-oauth-start', {
             body: {

@@ -291,8 +291,6 @@ export function useProductCreation(): UseProductCreationReturn {
           package_length: productData.packageLength,
           package_width: productData.packageWidth,
           package_height: productData.packageHeight,
-          package_type: productData.packageType,
-          fragility: productData.fragility,
           
           // Campos de exclusividade
           exclusivity_type: productData.exclusivityType,
@@ -418,8 +416,6 @@ export function useProductCreation(): UseProductCreationReturn {
           package_length: productData.packageLength,
           package_width: productData.packageWidth,
           package_height: productData.packageHeight,
-          package_type: productData.packageType,
-          fragility: productData.fragility,
           
           // Campos de exclusividade
           exclusivity_type: productData.exclusivityType,

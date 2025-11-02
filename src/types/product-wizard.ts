@@ -91,8 +91,6 @@ export interface WizardData {
   packageLength: number | null;            // products.package_length (cm)
   packageWidth: number | null;              // products.package_width (cm)
   packageHeight: number | null;             // products.package_height (cm)
-  packageType: string;                     // products.package_type
-  fragility: string;                       // products.fragility
   
   // Passo 8: Exclusividade (tabela product_exclusivity)
   exclusivityType: ExclusivityType | null; // product_exclusivity.exclusivity_type

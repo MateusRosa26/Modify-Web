@@ -16,24 +16,8 @@ interface ShippingData {
   packageLength: number;
   packageWidth: number;
   packageHeight: number;
-  packageType: string;
-  fragility: string;
-  shippingInstructions: string;
 }
 
-const PACKAGE_TYPES = [
-  { value: 'box', label: 'Caixa', icon: '📦' },
-  { value: 'envelope', label: 'Envelope', icon: '✉️' },
-  { value: 'bag', label: 'Sacola', icon: '🛍️' },
-  { value: 'tube', label: 'Tubo', icon: '🎁' },
-  { value: 'flat', label: 'Plano', icon: '📄' }
-];
-
-const FRAGILITY_LEVELS = [
-  { value: 'fragile', label: 'Frágil', icon: '⚠️', description: 'Requer cuidado especial' },
-  { value: 'normal', label: 'Normal', icon: '✅', description: 'Resistente ao manuseio' },
-  { value: 'robust', label: 'Robusto', icon: '💪', description: 'Muito resistente' }
-];
 
 export const ShippingStep: React.FC<ShippingStepProps> = ({ 
   data, 
@@ -43,10 +27,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
     weight: data.shippingData?.weight || 0,
     packageLength: data.shippingData?.packageLength || 0,
     packageWidth: data.shippingData?.packageWidth || 0,
-    packageHeight: data.shippingData?.packageHeight || 0,
-    packageType: data.shippingData?.packageType || '',
-    fragility: data.shippingData?.fragility || '',
-    shippingInstructions: data.shippingData?.shippingInstructions || ''
+    packageHeight: data.shippingData?.packageHeight || 0
   });
 
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
@@ -205,82 +186,6 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
               <span className="error-message">{localErrors.weight}</span>
             )}
             <small>Máximo: 50kg (50.000g)</small>
-          </div>
-        </div>
-
-        {/* Tipo de Embalagem */}
-        <div className="form-section">
-          <h3>📦 Tipo de Embalagem <span className="optional">(Opcional)</span></h3>
-          <p>Selecione o tipo de embalagem mais adequado. <em>Campo opcional.</em></p>
-          
-          <div className="package-types">
-            {PACKAGE_TYPES.map(type => (
-              <label key={type.value} className={`package-type-option ${shippingData.packageType === type.value ? 'selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="packageType"
-                  value={type.value}
-                  checked={shippingData.packageType === type.value}
-                  onChange={(e) => handleInputChange('packageType', e.target.value)}
-                />
-                <div className="package-type-content">
-                  <span className="icon">{type.icon}</span>
-                  <span className="label">{type.label}</span>
-                </div>
-              </label>
-            ))}
-          </div>
-          {localErrors.packageType && (
-            <span className="error-message">{localErrors.packageType}</span>
-          )}
-        </div>
-
-        {/* Nível de Fragilidade */}
-        <div className="form-section">
-          <h3>⚠️ Nível de Fragilidade <span className="optional">(Opcional)</span></h3>
-          <p>Selecione o nível de cuidado necessário para o envio. <em>Campo opcional.</em></p>
-          
-          <div className="fragility-levels">
-            {FRAGILITY_LEVELS.map(level => (
-              <label key={level.value} className={`fragility-option ${shippingData.fragility === level.value ? 'selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="fragility"
-                  value={level.value}
-                  checked={shippingData.fragility === level.value}
-                  onChange={(e) => handleInputChange('fragility', e.target.value)}
-                />
-                <div className="fragility-content">
-                  <span className="icon">{level.icon}</span>
-                  <div className="text-content">
-                    <span className="label">{level.label}</span>
-                    <span className="description">{level.description}</span>
-                  </div>
-                </div>
-              </label>
-            ))}
-          </div>
-          {localErrors.fragility && (
-            <span className="error-message">{localErrors.fragility}</span>
-          )}
-        </div>
-
-        {/* Instruções Especiais */}
-        <div className="form-section">
-          <h3>📝 Instruções Especiais <span className="optional">(Opcional)</span></h3>
-          <p>Adicione instruções especiais para o envio. <em>Campo opcional.</em></p>
-          
-          <div className="input-group">
-            <label htmlFor="shipping-instructions">Instruções de Envio</label>
-            <textarea
-              id="shipping-instructions"
-              value={shippingData.shippingInstructions}
-              onChange={(e) => handleInputChange('shippingInstructions', e.target.value)}
-              placeholder="Ex: Manter na posição vertical, não dobrar, frágil..."
-              rows={3}
-              maxLength={500}
-            />
-            <small>{shippingData.shippingInstructions.length}/500 caracteres</small>
           </div>
         </div>
 

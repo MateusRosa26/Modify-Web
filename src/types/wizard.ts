@@ -65,9 +65,6 @@ export interface WizardData {
     packageLength: number;
     packageWidth: number;
     packageHeight: number;
-    packageType: string;
-    fragility: string;
-    shippingInstructions: string;
   };
   
   // Passo 12: Preview e Publicação

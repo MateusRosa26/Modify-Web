@@ -21,8 +21,11 @@ export interface SignupData {
   cnpj?: string;
   endereco_completo: string;
   cep: string;
+  cidade?: string;
+  estado?: string;
   instagram?: string;
   nomeFantasia?: string;
+  inscricao_estadual_municipal?: string;
   tipoVendedor: 'PESSOA_FISICA' | 'PESSOA_JURIDICA';
 }
 

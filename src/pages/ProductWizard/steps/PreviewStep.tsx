@@ -43,8 +43,6 @@ interface ProductPreview {
   shipping: {
     weight: number;
     dimensions: string;
-    packageType: string;
-    fragility: string;
   };
 }
 
@@ -127,9 +125,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
       weight: data.shippingData?.weight || 0,
       dimensions: data.shippingData ? 
         `${data.shippingData.packageLength}×${data.shippingData.packageWidth}×${data.shippingData.packageHeight}cm` : 
-        'N/A',
-      packageType: data.shippingData?.packageType || 'N/A',
-      fragility: data.shippingData?.fragility || 'N/A'
+        'N/A'
     }
   };
 
@@ -190,8 +186,6 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         packageLength: data.shippingData?.packageLength,
         packageWidth: data.shippingData?.packageWidth,
         packageHeight: data.shippingData?.packageHeight,
-        packageType: data.shippingData?.packageType,
-        fragility: data.shippingData?.fragility,
         exclusivityType: data.exclusivityType as any,
         status: productStatus,
         publishDate: publishAction === 'publish' ? new Date() : 
@@ -744,14 +738,6 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
               <div className="preview-item">
                 <span className="label">Dimensões:</span>
                 <span className="value">{productPreview.shipping.dimensions}</span>
-              </div>
-              <div className="preview-item">
-                <span className="label">Tipo de Embalagem:</span>
-                <span className="value">{productPreview.shipping.packageType}</span>
-              </div>
-              <div className="preview-item">
-                <span className="label">Fragilidade:</span>
-                <span className="value">{productPreview.shipping.fragility}</span>
               </div>
             </div>
           </div>

@@ -39,16 +39,29 @@ export const validatePhone = (phone: string): ValidationResult => {
 // Formatação de telefone brasileiro
 export const formatPhone = (phone: string): string => {
   const cleanPhone = phone.replace(/\D/g, "");
+  
+  // Limitar a 11 dígitos (máximo para celular brasileiro)
+  const limitedPhone = cleanPhone.substring(0, 11);
 
-  if (cleanPhone.length === 11) {
+  if (limitedPhone.length === 11) {
     // Celular: (XX) 9XXXX-XXXX
-    return cleanPhone.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
-  } else if (cleanPhone.length === 10) {
+    return limitedPhone.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+  } else if (limitedPhone.length === 10) {
     // Fixo: (XX) XXXX-XXXX
-    return cleanPhone.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+    return limitedPhone.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+  } else if (limitedPhone.length >= 7) {
+    // Durante a digitação, aplicar formatação parcial
+    if (limitedPhone.length <= 2) {
+      return limitedPhone;
+    } else if (limitedPhone.length <= 6) {
+      return limitedPhone.replace(/(\d{2})(\d+)/, "($1) $2");
+    } else if (limitedPhone.length <= 10) {
+      // Telefone fixo durante digitação: (XX) XXXX-XXXX
+      return limitedPhone.replace(/(\d{2})(\d{4})(\d+)/, "($1) $2-$3");
+    }
   }
 
-  return phone;
+  return limitedPhone;
 };
 
 // Validação de data de nascimento
@@ -572,15 +585,38 @@ export const validateBirthDateDDMMYYYY = (date: string): ValidationResult => {
 // Formatação de CNPJ/CPF
 export const formatCNPJCPF = (value: string): string => {
   const numbers = value.replace(/\D/g, "");
+  
+  // Limitar CPF a 11 dígitos
   if (numbers.length <= 11) {
-    // CPF
-    return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+    const limitedNumbers = numbers.substring(0, 11);
+    // CPF: 000.000.000-00 (14 caracteres com formatação)
+    if (limitedNumbers.length <= 3) {
+      return limitedNumbers;
+    } else if (limitedNumbers.length <= 6) {
+      return limitedNumbers.replace(/(\d{3})(\d+)/, "$1.$2");
+    } else if (limitedNumbers.length <= 9) {
+      return limitedNumbers.replace(/(\d{3})(\d{3})(\d+)/, "$1.$2.$3");
+    } else {
+      return limitedNumbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+    }
   } else {
-    // CNPJ
-    return numbers.replace(
-      /(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,
-      "$1.$2.$3/$4-$5"
-    );
+    // Limitar CNPJ a 14 dígitos
+    const limitedNumbers = numbers.substring(0, 14);
+    // CNPJ: 00.000.000/0000-00 (18 caracteres com formatação)
+    if (limitedNumbers.length <= 2) {
+      return limitedNumbers;
+    } else if (limitedNumbers.length <= 5) {
+      return limitedNumbers.replace(/(\d{2})(\d+)/, "$1.$2");
+    } else if (limitedNumbers.length <= 8) {
+      return limitedNumbers.replace(/(\d{2})(\d{3})(\d+)/, "$1.$2.$3");
+    } else if (limitedNumbers.length <= 12) {
+      return limitedNumbers.replace(/(\d{2})(\d{3})(\d{3})(\d+)/, "$1.$2.$3/$4");
+    } else {
+      return limitedNumbers.replace(
+        /(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,
+        "$1.$2.$3/$4-$5"
+      );
+    }
   }
 };
 

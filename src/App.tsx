@@ -1,15 +1,35 @@
 import { useState } from 'react'
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import './App.css'
 import { TestAuth } from './pages/TestAuth'
 import { SellerDashboard } from './pages/SellerDashboard'
 import { OrdersManagement } from './pages/OrdersManagement'
 import { ProductWizard } from './pages/ProductWizard'
+import SellerSignUp from './pages/seller/signup'
+import MercadoPagoCallback from './pages/seller/signup-callback'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from './contexts/AuthContext'
 
 const queryClient = new QueryClient()
 
 function App() {
+  return (
+    <BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/seller/signup" element={<SellerSignUp />} />
+            <Route path="/seller/signup/callback" element={<MercadoPagoCallback />} />
+            <Route path="*" element={<AppContent />} />
+          </Routes>
+        </AuthProvider>
+      </QueryClientProvider>
+    </BrowserRouter>
+  )
+}
+
+function AppContent() {
+  const navigate = useNavigate()
   const [showLogin, setShowLogin] = useState(false)
   const [currentPage, setCurrentPage] = useState<'dashboard' | 'orders' | 'product-wizard' | 'my-products' | null>(null)
 
@@ -82,7 +102,10 @@ function App() {
             >
               ×
             </button>
-            <TestAuth onDashboardAccess={() => setCurrentPage('dashboard')} />
+            <TestAuth 
+              onDashboardAccess={() => setCurrentPage('dashboard')}
+              onNavigate={navigate}
+            />
           </div>
         </div>
       )}
