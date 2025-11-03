@@ -672,6 +672,22 @@ function AppContent() {
                 <a href="#" aria-label="Termo de uso para vendedores">Termo de Uso - Vendedor</a>
                 <a href="#" aria-label="Política de trocas e devoluções">Política de Trocas</a>
               </div>
+              
+              <div className="footer-column">
+                <h5>Fale Conosco</h5>
+                <div style={{ color: '#b0b0b0', fontSize: '15px', lineHeight: '1.6' }}>
+                  <div style={{ marginBottom: '8px' }}>
+                    <span>Email:</span>
+                    <br />
+                    <a href="mailto:contato@modifybr.com" style={{ color: '#e6a57e', textDecoration: 'none', display: 'inline-block', whiteSpace: 'nowrap' }}>contato@modifybr.com</a>
+                  </div>
+                  <div>
+                    <span>Whatsapp:</span>
+                    <br />
+                    <a href="https://wa.me/5521981699231" target="_blank" rel="noopener noreferrer" style={{ color: '#e6a57e', textDecoration: 'none', display: 'inline-block', whiteSpace: 'nowrap' }}>21 98169-9231</a>
+                  </div>
+                </div>
+              </div>
             </nav>
           </div>
           
