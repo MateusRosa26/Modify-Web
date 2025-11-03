@@ -19,12 +19,35 @@ export interface SafeSignupResult {
  * @param data - Dados do formulário de cadastro
  * @returns Resultado da criação
  */
-export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult> {
+export async function safeCreateUser(
+  data: SignupData,
+  options?: { emailRedirectTo?: string }
+): Promise<SafeSignupResult> {
   console.log('🔐 Iniciando criação segura de usuário...');
   
   try {
-    // 1. VALIDAÇÃO PRÉVIA - Verificar tudo ANTES de criar qualquer registro
-    console.log('1️⃣ Validando dados prévios...');
+    // 1. TRATAR EMAIL NÃO VERIFICADO - Deletar se existir mas não verificado
+    console.log('1️⃣ Verificando email não verificado...');
+    const { data: existingUsers } = await supabase
+      .from('users')
+      .select('id, email, is_email_verified')
+      .eq('email', data.email)
+      .limit(1);
+
+    if (existingUsers && existingUsers.length > 0 && !existingUsers[0].is_email_verified) {
+      console.log("⚠️ Email não verificado encontrado, deletando para recriar...");
+      const { error: deleteError } = await supabase
+        .from('users')
+        .delete()
+        .eq('id', existingUsers[0].id);
+      
+      if (deleteError) {
+        console.error("Erro ao deletar usuário não verificado:", deleteError);
+      }
+    }
+
+    // 2. VALIDAÇÃO PRÉVIA - Verificar tudo ANTES de criar qualquer registro
+    console.log('2️⃣ Validando dados prévios...');
     const validation = await validateSignupData(data);
     
     if (!validation.isValid) {
@@ -41,8 +64,8 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
 
     console.log('✅ Validação prévia aprovada');
 
-    // 2. PREPARAR DADOS
-    console.log('2️⃣ Preparando dados...');
+    // 3. PREPARAR DADOS
+    console.log('3️⃣ Preparando dados...');
     const nameParts = data.fullName.trim().split(' ');
     const firstName = nameParts[0];
     const lastName = nameParts.slice(1).join(' ');
@@ -50,19 +73,24 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
     const dateParts = data.birthDate.split('/');
     const birthDateISO = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
 
-    // 3. CRIAR USUÁRIO NO AUTH (com tratamento de erro)
-    console.log('3️⃣ Criando usuário no Auth...');
+    // 4. CRIAR USUÁRIO NO AUTH (com tratamento de erro)
+    console.log('4️⃣ Criando usuário no Auth...');
+    const signUpOptions: any = {
+      data: {
+        username: data.email,
+        user_type: "SELLER",
+      },
+    };
+
+    // Adicionar emailRedirectTo se fornecido
+    if (options?.emailRedirectTo) {
+      signUpOptions.emailRedirectTo = options.emailRedirectTo;
+    }
+
     const { error: authError, data: authData } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
-      options: {
-        data: {
-          username: data.email,
-          first_name: firstName,
-          last_name: lastName,
-          user_type: "SELLER",
-        },
-      },
+      options: signUpOptions,
     });
 
     if (authError) {
@@ -84,8 +112,8 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
     const userId = authData.user.id;
     console.log('✅ Usuário criado no Auth:', userId);
 
-    // 4. CRIAR REGISTRO NA TABELA USERS (com rollback se falhar)
-    console.log('4️⃣ Criando registro na tabela users...');
+    // 5. CRIAR REGISTRO NA TABELA USERS (com rollback se falhar)
+    console.log('5️⃣ Criando registro na tabela users...');
     const { error: usersError } = await supabase
       .from('users')
       .insert([
@@ -112,15 +140,9 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
     if (usersError) {
       console.log('❌ Erro ao inserir na tabela users:', usersError);
       
-      // ROLLBACK: Deletar usuário do Auth se falhou na tabela users
-      console.log('🔄 Executando rollback - deletando usuário do Auth...');
-      try {
-        await supabase.auth.admin.deleteUser(userId);
-        console.log('✅ Rollback executado com sucesso');
-      } catch (rollbackError) {
-        console.error('❌ Erro no rollback:', rollbackError);
-        // Log do erro mas não falha a operação principal
-      }
+      // ROLLBACK: Nota: Não podemos deletar do auth.users no cliente
+      // O auth.users será limpo automaticamente pelo sistema ou requer admin
+      console.warn('⚠️ Rollback do auth.users requer privilégios admin (será limpo automaticamente)');
       
       return {
         success: false,
@@ -130,33 +152,21 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
 
     console.log('✅ Usuário inserido na tabela users');
 
-    // 5. CRIAR PERFIL DE VENDEDOR (com rollback se falhar)
-    console.log('5️⃣ Criando perfil de vendedor...');
+    // 6. CRIAR PERFIL DE VENDEDOR (com rollback se falhar)
+    console.log('6️⃣ Criando perfil de vendedor...');
     const { error: profileError } = await supabase
       .from('seller_profiles')
       .insert([
         {
           user_id: userId,
           brand_name: data.nomeFantasia || data.fullName,
-          razao_social: data.fullName,
-          nome_fantasia: data.nomeFantasia,
-          store_address: data.endereco_completo,
-          bio: "",
-          specializations: [],
-          experience_level: "BEGINNER",
           tipo_vendedor: data.tipoVendedor,
-          cpf: data.tipoVendedor === 'PESSOA_FISICA' ? data.cpf : null,
-          cnpj: data.tipoVendedor === 'PESSOA_JURIDICA' ? data.cnpj : null,
+          cpf: data.tipoVendedor === 'PESSOA_FISICA' ? data.cpf?.replace(/\D/g, '') : null,
+          cnpj: data.tipoVendedor === 'PESSOA_JURIDICA' ? data.cnpj?.replace(/\D/g, '') : null,
           endereco_completo: data.endereco_completo,
           cep: data.cep.replace(/\D/g, ''),
           instagram_handle: data.instagram,
           inscricao_estadual_municipal: data.tipoVendedor === 'PESSOA_JURIDICA' ? data.inscricao_estadual_municipal : null,
-          profile_image: null,
-          cover_image: null,
-          portfolio_images: [],
-          min_price_range: null,
-          max_price_range: null,
-          is_verified: false,
           is_active: true,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
@@ -166,22 +176,17 @@ export async function safeCreateUser(data: SignupData): Promise<SafeSignupResult
     if (profileError) {
       console.log('❌ Erro ao criar perfil de vendedor:', profileError);
       
-      // ROLLBACK: Deletar usuário do Auth e da tabela users
-      console.log('🔄 Executando rollback completo...');
+      // ROLLBACK: Deletar da tabela users (auth será limpo automaticamente)
+      console.log('🔄 Executando rollback...');
       try {
-        // Deletar da tabela users primeiro
         await supabase
           .from('users')
           .delete()
           .eq('id', userId);
-        
-        // Depois deletar do Auth
-        await supabase.auth.admin.deleteUser(userId);
-        
-        console.log('✅ Rollback completo executado');
+        console.warn("⚠️ Rollback do auth.users requer privilégios admin (será limpo automaticamente)");
+        console.log('✅ Rollback executado');
       } catch (rollbackError) {
-        console.error('❌ Erro no rollback completo:', rollbackError);
-        // Log do erro mas não falha a operação principal
+        console.error('❌ Erro no rollback:', rollbackError);
       }
       
       return {

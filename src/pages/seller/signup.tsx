@@ -31,6 +31,8 @@ import {
   useValidation
 } from "../../utils/validation";
 import { useMPOAuth } from "../../utils/use-mp-oauth";
+import { safeCreateUser } from "../../utils/auth/safe-signup";
+import type { SignupData } from "../../utils/auth/signup-validation";
 import "./signup.css";
 
 // Chave para localStorage
@@ -370,127 +372,39 @@ export default function SellerSignUp() {
     setIsRegisterLoading(true);
 
     try {
-      // Verificar se email já existe mas não está verificado (permitir recriar)
-      const { data: existingUsers } = await supabase
-        .from('users')
-        .select('id, email, is_email_verified')
-        .eq('email', formData.email)
-        .limit(1);
-
-      if (existingUsers && existingUsers.length > 0 && !existingUsers[0].is_email_verified) {
-        // Se existe mas não está verificado, deletar para permitir recriar
-        console.log("⚠️ Email não verificado encontrado, deletando para recriar...");
-        const { error: deleteError } = await supabase
-          .from('users')
-          .delete()
-          .eq('id', existingUsers[0].id);
-        
-        if (deleteError) {
-          console.error("Erro ao deletar usuário não verificado:", deleteError);
-        }
-      }
-
-      // Preparar dados
-      const nameParts = formData.fullName.trim().split(' ');
-      const firstName = nameParts[0];
-      const lastName = nameParts.slice(1).join(' ');
-      
-      const dateParts = formData.birthDate.split('/');
-      const birthDateISO = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
-
-      // 1. Criar usuário no Auth
-      const { error: authError, data: authData } = await supabase.auth.signUp({
+      // Preparar dados no formato SignupData
+      const signupData: SignupData = {
         email: formData.email,
         password: formData.password,
-        options: {
-          data: {
-            username: formData.email,
-            user_type: "SELLER",
-          },
-        },
+        fullName: formData.fullName,
+        phone: formData.phone,
+        birthDate: formData.birthDate,
+        cpf: tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : undefined,
+        cnpj: tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj : undefined,
+        endereco_completo: formData.endereco_completo,
+        cep: formData.cep,
+        cidade: formData.cidade,
+        estado: formData.estado,
+        instagram: formData.instagram,
+        nomeFantasia: formData.nomeFantasia,
+        inscricao_estadual_municipal: tipoVendedor === 'PESSOA_JURIDICA' ? formData.inscricao_estadual_municipal : undefined,
+        tipoVendedor: tipoVendedor,
+      };
+
+      // Usar safeCreateUser com todas as validações e segurança
+      const result = await safeCreateUser(signupData, {
+        emailRedirectTo: `${window.location.origin}/seller/signup/confirm-email`,
       });
 
-      if (authError) {
-        console.log("Erro no signUp:", authError);
-        showNotification("Erro", authError.message || "Erro ao criar conta", 'error');
+      if (!result.success) {
+        showNotification("Erro", result.error || "Erro ao criar conta", 'error');
         return;
       }
 
-      if (!authData.user) {
-        showNotification("Erro", "Usuário não foi criado", 'error');
-        return;
+      // Exibir warnings se houver
+      if (result.warnings && result.warnings.length > 0) {
+        console.warn("⚠️ Avisos:", result.warnings);
       }
-
-      const userId = authData.user.id;
-      console.log("✅ Usuário criado no Auth:", userId);
-
-      // 2. Criar registro na tabela users
-      const { error: usersError } = await supabase
-        .from("users")
-        .insert([
-          {
-            id: userId,
-            email: formData.email,
-            username: formData.email,
-            user_type: "SELLER",
-            first_name: firstName,
-            last_name: lastName,
-            phone: formData.phone.replace(/\D/g, ''),
-            birth_date: birthDateISO,
-            cpf: tipoVendedor === 'PESSOA_FISICA' ? formData.cpf?.replace(/\D/g, '') || null : null,
-            is_verified: false,
-            is_email_verified: false,
-            is_active: true,
-            mp_connected: false,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          },
-        ]);
-
-      if (usersError) {
-        console.log("❌ Erro ao inserir na tabela users:", usersError);
-        // Rollback: auth.users será limpo pela função de limpeza automática
-        console.warn("⚠️ Rollback do auth.users requer privilégios admin (será limpo automaticamente)");
-        showNotification("Erro", "Erro ao salvar dados do usuário", 'error');
-        return;
-      }
-
-      console.log("✅ Usuário inserido na tabela users");
-
-      // 3. Criar seller_profile
-      const { error: profileError } = await supabase
-        .from("seller_profiles")
-        .insert([
-          {
-            user_id: userId,
-            brand_name: formData.nomeFantasia || formData.fullName,
-            tipo_vendedor: tipoVendedor,
-            cpf: tipoVendedor === 'PESSOA_FISICA' ? formData.cpf?.replace(/\D/g, '') : null,
-            cnpj: tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj?.replace(/\D/g, '') : null,
-            endereco_completo: formData.endereco_completo,
-            cep: formData.cep.replace(/\D/g, ''),
-            instagram_handle: formData.instagram,
-            inscricao_estadual_municipal: tipoVendedor === 'PESSOA_JURIDICA' ? formData.inscricao_estadual_municipal : null,
-            is_active: true,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          },
-        ]);
-
-      if (profileError) {
-        console.log("❌ Erro ao criar perfil:", profileError);
-        // Rollback: deletar users (auth será limpo automaticamente)
-        try {
-          await supabase.from('users').delete().eq('id', userId);
-          console.warn("⚠️ Rollback do auth.users requer privilégios admin (será limpo automaticamente)");
-        } catch (rollbackError) {
-          console.error("Erro no rollback:", rollbackError);
-        }
-        showNotification("Erro", "Erro ao criar perfil de vendedor", 'error');
-        return;
-      }
-
-      console.log("✅ Perfil de vendedor criado com sucesso");
 
       // Sucesso! Usuário criado completamente
       showNotification(
