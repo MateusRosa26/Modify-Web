@@ -4,7 +4,7 @@
 // Mantém TODA a lógica de negócio, apenas adaptando componentes
 // =====================================================
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { 
@@ -31,8 +31,6 @@ import {
   useValidation
 } from "../../utils/validation";
 import { useMPOAuth } from "../../utils/use-mp-oauth";
-import { safeCreateUser } from "../../utils/auth/safe-signup";
-import type { SignupData } from "../../utils/auth/signup-validation";
 import "./signup.css";
 
 // Chave para localStorage
@@ -83,13 +81,6 @@ const loadProgressFromStorage = () => {
   return null;
 };
 
-const clearProgressFromStorage = () => {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch (error) {
-    console.error("Erro ao limpar progresso:", error);
-  }
-};
 
 export default function SellerSignUp() {
   const navigate = useNavigate();
@@ -157,6 +148,32 @@ export default function SellerSignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
+
+  // Verificar status do Mercado Pago quando estiver no passo 3
+  useEffect(() => {
+    const checkMercadoPagoStatus = async () => {
+      if (currentStep === 3) {
+        try {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (user) {
+            const { data: userData } = await supabase
+              .from('users')
+              .select('mp_connected')
+              .eq('id', user.id)
+              .single();
+            
+            if (userData?.mp_connected) {
+              setMercadoPagoAuthorized(true);
+            }
+          }
+        } catch (error) {
+          console.error('Erro ao verificar status do Mercado Pago:', error);
+        }
+      }
+    };
+    
+    checkMercadoPagoStatus();
+  }, [currentStep]);
 
   // Função para atualizar tipo de vendedor (com salvamento automático)
   const handleTipoVendedorChange = (tipo: 'PESSOA_FISICA' | 'PESSOA_JURIDICA') => {
@@ -233,7 +250,7 @@ export default function SellerSignUp() {
   };
 
   // Função para notificações web (substitui Alert.alert)
-  const showNotification = (title: string, message: string, type: 'success' | 'error' | 'info' = 'info') => {
+  const showNotification = (title: string, message: string, _type?: 'success' | 'error' | 'info') => {
     // TODO: Implementar sistema de toast/notificações
     // Por enquanto usa alert nativo
     alert(`${title}: ${message}`);
@@ -291,15 +308,6 @@ export default function SellerSignUp() {
     const { isValid, errors } = validateForm(validationFields);
     setErrors(errors);
     return isValid;
-  };
-
-  // Função para próxima etapa
-  const nextStep = () => {
-    if (validateCurrentStep()) {
-      const newStep = Math.min(currentStep + 1, 3);
-      setCurrentStep(newStep);
-      saveProgressToStorage(formData, newStep, tipoVendedor);
-    }
   };
 
   // Função para etapa anterior

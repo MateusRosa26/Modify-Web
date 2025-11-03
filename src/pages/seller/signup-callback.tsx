@@ -3,7 +3,7 @@
 // Processa o retorno da autorização OAuth
 // =====================================================
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { FiCheckCircle, FiXCircle, FiLoader } from "react-icons/fi";
