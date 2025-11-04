@@ -32,6 +32,7 @@ function AppContent() {
   const navigate = useNavigate()
   const [showLogin, setShowLogin] = useState(false)
   const [currentPage, setCurrentPage] = useState<'dashboard' | 'orders' | 'product-wizard' | 'my-products' | null>(null)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   // Se mostrar dashboard ou orders, renderizar a página correspondente
   if (currentPage) {
@@ -74,7 +75,9 @@ function AppContent() {
           <div className="nav-brand">
             <h1>MODIFY</h1>
           </div>
-          <nav className="nav-links" role="navigation" aria-label="Navegação principal">
+          
+          {/* Desktop Navigation */}
+          <nav className="nav-links desktop-nav" role="navigation" aria-label="Navegação principal">
             <a href="#sobre" aria-label="Ir para seção Sobre">SOBRE</a>
             <a href="#porque" aria-label="Ir para seção Solução">SOLUÇÃO</a>
             <a href="#differentials" aria-label="Ir para seção Nossa Proposta">PROPOSTA</a>
@@ -82,13 +85,84 @@ function AppContent() {
             <a href="#cta" className="download-btn" aria-label="Baixar o aplicativo">BAIXE O APP</a>
             <button 
               className="login-btn"
-              onClick={() => setShowLogin(!showLogin)}
+              onClick={() => {
+                setShowLogin(!showLogin)
+                setIsMobileMenuOpen(false)
+              }}
               aria-label="Abrir modal de login"
             >
               LOGIN
             </button>
           </nav>
+
+          {/* Mobile Menu Button */}
+          <button
+            className="mobile-menu-toggle"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Abrir menu de navegação"
+            aria-expanded={isMobileMenuOpen}
+          >
+            <span className={`hamburger-line ${isMobileMenuOpen ? 'active' : ''}`}></span>
+            <span className={`hamburger-line ${isMobileMenuOpen ? 'active' : ''}`}></span>
+            <span className={`hamburger-line ${isMobileMenuOpen ? 'active' : ''}`}></span>
+          </button>
         </div>
+
+        {/* Mobile Navigation */}
+        <nav 
+          className={`mobile-nav ${isMobileMenuOpen ? 'open' : ''}`}
+          role="navigation"
+          aria-label="Navegação mobile"
+        >
+          <div className="mobile-nav-content">
+            <a 
+              href="#sobre" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-label="Ir para seção Sobre"
+            >
+              SOBRE
+            </a>
+            <a 
+              href="#porque" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-label="Ir para seção Solução"
+            >
+              SOLUÇÃO
+            </a>
+            <a 
+              href="#differentials" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-label="Ir para seção Nossa Proposta"
+            >
+              PROPOSTA
+            </a>
+            <a 
+              href="#pillars" 
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-label="Ir para seção Nossos Pilares"
+            >
+              PILARES
+            </a>
+            <a 
+              href="#cta" 
+              className="mobile-download-btn"
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-label="Baixar o aplicativo"
+            >
+              BAIXE O APP
+            </a>
+            <button 
+              className="mobile-login-btn"
+              onClick={() => {
+                setShowLogin(!showLogin)
+                setIsMobileMenuOpen(false)
+              }}
+              aria-label="Abrir modal de login"
+            >
+              LOGIN
+            </button>
+          </div>
+        </nav>
       </header>
 
       {/* Login Modal */}
@@ -121,7 +195,8 @@ function AppContent() {
               <h1 id="hero-title">MODIFY</h1>
               <p className="hero-subtitle">MARKETPLACE DE MODA INDEPENDENTE</p>
               <p className="hero-description">
-                Descubra peças autênticas de marcas brasileiras.<br />
+                Descubra peças autênticas de marcas brasileiras.
+                <span className="hero-description-break"> </span>
                 Transparência total, do caimento a qualidade. Compre com confiança.
               </p>
               
