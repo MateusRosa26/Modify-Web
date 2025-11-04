@@ -182,6 +182,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         tipoEstampa: data.tipoEstampa,
         selectedSizes: data.selectedSizes,
         selectedColors: data.selectedColors,
+        sizeTableId: data.selectedSizeTableType === 'category' ? data.selectedSizeTable : undefined,
+        subcategorySizeTableId: data.selectedSizeTableType === 'subcategory' ? data.selectedSizeTable : undefined,
         weight: data.shippingData?.weight,
         packageLength: data.shippingData?.packageLength,
         packageWidth: data.shippingData?.packageWidth,
@@ -245,8 +247,10 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
           colorId: entry.colorId,     // UUID da cor
           colorName: entry.colorName, // Nome da cor para display
           isCustomColor: isCustomColor, // Flag para diferenciar standard vs custom
-        quantity: entry.quantity,
-        isActive: true
+          sizeTableId: productData.sizeTableId,
+          subcategorySizeTableId: productData.subcategorySizeTableId,
+          quantity: entry.quantity,
+          isActive: true
         };
       }) || [];
 

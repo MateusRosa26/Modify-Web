@@ -37,12 +37,21 @@ export function useProductSizeTables(
       console.log('🔍 Buscando tabelas de tamanho:', { subcategoryId, categoryId, gender, sellerId });
 
       // 1. Buscar tabelas da subcategoria (prioridade)
-      const { data: subcategoryData, error: subcategoryError } = await supabase
+      let subcategoryQuery = supabase
         .from('subcategory_size_tables')
         .select('*')
         .eq('subcategory_id', subcategoryId)
         .eq('gender', gender)
-        .eq('is_active', true)
+        .eq('is_active', true);
+      
+      // Filtrar no SQL: apenas tabelas padrão (created_by is null) OU tabelas do vendedor
+      if (sellerId) {
+        subcategoryQuery = subcategoryQuery.or(`created_by.is.null,created_by.eq.${sellerId}`);
+      } else {
+        subcategoryQuery = subcategoryQuery.is('created_by', null);
+      }
+      
+      const { data: subcategoryData, error: subcategoryError } = await subcategoryQuery
         .order('created_at', { ascending: false });
 
       if (subcategoryError) {
@@ -50,19 +59,28 @@ export function useProductSizeTables(
       }
 
       // 2. Buscar tabelas da categoria (fallback)
-      const { data: categoryData, error: categoryError } = await supabase
+      let categoryQuery = supabase
         .from('category_size_tables')
         .select('*')
         .eq('category_id', categoryId)
         .eq('gender', gender)
-        .eq('is_active', true)
+        .eq('is_active', true);
+      
+      // Filtrar no SQL: apenas tabelas padrão (created_by is null) OU tabelas do vendedor
+      if (sellerId) {
+        categoryQuery = categoryQuery.or(`created_by.is.null,created_by.eq.${sellerId}`);
+      } else {
+        categoryQuery = categoryQuery.is('created_by', null);
+      }
+      
+      const { data: categoryData, error: categoryError } = await categoryQuery
         .order('created_at', { ascending: false });
 
       if (categoryError) {
         console.error('Erro ao buscar tabelas da categoria:', categoryError);
       }
 
-      // 3. Processar tabelas da subcategoria
+      // 3. Processar tabelas da subcategoria (já filtradas no SQL)
       const subcategoryTables: SizeTable[] = (subcategoryData || []).map(table => ({
         id: table.id,
         name: table.name,
@@ -73,7 +91,7 @@ export function useProductSizeTables(
         created_by: table.created_by
       }));
 
-      // 4. Processar tabelas da categoria
+      // 4. Processar tabelas da categoria (já filtradas no SQL)
       const categoryTables: SizeTable[] = (categoryData || []).map(table => ({
         id: table.id,
         name: table.name,
@@ -84,26 +102,18 @@ export function useProductSizeTables(
         created_by: table.created_by
       }));
 
-      // 5. Filtrar tabelas customizadas do vendedor (se fornecido)
-      const filteredSubcategoryTables = sellerId 
-        ? subcategoryTables.filter(table => !table.created_by || table.created_by === sellerId)
-        : subcategoryTables.filter(table => !table.created_by);
-
-      const filteredCategoryTables = sellerId
-        ? categoryTables.filter(table => !table.created_by || table.created_by === sellerId)
-        : categoryTables.filter(table => !table.created_by);
-
-      const hasTables = filteredSubcategoryTables.length > 0 || filteredCategoryTables.length > 0;
+      // Filtro já aplicado no SQL, não precisa filtrar novamente
+      const hasTables = subcategoryTables.length > 0 || categoryTables.length > 0;
 
       console.log('🔍 Resultado da busca:', {
-        subcategoryTables: filteredSubcategoryTables.length,
-        categoryTables: filteredCategoryTables.length,
+        subcategoryTables: subcategoryTables.length,
+        categoryTables: categoryTables.length,
         hasTables
       });
 
       return {
-        subcategoryTables: filteredSubcategoryTables,
-        categoryTables: filteredCategoryTables,
+        subcategoryTables,
+        categoryTables,
         hasTables
       };
     },
