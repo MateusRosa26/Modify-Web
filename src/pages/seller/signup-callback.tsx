@@ -18,46 +18,30 @@ export default function SellerSignupCallback() {
   useEffect(() => {
     const processCallback = async () => {
       try {
-        // Buscar parâmetros da URL
-        const code = searchParams.get('code');
-        const state = searchParams.get('state');
+        // Buscar parâmetros da URL (vindos do redirect da Edge Function)
+        const success = searchParams.get('success');
         const error = searchParams.get('error');
 
-        // Verificar se houve erro na autorização
+        // Verificar se houve erro (do MP ou da Edge Function)
         if (error) {
-          console.error('Erro na autorização do MP:', error);
+          console.error('Erro na autorização:', error);
           setStatus('error');
-          setMessage('Autorização negada ou ocorreu um erro. Por favor, tente novamente.');
-          setTimeout(() => {
-            navigate('/seller/signup?step=3');
-          }, 3000);
-          return;
-        }
-
-        // Verificar se tem code e state
-        if (!code || !state) {
-          setStatus('error');
-          setMessage('Parâmetros inválidos. Por favor, tente novamente.');
-          setTimeout(() => {
-            navigate('/seller/signup?step=3');
-          }, 3000);
-          return;
-        }
-
-        console.log('🔐 Processando callback OAuth:', { code, state });
-
-        // Chamar Edge Function para processar callback
-        const { data, error: callbackError } = await supabase.functions.invoke('mp-oauth-callback', {
-          body: {
-            code,
-            state
+          
+          // Mensagens de erro mais específicas
+          let errorMessage = 'Erro ao processar autorização. Por favor, tente novamente.';
+          if (error.includes('missing_params')) {
+            errorMessage = 'Parâmetros inválidos. Por favor, tente novamente.';
+          } else if (error.includes('invalid_state')) {
+            errorMessage = 'Sessão inválida. Por favor, tente novamente.';
+          } else if (error.includes('mp_token_error')) {
+            errorMessage = 'Erro ao trocar autorização por tokens. Por favor, tente novamente.';
+          } else if (error.includes('db_error')) {
+            errorMessage = 'Erro ao salvar credenciais. Por favor, tente novamente.';
+          } else if (error.includes('server_misconfigured')) {
+            errorMessage = 'Erro de configuração do servidor. Por favor, entre em contato com o suporte.';
           }
-        });
-
-        if (callbackError) {
-          console.error('Erro ao processar callback:', callbackError);
-          setStatus('error');
-          setMessage(callbackError.message || 'Erro ao processar autorização. Por favor, tente novamente.');
+          
+          setMessage(errorMessage);
           setTimeout(() => {
             navigate('/seller/signup?step=3');
           }, 3000);
@@ -65,14 +49,19 @@ export default function SellerSignupCallback() {
         }
 
         // Verificar se foi bem-sucedido
-        if (data?.success) {
-          console.log('✅ Autorização processada com sucesso');
+        if (success === 'true') {
+          console.log('✅ Autorização processada com sucesso pela Edge Function');
           
           // Verificar se usuário está autenticado
           const { data: { user } } = await supabase.auth.getUser();
           
           if (!user) {
-            throw new Error('Usuário não autenticado. Por favor, faça login primeiro.');
+            setStatus('error');
+            setMessage('Usuário não autenticado. Por favor, faça login primeiro.');
+            setTimeout(() => {
+              navigate('/seller/signup?step=3');
+            }, 3000);
+            return;
           }
 
           // Atualizar mp_connected no usuário
@@ -86,7 +75,12 @@ export default function SellerSignupCallback() {
 
           if (updateError) {
             console.error('Erro ao atualizar mp_connected:', updateError);
-            throw new Error('Erro ao atualizar status de conexão com Mercado Pago');
+            setStatus('error');
+            setMessage('Erro ao atualizar status de conexão com Mercado Pago. Por favor, tente novamente.');
+            setTimeout(() => {
+              navigate('/seller/signup?step=3');
+            }, 3000);
+            return;
           }
 
           console.log('✅ Mercado Pago conectado com sucesso!');
@@ -99,8 +93,10 @@ export default function SellerSignupCallback() {
             navigate('/seller-dashboard');
           }, 2000);
         } else {
+          // Sem parâmetros de sucesso ou erro - não deveria acontecer, mas tratar
+          console.warn('⚠️ Callback sem parâmetros de sucesso ou erro');
           setStatus('error');
-          setMessage(data?.error || 'Erro ao processar autorização.');
+          setMessage('Parâmetros inválidos. Por favor, tente novamente.');
           setTimeout(() => {
             navigate('/seller/signup?step=3');
           }, 3000);
