@@ -152,7 +152,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       const allUsedFields = new Set<string>();
       const templateStandardMeasurementsMap = new Map<string, Array<{ name: string; min?: number; max?: number }>>();
       
-      templateTable.sizes.forEach((size: any, index: number) => {
+      templateTable.sizes.forEach((size: any) => {
         // Se já tem campos estruturados (bust_min, waist_min, etc), usar diretamente
         const hasStructuredFields = size.bust_min !== undefined || size.waist_min !== undefined || 
                                    size.hips_min !== undefined || size.length_min !== undefined || 

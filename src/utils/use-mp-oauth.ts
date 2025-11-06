@@ -1,9 +1,6 @@
-import { useAuthSupabase } from "../hooks/use-auth-supabase";
 import { supabase } from '../lib/supabase';
 
 export const useMPOAuth = () => {
-    const { user } = useAuthSupabase();
-
     const getMPOAuthURL = async () => {
         // Verificar autenticação diretamente do Supabase (mais confiável)
         const { data: { user: currentUser }, error: userError } = await supabase.auth.getUser();
@@ -18,7 +15,7 @@ export const useMPOAuth = () => {
         // Para web, usar window.location.origin
         const redirectUri = `${window.location.origin}/seller/signup/callback`;
 
-        const { data, error } = await supabase.functions.invoke('mp-oauth-start', {
+        const { data, error } = await supabase.functions.invoke('mp-oauth-start-web', {
             body: {
                 redirect_uri: redirectUri,
             }

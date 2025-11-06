@@ -317,7 +317,7 @@ export const SizeStep: React.FC<StepProps> = ({
         <CreateSizeTableModal
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
-          onTableCreated={(tableId, tableType) => {
+          onTableCreated={(tableId) => {
             setShowCreateModal(false);
             handleTableChange(tableId); // Já atualiza tudo
           }}
