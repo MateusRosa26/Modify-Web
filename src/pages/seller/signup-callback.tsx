@@ -18,9 +18,130 @@ export default function SellerSignupCallback() {
   useEffect(() => {
     const processCallback = async () => {
       try {
-        // Buscar parâmetros da URL (vindos do redirect da Edge Function)
+        // Verificar se usuário está autenticado PRIMEIRO
+        const { data: { user: initialUser } } = await supabase.auth.getUser();
+        if (!initialUser) {
+          console.error('❌ Usuário não autenticado no callback. Redirecionando para login...');
+          setStatus('error');
+          setMessage('Você precisa estar logado para completar a conexão. Por favor, faça login primeiro.');
+          setTimeout(() => {
+            navigate('/login');
+          }, 3000);
+          return;
+        }
+
+        console.log('✅ Usuário autenticado no callback:', initialUser.id);
+
+        // Buscar parâmetros da URL
+        // Pode vir diretamente do MP (code, state) ou da Edge Function (success, error)
+        const code = searchParams.get('code');
+        const state = searchParams.get('state');
         const success = searchParams.get('success');
         const error = searchParams.get('error');
+
+        console.log('📥 Parâmetros recebidos:', { code: !!code, state: !!state, success, error });
+
+        // Se recebeu code e state do MP, processar via Edge Function
+        if (code && state && !success && !error) {
+          console.log('🔄 Processando callback do Mercado Pago...');
+          console.log('📥 Parâmetros recebidos:', { 
+            code: code.substring(0, 10) + '...', 
+            state: state.substring(0, 20) + '...' 
+          });
+          
+          try {
+            // Verificar se usuário está autenticado antes de chamar Edge Function
+            const { data: { user: currentUser } } = await supabase.auth.getUser();
+            if (!currentUser) {
+              console.error('❌ Usuário não autenticado ao processar callback');
+              setStatus('error');
+              setMessage('Usuário não autenticado. Por favor, faça login primeiro.');
+              setTimeout(() => {
+                navigate('/login');
+              }, 3000);
+              return;
+            }
+
+            console.log('✅ Usuário autenticado, chamando Edge Function...');
+            const { data, error: callbackError } = await supabase.functions.invoke('mp-oauth-callback-web', {
+              body: {
+                code,
+                state,
+              }
+            });
+
+            console.log('📡 Resposta da Edge Function:', { 
+              data: data ? { success: data.success, hasError: !!data.error } : null, 
+              error: callbackError 
+            });
+
+            if (callbackError) {
+              console.error('❌ Erro na Edge Function:', callbackError);
+              setStatus('error');
+              setMessage(`Erro ao processar autorização: ${callbackError.message || 'Erro desconhecido'}. Por favor, tente novamente.`);
+              setTimeout(() => {
+                navigate('/seller/signup?step=3');
+              }, 3000);
+              return;
+            }
+
+            if (data?.success) {
+              console.log('✅ Autorização processada com sucesso pela Edge Function');
+              
+              // Verificar se usuário está autenticado
+              const { data: { user } } = await supabase.auth.getUser();
+              
+              if (!user) {
+                setStatus('error');
+                setMessage('Usuário não autenticado. Por favor, faça login primeiro.');
+                setTimeout(() => {
+                  navigate('/seller/signup?step=3');
+                }, 3000);
+                return;
+              }
+
+              // Atualizar mp_connected no usuário
+              const { error: updateError } = await supabase
+                .from('users')
+                .update({ 
+                  mp_connected: true,
+                  updated_at: new Date().toISOString()
+                })
+                .eq('id', user.id);
+
+              if (updateError) {
+                console.error('Erro ao atualizar mp_connected:', updateError);
+                setStatus('error');
+                setMessage('Erro ao atualizar status de conexão com Mercado Pago. Por favor, tente novamente.');
+                setTimeout(() => {
+                  navigate('/seller/signup?step=3');
+                }, 3000);
+                return;
+              }
+
+              console.log('✅ Mercado Pago conectado com sucesso!');
+              
+              setStatus('success');
+              setMessage('Mercado Pago conectado com sucesso! Redirecionando...');
+
+              // Redirecionar para dashboard após 2 segundos
+              setTimeout(() => {
+                navigate('/seller-dashboard');
+              }, 2000);
+              return;
+            } else {
+              throw new Error(data?.error || 'Erro desconhecido');
+            }
+          } catch (err: any) {
+            console.error('Erro ao processar callback:', err);
+            setStatus('error');
+            setMessage(err.message || 'Erro ao processar autorização. Por favor, tente novamente.');
+            setTimeout(() => {
+              navigate('/seller/signup?step=3');
+            }, 3000);
+            return;
+          }
+        }
 
         // Verificar se houve erro (do MP ou da Edge Function)
         if (error) {

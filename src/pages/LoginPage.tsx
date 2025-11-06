@@ -2,12 +2,80 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LoginForm } from '../components/LoginForm';
 import { SellerSignupForm } from '../components/SellerSignupForm';
+import { supabase } from '../lib/supabase';
 
 export const LoginPage: React.FC = () => {
   const [isSignup, setIsSignup] = useState(false);
   const navigate = useNavigate();
 
-  const handleLoginSuccess = () => {
+  const handleLoginSuccess = async () => {
+    console.log('🔐 handleLoginSuccess: Iniciando verificação pós-login...');
+    
+    // Aguardar um pouco para garantir que a sessão foi estabelecida
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Verificar se usuário está autenticado
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    
+    if (userError) {
+      console.error('❌ Erro ao obter usuário:', userError);
+      navigate('/dashboard');
+      return;
+    }
+    
+    if (!user) {
+      console.warn('⚠️ Usuário não encontrado após login, redirecionando para dashboard...');
+      navigate('/dashboard');
+      return;
+    }
+
+    console.log('✅ Usuário autenticado:', user.id, user.email);
+
+    // Buscar dados do usuário na tabela public.users
+    const { data: userData, error: dbError } = await supabase
+      .from('users')
+      .select('user_type, is_email_verified, mp_connected')
+      .eq('id', user.id)
+      .single();
+
+    if (dbError) {
+      console.error('❌ Erro ao buscar dados do usuário:', dbError);
+      // Em caso de erro, redirecionar para dashboard
+      navigate('/dashboard');
+      return;
+    }
+
+    console.log('📊 Dados do usuário:', {
+      user_type: userData?.user_type,
+      is_email_verified: userData?.is_email_verified,
+      mp_connected: userData?.mp_connected
+    });
+
+    // Verificar se é vendedor (SELLER)
+    if (userData?.user_type === 'SELLER') {
+      // Verificar se email está verificado
+      if (!userData.is_email_verified) {
+        console.log('⚠️ Email não verificado, redirecionando para verificação...');
+        navigate('/seller/verify-email');
+        return;
+      }
+
+      // Verificar se Mercado Pago está conectado
+      if (!userData.mp_connected) {
+        // MP não conectado, redirecionar para tela de vinculação (passo 3)
+        console.log('⚠️ Usuário logado mas MP não conectado. Redirecionando para vinculação...');
+        navigate('/seller/signup?step=3', { replace: true });
+        return;
+      }
+
+      // Tudo OK, redirecionar para dashboard do vendedor
+      console.log('✅ Tudo OK, redirecionando para seller-dashboard...');
+      navigate('/seller-dashboard', { replace: true });
+      return;
+    }
+
+    // Se não for vendedor ou não tiver dados, redirecionar para dashboard normal
+    console.log('ℹ️ Não é vendedor, redirecionando para dashboard normal...');
     navigate('/dashboard');
   };
 

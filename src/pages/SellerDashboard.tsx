@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '../hooks/analytics/use-seller-analytics-adapter';
 import { formatCurrency, formatPercentage } from '../utils/formatters';
+import { supabase } from '../lib/supabase';
 import './SellerDashboard.css';
 
 interface SellerDashboardProps {
@@ -9,6 +11,63 @@ interface SellerDashboardProps {
 
 export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) => {
   console.log("🔍 SellerDashboard: Iniciando componente");
+  const navigate = useNavigate();
+  const [isCheckingMP, setIsCheckingMP] = useState(true);
+
+  // Verificar se Mercado Pago está conectado
+  // IMPORTANTE: Esta verificação só deve rodar quando o usuário acessa o dashboard diretamente,
+  // não durante o fluxo de cadastro
+  useEffect(() => {
+    const checkMercadoPagoConnection = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        
+        if (!user) {
+          console.log('⚠️ Usuário não autenticado, redirecionando para login...');
+          navigate('/login', { replace: true });
+          return;
+        }
+
+        // Buscar dados do usuário
+        const { data: userData, error: userError } = await supabase
+          .from('users')
+          .select('user_type, is_email_verified, mp_connected')
+          .eq('id', user.id)
+          .single();
+
+        if (userError) {
+          console.error('❌ Erro ao buscar dados do usuário:', userError);
+          setIsCheckingMP(false);
+          return;
+        }
+
+        // Verificar se é vendedor
+        if (userData?.user_type === 'SELLER') {
+          // Verificar se email está verificado
+          if (!userData.is_email_verified) {
+            console.log('⚠️ Email não verificado, redirecionando para verificação...');
+            navigate('/seller/verify-email', { replace: true });
+            return;
+          }
+
+          // Verificar se Mercado Pago está conectado
+          // Se não estiver conectado, redirecionar para step 3 (apenas quando acessa dashboard diretamente)
+          if (!userData.mp_connected) {
+            console.log('⚠️ Mercado Pago não conectado, redirecionando para vinculação...');
+            navigate('/seller/signup?step=3', { replace: true });
+            return;
+          }
+        }
+
+        setIsCheckingMP(false);
+      } catch (error) {
+        console.error('❌ Erro ao verificar conexão MP:', error);
+        setIsCheckingMP(false);
+      }
+    };
+
+    checkMercadoPagoConnection();
+  }, [navigate]);
 
   const {
     stats,
@@ -25,6 +84,16 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
     isLoading,
     error
   });
+
+  // Mostrar loading enquanto verifica MP
+  if (isCheckingMP) {
+    return (
+      <div className="dashboard-loading">
+        <div className="loading-spinner"></div>
+        <h2>Verificando conexão...</h2>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

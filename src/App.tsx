@@ -7,6 +7,7 @@ import { OrdersManagement } from './pages/OrdersManagement'
 import { ProductWizard } from './pages/ProductWizard'
 import SellerSignUp from './pages/seller/signup'
 import MercadoPagoCallback from './pages/seller/signup-callback'
+import VerifyEmail from './pages/seller/verify-email'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from './contexts/AuthContext'
 
@@ -20,6 +21,7 @@ function App() {
           <Routes>
             <Route path="/seller/signup" element={<SellerSignUp />} />
             <Route path="/seller/signup/callback" element={<MercadoPagoCallback />} />
+            <Route path="/seller/verify-email" element={<VerifyEmail />} />
             <Route path="*" element={<AppContent />} />
           </Routes>
         </AuthProvider>

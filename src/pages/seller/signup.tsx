@@ -25,6 +25,7 @@ import {
   validateStrongPassword,
   validatePasswordConfirmation,
   validateAddress,
+  validateCEP,
   validateBirthDateDDMMYYYY,
   formatPhone,
   formatCNPJCPF,
@@ -110,7 +111,7 @@ export default function SellerSignUp() {
     if (step) {
       const stepNumber = parseInt(step, 10);
       if (stepNumber >= 1 && stepNumber <= 3) {
-        console.warn("🎯 Redirecionamento para step:", stepNumber);
+        console.log("🎯 Definindo step da URL:", stepNumber);
         setCurrentStep(stepNumber);
       }
     }
@@ -281,7 +282,7 @@ export default function SellerSignUp() {
           fullName: { value: formData.fullName, validator: validateFullName },
           phone: { value: formData.phone, validator: validatePhone },
           birthDate: { value: formData.birthDate, validator: validateBirthDateDDMMYYYY },
-          cep: { value: formData.cep, validator: (value: string) => value.length >= 8 ? null : "CEP deve ter 8 dígitos" },
+          cep: { value: formData.cep, validator: validateCEP },
           endereco_completo: { value: formData.endereco_completo, validator: validateAddress },
         };
         
@@ -372,6 +373,46 @@ export default function SellerSignUp() {
     setIsRegisterLoading(true);
 
     try {
+      // Verificar se usuário já está autenticado (pode ter voltado após criar)
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (user) {
+        // Verificar se já existe em public.users
+        const { data: existingUser } = await supabase
+          .from('users')
+          .select('id, is_email_verified')
+          .eq('id', user.id)
+          .single();
+        
+        if (existingUser) {
+          console.log("✅ Usuário já existe, verificando status...");
+          
+          if (existingUser.is_email_verified) {
+            // Email já verificado, pode ir direto para passo 3
+            showNotification(
+              "Info", 
+              "Sua conta já está criada e verificada. Redirecionando para conexão com Mercado Pago...",
+              'success'
+            );
+            setCurrentStep(3);
+            saveProgressToStorage(formData, 3, tipoVendedor);
+            localStorage.removeItem(STORAGE_KEY);
+            return;
+          } else {
+            // Email não verificado, redirecionar para página de verificação
+            showNotification(
+              "Atenção", 
+              "Sua conta já foi criada, mas o email ainda não foi verificado. Redirecionando para verificação...",
+              'info'
+            );
+            setTimeout(() => {
+              navigate('/seller/verify-email');
+            }, 2000);
+            return;
+          }
+        }
+      }
+
       // Preparar dados no formato SignupData
       const signupData: SignupData = {
         email: formData.email,
@@ -397,6 +438,39 @@ export default function SellerSignUp() {
       });
 
       if (!result.success) {
+        // Se o erro for "email já existe", verificar se pode continuar
+        if (result.error?.includes('já está cadastrado')) {
+          // Tentar fazer login e verificar status
+          const { data: { user: authUser } } = await supabase.auth.getUser();
+          if (authUser) {
+            const { data: userData } = await supabase
+              .from('users')
+              .select('is_email_verified')
+              .eq('id', authUser.id)
+              .single();
+            
+            if (userData?.is_email_verified) {
+              showNotification(
+                "Info", 
+                "Sua conta já está criada e verificada. Redirecionando...",
+                'success'
+              );
+              setCurrentStep(3);
+              return;
+            } else {
+              showNotification(
+                "Atenção", 
+                "Sua conta já foi criada, mas o email ainda não foi verificado. Redirecionando para verificação...",
+                'info'
+              );
+              setTimeout(() => {
+                navigate('/seller/verify-email');
+              }, 2000);
+              return;
+            }
+          }
+        }
+        
         showNotification("Erro", result.error || "Erro ao criar conta", 'error');
         return;
       }
@@ -407,15 +481,44 @@ export default function SellerSignUp() {
       }
 
       // Sucesso! Usuário criado completamente
+      console.log('✅ Usuário criado, verificando se email foi enviado...');
+      
+      // Verificar se o email foi enviado (pode demorar alguns segundos)
+      setTimeout(async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          console.log('📧 Status do email:', {
+            email: user.email,
+            emailConfirmed: user.email_confirmed_at ? 'Sim' : 'Não',
+            confirmationSent: user.email_confirmed_at ? 'Já confirmado' : 'Aguardando confirmação',
+          });
+        }
+      }, 2000);
+      
       showNotification(
         "Sucesso!", 
-        "Conta criada! Verifique seu email para confirmar. Depois você poderá conectar com o Mercado Pago.",
+        "Conta criada! Verifique seu email (incluindo a pasta de spam) para confirmar. Depois você poderá conectar com o Mercado Pago.",
         'success'
       );
       
-      // Avançar para próxima etapa
-      setCurrentStep(3);
-      saveProgressToStorage(formData, 3, tipoVendedor);
+      // Tentar fazer login automaticamente após criar o usuário
+      console.log("🔐 Tentando fazer login automático após criação...");
+      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+        email: formData.email,
+        password: formData.password,
+      });
+      
+      if (signInError) {
+        console.warn("⚠️ Não foi possível fazer login automático:", signInError);
+        // Não bloquear - usuário pode fazer login manualmente depois
+      } else if (signInData?.user) {
+        console.log("✅ Login automático realizado com sucesso");
+      }
+      
+      // Redirecionar para página de verificação de email
+      setTimeout(() => {
+        navigate('/seller/verify-email');
+      }, 2000);
       
       // Limpar localStorage após criação bem-sucedida (dados já estão no banco)
       localStorage.removeItem(STORAGE_KEY);
@@ -433,23 +536,40 @@ export default function SellerSignUp() {
     console.log("Passo 3: Conectando Mercado Pago");
     
     // Verificar se usuário está autenticado
-    const { data: { user } } = await supabase.auth.getUser();
+    // No fluxo de CADASTRO, o usuário já deve estar autenticado após o step 2
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
     
-    if (!user) {
+    if (userError || !user) {
+      console.error("❌ Usuário não autenticado no step 3:", userError);
       showNotification(
         "Atenção", 
-        "Você precisa fazer login após verificar seu email para conectar o Mercado Pago.",
+        "Você precisa estar autenticado para conectar o Mercado Pago. Por favor, faça login primeiro.",
         'error'
       );
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
       return;
     }
 
+    console.log("✅ Usuário autenticado:", user.id);
+
     // Verificar se email foi verificado
-    const { data: userData } = await supabase
+    const { data: userData, error: userDataError } = await supabase
       .from('users')
       .select('is_email_verified, mp_connected')
       .eq('id', user.id)
       .single();
+
+    if (userDataError) {
+      console.error("❌ Erro ao buscar dados do usuário:", userDataError);
+      showNotification(
+        "Erro", 
+        "Erro ao verificar dados do usuário. Por favor, tente novamente.",
+        'error'
+      );
+      return;
+    }
 
     if (!userData?.is_email_verified) {
       showNotification(
@@ -457,6 +577,9 @@ export default function SellerSignUp() {
         "Por favor, verifique seu email antes de conectar o Mercado Pago.",
         'error'
       );
+      setTimeout(() => {
+        navigate('/seller/verify-email');
+      }, 2000);
       return;
     }
 
@@ -469,16 +592,23 @@ export default function SellerSignUp() {
       setTimeout(() => navigate('/seller-dashboard'), 2000);
       return;
     }
-
+    
     // Obter URL de OAuth do Mercado Pago
+    console.log("🔗 Obtendo URL de autorização do Mercado Pago...");
     const mpOAuthURL = await getMPOAuthURL();
-    console.log("mpOAuthURL:", mpOAuthURL);
+    console.log("📡 URL obtida:", mpOAuthURL ? "Sim" : "Não");
 
     if (mpOAuthURL) {
       // Redirecionar navegador para URL do Mercado Pago
+      console.log("🚀 Redirecionando para Mercado Pago...");
       window.location.href = mpOAuthURL;
     } else {
-      showNotification("Erro", "Não foi possível obter a URL de autorização do Mercado Pago. Por favor, faça login primeiro.", 'error');
+      console.error("❌ Não foi possível obter URL de OAuth");
+      showNotification(
+        "Erro", 
+        "Não foi possível obter a URL de autorização do Mercado Pago. Por favor, tente novamente.",
+        'error'
+      );
     }
   };
 
