@@ -39,18 +39,45 @@ export async function validateSignupData(data: SignupData): Promise<SignupValida
   const warnings: string[] = [];
 
   try {
-    // 1. Validação de email único
+    // 1. Validação de email único (só bloqueia se estiver VERIFICADO)
     console.log('🔍 Validando email único:', data.email);
     const { data: existingUser, error: emailError } = await supabase
       .from('users')
-      .select('id, email')
+      .select('id, email, is_email_verified')
       .eq('email', data.email)
       .single();
 
     if (emailError && emailError.code !== 'PGRST116') {
       errors.push(`Erro ao verificar email: ${emailError.message}`);
     } else if (existingUser) {
-      errors.push('Este email já está cadastrado no sistema');
+      // Só bloquear se o email estiver VERIFICADO
+      if (existingUser.is_email_verified) {
+        errors.push('Este email já está cadastrado e verificado no sistema');
+      } else {
+        // Email não verificado - não bloquear, será limpo no safeCreateUser
+        warnings.push('Email não verificado encontrado. Será limpo automaticamente.');
+      }
+    }
+
+    // 1.5. Validação de telefone único (só bloqueia se email estiver VERIFICADO)
+    console.log('🔍 Validando telefone único:', data.phone);
+    const cleanPhone = data.phone.replace(/\D/g, '');
+    const { data: existingPhone, error: phoneError } = await supabase
+      .from('users')
+      .select('id, phone, is_email_verified')
+      .eq('phone', cleanPhone)
+      .single();
+
+    if (phoneError && phoneError.code !== 'PGRST116') {
+      errors.push(`Erro ao verificar telefone: ${phoneError.message}`);
+    } else if (existingPhone) {
+      // Só bloquear se o email do usuário com esse telefone estiver VERIFICADO
+      if (existingPhone.is_email_verified) {
+        errors.push('Este telefone já está cadastrado no sistema');
+      } else {
+        // Telefone de usuário não verificado - não bloquear, será limpo no safeCreateUser
+        warnings.push('Telefone de usuário não verificado encontrado. Será limpo automaticamente.');
+      }
     }
 
     // 2. Validação de CPF único (se pessoa física)

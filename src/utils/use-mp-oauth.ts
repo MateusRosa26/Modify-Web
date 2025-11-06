@@ -5,10 +5,15 @@ export const useMPOAuth = () => {
     const { user } = useAuthSupabase();
 
     const getMPOAuthURL = async () => {
-        if (!user) {
-            console.error('Erro: Usuário não autenticado');
+        // Verificar autenticação diretamente do Supabase (mais confiável)
+        const { data: { user: currentUser }, error: userError } = await supabase.auth.getUser();
+        
+        if (userError || !currentUser) {
+            console.error('Erro: Usuário não autenticado', userError);
             return null;
         }
+
+        console.log('✅ Usuário autenticado para OAuth:', currentUser.id);
 
         // Para web, usar window.location.origin
         const redirectUri = `${window.location.origin}/seller/signup/callback`;
@@ -19,10 +24,10 @@ export const useMPOAuth = () => {
             }
         });
         
-        console.log('error:', error);
+        console.log('📡 Resposta da Edge Function:', { data, error });
 
         if (error) {
-            console.error('Erro ao obter URL de OAuth:', error.message);
+            console.error('❌ Erro ao obter URL de OAuth:', error.message);
             return null;
         }
 
@@ -31,6 +36,6 @@ export const useMPOAuth = () => {
     };
 
     return {
-        getMPOAuthURL,
+        getMPOAuthURL
     };
 };

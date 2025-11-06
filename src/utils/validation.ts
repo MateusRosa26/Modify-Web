@@ -333,6 +333,23 @@ export const validateAddress = (address: string): ValidationResult => {
   return { isValid: true };
 };
 
+// Validação de CEP brasileiro
+export const validateCEP = (cep: string): ValidationResult => {
+  if (!cep || cep.trim() === "") {
+    return { isValid: false, error: "CEP é obrigatório" };
+  }
+
+  // Remove caracteres não numéricos
+  const cleanCEP = cep.replace(/\D/g, "");
+
+  // CEP deve ter exatamente 8 dígitos
+  if (cleanCEP.length !== 8) {
+    return { isValid: false, error: "CEP deve ter 8 dígitos" };
+  }
+
+  return { isValid: true };
+};
+
 // Validação de razão social
 export const validateRazaoSocial = (razaoSocial: string): ValidationResult => {
   if (!razaoSocial || razaoSocial.trim() === "") {
