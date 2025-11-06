@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useProductSizeTables } from '../../../hooks/size-tables/useProductSizeTables';
+import CreateSizeTableModal from '../../../components/product-wizard/CreateSizeTableModal';
 
 interface StepProps {
   data: any;
@@ -16,25 +17,93 @@ export const SizeStep: React.FC<StepProps> = ({
 }) => {
   const [selectedTable, setSelectedTable] = useState<string | null>(data.selectedSizeTable || null);
   const [selectedSizes, setSelectedSizes] = useState<string[]>(data.selectedSizes || []);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  
+  // Refs para rastrear mudanças de categoria/subcategoria
+  const prevCategoryRef = useRef<string | null>(data.categoryId);
+  const prevSubcategoryRef = useRef<string | null>(data.subcategoryId);
 
   // Buscar tabelas de tamanho
   const { data: sizeTablesData, isLoading: loadingTables, error } = useProductSizeTables(
     data.subcategoryId,
     data.categoryId,
-    data.gender
+    data.gender,
+    data.sellerId || undefined
   );
+
+  // Resetar seleções quando categoria/subcategoria mudar (mas não na montagem inicial)
+  useEffect(() => {
+    const categoryChanged = prevCategoryRef.current !== data.categoryId;
+    const subcategoryChanged = prevSubcategoryRef.current !== data.subcategoryId;
+    
+    // Só resetar se realmente mudou (não na primeira renderização)
+    if ((categoryChanged || subcategoryChanged) && (prevCategoryRef.current !== null || prevSubcategoryRef.current !== null)) {
+      setSelectedTable(null);
+      setSelectedSizes([]);
+      onUpdate({
+        selectedSizeTable: null,
+        selectedSizeTableType: undefined,
+        selectedSizes: []
+      });
+    }
+    
+    // Atualizar refs
+    prevCategoryRef.current = data.categoryId;
+    prevSubcategoryRef.current = data.subcategoryId;
+  }, [data.categoryId, data.subcategoryId, onUpdate]);
 
   // Atualizar tabela selecionada quando dados mudarem
   useEffect(() => {
-    if (sizeTablesData?.hasTables && !selectedTable) {
-      // Prioridade: subcategoria > categoria
-      if (sizeTablesData.subcategoryTables.length > 0) {
-        setSelectedTable(sizeTablesData.subcategoryTables[0].id);
-      } else if (sizeTablesData.categoryTables.length > 0) {
-        setSelectedTable(sizeTablesData.categoryTables[0].id);
+    // Se não há tabelas carregadas ainda, não fazer nada
+    if (!sizeTablesData) {
+      return;
+    }
+
+    const allTables = [...sizeTablesData.subcategoryTables, ...sizeTablesData.categoryTables];
+    
+    // Se já tem seleção no data, verificar se ainda é válida
+    if (data.selectedSizeTable) {
+      const tableExists = allTables.some(t => t.id === data.selectedSizeTable);
+      
+      if (tableExists) {
+        // Tabela ainda existe, usar ela
+        setSelectedTable(data.selectedSizeTable);
+        return;
+      } else {
+        // Tabela não existe mais (categoria/subcategoria mudou), resetar
+        setSelectedTable(null);
+        setSelectedSizes([]);
+        onUpdate({
+          selectedSizeTable: null,
+          selectedSizeTableType: undefined,
+          selectedSizes: []
+        });
+        return;
       }
     }
-  }, [sizeTablesData, selectedTable]);
+    
+    // Se não há tabela selecionada E há tabelas disponíveis, selecionar automaticamente
+    if (sizeTablesData.hasTables && !selectedTable) {
+      // Prioridade: subcategoria > categoria
+      if (sizeTablesData.subcategoryTables.length > 0) {
+        const firstTable = sizeTablesData.subcategoryTables[0];
+        setSelectedTable(firstTable.id);
+        onUpdate({
+          selectedSizeTable: firstTable.id,
+          selectedSizeTableType: 'subcategory',
+          selectedSizes: []
+        });
+      } else if (sizeTablesData.categoryTables.length > 0) {
+        const firstTable = sizeTablesData.categoryTables[0];
+        setSelectedTable(firstTable.id);
+        onUpdate({
+          selectedSizeTable: firstTable.id,
+          selectedSizeTableType: 'category',
+          selectedSizes: []
+        });
+      }
+    }
+  }, [sizeTablesData, selectedTable, data.selectedSizeTable, onUpdate]);
 
   // Atualizar tamanhos selecionados quando tabela mudar
   useEffect(() => {
@@ -49,12 +118,17 @@ export const SizeStep: React.FC<StepProps> = ({
   }, [selectedTable, sizeTablesData]);
 
   const handleTableChange = (tableId: string) => {
+    if (!sizeTablesData) return; // Proteção: não executar se dados não carregaram
+    
+    const isSubcategory = sizeTablesData.subcategoryTables.some(t => t.id === tableId);
+    const tableType = isSubcategory ? 'subcategory' : 'category';
     setSelectedTable(tableId);
     setSelectedSizes([]); // Resetar seleções
     
     // Atualizar dados automaticamente
     onUpdate({
       selectedSizeTable: tableId,
+      selectedSizeTableType: tableType,
       selectedSizes: []
     });
   };
@@ -130,6 +204,19 @@ export const SizeStep: React.FC<StepProps> = ({
         <h3>Tamanhos</h3>
         <p>Selecione os tamanhos disponíveis para este produto</p>
       </div>
+
+      {/* Botão para criar nova tabela */}
+      {data.sellerId && (
+        <div className="create-table-section" style={{ marginBottom: '1.5rem' }}>
+          <button 
+            className="btn-primary" 
+            onClick={() => setShowCreateModal(true)}
+            style={{ padding: '0.75rem 1.5rem' }}
+          >
+            + Criar Nova Tabela
+          </button>
+        </div>
+      )}
 
       {/* Seleção de tabela (se múltiplas disponíveis) */}
       {allTables.length > 1 && (
@@ -223,6 +310,28 @@ export const SizeStep: React.FC<StepProps> = ({
         <div className="validation-message">
           <p>Selecione pelo menos um tamanho para continuar</p>
         </div>
+      )}
+
+      {/* Modal de criação de tabela */}
+      {showCreateModal && data.sellerId && data.categoryId && data.gender && (
+        <CreateSizeTableModal
+          isOpen={showCreateModal}
+          onClose={() => setShowCreateModal(false)}
+          onTableCreated={(tableId, tableType) => {
+            setShowCreateModal(false);
+            handleTableChange(tableId); // Já atualiza tudo
+          }}
+          sellerId={data.sellerId}
+          categoryId={data.categoryId}
+          subcategoryId={data.subcategoryId}
+          gender={data.gender}
+          templateTable={currentTable ? {
+            id: currentTable.id,
+            name: currentTable.name,
+            description: currentTable.description,
+            sizes: currentTable.sizes
+          } : null}
+        />
       )}
 
     </div>

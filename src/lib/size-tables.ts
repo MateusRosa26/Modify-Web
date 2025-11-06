@@ -2,19 +2,6 @@
 import { supabase } from './supabase';
 
 // Tipos para tabelas de tamanho
-export interface SizeTable {
-  id: string;
-  name: string;
-  description?: string;
-  sizes: SizeData[];
-  gender: 'MASCULINO' | 'FEMININO' | 'UNISEX';
-  is_active: boolean;
-  is_default: boolean;
-  sort_order: number;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface SizeData {
   size: string;
   measurements: string;
@@ -28,6 +15,19 @@ export interface SizeData {
   length_max?: number;
   sleeve_min?: number;
   sleeve_max?: number;
+}
+
+export interface SizeTable {
+  id: string;
+  name: string;
+  description?: string;
+  sizes: SizeData[];
+  gender: 'MASCULINO' | 'FEMININO' | 'UNISEX';
+  is_active: boolean;
+  is_default: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface CategorySizeTable extends SizeTable {

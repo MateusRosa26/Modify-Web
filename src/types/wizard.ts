@@ -23,6 +23,7 @@ export interface WizardData {
   
   // Passo 5: Tamanhos
   selectedSizeTable?: string;
+  selectedSizeTableType?: 'category' | 'subcategory';
   selectedSizes: string[];
   
   // Passo 6: Cores

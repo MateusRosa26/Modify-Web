@@ -78,6 +78,8 @@ interface ProductData {
 interface InventoryItem {
   sizeId?: string;    // UUID de size_table (opcional - não usado no momento)
   sizeName?: string;  // Nome do tamanho como string (ex: "P", "M", "G")
+  sizeTableId?: string; // UUID da tabela de tamanhos da categoria
+  subcategorySizeTableId?: string; // UUID da tabela de tamanhos da subcategoria
   colorId?: string;   // UUID de standard_colors OU seller_custom_colors
   colorName?: string; // Nome da cor para display
   isCustomColor?: boolean; // Flag para diferenciar standard_color_id de seller_custom_color_id
@@ -443,8 +445,8 @@ export function useProductCreation(): UseProductCreationReturn {
       
       const inventoryData = inventoryItems.map(item => ({
         product_id: product.id,
-        size_table_id: null,  // Por enquanto null - pode ser preenchido depois se necessário
-        subcategory_size_table_id: null,
+        size_table_id: item.sizeTableId || null,
+        subcategory_size_table_id: item.subcategorySizeTableId || null,
         size_name: item.sizeName || null,  // ✅ String do nome do tamanho
         // ✅ Diferenciar cores padrão de customizadas
         standard_color_id: (!item.isCustomColor && item.colorId) ? item.colorId : null,
