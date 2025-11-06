@@ -13,7 +13,7 @@ export const useMPOAuth = () => {
         console.log('✅ Usuário autenticado para OAuth:', currentUser.id);
 
         // Para web, usar window.location.origin
-        const redirectUri = `${window.location.origin}/seller/signup/callback`;
+        const redirectUri = `${window.location.origin}/seller/`;
 
         const { data, error } = await supabase.functions.invoke('mp-oauth-start', {
             body: {

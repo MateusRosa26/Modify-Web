@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '../hooks/analytics/use-seller-analytics-adapter';
 import { formatCurrency, formatPercentage } from '../utils/formatters';
 import { supabase } from '../lib/supabase';
+import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
 import './SellerDashboard.css';
 
 interface SellerDashboardProps {
@@ -50,10 +51,12 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
             return;
           }
 
-          // Verificar se Mercado Pago está conectado
-          // Se não estiver conectado, redirecionar para step 3 (apenas quando acessa dashboard diretamente)
-          if (!userData.mp_connected) {
-            console.log('⚠️ Mercado Pago não conectado, redirecionando para vinculação...');
+          // Verificar se tem payment credentials válidas
+          const hasValidCredentials = await hasValidPaymentCredentials(user.id);
+          
+          if (!hasValidCredentials) {
+            // Não tem credentials válidas, redirecionar para step 3 (apenas quando acessa dashboard diretamente)
+            console.log('⚠️ Não tem payment credentials válidas, redirecionando para vinculação...');
             navigate('/seller/signup?step=3', { replace: true });
             return;
           }

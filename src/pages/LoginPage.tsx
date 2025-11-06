@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { LoginForm } from '../components/LoginForm';
 import { SellerSignupForm } from '../components/SellerSignupForm';
 import { supabase } from '../lib/supabase';
+import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
 
 export const LoginPage: React.FC = () => {
   const [isSignup, setIsSignup] = useState(false);
@@ -60,10 +61,12 @@ export const LoginPage: React.FC = () => {
         return;
       }
 
-      // Verificar se Mercado Pago está conectado
-      if (!userData.mp_connected) {
-        // MP não conectado, redirecionar para tela de vinculação (passo 3)
-        console.log('⚠️ Usuário logado mas MP não conectado. Redirecionando para vinculação...');
+      // Verificar se tem payment credentials válidas
+      const hasValidCredentials = await hasValidPaymentCredentials(user.id);
+      
+      if (!hasValidCredentials) {
+        // Não tem credentials válidas, redirecionar para tela de vinculação (passo 3)
+        console.log('⚠️ Usuário logado mas não tem payment credentials válidas. Redirecionando para vinculação...');
         navigate('/seller/signup?step=3', { replace: true });
         return;
       }
