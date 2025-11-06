@@ -13,6 +13,25 @@ import { AuthProvider } from './contexts/AuthContext'
 
 const queryClient = new QueryClient()
 
+// Wrapper para SellerDashboard com navegação
+function SellerDashboardWrapper() {
+  const navigate = useNavigate();
+  
+  const handleNavigate = (page: 'dashboard' | 'orders' | 'product-wizard' | 'my-products') => {
+    if (page === 'dashboard') {
+      navigate('/seller-dashboard');
+    } else if (page === 'orders') {
+      navigate('/seller/orders');
+    } else if (page === 'product-wizard') {
+      navigate('/seller/products/new');
+    } else if (page === 'my-products') {
+      navigate('/seller/products');
+    }
+  };
+  
+  return <SellerDashboard onNavigate={handleNavigate} />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -22,6 +41,7 @@ function App() {
             <Route path="/seller/signup" element={<SellerSignUp />} />
             <Route path="/seller/signup/callback" element={<MercadoPagoCallback />} />
             <Route path="/seller/verify-email" element={<VerifyEmail />} />
+            <Route path="/seller-dashboard" element={<SellerDashboardWrapper />} />
             <Route path="*" element={<AppContent />} />
           </Routes>
         </AuthProvider>
