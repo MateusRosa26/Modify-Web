@@ -32,6 +32,25 @@ function SellerDashboardWrapper() {
   return <SellerDashboard onNavigate={handleNavigate} />;
 }
 
+// Wrapper para OrdersManagement com navegação
+function OrdersManagementWrapper() {
+  const navigate = useNavigate();
+  
+  const handleNavigate = (page: 'dashboard' | 'orders' | 'product-wizard' | 'my-products') => {
+    if (page === 'dashboard') {
+      navigate('/seller-dashboard');
+    } else if (page === 'orders') {
+      navigate('/seller/orders');
+    } else if (page === 'product-wizard') {
+      navigate('/seller/products/new');
+    } else if (page === 'my-products') {
+      navigate('/seller/products');
+    }
+  };
+  
+  return <OrdersManagement onNavigate={handleNavigate} />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -42,6 +61,7 @@ function App() {
             <Route path="/seller/signup/callback" element={<MercadoPagoCallback />} />
             <Route path="/seller/verify-email" element={<VerifyEmail />} />
             <Route path="/seller-dashboard" element={<SellerDashboardWrapper />} />
+            <Route path="/seller/orders" element={<OrdersManagementWrapper />} />
             <Route path="*" element={<AppContent />} />
           </Routes>
         </AuthProvider>

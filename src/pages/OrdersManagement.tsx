@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthSupabase } from '../hooks/use-auth-supabase';
 import { formatCurrency } from '../utils/formatters';
@@ -44,7 +44,6 @@ interface OrdersManagementProps {
 
 export const OrdersManagement: React.FC<OrdersManagementProps> = ({ onNavigate }) => {
   const { user } = useAuthSupabase();
-  const queryClient = useQueryClient();
   
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -58,39 +57,42 @@ export const OrdersManagement: React.FC<OrdersManagementProps> = ({ onNavigate }
       if (!user?.id) return [];
       
       // Buscar seller_profile primeiro
-      const { data: sellerProfile } = await supabase
+      const { data: sellerProfile, error: sellerError } = await supabase
         .from('seller_profiles')
         .select('id')
         .eq('user_id', user.id)
         .single();
       
-      const sellerId = sellerProfile?.id || user.id;
+      if (sellerError) {
+        console.error('Erro ao buscar perfil do vendedor:', sellerError);
+        // Se não encontrar seller_profile, retornar array vazio
+        // ou lançar erro dependendo do comportamento desejado
+        if (sellerError.code === 'PGRST116') {
+          // PGRST116 = nenhuma linha retornada
+          return [];
+        }
+        throw sellerError;
+      }
       
-      const { data, error } = await supabase
+      if (!sellerProfile?.id) {
+        console.warn('Perfil de vendedor não encontrado para o usuário');
+        return [];
+      }
+      
+      const { data, error: ordersError } = await supabase
         .from('orders')
         .select('*')
-        .eq('seller_id', sellerId)
+        .eq('seller_id', sellerProfile.id)
         .order('created_at', { ascending: false });
       
-      if (error) throw error;
+      if (ordersError) {
+        console.error('Erro ao buscar pedidos:', ordersError);
+        throw ordersError;
+      }
+      
       return data || [];
     },
     enabled: !!user?.id
-  });
-
-  // Mutação para atualizar status do pedido
-  const updateOrderStatus = useMutation({
-    mutationFn: async ({ orderId, newStatus }: { orderId: string; newStatus: string }) => {
-      const { error } = await supabase
-        .from('orders')
-        .update({ status: newStatus, updated_at: new Date().toISOString() })
-        .eq('id', orderId);
-      
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['orders'] });
-    }
   });
 
   // Filtrar e buscar pedidos
@@ -98,21 +100,15 @@ export const OrdersManagement: React.FC<OrdersManagementProps> = ({ onNavigate }
     if (!orders) return [];
     
     return orders.filter(order => {
-      const matchesSearch = order.order_number.toLowerCase().includes(searchTerm.toLowerCase());
+      // Verificar se order_number existe antes de usar toLowerCase
+      const orderNumber = order.order_number?.toLowerCase() || '';
+      const searchTermLower = searchTerm.toLowerCase();
+      const matchesSearch = orderNumber.includes(searchTermLower);
       const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
       
       return matchesSearch && matchesStatus;
     });
   }, [orders, searchTerm, statusFilter]);
-
-  // Função para alterar status
-  const handleStatusChange = async (orderId: string, newStatus: string) => {
-    try {
-      await updateOrderStatus.mutateAsync({ orderId, newStatus });
-    } catch (error) {
-      console.error('Erro ao atualizar status:', error);
-    }
-  };
 
   // Função para abrir detalhes do pedido
   const handleViewDetails = (order: Order) => {
@@ -212,19 +208,6 @@ export const OrdersManagement: React.FC<OrdersManagementProps> = ({ onNavigate }
                 >
                   Ver Detalhes
                 </button>
-                
-                <select
-                  value={order.status}
-                  onChange={(e) => handleStatusChange(order.id, e.target.value)}
-                  className="status-select-small"
-                  disabled={updateOrderStatus.isPending}
-                >
-                  {statusOptions.slice(1).map(option => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
               </div>
             </div>
           ))
