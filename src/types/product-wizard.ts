@@ -8,9 +8,7 @@ export type Gender = 'FEMININO' | 'MASCULINO' | 'UNISEX';
 export type ProductStatus = 'DRAFT' | 'ACTIVE' | 'SOLD_OUT' | 'DISCONTINUED' | 'ARCHIVED';
 
 export type ExclusivityType = 
-  | 'open_collection' 
   | 'unique_piece' 
-  | 'drop' 
   | 'on_demand' 
   | 'upcycling';
 

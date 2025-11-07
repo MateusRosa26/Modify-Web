@@ -49,7 +49,7 @@ interface ProductData {
   fragility?: string;                // products.fragility
   
   // Campos de exclusividade
-  exclusivityType?: 'open_collection' | 'unique_piece' | 'drop' | 'on_demand' | 'upcycling';
+  exclusivityType?: 'unique_piece' | 'on_demand' | 'upcycling';
   exclusivityData?: any;
   exclusivityMetadata?: any;
   exclusivityId?: string;
@@ -88,7 +88,7 @@ interface InventoryItem {
 }
 
 interface ExclusivityData {
-  exclusivityType: 'open_collection' | 'unique_piece' | 'drop' | 'on_demand' | 'upcycling';
+  exclusivityType: 'unique_piece' | 'on_demand' | 'upcycling';
   displayTag: string;
   isHighlighted: boolean;
   allowRestock: boolean;
@@ -214,15 +214,6 @@ export function useProductCreation(): UseProductCreationReturn {
         }
         break;
       
-      case 'drop':
-        if (!exclusivityData.maxQuantity || exclusivityData.maxQuantity <= 0) {
-          errors.push('Drop: quantidade máxima é obrigatória');
-        }
-        if (exclusivityData.allowRestock) {
-          errors.push('Drop: não pode permitir re-estoque');
-        }
-        break;
-      
       case 'on_demand':
         if (exclusivityData.maxQuantity) {
           errors.push('Sob demanda: não deve ter quantidade máxima');
@@ -294,11 +285,11 @@ export function useProductCreation(): UseProductCreationReturn {
           package_width: productData.packageWidth,
           package_height: productData.packageHeight,
           
-          // Campos de exclusividade
-          exclusivity_type: productData.exclusivityType,
-          exclusivity_data: productData.exclusivityData,
-          exclusivity_metadata: productData.exclusivityMetadata,
-          exclusivity_id: productData.exclusivityId,
+          // Campos de exclusividade (null se não houver exclusividade)
+          exclusivity_type: productData.exclusivityType || null,
+          exclusivity_data: productData.exclusivityData || null,
+          exclusivity_metadata: productData.exclusivityMetadata || null,
+          exclusivity_id: productData.exclusivityId || null,
           
           // Campos de qualidade - REMOVIDO: serão salvos em product_quality separadamente
           // quality_level, fabric_id, finishing_ids, etc. não existem em products
@@ -419,11 +410,11 @@ export function useProductCreation(): UseProductCreationReturn {
           package_width: productData.packageWidth,
           package_height: productData.packageHeight,
           
-          // Campos de exclusividade
-          exclusivity_type: productData.exclusivityType,
-          exclusivity_data: productData.exclusivityData,
-          exclusivity_metadata: productData.exclusivityMetadata,
-          exclusivity_id: productData.exclusivityId,
+          // Campos de exclusividade (null se não houver exclusividade)
+          exclusivity_type: productData.exclusivityType || null,
+          exclusivity_data: productData.exclusivityData || null,
+          exclusivity_metadata: productData.exclusivityMetadata || null,
+          exclusivity_id: productData.exclusivityId || null,
           
           // Campos de configuração
           published_at: productData.publishDate?.toISOString(),

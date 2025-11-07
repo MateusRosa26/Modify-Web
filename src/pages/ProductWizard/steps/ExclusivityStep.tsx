@@ -21,24 +21,6 @@ interface ExclusivityOption {
 
 const EXCLUSIVITY_OPTIONS: ExclusivityOption[] = [
   {
-    type: 'open_collection',
-    displayTag: 'Coleção Aberta',
-    description: 'Produto disponível para todos os vendedores',
-    isHighlighted: false,
-    allowRestock: true,
-    icon: '🌐',
-    impact: 'Sem restrições de estoque'
-  },
-  {
-    type: 'drop',
-    displayTag: 'Drop Limitado',
-    description: 'Edição limitada com quantidade específica - sem reestoque',
-    isHighlighted: true,
-    allowRestock: false,
-    icon: '🔥',
-    impact: 'Quantidade limitada - sem reestoque'
-  },
-  {
     type: 'unique_piece',
     displayTag: 'Peça Única',
     description: 'Apenas uma unidade disponível',
@@ -68,6 +50,8 @@ export const ExclusivityStep: React.FC<StepProps> = ({
   useEffect(() => {
     if (data.exclusivityType) {
       setSelectedExclusivity(data.exclusivityType);
+    } else {
+      setSelectedExclusivity(null);
     }
   }, [data.exclusivityType]);
 
@@ -93,11 +77,36 @@ export const ExclusivityStep: React.FC<StepProps> = ({
   return (
     <div className="exclusivity-step">
       <div className="step-header">
-        <h3>Exclusividade</h3>
-        <p>Selecione o tipo de exclusividade do produto. Isso afetará diretamente o estoque disponível.</p>
+        <h3>Exclusividade (Opcional)</h3>
+        <p>Selecione o tipo de exclusividade do produto, se desejar. Isso afetará diretamente o estoque disponível.</p>
       </div>
 
       <div className="exclusivity-options">
+        {/* Opção para não selecionar exclusividade */}
+        <div
+          className={`exclusivity-option ${selectedExclusivity === null ? 'selected' : ''}`}
+          onClick={() => {
+            setSelectedExclusivity(null);
+            onUpdate({
+              exclusivityType: null,
+              exclusivityDisplayTag: undefined,
+              exclusivityDescription: undefined,
+              exclusivityIsHighlighted: undefined,
+              exclusivityAllowRestock: undefined
+            });
+          }}
+        >
+          <div className="exclusivity-icon">➖</div>
+          <div className="exclusivity-content">
+            <h4 className="exclusivity-title">Produto Regular</h4>
+            <p className="exclusivity-description">Produto padrão sem tipo de exclusividade específico</p>
+            <div className="exclusivity-impact">
+              <span className="impact-label">Impacto no estoque:</span>
+              <span className="impact-value">Sem restrições especiais</span>
+            </div>
+          </div>
+        </div>
+
         {EXCLUSIVITY_OPTIONS.map(option => (
           <div
             key={option.type}
@@ -116,13 +125,6 @@ export const ExclusivityStep: React.FC<StepProps> = ({
           </div>
         ))}
       </div>
-
-      {/* Validação */}
-      {!selectedExclusivity && (
-        <div className="validation-message">
-          <p>Selecione um tipo de exclusividade para continuar</p>
-        </div>
-      )}
 
       {/* Informações sobre o impacto */}
       {selectedExclusivity && (

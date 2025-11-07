@@ -136,8 +136,8 @@ export function useProductWizard() {
       case 6: // Cores
         // Validar se pelo menos uma cor está selecionada
         return state.data.selectedColors.length > 0;
-      case 7: // Exclusividade
-        return state.data.exclusivityType !== null && state.data.exclusivityType !== undefined;
+      case 7: // Exclusividade (Opcional)
+        return true; // Passo opcional - sempre válido
           case 8: // Estoque
             // Para "Peça Única", sempre válido. Para outros, verificar se há estoque configurado
             if (state.data.exclusivityType === 'unique_piece') {

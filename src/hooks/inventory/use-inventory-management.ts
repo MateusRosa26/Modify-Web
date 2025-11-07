@@ -22,7 +22,7 @@ interface ProductInventoryItem {
 interface ProductExclusivity {
   id: string;
   productId: string;
-  exclusivityType: 'open_collection' | 'unique_piece' | 'drop' | 'on_demand' | 'upcycling';
+  exclusivityType: 'unique_piece' | 'on_demand' | 'upcycling';
   displayTag: string;
   isHighlighted: boolean;
   allowRestock: boolean;
