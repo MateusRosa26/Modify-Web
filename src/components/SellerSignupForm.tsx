@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useAuth } from '../hooks/useAuth';
+import { safeCreateUser } from '../utils/auth/safe-signup';
+import type { SignupData } from '../utils/auth/signup-validation';
 import { 
   validateEmail, 
   validateStrongPassword, 
@@ -49,8 +50,6 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [currentStep, setCurrentStep] = useState(1);
-  
-  const { signUp } = useAuth();
 
   const validateStep = (step: number) => {
     const newErrors: Record<string, string> = {};
@@ -136,29 +135,50 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
     setErrors({});
     
     try {
-      const userData = {
-        full_name: formData.fullName,
-        user_type: 'SELLER',
+      // Converter data de nascimento de YYYY-MM-DD (input type="date") para DD/MM/YYYY
+      let birthDateFormatted = formData.birthDate;
+      if (formData.birthDate && formData.birthDate.includes('-')) {
+        const [year, month, day] = formData.birthDate.split('-');
+        birthDateFormatted = `${day}/${month}/${year}`;
+      }
+      
+      // Preparar dados no formato SignupData para safeCreateUser
+      const signupData: SignupData = {
+        email: formData.email,
+        password: formData.password,
+        fullName: formData.fullName,
         phone: formData.phone,
-        birth_date: formData.birthDate,
-        cpf: formData.cpf,
-        tipo_vendedor: formData.tipoVendedor,
-        cnpj: formData.cnpj,
-        razao_social: formData.razaoSocial,
-        endereco_completo: formData.enderecoCompleto,
-        cep: formData.cep
+        birthDate: birthDateFormatted, // Formato esperado: DD/MM/YYYY
+        cpf: formData.tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : undefined,
+        cnpj: formData.tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj : undefined,
+        endereco_completo: formData.enderecoCompleto || '',
+        cep: formData.cep || '',
+        cidade: '', // Não coletado no formulário atual
+        estado: '', // Não coletado no formulário atual
+        instagram: '', // Não coletado no formulário atual
+        nomeFantasia: formData.tipoVendedor === 'PESSOA_JURIDICA' ? formData.razaoSocial : undefined,
+        inscricao_estadual_municipal: undefined, // Não coletado no formulário atual
+        tipoVendedor: formData.tipoVendedor,
       };
       
-      const { error } = await signUp(formData.email, formData.password, userData);
+      // Usar safeCreateUser que envia email de verificação corretamente
+      const result = await safeCreateUser(signupData, {
+        emailRedirectTo: typeof window !== 'undefined' 
+          ? `${window.location.origin}/seller/signup/confirm-email`
+          : undefined,
+      });
       
-      if (error) {
-        setErrors({ general: error.message });
-        onError?.(error.message);
+      if (!result.success) {
+        setErrors({ general: result.error || 'Erro ao criar conta' });
+        onError?.(result.error || 'Erro ao criar conta');
       } else {
+        // Sucesso - email de verificação foi enviado
         onSuccess?.();
       }
     } catch (error) {
-      const errorMessage = 'Erro inesperado. Tente novamente.';
+      const errorMessage = error instanceof Error 
+        ? error.message 
+        : 'Erro inesperado. Tente novamente.';
       setErrors({ general: errorMessage });
       onError?.(errorMessage);
     } finally {

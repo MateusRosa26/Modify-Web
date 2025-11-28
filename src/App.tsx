@@ -10,6 +10,8 @@ import MercadoPagoCallback from './pages/seller/signup-callback'
 import VerifyEmail from './pages/seller/verify-email'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from './contexts/AuthContext'
+import bannerImage from './assets/Loja de Roupas HD - MODIFY.png'
+import clothingInMovementImage from './assets/Clothing in movement 2.png'
 
 const queryClient = new QueryClient()
 
@@ -284,7 +286,7 @@ function AppContent() {
             <div className="hero-visual">
               <div className="hero-image">
                 <img 
-                  src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                  src={bannerImage} 
                   alt="Araras de roupas de marcas brasileiras independentes disponíveis na Modify - marketplace de moda autoral" 
                   className="hero-image-real"
                   loading="eager"
@@ -480,14 +482,12 @@ function AppContent() {
             </div>
             
             <div className="solution-visual">
-              <div className="solution-image">
-                <img 
-                  src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80" 
-                  alt="Paisagem natural com plantas e texturas suaves representando sustentabilidade e transparência na moda" 
-                  className="solution-image-real"
-                  loading="lazy"
-                />
-              </div>
+              <img 
+                src={clothingInMovementImage} 
+                alt="Roupas em movimento - composição de moda casual com acessórios representando estilo e movimento" 
+                className="solution-image-real"
+                loading="lazy"
+              />
             </div>
           </div>
         </div>

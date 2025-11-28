@@ -395,6 +395,12 @@ export async function safeCreateUser(
 
     // 9. Enviar email de verificação via Resend
     console.log('9️⃣ Enviando email de verificação...');
+    console.log('📧 Dados para envio:', {
+      email: data.email,
+      userId,
+      hasEmailService: typeof EmailService !== 'undefined'
+    });
+    
     try {
       // Gerar token de verificação (usar userId + timestamp como base)
       // Usar btoa para base64 encoding (disponível no browser)
@@ -404,20 +410,37 @@ export async function safeCreateUser(
       // Gerar código de 6 dígitos
       const fallbackCode = Math.floor(100000 + Math.random() * 900000).toString();
       
+      console.log('📧 Token e código gerados:', {
+        tokenLength: token.length,
+        fallbackCode,
+        tokenPreview: token.substring(0, 20) + '...'
+      });
+      
       // Salvar token e código no banco (em uma tabela de verificação ou no user_metadata)
       // Por enquanto, vamos usar a Edge Function que gerencia isso
       
       const emailService = EmailService.getInstance();
+      console.log('📧 EmailService obtido, chamando sendVerificationEmail...');
+      
       const emailSent = await emailService.sendVerificationEmail(data.email, token, fallbackCode);
       
       if (!emailSent) {
+        console.error('❌ FALHA: Email de verificação NÃO foi enviado!');
+        console.error('❌ Verifique:');
+        console.error('   1. Edge Function "send-email" existe no Supabase?');
+        console.error('   2. Variável RESEND_API_KEY está configurada?');
+        console.error('   3. Verifique os logs da Edge Function no Supabase Dashboard');
         console.warn('⚠️ Aviso: Email de verificação não foi enviado, mas usuário foi criado');
         // Não falhar o cadastro se o email não for enviado - usuário pode solicitar reenvio
       } else {
         console.log('✅ Email de verificação enviado com sucesso');
       }
     } catch (emailError) {
-      console.error('⚠️ Erro ao enviar email de verificação:', emailError);
+      console.error('❌ Erro ao enviar email de verificação (catch):', {
+        error: emailError,
+        message: emailError instanceof Error ? emailError.message : String(emailError),
+        stack: emailError instanceof Error ? emailError.stack : undefined
+      });
       // Não falhar o cadastro se o email não for enviado - usuário pode solicitar reenvio
     }
 
