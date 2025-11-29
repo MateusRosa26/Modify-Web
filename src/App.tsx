@@ -813,6 +813,7 @@ function AppContent() {
               <div className="footer-copyright">
                 <p>© 2025 Modify. Todos os direitos reservados.</p>
                 <p>CNPJ: 62.671.289/0001-28</p>
+                <p>Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200</p>
                 <p>Feito com ♥ para quem valoriza moda autoral</p>
               </div>
       </div>
