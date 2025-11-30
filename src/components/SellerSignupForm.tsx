@@ -17,16 +17,17 @@ interface SellerSignupFormProps {
 }
 
 interface FormData {
-  fullName: string;
+  fullName: string; // Razão Social
   email: string;
   password: string;
   confirmPassword: string;
   phone: string;
   birthDate: string;
-  cpf: string;
-  tipoVendedor: 'PESSOA_FISICA' | 'PESSOA_JURIDICA';
-  cnpj?: string;
-  razaoSocial?: string;
+  cpfResponsavel: string; // CPF do responsável legal (obrigatório)
+  tipoVendedor: 'PESSOA_JURIDICA';
+  cnpj: string;
+  nomeFantasia?: string;
+  inscricao_estadual_municipal?: string;
   enderecoCompleto?: string;
   cep?: string;
   acceptedTerms: boolean;
@@ -34,16 +35,17 @@ interface FormData {
 
 export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, onError }) => {
   const [formData, setFormData] = useState<FormData>({
-    fullName: '',
+    fullName: '', // Razão Social
     email: '',
     password: '',
     confirmPassword: '',
     phone: '',
     birthDate: '',
-    cpf: '',
-    tipoVendedor: 'PESSOA_FISICA',
+    cpfResponsavel: '',
+    tipoVendedor: 'PESSOA_JURIDICA',
     cnpj: '',
-    razaoSocial: '',
+    nomeFantasia: '',
+    inscricao_estadual_municipal: '',
     enderecoCompleto: '',
     cep: '',
     acceptedTerms: false
@@ -104,23 +106,27 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
         newErrors.birthDate = 'Data de nascimento é obrigatória';
       }
       
-      if (formData.tipoVendedor === 'PESSOA_FISICA') {
-        const cpfValidation = validateCPF(formData.cpf);
-        if (!cpfValidation.isValid) {
-          newErrors.cpf = cpfValidation.error || 'CPF inválido';
-        }
+      // Validação para Pessoa Jurídica (CNPJ)
+      if (!formData.cnpj) {
+        newErrors.cnpj = 'CNPJ é obrigatório';
       } else {
-        if (!formData.cnpj) {
-          newErrors.cnpj = 'CNPJ é obrigatório para pessoa jurídica';
-        } else {
-          const cnpjValidation = validateCNPJCPF(formData.cnpj);
-          if (!cnpjValidation.isValid) {
-            newErrors.cnpj = cnpjValidation.error || 'CNPJ inválido';
-          }
+        const cnpjValidation = validateCNPJCPF(formData.cnpj);
+        if (!cnpjValidation.isValid) {
+          newErrors.cnpj = cnpjValidation.error || 'CNPJ inválido';
         }
-        
-        if (!formData.razaoSocial) {
-          newErrors.razaoSocial = 'Razão social é obrigatória';
+      }
+      
+      if (!formData.fullName) {
+        newErrors.fullName = 'Razão social é obrigatória';
+      }
+
+      // Validar CPF do responsável legal
+      if (!formData.cpfResponsavel) {
+        newErrors.cpfResponsavel = 'CPF do responsável legal é obrigatório';
+      } else {
+        const cpfResponsavelValidation = validateCPF(formData.cpfResponsavel);
+        if (!cpfResponsavelValidation.isValid) {
+          newErrors.cpfResponsavel = cpfResponsavelValidation.error || 'CPF do responsável inválido';
         }
       }
 
@@ -168,16 +174,17 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
         fullName: formData.fullName,
         phone: formData.phone,
         birthDate: birthDateFormatted, // Formato esperado: DD/MM/YYYY
-        cpf: formData.tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : undefined,
-        cnpj: formData.tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj : undefined,
+        // Sempre Pessoa Jurídica - usa o CPF do responsável legal
+        cpf: formData.cpfResponsavel || undefined,
+        cnpj: formData.cnpj,
         endereco_completo: formData.enderecoCompleto || '',
         cep: formData.cep || '',
         cidade: '', // Não coletado no formulário atual
         estado: '', // Não coletado no formulário atual
         instagram: '', // Não coletado no formulário atual
-        nomeFantasia: formData.tipoVendedor === 'PESSOA_JURIDICA' ? formData.razaoSocial : undefined,
-        inscricao_estadual_municipal: undefined, // Não coletado no formulário atual
-        tipoVendedor: formData.tipoVendedor,
+        nomeFantasia: formData.nomeFantasia,
+        inscricao_estadual_municipal: formData.inscricao_estadual_municipal,
+        tipoVendedor: 'PESSOA_JURIDICA',
       };
       
       // Usar safeCreateUser que envia email de verificação corretamente
@@ -207,6 +214,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
 
   const handleInputChange = (field: keyof FormData, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    
     // Limpar erro do campo quando usuário começar a digitar
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
@@ -334,76 +342,46 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
           </div>
           
           <div className="form-group">
-            <label>Tipo de Vendedor</label>
-            <div className="radio-group">
-              <label>
-                <input
-                  type="radio"
-                  name="tipoVendedor"
-                  value="PESSOA_FISICA"
-                  checked={formData.tipoVendedor === 'PESSOA_FISICA'}
-                  onChange={(e) => handleInputChange('tipoVendedor', e.target.value as 'PESSOA_FISICA' | 'PESSOA_JURIDICA')}
-                />
-                Pessoa Física
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="tipoVendedor"
-                  value="PESSOA_JURIDICA"
-                  checked={formData.tipoVendedor === 'PESSOA_JURIDICA'}
-                  onChange={(e) => handleInputChange('tipoVendedor', e.target.value as 'PESSOA_FISICA' | 'PESSOA_JURIDICA')}
-                />
-                Pessoa Jurídica
-              </label>
-            </div>
+            <label htmlFor="fullName">Razão Social</label>
+            <input
+              type="text"
+              id="fullName"
+              value={formData.fullName}
+              onChange={(e) => handleInputChange('fullName', e.target.value)}
+              className={errors.fullName ? 'error' : ''}
+              placeholder="Razão social da empresa"
+              required
+            />
+            {errors.fullName && <span className="error-message">{errors.fullName}</span>}
           </div>
-          
-          {formData.tipoVendedor === 'PESSOA_FISICA' ? (
-            <div className="form-group">
-              <label htmlFor="cpf">CPF</label>
-              <input
-                type="text"
-                id="cpf"
-                value={formData.cpf}
-                onChange={(e) => handleInputChange('cpf', e.target.value)}
-                className={errors.cpf ? 'error' : ''}
-                placeholder="000.000.000-00"
-                required
-              />
-              {errors.cpf && <span className="error-message">{errors.cpf}</span>}
-            </div>
-          ) : (
-            <>
-              <div className="form-group">
-                <label htmlFor="cnpj">CNPJ</label>
-                <input
-                  type="text"
-                  id="cnpj"
-                  value={formData.cnpj || ''}
-                  onChange={(e) => handleInputChange('cnpj', e.target.value)}
-                  className={errors.cnpj ? 'error' : ''}
-                  placeholder="00.000.000/0000-00"
-                  required
-                />
-                {errors.cnpj && <span className="error-message">{errors.cnpj}</span>}
-              </div>
-              
-              <div className="form-group">
-                <label htmlFor="razaoSocial">Razão Social</label>
-                <input
-                  type="text"
-                  id="razaoSocial"
-                  value={formData.razaoSocial || ''}
-                  onChange={(e) => handleInputChange('razaoSocial', e.target.value)}
-                  className={errors.razaoSocial ? 'error' : ''}
-                  placeholder="Nome da empresa"
-                  required
-                />
-                {errors.razaoSocial && <span className="error-message">{errors.razaoSocial}</span>}
-              </div>
-            </>
-          )}
+
+          <div className="form-group">
+            <label htmlFor="cnpj">CNPJ</label>
+            <input
+              type="text"
+              id="cnpj"
+              value={formData.cnpj}
+              onChange={(e) => handleInputChange('cnpj', e.target.value)}
+              className={errors.cnpj ? 'error' : ''}
+              placeholder="00.000.000/0000-00"
+              required
+            />
+            {errors.cnpj && <span className="error-message">{errors.cnpj}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="cpfResponsavel">CPF do Responsável Legal</label>
+            <input
+              type="text"
+              id="cpfResponsavel"
+              value={formData.cpfResponsavel}
+              onChange={(e) => handleInputChange('cpfResponsavel', e.target.value)}
+              className={errors.cpfResponsavel ? 'error' : ''}
+              placeholder="000.000.000-00"
+              required
+            />
+            {errors.cpfResponsavel && <span className="error-message">{errors.cpfResponsavel}</span>}
+          </div>
           
           <div className="form-group">
             <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>

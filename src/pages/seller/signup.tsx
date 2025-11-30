@@ -21,6 +21,7 @@ import {
   validateFullName,
   validatePhone,
   validateCNPJCPF,
+  validateCPF,
   validateRazaoSocial,
   validateStrongPassword,
   validatePasswordConfirmation,
@@ -100,7 +101,7 @@ export default function SellerSignUp() {
     if (saved) {
       console.log("📦 Carregando progresso salvo:", saved);
       setFormData(saved.formData);
-      setTipoVendedor(saved.tipoVendedor);
+      // Sempre forçar PESSOA_JURIDICA (não há mais opção de PF)
       setCurrentStep(saved.currentStep);
     }
   }, []);
@@ -117,7 +118,8 @@ export default function SellerSignUp() {
     }
   }, [searchParams]);
 
-  const [tipoVendedor, setTipoVendedor] = useState<'PESSOA_FISICA' | 'PESSOA_JURIDICA'>('PESSOA_FISICA');
+  // Sempre Pessoa Jurídica (CNPJ)
+  const [tipoVendedor] = useState<'PESSOA_JURIDICA'>('PESSOA_JURIDICA');
   const [formData, setFormData] = useState({
     // Passo 1: Email + Senha + Verificação
     email: "",
@@ -125,16 +127,15 @@ export default function SellerSignUp() {
     confirmPassword: "",
     
     // Passo 2: Dados Completos + Inscrição
-    fullName: "",
+    fullName: "", // Razão Social
     phone: "",
     birthDate: "",
     
-    // Documentos (condicionais)
-    cpf: "",
+    // Documentos (sempre CNPJ)
+    cpfResponsavel: "", // CPF do responsável legal (obrigatório)
     cnpj: "",
-    razaoSocial: "",
     nomeFantasia: "",
-    inscricao_estadual_municipal: "", // Nova campo para inscrição
+    inscricao_estadual_municipal: "", // Inscrição estadual/municipal
     
     // Endereço (obrigatório)
     endereco_completo: "",
@@ -144,6 +145,9 @@ export default function SellerSignUp() {
     
     // Instagram (opcional - uso interno)
     instagram: "",
+    
+    // Termos de uso
+    acceptedTerms: false,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -151,6 +155,19 @@ export default function SellerSignUp() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
+  const [termsContent, setTermsContent] = useState<string>('');
+
+  // Carregar termos de uso ao montar o componente
+  useEffect(() => {
+    fetch('/termosDeUsoVendedor.md')
+      .then(response => response.text())
+      .then(text => setTermsContent(text))
+      .catch(error => {
+        console.error('Erro ao carregar termos de uso:', error);
+        setTermsContent('Erro ao carregar os termos de uso. Por favor, tente novamente.');
+      });
+  }, []);
 
   // Verificar status do Mercado Pago quando estiver no passo 3
   useEffect(() => {
@@ -178,18 +195,14 @@ export default function SellerSignUp() {
     checkMercadoPagoStatus();
   }, [currentStep]);
 
-  // Função para atualizar tipo de vendedor (com salvamento automático)
-  const handleTipoVendedorChange = (tipo: 'PESSOA_FISICA' | 'PESSOA_JURIDICA') => {
-    setTipoVendedor(tipo);
-    saveProgressToStorage(formData, currentStep, tipo);
-  };
+  // Removido: handleTipoVendedorChange - sempre é Pessoa Jurídica
 
   // Função para atualizar campos do formulário
   const handleInputChange = (field: string, value: string) => {
     let processedValue = value;
 
     // Aplicar máscaras
-    if (field === 'cpf' || field === 'cnpj') {
+    if (field === 'cnpj' || field === 'cpfResponsavel') {
       processedValue = applyCNPJCPFMask(value);
     } else if (field === 'phone') {
       processedValue = applyPhoneMask(value);
@@ -286,19 +299,23 @@ export default function SellerSignUp() {
           endereco_completo: { value: formData.endereco_completo, validator: validateAddress },
         };
         
-        // Adicionar validação específica para CPF ou CNPJ
-        if (tipoVendedor === 'PESSOA_FISICA') {
-          validationFields.cpf = { value: formData.cpf, validator: validateCNPJCPF };
-        } else {
-          validationFields.cnpj = { value: formData.cnpj, validator: validateCNPJCPF };
-          if (formData.nomeFantasia) {
-            validationFields.nomeFantasia = { value: formData.nomeFantasia, validator: validateRazaoSocial };
-          }
-          // Inscrição obrigatória para CNPJ
-          if (!formData.inscricao_estadual_municipal) {
-            setErrors({ inscricao_estadual_municipal: "Inscrição estadual ou municipal é obrigatória para CNPJ" });
-            return false;
-          }
+        // Validação para Pessoa Jurídica (CNPJ)
+        validationFields.cnpj = { value: formData.cnpj, validator: validateCNPJCPF };
+        // CPF do responsável legal é obrigatório
+        validationFields.cpfResponsavel = { value: formData.cpfResponsavel, validator: validateCPF };
+        if (formData.nomeFantasia) {
+          validationFields.nomeFantasia = { value: formData.nomeFantasia, validator: validateRazaoSocial };
+        }
+        // Inscrição obrigatória para CNPJ
+        if (!formData.inscricao_estadual_municipal) {
+          setErrors({ inscricao_estadual_municipal: "Inscrição estadual ou municipal é obrigatória para CNPJ" });
+          return false;
+        }
+        
+        // Validar aceite dos termos de uso
+        if (!formData.acceptedTerms) {
+          setErrors(prev => ({ ...prev, acceptedTerms: "Você deve aceitar os termos de uso para continuar" }));
+          return false;
         }
         break;
         
@@ -413,23 +430,24 @@ export default function SellerSignUp() {
         }
       }
 
-      // Preparar dados no formato SignupData
+      // Preparar dados no formato SignupData (sempre Pessoa Jurídica)
       const signupData: SignupData = {
         email: formData.email,
         password: formData.password,
-        fullName: formData.fullName,
+        fullName: formData.fullName, // Razão Social
         phone: formData.phone,
         birthDate: formData.birthDate,
-        cpf: tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : undefined,
-        cnpj: tipoVendedor === 'PESSOA_JURIDICA' ? formData.cnpj : undefined,
+        // Usa o CPF do responsável legal
+        cpf: formData.cpfResponsavel || undefined,
+        cnpj: formData.cnpj,
         endereco_completo: formData.endereco_completo,
         cep: formData.cep,
         cidade: formData.cidade,
         estado: formData.estado,
         instagram: formData.instagram,
         nomeFantasia: formData.nomeFantasia,
-        inscricao_estadual_municipal: tipoVendedor === 'PESSOA_JURIDICA' ? formData.inscricao_estadual_municipal : undefined,
-        tipoVendedor: tipoVendedor,
+        inscricao_estadual_municipal: formData.inscricao_estadual_municipal,
+        tipoVendedor: 'PESSOA_JURIDICA',
       };
 
       // Usar safeCreateUser com todas as validações e segurança
@@ -705,93 +723,81 @@ export default function SellerSignUp() {
       <h2 className="step-title">Passo 2: Dados Completos</h2>
       <p className="step-description">Agora vamos completar suas informações</p>
 
-      {/* Tipo de Vendedor */}
-      <div className="form-group">
-        <label className="form-label">Tipo de Vendedor</label>
-        <div className="radio-group">
-          <button
-            type="button"
-            className={`radio-option ${tipoVendedor === 'PESSOA_FISICA' ? 'active' : ''}`}
-            onClick={() => handleTipoVendedorChange('PESSOA_FISICA')}
-          >
-            <span className="radio-title">Pessoa Física (CPF)</span>
-            <span className="radio-subtitle">Vendedor individual</span>
-          </button>
-          
-          <button
-            type="button"
-            className={`radio-option ${tipoVendedor === 'PESSOA_JURIDICA' ? 'active' : ''}`}
-            onClick={() => handleTipoVendedorChange('PESSOA_JURIDICA')}
-          >
-            <span className="radio-title">Pessoa Jurídica (CNPJ)</span>
-            <span className="radio-subtitle">Empresa ou MEI</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Nome Completo / Razão Social */}
+      {/* Razão Social */}
       <div className="form-group">
         <label className="form-label">
-          {tipoVendedor === 'PESSOA_FISICA' ? 'Nome Completo' : 'Razão Social'} <span className="required">*</span>
+          Razão Social <span className="required">*</span>
         </label>
         <input
           type="text"
           className={`form-input ${errors.fullName ? 'error' : ''}`}
-          placeholder={tipoVendedor === 'PESSOA_FISICA' ? 'Nome e sobrenome' : 'Razão social da empresa'}
+          placeholder="Razão social da empresa"
           value={formData.fullName}
           onChange={(e) => handleInputChange('fullName', e.target.value)}
         />
         {errors.fullName && <span className="error-message">{errors.fullName}</span>}
       </div>
 
-      {/* CPF / CNPJ */}
+      {/* CNPJ */}
       <div className="form-group">
         <label className="form-label">
-          {tipoVendedor === 'PESSOA_FISICA' ? 'CPF' : 'CNPJ'} <span className="required">*</span>
+          CNPJ <span className="required">*</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.cpf || errors.cnpj ? 'error' : ''}`}
-          placeholder={tipoVendedor === 'PESSOA_FISICA' ? '000.000.000-00' : '00.000.000/0000-00'}
-          value={tipoVendedor === 'PESSOA_FISICA' ? formData.cpf : formData.cnpj}
-          onChange={(e) => handleInputChange(tipoVendedor === 'PESSOA_FISICA' ? 'cpf' : 'cnpj', e.target.value)}
-          maxLength={tipoVendedor === 'PESSOA_FISICA' ? 14 : 18}
+          className={`form-input ${errors.cnpj ? 'error' : ''}`}
+          placeholder="00.000.000/0000-00"
+          value={formData.cnpj}
+          onChange={(e) => handleInputChange('cnpj', e.target.value)}
+          maxLength={18}
         />
-        {(errors.cpf || errors.cnpj) && <span className="error-message">{errors.cpf || errors.cnpj}</span>}
+        {errors.cnpj && <span className="error-message">{errors.cnpj}</span>}
       </div>
 
-      {/* Nome Fantasia (só para PJ) */}
-      {tipoVendedor === 'PESSOA_JURIDICA' && (
-        <div className="form-group">
-          <label className="form-label">
-            Nome Fantasia <span className="optional">(Opcional)</span>
-          </label>
-          <input
-            type="text"
-            className="form-input"
-            placeholder="Nome fantasia da empresa"
-            value={formData.nomeFantasia}
-            onChange={(e) => handleInputChange('nomeFantasia', e.target.value)}
-          />
-        </div>
-      )}
+      {/* CPF do Responsável Legal */}
+      <div className="form-group">
+        <label className="form-label">
+          CPF do Responsável Legal <span className="required">*</span>
+        </label>
+        <input
+          type="text"
+          className={`form-input ${errors.cpfResponsavel ? 'error' : ''}`}
+          placeholder="000.000.000-00"
+          value={formData.cpfResponsavel}
+          onChange={(e) => handleInputChange('cpfResponsavel', e.target.value)}
+          maxLength={14}
+        />
+        {errors.cpfResponsavel && <span className="error-message">{errors.cpfResponsavel}</span>}
+      </div>
 
-      {/* Inscrição Estadual/Municipal (só para CNPJ) */}
-      {tipoVendedor === 'PESSOA_JURIDICA' && (
-        <div className="form-group">
-          <label className="form-label">
-            Inscrição Estadual ou Municipal <span className="required">*</span>
-          </label>
-          <input
-            type="text"
-            className={`form-input ${errors.inscricao_estadual_municipal ? 'error' : ''}`}
-            placeholder="Inscrição estadual ou municipal"
-            value={formData.inscricao_estadual_municipal}
-            onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
-          />
-          {errors.inscricao_estadual_municipal && <span className="error-message">{errors.inscricao_estadual_municipal}</span>}
-        </div>
-      )}
+      {/* Nome Fantasia */}
+      <div className="form-group">
+        <label className="form-label">
+          Nome Fantasia <span className="optional">(Opcional)</span>
+        </label>
+        <input
+          type="text"
+          className="form-input"
+          placeholder="Nome fantasia da empresa"
+          value={formData.nomeFantasia}
+          onChange={(e) => handleInputChange('nomeFantasia', e.target.value)}
+        />
+      </div>
+
+      {/* Inscrição Estadual/Municipal */}
+      <div className="form-group">
+        <label className="form-label">
+          Inscrição Estadual ou Municipal <span className="required">*</span>
+        </label>
+        <input
+          type="text"
+          className={`form-input ${errors.inscricao_estadual_municipal ? 'error' : ''}`}
+          placeholder="Inscrição estadual ou municipal"
+          value={formData.inscricao_estadual_municipal}
+          onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
+        />
+        {errors.inscricao_estadual_municipal && <span className="error-message">{errors.inscricao_estadual_municipal}</span>}
+      </div>
 
       {/* Telefone */}
       <div className="form-group">
@@ -878,6 +884,45 @@ export default function SellerSignUp() {
           value={formData.instagram}
           onChange={(e) => handleInputChange('instagram', e.target.value)}
         />
+      </div>
+
+      {/* Checkbox de Termos de Uso */}
+      <div className="form-group">
+        <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={formData.acceptedTerms}
+            onChange={(e) => {
+              setFormData(prev => ({ ...prev, acceptedTerms: e.target.checked }));
+              if (errors.acceptedTerms) {
+                setErrors(prev => ({ ...prev, acceptedTerms: '' }));
+              }
+            }}
+            style={{ marginTop: '4px', cursor: 'pointer' }}
+          />
+          <span style={{ fontSize: '14px', lineHeight: '1.5' }}>
+            Eu aceito os{' '}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                setShowTermsModal(true);
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#e6a57e',
+                textDecoration: 'underline',
+                cursor: 'pointer',
+                padding: 0,
+                fontSize: '14px'
+              }}
+            >
+              Termos de Uso do Vendedor
+            </button>
+          </span>
+        </label>
+        {errors.acceptedTerms && <span className="error-message">{errors.acceptedTerms}</span>}
       </div>
     </div>
   );
@@ -1011,6 +1056,137 @@ export default function SellerSignUp() {
           </button>
         </div>
       </div>
+
+      {/* Modal de Termos de Uso */}
+      {showTermsModal && (
+        <div 
+          className="modal-overlay" 
+          onClick={() => setShowTermsModal(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div 
+            className="modal-content" 
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#fff',
+              borderRadius: '12px',
+              maxWidth: '800px',
+              width: '100%',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <div className="modal-header" style={{
+              padding: '1.5rem',
+              borderBottom: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 'bold', color: '#1a1a1a' }}>
+                Termos de Uso do Vendedor
+              </h2>
+              <button
+                onClick={() => setShowTermsModal(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.5rem',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  padding: '0.25rem 0.5rem',
+                  borderRadius: '6px',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f3f4f6';
+                  e.currentTarget.style.color = '#374151';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                  e.currentTarget.style.color = '#6b7280';
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body" style={{
+              padding: '1.5rem',
+              overflowY: 'auto',
+              flex: 1
+            }}>
+              <div style={{ 
+                color: '#343434',
+                lineHeight: '1.6',
+                fontSize: '14px',
+                whiteSpace: 'pre-line'
+              }}>
+                {termsContent.split('\n').map((line, index) => {
+                  // Títulos (linhas que começam com número seguido de parêntese)
+                  if (/^\d+\)/.test(line.trim())) {
+                    return <h3 key={index} style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontWeight: 'bold', fontSize: '1.1rem' }}>{line}</h3>;
+                  }
+                  // Linhas vazias
+                  if (line.trim() === '') {
+                    return <br key={index} />;
+                  }
+                  // Texto normal
+                  return <p key={index} style={{ marginBottom: '0.75rem', lineHeight: '1.6' }}>{line}</p>;
+                })}
+              </div>
+            </div>
+            <div className="modal-footer" style={{
+              padding: '1rem 1.5rem',
+              borderTop: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'flex-end'
+            }}>
+              <button
+                onClick={() => {
+                  setShowTermsModal(false);
+                  setFormData(prev => ({ ...prev, acceptedTerms: true }));
+                  if (errors.acceptedTerms) {
+                    setErrors(prev => ({ ...prev, acceptedTerms: '' }));
+                  }
+                }}
+                style={{
+                  backgroundColor: '#e6a57e',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '0.75rem 1.5rem',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  transition: 'background-color 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#d4946e';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#e6a57e';
+                }}
+              >
+                Aceitar e Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
