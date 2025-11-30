@@ -4,11 +4,12 @@ import { useSellerAnalyticsAdapter } from '../hooks/analytics/use-seller-analyti
 import { formatCurrency, formatPercentage } from '../utils/formatters';
 import { supabase } from '../lib/supabase';
 import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
+import { MdSwapVert } from 'react-icons/md';
+import { FiPackage } from 'react-icons/fi';
 import vendasIcon from '../../assets/icons/dashboard/Vendas.webp';
 import totalPedidosIcon from '../../assets/icons/dashboard/Total de pedidos.webp';
 import produtosAtivosIcon from '../../assets/icons/dashboard/Produtos Ativos.webp';
 import pedidosPendentesIcon from '../../assets/icons/dashboard/Pedidos pendentes.webp';
-import conversaoIcon from '../../assets/icons/dashboard/Conversao.webp';
 import visitasIcon from '../../assets/icons/dashboard/visitas.webp';
 import './SellerDashboard.css';
 
@@ -147,8 +148,10 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
           <button 
             className="btn-secondary"
             onClick={() => onNavigate?.('my-products')}
+            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
           >
-            📦 Meus Produtos
+            <FiPackage style={{ fontSize: '18px', color: '#4a5568' }} />
+            Meus Produtos
           </button>
           <button className="btn-secondary">Ver Analytics</button>
         </div>
@@ -198,7 +201,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
 
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={conversaoIcon} alt="Taxa de Conversão" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+            <MdSwapVert style={{ width: '100%', height: '100%', color: '#e6a57e', fontSize: '32px' }} />
           </div>
           <div className="stat-content">
             <h3>Taxa de Conversão</h3>
