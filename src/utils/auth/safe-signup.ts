@@ -8,6 +8,72 @@ import type { SignupData } from './signup-validation';
 import { validateSignupData } from './signup-validation';
 import EmailService from '../email/EmailService';
 
+/**
+ * Valida CPF brasileiro (apenas dígitos, sem formatação)
+ */
+function isValidCPFDocument(cpf: string): boolean {
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+  
+  // Validar primeiro dígito verificador
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    sum += parseInt(cpf[i]) * (10 - i);
+  }
+  let remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) remainder = 0;
+  if (remainder !== parseInt(cpf[9])) {
+    return false;
+  }
+  
+  // Validar segundo dígito verificador
+  sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += parseInt(cpf[i]) * (11 - i);
+  }
+  remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) remainder = 0;
+  if (remainder !== parseInt(cpf[10])) {
+    return false;
+  }
+  
+  return true;
+}
+
+/**
+ * Valida CNPJ brasileiro (apenas dígitos, sem formatação)
+ */
+function isValidCNPJDocument(cnpj: string): boolean {
+  if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+  
+  let sum = 0;
+  let weight = 2;
+  for (let i = 11; i >= 0; i--) {
+    sum += parseInt(cnpj[i]) * weight;
+    weight = weight === 9 ? 2 : weight + 1;
+  }
+  let remainder = sum % 11;
+  let digit1 = remainder < 2 ? 0 : 11 - remainder;
+  
+  if (parseInt(cnpj[12]) !== digit1) {
+    return false;
+  }
+  
+  sum = 0;
+  weight = 2;
+  for (let i = 12; i >= 0; i--) {
+    sum += parseInt(cnpj[i]) * weight;
+    weight = weight === 9 ? 2 : weight + 1;
+  }
+  remainder = sum % 11;
+  let digit2 = remainder < 2 ? 0 : 11 - remainder;
+  
+  if (parseInt(cnpj[13]) !== digit2) {
+    return false;
+  }
+  
+  return true;
+}
+
 export interface SafeSignupResult {
   success: boolean;
   userId?: string;
@@ -375,10 +441,38 @@ export async function safeCreateUser(
     const cleanCPF = data.cpf?.replace(/\D/g, '').trim() || '';
     const cleanCNPJ = data.cnpj?.replace(/\D/g, '').trim() || '';
     
+    console.log('🔍 Limpando documentos:', {
+      cpfOriginal: data.cpf,
+      cpfClean: cleanCPF,
+      cpfLength: cleanCPF.length,
+      cnpjOriginal: data.cnpj,
+      cnpjClean: cleanCNPJ,
+      cnpjLength: cleanCNPJ.length
+    });
+    
     // Validar tamanho dos documentos antes de salvar
     // CPF deve ter exatamente 11 dígitos, CNPJ deve ter exatamente 14 dígitos
     const cpfValue = (cleanCPF.length === 11) ? cleanCPF : null;
     const cnpjValue = (cleanCNPJ.length === 14) ? cleanCNPJ : null;
+    
+    // Validação adicional: verificar se os documentos são válidos (dígitos verificadores)
+    if (cpfValue && !isValidCPFDocument(cpfValue)) {
+      console.error('❌ CPF falhou na validação de dígitos verificadores:', cpfValue);
+      await rollback();
+      return {
+        success: false,
+        error: 'CPF inválido. Verifique se todos os dígitos estão corretos.'
+      };
+    }
+    
+    if (cnpjValue && !isValidCNPJDocument(cnpjValue)) {
+      console.error('❌ CNPJ falhou na validação de dígitos verificadores:', cnpjValue);
+      await rollback();
+      return {
+        success: false,
+        error: 'CNPJ inválido. Verifique se todos os dígitos estão corretos.'
+      };
+    }
     
     // Para Pessoa Jurídica: CNPJ é obrigatório, CPF do responsável também
     if (data.tipoVendedor === 'PESSOA_JURIDICA') {
@@ -513,16 +607,25 @@ export async function safeCreateUser(
           cpf: updateData.cpf ? `${updateData.cpf.substring(0, 3)}***${updateData.cpf.substring(9)}` : null,
           cpfLength: updateData.cpf?.length,
           cpfTemFormatacao: updateData.cpf?.includes('.') || updateData.cpf?.includes('-') || updateData.cpf?.includes('/'),
+          cpfValido: updateData.cpf ? isValidCPFDocument(updateData.cpf) : null,
           cnpj: updateData.cnpj ? `${updateData.cnpj.substring(0, 2)}***${updateData.cnpj.substring(12)}` : null,
           cnpjLength: updateData.cnpj?.length,
           cnpjTemFormatacao: updateData.cnpj?.includes('.') || updateData.cnpj?.includes('-') || updateData.cnpj?.includes('/'),
+          cnpjValido: updateData.cnpj ? isValidCNPJDocument(updateData.cnpj) : null,
           tipoVendedor: updateData.tipo_vendedor
         }
       });
       await rollback();
+      
+      // Mensagem de erro mais clara
+      let errorMessage = `Erro ao salvar dados: ${updateProfileError.message}`;
+      if (updateProfileError.message?.includes('brazilian') || updateProfileError.message?.includes('document')) {
+        errorMessage = 'Erro na validação dos documentos. Por favor, verifique se o CPF e CNPJ estão corretos e tente novamente.';
+      }
+      
       return {
         success: false,
-        error: `Erro ao atualizar perfil de vendedor: ${updateProfileError.message}. Verifique se os documentos estão corretos.`
+        error: errorMessage
       };
     }
 

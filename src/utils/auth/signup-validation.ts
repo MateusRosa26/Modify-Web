@@ -290,25 +290,34 @@ export async function validateSignupData(data: SignupData): Promise<SignupValida
 
 /**
  * Valida CPF brasileiro
+ * Fórmula correta: (soma * 10) % 11, se resto >= 10 então dígito = 0
  */
 function isValidCPF(cpf: string): boolean {
   if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
   
+  // Validar primeiro dígito verificador
   let sum = 0;
   for (let i = 0; i < 9; i++) {
     sum += parseInt(cpf[i]) * (10 - i);
   }
-  let digit1 = 11 - (sum % 11);
-  if (digit1 >= 10) digit1 = 0;
+  let remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) remainder = 0;
+  if (remainder !== parseInt(cpf[9])) {
+    return false;
+  }
   
+  // Validar segundo dígito verificador
   sum = 0;
   for (let i = 0; i < 10; i++) {
     sum += parseInt(cpf[i]) * (11 - i);
   }
-  let digit2 = 11 - (sum % 11);
-  if (digit2 >= 10) digit2 = 0;
+  remainder = (sum * 10) % 11;
+  if (remainder === 10 || remainder === 11) remainder = 0;
+  if (remainder !== parseInt(cpf[10])) {
+    return false;
+  }
   
-  return digit1 === parseInt(cpf[9]) && digit2 === parseInt(cpf[10]);
+  return true;
 }
 
 /**
