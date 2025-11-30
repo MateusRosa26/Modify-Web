@@ -273,8 +273,11 @@ export function welcomeTemplate(data: TemplateData): EmailTemplate {
 /**
  * Mapa de templates
  */
+import { supportTicketTemplate } from './templates/support-ticket';
+
 export const templates = {
   verification: verificationTemplate,
   password_reset: passwordResetTemplate,
-  welcome: welcomeTemplate
+  welcome: welcomeTemplate,
+  support_ticket: supportTicketTemplate as (data: any) => EmailTemplate
 };

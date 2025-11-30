@@ -129,6 +129,7 @@ export class EmailService {
 
   /**
    * Enviar email genérico
+   * Processa o template localmente e envia HTML pronto para a Edge Function
    */
   async sendEmail(emailData: EmailData): Promise<boolean> {
     try {
@@ -138,12 +139,42 @@ export class EmailService {
         hasData: !!emailData.data
       });
 
+      // Importar templates
+      const { templates } = await import('./templates');
+      
+      // Processar template localmente
+      const templateFn = templates[emailData.template as keyof typeof templates];
+      if (!templateFn) {
+        console.error(`❌ [EmailService] Template '${emailData.template}' não encontrado`);
+        return false;
+      }
+
+      // Adicionar appUrl aos dados se for template de verificação
+      const templateData = { ...emailData.data };
+      if (emailData.template === 'verification') {
+        templateData.appUrl = import.meta.env.VITE_APP_URL || 'https://app.modifybr.com';
+      }
+
+      // Gerar conteúdo do email usando o template
+      const emailContent = templateFn(templateData);
+      
+      console.log('📧 [EmailService] Template processado:', {
+        subject: emailContent.subject,
+        htmlLength: emailContent.html.length,
+        textLength: emailContent.text.length
+      });
+
       // Usar o cliente Supabase existente
       const { supabase } = await import('../../lib/supabase');
 
-      console.log('📧 [EmailService] Invocando Edge Function send-email...');
+      console.log('📧 [EmailService] Invocando Edge Function send-email com conteúdo processado...');
       const { data, error } = await supabase.functions.invoke('send-email', {
-        body: emailData
+        body: {
+          to: emailData.to,
+          subject: emailContent.subject,
+          html: emailContent.html,
+          text: emailContent.text,
+        }
       });
 
       if (error) {
@@ -165,6 +196,10 @@ export class EmailService {
       const success = data?.success || false;
       if (!success) {
         console.warn('⚠️ [EmailService] Edge Function retornou success=false:', data);
+        if (data?.error) {
+          console.error('❌ [EmailService] Erro detalhado:', data.error);
+          console.error('❌ [EmailService] Detalhes:', data.details);
+        }
       }
 
       return success;
