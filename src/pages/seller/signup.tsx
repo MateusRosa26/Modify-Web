@@ -886,7 +886,7 @@ export default function SellerSignUp() {
         />
       </div>
 
-      {/* Checkbox de Termos de Uso */}
+      {/* Checkbox de Termos de Uso - OBRIGATÓRIO */}
       <div className="form-group">
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
           <input
@@ -898,7 +898,12 @@ export default function SellerSignUp() {
                 setErrors(prev => ({ ...prev, acceptedTerms: '' }));
               }
             }}
-            style={{ marginTop: '4px', cursor: 'pointer' }}
+            style={{ 
+              marginTop: '4px', 
+              cursor: 'pointer',
+              accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
+            }}
+            required
           />
           <span style={{ fontSize: '14px', lineHeight: '1.5' }}>
             Eu aceito os{' '}
@@ -920,9 +925,14 @@ export default function SellerSignUp() {
             >
               Termos de Uso do Vendedor
             </button>
+            {' '}<span className="required">*</span>
           </span>
         </label>
-        {errors.acceptedTerms && <span className="error-message">{errors.acceptedTerms}</span>}
+        {errors.acceptedTerms && (
+          <span className="error-message" style={{ display: 'block', marginTop: '4px', color: '#ef4444', fontSize: '14px' }}>
+            {errors.acceptedTerms}
+          </span>
+        )}
       </div>
     </div>
   );

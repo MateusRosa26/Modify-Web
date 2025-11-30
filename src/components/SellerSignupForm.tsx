@@ -389,7 +389,12 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
                 type="checkbox"
                 checked={formData.acceptedTerms}
                 onChange={(e) => handleInputChange('acceptedTerms', e.target.checked)}
-                style={{ marginTop: '4px', cursor: 'pointer' }}
+                style={{ 
+                  marginTop: '4px', 
+                  cursor: 'pointer',
+                  accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
+                }}
+                required
               />
               <span style={{ fontSize: '14px', lineHeight: '1.5' }}>
                 Eu aceito os{' '}
@@ -411,9 +416,14 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
                 >
                   Termos de Uso do Vendedor
                 </button>
+                {' '}<span style={{ color: '#ef4444' }}>*</span>
               </span>
             </label>
-            {errors.acceptedTerms && <span className="error-message">{errors.acceptedTerms}</span>}
+            {errors.acceptedTerms && (
+              <span className="error-message" style={{ display: 'block', marginTop: '4px', color: '#ef4444', fontSize: '14px' }}>
+                {errors.acceptedTerms}
+              </span>
+            )}
           </div>
           
           <div className="form-actions">
