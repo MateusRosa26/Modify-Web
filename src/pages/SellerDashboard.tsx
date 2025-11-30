@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '../hooks/analytics/use-seller-analytics-adapter';
-import { formatCurrency, formatPercentage } from '../utils/formatters';
+import { formatCurrency, formatPercentage, formatNumber } from '../utils/formatters';
 import { supabase } from '../lib/supabase';
 import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
 import { MdSwapVert } from 'react-icons/md';
@@ -215,7 +215,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
           </div>
           <div className="stat-content">
             <h3>Visitas</h3>
-            <p className="stat-value">{stats?.visits || 0}</p>
+            <p className="stat-value">{formatNumber(stats?.visits)}</p>
           </div>
         </div>
       </div>

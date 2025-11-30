@@ -36,3 +36,20 @@ export const formatPercentage = (value: number | undefined | null): string => {
     maximumFractionDigits: 2,
   }).format(value / 100);
 };
+
+/**
+ * Formata um número com separador de milhar
+ * 
+ * @param value - Valor numérico para formatar
+ * @returns String formatada como "2.248"
+ */
+export const formatNumber = (value: number | undefined | null): string => {
+  if (value === undefined || value === null || isNaN(value)) {
+    return '0';
+  }
+  
+  return new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value);
+};
