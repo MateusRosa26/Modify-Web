@@ -37,9 +37,6 @@ import { safeCreateUser } from "../../utils/auth/safe-signup";
 import type { SignupData } from "../../utils/auth/signup-validation";
 import "./signup.css";
 
-// Chave para localStorage
-const STORAGE_KEY = "seller_signup_progress";
-
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {
   return formatCNPJCPF(value);
@@ -50,39 +47,22 @@ const applyPhoneMask = (value: string) => {
   return formatPhone(value);
 };
 
-// Funções helper para localStorage
-const saveProgressToStorage = (data: any, step: number, tipoVendedor: string) => {
+// SEGURANÇA: Não salvamos dados sensíveis no localStorage
+// Apenas limpamos qualquer dado antigo que possa existir
+const clearAnyStoredData = () => {
   try {
-    const progressData = {
-      formData: data,
-      currentStep: step,
-      tipoVendedor,
-      savedAt: new Date().toISOString(),
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
+    // Limpar qualquer dado antigo de cadastro que possa estar salvo
+    const keysToRemove = [
+      'seller_signup_progress',
+      'signup_progress',
+      'seller_form_data'
+    ];
+    keysToRemove.forEach(key => {
+      localStorage.removeItem(key);
+    });
   } catch (error) {
-    console.error("Erro ao salvar progresso:", error);
+    console.error("Erro ao limpar dados:", error);
   }
-};
-
-const loadProgressFromStorage = () => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const progressData = JSON.parse(saved);
-      // Limpar dados antigos (mais de 7 dias)
-      const savedAt = new Date(progressData.savedAt);
-      const daysSince = (Date.now() - savedAt.getTime()) / (1000 * 60 * 60 * 24);
-      if (daysSince > 7) {
-        localStorage.removeItem(STORAGE_KEY);
-        return null;
-      }
-      return progressData;
-    }
-  } catch (error) {
-    console.error("Erro ao carregar progresso:", error);
-  }
-  return null;
 };
 
 
@@ -95,15 +75,14 @@ export default function SellerSignUp() {
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
 
-  // Carregar progresso salvo do localStorage
+  // SEGURANÇA: Limpar qualquer dado sensível que possa estar salvo
   useEffect(() => {
-    const saved = loadProgressFromStorage();
-    if (saved) {
-      console.log("📦 Carregando progresso salvo:", saved);
-      setFormData(saved.formData);
-      // Sempre forçar PESSOA_JURIDICA (não há mais opção de PF)
-      setCurrentStep(saved.currentStep);
-    }
+    clearAnyStoredData();
+    
+    // Limpar dados ao desmontar o componente (usuário sai da página)
+    return () => {
+      clearAnyStoredData();
+    };
   }, []);
 
   // Definir step inicial baseado no parâmetro da URL (tem prioridade sobre localStorage)
@@ -119,7 +98,7 @@ export default function SellerSignUp() {
   }, [searchParams]);
 
   // Sempre Pessoa Jurídica (CNPJ)
-  const [tipoVendedor] = useState<'PESSOA_JURIDICA'>('PESSOA_JURIDICA');
+  // Nota: tipoVendedor não é mais usado para salvar no localStorage (segurança)
   const [formData, setFormData] = useState({
     // Passo 1: Email + Senha + Verificação
     email: "",
@@ -230,8 +209,7 @@ export default function SellerSignUp() {
 
     setFormData(prev => {
       const updated = { ...prev, [field]: processedValue };
-      // Salvar progresso automaticamente no localStorage
-      saveProgressToStorage(updated, currentStep, tipoVendedor);
+      // SEGURANÇA: Não salvamos dados sensíveis no localStorage
       return updated;
     });
     
@@ -344,7 +322,7 @@ export default function SellerSignUp() {
   const prevStep = () => {
     const newStep = Math.max(currentStep - 1, 1);
     setCurrentStep(newStep);
-    saveProgressToStorage(formData, newStep, tipoVendedor);
+    // SEGURANÇA: Não salvamos dados sensíveis no localStorage
   };
 
   // Função para processar cada passo
@@ -380,11 +358,10 @@ export default function SellerSignUp() {
     console.log("Passo 1: Validando email e senha (sem criar usuário ainda)");
 
     // Apenas validar - NÃO criar usuário no banco
-    // Os dados já estão sendo salvos no localStorage automaticamente
+    // SEGURANÇA: Não salvamos dados sensíveis no localStorage
     
     // Avançar para próxima etapa
     setCurrentStep(2);
-    saveProgressToStorage(formData, 2, tipoVendedor);
     
     showNotification(
       "Sucesso!", 
@@ -422,8 +399,8 @@ export default function SellerSignUp() {
               'success'
             );
             setCurrentStep(3);
-            saveProgressToStorage(formData, 3, tipoVendedor);
-            localStorage.removeItem(STORAGE_KEY);
+            // SEGURANÇA: Limpar qualquer dado sensível que possa estar salvo
+            clearAnyStoredData();
             setIsRegisterLoading(false);
             return;
           } else {
@@ -570,8 +547,8 @@ export default function SellerSignUp() {
         navigate('/seller/verify-email');
       }, 2000);
       
-      // Limpar localStorage após criação bem-sucedida (dados já estão no banco)
-      localStorage.removeItem(STORAGE_KEY);
+      // SEGURANÇA: Limpar qualquer dado sensível que possa estar salvo
+      clearAnyStoredData();
 
     } catch (err) {
       console.error("❌ Erro inesperado:", err);
