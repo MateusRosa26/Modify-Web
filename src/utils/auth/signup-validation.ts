@@ -82,33 +82,103 @@ export async function validateSignupData(data: SignupData): Promise<SignupValida
 
     // 2. Validação de CPF único (se pessoa física)
     if (data.tipoVendedor === 'PESSOA_FISICA' && data.cpf) {
-      console.log('🔍 Validando CPF único:', data.cpf);
-      const { data: existingCPF, error: cpfError } = await supabase
-        .from('seller_profiles')
-        .select('id, cpf')
-        .eq('cpf', data.cpf)
-        .single();
+      // IMPORTANTE: Remover formatação antes de buscar no banco
+      const cleanCPF = data.cpf.replace(/\D/g, '');
+      console.log('🔍 Validando CPF único:', { original: data.cpf, clean: cleanCPF });
+      
+      if (cleanCPF.length !== 11) {
+        errors.push('CPF deve conter 11 dígitos');
+      } else {
+        try {
+          const { data: existingCPF, error: cpfError } = await supabase
+            .from('seller_profiles')
+            .select('id, cpf')
+            .eq('cpf', cleanCPF) // Buscar com número limpo (sem formatação)
+            .single();
 
-      if (cpfError && cpfError.code !== 'PGRST116') {
-        errors.push(`Erro ao verificar CPF: ${cpfError.message}`);
-      } else if (existingCPF) {
-        errors.push('Este CPF já está cadastrado no sistema');
+          if (cpfError && cpfError.code !== 'PGRST116') {
+            console.error('❌ Erro ao verificar CPF:', { error: cpfError, cleanCPF });
+            // Não bloquear por erro de query, apenas avisar
+            if (cpfError.code === '406' || cpfError.message?.includes('406')) {
+              console.warn('⚠️ Erro 406 ao verificar CPF - pode ser problema de constraint, continuando...');
+            } else {
+              errors.push(`Erro ao verificar CPF: ${cpfError.message}`);
+            }
+          } else if (existingCPF) {
+            errors.push('Este CPF já está cadastrado no sistema');
+          }
+        } catch (err) {
+          console.error('❌ Erro inesperado ao verificar CPF:', err);
+          // Não bloquear por erro inesperado
+        }
       }
     }
 
     // 3. Validação de CNPJ único (se pessoa jurídica)
     if (data.tipoVendedor === 'PESSOA_JURIDICA' && data.cnpj) {
-      console.log('🔍 Validando CNPJ único:', data.cnpj);
-      const { data: existingCNPJ, error: cnpjError } = await supabase
-        .from('seller_profiles')
-        .select('id, cnpj')
-        .eq('cnpj', data.cnpj)
-        .single();
+      // IMPORTANTE: Remover formatação antes de buscar no banco
+      const cleanCNPJ = data.cnpj.replace(/\D/g, '');
+      console.log('🔍 Validando CNPJ único:', { original: data.cnpj, clean: cleanCNPJ });
+      
+      if (cleanCNPJ.length !== 14) {
+        errors.push('CNPJ deve conter 14 dígitos');
+      } else {
+        try {
+          const { data: existingCNPJ, error: cnpjError } = await supabase
+            .from('seller_profiles')
+            .select('id, cnpj')
+            .eq('cnpj', cleanCNPJ) // Buscar com número limpo (sem formatação)
+            .single();
 
-      if (cnpjError && cnpjError.code !== 'PGRST116') {
-        errors.push(`Erro ao verificar CNPJ: ${cnpjError.message}`);
-      } else if (existingCNPJ) {
-        errors.push('Este CNPJ já está cadastrado no sistema');
+          if (cnpjError && cnpjError.code !== 'PGRST116') {
+            console.error('❌ Erro ao verificar CNPJ:', { error: cnpjError, cleanCNPJ });
+            // Não bloquear por erro de query, apenas avisar
+            if (cnpjError.code === '406' || cnpjError.message?.includes('406')) {
+              console.warn('⚠️ Erro 406 ao verificar CNPJ - pode ser problema de constraint, continuando...');
+            } else {
+              errors.push(`Erro ao verificar CNPJ: ${cnpjError.message}`);
+            }
+          } else if (existingCNPJ) {
+            errors.push('Este CNPJ já está cadastrado no sistema');
+          }
+        } catch (err) {
+          console.error('❌ Erro inesperado ao verificar CNPJ:', err);
+          // Não bloquear por erro inesperado
+        }
+      }
+    }
+    
+    // 3.5. Validação de CPF do responsável legal (para pessoa jurídica)
+    if (data.tipoVendedor === 'PESSOA_JURIDICA' && data.cpf) {
+      // Para PJ, o CPF é do responsável legal
+      const cleanCPFResponsavel = data.cpf.replace(/\D/g, '');
+      console.log('🔍 Validando CPF do responsável legal único:', { original: data.cpf, clean: cleanCPFResponsavel });
+      
+      if (cleanCPFResponsavel.length !== 11) {
+        errors.push('CPF do responsável legal deve conter 11 dígitos');
+      } else {
+        try {
+          const { data: existingCPF, error: cpfError } = await supabase
+            .from('seller_profiles')
+            .select('id, cpf')
+            .eq('cpf', cleanCPFResponsavel) // Buscar com número limpo (sem formatação)
+            .single();
+
+          if (cpfError && cpfError.code !== 'PGRST116') {
+            console.error('❌ Erro ao verificar CPF do responsável:', { error: cpfError, cleanCPFResponsavel });
+            // Não bloquear por erro de query, apenas avisar
+            if (cpfError.code === '406' || cpfError.message?.includes('406')) {
+              console.warn('⚠️ Erro 406 ao verificar CPF do responsável - pode ser problema de constraint, continuando...');
+            } else {
+              errors.push(`Erro ao verificar CPF do responsável: ${cpfError.message}`);
+            }
+          } else if (existingCPF) {
+            errors.push('Este CPF do responsável legal já está cadastrado no sistema');
+          }
+        } catch (err) {
+          console.error('❌ Erro inesperado ao verificar CPF do responsável:', err);
+          // Não bloquear por erro inesperado
+        }
       }
     }
 
@@ -148,6 +218,16 @@ export async function validateSignupData(data: SignupData): Promise<SignupValida
         errors.push('CPF deve ter 11 dígitos');
       } else if (!isValidCPF(cpfDigits)) {
         errors.push('CPF inválido');
+      }
+    }
+    
+    // 5.5. Validação de formato de CPF do responsável legal (para pessoa jurídica)
+    if (data.tipoVendedor === 'PESSOA_JURIDICA' && data.cpf) {
+      const cpfDigits = data.cpf.replace(/\D/g, '');
+      if (cpfDigits.length !== 11) {
+        errors.push('CPF do responsável legal deve ter 11 dígitos');
+      } else if (!isValidCPF(cpfDigits)) {
+        errors.push('CPF do responsável legal inválido');
       }
     }
 

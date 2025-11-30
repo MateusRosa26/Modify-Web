@@ -432,12 +432,35 @@ export async function safeCreateUser(
     
     // Para Pessoa Jurídica: ambos CPF e CNPJ são obrigatórios
     if (data.tipoVendedor === 'PESSOA_JURIDICA') {
-      updateData.cpf = cpfValue; // CPF do responsável legal (obrigatório)
-      updateData.cnpj = cnpjValue; // CNPJ (obrigatório)
+      // Garantir que ambos estão no formato correto (apenas números)
+      if (!cpfValue || cpfValue.length !== 11) {
+        await rollback();
+        return {
+          success: false,
+          error: `CPF do responsável legal inválido. Deve conter exatamente 11 dígitos. Recebido: ${cleanCPF.length} dígitos após limpeza.`
+        };
+      }
+      if (!cnpjValue || cnpjValue.length !== 14) {
+        await rollback();
+        return {
+          success: false,
+          error: `CNPJ inválido. Deve conter exatamente 14 dígitos. Recebido: ${cleanCNPJ.length} dígitos após limpeza.`
+        };
+      }
+      
+      updateData.cpf = cpfValue; // CPF do responsável legal (obrigatório) - APENAS NÚMEROS
+      updateData.cnpj = cnpjValue; // CNPJ (obrigatório) - APENAS NÚMEROS
       updateData.inscricao_estadual_municipal = data.inscricao_estadual_municipal?.trim() || null;
     } else {
       // Pessoa Física: apenas CPF
-      updateData.cpf = cpfValue;
+      if (!cpfValue || cpfValue.length !== 11) {
+        await rollback();
+        return {
+          success: false,
+          error: `CPF inválido. Deve conter exatamente 11 dígitos. Recebido: ${cleanCPF.length} dígitos após limpeza.`
+        };
+      }
+      updateData.cpf = cpfValue; // APENAS NÚMEROS
       updateData.cnpj = null;
       updateData.inscricao_estadual_municipal = null;
     }
@@ -445,11 +468,33 @@ export async function safeCreateUser(
     // Instagram é opcional
     updateData.instagram_handle = data.instagram?.trim() || null;
     
+    // VALIDAÇÃO FINAL: Garantir que não há formatação nos documentos
+    if (updateData.cpf && (updateData.cpf.includes('.') || updateData.cpf.includes('-') || updateData.cpf.includes('/'))) {
+      console.error('❌ ERRO CRÍTICO: CPF ainda contém formatação!', updateData.cpf);
+      await rollback();
+      return {
+        success: false,
+        error: 'Erro interno: CPF ainda contém formatação. Por favor, tente novamente.'
+      };
+    }
+    if (updateData.cnpj && (updateData.cnpj.includes('.') || updateData.cnpj.includes('-') || updateData.cnpj.includes('/'))) {
+      console.error('❌ ERRO CRÍTICO: CNPJ ainda contém formatação!', updateData.cnpj);
+      await rollback();
+      return {
+        success: false,
+        error: 'Erro interno: CNPJ ainda contém formatação. Por favor, tente novamente.'
+      };
+    }
+    
     console.log('📤 Dados que serão enviados para seller_profiles (apenas números, sem formatação):', {
       ...updateData,
       cpf: updateData.cpf ? `${updateData.cpf.substring(0, 3)}***${updateData.cpf.substring(9)} (${updateData.cpf.length} dígitos)` : null,
       cnpj: updateData.cnpj ? `${updateData.cnpj.substring(0, 2)}***${updateData.cnpj.substring(12)} (${updateData.cnpj.length} dígitos)` : null,
-      nota: 'Formatação visual (pontos, traços, barras) é mantida na interface, mas no banco salvamos apenas números'
+      nota: 'Formatação visual (pontos, traços, barras) é mantida na interface, mas no banco salvamos apenas números',
+      validacao: {
+        cpfSemFormatacao: !updateData.cpf || (!updateData.cpf.includes('.') && !updateData.cpf.includes('-') && !updateData.cpf.includes('/')),
+        cnpjSemFormatacao: !updateData.cnpj || (!updateData.cnpj.includes('.') && !updateData.cnpj.includes('-') && !updateData.cnpj.includes('/'))
+      }
     });
     
     const { error: updateProfileError } = await supabase
@@ -465,8 +510,12 @@ export async function safeCreateUser(
         details: updateProfileError.details,
         hint: updateProfileError.hint,
         dadosEnviados: {
+          cpf: updateData.cpf ? `${updateData.cpf.substring(0, 3)}***${updateData.cpf.substring(9)}` : null,
           cpfLength: updateData.cpf?.length,
+          cpfTemFormatacao: updateData.cpf?.includes('.') || updateData.cpf?.includes('-') || updateData.cpf?.includes('/'),
+          cnpj: updateData.cnpj ? `${updateData.cnpj.substring(0, 2)}***${updateData.cnpj.substring(12)}` : null,
           cnpjLength: updateData.cnpj?.length,
+          cnpjTemFormatacao: updateData.cnpj?.includes('.') || updateData.cnpj?.includes('-') || updateData.cnpj?.includes('/'),
           tipoVendedor: updateData.tipo_vendedor
         }
       });

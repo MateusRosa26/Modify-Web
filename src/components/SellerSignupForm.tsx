@@ -28,7 +28,9 @@ interface FormData {
   cnpj: string;
   nomeFantasia?: string;
   inscricao_estadual_municipal?: string;
-  enderecoCompleto?: string;
+  endereco: string;
+  numero: string;
+  complemento?: string;
   cep?: string;
   acceptedTerms: boolean;
 }
@@ -46,7 +48,9 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
     cnpj: '',
     nomeFantasia: '',
     inscricao_estadual_municipal: '',
-    enderecoCompleto: '',
+    endereco: '',
+    numero: '',
+    complemento: '',
     cep: '',
     acceptedTerms: false
   });
@@ -133,6 +137,16 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
       if (!formData.acceptedTerms) {
         newErrors.acceptedTerms = 'Você deve aceitar os termos de uso para continuar';
       }
+
+      // Validar endereço (obrigatório)
+      if (!formData.endereco || formData.endereco.trim() === '') {
+        newErrors.endereco = 'Endereço é obrigatório';
+      }
+
+      // Validar número (obrigatório)
+      if (!formData.numero || formData.numero.trim() === '') {
+        newErrors.numero = 'Número é obrigatório';
+      }
     }
     
     setErrors(newErrors);
@@ -174,6 +188,15 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
         return;
       }
 
+      // Concatenar endereço completo: endereço + número + complemento (se houver)
+      const enderecoCompleto = [
+        formData.endereco?.trim(),
+        formData.numero?.trim(),
+        formData.complemento?.trim()
+      ]
+        .filter(Boolean)
+        .join(', ');
+
       const signupData: SignupData = {
         email: formData.email,
         password: formData.password,
@@ -183,13 +206,13 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
         // Sempre Pessoa Jurídica - usa o CPF do responsável legal (obrigatório)
         cpf: formData.cpfResponsavel,
         cnpj: formData.cnpj,
-        endereco_completo: formData.enderecoCompleto || '',
+        endereco_completo: enderecoCompleto,
         cep: formData.cep || '',
         cidade: '', // Não coletado no formulário atual
         estado: '', // Não coletado no formulário atual
         instagram: '', // Não coletado no formulário atual
         nomeFantasia: formData.nomeFantasia,
-        inscricao_estadual_municipal: formData.inscricao_estadual_municipal,
+        inscricao_estadual_municipal: formData.inscricao_estadual_municipal || undefined,
         tipoVendedor: 'PESSOA_JURIDICA',
       };
       
@@ -387,6 +410,73 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
               required
             />
             {errors.cpfResponsavel && <span className="error-message">{errors.cpfResponsavel}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="inscricao_estadual_municipal">Inscrição Estadual/Municipal</label>
+            <input
+              type="text"
+              id="inscricao_estadual_municipal"
+              value={formData.inscricao_estadual_municipal || ''}
+              onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
+              className={errors.inscricao_estadual_municipal ? 'error' : ''}
+              placeholder="Opcional"
+            />
+            {errors.inscricao_estadual_municipal && <span className="error-message">{errors.inscricao_estadual_municipal}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="cep">CEP</label>
+            <input
+              type="text"
+              id="cep"
+              value={formData.cep || ''}
+              onChange={(e) => handleInputChange('cep', e.target.value)}
+              className={errors.cep ? 'error' : ''}
+              placeholder="00000-000"
+            />
+            {errors.cep && <span className="error-message">{errors.cep}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="endereco">Endereço <span style={{ color: '#ef4444' }}>*</span></label>
+            <input
+              type="text"
+              id="endereco"
+              value={formData.endereco}
+              onChange={(e) => handleInputChange('endereco', e.target.value)}
+              className={errors.endereco ? 'error' : ''}
+              placeholder="Rua, Avenida, etc."
+              required
+            />
+            {errors.endereco && <span className="error-message">{errors.endereco}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="numero">Número <span style={{ color: '#ef4444' }}>*</span></label>
+            <input
+              type="text"
+              id="numero"
+              value={formData.numero}
+              onChange={(e) => handleInputChange('numero', e.target.value)}
+              className={errors.numero ? 'error' : ''}
+              placeholder="123"
+              required
+            />
+            {errors.numero && <span className="error-message">{errors.numero}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="complemento">Complemento</label>
+            <input
+              type="text"
+              id="complemento"
+              value={formData.complemento || ''}
+              onChange={(e) => handleInputChange('complemento', e.target.value)}
+              className={errors.complemento ? 'error' : ''}
+              placeholder="Apto, Bloco, etc. (opcional)"
+            />
+            {errors.complemento && <span className="error-message">{errors.complemento}</span>}
           </div>
           
           <div className="form-group">
