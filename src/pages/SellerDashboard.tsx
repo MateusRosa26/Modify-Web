@@ -4,6 +4,12 @@ import { useSellerAnalyticsAdapter } from '../hooks/analytics/use-seller-analyti
 import { formatCurrency, formatPercentage } from '../utils/formatters';
 import { supabase } from '../lib/supabase';
 import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
+import vendasIcon from '../../assets/icons/dashboard/Vendas.webp';
+import totalPedidosIcon from '../../assets/icons/dashboard/Total de pedidos.webp';
+import produtosAtivosIcon from '../../assets/icons/dashboard/Produtos Ativos.webp';
+import pedidosPendentesIcon from '../../assets/icons/dashboard/Pedidos pendentes.webp';
+import conversaoIcon from '../../assets/icons/dashboard/Conversao.webp';
+import visitasIcon from '../../assets/icons/dashboard/visitas.webp';
 import './SellerDashboard.css';
 
 interface SellerDashboardProps {
@@ -151,7 +157,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
       {/* Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon">💰</div>
+          <div className="stat-icon">
+            <img src={vendasIcon} alt="Vendas" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
             <h3>Total de Vendas</h3>
             <p className="stat-value">{formatCurrency(stats?.totalSales)}</p>
@@ -159,7 +167,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">📦</div>
+          <div className="stat-icon">
+            <img src={totalPedidosIcon} alt="Total de Pedidos" style={{ width: '85%', height: '85%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
             <h3>Total de Pedidos</h3>
             <p className="stat-value">{stats?.totalOrders || 0}</p>
@@ -167,7 +177,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">🛍️</div>
+          <div className="stat-icon">
+            <img src={produtosAtivosIcon} alt="Produtos Ativos" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
             <h3>Produtos Ativos</h3>
             <p className="stat-value">{stats?.activeProducts || 0}</p>
@@ -175,7 +187,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">⏳</div>
+          <div className="stat-icon">
+            <img src={pedidosPendentesIcon} alt="Aguardando Envio" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
             <h3>Aguardando Envio</h3>
             <p className="stat-value">{stats?.pendingOrders || 0}</p>
@@ -183,7 +197,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">🎯</div>
+          <div className="stat-icon">
+            <img src={conversaoIcon} alt="Taxa de Conversão" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
             <h3>Taxa de Conversão</h3>
             <p className="stat-value">{formatPercentage(stats?.conversion)}</p>
@@ -191,7 +207,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">👁️</div>
+          <div className="stat-icon">
+            <img src={visitasIcon} alt="Visitas" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
             <h3>Visitas</h3>
             <p className="stat-value">{stats?.visits || 0}</p>

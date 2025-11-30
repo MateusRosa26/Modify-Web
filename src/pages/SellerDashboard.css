@@ -117,8 +117,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f7fafc;
+  background: transparent;
   border-radius: 8px;
+}
+
+.stat-icon img {
+  background: transparent;
+  mix-blend-mode: multiply;
+  filter: brightness(0) saturate(100%) invert(73%) sepia(28%) saturate(1234%) hue-rotate(330deg) brightness(95%) contrast(90%);
 }
 
 .stat-content h3 {
