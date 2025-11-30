@@ -6,10 +6,12 @@ import { formatCurrency, formatPercentage } from '../utils/formatters';
 import './MyProducts.css';
 
 interface MyProductsProps {
-  onNavigate?: (page: 'dashboard' | 'orders' | 'product-wizard') => void;
+  onNavigate?: (page: 'dashboard' | 'orders' | 'product-wizard' | 'my-products') => void;
 }
 
 export const MyProducts: React.FC<MyProductsProps> = ({ onNavigate }) => {
+  console.log("🔍 MyProducts: Componente iniciado", { onNavigate });
+  
   const [filters, setFilters] = useState<ProductFilters>({
     status: 'ACTIVE',
     sortBy: 'created_at',
@@ -20,7 +22,7 @@ export const MyProducts: React.FC<MyProductsProps> = ({ onNavigate }) => {
   const [showDiscountModal, setShowDiscountModal] = useState(false);
 
   const {
-    products,
+    products = [],
     stats,
     isLoading,
     error,
@@ -37,6 +39,14 @@ export const MyProducts: React.FC<MyProductsProps> = ({ onNavigate }) => {
     isApplyingDiscount,
     isRemovingDiscount
   } = useDiscounts();
+
+  console.log("🔍 MyProducts: Dados recebidos", {
+    productsCount: products.length,
+    isLoading,
+    error: error?.message,
+    stats,
+    hasError: !!error
+  });
 
   // Aplicar busca
   const filteredProducts = products.filter(product =>
@@ -109,42 +119,80 @@ export const MyProducts: React.FC<MyProductsProps> = ({ onNavigate }) => {
   };
 
   if (isLoading) {
+    console.log("🔍 MyProducts: Estado de loading");
     return (
-      <div className="my-products-loading">
-        <div className="loading-spinner"></div>
-        <h2>Carregando seus produtos...</h2>
+      <div className="my-products-loading" style={{ 
+      padding: '4rem 2rem', 
+      textAlign: 'center', 
+      minHeight: '100vh',
+      backgroundColor: '#f5f5f5',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center'
+    }}>
+        <div className="loading-spinner" style={{
+          width: '50px',
+          height: '50px',
+          border: '4px solid #f3f3f3',
+          borderTop: '4px solid #e6a57e',
+          borderRadius: '50%',
+          animation: 'spin 1s linear infinite',
+          marginBottom: '1rem'
+        }}></div>
+        <h2 style={{ color: '#1a1a1a', marginTop: '1rem' }}>Carregando seus produtos...</h2>
+        <style>{`
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        `}</style>
       </div>
     );
   }
 
   if (error) {
+    console.error("❌ MyProducts: Erro detectado", error);
     return (
-      <div className="my-products-error">
+      <div className="my-products-error" style={{ padding: '2rem', textAlign: 'center' }}>
         <h2>Erro ao carregar produtos</h2>
-        <p>{error.message}</p>
-        <button onClick={() => refetch()} className="btn-primary">
+        <p>{error?.message || 'Erro desconhecido'}</p>
+        <button onClick={() => refetch?.()} className="btn-primary">
           Tentar novamente
         </button>
       </div>
     );
   }
 
+  console.log("🔍 MyProducts: Renderizando conteúdo principal", {
+    productsCount: products.length,
+    filteredCount: filteredProducts.length
+  });
+
   return (
-    <div className="my-products">
+    <div className="my-products" style={{ minHeight: '100vh', padding: '2rem', backgroundColor: '#f5f5f5' }}>
       {/* Header */}
-      <div className="my-products-header">
+      <div className="my-products-header" style={{ backgroundColor: '#fff', padding: '1.5rem', borderRadius: '8px', marginBottom: '2rem' }}>
         <div className="header-content">
-          <h1>Meus Produtos</h1>
-          <div className="header-actions">
+          <h1 style={{ margin: 0, color: '#1a1a1a' }}>Meus Produtos</h1>
+          <div className="header-actions" style={{ display: 'flex', gap: '1rem' }}>
             <button 
               className="btn-primary"
-              onClick={() => onNavigate?.('product-wizard')}
+              onClick={() => {
+                console.log("🔍 MyProducts: Clicou em Novo Produto");
+                onNavigate?.('product-wizard');
+              }}
+              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#e6a57e', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
             >
               + Novo Produto
             </button>
             <button 
               className="btn-secondary"
-              onClick={() => onNavigate?.('dashboard')}
+              onClick={() => {
+                console.log("🔍 MyProducts: Clicou em Dashboard");
+                onNavigate?.('dashboard');
+              }}
+              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
             >
               Dashboard
             </button>

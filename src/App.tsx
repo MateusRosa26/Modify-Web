@@ -5,6 +5,7 @@ import { TestAuth } from './pages/TestAuth'
 import { SellerDashboard } from './pages/SellerDashboard'
 import { OrdersManagement } from './pages/OrdersManagement'
 import { ProductWizard } from './pages/ProductWizard'
+import { MyProducts } from './pages/MyProducts'
 import SellerSignUp from './pages/seller/signup'
 import MercadoPagoCallback from './pages/seller/signup-callback'
 import VerifyEmail from './pages/seller/verify-email'
@@ -53,6 +54,28 @@ function OrdersManagementWrapper() {
   return <OrdersManagement onNavigate={handleNavigate} />;
 }
 
+// Wrapper para MyProducts com navegação
+function MyProductsWrapper() {
+  console.log("🔍 MyProductsWrapper: Componente iniciado");
+  const navigate = useNavigate();
+  
+  const handleNavigate = (page: 'dashboard' | 'orders' | 'product-wizard' | 'my-products') => {
+    console.log("🔍 MyProductsWrapper: handleNavigate chamado", page);
+    if (page === 'dashboard') {
+      navigate('/seller-dashboard');
+    } else if (page === 'orders') {
+      navigate('/seller/orders');
+    } else if (page === 'product-wizard') {
+      navigate('/seller/products/new');
+    } else if (page === 'my-products') {
+      navigate('/seller/products');
+    }
+  };
+  
+  console.log("🔍 MyProductsWrapper: Renderizando MyProducts");
+  return <MyProducts onNavigate={handleNavigate} />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -64,6 +87,7 @@ function App() {
             <Route path="/seller/verify-email" element={<VerifyEmail />} />
             <Route path="/seller-dashboard" element={<SellerDashboardWrapper />} />
             <Route path="/seller/orders" element={<OrdersManagementWrapper />} />
+            <Route path="/seller/products" element={<MyProductsWrapper />} />
             <Route path="*" element={<AppContent />} />
           </Routes>
         </AuthProvider>

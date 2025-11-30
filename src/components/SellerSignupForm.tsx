@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { safeCreateUser } from '../utils/auth/safe-signup';
 import type { SignupData } from '../utils/auth/signup-validation';
 import { 
@@ -29,6 +29,7 @@ interface FormData {
   razaoSocial?: string;
   enderecoCompleto?: string;
   cep?: string;
+  acceptedTerms: boolean;
 }
 
 export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, onError }) => {
@@ -44,12 +45,26 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
     cnpj: '',
     razaoSocial: '',
     enderecoCompleto: '',
-    cep: ''
+    cep: '',
+    acceptedTerms: false
   });
   
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [currentStep, setCurrentStep] = useState(1);
+  const [showTermsModal, setShowTermsModal] = useState(false);
+  const [termsContent, setTermsContent] = useState<string>('');
+
+  // Carregar termos de uso ao montar o componente
+  useEffect(() => {
+    fetch('/termosDeUsoVendedor.md')
+      .then(response => response.text())
+      .then(text => setTermsContent(text))
+      .catch(error => {
+        console.error('Erro ao carregar termos de uso:', error);
+        setTermsContent('Erro ao carregar os termos de uso. Por favor, tente novamente.');
+      });
+  }, []);
 
   const validateStep = (step: number) => {
     const newErrors: Record<string, string> = {};
@@ -107,6 +122,10 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
         if (!formData.razaoSocial) {
           newErrors.razaoSocial = 'Razão social é obrigatória';
         }
+      }
+
+      if (!formData.acceptedTerms) {
+        newErrors.acceptedTerms = 'Você deve aceitar os termos de uso para continuar';
       }
     }
     
@@ -186,12 +205,28 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
     }
   };
 
-  const handleInputChange = (field: keyof FormData, value: string) => {
+  const handleInputChange = (field: keyof FormData, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     // Limpar erro do campo quando usuário começar a digitar
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
     }
+  };
+
+  // Função para renderizar markdown simples (converte quebras de linha e formatação básica)
+  const renderTermsContent = (text: string) => {
+    return text.split('\n').map((line, index) => {
+      // Títulos (linhas que começam com número seguido de parêntese)
+      if (/^\d+\)/.test(line.trim())) {
+        return <h3 key={index} style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontWeight: 'bold', fontSize: '1.1rem' }}>{line}</h3>;
+      }
+      // Linhas vazias
+      if (line.trim() === '') {
+        return <br key={index} />;
+      }
+      // Texto normal
+      return <p key={index} style={{ marginBottom: '0.75rem', lineHeight: '1.6' }}>{line}</p>;
+    });
   };
 
   return (
@@ -370,6 +405,39 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
             </>
           )}
           
+          <div className="form-group">
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={formData.acceptedTerms}
+                onChange={(e) => handleInputChange('acceptedTerms', e.target.checked)}
+                style={{ marginTop: '4px', cursor: 'pointer' }}
+              />
+              <span style={{ fontSize: '14px', lineHeight: '1.5' }}>
+                Eu aceito os{' '}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowTermsModal(true);
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#e6a57e',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                    padding: 0,
+                    fontSize: '14px'
+                  }}
+                >
+                  Termos de Uso do Vendedor
+                </button>
+              </span>
+            </label>
+            {errors.acceptedTerms && <span className="error-message">{errors.acceptedTerms}</span>}
+          </div>
+          
           <div className="form-actions">
             <button type="button" onClick={handleBack} className="back-button">
               Voltar
@@ -388,6 +456,122 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
       {errors.general && (
         <div className="error-message general-error">
           {errors.general}
+        </div>
+      )}
+
+      {/* Modal de Termos de Uso */}
+      {showTermsModal && (
+        <div 
+          className="modal-overlay" 
+          onClick={() => setShowTermsModal(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div 
+            className="modal-content" 
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#fff',
+              borderRadius: '12px',
+              maxWidth: '800px',
+              width: '100%',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <div className="modal-header" style={{
+              padding: '1.5rem',
+              borderBottom: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 'bold', color: '#1a1a1a' }}>
+                Termos de Uso do Vendedor
+              </h2>
+              <button
+                onClick={() => setShowTermsModal(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.5rem',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  padding: '0.25rem 0.5rem',
+                  borderRadius: '6px',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f3f4f6';
+                  e.currentTarget.style.color = '#374151';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                  e.currentTarget.style.color = '#6b7280';
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body" style={{
+              padding: '1.5rem',
+              overflowY: 'auto',
+              flex: 1
+            }}>
+              <div style={{ 
+                color: '#343434',
+                lineHeight: '1.6',
+                fontSize: '14px'
+              }}>
+                {renderTermsContent(termsContent)}
+              </div>
+            </div>
+            <div className="modal-footer" style={{
+              padding: '1rem 1.5rem',
+              borderTop: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'flex-end'
+            }}>
+              <button
+                onClick={() => {
+                  setShowTermsModal(false);
+                  handleInputChange('acceptedTerms', true);
+                }}
+                style={{
+                  backgroundColor: '#e6a57e',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '0.75rem 1.5rem',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  transition: 'background-color 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#d4946e';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#e6a57e';
+                }}
+              >
+                Aceitar e Fechar
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </form>
