@@ -177,7 +177,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
         <div className="stat-card">
           <div className="stat-icon">⏳</div>
           <div className="stat-content">
-            <h3>Pedidos Pendentes</h3>
+            <h3>Aguardando Envio</h3>
             <p className="stat-value">{stats?.pendingOrders || 0}</p>
           </div>
         </div>
@@ -226,7 +226,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
                       <span className={`order-status status-${order.status?.toLowerCase()}`}>
                         {order.status === 'PENDING_PAYMENT' ? 'Aguardando Pagamento' :
                          order.status === 'PAYMENT_CONFIRMED' ? 'Pagamento Confirmado' :
-                         order.status === 'READY_TO_SHIP' ? 'Ready To Ship' :
+                         order.status === 'READY_TO_SHIP' ? 'Pronto para Envio' :
                          order.status === 'IN_PRODUCTION' ? 'Em Produção' :
                          order.status === 'SHIPPED' ? 'Enviado' :
                          order.status === 'DELIVERED' ? 'Entregue' :
