@@ -135,10 +135,12 @@ export default function SellerSignUp() {
     cpfResponsavel: "", // CPF do responsável legal (obrigatório)
     cnpj: "",
     nomeFantasia: "",
-    inscricao_estadual_municipal: "", // Inscrição estadual/municipal
+    inscricao_estadual_municipal: "", // Inscrição estadual/municipal (opcional)
     
-    // Endereço (obrigatório)
-    endereco_completo: "",
+    // Endereço (separado)
+    endereco: "", // Rua, Avenida, etc. (obrigatório)
+    numero: "", // Número (obrigatório)
+    complemento: "", // Complemento (opcional)
     cep: "",
     cidade: "",
     estado: "",
@@ -255,7 +257,7 @@ export default function SellerSignUp() {
       
       setFormData(prev => ({
         ...prev,
-        endereco_completo: `${data.logradouro}, ${data.bairro}, ${data.localidade} - ${data.uf}`,
+        endereco: data.logradouro || '',
         cep: data.cep,
         cidade: data.localidade,
         estado: data.uf
@@ -296,7 +298,7 @@ export default function SellerSignUp() {
           phone: { value: formData.phone, validator: validatePhone },
           birthDate: { value: formData.birthDate, validator: validateBirthDateDDMMYYYY },
           cep: { value: formData.cep, validator: validateCEP },
-          endereco_completo: { value: formData.endereco_completo, validator: validateAddress },
+          endereco: { value: formData.endereco, validator: validateAddress },
         };
         
         // Validação para Pessoa Jurídica (CNPJ)
@@ -306,9 +308,17 @@ export default function SellerSignUp() {
         if (formData.nomeFantasia) {
           validationFields.nomeFantasia = { value: formData.nomeFantasia, validator: validateRazaoSocial };
         }
-        // Inscrição obrigatória para CNPJ
-        if (!formData.inscricao_estadual_municipal) {
-          setErrors({ inscricao_estadual_municipal: "Inscrição estadual ou municipal é obrigatória para CNPJ" });
+        // Inscrição estadual/municipal é opcional (removida validação obrigatória)
+        
+        // Validar endereço (obrigatório)
+        if (!formData.endereco || formData.endereco.trim() === '') {
+          setErrors(prev => ({ ...prev, endereco: "Endereço é obrigatório" }));
+          return false;
+        }
+        
+        // Validar número (obrigatório)
+        if (!formData.numero || formData.numero.trim() === '') {
+          setErrors(prev => ({ ...prev, numero: "Número é obrigatório" }));
           return false;
         }
         
@@ -441,6 +451,15 @@ export default function SellerSignUp() {
         return;
       }
 
+      // Concatenar endereço completo: endereço + número + complemento (se houver)
+      const enderecoCompleto = [
+        formData.endereco?.trim(),
+        formData.numero?.trim(),
+        formData.complemento?.trim()
+      ]
+        .filter(Boolean)
+        .join(', ');
+
       const signupData: SignupData = {
         email: formData.email,
         password: formData.password,
@@ -450,13 +469,13 @@ export default function SellerSignUp() {
         // Usa o CPF do responsável legal (obrigatório para Pessoa Jurídica)
         cpf: formData.cpfResponsavel,
         cnpj: formData.cnpj,
-        endereco_completo: formData.endereco_completo,
+        endereco_completo: enderecoCompleto,
         cep: formData.cep,
         cidade: formData.cidade,
         estado: formData.estado,
         instagram: formData.instagram,
         nomeFantasia: formData.nomeFantasia,
-        inscricao_estadual_municipal: formData.inscricao_estadual_municipal,
+        inscricao_estadual_municipal: formData.inscricao_estadual_municipal || undefined,
         tipoVendedor: 'PESSOA_JURIDICA',
       };
 
@@ -800,12 +819,12 @@ export default function SellerSignUp() {
       {/* Inscrição Estadual/Municipal */}
       <div className="form-group">
         <label className="form-label">
-          Inscrição Estadual ou Municipal <span className="required">*</span>
+          Inscrição Estadual ou Municipal <span className="optional">(Opcional)</span>
         </label>
         <input
           type="text"
           className={`form-input ${errors.inscricao_estadual_municipal ? 'error' : ''}`}
-          placeholder="Inscrição estadual ou municipal"
+          placeholder="Inscrição estadual ou municipal (opcional)"
           value={formData.inscricao_estadual_municipal}
           onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
         />
@@ -870,19 +889,49 @@ export default function SellerSignUp() {
         {errors.cep && <span className="error-message">{errors.cep}</span>}
       </div>
 
-      {/* Endereço Completo */}
+      {/* Endereço */}
       <div className="form-group">
         <label className="form-label">
-          Endereço Completo <span className="required">*</span>
+          Endereço <span className="required">*</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.endereco_completo ? 'error' : ''}`}
-          placeholder="Endereço completo"
-          value={formData.endereco_completo}
-          onChange={(e) => handleInputChange('endereco_completo', e.target.value)}
+          className={`form-input ${errors.endereco ? 'error' : ''}`}
+          placeholder="Rua, Avenida, etc."
+          value={formData.endereco}
+          onChange={(e) => handleInputChange('endereco', e.target.value)}
         />
-        {errors.endereco_completo && <span className="error-message">{errors.endereco_completo}</span>}
+        {errors.endereco && <span className="error-message">{errors.endereco}</span>}
+      </div>
+
+      {/* Número */}
+      <div className="form-group">
+        <label className="form-label">
+          Número <span className="required">*</span>
+        </label>
+        <input
+          type="text"
+          className={`form-input ${errors.numero ? 'error' : ''}`}
+          placeholder="123"
+          value={formData.numero}
+          onChange={(e) => handleInputChange('numero', e.target.value)}
+        />
+        {errors.numero && <span className="error-message">{errors.numero}</span>}
+      </div>
+
+      {/* Complemento */}
+      <div className="form-group">
+        <label className="form-label">
+          Complemento <span className="optional">(Opcional)</span>
+        </label>
+        <input
+          type="text"
+          className={`form-input ${errors.complemento ? 'error' : ''}`}
+          placeholder="Apto, Bloco, etc. (opcional)"
+          value={formData.complemento}
+          onChange={(e) => handleInputChange('complemento', e.target.value)}
+        />
+        {errors.complemento && <span className="error-message">{errors.complemento}</span>}
       </div>
 
       {/* Instagram (opcional) */}
