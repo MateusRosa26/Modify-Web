@@ -306,7 +306,9 @@ export async function safeCreateUser(
           user_type: "SELLER",
           phone: data.phone.replace(/\D/g, ''),
           birth_date: birthDateISO,
-          cpf: data.tipoVendedor === 'PESSOA_FISICA' ? data.cpf?.replace(/\D/g, '') || null : null,
+          // Para Pessoa Jurídica, usa o CPF do responsável legal (que vem no campo cpf)
+          // Para Pessoa Física, usa o CPF normal
+          cpf: data.cpf?.replace(/\D/g, '') || null,
           is_verified: false,
           is_email_verified: false,
           is_active: true,
@@ -371,7 +373,9 @@ export async function safeCreateUser(
       .update({
         brand_name: data.nomeFantasia || data.fullName,
         tipo_vendedor: data.tipoVendedor,
-        cpf: data.tipoVendedor === 'PESSOA_FISICA' ? data.cpf?.replace(/\D/g, '') : null,
+        // Para Pessoa Jurídica, salva o CPF do responsável legal
+        // Para Pessoa Física, salva o CPF normal
+        cpf: data.cpf?.replace(/\D/g, '') || null,
         cnpj: data.tipoVendedor === 'PESSOA_JURIDICA' ? data.cnpj?.replace(/\D/g, '') : null,
         endereco_completo: data.endereco_completo,
         cep: data.cep.replace(/\D/g, ''),

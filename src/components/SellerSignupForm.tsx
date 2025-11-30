@@ -168,14 +168,20 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
       }
       
       // Preparar dados no formato SignupData para safeCreateUser
+      // IMPORTANTE: O CPF do responsável legal é obrigatório
+      if (!formData.cpfResponsavel || formData.cpfResponsavel.trim() === '') {
+        setErrors({ cpfResponsavel: "CPF do responsável legal é obrigatório" });
+        return;
+      }
+
       const signupData: SignupData = {
         email: formData.email,
         password: formData.password,
         fullName: formData.fullName,
         phone: formData.phone,
         birthDate: birthDateFormatted, // Formato esperado: DD/MM/YYYY
-        // Sempre Pessoa Jurídica - usa o CPF do responsável legal
-        cpf: formData.cpfResponsavel || undefined,
+        // Sempre Pessoa Jurídica - usa o CPF do responsável legal (obrigatório)
+        cpf: formData.cpfResponsavel,
         cnpj: formData.cnpj,
         endereco_completo: formData.enderecoCompleto || '',
         cep: formData.cep || '',

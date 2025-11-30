@@ -414,6 +414,7 @@ export default function SellerSignUp() {
             setCurrentStep(3);
             saveProgressToStorage(formData, 3, tipoVendedor);
             localStorage.removeItem(STORAGE_KEY);
+            setIsRegisterLoading(false);
             return;
           } else {
             // Email não verificado, redirecionar para página de verificação
@@ -425,20 +426,29 @@ export default function SellerSignUp() {
             setTimeout(() => {
               navigate('/seller/verify-email');
             }, 2000);
+            setIsRegisterLoading(false);
             return;
           }
         }
       }
 
       // Preparar dados no formato SignupData (sempre Pessoa Jurídica)
+      // IMPORTANTE: O CPF do responsável legal é obrigatório e deve ser enviado no campo cpf
+      if (!formData.cpfResponsavel || formData.cpfResponsavel.trim() === '') {
+        showNotification("Erro", "CPF do responsável legal é obrigatório", 'error');
+        setErrors({ cpfResponsavel: "CPF do responsável legal é obrigatório" });
+        setIsRegisterLoading(false);
+        return;
+      }
+
       const signupData: SignupData = {
         email: formData.email,
         password: formData.password,
         fullName: formData.fullName, // Razão Social
         phone: formData.phone,
         birthDate: formData.birthDate,
-        // Usa o CPF do responsável legal
-        cpf: formData.cpfResponsavel || undefined,
+        // Usa o CPF do responsável legal (obrigatório para Pessoa Jurídica)
+        cpf: formData.cpfResponsavel,
         cnpj: formData.cnpj,
         endereco_completo: formData.endereco_completo,
         cep: formData.cep,
@@ -474,6 +484,7 @@ export default function SellerSignUp() {
                 'success'
               );
               setCurrentStep(3);
+              setIsRegisterLoading(false);
               return;
             } else {
               showNotification(
@@ -484,12 +495,14 @@ export default function SellerSignUp() {
               setTimeout(() => {
                 navigate('/seller/verify-email');
               }, 2000);
+              setIsRegisterLoading(false);
               return;
             }
           }
         }
         
         showNotification("Erro", result.error || "Erro ao criar conta", 'error');
+        setIsRegisterLoading(false);
         return;
       }
 
