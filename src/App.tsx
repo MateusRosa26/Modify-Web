@@ -31,7 +31,11 @@ function SellerDashboardWrapper() {
     }
   };
   
-  return <SellerDashboard onNavigate={handleNavigate} />;
+  const handleBackToSite = () => {
+    navigate('/');
+  };
+  
+  return <SellerDashboard onNavigate={handleNavigate} onBackToSite={handleBackToSite} />;
 }
 
 // Wrapper para OrdersManagement com navegação
@@ -84,24 +88,12 @@ function AppContent() {
       <div className="app">
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <button 
-              onClick={() => setCurrentPage(null)}
-              style={{ 
-                position: 'fixed', 
-                top: '20px', 
-                left: '20px', 
-                zIndex: 1000,
-                padding: '10px 20px',
-                backgroundColor: '#e6a57e',
-                color: 'white',
-                border: 'none',
-                borderRadius: '5px',
-                cursor: 'pointer'
-              }}
-            >
-              ← Voltar ao Site
-            </button>
-            {currentPage === 'dashboard' && <SellerDashboard onNavigate={(page) => setCurrentPage(page)} />}
+            {currentPage === 'dashboard' && (
+              <SellerDashboard 
+                onNavigate={(page) => setCurrentPage(page)} 
+                onBackToSite={() => setCurrentPage(null)}
+              />
+            )}
             {currentPage === 'orders' && <OrdersManagement onNavigate={(page) => setCurrentPage(page)} />}
             {currentPage === 'product-wizard' && <ProductWizard />}
           </AuthProvider>

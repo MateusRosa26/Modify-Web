@@ -8,9 +8,10 @@ import './SellerDashboard.css';
 
 interface SellerDashboardProps {
   onNavigate?: (page: 'dashboard' | 'orders' | 'product-wizard' | 'my-products') => void;
+  onBackToSite?: () => void;
 }
 
-export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) => {
+export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, onBackToSite }) => {
   console.log("🔍 SellerDashboard: Iniciando componente");
   const navigate = useNavigate();
   const [isCheckingMP, setIsCheckingMP] = useState(true);
@@ -121,6 +122,14 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
     <div className="seller-dashboard">
       {/* Header */}
       <div className="dashboard-header">
+        {onBackToSite && (
+          <button 
+            className="btn-back-to-site"
+            onClick={onBackToSite}
+          >
+            ← Voltar ao Site
+          </button>
+        )}
         <h1>Dashboard do Vendedor</h1>
         <div className="dashboard-actions">
           <button 

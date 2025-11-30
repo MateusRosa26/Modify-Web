@@ -14,6 +14,25 @@
   margin-bottom: 32px;
   padding-bottom: 24px;
   border-bottom: 1px solid #e2e8f0;
+  position: relative;
+}
+
+.btn-back-to-site {
+  background: #e6a57e;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.btn-back-to-site:hover {
+  background: #d4946b;
+  transform: translateY(-1px);
 }
 
 .dashboard-header h1 {
@@ -21,6 +40,12 @@
   font-weight: 700;
   color: #1a202c;
   margin: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: 100%;
+  pointer-events: none;
 }
 
 .dashboard-actions {
@@ -117,6 +142,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
+  align-items: stretch;
 }
 
 .content-card {
@@ -125,6 +151,10 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border: 1px solid #e2e8f0;
   overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  min-height: 500px !important;
 }
 
 .card-header {
@@ -159,6 +189,10 @@
 
 .card-content {
   padding: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* Orders List */
@@ -166,6 +200,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  flex: 1;
 }
 
 .order-item {
@@ -241,6 +276,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  flex: 1;
 }
 
 .product-item {
@@ -356,17 +392,33 @@
   .dashboard-header {
     flex-direction: column;
     gap: 16px;
-    align-items: flex-start;
+  }
+  
+  .dashboard-header h1 {
+    position: static;
+    transform: none;
+    left: auto;
+    width: auto;
+    text-align: left;
+    font-size: 24px;
+    pointer-events: auto;
+  }
+  
+  .btn-back-to-site {
+    width: 100%;
+    justify-self: start;
   }
   
   .dashboard-actions {
     width: 100%;
     justify-content: stretch;
+    flex-wrap: wrap;
   }
   
   .btn-primary,
   .btn-secondary {
     flex: 1;
+    min-width: 120px;
   }
   
   .stats-grid {
