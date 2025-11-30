@@ -226,6 +226,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
                       <span className={`order-status status-${order.status?.toLowerCase()}`}>
                         {order.status === 'PENDING_PAYMENT' ? 'Aguardando Pagamento' :
                          order.status === 'PAYMENT_CONFIRMED' ? 'Pagamento Confirmado' :
+                         order.status === 'READY_TO_SHIP' ? 'Ready To Ship' :
                          order.status === 'IN_PRODUCTION' ? 'Em Produção' :
                          order.status === 'SHIPPED' ? 'Enviado' :
                          order.status === 'DELIVERED' ? 'Entregue' :

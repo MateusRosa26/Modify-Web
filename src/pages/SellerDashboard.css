@@ -142,7 +142,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .content-card {
@@ -151,10 +151,9 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border: 1px solid #e2e8f0;
   overflow: hidden;
-  display: flex !important;
-  flex-direction: column !important;
-  height: 100% !important;
-  min-height: 500px !important;
+  display: flex;
+  flex-direction: column;
+  height: 600px;
 }
 
 .card-header {
@@ -192,7 +191,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  overflow-y: auto;
 }
 
 /* Orders List */
@@ -201,6 +200,7 @@
   flex-direction: column;
   gap: 16px;
   flex: 1;
+  min-height: 0;
 }
 
 .order-item {
@@ -211,6 +211,7 @@
   background: #f8fafc;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
+  min-height: 70px;
 }
 
 .order-info {
@@ -244,16 +245,26 @@
 }
 
 .order-status {
-  padding: 4px 8px;
+  padding: 3px 6px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .status-pending_payment {
   background: #fef3c7;
   color: #92400e;
+}
+
+.status-payment_confirmed {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-ready_to_ship {
+  background: #d1fae5;
+  color: #065f46;
 }
 
 .status-in_production {
@@ -277,6 +288,7 @@
   flex-direction: column;
   gap: 16px;
   flex: 1;
+  min-height: 0;
 }
 
 .product-item {
@@ -287,6 +299,7 @@
   background: #f8fafc;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
+  min-height: 70px;
 }
 
 .product-info {
