@@ -368,29 +368,112 @@ export async function safeCreateUser(
     console.log('✅ Seller_profile criado pelo trigger encontrado, atualizando com dados completos...');
     
     // ATUALIZAR o seller_profile criado pelo trigger (não criar novo!)
+    // IMPORTANTE: A formatação visual (pontos, traços, barras) é mantida na interface
+    // Mas no banco salvamos APENAS números para atender a constraint check_brazilian_documents
+    
+    // Preparar documentos: remover TODA formatação e garantir tamanho correto
+    const cleanCPF = data.cpf?.replace(/\D/g, '').trim() || '';
+    const cleanCNPJ = data.cnpj?.replace(/\D/g, '').trim() || '';
+    
+    // Validar tamanho dos documentos antes de salvar
+    // CPF deve ter exatamente 11 dígitos, CNPJ deve ter exatamente 14 dígitos
+    const cpfValue = (cleanCPF.length === 11) ? cleanCPF : null;
+    const cnpjValue = (cleanCNPJ.length === 14) ? cleanCNPJ : null;
+    
+    // Para Pessoa Jurídica: CNPJ é obrigatório, CPF do responsável também
+    if (data.tipoVendedor === 'PESSOA_JURIDICA') {
+      if (!cnpjValue) {
+        console.error('❌ CNPJ inválido após limpeza:', {
+          original: data.cnpj,
+          clean: cleanCNPJ,
+          length: cleanCNPJ.length
+        });
+        await rollback();
+        return {
+          success: false,
+          error: `CNPJ inválido. Deve conter exatamente 14 dígitos. Recebido: ${cleanCNPJ.length} dígitos.`
+        };
+      }
+      if (!cpfValue) {
+        console.error('❌ CPF do responsável inválido após limpeza:', {
+          original: data.cpf,
+          clean: cleanCPF,
+          length: cleanCPF.length
+        });
+        await rollback();
+        return {
+          success: false,
+          error: `CPF do responsável legal inválido. Deve conter exatamente 11 dígitos. Recebido: ${cleanCPF.length} dígitos.`
+        };
+      }
+    }
+    
+    console.log('📄 Documentos preparados para salvar no banco (SEM formatação):', {
+      cpfOriginal: data.cpf,
+      cpfClean: cleanCPF,
+      cpfValue: cpfValue,
+      cpfLength: cpfValue?.length || 0,
+      cnpjOriginal: data.cnpj,
+      cnpjClean: cleanCNPJ,
+      cnpjValue: cnpjValue,
+      cnpjLength: cnpjValue?.length || 0,
+      tipoVendedor: data.tipoVendedor,
+      nota: 'Formatação visual mantida na interface, apenas números salvos no banco'
+    });
+    
+    // Preparar objeto de update garantindo que valores null sejam enviados corretamente
+    const updateData: any = {
+      brand_name: data.nomeFantasia || data.fullName,
+      tipo_vendedor: data.tipoVendedor,
+      endereco_completo: data.endereco_completo,
+      cep: data.cep.replace(/\D/g, ''),
+      updated_at: new Date().toISOString(),
+    };
+    
+    // Para Pessoa Jurídica: ambos CPF e CNPJ são obrigatórios
+    if (data.tipoVendedor === 'PESSOA_JURIDICA') {
+      updateData.cpf = cpfValue; // CPF do responsável legal (obrigatório)
+      updateData.cnpj = cnpjValue; // CNPJ (obrigatório)
+      updateData.inscricao_estadual_municipal = data.inscricao_estadual_municipal?.trim() || null;
+    } else {
+      // Pessoa Física: apenas CPF
+      updateData.cpf = cpfValue;
+      updateData.cnpj = null;
+      updateData.inscricao_estadual_municipal = null;
+    }
+    
+    // Instagram é opcional
+    updateData.instagram_handle = data.instagram?.trim() || null;
+    
+    console.log('📤 Dados que serão enviados para seller_profiles (apenas números, sem formatação):', {
+      ...updateData,
+      cpf: updateData.cpf ? `${updateData.cpf.substring(0, 3)}***${updateData.cpf.substring(9)} (${updateData.cpf.length} dígitos)` : null,
+      cnpj: updateData.cnpj ? `${updateData.cnpj.substring(0, 2)}***${updateData.cnpj.substring(12)} (${updateData.cnpj.length} dígitos)` : null,
+      nota: 'Formatação visual (pontos, traços, barras) é mantida na interface, mas no banco salvamos apenas números'
+    });
+    
     const { error: updateProfileError } = await supabase
       .from('seller_profiles')
-      .update({
-        brand_name: data.nomeFantasia || data.fullName,
-        tipo_vendedor: data.tipoVendedor,
-        // Para Pessoa Jurídica, salva o CPF do responsável legal
-        // Para Pessoa Física, salva o CPF normal
-        cpf: data.cpf?.replace(/\D/g, '') || null,
-        cnpj: data.tipoVendedor === 'PESSOA_JURIDICA' ? data.cnpj?.replace(/\D/g, '') : null,
-        endereco_completo: data.endereco_completo,
-        cep: data.cep.replace(/\D/g, ''),
-        instagram_handle: data.instagram,
-        inscricao_estadual_municipal: data.tipoVendedor === 'PESSOA_JURIDICA' ? data.inscricao_estadual_municipal : null,
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq('user_id', userId);
 
     if (updateProfileError) {
-      console.log('❌ Erro ao atualizar perfil de vendedor:', updateProfileError);
+      console.error('❌ Erro ao atualizar perfil de vendedor:', {
+        error: updateProfileError,
+        message: updateProfileError.message,
+        code: updateProfileError.code,
+        details: updateProfileError.details,
+        hint: updateProfileError.hint,
+        dadosEnviados: {
+          cpfLength: updateData.cpf?.length,
+          cnpjLength: updateData.cnpj?.length,
+          tipoVendedor: updateData.tipo_vendedor
+        }
+      });
       await rollback();
       return {
         success: false,
-        error: `Erro ao atualizar perfil de vendedor: ${updateProfileError.message}`
+        error: `Erro ao atualizar perfil de vendedor: ${updateProfileError.message}. Verifique se os documentos estão corretos.`
       };
     }
 
