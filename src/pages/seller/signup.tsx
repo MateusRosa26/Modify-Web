@@ -47,19 +47,69 @@ const applyPhoneMask = (value: string) => {
   return formatPhone(value);
 };
 
-// SEGURANÇA: Não salvamos dados sensíveis no localStorage
-// Apenas limpamos qualquer dado antigo que possa existir
+// SEGURANÇA: Não salvamos dados sensíveis no localStorage ou sessionStorage
+// Limpamos AGressivamente qualquer dado que possa estar salvo
 const clearAnyStoredData = () => {
   try {
-    // Limpar qualquer dado antigo de cadastro que possa estar salvo
-    const keysToRemove = [
+    // Limpar localStorage - TODAS as chaves relacionadas a cadastro
+    const localStorageKeysToRemove = [
       'seller_signup_progress',
       'signup_progress',
-      'seller_form_data'
+      'seller_form_data',
+      'seller_signup',
+      'signup',
+      'form_data',
+      'cadastro',
+      'registration'
     ];
-    keysToRemove.forEach(key => {
+    localStorageKeysToRemove.forEach(key => {
       localStorage.removeItem(key);
     });
+    
+    // Limpar sessionStorage também
+    const sessionStorageKeysToRemove = [
+      'seller_signup_progress',
+      'signup_progress',
+      'seller_form_data',
+      'seller_signup',
+      'signup',
+      'form_data',
+      'cadastro',
+      'registration'
+    ];
+    sessionStorageKeysToRemove.forEach(key => {
+      sessionStorage.removeItem(key);
+    });
+    
+    // Limpar TODAS as chaves que contenham "signup", "cadastro", "seller" no nome
+    // (apenas para garantir que não deixamos nada para trás)
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && (
+          key.toLowerCase().includes('signup') ||
+          key.toLowerCase().includes('cadastro') ||
+          key.toLowerCase().includes('seller') ||
+          key.toLowerCase().includes('registration')
+        )) {
+          localStorage.removeItem(key);
+        }
+      }
+      
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const key = sessionStorage.key(i);
+        if (key && (
+          key.toLowerCase().includes('signup') ||
+          key.toLowerCase().includes('cadastro') ||
+          key.toLowerCase().includes('seller') ||
+          key.toLowerCase().includes('registration')
+        )) {
+          sessionStorage.removeItem(key);
+        }
+      }
+    } catch (e) {
+      // Ignorar erros ao iterar sobre storage
+    }
   } catch (error) {
     console.error("Erro ao limpar dados:", error);
   }
@@ -77,11 +127,28 @@ export default function SellerSignUp() {
 
   // SEGURANÇA: Limpar qualquer dado sensível que possa estar salvo
   useEffect(() => {
+    // Limpar imediatamente ao montar
     clearAnyStoredData();
     
-    // Limpar dados ao desmontar o componente (usuário sai da página)
+    // Limpar ao sair da página (beforeunload)
+    const handleBeforeUnload = () => {
+      clearAnyStoredData();
+    };
+    
+    // Limpar ao desmontar o componente (usuário sai da página)
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        clearAnyStoredData();
+      }
+    };
+    
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    
     return () => {
       clearAnyStoredData();
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
 
@@ -98,8 +165,8 @@ export default function SellerSignUp() {
   }, [searchParams]);
 
   // Sempre Pessoa Jurídica (CNPJ)
-  // Nota: tipoVendedor não é mais usado para salvar no localStorage (segurança)
-  const [formData, setFormData] = useState({
+  // SEGURANÇA: Formulário sempre inicia vazio, sem dados persistentes
+  const getInitialFormData = () => ({
     // Passo 1: Email + Senha + Verificação
     email: "",
     password: "",
@@ -130,9 +197,13 @@ export default function SellerSignUp() {
     // Termos de uso
     acceptedTerms: false,
   });
+  
+  const [formData, setFormData] = useState(getInitialFormData());
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isRegisterLoading, setIsRegisterLoading] = useState(false);
+  const [isLoadingCEP, setIsLoadingCEP] = useState(false);
+  const [lastFetchedCEP, setLastFetchedCEP] = useState<string>('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [mercadoPagoAuthorized, setMercadoPagoAuthorized] = useState(false);
@@ -181,6 +252,7 @@ export default function SellerSignUp() {
   // Função para atualizar campos do formulário
   const handleInputChange = (field: string, value: string) => {
     let processedValue = value;
+    let shouldFetchCEP = false;
 
     // Aplicar máscaras
     if (field === 'cnpj' || field === 'cpfResponsavel') {
@@ -194,6 +266,11 @@ export default function SellerSignUp() {
         processedValue = numbers;
       } else {
         processedValue = numbers.replace(/(\d{5})(\d)/, '$1-$2');
+      }
+      
+      // Verificar se CEP tem 8 dígitos para buscar automaticamente
+      if (numbers.length === 8) {
+        shouldFetchCEP = true;
       }
     } else if (field === 'birthDate') {
       // Máscara de data DD/MM/AAAA (limitar a 8 dígitos)
@@ -217,6 +294,18 @@ export default function SellerSignUp() {
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: "" }));
     }
+
+    // Buscar CEP automaticamente quando tiver 8 dígitos
+    if (shouldFetchCEP) {
+      const cleanCEP = processedValue.replace(/\D/g, '');
+      // Evitar buscar novamente se já foi buscado o mesmo CEP
+      if (cleanCEP !== lastFetchedCEP && !isLoadingCEP) {
+        // Usar setTimeout para dar tempo do estado atualizar e evitar múltiplas chamadas
+        setTimeout(() => {
+          fetchCEP(processedValue);
+        }, 500); // Delay de 500ms para evitar chamadas enquanto usuário ainda está digitando
+      }
+    }
   };
 
   // Função para buscar CEP
@@ -224,12 +313,21 @@ export default function SellerSignUp() {
     const cleanCEP = cep.replace(/\D/g, '');
     if (cleanCEP.length !== 8) return;
     
+    // Evitar buscar novamente se já foi buscado o mesmo CEP
+    if (cleanCEP === lastFetchedCEP && !isLoadingCEP) {
+      return;
+    }
+    
+    setIsLoadingCEP(true);
+    setLastFetchedCEP(cleanCEP);
+    
     try {
       const response = await fetch(`https://viacep.com.br/ws/${cleanCEP}/json/`);
       const data = await response.json();
       
       if (data.erro) {
-        showNotification('Erro', 'CEP não encontrado', 'error');
+        setErrors(prev => ({ ...prev, cep: 'CEP não encontrado' }));
+        setIsLoadingCEP(false);
         return;
       }
       
@@ -240,8 +338,18 @@ export default function SellerSignUp() {
         cidade: data.localidade,
         estado: data.uf
       }));
+      
+      // Limpar erro de CEP se houver
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.cep;
+        return newErrors;
+      });
     } catch (error) {
-      showNotification('Erro', 'Erro ao buscar CEP', 'error');
+      setErrors(prev => ({ ...prev, cep: 'Erro ao buscar CEP. Tente novamente.' }));
+      setLastFetchedCEP(''); // Reset para permitir tentar novamente
+    } finally {
+      setIsLoadingCEP(false);
     }
   };
 
@@ -410,6 +518,9 @@ export default function SellerSignUp() {
               "Sua conta já foi criada, mas o email ainda não foi verificado. Redirecionando para verificação...",
               'info'
             );
+            // SEGURANÇA: Limpar dados antes de redirecionar
+            clearAnyStoredData();
+            setFormData(getInitialFormData());
             setTimeout(() => {
               navigate('/seller/verify-email');
             }, 2000);
@@ -488,6 +599,9 @@ export default function SellerSignUp() {
                 "Sua conta já foi criada, mas o email ainda não foi verificado. Redirecionando para verificação...",
                 'info'
               );
+              // SEGURANÇA: Limpar dados antes de redirecionar
+              clearAnyStoredData();
+              setFormData(getInitialFormData());
               setTimeout(() => {
                 navigate('/seller/verify-email');
               }, 2000);
@@ -542,13 +656,17 @@ export default function SellerSignUp() {
         console.log("✅ Login automático realizado com sucesso");
       }
       
+      // SEGURANÇA: Limpar qualquer dado sensível ANTES de redirecionar
+      clearAnyStoredData();
+      // Resetar formulário completamente
+      setFormData(getInitialFormData());
+      setCurrentStep(1);
+      setErrors({});
+      
       // Redirecionar para página de verificação de email
       setTimeout(() => {
         navigate('/seller/verify-email');
       }, 2000);
-      
-      // SEGURANÇA: Limpar qualquer dado sensível que possa estar salvo
-      clearAnyStoredData();
 
     } catch (err) {
       console.error("❌ Erro inesperado:", err);
@@ -604,6 +722,9 @@ export default function SellerSignUp() {
         "Por favor, verifique seu email antes de conectar o Mercado Pago.",
         'error'
       );
+      // SEGURANÇA: Limpar dados antes de redirecionar
+      clearAnyStoredData();
+      setFormData(getInitialFormData());
       setTimeout(() => {
         navigate('/seller/verify-email');
       }, 2000);
@@ -616,6 +737,9 @@ export default function SellerSignUp() {
         "Mercado Pago já está conectado. Redirecionando para o dashboard...",
         'success'
       );
+      // SEGURANÇA: Limpar dados antes de redirecionar
+      clearAnyStoredData();
+      setFormData(getInitialFormData());
       setTimeout(() => navigate('/seller-dashboard'), 2000);
       return;
     }
@@ -845,25 +969,34 @@ export default function SellerSignUp() {
       <div className="form-group">
         <label className="form-label">
           CEP <span className="required">*</span>
+          {isLoadingCEP && <span className="loading-indicator" style={{ marginLeft: '8px', fontSize: '12px', color: '#666' }}>Buscando...</span>}
         </label>
         <div className="input-with-button">
           <input
             type="text"
-            className={`form-input ${errors.cep ? 'error' : ''}`}
+            className={`form-input ${errors.cep ? 'error' : ''} ${isLoadingCEP ? 'loading' : ''}`}
             placeholder="00000-000"
             value={formData.cep}
             onChange={(e) => handleInputChange('cep', e.target.value)}
             maxLength={9}
+            disabled={isLoadingCEP}
           />
           <button
             type="button"
             className="btn-secondary"
             onClick={() => fetchCEP(formData.cep)}
+            disabled={isLoadingCEP || formData.cep.replace(/\D/g, '').length !== 8}
+            title="Buscar CEP manualmente (busca automática ao digitar 8 dígitos)"
           >
-            Buscar
+            {isLoadingCEP ? 'Buscando...' : 'Buscar'}
           </button>
         </div>
         {errors.cep && <span className="error-message">{errors.cep}</span>}
+        {!errors.cep && formData.endereco && (
+          <span className="success-message" style={{ fontSize: '12px', color: '#059669', marginTop: '4px', display: 'block' }}>
+            ✓ Endereço preenchido automaticamente
+          </span>
+        )}
       </div>
 
       {/* Endereço */}

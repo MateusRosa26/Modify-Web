@@ -655,8 +655,24 @@ export async function safeCreateUser(
         tokenPreview: token.substring(0, 20) + '...'
       });
       
-      // Salvar token e código no banco (em uma tabela de verificação ou no user_metadata)
-      // Por enquanto, vamos usar a Edge Function que gerencia isso
+      // Salvar código de verificação no banco via Edge Function (usa service role, bypassa RLS)
+      console.log('💾 Salvando código de verificação no banco...');
+      const { error: saveCodeError } = await supabase.functions.invoke('save-email-confirmation', {
+        body: {
+          user_id: userId,
+          email: data.email,
+          token: token,
+          verification_code: fallbackCode
+        }
+      });
+      
+      if (saveCodeError) {
+        console.error('❌ Erro ao salvar código de verificação:', saveCodeError);
+        // Não falhar o cadastro - usuário pode solicitar reenvio que salva o código
+        console.warn('⚠️ Aviso: Código não foi salvo, mas email será enviado. Usuário pode solicitar reenvio.');
+      } else {
+        console.log('✅ Código de verificação salvo no banco de dados (expira em 10 minutos)');
+      }
       
       const emailService = EmailService.getInstance();
       console.log('📧 EmailService obtido, chamando sendVerificationEmail...');

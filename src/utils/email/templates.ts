@@ -79,7 +79,7 @@ export function verificationTemplate(data: TemplateData): EmailTemplate {
             <p>Ou use este código de verificação:</p>
             <div class="code">${fallbackCode}</div>
             
-            <p>Este link e código expiram em 24 horas.</p>
+            <p>Este link e código expiram em 10 minutos.</p>
             <p>Se você não criou uma conta no Modify, ignore este email.</p>
           </div>
           
@@ -101,7 +101,7 @@ export function verificationTemplate(data: TemplateData): EmailTemplate {
       
       Ou use este código de verificação: ${fallbackCode}
       
-      Este link e código expiram em 24 horas.
+      Este link e código expiram em 10 minutos.
       Se você não criou uma conta no Modify, ignore este email.
       
       © 2024 Modify. Todos os direitos reservados.
