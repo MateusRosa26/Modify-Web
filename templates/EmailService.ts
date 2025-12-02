@@ -150,7 +150,9 @@ export class EmailService {
       // Adicionar appUrl aos dados se for template de verificação
       const templateData = { ...emailData.data };
       if (emailData.template === 'verification') {
-        templateData.appUrl = import.meta.env.VITE_APP_URL || 'https://app.modifybr.com';
+        // Usar localhost em desenvolvimento, senão usar variável de ambiente ou produção
+        templateData.appUrl = import.meta.env.VITE_APP_URL || 
+          (import.meta.env.DEV ? 'http://localhost:5173' : 'https://app.modifybr.com');
       }
 
       // Gerar conteúdo do email usando o template

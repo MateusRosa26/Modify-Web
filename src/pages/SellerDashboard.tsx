@@ -1,16 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '../hooks/analytics/use-seller-analytics-adapter';
-import { formatCurrency, formatPercentage } from '../utils/formatters';
+import { formatCurrency, formatPercentage, formatNumber } from '../utils/formatters';
 import { supabase } from '../lib/supabase';
 import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
+import { MdSwapVert } from 'react-icons/md';
+import { FiPackage } from 'react-icons/fi';
+import vendasIcon from '../../assets/icons/dashboard/Vendas.webp';
+import totalPedidosIcon from '../../assets/icons/dashboard/Total de pedidos.webp';
+import produtosAtivosIcon from '../../assets/icons/dashboard/Produtos Ativos.webp';
+import pedidosPendentesIcon from '../../assets/icons/dashboard/Pedidos pendentes.webp';
+import visitasIcon from '../../assets/icons/dashboard/visitas.webp';
 import './SellerDashboard.css';
 
 interface SellerDashboardProps {
   onNavigate?: (page: 'dashboard' | 'orders' | 'product-wizard' | 'my-products') => void;
+  onBackToSite?: () => void;
 }
 
-export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) => {
+export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, onBackToSite }) => {
   console.log("🔍 SellerDashboard: Iniciando componente");
   const navigate = useNavigate();
   const [isCheckingMP, setIsCheckingMP] = useState(true);
@@ -121,6 +129,14 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
     <div className="seller-dashboard">
       {/* Header */}
       <div className="dashboard-header">
+        {onBackToSite && (
+          <button 
+            className="btn-back-to-site"
+            onClick={onBackToSite}
+          >
+            ← Voltar ao Site
+          </button>
+        )}
         <h1>Dashboard do Vendedor</h1>
         <div className="dashboard-actions">
           <button 
@@ -132,8 +148,10 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
           <button 
             className="btn-secondary"
             onClick={() => onNavigate?.('my-products')}
+            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
           >
-            📦 Meus Produtos
+            <FiPackage style={{ fontSize: '18px', color: '#4a5568' }} />
+            Meus Produtos
           </button>
           <button className="btn-secondary">Ver Analytics</button>
         </div>
@@ -142,7 +160,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
       {/* Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon">💰</div>
+          <div className="stat-icon">
+            <img src={vendasIcon} alt="Vendas" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
             <h3>Total de Vendas</h3>
             <p className="stat-value">{formatCurrency(stats?.totalSales)}</p>
@@ -150,7 +170,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">📦</div>
+          <div className="stat-icon">
+            <img src={totalPedidosIcon} alt="Total de Pedidos" style={{ width: '85%', height: '85%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
             <h3>Total de Pedidos</h3>
             <p className="stat-value">{stats?.totalOrders || 0}</p>
@@ -158,7 +180,9 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">🛍️</div>
+          <div className="stat-icon">
+            <img src={produtosAtivosIcon} alt="Produtos Ativos" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
             <h3>Produtos Ativos</h3>
             <p className="stat-value">{stats?.activeProducts || 0}</p>
@@ -166,15 +190,19 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">⏳</div>
+          <div className="stat-icon">
+            <img src={pedidosPendentesIcon} alt="Aguardando Envio" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
-            <h3>Pedidos Pendentes</h3>
+            <h3>Aguardando Envio</h3>
             <p className="stat-value">{stats?.pendingOrders || 0}</p>
           </div>
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">🎯</div>
+          <div className="stat-icon">
+            <MdSwapVert style={{ width: '100%', height: '100%', color: '#e6a57e', fontSize: '32px' }} />
+          </div>
           <div className="stat-content">
             <h3>Taxa de Conversão</h3>
             <p className="stat-value">{formatPercentage(stats?.conversion)}</p>
@@ -182,10 +210,12 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon">👁️</div>
+          <div className="stat-icon">
+            <img src={visitasIcon} alt="Visitas" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+          </div>
           <div className="stat-content">
             <h3>Visitas</h3>
-            <p className="stat-value">{stats?.visits || 0}</p>
+            <p className="stat-value">{formatNumber(stats?.visits)}</p>
           </div>
         </div>
       </div>
@@ -217,6 +247,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate }) 
                       <span className={`order-status status-${order.status?.toLowerCase()}`}>
                         {order.status === 'PENDING_PAYMENT' ? 'Aguardando Pagamento' :
                          order.status === 'PAYMENT_CONFIRMED' ? 'Pagamento Confirmado' :
+                         order.status === 'READY_TO_SHIP' ? 'Pronto para Envio' :
                          order.status === 'IN_PRODUCTION' ? 'Em Produção' :
                          order.status === 'SHIPPED' ? 'Enviado' :
                          order.status === 'DELIVERED' ? 'Entregue' :

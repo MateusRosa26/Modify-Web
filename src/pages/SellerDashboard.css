@@ -14,6 +14,25 @@
   margin-bottom: 32px;
   padding-bottom: 24px;
   border-bottom: 1px solid #e2e8f0;
+  position: relative;
+}
+
+.btn-back-to-site {
+  background: #e6a57e;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.btn-back-to-site:hover {
+  background: #d4946b;
+  transform: translateY(-1px);
 }
 
 .dashboard-header h1 {
@@ -21,6 +40,12 @@
   font-weight: 700;
   color: #1a202c;
   margin: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: 100%;
+  pointer-events: none;
 }
 
 .dashboard-actions {
@@ -92,8 +117,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f7fafc;
+  background: transparent;
   border-radius: 8px;
+}
+
+.stat-icon img {
+  background: transparent;
+  mix-blend-mode: multiply;
+  filter: brightness(0) saturate(100%) invert(73%) sepia(28%) saturate(1234%) hue-rotate(330deg) brightness(95%) contrast(90%);
 }
 
 .stat-content h3 {
@@ -117,6 +148,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
+  align-items: start;
 }
 
 .content-card {
@@ -125,6 +157,9 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border: 1px solid #e2e8f0;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 600px;
 }
 
 .card-header {
@@ -159,6 +194,10 @@
 
 .card-content {
   padding: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
 }
 
 /* Orders List */
@@ -166,6 +205,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  flex: 1;
+  min-height: 0;
 }
 
 .order-item {
@@ -176,6 +217,7 @@
   background: #f8fafc;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
+  min-height: 70px;
 }
 
 .order-info {
@@ -200,25 +242,41 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
+  min-width: 150px;
 }
 
 .order-value {
   font-weight: 600;
   color: #1a202c;
   font-size: 14px;
+  text-align: right;
+  width: 100%;
+  display: block;
 }
 
 .order-status {
-  padding: 4px 8px;
+  padding: 3px 6px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
+  white-space: nowrap;
+  align-self: flex-end;
 }
 
 .status-pending_payment {
   background: #fef3c7;
   color: #92400e;
+}
+
+.status-payment_confirmed {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-ready_to_ship {
+  background: #d1fae5;
+  color: #065f46;
 }
 
 .status-in_production {
@@ -241,6 +299,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  flex: 1;
+  min-height: 0;
 }
 
 .product-item {
@@ -251,6 +311,7 @@
   background: #f8fafc;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
+  min-height: 70px;
 }
 
 .product-info {
@@ -356,17 +417,33 @@
   .dashboard-header {
     flex-direction: column;
     gap: 16px;
-    align-items: flex-start;
+  }
+  
+  .dashboard-header h1 {
+    position: static;
+    transform: none;
+    left: auto;
+    width: auto;
+    text-align: left;
+    font-size: 24px;
+    pointer-events: auto;
+  }
+  
+  .btn-back-to-site {
+    width: 100%;
+    justify-self: start;
   }
   
   .dashboard-actions {
     width: 100%;
     justify-content: stretch;
+    flex-wrap: wrap;
   }
   
   .btn-primary,
   .btn-secondary {
     flex: 1;
+    min-width: 120px;
   }
   
   .stats-grid {

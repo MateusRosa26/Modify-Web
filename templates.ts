@@ -71,7 +71,7 @@ export function verificationTemplate(data: TemplateData): EmailTemplate {
             <p>Obrigado por se cadastrar no Modify. Para ativar sua conta, verifique seu email clicando no botão abaixo:</p>
             
             <div style="text-align: center;">
-              <a href="https://app.modifybr.com/verify-email?token=${token}" class="button">
+              <a href="${import.meta.env.VITE_APP_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://app.modifybr.com')}/verify-email?token=${token}" class="button">
                 Verificar Email
               </a>
             </div>
@@ -97,7 +97,7 @@ export function verificationTemplate(data: TemplateData): EmailTemplate {
       Olá!
       
       Obrigado por se cadastrar no Modify. Para ativar sua conta, acesse:
-      https://app.modifybr.com/verify-email?token=${token}
+      ${import.meta.env.VITE_APP_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://app.modifybr.com')}/verify-email?token=${token}
       
       Ou use este código de verificação: ${fallbackCode}
       
