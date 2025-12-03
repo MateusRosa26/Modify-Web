@@ -80,6 +80,11 @@ function MyProductsWrapper() {
   return <MyProducts onNavigate={handleNavigate} />;
 }
 
+// Wrapper para ProductWizard
+function ProductWizardWrapper() {
+  return <ProductWizard />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -92,6 +97,7 @@ function App() {
             <Route path="/seller-dashboard" element={<SellerDashboardWrapper />} />
             <Route path="/seller/orders" element={<OrdersManagementWrapper />} />
             <Route path="/seller/products" element={<MyProductsWrapper />} />
+            <Route path="/seller/products/new" element={<ProductWizardWrapper />} />
             <Route path="*" element={<AppContent />} />
           </Routes>
         </AuthProvider>

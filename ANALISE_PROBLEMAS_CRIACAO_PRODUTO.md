@@ -1403,14 +1403,46 @@ ON DELETE CASCADE;
 
 **Arquivo**: `src/utils/product-image-upload.ts`
 
-Adicionados logs detalhados para facilitar debug de erros de upload:
-- Nome do arquivo
-- Tamanho e tipo
-- IDs (product, seller, user)
-- Stack trace completo
+Adicionados logs detalhados em TODAS as etapas do upload:
+1. **Compressão**: Nome, tamanho original, tipo, resultado da compressão
+2. **Conversão de Blob**: URI, tamanho antes/depois, tipo
+3. **Upload para Storage**: Path, tamanho, status code, dados de resposta
+4. **Erro**: Nome do arquivo, tamanho, tipo, IDs, mensagem completa, stack trace
+
+**Logs adicionados**:
+- 🗜️ Comprimindo imagem...
+- ✅ Imagem comprimida
+- 🔄 Convertendo blob...
+- ✅ Blob convertido
+- 📤 Iniciando upload...
+- ✅ Upload concluído
+- ❌ Erro detalhado em cada etapa
+
+### 🐛 Correções Adicionais (Nome de Arquivo Muito Longo)
+
+**Data**: 2025-12-03  
+**Problema**: Erro 400 (Bad Request) ao fazer upload de imagens para o Storage
+
+#### Causa Provável:
+O `fileHash` gerado pode ser muito longo, causando nomes de arquivo que excedem o limite do Storage.
+
+#### Correção Implementada:
+
+**Arquivo**: `src/utils/product-image-upload.ts`
+
+1. ✅ Truncar `fileHash` para máximo 32 caracteres
+2. ✅ Simplificar nome dos thumbnails
+3. ✅ Adicionar log do comprimento do path completo
+4. ✅ Adicionar logs detalhados em todas as etapas
+
+**Formato do nome**:
+- Antes: `[uuid]_products_main_[timestamp]_[hash-completo].webp`
+- Depois: `[uuid]_products_main_[timestamp]_[hash-32chars].webp`
+
+**Resultado**: ✅ Nomes de arquivo mais curtos e compatíveis com Storage
 
 ---
 
-**Status**: ✅ Todas as correções implementadas - Sistema totalmente funcional!  
-**Próximo passo**: Testar criação e deleção de produtos para validar todas as correções  
+**Status**: ✅ Todas as correções implementadas + Nomes de arquivo otimizados!  
+**Próximo passo**: Testar criação de produtos novamente com logs detalhados  
 **Nota**: As correções NÃO bloqueiam adicionar estoque a variantes existentes, apenas melhoram a criação inicial

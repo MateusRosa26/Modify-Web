@@ -101,7 +101,8 @@ export function useProductWizard() {
       currentSellerId: state.data.sellerId
     });
     
-    if (sellerProfile?.id) {
+    // Só atualizar se o sellerId realmente mudou para evitar re-renders desnecessários
+    if (sellerProfile?.id && sellerProfile.id !== state.data.sellerId) {
       console.log('✅ useProductWizard - Atualizando sellerId:', sellerProfile.id);
       setState(prev => ({
         ...prev,
@@ -113,7 +114,7 @@ export function useProductWizard() {
     } else if (user?.id && !sellerProfile) {
       console.warn('⚠️ useProductWizard - Usuário logado mas seller_profile não encontrado');
     }
-  }, [sellerProfile?.id, user?.id]);
+  }, [sellerProfile?.id, user?.id, state.data.sellerId]);
 
   const updateData = useCallback((updates: Partial<WizardData>) => {
     setState(prev => ({

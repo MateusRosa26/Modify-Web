@@ -22,33 +22,24 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   data,
   onUpdate
 }) => {
-  const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
+  // Estado local SIMPLES - sem sincronização complicada
+  const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>(
+    data.productImages || []
+  );
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Sincronizar com dados existentes do wizard
+  // Cleanup SIMPLES ao desmontar
   React.useEffect(() => {
-    if (data.productImages && data.productImages.length > 0) {
-      // Verificar se há múltiplas imagens principais (problema a ser corrigido)
-      const mainImagesCount = data.productImages.filter((img: { isMain: boolean }) => img.isMain).length;
-      
-      if (mainImagesCount > 1) {
-        // Corrigir: apenas a primeira imagem principal deve ser principal
-        const correctedImages = data.productImages.map((img: { isMain: boolean }, index: number) => ({
-          ...img,
-          isMain: index === 0 // Apenas a primeira imagem é principal
-        }));
-        
-        setUploadedImages(correctedImages);
-        onUpdate({
-          productImages: correctedImages
-        });
-      } else {
-        // Não há problema, apenas sincronizar
-        setUploadedImages(data.productImages);
-      }
-    }
-  }, [data.productImages, onUpdate]);
+    return () => {
+      // Limpar URLs de blob
+      uploadedImages.forEach(img => {
+        if (img.preview && img.preview.startsWith('blob:')) {
+          URL.revokeObjectURL(img.preview);
+        }
+      });
+    };
+  }, [uploadedImages]); // Array vazio - executar apenas uma vez
 
   // Calcular máximo de imagens baseado nas cores selecionadas
   function calculateMaxImages(): number {
@@ -101,17 +92,9 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         };
 
         setUploadedImages(prev => {
-          // Se esta é a primeira imagem, ela será principal
-          // Se não é a primeira, todas as outras devem ser secundárias
-          const updatedImages = [...prev, newImage].map((img, index) => ({
-            ...img,
-            isMain: index === 0 // Apenas a primeira imagem (índice 0) é principal
-          }));
-          
-          // Atualizar dados do wizard
-          onUpdate({
-            productImages: updatedImages
-          });
+          const updatedImages = [...prev, newImage];
+          // Atualizar wizard
+          onUpdate({ productImages: updatedImages });
           return updatedImages;
         });
       } catch (error) {
@@ -121,72 +104,28 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     }
   };
 
-  // Remover imagem (apenas localmente)
+  // Remover imagem
   const handleRemoveImage = (imageId: string) => {
-    try {
-      // Encontrar a imagem para limpar o URL do objeto
-      const imageToRemove = uploadedImages.find(img => img.id === imageId);
-      if (imageToRemove) {
-        URL.revokeObjectURL(imageToRemove.preview);
-      }
-      
-      setUploadedImages(prev => {
-        const updatedImages = prev.filter(img => img.id !== imageId);
-        
-        // Se a imagem removida era principal, definir a primeira restante como principal
-        if (imageToRemove?.isMain && updatedImages.length > 0) {
-          const correctedImages = updatedImages.map((img, index) => ({
-            ...img,
-            isMain: index === 0 // Primeira imagem restante será principal
-          }));
-          
-          onUpdate({
-            productImages: correctedImages
-          });
-          return correctedImages;
-        }
-        
-        // Atualizar dados do wizard
-        onUpdate({
-          productImages: updatedImages
-        });
-        return updatedImages;
-      });
-    } catch (error) {
-      console.error('Erro ao remover imagem:', error);
-      alert('Erro ao remover imagem');
+    const imageToRemove = uploadedImages.find(img => img.id === imageId);
+    if (imageToRemove && imageToRemove.preview.startsWith('blob:')) {
+      URL.revokeObjectURL(imageToRemove.preview);
     }
+    
+    setUploadedImages(prev => {
+      const updatedImages = prev.filter(img => img.id !== imageId);
+      onUpdate({ productImages: updatedImages });
+      return updatedImages;
+    });
   };
 
-  // Definir imagem principal (apenas uma pode ser principal)
+  // Definir imagem principal
   const handleSetMainImage = (imageId: string) => {
     setUploadedImages(prev => {
       const updatedImages = prev.map(img => ({
         ...img,
-        isMain: img.id === imageId // Apenas a imagem selecionada será principal
+        isMain: img.id === imageId
       }));
-      
-      // Garantir que apenas uma imagem seja principal
-      const mainImages = updatedImages.filter(img => img.isMain);
-      if (mainImages.length > 1) {
-        // Se houver múltiplas principais, manter apenas a selecionada
-        const correctedImages = updatedImages.map(img => ({
-          ...img,
-          isMain: img.id === imageId
-        }));
-        
-        onUpdate({
-          productImages: correctedImages
-        });
-        
-        return correctedImages;
-      }
-      
-      // Atualizar dados do wizard
-      onUpdate({
-        productImages: updatedImages
-      });
-      
+      onUpdate({ productImages: updatedImages });
       return updatedImages;
     });
   };

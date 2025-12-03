@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import type { WizardData } from '../../../types/wizard';
 import { useProductCreation } from '../../../hooks/product/product-creation';
-import { uploadProductImages } from '../../../utils/product-image-upload';
+import { uploadProductImages } from '../../../utils/product-image-upload-simple';
 import { supabase } from '../../../lib/supabase';
 import { useProductColors } from '../../../hooks/product/use-product-colors';
 import { useQualitySystem } from '../../../hooks/quality/useQualitySystem';
