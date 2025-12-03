@@ -241,17 +241,30 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
     };
   }, [allData, selection, getFabricById, getQualityLevelById, getQualityParameterById, getGrammageRuleBySubcategory, subcategoryId]);
 
+  // ✅ CORREÇÃO: Remover loop infinito - não incluir calculateQualityPoints nas dependências
+  // Recalcular apenas quando as seleções mudarem, não quando a função mudar
   useEffect(() => {
     const calculated = calculateQualityPoints();
     if (calculated) {
-      setSelection(prev => ({
-        ...prev,
-        totalPoints: calculated.totalPoints,
-        finalQualityLevelName: calculated.finalLevelName,
-        baseQualityLevelName: calculated.baseLevelName,
-      }));
+      setSelection(prev => {
+        // ✅ Evitar atualização desnecessária se os valores não mudaram
+        if (
+          prev.totalPoints === calculated.totalPoints &&
+          prev.finalQualityLevelName === calculated.finalLevelName &&
+          prev.baseQualityLevelName === calculated.baseLevelName
+        ) {
+          return prev;
+        }
+        
+        return {
+          ...prev,
+          totalPoints: calculated.totalPoints,
+          finalQualityLevelName: calculated.finalLevelName,
+          baseQualityLevelName: calculated.baseLevelName,
+        };
+      });
     }
-  }, [selection.fabricId, selection.finishingIds, selection.performanceIds, selection.constructionIds, selection.grammageWeight, calculateQualityPoints]);
+  }, [selection.fabricId, selection.finishingIds, selection.performanceIds, selection.constructionIds, selection.grammageWeight]);
 
   const validatePerformanceSelection = useCallback((selectedIds: string[]): { isValid: boolean; error?: string } => {
     const impermeavel = selectedIds.some(id => getQualityParameterById('performance', id)?.name === 'impermeavel');

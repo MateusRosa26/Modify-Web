@@ -138,6 +138,17 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
     setSubmitError(null);
 
     try {
+      // ✅ VALIDAÇÃO: Verificar se sellerId existe
+      if (!data.sellerId) {
+        console.error('❌ Erro: sellerId não encontrado nos dados do wizard');
+        console.error('📦 Dados completos:', data);
+        setSubmitError('Erro: Vendedor não identificado. Por favor, faça login novamente e tente criar o produto.');
+        setIsSubmitting(false);
+        return;
+      }
+      
+      console.log('✅ SellerId encontrado:', data.sellerId);
+
       // Validar imagens antes de criar produto (mínimo 3)
       if (!data.productImages || data.productImages.length < 3) {
         setSubmitError('É necessário pelo menos 3 imagens para criar o produto.');
@@ -226,7 +237,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         }
       }
       
-      const inventoryItems = data.stockEntries?.map(entry => {
+      const inventoryItemsRaw = data.stockEntries?.map(entry => {
         // Verificar se a cor é customizada ou padrão
         const colorInfo = colorsData?.availableColors?.find(c => c.id === entry.colorId);
         
@@ -253,6 +264,20 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
           isActive: true
         };
       }) || [];
+
+      // ✅ TAREFA 1.3: Filtrar duplicatas (sizeName + colorName)
+      const inventoryItems = inventoryItemsRaw.filter((item, index, self) => {
+        const key = `${item.sizeName?.trim().toLowerCase()}|${item.colorName?.trim().toLowerCase()}`;
+        return index === self.findIndex(i => 
+          `${i.sizeName?.trim().toLowerCase()}|${i.colorName?.trim().toLowerCase()}` === key
+        );
+      });
+
+      if (inventoryItems.length !== inventoryItemsRaw.length) {
+        console.warn(
+          `⚠️ PreviewStep - Duplicatas removidas: ${inventoryItemsRaw.length - inventoryItems.length} itens duplicados foram filtrados antes de salvar`
+        );
+      }
 
       // Mapear exclusividade
       const exclusivityData = data.exclusivityType ? {

@@ -53,6 +53,12 @@ export async function uploadProductImages(
 ): Promise<UploadedProductImage[]> {
   const uploadedImages: UploadedProductImage[] = [];
   
+  // Buscar user_id do seller_profile
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    throw new Error('Usuário não autenticado');
+  }
+  
   for (const image of images) {
     try {
       console.log(`📸 Fazendo upload da imagem: ${image.file.name}`);
@@ -65,7 +71,7 @@ export async function uploadProductImages(
       // 2. Gerar hashes de segurança
       const fileHash = await generateFileHash(image.file);
       const timestamp = Date.now();
-      const securityHash = await generateSecurityHash(sellerId, timestamp, fileHash);
+      const securityHash = await generateSecurityHash(user.id, timestamp, fileHash);
 
       // 3. Comprimir imagem
       const compressedImage = await compressImage(image.file, 'product_main' as ImageType);
@@ -76,7 +82,7 @@ export async function uploadProductImages(
       const thumbnails = await generateThumbnails(image.file, ['small', 'medium', 'micro']);
 
       // 5. Gerar nome e caminho do arquivo
-      const fileName = generateSecureFileName(sellerId, 'products', 'main', timestamp, fileHash);
+      const fileName = generateSecureFileName(user.id, 'products', 'main', timestamp, fileHash);
       const storagePath = `seller/${sellerId}/products/${productId}`;
       const fullPath = `${storagePath}/${fileName}`;
 
@@ -85,7 +91,7 @@ export async function uploadProductImages(
       
       // 7. Upload para Supabase Storage
       const { error: uploadError } = await supabase.storage
-        .from('images')
+        .from('product-images')
         .upload(fullPath, compressedFile, {
           cacheControl: '3600',
           upsert: false,
@@ -97,7 +103,7 @@ export async function uploadProductImages(
 
       // 8. Obter URL pública
       const { data: { publicUrl } } = supabase.storage
-        .from('images')
+        .from('product-images')
         .getPublicUrl(fullPath);
 
       // 9. Gerar URLs dos thumbnails
@@ -107,7 +113,7 @@ export async function uploadProductImages(
           const thumbPath = `${storagePath}/thumb_${size}_${fileName}`;
           const thumbFile = await fetch(thumbnail.uri).then(r => r.blob());
           const { error: thumbError } = await supabase.storage
-            .from('images')
+            .from('product-images')
             .upload(thumbPath, thumbFile, {
               cacheControl: '3600',
               upsert: false,
@@ -115,7 +121,7 @@ export async function uploadProductImages(
           
           if (!thumbError) {
             const { data: { publicUrl: thumbUrl } } = supabase.storage
-              .from('images')
+              .from('product-images')
               .getPublicUrl(thumbPath);
             thumbnailUrls[size] = thumbUrl;
           }
@@ -126,7 +132,7 @@ export async function uploadProductImages(
       const { data: imageData, error: dbError } = await supabase
         .from('image_uploads')
         .insert({
-          user_id: sellerId,
+          user_id: user.id, // ✅ Usar user.id do auth, não sellerId
           user_type: 'seller',
           area: 'products',
           entity_id: productId, // Agora com ID válido do produto

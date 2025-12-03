@@ -48,20 +48,39 @@ const TOTAL_STEPS = 12;
 export function useProductWizard() {
   // Buscar seller profile ID
   const { user } = useAuthSupabase();
-  const { data: sellerProfile } = useQuery({
+  const { data: sellerProfile, error: sellerProfileError } = useQuery({
     queryKey: ['seller-profile', user?.id],
     queryFn: async () => {
-      if (!user?.id) return null;
+      if (!user?.id) {
+        console.log('🔍 useProductWizard - Sem user.id, retornando null');
+        return null;
+      }
+      
+      console.log('🔍 useProductWizard - Buscando seller_profile para user:', user.id);
       const { data, error } = await supabase
         .from('seller_profiles')
         .select('id')
         .eq('user_id', user.id)
         .single();
-      if (error) throw error;
+      
+      if (error) {
+        console.error('❌ useProductWizard - Erro ao buscar seller_profile:', error);
+        throw error;
+      }
+      
+      console.log('✅ useProductWizard - Seller profile encontrado:', data);
       return data;
     },
-    enabled: !!user?.id
+    enabled: !!user?.id,
+    retry: 1
   });
+
+  // Log de erro se houver
+  React.useEffect(() => {
+    if (sellerProfileError) {
+      console.error('❌ useProductWizard - Erro na query de seller_profile:', sellerProfileError);
+    }
+  }, [sellerProfileError]);
 
   const [state, setState] = useState<WizardState>({
     currentStep: 1,
@@ -76,7 +95,14 @@ export function useProductWizard() {
 
   // Atualizar sellerId quando sellerProfile mudar
   React.useEffect(() => {
+    console.log('🔍 useProductWizard - Verificando sellerProfile:', {
+      userId: user?.id,
+      sellerProfileId: sellerProfile?.id,
+      currentSellerId: state.data.sellerId
+    });
+    
     if (sellerProfile?.id) {
+      console.log('✅ useProductWizard - Atualizando sellerId:', sellerProfile.id);
       setState(prev => ({
         ...prev,
         data: {
@@ -84,8 +110,10 @@ export function useProductWizard() {
           sellerId: sellerProfile.id
         }
       }));
+    } else if (user?.id && !sellerProfile) {
+      console.warn('⚠️ useProductWizard - Usuário logado mas seller_profile não encontrado');
     }
-  }, [sellerProfile?.id]);
+  }, [sellerProfile?.id, user?.id]);
 
   const updateData = useCallback((updates: Partial<WizardData>) => {
     setState(prev => ({

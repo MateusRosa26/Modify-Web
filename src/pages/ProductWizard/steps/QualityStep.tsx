@@ -34,21 +34,29 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
 
   const [localErrors, setLocalErrors] = useState<Record<string, string | null>>({});
 
-  useEffect(() => {
-    onUpdate({ qualitySelection: selection });
-  }, [selection, onUpdate]);
+  // ✅ CORREÇÃO: Usar useRef para evitar loop infinito com onUpdate
+  const onUpdateRef = React.useRef(onUpdate);
+  React.useEffect(() => {
+    onUpdateRef.current = onUpdate;
+  }, [onUpdate]);
 
   useEffect(() => {
-    const calculated = calculateQualityPoints();
-    if (calculated) {
-      setSelection(prev => ({
-        ...prev,
-        totalPoints: calculated.totalPoints,
-        finalQualityLevelName: calculated.finalLevelName,
-        baseQualityLevelName: calculated.baseLevelName,
-      }));
-    }
-  }, [selection.fabricId, selection.finishingIds, selection.performanceIds, selection.constructionIds, selection.grammageWeight, calculateQualityPoints, setSelection]);
+    onUpdateRef.current({ qualitySelection: selection });
+  }, [selection]);
+
+  // ✅ CORREÇÃO: Este useEffect é duplicado do hook useQualitySystem - remover para evitar conflito
+  // O cálculo já é feito dentro do hook useQualitySystem
+  // useEffect(() => {
+  //   const calculated = calculateQualityPoints();
+  //   if (calculated) {
+  //     setSelection(prev => ({
+  //       ...prev,
+  //       totalPoints: calculated.totalPoints,
+  //       finalQualityLevelName: calculated.finalLevelName,
+  //       baseQualityLevelName: calculated.baseLevelName,
+  //     }));
+  //   }
+  // }, [selection.fabricId, selection.finishingIds, selection.performanceIds, selection.constructionIds, selection.grammageWeight, calculateQualityPoints, setSelection]);
 
   const handleFabricSelect = (fabricId: string) => {
     const selectedFabric = getFabricById(fabricId);

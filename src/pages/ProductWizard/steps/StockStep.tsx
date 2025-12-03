@@ -96,8 +96,22 @@ export const StockStep: React.FC<StepProps> = ({
         });
       }
       
-      console.log('🔍 StockStep - Entradas criadas:', entries);
-      setStockEntries(entries);
+      // ✅ TAREFA 1.2: Filtrar duplicatas (sizeName + colorName)
+      const uniqueEntries = entries.filter((entry, index, self) => {
+        const key = `${entry.sizeName.trim().toLowerCase()}|${entry.colorName.trim().toLowerCase()}`;
+        return index === self.findIndex(e => 
+          `${e.sizeName.trim().toLowerCase()}|${e.colorName.trim().toLowerCase()}` === key
+        );
+      });
+
+      if (uniqueEntries.length !== entries.length) {
+        console.warn(
+          `⚠️ StockStep - Duplicatas removidas: ${entries.length - uniqueEntries.length} entradas duplicadas foram filtradas`
+        );
+      }
+      
+      console.log('🔍 StockStep - Entradas criadas (sem duplicatas):', uniqueEntries);
+      setStockEntries(uniqueEntries);
       
       // Se for "Peça Única", atualizar dados automaticamente
       if (data.exclusivityType === 'unique_piece') {

@@ -148,6 +148,13 @@ export function useProductCreation(): UseProductCreationReturn {
       errors.push('Vendedor é obrigatório');
     }
 
+    // ✅ TAREFA 2.2: Validar sizeTableId obrigatório (se houver tamanhos selecionados)
+    if (productData.selectedSizes && productData.selectedSizes.length > 0) {
+      if (!productData.sizeTableId && !productData.subcategorySizeTableId) {
+        errors.push('Tabela de tamanhos (sizeTableId ou subcategorySizeTableId) é obrigatória quando há tamanhos selecionados');
+      }
+    }
+
     // Não validar images aqui - imagens serão validadas no PreviewStep antes do upload
     // images não são mais salvas em products, mas em product_images separadamente
     // A validação de imagens deve ser feita no frontend antes de chamar createProductWithInventory
@@ -167,13 +174,56 @@ export function useProductCreation(): UseProductCreationReturn {
       return { isValid: false, errors };
     }
 
+    // ✅ TAREFA 1.1: Validar duplicatas (product_id + size_name + color_name)
+    const seen = new Map<string, number>();
+    
     inventoryItems.forEach((item, index) => {
+      // Validações básicas
       if (item.quantity < 0) {
         errors.push(`Item ${index + 1}: Quantidade não pode ser negativa`);
       }
 
       if (item.quantity === 0 && item.isActive) {
         errors.push(`Item ${index + 1}: Quantidade não pode ser 0 se estiver ativo`);
+      }
+
+      // ✅ Validar campos obrigatórios
+      if (!item.sizeName || item.sizeName.trim() === '') {
+        errors.push(`Item ${index + 1}: sizeName é obrigatório`);
+      }
+
+      if (!item.colorName || item.colorName.trim() === '') {
+        errors.push(`Item ${index + 1}: colorName é obrigatório`);
+      }
+
+      if (!item.colorId || item.colorId.trim() === '') {
+        errors.push(`Item ${index + 1}: colorId é obrigatório`);
+      }
+
+      // ✅ TAREFA 2.1: Validar formato de UUID para Foreign Keys
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      
+      if (item.colorId && !uuidRegex.test(item.colorId)) {
+        errors.push(`Item ${index + 1}: colorId deve ser um UUID válido`);
+      }
+
+      if (item.sizeTableId && !uuidRegex.test(item.sizeTableId)) {
+        errors.push(`Item ${index + 1}: sizeTableId deve ser um UUID válido`);
+      }
+
+      if (item.subcategorySizeTableId && !uuidRegex.test(item.subcategorySizeTableId)) {
+        errors.push(`Item ${index + 1}: subcategorySizeTableId deve ser um UUID válido`);
+      }
+
+      // ✅ Validar duplicatas (size_name + color_name)
+      const key = `${item.sizeName?.trim().toLowerCase()}|${item.colorName?.trim().toLowerCase()}`;
+      if (seen.has(key)) {
+        const firstIndex = seen.get(key)!;
+        errors.push(
+          `Item ${index + 1}: Duplicata detectada - combinação de tamanho "${item.sizeName}" e cor "${item.colorName}" já existe no item ${firstIndex + 1}`
+        );
+      } else {
+        seen.set(key, index);
       }
     });
 
@@ -427,6 +477,20 @@ export function useProductCreation(): UseProductCreationReturn {
 
       if (productError) throw productError;
 
+      // ✅ TAREFA 1.1: Filtrar duplicatas antes de inserir (segurança extra)
+      const uniqueInventoryItems = inventoryItems.filter((item, index, self) => {
+        const key = `${item.sizeName?.trim().toLowerCase()}|${item.colorName?.trim().toLowerCase()}`;
+        return index === self.findIndex(i => 
+          `${i.sizeName?.trim().toLowerCase()}|${i.colorName?.trim().toLowerCase()}` === key
+        );
+      });
+
+      if (uniqueInventoryItems.length !== inventoryItems.length) {
+        console.warn(
+          `⚠️ Duplicatas removidas: ${inventoryItems.length - uniqueInventoryItems.length} itens duplicados foram filtrados automaticamente`
+        );
+      }
+
       // Criar itens de estoque
       // IMPORTANTE: 
       // - sizeName é STRING (ex: "P", "M", "G") → vai em size_name
@@ -434,7 +498,7 @@ export function useProductCreation(): UseProductCreationReturn {
       // - colorId é UUID → diferenciar se é standard_colors ou seller_custom_colors usando isCustomColor
       // - colorName é STRING → vai em color_name (para display)
       
-      const inventoryData = inventoryItems.map(item => ({
+      const inventoryData = uniqueInventoryItems.map(item => ({
         product_id: product.id,
         size_table_id: item.sizeTableId || null,
         subcategory_size_table_id: item.subcategorySizeTableId || null,
@@ -454,7 +518,30 @@ export function useProductCreation(): UseProductCreationReturn {
         .from('product_inventory')
         .insert(inventoryData);
 
-      if (inventoryError) throw inventoryError;
+      // ✅ TAREFA 1.4: Tratamento de erros específico para UNIQUE constraint
+      if (inventoryError) {
+        console.error('❌ Erro ao inserir estoque:', inventoryError);
+        console.error('📦 Dados enviados:', JSON.stringify(inventoryData, null, 2));
+        
+        // Detectar erro de UNIQUE constraint
+        if (inventoryError.code === '23505' || inventoryError.message?.includes('duplicate key')) {
+          throw new Error(
+            'Erro: Combinação duplicada de tamanho e cor detectada. ' +
+            'Verifique se não há entradas repetidas no estoque. ' +
+            `Detalhes: ${inventoryError.message}`
+          );
+        }
+        
+        // Detectar erro de Foreign Key
+        if (inventoryError.code === '23503' || inventoryError.message?.includes('foreign key')) {
+          throw new Error(
+            'Erro: Referência inválida detectada (cor ou tamanho não existe). ' +
+            `Detalhes: ${inventoryError.message}`
+          );
+        }
+        
+        throw inventoryError;
+      }
 
       // Criar exclusividade se fornecida
       if (exclusivityData) {

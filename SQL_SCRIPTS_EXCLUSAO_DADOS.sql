@@ -613,3 +613,4 @@ DROP TABLE IF EXISTS user_deletion_requests;
 -- Para processar exclusões pendentes:
 -- SELECT * FROM process_pending_deletions();
 
+
