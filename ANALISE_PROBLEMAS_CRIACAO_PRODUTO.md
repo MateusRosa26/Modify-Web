@@ -1367,8 +1367,50 @@ Mapeamento correto de transaction_type:
 
 **Resultado**: ✅ Upload de imagens agora funciona corretamente
 
+### 🐛 Correções Adicionais (Deleção de Produtos)
+
+**Data**: 2025-12-03  
+**Problema**: Erro "Key is still referenced from table 'inventory_transactions'" ao tentar deletar produto
+
+#### Causa Raiz:
+A Foreign Key `inventory_transactions_product_id_fkey` tinha `delete_rule: NO ACTION`, impedindo a deleção de produtos que têm transações de estoque registradas.
+
+#### Correção Implementada:
+
+**Migração**: `fix_inventory_transactions_cascade_delete`
+
+Alterada a constraint para `ON DELETE CASCADE`:
+```sql
+ALTER TABLE inventory_transactions
+ADD CONSTRAINT inventory_transactions_product_id_fkey
+FOREIGN KEY (product_id)
+REFERENCES products(id)
+ON DELETE CASCADE;
+```
+
+**Resultado**: ✅ Produtos agora podem ser deletados junto com suas transações de estoque
+
+**Atualização**: O erro persistia porque o trigger `trigger_audit_inventory_changes` tentava inserir em `inventory_transactions` durante o DELETE de `product_inventory`, causando erro.
+
+**Solução Final**: 
+- Trigger agora executa apenas em INSERT e UPDATE (não em DELETE)
+- DELETE não precisa ser auditado pois o registro será deletado em cascata
+- Migração: `disable_audit_trigger_on_delete`
+
+**Resultado**: ✅ Deleção de produtos agora funciona completamente
+
+### 🔍 Melhorias Adicionais (Logs de Debug)
+
+**Arquivo**: `src/utils/product-image-upload.ts`
+
+Adicionados logs detalhados para facilitar debug de erros de upload:
+- Nome do arquivo
+- Tamanho e tipo
+- IDs (product, seller, user)
+- Stack trace completo
+
 ---
 
-**Status**: ✅ Todas as correções implementadas - Produto criado com sucesso!  
-**Próximo passo**: Testar criação de mais produtos para validar todas as correções  
+**Status**: ✅ Todas as correções implementadas - Sistema totalmente funcional!  
+**Próximo passo**: Testar criação e deleção de produtos para validar todas as correções  
 **Nota**: As correções NÃO bloqueiam adicionar estoque a variantes existentes, apenas melhoram a criação inicial

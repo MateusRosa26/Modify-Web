@@ -178,6 +178,16 @@ export async function uploadProductImages(
       
     } catch (error) {
       console.error(`❌ Erro ao processar imagem ${image.file.name}:`, error);
+      console.error('📋 Detalhes do erro:', {
+        fileName: image.file.name,
+        fileSize: image.file.size,
+        fileType: image.file.type,
+        productId,
+        sellerId,
+        userId: user?.id,
+        errorMessage: error instanceof Error ? error.message : String(error),
+        errorStack: error instanceof Error ? error.stack : undefined
+      });
       throw error;
     }
   }
