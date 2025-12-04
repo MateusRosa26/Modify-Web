@@ -138,7 +138,7 @@ const normalizeName = (name: string): string => {
 };
 
 // Função para mapear o nome da subcategoria para o ícone SVG correspondente
-const getSubcategoryIcon = (subcategoryName: string, categoryName?: string): string => {
+const getSubcategoryIcon = (subcategoryName: string): string => {
   // Normaliza o nome da subcategoria
   const normalizedSub = normalizeName(subcategoryName);
 
@@ -153,6 +153,7 @@ const getSubcategoryIcon = (subcategoryName: string, categoryName?: string): str
     
     // Bolsas e Acessórios
     'anel': AnelIcon,
+    'aneis': AnelIcon,
     'bijuteria': BijuteriaIcon,
     'bolsa': BolsaIcon,
     'bone': BoneIcon,
@@ -236,6 +237,9 @@ const getSubcategoryIcon = (subcategoryName: string, categoryName?: string): str
     
     // Praia
     'bikini conjunto': BikiniConjuntoIcon,
+    'bikini (conjunto)': BikiniConjuntoIcon,
+    'biquini': BikiniConjuntoIcon,
+    'biquini conjunto': BikiniConjuntoIcon,
     'bikini': BikiniIcon,
     'maio de praia': MaioDePraiaIcon,
     'saida de praia': SaidaDePraiaIcon,
@@ -258,7 +262,6 @@ const getSubcategoryIcon = (subcategoryName: string, categoryName?: string): str
     'bermuda jeans': BermudaJeansIcon,
     'jeans': BermudaJeansIcon,
     'bermuda moletom': BermudaMoletomIcon,
-    'moletom': BermudaMoletomIcon,
     'bermuda sarja': BermudaSarjaIcon,
     'sarja': BermudaSarjaIcon,
     'short de praia': ShortDePraiaIcon,
@@ -360,7 +363,7 @@ export const SubcategoryStep: React.FC<StepProps> = ({
 
       <div className="subcategory-options">
         {subcategories.map((subcategory) => {
-          const iconPath = getSubcategoryIcon(subcategory.name, data.categoryName);
+          const iconPath = getSubcategoryIcon(subcategory.name);
           return (
             <div 
               key={subcategory.id}
