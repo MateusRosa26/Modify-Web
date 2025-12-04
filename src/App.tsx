@@ -28,7 +28,7 @@ function App() {
             <Route path="/seller/signup" element={<SellerSignUp />} />
             <Route path="/seller/signup/callback" element={<MercadoPagoCallback />} />
             <Route path="/seller/verify-email" element={<VerifyEmail />} />
-            <Route path="/seller-dashboard" element={<SellerDashboard />} />
+            <Route path="/area-do-vendedor" element={<SellerDashboard />} />
             <Route path="/seller/orders" element={<OrdersManagement />} />
             <Route path="/seller/products" element={<MyProducts />} />
             <Route path="/seller/products/new" element={<ProductWizard />} />
