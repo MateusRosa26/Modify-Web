@@ -42,6 +42,12 @@ export function useSellerProducts(filters: ProductFilters = {}) {
   const queryClient = useQueryClient();
   const { user } = useAuthSupabase();
 
+  console.log('📦 useSellerProducts iniciado:', { 
+    hasUser: !!user, 
+    userId: user?.id,
+    filters 
+  });
+
   // Buscar produtos do vendedor
   const {
     data: products = [],
@@ -51,9 +57,12 @@ export function useSellerProducts(filters: ProductFilters = {}) {
   } = useQuery({
     queryKey: ['seller-products', user?.id, filters],
     queryFn: async (): Promise<SellerProduct[]> => {
+      console.log('📦 useSellerProducts queryFn executando...');
       if (!user) {
+        console.error('❌ useSellerProducts: Usuário não autenticado!');
         throw new Error('Usuário não autenticado');
       }
+      console.log('✅ useSellerProducts: Usuário autenticado:', user.id);
 
       // Buscar seller_profile para obter o ID correto
       const { data: sellerProfile, error: profileError } = await supabase
