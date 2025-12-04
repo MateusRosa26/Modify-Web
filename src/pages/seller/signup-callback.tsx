@@ -126,7 +126,7 @@ export default function SellerSignupCallback() {
 
               // Redirecionar para dashboard após 2 segundos
               setTimeout(() => {
-                navigate('/seller-dashboard');
+                navigate('/area-do-vendedor');
               }, 2000);
               return;
             } else {
@@ -211,7 +211,7 @@ export default function SellerSignupCallback() {
 
           // Redirecionar para dashboard após 2 segundos
           setTimeout(() => {
-            navigate('/seller-dashboard');
+            navigate('/area-do-vendedor');
           }, 2000);
         } else {
           // Sem parâmetros de sucesso ou erro - não deveria acontecer, mas tratar

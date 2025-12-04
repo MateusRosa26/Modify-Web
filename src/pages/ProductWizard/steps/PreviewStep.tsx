@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { WizardData } from '../../../types/wizard';
 import { useProductCreation } from '../../../hooks/product/product-creation';
 import { uploadProductImages } from '../../../utils/product-image-upload';
@@ -50,6 +51,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
   data, 
   onPrevious
 }) => {
+  const navigate = useNavigate();
   const { createProductWithInventory } = useProductCreation();
   const { colorsData } = useProductColors(data.sellerId || undefined);
   const { getFabricById } = useQualitySystem({
@@ -551,7 +553,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         
         // Redirecionar para dashboard
         setTimeout(() => {
-          window.location.href = '/seller-dashboard';
+          navigate('/area-do-vendedor');
         }, 2000);
       } else {
         setSubmitError(result.error || 'Erro ao salvar produto');

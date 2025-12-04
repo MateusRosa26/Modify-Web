@@ -72,8 +72,8 @@ export const LoginPage: React.FC = () => {
       }
 
       // Tudo OK, redirecionar para dashboard do vendedor
-      console.log('✅ Tudo OK, redirecionando para seller-dashboard...');
-      navigate('/seller-dashboard', { replace: true });
+      console.log('✅ Tudo OK, redirecionando para area-do-vendedor...');
+      navigate('/area-do-vendedor', { replace: true });
       return;
     }
 

@@ -85,7 +85,7 @@ export const TestAuth: React.FC = () => {
             <button 
               onClick={() => {
                 console.log("🔍 TestAuth: Botão dashboard clicado");
-                navigate('/seller-dashboard');
+                navigate('/area-do-vendedor');
               }}
               style={{ 
                 backgroundColor: '#e6a57e', 

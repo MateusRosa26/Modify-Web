@@ -740,7 +740,7 @@ export default function SellerSignUp() {
       // SEGURANÇA: Limpar dados antes de redirecionar
       clearAnyStoredData();
       setFormData(getInitialFormData());
-      setTimeout(() => navigate('/seller-dashboard'), 2000);
+      setTimeout(() => navigate('/area-do-vendedor'), 2000);
       return;
     }
     

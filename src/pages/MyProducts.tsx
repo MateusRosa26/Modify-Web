@@ -188,7 +188,7 @@ export const MyProducts: React.FC = () => {
               className="btn-secondary"
               onClick={() => {
                 console.log("🔍 MyProducts: Clicou em Dashboard");
-                navigate('/seller-dashboard');
+                navigate('/area-do-vendedor');
               }}
               style={{ padding: '0.75rem 1.5rem', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
             >

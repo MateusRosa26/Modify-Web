@@ -76,7 +76,7 @@ export const useAuthNavigation = () => {
 
       // Redirecionar baseado no tipo de usuário
       if (userProfile?.user_type === "SELLER") {
-        navigate("/seller-dashboard");
+        navigate("/area-do-vendedor");
       } else {
         navigate("/user");
       }
