@@ -15,7 +15,7 @@
 .wizard-progress {
   background: white;
   border-radius: 16px;
-  padding: 32px;
+  padding: 20px 32px;
   margin-bottom: 32px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
@@ -25,9 +25,18 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
+  position: relative;
 }
 
-.progress-header h2 {
+.progress-header-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+}
+
+.progress-header-center h2 {
   margin: 0;
   color: #2d3748;
   font-size: 24px;
@@ -38,6 +47,10 @@
   color: #718096;
   font-size: 14px;
   font-weight: 500;
+}
+
+.progress-header-spacer {
+  width: 120px; /* Mesma largura do botão para manter o centro */
 }
 
 .progress-bar {
@@ -143,6 +156,10 @@
   transform: scale(1.1);
 }
 
+.gender-option.selected .gender-icon img {
+  filter: brightness(0) invert(1);
+}
+
 .gender-icon {
   font-size: 48px;
   margin-bottom: 20px;
@@ -156,6 +173,12 @@
   border: 2px solid #dee2e6;
   transition: all 0.3s ease;
   font-weight: bold;
+}
+
+.gender-icon img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
 }
 
 .gender-info h4 {
@@ -257,11 +280,30 @@
   transition: all 0.3s ease;
 }
 
+.category-icon img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  display: block;
+  filter: brightness(0);
+}
+
+/* Ícone de Praia - um pouco maior para ficar proporcional */
+.category-icon img[alt*="Praia"],
+.category-icon img[alt*="praia"] {
+  width: 48px;
+  height: 48px;
+}
+
 .category-option.selected .category-icon {
   background: linear-gradient(135deg, #e6a57e 0%, #d4a574 100%);
   border-color: #d4a574;
   color: white;
   transform: scale(1.1);
+}
+
+.category-option.selected .category-icon img {
+  filter: brightness(0) invert(1);
 }
 
 .category-info h4 {
@@ -438,6 +480,11 @@
     width: 60px;
     height: 60px;
     font-size: 48px;
+  }
+  
+  .gender-icon img {
+    width: 36px;
+    height: 36px;
   }
   
   .wizard-navigation {
@@ -617,6 +664,11 @@
     height: 50px;
     font-size: 40px;
   }
+  
+  .gender-icon img {
+    width: 30px;
+    height: 30px;
+  }
 }
 
 /* =====================================================
@@ -666,6 +718,22 @@
   margin-right: 1rem;
   font-size: 1.5rem;
   flex-shrink: 0;
+}
+
+.subcategory-icon img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+  filter: brightness(0);
+}
+
+.subcategory-option.selected .subcategory-icon {
+  background: linear-gradient(135deg, #e6a57e 0%, #d4a574 100%);
+}
+
+.subcategory-option.selected .subcategory-icon img {
+  filter: brightness(0) invert(1);
 }
 
 .subcategory-info {

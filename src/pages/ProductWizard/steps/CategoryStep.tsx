@@ -5,6 +5,20 @@
 import React from 'react';
 import { useProductCategories } from '../../../hooks/product/use-product-categories';
 
+// Imports dos ícones de categorias
+import ModaPetIcon from '../../../assets/Icons/Categorias/moda pet.svg?url';
+import MacacoesIcon from '../../../assets/Icons/Categorias/Macacoes.svg?url';
+import CamisetasETopsIcon from '../../../assets/Icons/Categorias/Camisetas e Tops.svg?url';
+import BlusasECamisasIcon from '../../../assets/Icons/Categorias/Blusas e Camisas.svg?url';
+import CalcasIcon from '../../../assets/Icons/Categorias/Calcas.svg?url';
+import ShortsEBermudasIcon from '../../../assets/Icons/Categorias/Shorts e Bermudas.svg?url';
+import CasacosEJaquetasIcon from '../../../assets/Icons/Categorias/Casacos e Jaquetas.svg?url';
+import CalcadosIcon from '../../../assets/Icons/Categorias/Calcados.svg?url';
+import BolsasEAcessoriosIcon from '../../../assets/Icons/Categorias/Bolsas e Acessorios.svg?url';
+import IntimaEHomewearIcon from '../../../assets/Icons/Categorias/Intima e Homewear.svg?url';
+import PraiaIcon from '../../../assets/Icons/Categorias/Praia.svg?url';
+import InfantilIcon from '../../../assets/Icons/Categorias/infantil.svg?url';
+
 interface StepProps {
   data: any;
   onUpdate: (updates: any) => void;
@@ -13,6 +27,45 @@ interface StepProps {
   errors: any;
   isLoading?: boolean;
 }
+
+// Função para mapear o nome da categoria para o ícone SVG correspondente
+const getCategoryIcon = (categoryName: string): string => {
+  const iconMap: { [key: string]: string } = {
+    'Moda Pet': ModaPetIcon,
+    'Macacões': MacacoesIcon,
+    'Macacoes': MacacoesIcon,
+    'Camisetas e Tops': CamisetasETopsIcon,
+    'Blusas e Camisas': BlusasECamisasIcon,
+    'Calças': CalcasIcon,
+    'Calcas': CalcasIcon,
+    'Shorts e Bermudas': ShortsEBermudasIcon,
+    'Casacos e Jaquetas': CasacosEJaquetasIcon,
+    'Calçados': CalcadosIcon,
+    'Calcados': CalcadosIcon,
+    'Bolsas e Acessórios': BolsasEAcessoriosIcon,
+    'Bolsas e Acessorios': BolsasEAcessoriosIcon,
+    'Íntima e Homewear': IntimaEHomewearIcon,
+    'Intima e Homewear': IntimaEHomewearIcon,
+    'Praia': PraiaIcon,
+    'Infantil': InfantilIcon,
+  };
+
+  // Tenta encontrar o mapeamento exato
+  if (iconMap[categoryName]) {
+    return iconMap[categoryName];
+  }
+
+  // Tenta encontrar por correspondência parcial (case-insensitive)
+  const normalizedName = categoryName.trim();
+  for (const [key, value] of Object.entries(iconMap)) {
+    if (key.toLowerCase().trim() === normalizedName.toLowerCase()) {
+      return value;
+    }
+  }
+
+  // Fallback: retorna o primeiro ícone disponível ou um placeholder
+  return ModaPetIcon;
+};
 
 export const CategoryStep: React.FC<StepProps> = ({
   data,
@@ -69,20 +122,34 @@ export const CategoryStep: React.FC<StepProps> = ({
       </div>
 
       <div className="category-options">
-        {categories?.map((category) => (
-          <div 
-            key={category.id}
-            className={`category-option ${data.categoryId === category.id ? 'selected' : ''}`}
-            onClick={() => handleCategorySelect(category.id, category.name)}
-          >
-            <div className="category-icon">
-              <span>{category.icon || '📦'}</span>
+        {categories?.map((category) => {
+          const iconPath = getCategoryIcon(category.name);
+          return (
+            <div 
+              key={category.id}
+              className={`category-option ${data.categoryId === category.id ? 'selected' : ''}`}
+              onClick={() => handleCategorySelect(category.id, category.name)}
+            >
+              <div className="category-icon">
+                <img 
+                  src={iconPath} 
+                  alt={category.name}
+                  onError={(e) => {
+                    // Fallback caso o ícone não seja encontrado
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    const fallback = document.createElement('span');
+                    fallback.textContent = '📦';
+                    target.parentElement?.appendChild(fallback);
+                  }}
+                />
+              </div>
+              <div className="category-info">
+                <h4>{category.name}</h4>
+              </div>
             </div>
-            <div className="category-info">
-              <h4>{category.name}</h4>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Dica */}

@@ -3,6 +3,9 @@
 // =====================================================
 
 import React from 'react';
+import GeneroFemininoIcon from '../../../assets/Icons/Cadastro de Produto/Genero Feminino.svg?url';
+import GeneroMasculinoIcon from '../../../assets/Icons/Cadastro de Produto/Genero Masculino.svg?url';
+import GeneroUnisexIcon from '../../../assets/Icons/Cadastro de Produto/Genero Unisex.svg?url';
 
 interface StepProps {
   data: any;
@@ -39,7 +42,7 @@ export const GenderStep: React.FC<StepProps> = ({
           onClick={() => handleGenderSelect('FEMININO')}
         >
           <div className="gender-icon">
-            <span>♀</span>
+            <img src={GeneroFemininoIcon} alt="Gênero Feminino" />
           </div>
           <div className="gender-info">
             <h4>Feminino</h4>
@@ -53,7 +56,7 @@ export const GenderStep: React.FC<StepProps> = ({
           onClick={() => handleGenderSelect('MASCULINO')}
         >
           <div className="gender-icon">
-            <span>♂</span>
+            <img src={GeneroMasculinoIcon} alt="Gênero Masculino" />
           </div>
           <div className="gender-info">
             <h4>Masculino</h4>
@@ -67,7 +70,7 @@ export const GenderStep: React.FC<StepProps> = ({
           onClick={() => handleGenderSelect('UNISEX')}
         >
           <div className="gender-icon">
-            <span>⚥</span>
+            <img src={GeneroUnisexIcon} alt="Gênero Unisex" />
           </div>
           <div className="gender-info">
             <h4>Unisex</h4>

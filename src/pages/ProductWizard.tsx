@@ -48,13 +48,32 @@ export const ProductWizard: React.FC = () => {
     }
   };
 
+  const handleBackToSite = () => {
+    window.history.back();
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <div className="product-wizard">
         {/* Header com progresso */}
         <div className="wizard-progress">
           <div className="progress-header">
-            <h2>Cadastro de Produto</h2>
+            <button 
+              onClick={handleBackToSite}
+              style={{ 
+                padding: '10px 20px',
+                backgroundColor: '#e6a57e',
+                color: 'white',
+                border: 'none',
+                borderRadius: '5px',
+                cursor: 'pointer'
+              }}
+            >
+              ← Voltar ao Site
+            </button>
+            <div className="progress-header-center">
+              <h2>Cadastro de Produto</h2>
+            </div>
             <div className="progress-text">
               Passo {state.currentStep} de {state.totalSteps}
             </div>

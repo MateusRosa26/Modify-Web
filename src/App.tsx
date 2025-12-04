@@ -82,37 +82,34 @@ function AppContent() {
   if (currentPage) {
     return (
       <div className="app">
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <button 
-              onClick={() => setCurrentPage(null)}
-              style={{ 
-                position: 'fixed', 
-                top: '20px', 
-                left: '20px', 
-                zIndex: 1000,
-                padding: '10px 20px',
-                backgroundColor: '#e6a57e',
-                color: 'white',
-                border: 'none',
-                borderRadius: '5px',
-                cursor: 'pointer'
-              }}
-            >
-              ← Voltar ao Site
-            </button>
-            {currentPage === 'dashboard' && <SellerDashboard onNavigate={(page) => setCurrentPage(page)} />}
-            {currentPage === 'orders' && <OrdersManagement onNavigate={(page) => setCurrentPage(page)} />}
-            {currentPage === 'product-wizard' && <ProductWizard />}
-          </AuthProvider>
-        </QueryClientProvider>
+        {currentPage !== 'product-wizard' && (
+          <button 
+            onClick={() => setCurrentPage(null)}
+            style={{ 
+              position: 'fixed', 
+              top: '20px', 
+              left: '20px', 
+              zIndex: 1000,
+              padding: '10px 20px',
+              backgroundColor: '#e6a57e',
+              color: 'white',
+              border: 'none',
+              borderRadius: '5px',
+              cursor: 'pointer'
+            }}
+          >
+            ← Voltar ao Site
+          </button>
+        )}
+        {currentPage === 'dashboard' && <SellerDashboard onNavigate={(page) => setCurrentPage(page)} />}
+        {currentPage === 'orders' && <OrdersManagement onNavigate={(page) => setCurrentPage(page)} />}
+        {currentPage === 'product-wizard' && <ProductWizard />}
       </div>
     );
   }
 
   return (
     <div className="app">
-      <QueryClientProvider client={queryClient}>
       {/* Header */}
       <header className="header" role="banner">
         <div className="container">
@@ -820,7 +817,6 @@ function AppContent() {
           </div>
         </div>
       </footer>
-      </QueryClientProvider>
       </div>
   )
 }
