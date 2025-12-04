@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
+import { HashRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import './App.css'
 import { TestAuth } from './pages/TestAuth'
 import { SellerDashboard } from './pages/SellerDashboard'
@@ -87,7 +87,7 @@ function ProductWizardWrapper() {
 
 function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <Routes>
@@ -102,7 +102,7 @@ function App() {
           </Routes>
         </AuthProvider>
       </QueryClientProvider>
-    </BrowserRouter>
+    </HashRouter>
   )
 }
 
