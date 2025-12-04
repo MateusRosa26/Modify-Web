@@ -314,7 +314,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
               colorName: img.colorName,
             }));
             
-            // Upload para Storage + image_uploads
+            // Upload para Storage + salvar em product_images
+            // A função uploadProductImages já faz tudo: upload + salvar no banco
             const uploadedImages = await uploadProductImages(
               imageFiles,
               result.productId,
@@ -327,53 +328,6 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
             if (uploadedImages.length !== data.productImages.length) {
               console.warn(`⚠️ Aviso: ${data.productImages.length - uploadedImages.length} imagem(ns) não foram enviadas com sucesso`);
             }
-            
-            // Salvar cada imagem em product_images (apenas as que foram enviadas com sucesso)
-            for (const [index, uploaded] of uploadedImages.entries()) {
-              const originalImg = data.productImages[index];
-              
-              // Verificar se imageData existe (se não existir, não salvar)
-              if (!uploaded.imageData?.webpUrl) {
-                console.error(`❌ Imagem ${index} não tem URL válida, pulando salvamento em product_images`);
-                continue;
-              }
-              
-              // Buscar dados completos do image_uploads para pegar width, height, file_hash, security_hash
-              const { data: imageUploadData } = await supabase
-                .from('image_uploads')
-                .select('width, height, file_hash, security_hash')
-                .eq('id', uploaded.imageData.id)
-                .single();
-
-              const { error: imageError } = await supabase
-                .from('product_images')
-                .insert({
-                  product_id: result.productId,
-                  image: uploaded.imageData.webpUrl, // Sempre usar URL do Storage
-                  image_type: originalImg.isMain ? 'MAIN' : 'GALLERY',
-                  is_primary: originalImg.isMain,
-                  order: index,
-                  webp_url: uploaded.imageData.webpUrl,
-                  thumbnail_urls: uploaded.imageData.thumbnailUrls || {},
-                  compression_ratio: uploaded.imageData.compressionRatio || null,
-                  file_size: uploaded.imageData.compressedSize || null,
-                  // Campos adicionais disponíveis do image_uploads
-                  width: imageUploadData?.width || null,
-                  height: imageUploadData?.height || null,
-                  file_hash: imageUploadData?.file_hash || null,
-                  security_hash: imageUploadData?.security_hash || null,
-                  alt_text: originalImg.colorName ? `Imagem ${originalImg.colorName}` : null, // Usar nome da cor como alt_text se disponível
-                });
-              
-              if (imageError) {
-                console.error(`❌ Erro ao salvar imagem ${index} em product_images:`, imageError);
-              } else {
-                console.log(`✅ Imagem ${index} salva em product_images`);
-              }
-            }
-            
-            const savedCount = uploadedImages.filter(u => u.imageData?.webpUrl).length;
-            console.log(`✅ ${savedCount}/${data.productImages.length} imagens salvas em product_images`);
             
             console.log('✅ Todas as imagens processadas');
           } catch (imageError) {
