@@ -247,15 +247,57 @@ export function useSellerProducts(filters: ProductFilters = {}) {
     },
   });
 
-  // Deletar produto
+  // Deletar produto (e suas imagens do bucket)
   const deleteProduct = useMutation({
     mutationFn: async (productId: string) => {
+      console.log('🗑️ Iniciando deleção do produto:', productId);
+      
+      // 1. Buscar imagens do produto antes de deletar
+      const { data: images } = await supabase
+        .from('product_images')
+        .select('image')
+        .eq('product_id', productId);
+      
+      // 2. Deletar imagens do bucket Storage
+      if (images && images.length > 0) {
+        console.log(`🖼️ Deletando ${images.length} imagens do bucket...`);
+        
+        for (const img of images) {
+          if (img.image) {
+            try {
+              // Extrair path do Storage da URL
+              // URL: https://xxx.supabase.co/storage/v1/object/public/product-images/seller/.../file.jpg
+              // Path: seller/.../file.jpg
+              const url = img.image;
+              const bucketPath = url.split('/product-images/')[1];
+              
+              if (bucketPath) {
+                console.log('🗑️ Deletando do bucket:', bucketPath);
+                const { error: storageError } = await supabase.storage
+                  .from('product-images')
+                  .remove([bucketPath]);
+                
+                if (storageError) {
+                  console.warn('⚠️ Erro ao deletar imagem do bucket:', storageError);
+                  // Continuar mesmo se falhar - não bloquear a deleção do produto
+                }
+              }
+            } catch (err) {
+              console.warn('⚠️ Erro ao processar deleção de imagem:', err);
+            }
+          }
+        }
+      }
+      
+      // 3. Deletar o produto (cascade vai deletar referências no banco)
       const { error } = await supabase
         .from('products')
         .delete()
         .eq('id', productId);
 
       if (error) throw error;
+      
+      console.log('✅ Produto e imagens deletados com sucesso!');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['seller-products'] });

@@ -1,277 +1,121 @@
-// src/utils/product-image-upload.ts
-// Utilitário para upload de imagens de produto após criação
-
+// Upload de imagens de produto - SIMPLES e DIRETO
+// Sem compressão, sem thumbnails - apenas upload da imagem original
 import { supabase } from '../lib/supabase';
-import { 
-  compressImage, 
-  generateThumbnails, 
-  getFileSize,
-  generateFileHash,
-  generateSecurityHash,
-  validateImageFile,
-  type ImageType 
-} from './image-compression';
 
 export interface ProductImageFile {
-  id: string; // ID temporário local
-  file: File;
-  preview: string;
-  isMain: boolean;
-  colorId?: string;
-  colorName?: string;
-}
-
-export interface UploadedProductImage {
   id: string;
   file: File;
   preview: string;
   isMain: boolean;
   colorId?: string;
   colorName?: string;
-  // Dados do upload real
-  imageData?: {
-    id: string;
-    webpUrl: string;
-    thumbnailUrls: Record<string, string>;
-    compressedSize: number;
-    originalSize: number;
-    compressionRatio: number;
-  };
+}
+
+export interface UploadedProductImage extends ProductImageFile {
+  uploadedUrl?: string;
 }
 
 /**
- * Faz upload das imagens de produto para o Supabase
- * @param images Array de imagens preparadas localmente
- * @param productId ID do produto criado
- * @param sellerId ID do vendedor
- * @returns Array de imagens com dados de upload
+ * Upload DIRETO - sem compressão, sem thumbnails
+ * Apenas sobe a imagem original para o Supabase Storage
  */
 export async function uploadProductImages(
   images: ProductImageFile[],
   productId: string,
   sellerId: string
 ): Promise<UploadedProductImage[]> {
+  console.log('🚀 Iniciando upload de imagens...');
+  
   const uploadedImages: UploadedProductImage[] = [];
   
-  // Buscar user_id do seller_profile
+  // Buscar usuário autenticado
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
     throw new Error('Usuário não autenticado');
   }
-  
-  for (const image of images) {
+
+  for (let i = 0; i < images.length; i++) {
+    const image = images[i];
+    
     try {
-      console.log(`📸 Fazendo upload da imagem: ${image.file.name}`);
+      console.log(`📤 Upload ${i + 1}/${images.length}: ${image.file.name}`);
       
-      // 1. Validar arquivo
-      if (!validateImageFile(image.file)) {
-        throw new Error('Tipo de arquivo não suportado');
-      }
-
-      // 2. Gerar hashes de segurança
-      const fileHash = await generateFileHash(image.file);
+      // 1. Gerar nome único
       const timestamp = Date.now();
-      const securityHash = await generateSecurityHash(user.id, timestamp, fileHash);
-
-      // 3. Comprimir imagem
-      console.log('🗜️ Comprimindo imagem...', {
-        name: image.file.name,
-        size: image.file.size,
-        type: image.file.type
-      });
+      const randomStr = Math.random().toString(36).substring(7);
+      const ext = image.file.name.split('.').pop() || 'jpg';
+      const fileName = `${timestamp}_${randomStr}.${ext}`;
       
-      let compressedImage;
-      try {
-        compressedImage = await compressImage(image.file, 'product_main' as ImageType);
-        console.log('✅ Imagem comprimida:', {
-          originalSize: image.file.size,
-          compressedSize: compressedImage.size,
-          format: compressedImage.format,
-          uri: compressedImage.uri
-        });
-      } catch (compressionError) {
-        console.error('❌ Erro na compressão:', compressionError);
-        throw new Error(`Falha ao comprimir imagem ${image.file.name}: ${compressionError instanceof Error ? compressionError.message : String(compressionError)}`);
-      }
+      // 2. Caminho no storage
+      const storagePath = `seller/${sellerId}/products/${productId}/${fileName}`;
       
-      const originalSize = getFileSize(image.file);
-      const compressedSize = compressedImage.size;
-
-      // 4. Gerar thumbnails
-      console.log('🖼️ Gerando thumbnails...');
-      let thumbnails;
-      try {
-        thumbnails = await generateThumbnails(image.file, ['small', 'medium', 'micro']);
-        console.log('✅ Thumbnails gerados:', Object.keys(thumbnails));
-      } catch (thumbError) {
-        console.error('❌ Erro ao gerar thumbnails:', thumbError);
-        throw new Error(`Falha ao gerar thumbnails: ${thumbError instanceof Error ? thumbError.message : String(thumbError)}`);
-      }
-
-      // 5. Gerar nome e caminho do arquivo
-      const fileName = generateSecureFileName(user.id, 'products', 'main', timestamp, fileHash);
-      const storagePath = `seller/${sellerId}/products/${productId}`;
-      const fullPath = `${storagePath}/${fileName}`;
+      console.log('📁 Caminho:', storagePath);
       
-      console.log('📝 Caminho do arquivo:', {
-        fileName,
-        fullPath,
-        pathLength: fullPath.length
-      });
-
-      // 6. Converter URL de blob para Blob
-      console.log('🔄 Convertendo blob...', { uri: compressedImage.uri });
-      let compressedFile;
-      try {
-        const response = await fetch(compressedImage.uri);
-        if (!response.ok) {
-          throw new Error(`Fetch failed: ${response.status} ${response.statusText}`);
-        }
-        compressedFile = await response.blob();
-        console.log('✅ Blob convertido:', {
-          size: compressedFile.size,
-          type: compressedFile.type
-        });
-      } catch (fetchError) {
-        console.error('❌ Erro ao converter blob:', fetchError);
-        throw new Error(`Falha ao converter blob: ${fetchError instanceof Error ? fetchError.message : String(fetchError)}`);
-      }
-      
-      // 7. Upload para Supabase Storage
-      const { error: uploadError } = await supabase.storage
+      // 3. Upload DIRETO para o Storage (imagem original)
+      const { data: uploadData, error: uploadError } = await supabase.storage
         .from('product-images')
-        .upload(fullPath, compressedFile, {
+        .upload(storagePath, image.file, {
           cacheControl: '3600',
           upsert: false,
         });
 
       if (uploadError) {
+        console.error('❌ Erro no upload:', uploadError);
         throw new Error(`Erro no upload: ${uploadError.message}`);
       }
 
-      // 8. Obter URL pública
+      console.log('✅ Upload OK:', uploadData.path);
+
+      // 4. Obter URL pública
       const { data: { publicUrl } } = supabase.storage
         .from('product-images')
-        .getPublicUrl(fullPath);
+        .getPublicUrl(storagePath);
 
-      // 9. Gerar URLs dos thumbnails
-      const thumbnailUrls: Record<string, string> = {};
-      for (const [size, thumbnail] of Object.entries(thumbnails)) {
-        if (thumbnail) {
-          const thumbPath = `${storagePath}/thumb_${size}_${fileName}`;
-          const thumbFile = await fetch(thumbnail.uri).then(r => r.blob());
-          const { error: thumbError } = await supabase.storage
-            .from('product-images')
-            .upload(thumbPath, thumbFile, {
-              cacheControl: '3600',
-              upsert: false,
-            });
-          
-          if (!thumbError) {
-            const { data: { publicUrl: thumbUrl } } = supabase.storage
-              .from('product-images')
-              .getPublicUrl(thumbPath);
-            thumbnailUrls[size] = thumbUrl;
-          }
-        }
-      }
+      console.log('🔗 URL pública:', publicUrl);
 
-      // 10. Salvar no banco de dados
-      console.log('💾 Salvando no banco de dados...', {
-        user_id: user.id,
-        seller_id: sellerId,
-        product_id: productId,
-        image_type: 'main'
-      });
-
-      // Garantir que todos os valores numéricos sejam números, não strings
-      const compressionRatio = parseFloat((compressedSize / originalSize).toFixed(2));
-      
-      const insertData = {
-        user_id: user.id,
-        seller_id: sellerId,
-        user_type: 'seller',
-        area: 'products',
-        entity_id: productId,
-        image_type: 'main',
-        original_url: publicUrl,
-        webp_url: publicUrl,
-        thumbnail_urls: thumbnailUrls,
-        file_hash: fileHash,
-        security_hash: securityHash,
-        original_size: parseInt(String(originalSize), 10),
-        compressed_size: parseInt(String(compressedSize), 10),
-        compression_ratio: compressionRatio,
-        processing_time_ms: parseInt(String(compressedImage.processingTime), 10),
-        width: parseInt(String(compressedImage.width), 10),
-        height: parseInt(String(compressedImage.height), 10),
-        format: String(compressedImage.format),
-        quality: parseInt(String(compressedImage.quality), 10),
-        is_public: true,
-        is_active: true,
-        display_order: uploadedImages.length,
-      };
-
-      console.log('📝 Dados a serem inseridos:', insertData);
-
-      const { data: imageData, error: dbError } = await supabase
-        .from('image_uploads')
-        .insert(insertData)
-        .select()
-        .single();
+      // 5. Salvar referência no banco
+      const { error: dbError } = await supabase
+        .from('product_images')
+        .insert({
+          product_id: productId,
+          image: publicUrl,
+          image_type: image.isMain ? 'MAIN' : 'SECONDARY',
+          is_primary: image.isMain,
+          order: i,
+        });
 
       if (dbError) {
-        console.error('❌ Erro ao salvar no banco:', {
-          message: dbError.message,
-          code: dbError.code,
-          details: dbError.details,
-          hint: dbError.hint,
-          insertData
-        });
-        throw new Error(`Erro ao salvar no banco: ${dbError.message} (code: ${dbError.code})`);
+        console.error('❌ Erro ao salvar no banco:', dbError);
+        // Continuar mesmo se falhar o banco - a imagem já está no storage
+      } else {
+        console.log('✅ Salvo no banco!');
       }
 
-      const uploadedImage: UploadedProductImage = {
+      uploadedImages.push({
         ...image,
-        imageData: {
-          id: imageData.id,
-          webpUrl: imageData.webp_url,
-          thumbnailUrls: imageData.thumbnail_urls,
-          compressedSize: imageData.compressed_size,
-          originalSize: imageData.original_size,
-          compressionRatio: imageData.compression_ratio,
-        }
-      };
-      
-      uploadedImages.push(uploadedImage);
-      console.log(`✅ Imagem ${image.file.name} enviada com sucesso`);
+        uploadedUrl: publicUrl
+      });
+
+      console.log(`✅ Imagem ${i + 1} concluída!`);
       
     } catch (error) {
-      console.error(`❌ Erro ao processar imagem ${image.file.name}:`, error);
+      console.error(`❌ Erro na imagem ${image.file.name}:`, error);
       throw error;
     }
   }
 
+  console.log(`🎉 Upload completo! ${uploadedImages.length} imagens enviadas`);
   return uploadedImages;
 }
 
-// Função auxiliar para gerar nome seguro do arquivo
-function generateSecureFileName(
-  userId: string, 
-  area: string, 
-  imageType: string, 
-  timestamp: number, 
-  fileHash: string
-): string {
-  return `${userId}_${area}_${imageType}_${timestamp}_${fileHash}.webp`;
-}
-
 /**
- * Limpa URLs de objeto das imagens locais
- * @param images Array de imagens locais
+ * Limpar URLs de blob criadas localmente
  */
 export function cleanupLocalImages(images: ProductImageFile[]): void {
   images.forEach(image => {
-    URL.revokeObjectURL(image.preview);
+    if (image.preview && image.preview.startsWith('blob:')) {
+      URL.revokeObjectURL(image.preview);
+    }
   });
 }
+
