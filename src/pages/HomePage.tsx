@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { TestAuth } from './TestAuth';
 import bannerImage from '../assets/Loja de Roupas HD - MODIFY.png';
-import clothingInMovementImage from '../assets/Clothing in movement 2.png';
 
 export const HomePage = () => {
-  const navigate = useNavigate();
   const [showLogin, setShowLogin] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
