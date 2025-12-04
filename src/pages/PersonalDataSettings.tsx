@@ -1,0 +1,495 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSellerPersonalData } from '../hooks/use-seller-personal-data';
+import './PersonalDataSettings.css';
+
+export const PersonalDataSettings: React.FC = () => {
+  const navigate = useNavigate();
+  const { 
+    personalData, 
+    isLoading, 
+    updatePersonalDataAsync, 
+    isUpdating,
+    changePasswordAsync,
+    isChangingPassword,
+    refetch
+  } = useSellerPersonalData();
+
+  // Estados para dados pessoais
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [instagram, setInstagram] = useState('');
+  const [phone, setPhone] = useState('');
+
+  // Estados para endereço
+  const [cep, setCep] = useState('');
+  const [street, setStreet] = useState('');
+  const [number, setNumber] = useState('');
+  const [complement, setComplement] = useState('');
+  const [neighborhood, setNeighborhood] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+
+  // Estados para senha
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    new: false,
+    confirm: false,
+  });
+
+  // Estados de mensagens
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Carregar dados quando disponíveis
+  useEffect(() => {
+    if (personalData) {
+      console.log('📋 Carregando dados pessoais:', personalData);
+      
+      setFirstName(personalData.first_name || '');
+      setLastName(personalData.last_name || '');
+      setInstagram(personalData.instagram_handle || '');
+      setPhone(personalData.phone || '');
+
+      // Carregar endereço
+      if (personalData.address) {
+        setCep(personalData.address.postal_code || '');
+        setStreet(personalData.address.street_address || '');
+        setComplement(personalData.address.address_line_2 || '');
+        setCity(personalData.address.city || '');
+        setState(personalData.address.state || '');
+      } else if (personalData.cep) {
+        setCep(personalData.cep);
+      }
+    }
+  }, [personalData]);
+
+  // Forçar refetch ao montar
+  useEffect(() => {
+    refetch();
+  }, []);
+
+  // Formatar CEP
+  const formatCEP = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 5) return numbers;
+    return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
+  };
+
+  const handleCEPChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatCEP(e.target.value);
+    setCep(formatted);
+  };
+
+  // Formatar telefone
+  const formatPhone = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 10) {
+      return numbers.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+    }
+    return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatPhone(e.target.value);
+    setPhone(formatted);
+  };
+
+  // Buscar endereço por CEP (opcional - pode integrar com API de CEP)
+  const handleCEPBlur = async () => {
+    if (cep.replace(/\D/g, '').length === 8) {
+      // Aqui você pode integrar com uma API de CEP como ViaCEP
+      // Por enquanto, apenas valida o formato
+    }
+  };
+
+  // Salvar dados pessoais
+  const handleSavePersonalData = async () => {
+    try {
+      setMessage(null);
+
+      // Validações
+      if (!firstName.trim()) {
+        setMessage({ type: 'error', text: 'O nome é obrigatório' });
+        return;
+      }
+
+      if (!phone.trim()) {
+        setMessage({ type: 'error', text: 'O telefone é obrigatório' });
+        return;
+      }
+
+      // Preparar dados de endereço
+      // Se tiver número, incluir na rua; se não, usar apenas a rua
+      let streetAddress = street.trim();
+      if (number.trim()) {
+        streetAddress = `${street.trim()}, ${number.trim()}`;
+      }
+
+      await updatePersonalDataAsync({
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
+        phone: phone.replace(/\D/g, ''),
+        instagram_handle: instagram.trim() || undefined,
+        cep: cep.replace(/\D/g, '') || undefined,
+        street_address: streetAddress || undefined,
+        address_line_2: complement.trim() || undefined,
+        city: city.trim() || undefined,
+        state: state.trim().toUpperCase() || undefined,
+        postal_code: cep.replace(/\D/g, '') || undefined,
+      });
+
+      setMessage({ type: 'success', text: 'Dados pessoais salvos com sucesso!' });
+      setTimeout(() => {
+        refetch();
+        setMessage(null);
+      }, 2000);
+    } catch (error: any) {
+      console.error('Erro ao salvar dados pessoais:', error);
+      setMessage({ type: 'error', text: error.message || 'Erro ao salvar dados pessoais' });
+    }
+  };
+
+  // Alterar senha
+  const handleChangePassword = async () => {
+    try {
+      setMessage(null);
+
+      // Validações
+      if (!currentPassword) {
+        setMessage({ type: 'error', text: 'A senha atual é obrigatória' });
+        return;
+      }
+
+      if (!newPassword || newPassword.length < 6) {
+        setMessage({ type: 'error', text: 'A nova senha deve ter no mínimo 6 caracteres' });
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        setMessage({ type: 'error', text: 'As senhas não coincidem' });
+        return;
+      }
+
+      await changePasswordAsync({
+        currentPassword,
+        newPassword,
+        confirmPassword,
+      });
+
+      setMessage({ type: 'success', text: 'Senha alterada com sucesso!' });
+      
+      // Limpar campos
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      
+      setTimeout(() => {
+        setMessage(null);
+      }, 2000);
+    } catch (error: any) {
+      console.error('Erro ao alterar senha:', error);
+      setMessage({ type: 'error', text: error.message || 'Erro ao alterar senha' });
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="personal-data-loading">
+        <div className="loading-spinner"></div>
+        <p>Carregando dados pessoais...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="personal-data-settings">
+      <div className="personal-data-container">
+        {/* Header */}
+        <div className="personal-data-header">
+          <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <h1>Dados Pessoais</h1>
+        </div>
+
+        {/* Mensagem de feedback */}
+        {message && (
+          <div className={`message ${message.type}`}>
+            {message.text}
+          </div>
+        )}
+
+        {/* Conteúdo Principal */}
+        <div className="personal-data-content">
+          {/* Seção: Dados Pessoais */}
+          <section className="personal-info-section">
+            <h2>Informações Pessoais</h2>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="firstName">
+                  Nome <span className="required">*</span>
+                </label>
+                <input
+                  id="firstName"
+                  type="text"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  placeholder="Digite seu nome"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="lastName">Sobrenome</label>
+                <input
+                  id="lastName"
+                  type="text"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  placeholder="Digite seu sobrenome"
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="instagram">Instagram</label>
+                <div className="input-with-prefix">
+                  <span className="prefix">@</span>
+                  <input
+                    id="instagram"
+                    type="text"
+                    value={instagram}
+                    onChange={(e) => setInstagram(e.target.value.replace('@', ''))}
+                    placeholder="seuinstagram"
+                  />
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="phone">
+                  Telefone <span className="required">*</span>
+                </label>
+                <input
+                  id="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={handlePhoneChange}
+                  placeholder="(00) 00000-0000"
+                />
+              </div>
+            </div>
+
+            <div className="section-actions">
+              <button
+                className="save-button"
+                onClick={handleSavePersonalData}
+                disabled={isUpdating}
+              >
+                {isUpdating ? 'Salvando...' : 'Salvar Dados Pessoais'}
+              </button>
+            </div>
+          </section>
+
+          {/* Seção: Endereço */}
+          <section className="address-section">
+            <h2>Endereço</h2>
+
+            <div className="form-group">
+              <label htmlFor="cep">
+                CEP <span className="required">*</span>
+              </label>
+              <input
+                id="cep"
+                type="text"
+                value={cep}
+                onChange={handleCEPChange}
+                onBlur={handleCEPBlur}
+                placeholder="00000-000"
+                maxLength={9}
+              />
+            </div>
+
+            <div className="form-row">
+              <div className="form-group flex-2">
+                <label htmlFor="street">
+                  Rua <span className="required">*</span>
+                </label>
+                <input
+                  id="street"
+                  type="text"
+                  value={street}
+                  onChange={(e) => setStreet(e.target.value)}
+                  placeholder="Nome da rua"
+                />
+              </div>
+
+              <div className="form-group flex-1">
+                <label htmlFor="number">
+                  Número <span className="required">*</span>
+                </label>
+                <input
+                  id="number"
+                  type="text"
+                  value={number}
+                  onChange={(e) => setNumber(e.target.value)}
+                  placeholder="Número"
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="complement">Complemento</label>
+              <input
+                id="complement"
+                type="text"
+                value={complement}
+                onChange={(e) => setComplement(e.target.value)}
+                placeholder="Apartamento, bloco, etc."
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="neighborhood">
+                Bairro <span className="required">*</span>
+              </label>
+              <input
+                id="neighborhood"
+                type="text"
+                value={neighborhood}
+                onChange={(e) => setNeighborhood(e.target.value)}
+                placeholder="Nome do bairro"
+              />
+            </div>
+
+            <div className="form-row">
+              <div className="form-group flex-2">
+                <label htmlFor="city">
+                  Cidade <span className="required">*</span>
+                </label>
+                <input
+                  id="city"
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Cidade"
+                />
+              </div>
+
+              <div className="form-group flex-1">
+                <label htmlFor="state">
+                  UF <span className="required">*</span>
+                </label>
+                <input
+                  id="state"
+                  type="text"
+                  value={state}
+                  onChange={(e) => setState(e.target.value.toUpperCase())}
+                  placeholder="UF"
+                  maxLength={2}
+                />
+              </div>
+            </div>
+
+            <div className="section-actions">
+              <button
+                className="save-button"
+                onClick={handleSavePersonalData}
+                disabled={isUpdating}
+              >
+                {isUpdating ? 'Salvando...' : 'Salvar Endereço'}
+              </button>
+            </div>
+          </section>
+
+          {/* Seção: Segurança da Conta */}
+          <section className="security-section">
+            <h2>Segurança da Conta</h2>
+
+            <div className="form-group">
+              <label htmlFor="currentPassword">
+                Senha Atual <span className="required">*</span>
+              </label>
+              <div className="password-input-wrapper">
+                <input
+                  id="currentPassword"
+                  type={showPasswords.current ? 'text' : 'password'}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Digite sua senha atual"
+                />
+                <button
+                  type="button"
+                  className="toggle-password"
+                  onClick={() => setShowPasswords(prev => ({ ...prev, current: !prev.current }))}
+                >
+                  {showPasswords.current ? '👁️' : '👁️‍🗨️'}
+                </button>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="newPassword">
+                Nova Senha <span className="required">*</span>
+              </label>
+              <div className="password-input-wrapper">
+                <input
+                  id="newPassword"
+                  type={showPasswords.new ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Digite sua nova senha"
+                />
+                <button
+                  type="button"
+                  className="toggle-password"
+                  onClick={() => setShowPasswords(prev => ({ ...prev, new: !prev.new }))}
+                >
+                  {showPasswords.new ? '👁️' : '👁️‍🗨️'}
+                </button>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="confirmPassword">
+                Confirmar Nova Senha <span className="required">*</span>
+              </label>
+              <div className="password-input-wrapper">
+                <input
+                  id="confirmPassword"
+                  type={showPasswords.confirm ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Confirme sua nova senha"
+                />
+                <button
+                  type="button"
+                  className="toggle-password"
+                  onClick={() => setShowPasswords(prev => ({ ...prev, confirm: !prev.confirm }))}
+                >
+                  {showPasswords.confirm ? '👁️' : '👁️‍🗨️'}
+                </button>
+              </div>
+            </div>
+
+            <div className="section-actions">
+              <button
+                className="save-button"
+                onClick={handleChangePassword}
+                disabled={isChangingPassword}
+              >
+                {isChangingPassword ? 'Alterando...' : 'Alterar Senha'}
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+};
+

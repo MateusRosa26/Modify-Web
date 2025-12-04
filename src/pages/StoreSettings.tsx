@@ -8,7 +8,7 @@ import './StoreSettings.css';
 export const StoreSettings: React.FC = () => {
   const navigate = useNavigate();
   const { sellerProfile, isLoading: isLoadingProfile, refetch: refetchProfile, updateSellerProfileAsync, isUpdating, uploadImageAsync, isUploading, updateImageAsync } = useSellerProfile();
-  const { tags, sellerTags, isLoading: isLoadingTags, addTag, removeTag } = useSellerTags();
+  const { tags, sellerTags, isLoading: isLoadingTags, addTag, removeTag, refetchSellerTags } = useSellerTags();
 
   const [brandName, setBrandName] = useState('');
   const [bio, setBio] = useState('');
@@ -69,8 +69,9 @@ export const StoreSettings: React.FC = () => {
     }
   }, [sellerProfile, avatarFile, coverFile]);
 
-  // Carregar tags selecionadas
+  // Carregar tags selecionadas quando mudarem
   useEffect(() => {
+    console.log('📋 StoreSettings: Carregando tags selecionadas:', sellerTags);
     setSelectedTags(sellerTags);
   }, [sellerTags]);
 
@@ -85,30 +86,82 @@ export const StoreSettings: React.FC = () => {
 
   // Selecionar/deselecionar tag
   const toggleTag = async (tagValue: string) => {
-    if (isTagSelected(tagValue)) {
-      // Remover tag
-      await removeTag(tagValue, {
-        onSuccess: () => {
-          setSelectedTags(prev => prev.filter(t => t !== tagValue));
-        },
-        onError: (error) => {
-          setMessage({ type: 'error', text: 'Erro ao remover tag' });
+    try {
+      setMessage(null);
+      
+      if (isTagSelected(tagValue)) {
+        // Remover tag
+        console.log('🔄 Removendo tag:', tagValue);
+        
+        // Atualizar estado otimisticamente
+        const previousTags = [...selectedTags];
+        setSelectedTags(prev => prev.filter(t => t !== tagValue));
+        
+        try {
+          await removeTag(tagValue, {
+            onSuccess: () => {
+              console.log('✅ Tag removida com sucesso');
+              // Forçar atualização do estado após refetch
+              setTimeout(() => {
+                refetchSellerTags();
+              }, 100);
+            },
+            onError: (error: any) => {
+              console.error('❌ Erro ao remover tag:', error);
+              // Reverter estado em caso de erro
+              setSelectedTags(previousTags);
+              setMessage({ type: 'error', text: error.message || 'Erro ao remover tag' });
+            }
+          });
+          
+          setMessage({ type: 'success', text: 'Tag removida com sucesso' });
+          setTimeout(() => setMessage(null), 2000);
+        } catch (error: any) {
+          console.error('❌ Erro ao remover tag:', error);
+          setSelectedTags(previousTags);
+          setMessage({ type: 'error', text: error.message || 'Erro ao remover tag' });
         }
-      });
-    } else {
-      // Adicionar tag (verificar limite)
-      if (selectedTags.length >= 3) {
-        setMessage({ type: 'error', text: 'Máximo de 3 tags permitidas' });
-        return;
+      } else {
+        // Adicionar tag (verificar limite)
+        if (selectedTags.length >= 3) {
+          setMessage({ type: 'error', text: 'Máximo de 3 tags permitidas' });
+          return;
+        }
+        
+        console.log('🔄 Adicionando tag:', tagValue);
+        
+        // Atualizar estado otimisticamente
+        const previousTags = [...selectedTags];
+        setSelectedTags(prev => [...prev, tagValue]);
+        
+        try {
+          await addTag(tagValue, {
+            onSuccess: () => {
+              console.log('✅ Tag adicionada com sucesso');
+              // Forçar atualização do estado após refetch
+              setTimeout(() => {
+                refetchSellerTags();
+              }, 100);
+            },
+            onError: (error: any) => {
+              console.error('❌ Erro ao adicionar tag:', error);
+              // Reverter estado em caso de erro
+              setSelectedTags(previousTags);
+              setMessage({ type: 'error', text: error.message || 'Erro ao adicionar tag' });
+            }
+          });
+          
+          setMessage({ type: 'success', text: 'Tag adicionada com sucesso' });
+          setTimeout(() => setMessage(null), 2000);
+        } catch (error: any) {
+          console.error('❌ Erro ao adicionar tag:', error);
+          setSelectedTags(previousTags);
+          setMessage({ type: 'error', text: error.message || 'Erro ao adicionar tag' });
+        }
       }
-      await addTag(tagValue, {
-        onSuccess: () => {
-          setSelectedTags(prev => [...prev, tagValue]);
-        },
-        onError: (error) => {
-          setMessage({ type: 'error', text: 'Erro ao adicionar tag' });
-        }
-      });
+    } catch (error: any) {
+      console.error('❌ Erro no toggleTag:', error);
+      setMessage({ type: 'error', text: error.message || 'Erro ao gerenciar tag' });
     }
   };
 
@@ -426,8 +479,11 @@ export const StoreSettings: React.FC = () => {
           {/* Botão Gerenciar Tags */}
           <button
             className="manage-tags-btn"
-            onClick={() => setShowTagSelector(true)}
-            disabled={selectedTags.length >= 3 && !showTagSelector}
+            onClick={() => {
+              console.log('🖱️ Clicou em Gerenciar tags');
+              setShowTagSelector(true);
+            }}
+            disabled={isLoadingTags || !sellerProfile}
           >
             + Gerenciar tags
           </button>
@@ -469,26 +525,39 @@ export const StoreSettings: React.FC = () => {
             <div className="tag-list">
               {isLoadingTags ? (
                 <p>Carregando tags...</p>
+              ) : filteredTags.length === 0 ? (
+                <p className="no-tags-found">Nenhuma tag encontrada</p>
               ) : (
-                filteredTags.map(tag => (
-                  <div
-                    key={tag.id}
-                    className={`tag-item-selectable ${isTagSelected(tag.value) ? 'selected' : ''}`}
-                    onClick={() => toggleTag(tag.value)}
-                  >
-                    <span>{tag.label}</span>
-                    {isTagSelected(tag.value) && (
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M20 6L9 17l-5-5" />
-                      </svg>
-                    )}
-                    {!isTagSelected(tag.value) && selectedTags.length < 3 && (
-                      <span className="max-indicator">Máximo 3</span>
-                    )}
-                  </div>
-                ))
+                filteredTags.map(tag => {
+                  const isSelected = isTagSelected(tag.value);
+                  return (
+                    <div
+                      key={tag.id}
+                      className={`tag-item-selectable ${isSelected ? 'selected' : ''}`}
+                      onClick={() => {
+                        console.log('🖱️ Clicou na tag:', tag.value, 'Selecionada:', isSelected);
+                        toggleTag(tag.value);
+                      }}
+                    >
+                      <span>{tag.label}</span>
+                      {isSelected ? (
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                      ) : selectedTags.length >= 3 ? (
+                        <span className="max-indicator">Limite atingido</span>
+                      ) : null}
+                    </div>
+                  );
+                })
               )}
             </div>
+            
+            {selectedTags.length > 0 && (
+              <div className="max-indicator" style={{ padding: '12px', textAlign: 'center', marginTop: '8px' }}>
+                {selectedTags.length}/3 tags selecionadas
+              </div>
+            )}
           </div>
         </div>
       )}

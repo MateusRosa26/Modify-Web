@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuthSupabase } from './use-auth-supabase';
 
@@ -21,6 +21,49 @@ export function useSellerTags() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingTags, setIsLoadingTags] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+
+  // Função para refetch das tags do vendedor
+  const refetchSellerTags = useCallback(async () => {
+    if (!user) return;
+
+    try {
+      setIsLoadingTags(true);
+
+      // Buscar o perfil do vendedor
+      const { data: profile, error: profileError } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (profileError || !profile) {
+        console.log('Perfil do vendedor não encontrado');
+        setSellerTags([]);
+        return;
+      }
+
+      // Buscar tags do vendedor
+      const { data: tagsData, error: tagsError } = await supabase
+        .from('seller_profile_tags')
+        .select('tag_value')
+        .eq('seller_profile_id', profile.id);
+
+      if (tagsError) {
+        console.error('Erro ao buscar tags do vendedor:', tagsError);
+        setSellerTags([]);
+        return;
+      }
+
+      const tagValues = tagsData?.map(tag => tag.tag_value) || [];
+      console.log('🔄 Tags do vendedor recarregadas:', tagValues);
+      setSellerTags(tagValues);
+    } catch (err) {
+      console.error('Erro ao buscar tags do vendedor:', err);
+      setSellerTags([]);
+    } finally {
+      setIsLoadingTags(false);
+    }
+  }, [user]);
 
   // Buscar todas as tags disponíveis
   useEffect(() => {
@@ -52,49 +95,8 @@ export function useSellerTags() {
 
   // Buscar tags do vendedor atual
   useEffect(() => {
-    const fetchSellerTags = async () => {
-      if (!user) return;
-
-      try {
-        setIsLoadingTags(true);
-
-        // Primeiro, buscar o perfil do vendedor
-        const { data: profile, error: profileError } = await supabase
-          .from('seller_profiles')
-          .select('id')
-          .eq('user_id', user.id)
-          .single();
-
-        if (profileError || !profile) {
-          console.log('Perfil do vendedor não encontrado');
-          setSellerTags([]);
-          return;
-        }
-
-        // Buscar tags do vendedor
-        const { data: tagsData, error: tagsError } = await supabase
-          .from('seller_profile_tags')
-          .select('tag_value')
-          .eq('seller_profile_id', profile.id);
-
-        if (tagsError) {
-          console.error('Erro ao buscar tags do vendedor:', tagsError);
-          setSellerTags([]);
-          return;
-        }
-
-        const tagValues = tagsData?.map(tag => tag.tag_value) || [];
-        setSellerTags(tagValues);
-      } catch (err) {
-        console.error('Erro ao buscar tags do vendedor:', err);
-        setSellerTags([]);
-      } finally {
-        setIsLoadingTags(false);
-      }
-    };
-
-    fetchSellerTags();
-  }, [user]);
+    refetchSellerTags();
+  }, [refetchSellerTags]);
 
   // Função para obter tags com detalhes (selecionadas ou não)
   const getSellerTagsWithDetails = (): SellerTagWithDetails[] => {
@@ -105,13 +107,16 @@ export function useSellerTags() {
   };
 
   // Função para adicionar tag
-  const addTag = async (tagValue: string, callbacks?: { onSuccess?: () => void; onError?: (error: any) => void }) => {
+  const addTag = async (tagValue: string, callbacks?: { onSuccess?: () => void; onError?: (error: any) => void }): Promise<void> => {
     if (!user) {
-      callbacks?.onError?.(new Error('Usuário não autenticado'));
-      return;
+      const error = new Error('Usuário não autenticado');
+      callbacks?.onError?.(error);
+      throw error;
     }
 
     try {
+      console.log('🔄 Adicionando tag:', tagValue);
+      
       // Buscar perfil do vendedor
       const { data: profile, error: profileError } = await supabase
         .from('seller_profiles')
@@ -142,26 +147,32 @@ export function useSellerTags() {
         });
 
       if (addError) {
+        console.error('❌ Erro ao inserir tag no banco:', addError);
         throw addError;
       }
 
-      // Atualizar estado local
-      setSellerTags(prev => [...prev, tagValue]);
+      // Atualizar estado local e refetch para garantir sincronização
+      await refetchSellerTags();
+      
       callbacks?.onSuccess?.();
     } catch (error) {
-      console.error('Erro ao adicionar tag:', error);
+      console.error('❌ Erro ao adicionar tag:', error);
       callbacks?.onError?.(error);
+      throw error;
     }
   };
 
   // Função para remover tag
-  const removeTag = async (tagValue: string, callbacks?: { onSuccess?: () => void; onError?: (error: any) => void }) => {
+  const removeTag = async (tagValue: string, callbacks?: { onSuccess?: () => void; onError?: (error: any) => void }): Promise<void> => {
     if (!user) {
-      callbacks?.onError?.(new Error('Usuário não autenticado'));
-      return;
+      const error = new Error('Usuário não autenticado');
+      callbacks?.onError?.(error);
+      throw error;
     }
 
     try {
+      console.log('🔄 Removendo tag:', tagValue);
+      
       // Buscar perfil do vendedor
       const { data: profile, error: profileError } = await supabase
         .from('seller_profiles')
@@ -181,15 +192,18 @@ export function useSellerTags() {
         .eq('tag_value', tagValue);
 
       if (removeError) {
+        console.error('❌ Erro ao remover tag do banco:', removeError);
         throw removeError;
       }
 
-      // Atualizar estado local
-      setSellerTags(prev => prev.filter(tag => tag !== tagValue));
+      // Atualizar estado local e refetch para garantir sincronização
+      await refetchSellerTags();
+      
       callbacks?.onSuccess?.();
     } catch (error) {
-      console.error('Erro ao remover tag:', error);
+      console.error('❌ Erro ao remover tag:', error);
       callbacks?.onError?.(error);
+      throw error;
     }
   };
 
@@ -206,5 +220,6 @@ export function useSellerTags() {
     getSellerTagsWithDetails,
     addTag,
     removeTag,
+    refetchSellerTags,
   };
 }

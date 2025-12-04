@@ -5,7 +5,7 @@ import { formatCurrency, formatPercentage, formatNumber } from '../utils/formatt
 import { supabase } from '../lib/supabase';
 import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
 import { MdSwapVert } from 'react-icons/md';
-import { FiPackage } from 'react-icons/fi';
+import { FiPackage, FiUser } from 'react-icons/fi';
 import vendasIcon from '../../assets/icons/dashboard/Vendas.webp';
 import totalPedidosIcon from '../../assets/icons/dashboard/Total de pedidos.webp';
 import produtosAtivosIcon from '../../assets/icons/dashboard/Produtos Ativos.webp';
@@ -156,6 +156,14 @@ export const SellerDashboard: React.FC = () => {
               <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
             </svg>
             Configurações
+          </button>
+          <button 
+            className="btn-secondary"
+            onClick={() => navigate('/seller/personal-data')}
+            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+          >
+            <FiUser style={{ fontSize: '18px', color: '#4a5568' }} />
+            Dados Pessoais
           </button>
           <button className="btn-secondary">Ver Analytics</button>
         </div>

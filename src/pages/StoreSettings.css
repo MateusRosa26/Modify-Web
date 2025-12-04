@@ -428,6 +428,11 @@ section h2 {
 .manage-tags-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  pointer-events: none;
+}
+
+.manage-tags-btn:not(:disabled) {
+  cursor: pointer;
 }
 
 /* ============================================
@@ -592,6 +597,13 @@ section h2 {
   padding: 12px;
   background: #f9fafb;
   border-radius: 8px;
+}
+
+.no-tags-found {
+  text-align: center;
+  padding: 24px;
+  color: #9ca3af;
+  font-size: 14px;
 }
 
 /* ============================================

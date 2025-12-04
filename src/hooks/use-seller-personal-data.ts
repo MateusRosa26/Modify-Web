@@ -3,36 +3,65 @@ import { supabase } from "../lib/supabase";
 import { useAuthSupabase } from "./use-auth-supabase";
 
 export interface SellerPersonalData {
+  // Dados do usuário
   id: string;
   user_id: string;
-  phone: string;
-  address: string;
-  cep: string;
   first_name: string;
   last_name: string;
   email: string;
+  phone: string;
+  cpf: string;
+  
+  // Dados do seller_profile
+  instagram_handle?: string;
+  cep?: string;
+  endereco_completo?: string;
+  
+  // Dados do endereço (addresses)
+  address?: {
+    id: string;
+    street_address: string;
+    address_line_2?: string;
+    city: string;
+    state: string;
+    postal_code: string;
+    recipient_name?: string;
+  };
+  
   created_at: string;
   updated_at: string;
 }
 
 export interface UpdatePersonalData {
-  phone?: string;
-  address?: string;
-  cep?: string;
+  // Dados pessoais
   first_name?: string;
   last_name?: string;
+  phone?: string;
+  
+  // Dados do seller_profile
+  instagram_handle?: string;
+  
+  // Dados de endereço
+  cep?: string;
+  street_address?: string;
+  address_line_2?: string;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+  recipient_name?: string;
 }
 
 export interface ChangePasswordData {
   currentPassword: string;
   newPassword: string;
+  confirmPassword: string;
 }
 
 export const useSellerPersonalData = () => {
   const queryClient = useQueryClient();
   const { user } = useAuthSupabase();
 
-  // Buscar dados pessoais do vendedor
+  // Buscar dados pessoais completos do vendedor
   const {
     data: personalData,
     isLoading,
@@ -41,7 +70,7 @@ export const useSellerPersonalData = () => {
   } = useQuery({
     queryKey: ["seller-personal-data", user?.id],
     queryFn: async (): Promise<SellerPersonalData | null> => {
-      console.log("🔍 Buscando dados pessoais do vendedor...");
+      console.log("🔍 Buscando dados pessoais completos do vendedor...");
 
       if (!user) {
         console.log("❌ Usuário não autenticado");
@@ -50,19 +79,60 @@ export const useSellerPersonalData = () => {
 
       console.log("👤 Usuário autenticado:", user.id);
 
-      const { data, error } = await supabase
+      // Buscar dados do usuário
+      const { data: userData, error: userError } = await supabase
         .from("users")
         .select("*")
         .eq("id", user.id)
         .single();
 
-      if (error) {
-        console.log("❌ Erro ao buscar dados pessoais:", error);
-        throw error;
+      if (userError) {
+        console.log("❌ Erro ao buscar dados do usuário:", userError);
+        throw userError;
       }
 
-      console.log("✅ Dados pessoais encontrados:", data);
-      return data as SellerPersonalData;
+      // Buscar dados do seller_profile
+      const { data: sellerProfile } = await supabase
+        .from("seller_profiles")
+        .select("instagram_handle, cep, endereco_completo")
+        .eq("user_id", user.id)
+        .single();
+
+      // Buscar endereço padrão
+      const { data: addressData } = await supabase
+        .from("addresses")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("is_default", true)
+        .eq("is_active", true)
+        .single();
+
+      const combinedData: SellerPersonalData = {
+        id: userData.id,
+        user_id: userData.id,
+        first_name: userData.first_name || "",
+        last_name: userData.last_name || "",
+        email: userData.email || "",
+        phone: userData.phone || "",
+        cpf: userData.cpf || "",
+        instagram_handle: sellerProfile?.instagram_handle || "",
+        cep: sellerProfile?.cep || addressData?.postal_code || "",
+        endereco_completo: sellerProfile?.endereco_completo || "",
+        address: addressData ? {
+          id: addressData.id,
+          street_address: addressData.street_address || "",
+          address_line_2: addressData.address_line_2 || "",
+          city: addressData.city || "",
+          state: addressData.state || "",
+          postal_code: addressData.postal_code || "",
+          recipient_name: addressData.recipient_name || "",
+        } : undefined,
+        created_at: userData.created_at,
+        updated_at: userData.updated_at,
+      };
+
+      console.log("✅ Dados pessoais encontrados:", combinedData);
+      return combinedData;
     },
     enabled: !!user,
     retry: false,
@@ -76,26 +146,99 @@ export const useSellerPersonalData = () => {
 
       if (!user) throw new Error("Usuário não autenticado");
 
-      const { data, error } = await supabase
-        .from("users")
-        .update({
-          ...updates,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", user.id)
-        .select()
-        .single();
+      // Atualizar dados do usuário
+      const userUpdates: any = {};
+      if (updates.first_name !== undefined) userUpdates.first_name = updates.first_name;
+      if (updates.last_name !== undefined) userUpdates.last_name = updates.last_name;
+      if (updates.phone !== undefined) userUpdates.phone = updates.phone;
 
-      if (error) {
-        console.log("❌ Erro ao atualizar dados pessoais:", error);
-        throw error;
+      if (Object.keys(userUpdates).length > 0) {
+        const { error: userError } = await supabase
+          .from("users")
+          .update({
+            ...userUpdates,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", user.id);
+
+        if (userError) {
+          console.log("❌ Erro ao atualizar dados do usuário:", userError);
+          throw userError;
+        }
       }
 
-      console.log("✅ Dados pessoais atualizados:", data);
-      return data as SellerPersonalData;
+      // Atualizar seller_profile
+      const sellerUpdates: any = {};
+      if (updates.instagram_handle !== undefined) sellerUpdates.instagram_handle = updates.instagram_handle;
+      if (updates.cep !== undefined) sellerUpdates.cep = updates.cep;
+
+      if (Object.keys(sellerUpdates).length > 0) {
+        const { error: sellerError } = await supabase
+          .from("seller_profiles")
+          .update({
+            ...sellerUpdates,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("user_id", user.id);
+
+        if (sellerError) {
+          console.log("❌ Erro ao atualizar seller_profile:", sellerError);
+          throw sellerError;
+        }
+      }
+
+      // Atualizar ou criar endereço
+      if (updates.street_address || updates.city || updates.state || updates.postal_code) {
+        const { data: existingAddress } = await supabase
+          .from("addresses")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("is_default", true)
+          .single();
+
+        const addressData: any = {
+          user_id: user.id,
+          street_address: updates.street_address || "",
+          address_line_2: updates.address_line_2 || null,
+          city: updates.city || "",
+          state: updates.state || "",
+          postal_code: updates.postal_code || "",
+          recipient_name: updates.recipient_name || null,
+          is_default: true,
+          is_active: true,
+          updated_at: new Date().toISOString(),
+        };
+
+        if (existingAddress) {
+          // Atualizar endereço existente
+          const { error: addressError } = await supabase
+            .from("addresses")
+            .update(addressData)
+            .eq("id", existingAddress.id);
+
+          if (addressError) {
+            console.log("❌ Erro ao atualizar endereço:", addressError);
+            throw addressError;
+          }
+        } else {
+          // Criar novo endereço
+          addressData.created_at = new Date().toISOString();
+          const { error: addressError } = await supabase
+            .from("addresses")
+            .insert(addressData);
+
+          if (addressError) {
+            console.log("❌ Erro ao criar endereço:", addressError);
+            throw addressError;
+          }
+        }
+      }
+
+      console.log("✅ Dados pessoais atualizados com sucesso");
+      return true;
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData(["seller-personal-data", user?.id], data);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["seller-personal-data", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
   });
@@ -107,7 +250,12 @@ export const useSellerPersonalData = () => {
 
       if (!user) throw new Error("Usuário não autenticado");
 
-      // Verificar senha atual
+      // Validar confirmação de senha
+      if (passwordData.newPassword !== passwordData.confirmPassword) {
+        throw new Error("As senhas não coincidem");
+      }
+
+      // Validar senha atual
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: user.email!,
         password: passwordData.currentPassword,
@@ -147,10 +295,12 @@ export const useSellerPersonalData = () => {
     
     // Ações
     updatePersonalData: updatePersonalData.mutate,
+    updatePersonalDataAsync: updatePersonalData.mutateAsync,
     isUpdating: updatePersonalData.isPending,
     updateError: updatePersonalData.error,
     
     changePassword: changePassword.mutate,
+    changePasswordAsync: changePassword.mutateAsync,
     isChangingPassword: changePassword.isPending,
     changePasswordError: changePassword.error,
     
