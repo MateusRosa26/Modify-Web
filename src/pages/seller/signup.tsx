@@ -692,7 +692,7 @@ export default function SellerSignUp() {
         'error'
       );
       setTimeout(() => {
-        navigate('/login');
+        navigate('/');
       }, 2000);
       return;
     }
@@ -1232,7 +1232,7 @@ export default function SellerSignUp() {
           <button
             type="button"
             className="footer-link"
-            onClick={() => navigate('/login')}
+            onClick={() => navigate('/')}
           >
             Fazer login
           </button>

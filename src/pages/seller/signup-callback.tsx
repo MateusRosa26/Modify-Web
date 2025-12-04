@@ -25,7 +25,7 @@ export default function SellerSignupCallback() {
           setStatus('error');
           setMessage('Você precisa estar logado para completar a conexão. Por favor, faça login primeiro.');
           setTimeout(() => {
-            navigate('/login');
+            navigate('/');
           }, 3000);
           return;
         }
@@ -57,7 +57,7 @@ export default function SellerSignupCallback() {
               setStatus('error');
               setMessage('Usuário não autenticado. Por favor, faça login primeiro.');
               setTimeout(() => {
-                navigate('/login');
+                navigate('/');
               }, 3000);
               return;
             }

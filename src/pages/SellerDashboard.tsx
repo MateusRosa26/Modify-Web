@@ -27,8 +27,8 @@ export const SellerDashboard: React.FC = () => {
         const { data: { user } } = await supabase.auth.getUser();
         
         if (!user) {
-          console.log('⚠️ Usuário não autenticado, redirecionando para login...');
-          navigate('/login', { replace: true });
+          console.log('⚠️ Usuário não autenticado, redirecionando para home...');
+          navigate('/', { replace: true });
           return;
         }
 

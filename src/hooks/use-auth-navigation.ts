@@ -36,8 +36,8 @@ export const useAuthNavigation = () => {
       setPendingNavigation(redirectTo);
       setShowAuthModal(true);
     } else {
-      // Redirecionar para login sem mostrar modal
-      navigate('/login');
+      // Redirecionar para home (onde tem o modal de login)
+      navigate('/');
     }
   };
 
