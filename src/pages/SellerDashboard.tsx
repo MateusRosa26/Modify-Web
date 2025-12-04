@@ -13,14 +13,9 @@ import pedidosPendentesIcon from '../../assets/icons/dashboard/Pedidos pendentes
 import visitasIcon from '../../assets/icons/dashboard/visitas.webp';
 import './SellerDashboard.css';
 
-interface SellerDashboardProps {
-  onNavigate?: (page: 'dashboard' | 'orders' | 'product-wizard' | 'my-products') => void;
-  onBackToSite?: () => void;
-}
-
-export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, onBackToSite }) => {
-  console.log("🔍 SellerDashboard: Iniciando componente");
+export const SellerDashboard: React.FC = () => {
   const navigate = useNavigate();
+  console.log("🔍 SellerDashboard: Iniciando componente");
   const [isCheckingMP, setIsCheckingMP] = useState(true);
 
   // Verificar se Mercado Pago está conectado
@@ -129,25 +124,23 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
     <div className="seller-dashboard">
       {/* Header */}
       <div className="dashboard-header">
-        {onBackToSite && (
-          <button 
-            className="btn-back-to-site"
-            onClick={onBackToSite}
-          >
-            ← Voltar ao Site
-          </button>
-        )}
+        <button 
+          className="btn-back-to-site"
+          onClick={() => navigate('/')}
+        >
+          ← Voltar ao Site
+        </button>
         <h1>Dashboard do Vendedor</h1>
         <div className="dashboard-actions">
           <button 
             className="btn-primary"
-            onClick={() => onNavigate?.('product-wizard')}
+            onClick={() => navigate('/seller/products/new')}
           >
             + Novo Produto
           </button>
           <button 
             className="btn-secondary"
-            onClick={() => onNavigate?.('my-products')}
+            onClick={() => navigate('/seller/products')}
             style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
           >
             <FiPackage style={{ fontSize: '18px', color: '#4a5568' }} />
@@ -228,7 +221,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
             <h3>Pedidos Recentes</h3>
             <button 
               className="btn-link"
-              onClick={() => onNavigate?.('orders')}
+              onClick={() => navigate('/seller/orders')}
             >
               Ver todos
             </button>
@@ -270,7 +263,7 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigate, on
             <h3>Produtos</h3>
             <button 
               className="btn-link"
-              onClick={() => onNavigate?.('my-products')}
+              onClick={() => navigate('/seller/products')}
             >
               Gerenciar
             </button>

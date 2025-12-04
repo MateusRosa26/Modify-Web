@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSellerProducts } from '../hooks/product/useSellerProducts';
 import type { ProductFilters } from '../hooks/product/useSellerProducts';
 import { useDiscounts } from '../hooks/discounts/useDiscounts';
 import { formatCurrency, formatPercentage } from '../utils/formatters';
 import './MyProducts.css';
 
-interface MyProductsProps {
-  onNavigate?: (page: 'dashboard' | 'orders' | 'product-wizard' | 'my-products') => void;
-}
-
-export const MyProducts: React.FC<MyProductsProps> = ({ onNavigate }) => {
-  console.log("🔍 MyProducts: Componente iniciado", { onNavigate });
+export const MyProducts: React.FC = () => {
+  const navigate = useNavigate();
+  console.log("🔍 MyProducts: Componente iniciado");
   
   const [filters, setFilters] = useState<ProductFilters>({
     status: 'ACTIVE',
@@ -180,7 +178,7 @@ export const MyProducts: React.FC<MyProductsProps> = ({ onNavigate }) => {
               className="btn-primary"
               onClick={() => {
                 console.log("🔍 MyProducts: Clicou em Novo Produto");
-                onNavigate?.('product-wizard');
+                navigate('/seller/products/new');
               }}
               style={{ padding: '0.75rem 1.5rem', backgroundColor: '#e6a57e', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
             >
@@ -190,7 +188,7 @@ export const MyProducts: React.FC<MyProductsProps> = ({ onNavigate }) => {
               className="btn-secondary"
               onClick={() => {
                 console.log("🔍 MyProducts: Clicou em Dashboard");
-                onNavigate?.('dashboard');
+                navigate('/seller-dashboard');
               }}
               style={{ padding: '0.75rem 1.5rem', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
             >
@@ -354,7 +352,7 @@ export const MyProducts: React.FC<MyProductsProps> = ({ onNavigate }) => {
             </p>
             <button
               className="btn-primary"
-              onClick={() => onNavigate?.('product-wizard')}
+              onClick={() => navigate('/seller/products/new')}
             >
               + Criar Primeiro Produto
             </button>

@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { validateEmailForLogin, validatePasswordForLogin } from '../utils/validation';
 
-interface TestAuthProps {
-  onDashboardAccess?: () => void;
-  onNavigate?: (path: string) => void;
-}
-
-export const TestAuth: React.FC<TestAuthProps> = ({ onDashboardAccess, onNavigate }) => {
+export const TestAuth: React.FC = () => {
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -88,7 +85,7 @@ export const TestAuth: React.FC<TestAuthProps> = ({ onDashboardAccess, onNavigat
             <button 
               onClick={() => {
                 console.log("🔍 TestAuth: Botão dashboard clicado");
-                onDashboardAccess?.();
+                navigate('/seller-dashboard');
               }}
               style={{ 
                 backgroundColor: '#e6a57e', 
@@ -149,11 +146,7 @@ export const TestAuth: React.FC<TestAuthProps> = ({ onDashboardAccess, onNavigat
           
           <button 
             type="button"
-            onClick={() => {
-              if (onNavigate) {
-                onNavigate('/seller/signup');
-              }
-            }}
+            onClick={() => navigate('/seller/signup')}
             style={{ 
               padding: '10px 20px', 
               backgroundColor: '#e6a57e', 

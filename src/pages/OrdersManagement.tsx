@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthSupabase } from '../hooks/use-auth-supabase';
@@ -38,11 +39,8 @@ const statusLabels: Record<string, string> = {
   'CANCELLED': 'Cancelado'
 };
 
-interface OrdersManagementProps {
-  onNavigate?: (page: 'dashboard' | 'orders') => void;
-}
-
-export const OrdersManagement: React.FC<OrdersManagementProps> = ({ onNavigate }) => {
+export const OrdersManagement: React.FC = () => {
+  const navigate = useNavigate();
   const { user } = useAuthSupabase();
   
   const [searchTerm, setSearchTerm] = useState('');
@@ -141,7 +139,7 @@ export const OrdersManagement: React.FC<OrdersManagementProps> = ({ onNavigate }
         <div className="orders-header-left">
           <button 
             className="btn-back"
-            onClick={() => onNavigate?.('dashboard')}
+            onClick={() => navigate('/seller-dashboard')}
           >
             ← Voltar ao Dashboard
           </button>
