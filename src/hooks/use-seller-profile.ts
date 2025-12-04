@@ -227,18 +227,22 @@ export const useSellerProfile = () => {
     
     // Ações
     createSellerProfile: createSellerProfile.mutate,
+    createSellerProfileAsync: createSellerProfile.mutateAsync,
     isCreating: createSellerProfile.isPending,
     createError: createSellerProfile.error,
     
     updateSellerProfile: updateSellerProfile.mutate,
+    updateSellerProfileAsync: updateSellerProfile.mutateAsync,
     isUpdating: updateSellerProfile.isPending,
     updateError: updateSellerProfile.error,
     
     uploadImage: uploadImage.mutate,
+    uploadImageAsync: uploadImage.mutateAsync,
     isUploading: uploadImage.isPending,
     uploadError: uploadImage.error,
     
     updateImage: updateImage.mutate,
+    updateImageAsync: updateImage.mutateAsync,
     isUpdatingImage: updateImage.isPending,
     updateImageError: updateImage.error,
   };

@@ -1,0 +1,498 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSellerProfile } from '../hooks/use-seller-profile';
+import { useSellerTags } from '../hooks/use-seller-tags';
+import { supabase } from '../lib/supabase';
+import './StoreSettings.css';
+
+export const StoreSettings: React.FC = () => {
+  const navigate = useNavigate();
+  const { sellerProfile, isLoading: isLoadingProfile, refetch: refetchProfile, updateSellerProfileAsync, isUpdating, uploadImageAsync, isUploading, updateImageAsync } = useSellerProfile();
+  const { tags, sellerTags, isLoading: isLoadingTags, addTag, removeTag } = useSellerTags();
+
+  const [brandName, setBrandName] = useState('');
+  const [bio, setBio] = useState('');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [showTagSelector, setShowTagSelector] = useState(false);
+  const [searchTag, setSearchTag] = useState('');
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [dataLoaded, setDataLoaded] = useState(false);
+
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
+
+  // Forçar refetch ao montar o componente
+  useEffect(() => {
+    console.log('🔄 StoreSettings: Forçando refetch do perfil...');
+    refetchProfile();
+  }, []);
+
+  // Carregar dados do perfil quando disponível
+  useEffect(() => {
+    if (sellerProfile) {
+      console.log('📋 StoreSettings: Carregando dados do perfil:', sellerProfile);
+      console.log('📋 StoreSettings: brand_name:', sellerProfile.brand_name);
+      console.log('📋 StoreSettings: bio:', sellerProfile.bio);
+      console.log('📋 StoreSettings: profile_image:', sellerProfile.profile_image);
+      console.log('📋 StoreSettings: cover_image:', sellerProfile.cover_image);
+      
+      // Atualizar todos os estados
+      const newBrandName = sellerProfile.brand_name || '';
+      const newBio = sellerProfile.bio || '';
+      const newAvatar = sellerProfile.profile_image || null;
+      const newCover = sellerProfile.cover_image || null;
+      
+      setBrandName(newBrandName);
+      setBio(newBio);
+      
+      // Só atualizar previews se não houver arquivo novo selecionado
+      if (!avatarFile) {
+        setAvatarPreview(newAvatar);
+      }
+      if (!coverFile) {
+        setCoverPreview(newCover);
+      }
+      
+      setDataLoaded(true);
+      console.log('✅ StoreSettings: Dados carregados no estado');
+      console.log('✅ StoreSettings: brandName no estado:', newBrandName);
+      console.log('✅ StoreSettings: bio no estado:', newBio.substring(0, 50));
+      console.log('✅ StoreSettings: avatarPreview no estado:', newAvatar ? 'existe' : 'null');
+      console.log('✅ StoreSettings: coverPreview no estado:', newCover ? 'existe' : 'null');
+    } else {
+      console.log('⚠️ StoreSettings: sellerProfile ainda não carregado');
+      setDataLoaded(false);
+    }
+  }, [sellerProfile, avatarFile, coverFile]);
+
+  // Carregar tags selecionadas
+  useEffect(() => {
+    setSelectedTags(sellerTags);
+  }, [sellerTags]);
+
+  // Filtrar tags baseado na busca
+  const filteredTags = tags.filter(tag =>
+    tag.label.toLowerCase().includes(searchTag.toLowerCase()) ||
+    tag.value.toLowerCase().includes(searchTag.toLowerCase())
+  );
+
+  // Verificar se tag está selecionada
+  const isTagSelected = (tagValue: string) => selectedTags.includes(tagValue);
+
+  // Selecionar/deselecionar tag
+  const toggleTag = async (tagValue: string) => {
+    if (isTagSelected(tagValue)) {
+      // Remover tag
+      await removeTag(tagValue, {
+        onSuccess: () => {
+          setSelectedTags(prev => prev.filter(t => t !== tagValue));
+        },
+        onError: (error) => {
+          setMessage({ type: 'error', text: 'Erro ao remover tag' });
+        }
+      });
+    } else {
+      // Adicionar tag (verificar limite)
+      if (selectedTags.length >= 3) {
+        setMessage({ type: 'error', text: 'Máximo de 3 tags permitidas' });
+        return;
+      }
+      await addTag(tagValue, {
+        onSuccess: () => {
+          setSelectedTags(prev => [...prev, tagValue]);
+        },
+        onError: (error) => {
+          setMessage({ type: 'error', text: 'Erro ao adicionar tag' });
+        }
+      });
+    }
+  };
+
+  // Upload de avatar
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validar tipo de arquivo
+    if (!file.type.startsWith('image/')) {
+      setMessage({ type: 'error', text: 'Por favor, selecione uma imagem' });
+      return;
+    }
+
+    // Validar tamanho (máximo 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage({ type: 'error', text: 'A imagem deve ter no máximo 5MB' });
+      return;
+    }
+
+    setAvatarFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setAvatarPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Upload de capa
+  const handleCoverChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validar tipo de arquivo
+    if (!file.type.startsWith('image/')) {
+      setMessage({ type: 'error', text: 'Por favor, selecione uma imagem' });
+      return;
+    }
+
+    // Validar tamanho (máximo 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage({ type: 'error', text: 'A imagem deve ter no máximo 5MB' });
+      return;
+    }
+
+    setCoverFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setCoverPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Salvar todas as alterações
+  const handleSave = async () => {
+    try {
+      setMessage(null);
+
+      // Validar nome da loja
+      if (!brandName.trim()) {
+        setMessage({ type: 'error', text: 'O nome da loja é obrigatório' });
+        return;
+      }
+
+      if (brandName.length > 70) {
+        setMessage({ type: 'error', text: 'O nome da loja deve ter no máximo 70 caracteres' });
+        return;
+      }
+
+      // Validar descrição
+      if (!bio.trim()) {
+        setMessage({ type: 'error', text: 'A descrição da loja é obrigatória' });
+        return;
+      }
+
+      if (bio.length > 500) {
+        setMessage({ type: 'error', text: 'A descrição deve ter no máximo 500 caracteres' });
+        return;
+      }
+
+      // Upload de avatar se houver novo arquivo
+      let avatarUrl = sellerProfile?.profile_image;
+      if (avatarFile) {
+        try {
+          avatarUrl = await uploadImageAsync({ file: avatarFile, type: 'profile_image' });
+          await updateImageAsync({ imageUrl: avatarUrl, type: 'profile_image' });
+        } catch (error) {
+          setMessage({ type: 'error', text: 'Erro ao fazer upload do avatar' });
+          return;
+        }
+      }
+
+      // Upload de capa se houver novo arquivo
+      let coverUrl = sellerProfile?.cover_image;
+      if (coverFile) {
+        try {
+          coverUrl = await uploadImageAsync({ file: coverFile, type: 'cover_image' });
+          await updateImageAsync({ imageUrl: coverUrl, type: 'cover_image' });
+        } catch (error) {
+          setMessage({ type: 'error', text: 'Erro ao fazer upload da foto de capa' });
+          return;
+        }
+      }
+
+      // Atualizar perfil
+      try {
+        await updateSellerProfileAsync({
+          brand_name: brandName.trim(),
+          bio: bio.trim(),
+          profile_image: avatarUrl,
+          cover_image: coverUrl,
+        });
+        
+        setMessage({ type: 'success', text: 'Alterações salvas com sucesso!' });
+        setAvatarFile(null);
+        setCoverFile(null);
+        setTimeout(() => {
+          navigate('/area-do-vendedor');
+        }, 1500);
+      } catch (error) {
+        setMessage({ type: 'error', text: 'Erro ao salvar alterações' });
+      }
+    } catch (error) {
+      console.error('Erro ao salvar:', error);
+      setMessage({ type: 'error', text: 'Erro ao salvar alterações' });
+    }
+  };
+
+  if (isLoadingProfile && !sellerProfile) {
+    return (
+      <div className="store-settings-loading">
+        <div className="loading-spinner"></div>
+        <p>Carregando configurações...</p>
+      </div>
+    );
+  }
+
+  if (!isLoadingProfile && !sellerProfile) {
+    return (
+      <div className="store-settings-error">
+        <p>Perfil de vendedor não encontrado</p>
+        <button onClick={() => navigate('/area-do-vendedor')}>Voltar</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="store-settings">
+      <div className="store-settings-container">
+        {/* Header */}
+        <div className="store-settings-header">
+          <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <h1>Configurações da Loja</h1>
+        </div>
+
+        {/* Mensagem de feedback */}
+        {message && (
+          <div className={`message ${message.type}`}>
+            {message.text}
+          </div>
+        )}
+
+        {/* Conteúdo Principal - Grid Layout */}
+        <div className="store-settings-content">
+          {/* Visual da Loja */}
+          <section className="store-visual-section">
+            <h2>Visual da Loja</h2>
+            
+            <div className="images-grid">
+              {/* Avatar da Loja */}
+              <div className="image-upload-group">
+                <label>Avatar da Loja</label>
+                <div className="image-upload-container">
+                  <div className="avatar-preview">
+                    {avatarPreview ? (
+                      <img 
+                        src={avatarPreview} 
+                        alt="Avatar da loja" 
+                        onError={(e) => {
+                          console.error('❌ Erro ao carregar avatar:', avatarPreview);
+                          setAvatarPreview(null);
+                        }}
+                      />
+                    ) : (
+                      <div className="placeholder">Sem avatar</div>
+                    )}
+                    <button
+                      className="change-image-btn"
+                      onClick={() => avatarInputRef.current?.click()}
+                    >
+                      {avatarPreview ? 'Alterar' : 'Adicionar'}
+                    </button>
+                  </div>
+                  <input
+                    ref={avatarInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleAvatarChange}
+                    style={{ display: 'none' }}
+                  />
+                </div>
+              </div>
+
+              {/* Foto de Capa da Loja */}
+              <div className="image-upload-group">
+                <label>Foto de Capa da Loja</label>
+                <div className="image-upload-container">
+                  <div className="cover-preview">
+                    {coverPreview ? (
+                      <img 
+                        src={coverPreview} 
+                        alt="Foto de capa da loja" 
+                        onError={(e) => {
+                          console.error('❌ Erro ao carregar cover:', coverPreview);
+                          setCoverPreview(null);
+                        }}
+                      />
+                    ) : (
+                      <div className="placeholder">Sem foto de capa</div>
+                    )}
+                    <button
+                      className="change-image-btn"
+                      onClick={() => coverInputRef.current?.click()}
+                    >
+                      {coverPreview ? 'Alterar' : 'Adicionar'}
+                    </button>
+                  </div>
+                  <input
+                    ref={coverInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleCoverChange}
+                    style={{ display: 'none' }}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Informações Básicas */}
+          <section className="store-info-section">
+            <h2>Informações Básicas</h2>
+
+            {/* Nome da Loja */}
+            <div className="form-group">
+              <label htmlFor="brandName">
+                Nome da Loja <span className="required">*</span>
+              </label>
+              <div className="input-with-counter">
+                <input
+                  id="brandName"
+                  type="text"
+                  value={brandName}
+                  onChange={(e) => setBrandName(e.target.value)}
+                  maxLength={70}
+                  placeholder="Digite o nome da sua loja"
+                  disabled={!sellerProfile}
+                />
+                <span className="char-counter">{brandName.length}/70</span>
+              </div>
+            </div>
+
+            {/* Descrição da Loja */}
+            <div className="form-group">
+              <label htmlFor="bio">
+                Descrição da Loja <span className="required">*</span>
+              </label>
+              <div className="textarea-with-counter">
+                <textarea
+                  id="bio"
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  maxLength={500}
+                  rows={6}
+                  placeholder="Descreva sua loja, seus produtos e sua proposta de valor..."
+                  disabled={!sellerProfile}
+                />
+                <span className="char-counter">{bio.length}/500</span>
+              </div>
+            </div>
+          </section>
+
+          {/* Tags da Loja */}
+          <section className="store-tags-section">
+          <h2>Tags da Loja</h2>
+          
+          {/* Tags Selecionadas */}
+          <div className="selected-tags">
+            {selectedTags.length > 0 ? (
+              selectedTags.map(tagValue => {
+                const tag = tags.find(t => t.value === tagValue);
+                return tag ? (
+                  <div key={tag.id} className="tag-item selected">
+                    <span>{tag.label}</span>
+                    <button
+                      className="remove-tag"
+                      onClick={() => toggleTag(tagValue)}
+                      aria-label={`Remover tag ${tag.label}`}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ) : null;
+              })
+            ) : (
+              <p className="no-tags">Nenhuma tag selecionada</p>
+            )}
+            <span className="tag-count">{selectedTags.length}/3</span>
+          </div>
+
+          {/* Botão Gerenciar Tags */}
+          <button
+            className="manage-tags-btn"
+            onClick={() => setShowTagSelector(true)}
+            disabled={selectedTags.length >= 3 && !showTagSelector}
+          >
+            + Gerenciar tags
+          </button>
+        </section>
+        </div>
+
+        {/* Botão Salvar */}
+        <div className="save-section">
+          <button
+            className="save-button"
+            onClick={handleSave}
+            disabled={isUpdating || isUploading}
+          >
+            {isUpdating || isUploading ? 'Salvando...' : 'Salvar Alterações'}
+          </button>
+        </div>
+      </div>
+
+      {/* Modal de Seleção de Tags */}
+      {showTagSelector && (
+        <div className="tag-selector-modal" onClick={() => setShowTagSelector(false)}>
+          <div className="tag-selector-content" onClick={(e) => e.stopPropagation()}>
+            <div className="tag-selector-header">
+              <button className="cancel-btn" onClick={() => setShowTagSelector(false)}>
+                Cancelar
+              </button>
+              <h3>Escolher Tags</h3>
+            </div>
+
+            <div className="tag-search">
+              <input
+                type="text"
+                placeholder="Buscar tags..."
+                value={searchTag}
+                onChange={(e) => setSearchTag(e.target.value)}
+              />
+            </div>
+
+            <div className="tag-list">
+              {isLoadingTags ? (
+                <p>Carregando tags...</p>
+              ) : (
+                filteredTags.map(tag => (
+                  <div
+                    key={tag.id}
+                    className={`tag-item-selectable ${isTagSelected(tag.value) ? 'selected' : ''}`}
+                    onClick={() => toggleTag(tag.value)}
+                  >
+                    <span>{tag.label}</span>
+                    {isTagSelected(tag.value) && (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M20 6L9 17l-5-5" />
+                      </svg>
+                    )}
+                    {!isTagSelected(tag.value) && selectedTags.length < 3 && (
+                      <span className="max-indicator">Máximo 3</span>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+

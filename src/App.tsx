@@ -9,6 +9,7 @@ import { SellerDashboard } from './pages/SellerDashboard'
 import { OrdersManagement } from './pages/OrdersManagement'
 import { ProductWizard } from './pages/ProductWizard'
 import { MyProducts } from './pages/MyProducts'
+import { StoreSettings } from './pages/StoreSettings'
 import SellerSignUp from './pages/seller/signup'
 import MercadoPagoCallback from './pages/seller/signup-callback'
 import VerifyEmail from './pages/seller/verify-email'
@@ -32,6 +33,7 @@ function App() {
             <Route path="/seller/orders" element={<OrdersManagement />} />
             <Route path="/seller/products" element={<MyProducts />} />
             <Route path="/seller/products/new" element={<ProductWizard />} />
+            <Route path="/seller/store-settings" element={<StoreSettings />} />
           </Routes>
         </AuthProvider>
       </QueryClientProvider>
