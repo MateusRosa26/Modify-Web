@@ -8,5 +8,12 @@ export default defineConfig({
     port: 5173,
     host: true,
     open: true
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: undefined
+      }
+    }
   }
 })
