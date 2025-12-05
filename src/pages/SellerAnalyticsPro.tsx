@@ -1,0 +1,564 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSellerAnalyticsPro } from '../hooks/analytics/use-seller-analytics-pro';
+import { useAnalyticsAccess } from '../hooks/analytics/use-analytics-access';
+import { formatCurrency, formatPercentage, formatNumber } from '../utils/formatters';
+import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers } from 'react-icons/fi';
+import './SellerAnalyticsPro.css';
+
+export const SellerAnalyticsPro: React.FC = () => {
+  const navigate = useNavigate();
+  const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d' | '90d'>('30d');
+  const [activeTab, setActiveTab] = useState<'overview' | 'funnel' | 'advanced' | 'peak' | 'category' | 'comparison' | 'products' | 'export'>('overview');
+  
+  const { canAccessAnalyticsPro, isLoading: isLoadingAccess } = useAnalyticsAccess();
+  const { data: analytics, isLoading, error } = useSellerAnalyticsPro(selectedPeriod);
+
+  // Redirecionar se não tiver acesso PRO
+  React.useEffect(() => {
+    if (!isLoadingAccess && !canAccessAnalyticsPro) {
+      navigate('/area-do-vendedor');
+    }
+  }, [canAccessAnalyticsPro, isLoadingAccess, navigate]);
+
+  if (isLoadingAccess || isLoading) {
+    return (
+      <div className="analytics-pro-loading">
+        <div className="loading-spinner"></div>
+        <h2>Carregando Analytics PRO...</h2>
+      </div>
+    );
+  }
+
+  if (error || !analytics) {
+    return (
+      <div className="analytics-pro-error">
+        <h2>Erro ao carregar analytics</h2>
+        <p>{error?.message || 'Erro desconhecido'}</p>
+        <button onClick={() => navigate('/area-do-vendedor')}>Voltar ao Dashboard</button>
+      </div>
+    );
+  }
+
+  if (!canAccessAnalyticsPro) {
+    return null; // Será redirecionado pelo useEffect
+  }
+
+  const periodLabels = {
+    '7d': '7 dias',
+    '30d': '30 dias',
+    '60d': '60 dias',
+    '90d': '90 dias'
+  };
+
+  const getTrendIcon = (value: number) => {
+    return value >= 0 ? <FiTrendingUp className="trend-up" /> : <FiTrendingDown className="trend-down" />;
+  };
+
+  const getTrendColor = (value: number) => {
+    return value >= 0 ? '#10b981' : '#ef4444';
+  };
+
+  return (
+    <div className="analytics-pro">
+      <div className="analytics-pro-container">
+      {/* Header */}
+      <div className="analytics-pro-header">
+        <button className="btn-back" onClick={() => navigate('/area-do-vendedor')}>
+          <FiArrowLeft /> Voltar
+        </button>
+        <div className="header-content">
+          <div>
+            <h1>Analytics Pro</h1>
+            <p>Análise avançada do seu negócio</p>
+          </div>
+          <span className="pro-badge">PRO</span>
+        </div>
+        <div className="period-selector">
+          {(['7d', '30d', '60d', '90d'] as const).map(period => (
+            <button
+              key={period}
+              className={`period-btn ${selectedPeriod === period ? 'active' : ''}`}
+              onClick={() => setSelectedPeriod(period)}
+            >
+              {periodLabels[period]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="analytics-tabs">
+        <button className={activeTab === 'overview' ? 'active' : ''} onClick={() => setActiveTab('overview')}>
+          Visão Geral
+        </button>
+        <button className={activeTab === 'funnel' ? 'active' : ''} onClick={() => setActiveTab('funnel')}>
+          Funil de Vendas
+        </button>
+        <button className={activeTab === 'advanced' ? 'active' : ''} onClick={() => setActiveTab('advanced')}>
+          Analytics Avançadas
+        </button>
+        <button className={activeTab === 'peak' ? 'active' : ''} onClick={() => setActiveTab('peak')}>
+          Horários de Pico
+        </button>
+        <button className={activeTab === 'category' ? 'active' : ''} onClick={() => setActiveTab('category')}>
+          Por Categoria
+        </button>
+        <button className={activeTab === 'comparison' ? 'active' : ''} onClick={() => setActiveTab('comparison')}>
+          Comparativo
+        </button>
+        <button className={activeTab === 'products' ? 'active' : ''} onClick={() => setActiveTab('products')}>
+          Produtos
+        </button>
+        <button className={activeTab === 'export' ? 'active' : ''} onClick={() => setActiveTab('export')}>
+          Exportar
+        </button>
+      </div>
+
+      {/* Content */}
+      <div className="analytics-content">
+        {/* Visão Geral */}
+        {activeTab === 'overview' && (
+          <div className="overview-section">
+            <div className="metrics-grid">
+              <div className="metric-card">
+                <div className="metric-header">
+                  <h3>Receita Total</h3>
+                  <span className="metric-period">Período selecionado</span>
+                </div>
+                <div className="metric-value">{formatCurrency(analytics.sales_revenue)}</div>
+                <div className="metric-trend positive">
+                  {getTrendIcon(analytics.period_comparison.growth_percentage)}
+                  <span>{formatPercentage(Math.abs(analytics.period_comparison.growth_percentage))}</span>
+                </div>
+              </div>
+
+              <div className="metric-card">
+                <div className="metric-header">
+                  <h3>Vendas</h3>
+                  <span className="metric-period">Total de vendas</span>
+                </div>
+                <div className="metric-value">{analytics.sales_count}</div>
+                <div className="metric-trend positive">
+                  {getTrendIcon(
+                    analytics.period_comparison.previous_period.sales_count > 0
+                      ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
+                      : 0
+                  )}
+                  <span>
+                    {analytics.period_comparison.previous_period.sales_count > 0
+                      ? formatPercentage(Math.abs(((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100))
+                      : '0,00%'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="metric-card">
+                <div className="metric-header">
+                  <h3>Visualizações</h3>
+                  <span className="metric-period">Produtos visualizados</span>
+                </div>
+                <div className="metric-value">{formatNumber(analytics.product_views)}</div>
+                <div className="metric-trend positive">
+                  {getTrendIcon(
+                    analytics.period_comparison.previous_period.product_views > 0
+                      ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
+                      : 0
+                  )}
+                  <span>
+                    {analytics.period_comparison.previous_period.product_views > 0
+                      ? formatPercentage(Math.abs(((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100))
+                      : '0,00%'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="metric-card">
+                <div className="metric-header">
+                  <h3>Conversão</h3>
+                  <span className="metric-period">Taxa de conversão</span>
+                </div>
+                <div className="metric-value">{formatPercentage(analytics.conversion_rate)}</div>
+                <div className="metric-trend positive">
+                  {getTrendIcon(
+                    analytics.period_comparison.previous_period.conversion_rate > 0
+                      ? analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate
+                      : 0
+                  )}
+                  <span>
+                    {analytics.period_comparison.previous_period.conversion_rate > 0
+                      ? formatPercentage(Math.abs(analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate))
+                      : '0,00%'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Funil de Vendas */}
+        {activeTab === 'funnel' && (
+          <div className="funnel-section">
+            <div className="section-header">
+              <h2>Funil de Vendas</h2>
+              <span>Jornada do Cliente</span>
+            </div>
+            
+            <div className="funnel-steps">
+              <div className="funnel-step">
+                <div className="step-icon"><FiEye /></div>
+                <div className="step-content">
+                  <div className="step-header">
+                    <h3>Visitas à Loja</h3>
+                    <span className="step-value">{formatNumber(analytics.sales_funnel.store_views)}</span>
+                  </div>
+                  <p>Acessos à sua loja</p>
+                  <div className="progress-bar">
+                    <div className="progress-fill" style={{ width: '100%' }}></div>
+                  </div>
+                  <span className="progress-label">100.0%</span>
+                  <div className="step-comparison positive">
+                    +{formatNumber(analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0))} vs período anterior
+                  </div>
+                </div>
+              </div>
+
+              <div className="funnel-step">
+                <div className="step-icon"><FiBarChart2 /></div>
+                <div className="step-content">
+                  <div className="step-header">
+                    <h3>Visualizações de Produtos</h3>
+                    <span className="step-value">{formatNumber(analytics.sales_funnel.product_views)}</span>
+                  </div>
+                  <p>Cliques em produtos</p>
+                  <div className="progress-bar">
+                    <div 
+                      className="progress-fill" 
+                      style={{ width: `${analytics.sales_funnel.funnel_percentages.store_to_product}%` }}
+                    ></div>
+                  </div>
+                  <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.store_to_product)}</span>
+                  <div className="step-comparison">
+                    {analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0) >= 0 ? '+' : ''}
+                    {formatNumber(analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0))} vs período anterior
+                  </div>
+                </div>
+              </div>
+
+              <div className="funnel-step">
+                <div className="step-icon"><FiShoppingCart /></div>
+                <div className="step-content">
+                  <div className="step-header">
+                    <h3>Adicionados ao Carrinho</h3>
+                    <span className="step-value">{formatNumber(analytics.sales_funnel.cart_adds)}</span>
+                  </div>
+                  <p>Produtos adicionados</p>
+                  <div className="progress-bar">
+                    <div 
+                      className="progress-fill" 
+                      style={{ width: `${analytics.sales_funnel.funnel_percentages.product_to_cart}%` }}
+                    ></div>
+                  </div>
+                  <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.product_to_cart)}</span>
+                  <div className="step-comparison positive">
+                    +{formatNumber(analytics.sales_funnel.cart_adds)} vs período anterior
+                  </div>
+                </div>
+              </div>
+
+              <div className="funnel-step">
+                <div className="step-icon"><FiClock /></div>
+                <div className="step-content">
+                  <div className="step-header">
+                    <h3>Revisões de Pedido</h3>
+                    <span className="step-value">{formatNumber(analytics.sales_funnel.order_reviews)}</span>
+                  </div>
+                  <p>Chegaram ao checkout</p>
+                  <div className="progress-bar">
+                    <div 
+                      className="progress-fill" 
+                      style={{ width: `${analytics.sales_funnel.funnel_percentages.cart_to_review}%` }}
+                    ></div>
+                  </div>
+                  <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.cart_to_review)}</span>
+                  <div className="step-comparison positive">
+                    +{formatNumber(analytics.sales_funnel.order_reviews)} vs período anterior
+                  </div>
+                </div>
+              </div>
+
+              <div className="funnel-step">
+                <div className="step-icon"><FiCheckCircle /></div>
+                <div className="step-content">
+                  <div className="step-header">
+                    <h3>Vendas Concluídas</h3>
+                    <span className="step-value">{formatNumber(analytics.sales_funnel.sales_completed)}</span>
+                  </div>
+                  <p>Pedidos finalizados</p>
+                  <div className="progress-bar">
+                    <div 
+                      className="progress-fill" 
+                      style={{ width: `${analytics.sales_funnel.funnel_percentages.review_to_sale}%` }}
+                    ></div>
+                  </div>
+                  <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.review_to_sale)}</span>
+                  <div className="step-comparison positive">
+                    +{formatNumber(analytics.sales_funnel.sales_completed)} vs período anterior
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Analytics Avançadas */}
+        {activeTab === 'advanced' && (
+          <div className="advanced-section">
+            <div className="section-header">
+              <h2>Analytics Avançadas</h2>
+              <span>Métricas PRO</span>
+            </div>
+
+            <div className="advanced-metrics-grid">
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiShoppingCart /></div>
+                <h3>Abandono de Carrinho</h3>
+                <p>Carrinhos abandonados antes da compra</p>
+                <div className="metric-value-large">{formatPercentage(analytics.cart_abandonment)}</div>
+                <div className="metric-change">— {formatPercentage(analytics.cart_abandonment)}</div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiUsers /></div>
+                <h3>Clientes Recorrentes</h3>
+                <p>Clientes que compraram mais de uma vez</p>
+                <div className="metric-value-large">{formatPercentage(analytics.repeat_customers)}</div>
+                <div className="metric-change">— {formatPercentage(analytics.repeat_customers)}</div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiTrendingDown /></div>
+                <h3>Taxa de Churn</h3>
+                <p>Clientes que não voltaram a comprar</p>
+                <div className="metric-value-large">{formatPercentage(analytics.churn_rate)}</div>
+                <div className="metric-change">— {formatPercentage(analytics.churn_rate)}</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Horários de Pico */}
+        {activeTab === 'peak' && (
+          <div className="peak-hours-section">
+            <div className="section-header">
+              <h2>Horários de Pico</h2>
+              <span>Análise Temporal</span>
+            </div>
+
+            <div className="peak-tabs">
+              <button className="peak-tab active">Visualizações</button>
+              <button className="peak-tab">Vendas</button>
+              <button className="peak-tab">Conversão</button>
+            </div>
+
+            <div className="peak-hours-chart">
+              <div className="chart-bars">
+                {analytics.peak_hours.slice(0, 12).map((hour, index) => (
+                  <div key={index} className="chart-bar-container">
+                    <div 
+                      className="chart-bar" 
+                      style={{ height: `${(hour.views / Math.max(...analytics.peak_hours.map(h => h.views), 1)) * 100}%` }}
+                    >
+                      <span className="bar-value">{hour.views}</span>
+                    </div>
+                    <span className="bar-label">{String(hour.hour).padStart(2, '0')}:00</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="peak-hours-lists">
+              <div className="peak-list">
+                <h3>Horários de Pico</h3>
+                <ul>
+                  {analytics.peak_hours.slice(0, 3).map((hour, index) => (
+                    <li key={index}>
+                      {String(hour.hour).padStart(2, '0')}:00 - {hour.views}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="low-list">
+                <h3>Horários de Baixa</h3>
+                <ul>
+                  {analytics.peak_hours.slice(-3).map((hour, index) => (
+                    <li key={index}>
+                      {String(hour.hour).padStart(2, '0')}:00 - {hour.views}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Análise por Categoria */}
+        {activeTab === 'category' && (
+          <div className="category-section">
+            <div className="section-header">
+              <h2>Análise por Categoria</h2>
+              <span>Performance</span>
+            </div>
+
+            <div className="category-tabs">
+              <button className="category-tab active">Receita</button>
+              <button className="category-tab">Vendas</button>
+              <button className="category-tab">Ticket</button>
+            </div>
+
+            <div className="category-list">
+              {analytics.category_performance.map((category, index) => {
+                const totalRevenue = analytics.category_performance.reduce((sum, c) => sum + c.revenue, 0);
+                const percentage = totalRevenue > 0 ? (category.revenue / totalRevenue) * 100 : 0;
+                
+                return (
+                  <div key={index} className="category-item">
+                    <div className="category-info">
+                      <div className="category-dot" style={{ backgroundColor: index % 2 === 0 ? '#10b981' : '#3b82f6' }}></div>
+                      <div className="category-details">
+                        <h3>{category.category}</h3>
+                        <div className="category-progress">
+                          <div className="progress-bar">
+                            <div className="progress-fill" style={{ width: `${percentage}%` }}></div>
+                          </div>
+                          <span>{formatPercentage(percentage)} do total</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="category-value">
+                      <div className="value-amount">{formatCurrency(category.revenue)}</div>
+                      <span>{formatPercentage(percentage)} do total</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Comparativo de Períodos */}
+        {activeTab === 'comparison' && (
+          <div className="comparison-section">
+            <div className="section-header">
+              <h2>Comparativo de Períodos</h2>
+              <span>Evolução</span>
+            </div>
+
+            <div className="comparison-tabs">
+              <button className="comparison-tab active">Receita</button>
+              <button className="comparison-tab">Vendas</button>
+              <button className="comparison-tab">Views</button>
+              <button className="comparison-tab">Conversão</button>
+            </div>
+
+            <div className="comparison-card">
+              <div className="comparison-icon">💰</div>
+              <div className="comparison-content">
+                <h3>Receita</h3>
+                <p>Comparativo com período anterior</p>
+                <div className="comparison-values">
+                  <div className="current-value">{formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</div>
+                  <div className="comparison-change" style={{ color: getTrendColor(analytics.period_comparison.growth_percentage) }}>
+                    {getTrendIcon(analytics.period_comparison.growth_percentage)}
+                    {formatPercentage(Math.abs(analytics.period_comparison.growth_percentage))}
+                  </div>
+                </div>
+                <div className="comparison-status" style={{ color: getTrendColor(analytics.period_comparison.growth_percentage) }}>
+                  Crescimento: {analytics.period_comparison.growth_percentage >= 0 ? 'Positivo' : 'Negativo'}
+                </div>
+                <div className="comparison-details">
+                  <span>De {formatCurrency(analytics.period_comparison.previous_period.sales_revenue)}</span>
+                  <span>Para {formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="summary-section">
+              <h3>Resumo Geral</h3>
+              <div className="summary-item">
+                <span>Crescimento Total</span>
+                <span style={{ color: getTrendColor(analytics.period_comparison.growth_percentage) }}>
+                  {formatPercentage(analytics.period_comparison.growth_percentage)}
+                </span>
+                <span>Período anterior</span>
+              </div>
+              <div className="summary-metrics">
+                <div className="summary-metric">
+                  <span>Receita</span>
+                  <span>{formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</span>
+                  <div className="metric-trend" style={{ color: getTrendColor(analytics.period_comparison.growth_percentage) }}>
+                    {getTrendIcon(analytics.period_comparison.growth_percentage)}
+                    {formatPercentage(Math.abs(analytics.period_comparison.growth_percentage))}
+                  </div>
+                </div>
+                <div className="summary-metric">
+                  <span>Vendas</span>
+                  <span>{analytics.period_comparison.current_period.sales_count}</span>
+                  <div className="metric-trend" style={{ color: getTrendColor(analytics.period_comparison.growth_percentage) }}>
+                    {getTrendIcon(analytics.period_comparison.growth_percentage)}
+                    {formatPercentage(Math.abs(analytics.period_comparison.growth_percentage))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Produtos Mais Vendidos */}
+        {activeTab === 'products' && (
+          <div className="products-section">
+            <div className="section-header">
+              <h2>Produtos Mais Vendidos</h2>
+            </div>
+
+            <div className="products-list">
+              {analytics.top_products.map((product, index) => (
+                <div key={product.product_id} className="product-item">
+                  <div className="product-rank">#{index + 1}</div>
+                  <div className="product-info">
+                    <h3>{product.name}</h3>
+                    <span className="product-type">Produto</span>
+                  </div>
+                  <div className="product-sales">{product.sales} vendas</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Exportar Dados */}
+        {activeTab === 'export' && (
+          <div className="export-section">
+            <div className="section-header">
+              <h2>Exportar Dados</h2>
+            </div>
+
+            <div className="export-card">
+              <div className="export-icon"><FiDownload /></div>
+              <div className="export-content">
+                <h3>Baixe seus dados em diferentes formatos</h3>
+                <div className="export-buttons">
+                  <button className="export-btn csv">CSV</button>
+                  <button className="export-btn excel">Excel</button>
+                  <button className="export-btn pdf">PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+      </div>
+    </div>
+  );
+};
+

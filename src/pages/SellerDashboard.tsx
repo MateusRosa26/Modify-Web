@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '../hooks/analytics/use-seller-analytics-adapter';
+import { useAnalyticsAccess } from '../hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '../utils/formatters';
 import { supabase } from '../lib/supabase';
 import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
 import { MdSwapVert } from 'react-icons/md';
-import { FiPackage, FiUser } from 'react-icons/fi';
+import { FiPackage, FiUser, FiBarChart2 } from 'react-icons/fi';
 import vendasIcon from '../../assets/icons/dashboard/Vendas.webp';
 import totalPedidosIcon from '../../assets/icons/dashboard/Total de pedidos.webp';
 import produtosAtivosIcon from '../../assets/icons/dashboard/Produtos Ativos.webp';
@@ -82,6 +83,8 @@ export const SellerDashboard: React.FC = () => {
     isLoading,
     error
   } = useSellerAnalyticsAdapter();
+
+  const { canAccessAnalyticsPro } = useAnalyticsAccess();
 
   console.log("🔍 SellerDashboard: Dados recebidos", {
     stats,
@@ -177,7 +180,16 @@ export const SellerDashboard: React.FC = () => {
             <FiUser style={{ fontSize: '18px', color: '#4a5568' }} />
             Dados Pessoais
           </button>
-          <button className="btn-secondary">Ver Analytics</button>
+          {canAccessAnalyticsPro && (
+            <button 
+              className="btn-secondary"
+              onClick={() => navigate('/seller/analytics-pro')}
+              style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+            >
+              <FiBarChart2 style={{ fontSize: '18px', color: '#4a5568' }} />
+              Ver Analytics
+            </button>
+          )}
         </div>
       </div>
 

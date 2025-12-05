@@ -12,6 +12,7 @@ import { MyProducts } from './pages/MyProducts'
 import { StoreSettings } from './pages/StoreSettings'
 import { StoreSections } from './pages/StoreSections'
 import { PersonalDataSettings } from './pages/PersonalDataSettings'
+import { SellerAnalyticsPro } from './pages/SellerAnalyticsPro'
 import SellerSignUp from './pages/seller/signup'
 import MercadoPagoCallback from './pages/seller/signup-callback'
 import VerifyEmail from './pages/seller/verify-email'
@@ -38,6 +39,7 @@ function App() {
             <Route path="/seller/store-settings" element={<StoreSettings />} />
             <Route path="/seller/store-sections" element={<StoreSections />} />
             <Route path="/seller/personal-data" element={<PersonalDataSettings />} />
+            <Route path="/seller/analytics-pro" element={<SellerAnalyticsPro />} />
           </Routes>
         </AuthProvider>
       </QueryClientProvider>
