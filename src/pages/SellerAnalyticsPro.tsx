@@ -9,7 +9,6 @@ import './SellerAnalyticsPro.css';
 export const SellerAnalyticsPro: React.FC = () => {
   const navigate = useNavigate();
   const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d' | '90d'>('30d');
-  const [activeTab, setActiveTab] = useState<'overview' | 'funnel' | 'advanced' | 'peak' | 'category' | 'comparison' | 'products' | 'export'>('overview');
   const [peakHoursView, setPeakHoursView] = useState<'views' | 'sales' | 'conversion'>('views');
   
   const { canAccessAnalyticsPro, isLoading: isLoadingAccess } = useAnalyticsAccess();
@@ -88,38 +87,10 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="analytics-tabs">
-        <button className={activeTab === 'overview' ? 'active' : ''} onClick={() => setActiveTab('overview')}>
-          Visão Geral
-        </button>
-        <button className={activeTab === 'funnel' ? 'active' : ''} onClick={() => setActiveTab('funnel')}>
-          Funil de Vendas
-        </button>
-        <button className={activeTab === 'advanced' ? 'active' : ''} onClick={() => setActiveTab('advanced')}>
-          Analytics Avançadas
-        </button>
-        <button className={activeTab === 'peak' ? 'active' : ''} onClick={() => setActiveTab('peak')}>
-          Horários de Pico
-        </button>
-        <button className={activeTab === 'category' ? 'active' : ''} onClick={() => setActiveTab('category')}>
-          Por Categoria
-        </button>
-        <button className={activeTab === 'comparison' ? 'active' : ''} onClick={() => setActiveTab('comparison')}>
-          Comparativo
-        </button>
-        <button className={activeTab === 'products' ? 'active' : ''} onClick={() => setActiveTab('products')}>
-          Produtos
-        </button>
-        <button className={activeTab === 'export' ? 'active' : ''} onClick={() => setActiveTab('export')}>
-          Exportar
-        </button>
-      </div>
-
       {/* Content */}
       <div className="analytics-content">
         {/* Visão Geral */}
-        {activeTab === 'overview' && (
+        <div className="analytics-section">
           <div className="overview-section">
             <div className="metrics-grid">
               <div className="metric-card">
@@ -195,10 +166,10 @@ export const SellerAnalyticsPro: React.FC = () => {
               </div>
             </div>
           </div>
-        )}
+        </div>
 
         {/* Funil de Vendas */}
-        {activeTab === 'funnel' && (
+        <div className="analytics-section">
           <div className="funnel-section">
             <div className="section-header">
               <h2>Funil de Vendas</h2>
@@ -310,10 +281,10 @@ export const SellerAnalyticsPro: React.FC = () => {
               </div>
             </div>
           </div>
-        )}
+        </div>
 
         {/* Analytics Avançadas */}
-        {activeTab === 'advanced' && (
+        <div className="analytics-section">
           <div className="advanced-section">
             <div className="section-header">
               <h2>Analytics Avançadas</h2>
@@ -370,10 +341,10 @@ export const SellerAnalyticsPro: React.FC = () => {
               </div>
             </div>
           </div>
-        )}
+        </div>
 
         {/* Horários de Pico */}
-        {activeTab === 'peak' && (
+        <div className="analytics-section">
           <div className="peak-hours-section">
             <div className="section-header">
               <h2>Horários de Pico</h2>
@@ -493,10 +464,10 @@ export const SellerAnalyticsPro: React.FC = () => {
               </div>
             </div>
           </div>
-        )}
+        </div>
 
         {/* Análise por Categoria */}
-        {activeTab === 'category' && (
+        <div className="analytics-section">
           <div className="category-section">
             <div className="section-header">
               <h2>Análise por Categoria</h2>
@@ -537,10 +508,10 @@ export const SellerAnalyticsPro: React.FC = () => {
               })}
             </div>
           </div>
-        )}
+        </div>
 
         {/* Comparativo de Períodos */}
-        {activeTab === 'comparison' && (
+        <div className="analytics-section">
           <div className="comparison-section">
             <div className="section-header">
               <h2>Comparativo de Períodos</h2>
@@ -605,10 +576,10 @@ export const SellerAnalyticsPro: React.FC = () => {
               </div>
             </div>
           </div>
-        )}
+        </div>
 
         {/* Produtos Mais Vendidos */}
-        {activeTab === 'products' && (
+        <div className="analytics-section">
           <div className="products-section">
             <div className="section-header">
               <h2>Produtos Mais Vendidos</h2>
@@ -627,10 +598,10 @@ export const SellerAnalyticsPro: React.FC = () => {
               ))}
             </div>
           </div>
-        )}
+        </div>
 
         {/* Exportar Dados */}
-        {activeTab === 'export' && (
+        <div className="analytics-section">
           <div className="export-section">
             <div className="section-header">
               <h2>Exportar Dados</h2>
@@ -648,7 +619,7 @@ export const SellerAnalyticsPro: React.FC = () => {
               </div>
             </div>
           </div>
-        )}
+        </div>
       </div>
       </div>
     </div>

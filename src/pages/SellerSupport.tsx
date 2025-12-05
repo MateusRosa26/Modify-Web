@@ -8,9 +8,7 @@ import {
   useSupportMessages,
   useCreateSupportMessage,
   useMarkTicketResolved,
-  useDeleteTicket,
-  SupportTicket,
-  SupportCategory
+  useDeleteTicket
 } from '../hooks/use-support-tickets';
 import { useAuthSupabase } from '../hooks/use-auth-supabase';
 import { FiArrowLeft, FiPlus, FiMessageCircle, FiCheck, FiTrash2, FiSend, FiSearch } from 'react-icons/fi';
@@ -114,7 +112,7 @@ export const SellerSupport: React.FC = () => {
     }
   };
 
-  const getStatusColor = (status: SupportTicket['status']) => {
+  const getStatusColor = (status: 'open' | 'in_progress' | 'waiting_user' | 'resolved' | 'closed') => {
     switch (status) {
       case 'open': return '#3B82F6';
       case 'in_progress': return '#F59E0B';
@@ -125,7 +123,7 @@ export const SellerSupport: React.FC = () => {
     }
   };
 
-  const getStatusLabel = (status: SupportTicket['status']) => {
+  const getStatusLabel = (status: 'open' | 'in_progress' | 'waiting_user' | 'resolved' | 'closed') => {
     switch (status) {
       case 'open': return 'Aberto';
       case 'in_progress': return 'Em Andamento';
@@ -136,7 +134,7 @@ export const SellerSupport: React.FC = () => {
     }
   };
 
-  const getPriorityColor = (priority: SupportTicket['priority']) => {
+  const getPriorityColor = (priority: 'low' | 'medium' | 'high' | 'urgent') => {
     switch (priority) {
       case 'low': return '#6B7280';
       case 'medium': return '#F59E0B';
@@ -146,7 +144,7 @@ export const SellerSupport: React.FC = () => {
     }
   };
 
-  const getPriorityLabel = (priority: SupportTicket['priority']) => {
+  const getPriorityLabel = (priority: 'low' | 'medium' | 'high' | 'urgent') => {
     switch (priority) {
       case 'low': return 'Baixa';
       case 'medium': return 'Média';
