@@ -133,7 +133,6 @@ export const SellerDashboard: React.FC = () => {
         >
           ← Voltar ao Site
         </button>
-        <h1>Dashboard do Vendedor</h1>
         <div className="dashboard-actions">
           <button 
             className="btn-primary"
@@ -199,6 +198,11 @@ export const SellerDashboard: React.FC = () => {
             Suporte
           </button>
         </div>
+      </div>
+
+      {/* Dashboard Title */}
+      <div className="dashboard-title-section">
+        <h1>Dashboard do Vendedor</h1>
       </div>
 
       {/* Stats Cards */}

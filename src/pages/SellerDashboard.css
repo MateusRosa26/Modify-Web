@@ -11,10 +11,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
   padding-bottom: 24px;
   border-bottom: 1px solid #e2e8f0;
-  position: relative;
 }
 
 .btn-back-to-site {
@@ -27,7 +26,6 @@
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
-  z-index: 1;
 }
 
 .btn-back-to-site:hover {
@@ -35,22 +33,22 @@
   transform: translateY(-1px);
 }
 
-.dashboard-header h1 {
+.dashboard-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* Dashboard Title Section */
+.dashboard-title-section {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.dashboard-title-section h1 {
   font-size: 32px;
   font-weight: 700;
   color: #1a202c;
   margin: 0;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-  width: 100%;
-  pointer-events: none;
-}
-
-.dashboard-actions {
-  display: flex;
-  gap: 12px;
 }
 
 .btn-primary {
@@ -419,16 +417,6 @@
     gap: 16px;
   }
   
-  .dashboard-header h1 {
-    position: static;
-    transform: none;
-    left: auto;
-    width: auto;
-    text-align: left;
-    font-size: 24px;
-    pointer-events: auto;
-  }
-  
   .btn-back-to-site {
     width: 100%;
     justify-self: start;
@@ -444,6 +432,10 @@
   .btn-secondary {
     flex: 1;
     min-width: 120px;
+  }
+
+  .dashboard-title-section h1 {
+    font-size: 24px;
   }
   
   .stats-grid {

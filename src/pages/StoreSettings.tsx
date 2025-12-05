@@ -113,9 +113,6 @@ export const StoreSettings: React.FC = () => {
               setMessage({ type: 'error', text: error.message || 'Erro ao remover tag' });
             }
           });
-          
-          setMessage({ type: 'success', text: 'Tag removida com sucesso' });
-          setTimeout(() => setMessage(null), 2000);
         } catch (error: any) {
           console.error('❌ Erro ao remover tag:', error);
           setSelectedTags(previousTags);
@@ -124,7 +121,6 @@ export const StoreSettings: React.FC = () => {
       } else {
         // Adicionar tag (verificar limite)
         if (selectedTags.length >= 3) {
-          setMessage({ type: 'error', text: 'Máximo de 3 tags permitidas' });
           return;
         }
         
@@ -150,9 +146,6 @@ export const StoreSettings: React.FC = () => {
               setMessage({ type: 'error', text: error.message || 'Erro ao adicionar tag' });
             }
           });
-          
-          setMessage({ type: 'success', text: 'Tag adicionada com sucesso' });
-          setTimeout(() => setMessage(null), 2000);
         } catch (error: any) {
           console.error('❌ Erro ao adicionar tag:', error);
           setSelectedTags(previousTags);
@@ -511,6 +504,9 @@ export const StoreSettings: React.FC = () => {
                 Cancelar
               </button>
               <h3>Escolher Tags</h3>
+              <button className="save-tags-btn" onClick={() => setShowTagSelector(false)}>
+                Salvar
+              </button>
             </div>
 
             <div className="tag-search">
@@ -521,6 +517,27 @@ export const StoreSettings: React.FC = () => {
                 onChange={(e) => setSearchTag(e.target.value)}
               />
             </div>
+
+            {/* Tags Selecionadas no Modal */}
+            {selectedTags.length > 0 && (
+              <div className="modal-selected-tags">
+                {selectedTags.map(tagValue => {
+                  const tag = tags.find(t => t.value === tagValue);
+                  return tag ? (
+                    <div key={tag.id} className="modal-tag-item">
+                      <span>{tag.label}</span>
+                      <button
+                        className="remove-tag-modal"
+                        onClick={() => toggleTag(tagValue)}
+                        aria-label={`Remover tag ${tag.label}`}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ) : null;
+                })}
+              </div>
+            )}
 
             <div className="tag-list">
               {isLoadingTags ? (
