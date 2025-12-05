@@ -117,20 +117,28 @@ export function useSellerSupportCategories() {
 
 // Hook para buscar tickets do usuário
 export function useSupportTickets() {
+  const { user } = useAuthSupabase();
+  
   return useQuery({
-    queryKey: ['support-tickets'],
+    queryKey: ['support-tickets', user?.id],
     queryFn: async () => {
+      if (!user?.id) {
+        return [];
+      }
+
       const { data, error } = await supabase
         .from('support_tickets')
         .select(`
           *,
           category:support_categories(*)
         `)
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
       return data as SupportTicket[];
     },
+    enabled: !!user?.id,
   });
 }
 
@@ -184,6 +192,15 @@ export function useCreateSupportTicket() {
         throw new Error('Usuário não autenticado');
       }
 
+      // Buscar tipo de usuário
+      const { data: userProfile } = await supabase
+        .from('users')
+        .select('user_type')
+        .eq('id', user.id)
+        .single();
+
+      const userType = userProfile?.user_type === 'SELLER' ? 'Vendedor' : 'Usuário';
+
       // Criar o ticket no banco
       const { data, error } = await supabase
         .from('support_tickets')
@@ -196,17 +213,30 @@ export function useCreateSupportTicket() {
 
       if (error) throw error;
 
+      // Buscar nome da categoria
+      let categoryName = 'Geral';
+      if (ticketData.category_id) {
+        const { data: category } = await supabase
+          .from('support_categories')
+          .select('name')
+          .eq('id', ticketData.category_id)
+          .single();
+        if (category) {
+          categoryName = category.name;
+        }
+      }
+
       // Enviar email de notificação para contato@modifybr.com
       try {
         const emailService = EmailService.getInstance();
         await emailService.sendSupportTicketEmail({
           ticketNumber: data.ticket_number || data.id.slice(-8),
           subject: ticketData.subject,
-          category: ticketData.category_id || 'Geral',
+          category: categoryName,
           priority: ticketData.priority || 'medium',
           userName: user.email || 'Usuário',
           userEmail: user.email || '',
-          userType: 'Usuário',
+          userType: userType,
           description: ticketData.description,
           orderId: ticketData.order_id
         });

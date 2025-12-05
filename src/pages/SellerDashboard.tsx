@@ -6,7 +6,7 @@ import { formatCurrency, formatPercentage, formatNumber } from '../utils/formatt
 import { supabase } from '../lib/supabase';
 import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
 import { MdSwapVert } from 'react-icons/md';
-import { FiPackage, FiUser, FiBarChart2 } from 'react-icons/fi';
+import { FiPackage, FiUser, FiBarChart2, FiMessageCircle } from 'react-icons/fi';
 import vendasIcon from '../../assets/icons/dashboard/Vendas.webp';
 import totalPedidosIcon from '../../assets/icons/dashboard/Total de pedidos.webp';
 import produtosAtivosIcon from '../../assets/icons/dashboard/Produtos Ativos.webp';
@@ -190,6 +190,14 @@ export const SellerDashboard: React.FC = () => {
               Ver Analytics
             </button>
           )}
+          <button 
+            className="btn-secondary"
+            onClick={() => navigate('/seller/support')}
+            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+          >
+            <FiMessageCircle style={{ fontSize: '18px', color: '#4a5568' }} />
+            Suporte
+          </button>
         </div>
       </div>
 
