@@ -171,16 +171,16 @@ export const MyProducts: React.FC = () => {
     <div className="my-products" style={{ minHeight: '100vh', padding: '2rem', backgroundColor: '#f5f5f5' }}>
       {/* Header */}
       <div className="my-products-header" style={{ backgroundColor: '#fff', padding: '1.5rem', borderRadius: '8px', marginBottom: '2rem' }}>
-        <div className="header-content">
+        <div className="header-content" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <h1 style={{ margin: 0, color: '#1a1a1a' }}>Meus Produtos</h1>
-          <div className="header-actions" style={{ display: 'flex', gap: '1rem' }}>
+          <div className="header-actions" style={{ display: 'flex', gap: '1rem', flexDirection: 'row' }}>
             <button 
               className="btn-primary"
               onClick={() => {
                 console.log("🔍 MyProducts: Clicou em Novo Produto");
                 navigate('/seller/products/new');
               }}
-              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#e6a57e', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#e6a57e', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}
             >
               + Novo Produto
             </button>
@@ -190,7 +190,7 @@ export const MyProducts: React.FC = () => {
                 console.log("🔍 MyProducts: Clicou em Dashboard");
                 navigate('/area-do-vendedor');
               }}
-              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}
             >
               Dashboard
             </button>

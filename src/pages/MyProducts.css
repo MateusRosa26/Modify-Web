@@ -31,6 +31,8 @@
 .header-actions {
   display: flex;
   gap: 1rem;
+  flex-direction: row;
+  flex-wrap: wrap;
 }
 
 /* Stats Grid */
@@ -662,7 +664,9 @@
   }
 
   .header-actions {
-    justify-content: center;
+    flex-direction: row;
+    justify-content: flex-start;
+    flex-wrap: wrap;
   }
 
   .stats-grid {
