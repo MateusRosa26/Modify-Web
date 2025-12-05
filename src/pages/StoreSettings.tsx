@@ -349,7 +349,7 @@ export const StoreSettings: React.FC = () => {
                       className="change-image-btn"
                       onClick={() => avatarInputRef.current?.click()}
                     >
-                      {avatarPreview ? 'Alterar' : 'Adicionar'}
+                      {avatarPreview ? 'Editar' : 'Adicionar'}
                     </button>
                   </div>
                   <input
@@ -383,7 +383,7 @@ export const StoreSettings: React.FC = () => {
                       className="change-image-btn"
                       onClick={() => coverInputRef.current?.click()}
                     >
-                      {coverPreview ? 'Alterar' : 'Adicionar'}
+                      {coverPreview ? 'Editar' : 'Adicionar'}
                     </button>
                   </div>
                   <input
