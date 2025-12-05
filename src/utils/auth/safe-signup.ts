@@ -96,6 +96,7 @@ export async function safeCreateUser(
   let authUserCreated = false;
   let publicUserCreated = false;
   let sellerProfileCreated = false;
+  let sellerAddressCreated = false;
   
   // Função de rollback completa
   const rollback = async (): Promise<void> => {
@@ -104,6 +105,21 @@ export async function safeCreateUser(
     console.log('🔄 ExecUTANDO ROLLBACK COMPLETO...');
     
     try {
+      // Deletar seller_address se foi criado
+      if (sellerAddressCreated && userId) {
+        // Buscar seller_profile para obter o seller_id
+        const { data: profile } = await supabase
+          .from('seller_profiles')
+          .select('id')
+          .eq('user_id', userId)
+          .single();
+        
+        if (profile) {
+          await supabase.from('seller_addresses').delete().eq('seller_id', profile.id);
+          console.log('✅ Seller_address deletado no rollback');
+        }
+      }
+      
       // Deletar seller_profile se foi criado
       if (sellerProfileCreated) {
         await supabase.from('seller_profiles').delete().eq('user_id', userId);
@@ -631,6 +647,157 @@ export async function safeCreateUser(
 
     sellerProfileCreated = true;
     console.log('✅ Perfil de vendedor atualizado com sucesso');
+
+    // 8.5. Validar endereço e criar seller_addresses (SEM geocodificação)
+    console.log('8.5️⃣ Validando endereço e criando seller_addresses...');
+    
+    // Validar que cidade e estado estão preenchidos (devem vir do CEP)
+    const city = (data.cidade || '').trim();
+    const state = (data.estado || '').trim();
+    const cleanCEP = data.cep.replace(/\D/g, '');
+
+    // VALIDAÇÃO OBRIGATÓRIA: Se CEP, cidade ou estado estiverem inválidos, FALHAR o cadastro
+    if (!city || !state || cleanCEP.length !== 8) {
+      console.error('❌ Endereço inválido - CEP, cidade ou estado não foram preenchidos corretamente');
+      console.error('❌ Dados recebidos:', { 
+        cidade: city || 'VAZIO', 
+        estado: state || 'VAZIO', 
+        cep: cleanCEP.length !== 8 ? `INVÁLIDO (${cleanCEP.length} dígitos)` : 'OK',
+        cepOriginal: data.cep
+      });
+      
+      await rollback();
+      return {
+        success: false,
+        error: 'CEP inválido ou endereço incompleto. Por favor, verifique o CEP e certifique-se de que cidade e estado foram preenchidos corretamente. Um endereço válido é necessário para criar a conta.'
+      };
+    }
+
+    try {
+      // Obter seller_id do perfil criado
+      const { data: sellerProfile, error: fetchProfileError } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', userId)
+        .single();
+
+      if (fetchProfileError || !sellerProfile) {
+        console.error('❌ Erro ao buscar seller_profile:', fetchProfileError);
+        await rollback();
+        return {
+          success: false,
+          error: 'Erro ao verificar perfil de vendedor. Por favor, tente novamente.'
+        };
+      }
+      // Separar endereço completo em componentes
+      // Formato esperado: "Rua, Número, Complemento" (complemento opcional)
+      const enderecoParts = data.endereco_completo.split(',').map(p => p.trim()).filter(Boolean);
+      
+      // Se tiver 3 partes: Rua, Número, Complemento
+      // Se tiver 2 partes: Rua, Número
+      // Se tiver 1 parte: Rua (caso raro)
+      let streetAddress = '';
+      let addressLine2: string | null = null;
+      
+      if (enderecoParts.length >= 2) {
+        // Rua e número juntos no street_address
+        streetAddress = `${enderecoParts[0]}, ${enderecoParts[1]}`;
+        // Complemento (se houver) vai no address_line_2
+        if (enderecoParts.length > 2) {
+          addressLine2 = enderecoParts.slice(2).join(', ').trim() || null;
+        }
+      } else if (enderecoParts.length === 1) {
+        // Apenas rua (caso raro)
+        streetAddress = enderecoParts[0];
+      } else {
+        // Fallback: usar endereço completo
+        streetAddress = data.endereco_completo;
+      }
+
+      // Formatar CEP corretamente (deve ter hífen: 12345-678)
+      // Constraint exige: ^[0-9]{5}-?[0-9]{3}$ (8 dígitos, hífen opcional)
+      const formattedCEP = `${cleanCEP.substring(0, 5)}-${cleanCEP.substring(5)}`;
+
+      // Coordenadas padrão (centro do estado) - SEM geocodificação
+      // Valores seguros que sempre funcionam
+      const stateCenters: Record<string, { lat: number; lon: number }> = {
+        SP: { lat: -23.5505, lon: -46.6333 },
+        RJ: { lat: -22.9068, lon: -43.1729 },
+        MG: { lat: -19.9167, lon: -43.9345 },
+        RS: { lat: -30.0346, lon: -51.2177 },
+        PR: { lat: -25.4284, lon: -49.2733 },
+        SC: { lat: -27.5954, lon: -48.5480 },
+        BA: { lat: -12.9714, lon: -38.5014 },
+        GO: { lat: -16.6864, lon: -49.2643 },
+        PE: { lat: -8.0476, lon: -34.8770 },
+        CE: { lat: -3.7172, lon: -38.5433 },
+        DF: { lat: -15.7942, lon: -47.8822 },
+      };
+      
+      const stateCenter = stateCenters[state.toUpperCase()] || stateCenters['SP'];
+      const latitude = stateCenter.lat;
+      const longitude = stateCenter.lon;
+
+      // Preparar dados do endereço
+      const addressData = {
+        seller_id: sellerProfile.id,
+        address_type: 'STORE' as const, // Sempre STORE para vendedores no cadastro
+        street_address: streetAddress || data.endereco_completo,
+        address_line_2: addressLine2,
+        city: city,
+        state: state,
+        postal_code: formattedCEP,
+        country: 'Brasil',
+        latitude: latitude,
+        longitude: longitude,
+        recipient_name: data.fullName || null, // Razão Social ou Nome
+        is_default: true,
+        is_active: true,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      // Adicionar dados opcionais se disponíveis
+      if (data.tipoVendedor === 'PESSOA_JURIDICA' && cnpjValue) {
+        addressData.company_document = cnpjValue;
+      }
+      if (data.inscricao_estadual_municipal) {
+        addressData.state_registration = data.inscricao_estadual_municipal.trim();
+      }
+
+      console.log('📤 Criando registro em seller_addresses (sem geocodificação):', {
+        seller_id: sellerProfile.id,
+        street_address: streetAddress.substring(0, 50) + '...',
+        city: addressData.city,
+        state: addressData.state,
+        postal_code: addressData.postal_code,
+        latitude: addressData.latitude,
+        longitude: addressData.longitude,
+      });
+
+      const { error: addressError } = await supabase
+        .from('seller_addresses')
+        .insert([addressData]);
+
+      if (addressError) {
+        console.error('❌ Erro ao criar endereço estruturado:', addressError);
+        await rollback();
+        return {
+          success: false,
+          error: `Erro ao salvar endereço: ${addressError.message}. Por favor, verifique os dados do endereço e tente novamente.`
+        };
+      }
+
+      sellerAddressCreated = true;
+      console.log('✅ Endereço estruturado criado com sucesso em seller_addresses');
+    } catch (addressError) {
+      console.error('❌ Erro inesperado ao criar endereço estruturado:', addressError);
+      await rollback();
+      return {
+        success: false,
+        error: 'Erro inesperado ao processar endereço. Por favor, verifique os dados e tente novamente.'
+      };
+    }
 
     // 9. Enviar email de verificação via Resend
     console.log('9️⃣ Enviando email de verificação...');
