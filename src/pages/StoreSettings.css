@@ -131,6 +131,7 @@ section h2 {
   margin: 0 0 24px 0;
   padding-bottom: 12px;
   border-bottom: 2px solid #f3f4f6;
+  text-align: center;
 }
 
 /* Visual da Loja - Ocupa coluna inteira */
@@ -152,6 +153,7 @@ section h2 {
 .image-upload-group {
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 
 .image-upload-group label {
@@ -160,6 +162,8 @@ section h2 {
   font-weight: 600;
   color: #374151;
   margin-bottom: 12px;
+  text-align: center;
+  width: 100%;
 }
 
 .image-upload-container {
@@ -493,6 +497,7 @@ section h2 {
   justify-content: space-between;
   padding: 20px 24px;
   border-bottom: 1px solid #e5e7eb;
+  position: relative;
 }
 
 .tag-selector-header h3 {
@@ -500,11 +505,14 @@ section h2 {
   font-weight: 600;
   color: #111827;
   margin: 0;
-  flex: 1;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   text-align: center;
 }
 
-.cancel-btn {
+.cancel-btn,
+.save-tags-btn {
   background: none;
   border: none;
   color: #e6a57e;
@@ -514,9 +522,11 @@ section h2 {
   padding: 8px 12px;
   border-radius: 8px;
   transition: all 0.2s;
+  z-index: 1;
 }
 
-.cancel-btn:hover {
+.cancel-btn:hover,
+.save-tags-btn:hover {
   background: #fef7f0;
   text-decoration: none;
 }
@@ -539,6 +549,60 @@ section h2 {
   outline: none;
   border-color: #e6a57e;
   box-shadow: 0 0 0 4px rgba(230, 165, 126, 0.1);
+}
+
+/* Tags Selecionadas dentro do Modal */
+.modal-selected-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fef7f0;
+  min-height: 64px;
+}
+
+.modal-tag-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #e6a57e 0%, #d4946a 100%);
+  border-radius: 24px;
+  font-size: 14px;
+  color: white;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(230, 165, 126, 0.3);
+  transition: all 0.2s;
+}
+
+.modal-tag-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(230, 165, 126, 0.4);
+}
+
+.remove-tag-modal {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.remove-tag-modal:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.1);
 }
 
 .tag-list {
