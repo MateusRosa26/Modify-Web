@@ -10,6 +10,7 @@ interface Order {
   id: string;
   order_number: string;
   customer_id: string;
+  user_id: string;
   status: string;
   total_amount: number;
   created_at: string;
@@ -18,6 +19,12 @@ interface Order {
   estimated_delivery_date: string;
   customer_notes?: string;
   designer_notes?: string;
+  customer?: {
+    username: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+  };
 }
 
 const statusOptions = [
@@ -79,7 +86,15 @@ export const OrdersManagement: React.FC = () => {
       
       const { data, error: ordersError } = await supabase
         .from('orders')
-        .select('*')
+        .select(`
+          *,
+          customer:users!orders_customer_id_fkey(
+            username,
+            first_name,
+            last_name,
+            email
+          )
+        `)
         .eq('seller_id', sellerProfile.id)
         .order('created_at', { ascending: false });
       
@@ -191,6 +206,16 @@ export const OrdersManagement: React.FC = () => {
                   </span>
                 </div>
                 
+                {order.customer && (
+                  <div className="order-customer">
+                    <span className="customer-name">
+                      {order.customer.first_name && order.customer.last_name
+                        ? `${order.customer.first_name} ${order.customer.last_name}`
+                        : order.customer.username || order.customer.email || 'Cliente'}
+                    </span>
+                  </div>
+                )}
+                
                 <div className="order-details">
                   <span className="order-value">{formatCurrency(order.total_amount)}</span>
                   <span className={`order-status status-${order.status?.toLowerCase()}`}>
@@ -252,6 +277,16 @@ export const OrdersManagement: React.FC = () => {
                     <label>Última Atualização:</label>
                     <span>{new Date(selectedOrder.updated_at).toLocaleDateString('pt-BR')}</span>
                   </div>
+                  {selectedOrder.customer && (
+                    <div className="detail-item">
+                      <label>Cliente:</label>
+                      <span>
+                        {selectedOrder.customer.first_name && selectedOrder.customer.last_name
+                          ? `${selectedOrder.customer.first_name} ${selectedOrder.customer.last_name}`
+                          : selectedOrder.customer.username || selectedOrder.customer.email || 'N/A'}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 

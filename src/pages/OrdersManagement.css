@@ -155,6 +155,16 @@
   color: #718096;
 }
 
+.order-customer {
+  margin: 8px 0;
+}
+
+.customer-name {
+  font-size: 14px;
+  color: #4a5568;
+  font-weight: 500;
+}
+
 .order-details {
   display: flex;
   justify-content: space-between;
