@@ -19,6 +19,9 @@ import IntimaEHomewearIcon from '../../../assets/Icons/Categorias/Intima e Homew
 import PraiaIcon from '../../../assets/Icons/Categorias/Praia.svg?url';
 import InfantilIcon from '../../../assets/Icons/Categorias/infantil.svg?url';
 
+// Import do ícone de dica
+import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg?url';
+
 interface StepProps {
   data: any;
   onUpdate: (updates: any) => void;
@@ -154,7 +157,9 @@ export const CategoryStep: React.FC<StepProps> = ({
 
       {/* Dica */}
       <div className="step-tip">
-        <div className="tip-icon">💡</div>
+        <div className="tip-icon">
+          <img src={DicaIcon} alt="Dica" />
+        </div>
         <div className="tip-content">
           <strong>Dica:</strong> Escolha a categoria que melhor representa seu produto. 
           Isso ajuda os clientes a encontrar exatamente o que procuram.
