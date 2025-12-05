@@ -10,6 +10,7 @@ export const SellerAnalyticsPro: React.FC = () => {
   const navigate = useNavigate();
   const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d' | '90d'>('30d');
   const [activeTab, setActiveTab] = useState<'overview' | 'funnel' | 'advanced' | 'peak' | 'category' | 'comparison' | 'products' | 'export'>('overview');
+  const [peakHoursView, setPeakHoursView] = useState<'views' | 'sales' | 'conversion'>('views');
   
   const { canAccessAnalyticsPro, isLoading: isLoadingAccess } = useAnalyticsAccess();
   const { data: analytics, isLoading, error } = useSellerAnalyticsPro(selectedPeriod);
@@ -324,24 +325,48 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="metric-icon"><FiShoppingCart /></div>
                 <h3>Abandono de Carrinho</h3>
                 <p>Carrinhos abandonados antes da compra</p>
-                <div className="metric-value-large">{formatPercentage(analytics.cart_abandonment)}</div>
-                <div className="metric-change">— {formatPercentage(analytics.cart_abandonment)}</div>
+                <div className="metric-value-large">
+                  {analytics.sales_funnel.cart_adds > 0 
+                    ? formatPercentage(analytics.cart_abandonment)
+                    : '0,00%'}
+                </div>
+                <div className="metric-change">
+                  {analytics.sales_funnel.cart_adds > 0 
+                    ? `${analytics.sales_funnel.cart_adds - analytics.sales_funnel.sales_completed} carrinhos abandonados`
+                    : 'Sem dados suficientes'}
+                </div>
               </div>
 
               <div className="advanced-metric-card">
                 <div className="metric-icon"><FiUsers /></div>
                 <h3>Clientes Recorrentes</h3>
                 <p>Clientes que compraram mais de uma vez</p>
-                <div className="metric-value-large">{formatPercentage(analytics.repeat_customers)}</div>
-                <div className="metric-change">— {formatPercentage(analytics.repeat_customers)}</div>
+                <div className="metric-value-large">
+                  {analytics.sales_count > 0 
+                    ? formatPercentage(analytics.repeat_customers)
+                    : '0,00%'}
+                </div>
+                <div className="metric-change">
+                  {analytics.sales_count > 1
+                    ? `${analytics.sales_count} vendas analisadas`
+                    : 'Necessário 2+ vendas'}
+                </div>
               </div>
 
               <div className="advanced-metric-card">
                 <div className="metric-icon"><FiTrendingDown /></div>
                 <h3>Taxa de Churn</h3>
                 <p>Clientes que não voltaram a comprar</p>
-                <div className="metric-value-large">{formatPercentage(analytics.churn_rate)}</div>
-                <div className="metric-change">— {formatPercentage(analytics.churn_rate)}</div>
+                <div className="metric-value-large">
+                  {analytics.sales_count > 0 
+                    ? formatPercentage(analytics.churn_rate)
+                    : '0,00%'}
+                </div>
+                <div className="metric-change">
+                  {analytics.sales_count > 0
+                    ? `Análise de 60 dias`
+                    : 'Sem dados suficientes'}
+                </div>
               </div>
             </div>
           </div>
@@ -356,46 +381,114 @@ export const SellerAnalyticsPro: React.FC = () => {
             </div>
 
             <div className="peak-tabs">
-              <button className="peak-tab active">Visualizações</button>
-              <button className="peak-tab">Vendas</button>
-              <button className="peak-tab">Conversão</button>
+              <button 
+                className={`peak-tab ${peakHoursView === 'views' ? 'active' : ''}`}
+                onClick={() => setPeakHoursView('views')}
+              >
+                Visualizações
+              </button>
+              <button 
+                className={`peak-tab ${peakHoursView === 'sales' ? 'active' : ''}`}
+                onClick={() => setPeakHoursView('sales')}
+              >
+                Vendas
+              </button>
+              <button 
+                className={`peak-tab ${peakHoursView === 'conversion' ? 'active' : ''}`}
+                onClick={() => setPeakHoursView('conversion')}
+              >
+                Conversão
+              </button>
             </div>
 
             <div className="peak-hours-chart">
-              <div className="chart-bars">
-                {analytics.peak_hours.slice(0, 12).map((hour, index) => (
-                  <div key={index} className="chart-bar-container">
-                    <div 
-                      className="chart-bar" 
-                      style={{ height: `${(hour.views / Math.max(...analytics.peak_hours.map(h => h.views), 1)) * 100}%` }}
-                    >
-                      <span className="bar-value">{hour.views}</span>
-                    </div>
-                    <span className="bar-label">{String(hour.hour).padStart(2, '0')}:00</span>
-                  </div>
-                ))}
-              </div>
+              {analytics.peak_hours.length === 0 || 
+               (peakHoursView === 'views' && analytics.peak_hours.every(h => h.views === 0)) ||
+               (peakHoursView === 'sales' && analytics.peak_hours.every(h => h.sales === 0)) ||
+               (peakHoursView === 'conversion' && analytics.peak_hours.every(h => h.conversion_rate === 0)) ? (
+                <div className="no-data-message">
+                  <p>Não há dados suficientes para exibir {peakHoursView === 'views' ? 'visualizações' : peakHoursView === 'sales' ? 'vendas' : 'conversão'} por horário.</p>
+                  <p className="no-data-hint">Os dados serão exibidos conforme mais eventos forem registrados.</p>
+                </div>
+              ) : (
+                <div className="chart-bars">
+                  {analytics.peak_hours
+                    .sort((a, b) => a.hour - b.hour)
+                    .slice(0, 24)
+                    .map((hour) => {
+                      let value = 0;
+                      let maxValue = 1;
+                      
+                      if (peakHoursView === 'views') {
+                        value = hour.views;
+                        maxValue = Math.max(...analytics.peak_hours.map(h => h.views), 1);
+                      } else if (peakHoursView === 'sales') {
+                        value = hour.sales;
+                        maxValue = Math.max(...analytics.peak_hours.map(h => h.sales), 1);
+                      } else if (peakHoursView === 'conversion') {
+                        value = hour.conversion_rate;
+                        maxValue = Math.max(...analytics.peak_hours.map(h => h.conversion_rate), 1);
+                      }
+                      
+                      return (
+                        <div key={hour.hour} className="chart-bar-container">
+                          <div 
+                            className="chart-bar" 
+                            style={{ height: `${maxValue > 0 ? (value / maxValue) * 100 : 0}%` }}
+                          >
+                            <span className="bar-value">
+                              {peakHoursView === 'conversion' ? formatPercentage(value) : value}
+                            </span>
+                          </div>
+                          <span className="bar-label">{String(hour.hour).padStart(2, '0')}:00</span>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
             </div>
 
             <div className="peak-hours-lists">
               <div className="peak-list">
                 <h3>Horários de Pico</h3>
                 <ul>
-                  {analytics.peak_hours.slice(0, 3).map((hour, index) => (
-                    <li key={index}>
-                      {String(hour.hour).padStart(2, '0')}:00 - {hour.views}
-                    </li>
-                  ))}
+                  {analytics.peak_hours
+                    .sort((a, b) => {
+                      if (peakHoursView === 'views') return b.views - a.views;
+                      if (peakHoursView === 'sales') return b.sales - a.sales;
+                      return b.conversion_rate - a.conversion_rate;
+                    })
+                    .slice(0, 3)
+                    .map((hour, index) => (
+                      <li key={index}>
+                        {String(hour.hour).padStart(2, '0')}:00 - {
+                          peakHoursView === 'views' ? hour.views :
+                          peakHoursView === 'sales' ? hour.sales :
+                          formatPercentage(hour.conversion_rate)
+                        }
+                      </li>
+                    ))}
                 </ul>
               </div>
               <div className="low-list">
                 <h3>Horários de Baixa</h3>
                 <ul>
-                  {analytics.peak_hours.slice(-3).map((hour, index) => (
-                    <li key={index}>
-                      {String(hour.hour).padStart(2, '0')}:00 - {hour.views}
-                    </li>
-                  ))}
+                  {analytics.peak_hours
+                    .sort((a, b) => {
+                      if (peakHoursView === 'views') return a.views - b.views;
+                      if (peakHoursView === 'sales') return a.sales - b.sales;
+                      return a.conversion_rate - b.conversion_rate;
+                    })
+                    .slice(0, 3)
+                    .map((hour, index) => (
+                      <li key={index}>
+                        {String(hour.hour).padStart(2, '0')}:00 - {
+                          peakHoursView === 'views' ? hour.views :
+                          peakHoursView === 'sales' ? hour.sales :
+                          formatPercentage(hour.conversion_rate)
+                        }
+                      </li>
+                    ))}
                 </ul>
               </div>
             </div>

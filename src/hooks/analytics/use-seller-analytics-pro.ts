@@ -280,6 +280,8 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           console.log("📊 Analytics PRO - Dados agregados:", aggregated);
           console.log("📊 Analytics PRO - Sales Count:", aggregated.sales_count);
           console.log("📊 Analytics PRO - Sales Revenue:", aggregated.sales_revenue);
+          console.log("📊 Analytics PRO - Cart Adds:", aggregated.cart_adds);
+          console.log("📊 Analytics PRO - Order Reviews:", aggregated.order_reviews);
           
           // Debug detalhado para identificar discrepâncias
           console.log("🔍 DEBUG - Período selecionado:", period, "dias:", days);
@@ -290,7 +292,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           
           // Mostrar cada registro individualmente
           dailyMetrics.forEach((day, index) => {
-            console.log(`🔍 DEBUG - Dia ${index + 1}: ${day.date} - Sales: ${day.sales_count}, Revenue: ${day.sales_revenue}`);
+            console.log(`🔍 DEBUG - Dia ${index + 1}: ${day.date} - Sales: ${day.sales_count}, Revenue: ${day.sales_revenue}, Cart Adds: ${day.cart_adds}, Order Reviews: ${day.order_reviews}`);
           });
         }
 
@@ -308,6 +310,11 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         // ===== ANALYTICS AVANÇADAS =====
 
         // 1. CART ABANDONMENT
+        // Usar dados agregados de analytics_daily_metrics (mais confiável)
+        const totalCartAdds = aggregated.cart_adds;
+        const totalSales = aggregated.sales_count;
+        
+        // Também buscar de analytics_events como fallback
         const { data: cartEvents } = await supabase
           .from('analytics_events')
           .select('*')
@@ -322,11 +329,27 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .eq('event_type', 'sale')
           .gte('created_at', startDate.toISOString());
 
-        const cart_abandonment = cartEvents && cartEvents.length > 0 
-          ? ((cartEvents.length - (saleEvents?.length || 0)) / cartEvents.length) * 100 
+        // Usar dados agregados se disponíveis, senão usar eventos
+        const finalCartAdds = totalCartAdds > 0 ? totalCartAdds : (cartEvents?.length || 0);
+        const finalSales = totalSales > 0 ? totalSales : (saleEvents?.length || 0);
+
+        if (__DEV__) {
+          console.log("🛒 CART ABANDONMENT DEBUG:", {
+            totalCartAdds,
+            totalSales,
+            cartEventsCount: cartEvents?.length || 0,
+            saleEventsCount: saleEvents?.length || 0,
+            finalCartAdds,
+            finalSales
+          });
+        }
+
+        const cart_abandonment = finalCartAdds > 0 
+          ? ((finalCartAdds - finalSales) / finalCartAdds) * 100 
           : 0;
 
         // 2. REPEAT CUSTOMERS
+        // Buscar de analytics_events e também de orders (mais confiável)
         const { data: allSales } = await supabase
           .from('analytics_events')
           .select('event_data')
@@ -334,11 +357,28 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .eq('event_type', 'sale')
           .gte('created_at', startDate.toISOString());
 
+        // Também buscar de orders diretamente
+        const { data: ordersData } = await supabase
+          .from('orders')
+          .select('user_id, created_at')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', startDate.toISOString());
+
         const customerCounts: { [key: string]: number } = {};
+        
+        // Processar vendas de analytics_events
         allSales?.forEach(sale => {
           const userId = sale.event_data?.user_id;
           if (userId) {
             customerCounts[userId] = (customerCounts[userId] || 0) + 1;
+          }
+        });
+
+        // Processar vendas de orders (mais confiável)
+        ordersData?.forEach(order => {
+          if (order.user_id) {
+            customerCounts[order.user_id] = (customerCounts[order.user_id] || 0) + 1;
           }
         });
 
@@ -347,21 +387,50 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         const repeat_customers = totalCustomers > 0 ? (repeatCustomers / totalCustomers) * 100 : 0;
 
         // 3. CHURN RATE (clientes que não compraram nos últimos 30 dias)
+        // Buscar todos os clientes que já compraram (período maior)
+        const sixtyDaysAgo = new Date();
+        sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
+        sixtyDaysAgo.setHours(0, 0, 0, 0);
+
+        const { data: allTimeSales } = await supabase
+          .from('orders')
+          .select('user_id, created_at')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', sixtyDaysAgo.toISOString());
+
+        const allTimeCustomers: { [key: string]: Date } = {};
+        allTimeSales?.forEach(order => {
+          if (order.user_id) {
+            const orderDate = new Date(order.created_at);
+            if (!allTimeCustomers[order.user_id] || orderDate > allTimeCustomers[order.user_id]) {
+              allTimeCustomers[order.user_id] = orderDate;
+            }
+          }
+        });
+
+        // Clientes que compraram nos últimos 30 dias
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
         thirtyDaysAgo.setHours(0, 0, 0, 0);
 
-        
         const { data: recentSales } = await supabase
-          .from('analytics_events')
-          .select('event_data')
-          .eq('seller_id', sellerId)
-          .eq('event_type', 'sale')
+          .from('orders')
+          .select('user_id, created_at')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
           .gte('created_at', thirtyDaysAgo.toISOString());
 
-        const recentCustomerIds = new Set(recentSales?.map(sale => sale.event_data?.user_id).filter(Boolean) || []);
-        const churnedCustomers = Object.keys(customerCounts).filter(customerId => !recentCustomerIds.has(customerId));
-        const churn_rate = totalCustomers > 0 ? (churnedCustomers.length / totalCustomers) * 100 : 0;
+        const recentCustomerIds = new Set(recentSales?.map(sale => sale.user_id).filter(Boolean) || []);
+        
+        // Clientes que compraram antes mas não nos últimos 30 dias
+        const churnedCustomers = Object.keys(allTimeCustomers).filter(customerId => {
+          const lastPurchaseDate = allTimeCustomers[customerId];
+          return lastPurchaseDate < thirtyDaysAgo && !recentCustomerIds.has(customerId);
+        });
+
+        const totalAllTimeCustomers = Object.keys(allTimeCustomers).length;
+        const churn_rate = totalAllTimeCustomers > 0 ? (churnedCustomers.length / totalAllTimeCustomers) * 100 : 0;
 
         // ===== PRODUTOS TOP =====
 
@@ -443,7 +512,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         // ===== HORÁRIOS DE PICO =====
 
-        // Buscar eventos por hora
+        // Buscar eventos por hora de analytics_events
         const { data: hourlyEvents } = await supabase
           .from('analytics_events')
           .select('event_type, created_at, event_data')
@@ -451,8 +520,18 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .in('event_type', ['product_view', 'store_view', 'sale'])
           .gte('created_at', startDate.toISOString());
 
+        // Buscar também de orders para ter dados mais completos de vendas
+        const { data: hourlyOrders } = await supabase
+          .from('orders')
+          .select('created_at')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', startDate.toISOString());
+
         // Agrupar por hora
         const hourlyData: { [key: number]: { views: number; sales: number; } } = {};
+        
+        // Processar eventos de analytics_events
         hourlyEvents?.forEach(event => {
           const hour = new Date(event.created_at).getHours();
           if (!hourlyData[hour]) {
@@ -465,13 +544,101 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           }
         });
 
+        // Processar vendas de orders (mais confiável)
+        hourlyOrders?.forEach(order => {
+          const hour = new Date(order.created_at).getHours();
+          if (!hourlyData[hour]) {
+            hourlyData[hour] = { views: 0, sales: 0 };
+          }
+          hourlyData[hour].sales++;
+        });
+
+        // Distribuir visualizações dos dados agregados proporcionalmente
+        // Se não houver eventos suficientes, distribuir as visualizações agregadas
+        const totalEventsViews = Object.values(hourlyData).reduce((sum, data) => sum + data.views, 0);
+        const totalAggregatedViews = aggregated.product_views + aggregated.store_views;
+        const totalEventsSales = Object.values(hourlyData).reduce((sum, data) => sum + data.sales, 0);
+        const totalAggregatedSales = aggregated.sales_count;
+        
+        if (__DEV__) {
+          console.log("🕐 PEAK HOURS DEBUG:", {
+            totalEventsViews,
+            totalAggregatedViews,
+            totalEventsSales,
+            totalAggregatedSales,
+            hourlyDataKeys: Object.keys(hourlyData).length
+          });
+        }
+        
+        if (totalEventsViews === 0 && totalAggregatedViews > 0) {
+          // Se não há eventos de visualização, mas há visualizações agregadas
+          // Distribuir proporcionalmente baseado em vendas ou uniformemente
+          const hoursWithSales = Object.entries(hourlyData)
+            .filter(([_, data]) => data.sales > 0)
+            .map(([hour]) => parseInt(hour));
+          
+          if (hoursWithSales.length > 0) {
+            // Distribuir visualizações proporcionalmente às vendas
+            const totalSalesInHours = hoursWithSales.reduce((sum, hour) => sum + hourlyData[hour].sales, 0);
+            hoursWithSales.forEach(hour => {
+              const salesProportion = hourlyData[hour].sales / totalSalesInHours;
+              hourlyData[hour].views = Math.round(totalAggregatedViews * salesProportion);
+            });
+            
+            // Distribuir o restante uniformemente entre todas as horas
+            const remainingViews = totalAggregatedViews - hoursWithSales.reduce((sum, hour) => sum + hourlyData[hour].views, 0);
+            const viewsPerHour = Math.floor(remainingViews / 24);
+            for (let h = 0; h < 24; h++) {
+              hourlyData[h].views += viewsPerHour;
+            }
+          } else {
+            // Se não há vendas, distribuir uniformemente
+            const viewsPerHour = Math.floor(totalAggregatedViews / 24);
+            for (let h = 0; h < 24; h++) {
+              hourlyData[h].views = viewsPerHour;
+            }
+          }
+        } else if (totalEventsViews > 0 && totalAggregatedViews > totalEventsViews) {
+          // Ajustar proporcionalmente se os dados agregados são maiores
+          const multiplier = totalAggregatedViews / totalEventsViews;
+          Object.keys(hourlyData).forEach(hour => {
+            hourlyData[parseInt(hour)].views = Math.round(hourlyData[parseInt(hour)].views * multiplier);
+          });
+        }
+        
+        // Ajustar vendas também se necessário
+        if (totalEventsSales > 0 && totalAggregatedSales > totalEventsSales) {
+          const salesMultiplier = totalAggregatedSales / totalEventsSales;
+          Object.keys(hourlyData).forEach(hour => {
+            hourlyData[parseInt(hour)].sales = Math.round(hourlyData[parseInt(hour)].sales * salesMultiplier);
+          });
+        } else if (totalEventsSales === 0 && totalAggregatedSales > 0) {
+          // Se não há vendas em eventos, mas há vendas agregadas, distribuir proporcionalmente
+          const salesPerHour = Math.floor(totalAggregatedSales / 24);
+          for (let h = 0; h < 24; h++) {
+            hourlyData[h].sales = salesPerHour;
+          }
+        }
+
+        // Garantir que todas as 24 horas estejam presentes (inicializar com 0)
+        for (let h = 0; h < 24; h++) {
+          if (!hourlyData[h]) {
+            hourlyData[h] = { views: 0, sales: 0 };
+          }
+        }
+
         const peak_hours = Object.entries(hourlyData)
-          .map(([hour, data]) => ({
-            hour: parseInt(hour),
-            views: data.views,
-            sales: data.sales,
-            conversion_rate: data.views > 0 ? (data.sales / data.views) * 100 : 0
-          }))
+          .map(([hour, data]) => {
+            const totalViews = data.views;
+            const conversion_rate = totalViews > 0 ? (data.sales / totalViews) * 100 : 0;
+            
+            return {
+              hour: parseInt(hour),
+              views: data.views,
+              sales: data.sales,
+              conversion_rate: Math.round(conversion_rate * 100) / 100
+            };
+          })
           .sort((a, b) => b.views - a.views);
 
         // ===== FUNIL DE VENDAS (COMO UMA PENEIRA) =====
