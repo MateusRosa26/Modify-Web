@@ -9,6 +9,15 @@ import { useProductCategories } from '../hooks/product/use-product-categories';
 import { formatCurrency, formatPercentage } from '../utils/formatters';
 import './MyProducts.css';
 
+// Imports dos ícones
+import ProdutosAtivosIcon from '../assets/Icons/Dashboard/Produtos Ativos.svg?url';
+import VisitasIcon from '../assets/Icons/Dashboard/visitas.svg?url';
+import PriceTagIcon from '../assets/Icons/Icones Principais/Price tag.svg?url';
+import LupaIcon from '../assets/Icons/Icones Principais/Lupa.svg?url';
+import CabideIcon from '../assets/Icons/Outros Icones/Cabide.svg?url';
+import AlertaIcon from '../assets/Icons/Icones Principais/Alerta.svg?url';
+import DimensoesPacoteIcon from '../assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
+
 // Gêneros - ENUM do banco de dados
 const GENDERS = [
   { value: 'FEMININO', label: 'Feminino' },
@@ -321,7 +330,9 @@ export const MyProducts: React.FC = () => {
       {stats && (
         <div className="stats-grid">
           <div className="stat-card">
-            <div className="stat-icon">📦</div>
+            <div className="stat-icon">
+              <img src={DimensoesPacoteIcon} alt="Total de produtos" style={{ width: '100%', height: '100%' }} />
+            </div>
             <div className="stat-content">
               <h3>Total de Produtos</h3>
               <p className="stat-value">{stats.totalProducts}</p>
@@ -329,7 +340,9 @@ export const MyProducts: React.FC = () => {
           </div>
 
           <div className="stat-card">
-            <div className="stat-icon">✅</div>
+            <div className="stat-icon">
+              <img src={ProdutosAtivosIcon} alt="Produtos ativos" style={{ width: '100%', height: '100%' }} />
+            </div>
             <div className="stat-content">
               <h3>Produtos Ativos</h3>
               <p className="stat-value">{stats.activeProducts}</p>
@@ -337,7 +350,9 @@ export const MyProducts: React.FC = () => {
           </div>
 
           <div className="stat-card">
-            <div className="stat-icon">💰</div>
+            <div className="stat-icon">
+              <img src={PriceTagIcon} alt="Com desconto" style={{ width: '100%', height: '100%' }} />
+            </div>
             <div className="stat-content">
               <h3>Com Desconto</h3>
               <p className="stat-value">{stats.productsWithDiscount}</p>
@@ -345,7 +360,9 @@ export const MyProducts: React.FC = () => {
           </div>
 
           <div className="stat-card">
-            <div className="stat-icon">👁️</div>
+            <div className="stat-icon">
+              <img src={VisitasIcon} alt="Visualizações" style={{ width: '100%', height: '100%' }} />
+            </div>
             <div className="stat-content">
               <h3>Visualizações</h3>
               <p className="stat-value">{stats.totalViews}</p>
@@ -356,14 +373,28 @@ export const MyProducts: React.FC = () => {
 
       {/* Filters and Search */}
       <div className="filters-section" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-        <div className="search-bar" style={{ flex: '1', minWidth: '200px' }}>
+        <div className="search-bar" style={{ flex: '1', minWidth: '200px', position: 'relative' }}>
+          <img 
+            src={LupaIcon} 
+            alt="" 
+            style={{ 
+              position: 'absolute', 
+              left: '0.75rem', 
+              top: '50%', 
+              transform: 'translateY(-50%)', 
+              width: '18px', 
+              height: '18px', 
+              pointerEvents: 'none',
+              opacity: 0.5
+            }} 
+          />
           <input
             type="text"
             placeholder="Buscar produtos..."
             value={searchTerm}
             onChange={(e) => handleSearch(e.target.value)}
             className="search-input"
-            style={{ width: '100%', maxWidth: '400px' }}
+            style={{ width: '100%', maxWidth: '400px', paddingLeft: '2.75rem' }}
           />
         </div>
 
@@ -567,58 +598,63 @@ export const MyProducts: React.FC = () => {
         </div>
       </div>
 
-      {/* Bulk Actions */}
-      {selectedProducts.length > 0 && (
-        <div className="bulk-actions">
-          <div className="bulk-info">
-            <span>{selectedProducts.length} produto(s) selecionado(s)</span>
-          </div>
-          <div className="bulk-buttons">
-            <button
-              className="btn-secondary"
-              onClick={() => setShowDiscountModal(true)}
-              disabled={isApplyingDiscount}
-            >
-              {isApplyingDiscount ? 'Aplicando...' : 'Aplicar Desconto'}
-            </button>
-            <button
-              className="btn-danger"
-              onClick={() => handleRemoveDiscount(selectedProducts)}
-              disabled={isRemovingDiscount}
-            >
-              {isRemovingDiscount ? 'Removendo...' : 'Remover Desconto'}
-            </button>
-            <button
-              className="btn-outline"
-              onClick={() => setSelectedProducts([])}
-            >
-              Cancelar
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Products Grid */}
+      {/* Products Section with Integrated Actions */}
       <div className="products-section">
         <div className="products-header">
-          <div className="products-info">
+          <div className="products-header-left">
             <h3>Produtos ({filteredProducts.length})</h3>
             {filteredProducts.length > 0 && (
               <label className="select-all">
                 <input
                   type="checkbox"
-                  checked={selectedProducts.length === filteredProducts.length}
+                  checked={selectedProducts.length === filteredProducts.length && filteredProducts.length > 0}
                   onChange={handleSelectAll}
                 />
                 Selecionar todos
               </label>
             )}
           </div>
+          
+          <div className="products-header-right">
+            {selectedProducts.length > 0 && (
+              <div className="selection-info">
+                <span>{selectedProducts.length} produto(s) selecionado(s)</span>
+              </div>
+            )}
+            <div className="products-actions">
+              <button
+                className="btn-secondary"
+                onClick={() => setShowDiscountModal(true)}
+                disabled={isApplyingDiscount || selectedProducts.length === 0}
+                title={selectedProducts.length === 0 ? 'Selecione produtos para aplicar desconto' : ''}
+              >
+                {isApplyingDiscount ? 'Aplicando...' : 'Aplicar Desconto'}
+              </button>
+              <button
+                className="btn-danger"
+                onClick={() => handleRemoveDiscount(selectedProducts)}
+                disabled={isRemovingDiscount || selectedProducts.length === 0}
+                title={selectedProducts.length === 0 ? 'Selecione produtos para remover desconto' : ''}
+              >
+                {isRemovingDiscount ? 'Removendo...' : 'Remover Desconto'}
+              </button>
+              {selectedProducts.length > 0 && (
+                <button
+                  className="btn-outline"
+                  onClick={() => setSelectedProducts([])}
+                >
+                  Cancelar
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         {filteredProducts.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-icon">📦</div>
+            <div className="empty-icon">
+              <img src={CabideIcon} alt="" style={{ width: '80px', height: '80px', opacity: 0.5 }} />
+            </div>
             <h3>Nenhum produto encontrado</h3>
             <p>
               {searchTerm || filters.status !== 'ACTIVE'
@@ -628,6 +664,7 @@ export const MyProducts: React.FC = () => {
             <button
               className="btn-primary"
               onClick={() => navigate('/seller/products/new')}
+              style={{ margin: '0 auto' }}
             >
               + Criar Primeiro Produto
             </button>
@@ -705,7 +742,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
               alt={product.images[0].alt_text || product.name}
             />
           ) : (
-            <div className="no-image">📦</div>
+            <div className="no-image" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <img src={CabideIcon} alt="" style={{ width: '48px', height: '48px', opacity: 0.3 }} />
+            </div>
           )}
         </div>
         
@@ -750,21 +789,35 @@ const ProductCard: React.FC<ProductCardProps> = ({
         <div className="product-stats">
           {/* Primeira fileira: Métricas (vendas e visualizações) */}
           <div className="product-stats-row-metrics">
-            <span className="sales-count">
-              <span style={{ fontSize: '1rem' }}>📦</span>
+            <span className="sales-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <img src={DimensoesPacoteIcon} alt="" style={{ width: '16px', height: '16px' }} />
               {product.salesThisMonth} vendas
             </span>
-            <span className="views-count">
-              <span style={{ fontSize: '1rem' }}>👁️</span>
+            <span className="views-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <img src={VisitasIcon} alt="" style={{ width: '16px', height: '16px' }} />
               {product.viewsThisMonth} visualizações
             </span>
           </div>
           
           {/* Segunda fileira: Badges (estoque primeiro, depois status ATIVO) */}
           <div className="product-stats-row-status">
-            <span className={`stock-status ${product.stockStatus}`}>
-              {product.stockStatus === 'out_of_stock' ? '❌ Sem estoque' :
-               product.stockStatus === 'low_stock' ? '⚠️ Estoque baixo' : '✅ Em estoque'}
+            <span className={`stock-status ${product.stockStatus}`} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              {product.stockStatus === 'out_of_stock' ? (
+                <>
+                  <img src={AlertaIcon} alt="" style={{ width: '14px', height: '14px' }} />
+                  Sem estoque
+                </>
+              ) : product.stockStatus === 'low_stock' ? (
+                <>
+                  <img src={AlertaIcon} alt="" style={{ width: '14px', height: '14px' }} />
+                  Estoque baixo
+                </>
+              ) : (
+                <>
+                  <img src={DimensoesPacoteIcon} alt="" style={{ width: '14px', height: '14px' }} />
+                  Em estoque
+                </>
+              )}
             </span>
             <span className={`status-badge status-${product.status.toLowerCase()}`}>
               {product.status === 'ACTIVE' ? 'Ativo' :
@@ -781,10 +834,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
           className="btn-sm btn-outline"
           onClick={onToggleStatus}
           disabled={isToggling}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
         >
           {product.status === 'ACTIVE' ? 'Desativar' : 'Ativar'}
         </button>
-
 
         <button
           className="btn-sm btn-danger"
@@ -833,8 +886,13 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h3>Aplicar Desconto</h3>
-          <button className="modal-close" onClick={onClose}>×</button>
+          <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <img src={PriceTagIcon} alt="" style={{ width: '20px', height: '20px' }} />
+            Aplicar Desconto
+          </h3>
+          <button className="modal-close" onClick={onClose}>
+            <img src={FecharIcon} alt="Fechar" style={{ width: '20px', height: '20px' }} />
+          </button>
         </div>
 
         <div className="modal-body">

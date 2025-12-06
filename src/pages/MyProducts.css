@@ -67,6 +67,12 @@
   justify-content: center;
   background: #f3f4f6;
   border-radius: 12px;
+  padding: 12px;
+}
+
+.stat-icon img {
+  object-fit: contain;
+  filter: brightness(0) saturate(100%) invert(28%) sepia(8%) saturate(1200%) hue-rotate(184deg) brightness(96%) contrast(89%);
 }
 
 .stat-content h3 {
@@ -203,31 +209,6 @@
   padding-left: 24px;
 }
 
-/* Bulk Actions */
-.bulk-actions {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 1rem 1.5rem;
-  margin-bottom: 1.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.bulk-info {
-  font-weight: 500;
-  color: #374151;
-}
-
-.bulk-buttons {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
 /* Products Section */
 .products-section {
   background: #fff;
@@ -241,21 +222,53 @@
   padding: 1.5rem;
   border-bottom: 1px solid #e5e7eb;
   background: #f9fafb;
-}
-
-.products-info {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
-.products-info h3 {
+.products-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.products-header-left h3 {
   font-size: 1.125rem;
   font-weight: 600;
   color: #1a1a1a;
   margin: 0;
+}
+
+.products-header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.selection-info {
+  font-weight: 500;
+  color: #1e40af;
+  font-size: 0.875rem;
+  padding: 0.5rem 0.75rem;
+  background: #eff6ff;
+  border-radius: 6px;
+  border: 1px solid #bfdbfe;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+
+.products-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 .select-all {
@@ -653,6 +666,15 @@
   cursor: not-allowed;
 }
 
+/* Melhoria para botões desabilitados em contexto de ações */
+.products-actions .btn-secondary:disabled,
+.products-actions .btn-danger:disabled {
+  opacity: 0.4;
+  background: #f3f4f6;
+  color: #9ca3af;
+  border-color: #e5e7eb;
+}
+
 /* Empty State */
 .empty-state {
   text-align: center;
@@ -663,6 +685,9 @@
 .empty-icon {
   font-size: 4rem;
   margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .empty-state h3 {
@@ -857,13 +882,22 @@
     padding: 1rem;
   }
 
-  .bulk-actions {
+  .products-header {
     flex-direction: column;
     align-items: stretch;
+    gap: 1rem;
   }
 
-  .bulk-buttons {
-    justify-content: center;
+  .products-header-right {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .products-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
   }
 
   .modal-content {
