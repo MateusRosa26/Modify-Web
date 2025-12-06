@@ -94,7 +94,7 @@
 }
 
 .search-bar {
-  margin-bottom: 1.5rem;
+  margin-bottom: 0;
 }
 
 .search-input {
@@ -138,6 +138,69 @@
   font-size: 0.875rem;
   background: #fff;
   min-width: 150px;
+}
+
+/* Multi-select dropdown */
+.multi-select-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  margin-top: 4px;
+  min-width: 200px;
+  max-height: 300px;
+  overflow-y: auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.multi-select-dropdown label {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin: 0;
+}
+
+.multi-select-dropdown label:hover {
+  background: #f9fafb;
+}
+
+.multi-select-dropdown input[type="checkbox"] {
+  margin-right: 8px;
+  cursor: pointer;
+}
+
+.multi-select-dropdown span {
+  font-size: 14px;
+  color: #374151;
+}
+
+/* Cabeçalhos de categoria no dropdown */
+.multi-select-dropdown .category-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f9fafb;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.multi-select-dropdown .category-header:first-child {
+  border-top: none;
+}
+
+/* Subcategorias indentadas */
+.multi-select-dropdown .subcategory-item {
+  padding-left: 24px;
 }
 
 /* Bulk Actions */
@@ -220,7 +283,7 @@
 .product-card {
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 1.5rem;
+  padding: 1rem 1.5rem 1.5rem 1.5rem; /* Menos padding no topo */
   background: #fff;
   transition: all 0.2s ease;
   position: relative;
@@ -239,7 +302,7 @@
 
 .product-checkbox {
   position: absolute;
-  top: 1rem;
+  top: 1.25rem; /* Ajustado com o novo padding */
   right: 1rem;
 }
 
@@ -249,10 +312,34 @@
   cursor: pointer;
 }
 
-.product-image {
-  width: 100%;
-  height: 200px;
+/* Container: imagem ao lado de coluna (preços + badge) */
+.product-image-wrapper {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
   margin-bottom: 1rem;
+}
+
+/* Coluna vertical com preços e badge */
+.product-price-badge-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+/* Wrapper para badge de desconto + botão X */
+.discount-badge-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Seletor mais específico para ganhar prioridade */
+.product-image-wrapper .product-image {
+  flex-shrink: 0;
+  width: 120px; /* Tamanho ajustado */
+  height: 120px; /* Mantém proporção quadrada */
   border-radius: 8px;
   overflow: hidden;
   background: #f3f4f6;
@@ -261,10 +348,10 @@
   justify-content: center;
 }
 
-.product-image img {
+.product-image-wrapper .product-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: cover; /* Mantém proporção sem distorcer */
 }
 
 .no-image {
@@ -272,8 +359,9 @@
   color: #9ca3af;
 }
 
+/* FIX 1: Reduzir espaçamentos para diminuir altura do card */
 .product-info {
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem; /* Reduzido */
 }
 
 .product-name {
@@ -282,126 +370,205 @@
   color: #1a1a1a;
   margin: 0 0 0.5rem 0;
   line-height: 1.4;
+  /* Limite de 1 linha com reticências */
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .product-description {
   font-size: 0.875rem;
   color: #6b7280;
-  margin: 0 0 1rem 0;
+  margin: 0 0 0.75rem 0;
   line-height: 1.5;
+  /* Limite de 2 linhas com reticências */
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .product-pricing {
-  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: row; /* Preços lado a lado */
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .regular-price {
-  font-size: 1.25rem;
+  font-size: 1.125rem; /* Meio termo */
   font-weight: 700;
   color: #1a1a1a;
 }
 
-.discount-pricing {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
 
+/* Preço original riscado - meio termo */
 .original-price {
-  font-size: 1rem;
-  color: #9ca3af;
+  font-size: 1rem; /* Meio termo */
+  color: #6b7280;
   text-decoration: line-through;
+  font-weight: 500;
 }
 
 .sale-price {
-  font-size: 1.25rem;
+  font-size: 1.125rem; /* Meio termo */
   font-weight: 700;
-  color: #dc2626;
+  color: #1a1a1a;
 }
 
+/* Badge de desconto à direita da imagem */
 .discount-badge {
-  background: #dc2626;
+  flex-shrink: 0;
+  background: #f43f5e;
   color: #fff;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
+  height: fit-content;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(244, 63, 94, 0.3);
 }
 
+/* Botão X com círculo vermelho */
+.remove-discount-icon {
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.9);
+  color: #ef4444;
+  border: 2px solid #ef4444;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+}
+
+.remove-discount-icon:hover {
+  color: #dc2626; /* X vermelho mais escuro */
+  border-color: #dc2626; /* Borda mais escura */
+  transform: scale(1.15); /* Aumenta um pouco */
+}
+
+/* FIX 3: Layout em 2 fileiras - container principal */
 .product-stats {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  font-size: 0.75rem;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
 }
 
+/* FIX 3: Primeira fileira - status badges */
+.product-stats-row-status {
+  display: flex;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* FIX 3: Segunda fileira - métricas */
+.product-stats-row-metrics {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Badge de estoque padronizada */
 .stock-status {
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  font-weight: 500;
+  padding: 0.375rem 0.625rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.75rem; /* Padronizado */
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .stock-status.in_stock {
   background: #dcfce7;
   color: #166534;
+  border: 1px solid #86efac; /* Borda para mais destaque */
 }
 
 .stock-status.low_stock {
   background: #fef3c7;
   color: #92400e;
+  border: 1px solid #fde047; /* Borda para mais destaque */
 }
 
 .stock-status.out_of_stock {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #ffe4e6;
+  color: #be123c;
+  border: 1px solid #fda4af; /* Borda para mais destaque */
 }
 
+/* MELHORIA 3: Métricas com melhor destaque visual */
 .sales-count,
 .views-count {
-  color: #6b7280;
+  color: #374151; /* Cor mais forte */
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
+/* FIX 1: Reduzir espaçamento do status */
+/* Badge de status padronizada */
 .product-status {
-  margin-bottom: 1rem;
+  margin-bottom: 0;
 }
 
 .status-badge {
-  padding: 0.25rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 500;
+  padding: 0.375rem 0.625rem; /* Mesmo padding que stock-status */
+  border-radius: 6px; /* Mesmo border-radius */
+  font-size: 0.75rem; /* Mesmo tamanho de fonte */
+  font-weight: 600; /* Mesmo peso */
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .status-badge.status-active {
-  background: #dcfce7;
-  color: #166534;
+  background: #f0fdf4; /* Mais discreto */
+  color: #16a34a; /* Verde mais suave */
+  border: 1px solid #bbf7d0;
 }
 
 .status-badge.status-inactive {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
 }
 
 .status-badge.status-draft {
-  background: #fef3c7;
-  color: #92400e;
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fde68a;
 }
 
 .status-badge.status-archived {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #fafafa;
+  color: #737373;
+  border: 1px solid #e5e5e5;
 }
 
+/* FIX 1: Reduzir espaçamento dos botões */
 .product-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.625rem;
   flex-wrap: wrap;
+  padding-top: 0.75rem; /* Reduzido */
+  border-top: 1px solid #f3f4f6;
 }
 
 /* Buttons */
@@ -445,31 +612,37 @@
   border-color: #4b5563;
 }
 
+/* MELHORIA 7: Botão deletar mais discreto e elegante */
 .btn-danger {
-  background: #dc2626;
-  color: #fff;
-  border-color: #dc2626;
+  background: transparent !important;
+  color: #ef4444 !important; /* red-500 - tom mais neutro */
+  border: 1.5px solid #fca5a5 !important; /* Borda mais suave */
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #b91c1c;
-  border-color: #b91c1c;
+  background: #fef2f2 !important;
+  color: #dc2626 !important; /* red-600 */
+  border-color: #ef4444 !important;
 }
 
+/* MELHORIA 7: Botão outline com melhor hierarquia */
 .btn-outline {
   background: #fff;
   color: #374151;
-  border-color: #d1d5db;
+  border: 1.5px solid #d1d5db;
+  font-weight: 500;
 }
 
 .btn-outline:hover:not(:disabled) {
   background: #f9fafb;
   border-color: #9ca3af;
+  color: #1f2937;
 }
 
+/* MELHORIA 7: Botões pequenos com melhor proporção */
 .btn-sm {
-  padding: 0.375rem 0.75rem;
-  font-size: 0.75rem;
+  padding: 0.5rem 0.875rem; /* Ligeiramente maior para melhor clique */
+  font-size: 0.8125rem; /* Aumentado para melhor legibilidade */
 }
 
 .btn-primary:disabled,
@@ -527,7 +700,7 @@
 }
 
 .my-products-error h2 {
-  color: #dc2626;
+  color: #f43f5e; /* rose-500 - mais suave para erros */
   margin: 0 0 1rem 0;
 }
 
