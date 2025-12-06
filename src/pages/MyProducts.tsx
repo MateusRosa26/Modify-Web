@@ -696,51 +696,71 @@ const ProductCard: React.FC<ProductCardProps> = ({
         />
       </div>
 
-      <div className="product-image">
-        {product.images && product.images.length > 0 ? (
-          <img
-            src={product.images[0].image}
-            alt={product.images[0].alt_text || product.name}
-          />
-        ) : (
-          <div className="no-image">📦</div>
-        )}
+      {/* Wrapper: Imagem ao lado de preços+badge em coluna */}
+      <div className="product-image-wrapper">
+        <div className="product-image">
+          {product.images && product.images.length > 0 ? (
+            <img
+              src={product.images[0].image}
+              alt={product.images[0].alt_text || product.name}
+            />
+          ) : (
+            <div className="no-image">📦</div>
+          )}
+        </div>
+        
+        {/* Coluna com preços e badge */}
+        <div className="product-price-badge-column">
+          <div className="product-pricing">
+            {product.hasDiscount ? (
+              <>
+                <span className="original-price">{formatCurrency(product.originalPrice)}</span>
+                <span className="sale-price">{formatCurrency(product.currentPrice)}</span>
+              </>
+            ) : (
+              <span className="regular-price">{formatCurrency(product.price)}</span>
+            )}
+          </div>
+          
+          {product.hasDiscount && (
+            <span className="discount-badge">
+              -{formatPercentage(product.discountPercentage || 0)}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="product-info">
         <h4 className="product-name">{product.name}</h4>
         <p className="product-description">{product.description}</p>
-        
-        <div className="product-pricing">
-          {product.hasDiscount ? (
-            <div className="discount-pricing">
-              <span className="original-price">{formatCurrency(product.originalPrice)}</span>
-              <span className="sale-price">{formatCurrency(product.currentPrice)}</span>
-              <span className="discount-badge">
-                -{formatPercentage(product.discountPercentage || 0)}
-              </span>
-            </div>
-          ) : (
-            <span className="regular-price">{formatCurrency(product.price)}</span>
-          )}
-        </div>
 
+        {/* FIX 3: Separar em duas fileiras */}
         <div className="product-stats">
-          <span className={`stock-status ${product.stockStatus}`}>
-            {product.stockStatus === 'out_of_stock' ? 'Sem estoque' :
-             product.stockStatus === 'low_stock' ? 'Estoque baixo' : 'Em estoque'}
-          </span>
-          <span className="sales-count">{product.salesThisMonth} vendas</span>
-          <span className="views-count">{product.viewsThisMonth} visualizações</span>
-        </div>
-
-        <div className="product-status">
-          <span className={`status-badge status-${product.status.toLowerCase()}`}>
-            {product.status === 'ACTIVE' ? 'Ativo' :
-             product.status === 'INACTIVE' ? 'Inativo' :
-             product.status === 'DRAFT' ? 'Rascunho' :
-             product.status === 'ARCHIVED' ? 'Arquivado' : product.status}
-          </span>
+          {/* Primeira fileira: Status badges */}
+          <div className="product-stats-row-status">
+            <span className={`stock-status ${product.stockStatus}`}>
+              {product.stockStatus === 'out_of_stock' ? '❌ Sem estoque' :
+               product.stockStatus === 'low_stock' ? '⚠️ Estoque baixo' : '✅ Em estoque'}
+            </span>
+            <span className={`status-badge status-${product.status.toLowerCase()}`}>
+              {product.status === 'ACTIVE' ? 'Ativo' :
+               product.status === 'INACTIVE' ? 'Inativo' :
+               product.status === 'DRAFT' ? 'Rascunho' :
+               product.status === 'ARCHIVED' ? 'Arquivado' : product.status}
+            </span>
+          </div>
+          
+          {/* Segunda fileira: Métricas */}
+          <div className="product-stats-row-metrics">
+            <span className="sales-count">
+              <span style={{ fontSize: '1rem' }}>📦</span>
+              {product.salesThisMonth} vendas
+            </span>
+            <span className="views-count">
+              <span style={{ fontSize: '1rem' }}>👁️</span>
+              {product.viewsThisMonth} visualizações
+            </span>
+          </div>
         </div>
       </div>
 

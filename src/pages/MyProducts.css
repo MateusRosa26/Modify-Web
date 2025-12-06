@@ -283,7 +283,7 @@
 .product-card {
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 1.5rem;
+  padding: 1rem 1.5rem 1.5rem 1.5rem; /* Menos padding no topo */
   background: #fff;
   transition: all 0.2s ease;
   position: relative;
@@ -302,7 +302,7 @@
 
 .product-checkbox {
   position: absolute;
-  top: 1rem;
+  top: 1.25rem; /* Ajustado com o novo padding */
   right: 1rem;
 }
 
@@ -312,10 +312,27 @@
   cursor: pointer;
 }
 
-.product-image {
-  width: 100%;
-  height: 200px;
+/* Container: imagem ao lado de coluna (preços + badge) */
+.product-image-wrapper {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
   margin-bottom: 1rem;
+}
+
+/* Coluna vertical com preços e badge */
+.product-price-badge-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+/* Seletor mais específico para ganhar prioridade */
+.product-image-wrapper .product-image {
+  flex-shrink: 0;
+  width: 120px; /* Tamanho ajustado */
+  height: 120px; /* Mantém proporção quadrada */
   border-radius: 8px;
   overflow: hidden;
   background: #f3f4f6;
@@ -324,10 +341,10 @@
   justify-content: center;
 }
 
-.product-image img {
+.product-image-wrapper .product-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: cover; /* Mantém proporção sem distorcer */
 }
 
 .no-image {
@@ -335,8 +352,9 @@
   color: #9ca3af;
 }
 
+/* FIX 1: Reduzir espaçamentos para diminuir altura do card */
 .product-info {
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem; /* Reduzido */
 }
 
 .product-name {
@@ -345,127 +363,181 @@
   color: #1a1a1a;
   margin: 0 0 0.5rem 0;
   line-height: 1.4;
+  /* Limite de 1 linha com reticências */
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .product-description {
   font-size: 0.875rem;
   color: #6b7280;
-  margin: 0 0 1rem 0;
+  margin: 0 0 0.75rem 0;
   line-height: 1.5;
+  /* Limite de 2 linhas com reticências */
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .product-pricing {
-  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: row; /* Preços lado a lado */
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .regular-price {
-  font-size: 1.25rem;
+  font-size: 1.125rem; /* Meio termo */
   font-weight: 700;
   color: #1a1a1a;
 }
 
-.discount-pricing {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
 
+/* Preço original riscado - meio termo */
 .original-price {
-  font-size: 1rem;
-  color: #9ca3af;
+  font-size: 1rem; /* Meio termo */
+  color: #6b7280;
   text-decoration: line-through;
+  font-weight: 500;
 }
 
 .sale-price {
-  font-size: 1.25rem;
+  font-size: 1.125rem; /* Meio termo */
   font-weight: 700;
-  color: #1a1a1a; /* Mesma cor do preço normal */
+  color: #1a1a1a;
 }
 
+/* Badge de desconto à direita da imagem (não sobreposto) */
 .discount-badge {
-  background: transparent !important; /* Sem preenchimento, igual ao botão Deletar */
-  color: #f43f5e !important; /* Texto rose-500 */
-  border: 2px solid #f43f5e !important; /* Borda rose-500 */
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  flex-shrink: 0;
+  background: #f43f5e;
+  color: #fff;
+  padding: 0.25rem 0.5rem; /* Diminuído o padding */
+  border-radius: 4px; /* Borda menor */
+  font-size: 0.75rem; /* Fonte menor */
+  font-weight: 700;
+  height: fit-content;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(244, 63, 94, 0.3);
 }
 
+/* FIX 3: Layout em 2 fileiras - container principal */
 .product-stats {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  font-size: 0.75rem;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
 }
 
+/* FIX 3: Primeira fileira - status badges */
+.product-stats-row-status {
+  display: flex;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* FIX 3: Segunda fileira - métricas */
+.product-stats-row-metrics {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* MELHORIA 4: Status de estoque mais destacado */
 .stock-status {
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  font-weight: 500;
+  padding: 0.375rem 0.625rem; /* Aumentado para melhor destaque */
+  border-radius: 6px;
+  font-weight: 600; /* Mais peso */
+  font-size: 0.8125rem; /* Ligeiramente maior */
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .stock-status.in_stock {
   background: #dcfce7;
   color: #166534;
+  border: 1px solid #86efac; /* Borda para mais destaque */
 }
 
 .stock-status.low_stock {
   background: #fef3c7;
   color: #92400e;
+  border: 1px solid #fde047; /* Borda para mais destaque */
 }
 
 .stock-status.out_of_stock {
-  background: #ffe4e6; /* rose-100 - background mais suave */
-  color: #be123c; /* rose-700 - texto mais legível mas suave */
+  background: #ffe4e6;
+  color: #be123c;
+  border: 1px solid #fda4af; /* Borda para mais destaque */
 }
 
+/* MELHORIA 3: Métricas com melhor destaque visual */
 .sales-count,
 .views-count {
-  color: #6b7280;
+  color: #374151; /* Cor mais forte */
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
+/* FIX 1: Reduzir espaçamento do status */
 .product-status {
-  margin-bottom: 1rem;
+  margin-bottom: 0; /* Removido pois vai ficar junto com stats */
 }
 
 .status-badge {
-  padding: 0.25rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.75rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 4px;
+  font-size: 0.6875rem; /* Menor */
   font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .status-badge.status-active {
-  background: #dcfce7;
-  color: #166534;
+  background: #f0fdf4; /* Mais discreto */
+  color: #16a34a; /* Verde mais suave */
+  border: 1px solid #bbf7d0;
 }
 
 .status-badge.status-inactive {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  font-weight: 600; /* Destaque quando inativo */
 }
 
 .status-badge.status-draft {
-  background: #fef3c7;
-  color: #92400e;
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fde68a;
+  font-weight: 600; /* Destaque quando rascunho */
 }
 
 .status-badge.status-archived {
-  background: #ffe4e6; /* rose-100 - background mais suave */
-  color: #be123c; /* rose-700 - texto mais legível mas suave */
+  background: #fafafa;
+  color: #737373;
+  border: 1px solid #e5e5e5;
+  font-weight: 600; /* Destaque quando arquivado */
 }
 
+/* FIX 1: Reduzir espaçamento dos botões */
 .product-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.625rem;
   flex-wrap: wrap;
+  padding-top: 0.75rem; /* Reduzido */
+  border-top: 1px solid #f3f4f6;
 }
 
 /* Buttons */
@@ -509,32 +581,37 @@
   border-color: #4b5563;
 }
 
+/* MELHORIA 7: Botão deletar mais discreto e elegante */
 .btn-danger {
-  background: transparent !important; /* Sem preenchimento */
-  color: #f43f5e !important; /* Texto rose-500 */
-  border: 2px solid #f43f5e !important; /* Borda rose-500 */
+  background: transparent !important;
+  color: #ef4444 !important; /* red-500 - tom mais neutro */
+  border: 1.5px solid #fca5a5 !important; /* Borda mais suave */
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #fef2f2 !important; /* rose-50 - fundo suave no hover */
-  color: #e11d48 !important; /* rose-600 - texto mais escuro */
-  border-color: #e11d48 !important; /* Borda mais escura */
+  background: #fef2f2 !important;
+  color: #dc2626 !important; /* red-600 */
+  border-color: #ef4444 !important;
 }
 
+/* MELHORIA 7: Botão outline com melhor hierarquia */
 .btn-outline {
   background: #fff;
   color: #374151;
-  border-color: #d1d5db;
+  border: 1.5px solid #d1d5db;
+  font-weight: 500;
 }
 
 .btn-outline:hover:not(:disabled) {
   background: #f9fafb;
   border-color: #9ca3af;
+  color: #1f2937;
 }
 
+/* MELHORIA 7: Botões pequenos com melhor proporção */
 .btn-sm {
-  padding: 0.375rem 0.75rem;
-  font-size: 0.75rem;
+  padding: 0.5rem 0.875rem; /* Ligeiramente maior para melhor clique */
+  font-size: 0.8125rem; /* Aumentado para melhor legibilidade */
 }
 
 .btn-primary:disabled,
