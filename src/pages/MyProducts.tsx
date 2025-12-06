@@ -6,6 +6,37 @@ import { useDiscounts } from '../hooks/discounts/useDiscounts';
 import { formatCurrency, formatPercentage } from '../utils/formatters';
 import './MyProducts.css';
 
+// Opções de filtros
+const CATEGORIES = [
+  'Vestidos',
+  'Blusas e Camisas',
+  'Calças',
+  'Saias',
+  'Casacos e Jaquetas',
+  'Camisetas e Tops',
+  'Shorts e Bermudas',
+  'Macacões',
+  'Bolsas e Acessórios',
+  'Calçados',
+  'Íntima e Homewear',
+  'Praia'
+];
+
+const SUBCATEGORIES = [
+  'Casual',
+  'Festa',
+  'Trabalho',
+  'Esportivo',
+  'Verão',
+  'Inverno'
+];
+
+const GENDERS = [
+  { value: 'FEMININO', label: 'Feminino' },
+  { value: 'MASCULINO', label: 'Masculino' },
+  { value: 'UNISSEX', label: 'Unissex' }
+];
+
 export const MyProducts: React.FC = () => {
   const navigate = useNavigate();
   console.log("🔍 MyProducts: Componente iniciado");
@@ -18,6 +49,12 @@ export const MyProducts: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
+  const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
+  const [showCategoryFilter, setShowCategoryFilter] = useState(false);
+  const [showSubcategoryFilter, setShowSubcategoryFilter] = useState(false);
+  const [showGenderFilter, setShowGenderFilter] = useState(false);
 
   const {
     products = [],
@@ -45,6 +82,21 @@ export const MyProducts: React.FC = () => {
     stats,
     hasError: !!error
   });
+
+  // Fechar dropdowns ao clicar fora
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.filter-group')) {
+        setShowCategoryFilter(false);
+        setShowSubcategoryFilter(false);
+        setShowGenderFilter(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Aplicar busca
   const filteredProducts = products.filter(product =>
@@ -116,6 +168,48 @@ export const MyProducts: React.FC = () => {
     }
   };
 
+  const toggleCategory = (category: string) => {
+    setSelectedCategories(prev =>
+      prev.includes(category)
+        ? prev.filter(c => c !== category)
+        : [...prev, category]
+    );
+  };
+
+  const toggleSubcategory = (subcategory: string) => {
+    setSelectedSubcategories(prev =>
+      prev.includes(subcategory)
+        ? prev.filter(s => s !== subcategory)
+        : [...prev, subcategory]
+    );
+  };
+
+  const toggleGender = (gender: string) => {
+    setSelectedGenders(prev =>
+      prev.includes(gender)
+        ? prev.filter(g => g !== gender)
+        : [...prev, gender]
+    );
+  };
+
+  const openCategoryFilter = () => {
+    setShowSubcategoryFilter(false);
+    setShowGenderFilter(false);
+    setShowCategoryFilter(prev => !prev);
+  };
+
+  const openSubcategoryFilter = () => {
+    setShowCategoryFilter(false);
+    setShowGenderFilter(false);
+    setShowSubcategoryFilter(prev => !prev);
+  };
+
+  const openGenderFilter = () => {
+    setShowCategoryFilter(false);
+    setShowSubcategoryFilter(false);
+    setShowGenderFilter(prev => !prev);
+  };
+
   if (isLoading) {
     console.log("🔍 MyProducts: Estado de loading");
     return (
@@ -171,16 +265,16 @@ export const MyProducts: React.FC = () => {
     <div className="my-products" style={{ minHeight: '100vh', padding: '2rem', backgroundColor: '#f5f5f5' }}>
       {/* Header */}
       <div className="my-products-header" style={{ backgroundColor: '#fff', padding: '1.5rem', borderRadius: '8px', marginBottom: '2rem' }}>
-        <div className="header-content">
+        <div className="header-content" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <h1 style={{ margin: 0, color: '#1a1a1a' }}>Meus Produtos</h1>
-          <div className="header-actions" style={{ display: 'flex', gap: '1rem' }}>
+          <div className="header-actions" style={{ display: 'flex', gap: '1rem', flexDirection: 'row' }}>
             <button 
               className="btn-primary"
               onClick={() => {
                 console.log("🔍 MyProducts: Clicou em Novo Produto");
                 navigate('/seller/products/new');
               }}
-              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#e6a57e', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#e6a57e', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}
             >
               + Novo Produto
             </button>
@@ -190,7 +284,7 @@ export const MyProducts: React.FC = () => {
                 console.log("🔍 MyProducts: Clicou em Dashboard");
                 navigate('/area-do-vendedor');
               }}
-              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}
             >
               Dashboard
             </button>
@@ -236,23 +330,30 @@ export const MyProducts: React.FC = () => {
       )}
 
       {/* Filters and Search */}
-      <div className="filters-section">
-        <div className="search-bar">
+      <div className="filters-section" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
+        <div className="search-bar" style={{ flex: '1', minWidth: '200px' }}>
           <input
             type="text"
             placeholder="Buscar produtos..."
             value={searchTerm}
             onChange={(e) => handleSearch(e.target.value)}
             className="search-input"
+            style={{ width: '100%', maxWidth: '400px' }}
           />
         </div>
 
-        <div className="filters-row">
+        <div className="filters-row" style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          {/* Filtro Status */}
           <div className="filter-group">
             <label>Status:</label>
             <select
               value={filters.status || ''}
               onChange={(e) => handleFilterChange({ status: e.target.value as any })}
+              onFocus={() => {
+                setShowCategoryFilter(false);
+                setShowSubcategoryFilter(false);
+                setShowGenderFilter(false);
+              }}
               className="filter-select"
             >
               <option value="">Todos</option>
@@ -263,11 +364,116 @@ export const MyProducts: React.FC = () => {
             </select>
           </div>
 
+          {/* Filtro Gênero */}
+          <div className="filter-group" style={{ position: 'relative' }}>
+            <label>Gênero:</label>
+            <button
+              className="filter-select"
+              onClick={(e) => {
+                e.stopPropagation();
+                openGenderFilter();
+              }}
+              style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: '2rem', position: 'relative' }}
+            >
+              <span>{selectedGenders.length > 0 ? `${selectedGenders.length} selecionado(s)` : 'Todos'}</span>
+              <svg style={{ position: 'absolute', right: '0.75rem', pointerEvents: 'none' }} width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+            {showGenderFilter && (
+              <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '200px', maxHeight: '300px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+                {GENDERS.map(gender => (
+                  <label key={gender.value} style={{ display: 'flex', alignItems: 'center', padding: '8px 12px', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                    <input
+                      type="checkbox"
+                      checked={selectedGenders.includes(gender.value)}
+                      onChange={() => toggleGender(gender.value)}
+                      style={{ marginRight: '8px' }}
+                    />
+                    <span style={{ fontSize: '14px' }}>{gender.label}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Filtro Categoria */}
+          <div className="filter-group" style={{ position: 'relative' }}>
+            <label>Categoria:</label>
+            <button
+              className="filter-select"
+              onClick={(e) => {
+                e.stopPropagation();
+                openCategoryFilter();
+              }}
+              style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: '2rem', position: 'relative' }}
+            >
+              <span>{selectedCategories.length > 0 ? `${selectedCategories.length} selecionada(s)` : 'Todas'}</span>
+              <svg style={{ position: 'absolute', right: '0.75rem', pointerEvents: 'none' }} width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+            {showCategoryFilter && (
+              <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '200px', maxHeight: '300px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+                {CATEGORIES.map(category => (
+                  <label key={category} style={{ display: 'flex', alignItems: 'center', padding: '8px 12px', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                    <input
+                      type="checkbox"
+                      checked={selectedCategories.includes(category)}
+                      onChange={() => toggleCategory(category)}
+                      style={{ marginRight: '8px' }}
+                    />
+                    <span style={{ fontSize: '14px' }}>{category}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Filtro Subcategoria */}
+          <div className="filter-group" style={{ position: 'relative' }}>
+            <label>Subcategoria:</label>
+            <button
+              className="filter-select"
+              onClick={(e) => {
+                e.stopPropagation();
+                openSubcategoryFilter();
+              }}
+              style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: '2rem', position: 'relative' }}
+            >
+              <span>{selectedSubcategories.length > 0 ? `${selectedSubcategories.length} selecionada(s)` : 'Todas'}</span>
+              <svg style={{ position: 'absolute', right: '0.75rem', pointerEvents: 'none' }} width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </button>
+            {showSubcategoryFilter && (
+              <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '200px', maxHeight: '300px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+                {SUBCATEGORIES.map(subcategory => (
+                  <label key={subcategory} style={{ display: 'flex', alignItems: 'center', padding: '8px 12px', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                    <input
+                      type="checkbox"
+                      checked={selectedSubcategories.includes(subcategory)}
+                      onChange={() => toggleSubcategory(subcategory)}
+                      style={{ marginRight: '8px' }}
+                    />
+                    <span style={{ fontSize: '14px' }}>{subcategory}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Filtro Ordenar por */}
           <div className="filter-group">
             <label>Ordenar por:</label>
             <select
               value={filters.sortBy || 'created_at'}
               onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
+              onFocus={() => {
+                setShowCategoryFilter(false);
+                setShowSubcategoryFilter(false);
+                setShowGenderFilter(false);
+              }}
               className="filter-select"
             >
               <option value="created_at">Data de criação</option>
@@ -278,11 +484,17 @@ export const MyProducts: React.FC = () => {
             </select>
           </div>
 
+          {/* Filtro Ordem */}
           <div className="filter-group">
             <label>Ordem:</label>
             <select
               value={filters.sortOrder || 'desc'}
               onChange={(e) => handleFilterChange({ sortOrder: e.target.value as any })}
+              onFocus={() => {
+                setShowCategoryFilter(false);
+                setShowSubcategoryFilter(false);
+                setShowGenderFilter(false);
+              }}
               className="filter-select"
             >
               <option value="desc">Decrescente</option>
