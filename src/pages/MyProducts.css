@@ -384,11 +384,11 @@
 .sale-price {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #dc2626;
+  color: #f43f5e; /* rose-500 - mais suave e elegante */
 }
 
 .discount-badge {
-  background: #dc2626;
+  background: #fb7185; /* rose-400 - mais suave */
   color: #fff;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
@@ -421,8 +421,8 @@
 }
 
 .stock-status.out_of_stock {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #ffe4e6; /* rose-100 - background mais suave */
+  color: #be123c; /* rose-700 - texto mais legível mas suave */
 }
 
 .sales-count,
@@ -457,8 +457,8 @@
 }
 
 .status-badge.status-archived {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #ffe4e6; /* rose-100 - background mais suave */
+  color: #be123c; /* rose-700 - texto mais legível mas suave */
 }
 
 .product-actions {
@@ -509,14 +509,15 @@
 }
 
 .btn-danger {
-  background: #dc2626;
-  color: #fff;
-  border-color: #dc2626;
+  background: transparent !important; /* Sem preenchimento */
+  color: #f43f5e !important; /* Texto rose-500 */
+  border: 2px solid #f43f5e !important; /* Borda rose-500 */
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #b91c1c;
-  border-color: #b91c1c;
+  background: #fef2f2 !important; /* rose-50 - fundo suave no hover */
+  color: #e11d48 !important; /* rose-600 - texto mais escuro */
+  border-color: #e11d48 !important; /* Borda mais escura */
 }
 
 .btn-outline {
@@ -590,7 +591,7 @@
 }
 
 .my-products-error h2 {
-  color: #dc2626;
+  color: #f43f5e; /* rose-500 - mais suave para erros */
   margin: 0 0 1rem 0;
 }
 
