@@ -179,6 +179,30 @@
   color: #374151;
 }
 
+/* Cabeçalhos de categoria no dropdown */
+.multi-select-dropdown .category-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f9fafb;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.multi-select-dropdown .category-header:first-child {
+  border-top: none;
+}
+
+/* Subcategorias indentadas */
+.multi-select-dropdown .subcategory-item {
+  padding-left: 24px;
+}
+
 /* Bulk Actions */
 .bulk-actions {
   background: #f8fafc;

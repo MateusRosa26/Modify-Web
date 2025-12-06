@@ -1,40 +1,19 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '../lib/supabase';
 import { useSellerProducts } from '../hooks/product/useSellerProducts';
 import type { ProductFilters } from '../hooks/product/useSellerProducts';
 import { useDiscounts } from '../hooks/discounts/useDiscounts';
+import { useProductCategories } from '../hooks/product/use-product-categories';
 import { formatCurrency, formatPercentage } from '../utils/formatters';
 import './MyProducts.css';
 
-// Opções de filtros
-const CATEGORIES = [
-  'Vestidos',
-  'Blusas e Camisas',
-  'Calças',
-  'Saias',
-  'Casacos e Jaquetas',
-  'Camisetas e Tops',
-  'Shorts e Bermudas',
-  'Macacões',
-  'Bolsas e Acessórios',
-  'Calçados',
-  'Íntima e Homewear',
-  'Praia'
-];
-
-const SUBCATEGORIES = [
-  'Casual',
-  'Festa',
-  'Trabalho',
-  'Esportivo',
-  'Verão',
-  'Inverno'
-];
-
+// Gêneros - ENUM do banco de dados
 const GENDERS = [
   { value: 'FEMININO', label: 'Feminino' },
   { value: 'MASCULINO', label: 'Masculino' },
-  { value: 'UNISSEX', label: 'Unissex' }
+  { value: 'UNISEX', label: 'Unissex' }
 ];
 
 export const MyProducts: React.FC = () => {
@@ -75,12 +54,58 @@ export const MyProducts: React.FC = () => {
     isRemovingDiscount
   } = useDiscounts();
 
+  // Buscar categorias do banco
+  const { data: allCategories = [] } = useProductCategories();
+
+  // Buscar subcategorias de múltiplas categorias
+  const { data: allSubcategories = [] } = useQuery({
+    queryKey: ['subcategories-multiple', selectedCategories],
+    queryFn: async () => {
+      if (selectedCategories.length === 0) return [];
+
+      const { data, error } = await supabase
+        .from('product_subcategories')
+        .select('*')
+        .in('category_id', selectedCategories)
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+
+      if (error) {
+        console.error('Erro ao carregar subcategorias:', error);
+        throw error;
+      }
+
+      return data || [];
+    },
+    enabled: selectedCategories.length > 0,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Agrupar subcategorias por categoria
+  const subcategoriesByCategory = React.useMemo(() => {
+    if (selectedCategories.length === 0) return [];
+    
+    return selectedCategories.map(categoryId => {
+      const category = allCategories.find(cat => cat.id === categoryId);
+      const subcategories = allSubcategories.filter(sub => sub.category_id === categoryId);
+      
+      return {
+        categoryId,
+        categoryName: category?.name || 'Categoria',
+        subcategories
+      };
+    }).filter(group => group.subcategories.length > 0); // Só mostrar categorias que têm subcategorias
+  }, [selectedCategories, allCategories, allSubcategories]);
+
   console.log("🔍 MyProducts: Dados recebidos", {
     productsCount: products.length,
     isLoading,
     error: error?.message,
     stats,
-    hasError: !!error
+    hasError: !!error,
+    allCategories: allCategories.length,
+    selectedCategories: selectedCategories.length,
+    subcategoriesByCategory: subcategoriesByCategory.length
   });
 
   // Fechar dropdowns ao clicar fora
@@ -415,15 +440,15 @@ export const MyProducts: React.FC = () => {
             </button>
             {showCategoryFilter && (
               <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '200px', maxHeight: '300px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
-                {CATEGORIES.map(category => (
-                  <label key={category} style={{ display: 'flex', alignItems: 'center', padding: '8px 12px', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                {allCategories.map(category => (
+                  <label key={category.id} style={{ display: 'flex', alignItems: 'center', padding: '8px 12px', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
                     <input
                       type="checkbox"
-                      checked={selectedCategories.includes(category)}
-                      onChange={() => toggleCategory(category)}
+                      checked={selectedCategories.includes(category.id)}
+                      onChange={() => toggleCategory(category.id)}
                       style={{ marginRight: '8px' }}
                     />
-                    <span style={{ fontSize: '14px' }}>{category}</span>
+                    <span style={{ fontSize: '14px' }}>{category.name}</span>
                   </label>
                 ))}
               </div>
@@ -447,18 +472,56 @@ export const MyProducts: React.FC = () => {
               </svg>
             </button>
             {showSubcategoryFilter && (
-              <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '200px', maxHeight: '300px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
-                {SUBCATEGORIES.map(subcategory => (
-                  <label key={subcategory} style={{ display: 'flex', alignItems: 'center', padding: '8px 12px', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
-                    <input
-                      type="checkbox"
-                      checked={selectedSubcategories.includes(subcategory)}
-                      onChange={() => toggleSubcategory(subcategory)}
-                      style={{ marginRight: '8px' }}
-                    />
-                    <span style={{ fontSize: '14px' }}>{subcategory}</span>
-                  </label>
-                ))}
+              <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+                {subcategoriesByCategory.length > 0 ? (
+                  subcategoriesByCategory.map((group, groupIndex) => (
+                    <div key={group.categoryId}>
+                      {/* Header da Categoria */}
+                      <div style={{ 
+                        padding: '8px 12px', 
+                        background: '#f9fafb', 
+                        borderTop: groupIndex > 0 ? '1px solid #e5e7eb' : 'none',
+                        position: 'sticky',
+                        top: 0,
+                        zIndex: 1
+                      }}>
+                        <span style={{ fontSize: '13px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                          {group.categoryName}
+                        </span>
+                      </div>
+                      
+                      {/* Subcategorias */}
+                      {group.subcategories.map(subcategory => (
+                        <label 
+                          key={subcategory.id} 
+                          style={{ 
+                            display: 'flex', 
+                            alignItems: 'center', 
+                            padding: '8px 12px 8px 24px', 
+                            cursor: 'pointer', 
+                            transition: 'background 0.2s' 
+                          }} 
+                          onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'} 
+                          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedSubcategories.includes(subcategory.id)}
+                            onChange={() => toggleSubcategory(subcategory.id)}
+                            style={{ marginRight: '8px' }}
+                          />
+                          <span style={{ fontSize: '14px', color: '#374151' }}>{subcategory.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                  ))
+                ) : (
+                  <div style={{ padding: '16px', textAlign: 'center', color: '#9ca3af', fontSize: '14px' }}>
+                    {selectedCategories.length === 0 
+                      ? 'Selecione uma categoria primeiro' 
+                      : 'Nenhuma subcategoria disponível'}
+                  </div>
+                )}
               </div>
             )}
           </div>
