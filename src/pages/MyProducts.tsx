@@ -723,9 +723,21 @@ const ProductCard: React.FC<ProductCardProps> = ({
           </div>
           
           {product.hasDiscount && (
-            <span className="discount-badge">
-              -{formatPercentage(product.discountPercentage || 0)}
-            </span>
+            <div className="discount-badge-wrapper">
+              <span className="discount-badge">
+                -{formatPercentage(product.discountPercentage || 0)}
+              </span>
+              <button 
+                className="remove-discount-icon"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRemoveDiscount();
+                }}
+                title="Remover desconto"
+              >
+                ×
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -734,9 +746,21 @@ const ProductCard: React.FC<ProductCardProps> = ({
         <h4 className="product-name">{product.name}</h4>
         <p className="product-description">{product.description}</p>
 
-        {/* FIX 3: Separar em duas fileiras */}
+        {/* Ordem: Métricas, depois badges de status */}
         <div className="product-stats">
-          {/* Primeira fileira: Status badges */}
+          {/* Primeira fileira: Métricas (vendas e visualizações) */}
+          <div className="product-stats-row-metrics">
+            <span className="sales-count">
+              <span style={{ fontSize: '1rem' }}>📦</span>
+              {product.salesThisMonth} vendas
+            </span>
+            <span className="views-count">
+              <span style={{ fontSize: '1rem' }}>👁️</span>
+              {product.viewsThisMonth} visualizações
+            </span>
+          </div>
+          
+          {/* Segunda fileira: Badges (estoque primeiro, depois status ATIVO) */}
           <div className="product-stats-row-status">
             <span className={`stock-status ${product.stockStatus}`}>
               {product.stockStatus === 'out_of_stock' ? '❌ Sem estoque' :
@@ -747,18 +771,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
                product.status === 'INACTIVE' ? 'Inativo' :
                product.status === 'DRAFT' ? 'Rascunho' :
                product.status === 'ARCHIVED' ? 'Arquivado' : product.status}
-            </span>
-          </div>
-          
-          {/* Segunda fileira: Métricas */}
-          <div className="product-stats-row-metrics">
-            <span className="sales-count">
-              <span style={{ fontSize: '1rem' }}>📦</span>
-              {product.salesThisMonth} vendas
-            </span>
-            <span className="views-count">
-              <span style={{ fontSize: '1rem' }}>👁️</span>
-              {product.viewsThisMonth} visualizações
             </span>
           </div>
         </div>
@@ -773,15 +785,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
           {product.status === 'ACTIVE' ? 'Desativar' : 'Ativar'}
         </button>
 
-        {product.hasDiscount && (
-          <button
-            className="btn-sm btn-danger"
-            onClick={onRemoveDiscount}
-            disabled={isDeleting}
-          >
-            Remover Desconto
-          </button>
-        )}
 
         <button
           className="btn-sm btn-danger"
