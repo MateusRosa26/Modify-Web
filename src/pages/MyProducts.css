@@ -384,12 +384,13 @@
 .sale-price {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #f43f5e; /* rose-500 - mais suave e elegante */
+  color: #1a1a1a; /* Mesma cor do preço normal */
 }
 
 .discount-badge {
-  background: #fb7185; /* rose-400 - mais suave */
-  color: #fff;
+  background: transparent !important; /* Sem preenchimento, igual ao botão Deletar */
+  color: #f43f5e !important; /* Texto rose-500 */
+  border: 2px solid #f43f5e !important; /* Borda rose-500 */
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   font-size: 0.75rem;
