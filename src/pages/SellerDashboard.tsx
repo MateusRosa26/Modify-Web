@@ -7,11 +7,11 @@ import { supabase } from '../lib/supabase';
 import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
 import { MdSwapVert } from 'react-icons/md';
 import { FiPackage, FiUser, FiBarChart2, FiMessageCircle } from 'react-icons/fi';
-import vendasIcon from '../../assets/Icons/Dashboard/Vendas.svg';
-import totalPedidosIcon from '../../assets/Icons/Dashboard/Total de pedidos.svg';
-import produtosAtivosIcon from '../../assets/Icons/Dashboard/Produtos Ativos.svg';
-import pedidosPendentesIcon from '../../assets/Icons/Dashboard/Pedidos pendentes.svg';
-import visitasIcon from '../../assets/Icons/Dashboard/visitas.svg';
+import vendasIcon from '../assets/Icons/Dashboard/Vendas.svg?url';
+import totalPedidosIcon from '../assets/Icons/Dashboard/Total de pedidos.svg?url';
+import produtosAtivosIcon from '../assets/Icons/Dashboard/Produtos Ativos.svg?url';
+import pedidosPendentesIcon from '../assets/Icons/Dashboard/Pedidos pendentes.svg?url';
+import visitasIcon from '../assets/Icons/Dashboard/visitas.svg?url';
 import './SellerDashboard.css';
 
 export const SellerDashboard: React.FC = () => {
