@@ -65,14 +65,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f3f4f6;
+  background: transparent;
   border-radius: 12px;
   padding: 12px;
 }
 
 .stat-icon img {
   object-fit: contain;
-  filter: brightness(0) saturate(100%) invert(28%) sepia(8%) saturate(1200%) hue-rotate(184deg) brightness(96%) contrast(89%);
+  /* SVG já está na cor #e6a57e, não precisa de filtro */
 }
 
 .stat-content h3 {
@@ -475,39 +475,32 @@
   box-shadow: 0 2px 6px rgba(244, 63, 94, 0.3);
 }
 
-/* Botão X com círculo vermelho */
+/* Botão X sem círculo, ícone cinza */
 .remove-discount-icon {
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.9);
-  color: #ef4444;
-  border: 2px solid #ef4444;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+  background: transparent;
+  border: none;
+  width: auto;
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1;
   cursor: pointer;
   transition: all 0.15s ease;
   padding: 0;
 }
 
 .remove-discount-icon img {
-  filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(1352%) hue-rotate(340deg) brightness(98%) contrast(96%);
+  width: 16px;
+  height: 16px;
+  /* Filtro para gray-700 do Tailwind (#374151) - mais escuro */
+  filter: brightness(0) saturate(100%) invert(22%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(95%) contrast(90%);
   transition: filter 0.15s ease;
 }
 
-.remove-discount-icon:hover {
-  color: #dc2626; /* X vermelho mais escuro */
-  border-color: #dc2626; /* Borda mais escura */
-  transform: scale(1.15); /* Aumenta um pouco */
-}
-
 .remove-discount-icon:hover img {
-  filter: brightness(0) saturate(100%) invert(15%) sepia(95%) saturate(1352%) hue-rotate(340deg) brightness(98%) contrast(96%);
+  /* Filtro para gray-800 do Tailwind (#1f2937) - ainda mais escuro no hover */
+  filter: brightness(0) saturate(100%) invert(12%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(95%) contrast(90%);
 }
 
 /* FIX 3: Layout em 2 fileiras - container principal */
