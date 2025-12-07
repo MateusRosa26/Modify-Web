@@ -5,7 +5,8 @@ import { useSectionProducts } from '../hooks/use-section-products';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { formatCurrency } from '../utils/formatters';
-import { FiEye, FiEyeOff, FiTrash2, FiEdit2, FiPlus, FiX, FiChevronLeft } from 'react-icons/fi';
+import { FiEye, FiEyeOff, FiTrash2, FiEdit2, FiPlus, FiX } from 'react-icons/fi';
+import VoltarIcon from '../assets/Icons/Icones Principais/Voltar.svg?url';
 import './StoreSections.css';
 
 export const StoreSections: React.FC = () => {
@@ -168,23 +169,15 @@ export const StoreSections: React.FC = () => {
 
   return (
     <div className="store-sections">
-      {/* Header */}
-      <div className="store-sections-header">
-        <button className="btn-back" onClick={() => navigate('/area-do-vendedor')}>
-          <FiChevronLeft /> Voltar
-        </button>
-        <div className="header-content">
+      <div className="store-sections-container">
+        {/* Header */}
+        <div className="store-sections-header">
+          <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
+            <img src={VoltarIcon} alt="Voltar" />
+          </button>
           <h1>Seções da Loja</h1>
-          <p className="subtitle">Organize seus produtos em seções personalizadas</p>
+          <div className="header-spacer"></div>
         </div>
-        <button
-          className="btn-primary btn-new-section"
-          onClick={() => setShowCreateForm(true)}
-          disabled={isCreating}
-        >
-          <FiPlus /> Nova Seção
-        </button>
-      </div>
 
       {/* Create Section Form */}
       {showCreateForm && (
@@ -231,7 +224,16 @@ export const StoreSections: React.FC = () => {
 
       {/* Sections List */}
       <div className="sections-container">
-        <h2 className="sections-title">Suas Seções ({sections.length})</h2>
+        <div className="sections-header-row">
+          <h2 className="sections-title">Suas Seções ({sections.length})</h2>
+          <button
+            className="btn-primary btn-new-section"
+            onClick={() => setShowCreateForm(true)}
+            disabled={isCreating}
+          >
+            <FiPlus /> Nova Seção
+          </button>
+        </div>
 
         {sections.length === 0 ? (
           <div className="empty-state">
@@ -489,6 +491,7 @@ export const StoreSections: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };
