@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerPersonalData } from '../hooks/use-seller-personal-data';
+import VoltarIcon from '../assets/Icons/Icones Principais/Voltar.svg?url';
 import './PersonalDataSettings.css';
 
 export const PersonalDataSettings: React.FC = () => {
@@ -210,11 +211,10 @@ export const PersonalDataSettings: React.FC = () => {
         {/* Header */}
         <div className="personal-data-header">
           <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
+            <img src={VoltarIcon} alt="Voltar" />
           </button>
           <h1>Dados Pessoais</h1>
+          <div className="header-spacer"></div>
         </div>
 
         {/* Mensagem de feedback */}

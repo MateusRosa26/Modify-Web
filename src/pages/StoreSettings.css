@@ -24,9 +24,10 @@
   gap: 16px;
   margin-bottom: 32px;
   padding: 20px 24px;
-  background: white;
+  background: #e6a57e;
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  min-height: 80px;
 }
 
 .back-button {
@@ -36,26 +37,45 @@
   width: 40px;
   height: 40px;
   border: none;
-  background: #f3f4f6;
+  background: rgba(255, 255, 255, 0.2);
   border-radius: 8px;
   cursor: pointer;
-  color: #374151;
+  color: #ffffff;
   transition: all 0.2s;
   flex-shrink: 0;
+  padding: 0;
+}
+
+.back-button img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
 }
 
 .back-button:hover {
-  background: #e5e7eb;
-  color: #111827;
+  background: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
   transform: translateX(-2px);
 }
 
 .store-settings-header h1 {
   font-size: 28px;
   font-weight: 700;
-  color: #111827;
+  color: #ffffff;
   margin: 0;
+  padding: 0;
+  text-align: center;
   flex: 1;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-spacer {
+  width: 40px;
+  flex-shrink: 0;
 }
 
 /* ============================================

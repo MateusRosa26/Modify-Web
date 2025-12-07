@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerProfile } from '../hooks/use-seller-profile';
 import { useSellerTags } from '../hooks/use-seller-tags';
 import { supabase } from '../lib/supabase';
+import VoltarIcon from '../assets/Icons/Icones Principais/Voltar.svg?url';
 import './StoreSettings.css';
 
 export const StoreSettings: React.FC = () => {
@@ -307,11 +308,10 @@ export const StoreSettings: React.FC = () => {
         {/* Header */}
         <div className="store-settings-header">
           <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
+            <img src={VoltarIcon} alt="Voltar" />
           </button>
           <h1>Configurações da Loja</h1>
+          <div className="header-spacer"></div>
         </div>
 
         {/* Mensagem de feedback */}
