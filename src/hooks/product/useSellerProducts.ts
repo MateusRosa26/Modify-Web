@@ -18,6 +18,7 @@ export interface SellerProduct extends ProductBase {
   salesThisMonth?: number;
   viewsThisMonth?: number;
   qualityLevel?: string | null; // Nome do nível de qualidade (basico, qualidade, premium, alta_qualidade, luxo)
+  exclusivityType?: string | null; // Tipo de exclusividade (unique_piece, on_demand, upcycling)
 }
 
 export interface ProductFilters {
@@ -247,7 +248,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           stockStatus,
           salesThisMonth: product.sales_count || 0,
           viewsThisMonth: product.views_count || 0,
-          qualityLevel
+          qualityLevel,
+          exclusivityType: product.exclusivity_type || null
         };
       });
     },

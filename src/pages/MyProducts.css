@@ -573,7 +573,8 @@
 
 /* MELHORIA 3: Métricas com melhor destaque visual */
 .sales-count,
-.views-count {
+.views-count,
+.exclusivity-info {
   color: #374151; /* Cor mais forte */
   font-weight: 500;
   display: flex;
@@ -581,10 +582,11 @@
   gap: 0.25rem;
 }
 
-/* Aplicar a mesma cor do ícone de visualizações aos ícones de vendas e estoque */
+/* Aplicar a mesma cor do ícone de visualizações aos ícones de vendas, estoque e exclusividade */
 .my-products .sales-count img,
 .my-products .views-count img,
-.my-products .stock-status img {
+.my-products .stock-status img,
+.my-products .exclusivity-info img {
   filter: brightness(0) saturate(100%) invert(28%) sepia(8%) saturate(1200%) hue-rotate(184deg) brightness(96%) contrast(89%);
 }
 

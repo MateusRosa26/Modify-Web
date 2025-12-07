@@ -18,6 +18,8 @@ import CabideIcon from '../assets/Icons/Outros Icones/Cabide.svg?url';
 import AlertaIcon from '../assets/Icons/Icones Principais/Alerta.svg?url';
 import DimensoesPacoteIcon from '../assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
 import FecharIcon from '../assets/Icons/Icones Principais/Fechar.svg?url';
+import PecaUnicaIcon from '../assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
+import UpcyclingIcon from '../assets/Icons/Cadastro de Produto/upcycling.svg?url';
 
 // Gêneros - ENUM do banco de dados
 const GENDERS = [
@@ -827,6 +829,18 @@ const ProductCard: React.FC<ProductCardProps> = ({
               <img src={VisitasIcon} alt="" style={{ width: '16px', height: '16px' }} />
               {product.viewsThisMonth} visualizações
             </span>
+            {product.exclusivityType === 'unique_piece' && (
+              <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                <img src={PecaUnicaIcon} alt="Peça única" style={{ width: '16px', height: '16px' }} />
+                Peça única
+              </span>
+            )}
+            {product.exclusivityType === 'upcycling' && (
+              <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                <img src={UpcyclingIcon} alt="Upcycling" style={{ width: '16px', height: '16px' }} />
+                Upcycling
+              </span>
+            )}
           </div>
           
           {/* Segunda fileira: Badges (status primeiro, depois estoque, depois qualidade) */}
