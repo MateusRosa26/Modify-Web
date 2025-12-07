@@ -96,7 +96,7 @@
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 1.5rem;
+  padding: 1rem 1.5rem;
   margin-bottom: 2rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
@@ -248,25 +248,25 @@
 }
 
 .products-header {
-  padding: 1.5rem;
+  padding: 1rem 1.5rem;
   border-bottom: 1px solid #e5e7eb;
   background: #f9fafb;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .products-header-left {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
   flex-wrap: wrap;
 }
 
 .products-header-left h3 {
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 600;
   color: #1a1a1a;
   margin: 0;
@@ -275,22 +275,23 @@
 .products-header-right {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
   margin-left: auto;
 }
 
-.selection-info {
+.products-header-right .selection-info {
   font-weight: 500;
-  color: #1e40af;
-  font-size: 0.875rem;
-  padding: 0.5rem 0.75rem;
-  background: #eff6ff;
+  color: #e6a57e;
+  font-size: 0.875rem; /* Padronizado com botão Remover Desconto */
+  padding: 0.375rem 0.625rem;
+  background: #fef5f0;
   border-radius: 6px;
-  border: 1px solid #bfdbfe;
+  border: 1px solid #f4d4c0;
   white-space: nowrap;
   display: flex;
   align-items: center;
+  line-height: 1;
 }
 
 .products-actions {
@@ -305,8 +306,10 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
+  font-weight: 400;
   color: #6b7280;
   cursor: pointer;
+  margin: 0;
 }
 
 .select-all input[type="checkbox"] {
@@ -633,16 +636,26 @@
 .btn-outline {
   padding: 0.5rem 1rem;
   border-radius: 6px;
-  font-size: 0.875rem;
+  font-size: 0.875rem; /* Padronizado - mesmo tamanho do Remover Desconto */
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  height: 36px; /* Altura fixa padronizada */
+  box-sizing: border-box;
+  line-height: 1;
+}
+
+/* Garantir que os botões na área de ações tenham o tamanho correto */
+.products-actions .btn-secondary,
+.products-actions .btn-danger,
+.products-actions .btn-outline {
+  font-size: 0.875rem; /* Padronizado - mesmo tamanho do Remover Desconto */
 }
 
 .btn-primary {
@@ -659,12 +672,26 @@
 .btn-secondary {
   background: #6b7280;
   color: #fff;
-  border-color: #6b7280;
+  border: 1.5px solid #6b7280;
 }
 
 .btn-secondary:hover:not(:disabled) {
   background: #4b5563;
-  border-color: #4b5563;
+  border: 1.5px solid #4b5563;
+}
+
+/* Estilo específico para Aplicar Desconto na área de produtos */
+.products-actions .btn-secondary {
+  background: #fff;
+  color: #374151;
+  border: 1.5px solid #d1d5db;
+  font-weight: 600;
+}
+
+.products-actions .btn-secondary:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  color: #1f2937;
 }
 
 /* MELHORIA 7: Botão deletar mais discreto e elegante */
@@ -677,7 +704,7 @@
 .btn-danger:hover:not(:disabled) {
   background: #fef2f2 !important;
   color: #dc2626 !important; /* red-600 */
-  border-color: #ef4444 !important;
+  border: 1.5px solid #ef4444 !important;
 }
 
 /* MELHORIA 7: Botão outline com melhor hierarquia */
@@ -688,10 +715,18 @@
   font-weight: 500;
 }
 
-.btn-outline:hover:not(:disabled) {
-  background: #f9fafb;
-  border-color: #9ca3af;
-  color: #1f2937;
+/* Padronizar cor e peso da fonte do Cancelar com Aplicar Desconto */
+.products-actions .btn-outline {
+  background: #fff; /* Mesmo fundo do btn-secondary (Aplicar Desconto) */
+  color: #374151; /* Mesma cor de texto do btn-secondary (Aplicar Desconto) - gray-700 */
+  border: 1.5px solid #d1d5db; /* Mesma borda do btn-secondary (Aplicar Desconto) */
+  font-weight: 600; /* Negrito como os outros botões */
+}
+
+.products-actions .btn-outline:hover:not(:disabled) {
+  background: #f9fafb; /* Mesmo hover do btn-secondary */
+  border-color: #9ca3af; /* Mesma borda no hover */
+  color: #1f2937; /* Mesma cor no hover */
 }
 
 /* MELHORIA 7: Botões pequenos com melhor proporção */
