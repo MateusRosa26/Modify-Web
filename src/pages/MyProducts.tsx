@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
@@ -133,11 +133,18 @@ export const MyProducts: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Aplicar busca
-  const filteredProducts = products.filter(product =>
-    product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    product.description.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Atualizar filtros quando categorias, subcategorias ou gêneros mudarem
+  useEffect(() => {
+    setFilters(prev => ({
+      ...prev,
+      categoryIds: selectedCategories.length > 0 ? selectedCategories : undefined,
+      subcategoryIds: selectedSubcategories.length > 0 ? selectedSubcategories : undefined,
+      genders: selectedGenders.length > 0 ? selectedGenders : undefined,
+    }));
+  }, [selectedCategories, selectedSubcategories, selectedGenders]);
+
+  // Os produtos já vêm filtrados do hook, então não precisamos filtrar novamente
+  const filteredProducts = products;
 
   const handleFilterChange = (newFilters: Partial<ProductFilters>) => {
     setFilters(prev => ({ ...prev, ...newFilters }));
@@ -145,6 +152,10 @@ export const MyProducts: React.FC = () => {
 
   const handleSearch = (term: string) => {
     setSearchTerm(term);
+    setFilters(prev => ({
+      ...prev,
+      search: term || undefined,
+    }));
   };
 
   const handleSelectProduct = (productId: string) => {
@@ -204,11 +215,27 @@ export const MyProducts: React.FC = () => {
   };
 
   const toggleCategory = (category: string) => {
-    setSelectedCategories(prev =>
-      prev.includes(category)
+    setSelectedCategories(prev => {
+      const isRemoving = prev.includes(category);
+      const newCategories = isRemoving
         ? prev.filter(c => c !== category)
-        : [...prev, category]
-    );
+        : [...prev, category];
+      
+      // Se estiver removendo a categoria, também remover todas as subcategorias dessa categoria
+      if (isRemoving) {
+        const subcategoriesToRemove = allSubcategories
+          .filter(sub => sub.category_id === category)
+          .map(sub => sub.id);
+        
+        if (subcategoriesToRemove.length > 0) {
+          setSelectedSubcategories(prevSubs =>
+            prevSubs.filter(subId => !subcategoriesToRemove.includes(subId))
+          );
+        }
+      }
+      
+      return newCategories;
+    });
   };
 
   const toggleSubcategory = (subcategory: string) => {

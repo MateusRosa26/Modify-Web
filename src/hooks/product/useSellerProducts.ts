@@ -25,6 +25,9 @@ export interface ProductFilters {
   stockStatus?: 'in_stock' | 'low_stock' | 'out_of_stock';
   search?: string;
   categoryId?: string;
+  categoryIds?: string[]; // Array de categorias
+  subcategoryIds?: string[]; // Array de subcategorias
+  genders?: string[]; // Array de gêneros
   sortBy?: 'name' | 'price' | 'created_at' | 'sales_count' | 'views_count';
   sortOrder?: 'asc' | 'desc';
 }
@@ -96,6 +99,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           favorites_count,
           views_count,
           category_id,
+          subcategory_id,
           seller_id,
           discount_type,
           discount_value,
@@ -127,8 +131,24 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         query = query.eq('status', filters.status);
       }
 
+      // Filtro de categoria única (mantido para compatibilidade)
       if (filters.categoryId) {
         query = query.eq('category_id', filters.categoryId);
+      }
+
+      // Filtro de múltiplas categorias
+      if (filters.categoryIds && filters.categoryIds.length > 0) {
+        query = query.in('category_id', filters.categoryIds);
+      }
+
+      // Filtro de múltiplas subcategorias
+      if (filters.subcategoryIds && filters.subcategoryIds.length > 0) {
+        query = query.in('subcategory_id', filters.subcategoryIds);
+      }
+
+      // Filtro de múltiplos gêneros
+      if (filters.genders && filters.genders.length > 0) {
+        query = query.in('gender', filters.genders);
       }
 
       if (filters.search) {
