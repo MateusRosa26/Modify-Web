@@ -17,6 +17,7 @@ import LupaIcon from '../assets/Icons/Icones Principais/Lupa.svg?url';
 import CabideIcon from '../assets/Icons/Outros Icones/Cabide.svg?url';
 import AlertaIcon from '../assets/Icons/Icones Principais/Alerta.svg?url';
 import DimensoesPacoteIcon from '../assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
+import FecharIcon from '../assets/Icons/Icones Principais/Fechar.svg?url';
 
 // Gêneros - ENUM do banco de dados
 const GENDERS = [
@@ -351,10 +352,10 @@ export const MyProducts: React.FC = () => {
 
           <div className="stat-card">
             <div className="stat-icon">
-              <img src={PriceTagIcon} alt="Com desconto" style={{ width: '100%', height: '100%' }} />
+              <img src={PriceTagIcon} alt="Descontos" style={{ width: '100%', height: '100%' }} />
             </div>
             <div className="stat-content">
-              <h3>Com Desconto</h3>
+              <h3>Descontos</h3>
               <p className="stat-value">{stats.productsWithDiscount}</p>
             </div>
           </div>
@@ -776,7 +777,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
                 }}
                 title="Remover desconto"
               >
-                ×
+                <img src={FecharIcon} alt="Remover desconto" style={{ width: '14px', height: '14px' }} />
               </button>
             </div>
           )}
