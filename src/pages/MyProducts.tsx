@@ -31,7 +31,7 @@ export const MyProducts: React.FC = () => {
   
   const [filters, setFilters] = useState<ProductFilters>({
     status: 'ACTIVE',
-    sortBy: 'created_at',
+    sortBy: 'name',
     sortOrder: 'desc'
   });
   const [searchTerm, setSearchTerm] = useState('');
@@ -372,33 +372,35 @@ export const MyProducts: React.FC = () => {
       )}
 
       {/* Filters and Search */}
-      <div className="filters-section" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-        <div className="search-bar" style={{ flex: '1', minWidth: '200px', position: 'relative' }}>
-          <img 
-            src={LupaIcon} 
-            alt="" 
-            style={{ 
-              position: 'absolute', 
-              left: '0.75rem', 
-              top: '50%', 
-              transform: 'translateY(-50%)', 
-              width: '18px', 
-              height: '18px', 
-              pointerEvents: 'none',
-              opacity: 0.5
-            }} 
-          />
-          <input
-            type="text"
-            placeholder="Buscar produtos..."
-            value={searchTerm}
-            onChange={(e) => handleSearch(e.target.value)}
-            className="search-input"
-            style={{ width: '100%', maxWidth: '400px', paddingLeft: '2.75rem' }}
-          />
-        </div>
-
-        <div className="filters-row" style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+      <div className="filters-section" style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
+        <div className="filters-row" style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap', width: '100%' }}>
+          {/* Campo de Busca */}
+          <div className="filter-group" style={{ maxWidth: '400px', minWidth: '200px' }}>
+            <label style={{ visibility: 'hidden' }}>Buscar:</label>
+            <div className="search-bar" style={{ position: 'relative' }}>
+              <img 
+                src={LupaIcon} 
+                alt="" 
+                style={{ 
+                  position: 'absolute', 
+                  left: '0.75rem', 
+                  top: '50%', 
+                  transform: 'translateY(-50%)', 
+                  width: '18px', 
+                  height: '18px', 
+                  pointerEvents: 'none'
+                }} 
+              />
+              <input
+                type="text"
+                placeholder="Buscar produtos..."
+                value={searchTerm}
+                onChange={(e) => handleSearch(e.target.value)}
+                className="search-input"
+                style={{ width: '100%', maxWidth: '400px' }}
+              />
+            </div>
+          </div>
           {/* Filtro Status */}
           <div className="filter-group">
             <label>Status:</label>
@@ -429,7 +431,7 @@ export const MyProducts: React.FC = () => {
                 e.stopPropagation();
                 openGenderFilter();
               }}
-              style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: '2rem', position: 'relative' }}
+              style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative' }}
             >
               <span>{selectedGenders.length > 0 ? `${selectedGenders.length} selecionado(s)` : 'Todos'}</span>
               <svg style={{ position: 'absolute', right: '0.75rem', pointerEvents: 'none' }} width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -462,7 +464,7 @@ export const MyProducts: React.FC = () => {
                 e.stopPropagation();
                 openCategoryFilter();
               }}
-              style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: '2rem', position: 'relative' }}
+              style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative' }}
             >
               <span>{selectedCategories.length > 0 ? `${selectedCategories.length} selecionada(s)` : 'Todas'}</span>
               <svg style={{ position: 'absolute', right: '0.75rem', pointerEvents: 'none' }} width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -495,7 +497,7 @@ export const MyProducts: React.FC = () => {
                 e.stopPropagation();
                 openSubcategoryFilter();
               }}
-              style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: '2rem', position: 'relative' }}
+              style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative' }}
             >
               <span>{selectedSubcategories.length > 0 ? `${selectedSubcategories.length} selecionada(s)` : 'Todas'}</span>
               <svg style={{ position: 'absolute', right: '0.75rem', pointerEvents: 'none' }} width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -561,7 +563,7 @@ export const MyProducts: React.FC = () => {
           <div className="filter-group">
             <label>Ordenar por:</label>
             <select
-              value={filters.sortBy || 'created_at'}
+              value={filters.sortBy || 'name'}
               onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
               onFocus={() => {
                 setShowCategoryFilter(false);
@@ -570,8 +572,8 @@ export const MyProducts: React.FC = () => {
               }}
               className="filter-select"
             >
-              <option value="created_at">Data de criação</option>
               <option value="name">Nome</option>
+              <option value="created_at">Data de criação</option>
               <option value="price">Preço</option>
               <option value="sales_count">Vendas</option>
               <option value="views_count">Visualizações</option>

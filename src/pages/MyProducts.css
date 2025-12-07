@@ -101,16 +101,28 @@
 
 .search-bar {
   margin-bottom: 0;
+  position: relative;
 }
 
-.search-input {
+.search-bar img {
+  filter: brightness(0) saturate(100%) invert(64%) sepia(8%) saturate(507%) hue-rotate(177deg) brightness(92%) contrast(87%);
+}
+
+.my-products .filter-group .search-bar .search-input {
   width: 100%;
   max-width: 400px;
-  padding: 0.75rem 1rem;
+  padding: 0.5rem 0.75rem;
+  padding-left: 2.75rem;
   border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 1rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
   transition: all 0.2s ease;
+  box-sizing: border-box;
+  min-height: 2.25rem;
+}
+
+.search-input::placeholder {
+  color: #9ca3af;
 }
 
 .search-input:focus {
@@ -139,11 +151,26 @@
 
 .filter-select {
   padding: 0.5rem 0.75rem;
+  padding-right: 2rem;
   border: 1px solid #d1d5db;
   border-radius: 6px;
   font-size: 0.875rem;
   background: #fff;
   min-width: 150px;
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  box-sizing: border-box;
+  min-height: 2.25rem;
+}
+
+/* Selects nativos: adiciona seta customizada na mesma posição do Gênero */
+.filter-select:not(button) {
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 4L6 8L10 4' stroke='%23374151' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 12px 12px;
 }
 
 /* Multi-select dropdown */
