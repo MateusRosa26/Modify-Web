@@ -563,6 +563,13 @@
   gap: 0.25rem;
 }
 
+/* Aplicar a mesma cor do ícone de visualizações aos ícones de vendas e estoque */
+.sales-count img,
+.views-count img,
+.stock-status img {
+  filter: brightness(0) saturate(100%) invert(28%) sepia(8%) saturate(1200%) hue-rotate(184deg) brightness(96%) contrast(89%);
+}
+
 /* FIX 1: Reduzir espaçamento do status */
 /* Badge de status padronizada */
 .product-status {

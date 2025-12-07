@@ -803,22 +803,13 @@ const ProductCard: React.FC<ProductCardProps> = ({
           
           {/* Segunda fileira: Badges (estoque primeiro, depois status ATIVO) */}
           <div className="product-stats-row-status">
-            <span className={`stock-status ${product.stockStatus}`} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+            <span className={`stock-status ${product.stockStatus}`}>
               {product.stockStatus === 'out_of_stock' ? (
-                <>
-                  <img src={AlertaIcon} alt="" style={{ width: '14px', height: '14px' }} />
-                  Sem estoque
-                </>
+                'Sem estoque'
               ) : product.stockStatus === 'low_stock' ? (
-                <>
-                  <img src={AlertaIcon} alt="" style={{ width: '14px', height: '14px' }} />
-                  Estoque baixo
-                </>
+                'Estoque baixo'
               ) : (
-                <>
-                  <img src={DimensoesPacoteIcon} alt="" style={{ width: '14px', height: '14px' }} />
-                  Em estoque
-                </>
+                'Em estoque'
               )}
             </span>
             <span className={`status-badge status-${product.status.toLowerCase()}`}>

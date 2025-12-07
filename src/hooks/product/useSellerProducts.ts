@@ -101,6 +101,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           discount_value,
           discount_valid_until,
           discount_created_at,
+          exclusivity_type,
           categories:category_id(
             id,
             name,
@@ -112,6 +113,11 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             alt_text,
             is_primary,
             order
+          ),
+          inventory:product_inventory(
+            id,
+            available_quantity,
+            is_active
           )
         `)
         .eq('seller_id', sellerId);
@@ -150,11 +156,44 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           : 0;
 
         // Determinar status do estoque
+        // Verificar se qualquer variação tem menos de 5 unidades disponíveis
+        // EXCEÇÃO: Produtos "Peça Única" nunca devem ser marcados como estoque baixo
         let stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock' = 'in_stock';
+        const isUniquePiece = product.exclusivity_type === 'unique_piece';
+        
+        const inventory = product.inventory || [];
+        
+        // Se não há inventory ou produto está sem estoque, usar lógica baseada em stock_quantity
         if (product.stock_quantity === 0 || !product.is_in_stock) {
           stockStatus = 'out_of_stock';
-        } else if (product.stock_quantity && product.stock_quantity < 5) {
-          stockStatus = 'low_stock';
+        } else if (inventory.length === 0) {
+          // Produto sem variações configuradas - usar lógica antiga baseada no total
+          // Produtos "Peça Única" não devem ser marcados como estoque baixo
+          if (product.stock_quantity && product.stock_quantity < 5 && !isUniquePiece) {
+            stockStatus = 'low_stock';
+          }
+        } else {
+          // Produto com variações - verificar cada variação individualmente
+          const activeInventory = inventory.filter((item: any) => item.is_active);
+          
+          // Se todas as variações estão sem estoque
+          if (activeInventory.length === 0 || 
+              activeInventory.every((item: any) => (item.available_quantity || 0) === 0)) {
+            stockStatus = 'out_of_stock';
+          } else {
+            // Verificar se alguma variação tem menos de 5 unidades disponíveis
+            // Produtos "Peça Única" não devem ser marcados como estoque baixo
+            const hasLowStockVariation = !isUniquePiece && activeInventory.some(
+              (item: any) => {
+                const availableQty = item.available_quantity || 0;
+                return availableQty > 0 && availableQty < 5;
+              }
+            );
+            
+            if (hasLowStockVariation) {
+              stockStatus = 'low_stock';
+            }
+          }
         }
 
         // Garantir que categories seja um objeto único ou null
