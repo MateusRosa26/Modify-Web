@@ -829,7 +829,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
             </span>
           </div>
           
-          {/* Segunda fileira: Badges (estoque primeiro, depois status ATIVO) */}
+          {/* Segunda fileira: Badges (estoque primeiro, depois status ATIVO, depois qualidade) */}
           <div className="product-stats-row-status">
             <span className={`stock-status ${product.stockStatus}`}>
               {product.stockStatus === 'out_of_stock' ? (
@@ -846,6 +846,15 @@ const ProductCard: React.FC<ProductCardProps> = ({
                product.status === 'DRAFT' ? 'Rascunho' :
                product.status === 'ARCHIVED' ? 'Arquivado' : product.status}
             </span>
+            {product.qualityLevel && (
+              <span className={`quality-badge quality-${product.qualityLevel.toLowerCase()}`}>
+                {product.qualityLevel === 'basico' ? 'Básico' :
+                 product.qualityLevel === 'qualidade' ? 'Qualidade' :
+                 product.qualityLevel === 'premium' ? 'Premium' :
+                 product.qualityLevel === 'alta_qualidade' ? 'Alta Qualidade' :
+                 product.qualityLevel === 'luxo' ? 'Luxo' : product.qualityLevel}
+              </span>
+            )}
           </div>
         </div>
       </div>

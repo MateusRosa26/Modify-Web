@@ -17,6 +17,7 @@ export interface SellerProduct extends ProductBase {
   stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock';
   salesThisMonth?: number;
   viewsThisMonth?: number;
+  qualityLevel?: string | null; // Nome do nível de qualidade (basico, qualidade, premium, alta_qualidade, luxo)
 }
 
 export interface ProductFilters {
@@ -122,6 +123,15 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             id,
             available_quantity,
             is_active
+          ),
+          quality:product_quality(
+            id,
+            quality_level_id,
+            quality_levels:quality_level_id(
+              id,
+              name,
+              display_name
+            )
           )
         `)
         .eq('seller_id', sellerId);
@@ -221,6 +231,12 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           ? product.categories[0] || null
           : product.categories;
 
+        // Extrair nível de qualidade
+        const qualityData = Array.isArray(product.quality) 
+          ? product.quality[0] || null
+          : product.quality;
+        const qualityLevel = qualityData?.quality_levels?.name || null;
+
         return {
           ...product,
           categories: categoryData,
@@ -230,7 +246,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           currentPrice,
           stockStatus,
           salesThisMonth: product.sales_count || 0,
-          viewsThisMonth: product.views_count || 0
+          viewsThisMonth: product.views_count || 0,
+          qualityLevel
         };
       });
     },
