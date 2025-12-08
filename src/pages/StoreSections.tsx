@@ -21,114 +21,9 @@ import { useSectionProducts } from '../hooks/use-section-products';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { formatCurrency } from '../utils/formatters';
-import { FiEye, FiEyeOff, FiTrash2, FiEdit2, FiPlus, FiX, FiMove } from 'react-icons/fi';
+import { FiEye, FiEyeOff, FiTrash2, FiEdit2, FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import VoltarIcon from '../assets/Icons/Icones Principais/Voltar.svg?url';
 import './StoreSections.css';
-
-// Componente para card de seção ordenável
-interface SortableSectionCardProps {
-  section: {
-    id: string;
-    name: string;
-    section_type: 'AUTO' | 'MANUAL' | 'FILTER';
-    description: string | null;
-    product_count?: number;
-    is_active: boolean;
-  };
-  onToggleVisibility: (id: string, currentStatus: boolean) => void;
-  onSelect: (id: string) => void;
-  onDelete: (id: string) => void;
-  isDeleting: boolean;
-}
-
-const SortableSectionCard: React.FC<SortableSectionCardProps> = ({
-  section,
-  onToggleVisibility,
-  onSelect,
-  onDelete,
-  isDeleting,
-}) => {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: section.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-  };
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`section-card ${isDragging ? 'dragging' : ''}`}
-    >
-      <div className="section-card-header">
-        <div className="section-title-row">
-          <button
-            className="drag-handle"
-            {...attributes}
-            {...listeners}
-            aria-label="Arrastar para reordenar"
-            title="Arrastar para reordenar"
-          >
-            <FiMove />
-          </button>
-          <h3>{section.name}</h3>
-          <span className={`section-badge ${section.section_type.toLowerCase()}`}>
-            {section.section_type === 'AUTO' ? 'Automática' : 'Manual'}
-          </span>
-        </div>
-        <div className="section-actions">
-          <button
-            className="btn-icon"
-            onClick={() => onToggleVisibility(section.id, section.is_active)}
-            title={section.is_active ? 'Ocultar' : 'Mostrar'}
-          >
-            {section.is_active ? <FiEye /> : <FiEyeOff />}
-          </button>
-          <button
-            className="btn-icon"
-            onClick={() => onSelect(section.id)}
-            title="Ver detalhes"
-          >
-            <FiEdit2 />
-          </button>
-          <button
-            className="btn-icon btn-danger"
-            onClick={() => onDelete(section.id)}
-            disabled={isDeleting || (section.product_count && section.product_count > 0)}
-            title={
-              section.product_count && section.product_count > 0
-                ? `Não é possível excluir: seção contém ${section.product_count} ${section.product_count === 1 ? 'produto' : 'produtos'}`
-                : 'Excluir'
-            }
-          >
-            <FiTrash2 />
-          </button>
-        </div>
-      </div>
-      {section.section_type === 'AUTO' && !section.description ? (
-        <p className="section-description">
-          Seção automática para produtos da categoria {section.name}
-        </p>
-      ) : section.description ? (
-        <p className="section-description">{section.description}</p>
-      ) : null}
-      <div className="section-footer">
-        <span className="product-count">
-          {section.product_count || 0} {section.product_count === 1 ? 'produto' : 'produtos'}
-        </span>
-      </div>
-    </div>
-  );
-};
 
 // Componente para item de produto ordenável
 interface SortableProductItemProps {
@@ -177,7 +72,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`product-item ${isDragging ? 'dragging' : ''}`}
+      className={`product-item-inline ${isDragging ? 'dragging' : ''}`}
     >
       <button
         className="drag-handle product-drag-handle"
@@ -240,6 +135,178 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
   );
 };
 
+// Componente para seção com produtos embaixo
+interface SectionWithProductsProps {
+  section: {
+    id: string;
+    name: string;
+    section_type: 'AUTO' | 'MANUAL' | 'FILTER';
+    description: string | null;
+    product_count?: number;
+    is_active: boolean;
+  };
+  isExpanded: boolean;
+  onToggleExpand: (id: string) => void;
+  onToggleVisibility: (id: string, currentStatus: boolean) => void;
+  onSelect: (id: string) => void;
+  onDelete: (id: string) => void;
+  isDeleting: boolean;
+  onRemoveProduct: (sectionId: string, productId: string) => void;
+  onMoveProduct: (sectionId: string, productId: string, productName: string) => void;
+  sensors: any;
+}
+
+const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
+  section,
+  isExpanded,
+  onToggleExpand,
+  onToggleVisibility,
+  onSelect,
+  onDelete,
+  isDeleting,
+  onRemoveProduct,
+  onMoveProduct,
+  onProductDragEnd,
+  sensors,
+}) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: section.id });
+
+  const { products: sectionProducts, isLoading: isLoadingProducts, updateProductOrder } = useSectionProducts(isExpanded ? section.id : null);
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  const handleProductDragEnd = async (event: any) => {
+    const { active, over } = event;
+
+    if (!over || active.id === over.id) {
+      return;
+    }
+
+    if (!sectionProducts || sectionProducts.length === 0) return;
+
+    const oldIndex = sectionProducts.findIndex((product) => product.product_id === active.id);
+    const newIndex = sectionProducts.findIndex((product) => product.product_id === over.id);
+
+    if (oldIndex === -1 || newIndex === -1) {
+      return;
+    }
+
+    const newOrder = arrayMove(sectionProducts, oldIndex, newIndex);
+    const productIds = newOrder.map((sp) => sp.product_id);
+
+    try {
+      await updateProductOrder(productIds);
+    } catch (error: any) {
+      console.error('Erro ao atualizar ordem:', error);
+    }
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`section-row ${isDragging ? 'dragging' : ''}`}
+    >
+      <div className="section-row-header">
+        <div className="section-title-row">
+          <button
+            className="drag-handle"
+            {...attributes}
+            {...listeners}
+            aria-label="Arrastar para reordenar"
+            title="Arrastar para reordenar"
+          >
+            <FiMove />
+          </button>
+          <h3>{section.name}</h3>
+          <span className="product-count-header">
+            ({section.product_count || 0} {section.product_count === 1 ? 'item' : 'itens'})
+          </span>
+          <button
+            className="btn-expand"
+            onClick={() => onToggleExpand(section.id)}
+            title={isExpanded ? 'Recolher' : 'Expandir'}
+          >
+            {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
+          </button>
+        </div>
+        <div className="section-actions">
+          <button
+            className="btn-icon"
+            onClick={() => onToggleVisibility(section.id, section.is_active)}
+            title={section.is_active ? 'Ocultar' : 'Mostrar'}
+          >
+            {section.is_active ? <FiEye /> : <FiEyeOff />}
+          </button>
+          <button
+            className="btn-icon"
+            onClick={() => onSelect(section.id)}
+            title="Editar seção"
+          >
+            <FiEdit2 />
+          </button>
+          <button
+            className="btn-icon btn-danger"
+            onClick={() => onDelete(section.id)}
+            disabled={isDeleting || (section.product_count && section.product_count > 0)}
+            title={
+              section.product_count && section.product_count > 0
+                ? `Não é possível excluir: seção contém ${section.product_count} ${section.product_count === 1 ? 'produto' : 'produtos'}`
+                : 'Excluir'
+            }
+          >
+            <FiTrash2 />
+          </button>
+        </div>
+      </div>
+
+      {isExpanded && (
+        <div className="section-products-container">
+          {isLoadingProducts ? (
+            <div className="loading-products">Carregando produtos...</div>
+          ) : sectionProducts && sectionProducts.length > 0 ? (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleProductDragEnd}
+            >
+              <SortableContext
+                items={sectionProducts.map((sp) => sp.product_id)}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="products-list-inline">
+                  {sectionProducts.map((sp) => (
+                    <SortableProductItem
+                      key={sp.id}
+                      product={sp}
+                      sectionType={section.section_type}
+                      onRemove={(productId) => onRemoveProduct(section.id, productId)}
+                      onMove={(productId, productName) => onMoveProduct(section.id, productId, productName)}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
+          ) : (
+            <div className="no-products">Nenhum produto nesta seção</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const StoreSections: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -273,6 +340,7 @@ export const StoreSections: React.FC = () => {
   const [isLoadingAvailable, setIsLoadingAvailable] = useState(false);
   const [productToMove, setProductToMove] = useState<{ productId: string; productName: string } | null>(null);
   const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
 
   // Configurar sensors para drag and drop
   const sensors = useSensors(
@@ -291,30 +359,22 @@ export const StoreSections: React.FC = () => {
     const fetchSellerId = async () => {
       if (!user) return;
 
-      const { data: sellerProfile } = await supabase
+      const { data: sellerProfile, error } = await supabase
         .from('seller_profiles')
         .select('id')
         .eq('user_id', user.id)
         .single();
 
-      if (sellerProfile) {
-        setSellerId(sellerProfile.id);
+      if (error || !sellerProfile) {
+        console.error('Erro ao buscar seller_id:', error);
+        return;
       }
+
+      setSellerId(sellerProfile.id);
     };
 
     fetchSellerId();
   }, [user]);
-
-  // Buscar produtos disponíveis quando abrir modal
-  useEffect(() => {
-    if (showAddProducts && sellerId && selectedSection) {
-      setIsLoadingAvailable(true);
-      getAvailableProducts(sellerId)
-        .then(setAvailableProducts)
-        .catch(console.error)
-        .finally(() => setIsLoadingAvailable(false));
-    }
-  }, [showAddProducts, sellerId, selectedSection, getAvailableProducts]);
 
   const handleCreateSection = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -322,7 +382,6 @@ export const StoreSections: React.FC = () => {
       await createSection({
         name: formData.name,
         description: formData.description || undefined,
-        section_type: 'MANUAL',
       });
       setFormData({ name: '', description: '' });
       setShowCreateForm(false);
@@ -331,9 +390,19 @@ export const StoreSections: React.FC = () => {
     }
   };
 
-  const handleUpdateSection = async (id: string, updates: any) => {
+  const handleUpdateSection = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSection) return;
+
     try {
-      await updateSection({ id, data: updates });
+      await updateSection({
+        id: editingSection,
+        data: {
+          name: formData.name,
+          description: formData.description || undefined,
+        },
+      });
+      setFormData({ name: '', description: '' });
       setEditingSection(null);
     } catch (error: any) {
       alert(`Erro ao atualizar seção: ${error.message}`);
@@ -360,6 +429,10 @@ export const StoreSections: React.FC = () => {
       if (selectedSection === id) {
         setSelectedSection(null);
       }
+      // Remover da lista de expandidas se estiver
+      const newExpanded = new Set(expandedSections);
+      newExpanded.delete(id);
+      setExpandedSections(newExpanded);
     } catch (error: any) {
       alert(`Erro ao deletar seção: ${error.message}`);
     }
@@ -370,6 +443,38 @@ export const StoreSections: React.FC = () => {
       await toggleSectionVisibility({ id, isActive: !currentStatus });
     } catch (error: any) {
       alert(`Erro ao alterar visibilidade: ${error.message}`);
+    }
+  };
+
+  // Handler para quando o drag termina (produtos no modal)
+  const handleProductDragEndModal = async (event: any) => {
+    if (!selectedSection) return;
+    
+    const { active, over } = event;
+
+    if (!over || active.id === over.id) {
+      return;
+    }
+
+    if (!sectionProducts || sectionProducts.length === 0) return;
+
+    const oldIndex = sectionProducts.findIndex((product) => product.product_id === active.id);
+    const newIndex = sectionProducts.findIndex((product) => product.product_id === over.id);
+
+    if (oldIndex === -1 || newIndex === -1) {
+      return;
+    }
+
+    const newOrder = arrayMove(sectionProducts, oldIndex, newIndex);
+    const productIds = newOrder.map((sp) => sp.product_id);
+
+    try {
+      await updateProductOrder(productIds);
+      setSaveStatus({ type: 'success', message: 'Ordem dos produtos atualizada com sucesso!' });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+    } catch (error: any) {
+      setSaveStatus({ type: 'error', message: `Erro ao atualizar ordem dos produtos: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
     }
   };
 
@@ -403,36 +508,6 @@ export const StoreSections: React.FC = () => {
     }
   };
 
-  // Handler para quando o drag termina (produtos)
-  const handleProductDragEnd = async (event: any) => {
-    const { active, over } = event;
-
-    if (!over || active.id === over.id || !selectedSection) {
-      return; // Não houve mudança de posição ou seção não selecionada
-    }
-
-    const oldIndex = sectionProducts.findIndex((product) => product.product_id === active.id);
-    const newIndex = sectionProducts.findIndex((product) => product.product_id === over.id);
-
-    if (oldIndex === -1 || newIndex === -1) {
-      return; // Índices inválidos
-    }
-
-    // Criar nova ordem
-    const newOrder = arrayMove(sectionProducts, oldIndex, newIndex);
-    const productIds = newOrder.map((sp) => sp.product_id);
-
-    try {
-      await updateProductOrder(productIds);
-      setSaveStatus({ type: 'success', message: 'Ordem dos produtos atualizada com sucesso!' });
-      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
-    } catch (error: any) {
-      setSaveStatus({ type: 'error', message: `Erro ao atualizar ordem dos produtos: ${error.message}` });
-      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
-      // A query será atualizada automaticamente pelo React Query
-    }
-  };
-
   const handleAddProduct = async (productId: string) => {
     if (!selectedSection) return;
 
@@ -451,11 +526,19 @@ export const StoreSections: React.FC = () => {
     }
   };
 
-  const handleRemoveProduct = async (productId: string) => {
-    if (!selectedSection) return;
-
+  const handleRemoveProduct = async (sectionId: string, productId: string) => {
     try {
-      await removeProduct(productId);
+      // Remover produto diretamente do Supabase
+      const { error } = await supabase
+        .from('seller_store_section_products')
+        .delete()
+        .eq('section_id', sectionId)
+        .eq('product_id', productId);
+
+      if (error) {
+        throw new Error(`Erro ao remover produto: ${error.message}`);
+      }
+
       // Atualizar lista de produtos disponíveis
       if (sellerId) {
         const updated = await getAvailableProducts(sellerId);
@@ -488,11 +571,55 @@ export const StoreSections: React.FC = () => {
     }
   };
 
+  // Carregar produtos disponíveis quando modal abrir
+  useEffect(() => {
+    const loadAvailableProducts = async () => {
+      if (showAddProducts && sellerId) {
+        setIsLoadingAvailable(true);
+        try {
+          const products = await getAvailableProducts(sellerId);
+          setAvailableProducts(products);
+        } catch (error: any) {
+          console.error('Erro ao carregar produtos disponíveis:', error);
+        } finally {
+          setIsLoadingAvailable(false);
+        }
+      }
+    };
+
+    loadAvailableProducts();
+  }, [showAddProducts, sellerId, getAvailableProducts]);
+
+  // Carregar dados da seção quando editar
+  useEffect(() => {
+    if (editingSection) {
+      const section = sections.find((s) => s.id === editingSection);
+      if (section) {
+        setFormData({
+          name: section.name,
+          description: section.description || '',
+        });
+      }
+    } else {
+      setFormData({ name: '', description: '' });
+    }
+  }, [editingSection, sections]);
+
+  // Expandir todas as seções por padrão quando carregar
+  useEffect(() => {
+    if (sections.length > 0 && expandedSections.size === 0) {
+      const allSectionIds = new Set(sections.map((s) => s.id));
+      setExpandedSections(allSectionIds);
+    }
+  }, [sections]);
+
   if (isLoading) {
     return (
-      <div className="store-sections-loading">
-        <div className="loading-spinner"></div>
-        <p>Carregando seções...</p>
+      <div className="store-sections">
+        <div className="store-sections-loading">
+          <div className="loading-spinner"></div>
+          <p>Carregando seções...</p>
+        </div>
       </div>
     );
   }
@@ -548,15 +675,15 @@ export const StoreSections: React.FC = () => {
               <FiX />
             </button>
           </div>
-          <form onSubmit={handleCreateSection} className="create-section-form">
+          <form onSubmit={handleCreateSection}>
             <div className="form-group">
-              <label htmlFor="section-name">Nome da seção *</label>
+              <label htmlFor="section-name">Nome da Seção *</label>
               <input
                 id="section-name"
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="Ex: Promoções, Novidades"
+                placeholder="Ex: Destaques, Promoções, etc."
                 required
               />
             </div>
@@ -583,14 +710,10 @@ export const StoreSections: React.FC = () => {
       )}
 
       {/* Sections List */}
-      <div className="sections-container">
+      <div className="sections-content">
         <div className="sections-header-row">
-          <h2 className="sections-title">Suas Seções ({sections.length})</h2>
-          <button
-            className="btn-primary btn-new-section"
-            onClick={() => setShowCreateForm(true)}
-            disabled={isCreating}
-          >
+          <h2>SUAS SEÇÕES ({sections.length})</h2>
+          <button className="btn-primary" onClick={() => setShowCreateForm(true)}>
             <FiPlus /> Nova Seção
           </button>
         </div>
@@ -612,15 +735,31 @@ export const StoreSections: React.FC = () => {
               items={sections.map((s) => s.id)}
               strategy={verticalListSortingStrategy}
             >
-              <div className="sections-grid">
+              <div className="sections-list">
                 {sections.map((section) => (
-                  <SortableSectionCard
+                  <SectionWithProducts
                     key={section.id}
                     section={section}
+                    isExpanded={expandedSections.has(section.id)}
+                    onToggleExpand={(id) => {
+                      const newExpanded = new Set(expandedSections);
+                      if (newExpanded.has(id)) {
+                        newExpanded.delete(id);
+                      } else {
+                        newExpanded.add(id);
+                      }
+                      setExpandedSections(newExpanded);
+                    }}
                     onToggleVisibility={handleToggleVisibility}
                     onSelect={setSelectedSection}
                     onDelete={handleDeleteSection}
                     isDeleting={isDeleting}
+                    onRemoveProduct={handleRemoveProduct}
+                    onMoveProduct={(sectionId, productId, productName) => {
+                      setSelectedSection(sectionId);
+                      setProductToMove({ productId, productName });
+                    }}
+                    sensors={sensors}
                   />
                 ))}
               </div>
@@ -653,51 +792,43 @@ export const StoreSections: React.FC = () => {
                   </button>
                 </div>
                 {editingSection === selectedSection ? (
-                  <div className="edit-form">
+                  <form onSubmit={handleUpdateSection}>
                     <div className="form-group">
-                      <label>Nome</label>
+                      <label htmlFor="edit-section-name">Nome</label>
                       <input
+                        id="edit-section-name"
                         type="text"
-                        defaultValue={selectedSectionData.name}
-                        onBlur={(e) => {
-                          if (e.target.value !== selectedSectionData.name) {
-                            handleUpdateSection(selectedSection, { name: e.target.value });
-                          }
-                        }}
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        required
                       />
                     </div>
                     <div className="form-group">
-                      <label>Descrição</label>
+                      <label htmlFor="edit-section-description">Descrição</label>
                       <textarea
-                        defaultValue={selectedSectionData.description || ''}
-                        onBlur={(e) => {
-                          if (e.target.value !== (selectedSectionData.description || '')) {
-                            handleUpdateSection(selectedSection, { description: e.target.value });
-                          }
-                        }}
+                        id="edit-section-description"
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                         rows={3}
                       />
                     </div>
-                    <button
-                      className="btn-secondary btn-sm"
-                      onClick={() => setEditingSection(null)}
-                    >
-                      Cancelar
-                    </button>
-                  </div>
+                    <div className="form-actions">
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => setEditingSection(null)}
+                      >
+                        Cancelar
+                      </button>
+                      <button type="submit" className="btn-primary" disabled={isUpdating}>
+                        {isUpdating ? 'Salvando...' : 'Salvar'}
+                      </button>
+                    </div>
+                  </form>
                 ) : (
                   <div className="info-content">
-                    <p className="info-item">
-                      <strong>Tipo:</strong> {selectedSectionData.section_type === 'AUTO' ? 'Automática' : 'Manual'}
-                    </p>
-                    <p className="info-item">
-                      <strong>Produtos:</strong> {selectedSectionData.product_count || 0} produtos nesta seção
-                    </p>
-                    {selectedSectionData.description && (
-                      <p className="info-item">
-                        <strong>Descrição:</strong> {selectedSectionData.description}
-                      </p>
-                    )}
+                    <p><strong>Descrição:</strong> {selectedSectionData.description || 'Sem descrição'}</p>
+                    <p><strong>Produtos:</strong> {selectedSectionData.product_count || 0}</p>
                   </div>
                 )}
               </div>
@@ -705,32 +836,36 @@ export const StoreSections: React.FC = () => {
               {/* Products List */}
               <div className="products-section">
                 <div className="products-header">
-                  <h3>Produtos</h3>
-                  {selectedSectionData.section_type !== 'AUTO' && (
+                  <h3>Produtos ({sectionProducts.length})</h3>
+                  {selectedSectionData.section_type === 'MANUAL' && (
                     <button
                       className="btn-primary btn-sm"
                       onClick={() => setShowAddProducts(true)}
                     >
-                      <FiPlus /> Adicionar
+                      <FiPlus /> Adicionar Produtos
                     </button>
                   )}
                 </div>
-                {selectedSectionData.section_type === 'AUTO' && (
-                  <p className="auto-section-notice">
-                    Esta é uma seção automática. Os produtos são adicionados automaticamente com base na categoria. 
-                    Você pode reordenar os produtos arrastando-os para personalizar a ordem de exibição.
-                  </p>
-                )}
 
                 {isLoadingProducts ? (
-                  <p>Carregando produtos...</p>
+                  <div className="loading-products">Carregando produtos...</div>
                 ) : sectionProducts.length === 0 ? (
-                  <p className="empty-state">Nenhum produto nesta seção</p>
+                  <div className="no-products">
+                    <p>Nenhum produto nesta seção.</p>
+                    {selectedSectionData.section_type === 'MANUAL' && (
+                      <button
+                        className="btn-primary"
+                        onClick={() => setShowAddProducts(true)}
+                      >
+                        <FiPlus /> Adicionar Primeiro Produto
+                      </button>
+                    )}
+                  </div>
                 ) : (
                   <DndContext
                     sensors={sensors}
                     collisionDetection={closestCenter}
-                    onDragEnd={handleProductDragEnd}
+                    onDragEnd={handleProductDragEndModal}
                   >
                     <SortableContext
                       items={sectionProducts.map((sp) => sp.product_id)}
@@ -742,7 +877,7 @@ export const StoreSections: React.FC = () => {
                             key={sp.id}
                             product={sp}
                             sectionType={selectedSectionData.section_type}
-                            onRemove={handleRemoveProduct}
+                            onRemove={(productId) => handleRemoveProduct(selectedSection!, productId)}
                             onMove={(productId, productName) => setProductToMove({ productId, productName })}
                           />
                         ))}
@@ -795,13 +930,15 @@ export const StoreSections: React.FC = () => {
             </div>
             <div className="modal-body">
               {isLoadingAvailable ? (
-                <p>Carregando produtos...</p>
+                <div className="loading-products">Carregando produtos disponíveis...</div>
               ) : availableProducts.length === 0 ? (
-                <p className="empty-state">Todos os produtos já estão nesta seção</p>
+                <div className="no-products">
+                  <p>Nenhum produto disponível para adicionar.</p>
+                </div>
               ) : (
                 <div className="available-products-list">
                   {availableProducts.map((product) => (
-                    <div key={product.id} className="product-item">
+                    <div key={product.id} className="available-product-item">
                       <div className="product-image">
                         {product.product_images?.find((img: any) => img.is_primary)?.image ? (
                           <img
@@ -827,7 +964,7 @@ export const StoreSections: React.FC = () => {
                             </>
                           ) : (
                             <span className="product-price">
-                              {formatCurrency(product.price || 0)}
+                              {formatCurrency(product.price)}
                             </span>
                           )}
                         </div>
@@ -873,18 +1010,12 @@ export const StoreSections: React.FC = () => {
                     >
                       <div className="section-select-info">
                         <h4>{section.name}</h4>
-                        <span className={`section-badge ${section.section_type.toLowerCase()}`}>
-                          {section.section_type === 'AUTO' ? 'Automática' : 'Manual'}
-                        </span>
                       </div>
                       <span className="section-product-count">
                         {section.product_count || 0} {section.product_count === 1 ? 'produto' : 'produtos'}
                       </span>
                     </button>
                   ))}
-                {sections.filter((section) => section.id !== selectedSection).length === 0 && (
-                  <p className="empty-state">Não há outras seções disponíveis</p>
-                )}
               </div>
             </div>
           </div>
@@ -894,4 +1025,3 @@ export const StoreSections: React.FC = () => {
     </div>
   );
 };
-
