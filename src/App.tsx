@@ -20,6 +20,7 @@ import { SellerSupport } from './pages/SellerSupport'
 import SellerSignUp from './pages/seller/signup'
 import MercadoPagoCallback from './pages/seller/signup-callback'
 import VerifyEmail from './pages/seller/verify-email'
+import { UserSignupPage } from './pages/user/SignupPage'
 
 const queryClient = new QueryClient()
 
@@ -31,6 +32,9 @@ function App() {
           <Routes>
             {/* Home */}
             <Route path="/" element={<HomePage />} />
+            
+            {/* User Routes */}
+            <Route path="/user/signup" element={<UserSignupPage />} />
             
             {/* Seller Routes - Public (signup flow) */}
             <Route path="/seller/signup" element={<SellerSignUp />} />

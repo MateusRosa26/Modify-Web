@@ -1,0 +1,66 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FiChevronLeft } from 'react-icons/fi';
+import { UserSignupForm } from '../../components/UserSignupForm';
+import './SignupPage.css';
+
+export const UserSignupPage: React.FC = () => {
+  const navigate = useNavigate();
+
+  const handleSignupSuccess = () => {
+    // Após cadastro bem-sucedido, redirecionar para home
+    navigate('/', { replace: true });
+  };
+
+  const handleError = (error: string) => {
+    console.error('Signup error:', error);
+    // Aqui você pode mostrar um toast ou modal de erro
+  };
+
+  return (
+    <div className="signup-page">
+      <div className="auth-container">
+        <div className="auth-header">
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="btn-secondary"
+            style={{
+              position: 'absolute',
+              top: '20px',
+              left: '20px'
+            }}
+          >
+            <FiChevronLeft /> Voltar
+          </button>
+          <h1>MODIFY</h1>
+          <p>Marketplace de Moda Único</p>
+        </div>
+        
+        <div className="auth-content">
+          <UserSignupForm 
+            onSuccess={handleSignupSuccess}
+            onError={handleError}
+          />
+        </div>
+        
+        <div className="auth-footer">
+          <p>
+            Já tem uma conta?{' '}
+            <a href="/login">Faça login</a>
+          </p>
+          <p>
+            É vendedor?{' '}
+            <a href="/seller/signup">Cadastre-se como vendedor</a>
+          </p>
+          <p>
+            Ao continuar, você concorda com nossos{' '}
+            <a href="/terms">Termos de Uso</a> e{' '}
+            <a href="/privacy">Política de Privacidade</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+

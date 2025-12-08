@@ -1,0 +1,103 @@
+/* Signup Page Styles */
+.signup-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 40px 20px;
+}
+
+.signup-page .auth-container {
+  max-width: 900px;
+  width: 100%;
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.signup-page .auth-header {
+  position: relative;
+  text-align: center;
+  margin-bottom: 30px;
+  padding-top: 60px;
+  min-height: 100px;
+}
+
+/* Botão de voltar - padronizado com cadastro de vendedor */
+.btn-secondary {
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: #4a5568;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #f7fafc;
+  border-color: #cbd5e0;
+}
+
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.signup-page .auth-header h1 {
+  font-size: 36px;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0 0 8px 0;
+}
+
+.signup-page .auth-header p {
+  font-size: 16px;
+  color: #718096;
+  margin: 0;
+}
+
+.signup-page .auth-content {
+  margin-bottom: 30px;
+}
+
+.signup-page .auth-footer {
+  text-align: center;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.signup-page .auth-footer p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #718096;
+}
+
+.signup-page .auth-footer a {
+  color: #e6a57e;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.signup-page .auth-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .signup-page .auth-container {
+    padding: 30px 20px;
+  }
+  
+  .signup-page .auth-header h1 {
+    font-size: 28px;
+  }
+}
+

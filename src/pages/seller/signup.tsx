@@ -1172,6 +1172,19 @@ export default function SellerSignUp() {
       <div className="seller-signup-content">
         {/* Header */}
         <div className="signup-header">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => navigate('/')}
+            disabled={isRegisterLoading}
+            style={{
+              position: 'absolute',
+              top: '20px',
+              left: '20px'
+            }}
+          >
+            <FiChevronLeft /> Voltar
+          </button>
           <h1 className="signup-title">Criar Conta de Vendedor</h1>
           <p className="signup-subtitle">Etapa {currentStep} de 3</p>
         </div>

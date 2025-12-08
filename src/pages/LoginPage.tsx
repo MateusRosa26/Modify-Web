@@ -116,10 +116,34 @@ export const LoginPage: React.FC = () => {
         
         <div className="auth-content">
           {!isSignup ? (
-            <LoginForm 
-              onSuccess={handleLoginSuccess}
-              onError={handleError}
-            />
+            <>
+              <LoginForm 
+                onSuccess={handleLoginSuccess}
+                onError={handleError}
+              />
+              <div style={{ marginTop: '20px', textAlign: 'center' }}>
+                <button
+                  type="button"
+                  onClick={() => navigate('/user/signup')}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    backgroundColor: '#e6a57e',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '8px',
+                    fontSize: '16px',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.2s ease-in-out'
+                  }}
+                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#d4956b'}
+                  onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#e6a57e'}
+                >
+                  Criar Conta de Usuário
+                </button>
+              </div>
+            </>
           ) : (
             <SellerSignupForm 
               onSuccess={handleSignupSuccess}
@@ -129,6 +153,10 @@ export const LoginPage: React.FC = () => {
         </div>
         
         <div className="auth-footer">
+          <p>
+            Não tem uma conta?{' '}
+            <a href="/user/signup">Cadastre-se</a>
+          </p>
           <p>
             Ao continuar, você concorda com nossos{' '}
             <a href="/terms">Termos de Uso</a> e{' '}

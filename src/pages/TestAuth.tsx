@@ -146,6 +146,22 @@ export const TestAuth: React.FC = () => {
           
           <button 
             type="button"
+            onClick={() => navigate('/user/signup')}
+            style={{ 
+              padding: '10px 20px', 
+              backgroundColor: '#28a745', 
+              color: 'white', 
+              border: 'none',
+              cursor: 'pointer',
+              width: '100%',
+              marginBottom: '10px'
+            }}
+          >
+            Criar Conta de Usuário
+          </button>
+          
+          <button 
+            type="button"
             onClick={() => navigate('/seller/signup')}
             style={{ 
               padding: '10px 20px', 
