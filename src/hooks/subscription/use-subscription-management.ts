@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
-import { useAuthSupabase } from '../use-auth-supabase';
+import { useAuthSupabase } from '../auth/use-auth-supabase';
 
 export interface UserSubscription {
   id: string;

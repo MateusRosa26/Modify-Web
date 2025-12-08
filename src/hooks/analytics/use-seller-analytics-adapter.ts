@@ -1,7 +1,7 @@
 import { useMemo, useCallback, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
-import { useAuthSupabase } from "../use-auth-supabase";
+import { useAuthSupabase } from "../auth/use-auth-supabase";
 
 // Interface do SellerStats (mantida do useSellerDashboard)
 export interface SellerStats {

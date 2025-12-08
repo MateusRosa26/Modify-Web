@@ -16,8 +16,8 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useStoreSections } from '../hooks/use-store-sections';
-import { useSectionProducts } from '../hooks/use-section-products';
+import { useStoreSections } from '../hooks/store/use-store-sections';
+import { useSectionProducts } from '../hooks/store/use-section-products';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { formatCurrency } from '../utils/formatters';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAuthSupabase } from '../hooks/use-auth-supabase';
+import { useAuthSupabase } from '../hooks/auth/use-auth-supabase';
 
 export const HookTest: React.FC = () => {
   console.log("🔍 HookTest: Iniciando teste dos hooks");

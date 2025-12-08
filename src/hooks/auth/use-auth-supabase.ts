@@ -1,4 +1,4 @@
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
 
 export const useAuthSupabase = () => {
   const auth = useAuth();
@@ -13,3 +13,4 @@ export const useAuthSupabase = () => {
     isLoading: auth.loading
   };
 };
+

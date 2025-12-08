@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useProfile } from '../use-profile';
+import { useProfile } from '../profile/use-profile';
 
 /**
  * Hook centralizado para controle de acesso às funcionalidades de analytics

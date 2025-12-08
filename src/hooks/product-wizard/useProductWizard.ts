@@ -3,7 +3,7 @@
 // =====================================================
 
 import React, { useState, useCallback } from 'react';
-import { useAuthSupabase } from '../use-auth-supabase';
+import { useAuthSupabase } from '../auth/use-auth-supabase';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import type { WizardData, WizardState } from '../../types/wizard';

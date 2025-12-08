@@ -9,8 +9,8 @@ import {
   useCreateSupportMessage,
   useMarkTicketResolved,
   useDeleteTicket
-} from '../hooks/use-support-tickets';
-import { useAuthSupabase } from '../hooks/use-auth-supabase';
+} from '../hooks/support/use-support-tickets';
+import { useAuthSupabase } from '../hooks/auth/use-auth-supabase';
 import { FiArrowLeft, FiPlus, FiCheck, FiTrash2, FiSend, FiSearch } from 'react-icons/fi';
 import './SellerSupport.css';
 

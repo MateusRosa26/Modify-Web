@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
-import { useAuthSupabase } from '../hooks/use-auth-supabase';
+import { useAuthSupabase } from '../hooks/auth/use-auth-supabase';
 import { formatCurrency } from '../utils/formatters';
 import './OrdersManagement.css';
 

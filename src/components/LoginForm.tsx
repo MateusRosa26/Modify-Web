@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '../hooks/auth/useAuth';
 import { validateEmailForLogin, validatePasswordForLogin } from '../utils/validation';
 
 interface LoginFormProps {

@@ -3,8 +3,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
-import { useAuthSupabase } from '../use-auth-supabase';
-import { useImageUpload } from '../use-image-upload';
+import { useAuthSupabase } from '../auth/use-auth-supabase';
+import { useImageUpload } from '../utils/use-image-upload';
 // import type { ImageType } from '../utils/image-compression';
 
 // Interface para imagem do perfil

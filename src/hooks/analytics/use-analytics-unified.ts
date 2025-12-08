@@ -12,7 +12,7 @@
 // - Interface idêntica para o desenvolvedor
 // - Conformidade legal total (LGPD/GDPR)
 
-import { useAuthSupabase } from '../use-auth-supabase';
+import { useAuthSupabase } from '../auth/use-auth-supabase';
 import { useAnalytics } from './use-analytics';
 import { useAnalyticsConsent } from './use-analytics-consent';
 import { useAnalyticsRetry } from './use-analytics-retry';

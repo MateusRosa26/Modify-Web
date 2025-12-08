@@ -3,8 +3,8 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
-import { useAuthSupabase } from '../use-auth-supabase';
-import { useImageUpload } from '../use-image-upload';
+import { useAuthSupabase } from '../auth/use-auth-supabase';
+import { useImageUpload } from '../utils/use-image-upload';
 
 // Interface para imagem de produto
 export interface ProductImage {

@@ -3,8 +3,8 @@
 
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '../lib/supabase';
-import { useAuthSupabase } from './use-auth-supabase';
+import { supabase } from '../../lib/supabase';
+import { useAuthSupabase } from '../auth/use-auth-supabase';
 import { 
   compressImage, 
   generateThumbnails, 
@@ -13,7 +13,7 @@ import {
   generateSecurityHash,
   validateImageFile,
   type ImageType
-} from '../utils/image-compression';
+} from '../../utils/image-compression';
 
 const checkRateLimit = async (_userId: string, _userType: string): Promise<{ allowed: boolean; resetTime?: number }> => {
   // Implementação simples - sempre permite
