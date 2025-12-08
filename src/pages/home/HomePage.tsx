@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { TestAuth } from '../__tests__/auth/TestAuth';
-import bannerImage from '../../assets/Loja de Roupas HD - MODIFY.png';
-import clothingInMovementImage from '../../assets/Clothing in movement 2.png';
+import { TestAuth } from '@pages/__tests__/auth/TestAuth';
+import bannerImage from '@assets/Loja de Roupas HD - MODIFY.png';
+import clothingInMovementImage from '@assets/Clothing in movement 2.png';
 
 export const HomePage = () => {
   const [showLogin, setShowLogin] = useState(false);

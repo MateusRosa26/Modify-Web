@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../../hooks/auth/useAuth';
-import { supabase } from '../../lib/supabase';
+import { useAuth } from '@hooks/auth';
+import { supabase } from '@lib/supabase';
 
 interface SellerProtectedRouteProps {
   children: React.ReactNode;
