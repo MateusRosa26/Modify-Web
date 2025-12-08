@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../../lib/supabase';
 
 export interface SubscriptionPlan {
   id: string;
@@ -55,3 +55,4 @@ export const useUserCurrentPlan = (userId?: string) => {
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
 };
+
