@@ -43,7 +43,7 @@ const INITIAL_DATA: WizardData = {
   totalStock: undefined,
 };
 
-const TOTAL_STEPS = 12;
+import { TOTAL_STEPS } from '@constants/product';
 
 export function useProductWizard() {
   // Buscar seller profile ID

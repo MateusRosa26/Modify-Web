@@ -23,6 +23,7 @@ export default defineConfig({
       '@styles': path.resolve(__dirname, './src/styles'),
       '@contexts': path.resolve(__dirname, './src/contexts'),
       '@config': path.resolve(__dirname, './src/config'),
+      '@constants': path.resolve(__dirname, './src/constants'),
     },
   },
   server: {

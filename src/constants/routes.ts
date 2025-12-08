@@ -1,0 +1,26 @@
+/**
+ * Constantes de rotas da aplicação
+ */
+
+// Rotas públicas
+export const ROUTES = {
+  HOME: '/',
+  USER_SIGNUP: '/user/signup',
+  
+  // Rotas de autenticação do seller
+  SELLER_SIGNUP: '/seller/signup',
+  SELLER_SIGNUP_CALLBACK: '/seller/signup/callback',
+  SELLER_VERIFY_EMAIL: '/seller/verify-email',
+  
+  // Rotas protegidas do seller
+  SELLER_DASHBOARD: '/area-do-vendedor',
+  SELLER_ORDERS: '/seller/orders',
+  SELLER_PRODUCTS: '/seller/products',
+  SELLER_PRODUCTS_NEW: '/seller/products/new',
+  SELLER_STORE_SETTINGS: '/seller/store-settings',
+  SELLER_STORE_SECTIONS: '/seller/store-sections',
+  SELLER_PERSONAL_DATA: '/seller/personal-data',
+  SELLER_ANALYTICS_PRO: '/seller/analytics-pro',
+  SELLER_SUPPORT: '/seller/support',
+} as const;
+
