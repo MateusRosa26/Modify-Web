@@ -6,6 +6,7 @@ import React from 'react';
 import GeneroFemininoIcon from '../../../../../assets/Icons/Cadastro de Produto/Genero Feminino.svg?url';
 import GeneroMasculinoIcon from '../../../../../assets/Icons/Cadastro de Produto/Genero Masculino.svg?url';
 import GeneroUnisexIcon from '../../../../../assets/Icons/Cadastro de Produto/Genero Unisex.svg?url';
+import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg?url';
 
 interface StepProps {
   data: any;
@@ -81,7 +82,9 @@ export const GenderStep: React.FC<StepProps> = ({
 
       {/* Dica */}
       <div className="step-tip">
-        <div className="tip-icon">💡</div>
+        <div className="tip-icon">
+          <img src={DicaIcon} alt="Dica" />
+        </div>
         <div className="tip-content">
           <strong>Dica:</strong> Escolha o gênero que melhor descreve seu produto. 
           Isso ajuda os clientes a encontrar o que procuram.
