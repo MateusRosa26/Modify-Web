@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '../../lib/supabase';
-import { getStandardColors, getSellerCustomColors } from '../../lib/colors';
+import { supabase } from '@lib/supabase';
+import { getStandardColors, getSellerCustomColors } from '@lib/colors';
 
 // Definir interfaces localmente para evitar problemas de importação
 export interface ColorOption {

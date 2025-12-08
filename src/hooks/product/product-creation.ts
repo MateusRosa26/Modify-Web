@@ -4,7 +4,7 @@
 // =====================================================
 
 import { useState, useCallback } from 'react';
-import { supabase } from '../../lib/supabase';
+import { supabase } from '@lib/supabase';
 
 interface ProductData {
   // Campos básicos
