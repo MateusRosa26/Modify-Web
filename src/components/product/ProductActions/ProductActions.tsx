@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useDiscounts } from '../../hooks/discounts/useDiscounts';
-import { DiscountForm } from '../discount/DiscountForm';
+import { useDiscounts } from '../../../hooks/discounts/useDiscounts';
+import { DiscountForm } from '../../discount/DiscountForm/DiscountForm';
 
 interface ProductActionsProps {
   product: {

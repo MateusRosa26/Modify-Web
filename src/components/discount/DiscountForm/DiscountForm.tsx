@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useDiscounts } from '../../hooks/discounts/useDiscounts';
+import { useDiscounts } from '../../../hooks/discounts/useDiscounts';
 
 interface DiscountFormProps {
   productIds: string[];

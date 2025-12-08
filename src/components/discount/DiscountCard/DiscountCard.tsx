@@ -1,6 +1,6 @@
 import React from 'react';
-import { useDiscounts } from '../../hooks/discounts/useDiscounts';
-import { formatCurrency, formatPercentage } from '../../utils/formatters';
+import { useDiscounts } from '../../../hooks/discounts/useDiscounts';
+import { formatCurrency, formatPercentage } from '../../../utils/formatters';
 
 interface DiscountCardProps {
   product: {
