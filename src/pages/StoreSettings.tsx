@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSellerProfile } from '../hooks/use-seller-profile';
-import { useSellerTags } from '../hooks/use-seller-tags';
+import { useSellerProfile } from '../hooks/seller/use-seller-profile';
+import { useSellerTags } from '../hooks/seller/use-seller-tags';
 import VoltarIcon from '../assets/Icons/Icones Principais/Voltar.svg?url';
 import './StoreSettings.css';
 
