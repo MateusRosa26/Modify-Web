@@ -351,6 +351,298 @@ export const SubcategoryStep: React.FC<StepProps> = ({
     );
   }
 
+  // Função para ordenar subcategorias de "Camisetas e Tops"
+  const sortCamisetasETops = (subcategories: any[]) => {
+    const orderMap: { [key: string]: number } = {
+      'camiseta': 1,
+      'manga longa': 2,
+      'regata': 3,
+      'polo': 4,
+      'top': 5,
+      'top feminino': 5,
+      'cropped': 6,
+      'body': 7,
+      'outro': 8,
+      'outras camisetas e tops': 8,
+    };
+
+    return [...subcategories].sort((a, b) => {
+      const nameA = normalizeName(a.name);
+      const nameB = normalizeName(b.name);
+      const orderA = orderMap[nameA] ?? 999;
+      const orderB = orderMap[nameB] ?? 999;
+      return orderA - orderB;
+    });
+  };
+
+  // Função para ordenar subcategorias de "Blusas e Camisas"
+  const sortBlusasECamisas = (subcategories: any[]) => {
+    const orderMap: { [key: string]: number } = {
+      'camisa social': 1,
+      'camisa casual': 2,
+      'camisa de time': 3,
+      'blusa': 4,
+      'blusa feminina': 4,
+      'outro': 5,
+    };
+
+    return [...subcategories].sort((a, b) => {
+      const nameA = normalizeName(a.name);
+      const nameB = normalizeName(b.name);
+      const orderA = orderMap[nameA] ?? 999;
+      const orderB = orderMap[nameB] ?? 999;
+      return orderA - orderB;
+    });
+  };
+
+  // Função para ordenar subcategorias de "Calças"
+  const sortCalcas = (subcategories: any[]) => {
+    const orderMap: { [key: string]: number } = {
+      'calca jeans': 1,
+      'calca sarja e social': 2,
+      'sarja': 2,
+      'calca sarja': 2,
+      'social': 3,
+      'jogger': 4,
+      'calca moletom': 5,
+      'moletom': 5,
+      'calca cargo': 6,
+      'cargo': 6,
+      'legging': 7,
+      'calca pantalona': 8,
+      'pantalona': 8,
+      'outro': 9,
+    };
+
+    return [...subcategories].sort((a, b) => {
+      const nameA = normalizeName(a.name);
+      const nameB = normalizeName(b.name);
+      const orderA = orderMap[nameA] ?? 999;
+      const orderB = orderMap[nameB] ?? 999;
+      return orderA - orderB;
+    });
+  };
+
+  // Função para ordenar subcategorias de "Shorts e Bermudas"
+  const sortShortsEBermudas = (subcategories: any[]) => {
+    const orderMap: { [key: string]: number } = {
+      'bermuda jeans': 1,
+      'jeans': 1,
+      'bermuda sarja': 2,
+      'sarja': 2,
+      'bermuda moletom': 3,
+      'moletom': 3,
+      'bermuda esportiva': 4,
+      'esportivo': 4,
+      'short de praia': 5,
+      'praia': 5,
+      'bermuda cargo': 6,
+      'cargo': 6,
+      'outro': 7,
+    };
+
+    return [...subcategories].sort((a, b) => {
+      const nameA = normalizeName(a.name);
+      const nameB = normalizeName(b.name);
+      const orderA = orderMap[nameA] ?? 999;
+      const orderB = orderMap[nameB] ?? 999;
+      return orderA - orderB;
+    });
+  };
+
+  // Função para ordenar subcategorias de "Praia"
+  const sortPraia = (subcategories: any[]) => {
+    const orderMap: { [key: string]: number } = {
+      'bikini conjunto': 1,
+      'bikini (conjunto)': 1,
+      'biquini': 1,
+      'biquini conjunto': 1,
+      'maio de praia': 2,
+      'sunga': 3,
+      'saida de praia': 4,
+      'outro': 5,
+    };
+
+    return [...subcategories].sort((a, b) => {
+      const nameA = normalizeName(a.name);
+      const nameB = normalizeName(b.name);
+      const orderA = orderMap[nameA] ?? 999;
+      const orderB = orderMap[nameB] ?? 999;
+      return orderA - orderB;
+    });
+  };
+
+  // Função para ordenar subcategorias de "Casacos e Jaquetas"
+  const sortCasacosEJaquetas = (subcategories: any[]) => {
+    const orderMap: { [key: string]: number } = {
+      'casaco moletom': 1,
+      'moletom': 1,
+      'jaqueta': 2,
+      'bomber jacket': 3,
+      'jaqueta bomber': 3,
+      'puffer jacket': 4,
+      'jaqueta puffer': 4,
+      'paleto e blazer': 5,
+      'colete': 6,
+      'sueter': 7,
+      'casaco tecnico': 8,
+      'casacos tecnicos': 8,
+      'fleece': 9,
+      'segunda pele': 10,
+      'outro': 11,
+    };
+
+    return [...subcategories].sort((a, b) => {
+      const nameA = normalizeName(a.name);
+      const nameB = normalizeName(b.name);
+      const orderA = orderMap[nameA] ?? 999;
+      const orderB = orderMap[nameB] ?? 999;
+      return orderA - orderB;
+    });
+  };
+
+  // Função para ordenar subcategorias de "Macacões"
+  const sortMacacoes = (subcategories: any[]) => {
+    const orderMap: { [key: string]: number } = {
+      'macacao': 1,
+      'macaquinho': 2,
+      'jardineira': 3,
+      'outro': 4,
+    };
+
+    return [...subcategories].sort((a, b) => {
+      const nameA = normalizeName(a.name);
+      const nameB = normalizeName(b.name);
+      const orderA = orderMap[nameA] ?? 999;
+      const orderB = orderMap[nameB] ?? 999;
+      return orderA - orderB;
+    });
+  };
+
+  // Função para ordenar subcategorias de "Calçados"
+  const sortCalcados = (subcategories: any[]) => {
+    const orderMap: { [key: string]: number } = {
+      'tenis': 1,
+      'sapato social': 2,
+      'sapatenis': 3,
+      'mocassim': 4,
+      'scarpin': 5,
+      'salto alto': 6,
+      'sandalia salto': 6,
+      'sandalia rasteira': 7,
+      'bota': 8,
+      'chinelo': 9,
+      'papete': 10,
+      'outro': 11,
+    };
+
+    return [...subcategories].sort((a, b) => {
+      const nameA = normalizeName(a.name);
+      const nameB = normalizeName(b.name);
+      const orderA = orderMap[nameA] ?? 999;
+      const orderB = orderMap[nameB] ?? 999;
+      return orderA - orderB;
+    });
+  };
+
+  // Função para ordenar subcategorias de "Bolsas e Acessórios"
+  const sortBolsasEAcessorios = (subcategories: any[]) => {
+    const orderMap: { [key: string]: number } = {
+      'bolsa': 1,
+      'mochila': 2,
+      'carteira': 3,
+      'relogio': 4,
+      'cinto': 5,
+      'bone': 6,
+      'chapeu': 7,
+      'gorro': 7,
+      'cachecol': 8,
+      'luva': 9,
+      'oculos': 10,
+      'joias': 11,
+      'bijuteria': 12,
+      'bijuterias': 12,
+      'gravata': 13,
+      'outro': 14,
+    };
+
+    return [...subcategories].sort((a, b) => {
+      const nameA = normalizeName(a.name);
+      const nameB = normalizeName(b.name);
+      const orderA = orderMap[nameA] ?? 999;
+      const orderB = orderMap[nameB] ?? 999;
+      return orderA - orderB;
+    });
+  };
+
+  // Função para ordenar subcategorias de "Íntima e Homewear"
+  const sortIntimaEHomewear = (subcategories: any[]) => {
+    const orderMap: { [key: string]: number } = {
+      'calcinha': 1,
+      'cueca': 2,
+      'body intimo': 3,
+      'pijamas': 4,
+      'pijama': 4,
+      'camisola': 5,
+      'robe': 6,
+      'meia calca': 7,
+      'pantufa': 8,
+      'meia': 9,
+      'meias': 9,
+      'outro': 10,
+    };
+
+    return [...subcategories].sort((a, b) => {
+      const nameA = normalizeName(a.name);
+      const nameB = normalizeName(b.name);
+      const orderA = orderMap[nameA] ?? 999;
+      const orderB = orderMap[nameB] ?? 999;
+      return orderA - orderB;
+    });
+  };
+
+  // Ordena as subcategorias baseado na categoria
+  const normalizedCategoryName = normalizeName(data.categoryName || '');
+  const isCamisetasETops = normalizedCategoryName.includes('camiseta') && 
+                           (normalizedCategoryName.includes('top') || normalizedCategoryName.includes('tops'));
+  const isBlusasECamisas = (normalizedCategoryName.includes('blusa') || normalizedCategoryName.includes('blusas')) && 
+                           (normalizedCategoryName.includes('camisa') || normalizedCategoryName.includes('camisas'));
+  const isCalcas = normalizedCategoryName.includes('calca') || normalizedCategoryName.includes('calcas');
+  const isShortsEBermudas = (normalizedCategoryName.includes('short') || normalizedCategoryName.includes('shorts')) && 
+                           (normalizedCategoryName.includes('bermuda') || normalizedCategoryName.includes('bermudas'));
+  const isPraia = normalizedCategoryName.includes('praia');
+  const isCasacosEJaquetas = (normalizedCategoryName.includes('casaco') || normalizedCategoryName.includes('casacos')) && 
+                             (normalizedCategoryName.includes('jaqueta') || normalizedCategoryName.includes('jaquetas'));
+  const isMacacoes = normalizedCategoryName.includes('macacao') || normalizedCategoryName.includes('macacoes');
+  const isCalcados = normalizedCategoryName.includes('calcado') || normalizedCategoryName.includes('calcados');
+  const isBolsasEAcessorios = (normalizedCategoryName.includes('bolsa') || normalizedCategoryName.includes('bolsas')) && 
+                             (normalizedCategoryName.includes('acessorio') || normalizedCategoryName.includes('acessorios'));
+  const isIntimaEHomewear = (normalizedCategoryName.includes('intima') || normalizedCategoryName.includes('intimo')) && 
+                            (normalizedCategoryName.includes('homewear') || normalizedCategoryName.includes('home'));
+  
+  let sortedSubcategories = subcategories;
+  if (isCamisetasETops) {
+    sortedSubcategories = sortCamisetasETops(subcategories);
+  } else if (isBlusasECamisas) {
+    sortedSubcategories = sortBlusasECamisas(subcategories);
+  } else if (isCalcas) {
+    sortedSubcategories = sortCalcas(subcategories);
+  } else if (isShortsEBermudas) {
+    sortedSubcategories = sortShortsEBermudas(subcategories);
+  } else if (isPraia) {
+    sortedSubcategories = sortPraia(subcategories);
+  } else if (isCasacosEJaquetas) {
+    sortedSubcategories = sortCasacosEJaquetas(subcategories);
+  } else if (isMacacoes) {
+    sortedSubcategories = sortMacacoes(subcategories);
+  } else if (isCalcados) {
+    sortedSubcategories = sortCalcados(subcategories);
+  } else if (isBolsasEAcessorios) {
+    sortedSubcategories = sortBolsasEAcessorios(subcategories);
+  } else if (isIntimaEHomewear) {
+    sortedSubcategories = sortIntimaEHomewear(subcategories);
+  }
+
   return (
     <div className="subcategory-step">
       <div className="step-header">
@@ -362,7 +654,7 @@ export const SubcategoryStep: React.FC<StepProps> = ({
       </div>
 
       <div className="subcategory-options">
-        {subcategories.map((subcategory) => {
+        {sortedSubcategories.map((subcategory) => {
           const iconPath = getSubcategoryIcon(subcategory.name);
           return (
             <div 
@@ -386,9 +678,6 @@ export const SubcategoryStep: React.FC<StepProps> = ({
               </div>
               <div className="subcategory-info">
                 <h4>{subcategory.name}</h4>
-                {subcategory.description && (
-                  <p className="subcategory-description">{subcategory.description}</p>
-                )}
               </div>
             </div>
           );
