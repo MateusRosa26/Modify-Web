@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatCurrency, formatPercentage } from '../../../utils/formatters';
+import { formatCurrency, formatPercentage } from '@utils/formatters';
 
 interface ProductCardProps {
   product: {

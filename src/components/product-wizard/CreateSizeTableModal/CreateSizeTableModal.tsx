@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { 
   createCategorySizeTable, 
   createSubcategorySizeTable
-} from '../../../lib/size-tables';
+} from '@lib/size-tables';
 
 // Tipo SizeData (mesma estrutura de src/lib/size-tables.ts)
 interface SizeData {
