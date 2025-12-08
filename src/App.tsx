@@ -7,7 +7,7 @@ import { AuthProvider } from './contexts/AuthContext'
 import { SellerProtectedRoute } from './components/routes/SellerProtectedRoute'
 
 // Pages
-import { HomePage } from './pages/HomePage'
+import { HomePage } from './pages/home/HomePage'
 import { SellerDashboard } from './pages/SellerDashboard'
 import { OrdersManagement } from './pages/OrdersManagement'
 import { ProductWizard } from './pages/ProductWizard'
@@ -20,7 +20,7 @@ import { SellerSupport } from './pages/SellerSupport'
 import SellerSignUp from './pages/seller/signup'
 import MercadoPagoCallback from './pages/seller/signup-callback'
 import VerifyEmail from './pages/seller/verify-email'
-import { UserSignupPage } from './pages/user/SignupPage'
+import { UserSignupPage } from './pages/auth/user/SignupPage'
 
 const queryClient = new QueryClient()
 
