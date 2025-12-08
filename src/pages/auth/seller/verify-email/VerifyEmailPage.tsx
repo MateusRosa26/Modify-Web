@@ -6,7 +6,7 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { supabase } from "../../../../lib/supabase";
+import { supabase } from "@lib/supabase";
 import { FiMail, FiCheckCircle, FiAlertCircle, FiRefreshCw } from "react-icons/fi";
 import "../signup/SignupPage.css";
 

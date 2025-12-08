@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiChevronLeft } from 'react-icons/fi';
-import { UserSignupForm } from '../../../components/auth/UserSignupForm';
+import { UserSignupForm } from '@components/auth/UserSignupForm/UserSignupForm';
 import './SignupPage.css';
 
 export const UserSignupPage: React.FC = () => {

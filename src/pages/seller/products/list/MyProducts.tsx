@@ -18,7 +18,7 @@ import CabideIcon from '@assets/Icons/Outros Icones/Cabide.svg?url';
 import DimensoesPacoteIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
 import FecharIcon from '@assets/Icons/Icones Principais/Fechar.svg?url';
 import PecaUnicaIcon from '@assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
-import UpcyclingIcon from '../../../../assets/Icons/Cadastro de Produto/upcycling.svg?url';
+import UpcyclingIcon from '@assets/Icons/Cadastro de Produto/upcycling.svg?url';
 
 // Gêneros - ENUM do banco de dados
 const GENDERS = [

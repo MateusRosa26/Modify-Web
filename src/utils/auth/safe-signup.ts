@@ -3,10 +3,10 @@
 // NADA é salvo no banco se qualquer passo falhar
 // =====================================================
 
-import { supabase } from '../../lib/supabase';
+import { supabase } from '@lib/supabase';
 import type { SignupData } from './signup-validation';
 import { validateSignupData } from './signup-validation';
-import EmailService from '../email/EmailService';
+import EmailService from '@utils/email/EmailService';
 
 /**
  * Valida CPF brasileiro (apenas dígitos, sem formatação)

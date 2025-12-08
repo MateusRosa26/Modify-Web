@@ -13,7 +13,7 @@
 // - Reduzir inflação de métricas (10-20% menos duplicação)
 // - Melhorar precisão das analytics
 
-import { supabase } from '../../lib/supabase';
+import { supabase } from '@lib/supabase';
 
 // Web-compatible device fingerprint interface
 export interface DeviceFingerprint {
