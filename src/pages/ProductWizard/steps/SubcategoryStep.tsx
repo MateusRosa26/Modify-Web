@@ -119,6 +119,9 @@ import VestidoIcon from '../../../assets/Icons/Subcategorias/Vestidos/vestido.sv
 // Fallback
 import OutrosIcon from '../../../assets/Icons/Subcategorias/Outros.svg?url';
 
+// Import do ícone de dica
+import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg?url';
+
 interface StepProps {
   data: any; // Usar WizardData do useProductWizard
   onUpdate: (updates: any) => void;
@@ -292,6 +295,245 @@ const getSubcategoryIcon = (subcategoryName: string): string => {
   return OutrosIcon;
 };
 
+// Ordens customizadas das subcategorias por categoria
+const SUBCATEGORY_ORDERS: { [key: string]: string[] } = {
+  'Camisetas e Tops': [
+    'Camiseta',
+    'Manga Longa',
+    'Manga longa',
+    'Regata',
+    'Polo',
+    'Top',
+    'Cropped',
+    'Body',
+    'Outro',
+    'Outras Camisetas e Tops'
+  ],
+  'Blusas e Camisas': [
+    'Camisa Social',
+    'Camisa social',
+    'Camisa Casual',
+    'Camisa casual',
+    'Camisa de Time',
+    'Camisa de time',
+    'Blusa',
+    'Blusa Feminina',
+    'Blusa feminina',
+    'Outro'
+  ],
+  'Calças': [
+    'Jeans',
+    'Calça Jeans',
+    'Calca Jeans',
+    'Sarja',
+    'Calça Sarja e Social',
+    'Calca sarja e social',
+    'Social',
+    'Jogger',
+    'Moletom',
+    'Calça Moletom',
+    'Calca Moletom',
+    'Cargo',
+    'Calça Cargo',
+    'Calca Cargo',
+    'Legging',
+    'Pantalona',
+    'Calça Pantalona',
+    'Calca Pantalona',
+    'Outro'
+  ],
+  'Shorts e Bermudas': [
+    'Jeans',
+    'Bermuda Jeans',
+    'Bermuda jeans',
+    'Sarja',
+    'Bermuda Sarja',
+    'Bermuda sarja',
+    'Moletom',
+    'Bermuda Moletom',
+    'Bermuda moletom',
+    'Esportivo',
+    'Bermuda Esportiva',
+    'Bermuda esportiva',
+    'Praia',
+    'Short de Praia',
+    'Short de praia',
+    'Cargo',
+    'Bermuda Cargo',
+    'Bermuda cargo',
+    'Outro'
+  ],
+  'Praia': [
+    'Biquini (conjunto)',
+    'Bikini Conjunto',
+    'Bikini conjunto',
+    'Biquini Conjunto',
+    'Biquini conjunto',
+    'Maio',
+    'Maio de Praia',
+    'Maio de praia',
+    'Sunga',
+    'Saida de Praia',
+    'Saída de Praia',
+    'Saida de praia',
+    'Outro'
+  ],
+  'Casacos e Jaquetas': [
+    'Moletom',
+    'Casaco Moletom',
+    'Casaco moletom',
+    'Jaqueta',
+    'Jaqueta Bomber',
+    'Bomber Jacket',
+    'Bomber jacket',
+    'Jaqueta Puffer',
+    'Puffer Jacket',
+    'Puffer jacket',
+    'Paleto e Blazer',
+    'Paleto e blazer',
+    'Colete',
+    'Sueter',
+    'Casacos Tecnicos',
+    'Casaco Técnico',
+    'Casaco tecnico',
+    'Casaco Técnico',
+    'Fleece',
+    'Segunda pele',
+    'Segunda Pele',
+    'Outro'
+  ],
+  'Macacões': [
+    'Macacao',
+    'Macacão',
+    'Macaquinho',
+    'Jardineira',
+    'Outro'
+  ],
+  'Calçados': [
+    'Tenis',
+    'Tênis',
+    'Sapato Social',
+    'Sapato social',
+    'Sapatenis',
+    'Mocassim',
+    'Scarpin',
+    'Sandalia Salto',
+    'Sandália Salto',
+    'Sandalia salto',
+    'Salto Alto',
+    'Salto alto',
+    'Sandalia Rasteira',
+    'Sandália Rasteira',
+    'Sandalia rasteira',
+    'Bota',
+    'Chinelo',
+    'Papete',
+    'Outro'
+  ],
+  'Bolsas e Acessórios': [
+    'Bolsa',
+    'Mochila',
+    'Carteira',
+    'Relogio',
+    'Relógio',
+    'Cinto',
+    'Bone',
+    'Boné',
+    'Chapeu e Gorro',
+    'Chapeu',
+    'Chapéu',
+    'Gorro',
+    'Cachecol',
+    'Luva',
+    'Oculos',
+    'Óculos',
+    'Joias',
+    'Jóias',
+    'Bijuterias',
+    'Bijuteria',
+    'Gravata',
+    'Outro'
+  ],
+  'Íntima e Homewear': [
+    'Sutia',
+    'Sutiã',
+    'Calcinha',
+    'Cueca',
+    'Body intimo',
+    'Body Intimo',
+    'Body Íntimo',
+    'Pijama',
+    'Pijamas',
+    'Camisola',
+    'Robe',
+    'Meia Calça',
+    'Meia calça',
+    'Pantufa',
+    'Meias',
+    'Meia',
+    'Outro'
+  ]
+};
+
+// Função para normalizar o nome da categoria para fazer o match
+const normalizeCategoryName = (categoryName: string): string => {
+  return categoryName.toLowerCase().trim();
+};
+
+// Função para encontrar a ordem correta baseada no nome da categoria
+const getOrderForCategory = (categoryName?: string): string[] | null => {
+  if (!categoryName) return null;
+  
+  const normalized = normalizeCategoryName(categoryName);
+  
+  // Busca pela chave exata ou por correspondência parcial
+  for (const [key, order] of Object.entries(SUBCATEGORY_ORDERS)) {
+    const normalizedKey = normalizeCategoryName(key);
+    if (normalized === normalizedKey || normalized.includes(normalizedKey) || normalizedKey.includes(normalized)) {
+      return order;
+    }
+  }
+  
+  return null;
+};
+
+// Função para ordenar subcategorias conforme a ordem customizada
+const sortSubcategoriesByCustomOrder = (subcategories: any[], categoryName?: string) => {
+  if (!subcategories) return [];
+  
+  const order = getOrderForCategory(categoryName);
+  
+  if (!order) {
+    // Se não houver ordem definida, retorna sem ordenação
+    return subcategories;
+  }
+  
+  return [...subcategories].sort((a, b) => {
+    const normalizeName = (name: string) => name.toLowerCase().trim();
+    
+    const indexA = order.findIndex(
+      orderName => normalizeName(orderName) === normalizeName(a.name)
+    );
+    const indexB = order.findIndex(
+      orderName => normalizeName(orderName) === normalizeName(b.name)
+    );
+    
+    // Se ambas estão na lista de ordem, ordena pela posição
+    if (indexA !== -1 && indexB !== -1) {
+      return indexA - indexB;
+    }
+    
+    // Se apenas A está na lista, vem primeiro
+    if (indexA !== -1) return -1;
+    
+    // Se apenas B está na lista, vem primeiro
+    if (indexB !== -1) return 1;
+    
+    // Se nenhuma está na lista, mantém ordem original
+    return 0;
+  });
+};
+
 export const SubcategoryStep: React.FC<StepProps> = ({
   data,
   onUpdate
@@ -351,6 +593,9 @@ export const SubcategoryStep: React.FC<StepProps> = ({
     );
   }
 
+  // Ordenar subcategorias conforme a ordem customizada
+  const sortedSubcategories = sortSubcategoriesByCustomOrder(subcategories || [], data.categoryName);
+
   return (
     <div className="subcategory-step">
       <div className="step-header">
@@ -362,7 +607,7 @@ export const SubcategoryStep: React.FC<StepProps> = ({
       </div>
 
       <div className="subcategory-options">
-        {subcategories.map((subcategory) => {
+        {sortedSubcategories.map((subcategory) => {
           const iconPath = getSubcategoryIcon(subcategory.name);
           return (
             <div 
@@ -386,9 +631,6 @@ export const SubcategoryStep: React.FC<StepProps> = ({
               </div>
               <div className="subcategory-info">
                 <h4>{subcategory.name}</h4>
-                {subcategory.description && (
-                  <p className="subcategory-description">{subcategory.description}</p>
-                )}
               </div>
             </div>
           );
@@ -397,7 +639,9 @@ export const SubcategoryStep: React.FC<StepProps> = ({
 
       {/* Dica */}
       <div className="step-tip">
-        <div className="tip-icon">💡</div>
+        <div className="tip-icon">
+          <img src={DicaIcon} alt="Dica" />
+        </div>
         <div className="tip-content">
           <strong>Dica:</strong> Escolha a subcategoria mais específica para o seu produto. Isso ajuda os compradores a encontrá-lo mais facilmente.
         </div>
