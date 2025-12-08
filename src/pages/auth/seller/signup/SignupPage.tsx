@@ -6,7 +6,7 @@
 
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { supabase } from "../../../../lib/supabase";
+import { supabase } from "@lib/supabase";
 import { 
   FiEye, 
   FiEyeOff, 
@@ -31,10 +31,10 @@ import {
   formatPhone,
   formatCNPJCPF,
   useValidation
-} from "../../../../utils/validation";
-import { useMPOAuth } from "../../../../utils/use-mp-oauth";
-import { safeCreateUser } from "../../../../utils/auth/safe-signup";
-import type { SignupData } from "../../../../utils/auth/signup-validation";
+} from "@utils/validation";
+import { useMPOAuth } from "@utils/use-mp-oauth";
+import { safeCreateUser } from "@utils/auth/safe-signup";
+import type { SignupData } from "@utils/auth/signup-validation";
 import "./SignupPage.css";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)

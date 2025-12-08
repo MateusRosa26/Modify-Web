@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../../lib/supabase';
-import { validateEmailForLogin, validatePasswordForLogin } from '../../../utils/validation';
+import { supabase } from '@lib/supabase';
+import { validateEmailForLogin, validatePasswordForLogin } from '@utils/validation';
 
 export const TestAuth: React.FC = () => {
   const navigate = useNavigate();

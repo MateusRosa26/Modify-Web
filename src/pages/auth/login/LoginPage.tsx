@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LoginForm } from '../../../components/auth/LoginForm';
-import { SellerSignupForm } from '../../../components/auth/SellerSignupForm';
-import { supabase } from '../../../lib/supabase';
-import { hasValidPaymentCredentials } from '../../../utils/auth/check-payment-credentials';
+import { LoginForm } from '@components/auth/LoginForm';
+import { SellerSignupForm } from '@components/auth/SellerSignupForm';
+import { supabase } from '@lib/supabase';
+import { hasValidPaymentCredentials } from '@utils/auth/check-payment-credentials';
 
 export const LoginPage: React.FC = () => {
   const [isSignup, setIsSignup] = useState(false);

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSellerDashboard } from '../../../hooks/seller/use-seller-dashboard';
+import { useSellerDashboard } from '@hooks/seller/use-seller-dashboard';
 
 export const DebugDashboard: React.FC = () => {
   console.log("🔍 DebugDashboard: Iniciando debug");

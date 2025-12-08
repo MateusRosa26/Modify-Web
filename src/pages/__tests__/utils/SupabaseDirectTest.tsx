@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from '../../../lib/supabase';
+import { supabase } from '@lib/supabase';
 
 export const SupabaseDirectTest: React.FC = () => {
   const [results, setResults] = useState<any>({});
