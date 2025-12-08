@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { supabase } from '../lib/supabase';
-import { useProductCreation } from '../hooks/product/product-creation';
+import { supabase } from '../../../lib/supabase';
+import { useProductCreation } from '../../../hooks/product/product-creation';
 
 export const ProductTest: React.FC = () => {
   const [testResults, setTestResults] = useState<any>(null);
