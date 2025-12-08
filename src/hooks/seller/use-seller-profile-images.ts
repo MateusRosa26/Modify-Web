@@ -2,9 +2,9 @@
 // Hook específico para upload de imagens do perfil do vendedor
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '../../lib/supabase';
-import { useAuthSupabase } from '../auth/use-auth-supabase';
-import { useImageUpload } from '../utils/use-image-upload';
+import { supabase } from '@lib/supabase';
+import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
+import { useImageUpload } from '@hooks/utils/use-image-upload';
 // import type { ImageType } from '../utils/image-compression';
 
 // Interface para imagem do perfil

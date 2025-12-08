@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "../../lib/supabase";
-import { useAuthSupabase } from "../auth/use-auth-supabase";
+import { supabase } from "@lib/supabase";
+import { useAuthSupabase } from "@hooks/auth/use-auth-supabase";
 
 export interface SellerDashboardReview {
   id: string;

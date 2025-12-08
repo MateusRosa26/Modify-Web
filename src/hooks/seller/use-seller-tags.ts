@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '../../lib/supabase';
-import { useAuthSupabase } from '../auth/use-auth-supabase';
+import { supabase } from '@lib/supabase';
+import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 
 export interface SellerTag {
   id: string;
