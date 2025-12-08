@@ -8,10 +8,10 @@ import { SellerProtectedRoute } from './components/routes/SellerProtectedRoute'
 
 // Pages
 import { HomePage } from './pages/home/HomePage'
-import { SellerDashboard } from './pages/SellerDashboard'
+import { SellerDashboard } from './pages/seller/dashboard/SellerDashboard'
 import { OrdersManagement } from './pages/OrdersManagement'
-import { ProductWizard } from './pages/ProductWizard'
-import { MyProducts } from './pages/MyProducts'
+import { ProductWizard } from './pages/seller/products/wizard/ProductWizard'
+import { MyProducts } from './pages/seller/products/list/MyProducts'
 import { StoreSettings } from './pages/StoreSettings'
 import { StoreSections } from './pages/StoreSections'
 import { PersonalDataSettings } from './pages/PersonalDataSettings'

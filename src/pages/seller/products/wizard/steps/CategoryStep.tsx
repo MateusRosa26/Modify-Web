@@ -3,24 +3,24 @@
 // =====================================================
 
 import React from 'react';
-import { useProductCategories } from '../../../hooks/product/use-product-categories';
+import { useProductCategories } from '../../../../../hooks/product/use-product-categories';
 
 // Imports dos ícones de categorias
-import ModaPetIcon from '../../../assets/Icons/Categorias/moda pet.svg?url';
-import MacacoesIcon from '../../../assets/Icons/Categorias/Macacoes.svg?url';
-import CamisetasETopsIcon from '../../../assets/Icons/Categorias/Camisetas e Tops.svg?url';
-import BlusasECamisasIcon from '../../../assets/Icons/Categorias/Blusas e Camisas.svg?url';
-import CalcasIcon from '../../../assets/Icons/Categorias/Calcas.svg?url';
-import ShortsEBermudasIcon from '../../../assets/Icons/Categorias/Shorts e Bermudas.svg?url';
-import CasacosEJaquetasIcon from '../../../assets/Icons/Categorias/Casacos e Jaquetas.svg?url';
-import CalcadosIcon from '../../../assets/Icons/Categorias/Calcados.svg?url';
-import BolsasEAcessoriosIcon from '../../../assets/Icons/Categorias/Bolsas e Acessorios.svg?url';
-import IntimaEHomewearIcon from '../../../assets/Icons/Categorias/Intima e Homewear.svg?url';
-import PraiaIcon from '../../../assets/Icons/Categorias/Praia.svg?url';
-import InfantilIcon from '../../../assets/Icons/Categorias/infantil.svg?url';
+import ModaPetIcon from '../../../../../assets/Icons/Categorias/moda pet.svg?url';
+import MacacoesIcon from '../../../../../assets/Icons/Categorias/Macacoes.svg?url';
+import CamisetasETopsIcon from '../../../../../assets/Icons/Categorias/Camisetas e Tops.svg?url';
+import BlusasECamisasIcon from '../../../../../assets/Icons/Categorias/Blusas e Camisas.svg?url';
+import CalcasIcon from '../../../../../assets/Icons/Categorias/Calcas.svg?url';
+import ShortsEBermudasIcon from '../../../../../assets/Icons/Categorias/Shorts e Bermudas.svg?url';
+import CasacosEJaquetasIcon from '../../../../../assets/Icons/Categorias/Casacos e Jaquetas.svg?url';
+import CalcadosIcon from '../../../../../assets/Icons/Categorias/Calcados.svg?url';
+import BolsasEAcessoriosIcon from '../../../../../assets/Icons/Categorias/Bolsas e Acessorios.svg?url';
+import IntimaEHomewearIcon from '../../../../../assets/Icons/Categorias/Intima e Homewear.svg?url';
+import PraiaIcon from '../../../../../assets/Icons/Categorias/Praia.svg?url';
+import InfantilIcon from '../../../../../assets/Icons/Categorias/infantil.svg?url';
 
 // Import do ícone de dica
-import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg?url';
+import DicaIcon from '../../../../../assets/Icons/Cadastro de Produto/Dica.svg?url';
 
 interface StepProps {
   data: any;

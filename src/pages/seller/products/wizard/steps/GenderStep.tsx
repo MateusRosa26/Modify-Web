@@ -3,9 +3,9 @@
 // =====================================================
 
 import React from 'react';
-import GeneroFemininoIcon from '../../../assets/Icons/Cadastro de Produto/Genero Feminino.svg?url';
-import GeneroMasculinoIcon from '../../../assets/Icons/Cadastro de Produto/Genero Masculino.svg?url';
-import GeneroUnisexIcon from '../../../assets/Icons/Cadastro de Produto/Genero Unisex.svg?url';
+import GeneroFemininoIcon from '../../../../../assets/Icons/Cadastro de Produto/Genero Feminino.svg?url';
+import GeneroMasculinoIcon from '../../../../../assets/Icons/Cadastro de Produto/Genero Masculino.svg?url';
+import GeneroUnisexIcon from '../../../../../assets/Icons/Cadastro de Produto/Genero Unisex.svg?url';
 
 interface StepProps {
   data: any;

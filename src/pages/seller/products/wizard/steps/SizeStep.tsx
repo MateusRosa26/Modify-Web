@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useProductSizeTables } from '../../../hooks/size-tables/useProductSizeTables';
-import CreateSizeTableModal from '../../../components/product-wizard/CreateSizeTableModal';
+import { useProductSizeTables } from '../../../../../hooks/size-tables/useProductSizeTables';
+import CreateSizeTableModal from '../../../../../components/product-wizard/CreateSizeTableModal';
 
 interface StepProps {
   data: any;

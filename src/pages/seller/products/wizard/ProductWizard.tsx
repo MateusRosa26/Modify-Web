@@ -4,19 +4,19 @@
 
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useProductWizard } from '../hooks/product-wizard/useProductWizard';
-import { GenderStep } from './ProductWizard/steps/GenderStep';
-import { CategoryStep } from './ProductWizard/steps/CategoryStep';
-import { SubcategoryStep } from './ProductWizard/steps/SubcategoryStep';
-import { BasicInfoStep } from './ProductWizard/steps/BasicInfoStep';
-import { SizeStep } from './ProductWizard/steps/SizeStep';
-import { ColorStep } from './ProductWizard/steps/ColorStep';
-import { ExclusivityStep } from './ProductWizard/steps/ExclusivityStep';
-import { StockStep } from './ProductWizard/steps/StockStep';
-import { ImageUploadStep } from './ProductWizard/steps/ImageUploadStep';
-import { QualityStep } from './ProductWizard/steps/QualityStep';
-import { ShippingStep } from './ProductWizard/steps/ShippingStep';
-import { PreviewStep } from './ProductWizard/steps/PreviewStep';
+import { useProductWizard } from '../../../../hooks/product-wizard/useProductWizard';
+import { GenderStep } from './steps/GenderStep';
+import { CategoryStep } from './steps/CategoryStep';
+import { SubcategoryStep } from './steps/SubcategoryStep';
+import { BasicInfoStep } from './steps/BasicInfoStep';
+import { SizeStep } from './steps/SizeStep';
+import { ColorStep } from './steps/ColorStep';
+import { ExclusivityStep } from './steps/ExclusivityStep';
+import { StockStep } from './steps/StockStep';
+import { ImageUploadStep } from './steps/ImageUploadStep';
+import { QualityStep } from './steps/QualityStep';
+import { ShippingStep } from './steps/ShippingStep';
+import { PreviewStep } from './steps/PreviewStep';
 import './ProductWizard.css';
 
 const queryClient = new QueryClient();

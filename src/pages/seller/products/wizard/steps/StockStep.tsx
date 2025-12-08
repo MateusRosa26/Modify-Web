@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useProductColors } from '../../../hooks/product/use-product-colors';
+import { useProductColors } from '../../../../../hooks/product/use-product-colors';
 
 interface StepProps {
   data: any;

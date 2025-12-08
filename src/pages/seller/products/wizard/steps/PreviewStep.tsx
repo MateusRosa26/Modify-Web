@@ -1,12 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { WizardData } from '../../../types/wizard';
-import { useProductCreation } from '../../../hooks/product/product-creation';
-import { uploadProductImages } from '../../../utils/product-image-upload';
-import { supabase } from '../../../lib/supabase';
-import { useProductColors } from '../../../hooks/product/use-product-colors';
-import { useQualitySystem } from '../../../hooks/quality/useQualitySystem';
-import '../../ProductWizard.css';
+import type { WizardData } from '../../../../../types/wizard';
+import { useProductCreation } from '../../../../../hooks/product/product-creation';
+import { uploadProductImages } from '../../../../../utils/product-image-upload';
+import { supabase } from '../../../../../lib/supabase';
+import { useProductColors } from '../../../../../hooks/product/use-product-colors';
+import { useQualitySystem } from '../../../../../hooks/quality/useQualitySystem';
+import '../ProductWizard.css';
 
 interface PreviewStepProps {
   data: WizardData;

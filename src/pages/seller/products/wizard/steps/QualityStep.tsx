@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import type { WizardData } from '../../../types/wizard';
-import { useQualitySystem } from '../../../hooks/quality/useQualitySystem';
-import type { ProductQualitySelection, QualityParameter } from '../../../types/quality-system';
+import type { WizardData } from '../../../../../types/wizard';
+import { useQualitySystem } from '../../../../../hooks/quality/useQualitySystem';
+import type { ProductQualitySelection, QualityParameter } from '../../../../../types/quality-system';
 import '../QualityStep.css';
 
 interface QualityStepProps {
