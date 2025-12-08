@@ -5,9 +5,9 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { supabase } from "../../lib/supabase";
+import { supabase } from "../../../../lib/supabase";
 import { FiCheckCircle, FiXCircle, FiLoader } from "react-icons/fi";
-import "./signup.css";
+import "../signup/SignupPage.css";
 
 export default function SellerSignupCallback() {
   const navigate = useNavigate();

@@ -17,9 +17,9 @@ import { StoreSections } from './pages/StoreSections'
 import { PersonalDataSettings } from './pages/PersonalDataSettings'
 import { SellerAnalyticsPro } from './pages/SellerAnalyticsPro'
 import { SellerSupport } from './pages/SellerSupport'
-import SellerSignUp from './pages/seller/signup'
-import MercadoPagoCallback from './pages/seller/signup-callback'
-import VerifyEmail from './pages/seller/verify-email'
+import SellerSignUp from './pages/auth/seller/signup/SignupPage'
+import MercadoPagoCallback from './pages/auth/seller/signup-callback/SignupCallbackPage'
+import VerifyEmail from './pages/auth/seller/verify-email/VerifyEmailPage'
 import { UserSignupPage } from './pages/auth/user/SignupPage'
 
 const queryClient = new QueryClient()
