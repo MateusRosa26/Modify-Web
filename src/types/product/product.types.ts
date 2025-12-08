@@ -1,3 +1,7 @@
+// =====================================================
+// TIPOS DE PRODUTOS
+// =====================================================
+
 // Interface unificada para produtos em todo o app
 export interface Product {
   id: string;
@@ -27,3 +31,4 @@ export interface ProductExclusivity {
   display_tag: string;
   is_highlighted: boolean;
 }
+

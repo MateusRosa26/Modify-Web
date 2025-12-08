@@ -9,7 +9,7 @@ import type {
   QualityParameter,
   GrammageRule,
   QualityCalculation
-} from '../../types/quality-system';
+} from '@/types/product/quality-system.types';
 
 interface UseQualitySystemProps {
   categoryId: string | null;

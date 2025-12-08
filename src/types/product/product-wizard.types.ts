@@ -12,7 +12,7 @@ export type ExclusivityType =
   | 'on_demand' 
   | 'upcycling';
 
-export type QualityLevel = 
+export type WizardQualityLevel = 
   | 'basico' 
   | 'qualidade' 
   | 'premium' 
@@ -77,7 +77,7 @@ export interface WizardData {
     sellerCustomColorId?: string; // product_inventory.seller_custom_color_id
     quantity: number;             // product_inventory.quantity
     sizeTableId?: string;         // product_inventory.size_table_id
-    subcategorySizeTableId?: string; // product_inventory.subcategory_size_table_id
+    subcategorySizeTableId?: string; // product_inventory.subcategory_size_chart_id
   }>;
   
   // Campos adicionais para o StockStep
@@ -97,12 +97,43 @@ export interface WizardData {
   exclusivityId?: string;         // products.exclusivity_id
   
   // Passo 9: Qualidade (Beta) - tabelas de qualidade
-  qualityLevel: QualityLevel | null;
+  qualityLevel: WizardQualityLevel | null;
   fabricId: string | null;
   finishingIds: string[];
   performanceIds: string[];
   constructionIds: string[];
   grammage: number | null;
+  
+  // Campos adicionais para compatibilidade com código existente
+  sellerId: string | null;
+  qualitySelection?: import('./quality-system.types').ProductQualitySelection | null;
+  productImages?: Array<{
+    id: string;
+    file: File;
+    preview: string;
+    isMain: boolean;
+    colorId?: string;
+    colorName?: string;
+  }>;
+  shippingData?: {
+    weight: number;
+    packageLength: number;
+    packageWidth: number;
+    packageHeight: number;
+  };
+  stockEntries?: Array<{
+    sizeName: string;
+    colorId: string;
+    colorName: string;
+    colorHex: string;
+    quantity: number;
+  }>;
+  exclusivityDisplayTag?: string;
+  exclusivityDescription?: string;
+  exclusivityIsHighlighted?: boolean;
+  exclusivityAllowRestock?: boolean;
+  selectedSizeTable?: string;
+  selectedSizeTableType?: 'category' | 'subcategory';
   
   // Cover Image
   coverImageIndex: number;        // Índice da imagem escolhida como capa
@@ -147,3 +178,4 @@ export interface WizardNavigationProps {
   isPreviousDisabled: boolean;
   isLoading?: boolean;
 }
+

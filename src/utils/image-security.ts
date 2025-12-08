@@ -1,7 +1,8 @@
 // apps/mobile/utils/image-security.ts
 // Sistema de segurança ultra-robusto para upload de imagens
 
-import { supabase } from '../lib/supabase';
+import { supabase } from '@lib/supabase';
+import { SECURITY_CONFIG } from '@constants/security';
 
 // Tipos de usuário
 export type UserType = 'seller' | 'user' | 'admin';
@@ -32,7 +33,7 @@ export interface UploadPermissions {
 }
 
 // Re-exporta SECURITY_CONFIG de constants para manter compatibilidade
-export { SECURITY_CONFIG } from '@constants/security';
+export { SECURITY_CONFIG };
 
 // Assinaturas de arquivo válidas (magic numbers)
 export const FILE_SIGNATURES = {

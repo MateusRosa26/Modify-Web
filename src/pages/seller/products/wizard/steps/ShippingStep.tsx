@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import type { WizardData } from '@types/product-wizard';
+import type { WizardData } from '@/types/product/product-wizard.types';
 import '../ShippingStep.css';
 
 interface ShippingStepProps {

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { WizardData } from '@types/product-wizard';
+import type { WizardData } from '@/types/product/product-wizard.types';
 import { useProductCreation } from '@hooks/product/product-creation';
 import { uploadProductImages } from '@utils/product-image-upload';
 import { supabase } from '@lib/supabase';

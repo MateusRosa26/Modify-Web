@@ -6,7 +6,7 @@ import React, { useState, useCallback } from 'react';
 import { useAuthSupabase } from '../auth/use-auth-supabase';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
-import type { WizardData, WizardState } from '../../types/wizard';
+import type { WizardData, WizardState } from '@/types/product/product-wizard.types';
 
 const INITIAL_DATA: WizardData = {
   sellerId: null,
@@ -20,6 +20,7 @@ const INITIAL_DATA: WizardData = {
   name: '',
   description: '',
   price: 0,
+  images: [],
   cuidadosConservacao: '',
   tipoEstampa: '',
   
@@ -29,18 +30,48 @@ const INITIAL_DATA: WizardData = {
   
   // Passo 6: Cores
   selectedColors: [],
-  colorMatrix: {},
+  customColors: [],
   
-  // Passo 7: Exclusividade
-  exclusivityType: undefined,
+  // Passo 7: Estoque
+  inventory: [],
+  stock: {},
+  stock_quantity: 0,
+  stockEntries: undefined,
+  
+  // Shipping
+  weight: null,
+  packageLength: null,
+  packageWidth: null,
+  packageHeight: null,
+  
+  // Passo 8: Exclusividade
+  exclusivityType: null,
   exclusivityDisplayTag: undefined,
   exclusivityDescription: undefined,
   exclusivityIsHighlighted: undefined,
   exclusivityAllowRestock: undefined,
   
-  // Passo 8: Estoque
-  stockEntries: undefined,
-  totalStock: undefined,
+  // Passo 9: Qualidade
+  qualityLevel: null,
+  fabricId: null,
+  finishingIds: [],
+  performanceIds: [],
+  constructionIds: [],
+  grammage: null,
+  
+  // Cover Image
+  coverImageIndex: 0,
+  
+  // Passo 10: Configurações
+  status: 'DRAFT',
+  isFeatured: false,
+  trackInventory: true,
+  
+  // Passo 11: Preview (calculados)
+  totalVariations: 0,
+  totalStock: 0,
+  isInStock: false,
+  skus: [],
 };
 
 import { TOTAL_STEPS } from '@constants/product';
