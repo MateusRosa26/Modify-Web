@@ -18,6 +18,8 @@ import BolsasEAcessoriosIcon from '../../../assets/Icons/Categorias/Bolsas e Ace
 import IntimaEHomewearIcon from '../../../assets/Icons/Categorias/Intima e Homewear.svg?url';
 import PraiaIcon from '../../../assets/Icons/Categorias/Praia.svg?url';
 import InfantilIcon from '../../../assets/Icons/Categorias/infantil.svg?url';
+import VestidosIcon from '../../../assets/Icons/Categorias/Vestidos.svg?url';
+import SaiasIcon from '../../../assets/Icons/Categorias/Saias.svg?url';
 
 // Import do ícone de dica
 import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg?url';
@@ -30,6 +32,73 @@ interface StepProps {
   errors: any;
   isLoading?: boolean;
 }
+
+// Ordem customizada das categorias para gênero MASCULINO (de cima para baixo, da esquerda para direita)
+const CATEGORY_ORDER_MASCULINO = [
+  'Camisetas e Tops',
+  'Blusas e Camisas',
+  'Calças',
+  'Shorts e Bermudas',
+  'Praia',
+  'Casacos e Jaquetas',
+  'Macacões',
+  'Calçados',
+  'Bolsas e Acessórios',
+  'Íntima e Homewear',
+  'Intima e Homewear',
+  'Infantil',
+  'Moda Pet'
+];
+
+// Ordem customizada das categorias para gênero FEMININO (de cima para baixo, da esquerda para direita)
+const CATEGORY_ORDER_FEMININO = [
+  'Camisetas e Tops',
+  'Blusas e Camisas',
+  'Calças',
+  'Shorts e Bermudas',
+  'Saias',
+  'Vestidos',
+  'Praia',
+  'Casacos e Jaquetas',
+  'Macacões',
+  'Calçados',
+  'Bolsas e Acessórios',
+  'Íntima e Homewear',
+  'Intima e Homewear',
+  'Infantil',
+  'Moda Pet'
+];
+
+// Função para ordenar categorias conforme a ordem customizada baseada no gênero
+const sortCategoriesByCustomOrder = (categories: any[], gender?: string) => {
+  if (!categories) return [];
+  
+  // Seleciona a ordem baseada no gênero
+  const order = gender === 'FEMININO' ? CATEGORY_ORDER_FEMININO : CATEGORY_ORDER_MASCULINO;
+  
+  return [...categories].sort((a, b) => {
+    const indexA = order.findIndex(
+      name => name.toLowerCase() === a.name.toLowerCase()
+    );
+    const indexB = order.findIndex(
+      name => name.toLowerCase() === b.name.toLowerCase()
+    );
+    
+    // Se ambas estão na lista de ordem, ordena pela posição
+    if (indexA !== -1 && indexB !== -1) {
+      return indexA - indexB;
+    }
+    
+    // Se apenas A está na lista, vem primeiro
+    if (indexA !== -1) return -1;
+    
+    // Se apenas B está na lista, vem primeiro
+    if (indexB !== -1) return 1;
+    
+    // Se nenhuma está na lista, mantém ordem original
+    return 0;
+  });
+};
 
 // Função para mapear o nome da categoria para o ícone SVG correspondente
 const getCategoryIcon = (categoryName: string): string => {
@@ -51,6 +120,8 @@ const getCategoryIcon = (categoryName: string): string => {
     'Intima e Homewear': IntimaEHomewearIcon,
     'Praia': PraiaIcon,
     'Infantil': InfantilIcon,
+    'Vestidos': VestidosIcon,
+    'Saias': SaiasIcon,
   };
 
   // Tenta encontrar o mapeamento exato
@@ -114,6 +185,9 @@ export const CategoryStep: React.FC<StepProps> = ({
   }
 
 
+  // Ordenar categorias conforme a ordem customizada baseada no gênero
+  const sortedCategories = sortCategoriesByCustomOrder(categories || [], data.gender);
+
   return (
     <div className="category-step">
       <div className="step-header">
@@ -125,7 +199,7 @@ export const CategoryStep: React.FC<StepProps> = ({
       </div>
 
       <div className="category-options">
-        {categories?.map((category) => {
+        {sortedCategories.map((category) => {
           const iconPath = getCategoryIcon(category.name);
           return (
             <div 

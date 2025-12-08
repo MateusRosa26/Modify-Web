@@ -93,22 +93,39 @@
   text-align: center;
 }
 
-.step-header h3 {
-  font-size: 28px;
-  color: #2d3748;
-  margin-bottom: 8px;
+.gender-step .step-header {
+  text-align: left !important;
+  max-width: 900px;
+  margin: 0 auto 16px auto;
+  display: flex;
+  flex-direction: column;
 }
 
-.step-header p {
-  color: #718096;
-  font-size: 16px;
-  margin-bottom: 4px;
+.gender-step .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin-bottom: 0 !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
 }
 
-.step-description {
-  color: #a0aec0;
-  font-size: 14px;
-  margin-bottom: 32px;
+.gender-step .step-header p:not(.step-description) {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 0 !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
+.gender-step .step-description {
+  color: #718096 !important;
+  font-size: 18px !important;
+  margin-bottom: 16px !important;
+  margin-top: 4px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
 }
 
 .gender-options {
@@ -206,7 +223,8 @@
 
 .tip-icon {
   font-size: 20px;
-  margin-right: 8px;
+  margin-right: 6px;
+  margin-left: 12px;
   margin-top: 2px;
   display: flex;
   align-items: center;
@@ -236,6 +254,41 @@
 
 .category-step {
   text-align: center;
+}
+
+.category-step .step-header {
+  text-align: left !important;
+  max-width: 900px;
+  margin: 0 auto 16px auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.category-step .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin-bottom: 0 !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.category-step .step-header p:not(.step-description) {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 0 !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
+.category-step .step-description {
+  color: #718096 !important;
+  font-size: 18px !important;
+  margin-bottom: 16px !important;
+  margin-top: 4px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
 }
 
 .category-options {
