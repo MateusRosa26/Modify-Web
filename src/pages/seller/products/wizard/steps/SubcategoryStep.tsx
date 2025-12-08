@@ -1,123 +1,123 @@
 import React from 'react';
-import { useProductSubcategories } from '../../../../../hooks/product/use-product-categories';
+import { useProductSubcategories } from '@hooks/product/use-product-categories';
 
 // Imports dos ícones de subcategorias - Blusas e Camisas
-import BlusaFemininaIcon from '../../../../../assets/Icons/Subcategorias/Blusas e Camisas/Blusa feminina.svg?url';
-import CamisaCasualIcon from '../../../../../assets/Icons/Subcategorias/Blusas e Camisas/Camisa casual.svg?url';
-import CamisaDeTimeIcon from '../../../../../assets/Icons/Subcategorias/Blusas e Camisas/Camisa de time.svg?url';
-import CamisaSocialIcon from '../../../../../assets/Icons/Subcategorias/Blusas e Camisas/Camisa social.svg?url';
+import BlusaFemininaIcon from '@assets/Icons/Subcategorias/Blusas e Camisas/Blusa feminina.svg?url';
+import CamisaCasualIcon from '@assets/Icons/Subcategorias/Blusas e Camisas/Camisa casual.svg?url';
+import CamisaDeTimeIcon from '@assets/Icons/Subcategorias/Blusas e Camisas/Camisa de time.svg?url';
+import CamisaSocialIcon from '@assets/Icons/Subcategorias/Blusas e Camisas/Camisa social.svg?url';
 
 // Imports dos ícones de subcategorias - Bolsas e Acessórios
-import AnelIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/anel.svg?url';
-import BijuteriaIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/bijuteria.svg?url';
-import BolsaIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/Bolsa.svg?url';
-import BoneIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/Bone.svg?url';
-import BrincoIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/Brinco.svg?url';
-import CachecolIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/Cachecol.svg?url';
-import CarteiraIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/carteira.svg?url';
-import ChapeuIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/Chapeu.svg?url';
-import CintoIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/cinto.svg?url';
-import GorroIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/gorro.svg?url';
-import GravataIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/Gravata.svg?url';
-import JoiasIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/joias.svg?url';
-import LuvaIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/luva.svg?url';
-import MochilaIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/Mochila.svg?url';
-import OculosIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/oculos.svg?url';
-import RelogioIcon from '../../../../../assets/Icons/Subcategorias/Bolsas e Acessorios/relogio.svg?url';
+import AnelIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/anel.svg?url';
+import BijuteriaIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/bijuteria.svg?url';
+import BolsaIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/Bolsa.svg?url';
+import BoneIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/Bone.svg?url';
+import BrincoIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/Brinco.svg?url';
+import CachecolIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/Cachecol.svg?url';
+import CarteiraIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/carteira.svg?url';
+import ChapeuIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/Chapeu.svg?url';
+import CintoIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/cinto.svg?url';
+import GorroIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/gorro.svg?url';
+import GravataIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/Gravata.svg?url';
+import JoiasIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/joias.svg?url';
+import LuvaIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/luva.svg?url';
+import MochilaIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/Mochila.svg?url';
+import OculosIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/oculos.svg?url';
+import RelogioIcon from '@assets/Icons/Subcategorias/Bolsas e Acessorios/relogio.svg?url';
 
 // Imports dos ícones de subcategorias - Calçados
-import BotaIcon from '../../../../../assets/Icons/Subcategorias/Calcados/bota.svg?url';
-import ChineloIcon from '../../../../../assets/Icons/Subcategorias/Calcados/Chinelo.svg?url';
-import MocassimIcon from '../../../../../assets/Icons/Subcategorias/Calcados/Mocassim.svg?url';
-import PapeteIcon from '../../../../../assets/Icons/Subcategorias/Calcados/papete.svg?url';
-import SaltoAltoIcon from '../../../../../assets/Icons/Subcategorias/Calcados/Salto alto.svg?url';
-import SandaliaRasteiraIcon from '../../../../../assets/Icons/Subcategorias/Calcados/Sandalia rasteira.svg?url';
-import SapatenisIcon from '../../../../../assets/Icons/Subcategorias/Calcados/sapatenis.svg?url';
-import SapatoSocialIcon from '../../../../../assets/Icons/Subcategorias/Calcados/Sapato social.svg?url';
-import ScarpinIcon from '../../../../../assets/Icons/Subcategorias/Calcados/scarpin.svg?url';
-import TenisIcon from '../../../../../assets/Icons/Subcategorias/Calcados/Tenis.svg?url';
+import BotaIcon from '@assets/Icons/Subcategorias/Calcados/bota.svg?url';
+import ChineloIcon from '@assets/Icons/Subcategorias/Calcados/Chinelo.svg?url';
+import MocassimIcon from '@assets/Icons/Subcategorias/Calcados/Mocassim.svg?url';
+import PapeteIcon from '@assets/Icons/Subcategorias/Calcados/papete.svg?url';
+import SaltoAltoIcon from '@assets/Icons/Subcategorias/Calcados/Salto alto.svg?url';
+import SandaliaRasteiraIcon from '@assets/Icons/Subcategorias/Calcados/Sandalia rasteira.svg?url';
+import SapatenisIcon from '@assets/Icons/Subcategorias/Calcados/sapatenis.svg?url';
+import SapatoSocialIcon from '@assets/Icons/Subcategorias/Calcados/Sapato social.svg?url';
+import ScarpinIcon from '@assets/Icons/Subcategorias/Calcados/scarpin.svg?url';
+import TenisIcon from '@assets/Icons/Subcategorias/Calcados/Tenis.svg?url';
 
 // Imports dos ícones de subcategorias - Calças
-import CalcaCargoIcon from '../../../../../assets/Icons/Subcategorias/Calcas/Calca Cargo.svg?url';
-import CalcaJeansIcon from '../../../../../assets/Icons/Subcategorias/Calcas/Calca jeans.svg?url';
-import CalcaMoletomIcon from '../../../../../assets/Icons/Subcategorias/Calcas/Calca Moletom.svg?url';
-import CalcaPantalonaIcon from '../../../../../assets/Icons/Subcategorias/Calcas/Calca pantalona.svg?url';
-import CalcaSarjaESocialIcon from '../../../../../assets/Icons/Subcategorias/Calcas/Calca sarja e social.svg?url';
-import LeggingIcon from '../../../../../assets/Icons/Subcategorias/Calcas/legging.svg?url';
+import CalcaCargoIcon from '@assets/Icons/Subcategorias/Calcas/Calca Cargo.svg?url';
+import CalcaJeansIcon from '@assets/Icons/Subcategorias/Calcas/Calca jeans.svg?url';
+import CalcaMoletomIcon from '@assets/Icons/Subcategorias/Calcas/Calca Moletom.svg?url';
+import CalcaPantalonaIcon from '@assets/Icons/Subcategorias/Calcas/Calca pantalona.svg?url';
+import CalcaSarjaESocialIcon from '@assets/Icons/Subcategorias/Calcas/Calca sarja e social.svg?url';
+import LeggingIcon from '@assets/Icons/Subcategorias/Calcas/legging.svg?url';
 
 // Imports dos ícones de subcategorias - Camisetas e Tops
-import BodyIcon from '../../../../../assets/Icons/Subcategorias/Camisetas e Tops/Body.svg?url';
-import CamisetaIcon from '../../../../../assets/Icons/Subcategorias/Camisetas e Tops/Camiseta.svg?url';
-import CroppedIcon from '../../../../../assets/Icons/Subcategorias/Camisetas e Tops/Cropped.svg?url';
-import MangaLongaIcon from '../../../../../assets/Icons/Subcategorias/Camisetas e Tops/Manga longa.svg?url';
-import OutrasCamisetasETopsIcon from '../../../../../assets/Icons/Subcategorias/Camisetas e Tops/Outras Camisetas e tops.svg?url';
-import PoloIcon from '../../../../../assets/Icons/Subcategorias/Camisetas e Tops/Polo.svg?url';
-import RegataIcon from '../../../../../assets/Icons/Subcategorias/Camisetas e Tops/regata.svg?url';
-import TopFemininoIcon from '../../../../../assets/Icons/Subcategorias/Camisetas e Tops/Top feminino.svg?url';
+import BodyIcon from '@assets/Icons/Subcategorias/Camisetas e Tops/Body.svg?url';
+import CamisetaIcon from '@assets/Icons/Subcategorias/Camisetas e Tops/Camiseta.svg?url';
+import CroppedIcon from '@assets/Icons/Subcategorias/Camisetas e Tops/Cropped.svg?url';
+import MangaLongaIcon from '@assets/Icons/Subcategorias/Camisetas e Tops/Manga longa.svg?url';
+import OutrasCamisetasETopsIcon from '@assets/Icons/Subcategorias/Camisetas e Tops/Outras Camisetas e tops.svg?url';
+import PoloIcon from '@assets/Icons/Subcategorias/Camisetas e Tops/Polo.svg?url';
+import RegataIcon from '@assets/Icons/Subcategorias/Camisetas e Tops/regata.svg?url';
+import TopFemininoIcon from '@assets/Icons/Subcategorias/Camisetas e Tops/Top feminino.svg?url';
 
 // Imports dos ícones de subcategorias - Casacos e Jaquetas
-import BomberJacketIcon from '../../../../../assets/Icons/Subcategorias/Casacos e Jaquetas/Bomber jacket.svg?url';
-import CasacoMoletomIcon from '../../../../../assets/Icons/Subcategorias/Casacos e Jaquetas/Casaco moletom.svg?url';
-import CasacoTecnicoIcon from '../../../../../assets/Icons/Subcategorias/Casacos e Jaquetas/Casaco tecnico.svg?url';
-import ColeteIcon from '../../../../../assets/Icons/Subcategorias/Casacos e Jaquetas/Colete.svg?url';
-import FleeceIcon from '../../../../../assets/Icons/Subcategorias/Casacos e Jaquetas/fleece.svg?url';
-import JaquetaIcon from '../../../../../assets/Icons/Subcategorias/Casacos e Jaquetas/Jaqueta.svg?url';
-import PaletoEBlazerIcon from '../../../../../assets/Icons/Subcategorias/Casacos e Jaquetas/Paleto e blazer.svg?url';
-import PufferJacketIcon from '../../../../../assets/Icons/Subcategorias/Casacos e Jaquetas/Puffer jacket.svg?url';
-import SegundaPeleIcon from '../../../../../assets/Icons/Subcategorias/Casacos e Jaquetas/Segunda pele.svg?url';
-import SueterIcon from '../../../../../assets/Icons/Subcategorias/Casacos e Jaquetas/Sueter.svg?url';
+import BomberJacketIcon from '@assets/Icons/Subcategorias/Casacos e Jaquetas/Bomber jacket.svg?url';
+import CasacoMoletomIcon from '@assets/Icons/Subcategorias/Casacos e Jaquetas/Casaco moletom.svg?url';
+import CasacoTecnicoIcon from '@assets/Icons/Subcategorias/Casacos e Jaquetas/Casaco tecnico.svg?url';
+import ColeteIcon from '@assets/Icons/Subcategorias/Casacos e Jaquetas/Colete.svg?url';
+import FleeceIcon from '@assets/Icons/Subcategorias/Casacos e Jaquetas/fleece.svg?url';
+import JaquetaIcon from '@assets/Icons/Subcategorias/Casacos e Jaquetas/Jaqueta.svg?url';
+import PaletoEBlazerIcon from '@assets/Icons/Subcategorias/Casacos e Jaquetas/Paleto e blazer.svg?url';
+import PufferJacketIcon from '@assets/Icons/Subcategorias/Casacos e Jaquetas/Puffer jacket.svg?url';
+import SegundaPeleIcon from '@assets/Icons/Subcategorias/Casacos e Jaquetas/Segunda pele.svg?url';
+import SueterIcon from '@assets/Icons/Subcategorias/Casacos e Jaquetas/Sueter.svg?url';
 
 // Imports dos ícones de subcategorias - Íntima e Homewear
-import BodyIntimoIcon from '../../../../../assets/Icons/Subcategorias/Intima e Homewear/Body intimo.svg?url';
-import CalcinhaIcon from '../../../../../assets/Icons/Subcategorias/Intima e Homewear/Calcinha.svg?url';
-import CamisolaIcon from '../../../../../assets/Icons/Subcategorias/Intima e Homewear/Camisola.svg?url';
-import CuecaIcon from '../../../../../assets/Icons/Subcategorias/Intima e Homewear/Cueca.svg?url';
-import MeiaCalcaIcon from '../../../../../assets/Icons/Subcategorias/Intima e Homewear/Meia calca.svg?url';
-import MeiaIcon from '../../../../../assets/Icons/Subcategorias/Intima e Homewear/Meia.svg?url';
-import PantufaIcon from '../../../../../assets/Icons/Subcategorias/Intima e Homewear/Pantufa.svg?url';
-import PijamasIcon from '../../../../../assets/Icons/Subcategorias/Intima e Homewear/pijamas.svg?url';
-import RobeIcon from '../../../../../assets/Icons/Subcategorias/Intima e Homewear/Robe.svg?url';
-import SutiaIcon from '../../../../../assets/Icons/Subcategorias/Intima e Homewear/Sutia.svg?url';
+import BodyIntimoIcon from '@assets/Icons/Subcategorias/Intima e Homewear/Body intimo.svg?url';
+import CalcinhaIcon from '@assets/Icons/Subcategorias/Intima e Homewear/Calcinha.svg?url';
+import CamisolaIcon from '@assets/Icons/Subcategorias/Intima e Homewear/Camisola.svg?url';
+import CuecaIcon from '@assets/Icons/Subcategorias/Intima e Homewear/Cueca.svg?url';
+import MeiaCalcaIcon from '@assets/Icons/Subcategorias/Intima e Homewear/Meia calca.svg?url';
+import MeiaIcon from '@assets/Icons/Subcategorias/Intima e Homewear/Meia.svg?url';
+import PantufaIcon from '@assets/Icons/Subcategorias/Intima e Homewear/Pantufa.svg?url';
+import PijamasIcon from '@assets/Icons/Subcategorias/Intima e Homewear/pijamas.svg?url';
+import RobeIcon from '@assets/Icons/Subcategorias/Intima e Homewear/Robe.svg?url';
+import SutiaIcon from '@assets/Icons/Subcategorias/Intima e Homewear/Sutia.svg?url';
 
 // Imports dos ícones de subcategorias - Macacões
-import JardineiraIcon from '../../../../../assets/Icons/Subcategorias/Macacoes/Jardineira.svg?url';
-import MacacaoIcon from '../../../../../assets/Icons/Subcategorias/Macacoes/macacao.svg?url';
-import MacaquinhoIcon from '../../../../../assets/Icons/Subcategorias/Macacoes/macaquinho.svg?url';
+import JardineiraIcon from '@assets/Icons/Subcategorias/Macacoes/Jardineira.svg?url';
+import MacacaoIcon from '@assets/Icons/Subcategorias/Macacoes/macacao.svg?url';
+import MacaquinhoIcon from '@assets/Icons/Subcategorias/Macacoes/macaquinho.svg?url';
 
 // Imports dos ícones de subcategorias - Praia
-import BikiniConjuntoIcon from '../../../../../assets/Icons/Subcategorias/Praia/bikini conjunto.svg?url';
-import BikiniIcon from '../../../../../assets/Icons/Subcategorias/Praia/Bikini.svg?url';
-import MaioDePraiaIcon from '../../../../../assets/Icons/Subcategorias/Praia/Maio de praia.svg?url';
-import SaidaDePraiaIcon from '../../../../../assets/Icons/Subcategorias/Praia/saida de praia.svg?url';
-import SungaIcon from '../../../../../assets/Icons/Subcategorias/Praia/Sunga.svg?url';
+import BikiniConjuntoIcon from '@assets/Icons/Subcategorias/Praia/bikini conjunto.svg?url';
+import BikiniIcon from '@assets/Icons/Subcategorias/Praia/Bikini.svg?url';
+import MaioDePraiaIcon from '@assets/Icons/Subcategorias/Praia/Maio de praia.svg?url';
+import SaidaDePraiaIcon from '@assets/Icons/Subcategorias/Praia/saida de praia.svg?url';
+import SungaIcon from '@assets/Icons/Subcategorias/Praia/Sunga.svg?url';
 
 // Imports dos ícones de subcategorias - Saias
-import SaiaCurtaIcon from '../../../../../assets/Icons/Subcategorias/Saias/Saia curta.svg?url';
-import SaiaJeansIcon from '../../../../../assets/Icons/Subcategorias/Saias/Saia Jeans.svg?url';
-import SaiaLapisIcon from '../../../../../assets/Icons/Subcategorias/Saias/Saia Lapis.svg?url';
-import SaiaLongaIcon from '../../../../../assets/Icons/Subcategorias/Saias/Saia longa.svg?url';
-import SaiaMidIcon from '../../../../../assets/Icons/Subcategorias/Saias/Saia mid.svg?url';
-import SaiaPlissadaIcon from '../../../../../assets/Icons/Subcategorias/Saias/Saia plissada.svg?url';
-import SaiaIcon from '../../../../../assets/Icons/Subcategorias/Saias/Saia.svg?url';
+import SaiaCurtaIcon from '@assets/Icons/Subcategorias/Saias/Saia curta.svg?url';
+import SaiaJeansIcon from '@assets/Icons/Subcategorias/Saias/Saia Jeans.svg?url';
+import SaiaLapisIcon from '@assets/Icons/Subcategorias/Saias/Saia Lapis.svg?url';
+import SaiaLongaIcon from '@assets/Icons/Subcategorias/Saias/Saia longa.svg?url';
+import SaiaMidIcon from '@assets/Icons/Subcategorias/Saias/Saia mid.svg?url';
+import SaiaPlissadaIcon from '@assets/Icons/Subcategorias/Saias/Saia plissada.svg?url';
+import SaiaIcon from '@assets/Icons/Subcategorias/Saias/Saia.svg?url';
 
 // Imports dos ícones de subcategorias - Shorts e Bermudas
-import BermudaCargoIcon from '../../../../../assets/Icons/Subcategorias/Shorts e Bermudas/Bermuda cargo.svg?url';
-import BermudaEsportivaIcon from '../../../../../assets/Icons/Subcategorias/Shorts e Bermudas/bermuda esportiva.svg?url';
-import BermudaJeansIcon from '../../../../../assets/Icons/Subcategorias/Shorts e Bermudas/bermuda jeans.svg?url';
-import BermudaMoletomIcon from '../../../../../assets/Icons/Subcategorias/Shorts e Bermudas/Bermuda moletom.svg?url';
-import BermudaSarjaIcon from '../../../../../assets/Icons/Subcategorias/Shorts e Bermudas/Bermuda sarja.svg?url';
-import ShortDePraiaIcon from '../../../../../assets/Icons/Subcategorias/Shorts e Bermudas/Short de praia.svg?url';
+import BermudaCargoIcon from '@assets/Icons/Subcategorias/Shorts e Bermudas/Bermuda cargo.svg?url';
+import BermudaEsportivaIcon from '@assets/Icons/Subcategorias/Shorts e Bermudas/bermuda esportiva.svg?url';
+import BermudaJeansIcon from '@assets/Icons/Subcategorias/Shorts e Bermudas/bermuda jeans.svg?url';
+import BermudaMoletomIcon from '@assets/Icons/Subcategorias/Shorts e Bermudas/Bermuda moletom.svg?url';
+import BermudaSarjaIcon from '@assets/Icons/Subcategorias/Shorts e Bermudas/Bermuda sarja.svg?url';
+import ShortDePraiaIcon from '@assets/Icons/Subcategorias/Shorts e Bermudas/Short de praia.svg?url';
 
 // Imports dos ícones de subcategorias - Vestidos
-import VestidoCurtoIcon from '../../../../../assets/Icons/Subcategorias/Vestidos/Vestido curto.svg?url';
-import VestidoDeFestaIcon from '../../../../../assets/Icons/Subcategorias/Vestidos/Vestido de festa.svg?url';
-import VestidoLongoIcon from '../../../../../assets/Icons/Subcategorias/Vestidos/Vestido longo.svg?url';
-import VestidoMidIcon from '../../../../../assets/Icons/Subcategorias/Vestidos/Vestido mid.svg?url';
-import VestidoTranspassadoIcon from '../../../../../assets/Icons/Subcategorias/Vestidos/Vestido transpassado.svg?url';
-import VestidoIcon from '../../../../../assets/Icons/Subcategorias/Vestidos/vestido.svg?url';
+import VestidoCurtoIcon from '@assets/Icons/Subcategorias/Vestidos/Vestido curto.svg?url';
+import VestidoDeFestaIcon from '@assets/Icons/Subcategorias/Vestidos/Vestido de festa.svg?url';
+import VestidoLongoIcon from '@assets/Icons/Subcategorias/Vestidos/Vestido longo.svg?url';
+import VestidoMidIcon from '@assets/Icons/Subcategorias/Vestidos/Vestido mid.svg?url';
+import VestidoTranspassadoIcon from '@assets/Icons/Subcategorias/Vestidos/Vestido transpassado.svg?url';
+import VestidoIcon from '@assets/Icons/Subcategorias/Vestidos/vestido.svg?url';
 
 // Fallback
-import OutrosIcon from '../../../../../assets/Icons/Subcategorias/Outros.svg?url';
+import OutrosIcon from '@assets/Icons/Subcategorias/Outros.svg?url';
 
 interface StepProps {
   data: any; // Usar WizardData do useProductWizard

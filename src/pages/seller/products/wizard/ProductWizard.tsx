@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useProductWizard } from '../../../../hooks/product-wizard/useProductWizard';
+import { useProductWizard } from '@hooks/product-wizard/useProductWizard';
 import { GenderStep } from './steps/GenderStep';
 import { CategoryStep } from './steps/CategoryStep';
 import { SubcategoryStep } from './steps/SubcategoryStep';
