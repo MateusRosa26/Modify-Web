@@ -122,6 +122,15 @@ import OutrosIcon from '../../../assets/Icons/Subcategorias/Outros.svg?url';
 // Import do ícone de dica
 import DicaIcon from '../../../assets/Icons/Cadastro de Produto/Dica.svg?url';
 
+// Imports dos ícones de Categorias para subcategorias de Calças
+import CalcaJeansCategoriaIcon from '../../../assets/Icons/Categorias/Calca jeans.svg?url';
+import CalcaSarjaESocialCategoriaIcon from '../../../assets/Icons/Categorias/Calca sarja e social.svg?url';
+import CalcaMoletomCategoriaIcon from '../../../assets/Icons/Categorias/Calca Moletom.svg?url';
+import CalcaCargoCategoriaIcon from '../../../assets/Icons/Categorias/Calca Cargo.svg?url';
+
+// Imports dos ícones de Categorias para subcategorias de Shorts e Bermudas
+import BermudaMoletomCategoriaIcon from '../../../assets/Icons/Categorias/Bermuda moletom.svg?url';
+
 interface StepProps {
   data: any; // Usar WizardData do useProductWizard
   onUpdate: (updates: any) => void;
@@ -141,9 +150,10 @@ const normalizeName = (name: string): string => {
 };
 
 // Função para mapear o nome da subcategoria para o ícone SVG correspondente
-const getSubcategoryIcon = (subcategoryName: string): string => {
+const getSubcategoryIcon = (subcategoryName: string, categoryName?: string): string => {
   // Normaliza o nome da subcategoria
   const normalizedSub = normalizeName(subcategoryName);
+  const normalizedCategory = categoryName ? normalizeName(categoryName) : '';
 
   // Mapeamento completo de subcategorias para seus ícones
   // Organizado por categoria para facilitar manutenção
@@ -186,13 +196,12 @@ const getSubcategoryIcon = (subcategoryName: string): string => {
     'scarpin': ScarpinIcon,
     'tenis': TenisIcon,
     
-    // Calças
-    'calca cargo': CalcaCargoIcon,
-    'calca jeans': CalcaJeansIcon,
-    'calca moletom': CalcaMoletomIcon,
-    'jogger': CalcaMoletomIcon,
+    // Calças - usando ícones da pasta Categorias
+    'calca cargo': CalcaCargoCategoriaIcon,
+    'calca jeans': CalcaJeansCategoriaIcon,
+    'calca moletom': CalcaMoletomCategoriaIcon,
+    'calca sarja e social': CalcaSarjaESocialCategoriaIcon,
     'calca pantalona': CalcaPantalonaIcon,
-    'calca sarja e social': CalcaSarjaESocialIcon,
     'legging': LeggingIcon,
     
     // Camisetas e Tops
@@ -278,6 +287,32 @@ const getSubcategoryIcon = (subcategoryName: string): string => {
     'vestido transpassado': VestidoTranspassadoIcon,
     'vestido': VestidoIcon,
   };
+
+  // Verificação especial para subcategorias de Calças
+  if (normalizedCategory.includes('calca') || normalizedCategory.includes('calças')) {
+    if (normalizedSub === 'jeans' || normalizedSub.includes('jeans')) {
+      return CalcaJeansCategoriaIcon;
+    }
+    if (normalizedSub === 'sarja' || normalizedSub.includes('sarja')) {
+      return CalcaSarjaESocialCategoriaIcon;
+    }
+    if (normalizedSub === 'moletom' || normalizedSub === 'jogger' || normalizedSub.includes('moletom')) {
+      return CalcaMoletomCategoriaIcon;
+    }
+    if (normalizedSub === 'cargo' || normalizedSub.includes('cargo')) {
+      return CalcaCargoCategoriaIcon;
+    }
+    if (normalizedSub === 'social' || normalizedSub.includes('social')) {
+      return CalcaSarjaESocialCategoriaIcon;
+    }
+  }
+
+  // Verificação especial para subcategorias de Shorts e Bermudas
+  if (normalizedCategory.includes('shorts') || normalizedCategory.includes('bermuda')) {
+    if (normalizedSub === 'moletom' || normalizedSub.includes('moletom')) {
+      return BermudaMoletomCategoriaIcon;
+    }
+  }
 
   // Tenta encontrar o mapeamento exato
   if (iconMap[normalizedSub]) {
@@ -608,7 +643,7 @@ export const SubcategoryStep: React.FC<StepProps> = ({
 
       <div className="subcategory-options">
         {sortedSubcategories.map((subcategory) => {
-          const iconPath = getSubcategoryIcon(subcategory.name);
+          const iconPath = getSubcategoryIcon(subcategory.name, data.categoryName);
           return (
             <div 
               key={subcategory.id}
