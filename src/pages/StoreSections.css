@@ -358,6 +358,12 @@
   border-bottom: 1px solid #f0f0f0;
 }
 
+.section-row-header > .section-title-row,
+.section-row-header > .section-actions {
+  border-top: none;
+  border-bottom: none;
+}
+
 .section-title-row {
   display: flex;
   align-items: center;
