@@ -93,3 +93,81 @@ export const SellerRoutes = () => {
   )
 }
 
+// Exporta os elementos das rotas para uso direto
+export const sellerRoutes = (
+  <>
+    <Route 
+      path="/area-do-vendedor" 
+      element={
+        <SellerProtectedRoute>
+          <SellerDashboard />
+        </SellerProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/seller/orders" 
+      element={
+        <SellerProtectedRoute>
+          <OrdersManagement />
+        </SellerProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/seller/products" 
+      element={
+        <SellerProtectedRoute>
+          <MyProducts />
+        </SellerProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/seller/products/new" 
+      element={
+        <SellerProtectedRoute>
+          <ProductWizard />
+        </SellerProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/seller/store-settings" 
+      element={
+        <SellerProtectedRoute>
+          <StoreSettings />
+        </SellerProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/seller/store-sections" 
+      element={
+        <SellerProtectedRoute>
+          <StoreSections />
+        </SellerProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/seller/personal-data" 
+      element={
+        <SellerProtectedRoute>
+          <PersonalDataSettings />
+        </SellerProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/seller/analytics-pro" 
+      element={
+        <SellerProtectedRoute>
+          <SellerAnalyticsPro />
+        </SellerProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/seller/support" 
+      element={
+        <SellerProtectedRoute>
+          <SellerSupport />
+        </SellerProtectedRoute>
+      } 
+    />
+  </>
+)
+

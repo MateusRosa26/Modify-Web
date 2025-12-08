@@ -17,3 +17,11 @@ export const PublicRoutes = () => {
   )
 }
 
+// Exporta os elementos das rotas para uso direto
+export const publicRoutes = (
+  <>
+    <Route path="/" element={<HomePage />} />
+    <Route path="/user/signup" element={<UserSignupPage />} />
+  </>
+)
+

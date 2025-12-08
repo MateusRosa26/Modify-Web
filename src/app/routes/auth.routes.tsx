@@ -17,3 +17,12 @@ export const AuthRoutes = () => {
   )
 }
 
+// Exporta os elementos das rotas para uso direto
+export const authRoutes = (
+  <>
+    <Route path="/seller/signup" element={<SellerSignUp />} />
+    <Route path="/seller/signup/callback" element={<MercadoPagoCallback />} />
+    <Route path="/seller/verify-email" element={<VerifyEmail />} />
+  </>
+)
+
