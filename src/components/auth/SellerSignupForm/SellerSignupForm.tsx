@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { safeCreateUser } from '../utils/auth/safe-signup';
-import type { SignupData } from '../utils/auth/signup-validation';
+import { safeCreateUser } from '../../../utils/auth/safe-signup';
+import type { SignupData } from '../../../utils/auth/signup-validation';
 import { 
   validateEmail, 
   validateStrongPassword, 
@@ -9,7 +9,7 @@ import {
   validatePhone,
   validateCPF,
   validateCNPJCPF
-} from '../utils/validation';
+} from '../../../utils/validation';
 
 interface SellerSignupFormProps {
   onSuccess?: () => void;

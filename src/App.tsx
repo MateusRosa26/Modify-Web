@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider } from './contexts/AuthContext'
 
 // Components
-import { SellerProtectedRoute } from './components/SellerProtectedRoute'
+import { SellerProtectedRoute } from './components/routes/SellerProtectedRoute'
 
 // Pages
 import { HomePage } from './pages/HomePage'

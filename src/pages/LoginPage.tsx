@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LoginForm } from '../components/LoginForm';
-import { SellerSignupForm } from '../components/SellerSignupForm';
+import { LoginForm } from '../components/auth/LoginForm';
+import { SellerSignupForm } from '../components/auth/SellerSignupForm';
 import { supabase } from '../lib/supabase';
 import { hasValidPaymentCredentials } from '../utils/auth/check-payment-credentials';
 

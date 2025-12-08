@@ -1,0 +1,2 @@
+export { SellerProtectedRoute } from './SellerProtectedRoute';
+

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../../../lib/supabase';
 import {
   validateEmail,
   validateStrongPassword,
@@ -7,8 +7,8 @@ import {
   validateName,
   validatePhone,
   validateCEP,
-} from '../utils/validation';
-import { PasswordStrengthIndicator } from './PasswordStrengthIndicator';
+} from '../../../utils/validation';
+import { PasswordStrengthIndicator } from '../PasswordStrengthIndicator/PasswordStrengthIndicator';
 import './UserSignupForm.css';
 
 interface UserSignupFormProps {
