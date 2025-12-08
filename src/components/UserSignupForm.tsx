@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../hooks/useAuth';
+import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import {
   validateEmail,
@@ -37,7 +36,6 @@ interface FormData {
 }
 
 export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onError }) => {
-  const { signUp } = useAuth();
   const [formData, setFormData] = useState<FormData>({
     email: '',
     password: '',

@@ -11,7 +11,7 @@ import {
   useDeleteTicket
 } from '../hooks/use-support-tickets';
 import { useAuthSupabase } from '../hooks/use-auth-supabase';
-import { FiArrowLeft, FiPlus, FiMessageCircle, FiCheck, FiTrash2, FiSend, FiSearch } from 'react-icons/fi';
+import { FiArrowLeft, FiPlus, FiCheck, FiTrash2, FiSend, FiSearch } from 'react-icons/fi';
 import './SellerSupport.css';
 
 export const SellerSupport: React.FC = () => {
@@ -23,8 +23,8 @@ export const SellerSupport: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'in_progress' | 'resolved' | 'closed'>('all');
 
   const { data: tickets = [], isLoading: ticketsLoading } = useSupportTickets();
-  const { data: categories = [], isLoading: categoriesLoading } = useSellerSupportCategories();
-  const { data: ticket, isLoading: ticketLoading } = useSupportTicket(selectedTicket || '');
+  const { data: categories = [] } = useSellerSupportCategories();
+  const { data: ticket } = useSupportTicket(selectedTicket || '');
   const { data: messages = [], isLoading: messagesLoading } = useSupportMessages(selectedTicket || '');
   
   const createTicket = useCreateSupportTicket();

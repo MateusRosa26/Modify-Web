@@ -15,7 +15,6 @@ import VisitasIcon from '../assets/Icons/Dashboard/visitas.svg?url';
 import PriceTagIcon from '../assets/Icons/Icones Principais/Price tag.svg?url';
 import LupaIcon from '../assets/Icons/Icones Principais/Lupa.svg?url';
 import CabideIcon from '../assets/Icons/Outros Icones/Cabide.svg?url';
-import AlertaIcon from '../assets/Icons/Icones Principais/Alerta.svg?url';
 import DimensoesPacoteIcon from '../assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
 import FecharIcon from '../assets/Icons/Icones Principais/Fechar.svg?url';
 import PecaUnicaIcon from '../assets/Icons/Cadastro de Produto/Peca Unica.svg?url';

@@ -238,11 +238,39 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         const qualityData = Array.isArray(product.quality) 
           ? product.quality[0] || null
           : product.quality;
-        const qualityLevel = qualityData?.quality_levels?.name || null;
+        // quality_levels pode ser um objeto ou array, tratar ambos os casos
+        const qualityLevels = qualityData?.quality_levels as any;
+        const qualityLevel = Array.isArray(qualityLevels) 
+          ? qualityLevels[0]?.name || null
+          : qualityLevels?.name || null;
+
+        // Garantir que inventory tenha a propriedade quantity
+        const inventoryWithQuantity = product.inventory?.map((item: any) => ({
+          ...item,
+          quantity: item.quantity ?? item.available_quantity ?? 0
+        })) || [];
+
+        // Garantir que quality seja um objeto único ou null
+        let qualityDataFinal: any = Array.isArray(product.quality) 
+          ? product.quality[0] || null
+          : product.quality || null;
+        
+        // Garantir que quality_levels seja um objeto único, não array
+        if (qualityDataFinal && qualityDataFinal.quality_levels) {
+          const qualityLevels = qualityDataFinal.quality_levels;
+          if (Array.isArray(qualityLevels)) {
+            qualityDataFinal = {
+              ...qualityDataFinal,
+              quality_levels: qualityLevels[0] || null
+            };
+          }
+        }
 
         return {
           ...product,
           categories: categoryData,
+          inventory: inventoryWithQuantity,
+          quality: qualityDataFinal,
           hasDiscount,
           discountPercentage,
           originalPrice,
@@ -252,7 +280,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           viewsThisMonth: product.views_count || 0,
           qualityLevel,
           exclusivityType: product.exclusivity_type || null
-        };
+        } as unknown as SellerProduct;
       });
     },
     enabled: !!user,

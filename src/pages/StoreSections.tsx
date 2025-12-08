@@ -154,6 +154,7 @@ interface SectionWithProductsProps {
   onRemoveProduct: (sectionId: string, productId: string) => void;
   onMoveProduct: (sectionId: string, productId: string, productName: string) => void;
   sensors: any;
+  onProductDragEnd?: (sectionId: string, oldIndex: number, newIndex: number) => void;
 }
 
 const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
@@ -166,7 +167,6 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
   isDeleting,
   onRemoveProduct,
   onMoveProduct,
-  onProductDragEnd,
   sensors,
 }) => {
   const {
@@ -259,7 +259,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
           <button
             className="btn-icon btn-danger"
             onClick={() => onDelete(section.id)}
-            disabled={isDeleting || (section.product_count && section.product_count > 0)}
+            disabled={isDeleting || (section.product_count !== undefined && section.product_count > 0)}
             title={
               section.product_count && section.product_count > 0
                 ? `Não é possível excluir: seção contém ${section.product_count} ${section.product_count === 1 ? 'produto' : 'produtos'}`
@@ -334,7 +334,7 @@ export const StoreSections: React.FC = () => {
     description: '',
   });
 
-  const { products: sectionProducts, isLoading: isLoadingProducts, addProduct, removeProduct, updateProductOrder, moveProductToSection, getAvailableProducts, isReordering: isReorderingProducts, isMoving: isMovingProduct } = useSectionProducts(selectedSection);
+  const { products: sectionProducts, isLoading: isLoadingProducts, addProduct, updateProductOrder, moveProductToSection, getAvailableProducts, isReordering: isReorderingProducts, isMoving: isMovingProduct } = useSectionProducts(selectedSection);
   const [showAddProducts, setShowAddProducts] = useState(false);
   const [availableProducts, setAvailableProducts] = useState<any[]>([]);
   const [isLoadingAvailable, setIsLoadingAvailable] = useState(false);

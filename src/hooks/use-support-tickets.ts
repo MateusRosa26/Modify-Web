@@ -253,9 +253,6 @@ export function useCreateSupportTicket() {
   });
 }
 
-// Exportações explícitas de tipos para garantir compatibilidade
-export type { SupportCategory, SupportTicket, SupportMessage, CreateTicketData, CreateMessageData };
-
 // Hook para marcar ticket como resolvido
 export function useMarkTicketResolved() {
   const queryClient = useQueryClient();
@@ -281,9 +278,6 @@ export function useMarkTicketResolved() {
   });
 }
 
-// Exportações explícitas de tipos para garantir compatibilidade
-export type { SupportCategory, SupportTicket, SupportMessage, CreateTicketData, CreateMessageData };
-
 // Hook para deletar ticket
 export function useDeleteTicket() {
   const queryClient = useQueryClient();
@@ -303,9 +297,6 @@ export function useDeleteTicket() {
     },
   });
 }
-
-// Exportações explícitas de tipos para garantir compatibilidade
-export type { SupportCategory, SupportTicket, SupportMessage, CreateTicketData, CreateMessageData };
 
 // Hook para criar uma nova mensagem
 export function useCreateSupportMessage() {
@@ -374,6 +365,3 @@ export function useUpdateTicketStatus() {
     },
   });
 }
-
-// Exportações explícitas de tipos para garantir compatibilidade
-export type { SupportCategory, SupportTicket, SupportMessage, CreateTicketData, CreateMessageData };

@@ -759,10 +759,10 @@ export async function safeCreateUser(
 
       // Adicionar dados opcionais se disponíveis
       if (data.tipoVendedor === 'PESSOA_JURIDICA' && cnpjValue) {
-        addressData.company_document = cnpjValue;
+        (addressData as any).company_document = cnpjValue;
       }
       if (data.inscricao_estadual_municipal) {
-        addressData.state_registration = data.inscricao_estadual_municipal.trim();
+        (addressData as any).state_registration = data.inscricao_estadual_municipal.trim();
       }
 
       console.log('📤 Criando registro em seller_addresses (sem geocodificação):', {

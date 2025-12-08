@@ -11,17 +11,17 @@ export const SellerAnalyticsPro: React.FC = () => {
   const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d' | '90d'>('30d');
   const [peakHoursView, setPeakHoursView] = useState<'views' | 'sales' | 'conversion'>('views');
   
-  const { canAccessAnalyticsPro, isLoading: isLoadingAccess } = useAnalyticsAccess();
+  const { canAccessAnalyticsPro } = useAnalyticsAccess();
   const { data: analytics, isLoading, error } = useSellerAnalyticsPro(selectedPeriod);
 
   // Redirecionar se não tiver acesso PRO
   React.useEffect(() => {
-    if (!isLoadingAccess && !canAccessAnalyticsPro) {
+    if (!canAccessAnalyticsPro) {
       navigate('/area-do-vendedor');
     }
-  }, [canAccessAnalyticsPro, isLoadingAccess, navigate]);
+  }, [canAccessAnalyticsPro, navigate]);
 
-  if (isLoadingAccess || isLoading) {
+  if (isLoading) {
     return (
       <div className="analytics-pro-loading">
         <div className="loading-spinner"></div>

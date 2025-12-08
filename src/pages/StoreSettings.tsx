@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerProfile } from '../hooks/use-seller-profile';
 import { useSellerTags } from '../hooks/use-seller-tags';
-import { supabase } from '../lib/supabase';
 import VoltarIcon from '../assets/Icons/Icones Principais/Voltar.svg?url';
 import './StoreSettings.css';
 
@@ -21,7 +20,6 @@ export const StoreSettings: React.FC = () => {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [dataLoaded, setDataLoaded] = useState(false);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -58,7 +56,6 @@ export const StoreSettings: React.FC = () => {
         setCoverPreview(newCover);
       }
       
-      setDataLoaded(true);
       console.log('✅ StoreSettings: Dados carregados no estado');
       console.log('✅ StoreSettings: brandName no estado:', newBrandName);
       console.log('✅ StoreSettings: bio no estado:', newBio.substring(0, 50));
@@ -66,7 +63,6 @@ export const StoreSettings: React.FC = () => {
       console.log('✅ StoreSettings: coverPreview no estado:', newCover ? 'existe' : 'null');
     } else {
       console.log('⚠️ StoreSettings: sellerProfile ainda não carregado');
-      setDataLoaded(false);
     }
   }, [sellerProfile, avatarFile, coverFile]);
 
@@ -337,7 +333,7 @@ export const StoreSettings: React.FC = () => {
                       <img 
                         src={avatarPreview} 
                         alt="Avatar da loja" 
-                        onError={(e) => {
+                        onError={() => {
                           console.error('❌ Erro ao carregar avatar:', avatarPreview);
                           setAvatarPreview(null);
                         }}
@@ -371,7 +367,7 @@ export const StoreSettings: React.FC = () => {
                       <img 
                         src={coverPreview} 
                         alt="Foto de capa da loja" 
-                        onError={(e) => {
+                        onError={() => {
                           console.error('❌ Erro ao carregar cover:', coverPreview);
                           setCoverPreview(null);
                         }}
