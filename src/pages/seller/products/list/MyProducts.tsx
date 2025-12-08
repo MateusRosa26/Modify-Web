@@ -1,23 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '../../../../lib/supabase';
-import { useSellerProducts } from '../../../../hooks/product/useSellerProducts';
-import type { ProductFilters } from '../../../../hooks/product/useSellerProducts';
-import { useDiscounts } from '../../../../hooks/discounts/useDiscounts';
-import { useProductCategories } from '../../../../hooks/product/use-product-categories';
-import { formatCurrency, formatPercentage } from '../../../../utils/formatters';
+import { supabase } from '@lib/supabase';
+import { useSellerProducts } from '@hooks/product/useSellerProducts';
+import type { ProductFilters } from '@hooks/product/useSellerProducts';
+import { useDiscounts } from '@hooks/discounts/useDiscounts';
+import { useProductCategories } from '@hooks/product/use-product-categories';
+import { formatCurrency, formatPercentage } from '@utils/formatters';
 import './MyProducts.css';
 
 // Imports dos ícones
-import ProdutosAtivosIcon from '../../../../assets/Icons/Dashboard/Produtos Ativos.svg?url';
-import VisitasIcon from '../../../../assets/Icons/Dashboard/visitas.svg?url';
-import PriceTagIcon from '../../../../assets/Icons/Icones Principais/Price tag.svg?url';
-import LupaIcon from '../../../../assets/Icons/Icones Principais/Lupa.svg?url';
-import CabideIcon from '../../../../assets/Icons/Outros Icones/Cabide.svg?url';
-import DimensoesPacoteIcon from '../../../../assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
-import FecharIcon from '../../../../assets/Icons/Icones Principais/Fechar.svg?url';
-import PecaUnicaIcon from '../../../../assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
+import ProdutosAtivosIcon from '@assets/Icons/Dashboard/Produtos Ativos.svg?url';
+import VisitasIcon from '@assets/Icons/Dashboard/visitas.svg?url';
+import PriceTagIcon from '@assets/Icons/Icones Principais/Price tag.svg?url';
+import LupaIcon from '@assets/Icons/Icones Principais/Lupa.svg?url';
+import CabideIcon from '@assets/Icons/Outros Icones/Cabide.svg?url';
+import DimensoesPacoteIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
+import FecharIcon from '@assets/Icons/Icones Principais/Fechar.svg?url';
+import PecaUnicaIcon from '@assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
 import UpcyclingIcon from '../../../../assets/Icons/Cadastro de Produto/upcycling.svg?url';
 
 // Gêneros - ENUM do banco de dados

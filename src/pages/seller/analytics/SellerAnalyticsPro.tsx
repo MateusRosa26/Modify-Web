@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSellerAnalyticsPro } from '../../../hooks/analytics/use-seller-analytics-pro';
-import { useAnalyticsAccess } from '../../../hooks/analytics/use-analytics-access';
-import { formatCurrency, formatPercentage, formatNumber } from '../../../utils/formatters';
+import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
+import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
+import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 

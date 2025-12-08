@@ -16,13 +16,13 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useStoreSections } from '../../../../hooks/store/use-store-sections';
-import { useSectionProducts } from '../../../../hooks/store/use-section-products';
-import { supabase } from '../../../../lib/supabase';
-import { useAuth } from '../../../../contexts/AuthContext';
-import { formatCurrency } from '../../../../utils/formatters';
+import { useStoreSections } from '@hooks/store/use-store-sections';
+import { useSectionProducts } from '@hooks/store/use-section-products';
+import { supabase } from '@lib/supabase';
+import { useAuth } from '@contexts/AuthContext';
+import { formatCurrency } from '@utils/formatters';
 import { FiEye, FiEyeOff, FiTrash2, FiEdit2, FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp } from 'react-icons/fi';
-import VoltarIcon from '../../../../assets/Icons/Icones Principais/Voltar.svg?url';
+import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
 import './StoreSections.css';
 
 // Componente para item de produto ordenável

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSellerPersonalData } from '../../../hooks/seller/use-seller-personal-data';
-import VoltarIcon from '../../../assets/Icons/Icones Principais/Voltar.svg?url';
+import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
+import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
 import './PersonalDataSettings.css';
 
 export const PersonalDataSettings: React.FC = () => {
