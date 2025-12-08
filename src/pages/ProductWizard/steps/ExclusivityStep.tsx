@@ -62,13 +62,26 @@ export const ExclusivityStep: React.FC<StepProps> = ({
     const selectedOption = EXCLUSIVITY_OPTIONS.find(opt => opt.type === exclusivityType);
     
     if (selectedOption) {
-      onUpdate({
+      const updateData: any = {
         exclusivityType: exclusivityType,
         exclusivityDisplayTag: selectedOption.displayTag,
         exclusivityDescription: selectedOption.description,
         exclusivityIsHighlighted: selectedOption.isHighlighted,
         exclusivityAllowRestock: selectedOption.allowRestock
-      });
+      };
+
+      // Se for "Peça Única", ajustar todas as entradas de estoque para quantidade 1
+      if (exclusivityType === 'unique_piece' && data.stockEntries && data.stockEntries.length > 0) {
+        const adjustedStockEntries = data.stockEntries.map((entry: any) => ({
+          ...entry,
+          quantity: 1 // Forçar quantidade 1 para cada variante
+        }));
+        
+        updateData.stockEntries = adjustedStockEntries;
+        updateData.totalStock = adjustedStockEntries.length; // Total = número de variantes (cada uma com 1)
+      }
+
+      onUpdate(updateData);
     }
   };
 
@@ -93,6 +106,7 @@ export const ExclusivityStep: React.FC<StepProps> = ({
               exclusivityDescription: undefined,
               exclusivityIsHighlighted: undefined,
               exclusivityAllowRestock: undefined
+              // Não ajustar estoque ao remover exclusividade - manter valores atuais
             });
           }}
         >

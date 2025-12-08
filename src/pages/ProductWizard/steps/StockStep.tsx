@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useProductColors } from '../../../hooks/product/use-product-colors';
 
 interface StepProps {
@@ -24,9 +24,42 @@ export const StockStep: React.FC<StepProps> = ({
 }) => {
   const [stockEntries, setStockEntries] = useState<StockEntry[]>([]);
   const [totalStock, setTotalStock] = useState(0);
+  const previousExclusivityType = useRef<string | null | undefined>(data.exclusivityType);
 
   // Buscar informações das cores
   const { colorsData } = useProductColors(data.sellerId);
+
+  // Ajustar estoque quando exclusividade muda para "peça única"
+  useEffect(() => {
+    // Verificar se a exclusividade mudou para "peça única"
+    const changedToUniquePiece = 
+      previousExclusivityType.current !== 'unique_piece' && 
+      data.exclusivityType === 'unique_piece';
+    
+    // Se mudou para "peça única" e já existem entradas de estoque nos dados, ajustar todas para quantidade 1
+    if (changedToUniquePiece && data.stockEntries && data.stockEntries.length > 0) {
+      const hasInvalidQuantities = data.stockEntries.some((entry: any) => entry.quantity !== 1);
+      
+      if (hasInvalidQuantities) {
+        console.log('🔍 StockStep - Ajustando estoque para Peça Única (quantidade 1 por variante)');
+        const adjustedEntries = data.stockEntries.map((entry: any) => ({
+          ...entry,
+          quantity: 1 // Forçar quantidade 1 para cada variante
+        }));
+        
+        setStockEntries(adjustedEntries);
+        
+        // Atualizar dados automaticamente
+        onUpdate({
+          stockEntries: adjustedEntries,
+          totalStock: adjustedEntries.length // Total = número de variantes (cada uma com 1)
+        });
+      }
+    }
+    
+    // Atualizar referência da exclusividade anterior
+    previousExclusivityType.current = data.exclusivityType;
+  }, [data.exclusivityType, data.stockEntries, onUpdate]); // Executar quando exclusividade ou stockEntries mudarem
 
   // Inicializar entradas de estoque baseadas nos tamanhos e cores selecionados
   useEffect(() => {
@@ -39,10 +72,20 @@ export const StockStep: React.FC<StepProps> = ({
       existingStockEntries: data.stockEntries
     });
 
-    // Se já existem dados de estoque, usar eles
+    // Se já existem dados de estoque, usar eles (mas ajustar se for peça única)
     if (data.stockEntries && data.stockEntries.length > 0) {
       console.log('🔍 StockStep - Usando dados existentes de estoque');
-      setStockEntries(data.stockEntries);
+      
+      // Se for "Peça Única", garantir que todas as quantidades sejam 1
+      if (data.exclusivityType === 'unique_piece') {
+        const adjustedEntries = data.stockEntries.map((entry: any) => ({
+          ...entry,
+          quantity: 1 // Forçar quantidade 1 para cada variante
+        }));
+        setStockEntries(adjustedEntries);
+      } else {
+        setStockEntries(data.stockEntries);
+      }
       return;
     }
 
@@ -115,10 +158,10 @@ export const StockStep: React.FC<StepProps> = ({
       
       // Se for "Peça Única", atualizar dados automaticamente
       if (data.exclusivityType === 'unique_piece') {
-        const total = entries.reduce((sum, entry) => sum + entry.quantity, 0);
+        // Total = número de variantes (cada uma com 1)
         onUpdate({
-          stockEntries: entries,
-          totalStock: total
+          stockEntries: uniqueEntries,
+          totalStock: uniqueEntries.length
         });
       }
     } else {
