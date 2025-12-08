@@ -449,6 +449,7 @@ export const MyProducts: React.FC = () => {
               <option value="INACTIVE">Inativos</option>
               <option value="DRAFT">Rascunho</option>
               <option value="ARCHIVED">Arquivados</option>
+              <option value="SOLD_OUT">Esgotados</option>
             </select>
           </div>
 
@@ -847,9 +848,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
           <div className="product-stats-row-status">
             <span className={`status-badge status-${product.status.toLowerCase()}`}>
               {product.status === 'ACTIVE' ? 'Ativo' :
-               product.status === 'INACTIVE' ? 'Inativo' :
+               product.status === 'DISCONTINUED' ? 'Inativo' :
                product.status === 'DRAFT' ? 'Rascunho' :
-               product.status === 'ARCHIVED' ? 'Arquivado' : product.status}
+               product.status === 'ARCHIVED' ? 'Arquivado' :
+               product.status === 'SOLD_OUT' ? 'Esgotado' : product.status}
             </span>
             <span className={`stock-status ${product.stockStatus}`}>
               {product.stockStatus === 'out_of_stock' ? (

@@ -22,7 +22,7 @@ export interface SellerProduct extends ProductBase {
 }
 
 export interface ProductFilters {
-  status?: 'ACTIVE' | 'INACTIVE' | 'DRAFT' | 'ARCHIVED';
+  status?: 'ACTIVE' | 'INACTIVE' | 'DRAFT' | 'ARCHIVED' | 'SOLD_OUT';
   hasDiscount?: boolean;
   stockStatus?: 'in_stock' | 'low_stock' | 'out_of_stock';
   search?: string;
@@ -139,7 +139,9 @@ export function useSellerProducts(filters: ProductFilters = {}) {
 
       // Aplicar filtros
       if (filters.status) {
-        query = query.eq('status', filters.status);
+        // Mapear INACTIVE (usado na UI) para DISCONTINUED (valor do enum no banco)
+        const dbStatus = filters.status === 'INACTIVE' ? 'DISCONTINUED' : filters.status;
+        query = query.eq('status', dbStatus);
       }
 
       // Filtro de categoria única (mantido para compatibilidade)
@@ -318,10 +320,13 @@ export function useSellerProducts(filters: ProductFilters = {}) {
   // Ativar/Desativar produto
   const toggleProductStatus = useMutation({
     mutationFn: async ({ productId, status }: { productId: string; status: string }) => {
+      // Mapear INACTIVE (usado na UI) para DISCONTINUED (valor do enum no banco)
+      const dbStatus = status === 'INACTIVE' ? 'DISCONTINUED' : status;
+      
       const { error } = await supabase
         .from('products')
         .update({ 
-          status,
+          status: dbStatus,
           updated_at: new Date().toISOString()
         })
         .eq('id', productId);

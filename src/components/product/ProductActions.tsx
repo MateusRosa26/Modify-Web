@@ -37,7 +37,9 @@ export const ProductActions: React.FC<ProductActionsProps> = ({
 
   const handleToggleStatus = () => {
     if (onStatusChange) {
-      const newStatus = product.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+      // Mapear DISCONTINUED (do banco) para INACTIVE (na UI) e vice-versa
+      const isActive = product.status === 'ACTIVE';
+      const newStatus = isActive ? 'INACTIVE' : 'ACTIVE';
       onStatusChange(product.id, newStatus);
     }
   };

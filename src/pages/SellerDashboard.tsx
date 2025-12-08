@@ -341,9 +341,10 @@ export const SellerDashboard: React.FC = () => {
                       <span className="product-stock">Estoque: {product.stock_quantity}</span>
                       <span className={`product-status status-${product.status?.toLowerCase()}`}>
                         {product.status === 'ACTIVE' ? 'Ativo' :
-                         product.status === 'INACTIVE' ? 'Inativo' :
+                         product.status === 'DISCONTINUED' ? 'Inativo' :
                          product.status === 'DRAFT' ? 'Rascunho' :
                          product.status === 'ARCHIVED' ? 'Arquivado' :
+                         product.status === 'SOLD_OUT' ? 'Esgotado' :
                          product.status}
                       </span>
                     </div>

@@ -66,7 +66,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const getStatusText = () => {
     switch (product.status) {
       case 'ACTIVE': return 'Ativo';
-      case 'INACTIVE': return 'Inativo';
+      case 'DISCONTINUED': return 'Inativo';
+      case 'SOLD_OUT': return 'Esgotado';
       case 'DRAFT': return 'Rascunho';
       case 'ARCHIVED': return 'Arquivado';
       default: return product.status;
@@ -85,7 +86,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     const getStatusColor = () => {
       switch (product.status) {
         case 'ACTIVE': return '#10b981';
-        case 'INACTIVE': return '#6b7280';
+        case 'DISCONTINUED': return '#6b7280';
+        case 'SOLD_OUT': return '#ef4444';
         case 'DRAFT': return '#f59e0b';
         case 'ARCHIVED': return '#ef4444';
         default: return '#6b7280';
