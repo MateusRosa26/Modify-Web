@@ -47,23 +47,28 @@ export const SellerDashboard: React.FC = () => {
         }
 
         // Verificar se é vendedor
-        if (userData?.user_type === 'SELLER') {
-          // Verificar se email está verificado
-          if (!userData.is_email_verified) {
-            console.log('⚠️ Email não verificado, redirecionando para verificação...');
-            navigate('/seller/verify-email', { replace: true });
-            return;
-          }
+        if (userData?.user_type !== 'SELLER') {
+          // Usuário não é SELLER, redirecionar para home
+          console.log('⚠️ Usuário não é SELLER, redirecionando para home...');
+          navigate('/', { replace: true });
+          return;
+        }
 
-          // Verificar se tem payment credentials válidas
-          const hasValidCredentials = await hasValidPaymentCredentials(user.id);
-          
-          if (!hasValidCredentials) {
-            // Não tem credentials válidas, redirecionar para step 3 (apenas quando acessa dashboard diretamente)
-            console.log('⚠️ Não tem payment credentials válidas, redirecionando para vinculação...');
-            navigate('/seller/signup?step=3', { replace: true });
-            return;
-          }
+        // Verificar se email está verificado
+        if (!userData.is_email_verified) {
+          console.log('⚠️ Email não verificado, redirecionando para verificação...');
+          navigate('/seller/verify-email', { replace: true });
+          return;
+        }
+
+        // Verificar se tem payment credentials válidas
+        const hasValidCredentials = await hasValidPaymentCredentials(user.id);
+        
+        if (!hasValidCredentials) {
+          // Não tem credentials válidas, redirecionar para step 3 (apenas quando acessa dashboard diretamente)
+          console.log('⚠️ Não tem payment credentials válidas, redirecionando para vinculação...');
+          navigate('/seller/signup?step=3', { replace: true });
+          return;
         }
 
         setIsCheckingMP(false);

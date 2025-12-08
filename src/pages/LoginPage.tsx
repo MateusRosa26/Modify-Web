@@ -20,13 +20,13 @@ export const LoginPage: React.FC = () => {
     
     if (userError) {
       console.error('❌ Erro ao obter usuário:', userError);
-      navigate('/dashboard');
+      navigate('/', { replace: true });
       return;
     }
     
     if (!user) {
-      console.warn('⚠️ Usuário não encontrado após login, redirecionando para dashboard...');
-      navigate('/dashboard');
+      console.warn('⚠️ Usuário não encontrado após login, redirecionando para home...');
+      navigate('/', { replace: true });
       return;
     }
 
@@ -41,8 +41,8 @@ export const LoginPage: React.FC = () => {
 
     if (dbError) {
       console.error('❌ Erro ao buscar dados do usuário:', dbError);
-      // Em caso de erro, redirecionar para dashboard
-      navigate('/dashboard');
+      // Em caso de erro, redirecionar para home
+      navigate('/', { replace: true });
       return;
     }
 
@@ -77,13 +77,13 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
-    // Se não for vendedor ou não tiver dados, redirecionar para dashboard normal
-    console.log('ℹ️ Não é vendedor, redirecionando para dashboard normal...');
-    navigate('/dashboard');
+    // Se não for vendedor (usuário CLIENT), permanecer na homepage
+    console.log('ℹ️ Usuário CLIENT, permanecendo na homepage...');
+    navigate('/', { replace: true });
   };
 
   const handleSignupSuccess = () => {
-    navigate('/dashboard');
+    navigate('/', { replace: true });
   };
 
   const handleError = (error: string) => {
