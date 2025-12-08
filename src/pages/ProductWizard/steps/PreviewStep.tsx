@@ -636,7 +636,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
             </div>
             <div className="preview-item">
               <span className="label">Cores:</span>
-              <span className="value">
+              <div className="value">
                 <div className="colors-preview" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                   {colorDisplayList.length > 0 ? (
                     colorDisplayList.map((color) => (
@@ -670,7 +670,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                     <span>Nenhuma cor selecionada</span>
                   )}
                 </div>
-              </span>
+              </div>
             </div>
             <div className="preview-item">
               <span className="label">Estoque Total:</span>

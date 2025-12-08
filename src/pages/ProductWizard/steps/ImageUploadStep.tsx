@@ -22,24 +22,25 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   data,
   onUpdate
 }) => {
-  // Estado local SIMPLES - sem sincronização complicada
+  // Estado local - sincronizar com dados do wizard
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>(
     data.productImages || []
   );
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Cleanup SIMPLES ao desmontar
+  // Sincronizar estado local com dados do wizard quando mudarem
   React.useEffect(() => {
-    return () => {
-      // Limpar URLs de blob
-      uploadedImages.forEach(img => {
-        if (img.preview && img.preview.startsWith('blob:')) {
-          URL.revokeObjectURL(img.preview);
-        }
-      });
-    };
-  }, [uploadedImages]); // Array vazio - executar apenas uma vez
+    if (data.productImages) {
+      // Sempre sincronizar quando os dados do wizard mudarem
+      setUploadedImages(data.productImages);
+      console.log('🔄 ImageUploadStep - Sincronizando imagens:', data.productImages.length);
+    }
+  }, [data.productImages]);
+
+  // NÃO revogar URLs de blob aqui - elas são necessárias no PreviewStep
+  // As URLs serão revogadas apenas quando o produto for criado ou o wizard cancelado
+  // Removido o cleanup que estava revogando as URLs prematuramente
 
   // Calcular máximo de imagens baseado nas cores selecionadas
   function calculateMaxImages(): number {
