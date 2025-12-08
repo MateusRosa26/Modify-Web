@@ -207,7 +207,76 @@ export function useStoreSections() {
   // Deletar seção
   const deleteSection = useMutation({
     mutationFn: async (id: string): Promise<void> => {
-      // Primeiro deletar produtos da seção
+      if (!user) throw new Error('Usuário não autenticado');
+
+      const sellerId = await getSellerId();
+
+      // Buscar informações da seção
+      const { data: section, error: sectionError } = await supabase
+        .from('seller_store_sections')
+        .select('id, section_type, name, seller_id')
+        .eq('id', id)
+        .single();
+
+      if (sectionError || !section) {
+        throw new Error(`Erro ao buscar seção: ${sectionError?.message}`);
+      }
+
+      // Verificar se a seção pertence ao vendedor
+      if (section.seller_id !== sellerId) {
+        throw new Error('Esta seção não pertence a este vendedor');
+      }
+
+      // Verificar se a seção está vazia
+      let productCount = 0;
+
+      if (section.section_type === 'AUTO') {
+        // Para seções automáticas, verificar se há registros na tabela de relacionamento
+        // (se foi reordenada manualmente) ou contar produtos da categoria
+        const { count: manualCount } = await supabase
+          .from('seller_store_section_products')
+          .select('*', { count: 'exact', head: true })
+          .eq('section_id', id);
+
+        if (manualCount && manualCount > 0) {
+          productCount = manualCount;
+        } else {
+          // Se não houver ordenação manual, contar produtos da categoria
+          const { data: category } = await supabase
+            .from('product_categories')
+            .select('id')
+            .eq('name', section.name)
+            .single();
+
+          if (category) {
+            const { count: categoryCount } = await supabase
+              .from('products')
+              .select('*', { count: 'exact', head: true })
+              .eq('seller_id', sellerId)
+              .eq('category_id', category.id)
+              .eq('status', 'ACTIVE');
+
+            productCount = categoryCount || 0;
+          }
+        }
+      } else {
+        // Para seções manuais, contar produtos na tabela de relacionamento
+        const { count } = await supabase
+          .from('seller_store_section_products')
+          .select('*', { count: 'exact', head: true })
+          .eq('section_id', id);
+
+        productCount = count || 0;
+      }
+
+      // Se houver produtos, bloquear exclusão
+      if (productCount > 0) {
+        throw new Error(
+          `Não é possível excluir esta seção pois ela contém ${productCount} ${productCount === 1 ? 'produto' : 'produtos'}. Remova todos os produtos antes de excluir a seção.`
+        );
+      }
+
+      // Se estiver vazia, deletar produtos da seção (se houver registros) e depois a seção
       const { error: productsError } = await supabase
         .from('seller_store_section_products')
         .delete()
@@ -217,7 +286,7 @@ export function useStoreSections() {
         throw new Error(`Erro ao remover produtos da seção: ${productsError.message}`);
       }
 
-      // Depois deletar a seção
+      // Deletar a seção
       const { error } = await supabase
         .from('seller_store_sections')
         .delete()
@@ -242,6 +311,64 @@ export function useStoreSections() {
     },
   });
 
+  // Atualizar ordem das seções
+  const updateSectionsOrder = useMutation({
+    mutationFn: async (sectionIds: string[]): Promise<void> => {
+      if (!user) throw new Error('Usuário não autenticado');
+
+      const sellerId = await getSellerId();
+
+      // Validar que todas as seções pertencem ao mesmo vendedor
+      const { data: sectionsData, error: validationError } = await supabase
+        .from('seller_store_sections')
+        .select('id, seller_id')
+        .in('id', sectionIds);
+
+      if (validationError) {
+        throw new Error(`Erro ao validar seções: ${validationError.message}`);
+      }
+
+      // Verificar se todas as seções pertencem ao vendedor
+      const invalidSections = sectionsData?.filter((s) => s.seller_id !== sellerId);
+      if (invalidSections && invalidSections.length > 0) {
+        throw new Error('Algumas seções não pertencem a este vendedor');
+      }
+
+      // Verificar se todos os IDs foram encontrados
+      if (!sectionsData || sectionsData.length !== sectionIds.length) {
+        throw new Error('Algumas seções não foram encontradas');
+      }
+
+      // Atualizar sort_order de cada seção baseado na posição no array
+      const updates = sectionIds.map((id, index) => ({
+        id,
+        sort_order: index,
+      }));
+
+      // Atualizar em lote usando Promise.all para garantir atomicidade
+      const updatePromises = updates.map((update) =>
+        supabase
+          .from('seller_store_sections')
+          .update({
+            sort_order: update.sort_order,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', update.id)
+      );
+
+      const results = await Promise.all(updatePromises);
+
+      // Verificar se alguma atualização falhou
+      const errors = results.filter((result) => result.error);
+      if (errors.length > 0) {
+        throw new Error(`Erro ao atualizar ordem das seções: ${errors[0].error?.message}`);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['store-sections'] });
+    },
+  });
+
   return {
     sections,
     isLoading,
@@ -251,9 +378,11 @@ export function useStoreSections() {
     updateSection: updateSection.mutateAsync,
     deleteSection: deleteSection.mutateAsync,
     toggleSectionVisibility: toggleSectionVisibility.mutateAsync,
+    updateSectionsOrder: updateSectionsOrder.mutateAsync,
     isCreating: createSection.isPending,
     isUpdating: updateSection.isPending,
     isDeleting: deleteSection.isPending,
+    isReordering: updateSectionsOrder.isPending,
   };
 }
 
