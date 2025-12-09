@@ -1,5 +1,8 @@
 import React from 'react';
 
+// Import do ícone de dica
+import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
+
 interface StepProps {
   data: any; // Usar WizardData do useProductWizard
   onUpdate: (updates: any) => void;
@@ -38,15 +41,15 @@ export const BasicInfoStep: React.FC<StepProps> = ({
   return (
     <div className="basic-info-step">
       <div className="step-header">
+        <p className="step-subtitle">Preencha os dados essenciais do seu produto</p>
         <h3>Informações Básicas</h3>
-        <p>Preencha os dados essenciais do seu produto</p>
       </div>
 
       <div className="form-grid">
         {/* Nome do Produto */}
         <div className="form-group full-width">
           <label htmlFor="name" className="form-label">
-            Nome do Produto *
+            Nome do produto *
           </label>
           <input
             type="text"
@@ -104,7 +107,7 @@ export const BasicInfoStep: React.FC<StepProps> = ({
         {/* Cuidados de Conservação */}
         <div className="form-group full-width">
           <label htmlFor="cuidadosConservacao" className="form-label">
-            Cuidados de Conservação
+            Cuidados de conservação
           </label>
           <textarea
             id="cuidadosConservacao"
@@ -119,7 +122,7 @@ export const BasicInfoStep: React.FC<StepProps> = ({
         {/* Tipo de Estampa */}
         <div className="form-group full-width">
           <label htmlFor="tipoEstampa" className="form-label">
-            Tipo de Estampa
+            Tipo de estampa
           </label>
           <select
             id="tipoEstampa"
@@ -141,7 +144,9 @@ export const BasicInfoStep: React.FC<StepProps> = ({
 
       {/* Dica */}
       <div className="step-tip">
-        <div className="tip-icon">💡</div>
+        <div className="tip-icon">
+          <img src={DicaIcon} alt="Dica" />
+        </div>
         <div className="tip-content">
           <strong>Dica:</strong> Seja específico na descrição e preço. Essas informações ajudam os compradores a entender melhor seu produto.
         </div>
