@@ -836,6 +836,14 @@
 .subcategory-icon img[alt*="Bikini conjunto"],
 .subcategory-icon img[alt*="biquini conjunto"],
 .subcategory-icon img[alt*="Biquini conjunto"],
+.subcategory-icon img[alt*="bikini (conjunto)"],
+.subcategory-icon img[alt*="Bikini (conjunto)"],
+.subcategory-icon img[alt*="biquini (conjunto)"],
+.subcategory-icon img[alt*="Biquini (conjunto)"] {
+  width: 46px;
+  height: 46px;
+}
+
 .subcategory-icon img[alt*="maio"],
 .subcategory-icon img[alt*="Maiô"],
 .subcategory-icon img[alt*="maio de praia"],
