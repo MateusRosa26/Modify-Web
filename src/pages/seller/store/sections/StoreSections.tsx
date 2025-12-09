@@ -831,6 +831,12 @@ export const StoreSections: React.FC = () => {
   const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [editingTitleId, setEditingTitleId] = useState<string | null>(null);
+  const [confirmModal, setConfirmModal] = useState<{
+    show: boolean;
+    products: string[];
+    onConfirm: (() => void) | null;
+    onCancel: (() => void) | null;
+  }>({ show: false, products: [], onConfirm: null, onCancel: null });
   const hasInitializedRef = useRef(false);
 
   // Configurar sensors para drag and drop
@@ -1090,9 +1096,28 @@ export const StoreSections: React.FC = () => {
           .map((p) => p.name)
           .join(', ');
 
-        const confirmMessage = `Os seguintes produtos estão sendo removidos da última seção e serão automaticamente desativados:\n\n${productNames}\n\nDeseja continuar?`;
+        const productNamesList = availableProducts
+          .filter((p) => productsToRemoveFromLastSection.includes(p.id))
+          .map((p) => p.name);
 
-        if (!window.confirm(confirmMessage)) {
+        // Mostrar modal de confirmação customizado
+        const shouldContinue = await new Promise<boolean>((resolve) => {
+          setConfirmModal({
+            show: true,
+            products: productNamesList,
+            onConfirm: () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              resolve(true);
+            },
+            onCancel: () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              resolve(false);
+            },
+          });
+        });
+
+        if (!shouldContinue) {
+          setIsSavingProducts(false);
           return;
         }
 
@@ -2002,9 +2027,9 @@ export const StoreSections: React.FC = () => {
                         key={product.id}
                         className={`available-product-item ${isSelected ? 'selected' : ''} ${isInactive ? 'inactive' : ''}`}
                         onClick={(e) => {
-                          // Se clicou diretamente no checkbox ou no label, não fazer nada (o onChange já trata)
+                          // Se clicou diretamente no checkbox visual, não fazer nada (o onClick do checkbox já trata)
                           const target = e.target as HTMLElement;
-                          if (target.tagName === 'INPUT' || target.closest('.product-checkbox')) {
+                          if (target.closest('.product-checkbox-right')) {
                             return;
                           }
                           // Se não está desabilitado, toggle seleção ao clicar no card
@@ -2013,29 +2038,10 @@ export const StoreSections: React.FC = () => {
                           }
                         }}
                       >
-                        <div 
-                          className="product-checkbox" 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            // Se clicou no container do checkbox mas não no input, toggle
-                            if ((e.target as HTMLElement).tagName !== 'INPUT' && !isSavingProducts) {
-                              handleToggleProductSelection(product.id);
-                            }
-                          }}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={(e) => {
-                              e.stopPropagation();
-                              if (!isSavingProducts) {
-                                handleToggleProductSelection(product.id);
-                              }
-                            }}
-                            disabled={isSavingProducts}
-                            onClick={(e) => e.stopPropagation()}
-                          />
-                        </div>
+                        {/* Badge "Adicionado" no canto superior direito */}
+                        {isInSection && (
+                          <span className="badge badge-info badge-top-right">Adicionado</span>
+                        )}
                         <div className="product-image">
                           {product.product_images?.find((img: any) => img.is_primary)?.image ? (
                             <img
@@ -2073,9 +2079,6 @@ export const StoreSections: React.FC = () => {
                               {isInactive && (
                                 <span className="badge badge-inactive">Inativo</span>
                               )}
-                              {isInSection && (
-                                <span className="badge badge-info">Adicionado</span>
-                              )}
                             </div>
                           </div>
                           <div className="product-price-container">
@@ -2088,8 +2091,16 @@ export const StoreSections: React.FC = () => {
                             </span>
                           </div>
                         </div>
-                        {/* Checkbox visual à direita */}
-                        <div className="product-checkbox-right">
+                        {/* Checkbox visual à direita - funcional */}
+                        <div 
+                          className="product-checkbox-right"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isSavingProducts) {
+                              handleToggleProductSelection(product.id);
+                            }
+                          }}
+                        >
                           {isSelected ? (
                             <FiCheck className="checkbox-icon checked" />
                           ) : (
@@ -2138,6 +2149,63 @@ export const StoreSections: React.FC = () => {
                       </span>
                     </button>
                   ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Remove Products Modal */}
+      {confirmModal.show && (
+        <div className="confirm-remove-modal">
+          <div className="modal-content modal-content-small">
+            <div className="modal-header">
+              <h2>Produto ficará inativo</h2>
+              <button 
+                className="btn-close" 
+                onClick={() => {
+                  if (confirmModal.onCancel) {
+                    confirmModal.onCancel();
+                  }
+                }}
+              >
+                <FiX />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="confirm-message">
+                <p className="confirm-main-text">
+                  O produto abaixo ficará sem seção e será automaticamente inativado. Você pode reativá-lo a qualquer momento adicionando-o a uma seção.
+                </p>
+                <div className="product-list-simple">
+                  {confirmModal.products.map((productName, index) => (
+                    <div key={index} className="product-item-simple">
+                      {productName}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="modal-actions">
+                <button
+                  className="btn-secondary"
+                  onClick={() => {
+                    if (confirmModal.onCancel) {
+                      confirmModal.onCancel();
+                    }
+                  }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  className="btn-primary"
+                  onClick={() => {
+                    if (confirmModal.onConfirm) {
+                      confirmModal.onConfirm();
+                    }
+                  }}
+                >
+                  Continuar
+                </button>
               </div>
             </div>
           </div>

@@ -1067,6 +1067,7 @@
   transition: all 0.2s;
   cursor: pointer;
   min-width: 0; /* Permite que o grid funcione corretamente */
+  position: relative; /* Para posicionar o badge no canto superior direito */
 }
 
 .available-product-item:hover {
@@ -1109,6 +1110,12 @@
   min-width: 24px;
   min-height: 24px;
   margin-left: auto;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.product-checkbox-right:hover {
+  opacity: 0.8;
 }
 
 .checkbox-icon {
@@ -1213,6 +1220,14 @@
   color: #374151; /* gray-700 */
   text-transform: uppercase;
   font-weight: 500;
+}
+
+.badge-top-right {
+  position: absolute;
+  top: 1rem; /* Alinhado com o padding do card para ficar na mesma linha dos badges de categoria */
+  right: 1rem; /* Movido um pouco para a esquerda */
+  z-index: 10;
+  pointer-events: none; /* Não interfere com cliques no card */
 }
 
 .product-meta {
@@ -1889,5 +1904,89 @@
     height: 28px;
     font-size: 1rem;
   }
+}
+
+/* Confirm Remove Products Modal */
+.confirm-remove-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1003;
+  padding: 1rem;
+}
+
+.modal-content-small {
+  max-width: 480px;
+  width: 100%;
+}
+
+.confirm-remove-modal .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.confirm-remove-modal .modal-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.confirm-remove-modal .modal-body {
+  padding: 1.5rem;
+}
+
+.confirm-message {
+  margin-bottom: 0;
+}
+
+.confirm-main-text {
+  color: #4a5568;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  margin: 0 0 1rem 0;
+}
+
+.product-list-simple {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.product-item-simple {
+  padding: 0.75rem 1rem;
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  color: #374151;
+  font-size: 0.9375rem;
+}
+
+.confirm-question {
+  color: #1a202c;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  margin: 1.5rem 0 0 0;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e2e8f0;
 }
 
