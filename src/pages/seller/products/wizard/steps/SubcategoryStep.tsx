@@ -116,6 +116,9 @@ import VestidoMidIcon from '@assets/Icons/Subcategorias/Vestidos/Vestido mid.svg
 import VestidoTranspassadoIcon from '@assets/Icons/Subcategorias/Vestidos/Vestido transpassado.svg?url';
 import VestidoIcon from '@assets/Icons/Subcategorias/Vestidos/vestido.svg?url';
 
+// Import do ícone de dica
+import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
+
 // Fallback
 import OutrosIcon from '@assets/Icons/Subcategorias/Outros.svg?url';
 
@@ -829,7 +832,9 @@ export const SubcategoryStep: React.FC<StepProps> = ({
 
       {/* Dica */}
       <div className="step-tip">
-        <div className="tip-icon">💡</div>
+        <div className="tip-icon">
+          <img src={DicaIcon} alt="Dica" />
+        </div>
         <div className="tip-content">
           <strong>Dica:</strong> Escolha a subcategoria mais específica para o seu produto. Isso ajuda os compradores a encontrá-lo mais facilmente.
         </div>

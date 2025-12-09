@@ -223,7 +223,7 @@
 
 .tip-icon {
   font-size: 20px;
-  margin-right: 6px;
+  margin-right: 2px;
   margin-left: 12px;
   margin-top: 2px;
   display: flex;
@@ -878,13 +878,42 @@
 
 .basic-info-step {
   padding: 2rem;
+  padding-top: 1rem;
+}
+
+.basic-info-step .step-header {
+  text-align: center !important;
+  max-width: 900px;
+  margin: 0 auto 32px auto;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.basic-info-step .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin-bottom: 0 !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.basic-info-step .step-header .step-subtitle {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 8px !important;
+  margin-top: 0 !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+  text-align: center !important;
 }
 
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.5rem;
-  margin: 2rem 0;
+  gap: 1rem;
+  margin: 1rem 0;
 }
 
 .form-group {
