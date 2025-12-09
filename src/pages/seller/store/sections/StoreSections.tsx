@@ -1909,9 +1909,9 @@ export const StoreSections: React.FC = () => {
                     onChange={(e) => setStatusFilter(e.target.value as 'ACTIVE' | 'INACTIVE' | 'ALL')}
                     className="filter-select"
                   >
+                    <option value="ALL">Todos</option>
                     <option value="ACTIVE">Ativos</option>
                     <option value="INACTIVE">Inativos</option>
-                    <option value="ALL">Todos</option>
                   </select>
                 </div>
                 <div className="filter-group">
@@ -2074,7 +2074,7 @@ export const StoreSections: React.FC = () => {
                                 <span className="badge badge-inactive">Inativo</span>
                               )}
                               {isInSection && (
-                                <span className="badge badge-info">Na seção</span>
+                                <span className="badge badge-info">Adicionado</span>
                               )}
                             </div>
                           </div>
