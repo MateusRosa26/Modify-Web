@@ -508,23 +508,21 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
         >
           <img src={EditarIcon} alt="Editar" />
         </button>
+        <button
+          className="btn-icon btn-danger"
+          onClick={() => onRemove(product.product_id)}
+          title="Remover produto da seção"
+        >
+          <img src={LixeiraIcon} alt="Remover" />
+        </button>
         {sectionType !== 'AUTO' && (
-          <>
-            <button
-              className="btn-icon"
-              onClick={() => onMove(product.product_id, product.product?.name || 'Produto')}
-              title="Mover para outra seção"
-            >
-              <FiMove />
-            </button>
-            <button
-              className="btn-icon btn-danger"
-              onClick={() => onRemove(product.product_id)}
-              title="Remover"
-            >
-              <img src={LixeiraIcon} alt="Remover" />
-            </button>
-          </>
+          <button
+            className="btn-icon"
+            onClick={() => onMove(product.product_id, product.product?.name || 'Produto')}
+            title="Mover para outra seção"
+          >
+            <FiMove />
+          </button>
         )}
       </div>
     </div>
@@ -1439,24 +1437,117 @@ export const StoreSections: React.FC = () => {
 
   const handleRemoveProduct = async (sectionId: string, productId: string) => {
     try {
-      // Remover produto diretamente do Supabase
-      const { error } = await supabase
+      // Buscar nome do produto
+      const { data: product } = await supabase
+        .from('products')
+        .select('name')
+        .eq('id', productId)
+        .single();
+
+      const productName = product?.name || 'Produto';
+
+      // Verificar se o produto está em outras seções
+      const { data: otherSections, error: otherSectionsError } = await supabase
         .from('seller_store_section_products')
-        .delete()
-        .eq('section_id', sectionId)
-        .eq('product_id', productId);
+        .select('section_id')
+        .eq('product_id', productId)
+        .neq('section_id', sectionId);
 
-      if (error) {
-        throw new Error(`Erro ao remover produto: ${error.message}`);
+      if (otherSectionsError) {
+        throw new Error(`Erro ao verificar outras seções: ${otherSectionsError.message}`);
       }
 
-      // Atualizar lista de produtos disponíveis
-      if (sellerId) {
-        const updated = await getAvailableProducts(sellerId);
-        setAvailableProducts(updated);
+      // Se o produto não está em outras seções, ficará sem seção - mostrar modal
+      if (!otherSections || otherSections.length === 0) {
+        const shouldContinue = await new Promise<boolean>((resolve) => {
+          setConfirmModal({
+            show: true,
+            products: [productName],
+            onConfirm: async () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              
+              try {
+                // Remover produto da seção
+                const { error } = await supabase
+                  .from('seller_store_section_products')
+                  .delete()
+                  .eq('section_id', sectionId)
+                  .eq('product_id', productId);
+
+                if (error) {
+                  throw new Error(`Erro ao remover produto: ${error.message}`);
+                }
+
+                // Inativar produto que ficou sem seção
+                await supabase
+                  .from('products')
+                  .update({ status: 'DRAFT', updated_at: new Date().toISOString() })
+                  .eq('id', productId);
+
+                // Atualizar lista de produtos disponíveis
+                if (sellerId) {
+                  const updated = await getAvailableProducts(sellerId);
+                  setAvailableProducts(updated);
+                }
+
+                // Invalidar queries para atualizar dados
+                await Promise.all([
+                  queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+                  queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+                ]);
+
+                setSaveStatus({ 
+                  type: 'success', 
+                  message: 'Produto removido e inativado com sucesso!' 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+              } catch (error: any) {
+                setSaveStatus({ 
+                  type: 'error', 
+                  message: `Erro ao remover produto: ${error.message}` 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+              }
+              
+              resolve(true);
+            },
+            onCancel: () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              resolve(false);
+            },
+          });
+        });
+
+        if (!shouldContinue) {
+          return;
+        }
+      } else {
+        // Produto está em outras seções, remover normalmente sem modal
+        const { error } = await supabase
+          .from('seller_store_section_products')
+          .delete()
+          .eq('section_id', sectionId)
+          .eq('product_id', productId);
+
+        if (error) {
+          throw new Error(`Erro ao remover produto: ${error.message}`);
+        }
+
+        // Atualizar lista de produtos disponíveis
+        if (sellerId) {
+          const updated = await getAvailableProducts(sellerId);
+          setAvailableProducts(updated);
+        }
+
+        // Invalidar queries para atualizar dados
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+          queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+        ]);
+
+        setSaveStatus({ type: 'success', message: 'Produto removido com sucesso!' });
+        setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
       }
-      setSaveStatus({ type: 'success', message: 'Produto removido com sucesso!' });
-      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
     } catch (error: any) {
       setSaveStatus({ type: 'error', message: `Erro ao remover produto: ${error.message}` });
       setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
