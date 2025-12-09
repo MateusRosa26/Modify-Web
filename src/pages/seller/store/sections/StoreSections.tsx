@@ -1908,7 +1908,7 @@ export const StoreSections: React.FC = () => {
         <div className="add-products-modal">
           <div className="modal-content modal-content-large">
             <div className="modal-header">
-              <h2>Adicionar Produtos à Seção</h2>
+              <h2>Adicionar produtos à seção: {sections.find(s => s.id === sectionToAddProducts)?.name || ''}</h2>
               <button className="btn-close" onClick={() => {
                 setShowAddProducts(false);
                 setSectionToAddProducts(null);
@@ -1995,7 +1995,7 @@ export const StoreSections: React.FC = () => {
                       onChange={handleSelectAll}
                       disabled={isSavingProducts || availableProducts.length === 0}
                     />
-                    <span>Selecionar Todos ({selectedProductIds.size} de {availableProducts.length})</span>
+                    <span>Selecionar Todos</span>
                   </label>
                 </div>
                 <button
