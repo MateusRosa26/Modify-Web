@@ -1,11 +1,26 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { TestAuth } from '@pages/__tests__/auth/TestAuth';
 import bannerImage from '@assets/Loja de Roupas HD - MODIFY.png';
 import clothingInMovementImage from '@assets/Clothing in movement 2.png';
 
 export const HomePage = () => {
+  const navigate = useNavigate();
+  const { user } = useAuthSupabase();
   const [showLogin, setShowLogin] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const handleAuthButtonClick = () => {
+    if (user) {
+      // Se estiver logado, navegar para o perfil
+      navigate('/user/profile');
+    } else {
+      // Se não estiver logado, mostrar modal de login
+      setShowLogin(!showLogin);
+      setIsMobileMenuOpen(false);
+    }
+  };
 
   return (
     <div className="app">
@@ -25,13 +40,10 @@ export const HomePage = () => {
             <a href="#cta" className="download-btn" aria-label="Baixar o aplicativo">BAIXE O APP</a>
             <button 
               className="login-btn"
-              onClick={() => {
-                setShowLogin(!showLogin);
-                setIsMobileMenuOpen(false);
-              }}
-              aria-label="Abrir modal de login"
+              onClick={handleAuthButtonClick}
+              aria-label={user ? "Ir para meu perfil" : "Abrir modal de login"}
             >
-              LOGIN
+              {user ? 'MEU PERFIL' : 'LOGIN'}
             </button>
           </nav>
 
@@ -93,13 +105,10 @@ export const HomePage = () => {
             </a>
             <button 
               className="mobile-login-btn"
-              onClick={() => {
-                setShowLogin(!showLogin);
-                setIsMobileMenuOpen(false);
-              }}
-              aria-label="Abrir modal de login"
+              onClick={handleAuthButtonClick}
+              aria-label={user ? "Ir para meu perfil" : "Abrir modal de login"}
             >
-              LOGIN
+              {user ? 'MEU PERFIL' : 'LOGIN'}
             </button>
           </div>
         </nav>

@@ -5,7 +5,7 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
 import { supabase } from '@lib/supabase';
-import { FiEdit2, FiBell, FiEye, FiMapPin, FiUser, FiHelpCircle } from 'react-icons/fi';
+import { FiEdit2, FiBell, FiEye, FiMapPin, FiUser, FiHelpCircle, FiHome } from 'react-icons/fi';
 import './UserProfile.css';
 
 export const UserProfile: React.FC = () => {
@@ -126,13 +126,22 @@ export const UserProfile: React.FC = () => {
         </div>
         <h2 className="user-name">{userName}</h2>
         <p className="user-email">{userEmail}</p>
-        <button 
-          className="btn-edit-profile"
-          onClick={() => navigate('/user/personal-data')}
-        >
-          <FiEdit2 size={16} />
-          Editar Perfil
-        </button>
+        <div className="profile-actions">
+          <button 
+            className="btn-home"
+            onClick={() => navigate('/')}
+          >
+            <FiHome size={16} />
+            Voltar para Homepage
+          </button>
+          <button 
+            className="btn-edit-profile"
+            onClick={() => navigate('/user/personal-data')}
+          >
+            <FiEdit2 size={16} />
+            Editar Perfil
+          </button>
+        </div>
       </div>
 
       {/* Personal Data Section */}

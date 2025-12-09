@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserPersonalData } from '@hooks/user/use-user-personal-data';
-import { FiArrowLeft, FiSave, FiUser } from 'react-icons/fi';
+import { useDeleteAccount } from '@hooks/user/use-delete-account';
+import { supabase } from '@lib/supabase';
+import { FiArrowLeft, FiSave, FiUser, FiLogOut, FiTrash2 } from 'react-icons/fi';
 import './UserPersonalData.css';
 
 export const UserPersonalData: React.FC = () => {
   const navigate = useNavigate();
   const { personalData, isLoading, updatePersonalData } = useUserPersonalData();
+  const deleteAccount = useDeleteAccount();
 
   const [formData, setFormData] = useState({
     first_name: '',
@@ -154,6 +157,51 @@ export const UserPersonalData: React.FC = () => {
       setMessage({ 
         type: 'error', 
         text: error.message || 'Erro ao salvar dados pessoais. Tente novamente.' 
+      });
+    }
+  };
+
+  const handleLogout = async () => {
+    if (!window.confirm('Tem certeza que deseja sair da sua conta?')) {
+      return;
+    }
+
+    try {
+      await supabase.auth.signOut();
+      navigate('/');
+      window.location.reload(); // Força recarregamento para limpar estado
+    } catch (error: any) {
+      console.error('Erro ao fazer logout:', error);
+      setMessage({ 
+        type: 'error', 
+        text: 'Erro ao fazer logout. Tente novamente.' 
+      });
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    const confirmMessage = `Tem certeza que deseja deletar sua conta?\n\nEsta ação é IRREVERSÍVEL e irá:\n- Deletar todos os seus dados pessoais\n- Deletar todos os seus pedidos\n- Deletar todos os seus endereços\n- Deletar todos os seus tickets de suporte\n\nDigite "DELETAR" para confirmar:`;
+    
+    const userInput = window.prompt(confirmMessage);
+    
+    if (userInput !== 'DELETAR') {
+      return;
+    }
+
+    if (!window.confirm('Última confirmação: Tem certeza absoluta que deseja deletar sua conta? Esta ação não pode ser desfeita.')) {
+      return;
+    }
+
+    try {
+      await deleteAccount.mutateAsync();
+      alert('Sua conta foi deletada com sucesso.');
+      navigate('/');
+      window.location.reload();
+    } catch (error: any) {
+      console.error('Erro ao deletar conta:', error);
+      setMessage({ 
+        type: 'error', 
+        text: error.message || 'Erro ao deletar conta. Tente novamente ou entre em contato com o suporte.' 
       });
     }
   };
@@ -315,6 +363,41 @@ export const UserPersonalData: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Account Actions Section */}
+      <div className="account-actions-section">
+        <div className="section-header">
+          <h2 className="section-title">Ações da Conta</h2>
+        </div>
+
+        <div className="account-actions">
+          <button
+            type="button"
+            className="btn-logout"
+            onClick={handleLogout}
+          >
+            <FiLogOut size={18} />
+            Sair da Conta
+          </button>
+
+          <button
+            type="button"
+            className="btn-delete-account"
+            onClick={handleDeleteAccount}
+            disabled={deleteAccount.isPending}
+          >
+            <FiTrash2 size={18} />
+            {deleteAccount.isPending ? 'Deletando...' : 'Deletar Conta'}
+          </button>
+        </div>
+
+        <div className="account-actions-warning">
+          <p className="warning-text">
+            <strong>Atenção:</strong> A ação de deletar conta é permanente e não pode ser desfeita. 
+            Todos os seus dados serão removidos permanentemente.
+          </p>
+        </div>
+      </div>
     </div>
   );
 };
