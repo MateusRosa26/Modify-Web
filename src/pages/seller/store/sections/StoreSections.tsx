@@ -830,6 +830,12 @@ export const StoreSections: React.FC = () => {
     onConfirm: (() => void) | null;
     onCancel: (() => void) | null;
   }>({ show: false, products: [], onConfirm: null, onCancel: null });
+  const [simpleConfirmModal, setSimpleConfirmModal] = useState<{
+    show: boolean;
+    message: string;
+    onConfirm: (() => void) | null;
+    onCancel: (() => void) | null;
+  }>({ show: false, message: '', onConfirm: null, onCancel: null });
   const hasInitializedRef = useRef(false);
 
   // Configurar sensors para drag and drop
@@ -922,21 +928,47 @@ export const StoreSections: React.FC = () => {
 
     // Se a seção estiver vazia, usar confirmação simples
     if (!section.product_count || section.product_count === 0) {
-      if (!confirm('Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.')) {
-        return;
-      }
+      const shouldContinue = await new Promise<boolean>((resolve) => {
+        setSimpleConfirmModal({
+          show: true,
+          message: 'Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.',
+          onConfirm: async () => {
+            setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+            
+            try {
+              await deleteSection(id);
+              if (selectedSection === id) {
+                setSelectedSection(null);
+              }
+              // Remover da lista de expandidas se estiver
+              const newExpanded = new Set(expandedSections);
+              newExpanded.delete(id);
+              setExpandedSections(newExpanded);
+              
+              setSaveStatus({ 
+                type: 'success', 
+                message: 'Seção excluída com sucesso!' 
+              });
+              setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+            } catch (error: any) {
+              setSaveStatus({ 
+                type: 'error', 
+                message: `Erro ao deletar seção: ${error.message}` 
+              });
+              setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+            }
+            
+            resolve(true);
+          },
+          onCancel: () => {
+            setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+            resolve(false);
+          },
+        });
+      });
 
-      try {
-        await deleteSection(id);
-        if (selectedSection === id) {
-          setSelectedSection(null);
-        }
-        // Remover da lista de expandidas se estiver
-        const newExpanded = new Set(expandedSections);
-        newExpanded.delete(id);
-        setExpandedSections(newExpanded);
-      } catch (error: any) {
-        alert(`Erro ao deletar seção: ${error.message}`);
+      if (!shouldContinue) {
+        return;
       }
       return;
     }
@@ -955,17 +987,47 @@ export const StoreSections: React.FC = () => {
 
       if (!sectionProducts || sectionProducts.length === 0) {
         // Não há produtos na tabela de relacionamento, deletar normalmente
-        if (!confirm('Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.')) {
+        const shouldContinue = await new Promise<boolean>((resolve) => {
+          setSimpleConfirmModal({
+            show: true,
+            message: 'Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.',
+            onConfirm: async () => {
+              setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+              
+              try {
+                await deleteSection(id);
+                if (selectedSection === id) {
+                  setSelectedSection(null);
+                }
+                const newExpanded = new Set(expandedSections);
+                newExpanded.delete(id);
+                setExpandedSections(newExpanded);
+                
+                setSaveStatus({ 
+                  type: 'success', 
+                  message: 'Seção excluída com sucesso!' 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+              } catch (error: any) {
+                setSaveStatus({ 
+                  type: 'error', 
+                  message: `Erro ao deletar seção: ${error.message}` 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+              }
+              
+              resolve(true);
+            },
+            onCancel: () => {
+              setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+              resolve(false);
+            },
+          });
+        });
+
+        if (!shouldContinue) {
           return;
         }
-
-        await deleteSection(id);
-        if (selectedSection === id) {
-          setSelectedSection(null);
-        }
-        const newExpanded = new Set(expandedSections);
-        newExpanded.delete(id);
-        setExpandedSections(newExpanded);
         return;
       }
 
@@ -1089,20 +1151,46 @@ export const StoreSections: React.FC = () => {
         }
       } else {
         // Todos os produtos estão em outras seções, deletar normalmente
-        if (!confirm('Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.')) {
-          return;
-        }
+        const shouldContinue = await new Promise<boolean>((resolve) => {
+          setSimpleConfirmModal({
+            show: true,
+            message: 'Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.',
+            onConfirm: async () => {
+              setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+              
+              try {
+                await deleteSection(id);
+                if (selectedSection === id) {
+                  setSelectedSection(null);
+                }
+                const newExpanded = new Set(expandedSections);
+                newExpanded.delete(id);
+                setExpandedSections(newExpanded);
+                
+                setSaveStatus({ 
+                  type: 'success', 
+                  message: 'Seção excluída com sucesso!' 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+              } catch (error: any) {
+                setSaveStatus({ 
+                  type: 'error', 
+                  message: `Erro ao deletar seção: ${error.message}` 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+              }
+              
+              resolve(true);
+            },
+            onCancel: () => {
+              setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+              resolve(false);
+            },
+          });
+        });
 
-        try {
-          await deleteSection(id);
-          if (selectedSection === id) {
-            setSelectedSection(null);
-          }
-          const newExpanded = new Set(expandedSections);
-          newExpanded.delete(id);
-          setExpandedSections(newExpanded);
-        } catch (error: any) {
-          alert(`Erro ao deletar seção: ${error.message}`);
+        if (!shouldContinue) {
+          return;
         }
       }
     } catch (error: any) {
@@ -2348,6 +2436,56 @@ export const StoreSections: React.FC = () => {
                   }}
                 >
                   Continuar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Simple Confirm Modal */}
+      {simpleConfirmModal.show && (
+        <div className="confirm-remove-modal">
+          <div className="modal-content modal-content-small">
+            <div className="modal-header">
+              <h2>Confirmar exclusão</h2>
+              <button 
+                className="btn-close" 
+                onClick={() => {
+                  if (simpleConfirmModal.onCancel) {
+                    simpleConfirmModal.onCancel();
+                  }
+                }}
+              >
+                <FiX />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="confirm-message">
+                <p className="confirm-main-text">
+                  {simpleConfirmModal.message}
+                </p>
+              </div>
+              <div className="modal-actions">
+                <button
+                  className="btn-secondary"
+                  onClick={() => {
+                    if (simpleConfirmModal.onCancel) {
+                      simpleConfirmModal.onCancel();
+                    }
+                  }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  className="btn-primary"
+                  onClick={() => {
+                    if (simpleConfirmModal.onConfirm) {
+                      simpleConfirmModal.onConfirm();
+                    }
+                  }}
+                >
+                  Confirmar
                 </button>
               </div>
             </div>
