@@ -719,12 +719,8 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
           <button
             className="btn-icon btn-danger"
             onClick={() => onDelete(section.id)}
-            disabled={isDeleting || (section.product_count !== undefined && section.product_count > 0)}
-            title={
-              section.product_count && section.product_count > 0
-                ? `Não é possível excluir: seção contém ${section.product_count} ${section.product_count === 1 ? 'produto' : 'produtos'}`
-                : 'Excluir'
-            }
+            disabled={isDeleting}
+            title="Excluir seção"
           >
             <img src={LixeiraIcon} alt="Excluir" />
           </button>
@@ -922,29 +918,195 @@ export const StoreSections: React.FC = () => {
   const handleDeleteSection = async (id: string) => {
     const section = sections.find((s) => s.id === id);
     
-    // Verificar se seção tem produtos
-    if (section && section.product_count && section.product_count > 0) {
-      alert(
-        `Não é possível excluir esta seção pois ela contém ${section.product_count} ${section.product_count === 1 ? 'produto' : 'produtos'}. Remova todos os produtos antes de excluir a seção.`
-      );
-      return;
-    }
+    if (!section) return;
 
-    if (!confirm('Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.')) {
-      return;
-    }
-
-    try {
-      await deleteSection(id);
-      if (selectedSection === id) {
-        setSelectedSection(null);
+    // Se a seção estiver vazia, usar confirmação simples
+    if (!section.product_count || section.product_count === 0) {
+      if (!confirm('Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.')) {
+        return;
       }
-      // Remover da lista de expandidas se estiver
-      const newExpanded = new Set(expandedSections);
-      newExpanded.delete(id);
-      setExpandedSections(newExpanded);
+
+      try {
+        await deleteSection(id);
+        if (selectedSection === id) {
+          setSelectedSection(null);
+        }
+        // Remover da lista de expandidas se estiver
+        const newExpanded = new Set(expandedSections);
+        newExpanded.delete(id);
+        setExpandedSections(newExpanded);
+      } catch (error: any) {
+        alert(`Erro ao deletar seção: ${error.message}`);
+      }
+      return;
+    }
+
+    // Se a seção tiver produtos, verificar quais ficarão sem seção
+    try {
+      // Buscar todos os produtos desta seção
+      const { data: sectionProducts, error: sectionProductsError } = await supabase
+        .from('seller_store_section_products')
+        .select('product_id, product:products(id, name)')
+        .eq('section_id', id);
+
+      if (sectionProductsError) {
+        throw new Error(`Erro ao buscar produtos: ${sectionProductsError.message}`);
+      }
+
+      if (!sectionProducts || sectionProducts.length === 0) {
+        // Não há produtos na tabela de relacionamento, deletar normalmente
+        if (!confirm('Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.')) {
+          return;
+        }
+
+        await deleteSection(id);
+        if (selectedSection === id) {
+          setSelectedSection(null);
+        }
+        const newExpanded = new Set(expandedSections);
+        newExpanded.delete(id);
+        setExpandedSections(newExpanded);
+        return;
+      }
+
+      const productIds = sectionProducts.map((sp: any) => sp.product_id).filter(Boolean);
+
+      if (productIds.length === 0) {
+        // Não há produtos, deletar normalmente
+        if (!confirm('Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.')) {
+          return;
+        }
+
+        await deleteSection(id);
+        if (selectedSection === id) {
+          setSelectedSection(null);
+        }
+        const newExpanded = new Set(expandedSections);
+        newExpanded.delete(id);
+        setExpandedSections(newExpanded);
+        return;
+      }
+
+      // Buscar todos os produtos que estão em outras seções (otimizado - uma única query)
+      const { data: productsInOtherSections, error: otherSectionsError } = await supabase
+        .from('seller_store_section_products')
+        .select('product_id')
+        .in('product_id', productIds)
+        .neq('section_id', id);
+
+      if (otherSectionsError) {
+        throw new Error(`Erro ao verificar outras seções: ${otherSectionsError.message}`);
+      }
+
+      // Criar Set com IDs de produtos que estão em outras seções
+      const productsInOtherSectionsSet = new Set(
+        (productsInOtherSections || []).map((p: any) => p.product_id)
+      );
+
+      // Identificar produtos que ficarão sem seção (não estão em outras seções)
+      const productsWithoutOtherSections = productIds.filter(
+        (productId) => !productsInOtherSectionsSet.has(productId)
+      );
+
+      // Buscar nomes dos produtos que ficarão sem seção
+      const productNames: string[] = [];
+      for (const productId of productsWithoutOtherSections) {
+        const productData = sectionProducts.find((sp: any) => sp.product_id === productId);
+        if (productData?.product?.name) {
+          productNames.push(productData.product.name);
+        } else {
+          // Se não tiver nome no relacionamento, buscar diretamente
+          const { data: product } = await supabase
+            .from('products')
+            .select('name')
+            .eq('id', productId)
+            .single();
+          if (product?.name) {
+            productNames.push(product.name);
+          }
+        }
+      }
+
+      // Se houver produtos que ficarão sem seção, mostrar modal
+      if (productsWithoutOtherSections.length > 0) {
+        const shouldContinue = await new Promise<boolean>((resolve) => {
+          setConfirmModal({
+            show: true,
+            products: productNames,
+            onConfirm: async () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              
+              try {
+                // Deletar a seção
+                await deleteSection(id);
+                
+                // Inativar produtos que ficaram sem seção
+                if (productsWithoutOtherSections.length > 0) {
+                  await supabase
+                    .from('products')
+                    .update({ status: 'DRAFT', updated_at: new Date().toISOString() })
+                    .in('id', productsWithoutOtherSections);
+                }
+
+                // Limpar estados
+                if (selectedSection === id) {
+                  setSelectedSection(null);
+                }
+                const newExpanded = new Set(expandedSections);
+                newExpanded.delete(id);
+                setExpandedSections(newExpanded);
+
+                // Invalidar queries para atualizar dados
+                await Promise.all([
+                  queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+                  queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+                ]);
+
+                setSaveStatus({ 
+                  type: 'success', 
+                  message: 'Seção excluída com sucesso!' 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+              } catch (error: any) {
+                setSaveStatus({ 
+                  type: 'error', 
+                  message: `Erro ao deletar seção: ${error.message}` 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+              }
+              
+              resolve(true);
+            },
+            onCancel: () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              resolve(false);
+            },
+          });
+        });
+
+        if (!shouldContinue) {
+          return;
+        }
+      } else {
+        // Todos os produtos estão em outras seções, deletar normalmente
+        if (!confirm('Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.')) {
+          return;
+        }
+
+        try {
+          await deleteSection(id);
+          if (selectedSection === id) {
+            setSelectedSection(null);
+          }
+          const newExpanded = new Set(expandedSections);
+          newExpanded.delete(id);
+          setExpandedSections(newExpanded);
+        } catch (error: any) {
+          alert(`Erro ao deletar seção: ${error.message}`);
+        }
+      }
     } catch (error: any) {
-      alert(`Erro ao deletar seção: ${error.message}`);
+      alert(`Erro ao verificar produtos: ${error.message}`);
     }
   };
 
@@ -1871,29 +2033,13 @@ export const StoreSections: React.FC = () => {
 
               {/* Delete Section Button */}
               <div className="delete-section">
-                {selectedSectionData.product_count && selectedSectionData.product_count > 0 ? (
-                  <div className="delete-section-warning">
-                    <p className="warning-message">
-                      ⚠️ Esta seção contém {selectedSectionData.product_count} {selectedSectionData.product_count === 1 ? 'produto' : 'produtos'}. 
-                      Remova todos os produtos antes de excluir a seção.
-                    </p>
-                    <button
-                      className="btn-danger btn-full"
-                      disabled={true}
-                      title="Não é possível excluir seção com produtos"
-                    >
-                      <img src={LixeiraIcon} alt="Excluir" /> Excluir Seção
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    className="btn-danger btn-full"
-                    onClick={() => handleDeleteSection(selectedSection)}
-                    disabled={isDeleting}
-                  >
-                    <img src={LixeiraIcon} alt="Excluir" /> Excluir Seção
-                  </button>
-                )}
+                <button
+                  className="btn-danger btn-full"
+                  onClick={() => handleDeleteSection(selectedSection)}
+                  disabled={isDeleting}
+                >
+                  <img src={LixeiraIcon} alt="Excluir" /> Excluir Seção
+                </button>
               </div>
             </div>
           </div>
