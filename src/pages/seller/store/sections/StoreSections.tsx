@@ -21,7 +21,7 @@ import { useSectionProducts } from '@hooks/store/use-section-products';
 import { supabase } from '@lib/supabase';
 import { useAuth } from '@contexts/AuthContext';
 import { formatCurrency } from '@utils/formatters';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { useProductCategories } from '@hooks/product/use-product-categories';
 import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiCheck, FiSquare } from 'react-icons/fi';
 import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
@@ -30,30 +30,205 @@ import LixeiraIcon from '@assets/Icons/Icones Principais/Lixeira.svg?url';
 import PriceTagIcon from '@assets/Icons/Icones Principais/Price tag.svg?url';
 import './StoreSections.css';
 
-// Componente para filtro de categoria
+// Componente para filtro de categoria (seleção múltipla)
 interface ProductCategoryFilterProps {
-  value: string;
-  onChange: (value: string) => void;
+  selectedCategories: string[];
+  onToggleCategory: (categoryId: string) => void;
+  showDropdown: boolean;
+  onToggleDropdown: () => void;
   genderFilter?: string;
 }
 
-const ProductCategoryFilter: React.FC<ProductCategoryFilterProps> = ({ value, onChange, genderFilter }) => {
+const ProductCategoryFilter: React.FC<ProductCategoryFilterProps> = ({
+  selectedCategories,
+  onToggleCategory,
+  showDropdown,
+  onToggleDropdown,
+  genderFilter,
+}) => {
   const { data: categories = [], isLoading } = useProductCategories(genderFilter || undefined);
 
   return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="filter-select"
-      disabled={isLoading}
-    >
-      <option value="">Todas as categorias</option>
-      {categories.map((category) => (
-        <option key={category.id} value={category.id}>
-          {category.name}
-        </option>
-      ))}
-    </select>
+    <div style={{ position: 'relative', width: '100%' }}>
+      <button
+        className="filter-select"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleDropdown();
+        }}
+        style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', width: '100%' }}
+        disabled={isLoading}
+      >
+        <span>{selectedCategories.length > 0 ? `${selectedCategories.length} selecionada(s)` : 'Todas as categorias'}</span>
+        <svg style={{ position: 'absolute', right: '0.75rem', pointerEvents: 'none' }} width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
+      {showDropdown && (
+        <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+          {categories.length > 0 ? (
+            categories.map((category) => (
+              <label
+                key={category.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '8px 12px',
+                  cursor: 'pointer',
+                  transition: 'background 0.2s'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'}
+                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedCategories.includes(category.id)}
+                  onChange={() => onToggleCategory(category.id)}
+                  style={{ marginRight: '8px' }}
+                />
+                <span style={{ fontSize: '14px', color: '#374151' }}>{category.name}</span>
+              </label>
+            ))
+          ) : (
+            <div style={{ padding: '16px', textAlign: 'center', color: '#9ca3af', fontSize: '14px' }}>
+              Nenhuma categoria disponível
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Componente para filtro de subcategoria
+interface ProductSubcategoryFilterProps {
+  selectedCategories: string[];
+  selectedSubcategories: string[];
+  onToggleSubcategory: (subcategoryId: string) => void;
+  showDropdown: boolean;
+  onToggleDropdown: () => void;
+}
+
+const ProductSubcategoryFilter: React.FC<ProductSubcategoryFilterProps> = ({
+  selectedCategories,
+  selectedSubcategories,
+  onToggleSubcategory,
+  showDropdown,
+  onToggleDropdown,
+}) => {
+  // Buscar subcategorias de múltiplas categorias
+  const { data: allSubcategories = [] } = useQuery({
+    queryKey: ['subcategories-multiple', selectedCategories],
+    queryFn: async () => {
+      if (selectedCategories.length === 0) return [];
+
+      const { data, error } = await supabase
+        .from('product_subcategories')
+        .select('*')
+        .in('category_id', selectedCategories)
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+
+      if (error) {
+        console.error('Erro ao carregar subcategorias:', error);
+        throw error;
+      }
+
+      return data || [];
+    },
+    enabled: selectedCategories.length > 0,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Buscar categorias para agrupar subcategorias
+  const { data: allCategories = [] } = useProductCategories();
+
+  // Agrupar subcategorias por categoria
+  const subcategoriesByCategory = React.useMemo(() => {
+    if (selectedCategories.length === 0) return [];
+    
+    return selectedCategories.map(categoryId => {
+      const category = allCategories.find(cat => cat.id === categoryId);
+      const subcategories = allSubcategories.filter(sub => sub.category_id === categoryId);
+      
+      return {
+        categoryId,
+        categoryName: category?.name || 'Categoria',
+        subcategories
+      };
+    }).filter(group => group.subcategories.length > 0);
+  }, [selectedCategories, allCategories, allSubcategories]);
+
+  return (
+    <div style={{ position: 'relative', width: '100%' }}>
+      <button
+        className="filter-select"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleDropdown();
+        }}
+        style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', width: '100%' }}
+        disabled={selectedCategories.length === 0}
+      >
+        <span>{selectedSubcategories.length > 0 ? `${selectedSubcategories.length} selecionada(s)` : 'Todas as subcategorias'}</span>
+        <svg style={{ position: 'absolute', right: '0.75rem', pointerEvents: 'none' }} width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
+      {showDropdown && selectedCategories.length > 0 && (
+        <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+          {subcategoriesByCategory.length > 0 ? (
+            subcategoriesByCategory.map((group, groupIndex) => (
+              <div key={group.categoryId}>
+                {/* Header da Categoria */}
+                <div style={{ 
+                  padding: '8px 12px', 
+                  background: '#f9fafb', 
+                  borderTop: groupIndex > 0 ? '1px solid #e5e7eb' : 'none',
+                  position: 'sticky',
+                  top: 0,
+                  zIndex: 1
+                }}>
+                  <span style={{ fontSize: '13px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    {group.categoryName}
+                  </span>
+                </div>
+                
+                {/* Subcategorias */}
+                {group.subcategories.map(subcategory => (
+                  <label
+                    key={subcategory.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '8px 12px 8px 24px',
+                      cursor: 'pointer',
+                      transition: 'background 0.2s'
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'}
+                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedSubcategories.includes(subcategory.id)}
+                      onChange={() => onToggleSubcategory(subcategory.id)}
+                      style={{ marginRight: '8px' }}
+                    />
+                    <span style={{ fontSize: '14px', color: '#374151' }}>{subcategory.name}</span>
+                  </label>
+                ))}
+              </div>
+            ))
+          ) : (
+            <div style={{ padding: '16px', textAlign: 'center', color: '#9ca3af', fontSize: '14px' }}>
+              {selectedCategories.length === 0 
+                ? 'Selecione uma categoria primeiro' 
+                : 'Nenhuma subcategoria disponível'}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -643,9 +818,13 @@ export const StoreSections: React.FC = () => {
   // Estados para seleção múltipla e filtros
   const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ACTIVE' | 'INACTIVE' | 'ALL'>('ACTIVE');
-  const [categoryFilter, setCategoryFilter] = useState<string>('');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [genderFilter, setGenderFilter] = useState<string>('');
+  const [showCategoryFilter, setShowCategoryFilter] = useState(false);
+  const [showSubcategoryFilter, setShowSubcategoryFilter] = useState(false);
+  const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
   const [productsInSection, setProductsInSection] = useState<Set<string>>(new Set());
   const [productsWithoutSection, setProductsWithoutSection] = useState<Set<string>>(new Set());
   const [productToMove, setProductToMove] = useState<{ productId: string; productName: string } | null>(null);
@@ -1168,6 +1347,7 @@ export const StoreSections: React.FC = () => {
           sale_price,
           status,
           category_id,
+          subcategory_id,
           gender,
           product_images(
             id,
@@ -1175,6 +1355,10 @@ export const StoreSections: React.FC = () => {
             is_primary
           ),
           categories:category_id(
+            id,
+            name
+          ),
+          subcategories:subcategory_id(
             id,
             name
           )
@@ -1192,8 +1376,13 @@ export const StoreSections: React.FC = () => {
       // Se statusFilter não for definido ou for 'ACTIVE', já filtra por ACTIVE acima
 
       // Filtro por categoria
-      if (categoryFilter) {
-        query = query.eq('category_id', categoryFilter);
+      if (selectedCategories.length > 0) {
+        query = query.in('category_id', selectedCategories);
+      }
+
+      // Filtro por subcategoria
+      if (selectedSubcategories.length > 0) {
+        query = query.in('subcategory_id', selectedSubcategories);
       }
 
       // Filtro por gênero
@@ -1201,65 +1390,65 @@ export const StoreSections: React.FC = () => {
         query = query.eq('gender', genderFilter);
       }
 
+      // Filtro por busca de nome (no servidor para melhor performance)
+      if (debouncedSearchQuery) {
+        query = query.ilike('name', `%${debouncedSearchQuery}%`);
+      }
+
       // Ordenar por mais recente
       query = query.order('created_at', { ascending: false });
 
-      const { data: allProducts, error } = await query;
+      // Buscar seções do vendedor primeiro (necessário para a query de produtos em seções)
+      const { data: sellerSections, error: sectionsError } = await supabase
+        .from('seller_store_sections')
+        .select('id')
+        .eq('seller_id', sellerId);
 
-      if (error) throw error;
+      if (sectionsError) throw sectionsError;
 
-      // Buscar produtos que já estão na seção atual
-      const { data: sectionProductsData } = await supabase
-        .from('seller_store_section_products')
-        .select('product_id')
-        .eq('section_id', sectionToAddProducts);
+      const sectionIds = (sellerSections || []).map((s) => s.id);
+
+      // Executar queries em paralelo para melhor performance
+      const [
+        { data: allProducts, error: productsError },
+        { data: sectionProductsData, error: sectionError },
+        { data: allSectionProductsData, error: allSectionProductsError }
+      ] = await Promise.all([
+        query,
+        supabase
+          .from('seller_store_section_products')
+          .select('product_id')
+          .eq('section_id', sectionToAddProducts),
+        sectionIds.length > 0
+          ? supabase
+              .from('seller_store_section_products')
+              .select('product_id')
+              .in('section_id', sectionIds)
+          : Promise.resolve({ data: [], error: null })
+      ]);
+
+      if (productsError) throw productsError;
+      if (sectionError) throw sectionError;
+      if (allSectionProductsError) {
+        console.error('Erro ao buscar produtos em seções:', allSectionProductsError);
+      }
 
       const productsInCurrentSection = new Set(
         (sectionProductsData || []).map((p) => p.product_id)
       );
 
-      // Buscar produtos que estão em alguma seção do vendedor (para identificar produtos sem seção)
-      // Primeiro buscar todas as seções do vendedor
-      const { data: sellerSections } = await supabase
-        .from('seller_store_sections')
-        .select('id')
-        .eq('seller_id', sellerId);
-
-      const sectionIds = (sellerSections || []).map((s) => s.id);
-
-      // Buscar produtos que estão em alguma seção do vendedor
-      let allSectionProducts: any[] = [];
-      if (sectionIds.length > 0) {
-        const { data, error: sectionProductsError } = await supabase
-          .from('seller_store_section_products')
-          .select('product_id')
-          .in('section_id', sectionIds);
-        
-        if (sectionProductsError) {
-          console.error('Erro ao buscar produtos em seções:', sectionProductsError);
-        } else {
-          allSectionProducts = data || [];
-        }
-      }
+      const allSectionProducts = allSectionProductsData || [];
 
       const productsInAnySection = new Set(
         allSectionProducts.map((p) => p.product_id)
       );
 
-      // Filtrar por busca de nome
-      let filteredProducts = (allProducts || []).filter((product) => {
-        if (searchQuery) {
-          return product.name.toLowerCase().includes(searchQuery.toLowerCase());
-        }
-        return true;
-      });
-
       // Identificar produtos sem seção
-      const productsWithoutAnySection = filteredProducts.filter(
+      const productsWithoutAnySection = (allProducts || []).filter(
         (p) => !productsInAnySection.has(p.id)
       );
 
-      setAvailableProducts(filteredProducts);
+      setAvailableProducts(allProducts || []);
       setProductsInSection(productsInCurrentSection);
       setProductsWithoutSection(new Set(productsWithoutAnySection.map((p) => p.id)));
 
@@ -1271,24 +1460,79 @@ export const StoreSections: React.FC = () => {
     } finally {
       setIsLoadingAvailable(false);
     }
-  }, [sellerId, sectionToAddProducts, searchQuery, statusFilter, categoryFilter, genderFilter]);
+  }, [sellerId, sectionToAddProducts, debouncedSearchQuery, statusFilter, selectedCategories, genderFilter, selectedSubcategories]);
+
+  // Debounce da busca para melhor performance
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 300); // 300ms de delay
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fechar dropdowns ao clicar fora
+  useEffect(() => {
+    if (!showAddProducts) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.filter-group')) {
+        setShowCategoryFilter(false);
+        setShowSubcategoryFilter(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showAddProducts]);
+
+  // Bloquear scroll do body quando o modal estiver aberto
+  useEffect(() => {
+    if (showAddProducts) {
+      // Salvar a posição atual do scroll
+      const scrollY = window.scrollY;
+      // Bloquear o scroll
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.width = '100%';
+      document.body.style.overflow = 'hidden';
+      
+      return () => {
+        // Restaurar o scroll quando o modal fechar
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        document.body.style.overflow = '';
+        window.scrollTo(0, scrollY);
+      };
+    }
+  }, [showAddProducts]);
+
+  // Resetar estados quando fechar o modal
+  useEffect(() => {
+    if (!showAddProducts) {
+      setAvailableProducts([]);
+      setSelectedProductIds(new Set());
+      setSearchQuery('');
+      setStatusFilter('ACTIVE');
+      setSelectedCategories([]);
+      setGenderFilter('');
+      setSelectedSubcategories([]);
+      setShowCategoryFilter(false);
+      setShowSubcategoryFilter(false);
+      setProductsInSection(new Set());
+      setProductsWithoutSection(new Set());
+    }
+  }, [showAddProducts]);
 
   // Carregar produtos quando o modal abrir ou filtros mudarem
   useEffect(() => {
     if (showAddProducts && sellerId && sectionToAddProducts) {
       loadAllProductsWithFilters();
-    } else {
-      // Resetar estados quando fechar o modal
-      setAvailableProducts([]);
-      setSelectedProductIds(new Set());
-      setSearchQuery('');
-      setStatusFilter('ACTIVE');
-      setCategoryFilter('');
-      setGenderFilter('');
-      setProductsInSection(new Set());
-      setProductsWithoutSection(new Set());
     }
-  }, [showAddProducts, sellerId, sectionToAddProducts, loadAllProductsWithFilters]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showAddProducts, sellerId, sectionToAddProducts, debouncedSearchQuery, statusFilter, selectedCategories, genderFilter, selectedSubcategories]);
 
   // Carregar dados da seção quando editar
   useEffect(() => {
@@ -1684,9 +1928,34 @@ export const StoreSections: React.FC = () => {
                 </div>
                 <div className="filter-group">
                   <ProductCategoryFilter
-                    value={categoryFilter}
-                    onChange={setCategoryFilter}
+                    selectedCategories={selectedCategories}
+                    onToggleCategory={(categoryId) => {
+                      setSelectedCategories((prev) =>
+                        prev.includes(categoryId)
+                          ? prev.filter((id) => id !== categoryId)
+                          : [...prev, categoryId]
+                      );
+                      // Limpar subcategorias quando categoria mudar
+                      setSelectedSubcategories([]);
+                    }}
+                    showDropdown={showCategoryFilter}
+                    onToggleDropdown={() => setShowCategoryFilter(!showCategoryFilter)}
                     genderFilter={genderFilter}
+                  />
+                </div>
+                <div className="filter-group">
+                  <ProductSubcategoryFilter
+                    selectedCategories={selectedCategories}
+                    selectedSubcategories={selectedSubcategories}
+                    onToggleSubcategory={(subcategoryId) => {
+                      setSelectedSubcategories((prev) =>
+                        prev.includes(subcategoryId)
+                          ? prev.filter((id) => id !== subcategoryId)
+                          : [...prev, subcategoryId]
+                      );
+                    }}
+                    showDropdown={showSubcategoryFilter}
+                    onToggleDropdown={() => setShowSubcategoryFilter(!showSubcategoryFilter)}
                   />
                 </div>
               </div>
@@ -1778,6 +2047,23 @@ export const StoreSections: React.FC = () => {
                           )}
                         </div>
                         <div className="product-info">
+                          <div className="product-meta">
+                            {product.categories && (
+                              <span className="product-category">
+                                {product.categories.name}
+                              </span>
+                            )}
+                            {product.subcategories && (
+                              <span className="product-subcategory">
+                                {product.subcategories.name}
+                              </span>
+                            )}
+                            {product.gender && (
+                              <span className="product-gender">
+                                {product.gender.charAt(0).toUpperCase() + product.gender.slice(1).toLowerCase()}
+                              </span>
+                            )}
+                          </div>
                           <div className="product-header">
                             <h4>{product.name}</h4>
                             <div className="product-badges">
@@ -1791,18 +2077,6 @@ export const StoreSections: React.FC = () => {
                                 <span className="badge badge-info">Na seção</span>
                               )}
                             </div>
-                          </div>
-                          <div className="product-meta">
-                            {product.categories && (
-                              <span className="product-category">
-                                {product.categories.name}
-                              </span>
-                            )}
-                            {product.gender && (
-                              <span className="product-gender">
-                                {product.gender}
-                              </span>
-                            )}
                           </div>
                           <div className="product-price-container">
                             <span className="product-price">
