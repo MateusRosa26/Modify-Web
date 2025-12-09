@@ -380,6 +380,38 @@
   flex: 1;
 }
 
+.section-title-editable {
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0.125rem 0.25rem;
+  border-radius: 4px;
+  margin: -0.125rem -0.25rem;
+}
+
+.section-title-editable:hover {
+  background: rgba(230, 165, 126, 0.1);
+  color: #d8946a;
+}
+
+.section-title-input {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1a202c;
+  border: 2px solid #e6a57e;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  background: white;
+  outline: none;
+  flex: 1;
+  min-width: 200px;
+  font-family: inherit;
+}
+
+.section-title-input:focus {
+  border-color: #d8946a;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
+}
+
 .product-count-header {
   font-size: 0.875rem;
   color: #718096;
@@ -620,7 +652,8 @@
   border: 1px solid transparent;
   padding: 0.5rem;
   cursor: pointer;
-  color: #718096;
+  /* Tailwind gray-900: #111827 */
+  color: #111827;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -631,20 +664,54 @@
   height: 32px;
 }
 
+.btn-icon img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+  /* Força o SVG de editar a usar gray-900 do Tailwind */
+  filter: brightness(0) saturate(100%);
+  opacity: 0.9;
+}
+
+.btn-icon svg {
+  /* Tailwind gray-900: #111827 - mesma cor do ícone de editar */
+  color: #111827;
+  stroke-width: 1.5;
+}
+
 .btn-icon:hover {
-  background: #f7fafc;
-  color: #1a202c;
-  border-color: #e2e8f0;
+  /* Tailwind gray-50: #f9fafb */
+  background: #f9fafb;
+  color: #111827;
+  /* Tailwind gray-200: #e5e7eb */
+  border-color: #e5e7eb;
+}
+
+.btn-icon:hover svg {
+  color: #111827;
+}
+
+.btn-icon:hover img {
+  opacity: 1;
 }
 
 .btn-icon.btn-danger {
   color: #e53e3e;
 }
 
+.btn-icon.btn-danger img {
+  filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(1352%) hue-rotate(340deg) brightness(92%) contrast(87%);
+}
+
 .btn-icon.btn-danger:hover {
   background: #fee;
   color: #c53030;
   border-color: #fcc;
+}
+
+.btn-icon.btn-danger:hover img {
+  filter: brightness(0) saturate(100%) invert(20%) sepia(95%) saturate(1352%) hue-rotate(340deg) brightness(85%) contrast(87%);
 }
 
 .section-description {
@@ -1002,6 +1069,14 @@
   justify-content: center;
 }
 
+.btn-danger img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+  filter: brightness(0) invert(1);
+}
+
 .btn-danger:hover:not(:disabled) {
   background: #c53030;
   transform: translateY(-1px);
@@ -1150,6 +1225,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+.btn-secondary img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
 }
 
 .btn-secondary:hover:not(:disabled) {

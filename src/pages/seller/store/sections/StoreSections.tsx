@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DndContext,
@@ -21,8 +21,10 @@ import { useSectionProducts } from '@hooks/store/use-section-products';
 import { supabase } from '@lib/supabase';
 import { useAuth } from '@contexts/AuthContext';
 import { formatCurrency } from '@utils/formatters';
-import { FiEye, FiEyeOff, FiTrash2, FiEdit2, FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff } from 'react-icons/fi';
 import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
+import EditarIcon from '@assets/Icons/Icones Principais/Editar.svg?url';
+import LixeiraIcon from '@assets/Icons/Icones Principais/Lixeira.svg?url';
 import './StoreSections.css';
 
 // Componente para item de produto ordenável
@@ -127,7 +129,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
             onClick={() => onRemove(product.product_id)}
             title="Remover"
           >
-            <FiTrash2 />
+            <img src={LixeiraIcon} alt="Remover" />
           </button>
         </div>
       )}
@@ -155,6 +157,10 @@ interface SectionWithProductsProps {
   onMoveProduct: (sectionId: string, productId: string, productName: string) => void;
   sensors: any;
   onProductDragEnd?: (sectionId: string, oldIndex: number, newIndex: number) => void;
+  onUpdateSectionName?: (id: string, name: string) => Promise<void>;
+  isEditingTitle?: string | null;
+  onStartEditingTitle?: (id: string) => void;
+  onCancelEditingTitle?: () => void;
 }
 
 const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
@@ -168,7 +174,46 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
   onRemoveProduct,
   onMoveProduct,
   sensors,
+  onUpdateSectionName,
+  isEditingTitle,
+  onStartEditingTitle,
+  onCancelEditingTitle,
 }) => {
+  const [editingName, setEditingName] = useState(section.name);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isEditingTitle === section.id && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [isEditingTitle, section.id]);
+
+  useEffect(() => {
+    setEditingName(section.name);
+  }, [section.name]);
+
+  const handleNameBlur = async () => {
+    if (isEditingTitle === section.id && onUpdateSectionName) {
+      const trimmedName = editingName.trim();
+      if (trimmedName && trimmedName !== section.name) {
+        await onUpdateSectionName(section.id, trimmedName);
+      } else if (!trimmedName) {
+        setEditingName(section.name);
+      }
+      onCancelEditingTitle?.();
+    }
+  };
+
+  const handleNameKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      await handleNameBlur();
+    } else if (e.key === 'Escape') {
+      setEditingName(section.name);
+      onCancelEditingTitle?.();
+    }
+  };
   const {
     attributes,
     listeners,
@@ -229,7 +274,25 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
           >
             <FiMove />
           </button>
-          <h3>{section.name}</h3>
+          {isEditingTitle === section.id ? (
+            <input
+              ref={inputRef}
+              type="text"
+              value={editingName}
+              onChange={(e) => setEditingName(e.target.value)}
+              onBlur={handleNameBlur}
+              onKeyDown={handleNameKeyDown}
+              className="section-title-input"
+            />
+          ) : (
+            <h3
+              onClick={() => onStartEditingTitle?.(section.id)}
+              className="section-title-editable"
+              title="Clique para editar"
+            >
+              {section.name}
+            </h3>
+          )}
           <span className="product-count-header">
             ({section.product_count || 0} {section.product_count === 1 ? 'item' : 'itens'})
           </span>
@@ -247,14 +310,14 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
             onClick={() => onToggleVisibility(section.id, section.is_active)}
             title={section.is_active ? 'Ocultar' : 'Mostrar'}
           >
-            {section.is_active ? <FiEye /> : <FiEyeOff />}
+            {section.is_active ? <FiEyeOff /> : <FiEye />}
           </button>
           <button
             className="btn-icon"
             onClick={() => onSelect(section.id)}
             title="Editar seção"
           >
-            <FiEdit2 />
+            <img src={EditarIcon} alt="Editar" />
           </button>
           <button
             className="btn-icon btn-danger"
@@ -266,7 +329,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
                 : 'Excluir'
             }
           >
-            <FiTrash2 />
+            <img src={LixeiraIcon} alt="Excluir" />
           </button>
         </div>
       </div>
@@ -341,6 +404,7 @@ export const StoreSections: React.FC = () => {
   const [productToMove, setProductToMove] = useState<{ productId: string; productName: string } | null>(null);
   const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
+  const [editingTitleId, setEditingTitleId] = useState<string | null>(null);
 
   // Configurar sensors para drag and drop
   const sensors = useSensors(
@@ -406,6 +470,22 @@ export const StoreSections: React.FC = () => {
       setEditingSection(null);
     } catch (error: any) {
       alert(`Erro ao atualizar seção: ${error.message}`);
+    }
+  };
+
+  const handleUpdateSectionName = async (id: string, name: string) => {
+    try {
+      await updateSection({
+        id,
+        data: {
+          name,
+        },
+      });
+      setSaveStatus({ type: 'success', message: 'Nome da seção atualizado com sucesso!' });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+    } catch (error: any) {
+      setSaveStatus({ type: 'error', message: `Erro ao atualizar nome: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
     }
   };
 
@@ -760,6 +840,10 @@ export const StoreSections: React.FC = () => {
                       setProductToMove({ productId, productName });
                     }}
                     sensors={sensors}
+                    onUpdateSectionName={handleUpdateSectionName}
+                    isEditingTitle={editingTitleId}
+                    onStartEditingTitle={setEditingTitleId}
+                    onCancelEditingTitle={() => setEditingTitleId(null)}
                   />
                 ))}
               </div>
@@ -788,7 +872,7 @@ export const StoreSections: React.FC = () => {
                     className="btn-secondary btn-sm"
                     onClick={() => setEditingSection(selectedSection)}
                   >
-                    <FiEdit2 /> Editar
+                    <img src={EditarIcon} alt="Editar" /> Editar
                   </button>
                 </div>
                 {editingSection === selectedSection ? (
@@ -900,7 +984,7 @@ export const StoreSections: React.FC = () => {
                       disabled={true}
                       title="Não é possível excluir seção com produtos"
                     >
-                      <FiTrash2 /> Excluir Seção
+                      <img src={LixeiraIcon} alt="Excluir" /> Excluir Seção
                     </button>
                   </div>
                 ) : (
@@ -909,7 +993,7 @@ export const StoreSections: React.FC = () => {
                     onClick={() => handleDeleteSection(selectedSection)}
                     disabled={isDeleting}
                   >
-                    <FiTrash2 /> Excluir Seção
+                    <img src={LixeiraIcon} alt="Excluir" /> Excluir Seção
                   </button>
                 )}
               </div>
