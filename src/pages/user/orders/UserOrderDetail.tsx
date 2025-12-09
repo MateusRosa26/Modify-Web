@@ -1,0 +1,312 @@
+import React from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useUserOrders } from '@hooks/user/use-user-orders';
+import { formatCurrency } from '@utils/formatters';
+import { FiArrowLeft, FiPackage, FiTruck, FiCreditCard } from 'react-icons/fi';
+import './UserOrderDetail.css';
+
+export const UserOrderDetail: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { orders, isLoading, error } = useUserOrders();
+
+  // Encontrar o pedido específico
+  const order = orders.find(o => o.id === id);
+
+  // Formatar data
+  const formatDate = (dateString: string) => {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  // Formatar número do pedido
+  const formatOrderNumber = (orderNumber: string | null, orderId: string) => {
+    if (orderNumber) {
+      return orderNumber;
+    }
+    return orderId.substring(0, 8).toUpperCase();
+  };
+
+  // Traduzir status
+  const getStatusLabel = (status: string) => {
+    const statusMap: Record<string, string> = {
+      'PENDING_PAYMENT': 'Aguardando Pagamento',
+      'PAYMENT_CONFIRMED': 'Pagamento Confirmado',
+      'IN_PRODUCTION': 'Em Produção',
+      'READY_TO_SHIP': 'Pronto para Envio',
+      'SHIPPED': 'Enviado',
+      'DELIVERED': 'Entregue',
+      'COMPLETED': 'Concluído',
+      'CANCELLED': 'Cancelado',
+      'REFUNDED': 'Reembolsado',
+      'DISPUTED': 'Em Disputa',
+    };
+    return statusMap[status] || status;
+  };
+
+  // Obter classe CSS do status
+  const getStatusClass = (status: string) => {
+    const statusClassMap: Record<string, string> = {
+      'PENDING_PAYMENT': 'status-processing',
+      'PAYMENT_CONFIRMED': 'status-confirmed',
+      'IN_PRODUCTION': 'status-processing',
+      'READY_TO_SHIP': 'status-ready',
+      'SHIPPED': 'status-shipped',
+      'DELIVERED': 'status-delivered',
+      'COMPLETED': 'status-completed',
+      'CANCELLED': 'status-cancelled',
+      'REFUNDED': 'status-refunded',
+      'DISPUTED': 'status-disputed',
+    };
+    return statusClassMap[status] || 'status-default';
+  };
+
+  // Traduzir método de pagamento
+  const getPaymentMethodLabel = (method: string) => {
+    const methodMap: Record<string, string> = {
+      'CREDIT_CARD': 'Cartão de Crédito',
+      'DEBIT_CARD': 'Cartão de Débito',
+      'PIX': 'PIX',
+      'BANK_TRANSFER': 'Transferência Bancária',
+      'ESCROW': 'Escrow',
+      'MERCADO_PAGO': 'Mercado Pago',
+    };
+    return methodMap[method] || method;
+  };
+
+  // Traduzir status de pagamento
+  const getPaymentStatusLabel = (status: string) => {
+    const statusMap: Record<string, string> = {
+      'PENDING': 'Pendente',
+      'PAID': 'Pago',
+      'FAILED': 'Falhou',
+      'REFUNDED': 'Reembolsado',
+      'PARTIALLY_REFUNDED': 'Parcialmente Reembolsado',
+    };
+    return statusMap[status] || status;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="user-order-detail">
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
+          <p>Carregando detalhes do pedido...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !order) {
+    return (
+      <div className="user-order-detail">
+        <div className="error-state">
+          <h2>Pedido não encontrado</h2>
+          <p>O pedido solicitado não foi encontrado ou você não tem permissão para visualizá-lo.</p>
+          <button 
+            className="btn-back"
+            onClick={() => navigate('/user/orders')}
+          >
+            <FiArrowLeft size={20} />
+            Voltar para Meus Pedidos
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="user-order-detail">
+      {/* Header */}
+      <div className="detail-header">
+        <button 
+          className="btn-back"
+          onClick={() => navigate('/user/orders')}
+        >
+          <FiArrowLeft size={20} />
+          Voltar
+        </button>
+        <h1 className="detail-title">Detalhes do Pedido</h1>
+      </div>
+
+      {/* Order Info Card */}
+      <div className="order-info-card">
+        <div className="order-header">
+          <div>
+            <h2>Pedido #{formatOrderNumber(order.order_number, order.id)}</h2>
+            <p className="order-date">Data: {formatDate(order.created_at)}</p>
+          </div>
+          <span className={`order-status-badge ${getStatusClass(order.status)}`}>
+            {getStatusLabel(order.status)}
+          </span>
+        </div>
+      </div>
+
+      {/* Order Items */}
+      <div className="detail-section">
+        <h3 className="section-title">
+          <FiPackage size={20} />
+          Itens do Pedido
+        </h3>
+        <div className="items-list">
+          {order.items && order.items.length > 0 ? (
+            order.items.map((item) => {
+              const productImage = item.product?.images?.find((img: any) => img.is_primary)?.image 
+                || item.product?.images?.[0]?.image;
+
+              return (
+                <div key={item.id} className="item-card">
+                  {productImage && (
+                    <img 
+                      src={productImage} 
+                      alt={item.product?.name || 'Produto'}
+                      className="item-image"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
+                  )}
+                  <div className="item-details">
+                    <h4 className="item-name">
+                      {item.product?.name || 'Produto não encontrado'}
+                    </h4>
+                    <div className="item-specs">
+                      {item.selected_size && (
+                        <span className="spec-badge">Tamanho: {item.selected_size}</span>
+                      )}
+                      {item.selected_color && (
+                        <span className="spec-badge">Cor: {item.selected_color}</span>
+                      )}
+                    </div>
+                    <div className="item-pricing">
+                      <span className="item-quantity">Quantidade: {item.quantity}</span>
+                      <span className="item-price">{formatCurrency(item.total_price)}</span>
+                    </div>
+                    {item.customer_notes && (
+                      <p className="item-notes">
+                        <strong>Observações:</strong> {item.customer_notes}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <p className="empty-message">Nenhum item encontrado neste pedido.</p>
+          )}
+        </div>
+      </div>
+
+      {/* Order Summary */}
+      <div className="detail-section">
+        <h3 className="section-title">
+          <FiCreditCard size={20} />
+          Resumo do Pedido
+        </h3>
+        <div className="summary-card">
+          <div className="summary-row">
+            <span>Subtotal:</span>
+            <span>{formatCurrency(order.subtotal)}</span>
+          </div>
+          {order.shipping_cost > 0 && (
+            <div className="summary-row">
+              <span>Frete:</span>
+              <span>{formatCurrency(order.shipping_cost)}</span>
+            </div>
+          )}
+          {order.tax_amount > 0 && (
+            <div className="summary-row">
+              <span>Taxas:</span>
+              <span>{formatCurrency(order.tax_amount)}</span>
+            </div>
+          )}
+          {order.discount_amount > 0 && (
+            <div className="summary-row discount">
+              <span>Desconto:</span>
+              <span>- {formatCurrency(order.discount_amount)}</span>
+            </div>
+          )}
+          <div className="summary-row total">
+            <span>Total:</span>
+            <span>{formatCurrency(order.total_amount)}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Payment Info */}
+      <div className="detail-section">
+        <h3 className="section-title">
+          <FiCreditCard size={20} />
+          Informações de Pagamento
+        </h3>
+        <div className="info-grid">
+          <div className="info-item">
+            <label>Método de Pagamento:</label>
+            <span>{getPaymentMethodLabel(order.payment_method)}</span>
+          </div>
+          <div className="info-item">
+            <label>Status do Pagamento:</label>
+            <span className={`payment-status ${order.payment_status.toLowerCase()}`}>
+              {getPaymentStatusLabel(order.payment_status)}
+            </span>
+          </div>
+          {order.order_date && (
+            <div className="info-item">
+              <label>Data do Pedido:</label>
+              <span>{formatDate(order.order_date)}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Seller Info */}
+      {order.seller && (
+        <div className="detail-section">
+          <h3 className="section-title">
+            <FiPackage size={20} />
+            Vendedor
+          </h3>
+          <div className="seller-card">
+            <div className="seller-info">
+              <h4>{order.seller.brand_name || 'Modify Upcycle Studio'}</h4>
+              {order.seller.profile_image && (
+                <img 
+                  src={order.seller.profile_image} 
+                  alt={order.seller.brand_name || 'Vendedor'}
+                  className="seller-image"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Notes */}
+      {(order.customer_notes || order.seller_notes) && (
+        <div className="detail-section">
+          <h3 className="section-title">Observações</h3>
+          {order.customer_notes && (
+            <div className="notes-card">
+              <h4>Suas Observações:</h4>
+              <p>{order.customer_notes}</p>
+            </div>
+          )}
+          {order.seller_notes && (
+            <div className="notes-card">
+              <h4>Observações do Vendedor:</h4>
+              <p>{order.seller_notes}</p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+

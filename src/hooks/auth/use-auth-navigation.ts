@@ -70,7 +70,9 @@ export const useAuthNavigation = () => {
         .single();
 
       if (error) {
-        navigate("/home");
+        console.error('❌ Erro ao buscar tipo de usuário:', error);
+        // Em caso de erro, tentar redirecionar para perfil do usuário
+        navigate("/user/profile");
         return;
       }
 
@@ -78,10 +80,10 @@ export const useAuthNavigation = () => {
       if (userProfile?.user_type === "SELLER") {
         navigate("/area-do-vendedor");
       } else {
-        navigate("/user");
+        navigate("/user/profile");
       }
     } catch (error) {
-      navigate("/user");
+      navigate("/user/profile");
     }
   };
 

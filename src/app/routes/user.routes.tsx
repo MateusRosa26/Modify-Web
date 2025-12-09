@@ -1,0 +1,80 @@
+import { Route, Navigate } from 'react-router-dom'
+import { UserProtectedRoute } from '@components/routes/UserProtectedRoute'
+import { UserProfile } from '@pages/user/profile/UserProfile'
+import { UserOrders } from '@pages/user/orders/UserOrders'
+import { UserOrderDetail } from '@pages/user/orders/UserOrderDetail'
+
+/**
+ * Rotas protegidas do usuário - apenas usuários que não são SELLER
+ */
+export const UserRoutes = () => {
+  return (
+    <>
+      {/* Redirect /user to /user/profile */}
+      <Route 
+        path="/user" 
+        element={<Navigate to="/user/profile" replace />} 
+      />
+      {/* User Routes - Protected (not SELLER user_type) */}
+      <Route 
+        path="/user/profile" 
+        element={
+          <UserProtectedRoute>
+            <UserProfile />
+          </UserProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/user/orders" 
+        element={
+          <UserProtectedRoute>
+            <UserOrders />
+          </UserProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/user/orders/:id" 
+        element={
+          <UserProtectedRoute>
+            <UserOrderDetail />
+          </UserProtectedRoute>
+        } 
+      />
+    </>
+  )
+}
+
+// Exporta os elementos das rotas para uso direto
+export const userRoutes = (
+  <>
+    <Route 
+      path="/user" 
+      element={<Navigate to="/user/profile" replace />} 
+    />
+    <Route 
+      path="/user/profile" 
+      element={
+        <UserProtectedRoute>
+          <UserProfile />
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/orders" 
+      element={
+        <UserProtectedRoute>
+          <UserOrders />
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/orders/:id" 
+      element={
+        <UserProtectedRoute>
+          <UserOrderDetail />
+        </UserProtectedRoute>
+      } 
+    />
+  </>
+)
+

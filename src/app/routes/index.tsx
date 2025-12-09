@@ -2,6 +2,7 @@ import { Routes } from 'react-router-dom'
 import { publicRoutes } from './public.routes'
 import { authRoutes } from './auth.routes'
 import { sellerRoutes } from './seller.routes'
+import { userRoutes } from './user.routes'
 
 /**
  * Rotas principais da aplicação
@@ -13,6 +14,7 @@ export const AppRoutes = () => {
       {publicRoutes}
       {authRoutes}
       {sellerRoutes}
+      {userRoutes}
     </Routes>
   )
 }

@@ -22,5 +22,9 @@ export const ROUTES = {
   SELLER_PERSONAL_DATA: '/seller/personal-data',
   SELLER_ANALYTICS_PRO: '/seller/analytics-pro',
   SELLER_SUPPORT: '/seller/support',
+  
+  // Rotas protegidas do usuário
+  USER_PROFILE: '/user/profile',
+  USER_ORDERS: '/user/orders',
 } as const;
 

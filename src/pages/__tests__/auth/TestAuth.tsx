@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@lib/supabase';
 import { validateEmailForLogin, validatePasswordForLogin } from '@utils/validation';
+import { useAuthNavigation } from '@hooks/auth/use-auth-navigation';
 
 export const TestAuth: React.FC = () => {
   const navigate = useNavigate();
+  const { navigateToProfile } = useAuthNavigation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -85,7 +87,7 @@ export const TestAuth: React.FC = () => {
             <button 
               onClick={() => {
                 console.log("🔍 TestAuth: Botão dashboard clicado");
-                navigate('/area-do-vendedor');
+                navigateToProfile();
               }}
               style={{ 
                 backgroundColor: '#e6a57e', 
