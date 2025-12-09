@@ -26,6 +26,7 @@ import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff } from
 import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
 import EditarIcon from '@assets/Icons/Icones Principais/Editar.svg?url';
 import LixeiraIcon from '@assets/Icons/Icones Principais/Lixeira.svg?url';
+import PriceTagIcon from '@assets/Icons/Icones Principais/Price tag.svg?url';
 import './StoreSections.css';
 
 // Componente para item de produto ordenável
@@ -50,6 +51,7 @@ interface SortableProductItemProps {
   onRemove: (productId: string) => void;
   onMove: (productId: string, productName: string) => void;
   onToggleProductStatus?: (productId: string, currentStatus: string) => void;
+  onUpdatePrice?: (productId: string, price: number, salePrice: number | null) => Promise<void>;
 }
 
 const SortableProductItem: React.FC<SortableProductItemProps> = ({
@@ -58,6 +60,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
   onRemove,
   onMove,
   onToggleProductStatus,
+  onUpdatePrice,
 }) => {
   const {
     attributes,
@@ -68,6 +71,23 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
     isDragging,
   } = useSortable({ id: product.product_id });
 
+  const [priceValue, setPriceValue] = useState<string>('');
+  const [salePriceValue, setSalePriceValue] = useState<string>('');
+  const [isSaving, setIsSaving] = useState(false);
+  const priceInputRef = useRef<HTMLInputElement>(null);
+  const salePriceInputRef = useRef<HTMLInputElement>(null);
+
+  const formatToTwoDecimals = (value: number): string => {
+    return value.toFixed(2).replace('.', ',');
+  };
+
+  useEffect(() => {
+    if (product.product) {
+      setPriceValue(formatToTwoDecimals(product.product.price));
+      setSalePriceValue(product.product.sale_price ? formatToTwoDecimals(product.product.sale_price) : '');
+    }
+  }, [product.product?.price, product.product?.sale_price]);
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -75,7 +95,114 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
   };
 
   const isProductActive = product.product?.status === 'ACTIVE';
-  const hasDiscount = product.product?.sale_price && product.product.sale_price < product.product.price;
+
+  const handlePriceBlur = async (field: 'price' | 'salePrice') => {
+    if (!onUpdatePrice || !product.product) return;
+
+    const priceNum = parseFloat(priceValue.replace(',', '.'));
+    const salePriceNum = salePriceValue ? parseFloat(salePriceValue.replace(',', '.')) : null;
+
+    // Validar valores
+    if (isNaN(priceNum) || priceNum <= 0) {
+      setPriceValue(formatToTwoDecimals(product.product.price));
+      return;
+    }
+
+    if (salePriceNum !== null && (isNaN(salePriceNum) || salePriceNum <= 0 || salePriceNum >= priceNum)) {
+      setSalePriceValue(product.product.sale_price ? formatToTwoDecimals(product.product.sale_price) : '');
+      return;
+    }
+
+    // Verificar se houve mudança
+    const priceChanged = priceNum !== product.product.price;
+    const salePriceChanged = salePriceNum !== (product.product.sale_price || null);
+
+    if (priceChanged || salePriceChanged) {
+      setIsSaving(true);
+      try {
+        await onUpdatePrice(product.product_id, priceNum, salePriceNum);
+      } catch (error) {
+        // Reverter valores em caso de erro
+        setPriceValue(formatToTwoDecimals(product.product.price));
+        setSalePriceValue(product.product.sale_price ? formatToTwoDecimals(product.product.sale_price) : '');
+      } finally {
+        setIsSaving(false);
+      }
+    } else {
+      // Garantir que os valores sempre tenham 2 casas decimais mesmo sem mudança
+      setPriceValue(formatToTwoDecimals(priceNum));
+      if (salePriceNum !== null) {
+        setSalePriceValue(formatToTwoDecimals(salePriceNum));
+      }
+    }
+  };
+
+  const handlePriceKeyDown = async (e: React.KeyboardEvent, field: 'price' | 'salePrice') => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      await handlePriceBlur(field);
+      // Mover foco para o próximo campo ou sair
+      if (field === 'price' && salePriceInputRef.current) {
+        salePriceInputRef.current.focus();
+      } else {
+        e.currentTarget.blur();
+      }
+    } else if (e.key === 'Escape') {
+      // Reverter valores
+      if (product.product) {
+        setPriceValue(formatToTwoDecimals(product.product.price));
+        setSalePriceValue(product.product.sale_price ? formatToTwoDecimals(product.product.sale_price) : '');
+      }
+      e.currentTarget.blur();
+    }
+  };
+
+  const formatCurrencyInput = (value: string): string => {
+    // Remove tudo exceto números e vírgula
+    const cleaned = value.replace(/[^\d,]/g, '');
+    // Garante apenas uma vírgula
+    const parts = cleaned.split(',');
+    if (parts.length > 2) {
+      return parts[0] + ',' + parts.slice(1).join('');
+    }
+    return cleaned;
+  };
+
+  const handlePriceChange = (value: string, field: 'price' | 'salePrice') => {
+    const formatted = formatCurrencyInput(value);
+    if (field === 'price') {
+      setPriceValue(formatted);
+    } else {
+      setSalePriceValue(formatted);
+    }
+  };
+
+  const handlePriceBlurWithFormat = async (field: 'price' | 'salePrice') => {
+    // Formatar para 2 casas decimais antes de processar
+    const currentValue = field === 'price' ? priceValue : salePriceValue;
+    if (currentValue) {
+      const numValue = parseFloat(currentValue.replace(',', '.'));
+      if (!isNaN(numValue)) {
+        const formatted = formatToTwoDecimals(numValue);
+        if (field === 'price') {
+          setPriceValue(formatted);
+        } else {
+          setSalePriceValue(formatted);
+        }
+      }
+    }
+    await handlePriceBlur(field);
+  };
+
+  // Verificar se há desconto preenchido
+  const hasDiscountValue = salePriceValue && salePriceValue.trim() !== '' && 
+    !isNaN(parseFloat(salePriceValue.replace(',', '.'))) &&
+    parseFloat(salePriceValue.replace(',', '.')) > 0;
+
+  // Verificar se o desconto está vazio ou é zero
+  const isDiscountEmpty = !salePriceValue || salePriceValue.trim() === '' || 
+    salePriceValue === '0,00' || salePriceValue === '0' ||
+    (parseFloat(salePriceValue.replace(',', '.')) === 0);
 
   return (
     <div
@@ -113,21 +240,53 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
       <div className="product-name">
         {product.product?.name || 'Produto'}
       </div>
-      <div className="product-prices">
-        {hasDiscount ? (
-          <>
-            <span className="product-price-original">
-              {formatCurrency(product.product.price)}
-            </span>
-            <span className="product-price-sale">
-              {formatCurrency(product.product.sale_price!)}
-            </span>
-          </>
-        ) : (
-          <span className="product-price-final">
-            {formatCurrency(product.product?.price || 0)}
-          </span>
-        )}
+      <div className="product-prices-editable">
+        <div className="price-edit-container">
+          <div className="price-input-group">
+            <label>De:</label>
+            <div className={`price-input-wrapper ${hasDiscountValue ? 'has-strikethrough' : ''}`}>
+              <span className="price-currency">R$</span>
+              <input
+                ref={priceInputRef}
+                type="text"
+                value={priceValue}
+                onChange={(e) => handlePriceChange(e.target.value, 'price')}
+                onBlur={() => handlePriceBlurWithFormat('price')}
+                onKeyDown={(e) => handlePriceKeyDown(e, 'price')}
+                className={`price-input ${hasDiscountValue ? 'price-input-strikethrough' : ''}`}
+                disabled={isSaving || isDragging}
+                placeholder="0,00"
+                title="Clique para editar o preço"
+              />
+            </div>
+          </div>
+          <div className="price-input-group">
+            <label>Por:</label>
+            <div className={`price-input-wrapper ${isDiscountEmpty ? 'has-empty-discount' : 'has-discount'}`}>
+              <span className="price-currency">R$</span>
+              <input
+                ref={salePriceInputRef}
+                type="text"
+                value={salePriceValue}
+                onChange={(e) => handlePriceChange(e.target.value, 'salePrice')}
+                onBlur={() => handlePriceBlurWithFormat('salePrice')}
+                onKeyDown={(e) => handlePriceKeyDown(e, 'salePrice')}
+                className={`price-input ${isDiscountEmpty ? 'price-input-empty-discount' : 'price-input-discount'} ${hasDiscountValue ? 'has-price-tag' : ''}`}
+                disabled={isSaving || isDragging}
+                placeholder="0,00"
+                title="Clique para editar o desconto"
+              />
+              {hasDiscountValue && (
+                <img 
+                  src={PriceTagIcon} 
+                  alt="Desconto" 
+                  className="price-tag-icon"
+                  title="Produto com desconto"
+                />
+              )}
+            </div>
+          </div>
+        </div>
       </div>
       <div className="product-actions">
         <button
@@ -192,6 +351,7 @@ interface SectionWithProductsProps {
   onStartEditingTitle?: (id: string) => void;
   onCancelEditingTitle?: () => void;
   onToggleProductStatus?: (productId: string, currentStatus: string) => void;
+  onUpdateProductPrice?: (productId: string, price: number, salePrice: number | null) => Promise<void>;
 }
 
 const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
@@ -210,6 +370,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
   onStartEditingTitle,
   onCancelEditingTitle,
   onToggleProductStatus,
+  onUpdateProductPrice,
 }) => {
   const [editingName, setEditingName] = useState(section.name);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -389,6 +550,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
                       onRemove={(productId) => onRemoveProduct(section.id, productId)}
                       onMove={(productId, productName) => onMoveProduct(section.id, productId, productName)}
                       onToggleProductStatus={onToggleProductStatus}
+                      onUpdatePrice={onUpdateProductPrice}
                     />
                   ))}
                 </div>
@@ -721,6 +883,55 @@ export const StoreSections: React.FC = () => {
     }
   };
 
+  const handleUpdateProductPrice = async (productId: string, price: number, salePrice: number | null) => {
+    try {
+      const updateData: any = {
+        price,
+        updated_at: new Date().toISOString()
+      };
+
+      // Se salePrice for null ou maior/igual ao preço, remover desconto
+      if (salePrice === null || salePrice >= price) {
+        updateData.sale_price = null;
+        updateData.discount_type = null;
+        updateData.discount_value = null;
+        updateData.discount_valid_until = null;
+      } else {
+        updateData.sale_price = salePrice;
+        // Calcular porcentagem de desconto
+        const discountPercentage = ((price - salePrice) / price) * 100;
+        updateData.discount_type = 'percentage';
+        updateData.discount_value = discountPercentage;
+      }
+
+      const { error } = await supabase
+        .from('products')
+        .update(updateData)
+        .eq('id', productId);
+
+      if (error) {
+        throw new Error(`Erro ao atualizar preço: ${error.message}`);
+      }
+
+      setSaveStatus({ 
+        type: 'success', 
+        message: 'Preço atualizado com sucesso!' 
+      });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+      
+      // Invalidar queries para atualizar os dados
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+        queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+        queryClient.invalidateQueries({ queryKey: ['seller-products'] }),
+      ]);
+    } catch (error: any) {
+      setSaveStatus({ type: 'error', message: `Erro ao atualizar preço: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+      throw error;
+    }
+  };
+
   // Carregar produtos disponíveis quando modal abrir
   useEffect(() => {
     const loadAvailableProducts = async () => {
@@ -918,6 +1129,7 @@ export const StoreSections: React.FC = () => {
                     onStartEditingTitle={setEditingTitleId}
                     onCancelEditingTitle={() => setEditingTitleId(null)}
                     onToggleProductStatus={handleToggleProductStatus}
+                    onUpdateProductPrice={handleUpdateProductPrice}
                   />
                 ))}
               </div>
@@ -1038,6 +1250,7 @@ export const StoreSections: React.FC = () => {
                             onRemove={(productId) => handleRemoveProduct(selectedSection!, productId)}
                             onMove={(productId, productName) => setProductToMove({ productId, productName })}
                             onToggleProductStatus={handleToggleProductStatus}
+                            onUpdatePrice={handleUpdateProductPrice}
                           />
                         ))}
                       </div>
