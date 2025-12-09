@@ -3,6 +3,8 @@ import { UserProtectedRoute } from '@components/routes/UserProtectedRoute'
 import { UserProfile } from '@pages/user/profile/UserProfile'
 import { UserOrders } from '@pages/user/orders/UserOrders'
 import { UserOrderDetail } from '@pages/user/orders/UserOrderDetail'
+import { UserAddresses } from '@pages/user/addresses/UserAddresses'
+import { UserAddressForm } from '@pages/user/addresses/UserAddressForm'
 
 /**
  * Rotas protegidas do usuário - apenas usuários que não são SELLER
@@ -40,6 +42,30 @@ export const UserRoutes = () => {
           </UserProtectedRoute>
         } 
       />
+      <Route 
+        path="/user/addresses" 
+        element={
+          <UserProtectedRoute>
+            <UserAddresses />
+          </UserProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/user/addresses/new" 
+        element={
+          <UserProtectedRoute>
+            <UserAddressForm />
+          </UserProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/user/addresses/edit/:id" 
+        element={
+          <UserProtectedRoute>
+            <UserAddressForm />
+          </UserProtectedRoute>
+        } 
+      />
     </>
   )
 }
@@ -72,6 +98,30 @@ export const userRoutes = (
       element={
         <UserProtectedRoute>
           <UserOrderDetail />
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/addresses" 
+      element={
+        <UserProtectedRoute>
+          <UserAddresses />
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/addresses/new" 
+      element={
+        <UserProtectedRoute>
+          <UserAddressForm />
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/addresses/edit/:id" 
+      element={
+        <UserProtectedRoute>
+          <UserAddressForm />
         </UserProtectedRoute>
       } 
     />

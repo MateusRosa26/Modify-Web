@@ -5,7 +5,7 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
 import { supabase } from '@lib/supabase';
-import { FiEdit2, FiBell, FiEye } from 'react-icons/fi';
+import { FiEdit2, FiBell, FiEye, FiMapPin } from 'react-icons/fi';
 import './UserProfile.css';
 
 export const UserProfile: React.FC = () => {
@@ -217,6 +217,28 @@ export const UserProfile: React.FC = () => {
             <p>Nenhum pedido encontrado.</p>
           </div>
         )}
+      </div>
+
+      {/* Addresses Section */}
+      <div className="addresses-section">
+        <div className="section-header">
+          <h3 className="section-title">Meus Endereços</h3>
+          <button
+            className="btn-link"
+            onClick={() => navigate('/user/addresses')}
+          >
+            Ver Todos
+          </button>
+        </div>
+        <div className="addresses-preview">
+          <button
+            className="btn-add-address"
+            onClick={() => navigate('/user/addresses')}
+          >
+            <FiMapPin size={20} />
+            Gerenciar Endereços
+          </button>
+        </div>
       </div>
     </div>
   );

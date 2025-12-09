@@ -26,5 +26,8 @@ export const ROUTES = {
   // Rotas protegidas do usuário
   USER_PROFILE: '/user/profile',
   USER_ORDERS: '/user/orders',
+  USER_ADDRESSES: '/user/addresses',
+  USER_ADDRESS_NEW: '/user/addresses/new',
+  USER_ADDRESS_EDIT: '/user/addresses/edit/:id',
 } as const;
 

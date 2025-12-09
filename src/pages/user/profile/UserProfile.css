@@ -376,3 +376,52 @@
   }
 }
 
+/* Addresses Section */
+.addresses-section {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.addresses-preview {
+  margin-top: 16px;
+}
+
+.btn-add-address {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  background: #ffffff;
+  border: 2px dashed #e2e8f0;
+  border-radius: 12px;
+  color: #4a5568;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-add-address:hover {
+  border-color: #e6a57e;
+  background: #fff5f0;
+  color: #e6a57e;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: #e6a57e;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.btn-link:hover {
+  background: #fff5f0;
+}
+
