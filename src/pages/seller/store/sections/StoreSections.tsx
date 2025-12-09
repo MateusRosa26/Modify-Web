@@ -693,16 +693,6 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
               {section.name}
             </h3>
           )}
-          <span className="product-count-header">
-            ({section.product_count || 0} {section.product_count === 1 ? 'item' : 'itens'})
-          </span>
-          <button
-            className="btn-expand"
-            onClick={() => onToggleExpand(section.id)}
-            title={isExpanded ? 'Recolher' : 'Expandir'}
-          >
-            {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
-          </button>
         </div>
         <div className="section-actions">
           <button
@@ -737,6 +727,13 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
             }
           >
             <img src={LixeiraIcon} alt="Excluir" />
+          </button>
+          <button
+            className="btn-icon btn-expand"
+            onClick={() => onToggleExpand(section.id)}
+            title={isExpanded ? 'Recolher' : 'Expandir'}
+          >
+            {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
           </button>
         </div>
       </div>

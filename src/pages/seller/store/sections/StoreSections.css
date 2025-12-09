@@ -445,6 +445,29 @@
   transform: scale(1);
 }
 
+/* Botão expandir na área de ações */
+.btn-icon.btn-expand {
+  color: #e6a57e;
+  font-size: 1.25rem;
+  min-width: 36px;
+  width: 36px;
+  height: 36px;
+}
+
+.btn-icon.btn-expand svg {
+  color: #e6a57e;
+}
+
+.btn-icon.btn-expand:hover {
+  background: rgba(230, 165, 126, 0.1);
+  color: #d8946a;
+  border-color: transparent;
+}
+
+.btn-icon.btn-expand:hover svg {
+  color: #d8946a;
+}
+
 .section-products-container {
   padding: 1rem 1.5rem;
   background: #f8fafc;
