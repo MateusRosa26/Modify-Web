@@ -48,15 +48,17 @@ interface SortableProductItemProps {
     };
   };
   sectionType: 'AUTO' | 'MANUAL' | 'FILTER';
+  sectionId?: string;
   onRemove: (productId: string) => void;
   onMove: (productId: string, productName: string) => void;
-  onToggleProductStatus?: (productId: string, currentStatus: string) => void;
+  onToggleProductStatus?: (productId: string, currentStatus: string, sectionId?: string) => void;
   onUpdatePrice?: (productId: string, price: number, salePrice: number | null) => Promise<void>;
 }
 
 const SortableProductItem: React.FC<SortableProductItemProps> = ({
   product,
   sectionType,
+  sectionId,
   onRemove,
   onMove,
   onToggleProductStatus,
@@ -291,7 +293,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
       <div className="product-actions">
         <button
           className="btn-icon"
-          onClick={() => onToggleProductStatus?.(product.product_id, product.product?.status || 'ACTIVE')}
+          onClick={() => onToggleProductStatus?.(product.product_id, product.product?.status || 'ACTIVE', sectionId)}
           title={isProductActive ? 'Desativar produto' : 'Ativar produto'}
         >
           {isProductActive ? <FiEye /> : <FiEyeOff />}
@@ -350,7 +352,7 @@ interface SectionWithProductsProps {
   isEditingTitle?: string | null;
   onStartEditingTitle?: (id: string) => void;
   onCancelEditingTitle?: () => void;
-  onToggleProductStatus?: (productId: string, currentStatus: string) => void;
+  onToggleProductStatus?: (productId: string, currentStatus: string, sectionId?: string) => void;
   onUpdateProductPrice?: (productId: string, price: number, salePrice: number | null) => Promise<void>;
 }
 
@@ -547,6 +549,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
                       key={sp.id}
                       product={sp}
                       sectionType={section.section_type}
+                      sectionId={section.id}
                       onRemove={(productId) => onRemoveProduct(section.id, productId)}
                       onMove={(productId, productName) => onMoveProduct(section.id, productId, productName)}
                       onToggleProductStatus={onToggleProductStatus}
@@ -848,9 +851,46 @@ export const StoreSections: React.FC = () => {
     }
   };
 
-  const handleToggleProductStatus = async (productId: string, currentStatus: string) => {
+  const handleToggleProductStatus = async (productId: string, currentStatus: string, sectionId?: string) => {
     try {
       const newStatus = currentStatus === 'ACTIVE' ? 'DRAFT' : 'ACTIVE';
+      
+      // Se o produto está sendo desativado e temos o sectionId, verificar se precisa ser adicionado à tabela
+      if (newStatus === 'DRAFT' && sectionId) {
+        const section = sections.find(s => s.id === sectionId);
+        
+        // Se a seção é AUTO, verificar se o produto está na tabela de relacionamento
+        if (section && section.section_type === 'AUTO') {
+          const { data: existing } = await supabase
+            .from('seller_store_section_products')
+            .select('id')
+            .eq('section_id', sectionId)
+            .eq('product_id', productId)
+            .single();
+
+          // Se não está na tabela, adicionar para que continue aparecendo mesmo desativado
+          if (!existing) {
+            // Buscar o maior sort_order para adicionar no final
+            const { data: lastProduct } = await supabase
+              .from('seller_store_section_products')
+              .select('sort_order')
+              .eq('section_id', sectionId)
+              .order('sort_order', { ascending: false })
+              .limit(1)
+              .single();
+
+            const newSortOrder = lastProduct ? lastProduct.sort_order + 1 : 0;
+
+            await supabase
+              .from('seller_store_section_products')
+              .insert({
+                section_id: sectionId,
+                product_id: productId,
+                sort_order: newSortOrder,
+              });
+          }
+        }
+      }
       
       const { error } = await supabase
         .from('products')
@@ -1247,6 +1287,7 @@ export const StoreSections: React.FC = () => {
                             key={sp.id}
                             product={sp}
                             sectionType={selectedSectionData.section_type}
+                            sectionId={selectedSection}
                             onRemove={(productId) => handleRemoveProduct(selectedSection!, productId)}
                             onMove={(productId, productName) => setProductToMove({ productId, productName })}
                             onToggleProductStatus={handleToggleProductStatus}
