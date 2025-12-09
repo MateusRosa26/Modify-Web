@@ -83,6 +83,23 @@
   border-color: #cbd5e0;
 }
 
+.btn-logout {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-logout:hover {
+  background: #fecaca;
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+
 /* Stats Grid */
 .stats-grid {
   display: grid;
@@ -429,7 +446,8 @@
   }
   
   .btn-primary,
-  .btn-secondary {
+  .btn-secondary,
+  .btn-logout {
     flex: 1;
     min-width: 120px;
   }
