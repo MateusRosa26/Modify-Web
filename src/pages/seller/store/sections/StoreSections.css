@@ -461,7 +461,7 @@
 /* Botão expandir na área de ações */
 .btn-icon.btn-expand {
   color: #e6a57e;
-  font-size: 1.25rem;
+  font-size: 2rem;
   min-width: 36px;
   width: 36px;
   height: 36px;
@@ -469,6 +469,7 @@
 
 .btn-icon.btn-expand svg {
   color: #e6a57e;
+  stroke-width: 2.5;
 }
 
 .btn-icon.btn-expand:hover {
@@ -858,15 +859,17 @@
   height: 18px;
   object-fit: contain;
   display: block;
-  /* Força o SVG de editar a usar gray-900 do Tailwind */
-  filter: brightness(0) saturate(100%);
+  /* Converte o ícone de editar para gray-900 (#111827) - mesma cor dos ícones SVG */
+  /* Adiciona um leve stroke para aumentar a espessura das linhas e ficar mais consistente */
+  filter: brightness(0) saturate(100%) drop-shadow(0 0 0.15px currentColor);
   opacity: 0.9;
 }
 
 .btn-icon svg {
-  /* Tailwind gray-900: #111827 - mesma cor do ícone de editar */
+  /* Tailwind gray-900: #111827 - cor padronizada para todos os ícones (olho, mais, mover) */
   color: #111827;
   stroke-width: 1.5;
+  opacity: 0.9;
 }
 
 .btn-icon:hover {
@@ -879,6 +882,7 @@
 
 .btn-icon:hover svg {
   color: #111827;
+  opacity: 1;
 }
 
 .btn-icon:hover img {
