@@ -890,22 +890,25 @@
 }
 
 .btn-icon.btn-danger {
-  color: #e53e3e;
+  color: #111827;
   border: none !important;
 }
 
 .btn-icon.btn-danger img {
-  filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(1352%) hue-rotate(340deg) brightness(92%) contrast(87%);
+  /* Tailwind gray-900: #111827 - mesma cor dos outros ícones */
+  filter: brightness(0) saturate(100%);
+  opacity: 0.9;
 }
 
 .btn-icon.btn-danger:hover {
-  background: #fee;
-  color: #c53030;
+  background: #f9fafb;
+  color: #111827;
   border: none !important;
 }
 
 .btn-icon.btn-danger:hover img {
-  filter: brightness(0) saturate(100%) invert(20%) sepia(95%) saturate(1352%) hue-rotate(340deg) brightness(85%) contrast(87%);
+  filter: brightness(0) saturate(100%);
+  opacity: 1;
 }
 
 .section-description {
