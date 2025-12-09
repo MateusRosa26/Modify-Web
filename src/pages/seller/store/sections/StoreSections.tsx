@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DndContext,
@@ -21,9 +21,216 @@ import { useSectionProducts } from '@hooks/store/use-section-products';
 import { supabase } from '@lib/supabase';
 import { useAuth } from '@contexts/AuthContext';
 import { formatCurrency } from '@utils/formatters';
-import { FiEye, FiEyeOff, FiTrash2, FiEdit2, FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { useQueryClient, useQuery } from '@tanstack/react-query';
+import { useProductCategories } from '@hooks/product/use-product-categories';
+import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiCheck, FiSquare } from 'react-icons/fi';
 import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
+import EditarIcon from '@assets/Icons/Icones Principais/Editar.svg?url';
+import LixeiraIcon from '@assets/Icons/Icones Principais/Lixeira.svg?url';
+import PriceTagIcon from '@assets/Icons/Icones Principais/Price tag.svg?url';
 import './StoreSections.css';
+
+// Componente para filtro de categoria (seleção múltipla)
+interface ProductCategoryFilterProps {
+  selectedCategories: string[];
+  onToggleCategory: (categoryId: string) => void;
+  showDropdown: boolean;
+  onToggleDropdown: () => void;
+  genderFilter?: string;
+}
+
+const ProductCategoryFilter: React.FC<ProductCategoryFilterProps> = ({
+  selectedCategories,
+  onToggleCategory,
+  showDropdown,
+  onToggleDropdown,
+  genderFilter,
+}) => {
+  const { data: categories = [], isLoading } = useProductCategories(genderFilter || undefined);
+
+  return (
+    <div style={{ position: 'relative', width: '100%' }}>
+      <button
+        className="filter-select"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleDropdown();
+        }}
+        style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', width: '100%' }}
+        disabled={isLoading}
+      >
+        <span>{selectedCategories.length > 0 ? `${selectedCategories.length} selecionada(s)` : 'Todas as categorias'}</span>
+        <svg style={{ position: 'absolute', right: '0.75rem', pointerEvents: 'none' }} width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
+      {showDropdown && (
+        <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+          {categories.length > 0 ? (
+            categories.map((category) => (
+              <label
+                key={category.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '8px 12px',
+                  cursor: 'pointer',
+                  transition: 'background 0.2s'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'}
+                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedCategories.includes(category.id)}
+                  onChange={() => onToggleCategory(category.id)}
+                  style={{ marginRight: '8px' }}
+                />
+                <span style={{ fontSize: '14px', color: '#374151' }}>{category.name}</span>
+              </label>
+            ))
+          ) : (
+            <div style={{ padding: '16px', textAlign: 'center', color: '#9ca3af', fontSize: '14px' }}>
+              Nenhuma categoria disponível
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Componente para filtro de subcategoria
+interface ProductSubcategoryFilterProps {
+  selectedCategories: string[];
+  selectedSubcategories: string[];
+  onToggleSubcategory: (subcategoryId: string) => void;
+  showDropdown: boolean;
+  onToggleDropdown: () => void;
+}
+
+const ProductSubcategoryFilter: React.FC<ProductSubcategoryFilterProps> = ({
+  selectedCategories,
+  selectedSubcategories,
+  onToggleSubcategory,
+  showDropdown,
+  onToggleDropdown,
+}) => {
+  // Buscar subcategorias de múltiplas categorias
+  const { data: allSubcategories = [] } = useQuery({
+    queryKey: ['subcategories-multiple', selectedCategories],
+    queryFn: async () => {
+      if (selectedCategories.length === 0) return [];
+
+      const { data, error } = await supabase
+        .from('product_subcategories')
+        .select('*')
+        .in('category_id', selectedCategories)
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+
+      if (error) {
+        console.error('Erro ao carregar subcategorias:', error);
+        throw error;
+      }
+
+      return data || [];
+    },
+    enabled: selectedCategories.length > 0,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Buscar categorias para agrupar subcategorias
+  const { data: allCategories = [] } = useProductCategories();
+
+  // Agrupar subcategorias por categoria
+  const subcategoriesByCategory = React.useMemo(() => {
+    if (selectedCategories.length === 0) return [];
+    
+    return selectedCategories.map(categoryId => {
+      const category = allCategories.find(cat => cat.id === categoryId);
+      const subcategories = allSubcategories.filter(sub => sub.category_id === categoryId);
+      
+      return {
+        categoryId,
+        categoryName: category?.name || 'Categoria',
+        subcategories
+      };
+    }).filter(group => group.subcategories.length > 0);
+  }, [selectedCategories, allCategories, allSubcategories]);
+
+  return (
+    <div style={{ position: 'relative', width: '100%' }}>
+      <button
+        className="filter-select"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleDropdown();
+        }}
+        style={{ cursor: 'pointer', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', width: '100%' }}
+        disabled={selectedCategories.length === 0}
+      >
+        <span>{selectedSubcategories.length > 0 ? `${selectedSubcategories.length} selecionada(s)` : 'Todas as subcategorias'}</span>
+        <svg style={{ position: 'absolute', right: '0.75rem', pointerEvents: 'none' }} width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
+      {showDropdown && selectedCategories.length > 0 && (
+        <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+          {subcategoriesByCategory.length > 0 ? (
+            subcategoriesByCategory.map((group, groupIndex) => (
+              <div key={group.categoryId}>
+                {/* Header da Categoria */}
+                <div style={{ 
+                  padding: '8px 12px', 
+                  background: '#f9fafb', 
+                  borderTop: groupIndex > 0 ? '1px solid #e5e7eb' : 'none',
+                  position: 'sticky',
+                  top: 0,
+                  zIndex: 1
+                }}>
+                  <span style={{ fontSize: '13px', fontWeight: 600, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    {group.categoryName}
+                  </span>
+                </div>
+                
+                {/* Subcategorias */}
+                {group.subcategories.map(subcategory => (
+                  <label
+                    key={subcategory.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '8px 12px 8px 24px',
+                      cursor: 'pointer',
+                      transition: 'background 0.2s'
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'}
+                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedSubcategories.includes(subcategory.id)}
+                      onChange={() => onToggleSubcategory(subcategory.id)}
+                      style={{ marginRight: '8px' }}
+                    />
+                    <span style={{ fontSize: '14px', color: '#374151' }}>{subcategory.name}</span>
+                  </label>
+                ))}
+              </div>
+            ))
+          ) : (
+            <div style={{ padding: '16px', textAlign: 'center', color: '#9ca3af', fontSize: '14px' }}>
+              {selectedCategories.length === 0 
+                ? 'Selecione uma categoria primeiro' 
+                : 'Nenhuma subcategoria disponível'}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
 
 // Componente para item de produto ordenável
 interface SortableProductItemProps {
@@ -35,6 +242,7 @@ interface SortableProductItemProps {
       name: string;
       price: number;
       sale_price: number | null;
+      status?: string;
       product_images?: Array<{
         id: string;
         image: string;
@@ -43,15 +251,21 @@ interface SortableProductItemProps {
     };
   };
   sectionType: 'AUTO' | 'MANUAL' | 'FILTER';
+  sectionId?: string;
   onRemove: (productId: string) => void;
   onMove: (productId: string, productName: string) => void;
+  onToggleProductStatus?: (productId: string, currentStatus: string, sectionId?: string) => void;
+  onUpdatePrice?: (productId: string, price: number, salePrice: number | null) => Promise<void>;
 }
 
 const SortableProductItem: React.FC<SortableProductItemProps> = ({
   product,
   sectionType,
+  sectionId,
   onRemove,
   onMove,
+  onToggleProductStatus,
+  onUpdatePrice,
 }) => {
   const {
     attributes,
@@ -62,11 +276,138 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
     isDragging,
   } = useSortable({ id: product.product_id });
 
+  const [priceValue, setPriceValue] = useState<string>('');
+  const [salePriceValue, setSalePriceValue] = useState<string>('');
+  const [isSaving, setIsSaving] = useState(false);
+  const priceInputRef = useRef<HTMLInputElement>(null);
+  const salePriceInputRef = useRef<HTMLInputElement>(null);
+
+  const formatToTwoDecimals = (value: number): string => {
+    return value.toFixed(2).replace('.', ',');
+  };
+
+  useEffect(() => {
+    if (product.product) {
+      setPriceValue(formatToTwoDecimals(product.product.price));
+      setSalePriceValue(product.product.sale_price ? formatToTwoDecimals(product.product.sale_price) : '');
+    }
+  }, [product.product?.price, product.product?.sale_price]);
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
   };
+
+  const isProductActive = product.product?.status === 'ACTIVE';
+
+  const handlePriceBlur = async (field: 'price' | 'salePrice') => {
+    if (!onUpdatePrice || !product.product) return;
+
+    const priceNum = parseFloat(priceValue.replace(',', '.'));
+    const salePriceNum = salePriceValue ? parseFloat(salePriceValue.replace(',', '.')) : null;
+
+    // Validar valores
+    if (isNaN(priceNum) || priceNum <= 0) {
+      setPriceValue(formatToTwoDecimals(product.product.price));
+      return;
+    }
+
+    if (salePriceNum !== null && (isNaN(salePriceNum) || salePriceNum <= 0 || salePriceNum >= priceNum)) {
+      setSalePriceValue(product.product.sale_price ? formatToTwoDecimals(product.product.sale_price) : '');
+      return;
+    }
+
+    // Verificar se houve mudança
+    const priceChanged = priceNum !== product.product.price;
+    const salePriceChanged = salePriceNum !== (product.product.sale_price || null);
+
+    if (priceChanged || salePriceChanged) {
+      setIsSaving(true);
+      try {
+        await onUpdatePrice(product.product_id, priceNum, salePriceNum);
+      } catch (error) {
+        // Reverter valores em caso de erro
+        setPriceValue(formatToTwoDecimals(product.product.price));
+        setSalePriceValue(product.product.sale_price ? formatToTwoDecimals(product.product.sale_price) : '');
+      } finally {
+        setIsSaving(false);
+      }
+    } else {
+      // Garantir que os valores sempre tenham 2 casas decimais mesmo sem mudança
+      setPriceValue(formatToTwoDecimals(priceNum));
+      if (salePriceNum !== null) {
+        setSalePriceValue(formatToTwoDecimals(salePriceNum));
+      }
+    }
+  };
+
+  const handlePriceKeyDown = async (e: React.KeyboardEvent, field: 'price' | 'salePrice') => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      await handlePriceBlur(field);
+      // Mover foco para o próximo campo ou sair
+      if (field === 'price' && salePriceInputRef.current) {
+        salePriceInputRef.current.focus();
+      } else {
+        e.currentTarget.blur();
+      }
+    } else if (e.key === 'Escape') {
+      // Reverter valores
+      if (product.product) {
+        setPriceValue(formatToTwoDecimals(product.product.price));
+        setSalePriceValue(product.product.sale_price ? formatToTwoDecimals(product.product.sale_price) : '');
+      }
+      e.currentTarget.blur();
+    }
+  };
+
+  const formatCurrencyInput = (value: string): string => {
+    // Remove tudo exceto números e vírgula
+    const cleaned = value.replace(/[^\d,]/g, '');
+    // Garante apenas uma vírgula
+    const parts = cleaned.split(',');
+    if (parts.length > 2) {
+      return parts[0] + ',' + parts.slice(1).join('');
+    }
+    return cleaned;
+  };
+
+  const handlePriceChange = (value: string, field: 'price' | 'salePrice') => {
+    const formatted = formatCurrencyInput(value);
+    if (field === 'price') {
+      setPriceValue(formatted);
+    } else {
+      setSalePriceValue(formatted);
+    }
+  };
+
+  const handlePriceBlurWithFormat = async (field: 'price' | 'salePrice') => {
+    // Formatar para 2 casas decimais antes de processar
+    const currentValue = field === 'price' ? priceValue : salePriceValue;
+    if (currentValue) {
+      const numValue = parseFloat(currentValue.replace(',', '.'));
+      if (!isNaN(numValue)) {
+        const formatted = formatToTwoDecimals(numValue);
+        if (field === 'price') {
+          setPriceValue(formatted);
+        } else {
+          setSalePriceValue(formatted);
+        }
+      }
+    }
+    await handlePriceBlur(field);
+  };
+
+  // Verificar se há desconto preenchido
+  const hasDiscountValue = salePriceValue && salePriceValue.trim() !== '' && 
+    !isNaN(parseFloat(salePriceValue.replace(',', '.'))) &&
+    parseFloat(salePriceValue.replace(',', '.')) > 0;
+
+  // Verificar se o desconto está vazio ou é zero
+  const isDiscountEmpty = !salePriceValue || salePriceValue.trim() === '' || 
+    salePriceValue === '0,00' || salePriceValue === '0' ||
+    (parseFloat(salePriceValue.replace(',', '.')) === 0);
 
   return (
     <div
@@ -84,37 +425,97 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
         <FiMove />
       </button>
       <div className="product-image">
-        {product.product?.product_images?.find((img) => img.is_primary)?.image ? (
-          <img
-            src={product.product.product_images.find((img) => img.is_primary)?.image}
-            alt={product.product.name}
-          />
-        ) : (
-          <div className="no-image">Sem imagem</div>
-        )}
-      </div>
-      <div className="product-info">
-        <h4>{product.product?.name || 'Produto'}</h4>
-        <div className="product-price-container">
-          {product.product?.sale_price && product.product.sale_price < product.product.price ? (
-            <>
-              <span className="product-price-original">
-                {formatCurrency(product.product.price)}
-              </span>
-              <span className="product-price-sale">
-                {formatCurrency(product.product.sale_price)}
-              </span>
-              <span className="product-badge-promo">Promoção</span>
-            </>
+        {(() => {
+          const primaryImage = product.product?.product_images?.find((img: any) => img.is_primary);
+          const imageUrl = primaryImage?.image;
+          
+          return imageUrl ? (
+            <img
+              src={imageUrl}
+              alt={product.product?.name || 'Produto'}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
           ) : (
-            <span className="product-price">
-              {formatCurrency(product.product?.price || 0)}
-            </span>
-          )}
+            <div className="no-image">Sem imagem</div>
+          );
+        })()}
+      </div>
+      <div className="product-name">
+        {product.product?.name || 'Produto'}
+      </div>
+      <div className="product-prices-editable">
+        <div className="price-edit-container">
+          <div className="price-input-group">
+            <label>De:</label>
+            <div className={`price-input-wrapper ${hasDiscountValue ? 'has-strikethrough' : ''}`}>
+              <span className="price-currency">R$</span>
+              <input
+                ref={priceInputRef}
+                type="text"
+                value={priceValue}
+                onChange={(e) => handlePriceChange(e.target.value, 'price')}
+                onBlur={() => handlePriceBlurWithFormat('price')}
+                onKeyDown={(e) => handlePriceKeyDown(e, 'price')}
+                className={`price-input ${hasDiscountValue ? 'price-input-strikethrough' : ''}`}
+                disabled={isSaving || isDragging}
+                placeholder="0,00"
+                title="Clique para editar o preço"
+              />
+            </div>
+          </div>
+          <div className="price-input-group">
+            <label>Por:</label>
+            <div className={`price-input-wrapper ${isDiscountEmpty ? 'has-empty-discount' : 'has-discount'}`}>
+              <span className="price-currency">R$</span>
+              <input
+                ref={salePriceInputRef}
+                type="text"
+                value={salePriceValue}
+                onChange={(e) => handlePriceChange(e.target.value, 'salePrice')}
+                onBlur={() => handlePriceBlurWithFormat('salePrice')}
+                onKeyDown={(e) => handlePriceKeyDown(e, 'salePrice')}
+                className={`price-input ${isDiscountEmpty ? 'price-input-empty-discount' : 'price-input-discount'} ${hasDiscountValue ? 'has-price-tag' : ''}`}
+                disabled={isSaving || isDragging}
+                placeholder="0,00"
+                title="Clique para editar o desconto"
+              />
+              {hasDiscountValue && (
+                <img 
+                  src={PriceTagIcon} 
+                  alt="Desconto" 
+                  className="price-tag-icon"
+                  title="Produto com desconto"
+                />
+              )}
+            </div>
+          </div>
         </div>
       </div>
-      {sectionType !== 'AUTO' && (
-        <div className="product-actions">
+      <div className="product-actions">
+        <button
+          className="btn-icon"
+          onClick={() => onToggleProductStatus?.(product.product_id, product.product?.status || 'ACTIVE', sectionId)}
+          title={isProductActive ? 'Desativar produto' : 'Ativar produto'}
+        >
+          {isProductActive ? <FiEye /> : <FiEyeOff />}
+        </button>
+        <button
+          className="btn-icon"
+          onClick={() => {}}
+          title="Editar produto"
+        >
+          <img src={EditarIcon} alt="Editar" />
+        </button>
+        <button
+          className="btn-icon btn-danger"
+          onClick={() => onRemove(product.product_id)}
+          title="Remover produto da seção"
+        >
+          <img src={LixeiraIcon} alt="Remover" />
+        </button>
+        {sectionType !== 'AUTO' && (
           <button
             className="btn-icon"
             onClick={() => onMove(product.product_id, product.product?.name || 'Produto')}
@@ -122,15 +523,8 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
           >
             <FiMove />
           </button>
-          <button
-            className="btn-icon btn-danger"
-            onClick={() => onRemove(product.product_id)}
-            title="Remover"
-          >
-            <FiTrash2 />
-          </button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };
@@ -155,6 +549,13 @@ interface SectionWithProductsProps {
   onMoveProduct: (sectionId: string, productId: string, productName: string) => void;
   sensors: any;
   onProductDragEnd?: (sectionId: string, oldIndex: number, newIndex: number) => void;
+  onUpdateSectionName?: (id: string, name: string) => Promise<void>;
+  isEditingTitle?: string | null;
+  onStartEditingTitle?: (id: string) => void;
+  onCancelEditingTitle?: () => void;
+  onToggleProductStatus?: (productId: string, currentStatus: string, sectionId?: string) => void;
+  onUpdateProductPrice?: (productId: string, price: number, salePrice: number | null) => Promise<void>;
+  onAddProducts?: (sectionId: string) => void;
 }
 
 const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
@@ -168,7 +569,49 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
   onRemoveProduct,
   onMoveProduct,
   sensors,
+  onUpdateSectionName,
+  isEditingTitle,
+  onStartEditingTitle,
+  onCancelEditingTitle,
+  onToggleProductStatus,
+  onUpdateProductPrice,
+  onAddProducts,
 }) => {
+  const [editingName, setEditingName] = useState(section.name);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isEditingTitle === section.id && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [isEditingTitle, section.id]);
+
+  useEffect(() => {
+    setEditingName(section.name);
+  }, [section.name]);
+
+  const handleNameBlur = async () => {
+    if (isEditingTitle === section.id && onUpdateSectionName) {
+      const trimmedName = editingName.trim();
+      if (trimmedName && trimmedName !== section.name) {
+        await onUpdateSectionName(section.id, trimmedName);
+      } else if (!trimmedName) {
+        setEditingName(section.name);
+      }
+      onCancelEditingTitle?.();
+    }
+  };
+
+  const handleNameKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      await handleNameBlur();
+    } else if (e.key === 'Escape') {
+      setEditingName(section.name);
+      onCancelEditingTitle?.();
+    }
+  };
   const {
     attributes,
     listeners,
@@ -229,44 +672,62 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
           >
             <FiMove />
           </button>
-          <h3>{section.name}</h3>
-          <span className="product-count-header">
-            ({section.product_count || 0} {section.product_count === 1 ? 'item' : 'itens'})
-          </span>
-          <button
-            className="btn-expand"
-            onClick={() => onToggleExpand(section.id)}
-            title={isExpanded ? 'Recolher' : 'Expandir'}
-          >
-            {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
-          </button>
+          {isEditingTitle === section.id ? (
+            <input
+              ref={inputRef}
+              type="text"
+              value={editingName}
+              onChange={(e) => setEditingName(e.target.value)}
+              onBlur={handleNameBlur}
+              onKeyDown={handleNameKeyDown}
+              className="section-title-input"
+            />
+          ) : (
+            <h3
+              onClick={() => onStartEditingTitle?.(section.id)}
+              className="section-title-editable"
+              title="Clique para editar"
+            >
+              {section.name}
+            </h3>
+          )}
         </div>
         <div className="section-actions">
+          <button
+            className="btn-icon"
+            onClick={() => onAddProducts?.(section.id)}
+            title="Adicionar produtos à seção"
+          >
+            <FiPlus />
+          </button>
           <button
             className="btn-icon"
             onClick={() => onToggleVisibility(section.id, section.is_active)}
             title={section.is_active ? 'Ocultar' : 'Mostrar'}
           >
-            {section.is_active ? <FiEye /> : <FiEyeOff />}
+            {section.is_active ? <FiEyeOff /> : <FiEye />}
           </button>
           <button
             className="btn-icon"
             onClick={() => onSelect(section.id)}
             title="Editar seção"
           >
-            <FiEdit2 />
+            <img src={EditarIcon} alt="Editar" />
           </button>
           <button
             className="btn-icon btn-danger"
             onClick={() => onDelete(section.id)}
-            disabled={isDeleting || (section.product_count !== undefined && section.product_count > 0)}
-            title={
-              section.product_count && section.product_count > 0
-                ? `Não é possível excluir: seção contém ${section.product_count} ${section.product_count === 1 ? 'produto' : 'produtos'}`
-                : 'Excluir'
-            }
+            disabled={isDeleting}
+            title="Excluir seção"
           >
-            <FiTrash2 />
+            <img src={LixeiraIcon} alt="Excluir" />
+          </button>
+          <button
+            className="btn-icon btn-expand"
+            onClick={() => onToggleExpand(section.id)}
+            title={isExpanded ? 'Recolher' : 'Expandir'}
+          >
+            {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
           </button>
         </div>
       </div>
@@ -291,8 +752,11 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
                       key={sp.id}
                       product={sp}
                       sectionType={section.section_type}
+                      sectionId={section.id}
                       onRemove={(productId) => onRemoveProduct(section.id, productId)}
                       onMove={(productId, productName) => onMoveProduct(section.id, productId, productName)}
+                      onToggleProductStatus={onToggleProductStatus}
+                      onUpdatePrice={onUpdateProductPrice}
                     />
                   ))}
                 </div>
@@ -310,6 +774,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
 export const StoreSections: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const {
     sections,
     isLoading,
@@ -336,11 +801,40 @@ export const StoreSections: React.FC = () => {
 
   const { products: sectionProducts, isLoading: isLoadingProducts, addProduct, updateProductOrder, moveProductToSection, getAvailableProducts, isReordering: isReorderingProducts, isMoving: isMovingProduct } = useSectionProducts(selectedSection);
   const [showAddProducts, setShowAddProducts] = useState(false);
+  const [sectionToAddProducts, setSectionToAddProducts] = useState<string | null>(null);
   const [availableProducts, setAvailableProducts] = useState<any[]>([]);
   const [isLoadingAvailable, setIsLoadingAvailable] = useState(false);
+  const [isSavingProducts, setIsSavingProducts] = useState(false);
+  
+  // Estados para seleção múltipla e filtros
+  const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ACTIVE' | 'INACTIVE' | 'ALL'>('ACTIVE');
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [genderFilter, setGenderFilter] = useState<string>('');
+  const [showCategoryFilter, setShowCategoryFilter] = useState(false);
+  const [showSubcategoryFilter, setShowSubcategoryFilter] = useState(false);
+  const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
+  const [productsInSection, setProductsInSection] = useState<Set<string>>(new Set());
+  const [productsWithoutSection, setProductsWithoutSection] = useState<Set<string>>(new Set());
   const [productToMove, setProductToMove] = useState<{ productId: string; productName: string } | null>(null);
   const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
+  const [editingTitleId, setEditingTitleId] = useState<string | null>(null);
+  const [confirmModal, setConfirmModal] = useState<{
+    show: boolean;
+    products: string[];
+    onConfirm: (() => void) | null;
+    onCancel: (() => void) | null;
+  }>({ show: false, products: [], onConfirm: null, onCancel: null });
+  const [simpleConfirmModal, setSimpleConfirmModal] = useState<{
+    show: boolean;
+    message: string;
+    onConfirm: (() => void) | null;
+    onCancel: (() => void) | null;
+  }>({ show: false, message: '', onConfirm: null, onCancel: null });
+  const hasInitializedRef = useRef(false);
 
   // Configurar sensors para drag and drop
   const sensors = useSensors(
@@ -409,32 +903,296 @@ export const StoreSections: React.FC = () => {
     }
   };
 
+  const handleUpdateSectionName = async (id: string, name: string) => {
+    try {
+      await updateSection({
+        id,
+        data: {
+          name,
+        },
+      });
+      setSaveStatus({ type: 'success', message: 'Nome da seção atualizado com sucesso!' });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+    } catch (error: any) {
+      setSaveStatus({ type: 'error', message: `Erro ao atualizar nome: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+    }
+  };
+
   const handleDeleteSection = async (id: string) => {
     const section = sections.find((s) => s.id === id);
     
-    // Verificar se seção tem produtos
-    if (section && section.product_count && section.product_count > 0) {
-      alert(
-        `Não é possível excluir esta seção pois ela contém ${section.product_count} ${section.product_count === 1 ? 'produto' : 'produtos'}. Remova todos os produtos antes de excluir a seção.`
-      );
-      return;
-    }
+    if (!section) return;
 
-    if (!confirm('Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.')) {
-      return;
-    }
+    // Se a seção estiver vazia, usar confirmação simples
+    if (!section.product_count || section.product_count === 0) {
+      const shouldContinue = await new Promise<boolean>((resolve) => {
+        setSimpleConfirmModal({
+          show: true,
+          message: 'Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.',
+          onConfirm: async () => {
+            setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+            
+            try {
+              await deleteSection(id);
+              if (selectedSection === id) {
+                setSelectedSection(null);
+              }
+              // Remover da lista de expandidas se estiver
+              const newExpanded = new Set(expandedSections);
+              newExpanded.delete(id);
+              setExpandedSections(newExpanded);
+              
+              setSaveStatus({ 
+                type: 'success', 
+                message: 'Seção excluída com sucesso!' 
+              });
+              setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+            } catch (error: any) {
+              setSaveStatus({ 
+                type: 'error', 
+                message: `Erro ao deletar seção: ${error.message}` 
+              });
+              setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+            }
+            
+            resolve(true);
+          },
+          onCancel: () => {
+            setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+            resolve(false);
+          },
+        });
+      });
 
-    try {
-      await deleteSection(id);
-      if (selectedSection === id) {
-        setSelectedSection(null);
+      if (!shouldContinue) {
+        return;
       }
-      // Remover da lista de expandidas se estiver
-      const newExpanded = new Set(expandedSections);
-      newExpanded.delete(id);
-      setExpandedSections(newExpanded);
+      return;
+    }
+
+    // Se a seção tiver produtos, verificar quais ficarão sem seção
+    try {
+      // Buscar todos os produtos desta seção
+      const { data: sectionProducts, error: sectionProductsError } = await supabase
+        .from('seller_store_section_products')
+        .select('product_id, product:products(id, name)')
+        .eq('section_id', id);
+
+      if (sectionProductsError) {
+        throw new Error(`Erro ao buscar produtos: ${sectionProductsError.message}`);
+      }
+
+      if (!sectionProducts || sectionProducts.length === 0) {
+        // Não há produtos na tabela de relacionamento, deletar normalmente
+        const shouldContinue = await new Promise<boolean>((resolve) => {
+          setSimpleConfirmModal({
+            show: true,
+            message: 'Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.',
+            onConfirm: async () => {
+              setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+              
+              try {
+                await deleteSection(id);
+                if (selectedSection === id) {
+                  setSelectedSection(null);
+                }
+                const newExpanded = new Set(expandedSections);
+                newExpanded.delete(id);
+                setExpandedSections(newExpanded);
+                
+                setSaveStatus({ 
+                  type: 'success', 
+                  message: 'Seção excluída com sucesso!' 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+              } catch (error: any) {
+                setSaveStatus({ 
+                  type: 'error', 
+                  message: `Erro ao deletar seção: ${error.message}` 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+              }
+              
+              resolve(true);
+            },
+            onCancel: () => {
+              setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+              resolve(false);
+            },
+          });
+        });
+
+        if (!shouldContinue) {
+          return;
+        }
+        return;
+      }
+
+      const productIds = sectionProducts.map((sp: any) => sp.product_id).filter(Boolean);
+
+      if (productIds.length === 0) {
+        // Não há produtos, deletar normalmente
+        if (!confirm('Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.')) {
+          return;
+        }
+
+        await deleteSection(id);
+        if (selectedSection === id) {
+          setSelectedSection(null);
+        }
+        const newExpanded = new Set(expandedSections);
+        newExpanded.delete(id);
+        setExpandedSections(newExpanded);
+        return;
+      }
+
+      // Buscar todos os produtos que estão em outras seções (otimizado - uma única query)
+      const { data: productsInOtherSections, error: otherSectionsError } = await supabase
+        .from('seller_store_section_products')
+        .select('product_id')
+        .in('product_id', productIds)
+        .neq('section_id', id);
+
+      if (otherSectionsError) {
+        throw new Error(`Erro ao verificar outras seções: ${otherSectionsError.message}`);
+      }
+
+      // Criar Set com IDs de produtos que estão em outras seções
+      const productsInOtherSectionsSet = new Set(
+        (productsInOtherSections || []).map((p: any) => p.product_id)
+      );
+
+      // Identificar produtos que ficarão sem seção (não estão em outras seções)
+      const productsWithoutOtherSections = productIds.filter(
+        (productId) => !productsInOtherSectionsSet.has(productId)
+      );
+
+      // Buscar nomes dos produtos que ficarão sem seção
+      const productNames: string[] = [];
+      for (const productId of productsWithoutOtherSections) {
+        const productData = sectionProducts.find((sp: any) => sp.product_id === productId);
+        if (productData?.product?.name) {
+          productNames.push(productData.product.name);
+        } else {
+          // Se não tiver nome no relacionamento, buscar diretamente
+          const { data: product } = await supabase
+            .from('products')
+            .select('name')
+            .eq('id', productId)
+            .single();
+          if (product?.name) {
+            productNames.push(product.name);
+          }
+        }
+      }
+
+      // Se houver produtos que ficarão sem seção, mostrar modal
+      if (productsWithoutOtherSections.length > 0) {
+        const shouldContinue = await new Promise<boolean>((resolve) => {
+          setConfirmModal({
+            show: true,
+            products: productNames,
+            onConfirm: async () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              
+              try {
+                // Deletar a seção
+                await deleteSection(id);
+                
+                // Inativar produtos que ficaram sem seção
+                if (productsWithoutOtherSections.length > 0) {
+                  await supabase
+                    .from('products')
+                    .update({ status: 'DRAFT', updated_at: new Date().toISOString() })
+                    .in('id', productsWithoutOtherSections);
+                }
+
+                // Limpar estados
+                if (selectedSection === id) {
+                  setSelectedSection(null);
+                }
+                const newExpanded = new Set(expandedSections);
+                newExpanded.delete(id);
+                setExpandedSections(newExpanded);
+
+                // Invalidar queries para atualizar dados
+                await Promise.all([
+                  queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+                  queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+                ]);
+
+                setSaveStatus({ 
+                  type: 'success', 
+                  message: 'Seção excluída com sucesso!' 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+              } catch (error: any) {
+                setSaveStatus({ 
+                  type: 'error', 
+                  message: `Erro ao deletar seção: ${error.message}` 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+              }
+              
+              resolve(true);
+            },
+            onCancel: () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              resolve(false);
+            },
+          });
+        });
+
+        if (!shouldContinue) {
+          return;
+        }
+      } else {
+        // Todos os produtos estão em outras seções, deletar normalmente
+        const shouldContinue = await new Promise<boolean>((resolve) => {
+          setSimpleConfirmModal({
+            show: true,
+            message: 'Tem certeza que deseja excluir esta seção? Esta ação não pode ser desfeita.',
+            onConfirm: async () => {
+              setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+              
+              try {
+                await deleteSection(id);
+                if (selectedSection === id) {
+                  setSelectedSection(null);
+                }
+                const newExpanded = new Set(expandedSections);
+                newExpanded.delete(id);
+                setExpandedSections(newExpanded);
+                
+                setSaveStatus({ 
+                  type: 'success', 
+                  message: 'Seção excluída com sucesso!' 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+              } catch (error: any) {
+                setSaveStatus({ 
+                  type: 'error', 
+                  message: `Erro ao deletar seção: ${error.message}` 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+              }
+              
+              resolve(true);
+            },
+            onCancel: () => {
+              setSimpleConfirmModal({ show: false, message: '', onConfirm: null, onCancel: null });
+              resolve(false);
+            },
+          });
+        });
+
+        if (!shouldContinue) {
+          return;
+        }
+      }
     } catch (error: any) {
-      alert(`Erro ao deletar seção: ${error.message}`);
+      alert(`Erro ao verificar produtos: ${error.message}`);
     }
   };
 
@@ -526,26 +1284,270 @@ export const StoreSections: React.FC = () => {
     }
   };
 
+  // Toggle seleção de produto individual
+  const handleToggleProductSelection = (productId: string) => {
+    setSelectedProductIds((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(productId)) {
+        newSet.delete(productId);
+      } else {
+        newSet.add(productId);
+      }
+      return newSet;
+    });
+  };
+
+  // Selecionar todos / desmarcar todos
+  const handleSelectAll = () => {
+    if (selectedProductIds.size === availableProducts.length) {
+      setSelectedProductIds(new Set());
+    } else {
+      setSelectedProductIds(new Set(availableProducts.map((p) => p.id)));
+    }
+  };
+
+  // Adicionar múltiplos produtos à seção
+  const handleAddMultipleProducts = async () => {
+    if (!sectionToAddProducts || selectedProductIds.size === 0) return;
+
+    setIsSavingProducts(true);
+    try {
+      const productsToAdd = Array.from(selectedProductIds).filter(
+        (id) => !productsInSection.has(id)
+      );
+      const productsToRemove = Array.from(productsInSection).filter(
+        (id) => !selectedProductIds.has(id)
+      );
+
+      // Verificar se algum produto está sendo removido da última seção
+      const productsToRemoveFromLastSection: string[] = [];
+      for (const productId of productsToRemove) {
+        // Verificar se o produto está em outras seções além da atual
+        const { data: otherSections } = await supabase
+          .from('seller_store_section_products')
+          .select('section_id')
+          .eq('product_id', productId)
+          .neq('section_id', sectionToAddProducts);
+
+        if (!otherSections || otherSections.length === 0) {
+          productsToRemoveFromLastSection.push(productId);
+        }
+      }
+
+      // Se houver produtos sendo removidos da última seção, mostrar aviso
+      if (productsToRemoveFromLastSection.length > 0) {
+        const productNames = availableProducts
+          .filter((p) => productsToRemoveFromLastSection.includes(p.id))
+          .map((p) => p.name)
+          .join(', ');
+
+        const productNamesList = availableProducts
+          .filter((p) => productsToRemoveFromLastSection.includes(p.id))
+          .map((p) => p.name);
+
+        // Mostrar modal de confirmação customizado
+        const shouldContinue = await new Promise<boolean>((resolve) => {
+          setConfirmModal({
+            show: true,
+            products: productNamesList,
+            onConfirm: () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              resolve(true);
+            },
+            onCancel: () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              resolve(false);
+            },
+          });
+        });
+
+        if (!shouldContinue) {
+          setIsSavingProducts(false);
+          return;
+        }
+
+        // Desativar produtos que estão sendo removidos da última seção
+        await supabase
+          .from('products')
+          .update({ status: 'DRAFT', updated_at: new Date().toISOString() })
+          .in('id', productsToRemoveFromLastSection);
+      }
+
+      // Remover produtos desmarcados
+      if (productsToRemove.length > 0) {
+        await supabase
+          .from('seller_store_section_products')
+          .delete()
+          .eq('section_id', sectionToAddProducts)
+          .in('product_id', productsToRemove);
+      }
+
+      // Adicionar produtos selecionados
+      if (productsToAdd.length > 0) {
+        // Buscar o maior sort_order para adicionar no final
+        const { data: lastProduct } = await supabase
+          .from('seller_store_section_products')
+          .select('sort_order')
+          .eq('section_id', sectionToAddProducts)
+          .order('sort_order', { ascending: false })
+          .limit(1)
+          .single();
+
+        const baseSortOrder = lastProduct ? lastProduct.sort_order + 1 : 0;
+
+        const newProducts = productsToAdd.map((productId, index) => ({
+          section_id: sectionToAddProducts,
+          product_id: productId,
+          sort_order: baseSortOrder + index,
+        }));
+
+        await supabase.from('seller_store_section_products').insert(newProducts);
+      }
+
+      // Atualizar dados
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+        queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+        queryClient.refetchQueries({ queryKey: ['section-products'] }),
+      ]);
+
+      // Fechar modal após sucesso
+      setShowAddProducts(false);
+      setSectionToAddProducts(null);
+
+      // Mostrar mensagem de sucesso
+      const addedMsg = productsToAdd.length > 0 ? `${productsToAdd.length} produto(s) adicionado(s)` : '';
+      const removedMsg = productsToRemove.length > 0 ? `${productsToRemove.length} produto(s) removido(s)` : '';
+      const messages = [addedMsg, removedMsg].filter(Boolean);
+      
+      setSaveStatus({
+        type: 'success',
+        message: messages.length > 0 
+          ? `${messages.join(' e ')} com sucesso!`
+          : 'Alterações salvas com sucesso!',
+      });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+    } catch (error: any) {
+      setSaveStatus({ type: 'error', message: `Erro ao atualizar produtos: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+    } finally {
+      setIsSavingProducts(false);
+    }
+  };
+
   const handleRemoveProduct = async (sectionId: string, productId: string) => {
     try {
-      // Remover produto diretamente do Supabase
-      const { error } = await supabase
+      // Buscar nome do produto
+      const { data: product } = await supabase
+        .from('products')
+        .select('name')
+        .eq('id', productId)
+        .single();
+
+      const productName = product?.name || 'Produto';
+
+      // Verificar se o produto está em outras seções
+      const { data: otherSections, error: otherSectionsError } = await supabase
         .from('seller_store_section_products')
-        .delete()
-        .eq('section_id', sectionId)
-        .eq('product_id', productId);
+        .select('section_id')
+        .eq('product_id', productId)
+        .neq('section_id', sectionId);
 
-      if (error) {
-        throw new Error(`Erro ao remover produto: ${error.message}`);
+      if (otherSectionsError) {
+        throw new Error(`Erro ao verificar outras seções: ${otherSectionsError.message}`);
       }
 
-      // Atualizar lista de produtos disponíveis
-      if (sellerId) {
-        const updated = await getAvailableProducts(sellerId);
-        setAvailableProducts(updated);
+      // Se o produto não está em outras seções, ficará sem seção - mostrar modal
+      if (!otherSections || otherSections.length === 0) {
+        const shouldContinue = await new Promise<boolean>((resolve) => {
+          setConfirmModal({
+            show: true,
+            products: [productName],
+            onConfirm: async () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              
+              try {
+                // Remover produto da seção
+                const { error } = await supabase
+                  .from('seller_store_section_products')
+                  .delete()
+                  .eq('section_id', sectionId)
+                  .eq('product_id', productId);
+
+                if (error) {
+                  throw new Error(`Erro ao remover produto: ${error.message}`);
+                }
+
+                // Inativar produto que ficou sem seção
+                await supabase
+                  .from('products')
+                  .update({ status: 'DRAFT', updated_at: new Date().toISOString() })
+                  .eq('id', productId);
+
+                // Atualizar lista de produtos disponíveis
+                if (sellerId) {
+                  const updated = await getAvailableProducts(sellerId);
+                  setAvailableProducts(updated);
+                }
+
+                // Invalidar queries para atualizar dados
+                await Promise.all([
+                  queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+                  queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+                ]);
+
+                setSaveStatus({ 
+                  type: 'success', 
+                  message: 'Produto removido e inativado com sucesso!' 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+              } catch (error: any) {
+                setSaveStatus({ 
+                  type: 'error', 
+                  message: `Erro ao remover produto: ${error.message}` 
+                });
+                setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+              }
+              
+              resolve(true);
+            },
+            onCancel: () => {
+              setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
+              resolve(false);
+            },
+          });
+        });
+
+        if (!shouldContinue) {
+          return;
+        }
+      } else {
+        // Produto está em outras seções, remover normalmente sem modal
+        const { error } = await supabase
+          .from('seller_store_section_products')
+          .delete()
+          .eq('section_id', sectionId)
+          .eq('product_id', productId);
+
+        if (error) {
+          throw new Error(`Erro ao remover produto: ${error.message}`);
+        }
+
+        // Atualizar lista de produtos disponíveis
+        if (sellerId) {
+          const updated = await getAvailableProducts(sellerId);
+          setAvailableProducts(updated);
+        }
+
+        // Invalidar queries para atualizar dados
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+          queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+        ]);
+
+        setSaveStatus({ type: 'success', message: 'Produto removido com sucesso!' });
+        setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
       }
-      setSaveStatus({ type: 'success', message: 'Produto removido com sucesso!' });
-      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
     } catch (error: any) {
       setSaveStatus({ type: 'error', message: `Erro ao remover produto: ${error.message}` });
       setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
@@ -571,24 +1573,329 @@ export const StoreSections: React.FC = () => {
     }
   };
 
-  // Carregar produtos disponíveis quando modal abrir
-  useEffect(() => {
-    const loadAvailableProducts = async () => {
-      if (showAddProducts && sellerId) {
-        setIsLoadingAvailable(true);
-        try {
-          const products = await getAvailableProducts(sellerId);
-          setAvailableProducts(products);
-        } catch (error: any) {
-          console.error('Erro ao carregar produtos disponíveis:', error);
-        } finally {
-          setIsLoadingAvailable(false);
+  const handleToggleProductStatus = async (productId: string, currentStatus: string, sectionId?: string) => {
+    try {
+      const newStatus = currentStatus === 'ACTIVE' ? 'DRAFT' : 'ACTIVE';
+      
+      // Se o produto está sendo desativado e temos o sectionId, verificar se precisa ser adicionado à tabela
+      if (newStatus === 'DRAFT' && sectionId) {
+        const section = sections.find(s => s.id === sectionId);
+        
+        // Se a seção é AUTO, verificar se o produto está na tabela de relacionamento
+        if (section && section.section_type === 'AUTO') {
+          const { data: existing } = await supabase
+            .from('seller_store_section_products')
+            .select('id')
+            .eq('section_id', sectionId)
+            .eq('product_id', productId)
+            .single();
+
+          // Se não está na tabela, adicionar para que continue aparecendo mesmo desativado
+          if (!existing) {
+            // Buscar o maior sort_order para adicionar no final
+            const { data: lastProduct } = await supabase
+              .from('seller_store_section_products')
+              .select('sort_order')
+              .eq('section_id', sectionId)
+              .order('sort_order', { ascending: false })
+              .limit(1)
+              .single();
+
+            const newSortOrder = lastProduct ? lastProduct.sort_order + 1 : 0;
+
+            await supabase
+              .from('seller_store_section_products')
+              .insert({
+                section_id: sectionId,
+                product_id: productId,
+                sort_order: newSortOrder,
+              });
+          }
         }
+      }
+      
+      const { error } = await supabase
+        .from('products')
+        .update({ 
+          status: newStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', productId);
+
+      if (error) {
+        throw new Error(`Erro ao atualizar status: ${error.message}`);
+      }
+
+      setSaveStatus({ 
+        type: 'success', 
+        message: `Produto ${newStatus === 'ACTIVE' ? 'ativado' : 'desativado'} com sucesso!` 
+      });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+      
+      // Remover do cache e refetch para garantir que os dados sejam completamente recarregados
+      queryClient.removeQueries({ queryKey: ['section-products'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+        queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+        queryClient.refetchQueries({ queryKey: ['section-products'] }),
+      ]);
+    } catch (error: any) {
+      setSaveStatus({ type: 'error', message: `Erro ao alterar status: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+    }
+  };
+
+  const handleUpdateProductPrice = async (productId: string, price: number, salePrice: number | null) => {
+    try {
+      const updateData: any = {
+        price,
+        updated_at: new Date().toISOString()
+      };
+
+      // Se salePrice for null ou maior/igual ao preço, remover desconto
+      if (salePrice === null || salePrice >= price) {
+        updateData.sale_price = null;
+        updateData.discount_type = null;
+        updateData.discount_value = null;
+        updateData.discount_valid_until = null;
+      } else {
+        updateData.sale_price = salePrice;
+        // Calcular porcentagem de desconto
+        const discountPercentage = ((price - salePrice) / price) * 100;
+        updateData.discount_type = 'percentage';
+        updateData.discount_value = discountPercentage;
+      }
+
+      const { error } = await supabase
+        .from('products')
+        .update(updateData)
+        .eq('id', productId);
+
+      if (error) {
+        throw new Error(`Erro ao atualizar preço: ${error.message}`);
+      }
+
+      setSaveStatus({ 
+        type: 'success', 
+        message: 'Preço atualizado com sucesso!' 
+      });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+      
+      // Invalidar queries para atualizar os dados
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+        queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+        queryClient.invalidateQueries({ queryKey: ['seller-products'] }),
+      ]);
+    } catch (error: any) {
+      setSaveStatus({ type: 'error', message: `Erro ao atualizar preço: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+      throw error;
+    }
+  };
+
+  // Função para buscar todos os produtos do vendedor com filtros
+  const loadAllProductsWithFilters = useCallback(async () => {
+    if (!sellerId || !sectionToAddProducts) return;
+
+    setIsLoadingAvailable(true);
+    try {
+      // Buscar todos os produtos do vendedor
+      let query = supabase
+        .from('products')
+        .select(`
+          id,
+          name,
+          price,
+          sale_price,
+          status,
+          category_id,
+          subcategory_id,
+          gender,
+          product_images(
+            id,
+            image,
+            is_primary
+          ),
+          categories:category_id(
+            id,
+            name
+          ),
+          subcategories:subcategory_id(
+            id,
+            name
+          )
+        `)
+        .eq('seller_id', sellerId);
+
+      // Filtrar por status (não mostrar DRAFT por padrão)
+      if (statusFilter === 'ACTIVE') {
+        query = query.eq('status', 'ACTIVE');
+      } else if (statusFilter === 'INACTIVE') {
+        query = query.eq('status', 'DISCONTINUED');
+      } else if (statusFilter === 'ALL') {
+        query = query.in('status', ['ACTIVE', 'DISCONTINUED']);
+      }
+      // Se statusFilter não for definido ou for 'ACTIVE', já filtra por ACTIVE acima
+
+      // Filtro por categoria
+      if (selectedCategories.length > 0) {
+        query = query.in('category_id', selectedCategories);
+      }
+
+      // Filtro por subcategoria
+      if (selectedSubcategories.length > 0) {
+        query = query.in('subcategory_id', selectedSubcategories);
+      }
+
+      // Filtro por gênero
+      if (genderFilter) {
+        query = query.eq('gender', genderFilter);
+      }
+
+      // Filtro por busca de nome (no servidor para melhor performance)
+      if (debouncedSearchQuery) {
+        query = query.ilike('name', `%${debouncedSearchQuery}%`);
+      }
+
+      // Ordenar por mais recente
+      query = query.order('created_at', { ascending: false });
+
+      // Buscar seções do vendedor primeiro (necessário para a query de produtos em seções)
+      const { data: sellerSections, error: sectionsError } = await supabase
+        .from('seller_store_sections')
+        .select('id')
+        .eq('seller_id', sellerId);
+
+      if (sectionsError) throw sectionsError;
+
+      const sectionIds = (sellerSections || []).map((s) => s.id);
+
+      // Executar queries em paralelo para melhor performance
+      const [
+        { data: allProducts, error: productsError },
+        { data: sectionProductsData, error: sectionError },
+        { data: allSectionProductsData, error: allSectionProductsError }
+      ] = await Promise.all([
+        query,
+        supabase
+          .from('seller_store_section_products')
+          .select('product_id')
+          .eq('section_id', sectionToAddProducts),
+        sectionIds.length > 0
+          ? supabase
+              .from('seller_store_section_products')
+              .select('product_id')
+              .in('section_id', sectionIds)
+          : Promise.resolve({ data: [], error: null })
+      ]);
+
+      if (productsError) throw productsError;
+      if (sectionError) throw sectionError;
+      if (allSectionProductsError) {
+        console.error('Erro ao buscar produtos em seções:', allSectionProductsError);
+      }
+
+      const productsInCurrentSection = new Set(
+        (sectionProductsData || []).map((p) => p.product_id)
+      );
+
+      const allSectionProducts = allSectionProductsData || [];
+
+      const productsInAnySection = new Set(
+        allSectionProducts.map((p) => p.product_id)
+      );
+
+      // Identificar produtos sem seção
+      const productsWithoutAnySection = (allProducts || []).filter(
+        (p) => !productsInAnySection.has(p.id)
+      );
+
+      setAvailableProducts(allProducts || []);
+      setProductsInSection(productsInCurrentSection);
+      setProductsWithoutSection(new Set(productsWithoutAnySection.map((p) => p.id)));
+
+      // Inicializar seleção com produtos já na seção
+      setSelectedProductIds(productsInCurrentSection);
+    } catch (error: any) {
+      console.error('Erro ao carregar produtos:', error);
+      setSaveStatus({ type: 'error', message: `Erro ao carregar produtos: ${error.message}` });
+    } finally {
+      setIsLoadingAvailable(false);
+    }
+  }, [sellerId, sectionToAddProducts, debouncedSearchQuery, statusFilter, selectedCategories, genderFilter, selectedSubcategories]);
+
+  // Debounce da busca para melhor performance
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 300); // 300ms de delay
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Fechar dropdowns ao clicar fora
+  useEffect(() => {
+    if (!showAddProducts) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.filter-group')) {
+        setShowCategoryFilter(false);
+        setShowSubcategoryFilter(false);
       }
     };
 
-    loadAvailableProducts();
-  }, [showAddProducts, sellerId, getAvailableProducts]);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showAddProducts]);
+
+  // Bloquear scroll do body quando o modal estiver aberto
+  useEffect(() => {
+    if (showAddProducts) {
+      // Salvar a posição atual do scroll
+      const scrollY = window.scrollY;
+      // Bloquear o scroll
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.width = '100%';
+      document.body.style.overflow = 'hidden';
+      
+      return () => {
+        // Restaurar o scroll quando o modal fechar
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        document.body.style.overflow = '';
+        window.scrollTo(0, scrollY);
+      };
+    }
+  }, [showAddProducts]);
+
+  // Resetar estados quando fechar o modal
+  useEffect(() => {
+    if (!showAddProducts) {
+      setAvailableProducts([]);
+      setSelectedProductIds(new Set());
+      setSearchQuery('');
+      setStatusFilter('ACTIVE');
+      setSelectedCategories([]);
+      setGenderFilter('');
+      setSelectedSubcategories([]);
+      setShowCategoryFilter(false);
+      setShowSubcategoryFilter(false);
+      setProductsInSection(new Set());
+      setProductsWithoutSection(new Set());
+    }
+  }, [showAddProducts]);
+
+  // Carregar produtos quando o modal abrir ou filtros mudarem
+  useEffect(() => {
+    if (showAddProducts && sellerId && sectionToAddProducts) {
+      loadAllProductsWithFilters();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showAddProducts, sellerId, sectionToAddProducts, debouncedSearchQuery, statusFilter, selectedCategories, genderFilter, selectedSubcategories]);
 
   // Carregar dados da seção quando editar
   useEffect(() => {
@@ -603,15 +1910,18 @@ export const StoreSections: React.FC = () => {
     } else {
       setFormData({ name: '', description: '' });
     }
-  }, [editingSection, sections]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingSection]); // Remover sections das dependências para evitar loops
 
-  // Expandir todas as seções por padrão quando carregar
+  // Expandir todas as seções por padrão quando carregar (apenas uma vez)
   useEffect(() => {
-    if (sections.length > 0 && expandedSections.size === 0) {
+    if (sections.length > 0 && !hasInitializedRef.current) {
       const allSectionIds = new Set(sections.map((s) => s.id));
       setExpandedSections(allSectionIds);
+      hasInitializedRef.current = true;
     }
-  }, [sections]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sections.length]); // Executar apenas quando sections.length mudar
 
   if (isLoading) {
     return (
@@ -760,6 +2070,16 @@ export const StoreSections: React.FC = () => {
                       setProductToMove({ productId, productName });
                     }}
                     sensors={sensors}
+                    onUpdateSectionName={handleUpdateSectionName}
+                    isEditingTitle={editingTitleId}
+                    onStartEditingTitle={setEditingTitleId}
+                    onCancelEditingTitle={() => setEditingTitleId(null)}
+                    onToggleProductStatus={handleToggleProductStatus}
+                    onUpdateProductPrice={handleUpdateProductPrice}
+                    onAddProducts={(sectionId) => {
+                      setSectionToAddProducts(sectionId);
+                      setShowAddProducts(true);
+                    }}
                   />
                 ))}
               </div>
@@ -788,7 +2108,7 @@ export const StoreSections: React.FC = () => {
                     className="btn-secondary btn-sm"
                     onClick={() => setEditingSection(selectedSection)}
                   >
-                    <FiEdit2 /> Editar
+                    <img src={EditarIcon} alt="Editar" /> Editar
                   </button>
                 </div>
                 {editingSection === selectedSection ? (
@@ -877,8 +2197,11 @@ export const StoreSections: React.FC = () => {
                             key={sp.id}
                             product={sp}
                             sectionType={selectedSectionData.section_type}
+                            sectionId={selectedSection}
                             onRemove={(productId) => handleRemoveProduct(selectedSection!, productId)}
                             onMove={(productId, productName) => setProductToMove({ productId, productName })}
+                            onToggleProductStatus={handleToggleProductStatus}
+                            onUpdatePrice={handleUpdateProductPrice}
                           />
                         ))}
                       </div>
@@ -889,29 +2212,13 @@ export const StoreSections: React.FC = () => {
 
               {/* Delete Section Button */}
               <div className="delete-section">
-                {selectedSectionData.product_count && selectedSectionData.product_count > 0 ? (
-                  <div className="delete-section-warning">
-                    <p className="warning-message">
-                      ⚠️ Esta seção contém {selectedSectionData.product_count} {selectedSectionData.product_count === 1 ? 'produto' : 'produtos'}. 
-                      Remova todos os produtos antes de excluir a seção.
-                    </p>
-                    <button
-                      className="btn-danger btn-full"
-                      disabled={true}
-                      title="Não é possível excluir seção com produtos"
-                    >
-                      <FiTrash2 /> Excluir Seção
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    className="btn-danger btn-full"
-                    onClick={() => handleDeleteSection(selectedSection)}
-                    disabled={isDeleting}
-                  >
-                    <FiTrash2 /> Excluir Seção
-                  </button>
-                )}
+                <button
+                  className="btn-danger btn-full"
+                  onClick={() => handleDeleteSection(selectedSection)}
+                  disabled={isDeleting}
+                >
+                  <img src={LixeiraIcon} alt="Excluir" /> Excluir Seção
+                </button>
               </div>
             </div>
           </div>
@@ -919,64 +2226,212 @@ export const StoreSections: React.FC = () => {
       )}
 
       {/* Add Products Modal */}
-      {showAddProducts && sellerId && (
+      {showAddProducts && sellerId && sectionToAddProducts && (
         <div className="add-products-modal">
-          <div className="modal-content">
+          <div className="modal-content modal-content-large">
             <div className="modal-header">
-              <h2>Adicionar Produtos</h2>
-              <button className="btn-close" onClick={() => setShowAddProducts(false)}>
+              <h2>Adicionar produtos à seção: {sections.find(s => s.id === sectionToAddProducts)?.name || ''}</h2>
+              <button className="btn-close" onClick={() => {
+                setShowAddProducts(false);
+                setSectionToAddProducts(null);
+              }}>
                 <FiX />
               </button>
             </div>
             <div className="modal-body">
+              {/* Filtros */}
+              <div className="products-filters">
+                <div className="filter-group">
+                  <input
+                    type="text"
+                    placeholder="Buscar por nome..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="filter-input"
+                  />
+                </div>
+                <div className="filter-group">
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as 'ACTIVE' | 'INACTIVE' | 'ALL')}
+                    className="filter-select"
+                  >
+                    <option value="ALL">Todos</option>
+                    <option value="ACTIVE">Ativos</option>
+                    <option value="INACTIVE">Inativos</option>
+                  </select>
+                </div>
+                <div className="filter-group">
+                  <select
+                    value={genderFilter}
+                    onChange={(e) => setGenderFilter(e.target.value)}
+                    className="filter-select"
+                  >
+                    <option value="">Todos os gêneros</option>
+                    <option value="FEMININO">Feminino</option>
+                    <option value="MASCULINO">Masculino</option>
+                    <option value="UNISEX">Unissex</option>
+                  </select>
+                </div>
+                <div className="filter-group">
+                  <ProductCategoryFilter
+                    selectedCategories={selectedCategories}
+                    onToggleCategory={(categoryId) => {
+                      setSelectedCategories((prev) =>
+                        prev.includes(categoryId)
+                          ? prev.filter((id) => id !== categoryId)
+                          : [...prev, categoryId]
+                      );
+                      // Limpar subcategorias quando categoria mudar
+                      setSelectedSubcategories([]);
+                    }}
+                    showDropdown={showCategoryFilter}
+                    onToggleDropdown={() => setShowCategoryFilter(!showCategoryFilter)}
+                    genderFilter={genderFilter}
+                  />
+                </div>
+                <div className="filter-group">
+                  <ProductSubcategoryFilter
+                    selectedCategories={selectedCategories}
+                    selectedSubcategories={selectedSubcategories}
+                    onToggleSubcategory={(subcategoryId) => {
+                      setSelectedSubcategories((prev) =>
+                        prev.includes(subcategoryId)
+                          ? prev.filter((id) => id !== subcategoryId)
+                          : [...prev, subcategoryId]
+                      );
+                    }}
+                    showDropdown={showSubcategoryFilter}
+                    onToggleDropdown={() => setShowSubcategoryFilter(!showSubcategoryFilter)}
+                  />
+                </div>
+              </div>
+
+              {/* Controles de seleção */}
+              <div className="selection-controls">
+                <div className="selection-info">
+                  <label className="select-all-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={selectedProductIds.size === availableProducts.length && availableProducts.length > 0}
+                      onChange={handleSelectAll}
+                      disabled={isSavingProducts || availableProducts.length === 0}
+                    />
+                    <span>Selecionar Todos</span>
+                  </label>
+                </div>
+                <button
+                  className="btn-primary"
+                  onClick={handleAddMultipleProducts}
+                  disabled={selectedProductIds.size === 0 || isSavingProducts}
+                >
+                  {isSavingProducts ? 'Salvando...' : `Confirmar Seleção (${selectedProductIds.size})`}
+                </button>
+              </div>
+
+              {/* Lista de produtos */}
               {isLoadingAvailable ? (
-                <div className="loading-products">Carregando produtos disponíveis...</div>
+                <div className="loading-products">Carregando produtos...</div>
               ) : availableProducts.length === 0 ? (
                 <div className="no-products">
-                  <p>Nenhum produto disponível para adicionar.</p>
+                  <p>Nenhum produto encontrado com os filtros aplicados.</p>
                 </div>
               ) : (
                 <div className="available-products-list">
-                  {availableProducts.map((product) => (
-                    <div key={product.id} className="available-product-item">
-                      <div className="product-image">
-                        {product.product_images?.find((img: any) => img.is_primary)?.image ? (
-                          <img
-                            src={product.product_images.find((img: any) => img.is_primary)?.image}
-                            alt={product.name}
-                          />
-                        ) : (
-                          <div className="no-image">Sem imagem</div>
+                  {availableProducts.map((product) => {
+                    const isSelected = selectedProductIds.has(product.id);
+                    const isInSection = productsInSection.has(product.id);
+                    const isWithoutSection = productsWithoutSection.has(product.id);
+                    const isInactive = product.status === 'DISCONTINUED';
+
+                    return (
+                      <div
+                        key={product.id}
+                        className={`available-product-item ${isSelected ? 'selected' : ''} ${isInactive ? 'inactive' : ''}`}
+                        onClick={(e) => {
+                          // Se clicou diretamente no checkbox visual, não fazer nada (o onClick do checkbox já trata)
+                          const target = e.target as HTMLElement;
+                          if (target.closest('.product-checkbox-right')) {
+                            return;
+                          }
+                          // Se não está desabilitado, toggle seleção ao clicar no card
+                          if (!isSavingProducts) {
+                            handleToggleProductSelection(product.id);
+                          }
+                        }}
+                      >
+                        {/* Badge "Adicionado" no canto superior direito */}
+                        {isInSection && (
+                          <span className="badge badge-info badge-top-right">Adicionado</span>
                         )}
-                      </div>
-                      <div className="product-info">
-                        <h4>{product.name}</h4>
-                        <div className="product-price-container">
-                          {product.sale_price && product.sale_price < product.price ? (
-                            <>
-                              <span className="product-price-original">
-                                {formatCurrency(product.price)}
-                              </span>
-                              <span className="product-price-sale">
-                                {formatCurrency(product.sale_price)}
-                              </span>
-                              <span className="product-badge-promo">Promoção</span>
-                            </>
+                        <div className="product-image">
+                          {product.product_images?.find((img: any) => img.is_primary)?.image ? (
+                            <img
+                              src={product.product_images.find((img: any) => img.is_primary)?.image}
+                              alt={product.name}
+                            />
                           ) : (
+                            <div className="no-image">Sem imagem</div>
+                          )}
+                        </div>
+                        <div className="product-info">
+                          <div className="product-meta">
+                            {product.categories && (
+                              <span className="product-category">
+                                {product.categories.name}
+                              </span>
+                            )}
+                            {product.subcategories && (
+                              <span className="product-subcategory">
+                                {product.subcategories.name}
+                              </span>
+                            )}
+                            {product.gender && (
+                              <span className="product-gender">
+                                {product.gender.charAt(0).toUpperCase() + product.gender.slice(1).toLowerCase()}
+                              </span>
+                            )}
+                          </div>
+                          <div className="product-header">
+                            <h4>{product.name}</h4>
+                            <div className="product-badges">
+                              {isWithoutSection && (
+                                <span className="badge badge-warning">Sem seção</span>
+                              )}
+                              {isInactive && (
+                                <span className="badge badge-inactive">Inativo</span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="product-price-container">
                             <span className="product-price">
-                              {formatCurrency(product.price)}
+                              {formatCurrency(
+                                product.sale_price && product.sale_price < product.price
+                                  ? product.sale_price
+                                  : product.price
+                              )}
                             </span>
+                          </div>
+                        </div>
+                        {/* Checkbox visual à direita - funcional */}
+                        <div 
+                          className="product-checkbox-right"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isSavingProducts) {
+                              handleToggleProductSelection(product.id);
+                            }
+                          }}
+                        >
+                          {isSelected ? (
+                            <FiCheck className="checkbox-icon checked" />
+                          ) : (
+                            <FiSquare className="checkbox-icon unchecked" />
                           )}
                         </div>
                       </div>
-                      <button
-                        className="btn-primary btn-sm"
-                        onClick={() => handleAddProduct(product.id)}
-                      >
-                        <FiPlus /> Adicionar
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1016,6 +2471,113 @@ export const StoreSections: React.FC = () => {
                       </span>
                     </button>
                   ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Remove Products Modal */}
+      {confirmModal.show && (
+        <div className="confirm-remove-modal">
+          <div className="modal-content modal-content-small">
+            <div className="modal-header">
+              <h2>Produto ficará inativo</h2>
+              <button 
+                className="btn-close" 
+                onClick={() => {
+                  if (confirmModal.onCancel) {
+                    confirmModal.onCancel();
+                  }
+                }}
+              >
+                <FiX />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="confirm-message">
+                <p className="confirm-main-text">
+                  O produto abaixo ficará sem seção e será automaticamente inativado. Você pode reativá-lo a qualquer momento adicionando-o a uma seção.
+                </p>
+                <div className="product-list-simple">
+                  {confirmModal.products.map((productName, index) => (
+                    <div key={index} className="product-item-simple">
+                      {productName}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="modal-actions">
+                <button
+                  className="btn-secondary"
+                  onClick={() => {
+                    if (confirmModal.onCancel) {
+                      confirmModal.onCancel();
+                    }
+                  }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  className="btn-primary"
+                  onClick={() => {
+                    if (confirmModal.onConfirm) {
+                      confirmModal.onConfirm();
+                    }
+                  }}
+                >
+                  Continuar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Simple Confirm Modal */}
+      {simpleConfirmModal.show && (
+        <div className="confirm-remove-modal">
+          <div className="modal-content modal-content-small">
+            <div className="modal-header">
+              <h2>Confirmar exclusão</h2>
+              <button 
+                className="btn-close" 
+                onClick={() => {
+                  if (simpleConfirmModal.onCancel) {
+                    simpleConfirmModal.onCancel();
+                  }
+                }}
+              >
+                <FiX />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="confirm-message">
+                <p className="confirm-main-text">
+                  {simpleConfirmModal.message}
+                </p>
+              </div>
+              <div className="modal-actions">
+                <button
+                  className="btn-secondary"
+                  onClick={() => {
+                    if (simpleConfirmModal.onCancel) {
+                      simpleConfirmModal.onCancel();
+                    }
+                  }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  className="btn-primary"
+                  onClick={() => {
+                    if (simpleConfirmModal.onConfirm) {
+                      simpleConfirmModal.onConfirm();
+                    }
+                  }}
+                >
+                  Confirmar
+                </button>
               </div>
             </div>
           </div>

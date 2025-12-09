@@ -41,45 +41,61 @@ export function useSectionProducts(sectionId: string | null) {
         throw new Error(`Erro ao buscar seção: ${sectionError?.message}`);
       }
 
-      // Se for seção automática, verificar se já tem ordenação manual
-      if (section.section_type === 'AUTO') {
-        // Primeiro verificar se há registros na tabela de relacionamento (ordenação manual já foi feita)
-        const { data: manualOrderProducts } = await supabase
-          .from('seller_store_section_products')
-          .select(`
-            *,
-            product:products(
+      // SEMPRE verificar primeiro se há produtos na tabela de relacionamento
+      // Isso garante que produtos adicionados manualmente sempre apareçam,
+      // independente do tipo da seção (AUTO ou MANUAL)
+      const { data: manualOrderProducts, error: manualError } = await supabase
+        .from('seller_store_section_products')
+        .select(`
+          *,
+          product:products(
+            id,
+            name,
+            price,
+            sale_price,
+            status,
+            product_images(
               id,
-              name,
-              price,
-              sale_price,
-              status,
-              product_images(
-                id,
-                image,
-                is_primary
-              )
+              image,
+              is_primary,
+              order
             )
-          `)
-          .eq('section_id', sectionId)
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: false });
+          )
+        `)
+        .eq('section_id', sectionId)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
 
-        // Se houver produtos com ordenação manual, usar eles
-        if (manualOrderProducts && manualOrderProducts.length > 0) {
-          return manualOrderProducts as SectionProduct[];
-        }
 
-        // Se não houver ordenação manual, buscar produtos pela categoria (comportamento padrão)
-        const { data: category } = await supabase
+      // Se houver produtos na tabela de relacionamento, SEMPRE usar eles
+      // Isso garante que produtos adicionados/reordenados manualmente sempre apareçam
+      if (manualOrderProducts && manualOrderProducts.length > 0) {
+        // Filtrar produtos que não existem mais ou que estão null
+        const validProducts = manualOrderProducts.filter(
+          (item: any) => item && item.product !== null && item.product !== undefined
+        ) as SectionProduct[];
+        
+        return validProducts;
+      }
+
+      // Se não houver produtos na tabela de relacionamento e for seção AUTO,
+      // buscar produtos pela categoria (comportamento padrão de seções automáticas)
+      if (section.section_type === 'AUTO') {
+        const { data: categories, error: categoryError } = await supabase
           .from('product_categories')
           .select('id')
-          .eq('name', section.name)
-          .single();
+          .eq('name', section.name);
 
-        if (!category) {
+        if (categoryError) {
           return [];
         }
+
+        if (!categories || categories.length === 0) {
+          // Não há categoria com esse nome, retornar vazio
+          return [];
+        }
+
+        const category = categories[0]; // Pegar a primeira categoria encontrada
 
         // Buscar produtos da categoria
         const { data: productsData, error: productsError } = await supabase
@@ -114,35 +130,10 @@ export function useSectionProducts(sectionId: string | null) {
           created_at: new Date().toISOString(),
           product: product as any,
         })) as SectionProduct[];
-      } else {
-        // Seção manual - buscar da tabela de relacionamento
-        const { data, error: productsError } = await supabase
-          .from('seller_store_section_products')
-          .select(`
-            *,
-            product:products(
-              id,
-              name,
-              price,
-              sale_price,
-              status,
-              product_images(
-                id,
-                image,
-                is_primary
-              )
-            )
-          `)
-          .eq('section_id', sectionId)
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: false });
-
-        if (productsError) {
-          throw new Error(`Erro ao buscar produtos: ${productsError.message}`);
-        }
-
-        return (data || []) as SectionProduct[];
       }
+
+      // Seção MANUAL sem produtos na tabela - retornar vazio
+      return [];
     },
     enabled: !!sectionId,
   });

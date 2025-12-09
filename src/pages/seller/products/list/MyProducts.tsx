@@ -29,7 +29,6 @@ const GENDERS = [
 
 export const MyProducts: React.FC = () => {
   const navigate = useNavigate();
-  console.log("🔍 MyProducts: Componente iniciado");
   
   const [filters, setFilters] = useState<ProductFilters>({
     status: 'ACTIVE',
@@ -107,17 +106,6 @@ export const MyProducts: React.FC = () => {
       };
     }).filter(group => group.subcategories.length > 0); // Só mostrar categorias que têm subcategorias
   }, [selectedCategories, allCategories, allSubcategories]);
-
-  console.log("🔍 MyProducts: Dados recebidos", {
-    productsCount: products.length,
-    isLoading,
-    error: error?.message,
-    stats,
-    hasError: !!error,
-    allCategories: allCategories.length,
-    selectedCategories: selectedCategories.length,
-    subcategoriesByCategory: subcategoriesByCategory.length
-  });
 
   // Fechar dropdowns ao clicar fora
   React.useEffect(() => {
@@ -274,7 +262,6 @@ export const MyProducts: React.FC = () => {
   };
 
   if (isLoading) {
-    console.log("🔍 MyProducts: Estado de loading");
     return (
       <div className="my-products-loading" style={{ 
       padding: '4rem 2rem', 
@@ -307,7 +294,6 @@ export const MyProducts: React.FC = () => {
   }
 
   if (error) {
-    console.error("❌ MyProducts: Erro detectado", error);
     return (
       <div className="my-products-error" style={{ padding: '2rem', textAlign: 'center' }}>
         <h2>Erro ao carregar produtos</h2>
@@ -319,11 +305,6 @@ export const MyProducts: React.FC = () => {
     );
   }
 
-  console.log("🔍 MyProducts: Renderizando conteúdo principal", {
-    productsCount: products.length,
-    filteredCount: filteredProducts.length
-  });
-
   return (
     <div className="my-products" style={{ minHeight: '100vh', padding: '2rem', backgroundColor: '#f5f5f5' }}>
       {/* Header */}
@@ -334,7 +315,6 @@ export const MyProducts: React.FC = () => {
             <button 
               className="btn-primary"
               onClick={() => {
-                console.log("🔍 MyProducts: Clicou em Novo Produto");
                 navigate('/seller/products/new');
               }}
               style={{ padding: '0.75rem 1.5rem', backgroundColor: '#e6a57e', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}
@@ -344,7 +324,6 @@ export const MyProducts: React.FC = () => {
             <button 
               className="btn-secondary"
               onClick={() => {
-                console.log("🔍 MyProducts: Clicou em Dashboard");
                 navigate('/area-do-vendedor');
               }}
               style={{ padding: '0.75rem 1.5rem', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}

@@ -87,13 +87,13 @@ export function useStoreSections() {
           if (section.section_type === 'AUTO') {
             // Para seções automáticas, contar produtos pela categoria
             // O nome da seção corresponde ao nome da categoria
-            const { data: category } = await supabase
+            const { data: categories } = await supabase
               .from('product_categories')
               .select('id')
-              .eq('name', section.name)
-              .single();
+              .eq('name', section.name);
 
-            if (category) {
+            if (categories && categories.length > 0) {
+              const category = categories[0];
               const { count } = await supabase
                 .from('products')
                 .select('*', { count: 'exact', head: true })
@@ -177,6 +177,8 @@ export function useStoreSections() {
       id: string;
       data: UpdateSectionData;
     }): Promise<StoreSection> => {
+      const sellerId = await getSellerId();
+      
       const { data: updatedSection, error } = await supabase
         .from('seller_store_sections')
         .update({
@@ -191,16 +193,57 @@ export function useStoreSections() {
         throw new Error(`Erro ao atualizar seção: ${error.message}`);
       }
 
-      // Buscar contagem de produtos
-      const { count } = await supabase
-        .from('seller_store_section_products')
-        .select('*', { count: 'exact', head: true })
-        .eq('section_id', id);
+      // Buscar contagem de produtos baseado no tipo da seção
+      let productCount = 0;
+      const sectionType = updatedSection.section_type;
 
-      return { ...updatedSection, product_count: count || 0 } as StoreSection;
+      if (sectionType === 'AUTO') {
+        // Para seções automáticas, primeiro verificar se há ordenação manual
+        // (produtos já foram adicionados/reordenados manualmente)
+        const { count: manualCount } = await supabase
+          .from('seller_store_section_products')
+          .select('*', { count: 'exact', head: true })
+          .eq('section_id', id);
+
+        if (manualCount && manualCount > 0) {
+          // Se houver produtos com ordenação manual, usar essa contagem
+          productCount = manualCount;
+        } else {
+          // Se não houver ordenação manual, contar produtos pela categoria
+          const sectionName = data.name || updatedSection.name;
+          const { data: categories, error: categoryError } = await supabase
+            .from('product_categories')
+            .select('id')
+            .eq('name', sectionName);
+
+          if (!categoryError && categories && categories.length > 0) {
+            const category = categories[0];
+            const { count } = await supabase
+              .from('products')
+              .select('*', { count: 'exact', head: true })
+              .eq('seller_id', sellerId)
+              .eq('category_id', category.id)
+              .eq('status', 'ACTIVE');
+
+            productCount = count || 0;
+          }
+        }
+      } else {
+        // Para seções manuais, contar produtos na tabela de relacionamento
+        const { count } = await supabase
+          .from('seller_store_section_products')
+          .select('*', { count: 'exact', head: true })
+          .eq('section_id', id);
+
+        productCount = count || 0;
+      }
+
+      return { ...updatedSection, product_count: productCount } as StoreSection;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['store-sections'] });
+      // Invalidar também a query de produtos da seção para garantir que os produtos sejam recarregados
+      queryClient.invalidateQueries({ queryKey: ['section-products', data.id] });
     },
   });
 
