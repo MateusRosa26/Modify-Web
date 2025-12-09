@@ -21,6 +21,7 @@ import { useSectionProducts } from '@hooks/store/use-section-products';
 import { supabase } from '@lib/supabase';
 import { useAuth } from '@contexts/AuthContext';
 import { formatCurrency } from '@utils/formatters';
+import { useQueryClient } from '@tanstack/react-query';
 import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff } from 'react-icons/fi';
 import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
 import EditarIcon from '@assets/Icons/Icones Principais/Editar.svg?url';
@@ -37,6 +38,7 @@ interface SortableProductItemProps {
       name: string;
       price: number;
       sale_price: number | null;
+      status?: string;
       product_images?: Array<{
         id: string;
         image: string;
@@ -47,6 +49,7 @@ interface SortableProductItemProps {
   sectionType: 'AUTO' | 'MANUAL' | 'FILTER';
   onRemove: (productId: string) => void;
   onMove: (productId: string, productName: string) => void;
+  onToggleProductStatus?: (productId: string, currentStatus: string) => void;
 }
 
 const SortableProductItem: React.FC<SortableProductItemProps> = ({
@@ -54,6 +57,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
   sectionType,
   onRemove,
   onMove,
+  onToggleProductStatus,
 }) => {
   const {
     attributes,
@@ -69,6 +73,9 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
     transition,
     opacity: isDragging ? 0.5 : 1,
   };
+
+  const isProductActive = product.product?.status === 'ACTIVE';
+  const hasDiscount = product.product?.sale_price && product.product.sale_price < product.product.price;
 
   return (
     <div
@@ -86,53 +93,76 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
         <FiMove />
       </button>
       <div className="product-image">
-        {product.product?.product_images?.find((img) => img.is_primary)?.image ? (
-          <img
-            src={product.product.product_images.find((img) => img.is_primary)?.image}
-            alt={product.product.name}
-          />
+        {(() => {
+          const primaryImage = product.product?.product_images?.find((img: any) => img.is_primary);
+          const imageUrl = primaryImage?.image;
+          
+          return imageUrl ? (
+            <img
+              src={imageUrl}
+              alt={product.product?.name || 'Produto'}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          ) : (
+            <div className="no-image">Sem imagem</div>
+          );
+        })()}
+      </div>
+      <div className="product-name">
+        {product.product?.name || 'Produto'}
+      </div>
+      <div className="product-prices">
+        {hasDiscount ? (
+          <>
+            <span className="product-price-original">
+              {formatCurrency(product.product.price)}
+            </span>
+            <span className="product-price-sale">
+              {formatCurrency(product.product.sale_price!)}
+            </span>
+          </>
         ) : (
-          <div className="no-image">Sem imagem</div>
+          <span className="product-price-final">
+            {formatCurrency(product.product?.price || 0)}
+          </span>
         )}
       </div>
-      <div className="product-info">
-        <h4>{product.product?.name || 'Produto'}</h4>
-        <div className="product-price-container">
-          {product.product?.sale_price && product.product.sale_price < product.product.price ? (
-            <>
-              <span className="product-price-original">
-                {formatCurrency(product.product.price)}
-              </span>
-              <span className="product-price-sale">
-                {formatCurrency(product.product.sale_price)}
-              </span>
-              <span className="product-badge-promo">Promoção</span>
-            </>
-          ) : (
-            <span className="product-price">
-              {formatCurrency(product.product?.price || 0)}
-            </span>
-          )}
-        </div>
+      <div className="product-actions">
+        <button
+          className="btn-icon"
+          onClick={() => onToggleProductStatus?.(product.product_id, product.product?.status || 'ACTIVE')}
+          title={isProductActive ? 'Desativar produto' : 'Ativar produto'}
+        >
+          {isProductActive ? <FiEye /> : <FiEyeOff />}
+        </button>
+        <button
+          className="btn-icon"
+          onClick={() => {}}
+          title="Editar produto"
+        >
+          <img src={EditarIcon} alt="Editar" />
+        </button>
+        {sectionType !== 'AUTO' && (
+          <>
+            <button
+              className="btn-icon"
+              onClick={() => onMove(product.product_id, product.product?.name || 'Produto')}
+              title="Mover para outra seção"
+            >
+              <FiMove />
+            </button>
+            <button
+              className="btn-icon btn-danger"
+              onClick={() => onRemove(product.product_id)}
+              title="Remover"
+            >
+              <img src={LixeiraIcon} alt="Remover" />
+            </button>
+          </>
+        )}
       </div>
-      {sectionType !== 'AUTO' && (
-        <div className="product-actions">
-          <button
-            className="btn-icon"
-            onClick={() => onMove(product.product_id, product.product?.name || 'Produto')}
-            title="Mover para outra seção"
-          >
-            <FiMove />
-          </button>
-          <button
-            className="btn-icon btn-danger"
-            onClick={() => onRemove(product.product_id)}
-            title="Remover"
-          >
-            <img src={LixeiraIcon} alt="Remover" />
-          </button>
-        </div>
-      )}
     </div>
   );
 };
@@ -161,6 +191,7 @@ interface SectionWithProductsProps {
   isEditingTitle?: string | null;
   onStartEditingTitle?: (id: string) => void;
   onCancelEditingTitle?: () => void;
+  onToggleProductStatus?: (productId: string, currentStatus: string) => void;
 }
 
 const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
@@ -178,6 +209,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
   isEditingTitle,
   onStartEditingTitle,
   onCancelEditingTitle,
+  onToggleProductStatus,
 }) => {
   const [editingName, setEditingName] = useState(section.name);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -356,6 +388,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
                       sectionType={section.section_type}
                       onRemove={(productId) => onRemoveProduct(section.id, productId)}
                       onMove={(productId, productName) => onMoveProduct(section.id, productId, productName)}
+                      onToggleProductStatus={onToggleProductStatus}
                     />
                   ))}
                 </div>
@@ -373,6 +406,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
 export const StoreSections: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const {
     sections,
     isLoading,
@@ -405,6 +439,7 @@ export const StoreSections: React.FC = () => {
   const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [editingTitleId, setEditingTitleId] = useState<string | null>(null);
+  const hasInitializedRef = useRef(false);
 
   // Configurar sensors para drag and drop
   const sensors = useSensors(
@@ -651,6 +686,41 @@ export const StoreSections: React.FC = () => {
     }
   };
 
+  const handleToggleProductStatus = async (productId: string, currentStatus: string) => {
+    try {
+      const newStatus = currentStatus === 'ACTIVE' ? 'DRAFT' : 'ACTIVE';
+      
+      const { error } = await supabase
+        .from('products')
+        .update({ 
+          status: newStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', productId);
+
+      if (error) {
+        throw new Error(`Erro ao atualizar status: ${error.message}`);
+      }
+
+      setSaveStatus({ 
+        type: 'success', 
+        message: `Produto ${newStatus === 'ACTIVE' ? 'ativado' : 'desativado'} com sucesso!` 
+      });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+      
+      // Remover do cache e refetch para garantir que os dados sejam completamente recarregados
+      queryClient.removeQueries({ queryKey: ['section-products'] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+        queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+        queryClient.refetchQueries({ queryKey: ['section-products'] }),
+      ]);
+    } catch (error: any) {
+      setSaveStatus({ type: 'error', message: `Erro ao alterar status: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
+    }
+  };
+
   // Carregar produtos disponíveis quando modal abrir
   useEffect(() => {
     const loadAvailableProducts = async () => {
@@ -683,15 +753,18 @@ export const StoreSections: React.FC = () => {
     } else {
       setFormData({ name: '', description: '' });
     }
-  }, [editingSection, sections]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingSection]); // Remover sections das dependências para evitar loops
 
-  // Expandir todas as seções por padrão quando carregar
+  // Expandir todas as seções por padrão quando carregar (apenas uma vez)
   useEffect(() => {
-    if (sections.length > 0 && expandedSections.size === 0) {
+    if (sections.length > 0 && !hasInitializedRef.current) {
       const allSectionIds = new Set(sections.map((s) => s.id));
       setExpandedSections(allSectionIds);
+      hasInitializedRef.current = true;
     }
-  }, [sections]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sections.length]); // Executar apenas quando sections.length mudar
 
   if (isLoading) {
     return (
@@ -844,6 +917,7 @@ export const StoreSections: React.FC = () => {
                     isEditingTitle={editingTitleId}
                     onStartEditingTitle={setEditingTitleId}
                     onCancelEditingTitle={() => setEditingTitleId(null)}
+                    onToggleProductStatus={handleToggleProductStatus}
                   />
                 ))}
               </div>
@@ -963,6 +1037,7 @@ export const StoreSections: React.FC = () => {
                             sectionType={selectedSectionData.section_type}
                             onRemove={(productId) => handleRemoveProduct(selectedSection!, productId)}
                             onMove={(productId, productName) => setProductToMove({ productId, productName })}
+                            onToggleProductStatus={handleToggleProductStatus}
                           />
                         ))}
                       </div>

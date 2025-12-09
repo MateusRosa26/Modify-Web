@@ -47,11 +47,6 @@ export function useSellerProducts(filters: ProductFilters = {}) {
   const queryClient = useQueryClient();
   const { user } = useAuthSupabase();
 
-  console.log('📦 useSellerProducts iniciado:', { 
-    hasUser: !!user, 
-    userId: user?.id,
-    filters 
-  });
 
   // Buscar produtos do vendedor
   const {
@@ -62,12 +57,9 @@ export function useSellerProducts(filters: ProductFilters = {}) {
   } = useQuery({
     queryKey: ['seller-products', user?.id, filters],
     queryFn: async (): Promise<SellerProduct[]> => {
-      console.log('📦 useSellerProducts queryFn executando...');
       if (!user) {
-        console.error('❌ useSellerProducts: Usuário não autenticado!');
         throw new Error('Usuário não autenticado');
       }
-      console.log('✅ useSellerProducts: Usuário autenticado:', user.id);
 
       // Buscar seller_profile para obter o ID correto
       const { data: sellerProfile, error: profileError } = await supabase
@@ -179,8 +171,11 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         throw queryError;
       }
 
-      // Transformar dados para SellerProduct
-      return (data || []).map((product): SellerProduct => {
+      if (!data || !Array.isArray(data)) {
+        return [];
+      }
+
+      return (data || []).map((product: any): SellerProduct => {
         const hasDiscount = !!product.sale_price && product.sale_price < product.price;
         const originalPrice = product.price;
         const currentPrice = product.sale_price || product.price;
@@ -359,7 +354,9 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         })
         .eq('id', productId);
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['seller-products'] });
@@ -370,8 +367,6 @@ export function useSellerProducts(filters: ProductFilters = {}) {
   // Deletar produto (e suas imagens do bucket)
   const deleteProduct = useMutation({
     mutationFn: async (productId: string) => {
-      console.log('🗑️ Iniciando deleção do produto:', productId);
-      
       // 1. Buscar imagens do produto antes de deletar
       const { data: images } = await supabase
         .from('product_images')
@@ -380,30 +375,20 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       
       // 2. Deletar imagens do bucket Storage
       if (images && images.length > 0) {
-        console.log(`🖼️ Deletando ${images.length} imagens do bucket...`);
-        
         for (const img of images) {
           if (img.image) {
             try {
               // Extrair path do Storage da URL
-              // URL: https://xxx.supabase.co/storage/v1/object/public/product-images/seller/.../file.jpg
-              // Path: seller/.../file.jpg
               const url = img.image;
               const bucketPath = url.split('/product-images/')[1];
               
               if (bucketPath) {
-                console.log('🗑️ Deletando do bucket:', bucketPath);
-                const { error: storageError } = await supabase.storage
+                await supabase.storage
                   .from('product-images')
                   .remove([bucketPath]);
-                
-                if (storageError) {
-                  console.warn('⚠️ Erro ao deletar imagem do bucket:', storageError);
-                  // Continuar mesmo se falhar - não bloquear a deleção do produto
-                }
               }
             } catch (err) {
-              console.warn('⚠️ Erro ao processar deleção de imagem:', err);
+              // Continuar mesmo se falhar - não bloquear a deleção do produto
             }
           }
         }
@@ -416,8 +401,6 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         .eq('id', productId);
 
       if (error) throw error;
-      
-      console.log('✅ Produto e imagens deletados com sucesso!');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['seller-products'] });

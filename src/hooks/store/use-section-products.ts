@@ -57,7 +57,8 @@ export function useSectionProducts(sectionId: string | null) {
             product_images(
               id,
               image,
-              is_primary
+              is_primary,
+              order
             )
           )
         `)
@@ -65,10 +66,6 @@ export function useSectionProducts(sectionId: string | null) {
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false });
 
-      // Log para debug
-      if (manualError) {
-        console.error('Erro ao buscar produtos da tabela de relacionamento:', manualError);
-      }
 
       // Se houver produtos na tabela de relacionamento, SEMPRE usar eles
       // Isso garante que produtos adicionados/reordenados manualmente sempre apareçam
@@ -77,13 +74,6 @@ export function useSectionProducts(sectionId: string | null) {
         const validProducts = manualOrderProducts.filter(
           (item: any) => item && item.product !== null && item.product !== undefined
         ) as SectionProduct[];
-        
-        // Log para diagnóstico
-        if (validProducts.length !== manualOrderProducts.length) {
-          console.warn(
-            `Seção ${sectionId}: ${manualOrderProducts.length - validProducts.length} produtos removidos (produto deletado ou inválido)`
-          );
-        }
         
         return validProducts;
       }
@@ -97,7 +87,6 @@ export function useSectionProducts(sectionId: string | null) {
           .eq('name', section.name);
 
         if (categoryError) {
-          console.warn(`Erro ao buscar categoria "${section.name}":`, categoryError);
           return [];
         }
 
