@@ -425,3 +425,41 @@
   background: #fff5f0;
 }
 
+/* Personal Data Section */
+.personal-data-section {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.personal-data-preview {
+  background: #f7fafc;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 16px;
+}
+
+.data-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.data-item:last-child {
+  border-bottom: none;
+}
+
+.data-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #4a5568;
+}
+
+.data-value {
+  font-size: 14px;
+  color: #1a202c;
+  text-align: right;
+}
+

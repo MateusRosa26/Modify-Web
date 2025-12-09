@@ -5,6 +5,7 @@ import { UserOrders } from '@pages/user/orders/UserOrders'
 import { UserOrderDetail } from '@pages/user/orders/UserOrderDetail'
 import { UserAddresses } from '@pages/user/addresses/UserAddresses'
 import { UserAddressForm } from '@pages/user/addresses/UserAddressForm'
+import { UserPersonalData } from '@pages/user/personal-data/UserPersonalData'
 
 /**
  * Rotas protegidas do usuário - apenas usuários que não são SELLER
@@ -66,6 +67,14 @@ export const UserRoutes = () => {
           </UserProtectedRoute>
         } 
       />
+      <Route 
+        path="/user/personal-data" 
+        element={
+          <UserProtectedRoute>
+            <UserPersonalData />
+          </UserProtectedRoute>
+        } 
+      />
     </>
   )
 }
@@ -122,6 +131,14 @@ export const userRoutes = (
       element={
         <UserProtectedRoute>
           <UserAddressForm />
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/personal-data" 
+      element={
+        <UserProtectedRoute>
+          <UserPersonalData />
         </UserProtectedRoute>
       } 
     />

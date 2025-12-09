@@ -1,0 +1,321 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useUserPersonalData } from '@hooks/user/use-user-personal-data';
+import { FiArrowLeft, FiSave, FiUser } from 'react-icons/fi';
+import './UserPersonalData.css';
+
+export const UserPersonalData: React.FC = () => {
+  const navigate = useNavigate();
+  const { personalData, isLoading, updatePersonalData } = useUserPersonalData();
+
+  const [formData, setFormData] = useState({
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    birth_date: '',
+    marketing_emails: true,
+  });
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Carregar dados quando disponíveis
+  useEffect(() => {
+    if (personalData) {
+      // Formatar data de nascimento para o input (YYYY-MM-DD)
+      const birthDate = personalData.birth_date
+        ? new Date(personalData.birth_date).toISOString().split('T')[0]
+        : '';
+
+      // Formatar telefone
+      const formattedPhone = formatPhone(personalData.phone || '');
+
+      setFormData({
+        first_name: personalData.first_name || '',
+        last_name: personalData.last_name || '',
+        email: personalData.email || '',
+        phone: formattedPhone,
+        birth_date: birthDate,
+        marketing_emails: personalData.marketing_emails ?? true,
+      });
+    }
+  }, [personalData]);
+
+  // Formatar telefone (XX) XXXXX-XXXX
+  const formatPhone = (value: string) => {
+    const cleanValue = value.replace(/\D/g, '');
+    if (cleanValue.length <= 2) {
+      return cleanValue;
+    } else if (cleanValue.length <= 7) {
+      return `(${cleanValue.substring(0, 2)}) ${cleanValue.substring(2)}`;
+    } else {
+      return `(${cleanValue.substring(0, 2)}) ${cleanValue.substring(2, 7)}-${cleanValue.substring(7, 11)}`;
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value, type, checked } = e.target;
+
+    if (name === 'phone') {
+      setFormData(prev => ({
+        ...prev,
+        [name]: formatPhone(value),
+      }));
+    } else if (type === 'checkbox') {
+      setFormData(prev => ({
+        ...prev,
+        [name]: checked,
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
+
+    // Limpar erro do campo
+    if (errors[name]) {
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[name];
+        return newErrors;
+      });
+    }
+
+    // Limpar mensagem
+    if (message) {
+      setMessage(null);
+    }
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.first_name.trim()) {
+      newErrors.first_name = 'Nome é obrigatório';
+    }
+
+    if (!formData.last_name.trim()) {
+      newErrors.last_name = 'Sobrenome é obrigatório';
+    }
+
+    if (!formData.phone || formData.phone.replace(/\D/g, '').length < 10) {
+      newErrors.phone = 'Telefone inválido';
+    }
+
+    if (!formData.birth_date) {
+      newErrors.birth_date = 'Data de nascimento é obrigatória';
+    } else {
+      // Validar se a data não é futura
+      const birthDate = new Date(formData.birth_date);
+      const today = new Date();
+      if (birthDate > today) {
+        newErrors.birth_date = 'Data de nascimento não pode ser futura';
+      }
+      // Validar idade mínima (18 anos)
+      const age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (age < 18 || (age === 18 && monthDiff < 0) || (age === 18 && monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        newErrors.birth_date = 'Você deve ter pelo menos 18 anos';
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
+
+    try {
+      const cleanPhone = formData.phone.replace(/\D/g, '');
+
+      await updatePersonalData.mutateAsync({
+        first_name: formData.first_name.trim(),
+        last_name: formData.last_name.trim(),
+        phone: cleanPhone,
+        birth_date: formData.birth_date,
+        marketing_emails: formData.marketing_emails,
+      });
+
+      setMessage({ type: 'success', text: 'Dados pessoais salvos com sucesso!' });
+      
+      // Limpar mensagem após 3 segundos
+      setTimeout(() => {
+        setMessage(null);
+      }, 3000);
+    } catch (error: any) {
+      console.error('Erro ao salvar dados pessoais:', error);
+      setMessage({ 
+        type: 'error', 
+        text: error.message || 'Erro ao salvar dados pessoais. Tente novamente.' 
+      });
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="user-personal-data">
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
+          <p>Carregando dados pessoais...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="user-personal-data">
+      {/* Header */}
+      <div className="form-header">
+        <button 
+          className="btn-back"
+          onClick={() => navigate('/user/profile')}
+        >
+          <FiArrowLeft size={20} />
+          Voltar
+        </button>
+        <h1 className="form-title">Dados Pessoais</h1>
+      </div>
+
+      {/* Form */}
+      <form onSubmit={handleSubmit} className="personal-data-form">
+        {/* Personal Information Section */}
+        <div className="form-section">
+          <div className="section-header">
+            <FiUser size={20} className="section-icon" />
+            <h2 className="section-title">Informações Pessoais</h2>
+          </div>
+
+          {/* Nome */}
+          <div className="form-group">
+            <label htmlFor="first_name" className="form-label">
+              Nome <span className="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="first_name"
+              name="first_name"
+              value={formData.first_name}
+              onChange={handleChange}
+              className={`form-input ${errors.first_name ? 'error' : ''}`}
+              placeholder="Seu nome"
+            />
+            {errors.first_name && <span className="error-message">{errors.first_name}</span>}
+          </div>
+
+          {/* Sobrenome */}
+          <div className="form-group">
+            <label htmlFor="last_name" className="form-label">
+              Sobrenome <span className="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="last_name"
+              name="last_name"
+              value={formData.last_name}
+              onChange={handleChange}
+              className={`form-input ${errors.last_name ? 'error' : ''}`}
+              placeholder="Seu sobrenome"
+            />
+            {errors.last_name && <span className="error-message">{errors.last_name}</span>}
+          </div>
+
+          {/* E-mail */}
+          <div className="form-group">
+            <label htmlFor="email" className="form-label">
+              E-mail
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={formData.email}
+              readOnly
+              className="form-input readonly"
+            />
+            <p className="field-hint">
+              Para alterar o e-mail, entre em contato com o suporte
+            </p>
+          </div>
+
+          {/* Telefone */}
+          <div className="form-group">
+            <label htmlFor="phone" className="form-label">
+              Telefone <span className="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="phone"
+              name="phone"
+              value={formData.phone}
+              onChange={handleChange}
+              maxLength={15}
+              className={`form-input ${errors.phone ? 'error' : ''}`}
+              placeholder="(00) 00000-0000"
+            />
+            {errors.phone && <span className="error-message">{errors.phone}</span>}
+          </div>
+
+          {/* Data de Nascimento */}
+          <div className="form-group">
+            <label htmlFor="birth_date" className="form-label">
+              Data de Nascimento <span className="required">*</span>
+            </label>
+            <input
+              type="date"
+              id="birth_date"
+              name="birth_date"
+              value={formData.birth_date}
+              onChange={handleChange}
+              className={`form-input ${errors.birth_date ? 'error' : ''}`}
+              max={new Date().toISOString().split('T')[0]}
+            />
+            {errors.birth_date && <span className="error-message">{errors.birth_date}</span>}
+          </div>
+        </div>
+
+        {/* Preferences Section */}
+        <div className="form-section">
+          <div className="form-group checkbox-group">
+            <label className="checkbox-label">
+              <input
+                type="checkbox"
+                name="marketing_emails"
+                checked={formData.marketing_emails}
+                onChange={handleChange}
+                className="checkbox-input"
+              />
+              <span>Receber e-mails promocionais</span>
+            </label>
+          </div>
+        </div>
+
+        {/* Message */}
+        {message && (
+          <div className={`message ${message.type}`}>
+            {message.text}
+          </div>
+        )}
+
+        {/* Submit Button */}
+        <div className="form-actions">
+          <button
+            type="submit"
+            className="btn-submit"
+            disabled={updatePersonalData.isPending}
+          >
+            <FiSave size={18} />
+            {updatePersonalData.isPending ? 'Salvando...' : 'Salvar Alterações'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+

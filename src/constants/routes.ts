@@ -29,5 +29,6 @@ export const ROUTES = {
   USER_ADDRESSES: '/user/addresses',
   USER_ADDRESS_NEW: '/user/addresses/new',
   USER_ADDRESS_EDIT: '/user/addresses/edit/:id',
+  USER_PERSONAL_DATA: '/user/personal-data',
 } as const;
 

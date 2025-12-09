@@ -5,7 +5,7 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
 import { supabase } from '@lib/supabase';
-import { FiEdit2, FiBell, FiEye, FiMapPin } from 'react-icons/fi';
+import { FiEdit2, FiBell, FiEye, FiMapPin, FiUser } from 'react-icons/fi';
 import './UserProfile.css';
 
 export const UserProfile: React.FC = () => {
@@ -128,11 +128,41 @@ export const UserProfile: React.FC = () => {
         <p className="user-email">{userEmail}</p>
         <button 
           className="btn-edit-profile"
-          onClick={() => navigate('/user/edit-profile')}
+          onClick={() => navigate('/user/personal-data')}
         >
           <FiEdit2 size={16} />
           Editar Perfil
         </button>
+      </div>
+
+      {/* Personal Data Section */}
+      <div className="personal-data-section">
+        <div className="section-header">
+          <h3 className="section-title">Dados Pessoais</h3>
+          <button
+            className="btn-link"
+            onClick={() => navigate('/user/personal-data')}
+          >
+            Editar
+          </button>
+        </div>
+        <div className="personal-data-preview">
+          <div className="data-item">
+            <span className="data-label">Nome:</span>
+            <span className="data-value">{userName || 'Não informado'}</span>
+          </div>
+          <div className="data-item">
+            <span className="data-label">E-mail:</span>
+            <span className="data-value">{userEmail || 'Não informado'}</span>
+          </div>
+          <button
+            className="btn-view-details"
+            onClick={() => navigate('/user/personal-data')}
+          >
+            <FiUser size={16} />
+            Ver Detalhes
+          </button>
+        </div>
       </div>
 
       {/* Recent Orders Section */}
