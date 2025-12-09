@@ -463,3 +463,27 @@
   text-align: right;
 }
 
+/* Support Section */
+.support-section {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.support-card-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border: 1px dashed #cbd5e0;
+  border-radius: 12px;
+  color: #718096;
+  text-align: center;
+  gap: 12px;
+}
+
+.support-icon {
+  color: #a0aec0;
+}
+

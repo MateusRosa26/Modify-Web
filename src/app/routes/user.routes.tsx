@@ -6,6 +6,9 @@ import { UserOrderDetail } from '@pages/user/orders/UserOrderDetail'
 import { UserAddresses } from '@pages/user/addresses/UserAddresses'
 import { UserAddressForm } from '@pages/user/addresses/UserAddressForm'
 import { UserPersonalData } from '@pages/user/personal-data/UserPersonalData'
+import { UserSupport } from '@pages/user/support/UserSupport'
+import { UserSupportTickets } from '@pages/user/support/UserSupportTickets'
+import { UserNewTicket } from '@pages/user/support/UserNewTicket'
 
 /**
  * Rotas protegidas do usuário - apenas usuários que não são SELLER
@@ -75,6 +78,30 @@ export const UserRoutes = () => {
           </UserProtectedRoute>
         } 
       />
+      <Route 
+        path="/user/support" 
+        element={
+          <UserProtectedRoute>
+            <UserSupport />
+          </UserProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/user/support/tickets" 
+        element={
+          <UserProtectedRoute>
+            <UserSupportTickets />
+          </UserProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/user/support/new" 
+        element={
+          <UserProtectedRoute>
+            <UserNewTicket />
+          </UserProtectedRoute>
+        } 
+      />
     </>
   )
 }
@@ -139,6 +166,30 @@ export const userRoutes = (
       element={
         <UserProtectedRoute>
           <UserPersonalData />
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/support" 
+      element={
+        <UserProtectedRoute>
+          <UserSupport />
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/support/tickets" 
+      element={
+        <UserProtectedRoute>
+          <UserSupportTickets />
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/support/new" 
+      element={
+        <UserProtectedRoute>
+          <UserNewTicket />
         </UserProtectedRoute>
       } 
     />

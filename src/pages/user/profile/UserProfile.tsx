@@ -5,7 +5,7 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
 import { supabase } from '@lib/supabase';
-import { FiEdit2, FiBell, FiEye, FiMapPin, FiUser } from 'react-icons/fi';
+import { FiEdit2, FiBell, FiEye, FiMapPin, FiUser, FiHelpCircle } from 'react-icons/fi';
 import './UserProfile.css';
 
 export const UserProfile: React.FC = () => {
@@ -14,7 +14,7 @@ export const UserProfile: React.FC = () => {
   const { orders, isLoading: isLoadingOrders } = useUserOrders();
 
   // Buscar dados do usuário da tabela users
-  const { data: userData, isLoading: isLoadingUser } = useQuery({
+  const { data: userData } = useQuery({
     queryKey: ['user-profile', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
@@ -268,6 +268,23 @@ export const UserProfile: React.FC = () => {
             <FiMapPin size={20} />
             Gerenciar Endereços
           </button>
+        </div>
+      </div>
+
+      {/* Support Section */}
+      <div className="support-section">
+        <div className="section-header">
+          <h3 className="section-title">Suporte</h3>
+          <button
+            className="btn-link"
+            onClick={() => navigate('/user/support')}
+          >
+            Acessar
+          </button>
+        </div>
+        <div className="support-card-placeholder">
+          <FiHelpCircle size={24} className="support-icon" />
+          <p>Encontre respostas rápidas ou entre em contato conosco.</p>
         </div>
       </div>
     </div>

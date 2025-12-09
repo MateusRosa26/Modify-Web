@@ -2,7 +2,7 @@ import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
-import { FiArrowLeft, FiPackage, FiTruck, FiCreditCard } from 'react-icons/fi';
+import { FiArrowLeft, FiPackage, FiCreditCard } from 'react-icons/fi';
 import './UserOrderDetail.css';
 
 export const UserOrderDetail: React.FC = () => {
