@@ -68,9 +68,9 @@ export const SellerAnalyticsPro: React.FC = () => {
           <FiArrowLeft /> Voltar
         </button>
         <div className="header-content">
-          <div>
+          <div className="header-title-group">
             <h1>Analytics Pro</h1>
-            <p>Análise avançada do seu negócio</p>
+            <p>Insights detalhados para impulsionar suas vendas</p>
           </div>
           <span className="pro-badge">PRO</span>
         </div>
@@ -99,9 +99,10 @@ export const SellerAnalyticsPro: React.FC = () => {
                   <span className="metric-period">Período selecionado</span>
                 </div>
                 <div className="metric-value">{formatCurrency(analytics.sales_revenue)}</div>
-                <div className="metric-trend positive">
+                <div className={`metric-trend ${analytics.period_comparison.growth_percentage >= 0 ? 'positive' : 'negative'}`}>
                   {getTrendIcon(analytics.period_comparison.growth_percentage)}
                   <span>{formatPercentage(Math.abs(analytics.period_comparison.growth_percentage))}</span>
+                  <span className="trend-label">vs período anterior</span>
                 </div>
               </div>
 
@@ -111,7 +112,11 @@ export const SellerAnalyticsPro: React.FC = () => {
                   <span className="metric-period">Total de vendas</span>
                 </div>
                 <div className="metric-value">{analytics.sales_count}</div>
-                <div className="metric-trend positive">
+                <div className={`metric-trend ${
+                  analytics.period_comparison.previous_period.sales_count > 0
+                    ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100 >= 0 ? 'positive' : 'negative'
+                    : 'neutral'
+                }`}>
                   {getTrendIcon(
                     analytics.period_comparison.previous_period.sales_count > 0
                       ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
@@ -122,6 +127,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                       ? formatPercentage(Math.abs(((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100))
                       : '0,00%'}
                   </span>
+                  <span className="trend-label">vs período anterior</span>
                 </div>
               </div>
 
@@ -131,7 +137,11 @@ export const SellerAnalyticsPro: React.FC = () => {
                   <span className="metric-period">Produtos visualizados</span>
                 </div>
                 <div className="metric-value">{formatNumber(analytics.product_views)}</div>
-                <div className="metric-trend positive">
+                <div className={`metric-trend ${
+                  analytics.period_comparison.previous_period.product_views > 0
+                    ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100 >= 0 ? 'positive' : 'negative'
+                    : 'neutral'
+                }`}>
                   {getTrendIcon(
                     analytics.period_comparison.previous_period.product_views > 0
                       ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
@@ -142,16 +152,21 @@ export const SellerAnalyticsPro: React.FC = () => {
                       ? formatPercentage(Math.abs(((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100))
                       : '0,00%'}
                   </span>
+                  <span className="trend-label">vs período anterior</span>
                 </div>
               </div>
 
               <div className="metric-card">
                 <div className="metric-header">
-                  <h3>Conversão</h3>
-                  <span className="metric-period">Taxa de conversão</span>
+                  <h3>Taxa de Conversão</h3>
+                  <span className="metric-period">Visualizações convertidas</span>
                 </div>
                 <div className="metric-value">{formatPercentage(analytics.conversion_rate)}</div>
-                <div className="metric-trend positive">
+                <div className={`metric-trend ${
+                  analytics.period_comparison.previous_period.conversion_rate > 0
+                    ? (analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) >= 0 ? 'positive' : 'negative'
+                    : 'neutral'
+                }`}>
                   {getTrendIcon(
                     analytics.period_comparison.previous_period.conversion_rate > 0
                       ? analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate
@@ -162,6 +177,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                       ? formatPercentage(Math.abs(analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate))
                       : '0,00%'}
                   </span>
+                  <span className="trend-label">vs período anterior</span>
                 </div>
               </div>
             </div>
