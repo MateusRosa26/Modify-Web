@@ -72,7 +72,6 @@ export const SellerAnalyticsPro: React.FC = () => {
             <h1>Analytics Pro</h1>
             <p>Insights detalhados para impulsionar suas vendas</p>
           </div>
-          <span className="pro-badge">PRO</span>
         </div>
         <div className="period-selector">
           {(['7d', '30d', '60d', '90d'] as const).map(period => (
@@ -95,8 +94,7 @@ export const SellerAnalyticsPro: React.FC = () => {
             <div className="metrics-grid">
               <div className="metric-card">
                 <div className="metric-header">
-                  <h3>Receita Total</h3>
-                  <span className="metric-period">Período selecionado</span>
+                  <h3>Receita</h3>
                 </div>
                 <div className="metric-value">{formatCurrency(analytics.sales_revenue)}</div>
                 <div className={`metric-trend ${analytics.period_comparison.growth_percentage >= 0 ? 'positive' : 'negative'}`}>
@@ -109,7 +107,6 @@ export const SellerAnalyticsPro: React.FC = () => {
               <div className="metric-card">
                 <div className="metric-header">
                   <h3>Vendas</h3>
-                  <span className="metric-period">Total de vendas</span>
                 </div>
                 <div className="metric-value">{analytics.sales_count}</div>
                 <div className={`metric-trend ${
@@ -134,7 +131,6 @@ export const SellerAnalyticsPro: React.FC = () => {
               <div className="metric-card">
                 <div className="metric-header">
                   <h3>Visualizações</h3>
-                  <span className="metric-period">Produtos visualizados</span>
                 </div>
                 <div className="metric-value">{formatNumber(analytics.product_views)}</div>
                 <div className={`metric-trend ${
@@ -158,8 +154,7 @@ export const SellerAnalyticsPro: React.FC = () => {
 
               <div className="metric-card">
                 <div className="metric-header">
-                  <h3>Taxa de Conversão</h3>
-                  <span className="metric-period">Visualizações convertidas</span>
+                  <h3>Conversão</h3>
                 </div>
                 <div className="metric-value">{formatPercentage(analytics.conversion_rate)}</div>
                 <div className={`metric-trend ${
