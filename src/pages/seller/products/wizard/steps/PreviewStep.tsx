@@ -267,12 +267,17 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         };
       }) || [];
 
-      // ✅ TAREFA 1.3: Filtrar duplicatas (sizeName + colorName)
+      // ✅ TAREFA 1.3: Filtrar duplicatas (melhorado para considerar sizeTableId e colorId)
+      // Criar chave única baseada em: size_table_id/subcategory_size_table_id + size_name + color_id
       const inventoryItems = inventoryItemsRaw.filter((item, index, self) => {
-        const key = `${item.sizeName?.trim().toLowerCase()}|${item.colorName?.trim().toLowerCase()}`;
-        return index === self.findIndex(i => 
-          `${i.sizeName?.trim().toLowerCase()}|${i.colorName?.trim().toLowerCase()}` === key
-        );
+        const sizeKey = item.sizeTableId || item.subcategorySizeTableId || item.sizeName?.trim().toLowerCase() || '';
+        const colorKey = item.colorId || item.colorName?.trim().toLowerCase() || '';
+        const key = `${sizeKey}|${colorKey}`;
+        return index === self.findIndex(i => {
+          const iSizeKey = i.sizeTableId || i.subcategorySizeTableId || i.sizeName?.trim().toLowerCase() || '';
+          const iColorKey = i.colorId || i.colorName?.trim().toLowerCase() || '';
+          return `${iSizeKey}|${iColorKey}` === key;
+        });
       });
 
       if (inventoryItems.length !== inventoryItemsRaw.length) {

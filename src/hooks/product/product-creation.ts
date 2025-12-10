@@ -478,11 +478,16 @@ export function useProductCreation(): UseProductCreationReturn {
       if (productError) throw productError;
 
       // ✅ TAREFA 1.1: Filtrar duplicatas antes de inserir (segurança extra)
+      // Criar chave única baseada em: size_table_id/subcategory_size_table_id + size_name + color_id
       const uniqueInventoryItems = inventoryItems.filter((item, index, self) => {
-        const key = `${item.sizeName?.trim().toLowerCase()}|${item.colorName?.trim().toLowerCase()}`;
-        return index === self.findIndex(i => 
-          `${i.sizeName?.trim().toLowerCase()}|${i.colorName?.trim().toLowerCase()}` === key
-        );
+        const sizeKey = item.sizeTableId || item.subcategorySizeTableId || item.sizeName?.trim().toLowerCase() || '';
+        const colorKey = item.colorId || item.colorName?.trim().toLowerCase() || '';
+        const key = `${sizeKey}|${colorKey}`;
+        return index === self.findIndex(i => {
+          const iSizeKey = i.sizeTableId || i.subcategorySizeTableId || i.sizeName?.trim().toLowerCase() || '';
+          const iColorKey = i.colorId || i.colorName?.trim().toLowerCase() || '';
+          return `${iSizeKey}|${iColorKey}` === key;
+        });
       });
 
       if (uniqueInventoryItems.length !== inventoryItems.length) {
@@ -497,6 +502,7 @@ export function useProductCreation(): UseProductCreationReturn {
       // - sizeId seria UUID de tabela → vai em size_table_id (por enquanto null)
       // - colorId é UUID → diferenciar se é standard_colors ou seller_custom_colors usando isCustomColor
       // - colorName é STRING → vai em color_name (para display)
+      // - created_at e updated_at são gerenciados automaticamente pelo banco (triggers/defaults)
       
       const inventoryData = uniqueInventoryItems.map(item => ({
         product_id: product.id,
@@ -509,30 +515,89 @@ export function useProductCreation(): UseProductCreationReturn {
         color_name: item.colorName || null,  // ✅ Nome da cor para display
         quantity: item.quantity,
         reserved_quantity: 0,
-        is_active: item.isActive,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        is_active: item.isActive
+        // Removido created_at e updated_at - gerenciados automaticamente pelo banco
       }));
 
+      // ✅ Verificação final: garantir que não há duplicatas no array antes de inserir
+      // Esta verificação é baseada na constraint única provável do banco:
+      // product_id + (size_table_id OU subcategory_size_table_id) + size_name + (standard_color_id OU seller_custom_color_id)
+      const finalInventoryData: typeof inventoryData = [];
+      const seenKeys = new Set<string>();
+
+      for (const item of inventoryData) {
+        // Criar chave única baseada na constraint do banco
+        const sizeTableKey = item.size_table_id || item.subcategory_size_table_id || item.size_name || '';
+        const colorKey = item.standard_color_id || item.seller_custom_color_id || item.color_name || '';
+        const uniqueKey = `${item.product_id}|${sizeTableKey}|${colorKey}`;
+
+        if (!seenKeys.has(uniqueKey)) {
+          seenKeys.add(uniqueKey);
+          finalInventoryData.push(item);
+        } else {
+          console.warn(`⚠️ Item duplicado removido antes da inserção: ${uniqueKey}`);
+        }
+      }
+
+      if (finalInventoryData.length !== inventoryData.length) {
+        console.warn(
+          `⚠️ ${inventoryData.length - finalInventoryData.length} itens duplicados removidos na verificação final`
+        );
+      }
+
+      // Inserir apenas itens únicos
       const { error: inventoryError } = await supabase
         .from('product_inventory')
-        .insert(inventoryData);
+        .insert(finalInventoryData);
 
       // ✅ TAREFA 1.4: Tratamento de erros específico para UNIQUE constraint
       if (inventoryError) {
         console.error('❌ Erro ao inserir estoque:', inventoryError);
-        console.error('📦 Dados enviados:', JSON.stringify(inventoryData, null, 2));
+        console.error('📦 Dados enviados:', JSON.stringify(finalInventoryData, null, 2));
         
-        // Detectar erro de UNIQUE constraint
-        if (inventoryError.code === '23505' || inventoryError.message?.includes('duplicate key')) {
+        // Detectar erro de UNIQUE constraint (PostgreSQL code 23505)
+        // Erro 409 (Conflict) também indica violação de constraint única
+        const isConflictError = inventoryError.code === '23505' || 
+            inventoryError.message?.includes('duplicate key') ||
+            inventoryError.message?.includes('unique constraint') ||
+            (inventoryError as any).status === 409 ||
+            (inventoryError as any).statusCode === 409;
+        
+        if (isConflictError) {
+          
+          // Tentar identificar quais itens causaram o conflito
+          const duplicateItems = finalInventoryData.filter((item, index) => {
+            // Verificar se há duplicatas no próprio array
+            return finalInventoryData.some((otherItem, otherIndex) => 
+              otherIndex !== index &&
+              otherItem.product_id === item.product_id &&
+              (otherItem.size_table_id === item.size_table_id || 
+               (otherItem.size_table_id === null && item.size_table_id === null)) &&
+              (otherItem.subcategory_size_table_id === item.subcategory_size_table_id ||
+               (otherItem.subcategory_size_table_id === null && item.subcategory_size_table_id === null)) &&
+              otherItem.size_name === item.size_name &&
+              ((otherItem.standard_color_id === item.standard_color_id && item.standard_color_id !== null) ||
+               (otherItem.seller_custom_color_id === item.seller_custom_color_id && item.seller_custom_color_id !== null))
+            );
+          });
+
+          if (duplicateItems.length > 0) {
+            throw new Error(
+              `Erro: Combinação duplicada de tamanho e cor detectada. ` +
+              `Foram encontrados ${duplicateItems.length} itens duplicados. ` +
+              `Verifique se não há entradas repetidas no estoque. ` +
+              `Detalhes: ${inventoryError.message}`
+            );
+          }
+
           throw new Error(
-            'Erro: Combinação duplicada de tamanho e cor detectada. ' +
-            'Verifique se não há entradas repetidas no estoque. ' +
-            `Detalhes: ${inventoryError.message}`
+            'Erro: Conflito ao inserir estoque. ' +
+            'Pode haver uma combinação duplicada de produto, tamanho e cor que já existe no banco. ' +
+            `Detalhes: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
           );
         }
         
-        // Detectar erro de Foreign Key
+        // Detectar erro de Foreign Key (PostgreSQL code 23503)
         if (inventoryError.code === '23503' || inventoryError.message?.includes('foreign key')) {
           throw new Error(
             'Erro: Referência inválida detectada (cor ou tamanho não existe). ' +
@@ -540,7 +605,10 @@ export function useProductCreation(): UseProductCreationReturn {
           );
         }
         
-        throw inventoryError;
+        // Outros erros
+        throw new Error(
+          `Erro ao inserir estoque: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
+        );
       }
 
       // Criar exclusividade se fornecida
