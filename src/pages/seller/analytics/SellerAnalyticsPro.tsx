@@ -184,7 +184,7 @@ export const SellerAnalyticsPro: React.FC = () => {
           <div className="funnel-section">
             <div className="section-header">
               <h2>Funil de Vendas</h2>
-              <span>Jornada do Cliente</span>
+              <span>Jornada completa do cliente</span>
             </div>
             
             <div className="funnel-steps">
@@ -192,16 +192,21 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="step-icon"><FiEye /></div>
                 <div className="step-content">
                   <div className="step-header">
-                    <h3>Visitas à Loja</h3>
+                    <h3>Visitas à loja</h3>
                     <span className="step-value">{formatNumber(analytics.sales_funnel.store_views)}</span>
                   </div>
-                  <p>Acessos à sua loja</p>
+                  <p>Total de acessos à sua loja</p>
                   <div className="progress-bar">
                     <div className="progress-fill" style={{ width: '100%' }}></div>
                   </div>
-                  <span className="progress-label">100.0%</span>
-                  <div className="step-comparison positive">
-                    +{formatNumber(analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0))} vs período anterior
+                  <div className="progress-info">
+                    <span className="progress-label">100%</span>
+                    <div className={`step-comparison ${
+                      (analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0)) >= 0 ? 'positive' : 'negative'
+                    }`}>
+                      {(analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0)) >= 0 ? '+' : ''}
+                      {formatNumber(analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0))} vs período anterior
+                    </div>
                   </div>
                 </div>
               </div>
@@ -210,20 +215,24 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="step-icon"><FiBarChart2 /></div>
                 <div className="step-content">
                   <div className="step-header">
-                    <h3>Visualizações de Produtos</h3>
+                    <h3>Produtos visualizados</h3>
                     <span className="step-value">{formatNumber(analytics.sales_funnel.product_views)}</span>
                   </div>
-                  <p>Cliques em produtos</p>
+                  <p>Acessos aos seus produtos na plataforma</p>
                   <div className="progress-bar">
                     <div 
                       className="progress-fill" 
                       style={{ width: `${analytics.sales_funnel.funnel_percentages.store_to_product}%` }}
                     ></div>
                   </div>
-                  <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.store_to_product)}</span>
-                  <div className="step-comparison">
-                    {analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0) >= 0 ? '+' : ''}
-                    {formatNumber(analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0))} vs período anterior
+                  <div className="progress-info">
+                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.store_to_product)} das visitas</span>
+                    <div className={`step-comparison ${
+                      (analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0)) >= 0 ? 'positive' : 'negative'
+                    }`}>
+                      {(analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0)) >= 0 ? '+' : ''}
+                      {formatNumber(analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0))} vs período anterior
+                    </div>
                   </div>
                 </div>
               </div>
@@ -232,19 +241,24 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="step-icon"><FiShoppingCart /></div>
                 <div className="step-content">
                   <div className="step-header">
-                    <h3>Adicionados ao Carrinho</h3>
+                    <h3>Adicionados ao carrinho</h3>
                     <span className="step-value">{formatNumber(analytics.sales_funnel.cart_adds)}</span>
                   </div>
-                  <p>Produtos adicionados</p>
+                  <p>Produtos salvos para compra</p>
                   <div className="progress-bar">
                     <div 
                       className="progress-fill" 
                       style={{ width: `${analytics.sales_funnel.funnel_percentages.product_to_cart}%` }}
                     ></div>
                   </div>
-                  <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.product_to_cart)}</span>
-                  <div className="step-comparison positive">
-                    +{formatNumber(analytics.sales_funnel.cart_adds)} vs período anterior
+                  <div className="progress-info">
+                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.product_to_cart)} das visualizações</span>
+                    <div className={`step-comparison ${
+                      (analytics.sales_funnel.cart_adds - (analytics.period_comparison.previous_period.cart_adds || 0)) >= 0 ? 'positive' : 'negative'
+                    }`}>
+                      {(analytics.sales_funnel.cart_adds - (analytics.period_comparison.previous_period.cart_adds || 0)) >= 0 ? '+' : ''}
+                      {formatNumber(analytics.sales_funnel.cart_adds - (analytics.period_comparison.previous_period.cart_adds || 0))} vs período anterior
+                    </div>
                   </div>
                 </div>
               </div>
@@ -253,19 +267,24 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="step-icon"><FiClock /></div>
                 <div className="step-content">
                   <div className="step-header">
-                    <h3>Revisões de Pedido</h3>
+                    <h3>Revisões de pedidos</h3>
                     <span className="step-value">{formatNumber(analytics.sales_funnel.order_reviews)}</span>
                   </div>
-                  <p>Chegaram ao checkout</p>
+                  <p>Clientes que começaram a finalizar</p>
                   <div className="progress-bar">
                     <div 
                       className="progress-fill" 
                       style={{ width: `${analytics.sales_funnel.funnel_percentages.cart_to_review}%` }}
                     ></div>
                   </div>
-                  <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.cart_to_review)}</span>
-                  <div className="step-comparison positive">
-                    +{formatNumber(analytics.sales_funnel.order_reviews)} vs período anterior
+                  <div className="progress-info">
+                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.cart_to_review)} dos carrinhos</span>
+                    <div className={`step-comparison ${
+                      (analytics.sales_funnel.order_reviews - (analytics.period_comparison.previous_period.order_reviews || 0)) >= 0 ? 'positive' : 'negative'
+                    }`}>
+                      {(analytics.sales_funnel.order_reviews - (analytics.period_comparison.previous_period.order_reviews || 0)) >= 0 ? '+' : ''}
+                      {formatNumber(analytics.sales_funnel.order_reviews - (analytics.period_comparison.previous_period.order_reviews || 0))} vs período anterior
+                    </div>
                   </div>
                 </div>
               </div>
@@ -274,19 +293,24 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="step-icon"><FiCheckCircle /></div>
                 <div className="step-content">
                   <div className="step-header">
-                    <h3>Vendas Concluídas</h3>
+                    <h3>Vendas concluídas</h3>
                     <span className="step-value">{formatNumber(analytics.sales_funnel.sales_completed)}</span>
                   </div>
-                  <p>Pedidos finalizados</p>
+                  <p>Pedidos finalizados com sucesso</p>
                   <div className="progress-bar">
                     <div 
                       className="progress-fill" 
                       style={{ width: `${analytics.sales_funnel.funnel_percentages.review_to_sale}%` }}
                     ></div>
                   </div>
-                  <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.review_to_sale)}</span>
-                  <div className="step-comparison positive">
-                    +{formatNumber(analytics.sales_funnel.sales_completed)} vs período anterior
+                  <div className="progress-info">
+                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.review_to_sale)} das revisões</span>
+                    <div className={`step-comparison ${
+                      (analytics.sales_funnel.sales_completed - (analytics.period_comparison.previous_period.sales_count || 0)) >= 0 ? 'positive' : 'negative'
+                    }`}>
+                      {(analytics.sales_funnel.sales_completed - (analytics.period_comparison.previous_period.sales_count || 0)) >= 0 ? '+' : ''}
+                      {formatNumber(analytics.sales_funnel.sales_completed - (analytics.period_comparison.previous_period.sales_count || 0))} vs período anterior
+                    </div>
                   </div>
                 </div>
               </div>
