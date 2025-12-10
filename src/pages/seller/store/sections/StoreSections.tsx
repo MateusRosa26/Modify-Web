@@ -301,7 +301,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
 
   const isProductActive = product.product?.status === 'ACTIVE';
 
-  const handlePriceBlur = async (field: 'price' | 'salePrice') => {
+  const handlePriceBlur = async () => {
     if (!onUpdatePrice || !product.product) return;
 
     const priceNum = parseFloat(priceValue.replace(',', '.'));
@@ -342,15 +342,15 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
     }
   };
 
-  const handlePriceKeyDown = async (e: React.KeyboardEvent, field: 'price' | 'salePrice') => {
+  const handlePriceKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>, field: 'price' | 'salePrice') => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      await handlePriceBlur(field);
+      await handlePriceBlur();
       // Mover foco para o próximo campo ou sair
       if (field === 'price' && salePriceInputRef.current) {
         salePriceInputRef.current.focus();
       } else {
-        e.currentTarget.blur();
+        (e.currentTarget as HTMLInputElement).blur();
       }
     } else if (e.key === 'Escape') {
       // Reverter valores
@@ -358,7 +358,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
         setPriceValue(formatToTwoDecimals(product.product.price));
         setSalePriceValue(product.product.sale_price ? formatToTwoDecimals(product.product.sale_price) : '');
       }
-      e.currentTarget.blur();
+      (e.currentTarget as HTMLInputElement).blur();
     }
   };
 
@@ -396,7 +396,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
         }
       }
     }
-    await handlePriceBlur(field);
+    await handlePriceBlur();
   };
 
   // Verificar se há desconto preenchido
@@ -799,7 +799,7 @@ export const StoreSections: React.FC = () => {
     description: '',
   });
 
-  const { products: sectionProducts, isLoading: isLoadingProducts, addProduct, updateProductOrder, moveProductToSection, getAvailableProducts, isReordering: isReorderingProducts, isMoving: isMovingProduct } = useSectionProducts(selectedSection);
+  const { products: sectionProducts, isLoading: isLoadingProducts, updateProductOrder, moveProductToSection, getAvailableProducts, isReordering: isReorderingProducts, isMoving: isMovingProduct } = useSectionProducts(selectedSection);
   const [showAddProducts, setShowAddProducts] = useState(false);
   const [sectionToAddProducts, setSectionToAddProducts] = useState<string | null>(null);
   const [availableProducts, setAvailableProducts] = useState<any[]>([]);
@@ -1072,17 +1072,20 @@ export const StoreSections: React.FC = () => {
       const productNames: string[] = [];
       for (const productId of productsWithoutOtherSections) {
         const productData = sectionProducts.find((sp: any) => sp.product_id === productId);
-        if (productData?.product?.name) {
-          productNames.push(productData.product.name);
+        // Verificar se product é um objeto (não array) e tem name
+        const product = productData?.product as any;
+        const productName = Array.isArray(product) ? (product[0]?.name as string | undefined) : (product?.name as string | undefined);
+        if (productName) {
+          productNames.push(productName);
         } else {
           // Se não tiver nome no relacionamento, buscar diretamente
-          const { data: product } = await supabase
+          const { data: productDataDirect } = await supabase
             .from('products')
             .select('name')
             .eq('id', productId)
             .single();
-          if (product?.name) {
-            productNames.push(product.name);
+          if (productDataDirect?.name) {
+            productNames.push(productDataDirect.name);
           }
         }
       }
@@ -1266,23 +1269,7 @@ export const StoreSections: React.FC = () => {
     }
   };
 
-  const handleAddProduct = async (productId: string) => {
-    if (!selectedSection) return;
-
-    try {
-      await addProduct({ productId });
-      // Atualizar lista de produtos disponíveis
-      if (sellerId) {
-        const updated = await getAvailableProducts(sellerId);
-        setAvailableProducts(updated);
-      }
-      setSaveStatus({ type: 'success', message: 'Produto adicionado com sucesso!' });
-      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
-    } catch (error: any) {
-      setSaveStatus({ type: 'error', message: `Erro ao adicionar produto: ${error.message}` });
-      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
-    }
-  };
+  // Função removida - não está sendo usada
 
   // Toggle seleção de produto individual
   const handleToggleProductSelection = (productId: string) => {
@@ -1336,11 +1323,6 @@ export const StoreSections: React.FC = () => {
 
       // Se houver produtos sendo removidos da última seção, mostrar aviso
       if (productsToRemoveFromLastSection.length > 0) {
-        const productNames = availableProducts
-          .filter((p) => productsToRemoveFromLastSection.includes(p.id))
-          .map((p) => p.name)
-          .join(', ');
-
         const productNamesList = availableProducts
           .filter((p) => productsToRemoveFromLastSection.includes(p.id))
           .map((p) => p.name);

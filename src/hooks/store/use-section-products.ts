@@ -44,7 +44,7 @@ export function useSectionProducts(sectionId: string | null) {
       // SEMPRE verificar primeiro se há produtos na tabela de relacionamento
       // Isso garante que produtos adicionados manualmente sempre apareçam,
       // independente do tipo da seção (AUTO ou MANUAL)
-      const { data: manualOrderProducts, error: manualError } = await supabase
+      const { data: manualOrderProducts } = await supabase
         .from('seller_store_section_products')
         .select(`
           *,

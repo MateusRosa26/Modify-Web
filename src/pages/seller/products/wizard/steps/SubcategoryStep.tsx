@@ -150,9 +150,6 @@ const getSubcategoryIcon = (subcategoryName: string, categoryName?: string): str
   const isShortsEBermudas = (normalizedCategory.includes('short') || normalizedCategory.includes('shorts')) && 
                             (normalizedCategory.includes('bermuda') || normalizedCategory.includes('bermudas'));
   
-  // Detecta se estamos na categoria Calças
-  const isCalcas = normalizedCategory.includes('calca') || normalizedCategory.includes('calcas');
-  
   // Detecta se estamos na categoria Casacos e Jaquetas
   const isCasacosEJaquetas = (normalizedCategory.includes('casaco') || normalizedCategory.includes('casacos')) && 
                              (normalizedCategory.includes('jaqueta') || normalizedCategory.includes('jaquetas'));
