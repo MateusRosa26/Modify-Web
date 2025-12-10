@@ -679,7 +679,24 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           `)
           .eq('seller_id', sellerProfileId);
 
-        // Buscar eventos de venda
+        // Buscar vendas de orders (fonte mais confiável)
+        const { data: categoryOrders } = await supabase
+          .from('orders')
+          .select(`
+            id,
+            total_amount,
+            created_at,
+            order_items!inner(
+              product_id,
+              quantity,
+              unit_price
+            )
+          `)
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', startDate.toISOString());
+
+        // Também buscar eventos de venda como fallback
         const { data: salesEvents } = await supabase
           .from('analytics_events')
           .select('product_id, event_data, created_at')
@@ -697,21 +714,51 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           }
         });
 
-        // Processar eventos de venda
-        salesEvents?.forEach(event => {
-          const productId = event.product_id || event.event_data?.product_id;
-          if (productId) {
-            // Encontrar produto e categoria
-            const product = categoryProducts?.find(p => p.id === productId);
-            if (product) {
-              const categoryName = (product.product_categories as any)?.name || 'Sem categoria';
-              if (categoryAggregated[categoryName]) {
-                categoryAggregated[categoryName].revenue += parseFloat(event.event_data?.total || '0');
-                categoryAggregated[categoryName].sales += 1;
+        if (__DEV__) {
+          console.log("📊 CATEGORY ANALYSIS - Orders found:", categoryOrders?.length || 0);
+          console.log("📊 CATEGORY ANALYSIS - Sales events found:", salesEvents?.length || 0);
+        }
+
+        // Processar vendas de orders (prioridade)
+        categoryOrders?.forEach(order => {
+          const orderItems = Array.isArray(order.order_items) ? order.order_items : [order.order_items];
+          
+          orderItems.forEach((item: any) => {
+            const productId = item.product_id;
+            if (productId) {
+              const product = categoryProducts?.find(p => p.id === productId);
+              if (product) {
+                const categoryName = (product.product_categories as any)?.name || 'Sem categoria';
+                if (categoryAggregated[categoryName]) {
+                  const itemTotal = (item.quantity || 1) * (item.unit_price || 0);
+                  categoryAggregated[categoryName].revenue += itemTotal;
+                  categoryAggregated[categoryName].sales += 1;
+                }
               }
             }
-          }
+          });
         });
+
+        // Se não houver dados de orders, usar eventos como fallback
+        if (categoryOrders?.length === 0 && salesEvents && salesEvents.length > 0) {
+          salesEvents.forEach(event => {
+            const productId = event.product_id || event.event_data?.product_id;
+            if (productId) {
+              const product = categoryProducts?.find(p => p.id === productId);
+              if (product) {
+                const categoryName = (product.product_categories as any)?.name || 'Sem categoria';
+                if (categoryAggregated[categoryName]) {
+                  categoryAggregated[categoryName].revenue += parseFloat(event.event_data?.total || '0');
+                  categoryAggregated[categoryName].sales += 1;
+                }
+              }
+            }
+          });
+        }
+
+        if (__DEV__) {
+          console.log("📊 CATEGORY ANALYSIS - Aggregated data:", categoryAggregated);
+        }
 
         const category_performance = Object.entries(categoryAggregated)
           .map(([category, data]) => {

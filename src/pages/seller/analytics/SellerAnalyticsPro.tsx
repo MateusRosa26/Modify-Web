@@ -16,6 +16,27 @@ export const SellerAnalyticsPro: React.FC = () => {
   const { canAccessAnalyticsPro } = useAnalyticsAccess();
   const { data: analytics, isLoading, error } = useSellerAnalyticsPro(selectedPeriod);
 
+  // Debug: Log analytics data
+  React.useEffect(() => {
+    if (analytics) {
+      console.log("📊 ANALYTICS PRO PAGE - Full data:", analytics);
+      console.log("📊 ANALYTICS PRO PAGE - Sales count:", analytics.sales_count);
+      console.log("📊 ANALYTICS PRO PAGE - Category performance:", analytics.category_performance);
+      console.log("📊 ANALYTICS PRO PAGE - Period comparison:", analytics.period_comparison);
+      
+      // Verificar inconsistências
+      const totalCategorySales = analytics.category_performance.reduce((sum, cat) => sum + cat.sales_count, 0);
+      console.log("📊 ANALYTICS PRO PAGE - Total sales in categories:", totalCategorySales);
+      console.log("📊 ANALYTICS PRO PAGE - Total sales in comparison:", analytics.period_comparison.current_period.sales_count);
+      
+      if (totalCategorySales !== analytics.period_comparison.current_period.sales_count) {
+        console.warn("⚠️ INCONSISTÊNCIA DETECTADA:");
+        console.warn(`   - Vendas nas categorias: ${totalCategorySales}`);
+        console.warn(`   - Vendas no comparativo: ${analytics.period_comparison.current_period.sales_count}`);
+      }
+    }
+  }, [analytics]);
+
   // Redirecionar se não tiver acesso PRO
   React.useEffect(() => {
     if (!canAccessAnalyticsPro) {
