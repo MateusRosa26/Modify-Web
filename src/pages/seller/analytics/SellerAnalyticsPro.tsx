@@ -10,6 +10,8 @@ export const SellerAnalyticsPro: React.FC = () => {
   const navigate = useNavigate();
   const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d' | '90d'>('30d');
   const [peakHoursView, setPeakHoursView] = useState<'views' | 'sales' | 'conversion'>('views');
+  const [categoryView, setCategoryView] = useState<'revenue' | 'sales' | 'ticket'>('revenue');
+  const [comparisonView, setComparisonView] = useState<'revenue' | 'sales' | 'views' | 'conversion'>('revenue');
   
   const { canAccessAnalyticsPro } = useAnalyticsAccess();
   const { data: analytics, isLoading, error } = useSellerAnalyticsPro(selectedPeriod);
@@ -475,15 +477,47 @@ export const SellerAnalyticsPro: React.FC = () => {
             </div>
 
             <div className="category-tabs">
-              <button className="category-tab active">Receita</button>
-              <button className="category-tab">Vendas</button>
-              <button className="category-tab">Ticket</button>
+              <button 
+                className={`category-tab ${categoryView === 'revenue' ? 'active' : ''}`}
+                onClick={() => setCategoryView('revenue')}
+              >
+                Receita
+              </button>
+              <button 
+                className={`category-tab ${categoryView === 'sales' ? 'active' : ''}`}
+                onClick={() => setCategoryView('sales')}
+              >
+                Vendas
+              </button>
+              <button 
+                className={`category-tab ${categoryView === 'ticket' ? 'active' : ''}`}
+                onClick={() => setCategoryView('ticket')}
+              >
+                Ticket
+              </button>
             </div>
 
             <div className="category-list">
               {analytics.category_performance.map((category, index) => {
-                const totalRevenue = analytics.category_performance.reduce((sum, c) => sum + c.revenue, 0);
-                const percentage = totalRevenue > 0 ? (category.revenue / totalRevenue) * 100 : 0;
+                let totalValue = 0;
+                let categoryValue = 0;
+                let displayValue = '';
+                
+                if (categoryView === 'revenue') {
+                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.revenue, 0);
+                  categoryValue = category.revenue;
+                  displayValue = formatCurrency(category.revenue);
+                } else if (categoryView === 'sales') {
+                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.sales_count, 0);
+                  categoryValue = category.sales_count;
+                  displayValue = formatNumber(category.sales_count);
+                } else if (categoryView === 'ticket') {
+                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.avg_ticket, 0);
+                  categoryValue = category.avg_ticket;
+                  displayValue = formatCurrency(category.avg_ticket);
+                }
+                
+                const percentage = totalValue > 0 ? (categoryValue / totalValue) * 100 : 0;
                 
                 return (
                   <div key={index} className="category-item">
@@ -500,7 +534,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                       </div>
                     </div>
                     <div className="category-value">
-                      <div className="value-amount">{formatCurrency(category.revenue)}</div>
+                      <div className="value-amount">{displayValue}</div>
                       <span>{formatPercentage(percentage)} do total</span>
                     </div>
                   </div>
@@ -519,30 +553,138 @@ export const SellerAnalyticsPro: React.FC = () => {
             </div>
 
             <div className="comparison-tabs">
-              <button className="comparison-tab active">Receita</button>
-              <button className="comparison-tab">Vendas</button>
-              <button className="comparison-tab">Views</button>
-              <button className="comparison-tab">Conversão</button>
+              <button 
+                className={`comparison-tab ${comparisonView === 'revenue' ? 'active' : ''}`}
+                onClick={() => setComparisonView('revenue')}
+              >
+                Receita
+              </button>
+              <button 
+                className={`comparison-tab ${comparisonView === 'sales' ? 'active' : ''}`}
+                onClick={() => setComparisonView('sales')}
+              >
+                Vendas
+              </button>
+              <button 
+                className={`comparison-tab ${comparisonView === 'views' ? 'active' : ''}`}
+                onClick={() => setComparisonView('views')}
+              >
+                Views
+              </button>
+              <button 
+                className={`comparison-tab ${comparisonView === 'conversion' ? 'active' : ''}`}
+                onClick={() => setComparisonView('conversion')}
+              >
+                Conversão
+              </button>
             </div>
 
             <div className="comparison-card">
-              <div className="comparison-icon">💰</div>
+              <div className="comparison-icon">
+                {comparisonView === 'revenue' ? '💰' : 
+                 comparisonView === 'sales' ? '🛒' : 
+                 comparisonView === 'views' ? '👁️' : '📊'}
+              </div>
               <div className="comparison-content">
-                <h3>Receita</h3>
+                <h3>
+                  {comparisonView === 'revenue' ? 'Receita' : 
+                   comparisonView === 'sales' ? 'Vendas' : 
+                   comparisonView === 'views' ? 'Visualizações' : 'Taxa de Conversão'}
+                </h3>
                 <p>Comparativo com período anterior</p>
                 <div className="comparison-values">
-                  <div className="current-value">{formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</div>
-                  <div className="comparison-change" style={{ color: getTrendColor(analytics.period_comparison.growth_percentage) }}>
-                    {getTrendIcon(analytics.period_comparison.growth_percentage)}
-                    {formatPercentage(Math.abs(analytics.period_comparison.growth_percentage))}
+                  <div className="current-value">
+                    {comparisonView === 'revenue' ? formatCurrency(analytics.period_comparison.current_period.sales_revenue) :
+                     comparisonView === 'sales' ? analytics.period_comparison.current_period.sales_count :
+                     comparisonView === 'views' ? formatNumber(analytics.period_comparison.current_period.product_views) :
+                     formatPercentage(analytics.period_comparison.current_period.conversion_rate)}
+                  </div>
+                  <div className="comparison-change" style={{ color: getTrendColor(
+                    comparisonView === 'revenue' ? analytics.period_comparison.growth_percentage :
+                    comparisonView === 'sales' ? 
+                      (analytics.period_comparison.previous_period.sales_count > 0
+                        ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
+                        : 0) :
+                    comparisonView === 'views' ?
+                      (analytics.period_comparison.previous_period.product_views > 0
+                        ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
+                        : 0) :
+                      (analytics.period_comparison.previous_period.conversion_rate > 0
+                        ? ((analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) / analytics.period_comparison.previous_period.conversion_rate) * 100
+                        : 0)
+                  ) }}>
+                    {getTrendIcon(
+                      comparisonView === 'revenue' ? analytics.period_comparison.growth_percentage :
+                      comparisonView === 'sales' ? 
+                        (analytics.period_comparison.previous_period.sales_count > 0
+                          ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
+                          : 0) :
+                      comparisonView === 'views' ?
+                        (analytics.period_comparison.previous_period.product_views > 0
+                          ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
+                          : 0) :
+                        (analytics.period_comparison.previous_period.conversion_rate > 0
+                          ? ((analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) / analytics.period_comparison.previous_period.conversion_rate) * 100
+                          : 0)
+                    )}
+                    {formatPercentage(Math.abs(
+                      comparisonView === 'revenue' ? analytics.period_comparison.growth_percentage :
+                      comparisonView === 'sales' ? 
+                        (analytics.period_comparison.previous_period.sales_count > 0
+                          ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
+                          : 0) :
+                      comparisonView === 'views' ?
+                        (analytics.period_comparison.previous_period.product_views > 0
+                          ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
+                          : 0) :
+                        (analytics.period_comparison.previous_period.conversion_rate > 0
+                          ? ((analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) / analytics.period_comparison.previous_period.conversion_rate) * 100
+                          : 0)
+                    ))}
                   </div>
                 </div>
-                <div className="comparison-status" style={{ color: getTrendColor(analytics.period_comparison.growth_percentage) }}>
-                  Crescimento: {analytics.period_comparison.growth_percentage >= 0 ? 'Positivo' : 'Negativo'}
+                <div className="comparison-status" style={{ color: getTrendColor(
+                  comparisonView === 'revenue' ? analytics.period_comparison.growth_percentage :
+                  comparisonView === 'sales' ? 
+                    (analytics.period_comparison.previous_period.sales_count > 0
+                      ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
+                      : 0) :
+                  comparisonView === 'views' ?
+                    (analytics.period_comparison.previous_period.product_views > 0
+                      ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
+                      : 0) :
+                    (analytics.period_comparison.previous_period.conversion_rate > 0
+                      ? ((analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) / analytics.period_comparison.previous_period.conversion_rate) * 100
+                      : 0)
+                ) }}>
+                  Crescimento: {
+                    (comparisonView === 'revenue' ? analytics.period_comparison.growth_percentage :
+                     comparisonView === 'sales' ? 
+                       (analytics.period_comparison.previous_period.sales_count > 0
+                         ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
+                         : 0) :
+                     comparisonView === 'views' ?
+                       (analytics.period_comparison.previous_period.product_views > 0
+                         ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
+                         : 0) :
+                       (analytics.period_comparison.previous_period.conversion_rate > 0
+                         ? ((analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) / analytics.period_comparison.previous_period.conversion_rate) * 100
+                         : 0)) >= 0 ? 'Positivo' : 'Negativo'
+                  }
                 </div>
                 <div className="comparison-details">
-                  <span>De {formatCurrency(analytics.period_comparison.previous_period.sales_revenue)}</span>
-                  <span>Para {formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</span>
+                  <span>De {
+                    comparisonView === 'revenue' ? formatCurrency(analytics.period_comparison.previous_period.sales_revenue) :
+                    comparisonView === 'sales' ? analytics.period_comparison.previous_period.sales_count :
+                    comparisonView === 'views' ? formatNumber(analytics.period_comparison.previous_period.product_views) :
+                    formatPercentage(analytics.period_comparison.previous_period.conversion_rate)
+                  }</span>
+                  <span>Para {
+                    comparisonView === 'revenue' ? formatCurrency(analytics.period_comparison.current_period.sales_revenue) :
+                    comparisonView === 'sales' ? analytics.period_comparison.current_period.sales_count :
+                    comparisonView === 'views' ? formatNumber(analytics.period_comparison.current_period.product_views) :
+                    formatPercentage(analytics.period_comparison.current_period.conversion_rate)
+                  }</span>
                 </div>
               </div>
             </div>
