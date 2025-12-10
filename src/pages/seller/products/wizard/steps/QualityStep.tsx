@@ -21,7 +21,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
     setShowAll,
     qualitySystemData,
     isLoading,
-    calculateQualityPoints,
     getFabricById,
     getGrammageRuleBySubcategory,
     validatePerformanceSelection,
@@ -138,7 +137,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
             <option value="">Selecione um tecido</option>
             {fabrics.map(fabric => (
               <option key={fabric.id} value={fabric.id}>
-                {fabric.display_name} - {fabric.quality_level_name} ({fabric.fabric_type === 'natural' ? 'Natural' : 'Sintético'})
+                {fabric.display_name} ({fabric.fabric_type === 'natural' ? 'Natural' : 'Sintético'})
               </option>
             ))}
           </select>
@@ -313,33 +312,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
     );
   };
 
-  const renderQualitySummary = () => {
-    const calculation = calculateQualityPoints();
-    if (!calculation) return null;
-
-    return (
-      <div className="quality-summary">
-        <h3>⭐ Resumo da Qualidade</h3>
-        
-        <div className="summary-content">
-          <div className="summary-item">
-            <span className="label">Tecido Base:</span>
-            <span className="value">{currentFabric?.display_name || 'Nenhum selecionado'}</span>
-          </div>
-          
-          <div className="summary-item">
-            <span className="label">Nível Base:</span>
-            <span className="value">{selection.baseQualityLevelName || 'N/A'}</span>
-          </div>
-
-          <div className="summary-item">
-            <span className="label">Nível Final:</span>
-            <span className="value">{selection.finalQualityLevelName || 'N/A'}</span>
-          </div>
-        </div>
-      </div>
-    );
-  };
+  // Removido renderQualitySummary - informações de pontuação são apenas para uso interno
 
   if (isLoading) {
     return (
@@ -374,7 +347,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
       {renderParameterCheckboxes('performance', 'Performance', '⚡')}
       {renderParameterCheckboxes('construction', 'Construção', '🔧')}
       {renderGrammageSection()}
-      {renderQualitySummary()}
 
     </div>
   );
