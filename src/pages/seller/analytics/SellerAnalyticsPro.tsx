@@ -226,7 +226,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                     ></div>
                   </div>
                   <div className="progress-info">
-                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.store_to_product)} das visitas</span>
+                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.store_to_product)}</span>
                     <div className={`step-comparison ${
                       (analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
@@ -252,7 +252,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                     ></div>
                   </div>
                   <div className="progress-info">
-                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.product_to_cart)} das visualizações</span>
+                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.product_to_cart)}</span>
                     <div className={`step-comparison ${
                       (analytics.sales_funnel.cart_adds - (analytics.period_comparison.previous_period.cart_adds || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
@@ -278,7 +278,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                     ></div>
                   </div>
                   <div className="progress-info">
-                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.cart_to_review)} dos carrinhos</span>
+                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.cart_to_review)}</span>
                     <div className={`step-comparison ${
                       (analytics.sales_funnel.order_reviews - (analytics.period_comparison.previous_period.order_reviews || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
@@ -304,7 +304,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                     ></div>
                   </div>
                   <div className="progress-info">
-                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.review_to_sale)} das revisões</span>
+                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.review_to_sale)}</span>
                     <div className={`step-comparison ${
                       (analytics.sales_funnel.sales_completed - (analytics.period_comparison.previous_period.sales_count || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
