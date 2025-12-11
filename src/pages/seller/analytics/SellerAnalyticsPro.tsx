@@ -662,14 +662,14 @@ export const SellerAnalyticsPro: React.FC = () => {
             <div className="segmentation-grid">
               <div className="segmentation-card">
                 <div className="segmentation-card-header">
-                  <h3>Ativo</h3>
+                  <h3>Ativos</h3>
                   <span className="segmentation-days">{analytics.customer_segmentation.ativo.days_range}</span>
                 </div>
                 <p className="segmentation-justification">{analytics.customer_segmentation.ativo.justification}</p>
                 <div className="segmentation-stats">
                   <div className="segmentation-count">
                     <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.ativo.count)}</span>
-                    <span className="segmentation-label">clientes</span>
+                    <span className="segmentation-label">{analytics.customer_segmentation.ativo.count === 1 ? 'cliente' : 'clientes'}</span>
                   </div>
                   <div className="segmentation-percentage">
                     {formatPercentage(analytics.customer_segmentation.ativo.percentage)}
@@ -679,14 +679,14 @@ export const SellerAnalyticsPro: React.FC = () => {
 
               <div className="segmentation-card">
                 <div className="segmentation-card-header">
-                  <h3>Precisa de Atenção</h3>
+                  <h3>Esfriando</h3>
                   <span className="segmentation-days">{analytics.customer_segmentation.precisa_atencao.days_range}</span>
                 </div>
                 <p className="segmentation-justification">{analytics.customer_segmentation.precisa_atencao.justification}</p>
                 <div className="segmentation-stats">
                   <div className="segmentation-count">
                     <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.precisa_atencao.count)}</span>
-                    <span className="segmentation-label">clientes</span>
+                    <span className="segmentation-label">{analytics.customer_segmentation.precisa_atencao.count === 1 ? 'cliente' : 'clientes'}</span>
                   </div>
                   <div className="segmentation-percentage">
                     {formatPercentage(analytics.customer_segmentation.precisa_atencao.percentage)}
@@ -703,7 +703,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="segmentation-stats">
                   <div className="segmentation-count">
                     <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.em_risco.count)}</span>
-                    <span className="segmentation-label">clientes</span>
+                    <span className="segmentation-label">{analytics.customer_segmentation.em_risco.count === 1 ? 'cliente' : 'clientes'}</span>
                   </div>
                   <div className="segmentation-percentage">
                     {formatPercentage(analytics.customer_segmentation.em_risco.percentage)}
@@ -713,14 +713,14 @@ export const SellerAnalyticsPro: React.FC = () => {
 
               <div className="segmentation-card">
                 <div className="segmentation-card-header">
-                  <h3>Dormente</h3>
+                  <h3>Dormentes</h3>
                   <span className="segmentation-days">{analytics.customer_segmentation.dormente.days_range}</span>
                 </div>
                 <p className="segmentation-justification">{analytics.customer_segmentation.dormente.justification}</p>
                 <div className="segmentation-stats">
                   <div className="segmentation-count">
                     <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.dormente.count)}</span>
-                    <span className="segmentation-label">clientes</span>
+                    <span className="segmentation-label">{analytics.customer_segmentation.dormente.count === 1 ? 'cliente' : 'clientes'}</span>
                   </div>
                   <div className="segmentation-percentage">
                     {formatPercentage(analytics.customer_segmentation.dormente.percentage)}
@@ -730,14 +730,14 @@ export const SellerAnalyticsPro: React.FC = () => {
 
               <div className="segmentation-card">
                 <div className="segmentation-card-header">
-                  <h3>Inativo</h3>
+                  <h3>Inativos</h3>
                   <span className="segmentation-days">{analytics.customer_segmentation.inativo.days_range}</span>
                 </div>
                 <p className="segmentation-justification">{analytics.customer_segmentation.inativo.justification}</p>
                 <div className="segmentation-stats">
                   <div className="segmentation-count">
                     <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.inativo.count)}</span>
-                    <span className="segmentation-label">clientes</span>
+                    <span className="segmentation-label">{analytics.customer_segmentation.inativo.count === 1 ? 'cliente' : 'clientes'}</span>
                   </div>
                   <div className="segmentation-percentage">
                     {formatPercentage(analytics.customer_segmentation.inativo.percentage)}

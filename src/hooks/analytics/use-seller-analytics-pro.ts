@@ -525,31 +525,31 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
             count: segmentCounts.ativo,
             percentage: totalAllTimeCustomers > 0 ? (segmentCounts.ativo / totalAllTimeCustomers) * 100 : 0,
             days_range: "0-60 dias",
-            justification: "Dentro do ciclo natural de moda"
+            justification: "Compraram recentemente e estão engajados com a sua marca"
           },
           precisa_atencao: {
             count: segmentCounts.precisa_atencao,
             percentage: totalAllTimeCustomers > 0 ? (segmentCounts.precisa_atencao / totalAllTimeCustomers) * 100 : 0,
             days_range: "61-90 dias",
-            justification: "Passando do ciclo médio, hora de reengajar"
+            justification: "Começando a esfriar, é um bom momento para reengajar"
           },
           em_risco: {
             count: segmentCounts.em_risco,
             percentage: totalAllTimeCustomers > 0 ? (segmentCounts.em_risco / totalAllTimeCustomers) * 100 : 0,
             days_range: "91-150 dias",
-            justification: "Passou uma \"temporada\" sem comprar"
+            justification: "Passou mais de uma temporada sem comprar. Esses clientes precisam de atenção"
           },
           dormente: {
             count: segmentCounts.dormente,
             percentage: totalAllTimeCustomers > 0 ? (segmentCounts.dormente / totalAllTimeCustomers) * 100 : 0,
             days_range: "151-270 dias",
-            justification: "Passou duas temporadas, precisa de win-back agressivo"
+            justification: "Faz tempo que não aparecem, precisam de um incentivo forte para trazê-los de volta"
           },
           inativo: {
             count: segmentCounts.inativo,
             percentage: totalAllTimeCustomers > 0 ? (segmentCounts.inativo / totalAllTimeCustomers) * 100 : 0,
             days_range: "270+ dias",
-            justification: "Provavelmente perdido (~9 meses)"
+            justification: "Clientes que não compram há mais de 9 meses tem baixa probabilidade de retorno"
           }
         };
 
@@ -1242,11 +1242,11 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           },
           store_created_at: new Date().toISOString(), // Fallback: data atual
           customer_segmentation: {
-            ativo: { count: 0, percentage: 0, days_range: "0-60 dias", justification: "Dentro do ciclo natural de moda" },
-            precisa_atencao: { count: 0, percentage: 0, days_range: "61-90 dias", justification: "Passando do ciclo médio, hora de reengajar" },
-            em_risco: { count: 0, percentage: 0, days_range: "91-150 dias", justification: "Passou uma \"temporada\" sem comprar" },
-            dormente: { count: 0, percentage: 0, days_range: "151-270 dias", justification: "Passou duas temporadas, precisa de win-back agressivo" },
-            inativo: { count: 0, percentage: 0, days_range: "270+ dias", justification: "Provavelmente perdido (~9 meses)" }
+            ativo: { count: 0, percentage: 0, days_range: "0-60 dias", justification: "Compraram recentemente e estão engajados com a sua marca" },
+            precisa_atencao: { count: 0, percentage: 0, days_range: "61-90 dias", justification: "Começando a esfriar, é um bom momento para reengajar" },
+            em_risco: { count: 0, percentage: 0, days_range: "91-150 dias", justification: "Passou mais de uma temporada sem comprar. Esses clientes precisam de atenção" },
+            dormente: { count: 0, percentage: 0, days_range: "151-270 dias", justification: "Faz tempo que não aparecem, precisam de um incentivo forte para trazê-los de volta" },
+            inativo: { count: 0, percentage: 0, days_range: "270+ dias", justification: "Clientes que não compram há mais de 9 meses tem baixa probabilidade de retorno" }
           }
         };
       }
