@@ -4,3 +4,4 @@
 
 // Tipos de autenticação serão adicionados aqui conforme necessário
 
+

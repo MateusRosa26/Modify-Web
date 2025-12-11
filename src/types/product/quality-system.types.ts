@@ -81,3 +81,4 @@ export interface QualitySystemData {
   categoryConstructionShortlist: QualityParameter[];
 }
 
+

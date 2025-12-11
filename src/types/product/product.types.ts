@@ -32,3 +32,4 @@ export interface ProductExclusivity {
   is_highlighted: boolean;
 }
 
+

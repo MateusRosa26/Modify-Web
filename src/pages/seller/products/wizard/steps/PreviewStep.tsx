@@ -39,7 +39,9 @@ interface ProductPreview {
   };
   quality: {
     fabric: string;
-    level: string;
+    finishing: string[];
+    performance: string[];
+    construction: string[];
   };
   shipping: {
     weight: number;
@@ -54,7 +56,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
   const navigate = useNavigate();
   const { createProductWithInventory } = useProductCreation();
   const { colorsData } = useProductColors(data.sellerId || undefined);
-  const { getFabricById } = useQualitySystem({
+  const { getFabricById, getQualityParameterById } = useQualitySystem({
     categoryId: data.categoryId,
     subcategoryId: data.subcategoryId,
     initialSelection: data.qualitySelection || null,
@@ -71,6 +73,37 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
     const fabric = getFabricById(data.qualitySelection.fabricId);
     return fabric?.display_name || fabric?.name || data.qualitySelection.fabricId;
   }, [data.qualitySelection?.fabricId, getFabricById]);
+
+  // Buscar nomes dos parâmetros de qualidade selecionados
+  const finishingNames = useMemo(() => {
+    if (!data.qualitySelection?.finishingIds || data.qualitySelection.finishingIds.length === 0) return [];
+    return data.qualitySelection.finishingIds
+      .map(id => {
+        const param = getQualityParameterById('finishing', id);
+        return param?.display_name || param?.name || id;
+      })
+      .filter(Boolean);
+  }, [data.qualitySelection?.finishingIds, getQualityParameterById]);
+
+  const performanceNames = useMemo(() => {
+    if (!data.qualitySelection?.performanceIds || data.qualitySelection.performanceIds.length === 0) return [];
+    return data.qualitySelection.performanceIds
+      .map(id => {
+        const param = getQualityParameterById('performance', id);
+        return param?.display_name || param?.name || id;
+      })
+      .filter(Boolean);
+  }, [data.qualitySelection?.performanceIds, getQualityParameterById]);
+
+  const constructionNames = useMemo(() => {
+    if (!data.qualitySelection?.constructionIds || data.qualitySelection.constructionIds.length === 0) return [];
+    return data.qualitySelection.constructionIds
+      .map(id => {
+        const param = getQualityParameterById('construction', id);
+        return param?.display_name || param?.name || id;
+      })
+      .filter(Boolean);
+  }, [data.qualitySelection?.constructionIds, getQualityParameterById]);
 
   // Buscar nomes das cores com seus hex codes
   const colorDisplayList = useMemo(() => {
@@ -121,7 +154,9 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
     },
     quality: {
       fabric: fabricName,
-      level: data.qualitySelection?.finalQualityLevelName || 'N/A'
+      finishing: finishingNames,
+      performance: performanceNames,
+      construction: constructionNames,
     },
     shipping: {
       weight: data.shippingData?.weight || 0,
@@ -267,12 +302,17 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         };
       }) || [];
 
-      // ✅ TAREFA 1.3: Filtrar duplicatas (sizeName + colorName)
+      // ✅ TAREFA 1.3: Filtrar duplicatas (melhorado para considerar sizeTableId e colorId)
+      // Criar chave única baseada em: size_table_id/subcategory_size_table_id + size_name + color_id
       const inventoryItems = inventoryItemsRaw.filter((item, index, self) => {
-        const key = `${item.sizeName?.trim().toLowerCase()}|${item.colorName?.trim().toLowerCase()}`;
-        return index === self.findIndex(i => 
-          `${i.sizeName?.trim().toLowerCase()}|${i.colorName?.trim().toLowerCase()}` === key
-        );
+        const sizeKey = item.sizeTableId || item.subcategorySizeTableId || item.sizeName?.trim().toLowerCase() || '';
+        const colorKey = item.colorId || item.colorName?.trim().toLowerCase() || '';
+        const key = `${sizeKey}|${colorKey}`;
+        return index === self.findIndex(i => {
+          const iSizeKey = i.sizeTableId || i.subcategorySizeTableId || i.sizeName?.trim().toLowerCase() || '';
+          const iColorKey = i.colorId || i.colorName?.trim().toLowerCase() || '';
+          return `${iSizeKey}|${iColorKey}` === key;
+        });
       });
 
       if (inventoryItems.length !== inventoryItemsRaw.length) {
@@ -699,14 +739,30 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
           <div className="preview-section">
             <h3>Sistema de Qualidade</h3>
             <div className="preview-grid">
-              <div className="preview-item">
-                <span className="label">Tecido:</span>
-                <span className="value">{productPreview.quality.fabric}</span>
-              </div>
-              <div className="preview-item">
-                <span className="label">Nível Final:</span>
-                <span className="value">{productPreview.quality.level}</span>
-              </div>
+              {productPreview.quality.fabric !== 'N/A' && (
+                <div className="preview-item">
+                  <span className="label">Tecido:</span>
+                  <span className="value">{productPreview.quality.fabric}</span>
+                </div>
+              )}
+              {productPreview.quality.finishing.length > 0 && (
+                <div className="preview-item">
+                  <span className="label">Acabamentos:</span>
+                  <span className="value">{productPreview.quality.finishing.join(', ')}</span>
+                </div>
+              )}
+              {productPreview.quality.performance.length > 0 && (
+                <div className="preview-item">
+                  <span className="label">Performance:</span>
+                  <span className="value">{productPreview.quality.performance.join(', ')}</span>
+                </div>
+              )}
+              {productPreview.quality.construction.length > 0 && (
+                <div className="preview-item">
+                  <span className="label">Confecção:</span>
+                  <span className="value">{productPreview.quality.construction.join(', ')}</span>
+                </div>
+              )}
             </div>
           </div>
         )}

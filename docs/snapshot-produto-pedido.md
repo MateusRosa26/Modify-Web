@@ -440,3 +440,4 @@ Esta solução deve ser implementada quando:
 - Hooks afetados: `useUserOrders`, `useSellerOrders`
 - Componentes afetados: `UserOrders`, `UserOrderDetail`, `OrdersManagement`
 
+
