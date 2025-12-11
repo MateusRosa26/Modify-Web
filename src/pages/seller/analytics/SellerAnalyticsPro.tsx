@@ -6,6 +6,156 @@ import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatter
 import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
+// Componente de Gráfico de Pizza para Segmentação
+interface PieChartData {
+  label: string;
+  value: number;
+  color: string;
+}
+
+interface SegmentationPieChartProps {
+  data: PieChartData[];
+}
+
+const SegmentationPieChart: React.FC<SegmentationPieChartProps> = ({ data }) => {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [tooltipPosition, setTooltipPosition] = useState<{ x: number; y: number } | null>(null);
+  
+  const size = 140;
+  const radius = size / 2 - 10;
+  const centerX = size / 2;
+  const centerY = size / 2;
+  
+  // Filtrar apenas segmentos com valor > 0
+  const filteredData = data.filter(item => item.value > 0);
+  
+  // Calcular ângulos para cada segmento
+  let currentAngle = -90; // Começar do topo
+  const total = filteredData.reduce((sum, item) => sum + item.value, 0);
+  
+  const segments = filteredData.map((item, index) => {
+    const percentage = total > 0 ? item.value / total : 0;
+    const angle = percentage * 360;
+    const startAngle = currentAngle;
+    const endAngle = currentAngle + angle;
+    
+    // Calcular coordenadas do arco
+    const startAngleRad = (startAngle * Math.PI) / 180;
+    const endAngleRad = (endAngle * Math.PI) / 180;
+    
+    const x1 = centerX + radius * Math.cos(startAngleRad);
+    const y1 = centerY + radius * Math.sin(startAngleRad);
+    const x2 = centerX + radius * Math.cos(endAngleRad);
+    const y2 = centerY + radius * Math.sin(endAngleRad);
+    
+    const largeArcFlag = angle > 180 ? 1 : 0;
+    
+    const pathData = [
+      `M ${centerX} ${centerY}`,
+      `L ${x1} ${y1}`,
+      `A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
+      'Z'
+    ].join(' ');
+    
+    // Calcular ponto médio do segmento para posicionar tooltip
+    const midAngle = (startAngle + endAngle) / 2;
+    const midAngleRad = (midAngle * Math.PI) / 180;
+    const tooltipX = centerX + (radius * 0.7) * Math.cos(midAngleRad);
+    const tooltipY = centerY + (radius * 0.7) * Math.sin(midAngleRad);
+    
+    currentAngle = endAngle;
+    
+    return {
+      path: pathData,
+      color: item.color,
+      label: item.label,
+      percentage: item.value,
+      tooltipX,
+      tooltipY
+    };
+  });
+  
+  const handleMouseEnter = (index: number, event: React.MouseEvent<SVGPathElement>) => {
+    setHoveredIndex(index);
+    const svgElement = event.currentTarget.closest('svg');
+    const wrapperElement = event.currentTarget.closest('.pie-chart-wrapper');
+    if (svgElement && wrapperElement && segments[index]) {
+      const svgRect = svgElement.getBoundingClientRect();
+      const wrapperRect = wrapperElement.getBoundingClientRect();
+      setTooltipPosition({
+        x: (svgRect.left - wrapperRect.left) + segments[index].tooltipX,
+        y: (svgRect.top - wrapperRect.top) + segments[index].tooltipY
+      });
+    }
+  };
+  
+  const handleMouseLeave = () => {
+    setHoveredIndex(null);
+    setTooltipPosition(null);
+  };
+  
+  const handleMouseMove = (index: number, event: React.MouseEvent<SVGPathElement>) => {
+    if (hoveredIndex === index && segments[index]) {
+      const svgElement = event.currentTarget.closest('svg');
+      const wrapperElement = event.currentTarget.closest('.pie-chart-wrapper');
+      if (svgElement && wrapperElement) {
+        const svgRect = svgElement.getBoundingClientRect();
+        const wrapperRect = wrapperElement.getBoundingClientRect();
+        setTooltipPosition({
+          x: (svgRect.left - wrapperRect.left) + segments[index].tooltipX,
+          y: (svgRect.top - wrapperRect.top) + segments[index].tooltipY
+        });
+      }
+    }
+  };
+  
+  if (filteredData.length === 0) {
+    return (
+      <div className="pie-chart-empty">
+        <p>Sem dados para exibir</p>
+      </div>
+    );
+  }
+  
+  const hoveredSegment = hoveredIndex !== null ? segments[hoveredIndex] : null;
+  
+  return (
+    <div className="pie-chart-wrapper">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        {segments.map((segment, index) => (
+          <path
+            key={index}
+            d={segment.path}
+            fill={segment.color}
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            className="pie-segment"
+            style={{
+              opacity: hoveredIndex === null ? 1 : hoveredIndex === index ? 1 : 0.5,
+              transition: 'opacity 0.2s ease'
+            }}
+            onMouseEnter={(e) => handleMouseEnter(index, e)}
+            onMouseLeave={handleMouseLeave}
+            onMouseMove={(e) => handleMouseMove(index, e)}
+          />
+        ))}
+      </svg>
+      {hoveredSegment && tooltipPosition && (
+        <div
+          className="pie-chart-tooltip"
+          style={{
+            left: `${tooltipPosition.x}px`,
+            top: `${tooltipPosition.y}px`
+          }}
+        >
+          <div className="tooltip-label">{hoveredSegment.label}</div>
+          <div className="tooltip-value">{formatPercentage(hoveredSegment.percentage)}</div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const SellerAnalyticsPro: React.FC = () => {
   const navigate = useNavigate();
   const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d' | '90d'>('30d');
@@ -741,6 +891,48 @@ export const SellerAnalyticsPro: React.FC = () => {
                   </div>
                   <div className="segmentation-percentage">
                     {formatPercentage(analytics.customer_segmentation.inativo.percentage)}
+                  </div>
+                </div>
+              </div>
+
+              {/* Gráfico de Pizza - Distribuição dos Segmentos */}
+              <div className="segmentation-card segmentation-chart-card">
+                <div className="segmentation-chart-header">
+                  <h3>Saúde da base de clientes</h3>
+                </div>
+                <div className="segmentation-chart-content">
+                  <div className="segmentation-chart-container">
+                    <SegmentationPieChart 
+                      data={[
+                        { label: 'Ativos', value: analytics.customer_segmentation.ativo.percentage, color: '#10b981' },
+                        { label: 'Esfriando', value: analytics.customer_segmentation.precisa_atencao.percentage, color: '#f59e0b' },
+                        { label: 'Em Risco', value: analytics.customer_segmentation.em_risco.percentage, color: '#f97316' },
+                        { label: 'Dormentes', value: analytics.customer_segmentation.dormente.percentage, color: '#ef4444' },
+                        { label: 'Inativos', value: analytics.customer_segmentation.inativo.percentage, color: '#991b1b' }
+                      ]}
+                    />
+                  </div>
+                  <div className="segmentation-chart-legend">
+                    <div className="chart-legend-item">
+                      <span className="legend-color" style={{ backgroundColor: '#10b981' }}></span>
+                      <span className="legend-label">Ativos</span>
+                    </div>
+                    <div className="chart-legend-item">
+                      <span className="legend-color" style={{ backgroundColor: '#f59e0b' }}></span>
+                      <span className="legend-label">Esfriando</span>
+                    </div>
+                    <div className="chart-legend-item">
+                      <span className="legend-color" style={{ backgroundColor: '#f97316' }}></span>
+                      <span className="legend-label">Em Risco</span>
+                    </div>
+                    <div className="chart-legend-item">
+                      <span className="legend-color" style={{ backgroundColor: '#ef4444' }}></span>
+                      <span className="legend-label">Dormentes</span>
+                    </div>
+                    <div className="chart-legend-item">
+                      <span className="legend-color" style={{ backgroundColor: '#991b1b' }}></span>
+                      <span className="legend-label">Inativos</span>
+                    </div>
                   </div>
                 </div>
               </div>
