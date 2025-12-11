@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
-import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers } from 'react-icons/fi';
+import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiUserCheck, FiHeart } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
 export const SellerAnalyticsPro: React.FC = () => {
@@ -11,7 +11,6 @@ export const SellerAnalyticsPro: React.FC = () => {
   const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d' | '90d'>('30d');
   const [peakHoursView, setPeakHoursView] = useState<'views' | 'sales' | 'conversion'>('views');
   const [categoryView, setCategoryView] = useState<'revenue' | 'sales' | 'ticket'>('revenue');
-  const [comparisonView, setComparisonView] = useState<'revenue' | 'sales' | 'views' | 'conversion'>('revenue');
   
   const { canAccessAnalyticsPro } = useAnalyticsAccess();
   const { data: analytics, isLoading, error } = useSellerAnalyticsPro(selectedPeriod);
@@ -111,7 +110,7 @@ export const SellerAnalyticsPro: React.FC = () => {
 
       {/* Content */}
       <div className="analytics-content">
-        {/* Visão Geral */}
+        {/* 1. Visão Geral - KPIs Principais */}
         <div className="analytics-section">
           <div className="overview-section">
             <div className="metrics-grid">
@@ -202,7 +201,321 @@ export const SellerAnalyticsPro: React.FC = () => {
           </div>
         </div>
 
-        {/* Funil de Vendas */}
+        {/* 2. Evolução do Período - 6 métricas em grid 3x2 */}
+        <div className="analytics-section">
+          <div className="comparison-section">
+            <div className="section-header">
+              <h2>Evolução do Período</h2>
+              <span>Análise comparativa</span>
+            </div>
+
+            <div className="evolution-grid">
+              {/* Linha 1 - Card Receita */}
+              <div className="evolution-card">
+                <div className="evolution-icon-wrapper">
+                  <FiDollarSign className="evolution-react-icon" />
+                </div>
+                <div className="evolution-content">
+                  <h4>Receita Total</h4>
+                  <div className="evolution-value">{formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</div>
+                  <div className={`evolution-trend ${analytics.period_comparison.growth_percentage >= 0 ? 'positive' : 'negative'}`}>
+                    {getTrendIcon(analytics.period_comparison.growth_percentage)}
+                    <span>{formatPercentage(Math.abs(analytics.period_comparison.growth_percentage))}</span>
+                  </div>
+                  <div className="evolution-transition">
+                    <span className="evolution-previous">{formatCurrency(analytics.period_comparison.previous_period.sales_revenue)}</span>
+                    <span className="evolution-arrow">→</span>
+                    <span className="evolution-current">{formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Linha 1 - Card Vendas */}
+              <div className="evolution-card">
+                <div className="evolution-icon-wrapper">
+                  <FiPackage className="evolution-react-icon" />
+                </div>
+                <div className="evolution-content">
+                  <h4>Total de Vendas</h4>
+                  <div className="evolution-value">{analytics.period_comparison.current_period.sales_count}</div>
+                  <div className={`evolution-trend ${
+                    analytics.period_comparison.previous_period.sales_count > 0
+                      ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100 >= 0 ? 'positive' : 'negative'
+                      : 'neutral'
+                  }`}>
+                    {getTrendIcon(
+                      analytics.period_comparison.previous_period.sales_count > 0
+                        ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
+                        : 0
+                    )}
+                    <span>
+                      {analytics.period_comparison.previous_period.sales_count > 0
+                        ? formatPercentage(Math.abs(((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100))
+                        : '0,00%'}
+                    </span>
+                  </div>
+                  <div className="evolution-transition">
+                    <span className="evolution-previous">{analytics.period_comparison.previous_period.sales_count}</span>
+                    <span className="evolution-arrow">→</span>
+                    <span className="evolution-current">{analytics.period_comparison.current_period.sales_count}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Linha 1 - Card Ticket Médio */}
+              <div className="evolution-card">
+                <div className="evolution-icon-wrapper">
+                  <FiTag className="evolution-react-icon" />
+                </div>
+                <div className="evolution-content">
+                  <h4>Ticket Médio</h4>
+                  <div className="evolution-value">{formatCurrency(analytics.period_comparison.current_period.avg_ticket)}</div>
+                  <div className={`evolution-trend ${
+                    analytics.period_comparison.previous_period.avg_ticket > 0
+                      ? ((analytics.period_comparison.current_period.avg_ticket - analytics.period_comparison.previous_period.avg_ticket) / analytics.period_comparison.previous_period.avg_ticket) * 100 >= 0 ? 'positive' : 'negative'
+                      : 'neutral'
+                  }`}>
+                    {getTrendIcon(
+                      analytics.period_comparison.previous_period.avg_ticket > 0
+                        ? ((analytics.period_comparison.current_period.avg_ticket - analytics.period_comparison.previous_period.avg_ticket) / analytics.period_comparison.previous_period.avg_ticket) * 100
+                        : 0
+                    )}
+                    <span>
+                      {analytics.period_comparison.previous_period.avg_ticket > 0
+                        ? formatPercentage(Math.abs(((analytics.period_comparison.current_period.avg_ticket - analytics.period_comparison.previous_period.avg_ticket) / analytics.period_comparison.previous_period.avg_ticket) * 100))
+                        : '0,00%'}
+                    </span>
+                  </div>
+                  <div className="evolution-transition">
+                    <span className="evolution-previous">{formatCurrency(analytics.period_comparison.previous_period.avg_ticket)}</span>
+                    <span className="evolution-arrow">→</span>
+                    <span className="evolution-current">{formatCurrency(analytics.period_comparison.current_period.avg_ticket)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Linha 2 - Card Visualizações */}
+              <div className="evolution-card">
+                <div className="evolution-icon-wrapper">
+                  <FiEye className="evolution-react-icon" />
+                </div>
+                <div className="evolution-content">
+                  <h4>Visualizações</h4>
+                  <div className="evolution-value">{formatNumber(analytics.period_comparison.current_period.product_views)}</div>
+                  <div className={`evolution-trend ${
+                    analytics.period_comparison.previous_period.product_views > 0
+                      ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100 >= 0 ? 'positive' : 'negative'
+                      : 'neutral'
+                  }`}>
+                    {getTrendIcon(
+                      analytics.period_comparison.previous_period.product_views > 0
+                        ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
+                        : 0
+                    )}
+                    <span>
+                      {analytics.period_comparison.previous_period.product_views > 0
+                        ? formatPercentage(Math.abs(((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100))
+                        : '0,00%'}
+                    </span>
+                  </div>
+                  <div className="evolution-transition">
+                    <span className="evolution-previous">{formatNumber(analytics.period_comparison.previous_period.product_views)}</span>
+                    <span className="evolution-arrow">→</span>
+                    <span className="evolution-current">{formatNumber(analytics.period_comparison.current_period.product_views)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Linha 2 - Card Conversão */}
+              <div className="evolution-card">
+                <div className="evolution-icon-wrapper">
+                  <FiPercent className="evolution-react-icon" />
+                </div>
+                <div className="evolution-content">
+                  <h4>Taxa de Conversão</h4>
+                  <div className="evolution-value">{formatPercentage(analytics.period_comparison.current_period.conversion_rate)}</div>
+                  <div className={`evolution-trend ${
+                    analytics.period_comparison.previous_period.conversion_rate > 0
+                      ? (analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) >= 0 ? 'positive' : 'negative'
+                      : 'neutral'
+                  }`}>
+                    {getTrendIcon(
+                      analytics.period_comparison.previous_period.conversion_rate > 0
+                        ? analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate
+                        : 0
+                    )}
+                    <span>
+                      {analytics.period_comparison.previous_period.conversion_rate > 0
+                        ? formatPercentage(Math.abs(analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate))
+                        : '0,00%'}
+                    </span>
+                  </div>
+                  <div className="evolution-transition">
+                    <span className="evolution-previous">{formatPercentage(analytics.period_comparison.previous_period.conversion_rate)}</span>
+                    <span className="evolution-arrow">→</span>
+                    <span className="evolution-current">{formatPercentage(analytics.period_comparison.current_period.conversion_rate)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Linha 2 - Card Avaliações */}
+              <div className="evolution-card">
+                <div className="evolution-icon-wrapper">
+                  <FiStar className="evolution-react-icon" />
+                </div>
+                <div className="evolution-content">
+                  <h4>Avaliação Média</h4>
+                  <div className="evolution-value">{analytics.period_comparison.current_period.customer_rating.toFixed(1)}</div>
+                  <div className={`evolution-trend ${
+                    analytics.period_comparison.previous_period.customer_rating > 0
+                      ? (analytics.period_comparison.current_period.customer_rating - analytics.period_comparison.previous_period.customer_rating) >= 0 ? 'positive' : 'negative'
+                      : 'neutral'
+                  }`}>
+                    {getTrendIcon(
+                      analytics.period_comparison.previous_period.customer_rating > 0
+                        ? analytics.period_comparison.current_period.customer_rating - analytics.period_comparison.previous_period.customer_rating
+                        : 0
+                    )}
+                    <span>
+                      {analytics.period_comparison.previous_period.customer_rating > 0
+                        ? (analytics.period_comparison.current_period.customer_rating - analytics.period_comparison.previous_period.customer_rating).toFixed(1)
+                        : '0,0'}
+                    </span>
+                  </div>
+                  <div className="evolution-transition">
+                    <span className="evolution-previous">{analytics.period_comparison.previous_period.customer_rating.toFixed(1)}</span>
+                    <span className="evolution-arrow">→</span>
+                    <span className="evolution-current">{analytics.period_comparison.current_period.customer_rating.toFixed(1)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p className="evolution-footer">Período anterior → Período atual</p>
+          </div>
+        </div>
+
+        {/* 3. Analytics Avançadas - Métricas de retenção/abandono */}
+        <div className="analytics-section">
+          <div className="advanced-section">
+            <div className="section-header">
+              <h2>Analytics Avançadas</h2>
+              <span>Métricas PRO</span>
+            </div>
+
+            <div className="advanced-metrics-grid">
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiShoppingCart /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Abandono de Carrinho</h3>
+                    <p>Carrinhos abandonados antes da compra</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {analytics.sales_funnel.cart_adds > 0 
+                        ? formatPercentage(analytics.cart_abandonment)
+                        : '0,00%'}
+                    </div>
+                    <div className="metric-change">
+                      {analytics.sales_funnel.cart_adds > 0 
+                        ? `${analytics.sales_funnel.cart_adds - analytics.sales_funnel.sales_completed} carrinhos abandonados`
+                        : 'Sem dados suficientes'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiUsers /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Clientes Recorrentes</h3>
+                    <p>Clientes que compraram mais de uma vez</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {analytics.sales_count > 0 
+                        ? formatPercentage(analytics.repeat_customers)
+                        : '0,00%'}
+                    </div>
+                    <div className="metric-change">
+                      {analytics.sales_count > 1
+                        ? `${analytics.sales_count} vendas analisadas`
+                        : 'Necessário 2+ vendas'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiUserCheck /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Taxa de Retenção</h3>
+                    <p>Clientes que voltaram a comprar</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {analytics.sales_count > 0 
+                        ? formatPercentage(100 - analytics.churn_rate)
+                        : '0,00%'}
+                    </div>
+                    <div className="metric-change">
+                      {analytics.sales_count > 0
+                        ? `Complemento do churn`
+                        : 'Sem dados suficientes'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiTrendingDown /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Taxa de Churn</h3>
+                    <p>Clientes que não voltaram a comprar</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {analytics.sales_count > 0 
+                        ? formatPercentage(analytics.churn_rate)
+                        : '0,00%'}
+                    </div>
+                    <div className="metric-change">
+                      {analytics.sales_count > 0
+                        ? `Análise de 60 dias`
+                        : 'Sem dados suficientes'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiHeart /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Receita de Clientes Fiéis</h3>
+                    <p>Receita gerada por clientes recorrentes</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {formatCurrency(analytics.loyal_customers_revenue)}
+                    </div>
+                    <div className="metric-change">
+                      {analytics.loyal_customers_percentage > 0
+                        ? `${formatPercentage(analytics.loyal_customers_percentage)} da receita total`
+                        : 'Sem dados suficientes'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. Funil de Vendas - Jornada do cliente */}
         <div className="analytics-section">
           <div className="funnel-section">
             <div className="section-header">
@@ -341,67 +654,105 @@ export const SellerAnalyticsPro: React.FC = () => {
           </div>
         </div>
 
-        {/* Analytics Avançadas */}
+        {/* 5. Produtos Mais Vendidos - O que está vendendo bem */}
         <div className="analytics-section">
-          <div className="advanced-section">
+          <div className="products-section">
             <div className="section-header">
-              <h2>Analytics Avançadas</h2>
-              <span>Métricas PRO</span>
+              <h2>Produtos Mais Vendidos</h2>
             </div>
 
-            <div className="advanced-metrics-grid">
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiShoppingCart /></div>
-                <h3>Abandono de Carrinho</h3>
-                <p>Carrinhos abandonados antes da compra</p>
-                <div className="metric-value-large">
-                  {analytics.sales_funnel.cart_adds > 0 
-                    ? formatPercentage(analytics.cart_abandonment)
-                    : '0,00%'}
+            <div className="products-list">
+              {analytics.top_products.map((product, index) => (
+                <div key={product.product_id} className="product-item">
+                  <div className="product-rank">#{index + 1}</div>
+                  <div className="product-info">
+                    <h3>{product.name}</h3>
+                    <span className="product-type">Produto</span>
+                  </div>
+                  <div className="product-sales">{product.sales} vendas</div>
                 </div>
-                <div className="metric-change">
-                  {analytics.sales_funnel.cart_adds > 0 
-                    ? `${analytics.sales_funnel.cart_adds - analytics.sales_funnel.sales_completed} carrinhos abandonados`
-                    : 'Sem dados suficientes'}
-                </div>
-              </div>
-
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiUsers /></div>
-                <h3>Clientes Recorrentes</h3>
-                <p>Clientes que compraram mais de uma vez</p>
-                <div className="metric-value-large">
-                  {analytics.sales_count > 0 
-                    ? formatPercentage(analytics.repeat_customers)
-                    : '0,00%'}
-                </div>
-                <div className="metric-change">
-                  {analytics.sales_count > 1
-                    ? `${analytics.sales_count} vendas analisadas`
-                    : 'Necessário 2+ vendas'}
-                </div>
-              </div>
-
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiTrendingDown /></div>
-                <h3>Taxa de Churn</h3>
-                <p>Clientes que não voltaram a comprar</p>
-                <div className="metric-value-large">
-                  {analytics.sales_count > 0 
-                    ? formatPercentage(analytics.churn_rate)
-                    : '0,00%'}
-                </div>
-                <div className="metric-change">
-                  {analytics.sales_count > 0
-                    ? `Análise de 60 dias`
-                    : 'Sem dados suficientes'}
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Horários de Pico */}
+        {/* 6. Análise por Categoria - Performance por categoria */}
+        <div className="analytics-section">
+          <div className="category-section">
+            <div className="section-header">
+              <h2>Análise por Categoria</h2>
+              <span>Performance</span>
+            </div>
+
+            <div className="category-tabs">
+              <button 
+                className={`category-tab ${categoryView === 'revenue' ? 'active' : ''}`}
+                onClick={() => setCategoryView('revenue')}
+              >
+                Receita
+              </button>
+              <button 
+                className={`category-tab ${categoryView === 'sales' ? 'active' : ''}`}
+                onClick={() => setCategoryView('sales')}
+              >
+                Vendas
+              </button>
+              <button 
+                className={`category-tab ${categoryView === 'ticket' ? 'active' : ''}`}
+                onClick={() => setCategoryView('ticket')}
+              >
+                Ticket
+              </button>
+            </div>
+
+            <div className="category-list">
+              {analytics.category_performance.map((category, index) => {
+                let totalValue = 0;
+                let categoryValue = 0;
+                let displayValue = '';
+                
+                if (categoryView === 'revenue') {
+                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.revenue, 0);
+                  categoryValue = category.revenue;
+                  displayValue = formatCurrency(category.revenue);
+                } else if (categoryView === 'sales') {
+                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.sales_count, 0);
+                  categoryValue = category.sales_count;
+                  displayValue = formatNumber(category.sales_count);
+                } else if (categoryView === 'ticket') {
+                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.avg_ticket, 0);
+                  categoryValue = category.avg_ticket;
+                  displayValue = formatCurrency(category.avg_ticket);
+                }
+                
+                const percentage = totalValue > 0 ? (categoryValue / totalValue) * 100 : 0;
+                
+                return (
+                  <div key={index} className="category-item">
+                    <div className="category-info">
+                      <div className="category-dot" style={{ backgroundColor: index % 2 === 0 ? '#10b981' : '#3b82f6' }}></div>
+                      <div className="category-details">
+                        <h3>{category.category}</h3>
+                        <div className="category-progress">
+                          <div className="progress-bar">
+                            <div className="progress-fill" style={{ width: `${percentage}%` }}></div>
+                          </div>
+                          <span>{formatPercentage(percentage)} do total</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="category-value">
+                      <div className="value-amount">{displayValue}</div>
+                      <span>{formatPercentage(percentage)} do total</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* 7. Horários de Pico - Dados operacionais */}
         <div className="analytics-section">
           <div className="peak-hours-section">
             <div className="section-header">
@@ -524,281 +875,7 @@ export const SellerAnalyticsPro: React.FC = () => {
           </div>
         </div>
 
-        {/* Análise por Categoria */}
-        <div className="analytics-section">
-          <div className="category-section">
-            <div className="section-header">
-              <h2>Análise por Categoria</h2>
-              <span>Performance</span>
-            </div>
-
-            <div className="category-tabs">
-              <button 
-                className={`category-tab ${categoryView === 'revenue' ? 'active' : ''}`}
-                onClick={() => setCategoryView('revenue')}
-              >
-                Receita
-              </button>
-              <button 
-                className={`category-tab ${categoryView === 'sales' ? 'active' : ''}`}
-                onClick={() => setCategoryView('sales')}
-              >
-                Vendas
-              </button>
-              <button 
-                className={`category-tab ${categoryView === 'ticket' ? 'active' : ''}`}
-                onClick={() => setCategoryView('ticket')}
-              >
-                Ticket
-              </button>
-            </div>
-
-            <div className="category-list">
-              {analytics.category_performance.map((category, index) => {
-                let totalValue = 0;
-                let categoryValue = 0;
-                let displayValue = '';
-                
-                if (categoryView === 'revenue') {
-                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.revenue, 0);
-                  categoryValue = category.revenue;
-                  displayValue = formatCurrency(category.revenue);
-                } else if (categoryView === 'sales') {
-                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.sales_count, 0);
-                  categoryValue = category.sales_count;
-                  displayValue = formatNumber(category.sales_count);
-                } else if (categoryView === 'ticket') {
-                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.avg_ticket, 0);
-                  categoryValue = category.avg_ticket;
-                  displayValue = formatCurrency(category.avg_ticket);
-                }
-                
-                const percentage = totalValue > 0 ? (categoryValue / totalValue) * 100 : 0;
-                
-                return (
-                  <div key={index} className="category-item">
-                    <div className="category-info">
-                      <div className="category-dot" style={{ backgroundColor: index % 2 === 0 ? '#10b981' : '#3b82f6' }}></div>
-                      <div className="category-details">
-                        <h3>{category.category}</h3>
-                        <div className="category-progress">
-                          <div className="progress-bar">
-                            <div className="progress-fill" style={{ width: `${percentage}%` }}></div>
-                          </div>
-                          <span>{formatPercentage(percentage)} do total</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="category-value">
-                      <div className="value-amount">{displayValue}</div>
-                      <span>{formatPercentage(percentage)} do total</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Comparativo de Períodos */}
-        <div className="analytics-section">
-          <div className="comparison-section">
-            <div className="section-header">
-              <h2>Comparativo de Períodos</h2>
-              <span>Evolução</span>
-            </div>
-
-            <div className="comparison-tabs">
-              <button 
-                className={`comparison-tab ${comparisonView === 'revenue' ? 'active' : ''}`}
-                onClick={() => setComparisonView('revenue')}
-              >
-                Receita
-              </button>
-              <button 
-                className={`comparison-tab ${comparisonView === 'sales' ? 'active' : ''}`}
-                onClick={() => setComparisonView('sales')}
-              >
-                Vendas
-              </button>
-              <button 
-                className={`comparison-tab ${comparisonView === 'views' ? 'active' : ''}`}
-                onClick={() => setComparisonView('views')}
-              >
-                Views
-              </button>
-              <button 
-                className={`comparison-tab ${comparisonView === 'conversion' ? 'active' : ''}`}
-                onClick={() => setComparisonView('conversion')}
-              >
-                Conversão
-              </button>
-            </div>
-
-            <div className="comparison-card">
-              <div className="comparison-icon">
-                {comparisonView === 'revenue' ? '💰' : 
-                 comparisonView === 'sales' ? '🛒' : 
-                 comparisonView === 'views' ? '👁️' : '📊'}
-              </div>
-              <div className="comparison-content">
-                <h3>
-                  {comparisonView === 'revenue' ? 'Receita' : 
-                   comparisonView === 'sales' ? 'Vendas' : 
-                   comparisonView === 'views' ? 'Visualizações' : 'Taxa de Conversão'}
-                </h3>
-                <p>Comparativo com período anterior</p>
-                <div className="comparison-values">
-                  <div className="current-value">
-                    {comparisonView === 'revenue' ? formatCurrency(analytics.period_comparison.current_period.sales_revenue) :
-                     comparisonView === 'sales' ? analytics.period_comparison.current_period.sales_count :
-                     comparisonView === 'views' ? formatNumber(analytics.period_comparison.current_period.product_views) :
-                     formatPercentage(analytics.period_comparison.current_period.conversion_rate)}
-                  </div>
-                  <div className="comparison-change" style={{ color: getTrendColor(
-                    comparisonView === 'revenue' ? analytics.period_comparison.growth_percentage :
-                    comparisonView === 'sales' ? 
-                      (analytics.period_comparison.previous_period.sales_count > 0
-                        ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
-                        : 0) :
-                    comparisonView === 'views' ?
-                      (analytics.period_comparison.previous_period.product_views > 0
-                        ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
-                        : 0) :
-                      (analytics.period_comparison.previous_period.conversion_rate > 0
-                        ? ((analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) / analytics.period_comparison.previous_period.conversion_rate) * 100
-                        : 0)
-                  ) }}>
-                    {getTrendIcon(
-                      comparisonView === 'revenue' ? analytics.period_comparison.growth_percentage :
-                      comparisonView === 'sales' ? 
-                        (analytics.period_comparison.previous_period.sales_count > 0
-                          ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
-                          : 0) :
-                      comparisonView === 'views' ?
-                        (analytics.period_comparison.previous_period.product_views > 0
-                          ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
-                          : 0) :
-                        (analytics.period_comparison.previous_period.conversion_rate > 0
-                          ? ((analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) / analytics.period_comparison.previous_period.conversion_rate) * 100
-                          : 0)
-                    )}
-                    {formatPercentage(Math.abs(
-                      comparisonView === 'revenue' ? analytics.period_comparison.growth_percentage :
-                      comparisonView === 'sales' ? 
-                        (analytics.period_comparison.previous_period.sales_count > 0
-                          ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
-                          : 0) :
-                      comparisonView === 'views' ?
-                        (analytics.period_comparison.previous_period.product_views > 0
-                          ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
-                          : 0) :
-                        (analytics.period_comparison.previous_period.conversion_rate > 0
-                          ? ((analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) / analytics.period_comparison.previous_period.conversion_rate) * 100
-                          : 0)
-                    ))}
-                  </div>
-                </div>
-                <div className="comparison-status" style={{ color: getTrendColor(
-                  comparisonView === 'revenue' ? analytics.period_comparison.growth_percentage :
-                  comparisonView === 'sales' ? 
-                    (analytics.period_comparison.previous_period.sales_count > 0
-                      ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
-                      : 0) :
-                  comparisonView === 'views' ?
-                    (analytics.period_comparison.previous_period.product_views > 0
-                      ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
-                      : 0) :
-                    (analytics.period_comparison.previous_period.conversion_rate > 0
-                      ? ((analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) / analytics.period_comparison.previous_period.conversion_rate) * 100
-                      : 0)
-                ) }}>
-                  Crescimento: {
-                    (comparisonView === 'revenue' ? analytics.period_comparison.growth_percentage :
-                     comparisonView === 'sales' ? 
-                       (analytics.period_comparison.previous_period.sales_count > 0
-                         ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100
-                         : 0) :
-                     comparisonView === 'views' ?
-                       (analytics.period_comparison.previous_period.product_views > 0
-                         ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100
-                         : 0) :
-                       (analytics.period_comparison.previous_period.conversion_rate > 0
-                         ? ((analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) / analytics.period_comparison.previous_period.conversion_rate) * 100
-                         : 0)) >= 0 ? 'Positivo' : 'Negativo'
-                  }
-                </div>
-                <div className="comparison-details">
-                  <span>De {
-                    comparisonView === 'revenue' ? formatCurrency(analytics.period_comparison.previous_period.sales_revenue) :
-                    comparisonView === 'sales' ? analytics.period_comparison.previous_period.sales_count :
-                    comparisonView === 'views' ? formatNumber(analytics.period_comparison.previous_period.product_views) :
-                    formatPercentage(analytics.period_comparison.previous_period.conversion_rate)
-                  }</span>
-                  <span>Para {
-                    comparisonView === 'revenue' ? formatCurrency(analytics.period_comparison.current_period.sales_revenue) :
-                    comparisonView === 'sales' ? analytics.period_comparison.current_period.sales_count :
-                    comparisonView === 'views' ? formatNumber(analytics.period_comparison.current_period.product_views) :
-                    formatPercentage(analytics.period_comparison.current_period.conversion_rate)
-                  }</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="summary-section">
-              <h3>Resumo Geral</h3>
-              <div className="summary-item">
-                <span>Crescimento Total</span>
-                <span style={{ color: getTrendColor(analytics.period_comparison.growth_percentage) }}>
-                  {formatPercentage(analytics.period_comparison.growth_percentage)}
-                </span>
-                <span>Período anterior</span>
-              </div>
-              <div className="summary-metrics">
-                <div className="summary-metric">
-                  <span>Receita</span>
-                  <span>{formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</span>
-                  <div className="metric-trend" style={{ color: getTrendColor(analytics.period_comparison.growth_percentage) }}>
-                    {getTrendIcon(analytics.period_comparison.growth_percentage)}
-                    {formatPercentage(Math.abs(analytics.period_comparison.growth_percentage))}
-                  </div>
-                </div>
-                <div className="summary-metric">
-                  <span>Vendas</span>
-                  <span>{analytics.period_comparison.current_period.sales_count}</span>
-                  <div className="metric-trend" style={{ color: getTrendColor(analytics.period_comparison.growth_percentage) }}>
-                    {getTrendIcon(analytics.period_comparison.growth_percentage)}
-                    {formatPercentage(Math.abs(analytics.period_comparison.growth_percentage))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Produtos Mais Vendidos */}
-        <div className="analytics-section">
-          <div className="products-section">
-            <div className="section-header">
-              <h2>Produtos Mais Vendidos</h2>
-            </div>
-
-            <div className="products-list">
-              {analytics.top_products.map((product, index) => (
-                <div key={product.product_id} className="product-item">
-                  <div className="product-rank">#{index + 1}</div>
-                  <div className="product-info">
-                    <h3>{product.name}</h3>
-                    <span className="product-type">Produto</span>
-                  </div>
-                  <div className="product-sales">{product.sales} vendas</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Exportar Dados */}
+        {/* 8. Exportar Dados - Ação final */}
         <div className="analytics-section">
           <div className="export-section">
             <div className="section-header">
