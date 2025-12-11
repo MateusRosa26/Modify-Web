@@ -155,6 +155,40 @@ export interface SellerAnalyticsPro {
   
   // Data de abertura da loja (para exibição)
   store_created_at: string;
+  
+  // Segmentação de clientes por recência
+  customer_segmentation: {
+    ativo: {
+      count: number;
+      percentage: number;
+      days_range: string;
+      justification: string;
+    };
+    precisa_atencao: {
+      count: number;
+      percentage: number;
+      days_range: string;
+      justification: string;
+    };
+    em_risco: {
+      count: number;
+      percentage: number;
+      days_range: string;
+      justification: string;
+    };
+    dormente: {
+      count: number;
+      percentage: number;
+      days_range: string;
+      justification: string;
+    };
+    inativo: {
+      count: number;
+      percentage: number;
+      days_range: string;
+      justification: string;
+    };
+  };
 }
 
 // Hook para analytics PRO do vendedor
@@ -442,6 +476,82 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         const totalAllTimeCustomers = Object.keys(allTimeCustomers).length;
         const churn_rate = totalAllTimeCustomers > 0 ? (churnedCustomers.length / totalAllTimeCustomers) * 100 : 0;
+
+        // ===== SEGMENTAÇÃO DE CLIENTES POR RECÊNCIA =====
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const segmentCounts = {
+          ativo: 0,
+          precisa_atencao: 0,
+          em_risco: 0,
+          dormente: 0,
+          inativo: 0
+        };
+
+        // Calcular dias desde última compra para cada cliente e categorizar
+        Object.entries(allTimeCustomers).forEach(([customerId, lastPurchaseDate]) => {
+          // Normalizar data da última compra para evitar problemas de timezone/hora
+          const normalizedLastPurchase = new Date(lastPurchaseDate);
+          normalizedLastPurchase.setHours(0, 0, 0, 0);
+          
+          const daysSinceLastPurchase = Math.floor(
+            (today.getTime() - normalizedLastPurchase.getTime()) / (1000 * 60 * 60 * 24)
+          );
+
+          // Proteção contra valores negativos (caso de dados inconsistentes)
+          if (daysSinceLastPurchase < 0) {
+            // Se a última compra for no futuro (dados inconsistentes), tratar como ativo
+            segmentCounts.ativo++;
+            return;
+          }
+
+          if (daysSinceLastPurchase <= 60) {
+            segmentCounts.ativo++;
+          } else if (daysSinceLastPurchase >= 61 && daysSinceLastPurchase <= 90) {
+            segmentCounts.precisa_atencao++;
+          } else if (daysSinceLastPurchase >= 91 && daysSinceLastPurchase <= 150) {
+            segmentCounts.em_risco++;
+          } else if (daysSinceLastPurchase >= 151 && daysSinceLastPurchase <= 270) {
+            segmentCounts.dormente++;
+          } else {
+            segmentCounts.inativo++;
+          }
+        });
+
+        // Calcular percentuais
+        const customer_segmentation = {
+          ativo: {
+            count: segmentCounts.ativo,
+            percentage: totalAllTimeCustomers > 0 ? (segmentCounts.ativo / totalAllTimeCustomers) * 100 : 0,
+            days_range: "0-60 dias",
+            justification: "Dentro do ciclo natural de moda"
+          },
+          precisa_atencao: {
+            count: segmentCounts.precisa_atencao,
+            percentage: totalAllTimeCustomers > 0 ? (segmentCounts.precisa_atencao / totalAllTimeCustomers) * 100 : 0,
+            days_range: "61-90 dias",
+            justification: "Passando do ciclo médio, hora de reengajar"
+          },
+          em_risco: {
+            count: segmentCounts.em_risco,
+            percentage: totalAllTimeCustomers > 0 ? (segmentCounts.em_risco / totalAllTimeCustomers) * 100 : 0,
+            days_range: "91-150 dias",
+            justification: "Passou uma \"temporada\" sem comprar"
+          },
+          dormente: {
+            count: segmentCounts.dormente,
+            percentage: totalAllTimeCustomers > 0 ? (segmentCounts.dormente / totalAllTimeCustomers) * 100 : 0,
+            days_range: "151-270 dias",
+            justification: "Passou duas temporadas, precisa de win-back agressivo"
+          },
+          inativo: {
+            count: segmentCounts.inativo,
+            percentage: totalAllTimeCustomers > 0 ? (segmentCounts.inativo / totalAllTimeCustomers) * 100 : 0,
+            days_range: "270+ dias",
+            justification: "Provavelmente perdido (~9 meses)"
+          }
+        };
 
         // ===== PRODUTOS TOP =====
 
@@ -1046,7 +1156,10 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           export_data: export_data,
           
           // Data de abertura da loja
-          store_created_at: sellerProfile.created_at
+          store_created_at: sellerProfile.created_at,
+          
+          // Segmentação de clientes
+          customer_segmentation: customer_segmentation
         };
 
         if (__DEV__) {
@@ -1127,7 +1240,14 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           export_data: {
             last_exported: new Date().toISOString()
           },
-          store_created_at: new Date().toISOString() // Fallback: data atual
+          store_created_at: new Date().toISOString(), // Fallback: data atual
+          customer_segmentation: {
+            ativo: { count: 0, percentage: 0, days_range: "0-60 dias", justification: "Dentro do ciclo natural de moda" },
+            precisa_atencao: { count: 0, percentage: 0, days_range: "61-90 dias", justification: "Passando do ciclo médio, hora de reengajar" },
+            em_risco: { count: 0, percentage: 0, days_range: "91-150 dias", justification: "Passou uma \"temporada\" sem comprar" },
+            dormente: { count: 0, percentage: 0, days_range: "151-270 dias", justification: "Passou duas temporadas, precisa de win-back agressivo" },
+            inativo: { count: 0, percentage: 0, days_range: "270+ dias", justification: "Provavelmente perdido (~9 meses)" }
+          }
         };
       }
     },

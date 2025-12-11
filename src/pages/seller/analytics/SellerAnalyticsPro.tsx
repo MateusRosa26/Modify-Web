@@ -646,7 +646,109 @@ export const SellerAnalyticsPro: React.FC = () => {
           </div>
         </div>
 
-        {/* 5. Produtos Mais Vendidos - O que está vendendo bem */}
+        {/* 5. Segmentação de Clientes - Análise por recência */}
+        <div className="analytics-section">
+          <div className="segmentation-section">
+            <div className="section-header">
+              <div>
+                <h2>Segmentação de Clientes</h2>
+                <span>Análise por recência de compra</span>
+              </div>
+              <p className="section-note">
+                Dados calculados desde a abertura da loja ({formatStoreDate(analytics.store_created_at)})
+              </p>
+            </div>
+
+            <div className="segmentation-grid">
+              <div className="segmentation-card">
+                <div className="segmentation-card-header">
+                  <h3>Ativo</h3>
+                  <span className="segmentation-days">{analytics.customer_segmentation.ativo.days_range}</span>
+                </div>
+                <p className="segmentation-justification">{analytics.customer_segmentation.ativo.justification}</p>
+                <div className="segmentation-stats">
+                  <div className="segmentation-count">
+                    <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.ativo.count)}</span>
+                    <span className="segmentation-label">clientes</span>
+                  </div>
+                  <div className="segmentation-percentage">
+                    {formatPercentage(analytics.customer_segmentation.ativo.percentage)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="segmentation-card">
+                <div className="segmentation-card-header">
+                  <h3>Precisa de Atenção</h3>
+                  <span className="segmentation-days">{analytics.customer_segmentation.precisa_atencao.days_range}</span>
+                </div>
+                <p className="segmentation-justification">{analytics.customer_segmentation.precisa_atencao.justification}</p>
+                <div className="segmentation-stats">
+                  <div className="segmentation-count">
+                    <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.precisa_atencao.count)}</span>
+                    <span className="segmentation-label">clientes</span>
+                  </div>
+                  <div className="segmentation-percentage">
+                    {formatPercentage(analytics.customer_segmentation.precisa_atencao.percentage)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="segmentation-card">
+                <div className="segmentation-card-header">
+                  <h3>Em Risco</h3>
+                  <span className="segmentation-days">{analytics.customer_segmentation.em_risco.days_range}</span>
+                </div>
+                <p className="segmentation-justification">{analytics.customer_segmentation.em_risco.justification}</p>
+                <div className="segmentation-stats">
+                  <div className="segmentation-count">
+                    <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.em_risco.count)}</span>
+                    <span className="segmentation-label">clientes</span>
+                  </div>
+                  <div className="segmentation-percentage">
+                    {formatPercentage(analytics.customer_segmentation.em_risco.percentage)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="segmentation-card">
+                <div className="segmentation-card-header">
+                  <h3>Dormente</h3>
+                  <span className="segmentation-days">{analytics.customer_segmentation.dormente.days_range}</span>
+                </div>
+                <p className="segmentation-justification">{analytics.customer_segmentation.dormente.justification}</p>
+                <div className="segmentation-stats">
+                  <div className="segmentation-count">
+                    <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.dormente.count)}</span>
+                    <span className="segmentation-label">clientes</span>
+                  </div>
+                  <div className="segmentation-percentage">
+                    {formatPercentage(analytics.customer_segmentation.dormente.percentage)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="segmentation-card">
+                <div className="segmentation-card-header">
+                  <h3>Inativo</h3>
+                  <span className="segmentation-days">{analytics.customer_segmentation.inativo.days_range}</span>
+                </div>
+                <p className="segmentation-justification">{analytics.customer_segmentation.inativo.justification}</p>
+                <div className="segmentation-stats">
+                  <div className="segmentation-count">
+                    <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.inativo.count)}</span>
+                    <span className="segmentation-label">clientes</span>
+                  </div>
+                  <div className="segmentation-percentage">
+                    {formatPercentage(analytics.customer_segmentation.inativo.percentage)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 6. Produtos Mais Vendidos - O que está vendendo bem */}
         <div className="analytics-section">
           <div className="products-section">
             <div className="section-header">
@@ -668,7 +770,7 @@ export const SellerAnalyticsPro: React.FC = () => {
           </div>
         </div>
 
-        {/* 6. Análise por Categoria - Performance por categoria */}
+        {/* 7. Análise por Categoria - Performance por categoria */}
         <div className="analytics-section">
           <div className="category-section">
             <div className="section-header">
@@ -744,7 +846,7 @@ export const SellerAnalyticsPro: React.FC = () => {
           </div>
         </div>
 
-        {/* 7. Horários de Pico - Dados operacionais */}
+        {/* 8. Horários de Pico - Dados operacionais */}
         <div className="analytics-section">
           <div className="peak-hours-section">
             <div className="section-header">
@@ -867,7 +969,7 @@ export const SellerAnalyticsPro: React.FC = () => {
           </div>
         </div>
 
-        {/* 8. Exportar Dados - Ação final */}
+        {/* 9. Exportar Dados - Ação final */}
         <div className="analytics-section">
           <div className="export-section">
             <div className="section-header">
