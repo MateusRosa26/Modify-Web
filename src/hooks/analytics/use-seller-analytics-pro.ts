@@ -20,6 +20,8 @@ export interface SellerAnalyticsPro {
   // Analytics avançadas
   cart_abandonment: number;   // % de carrinhos abandonados
   repeat_customers: number;   // % de clientes que compraram mais de uma vez
+  repeat_customers_count: number; // Número absoluto de clientes recorrentes
+  total_customers: number;    // Total de clientes desde abertura
   churn_rate: number;         // % de clientes que não voltaram a comprar após x tempo
   
   // Produtos top (performance individual rankeada)
@@ -150,6 +152,9 @@ export interface SellerAnalyticsPro {
     pdf_url?: string;
     last_exported: string;
   };
+  
+  // Data de abertura da loja (para exibição)
+  store_created_at: string;
 }
 
 // Hook para analytics PRO do vendedor
@@ -167,10 +172,10 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         throw new Error("Usuário não autenticado");
       }
 
-      // Buscar seller_profile.id correspondente ao user.id
+      // Buscar seller_profile.id e data de criação da loja
       const { data: sellerProfile, error: profileError } = await supabase
         .from('seller_profiles')
-        .select('id')
+        .select('id, created_at')
         .eq('user_id', user.id)
         .single();
 
@@ -180,6 +185,10 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
       const sellerId = user.id; // Para analytics tables (user_id - como está sendo salvo)
       const sellerProfileId = sellerProfile.id; // Para products JOINs
+      
+      // Data de abertura da loja (para Analytics Avançadas estáticas)
+      const storeStartDate = new Date(sellerProfile.created_at);
+      storeStartDate.setHours(0, 0, 0, 0);
 
       if (__DEV__) {
         console.log("📊 User ID:", user.id);
@@ -309,25 +318,31 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         // ===== ANALYTICS AVANÇADAS =====
 
-        // 1. CART ABANDONMENT
-        // Usar dados agregados de analytics_daily_metrics (mais confiável)
-        const totalCartAdds = aggregated.cart_adds;
-        const totalSales = aggregated.sales_count;
+        // 1. CART ABANDONMENT (desde abertura da loja - estático)
+        // Buscar dados agregados desde a abertura da loja
+        const { data: allTimeMetrics } = await supabase
+          .from('analytics_daily_metrics')
+          .select('cart_adds, sales_count')
+          .eq('seller_id', sellerId)
+          .gte('date', storeStartDate.toISOString().split('T')[0]);
+
+        const totalCartAdds = allTimeMetrics?.reduce((sum, day) => sum + (day.cart_adds || 0), 0) || 0;
+        const totalSales = allTimeMetrics?.reduce((sum, day) => sum + (day.sales_count || 0), 0) || 0;
         
-        // Também buscar de analytics_events como fallback
+        // Também buscar de analytics_events como fallback (desde abertura)
         const { data: cartEvents } = await supabase
           .from('analytics_events')
           .select('*')
           .eq('seller_id', sellerId)
           .eq('event_type', 'cart_add')
-          .gte('created_at', startDate.toISOString());
+          .gte('created_at', storeStartDate.toISOString());
 
         const { data: saleEvents } = await supabase
           .from('analytics_events')
           .select('*')
           .eq('seller_id', sellerId)
           .eq('event_type', 'sale')
-          .gte('created_at', startDate.toISOString());
+          .gte('created_at', storeStartDate.toISOString());
 
         // Usar dados agregados se disponíveis, senão usar eventos
         const finalCartAdds = totalCartAdds > 0 ? totalCartAdds : (cartEvents?.length || 0);
@@ -348,22 +363,22 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           ? ((finalCartAdds - finalSales) / finalCartAdds) * 100 
           : 0;
 
-        // 2. REPEAT CUSTOMERS
+        // 2. REPEAT CUSTOMERS (desde abertura da loja)
         // Buscar de analytics_events e também de orders (mais confiável)
         const { data: allSales } = await supabase
           .from('analytics_events')
           .select('event_data')
           .eq('seller_id', sellerId)
           .eq('event_type', 'sale')
-          .gte('created_at', startDate.toISOString());
+          .gte('created_at', storeStartDate.toISOString());
 
-        // Também buscar de orders diretamente
+        // Também buscar de orders diretamente (desde abertura da loja)
         const { data: ordersData } = await supabase
           .from('orders')
           .select('user_id, created_at')
           .eq('seller_id', sellerProfileId)
           .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
-          .gte('created_at', startDate.toISOString());
+          .gte('created_at', storeStartDate.toISOString());
 
         const customerCounts: { [key: string]: number } = {};
         
@@ -386,18 +401,14 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         const repeatCustomers = Object.values(customerCounts).filter(count => count > 1).length;
         const repeat_customers = totalCustomers > 0 ? (repeatCustomers / totalCustomers) * 100 : 0;
 
-        // 3. CHURN RATE (clientes que não compraram nos últimos 30 dias)
-        // Buscar todos os clientes que já compraram (período maior)
-        const sixtyDaysAgo = new Date();
-        sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
-        sixtyDaysAgo.setHours(0, 0, 0, 0);
-
+        // 3. CHURN RATE (desde abertura da loja - clientes que não compraram nos últimos 30 dias)
+        // Buscar todos os clientes que já compraram desde a abertura da loja
         const { data: allTimeSales } = await supabase
           .from('orders')
           .select('user_id, created_at')
           .eq('seller_id', sellerProfileId)
           .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
-          .gte('created_at', sixtyDaysAgo.toISOString());
+          .gte('created_at', storeStartDate.toISOString());
 
         const allTimeCustomers: { [key: string]: Date } = {};
         allTimeSales?.forEach(order => {
@@ -409,7 +420,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           }
         });
 
-        // Clientes que compraram nos últimos 30 dias
+        // Clientes que compraram nos últimos 30 dias (período fixo para análise de churn)
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
         thirtyDaysAgo.setHours(0, 0, 0, 0);
@@ -423,7 +434,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         const recentCustomerIds = new Set(recentSales?.map(sale => sale.user_id).filter(Boolean) || []);
         
-        // Clientes que compraram antes mas não nos últimos 30 dias
+        // Clientes que compraram desde a abertura mas não nos últimos 30 dias
         const churnedCustomers = Object.keys(allTimeCustomers).filter(customerId => {
           const lastPurchaseDate = allTimeCustomers[customerId];
           return lastPurchaseDate < thirtyDaysAgo && !recentCustomerIds.has(customerId);
@@ -783,8 +794,17 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
             return sum + customerSales.reduce((customerSum, sale) => customerSum + (sale.event_data?.total || 0), 0);
           }, 0);
 
-        const loyal_customers_percentage = aggregated.sales_revenue > 0 
-          ? (loyal_customers_revenue / aggregated.sales_revenue) * 100 
+        // Calcular receita total desde a abertura da loja para o percentual
+        const { data: allTimeRevenueMetrics } = await supabase
+          .from('analytics_daily_metrics')
+          .select('sales_revenue')
+          .eq('seller_id', sellerId)
+          .gte('date', storeStartDate.toISOString().split('T')[0]);
+
+        const totalRevenueSinceStart = allTimeRevenueMetrics?.reduce((sum, day) => sum + (day.sales_revenue || 0), 0) || 0;
+
+        const loyal_customers_percentage = totalRevenueSinceStart > 0 
+          ? (loyal_customers_revenue / totalRevenueSinceStart) * 100 
           : 0;
 
         // ===== COMPARATIVO DE PERÍODOS =====
@@ -975,6 +995,8 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           // Analytics avançadas
           cart_abandonment: Math.round(cart_abandonment * 100) / 100,
           repeat_customers: Math.round(repeat_customers * 100) / 100,
+          repeat_customers_count: repeatCustomers,
+          total_customers: totalCustomers,
           churn_rate: Math.round(churn_rate * 100) / 100,
 
           // Produtos top
@@ -1021,7 +1043,10 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           custom_period_data: undefined,
 
           // Exportação
-          export_data: export_data
+          export_data: export_data,
+          
+          // Data de abertura da loja
+          store_created_at: sellerProfile.created_at
         };
 
         if (__DEV__) {
@@ -1050,6 +1075,8 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           pending_balance: 0,
           cart_abandonment: 0,
           repeat_customers: 0,
+          repeat_customers_count: 0,
+          total_customers: 0,
           churn_rate: 0,
           top_products: [],
           product_conversion_rates: [],
@@ -1099,7 +1126,8 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           insights: [],
           export_data: {
             last_exported: new Date().toISOString()
-          }
+          },
+          store_created_at: new Date().toISOString() // Fallback: data atual
         };
       }
     },

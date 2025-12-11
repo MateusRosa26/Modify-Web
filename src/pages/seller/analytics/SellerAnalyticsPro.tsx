@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
-import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiUserCheck, FiHeart } from 'react-icons/fi';
+import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
 export const SellerAnalyticsPro: React.FC = () => {
@@ -79,6 +79,15 @@ export const SellerAnalyticsPro: React.FC = () => {
 
   const getTrendColor = (value: number) => {
     return value >= 0 ? '#10b981' : '#ef4444';
+  };
+
+  const formatStoreDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('pt-BR', { 
+      day: '2-digit', 
+      month: '2-digit', 
+      year: 'numeric' 
+    });
   };
 
   return (
@@ -399,8 +408,13 @@ export const SellerAnalyticsPro: React.FC = () => {
         <div className="analytics-section">
           <div className="advanced-section">
             <div className="section-header">
-              <h2>Analytics Avançadas</h2>
-              <span>Métricas PRO</span>
+              <div>
+                <h2>Analytics Avançadas</h2>
+                <span>Métricas PRO</span>
+              </div>
+              <p className="section-note">
+                Dados calculados desde a abertura da loja ({formatStoreDate(analytics.store_created_at)})
+              </p>
             </div>
 
             <div className="advanced-metrics-grid">
@@ -409,7 +423,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
                     <h3>Abandono de Carrinho</h3>
-                    <p>Carrinhos abandonados antes da compra</p>
+                    <p>Produtos adicionados ao carrinho que não viraram compra</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
@@ -419,7 +433,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                     </div>
                     <div className="metric-change">
                       {analytics.sales_funnel.cart_adds > 0 
-                        ? `${analytics.sales_funnel.cart_adds - analytics.sales_funnel.sales_completed} carrinhos abandonados`
+                        ? `${analytics.sales_funnel.cart_adds - analytics.sales_funnel.sales_completed} produtos abandonados`
                         : 'Sem dados suficientes'}
                     </div>
                   </div>
@@ -431,39 +445,17 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
                     <h3>Clientes Recorrentes</h3>
-                    <p>Clientes que compraram mais de uma vez</p>
+                    <p>Percentual de clientes que compraram 2+ vezes</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
-                      {analytics.sales_count > 0 
+                      {analytics.total_customers > 0 
                         ? formatPercentage(analytics.repeat_customers)
                         : '0,00%'}
                     </div>
                     <div className="metric-change">
-                      {analytics.sales_count > 1
-                        ? `${analytics.sales_count} vendas analisadas`
-                        : 'Necessário 2+ vendas'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiUserCheck /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
-                    <h3>Taxa de Retenção</h3>
-                    <p>Clientes que voltaram a comprar</p>
-                  </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
-                      {analytics.sales_count > 0 
-                        ? formatPercentage(100 - analytics.churn_rate)
-                        : '0,00%'}
-                    </div>
-                    <div className="metric-change">
-                      {analytics.sales_count > 0
-                        ? `Complemento do churn`
+                      {analytics.total_customers > 0
+                        ? `${formatNumber(analytics.repeat_customers_count)} de ${formatNumber(analytics.total_customers)} clientes`
                         : 'Sem dados suficientes'}
                     </div>
                   </div>
@@ -475,7 +467,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
                     <h3>Taxa de Churn</h3>
-                    <p>Clientes que não voltaram a comprar</p>
+                    <p>Clientes que não compraram nos últimos 30 dias</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
@@ -485,7 +477,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                     </div>
                     <div className="metric-change">
                       {analytics.sales_count > 0
-                        ? `Análise de 60 dias`
+                        ? `Baseado em todos os clientes`
                         : 'Sem dados suficientes'}
                     </div>
                   </div>
@@ -497,7 +489,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
                     <h3>Receita de Clientes Fiéis</h3>
-                    <p>Receita gerada por clientes recorrentes</p>
+                    <p>Receita gerada por clientes que compraram 2+ vezes</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
