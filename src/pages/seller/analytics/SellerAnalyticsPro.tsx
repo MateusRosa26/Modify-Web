@@ -178,10 +178,18 @@ export const SellerAnalyticsPro: React.FC = () => {
       console.log("📊 ANALYTICS PRO PAGE - Total sales in categories:", totalCategorySales);
       console.log("📊 ANALYTICS PRO PAGE - Total sales in comparison:", analytics.period_comparison.current_period.sales_count);
       
+      // Nota: A soma de vendas por categoria pode ser maior que o total de pedidos
+      // porque um pedido pode conter itens de múltiplas categorias
+      // Isso é esperado e não é um erro
+      // Nota: A soma de vendas por categoria pode ser diferente do total de pedidos
+      // porque categorias contam itens vendidos, não pedidos únicos
+      // Isso é esperado e não é um erro
       if (totalCategorySales !== analytics.period_comparison.current_period.sales_count) {
-        console.warn("⚠️ INCONSISTÊNCIA DETECTADA:");
-        console.warn(`   - Vendas nas categorias: ${totalCategorySales}`);
-        console.warn(`   - Vendas no comparativo: ${analytics.period_comparison.current_period.sales_count}`);
+        // Log informativo (não é erro - são métricas diferentes)
+        console.log("ℹ️ INFO: Diferença entre vendas por categoria e total de pedidos (esperado - métricas diferentes):");
+        console.log(`   - Vendas nas categorias (itens): ${totalCategorySales}`);
+        console.log(`   - Vendas no comparativo (pedidos únicos): ${analytics.period_comparison.current_period.sales_count}`);
+        console.log("   Categorias contam itens vendidos, comparativo conta pedidos únicos.");
       }
     }
   }, [analytics]);
@@ -573,17 +581,17 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
                     <h3>Abandono de Carrinho</h3>
-                    <p>Produtos adicionados ao carrinho que não viraram compra</p>
+                    <p>Carrinhos iniciados que não viraram compra</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
-                      {analytics.sales_funnel.cart_adds > 0 
+                      {analytics.cart_abandonment_data && analytics.cart_abandonment_data.total_unique_carts > 0 
                         ? formatPercentage(analytics.cart_abandonment)
                         : '0,00%'}
                     </div>
                     <div className="metric-change">
-                      {analytics.sales_funnel.cart_adds > 0 
-                        ? `${analytics.sales_funnel.cart_adds - analytics.sales_funnel.sales_completed} produtos abandonados`
+                      {analytics.cart_abandonment_data && analytics.cart_abandonment_data.total_unique_carts > 0 
+                        ? `${analytics.cart_abandonment_data.abandoned_carts} carrinhos abandonados`
                         : 'Sem dados suficientes'}
                     </div>
                   </div>
@@ -722,7 +730,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                     <h3>Adicionados ao carrinho</h3>
                     <span className="step-value">{formatNumber(analytics.sales_funnel.cart_adds)}</span>
                   </div>
-                  <p>Produtos salvos para compra</p>
+                  <p>Carrinhos iniciados (sessões únicas)</p>
                   <div className="progress-bar">
                     <div 
                       className="progress-fill" 

@@ -11,7 +11,7 @@ export interface SellerAnalyticsPro {
   store_views: number;        // Visitas na loja
   sales_count: number;        // Vendas realizadas
   sales_revenue: number;      // Receita total
-  order_reviews: number;      // ✅ ADICIONADO: Pedidos (revisões de carrinho)
+  order_reviews: number;      // Pedidos (revisões de carrinho)
   conversion_rate: number;    // Taxa de conversão
   avg_ticket: number;         // Ticket Médio
   customer_rating: number;    // Avaliação Média (90 dias)
@@ -19,6 +19,11 @@ export interface SellerAnalyticsPro {
 
   // Analytics avançadas
   cart_abandonment: number;   // % de carrinhos abandonados
+  cart_abandonment_data?: {  // Dados do cálculo de abandono (desde abertura)
+    total_unique_carts: number;
+    total_sales: number;
+    abandoned_carts: number;
+  };
   repeat_customers: number;   // % de clientes que compraram mais de uma vez
   repeat_customers_count: number; // Número absoluto de clientes recorrentes
   total_customers: number;    // Total de clientes desde abertura
@@ -248,7 +253,6 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         ratingStartDate.setHours(0, 0, 0, 0);
 
         
-        // ✅ CORRIGIDO: Usar exatamente a mesma consulta do Analytics FREE
         const { data: allMetrics, error: metricsError } = await supabase
           .from('analytics_daily_metrics')
           .select('*')
@@ -295,26 +299,26 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         const aggregated = dailyMetrics?.reduce((acc, day) => ({
           product_views: acc.product_views + (day.product_views || 0),
           store_views: acc.store_views + (day.store_views || 0),
-          cart_adds: acc.cart_adds + (day.cart_adds || 0), // ✅ ADICIONADO: cart_adds
+          cart_adds: acc.cart_adds + (day.cart_adds || 0),
           sales_count: acc.sales_count + (day.sales_count || 0),
           sales_revenue: acc.sales_revenue + (day.sales_revenue || 0),
-          order_reviews: acc.order_reviews + (day.order_reviews || 0), // ✅ ADICIONADO: order_reviews
+          order_reviews: acc.order_reviews + (day.order_reviews || 0),
           pending_balance: day.pending_balance || acc.pending_balance  // Último valor
         }), {
           product_views: 0,
           store_views: 0,
-          cart_adds: 0, // ✅ ADICIONADO: cart_adds
+          cart_adds: 0,
           sales_count: 0,
           sales_revenue: 0,
-          order_reviews: 0, // ✅ ADICIONADO: order_reviews
+          order_reviews: 0,
           pending_balance: 0
         }) || {
           product_views: 0,
           store_views: 0,
-          cart_adds: 0, // ✅ ADICIONADO: cart_adds
+          cart_adds: 0,
           sales_count: 0,
           sales_revenue: 0,
-          order_reviews: 0, // ✅ ADICIONADO: order_reviews
+          order_reviews: 0,
           pending_balance: 0
         };
 
@@ -353,49 +357,51 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         // ===== ANALYTICS AVANÇADAS =====
 
         // 1. CART ABANDONMENT (desde abertura da loja - estático)
-        // Buscar dados agregados desde a abertura da loja
-        const { data: allTimeMetrics } = await supabase
-          .from('analytics_daily_metrics')
-          .select('cart_adds, sales_count')
-          .eq('seller_id', sellerId)
-          .gte('date', storeStartDate.toISOString().split('T')[0]);
-
-        const totalCartAdds = allTimeMetrics?.reduce((sum, day) => sum + (day.cart_adds || 0), 0) || 0;
-        const totalSales = allTimeMetrics?.reduce((sum, day) => sum + (day.sales_count || 0), 0) || 0;
-        
-        // Também buscar de analytics_events como fallback (desde abertura)
+        // Contar carrinhos únicos (user_id + data), não eventos de produtos adicionados
         const { data: cartEvents } = await supabase
           .from('analytics_events')
-          .select('*')
+          .select('event_data, created_at')
           .eq('seller_id', sellerId)
           .eq('event_type', 'cart_add')
           .gte('created_at', storeStartDate.toISOString());
 
-        const { data: saleEvents } = await supabase
-          .from('analytics_events')
-          .select('*')
-          .eq('seller_id', sellerId)
-          .eq('event_type', 'sale')
+        // Contar carrinhos únicos: user_id + data (um carrinho = um usuário por dia)
+        const uniqueCarts = new Set<string>();
+        
+        cartEvents?.forEach(event => {
+          const userId = event.event_data?.user_id;
+          const eventDate = event.created_at ? new Date(event.created_at).toISOString().split('T')[0] : null;
+          
+          if (userId && eventDate) {
+            uniqueCarts.add(`${userId}_${eventDate}`);
+          }
+        });
+
+        const totalUniqueCarts = uniqueCarts.size;
+
+        // Buscar vendas únicas (pedidos, não eventos de venda)
+        // Usar orders como fonte principal (mais confiável)
+        const { data: allTimeOrders } = await supabase
+          .from('orders')
+          .select('id, created_at')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
           .gte('created_at', storeStartDate.toISOString());
 
-        // Usar dados agregados se disponíveis, senão usar eventos
-        const finalCartAdds = totalCartAdds > 0 ? totalCartAdds : (cartEvents?.length || 0);
-        const finalSales = totalSales > 0 ? totalSales : (saleEvents?.length || 0);
+        const totalSales = allTimeOrders?.length || 0;
 
-        if (__DEV__) {
-          console.log("🛒 CART ABANDONMENT DEBUG:", {
-            totalCartAdds,
-            totalSales,
-            cartEventsCount: cartEvents?.length || 0,
-            saleEventsCount: saleEvents?.length || 0,
-            finalCartAdds,
-            finalSales
-          });
-        }
-
-        const cart_abandonment = finalCartAdds > 0 
-          ? ((finalCartAdds - finalSales) / finalCartAdds) * 100 
+        // Calcular abandono: % de carrinhos únicos que não viraram venda
+        const abandonedCarts = Math.max(0, totalUniqueCarts - totalSales);
+        const cart_abandonment = totalUniqueCarts > 0 
+          ? Math.min(100, Math.max(0, (abandonedCarts / totalUniqueCarts) * 100))
           : 0;
+
+        // Dados do cálculo de abandono para exibição na interface
+        const cart_abandonment_data = {
+          total_unique_carts: totalUniqueCarts,
+          total_sales: totalSales,
+          abandoned_carts: abandonedCarts
+        };
 
         // 2. REPEAT CUSTOMERS (desde abertura da loja)
         // Buscar de analytics_events e também de orders (mais confiável)
@@ -763,28 +769,47 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .sort((a, b) => b.views - a.views);
 
         // ===== FUNIL DE VENDAS (COMO UMA PENEIRA) =====
-        // ✅ CORRIGIDO: Usar dados agregados em vez de eventos brutos
+        // Contar carrinhos únicos do período atual (user_id + data), não eventos de produtos
+        const { data: periodCartEvents } = await supabase
+          .from('analytics_events')
+          .select('event_data, created_at')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'cart_add')
+          .gte('created_at', startDate.toISOString());
+
+        // Contar carrinhos únicos do período: user_id + data
+        const uniqueCartsPeriod = new Set<string>();
+        
+        periodCartEvents?.forEach(event => {
+          const userId = event.event_data?.user_id;
+          const eventDate = event.created_at ? new Date(event.created_at).toISOString().split('T')[0] : null;
+          
+          if (userId && eventDate) {
+            uniqueCartsPeriod.add(`${userId}_${eventDate}`);
+          }
+        });
+
+        const uniqueCartsCount = uniqueCartsPeriod.size;
 
         const funnelCounts = {
           store_views: aggregated.store_views,
           product_views: aggregated.product_views,
-          cart_adds: aggregated.cart_adds, // ✅ CORRIGIDO: Usar cart_adds dos dados agregados
+          cart_adds: uniqueCartsCount,
           order_reviews: aggregated.order_reviews,
-          sales_completed: aggregated.sales_count // ✅ CORRIGIDO: Usar sales_count dos dados agregados
+          sales_completed: aggregated.sales_count
         };
-
-        if (__DEV__) {
-          console.log("📊 Funil de Vendas - Dados agregados:", funnelCounts);
-          console.log("📊 Funil de Vendas - Sales Completed:", funnelCounts.sales_completed);
-        }
 
         const sales_funnel = {
           ...funnelCounts,
           funnel_percentages: {
+            // Percentual de visitantes que viram produtos
             store_to_product: funnelCounts.store_views > 0 ? (funnelCounts.product_views / funnelCounts.store_views) * 100 : 0,
-            product_to_cart: funnelCounts.store_views > 0 ? (funnelCounts.cart_adds / funnelCounts.store_views) * 100 : 0,
-            cart_to_review: funnelCounts.store_views > 0 ? (funnelCounts.order_reviews / funnelCounts.store_views) * 100 : 0,
-            review_to_sale: funnelCounts.store_views > 0 ? (funnelCounts.sales_completed / funnelCounts.store_views) * 100 : 0
+            // Percentual de visualizações de produto que viraram carrinho
+            product_to_cart: funnelCounts.product_views > 0 ? (funnelCounts.cart_adds / funnelCounts.product_views) * 100 : 0,
+            // Percentual de carrinhos que chegaram à revisão
+            cart_to_review: funnelCounts.cart_adds > 0 ? (funnelCounts.order_reviews / funnelCounts.cart_adds) * 100 : 0,
+            // Percentual de revisões que viraram venda
+            review_to_sale: funnelCounts.order_reviews > 0 ? (funnelCounts.sales_completed / funnelCounts.order_reviews) * 100 : 0
           }
         };
 
@@ -1096,7 +1121,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           store_views: aggregated.store_views,
           sales_count: aggregated.sales_count,
           sales_revenue: aggregated.sales_revenue,
-          order_reviews: aggregated.order_reviews, // ✅ ADICIONADO: order_reviews
+          order_reviews: aggregated.order_reviews,
           conversion_rate: Math.round(conversion_rate * 100) / 100,
           avg_ticket: Math.round(avg_ticket * 100) / 100,
           customer_rating: Math.round(avg_customer_rating * 100) / 100,
@@ -1104,6 +1129,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
           // Analytics avançadas
           cart_abandonment: Math.round(cart_abandonment * 100) / 100,
+          cart_abandonment_data: cart_abandonment_data,
           repeat_customers: Math.round(repeat_customers * 100) / 100,
           repeat_customers_count: repeatCustomers,
           total_customers: totalCustomers,
@@ -1181,12 +1207,17 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           store_views: 0,
           sales_count: 0,
           sales_revenue: 0,
-          order_reviews: 0, // ✅ ADICIONADO: order_reviews
+          order_reviews: 0,
           conversion_rate: 0,
           avg_ticket: 0,
           customer_rating: 0,
           pending_balance: 0,
           cart_abandonment: 0,
+          cart_abandonment_data: {
+            total_unique_carts: 0,
+            total_sales: 0,
+            abandoned_carts: 0
+          },
           repeat_customers: 0,
           repeat_customers_count: 0,
           total_customers: 0,
@@ -1251,11 +1282,11 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         };
       }
     },
-    staleTime: 30 * 1000, // ✅ CORRIGIDO: 30 segundos de cache (dados quase em tempo real)
-    gcTime: 2 * 60 * 1000, // ✅ CORRIGIDO: 2 minutos no cache (mais curto)
+    staleTime: 30 * 1000,
+    gcTime: 2 * 60 * 1000,
     retry: 2,
-    refetchOnWindowFocus: true, // ✅ CORRIGIDO: Refetch ao focar na tela
-    refetchOnMount: true, // ✅ CORRIGIDO: Refetch ao montar para dados frescos
-    refetchInterval: 5 * 60 * 1000 // ✅ ADICIONADO: Refetch automático a cada 5 minutos
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchInterval: 5 * 60 * 1000
   });
 };
