@@ -609,28 +609,6 @@ export const SellerAnalyticsPro: React.FC = () => {
               </div>
 
               <div className="advanced-metric-card">
-                <div className="metric-icon"><FiTrendingDown /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
-                    <h3>Taxa de Churn</h3>
-                    <p>Clientes que não compraram nos últimos 30 dias</p>
-                  </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
-                      {analytics.sales_count > 0 
-                        ? formatPercentage(analytics.churn_rate)
-                        : '0,00%'}
-                    </div>
-                    <div className="metric-change">
-                      {analytics.sales_count > 0
-                        ? `Baseado em todos os clientes`
-                        : 'Sem dados suficientes'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="advanced-metric-card">
                 <div className="metric-icon"><FiHeart /></div>
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
