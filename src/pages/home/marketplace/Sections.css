@@ -1,12 +1,22 @@
 /* Marketplace Sections */
 .marketplace-section {
   margin-bottom: 3rem;
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
 }
 
 /* Seções de produtos sem card branco */
 .marketplace-section.products-section {
   background: transparent;
   padding: 0;
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
 }
 
 .marketplace-section.products-section .container {
@@ -14,6 +24,11 @@
   padding: 2rem;
   box-shadow: none;
   border-radius: 0;
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
 }
 
 .section-header {
@@ -21,6 +36,21 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.5rem;
+  border: none !important;
+  border-bottom: none !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+/* Remover margem inferior do header nas seções de produtos */
+.marketplace-section.products-section .section-header {
+  margin-bottom: 0;
+  border: none !important;
+  border-bottom: none !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
 }
 
 .section-title {
@@ -28,6 +58,9 @@
   font-weight: 700;
   color: #1a1a1a;
   margin: 0;
+  border: none !important;
+  border-bottom: none !important;
+  border-top: none !important;
 }
 
 .section-link {
