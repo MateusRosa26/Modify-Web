@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
-import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart } from 'react-icons/fi';
+import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart, FiXCircle, FiRotateCcw } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
 // Componente de Gráfico de Pizza para Segmentação
@@ -173,16 +173,12 @@ export const SellerAnalyticsPro: React.FC = () => {
       console.log("📊 ANALYTICS PRO PAGE - Category performance:", analytics.category_performance);
       console.log("📊 ANALYTICS PRO PAGE - Period comparison:", analytics.period_comparison);
       
-      // Verificar inconsistências
+      // Debug: Comparação entre métricas (apenas para visualização)
+      // NOTA: category_performance.sales_count conta ITENS, enquanto 
+      // period_comparison.sales_count conta PEDIDOS. São métricas diferentes.
       const totalCategorySales = analytics.category_performance.reduce((sum, cat) => sum + cat.sales_count, 0);
-      console.log("📊 ANALYTICS PRO PAGE - Total sales in categories:", totalCategorySales);
-      console.log("📊 ANALYTICS PRO PAGE - Total sales in comparison:", analytics.period_comparison.current_period.sales_count);
-      
-      if (totalCategorySales !== analytics.period_comparison.current_period.sales_count) {
-        console.warn("⚠️ INCONSISTÊNCIA DETECTADA:");
-        console.warn(`   - Vendas nas categorias: ${totalCategorySales}`);
-        console.warn(`   - Vendas no comparativo: ${analytics.period_comparison.current_period.sales_count}`);
-      }
+      console.log("📊 ANALYTICS PRO PAGE - Total itens vendidos nas categorias:", totalCategorySales);
+      console.log("📊 ANALYTICS PRO PAGE - Total pedidos no comparativo:", analytics.period_comparison.current_period.sales_count);
     }
   }, [analytics]);
 
@@ -649,6 +645,68 @@ export const SellerAnalyticsPro: React.FC = () => {
                       {analytics.loyal_customers_percentage > 0
                         ? `${formatPercentage(analytics.loyal_customers_percentage)} da receita total`
                         : 'Sem dados suficientes'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiPackage /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Valor em Estoque</h3>
+                    <p>Valor total do estoque em produtos ativos</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {formatCurrency(analytics.total_stock_value)}
+                    </div>
+                    <div className="metric-change">
+                      Valor atualizado em tempo real
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiXCircle /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Pedidos Cancelados</h3>
+                    <p>Pedidos cancelados desde a abertura da loja</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {analytics.cancelled_orders_count > 0
+                        ? `${formatNumber(analytics.cancelled_orders_count)} pedidos`
+                        : '0 pedidos'}
+                    </div>
+                    <div className="metric-change">
+                      {analytics.cancelled_orders_percentage > 0
+                        ? `${formatPercentage(analytics.cancelled_orders_percentage)} do total`
+                        : 'Sem cancelamentos'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiRotateCcw /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Devoluções</h3>
+                    <p>Devoluções desde a abertura da loja</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {analytics.refunded_orders_count > 0
+                        ? `${formatNumber(analytics.refunded_orders_count)} devoluções`
+                        : '0 devoluções'}
+                    </div>
+                    <div className="metric-change">
+                      {analytics.refunded_orders_percentage > 0
+                        ? `${formatPercentage(analytics.refunded_orders_percentage)} das vendas`
+                        : 'Sem devoluções'}
                     </div>
                   </div>
                 </div>

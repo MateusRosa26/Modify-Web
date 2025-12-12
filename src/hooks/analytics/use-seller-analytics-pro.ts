@@ -81,6 +81,13 @@ export interface SellerAnalyticsPro {
   loyal_customers_revenue: number;
   loyal_customers_percentage: number;
   
+  // Analytics avançadas (novas)
+  total_stock_value: number;           // Valor total em estoque
+  cancelled_orders_count: number;      // Quantidade de pedidos cancelados
+  cancelled_orders_percentage: number;  // Percentual de pedidos cancelados
+  refunded_orders_count: number;       // Quantidade de devoluções
+  refunded_orders_percentage: number;  // Percentual de devoluções
+  
   // Comparativo de períodos
   period_comparison: {
     current_period: {
@@ -917,6 +924,86 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           ? (loyal_customers_revenue / totalRevenueSinceStart) * 100 
           : 0;
 
+        // ===== VALOR EM ESTOQUE TOTAL =====
+        
+        // Buscar primeiro os produtos ativos do vendedor
+        const { data: activeProducts } = await supabase
+          .from('products')
+          .select('id, price, sale_price')
+          .eq('seller_id', sellerProfileId)
+          .eq('status', 'ACTIVE');
+
+        const activeProductIds = activeProducts?.map(p => p.id) || [];
+        
+        // Buscar estoque dos produtos ativos
+        const { data: inventoryData } = await supabase
+          .from('product_inventory')
+          .select('quantity, product_id')
+          .in('product_id', activeProductIds)
+          .eq('is_active', true)
+          .gt('quantity', 0);
+
+        // Criar mapa de preços por produto
+        const productPriceMap = new Map<string, number>();
+        activeProducts?.forEach(product => {
+          const price = product.sale_price || product.price || 0;
+          productPriceMap.set(product.id, price);
+        });
+
+        // Calcular valor total
+        const total_stock_value = inventoryData?.reduce((sum, item) => {
+          const price = productPriceMap.get(item.product_id) || 0;
+          return sum + (item.quantity * price);
+        }, 0) || 0;
+
+        // ===== PEDIDOS CANCELADOS =====
+        
+        // Total de pedidos (excluindo PENDING_PAYMENT)
+        const { count: totalOrdersCount } = await supabase
+          .from('orders')
+          .select('*', { count: 'exact', head: true })
+          .eq('seller_id', sellerProfileId)
+          .gte('created_at', storeStartDate.toISOString())
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED', 'CANCELLED']);
+
+        // Pedidos cancelados
+        const { count: cancelledOrdersCount } = await supabase
+          .from('orders')
+          .select('*', { count: 'exact', head: true })
+          .eq('seller_id', sellerProfileId)
+          .gte('created_at', storeStartDate.toISOString())
+          .eq('status', 'CANCELLED');
+
+        const cancelled_orders_count = cancelledOrdersCount || 0;
+        const totalOrdersForCancellation = totalOrdersCount || 0;
+        const cancelled_orders_percentage = totalOrdersForCancellation > 0 
+          ? (cancelled_orders_count / totalOrdersForCancellation) * 100 
+          : 0;
+
+        // ===== DEVOLUÇÕES =====
+        
+        // Total de vendas entregues (DELIVERED ou COMPLETED)
+        const { count: totalSalesCount } = await supabase
+          .from('orders')
+          .select('*', { count: 'exact', head: true })
+          .eq('seller_id', sellerProfileId)
+          .gte('created_at', storeStartDate.toISOString())
+          .in('status', ['DELIVERED', 'COMPLETED']);
+
+        // Devoluções (status = REFUNDED OU payment_status = REFUNDED/PARTIALLY_REFUNDED)
+        const { data: refundedOrdersData } = await supabase
+          .from('orders')
+          .select('id')
+          .eq('seller_id', sellerProfileId)
+          .gte('created_at', storeStartDate.toISOString())
+          .or('status.eq.REFUNDED,payment_status.eq.REFUNDED,payment_status.eq.PARTIALLY_REFUNDED');
+
+        const refunded_orders_count = refundedOrdersData?.length || 0;
+        const totalSalesForRefunds = totalSalesCount || 0;
+        const refunded_orders_percentage = totalSalesForRefunds > 0 
+          ? (refunded_orders_count / totalSalesForRefunds) * 100 
+          : 0;
+
         // ===== COMPARATIVO DE PERÍODOS =====
 
         const previousStartDate = new Date(startDate);
@@ -1134,6 +1221,13 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           loyal_customers_revenue: Math.round(loyal_customers_revenue * 100) / 100,
           loyal_customers_percentage: Math.round(loyal_customers_percentage * 100) / 100,
 
+          // Analytics avançadas (novas)
+          total_stock_value: Math.round(total_stock_value * 100) / 100,
+          cancelled_orders_count: cancelled_orders_count,
+          cancelled_orders_percentage: Math.round(cancelled_orders_percentage * 100) / 100,
+          refunded_orders_count: refunded_orders_count,
+          refunded_orders_percentage: Math.round(refunded_orders_percentage * 100) / 100,
+
           // Comparativo de períodos
           period_comparison: {
             current_period: currentPeriod,
@@ -1210,6 +1304,11 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           category_performance: [],
           loyal_customers_revenue: 0,
           loyal_customers_percentage: 0,
+          total_stock_value: 0,
+          cancelled_orders_count: 0,
+          cancelled_orders_percentage: 0,
+          refunded_orders_count: 0,
+          refunded_orders_percentage: 0,
           period_comparison: {
             current_period: {
               product_views: 0,
