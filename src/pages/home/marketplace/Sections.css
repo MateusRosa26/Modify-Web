@@ -3,6 +3,19 @@
   margin-bottom: 3rem;
 }
 
+/* Seções de produtos sem card branco */
+.marketplace-section.products-section {
+  background: transparent;
+  padding: 0;
+}
+
+.marketplace-section.products-section .container {
+  background: transparent;
+  padding: 2rem;
+  box-shadow: none;
+  border-radius: 0;
+}
+
 .section-header {
   display: flex;
   justify-content: space-between;

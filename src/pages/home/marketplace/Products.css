@@ -5,6 +5,12 @@
   gap: 1.75rem;
 }
 
+/* Products Carousel Wrapper */
+.products-carousel-wrapper {
+  position: relative;
+  width: 100%;
+}
+
 .products-scroll {
   display: flex;
   gap: 1.5rem;
@@ -12,26 +18,57 @@
   padding-bottom: 1rem;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: #E6A57E #f0f0f0;
+  scrollbar-width: none; /* Esconder scrollbar no Firefox */
+  -ms-overflow-style: none; /* Esconder scrollbar no IE/Edge */
 }
 
 .products-scroll::-webkit-scrollbar {
-  height: 8px;
+  display: none; /* Esconder scrollbar no Chrome/Safari */
 }
 
-.products-scroll::-webkit-scrollbar-track {
-  background: #f0f0f0;
-  border-radius: 4px;
+/* Carousel Arrows */
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  color: #1a1a1a;
 }
 
-.products-scroll::-webkit-scrollbar-thumb {
+.carousel-arrow:hover {
   background: #E6A57E;
-  border-radius: 4px;
+  color: white;
+  border-color: #E6A57E;
+  box-shadow: 0 4px 12px rgba(230, 165, 126, 0.3);
+  transform: translateY(-50%) scale(1.1);
 }
 
-.products-scroll::-webkit-scrollbar-thumb:hover {
-  background: #d8946a;
+.carousel-arrow:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.carousel-arrow-left {
+  left: 0.5rem;
+}
+
+.carousel-arrow-right {
+  right: 0.5rem;
+}
+
+.carousel-arrow svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* Product Card */
@@ -211,6 +248,16 @@
   .price-current {
     font-size: 1rem;
   }
+
+  .carousel-arrow {
+    width: 40px;
+    height: 40px;
+  }
+
+  .carousel-arrow svg {
+    width: 16px;
+    height: 16px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -239,6 +286,16 @@
 
   .price-current {
     font-size: 0.95rem;
+  }
+
+  .carousel-arrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  .carousel-arrow svg {
+    width: 14px;
+    height: 14px;
   }
 }
 

@@ -286,7 +286,7 @@ export const MarketplacePage = () => {
             </section>
 
             {/* Em Alta */}
-            <section className="marketplace-section">
+            <section className="marketplace-section products-section">
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Em Alta</h2>
@@ -295,21 +295,13 @@ export const MarketplacePage = () => {
                 {isLoadingTrending ? (
                   <div className="loading-state">Carregando...</div>
                 ) : (
-                  <div className="products-scroll">
-                    {trendingProducts.map((product) => (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        onClick={() => handleProductClick(product.id, product.slug)}
-                      />
-                    ))}
-                  </div>
+                  <ProductsCarousel products={trendingProducts} onProductClick={handleProductClick} />
                 )}
               </div>
             </section>
 
             {/* Novidades */}
-            <section className="marketplace-section">
+            <section className="marketplace-section products-section">
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Novidades</h2>
@@ -318,21 +310,13 @@ export const MarketplacePage = () => {
                 {isLoadingNew ? (
                   <div className="loading-state">Carregando...</div>
                 ) : (
-                  <div className="products-scroll">
-                    {newProducts.map((product) => (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        onClick={() => handleProductClick(product.id, product.slug)}
-                      />
-                    ))}
-                  </div>
+                  <ProductsCarousel products={newProducts} onProductClick={handleProductClick} />
                 )}
               </div>
             </section>
 
             {/* Promoções */}
-            <section className="marketplace-section">
+            <section className="marketplace-section products-section">
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Promoções</h2>
@@ -341,15 +325,7 @@ export const MarketplacePage = () => {
                 {isLoadingPromotions ? (
                   <div className="loading-state">Carregando...</div>
                 ) : (
-                  <div className="products-scroll">
-                    {promotionProducts.map((product) => (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        onClick={() => handleProductClick(product.id, product.slug)}
-                      />
-                    ))}
-                  </div>
+                  <ProductsCarousel products={promotionProducts} onProductClick={handleProductClick} />
                 )}
               </div>
             </section>
@@ -477,6 +453,108 @@ export const MarketplacePage = () => {
             </div>
           </div>
         </div>
+      )}
+    </div>
+  );
+};
+
+// Componente de Carrossel de Produtos com Setas
+interface ProductsCarouselProps {
+  products: Array<{
+    id: string;
+    name: string;
+    price: number;
+    sale_price?: number | null;
+    images?: Array<{
+      image: string;
+      alt_text?: string;
+    }>;
+    seller?: {
+      brand_name: string | null;
+    };
+    discount_value?: number | null;
+    slug?: string;
+  }>;
+  onProductClick: (productId: string, slug?: string) => void;
+}
+
+const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProductClick }) => {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [showLeftArrow, setShowLeftArrow] = React.useState(false);
+  const [showRightArrow, setShowRightArrow] = React.useState(false);
+
+  const checkScrollButtons = React.useCallback(() => {
+    if (!scrollRef.current) return;
+    
+    const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+    setShowLeftArrow(scrollLeft > 10);
+    setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 10);
+  }, []);
+
+  React.useEffect(() => {
+    // Aguardar um pouco para garantir que o DOM foi renderizado
+    const timer = setTimeout(() => {
+      checkScrollButtons();
+    }, 100);
+    
+    const scrollElement = scrollRef.current;
+    if (scrollElement) {
+      scrollElement.addEventListener('scroll', checkScrollButtons);
+      window.addEventListener('resize', checkScrollButtons);
+    }
+    return () => {
+      clearTimeout(timer);
+      if (scrollElement) {
+        scrollElement.removeEventListener('scroll', checkScrollButtons);
+      }
+      window.removeEventListener('resize', checkScrollButtons);
+    };
+  }, [checkScrollButtons, products]);
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (!scrollRef.current) return;
+    
+    const scrollAmount = scrollRef.current.clientWidth * 0.8;
+    const newScrollLeft = scrollRef.current.scrollLeft + (direction === 'right' ? scrollAmount : -scrollAmount);
+    
+    scrollRef.current.scrollTo({
+      left: newScrollLeft,
+      behavior: 'smooth'
+    });
+  };
+
+  return (
+    <div className="products-carousel-wrapper">
+      {showLeftArrow && (
+        <button
+          className="carousel-arrow carousel-arrow-left"
+          onClick={() => scroll('left')}
+          aria-label="Anterior"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+      )}
+      <div className="products-scroll" ref={scrollRef}>
+        {products.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            onClick={() => onProductClick(product.id, product.slug)}
+          />
+        ))}
+      </div>
+      {showRightArrow && (
+        <button
+          className="carousel-arrow carousel-arrow-right"
+          onClick={() => scroll('right')}
+          aria-label="Próximo"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
       )}
     </div>
   );
