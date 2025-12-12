@@ -495,7 +495,7 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
     if (isHovered && navItemRef.current) {
       const rect = navItemRef.current.getBoundingClientRect();
       setDropdownPosition({
-        top: rect.bottom + window.scrollY + 8,
+        top: rect.bottom + window.scrollY + 7,
         left: window.innerWidth / 2 + window.scrollX, // Centralizar na tela
       });
     }
