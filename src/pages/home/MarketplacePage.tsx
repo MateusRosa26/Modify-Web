@@ -116,6 +116,35 @@ export const MarketplacePage = () => {
   // Buscar categorias
   const { data: categories = [] } = useProductCategories();
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
+  
+  // Timeout global compartilhado para todas as categorias
+  const leaveTimeoutRef = React.useRef<number | null>(null);
+
+  const handleCategoryEnter = React.useCallback((categoryId: string) => {
+    // Cancelar qualquer timeout pendente quando entrar em uma nova categoria
+    if (leaveTimeoutRef.current) {
+      clearTimeout(leaveTimeoutRef.current);
+      leaveTimeoutRef.current = null;
+    }
+    // Atualizar imediatamente para mostrar o novo dropdown
+    setHoveredCategoryId(categoryId);
+  }, []);
+
+  const handleCategoryLeave = React.useCallback(() => {
+    // Adicionar delay apenas quando sair completamente do menu
+    leaveTimeoutRef.current = setTimeout(() => {
+      setHoveredCategoryId(null);
+    }, 150);
+  }, []);
+
+  // Limpar timeout quando o componente desmontar
+  React.useEffect(() => {
+    return () => {
+      if (leaveTimeoutRef.current) {
+        clearTimeout(leaveTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Auto-rotate banners
   useEffect(() => {
@@ -185,8 +214,8 @@ export const MarketplacePage = () => {
               key={category.id}
               category={category}
               isHovered={hoveredCategoryId === category.id}
-              onMouseEnter={() => setHoveredCategoryId(category.id)}
-              onMouseLeave={() => setHoveredCategoryId(null)}
+              onMouseEnter={() => handleCategoryEnter(category.id)}
+              onMouseLeave={handleCategoryLeave}
             />
           ))}
         </nav>
@@ -491,35 +520,6 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
 
   const hasSubcategories = subcategories.length > 0;
 
-  // Timeout para dar tempo do mouse entrar no dropdown
-  const leaveTimeoutRef = React.useRef<number | null>(null);
-
-  const handleMouseEnter = React.useCallback(() => {
-    // Limpar timeout se existir
-    if (leaveTimeoutRef.current) {
-      clearTimeout(leaveTimeoutRef.current);
-      leaveTimeoutRef.current = null;
-    }
-    onMouseEnter();
-  }, [onMouseEnter]);
-
-  const handleMouseLeave = React.useCallback(() => {
-    // Adicionar um pequeno delay antes de esconder o dropdown
-    // Isso dá tempo do mouse entrar no dropdown
-    leaveTimeoutRef.current = setTimeout(() => {
-      onMouseLeave();
-    }, 150); // 150ms de delay
-  }, [onMouseLeave]);
-
-  // Limpar timeout quando o componente desmontar
-  React.useEffect(() => {
-    return () => {
-      if (leaveTimeoutRef.current) {
-        clearTimeout(leaveTimeoutRef.current);
-      }
-    };
-  }, []);
-
   const updateDropdownPosition = React.useCallback(() => {
     if (isHovered && navItemRef.current) {
       // Pegar o bottom do marketplace-nav (onde as categorias estão)
@@ -557,8 +557,8 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
     <div 
       ref={navItemRef}
       className="nav-item-wrapper"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       <a
         href={`/category/${category.slug}`}
@@ -579,8 +579,8 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
             '--dropdown-top': `${dropdownPosition.top}px`,
             '--dropdown-left': `${dropdownPosition.left}%`,
           } as React.CSSProperties}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
+          onMouseEnter={onMouseEnter}
+          onMouseLeave={onMouseLeave}
         >
           <div className="nav-dropdown-content">
             {subcategoriesByGender.FEMININO.length > 0 && (
