@@ -1,5 +1,6 @@
 import { Route } from 'react-router-dom'
 import { HomePage } from '@pages/home/HomePage'
+import { MarketplacePage } from '@pages/home/MarketplacePage'
 import { UserSignupPage } from '@pages/auth/user/SignupPage'
 
 /**
@@ -11,6 +12,9 @@ export const PublicRoutes = () => {
       {/* Home */}
       <Route path="/" element={<HomePage />} />
       
+      {/* Marketplace */}
+      <Route path="/marketplace" element={<MarketplacePage />} />
+      
       {/* User Routes */}
       <Route path="/user/signup" element={<UserSignupPage />} />
     </>
@@ -21,6 +25,7 @@ export const PublicRoutes = () => {
 export const publicRoutes = (
   <>
     <Route path="/" element={<HomePage />} />
+    <Route path="/marketplace" element={<MarketplacePage />} />
     <Route path="/user/signup" element={<UserSignupPage />} />
   </>
 )

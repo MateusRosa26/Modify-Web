@@ -1,0 +1,28 @@
+/* Marketplace Search Results */
+.search-results-section {
+  margin-bottom: 3rem;
+}
+
+.search-results-header {
+  margin-bottom: 1.5rem;
+}
+
+.search-results-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.search-query {
+  color: #E6A57E;
+  font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .search-results-title {
+    font-size: 1.25rem;
+  }
+}
+

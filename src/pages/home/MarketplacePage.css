@@ -1,0 +1,68 @@
+/* Marketplace Page - Main Layout */
+.marketplace-page {
+  min-height: 100vh;
+  background-color: #fafafa;
+}
+
+.marketplace-main {
+  padding: 2.5rem 0;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* Loading and Empty States */
+.loading-state,
+.empty-state {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: #6b7280;
+}
+
+.loading-state {
+  font-size: 1.1rem;
+}
+
+.empty-state p {
+  font-size: 1.1rem;
+  margin: 0;
+  color: #6b7280;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .container {
+    max-width: 100%;
+    padding: 0 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1rem;
+  }
+
+  .marketplace-main {
+    padding: 1.5rem 0;
+  }
+
+  .loading-state,
+  .empty-state {
+    padding: 3rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .marketplace-main {
+    padding: 1rem 0;
+  }
+
+  .loading-state,
+  .empty-state {
+    padding: 2rem 1rem;
+    font-size: 0.95rem;
+  }
+}

@@ -156,6 +156,9 @@ export const HomePage = () => {
                 <a href="#sobre" className="cta-secondary" aria-label="Saiba mais sobre a Modify">
                   <span>Saiba Mais</span>
                 </a>
+                <a href="/marketplace" className="cta-secondary" aria-label="Explorar marketplace">
+                  <span>Explorar Marketplace</span>
+                </a>
               </div>
 
               <div className="hero-features">
