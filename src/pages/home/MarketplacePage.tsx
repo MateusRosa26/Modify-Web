@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
+import { useProductCategories } from '@hooks/product/use-product-categories';
 import { formatCurrency } from '@utils/formatters';
+import { ROUTES } from '@constants/routes';
+import { LoginForm } from '@components/auth/LoginForm/LoginForm';
+import { supabase } from '@lib/supabase';
 import './MarketplacePage.css';
 import './marketplace/Header.css';
 import './marketplace/Banners.css';
@@ -14,6 +18,33 @@ import './marketplace/SearchResults.css';
 export const MarketplacePage = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+
+  // Banners com imagens do Picsum
+  const banners = [
+    {
+      id: 1,
+      image: 'https://picsum.photos/1920/600?random=1',
+      title: 'Moda Sustentável',
+      subtitle: 'Consciência e Estilo',
+      cta: 'Descobrir >'
+    },
+    {
+      id: 2,
+      image: 'https://picsum.photos/1920/600?random=2',
+      title: 'Peças Únicas',
+      subtitle: 'Feitas com propósito',
+      cta: 'Explorar >'
+    },
+    {
+      id: 3,
+      image: 'https://picsum.photos/1920/600?random=3',
+      title: 'Marcas Brasileiras',
+      subtitle: 'Autenticidade e qualidade',
+      cta: 'Conhecer >'
+    }
+  ];
 
   // Buscar produtos por seção
   const { products: trendingProducts, isLoading: isLoadingTrending } = useHomepageProducts({
@@ -66,36 +97,100 @@ export const MarketplacePage = () => {
     // A busca já é feita automaticamente pelo hook
   };
 
+  const handleLoginSuccess = async () => {
+    // Aguardar um pouco para garantir que a sessão foi estabelecida
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Verificar se usuário está autenticado
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (user) {
+      // Fechar o modal após login bem-sucedido
+      setIsLoginModalOpen(false);
+      // Recarregar a página para atualizar o estado de autenticação
+      window.location.reload();
+    }
+  };
+
+  // Buscar categorias
+  const { data: categories = [] } = useProductCategories();
+
+  // Auto-rotate banners
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentBannerIndex((prev) => (prev + 1) % banners.length);
+    }, 5000); // Troca a cada 5 segundos
+
+    return () => clearInterval(interval);
+  }, [banners.length]);
+
   const showSearchResults = searchQuery.trim().length > 0;
   const displayProducts = showSearchResults ? searchResults : [];
 
   return (
     <div className="marketplace-page">
-      {/* Header com busca */}
+      {/* Header estilo Grailed */}
       <header className="marketplace-header">
-        <div className="container">
-          <div className="marketplace-header-content">
-            <h1 className="marketplace-logo">
-              <a href="/" className="marketplace-logo-link" onClick={handleLogoClick}>MODIFY</a>
-            </h1>
-            
-            <form onSubmit={handleSearchSubmit} className="marketplace-search">
-              <input
-                type="text"
-                placeholder="Pesquisar produtos, vendedores..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="search-input"
-              />
-              <button type="submit" className="search-button">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <path d="m21 21-4.35-4.35"></path>
-                </svg>
-              </button>
-            </form>
+        {/* Top Bar */}
+        <div className="marketplace-top-bar">
+          <h1 className="marketplace-logo">
+            <a href="/" className="marketplace-logo-link" onClick={handleLogoClick}>MODIFY</a>
+          </h1>
+          
+          <form onSubmit={handleSearchSubmit} className="marketplace-search">
+            <input
+              type="text"
+              placeholder="Search for anything"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+            />
+            <button type="submit" className="search-button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+              </svg>
+              SEARCH
+            </button>
+          </form>
+
+          <div className="marketplace-auth">
+            <button 
+              className="auth-button"
+              onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
+            >
+              SELL
+            </button>
+            <button 
+              className="auth-button"
+              onClick={() => navigate(ROUTES.USER_SIGNUP)}
+            >
+              SIGN UP
+            </button>
+            <button 
+              className="auth-button primary"
+              onClick={() => setIsLoginModalOpen(true)}
+            >
+              LOG IN
+            </button>
           </div>
         </div>
+
+        {/* Navigation Bar */}
+        <nav className="marketplace-nav">
+          {categories.slice(0, 7).map((category) => (
+            <a
+              key={category.id}
+              href={`/category/${category.slug}`}
+              className="nav-item"
+            >
+              {category.name.toUpperCase()}
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 4.5L6 7.5L9 4.5" />
+              </svg>
+            </a>
+          ))}
+        </nav>
       </header>
 
       <main className="marketplace-main">
@@ -132,17 +227,32 @@ export const MarketplacePage = () => {
         {/* Seções normais quando não há busca */}
         {!showSearchResults && (
           <>
-            {/* Banners - Placeholder por enquanto */}
+            {/* Banners */}
             <section className="marketplace-banners">
-              <div className="container">
-                <div className="banner-carousel">
-                  <div className="banner-item">
+              <div className="banner-carousel">
+                {banners.map((banner, index) => (
+                  <div 
+                    key={banner.id}
+                    className={`banner-item ${index === currentBannerIndex ? 'active' : ''}`}
+                    style={{ backgroundImage: `url(${banner.image})` }}
+                  >
+                    <div className="banner-overlay"></div>
                     <div className="banner-content">
-                      <h2>Moda Sustentável</h2>
-                      <p>Consciência e Estilo</p>
-                      <button className="banner-cta">Descobrir &gt;</button>
+                      <h2>{banner.title}</h2>
+                      <p>{banner.subtitle}</p>
+                      <button className="banner-cta">{banner.cta}</button>
                     </div>
                   </div>
+                ))}
+                <div className="banner-dots">
+                  {banners.map((_, index) => (
+                    <button
+                      key={index}
+                      className={`banner-dot ${index === currentBannerIndex ? 'active' : ''}`}
+                      onClick={() => setCurrentBannerIndex(index)}
+                      aria-label={`Ir para banner ${index + 1}`}
+                    />
+                  ))}
                 </div>
               </div>
             </section>
@@ -258,6 +368,88 @@ export const MarketplacePage = () => {
           </>
         )}
       </main>
+
+      {/* Login Modal */}
+      {isLoginModalOpen && (
+        <div 
+          className="login-modal-overlay"
+          onClick={() => setIsLoginModalOpen(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div 
+            className="login-modal-content"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#fff',
+              borderRadius: '12px',
+              maxWidth: '450px',
+              width: '100%',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+              overflow: 'hidden'
+            }}
+          >
+            <div className="login-modal-header" style={{
+              padding: '1.5rem',
+              borderBottom: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexShrink: 0
+            }}>
+              <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, color: '#1a1a1a' }}>
+                Login
+              </h2>
+              <button 
+                onClick={() => setIsLoginModalOpen(false)}
+                aria-label="Fechar modal"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.5rem',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  padding: '0.25rem 0.5rem',
+                  borderRadius: '6px',
+                  transition: 'all 0.2s ease',
+                  lineHeight: 1
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f3f4f6';
+                  e.currentTarget.style.color = '#374151';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                  e.currentTarget.style.color = '#6b7280';
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div className="login-modal-body" style={{ 
+              padding: '1.5rem',
+              overflowY: 'auto',
+              flex: 1
+            }}>
+              <LoginForm onSuccess={handleLoginSuccess} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
