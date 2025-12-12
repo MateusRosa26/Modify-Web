@@ -43,7 +43,7 @@
   display: flex;
   gap: 0;
   border: 1px solid #e5e5e5;
-  border-radius: 0;
+  border-radius: 12px;
   overflow: hidden;
 }
 
@@ -51,7 +51,7 @@
   flex: 1;
   padding: 0.75rem 1rem;
   border: none;
-  border-radius: 0;
+  border-radius: 12px 0 0 12px;
   font-size: 0.875rem;
   outline: none;
   background: white;
@@ -67,7 +67,7 @@
   background: #1a1a1a;
   color: white;
   border: none;
-  border-radius: 0;
+  border-radius: 0 12px 12px 0;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -110,6 +110,7 @@
   transition: all 0.2s;
   text-decoration: none;
   display: inline-block;
+  border-radius: 12px;
 }
 
 .auth-button:hover {
