@@ -18,11 +18,17 @@ export interface SellerAnalyticsPro {
   pending_balance: number;    // Saldo a Receber
 
   // Analytics avançadas
-  cart_abandonment: number;   // % de carrinhos abandonados
+  cart_abandonment: number;   // % de carrinhos abandonados (desde abertura da loja)
   cart_abandonment_data?: {  // Dados do cálculo de abandono (desde abertura)
     total_unique_carts: number;
     total_sales: number;
     abandoned_carts: number;
+  };
+  cart_abandonment_period?: {  // Dados do abandono do período atual (para consistência com funil)
+    total_unique_carts: number;
+    total_sales: number;
+    abandoned_carts: number;
+    abandonment_rate: number;
   };
   repeat_customers: number;   // % de clientes que compraram mais de uma vez
   repeat_customers_count: number; // Número absoluto de clientes recorrentes
@@ -496,7 +502,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         };
 
         // Calcular dias desde última compra para cada cliente e categorizar
-        Object.entries(allTimeCustomers).forEach(([customerId, lastPurchaseDate]) => {
+        Object.entries(allTimeCustomers).forEach(([_, lastPurchaseDate]) => {
           // Normalizar data da última compra para evitar problemas de timezone/hora
           const normalizedLastPurchase = new Date(lastPurchaseDate);
           normalizedLastPurchase.setHours(0, 0, 0, 0);
@@ -831,6 +837,22 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           cart_adds: uniqueCartsCount,
           order_reviews: aggregated.order_reviews,
           sales_completed: aggregated.sales_count
+        };
+
+        // Calcular abandono de carrinho do período (para consistência com funil)
+        // Usa exatamente os mesmos dados que o funil (uniqueCartsCount e aggregated.sales_count)
+        const periodSales = aggregated.sales_count; // Mesma fonte que o funil usa
+        const periodAbandonedCarts = Math.max(0, uniqueCartsCount - periodSales);
+        const periodAbandonmentRate = uniqueCartsCount > 0 
+          ? Math.min(100, Math.max(0, (periodAbandonedCarts / uniqueCartsCount) * 100))
+          : 0;
+
+        // Dados do abandono do período para consistência com funil
+        const cart_abandonment_period = {
+          total_unique_carts: uniqueCartsCount,
+          total_sales: periodSales,
+          abandoned_carts: periodAbandonedCarts,
+          abandonment_rate: periodAbandonmentRate
         };
 
         const sales_funnel = {
@@ -1176,6 +1198,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           // Analytics avançadas
           cart_abandonment: Math.round(cart_abandonment * 100) / 100,
           cart_abandonment_data: cart_abandonment_data,
+          cart_abandonment_period: cart_abandonment_period,
           repeat_customers: Math.round(repeat_customers * 100) / 100,
           repeat_customers_count: repeatCustomers,
           total_customers: totalCustomers,
@@ -1263,6 +1286,12 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
             total_unique_carts: 0,
             total_sales: 0,
             abandoned_carts: 0
+          },
+          cart_abandonment_period: {
+            total_unique_carts: 0,
+            total_sales: 0,
+            abandoned_carts: 0,
+            abandonment_rate: 0
           },
           repeat_customers: 0,
           repeat_customers_count: 0,
