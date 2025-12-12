@@ -491,15 +491,35 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
 
   const hasSubcategories = subcategories.length > 0;
 
-  React.useEffect(() => {
+  const updateDropdownPosition = React.useCallback(() => {
     if (isHovered && navItemRef.current) {
       const rect = navItemRef.current.getBoundingClientRect();
+      const isMobile = window.innerWidth <= 768;
+      const spacing = isMobile ? 4 : 7;
+      
       setDropdownPosition({
-        top: rect.bottom + window.scrollY + 7,
+        top: rect.bottom + window.scrollY + spacing,
         left: window.innerWidth / 2 + window.scrollX, // Centralizar na tela
       });
     }
   }, [isHovered]);
+
+  React.useEffect(() => {
+    updateDropdownPosition();
+    
+    // Atualizar posição quando a janela for redimensionada
+    const handleResize = () => {
+      updateDropdownPosition();
+    };
+    
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', updateDropdownPosition);
+    
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', updateDropdownPosition);
+    };
+  }, [updateDropdownPosition]);
 
   return (
     <div 
