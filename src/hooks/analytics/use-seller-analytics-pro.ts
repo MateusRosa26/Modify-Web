@@ -415,7 +415,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         // Também buscar de orders diretamente (desde abertura da loja)
         const { data: ordersData } = await supabase
           .from('orders')
-          .select('user_id, created_at')
+          .select('user_id, created_at, total_amount')
           .eq('seller_id', sellerProfileId)
           .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
           .gte('created_at', storeStartDate.toISOString());
@@ -575,6 +575,22 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .select('id, name, created_at')
           .eq('seller_id', sellerProfileId);
 
+        // Buscar vendas de orders para complementar analytics_events (fonte mais confiável)
+        const { data: productOrders } = await supabase
+          .from('orders')
+          .select(`
+            id,
+            created_at,
+            order_items!inner(
+              product_id,
+              quantity,
+              unit_price
+            )
+          `)
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', startDate.toISOString());
+
         // Agregar métricas por produto
         const productAggregated: { [key: string]: any } = {};
         
@@ -591,7 +607,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           };
         });
 
-        // Processar eventos
+        // Processar eventos de analytics_events (visualizações e vendas)
         productEvents?.forEach(event => {
           const productId = event.product_id || event.event_data?.product_id;
           if (productId && productAggregated[productId]) {
@@ -602,6 +618,24 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
               productAggregated[productId].revenue += parseFloat(event.event_data?.total || '0');
             }
           }
+        });
+
+        // Processar vendas de orders (fonte mais confiável - complementa analytics_events)
+        productOrders?.forEach(order => {
+          const orderItems = Array.isArray(order.order_items) ? order.order_items : [order.order_items];
+          
+          orderItems.forEach((item: any) => {
+            const productId = item.product_id;
+            if (productId && productAggregated[productId]) {
+              const itemQuantity = item.quantity || 1;
+              const itemPrice = parseFloat(String(item.unit_price || 0)) || 0;
+              const itemTotal = itemQuantity * itemPrice;
+              
+              // Adicionar vendas e receita
+              productAggregated[productId].sales += itemQuantity;
+              productAggregated[productId].revenue += itemTotal;
+            }
+          });
         });
 
         // Calcular conversão e ranking
@@ -922,11 +956,23 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         // ===== RECEITA RECORRENTE =====
 
+        // Calcular receita de clientes fiéis usando orders (fonte mais confiável)
         const loyal_customers_revenue = Object.entries(customerCounts)
           .filter(([_, count]) => count > 1)
           .reduce((sum, [customerId, _]) => {
-            const customerSales = allSales?.filter(sale => sale.event_data?.user_id === customerId) || [];
-            return sum + customerSales.reduce((customerSum, sale) => customerSum + (sale.event_data?.total || 0), 0);
+            // Buscar receita de orders para este cliente recorrente
+            const customerOrders = ordersData?.filter(order => order.user_id === customerId) || [];
+            const customerRevenue = customerOrders.reduce((customerSum, order) => {
+              return customerSum + (parseFloat(String(order.total_amount || 0)) || 0);
+            }, 0);
+            
+            // Se não houver receita em orders, usar analytics_events como fallback
+            if (customerRevenue === 0) {
+              const customerSales = allSales?.filter(sale => sale.event_data?.user_id === customerId) || [];
+              return sum + customerSales.reduce((customerSum, sale) => customerSum + (parseFloat(sale.event_data?.total || '0') || 0), 0);
+            }
+            
+            return sum + customerRevenue;
           }, 0);
 
         // Calcular receita total desde a abertura da loja para o percentual
