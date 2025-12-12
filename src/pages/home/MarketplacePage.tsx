@@ -493,13 +493,16 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
 
   const updateDropdownPosition = React.useCallback(() => {
     if (isHovered && navItemRef.current) {
-      const rect = navItemRef.current.getBoundingClientRect();
-      const isMobile = window.innerWidth <= 768;
-      const spacing = isMobile ? 4 : 7;
+      // Pegar o bottom do marketplace-nav (onde as categorias estão)
+      const navContainer = navItemRef.current.closest('.marketplace-nav');
+      const rect = navContainer?.getBoundingClientRect() 
+        || navItemRef.current.closest('.marketplace-header')?.getBoundingClientRect() 
+        || navItemRef.current.getBoundingClientRect();
       
+      // O CSS já tem margin-top: -1px para compensar o border
       setDropdownPosition({
-        top: rect.bottom + window.scrollY + spacing,
-        left: window.innerWidth / 2 + window.scrollX, // Centralizar na tela
+        top: rect.bottom + window.scrollY,
+        left: 50,
       });
     }
   }, [isHovered]);
@@ -544,9 +547,9 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
         <div 
           className="nav-dropdown"
           style={{
-            top: `${dropdownPosition.top}px`,
-            left: `${dropdownPosition.left}px`,
-          }}
+            '--dropdown-top': `${dropdownPosition.top}px`,
+            '--dropdown-left': `${dropdownPosition.left}%`,
+          } as React.CSSProperties}
         >
           <div className="nav-dropdown-content">
             {subcategoriesByGender.FEMININO.length > 0 && (
