@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
-import { useProductCategories } from '@hooks/product/use-product-categories';
+import { useProductCategories, useProductSubcategories } from '@hooks/product/use-product-categories';
 import { formatCurrency } from '@utils/formatters';
 import { ROUTES } from '@constants/routes';
 import { LoginForm } from '@components/auth/LoginForm/LoginForm';
@@ -14,6 +14,7 @@ import './marketplace/Products.css';
 import './marketplace/Stores.css';
 import './marketplace/Explore.css';
 import './marketplace/SearchResults.css';
+import './marketplace/Navigation.css';
 
 export const MarketplacePage = () => {
   const navigate = useNavigate();
@@ -114,6 +115,7 @@ export const MarketplacePage = () => {
 
   // Buscar categorias
   const { data: categories = [] } = useProductCategories();
+  const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
 
   // Auto-rotate banners
   useEffect(() => {
@@ -179,16 +181,13 @@ export const MarketplacePage = () => {
         {/* Navigation Bar */}
         <nav className="marketplace-nav">
           {categories.slice(0, 7).map((category) => (
-            <a
+            <CategoryNavItem
               key={category.id}
-              href={`/category/${category.slug}`}
-              className="nav-item"
-            >
-              {category.name.toUpperCase()}
-              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 4.5L6 7.5L9 4.5" />
-              </svg>
-            </a>
+              category={category}
+              isHovered={hoveredCategoryId === category.id}
+              onMouseEnter={() => setHoveredCategoryId(category.id)}
+              onMouseLeave={() => setHoveredCategoryId(null)}
+            />
           ))}
         </nav>
       </header>
@@ -447,6 +446,118 @@ export const MarketplacePage = () => {
             }}>
               <LoginForm onSuccess={handleLoginSuccess} />
             </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Componente de Item de Navegação com Dropdown
+interface CategoryNavItemProps {
+  category: {
+    id: string;
+    name: string;
+    slug: string;
+    gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
+  };
+  isHovered: boolean;
+  onMouseEnter: () => void;
+  onMouseLeave: () => void;
+}
+
+const CategoryNavItem: React.FC<CategoryNavItemProps> = ({ 
+  category, 
+  isHovered, 
+  onMouseEnter, 
+  onMouseLeave 
+}) => {
+  const { data: subcategories = [] } = useProductSubcategories(isHovered ? category.id : undefined);
+  const navItemRef = React.useRef<HTMLDivElement>(null);
+  const [dropdownPosition, setDropdownPosition] = React.useState({ top: 0, left: 0 });
+  
+  // Separar subcategorias por gênero
+  // Se a subcategoria não tiver gênero próprio, usa o gênero da categoria pai
+  const subcategoriesByGender = {
+    FEMININO: subcategories.filter((sub: any) => {
+      const subGender = sub.gender || category.gender;
+      return subGender === 'FEMININO' || subGender === 'UNISEX';
+    }),
+    MASCULINO: subcategories.filter((sub: any) => {
+      const subGender = sub.gender || category.gender;
+      return subGender === 'MASCULINO' || subGender === 'UNISEX';
+    }),
+  };
+
+  const hasSubcategories = subcategories.length > 0;
+
+  React.useEffect(() => {
+    if (isHovered && navItemRef.current) {
+      const rect = navItemRef.current.getBoundingClientRect();
+      setDropdownPosition({
+        top: rect.bottom + window.scrollY + 8,
+        left: window.innerWidth / 2 + window.scrollX, // Centralizar na tela
+      });
+    }
+  }, [isHovered]);
+
+  return (
+    <div 
+      ref={navItemRef}
+      className="nav-item-wrapper"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
+      <a
+        href={`/category/${category.slug}`}
+        className="nav-item"
+      >
+        {category.name.toUpperCase()}
+        {hasSubcategories && (
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M3 4.5L6 7.5L9 4.5" />
+          </svg>
+        )}
+      </a>
+      
+      {isHovered && hasSubcategories && (
+        <div 
+          className="nav-dropdown"
+          style={{
+            top: `${dropdownPosition.top}px`,
+            left: `${dropdownPosition.left}px`,
+          }}
+        >
+          <div className="nav-dropdown-content">
+            {subcategoriesByGender.FEMININO.length > 0 && (
+              <div className="nav-dropdown-section">
+                <h4 className="nav-dropdown-title">Feminino</h4>
+                <ul className="nav-dropdown-list">
+                  {subcategoriesByGender.FEMININO.map((sub: any) => (
+                    <li key={sub.id}>
+                      <a href={`/category/${category.slug}/${sub.slug}`} className="nav-dropdown-link">
+                        {sub.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            
+            {subcategoriesByGender.MASCULINO.length > 0 && (
+              <div className="nav-dropdown-section">
+                <h4 className="nav-dropdown-title">Masculino</h4>
+                <ul className="nav-dropdown-list">
+                  {subcategoriesByGender.MASCULINO.map((sub: any) => (
+                    <li key={sub.id}>
+                      <a href={`/category/${category.slug}/${sub.slug}`} className="nav-dropdown-link">
+                        {sub.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -10,6 +10,7 @@
   margin-right: -50vw;
   padding: 0;
   background: transparent;
+  z-index: 1;
 }
 
 .banner-carousel {
@@ -20,6 +21,7 @@
   margin: 0;
   padding: 0;
   min-height: 500px;
+  z-index: 1;
 }
 
 .banner-item {
