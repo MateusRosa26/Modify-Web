@@ -491,6 +491,35 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
 
   const hasSubcategories = subcategories.length > 0;
 
+  // Timeout para dar tempo do mouse entrar no dropdown
+  const leaveTimeoutRef = React.useRef<number | null>(null);
+
+  const handleMouseEnter = React.useCallback(() => {
+    // Limpar timeout se existir
+    if (leaveTimeoutRef.current) {
+      clearTimeout(leaveTimeoutRef.current);
+      leaveTimeoutRef.current = null;
+    }
+    onMouseEnter();
+  }, [onMouseEnter]);
+
+  const handleMouseLeave = React.useCallback(() => {
+    // Adicionar um pequeno delay antes de esconder o dropdown
+    // Isso dá tempo do mouse entrar no dropdown
+    leaveTimeoutRef.current = setTimeout(() => {
+      onMouseLeave();
+    }, 150); // 150ms de delay
+  }, [onMouseLeave]);
+
+  // Limpar timeout quando o componente desmontar
+  React.useEffect(() => {
+    return () => {
+      if (leaveTimeoutRef.current) {
+        clearTimeout(leaveTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const updateDropdownPosition = React.useCallback(() => {
     if (isHovered && navItemRef.current) {
       // Pegar o bottom do marketplace-nav (onde as categorias estão)
@@ -528,8 +557,8 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
     <div 
       ref={navItemRef}
       className="nav-item-wrapper"
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       <a
         href={`/category/${category.slug}`}
@@ -550,6 +579,8 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
             '--dropdown-top': `${dropdownPosition.top}px`,
             '--dropdown-left': `${dropdownPosition.left}%`,
           } as React.CSSProperties}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
         >
           <div className="nav-dropdown-content">
             {subcategoriesByGender.FEMININO.length > 0 && (

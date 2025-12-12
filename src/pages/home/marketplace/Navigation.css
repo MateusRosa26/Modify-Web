@@ -5,6 +5,18 @@
   z-index: 10001;
 }
 
+/* Criar uma ponte invisível entre o nav-item e o dropdown para evitar que o mouse saia */
+.nav-item-wrapper::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: transparent;
+  z-index: 10002;
+}
+
 .nav-dropdown {
   position: fixed;
   top: var(--dropdown-top, auto);
