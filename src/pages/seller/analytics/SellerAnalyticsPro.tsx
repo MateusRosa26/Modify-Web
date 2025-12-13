@@ -1033,29 +1033,7 @@ export const SellerAnalyticsPro: React.FC = () => {
           </div>
         </div>
 
-        {/* 6. Produtos Mais Vendidos - O que está vendendo bem */}
-        <div className="analytics-section">
-          <div className="products-section">
-            <div className="section-header">
-              <h2>Produtos Mais Vendidos</h2>
-            </div>
-
-            <div className="products-list">
-              {analytics.top_products.map((product, index) => (
-                <div key={product.product_id} className="product-item">
-                  <div className="product-rank">#{index + 1}</div>
-                  <div className="product-info">
-                    <h3>{product.name}</h3>
-                    <span className="product-type">Produto</span>
-                  </div>
-                  <div className="product-sales">{product.sales} vendas</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* 7. Análise por Categoria - Performance por categoria */}
+        {/* 6. Análise por Categoria - Performance por categoria */}
         <div className="analytics-section">
           <div className="category-section">
             <div className="section-header">
@@ -1186,6 +1164,28 @@ export const SellerAnalyticsPro: React.FC = () => {
                 );
               });
               })()}
+            </div>
+          </div>
+        </div>
+
+        {/* 7. Produtos Mais Vendidos - O que está vendendo bem */}
+        <div className="analytics-section">
+          <div className="products-section">
+            <div className="section-header">
+              <h2>Produtos Mais Vendidos</h2>
+            </div>
+
+            <div className="products-list">
+              {analytics.top_products.map((product, index) => (
+                <div key={product.product_id} className="product-item">
+                  <div className="product-rank">#{index + 1}</div>
+                  <div className="product-info">
+                    <h3>{product.name}</h3>
+                    <span className="product-type">Produto</span>
+                  </div>
+                  <div className="product-sales">{product.sales} vendas</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
