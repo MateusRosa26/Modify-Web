@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
+import { InsightsSection } from '@components/analytics/InsightsSection';
 import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart, FiXCircle, FiRotateCcw, FiSearch } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
@@ -1125,6 +1126,14 @@ export const SellerAnalyticsPro: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* NOVA SEÇÃO: Insights - Recomendações Estratégicas */}
+        {analytics && (
+          <InsightsSection 
+            analytics={analytics} 
+            period={selectedPeriod}
+          />
+        )}
 
         {/* 6. Análise por Categoria - Performance por categoria */}
         <div className="analytics-section">
