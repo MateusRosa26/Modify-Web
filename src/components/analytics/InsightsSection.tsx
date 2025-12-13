@@ -140,13 +140,6 @@ interface InsightCardProps {
 }
 
 const InsightCard: React.FC<InsightCardProps> = ({ insight }) => {
-  const severityColors = {
-    critical: { bg: '#FEE2E2', border: '#EF4444', icon: '🔴' },
-    alert: { bg: '#FEF3C7', border: '#F59E0B', icon: '🟡' },
-    positive: { bg: '#D1FAE5', border: '#10B981', icon: '🟢' },
-  };
-  
-  const colors = severityColors[insight.type];
   const typeLabels = {
     critical: 'Crítico',
     alert: 'Alerta',
@@ -154,15 +147,8 @@ const InsightCard: React.FC<InsightCardProps> = ({ insight }) => {
   };
   
   return (
-    <div 
-      className={`insight-card insight-${insight.type}`}
-      style={{
-        backgroundColor: colors.bg,
-        borderLeft: `4px solid ${colors.border}`,
-      }}
-    >
+    <div className={`insight-card insight-${insight.type}`}>
       <div className="insight-header">
-        <span className="insight-icon">{colors.icon}</span>
         <span className="insight-type">{typeLabels[insight.type]}</span>
       </div>
       <div className="insight-content">
