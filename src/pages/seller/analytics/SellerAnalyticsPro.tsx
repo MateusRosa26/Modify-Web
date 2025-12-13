@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
-import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart, FiXCircle, FiRotateCcw } from 'react-icons/fi';
+import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart, FiXCircle, FiRotateCcw, FiSearch } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
 // Imports dos ícones de categorias
@@ -219,6 +219,14 @@ export const SellerAnalyticsPro: React.FC = () => {
   const [peakHoursView, setPeakHoursView] = useState<'views' | 'sales' | 'conversion'>('views');
   const [categoryView, setCategoryView] = useState<'revenue' | 'sales' | 'ticket' | 'views' | 'cart'>('revenue');
   
+  // Estados para seção "Produtos Mais Vendidos"
+  const [productsSortOrder, setProductsSortOrder] = useState<'most' | 'least'>('most');
+  const [productsSelectedCategory, setProductsSelectedCategory] = useState<string>('all');
+  const [productsSearchQuery, setProductsSearchQuery] = useState<string>('');
+  const [productsDebouncedSearch, setProductsDebouncedSearch] = useState<string>('');
+  const [productsCurrentPage, setProductsCurrentPage] = useState<number>(1);
+  const productsItemsPerPage = 5;
+  
   const { canAccessAnalyticsPro } = useAnalyticsAccess();
   const { data: analytics, isLoading, error } = useSellerAnalyticsPro(selectedPeriod);
 
@@ -245,6 +253,91 @@ export const SellerAnalyticsPro: React.FC = () => {
       navigate('/area-do-vendedor');
     }
   }, [canAccessAnalyticsPro, navigate]);
+
+  // Debounce para busca de produtos
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setProductsDebouncedSearch(productsSearchQuery);
+      setProductsCurrentPage(1); // Resetar para primeira página ao buscar
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [productsSearchQuery]);
+
+  // Resetar página quando filtros mudarem
+  useEffect(() => {
+    setProductsCurrentPage(1);
+  }, [productsSelectedCategory, productsDebouncedSearch, productsSortOrder]);
+
+  // Lógica de filtragem, ordenação e paginação para produtos
+  const getFilteredAndPaginatedProducts = () => {
+    if (!analytics?.all_products) return { filtered: [], paginated: [], totalPages: 0 };
+
+    // 1. Filtrar por categoria
+    let filtered = productsSelectedCategory === 'all'
+      ? analytics.all_products
+      : analytics.all_products.filter(p => p.category_id === productsSelectedCategory);
+
+    // 2. Filtrar por busca
+    if (productsDebouncedSearch) {
+      filtered = filtered.filter(p =>
+        p.name.toLowerCase().includes(productsDebouncedSearch.toLowerCase())
+      );
+    }
+
+    // 3. Ordenar
+    const sorted = [...filtered].sort((a, b) => {
+      if (productsSortOrder === 'most') {
+        return b.sales - a.sales;
+      } else {
+        return a.sales - b.sales;
+      }
+    });
+
+    // 4. Paginar
+    const totalPages = Math.ceil(sorted.length / productsItemsPerPage);
+    const startIndex = (productsCurrentPage - 1) * productsItemsPerPage;
+    const paginated = sorted.slice(startIndex, startIndex + productsItemsPerPage);
+
+    return { filtered: sorted, paginated, totalPages };
+  };
+
+  const { filtered: filteredProducts, paginated: paginatedProducts, totalPages: productsTotalPages } = getFilteredAndPaginatedProducts();
+
+  // Função para gerar números de página com ellipsis
+  const generatePageNumbers = (totalPages: number, currentPage: number): (number | string)[] => {
+    const pages: (number | string)[] = [];
+    const maxVisible = 7;
+
+    if (totalPages <= maxVisible) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      if (currentPage <= 3) {
+        for (let i = 1; i <= 5; i++) {
+          pages.push(i);
+        }
+        pages.push('...');
+        pages.push(totalPages);
+      } else if (currentPage >= totalPages - 2) {
+        pages.push(1);
+        pages.push('...');
+        for (let i = totalPages - 4; i <= totalPages; i++) {
+          pages.push(i);
+        }
+      } else {
+        pages.push(1);
+        pages.push('...');
+        for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+          pages.push(i);
+        }
+        pages.push('...');
+        pages.push(totalPages);
+      }
+    }
+
+    return pages;
+  };
 
   if (isLoading) {
     return (
@@ -1175,18 +1268,151 @@ export const SellerAnalyticsPro: React.FC = () => {
               <h2>Produtos Mais Vendidos</h2>
             </div>
 
-            <div className="products-list">
-              {analytics.top_products.map((product, index) => (
-                <div key={product.product_id} className="product-item">
-                  <div className="product-rank">#{index + 1}</div>
-                  <div className="product-info">
-                    <h3>{product.name}</h3>
-                    <span className="product-type">Produto</span>
-                  </div>
-                  <div className="product-sales">{product.sales} vendas</div>
-                </div>
-              ))}
+            {/* Barra de Filtros */}
+            <div className="products-filters">
+              {/* Tabs de Ordenação */}
+              <div className="products-filter-tabs">
+                <button
+                  className={`products-filter-tab ${productsSortOrder === 'most' ? 'active' : ''}`}
+                  onClick={() => setProductsSortOrder('most')}
+                >
+                  Mais vendidos
+                </button>
+                <button
+                  className={`products-filter-tab ${productsSortOrder === 'least' ? 'active' : ''}`}
+                  onClick={() => setProductsSortOrder('least')}
+                >
+                  Menos vendidos
+                </button>
+              </div>
+
+              {/* Filtro de Categoria */}
+              <select
+                className="products-category-filter"
+                value={productsSelectedCategory}
+                onChange={(e) => setProductsSelectedCategory(e.target.value)}
+              >
+                <option value="all">Todos produtos</option>
+                {analytics.product_categories?.map(cat => (
+                  <option key={cat.id} value={cat.id}>{cat.name}</option>
+                ))}
+              </select>
+
+              {/* Campo de Busca */}
+              <div className="products-search-input">
+                <FiSearch />
+                <input
+                  type="text"
+                  placeholder="Buscar produtos"
+                  value={productsSearchQuery}
+                  onChange={(e) => setProductsSearchQuery(e.target.value)}
+                />
+              </div>
             </div>
+
+            {/* Lista de Produtos */}
+            <div className="products-table">
+              {/* Cabeçalho da tabela */}
+              <div className="products-table-header">
+                <div className="product-header-rank">Produto</div>
+                <div className="product-header-name"></div>
+                <div className="product-header-sales">Vendas</div>
+                <div className="product-header-revenue">Total vendas</div>
+              </div>
+
+              {paginatedProducts.length > 0 ? (
+                paginatedProducts.map((product, index) => {
+                  const rank = (productsCurrentPage - 1) * productsItemsPerPage + index + 1;
+                  return (
+                    <div key={product.product_id} className="product-row">
+                      {/* Ranking */}
+                      <div className="product-rank">{rank}º</div>
+                      
+                      {/* Imagem */}
+                      <div className="product-image">
+                        {product.image_url ? (
+                          <img
+                            src={product.image_url}
+                            alt={product.name}
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                              const parent = target.parentElement;
+                              if (parent && !parent.querySelector('.no-image')) {
+                                const noImageDiv = document.createElement('div');
+                                noImageDiv.className = 'no-image';
+                                noImageDiv.textContent = '📦';
+                                parent.appendChild(noImageDiv);
+                              }
+                            }}
+                          />
+                        ) : (
+                          <div className="no-image">📦</div>
+                        )}
+                      </div>
+                      
+                      {/* Nome */}
+                      <div className="product-info">
+                        <h3>{product.name}</h3>
+                      </div>
+                      
+                      {/* Vendas */}
+                      <div className="product-sales">
+                        {formatNumber(product.sales)}
+                      </div>
+                      
+                      {/* Total Vendas */}
+                      <div className="product-revenue">
+                        {formatCurrency(product.revenue)}
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="products-empty">
+                  <p>Nenhum produto encontrado</p>
+                </div>
+              )}
+            </div>
+
+            {/* Paginação */}
+            {filteredProducts.length > 0 && (
+              <div className="products-pagination">
+                <span className="products-pagination-info">
+                  Exibindo {paginatedProducts.length} de {filteredProducts.length}
+                </span>
+                
+                <div className="products-pagination-controls">
+                  <button
+                    className="products-pagination-btn"
+                    disabled={productsCurrentPage === 1}
+                    onClick={() => setProductsCurrentPage(p => p - 1)}
+                  >
+                    ← Anterior
+                  </button>
+                  
+                  {/* Números de página */}
+                  {generatePageNumbers(productsTotalPages, productsCurrentPage).map((page, idx) => (
+                    <button
+                      key={idx}
+                      className={`products-pagination-btn ${page === productsCurrentPage ? 'active' : ''}`}
+                      onClick={() => typeof page === 'number' && setProductsCurrentPage(page)}
+                      disabled={page === '...'}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                  
+                  <button
+                    className="products-pagination-btn"
+                    disabled={productsCurrentPage === productsTotalPages}
+                    onClick={() => setProductsCurrentPage(p => p + 1)}
+                  >
+                    Próximo →
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

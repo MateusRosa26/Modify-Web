@@ -35,6 +35,25 @@ export interface SellerAnalyticsPro {
     rank: number;
   }>;
   
+  // Todos os produtos ativos (para seção "Produtos Mais Vendidos" completa)
+  all_products: Array<{
+    product_id: string;
+    name: string;
+    image_url?: string | null;
+    category_id?: string | null;
+    category_name?: string | null;
+    views: number;
+    sales: number;
+    revenue: number;
+    conversion_rate: number;
+  }>;
+  
+  // Lista de categorias com produtos ativos (para filtro)
+  product_categories: Array<{
+    id: string;
+    name: string;
+  }>;
+  
   // Taxa de conversão por produto
   product_conversion_rates: Array<{
     product_id: string;
@@ -1417,6 +1436,209 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           last_exported: new Date().toISOString()
         };
 
+        // ===== TODOS OS PRODUTOS ATIVOS (para seção "Produtos Mais Vendidos") =====
+        
+        // Buscar todos os produtos ativos com imagens e categorias
+        const { data: allActiveProducts, error: allProductsError } = await supabase
+          .from('products')
+          .select(`
+            id,
+            name,
+            category_id,
+            categories:category_id(
+              id,
+              name
+            ),
+            product_images(
+              id,
+              image,
+              is_primary,
+              order
+            )
+          `)
+          .eq('seller_id', sellerProfileId)
+          .eq('status', 'ACTIVE');
+
+        if (allProductsError && __DEV__) {
+          console.warn("⚠️ Erro ao buscar produtos ativos:", allProductsError);
+        }
+
+        // Buscar dados de analytics do período para cada produto
+        // Buscar dados desde startDate (usar apenas .gte() para evitar erro 400)
+        // endDateStr já foi declarado anteriormente no código
+        const startDateStr = startDate.toISOString().split('T')[0];
+        const endDateStrFormatted = endDate.toISOString().split('T')[0];
+        
+        const { data: productAnalyticsAll, error: productAnalyticsError } = await supabase
+          .from('analytics_daily_metrics')
+          .select('product_id, product_views, cart_adds, sales_count, sales_revenue, date')
+          .eq('seller_id', sellerId) // Usar sellerId (user.id) para analytics_daily_metrics
+          .gte('date', startDateStr)
+          .order('date', { ascending: false });
+
+        if (productAnalyticsError && __DEV__) {
+          console.warn("⚠️ Erro ao buscar analytics de produtos:", productAnalyticsError);
+        }
+
+        // Filtrar manualmente pelo período (até endDate)
+        const productAnalyticsInPeriod = (productAnalyticsAll || []).filter(metric => {
+          const metricDate = metric.date;
+          return metricDate >= startDateStr && metricDate <= endDateStrFormatted;
+        });
+
+        if (__DEV__) {
+          console.log("🔍 DEBUG - Analytics de produtos:", {
+            totalMetrics: productAnalyticsAll?.length || 0,
+            metricsInPeriod: productAnalyticsInPeriod.length,
+            startDate: startDateStr,
+            endDate: endDateStrFormatted,
+            sampleMetrics: productAnalyticsInPeriod.slice(0, 3)
+          });
+        }
+
+        // Agregar analytics por produto
+        const productAnalyticsMap: { [key: string]: { views: number; sales: number; revenue: number } } = {};
+        
+        productAnalyticsInPeriod.forEach(metric => {
+          if (metric.product_id) {
+            if (!productAnalyticsMap[metric.product_id]) {
+              productAnalyticsMap[metric.product_id] = { views: 0, sales: 0, revenue: 0 };
+            }
+            productAnalyticsMap[metric.product_id].views += metric.product_views || 0;
+            productAnalyticsMap[metric.product_id].sales += metric.sales_count || 0;
+            productAnalyticsMap[metric.product_id].revenue += metric.sales_revenue || 0;
+          }
+        });
+
+        if (__DEV__) {
+          console.log("🔍 DEBUG - Analytics agregados por produto:", {
+            totalProductsWithData: Object.keys(productAnalyticsMap).length,
+            sampleData: Object.entries(productAnalyticsMap).slice(0, 3)
+          });
+        }
+
+        // Se não houver dados em analytics_daily_metrics, buscar diretamente das orders
+        if (Object.keys(productAnalyticsMap).length === 0) {
+          if (__DEV__) {
+            console.log("⚠️ Nenhum dado encontrado em analytics_daily_metrics, buscando diretamente das orders...");
+          }
+
+          // Buscar orders do período com order_items
+          const { data: ordersInPeriod } = await supabase
+            .from('orders')
+            .select(`
+              id,
+              created_at,
+              items:order_items(
+                product_id,
+                quantity,
+                total_price
+              )
+            `)
+            .eq('seller_id', sellerProfileId)
+            .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+            .gte('created_at', startDate.toISOString())
+            .lte('created_at', endDate.toISOString());
+
+          // Agregar vendas por produto das orders
+          ordersInPeriod?.forEach(order => {
+            order.items?.forEach((item: any) => {
+              if (item.product_id) {
+                if (!productAnalyticsMap[item.product_id]) {
+                  productAnalyticsMap[item.product_id] = { views: 0, sales: 0, revenue: 0 };
+                }
+                productAnalyticsMap[item.product_id].sales += item.quantity || 0;
+                productAnalyticsMap[item.product_id].revenue += parseFloat(item.total_price || 0);
+              }
+            });
+          });
+
+          if (__DEV__) {
+            console.log("🔍 DEBUG - Dados das orders:", {
+              totalOrders: ordersInPeriod?.length || 0,
+              productsWithSales: Object.keys(productAnalyticsMap).length,
+              sampleData: Object.entries(productAnalyticsMap).slice(0, 3)
+            });
+          }
+        }
+
+        // Buscar eventos de visualização do período (para views mais precisas)
+        const { data: viewEventsInPeriod } = await supabase
+          .from('analytics_events')
+          .select('product_id')
+          .eq('seller_id', sellerId) // Usar sellerId (user.id) para analytics_events
+          .eq('event_type', 'product_view')
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDate.toISOString());
+
+        // Contar views por produto dos eventos
+        const viewEventsCount: { [key: string]: number } = {};
+        viewEventsInPeriod?.forEach(event => {
+          if (event.product_id) {
+            viewEventsCount[event.product_id] = (viewEventsCount[event.product_id] || 0) + 1;
+          }
+        });
+
+        // Construir lista de todos os produtos ativos com dados
+        const all_products = (allActiveProducts || []).map(product => {
+          const analytics = productAnalyticsMap[product.id] || { views: 0, sales: 0, revenue: 0 };
+          const eventViews = viewEventsCount[product.id] || 0;
+          
+          // Usar views dos eventos se disponível, senão usar do analytics_daily_metrics
+          const finalViews = eventViews > 0 ? eventViews : analytics.views;
+          
+          // Pegar imagem principal
+          const primaryImage = product.product_images?.find(img => img.is_primary) || 
+                               product.product_images?.sort((a, b) => (a.order || 0) - (b.order || 0))[0] ||
+                               product.product_images?.[0];
+          
+          const conversion_rate = finalViews > 0 ? (analytics.sales / finalViews) * 100 : 0;
+
+          return {
+            product_id: product.id,
+            name: product.name,
+            image_url: primaryImage?.image || null,
+            category_id: product.category_id || null,
+            category_name: product.categories?.name || null,
+            views: finalViews,
+            sales: analytics.sales,
+            revenue: analytics.revenue,
+            conversion_rate: Math.round(conversion_rate * 100) / 100
+          };
+        });
+
+        if (__DEV__) {
+          const productsWithSales = all_products.filter(p => p.sales > 0 || p.revenue > 0);
+          console.log("🔍 DEBUG - Produtos finais:", {
+            totalProducts: all_products.length,
+            productsWithSales: productsWithSales.length,
+            sampleProducts: all_products.slice(0, 3).map(p => ({
+              name: p.name,
+              sales: p.sales,
+              revenue: p.revenue,
+              views: p.views
+            }))
+          });
+        }
+
+        // Buscar lista de categorias únicas com produtos ativos
+        const categoryMap = new Map<string, string>();
+        all_products.forEach(product => {
+          if (product.category_id && product.category_name) {
+            categoryMap.set(product.category_id, product.category_name);
+          }
+        });
+
+        const product_categories = Array.from(categoryMap.entries()).map(([id, name]) => ({
+          id,
+          name
+        }));
+
+        if (__DEV__) {
+          console.log("✅ Todos os produtos ativos:", all_products.length);
+          console.log("✅ Categorias únicas:", product_categories.length);
+        }
+
         // ===== RESULTADO FINAL =====
 
         const result: SellerAnalyticsPro = {
@@ -1441,6 +1663,10 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           // Produtos top
           top_products: top_products.slice(0, 10), // Top 10 produtos
           product_conversion_rates: product_conversion_rates.slice(0, 20), // Top 20 produtos
+          
+          // Todos os produtos ativos (para seção "Produtos Mais Vendidos")
+          all_products: all_products,
+          product_categories: product_categories,
 
           // Horários de pico
           peak_hours: peak_hours.slice(0, 24), // Todas as 24 horas
@@ -1529,6 +1755,8 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           churn_rate: 0,
           top_products: [],
           product_conversion_rates: [],
+          all_products: [],
+          product_categories: [],
           peak_hours: [],
           sales_funnel: {
             store_views: 0,
