@@ -57,31 +57,26 @@
 
 .insight-card {
   background: #FFFFFF;
-  border: 1px solid #E5E5E5;
+  border: 2px solid #E5E5E5;
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   animation: fadeIn 0.3s ease-in;
   position: relative;
-  overflow: hidden;
 }
 
-/* Barra superior sutil - usando apenas tons neutros */
-.insight-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #E6A57E 0%, #D4946B 100%);
-  opacity: 0.6;
-  transition: opacity 0.3s ease;
+/* Contorno completo na cor da marca por tipo de insight */
+.insight-card.insight-critical {
+  border-color: #DC2626;
 }
 
-.insight-card:hover::before {
-  opacity: 1;
+.insight-card.insight-alert {
+  border-color: #E6A57E;
+}
+
+.insight-card.insight-positive {
+  border-color: #059669;
 }
 
 @keyframes fadeIn {
@@ -98,7 +93,18 @@
 .insight-card:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
   transform: translateY(-2px);
-  border-color: #D4D4D4;
+}
+
+.insight-card.insight-critical:hover {
+  border-color: #B91C1C;
+}
+
+.insight-card.insight-alert:hover {
+  border-color: #D4946B;
+}
+
+.insight-card.insight-positive:hover {
+  border-color: #047857;
 }
 
 .insight-header {
