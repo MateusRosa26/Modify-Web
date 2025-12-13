@@ -9,8 +9,7 @@ import { generateFunnelInsights } from './generate-funnel-insights';
 import { generateCatalogInsights } from './generate-catalog-insights';
 import { generateCompoundInsights } from './generate-compound-insights';
 import { generateTemporalInsights } from './generate-temporal-insights';
-import { filterAndPrioritizeInsights } from './prioritize';
-import { removeDuplicateInsights } from './prioritize';
+import { filterAndPrioritizeInsights, removeDuplicateInsights } from './prioritize';
 
 /**
  * Valida se os dados de analytics são suficientes para gerar insights

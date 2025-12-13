@@ -4,11 +4,6 @@ import type { Insight, InsightsHistory } from '@types/insights';
 import { getInsightsHistorySafe, saveInsightsHistorySafe } from './localStorage';
 
 /**
- * NOTA: Função removida - severidades agora são definidas manualmente para cada insight
- * Não há mais necessidade de aplicar hierarquia de severidade
- */
-
-/**
  * Remove insights duplicados (mesmo ID)
  */
 export function removeDuplicateInsights(insights: Insight[]): Insight[] {
