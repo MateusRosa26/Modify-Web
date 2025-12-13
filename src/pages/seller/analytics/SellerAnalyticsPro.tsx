@@ -565,21 +565,37 @@ export const SellerAnalyticsPro: React.FC = () => {
 
             <div className="advanced-metrics-grid">
               <div className="advanced-metric-card">
-                <div className="metric-icon"><FiShoppingCart /></div>
+                <div className="metric-icon"><FiPackage /></div>
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
-                    <h3>Abandono de Carrinho</h3>
-                    <p>Produtos adicionados ao carrinho que não viraram compra</p>
+                    <h3>Valor em Estoque</h3>
+                    <p>Valor total do estoque em produtos ativos</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
-                      {analytics.sales_funnel.cart_adds > 0 
-                        ? formatPercentage(analytics.cart_abandonment)
-                        : '0,00%'}
+                      {formatCurrency(analytics.total_stock_value)}
                     </div>
                     <div className="metric-change">
-                      {analytics.sales_funnel.cart_adds > 0 
-                        ? `${analytics.sales_funnel.cart_adds - analytics.sales_funnel.sales_completed} produtos abandonados`
+                      Valor atualizado em tempo real
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiHeart /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Receita de Clientes Fiéis</h3>
+                    <p>Receita gerada por clientes que compraram 2+ vezes</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {formatCurrency(analytics.loyal_customers_revenue)}
+                    </div>
+                    <div className="metric-change">
+                      {analytics.loyal_customers_percentage > 0
+                        ? `${formatPercentage(analytics.loyal_customers_percentage)} da receita total`
                         : 'Sem dados suficientes'}
                     </div>
                   </div>
@@ -609,38 +625,22 @@ export const SellerAnalyticsPro: React.FC = () => {
               </div>
 
               <div className="advanced-metric-card">
-                <div className="metric-icon"><FiHeart /></div>
+                <div className="metric-icon"><FiShoppingCart /></div>
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
-                    <h3>Receita de Clientes Fiéis</h3>
-                    <p>Receita gerada por clientes que compraram 2+ vezes</p>
+                    <h3>Abandono de Carrinho</h3>
+                    <p>Produtos adicionados ao carrinho que não viraram compra</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
-                      {formatCurrency(analytics.loyal_customers_revenue)}
+                      {analytics.sales_funnel.cart_adds > 0 
+                        ? formatPercentage(analytics.cart_abandonment)
+                        : '0,00%'}
                     </div>
                     <div className="metric-change">
-                      {analytics.loyal_customers_percentage > 0
-                        ? `${formatPercentage(analytics.loyal_customers_percentage)} da receita total`
+                      {analytics.sales_funnel.cart_adds > 0 
+                        ? `${analytics.sales_funnel.cart_adds - analytics.sales_funnel.sales_completed} produtos abandonados`
                         : 'Sem dados suficientes'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiPackage /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
-                    <h3>Valor em Estoque</h3>
-                    <p>Valor total do estoque em produtos ativos</p>
-                  </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
-                      {formatCurrency(analytics.total_stock_value)}
-                    </div>
-                    <div className="metric-change">
-                      Valor atualizado em tempo real
                     </div>
                   </div>
                 </div>
