@@ -609,18 +609,18 @@
 }
 
 .peak-tab.active {
-  background: #3b82f6;
+  background: #e6a57e;
   color: white;
-  border-color: #3b82f6;
+  border-color: #e6a57e;
 }
 
 .peak-hours-chart {
   margin-bottom: 40px;
   background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
   border-radius: 16px;
-  padding: 24px;
+  padding: 24px 12px;
   border: 2px solid #e2e8f0;
-  min-height: 300px;
+  min-height: 360px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -648,8 +648,22 @@
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  height: 240px;
-  padding: 20px;
+  height: 280px;
+  padding: 24px 20px;
+  position: relative;
+  width: 100%;
+}
+
+/* Linha de base do gráfico (eixo X) */
+.chart-bars::before {
+  content: '';
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background: #e2e8f0;
+  z-index: 0;
 }
 
 .chart-bar-container {
@@ -657,18 +671,22 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
   min-width: 0;
+  height: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .chart-bar {
   width: 100%;
-  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(180deg, #7EBFE6 0%, #5BA8D1 100%);
   border-radius: 6px 6px 0 0;
   position: relative;
-  min-height: 4px;
+  min-height: 0;
   transition: height 0.5s ease;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 2px 8px rgba(126, 191, 230, 0.2);
 }
 
 .bar-value {
@@ -683,7 +701,7 @@
 }
 
 .bar-label {
-  font-size: 11px;
+  font-size: 12px;
   color: #6b7280;
   font-weight: 600;
 }

@@ -1474,15 +1474,27 @@ export const SellerAnalyticsPro: React.FC = () => {
                         maxValue = Math.max(...analytics.peak_hours.map(h => h.conversion_rate), 1);
                       }
                       
+                      // Calcular altura proporcional: usar toda a altura disponível (280px - padding)
+                      const availableHeight = 280 - 48; // altura total - padding top e bottom
+                      const heightPercentage = maxValue > 0 ? (value / maxValue) * 100 : 0;
+                      // Para valores > 0, garantir altura mínima de 2px para visibilidade
+                      const barHeightPx = value > 0 
+                        ? Math.max((availableHeight * heightPercentage) / 100, 2) 
+                        : 0;
+                      
                       return (
                         <div key={hour.hour} className="chart-bar-container">
                           <div 
                             className="chart-bar" 
-                            style={{ height: `${maxValue > 0 ? (value / maxValue) * 100 : 0}%` }}
+                            style={{ 
+                              height: `${barHeightPx}px`
+                            }}
                           >
-                            <span className="bar-value">
-                              {peakHoursView === 'conversion' ? formatPercentage(value) : value}
-                            </span>
+                            {value > 0 && (
+                              <span className="bar-value">
+                                {peakHoursView === 'conversion' ? formatPercentage(value) : formatNumber(value)}
+                              </span>
+                            )}
                           </div>
                           <span className="bar-label">{String(hour.hour).padStart(2, '0')}:00</span>
                         </div>
@@ -1503,15 +1515,27 @@ export const SellerAnalyticsPro: React.FC = () => {
                       return b.conversion_rate - a.conversion_rate;
                     })
                     .slice(0, 3)
-                    .map((hour, index) => (
-                      <li key={index}>
-                        {String(hour.hour).padStart(2, '0')}:00 - {
-                          peakHoursView === 'views' ? hour.views :
-                          peakHoursView === 'sales' ? hour.sales :
-                          formatPercentage(hour.conversion_rate)
-                        }
-                      </li>
-                    ))}
+                    .map((hour, index) => {
+                      let value = '';
+                      let label = '';
+                      
+                      if (peakHoursView === 'views') {
+                        value = formatNumber(hour.views);
+                        label = 'Visualizações';
+                      } else if (peakHoursView === 'sales') {
+                        value = formatNumber(hour.sales);
+                        label = 'Vendas';
+                      } else {
+                        value = formatPercentage(hour.conversion_rate);
+                        label = 'Convertido';
+                      }
+                      
+                      return (
+                        <li key={index}>
+                          {String(hour.hour).padStart(2, '0')}:00h - {value} {label}
+                        </li>
+                      );
+                    })}
                 </ul>
               </div>
               <div className="low-list">
@@ -1524,15 +1548,27 @@ export const SellerAnalyticsPro: React.FC = () => {
                       return a.conversion_rate - b.conversion_rate;
                     })
                     .slice(0, 3)
-                    .map((hour, index) => (
-                      <li key={index}>
-                        {String(hour.hour).padStart(2, '0')}:00 - {
-                          peakHoursView === 'views' ? hour.views :
-                          peakHoursView === 'sales' ? hour.sales :
-                          formatPercentage(hour.conversion_rate)
-                        }
-                      </li>
-                    ))}
+                    .map((hour, index) => {
+                      let value = '';
+                      let label = '';
+                      
+                      if (peakHoursView === 'views') {
+                        value = formatNumber(hour.views);
+                        label = 'Visualizações';
+                      } else if (peakHoursView === 'sales') {
+                        value = formatNumber(hour.sales);
+                        label = 'Vendas';
+                      } else {
+                        value = formatPercentage(hour.conversion_rate);
+                        label = 'Convertido';
+                      }
+                      
+                      return (
+                        <li key={index}>
+                          {String(hour.hour).padStart(2, '0')}:00h - {value} {label}
+                        </li>
+                      );
+                    })}
                 </ul>
               </div>
             </div>
