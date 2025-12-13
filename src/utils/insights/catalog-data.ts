@@ -37,12 +37,13 @@ export async function getCatalogData(
       customSubcategoryTablesResult,
       inventoryResult
     ] = await Promise.all([
-      // 1. Buscar produtos ativos com qualidade e categorias
+      // 1. Buscar produtos ativos com qualidade, categorias e exclusividade
       supabase
         .from('products')
         .select(`
           id, 
-          category_id, 
+          category_id,
+          exclusivity_type,
           categories:category_id(id, name),
           quality:product_quality(
             id,
@@ -145,6 +146,11 @@ export async function getCatalogData(
       const minViewsForTop20 = top20PercentProducts[top20PercentProducts.length - 1]?.views || 0;
       
       // 5. Verificar produtos com estoque baixo + alta visualização
+      // Criar mapa de produtos para verificar exclusividade
+      const productsMap = new Map(
+        (productsResult.data || []).map(p => [p.id, p])
+      );
+      
       const inventoryMap = new Map(
         (inventoryResult.data || []).map(item => [
           item.product_id,
@@ -154,6 +160,14 @@ export async function getCatalogData(
       
       lowStockHighViews = sortedProducts
         .filter(p => {
+          // EXCLUIR produtos "peça única" - eles sempre terão estoque baixo por design
+          const product = productsMap.get(p.product_id);
+          const isUniquePiece = product?.exclusivity_type === 'unique_piece';
+          
+          if (isUniquePiece) {
+            return false; // Não incluir produtos peça única
+          }
+          
           const inventory = inventoryMap.get(p.product_id);
           const hasLowStock = inventory && inventory.available <= 3;
           // Verificar se está no top 20% (tem visualizações >= mínimo do top 20%)
