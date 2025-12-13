@@ -74,6 +74,8 @@ export interface SellerAnalyticsPro {
     avg_ticket: number;
     revenue: number;
     sales_count: number;
+    views: number;
+    cart_adds: number;
     upsell_potential: number;
   }>;
   
@@ -206,8 +208,12 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
       const { data: { user } } = await supabase.auth.getUser();
       
       if (__DEV__) {
-        console.log("📊 Buscando analytics PRO do vendedor para período:", period);
+        console.log("===========================================");
+        console.log("🔄 INICIANDO CÁLCULO DE ANALYTICS PRO");
+        console.log("📊 Período selecionado:", period);
+        console.log("📊 Query Key:", ["seller", "analytics-pro", period]);
         console.log("📊 User ID:", user?.id);
+        console.log("===========================================");
       }
       if (!user) {
         throw new Error("Usuário não autenticado");
@@ -242,11 +248,18 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         const startDate = new Date();
         startDate.setDate(startDate.getDate() - days);
         startDate.setHours(0, 0, 0, 0); // Zerar horas para comparação correta
-
+        const endDate = new Date();
+        endDate.setHours(23, 59, 59, 999); // Final do dia de hoje
 
         if (__DEV__) {
-          console.log("📊 Período calculado:", period, "dias:", days);
-          console.log("📊 Data de início:", startDate.toISOString().split('T')[0]);
+          console.log("📅 PERÍODO CALCULADO:", {
+            period,
+            days,
+            startDate: startDate.toISOString(),
+            startDateFormatted: startDate.toISOString().split('T')[0],
+            endDate: endDate.toISOString(),
+            endDateFormatted: endDate.toISOString().split('T')[0]
+          });
         }
 
         // Buscar dados dos últimos 90 dias (inclui período + avaliação)
@@ -797,15 +810,22 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         // ===== ANÁLISE POR CATEGORIA =====
 
-        // Buscar produtos do vendedor com categorias
+        // Buscar TODOS os produtos ATIVOS do vendedor (incluindo os sem categoria)
         const { data: categoryProducts } = await supabase
           .from('products')
           .select(`
             id,
             category_id,
-            product_categories!inner(name)
+            product_categories(name)
           `)
-          .eq('seller_id', sellerProfileId);
+          .eq('seller_id', sellerProfileId)
+          .eq('status', 'ACTIVE'); // Apenas produtos ativos
+
+        // Criar mapa de produtos para busca rápida
+        const productMap = new Map<string, any>();
+        categoryProducts?.forEach(product => {
+          productMap.set(product.id, product);
+        });
 
         // Buscar vendas de orders (fonte mais confiável)
         const { data: categoryOrders } = await supabase
@@ -832,15 +852,125 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .eq('event_type', 'sale')
           .gte('created_at', startDate.toISOString());
 
-        const categoryAggregated: { [key: string]: { revenue: number; sales: number; } } = {};
+        // Buscar eventos de visualização de produtos - FILTRADOS PELO PERÍODO
+        const endDateStr = endDate.toISOString(); // endDate já foi definido acima
         
-        // Inicializar categorias
-        categoryProducts?.forEach(product => {
-          const categoryName = (product.product_categories as any)?.name || 'Sem categoria';
-          if (!categoryAggregated[categoryName]) {
-            categoryAggregated[categoryName] = { revenue: 0, sales: 0 };
+        // DEBUG: Verificar quantos eventos existem no total (sem filtro de período) para debug
+        const { count: totalViewEventsCount } = await supabase
+          .from('analytics_events')
+          .select('*', { count: 'exact', head: true })
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'product_view');
+        
+        const { data: viewEvents, error: viewEventsError } = await supabase
+          .from('analytics_events')
+          .select('product_id, event_data, created_at')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'product_view')
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDateStr);
+
+        // Buscar eventos de adição ao carrinho - FILTRADOS PELO PERÍODO
+        const { count: totalCartEventsCount } = await supabase
+          .from('analytics_events')
+          .select('*', { count: 'exact', head: true })
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'cart_add');
+        
+        const { data: cartAddEvents, error: cartAddEventsError } = await supabase
+          .from('analytics_events')
+          .select('product_id, event_data, created_at')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'cart_add')
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDateStr);
+
+        if (__DEV__) {
+          const startDateStr = startDate.toISOString().split('T')[0];
+          console.log("🔍 CATEGORY ANALYSIS - Busca de eventos:", {
+            period,
+            days,
+            startDate: startDate.toISOString(),
+            startDateFormatted: startDateStr,
+            endDate: endDateStr,
+            sellerId,
+            sellerProfileId,
+            totalViewEventsInDB: totalViewEventsCount || 0,
+            viewEventsInPeriod: viewEvents?.length || 0,
+            viewEventsError: viewEventsError?.message,
+            totalCartEventsInDB: totalCartEventsCount || 0,
+            cartAddEventsInPeriod: cartAddEvents?.length || 0,
+            cartAddEventsError: cartAddEventsError?.message,
+            ordersCount: categoryOrders?.length || 0,
+            aggregatedProductViews: aggregated.product_views,
+            aggregatedCartAdds: aggregated.cart_adds,
+            note: "Comparando eventos no DB vs período vs dados agregados"
+          });
+          
+          if (viewEventsError) {
+            console.error("❌ Erro ao buscar eventos de visualização:", viewEventsError);
           }
-        });
+          if (cartAddEventsError) {
+            console.error("❌ Erro ao buscar eventos de cart_add:", cartAddEventsError);
+          }
+          
+          // Log adicional: verificar alguns eventos para debug
+          if (viewEvents && viewEvents.length > 0) {
+            console.log("📋 Exemplo de eventos de view encontrados (primeiros 3):", viewEvents.slice(0, 3));
+          }
+          if (cartAddEvents && cartAddEvents.length > 0) {
+            console.log("📋 Exemplo de eventos de cart_add encontrados (primeiros 3):", cartAddEvents.slice(0, 3));
+          }
+        }
+
+        const categoryAggregated: { [key: string]: { revenue: number; sales: number; views: number; cart_adds: number; } } = {};
+        
+        // Função auxiliar para obter nome da categoria
+        const getCategoryName = (product: any, productId?: string): string => {
+          if (!product) {
+            if (__DEV__ && productId) {
+              console.warn(`⚠️ Produto ${productId} não encontrado no mapa de produtos`);
+            }
+            return 'Sem categoria';
+          }
+          
+          const category = product.product_categories;
+          
+          // Debug: identificar produtos sem categoria
+          if (__DEV__ && productId && (!category || (Array.isArray(category) && category.length === 0) || (typeof category === 'object' && !category.name))) {
+            console.warn(`⚠️ Produto sem categoria encontrado:`, {
+              productId: productId || product.id,
+              productName: product.name || 'N/A',
+              categoryId: product.category_id,
+              categoryData: category,
+              productFull: product
+            });
+          }
+          
+          if (Array.isArray(category) && category.length > 0) {
+            return category[0].name || 'Sem categoria';
+          }
+          if (category && typeof category === 'object' && category.name) {
+            return category.name;
+          }
+          
+          if (__DEV__ && productId) {
+            console.warn(`⚠️ Categoria não encontrada para produto ${productId || product.id}:`, {
+              categoryId: product.category_id,
+              categoryData: category,
+              productHasCategoryId: !!product.category_id
+            });
+          }
+          
+          return 'Sem categoria';
+        };
+
+        // Função auxiliar para garantir que a categoria existe no agregado
+        const ensureCategory = (categoryName: string) => {
+          if (!categoryAggregated[categoryName]) {
+            categoryAggregated[categoryName] = { revenue: 0, sales: 0, views: 0, cart_adds: 0 };
+          }
+        };
 
         if (__DEV__) {
           console.log("📊 CATEGORY ANALYSIS - Orders found:", categoryOrders?.length || 0);
@@ -854,15 +984,12 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           orderItems.forEach((item: any) => {
             const productId = item.product_id;
             if (productId) {
-              const product = categoryProducts?.find(p => p.id === productId);
-              if (product) {
-                const categoryName = (product.product_categories as any)?.name || 'Sem categoria';
-                if (categoryAggregated[categoryName]) {
-                  const itemTotal = (item.quantity || 1) * (item.unit_price || 0);
-                  categoryAggregated[categoryName].revenue += itemTotal;
-                  categoryAggregated[categoryName].sales += 1;
-                }
-              }
+              const product = productMap.get(productId);
+              const categoryName = getCategoryName(product, productId);
+              ensureCategory(categoryName);
+              const itemTotal = (item.quantity || 1) * (item.unit_price || 0);
+              categoryAggregated[categoryName].revenue += itemTotal;
+              categoryAggregated[categoryName].sales += 1;
             }
           });
         });
@@ -872,22 +999,128 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           salesEvents.forEach(event => {
             const productId = event.product_id || event.event_data?.product_id;
             if (productId) {
-              const product = categoryProducts?.find(p => p.id === productId);
-              if (product) {
-                const categoryName = (product.product_categories as any)?.name || 'Sem categoria';
-                if (categoryAggregated[categoryName]) {
-                  categoryAggregated[categoryName].revenue += parseFloat(event.event_data?.total || '0');
-                  categoryAggregated[categoryName].sales += 1;
-                }
-              }
+              const product = productMap.get(productId);
+              const categoryName = getCategoryName(product, productId);
+              ensureCategory(categoryName);
+              categoryAggregated[categoryName].revenue += parseFloat(event.event_data?.total || '0');
+              categoryAggregated[categoryName].sales += 1;
             }
           });
         }
 
+        // Processar eventos de visualização
+        viewEvents?.forEach(event => {
+          const productId = event.product_id || event.event_data?.product_id;
+          if (productId) {
+            const product = productMap.get(productId);
+            const categoryName = getCategoryName(product, productId);
+            ensureCategory(categoryName);
+            categoryAggregated[categoryName].views += 1;
+          }
+        });
+
+        // Processar eventos de adição ao carrinho
+        cartAddEvents?.forEach(event => {
+          const productId = event.product_id || event.event_data?.product_id;
+          if (productId) {
+            const product = productMap.get(productId);
+            const categoryName = getCategoryName(product, productId);
+            ensureCategory(categoryName);
+            categoryAggregated[categoryName].cart_adds += 1;
+          }
+        });
+
+        // Validação: Verificar se a soma bate com os totais
+        const totalViewsFromEvents = viewEvents?.length || 0;
+        const totalCartAddsFromEvents = cartAddEvents?.length || 0;
+        const totalViewsByCategory = Object.values(categoryAggregated).reduce((sum, cat) => sum + cat.views, 0);
+        const totalCartAddsByCategory = Object.values(categoryAggregated).reduce((sum, cat) => sum + cat.cart_adds, 0);
+        
+        // Contar eventos com e sem product_id válido
+        const viewsWithProductId = viewEvents?.filter(e => e.product_id || e.event_data?.product_id).length || 0;
+        const viewsWithoutProductId = totalViewsFromEvents - viewsWithProductId;
+        const cartAddsWithProductId = cartAddEvents?.filter(e => e.product_id || e.event_data?.product_id).length || 0;
+        const cartAddsWithoutProductId = totalCartAddsFromEvents - cartAddsWithProductId;
+
         if (__DEV__) {
-          console.log("📊 CATEGORY ANALYSIS - Aggregated data:", categoryAggregated);
+          console.log("===========================================");
+          console.log("📊 CATEGORY ANALYSIS - VALIDAÇÃO");
+          console.log("===========================================");
+          console.log("📊 Total de eventos de visualização encontrados:", totalViewsFromEvents);
+          console.log("📊 Total de visualizações contabilizadas por categoria:", totalViewsByCategory);
+          console.log("📊 Visualizações com product_id válido:", viewsWithProductId);
+          console.log("📊 Visualizações SEM product_id:", viewsWithoutProductId);
+          console.log("📊 Total agregado de product_views (analytics_daily_metrics):", aggregated.product_views);
+          console.log("---");
+          console.log("📊 Total de eventos de cart_add encontrados:", totalCartAddsFromEvents);
+          console.log("📊 Total de cart_adds contabilizados por categoria:", totalCartAddsByCategory);
+          console.log("📊 Cart_adds com product_id válido:", cartAddsWithProductId);
+          console.log("📊 Cart_adds SEM product_id:", cartAddsWithoutProductId);
+          console.log("📊 Total agregado de cart_adds (analytics_daily_metrics):", aggregated.cart_adds);
+          console.log("---");
+          console.log("📊 Dados agregados por categoria:", categoryAggregated);
+          console.log("===========================================");
+          
+          if (totalViewsFromEvents !== totalViewsByCategory) {
+            const diff = totalViewsFromEvents - totalViewsByCategory;
+            console.warn(`⚠️ DISCREPÂNCIA ENCONTRADA em views: ${diff} eventos não foram contabilizados`);
+            console.warn("⚠️ Possíveis causas: eventos sem product_id ou produtos deletados");
+          } else {
+            console.log("✅ Validação OK: Total de eventos de view bate com soma por categoria");
+          }
+          
+          if (totalCartAddsFromEvents !== totalCartAddsByCategory) {
+            const diff = totalCartAddsFromEvents - totalCartAddsByCategory;
+            console.warn(`⚠️ DISCREPÂNCIA ENCONTRADA em cart_adds: ${diff} eventos não foram contabilizados`);
+            console.warn("⚠️ Possíveis causas: eventos sem product_id ou produtos deletados");
+          } else {
+            console.log("✅ Validação OK: Total de eventos de cart_add bate com soma por categoria");
+          }
+          
+          // Comparar com dados agregados (podem ter diferença por causa de timing/sincronização)
+          if (Math.abs(aggregated.product_views - totalViewsFromEvents) > 5) {
+            console.warn(`⚠️ Diferença entre analytics_daily_metrics (${aggregated.product_views}) e eventos brutos (${totalViewsFromEvents})`);
+            console.warn("⚠️ Isso pode ser normal se houver delay na agregação diária ou produtos deletados");
+          }
+          
+          if (Math.abs(aggregated.cart_adds - totalCartAddsFromEvents) > 5) {
+            console.warn(`⚠️ Diferença entre analytics_daily_metrics (${aggregated.cart_adds}) e eventos brutos (${totalCartAddsFromEvents})`);
+            console.warn("⚠️ Isso pode ser normal se houver delay na agregação diária ou produtos deletados");
+          }
         }
 
+        // Incluir TODAS as categorias que têm pelo menos um produto ATIVO
+        // Criar conjunto de categorias únicas de produtos ativos
+        const activeCategories = new Set<string>();
+        const productsWithoutCategory: any[] = [];
+        
+        categoryProducts?.forEach(product => {
+          const categoryName = getCategoryName(product, product.id);
+          activeCategories.add(categoryName);
+          
+          // Coletar produtos sem categoria para debug
+          if (categoryName === 'Sem categoria') {
+            productsWithoutCategory.push({
+              id: product.id,
+              category_id: product.category_id,
+              product_categories: product.product_categories
+            });
+          }
+        });
+
+        if (__DEV__ && productsWithoutCategory.length > 0) {
+          console.warn(`⚠️ PRODUTOS SEM CATEGORIA ENCONTRADOS:`, productsWithoutCategory);
+          console.warn(`⚠️ Total de produtos sem categoria: ${productsWithoutCategory.length}`);
+        }
+
+        // Garantir que todas as categorias com produtos ativos estejam no agregado
+        activeCategories.forEach(categoryName => {
+          if (!categoryAggregated[categoryName]) {
+            categoryAggregated[categoryName] = { revenue: 0, sales: 0, views: 0, cart_adds: 0 };
+          }
+        });
+
+        // Mapear todas as categorias (incluindo as que têm métricas zeradas, mas têm produtos ativos)
         const category_performance = Object.entries(categoryAggregated)
           .map(([category, data]) => {
             const avg_ticket = data.sales > 0 ? data.revenue / data.sales : 0;
@@ -897,10 +1130,19 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
               avg_ticket: Math.round(avg_ticket * 100) / 100,
               revenue: data.revenue,
               sales_count: data.sales,
+              views: data.views,
+              cart_adds: data.cart_adds,
               upsell_potential: Math.round(upsell_potential * 100) / 100
             };
           })
-          .sort((a, b) => b.revenue - a.revenue);
+          .sort((a, b) => {
+            // Ordenar por receita (maior primeiro) como padrão
+            // Se receita for igual, ordenar por views
+            if (b.revenue !== a.revenue) {
+              return b.revenue - a.revenue;
+            }
+            return b.views - a.views;
+          });
 
         // ===== RECEITA RECORRENTE =====
 

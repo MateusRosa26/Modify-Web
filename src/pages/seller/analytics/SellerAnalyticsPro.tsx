@@ -6,6 +6,63 @@ import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatter
 import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart, FiXCircle, FiRotateCcw } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
+// Imports dos ícones de categorias
+import ModaPetIcon from '@assets/Icons/Categorias/moda pet.svg?url';
+import MacacoesIcon from '@assets/Icons/Categorias/Macacoes.svg?url';
+import CamisetasETopsIcon from '@assets/Icons/Categorias/Camisetas e Tops.svg?url';
+import BlusasECamisasIcon from '@assets/Icons/Categorias/Blusas e Camisas.svg?url';
+import CalcasIcon from '@assets/Icons/Categorias/Calcas.svg?url';
+import ShortsEBermudasIcon from '@assets/Icons/Categorias/Shorts e Bermudas.svg?url';
+import CasacosEJaquetasIcon from '@assets/Icons/Categorias/Casacos e Jaquetas.svg?url';
+import CalcadosIcon from '@assets/Icons/Categorias/Calcados.svg?url';
+import BolsasEAcessoriosIcon from '@assets/Icons/Categorias/Bolsas e Acessorios.svg?url';
+import IntimaEHomewearIcon from '@assets/Icons/Categorias/Intima e Homewear.svg?url';
+import PraiaIcon from '@assets/Icons/Categorias/Praia.svg?url';
+import InfantilIcon from '@assets/Icons/Categorias/infantil.svg?url';
+import VestidosIcon from '@assets/Icons/Categorias/Vestidos.svg?url';
+import SaiasIcon from '@assets/Icons/Categorias/Saias.svg?url';
+
+// Função para mapear o nome da categoria para o ícone SVG correspondente
+const getCategoryIcon = (categoryName: string): string => {
+  const iconMap: { [key: string]: string } = {
+    'Moda Pet': ModaPetIcon,
+    'Macacões': MacacoesIcon,
+    'Macacoes': MacacoesIcon,
+    'Camisetas e Tops': CamisetasETopsIcon,
+    'Blusas e Camisas': BlusasECamisasIcon,
+    'Calças': CalcasIcon,
+    'Calcas': CalcasIcon,
+    'Shorts e Bermudas': ShortsEBermudasIcon,
+    'Casacos e Jaquetas': CasacosEJaquetasIcon,
+    'Calçados': CalcadosIcon,
+    'Calcados': CalcadosIcon,
+    'Bolsas e Acessórios': BolsasEAcessoriosIcon,
+    'Bolsas e Acessorios': BolsasEAcessoriosIcon,
+    'Íntima e Homewear': IntimaEHomewearIcon,
+    'Intima e Homewear': IntimaEHomewearIcon,
+    'Praia': PraiaIcon,
+    'Infantil': InfantilIcon,
+    'Vestidos': VestidosIcon,
+    'Saias': SaiasIcon,
+  };
+
+  // Tenta encontrar o mapeamento exato
+  if (iconMap[categoryName]) {
+    return iconMap[categoryName];
+  }
+
+  // Tenta encontrar por correspondência parcial (case-insensitive)
+  const normalizedName = categoryName.trim();
+  for (const [key, value] of Object.entries(iconMap)) {
+    if (key.toLowerCase().trim() === normalizedName.toLowerCase()) {
+      return value;
+    }
+  }
+
+  // Fallback: retorna o primeiro ícone disponível ou um placeholder
+  return ModaPetIcon;
+};
+
 // Componente de Gráfico de Pizza para Segmentação
 interface PieChartData {
   label: string;
@@ -160,7 +217,7 @@ export const SellerAnalyticsPro: React.FC = () => {
   const navigate = useNavigate();
   const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d' | '90d'>('30d');
   const [peakHoursView, setPeakHoursView] = useState<'views' | 'sales' | 'conversion'>('views');
-  const [categoryView, setCategoryView] = useState<'revenue' | 'sales' | 'ticket'>('revenue');
+  const [categoryView, setCategoryView] = useState<'revenue' | 'sales' | 'ticket' | 'views' | 'cart'>('revenue');
   
   const { canAccessAnalyticsPro } = useAnalyticsAccess();
   const { data: analytics, isLoading, error } = useSellerAnalyticsPro(selectedPeriod);
@@ -1025,34 +1082,92 @@ export const SellerAnalyticsPro: React.FC = () => {
               >
                 Ticket
               </button>
+              <button 
+                className={`category-tab ${categoryView === 'views' ? 'active' : ''}`}
+                onClick={() => setCategoryView('views')}
+              >
+                Visualizações
+              </button>
+              <button 
+                className={`category-tab ${categoryView === 'cart' ? 'active' : ''}`}
+                onClick={() => setCategoryView('cart')}
+              >
+                Adições ao Carrinho
+              </button>
             </div>
 
             <div className="category-list">
-              {analytics.category_performance.map((category, index) => {
+              {(() => {
+                // Ordenar categorias baseado no filtro selecionado
+                const sortedCategories = [...analytics.category_performance].sort((a, b) => {
+                  if (categoryView === 'revenue') {
+                    return b.revenue - a.revenue;
+                  } else if (categoryView === 'sales') {
+                    return b.sales_count - a.sales_count;
+                  } else if (categoryView === 'ticket') {
+                    return b.avg_ticket - a.avg_ticket;
+                  } else if (categoryView === 'views') {
+                    return b.views - a.views;
+                  } else if (categoryView === 'cart') {
+                    return b.cart_adds - a.cart_adds;
+                  }
+                  return 0;
+                });
+
+                // Calcular totais para porcentagem
                 let totalValue = 0;
-                let categoryValue = 0;
-                let displayValue = '';
-                
                 if (categoryView === 'revenue') {
-                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.revenue, 0);
-                  categoryValue = category.revenue;
-                  displayValue = formatCurrency(category.revenue);
+                  totalValue = sortedCategories.reduce((sum, c) => sum + c.revenue, 0);
                 } else if (categoryView === 'sales') {
-                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.sales_count, 0);
-                  categoryValue = category.sales_count;
-                  displayValue = formatNumber(category.sales_count);
+                  totalValue = sortedCategories.reduce((sum, c) => sum + c.sales_count, 0);
                 } else if (categoryView === 'ticket') {
-                  totalValue = analytics.category_performance.reduce((sum, c) => sum + c.avg_ticket, 0);
-                  categoryValue = category.avg_ticket;
-                  displayValue = formatCurrency(category.avg_ticket);
+                  totalValue = sortedCategories.reduce((sum, c) => sum + c.avg_ticket, 0);
+                } else if (categoryView === 'views') {
+                  totalValue = sortedCategories.reduce((sum, c) => sum + c.views, 0);
+                } else if (categoryView === 'cart') {
+                  totalValue = sortedCategories.reduce((sum, c) => sum + c.cart_adds, 0);
                 }
+
+                return sortedCategories.map((category, index) => {
+                  let categoryValue = 0;
+                  let displayValue = '';
+                  
+                  if (categoryView === 'revenue') {
+                    categoryValue = category.revenue;
+                    displayValue = formatCurrency(category.revenue);
+                  } else if (categoryView === 'sales') {
+                    categoryValue = category.sales_count;
+                    displayValue = formatNumber(category.sales_count);
+                  } else if (categoryView === 'ticket') {
+                    categoryValue = category.avg_ticket;
+                    displayValue = formatCurrency(category.avg_ticket);
+                  } else if (categoryView === 'views') {
+                    categoryValue = category.views;
+                    displayValue = formatNumber(category.views);
+                  } else if (categoryView === 'cart') {
+                    categoryValue = category.cart_adds;
+                    displayValue = formatNumber(category.cart_adds);
+                  }
+                  
+                  const percentage = totalValue > 0 ? (categoryValue / totalValue) * 100 : 0;
                 
-                const percentage = totalValue > 0 ? (categoryValue / totalValue) * 100 : 0;
+                const categoryIconPath = getCategoryIcon(category.category);
                 
                 return (
                   <div key={index} className="category-item">
                     <div className="category-info">
-                      <div className="category-dot" style={{ backgroundColor: index % 2 === 0 ? '#10b981' : '#3b82f6' }}></div>
+                      <div className="category-icon-wrapper">
+                        <img 
+                          src={categoryIconPath} 
+                          alt={category.category}
+                          className="category-icon-img"
+                          onError={(e) => {
+                            // Fallback caso o ícone não seja encontrado
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                          }}
+                        />
+                      </div>
                       <div className="category-details">
                         <h3>{category.category}</h3>
                         <div className="category-progress">
@@ -1069,7 +1184,8 @@ export const SellerAnalyticsPro: React.FC = () => {
                     </div>
                   </div>
                 );
-              })}
+              });
+              })()}
             </div>
           </div>
         </div>
