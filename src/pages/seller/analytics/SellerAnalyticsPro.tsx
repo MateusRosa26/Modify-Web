@@ -1314,7 +1314,7 @@ export const SellerAnalyticsPro: React.FC = () => {
             <div className="products-table">
               {/* Cabeçalho da tabela */}
               <div className="products-table-header">
-                <div className="product-header-rank">Produto</div>
+                <div className="product-header-rank">Item</div>
                 <div className="product-header-name"></div>
                 <div className="product-header-sales">Vendas</div>
                 <div className="product-header-revenue">Total vendas</div>
