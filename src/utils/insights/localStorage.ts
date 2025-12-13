@@ -1,6 +1,7 @@
 // Funções para gerenciar histórico de insights no localStorage
 
 import type { InsightsHistory } from '@types/insights';
+import { getLastMonday } from './cycle';
 
 const STORAGE_KEY = 'insights_history';
 const LAST_GENERATION_KEY = 'insights_last_generation';
@@ -159,6 +160,16 @@ export function getCachedInsights(sellerId: string, period: string): import('@ty
     
     if (generatedAt < twoWeeksAgo) {
       // Cache expirado, remover
+      localStorage.removeItem(cacheKey);
+      return null;
+    }
+    
+    // NOVA VERIFICAÇÃO: Se cache é anterior à última segunda 7h BRT, invalidar
+    const now = new Date();
+    const lastMonday7AM = getLastMonday(now);
+    
+    // Se cache foi gerado antes da última segunda 7h, invalidar
+    if (generatedAt < lastMonday7AM) {
       localStorage.removeItem(cacheKey);
       return null;
     }

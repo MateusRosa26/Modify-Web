@@ -4,32 +4,9 @@ import type { Insight, InsightsHistory } from '@types/insights';
 import { getInsightsHistorySafe, saveInsightsHistorySafe } from './localStorage';
 
 /**
- * Aplica hierarquia de severidade quando um insight tem múltiplas condições
- * Quando um insight tem duas condições, deve prevalecer a severidade mais grave
+ * NOTA: Função removida - severidades agora são definidas manualmente para cada insight
+ * Não há mais necessidade de aplicar hierarquia de severidade
  */
-export function applySeverityHierarchy(insights: Insight[]): Insight[] {
-  return insights.map(insight => {
-    // Se insight tem múltiplas condições, verificar qual é a mais grave
-    if (insight.metadata?.conditions && Array.isArray(insight.metadata.conditions)) {
-      const severities = insight.metadata.conditions.map((c: any) => c.severity);
-      const severityOrder = { critical: 0, alert: 1, positive: 2 };
-      
-      // Encontrar a severidade mais grave (menor número)
-      const mostSevere = severities.reduce((prev: string, curr: string) => {
-        return severityOrder[prev as keyof typeof severityOrder] < 
-               severityOrder[curr as keyof typeof severityOrder] 
-          ? prev : curr;
-      });
-      
-      // Atualizar tipo do insight se necessário
-      if (mostSevere !== insight.type) {
-        return { ...insight, type: mostSevere as Insight['type'] };
-      }
-    }
-    
-    return insight;
-  });
-}
 
 /**
  * Remove insights duplicados (mesmo ID)
@@ -54,8 +31,8 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
   // 1. Remover duplicados
   const uniqueInsights = removeDuplicateInsights(insights);
   
-  // 2. Aplicar hierarquia de severidade
-  const insightsWithSeverity = applySeverityHierarchy(uniqueInsights);
+  // 2. Severidades já estão definidas manualmente (não precisa aplicar hierarquia)
+  const insightsWithSeverity = uniqueInsights;
   
   // 3. Filtrar por cooldown (localStorage com fallback)
   const history = getInsightsHistorySafe();
@@ -88,13 +65,58 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
     return true;
   });
   
-  // 4. Ordenar por severidade (crítico > alerta > positivo)
+  // 4. Ordenar por severidade e prioridade
   const severityOrder = { critical: 0, alert: 1, positive: 2 };
+  
+  // Ordem de prioridade por categoria (menor número = maior prioridade)
+  const categoryPriority: Record<string, number> = {
+    compound: 0,    // Mais prioritário (diagnóstico completo)
+    catalog: 1,     // Ações diretas
+    temporal: 2,    // Tendências
+    funnel: 3,      // Etapa por etapa
+  };
+  
+  // Ordem de prioridade dentro do funil (etapa mais avançada = mais urgente)
+  const funnelStagePriority: Record<string, number> = {
+    'very_low_review_to_sale': 0,      // Revisão → Venda (mais urgente)
+    'low_review_to_sale': 0,
+    'drop_review_to_sale': 0,
+    'high_review_to_sale': 0,
+    'perfect_review_to_sale': 0,
+    'low_cart_to_review': 1,            // Carrinho → Revisão
+    'medium_cart_to_review': 1,
+    'drop_cart_to_review': 1,
+    'high_cart_to_review': 1,
+    'low_product_to_cart': 2,            // Produtos → Carrinho
+    'low_product_to_cart_no_quality': 2,
+    'low_product_to_cart_high_ticket': 2,
+    'drop_product_to_cart': 2,
+    'high_product_to_cart': 2,
+    'low_store_to_product': 3,           // Visitas → Produtos
+    'drop_store_to_product': 3,
+    'high_store_to_product': 3,
+    'growth_store_to_product': 3,
+    'low_total_conversion': 4,           // Conversão Total (menos urgente)
+    'high_total_conversion': 4,
+    'growth_total_conversion': 4,
+  };
+  
   filtered.sort((a, b) => {
+    // Primeiro: por severidade
     const severityDiff = severityOrder[a.type] - severityOrder[b.type];
     if (severityDiff !== 0) return severityDiff;
     
-    // Se mesma severidade, manter ordem original (já vem priorizada)
+    // Se mesma severidade: por categoria
+    const categoryDiff = (categoryPriority[a.category] || 999) - (categoryPriority[b.category] || 999);
+    if (categoryDiff !== 0) return categoryDiff;
+    
+    // Se mesma categoria e é funil: por etapa do funil
+    if (a.category === 'funnel' && b.category === 'funnel') {
+      const stageDiff = (funnelStagePriority[a.id] || 999) - (funnelStagePriority[b.id] || 999);
+      if (stageDiff !== 0) return stageDiff;
+    }
+    
+    // Se tudo igual, manter ordem original
     return 0;
   });
   

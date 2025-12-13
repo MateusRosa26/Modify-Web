@@ -25,7 +25,7 @@ export function generateCatalogInsights(
   if (qualityPercentage > 50) {
     insights.push({
       id: 'low_quality_coverage',
-      type: 'critical',
+      type: 'alert',
       title: 'Sistema de Qualidade Incompleto',
       description: 'Mais da metade dos seus produtos não tem o Sistema de Qualidade preenchido. Complete as especificações para ganhar selos que aumentam a confiança do cliente.',
       trigger: `${qualityPercentage.toFixed(1)}% dos produtos sem Sistema de Qualidade`,

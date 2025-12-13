@@ -1,6 +1,6 @@
 // Geração de insights por etapa do funil
 
-import type { Insight, FunnelRates, Benchmark } from '@types/insights';
+import type { Insight, FunnelRates, Benchmark, CatalogData } from '@types/insights';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 
 const BENCHMARKS: Record<string, Benchmark> = {
@@ -17,7 +17,8 @@ const BENCHMARKS: Record<string, Benchmark> = {
 export function generateFunnelInsights(
   rates: FunnelRates,
   previousRates: FunnelRates,
-  analytics: SellerAnalyticsPro
+  analytics: SellerAnalyticsPro,
+  catalogData?: CatalogData | null
 ): Insight[] {
   const insights: Insight[] = [];
   const now = new Date().toISOString();
@@ -46,11 +47,11 @@ export function generateFunnelInsights(
     });
   }
   
-  // Insight: Queda >30% (Crítico)
+  // Insight: Queda >30% (Alerta)
   if (storeToProductChange < -30) {
     insights.push({
       id: 'drop_store_to_product',
-      type: 'critical',
+      type: 'alert',
       title: 'Queda na Visualização de Produtos',
       description: 'A taxa de visualização de produtos caiu significativamente. Considere reorganizar suas seções ou atualizar as fotos de capa dos produtos em destaque.',
       trigger: `Queda de ${Math.abs(storeToProductChange).toFixed(1)}% em relação ao período anterior`,
@@ -107,7 +108,7 @@ export function generateFunnelInsights(
     ? ((productToCartRate - previousRates.product_to_cart) / previousRates.product_to_cart) * 100
     : 0;
   
-  // Insight: Taxa abaixo de 4% (Alerta - está entre 3.5% e 7%)
+  // Insight: Taxa abaixo de 4% (Alerta)
   if (productToCartRate < 4) {
     insights.push({
       id: 'low_product_to_cart',
@@ -121,6 +122,50 @@ export function generateFunnelInsights(
       created_at: now,
       expires_at: expiresAt,
     });
+    
+    // Insight: Taxa < 4% + mais de 50% sem Sistema de Qualidade (Alerta)
+    if (catalogData) {
+      const qualityPercentage = catalogData.totalProducts > 0
+        ? (catalogData.productsWithoutQuality / catalogData.totalProducts) * 100
+        : 0;
+      
+      if (qualityPercentage > 50) {
+        insights.push({
+          id: 'low_product_to_cart_no_quality',
+          type: 'alert',
+          title: 'Baixa Adição ao Carrinho + Sistema de Qualidade Incompleto',
+          description: 'Você tem produtos sem o Sistema de Qualidade preenchido. Completar as especificações técnicas gera um selo de qualidade que aumenta a confiança do cliente na compra.',
+          trigger: `Taxa de adição ao carrinho: ${productToCartRate.toFixed(2)}% | ${qualityPercentage.toFixed(1)}% dos produtos sem Sistema de Qualidade`,
+          category: 'funnel',
+          calculated_rate: productToCartRate,
+          benchmark: productToCartBenchmark.min,
+          metadata: {
+            qualityPercentage,
+          },
+          created_at: now,
+          expires_at: expiresAt,
+        });
+      }
+    }
+    
+    // Insight: Taxa < 4% + ticket médio > R$200 (Alerta)
+    if (analytics.avg_ticket > 200) {
+      insights.push({
+        id: 'low_product_to_cart_high_ticket',
+        type: 'alert',
+        title: 'Baixa Adição ao Carrinho + Ticket Médio Alto',
+        description: 'Com produtos de ticket mais alto, destaque a qualidade dos materiais completando o Sistema de Qualidade. Considere também criar cupons de desconto para incentivar a primeira compra.',
+        trigger: `Taxa de adição ao carrinho: ${productToCartRate.toFixed(2)}% | Ticket médio: R$ ${analytics.avg_ticket.toFixed(2)}`,
+        category: 'funnel',
+        calculated_rate: productToCartRate,
+        benchmark: productToCartBenchmark.min,
+        metadata: {
+          avg_ticket: analytics.avg_ticket,
+        },
+        created_at: now,
+        expires_at: expiresAt,
+      });
+    }
   }
   
   // Insight: Queda >25% (Alerta)
@@ -165,13 +210,29 @@ export function generateFunnelInsights(
     ? ((cartToReviewRate - previousRates.cart_to_review) / previousRates.cart_to_review) * 100
     : 0;
   
-  // Insight: Taxa abaixo de 20% (Crítico)
-  if (cartToReviewRate < 20) {
+  // Insight: Taxa abaixo de 15% (Crítico)
+  if (cartToReviewRate < 15) {
     insights.push({
       id: 'low_cart_to_review',
       type: 'critical',
       title: 'Alto Abandono de Carrinho',
       description: 'Muitos clientes abandonam o carrinho antes de finalizar. O frete pode estar pesando na decisão. Considere criar uma campanha de frete grátis para incentivar a conclusão da compra.',
+      trigger: `Taxa de revisão de pedidos: ${cartToReviewRate.toFixed(2)}%`,
+      category: 'funnel',
+      calculated_rate: cartToReviewRate,
+      benchmark: cartToReviewBenchmark.min,
+      created_at: now,
+      expires_at: expiresAt,
+    });
+  }
+  
+  // Insight: Taxa entre 15% e 20% (Alerta)
+  if (cartToReviewRate >= 15 && cartToReviewRate < 20) {
+    insights.push({
+      id: 'medium_cart_to_review',
+      type: 'alert',
+      title: 'Abandono de Carrinho',
+      description: 'Clientes estão abandonando o carrinho. Uma campanha de frete grátis ou cupom de desconto pode ajudar a converter mais vendas.',
       trigger: `Taxa de revisão de pedidos: ${cartToReviewRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: cartToReviewRate,
@@ -223,7 +284,7 @@ export function generateFunnelInsights(
     ? ((reviewToSaleRate - previousRates.review_to_sale) / previousRates.review_to_sale) * 100
     : 0;
   
-  // Insight: Taxa abaixo de 30% (Crítico - mais grave - verificar primeiro)
+  // Insight: Taxa abaixo de 30% (Crítico)
   if (reviewToSaleRate < 30) {
     insights.push({
       id: 'very_low_review_to_sale',
@@ -238,11 +299,11 @@ export function generateFunnelInsights(
       expires_at: expiresAt,
     });
   }
-  // Insight: Taxa abaixo de 40% mas acima de 30% (Crítico - menos grave)
+  // Insight: Taxa entre 30% e 40% (Alerta)
   else if (reviewToSaleRate < 40) {
     insights.push({
       id: 'low_review_to_sale',
-      type: 'critical',
+      type: 'alert',
       title: 'Desistência na Finalização',
       description: 'Clientes estão desistindo na etapa final. O custo do frete pode ser o fator decisivo. Considere uma campanha de frete grátis para pedidos acima de determinado valor.',
       trigger: `Taxa de conclusão: ${reviewToSaleRate.toFixed(2)}%`,
@@ -319,22 +380,6 @@ export function generateFunnelInsights(
       type: 'critical',
       title: 'Conversão Abaixo do Esperado',
       description: 'Conversão abaixo do esperado. Analise cada etapa do funil para identificar onde está o maior gargalo e foque nessa etapa primeiro.',
-      trigger: `Conversão total: ${totalConversionRate.toFixed(2)}%`,
-      category: 'funnel',
-      calculated_rate: totalConversionRate,
-      benchmark: totalConversionBenchmark.min,
-      created_at: now,
-      expires_at: expiresAt,
-    });
-  }
-  
-  // Insight: Taxa entre 0.5% e 2% (Alerta)
-  if (totalConversionRate >= 0.5 && totalConversionRate < 2) {
-    insights.push({
-      id: 'medium_total_conversion',
-      type: 'alert',
-      title: 'Conversão Dentro da Faixa Comum',
-      description: 'Conversão dentro da faixa comum para moda independente, mas há espaço para otimização. Revise fotos, descrições e complete o Sistema de Qualidade dos seus produtos.',
       trigger: `Conversão total: ${totalConversionRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: totalConversionRate,

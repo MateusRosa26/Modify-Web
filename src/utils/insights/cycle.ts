@@ -65,14 +65,51 @@ export function shouldGenerateNewInsights(): boolean {
 }
 
 /**
- * Calcula a data da última segunda-feira
+ * Calcula a data da última segunda-feira às 7h BRT
+ * Exportada para uso externo (ex: validação de cache)
+ * 
+ * IMPORTANTE: Retorna timestamp que representa 7h BRT da última segunda-feira
+ * Usa timezone BRT para calcular corretamente o dia da semana
  */
-function getLastMonday(date: Date): Date {
-  const d = new Date(date);
-  const day = d.getDay();
-  // Segunda-feira = 1, Domingo = 0
-  const diff = day === 0 ? -6 : 1 - day; // Ajustar para segunda-feira
-  d.setDate(d.getDate() + diff);
-  d.setHours(0, 0, 0, 0);
-  return d;
+export function getLastMonday(date: Date): Date {
+  // Obter data atual em BRT para calcular corretamente o dia da semana
+  const brtFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'long'
+  });
+  
+  const brtParts = brtFormatter.formatToParts(date);
+  const brtYear = parseInt(brtParts.find(p => p.type === 'year')?.value || '0', 10);
+  const brtMonth = parseInt(brtParts.find(p => p.type === 'month')?.value || '0', 10) - 1; // Month é 0-indexed
+  const brtDay = parseInt(brtParts.find(p => p.type === 'day')?.value || '0', 10);
+  const brtWeekday = brtParts.find(p => p.type === 'weekday')?.value || '';
+  
+  // Calcular dia da semana em BRT
+  // Criar uma data temporária para calcular o dia da semana
+  const tempDate = new Date(brtYear, brtMonth, brtDay);
+  const dayOfWeek = tempDate.getDay(); // 0 = Domingo, 1 = Segunda, etc.
+  
+  // Calcular diferença para última segunda-feira
+  const diff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  
+  // Calcular data da última segunda-feira
+  tempDate.setDate(tempDate.getDate() + diff);
+  
+  // Criar timestamp para 7h BRT da última segunda-feira
+  // Como estamos comparando com timestamps ISO (UTC), precisamos converter
+  // BRT é UTC-3, então 7h BRT ≈ 10h UTC (usar 10h como aproximação conservadora)
+  const lastMonday = new Date(Date.UTC(
+    tempDate.getFullYear(),
+    tempDate.getMonth(),
+    tempDate.getDate(),
+    10, // 7h BRT ≈ 10h UTC (offset -3h)
+    0,
+    0,
+    0
+  ));
+  
+  return lastMonday;
 }

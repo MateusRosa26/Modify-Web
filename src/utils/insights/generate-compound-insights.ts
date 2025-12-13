@@ -68,5 +68,42 @@ export function generateCompoundInsights(
     });
   }
   
+  // Insight: Todas as taxas acima do benchmark (Positivo)
+  // Usar valores MAX dos benchmarks (mais rigoroso = mais significativo)
+  const BENCHMARKS = {
+    store_to_product: { min: 3, max: 5 },
+    product_to_cart: { min: 7, max: 8 },
+    cart_to_review: { min: 22, max: 30 },
+    review_to_sale: { min: 45, max: 55 },
+    total_conversion: { min: 2, max: 3.5 },
+  };
+  
+  const allAboveBenchmark = 
+    rates.store_to_product > BENCHMARKS.store_to_product.max &&
+    rates.product_to_cart > BENCHMARKS.product_to_cart.max &&
+    rates.cart_to_review > BENCHMARKS.cart_to_review.max &&
+    rates.review_to_sale > BENCHMARKS.review_to_sale.max &&
+    rates.total_conversion > BENCHMARKS.total_conversion.max;
+  
+  if (allAboveBenchmark) {
+    insights.push({
+      id: 'healthy_funnel',
+      type: 'positive',
+      title: 'Funil Saudável',
+      description: 'Seu funil está saudável. Foque em atrair mais visitantes para escalar suas vendas.',
+      trigger: `Todas as taxas acima do benchmark máximo`,
+      category: 'compound',
+      metadata: {
+        store_to_product_rate: rates.store_to_product,
+        product_to_cart_rate: rates.product_to_cart,
+        cart_to_review_rate: rates.cart_to_review,
+        review_to_sale_rate: rates.review_to_sale,
+        total_conversion_rate: rates.total_conversion,
+      },
+      created_at: now,
+      expires_at: expiresAt,
+    });
+  }
+  
   return insights;
 }

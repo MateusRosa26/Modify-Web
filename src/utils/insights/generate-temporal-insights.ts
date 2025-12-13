@@ -17,21 +17,27 @@ export function generateTemporalInsights(
   
   const { current_period, previous_period } = analytics.period_comparison;
   
-  // Calcular variações
+  // Calcular variações com tratamento para período anterior = 0
   const visitChange = previous_period.store_views > 0
     ? ((current_period.store_views - previous_period.store_views) / previous_period.store_views) * 100
-    : 0;
+    : current_period.store_views > 0
+      ? Infinity // Crescimento infinito (primeira vez com dados)
+      : 0; // Sem dados em ambos os períodos
   
   const salesChange = previous_period.sales_count > 0
     ? ((current_period.sales_count - previous_period.sales_count) / previous_period.sales_count) * 100
-    : 0;
+    : current_period.sales_count > 0
+      ? Infinity // Crescimento infinito (primeira vez com dados)
+      : 0; // Sem dados em ambos os períodos
   
   const productViewsChange = previous_period.product_views > 0
     ? ((current_period.product_views - previous_period.product_views) / previous_period.product_views) * 100
-    : 0;
+    : current_period.product_views > 0
+      ? Infinity // Crescimento infinito (primeira vez com dados)
+      : 0; // Sem dados em ambos os períodos
   
-  // Insight: Visitas caiu >40% (Crítico)
-  if (visitChange < -40) {
+  // Insight: Visitas caiu >40% (Crítico) - Só gerar se período anterior tinha dados
+  if (previous_period.store_views > 0 && visitChange < -40) {
     insights.push({
       id: 'drop_visits',
       type: 'critical',
@@ -42,7 +48,7 @@ export function generateTemporalInsights(
       period_comparison: {
         current: current_period.store_views,
         previous: previous_period.store_views,
-        change_percentage: visitChange,
+        change_percentage: visitChange === Infinity ? 100 : visitChange,
       },
       created_at: now,
       expires_at: expiresAt,
@@ -50,8 +56,9 @@ export function generateTemporalInsights(
   }
   
   // Insight: Produtos visualizados caiu >30% com visitas estáveis
-  const visitsStable = visitChange >= -15 && visitChange <= 15;
-  if (productViewsChange < -30 && visitsStable) {
+  // Só gerar se período anterior tinha dados
+  const visitsStable = visitChange >= -15 && visitChange <= 15 && visitChange !== Infinity;
+  if (previous_period.product_views > 0 && productViewsChange < -30 && visitsStable) {
     insights.push({
       id: 'drop_product_views_stable_visits',
       type: 'alert',
@@ -62,7 +69,7 @@ export function generateTemporalInsights(
       period_comparison: {
         current: current_period.product_views,
         previous: previous_period.product_views,
-        change_percentage: productViewsChange,
+        change_percentage: productViewsChange === Infinity ? 100 : productViewsChange,
       },
       metadata: {
         visits_change: visitChange,
@@ -74,7 +81,8 @@ export function generateTemporalInsights(
   }
   
   // Insight: Vendas caiu >50% com tráfego estável
-  if (salesChange < -50 && visitsStable) {
+  // Só gerar se período anterior tinha dados
+  if (previous_period.sales_count > 0 && salesChange < -50 && visitsStable) {
     insights.push({
       id: 'drop_sales_stable_traffic',
       type: 'critical',
@@ -85,7 +93,7 @@ export function generateTemporalInsights(
       period_comparison: {
         current: current_period.sales_count,
         previous: previous_period.sales_count,
-        change_percentage: salesChange,
+        change_percentage: salesChange === Infinity ? 100 : salesChange,
       },
       metadata: {
         visits_change: visitChange,
@@ -96,38 +104,46 @@ export function generateTemporalInsights(
     });
   }
   
-  // Insight: Visitas subiu >100% (Positivo)
-  if (visitChange > 100) {
+  // Insight: Visitas subiu >100% OU primeira vez com dados (Positivo)
+  if (visitChange === Infinity || visitChange > 100) {
     insights.push({
       id: 'growth_visits',
       type: 'positive',
-      title: 'Visitas Dobraram!',
-      description: 'Suas visitas dobraram! Aproveite o momento para garantir que seu catálogo está completo, com fotos de qualidade e Sistema de Qualidade preenchido.',
-      trigger: `Crescimento de ${visitChange.toFixed(1)}% nas visitas`,
+      title: visitChange === Infinity ? 'Primeiras Visitas!' : 'Visitas Dobraram!',
+      description: visitChange === Infinity
+        ? 'Suas primeiras visitas! Aproveite o momento para garantir que seu catálogo está completo, com fotos de qualidade e Sistema de Qualidade preenchido.'
+        : 'Suas visitas dobraram! Aproveite o momento para garantir que seu catálogo está completo, com fotos de qualidade e Sistema de Qualidade preenchido.',
+      trigger: visitChange === Infinity
+        ? 'Primeiras visitas registradas'
+        : `Crescimento de ${visitChange.toFixed(1)}% nas visitas`,
       category: 'temporal',
       period_comparison: {
         current: current_period.store_views,
         previous: previous_period.store_views,
-        change_percentage: visitChange,
+        change_percentage: visitChange === Infinity ? 100 : visitChange,
       },
       created_at: now,
       expires_at: expiresAt,
     });
   }
   
-  // Insight: Vendas subiu >50% (Positivo)
-  if (salesChange > 50) {
+  // Insight: Vendas subiu >50% OU primeira vez com dados (Positivo)
+  if (salesChange === Infinity || salesChange > 50) {
     insights.push({
       id: 'growth_sales',
       type: 'positive',
-      title: 'Crescimento Expressivo nas Vendas',
-      description: 'Crescimento expressivo nas vendas. Fique atento ao estoque dos produtos mais vendidos e ao tempo de resposta das mensagens dos clientes.',
-      trigger: `Crescimento de ${salesChange.toFixed(1)}% nas vendas`,
+      title: salesChange === Infinity ? 'Primeiras Vendas!' : 'Crescimento Expressivo nas Vendas',
+      description: salesChange === Infinity
+        ? 'Suas primeiras vendas! Fique atento ao estoque dos produtos mais vendidos e ao tempo de resposta das mensagens dos clientes.'
+        : 'Crescimento expressivo nas vendas. Fique atento ao estoque dos produtos mais vendidos e ao tempo de resposta das mensagens dos clientes.',
+      trigger: salesChange === Infinity
+        ? 'Primeiras vendas registradas'
+        : `Crescimento de ${salesChange.toFixed(1)}% nas vendas`,
       category: 'temporal',
       period_comparison: {
         current: current_period.sales_count,
         previous: previous_period.sales_count,
-        change_percentage: salesChange,
+        change_percentage: salesChange === Infinity ? 100 : salesChange,
       },
       created_at: now,
       expires_at: expiresAt,

@@ -105,7 +105,7 @@ export async function generateInsights(
     }
     
     // 5. Gerar insights por etapa do funil (síncrono)
-    const funnelInsights = generateFunnelInsights(rates, previousRates, analytics);
+    const funnelInsights = generateFunnelInsights(rates, previousRates, analytics, catalogData);
     
     // 6. Gerar insights de catálogo (síncrono, usa dados já buscados)
     const catalogInsights = catalogData 

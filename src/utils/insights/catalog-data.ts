@@ -119,30 +119,55 @@ export async function getCatalogData(
     });
     
     // 4. Calcular top 20% mais visualizados
-    const sortedProducts = [...analytics.all_products]
-      .sort((a, b) => b.views - a.views);
+    // Filtrar produtos com pelo menos 5 visualizações
+    const productsWithMinViews = analytics.all_products.filter(p => p.views >= 5);
     
-    const top20PercentIndex = Math.ceil(sortedProducts.length * 0.2);
-    const top20PercentViews = top20PercentIndex > 0 
-      ? sortedProducts[top20PercentIndex - 1]?.views || 0
-      : 0;
+    let lowStockHighViews: Array<{
+      product_id: string;
+      name: string;
+      views: number;
+      stock: number;
+    }> = [];
     
-    // 5. Verificar produtos com estoque baixo + alta visualização
-    const inventoryMap = new Map(
-      (inventoryResult.data || []).map(item => [
-        item.product_id,
-        { available: item.available_quantity || 0, total: item.quantity || 0 }
-      ])
-    );
-    
-    const lowStockHighViews = sortedProducts
-      .filter(p => {
-        const inventory = inventoryMap.get(p.product_id);
-        const hasLowStock = inventory && inventory.available <= 3;
-        const isTop20Percent = p.views >= top20PercentViews && top20PercentViews > 0;
-        return hasLowStock && isTop20Percent;
-      })
-      .slice(0, 5); // Limitar a 5 produtos para não sobrecarregar
+    if (productsWithMinViews.length > 0) {
+      // Ordenar por visualizações (maior para menor)
+      const sortedProducts = [...productsWithMinViews]
+        .sort((a, b) => b.views - a.views);
+      
+      // Calcular quantos produtos estão no top 20%
+      // Mínimo de 1 produto, mesmo que seja 100% se houver apenas 1 produto
+      const top20PercentCount = Math.max(1, Math.ceil(sortedProducts.length * 0.2));
+      
+      // Pegar os produtos do top 20%
+      const top20PercentProducts = sortedProducts.slice(0, top20PercentCount);
+      
+      // Valor mínimo de visualizações para estar no top 20%
+      const minViewsForTop20 = top20PercentProducts[top20PercentProducts.length - 1]?.views || 0;
+      
+      // 5. Verificar produtos com estoque baixo + alta visualização
+      const inventoryMap = new Map(
+        (inventoryResult.data || []).map(item => [
+          item.product_id,
+          { available: item.available_quantity || 0, total: item.quantity || 0 }
+        ])
+      );
+      
+      lowStockHighViews = sortedProducts
+        .filter(p => {
+          const inventory = inventoryMap.get(p.product_id);
+          const hasLowStock = inventory && inventory.available <= 3;
+          // Verificar se está no top 20% (tem visualizações >= mínimo do top 20%)
+          const isTop20Percent = p.views >= minViewsForTop20 && minViewsForTop20 > 0;
+          return hasLowStock && isTop20Percent;
+        })
+        .slice(0, 5) // Limitar a 5 produtos para não sobrecarregar
+        .map(p => ({
+          product_id: p.product_id,
+          name: p.name,
+          views: p.views,
+          stock: inventoryMap.get(p.product_id)?.available || 0,
+        }));
+    }
     
     return {
       totalProducts,
