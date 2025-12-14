@@ -1,0 +1,165 @@
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
+import type { HomepageProduct } from './use-homepage-products';
+
+interface UseProductSearchOptions {
+  searchQuery: string;
+  limit?: number;
+  enabled?: boolean;
+}
+
+export function useProductSearch(options: UseProductSearchOptions) {
+  const { searchQuery, limit = 20, enabled = true } = options;
+
+  const { data: products = [], isLoading, error, refetch } = useQuery({
+    queryKey: ['product-search', searchQuery, limit],
+    queryFn: async (): Promise<HomepageProduct[]> => {
+      if (!searchQuery.trim()) {
+        return [];
+      }
+
+      // Buscar produtos que correspondem à busca
+      // Busca em nome, descrição e nome do vendedor
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select(`
+          id,
+          name,
+          description,
+          price,
+          sale_price,
+          status,
+          is_featured,
+          sales_count,
+          views_count,
+          favorites_count,
+          slug,
+          seller_id,
+          category_id,
+          subcategory_id,
+          gender,
+          discount_type,
+          discount_value,
+          discount_valid_until,
+          images:product_images(
+            id,
+            image,
+            alt_text,
+            is_primary,
+            order
+          ),
+          seller:seller_profiles(
+            id,
+            brand_name,
+            profile_image
+          ),
+          product_categories!category_id(
+            id,
+            name,
+            slug
+          )
+        `)
+        .eq('status', 'ACTIVE')
+        .eq('is_in_stock', true)
+        .or(`name.ilike.%${searchQuery}%,description.ilike.%${searchQuery}%`)
+        .order('sales_count', { ascending: false })
+        .order('views_count', { ascending: false })
+        .limit(limit);
+
+      if (productsError) {
+        throw new Error(`Erro ao buscar produtos: ${productsError.message}`);
+      }
+
+      // Também buscar por nome do vendedor
+      const { data: sellersData, error: sellersError } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .ilike('brand_name', `%${searchQuery}%`)
+        .eq('is_active', true);
+
+      if (sellersError) {
+        console.error('Erro ao buscar vendedores:', sellersError);
+      }
+
+      let allProducts = productsData || [];
+
+      // Se encontrou vendedores, buscar produtos deles
+      if (sellersData && sellersData.length > 0) {
+        const sellerIds = sellersData.map(s => s.id);
+        const { data: sellerProductsData, error: sellerProductsError } = await supabase
+          .from('products')
+          .select(`
+            id,
+            name,
+            description,
+            price,
+            sale_price,
+            status,
+            is_featured,
+            sales_count,
+            views_count,
+            favorites_count,
+            slug,
+            seller_id,
+            category_id,
+            subcategory_id,
+            gender,
+            discount_type,
+            discount_value,
+            discount_valid_until,
+            images:product_images(
+              id,
+              image,
+              alt_text,
+              is_primary,
+              order
+            ),
+            seller:seller_profiles(
+              id,
+              brand_name,
+              profile_image
+            ),
+            category:product_categories(
+              id,
+              name,
+              slug
+            )
+          `)
+          .eq('status', 'ACTIVE')
+          .eq('is_in_stock', true)
+          .in('seller_id', sellerIds)
+          .order('sales_count', { ascending: false })
+          .limit(limit);
+
+        if (!sellerProductsError && sellerProductsData) {
+          // Combinar resultados, removendo duplicatas
+          const existingIds = new Set(allProducts.map(p => p.id));
+          const newProducts = sellerProductsData.filter(p => !existingIds.has(p.id));
+          allProducts = [...allProducts, ...newProducts];
+        }
+      }
+
+      // Processar e formatar os dados
+      return allProducts.map((product: any) => ({
+        ...product,
+        images: product.images?.sort((a: any, b: any) => {
+          if (a.is_primary && !b.is_primary) return -1;
+          if (!a.is_primary && b.is_primary) return 1;
+          return (a.order || 0) - (b.order || 0);
+        }) || [],
+      })) as HomepageProduct[];
+    },
+    enabled: enabled && searchQuery.trim().length > 0,
+    staleTime: 2 * 60 * 1000, // 2 minutos
+    gcTime: 5 * 60 * 1000, // 5 minutos
+    refetchOnWindowFocus: false,
+  });
+
+  return {
+    products,
+    isLoading,
+    error,
+    refetch,
+  };
+}
+

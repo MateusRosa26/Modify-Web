@@ -5,7 +5,9 @@
 // Rotas públicas
 export const ROUTES = {
   HOME: '/',
+  MARKETPLACE: '/marketplace',
   USER_SIGNUP: '/user/signup',
+  USER_LOGIN: '/login',
   
   // Rotas de autenticação do seller
   SELLER_SIGNUP: '/seller/signup',

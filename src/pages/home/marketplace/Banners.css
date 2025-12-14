@@ -1,0 +1,231 @@
+/* Marketplace Banners */
+.marketplace-banners {
+  margin-top: 0;
+  margin-bottom: 3rem;
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  padding: 0;
+  background: transparent;
+  z-index: 1;
+}
+
+.banner-carousel {
+  position: relative;
+  border-radius: 0;
+  overflow: hidden;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  min-height: 500px;
+  z-index: 1;
+}
+
+.banner-item {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 5rem 0;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.banner-item.active {
+  opacity: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.banner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.05) 100%);
+  z-index: 1;
+}
+
+.banner-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+  opacity: 0.3;
+}
+
+.banner-content {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  width: 100%;
+  text-align: center;
+  padding: 0 2rem;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.banner-content h2 {
+  font-size: 3rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+.banner-content p {
+  font-size: 0.875rem;
+  margin: 0 0 2rem 0;
+  opacity: 0.9;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.banner-cta {
+  background: white;
+  color: #1a1a1a;
+  border: 1px solid #1a1a1a;
+  padding: 0.875rem 2rem;
+  border-radius: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.banner-cta:hover {
+  background: #1a1a1a;
+  color: white;
+}
+
+/* Banner Dots Navigation */
+.banner-dots {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.75rem;
+  z-index: 3;
+}
+
+.banner-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.3s ease;
+  opacity: 0.6;
+}
+
+.banner-dot:hover {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.banner-dot.active {
+  background: white;
+  opacity: 1;
+  border-color: white;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .banner-content {
+    padding: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .banner-item {
+    padding: 4rem 0;
+    min-height: 400px;
+  }
+
+  .banner-carousel {
+    min-height: 400px;
+  }
+
+  .banner-content {
+    padding: 0 1rem;
+  }
+
+  .banner-content h2 {
+    font-size: 2rem;
+    letter-spacing: -0.5px;
+  }
+
+  .banner-content p {
+    font-size: 0.8rem;
+  }
+
+  .banner-cta {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .banner-item {
+    padding: 3rem 0;
+    min-height: 350px;
+  }
+
+  .banner-carousel {
+    min-height: 350px;
+  }
+
+  .banner-content {
+    padding: 0 1rem;
+  }
+
+  .banner-dots {
+    bottom: 1rem;
+    gap: 0.5rem;
+  }
+
+  .banner-dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .banner-content h2 {
+    font-size: 1.75rem;
+    letter-spacing: -0.5px;
+  }
+
+  .banner-content p {
+    font-size: 0.75rem;
+  }
+
+  .banner-cta {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.65rem;
+  }
+}
+

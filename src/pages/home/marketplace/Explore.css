@@ -1,0 +1,80 @@
+/* Marketplace Explore Section */
+.explore-card {
+  background: white;
+  border-radius: 12px;
+  padding: 3rem;
+  text-align: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.2s;
+}
+
+.explore-card:hover {
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
+}
+
+.explore-content h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.3;
+}
+
+.explore-content p {
+  font-size: 1rem;
+  color: #6b7280;
+  margin: 0 0 1.5rem 0;
+  line-height: 1.5;
+}
+
+.explore-button {
+  background: #E6A57E;
+  color: white;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.explore-button:hover {
+  background: #d8946a;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .explore-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .explore-content h3 {
+    font-size: 1.25rem;
+  }
+
+  .explore-content p {
+    font-size: 0.9rem;
+  }
+
+  .explore-button {
+    padding: 0.625rem 1.5rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .explore-card {
+    padding: 1.5rem 1rem;
+  }
+
+  .explore-content h3 {
+    font-size: 1.1rem;
+  }
+
+  .explore-content p {
+    font-size: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+}
+
