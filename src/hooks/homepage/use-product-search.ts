@@ -147,6 +147,8 @@ export function useProductSearch(options: UseProductSearchOptions) {
           if (!a.is_primary && b.is_primary) return 1;
           return (a.order || 0) - (b.order || 0);
         }) || [],
+        // Garantir que product_categories existe (pode vir como category)
+        product_categories: product.product_categories || (product.category ? [product.category] : []),
       })) as HomepageProduct[];
     },
     enabled: enabled && searchQuery.trim().length > 0,

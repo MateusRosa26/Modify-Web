@@ -1,6 +1,6 @@
 // Geração de insights de variação temporal
 
-import type { Insight, FunnelRates } from '../../types/insights';
+import type { Insight } from '../../types/insights';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 
 /**

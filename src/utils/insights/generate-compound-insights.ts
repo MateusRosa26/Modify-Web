@@ -1,7 +1,6 @@
 // Geração de insights compostos (cruzamento de métricas)
 
 import type { Insight, FunnelRates } from '../../types/insights';
-import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 
 /**
  * Gera insights compostos baseados em cruzamento de múltiplas métricas

@@ -2,7 +2,6 @@
 
 import type { Insight } from '../../types/insights';
 import type { CatalogData } from '../../types/insights';
-import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 
 /**
  * Gera insights baseados em dados do catálogo

@@ -25,17 +25,21 @@ export interface Insight {
   expires_at: string;            // Data de expiração (2 semanas após criação)
 }
 
+export interface InsightHistoryEntry {
+  last_shown: string;          // ISO timestamp
+  times_shown: number;          // Quantas vezes foi exibido
+  resolved: boolean;            // Se foi resolvido
+  resolved_at?: string;         // Quando foi resolvido
+}
+
+export interface InsightsHistoryMetadata {
+  last_cleanup: string;        // Última limpeza
+  version: number;              // Versão do formato (para migrações futuras)
+}
+
 export interface InsightsHistory {
-  [insightId: string]: {
-    last_shown: string;          // ISO timestamp
-    times_shown: number;          // Quantas vezes foi exibido
-    resolved: boolean;            // Se foi resolvido
-    resolved_at?: string;         // Quando foi resolvido
-  };
-  _metadata?: {                   // Metadados do histórico
-    last_cleanup: string;        // Última limpeza
-    version: number;              // Versão do formato (para migrações futuras)
-  };
+  [insightId: string]: InsightHistoryEntry | InsightsHistoryMetadata;
+  _metadata?: InsightsHistoryMetadata;  // Metadados do histórico (não é um insight)
 }
 
 export interface FunnelRates {

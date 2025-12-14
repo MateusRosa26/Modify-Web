@@ -4,7 +4,7 @@ import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import { InsightsSection } from '@components/analytics/InsightsSection';
-import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart, FiXCircle, FiRotateCcw, FiSearch } from 'react-icons/fi';
+import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiXCircle, FiRotateCcw, FiSearch } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
 // Imports dos ícones de categorias
@@ -91,7 +91,7 @@ const SegmentationPieChart: React.FC<SegmentationPieChartProps> = ({ data }) => 
   let currentAngle = -90; // Começar do topo
   const total = filteredData.reduce((sum, item) => sum + item.value, 0);
   
-  const segments = filteredData.map((item, index) => {
+  const segments = filteredData.map((item) => {
     const percentage = total > 0 ? item.value / total : 0;
     const angle = percentage * 360;
     const startAngle = currentAngle;
@@ -388,9 +388,6 @@ export const SellerAnalyticsPro: React.FC = () => {
     return value >= 0 ? <FiTrendingUp className="trend-up" /> : <FiTrendingDown className="trend-down" />;
   };
 
-  const getTrendColor = (value: number) => {
-    return value >= 0 ? '#10b981' : '#ef4444';
-  };
 
   const formatStoreDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -917,10 +914,10 @@ export const SellerAnalyticsPro: React.FC = () => {
                   <div className="progress-info">
                     <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.product_to_cart)}</span>
                     <div className={`step-comparison ${
-                      (analytics.sales_funnel.cart_adds - (analytics.period_comparison.previous_period.cart_adds || 0)) >= 0 ? 'positive' : 'negative'
+                      (analytics.sales_funnel.cart_adds - (analytics.period_comparison?.previous_period?.sales_funnel?.cart_adds || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
-                      {(analytics.sales_funnel.cart_adds - (analytics.period_comparison.previous_period.cart_adds || 0)) >= 0 ? '+' : ''}
-                      {formatNumber(analytics.sales_funnel.cart_adds - (analytics.period_comparison.previous_period.cart_adds || 0))} vs período anterior
+                      {(analytics.sales_funnel.cart_adds - (analytics.period_comparison?.previous_period?.sales_funnel?.cart_adds || 0)) >= 0 ? '+' : ''}
+                      {formatNumber(analytics.sales_funnel.cart_adds - (analytics.period_comparison?.previous_period?.sales_funnel?.cart_adds || 0))} vs período anterior
                     </div>
                   </div>
                 </div>
@@ -943,10 +940,10 @@ export const SellerAnalyticsPro: React.FC = () => {
                   <div className="progress-info">
                     <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.cart_to_review)}</span>
                     <div className={`step-comparison ${
-                      (analytics.sales_funnel.order_reviews - (analytics.period_comparison.previous_period.order_reviews || 0)) >= 0 ? 'positive' : 'negative'
+                      (analytics.sales_funnel.order_reviews - (analytics.period_comparison?.previous_period?.sales_funnel?.order_reviews || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
-                      {(analytics.sales_funnel.order_reviews - (analytics.period_comparison.previous_period.order_reviews || 0)) >= 0 ? '+' : ''}
-                      {formatNumber(analytics.sales_funnel.order_reviews - (analytics.period_comparison.previous_period.order_reviews || 0))} vs período anterior
+                      {(analytics.sales_funnel.order_reviews - (analytics.period_comparison?.previous_period?.sales_funnel?.order_reviews || 0)) >= 0 ? '+' : ''}
+                      {formatNumber(analytics.sales_funnel.order_reviews - (analytics.period_comparison?.previous_period?.sales_funnel?.order_reviews || 0))} vs período anterior
                     </div>
                   </div>
                 </div>

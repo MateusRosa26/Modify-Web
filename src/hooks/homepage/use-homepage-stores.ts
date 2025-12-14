@@ -79,7 +79,13 @@ export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
         return [];
       }
 
-      return data as HomepageStore[];
+      // Transformar category de array para objeto único
+      return data.map((store: any) => ({
+        ...store,
+        category: Array.isArray(store.category) && store.category.length > 0 
+          ? store.category[0] 
+          : store.category || undefined
+      })) as HomepageStore[];
     },
     staleTime: 10 * 60 * 1000, // 10 minutos
     gcTime: 30 * 60 * 1000, // 30 minutos
