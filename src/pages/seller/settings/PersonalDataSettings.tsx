@@ -21,6 +21,8 @@ export const PersonalDataSettings: React.FC = () => {
   const [lastName, setLastName] = useState('');
   const [instagram, setInstagram] = useState('');
   const [phone, setPhone] = useState('');
+  const [brandName, setBrandName] = useState('');
+  const [stateRegistration, setStateRegistration] = useState('');
 
   // Estados para endereço
   const [cep, setCep] = useState('');
@@ -57,6 +59,8 @@ export const PersonalDataSettings: React.FC = () => {
       // Remover "Não informado" e deixar vazio para mostrar o placeholder
       const phoneValue = personalData.phone || '';
       setPhone(phoneValue === 'Não informado' ? '' : phoneValue);
+      setBrandName(personalData.brand_name || '');
+      setStateRegistration(personalData.inscricao_estadual_municipal || '');
 
       // Carregar endereço
       if (personalData.address) {
@@ -95,6 +99,38 @@ export const PersonalDataSettings: React.FC = () => {
       return numbers.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
     }
     return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  };
+
+  // Formatar CNPJ
+  const formatCNPJ = (cnpj: string) => {
+    if (!cnpj) return '';
+    const numbers = cnpj.replace(/\D/g, '');
+    if (numbers.length === 14) {
+      return numbers.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+    }
+    return cnpj;
+  };
+
+  // Formatar CPF
+  const formatCPF = (cpf: string) => {
+    if (!cpf) return '';
+    const numbers = cpf.replace(/\D/g, '');
+    if (numbers.length === 11) {
+      return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+    }
+    return cpf;
+  };
+
+  // Formatar data de nascimento
+  const formatBirthDate = (date: string) => {
+    if (!date) return '';
+    // Se estiver no formato ISO (YYYY-MM-DD), converter para DD/MM/YYYY
+    if (date.includes('-')) {
+      const [year, month, day] = date.split('-');
+      return `${day}/${month}/${year}`;
+    }
+    // Se já estiver no formato DD/MM/YYYY, retornar como está
+    return date;
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -138,6 +174,8 @@ export const PersonalDataSettings: React.FC = () => {
         last_name: lastName.trim(),
         phone: phone.replace(/\D/g, ''),
         instagram_handle: instagram.trim().startsWith('@') ? instagram.trim().slice(1) : instagram.trim() || undefined,
+        brand_name: brandName.trim() || undefined,
+        inscricao_estadual_municipal: stateRegistration.trim() || undefined,
         cep: cep.replace(/\D/g, '') || undefined,
         street_address: streetAddress || undefined,
         address_line_2: complement.trim() || undefined,
@@ -230,9 +268,9 @@ export const PersonalDataSettings: React.FC = () => {
 
         {/* Conteúdo Principal */}
         <div className="personal-data-content">
-          {/* Seção: Dados Pessoais */}
+          {/* Seção: Informações Gerais */}
           <section className="personal-info-section">
-            <h2>Informações Pessoais</h2>
+            <h2>Informações Gerais</h2>
 
             <div className="form-row">
               <div className="form-group">
@@ -261,6 +299,126 @@ export const PersonalDataSettings: React.FC = () => {
             </div>
 
             <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="email">E-mail</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={personalData?.email || 'Não informado'}
+                  readOnly
+                  className="readonly-field"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="phone">
+                  Telefone <span className="required">*</span>
+                </label>
+                <input
+                  id="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={handlePhoneChange}
+                  placeholder="(00) 00000-0000"
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="birthDate">Data de Nascimento</label>
+                <input
+                  id="birthDate"
+                  type="text"
+                  value={personalData?.birth_date ? formatBirthDate(personalData.birth_date) : 'Não informado'}
+                  readOnly
+                  className="readonly-field"
+                />
+              </div>
+              <div className="form-group">
+                {/* Espaço vazio para manter o layout em duas colunas */}
+              </div>
+            </div>
+
+            <div className="section-actions">
+              <button
+                className="save-button"
+                onClick={handleSavePersonalData}
+                disabled={isUpdating}
+              >
+                {isUpdating ? 'Salvando...' : 'Salvar'}
+              </button>
+            </div>
+          </section>
+
+          {/* Seção: Dados da Empresa */}
+          <section className="personal-info-section">
+            <h2>Dados da Empresa</h2>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="brandName">Nome Fantasia</label>
+                <input
+                  id="brandName"
+                  type="text"
+                  value={brandName}
+                  onChange={(e) => setBrandName(e.target.value)}
+                  placeholder="Nome fantasia da empresa"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="razaoSocial">Razão Social</label>
+                <input
+                  id="razaoSocial"
+                  type="text"
+                  value={
+                    personalData?.first_name && personalData?.last_name
+                      ? `${personalData.first_name} ${personalData.last_name}`.trim()
+                      : personalData?.first_name || personalData?.last_name || 'Não informado'
+                  }
+                  readOnly
+                  className="readonly-field"
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="cnpj">CNPJ</label>
+                <input
+                  id="cnpj"
+                  type="text"
+                  value={personalData?.cnpj ? formatCNPJ(personalData.cnpj) : 'Não informado'}
+                  readOnly
+                  className="readonly-field"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="cpf">CPF do Responsável Legal</label>
+                <input
+                  id="cpf"
+                  type="text"
+                  value={personalData?.cpf ? formatCPF(personalData.cpf) : 'Não informado'}
+                  readOnly
+                  className="readonly-field"
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="stateRegistration">Inscrição estadual</label>
+                <input
+                  id="stateRegistration"
+                  type="text"
+                  value={stateRegistration}
+                  onChange={(e) => setStateRegistration(e.target.value)}
+                  placeholder="Inscrição estadual"
+                />
+              </div>
+
               <div className="form-group">
                 <label htmlFor="instagram">Instagram</label>
                 <input
@@ -304,20 +462,7 @@ export const PersonalDataSettings: React.FC = () => {
                       setInstagram('');
                     }
                   }}
-                  placeholder="@seuinstagram"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="phone">
-                  Telefone <span className="required">*</span>
-                </label>
-                <input
-                  id="phone"
-                  type="tel"
-                  value={phone}
-                  onChange={handlePhoneChange}
-                  placeholder="(00) 00000-0000"
+                  placeholder="@seu_instagram"
                 />
               </div>
             </div>
@@ -328,7 +473,7 @@ export const PersonalDataSettings: React.FC = () => {
                 onClick={handleSavePersonalData}
                 disabled={isUpdating}
               >
-                {isUpdating ? 'Salvando...' : 'Salvar Dados Pessoais'}
+                {isUpdating ? 'Salvando...' : 'Salvar'}
               </button>
             </div>
           </section>
@@ -439,7 +584,7 @@ export const PersonalDataSettings: React.FC = () => {
                 onClick={handleSavePersonalData}
                 disabled={isUpdating}
               >
-                {isUpdating ? 'Salvando...' : 'Salvar Endereço'}
+                {isUpdating ? 'Salvando...' : 'Salvar'}
               </button>
             </div>
           </section>

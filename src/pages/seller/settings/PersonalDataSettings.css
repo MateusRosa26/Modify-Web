@@ -218,6 +218,20 @@ section h2 {
   color: #9ca3af;
 }
 
+/* Campos somente leitura (readonly) */
+.form-group input.readonly-field {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+  color: #6b7280;
+  cursor: not-allowed;
+  opacity: 0.9;
+}
+
+.form-group input.readonly-field:focus {
+  border-color: #e5e7eb;
+  box-shadow: none;
+}
+
 /* Input com prefixo (Instagram) */
 .input-with-prefix {
   position: relative;
