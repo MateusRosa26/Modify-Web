@@ -49,7 +49,7 @@ export function cleanupInsightsHistory(): void {
       if (key === '_metadata') return;
       
       const entry = history[key];
-      if (entry.last_shown) {
+      if (entry && 'last_shown' in entry && entry.last_shown) {
         try {
           const lastShown = new Date(entry.last_shown);
           if (lastShown < thirtyDaysAgo) {

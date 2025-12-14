@@ -914,10 +914,10 @@ export const SellerAnalyticsPro: React.FC = () => {
                   <div className="progress-info">
                     <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.product_to_cart)}</span>
                     <div className={`step-comparison ${
-                      (analytics.sales_funnel.cart_adds - (analytics.period_comparison?.previous_period?.sales_funnel?.cart_adds || 0)) >= 0 ? 'positive' : 'negative'
+                      (analytics.sales_funnel.cart_adds - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.cart_adds || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
-                      {(analytics.sales_funnel.cart_adds - (analytics.period_comparison?.previous_period?.sales_funnel?.cart_adds || 0)) >= 0 ? '+' : ''}
-                      {formatNumber(analytics.sales_funnel.cart_adds - (analytics.period_comparison?.previous_period?.sales_funnel?.cart_adds || 0))} vs período anterior
+                      {(analytics.sales_funnel.cart_adds - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.cart_adds || 0)) >= 0 ? '+' : ''}
+                      {formatNumber(analytics.sales_funnel.cart_adds - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.cart_adds || 0))} vs período anterior
                     </div>
                   </div>
                 </div>
@@ -940,10 +940,10 @@ export const SellerAnalyticsPro: React.FC = () => {
                   <div className="progress-info">
                     <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.cart_to_review)}</span>
                     <div className={`step-comparison ${
-                      (analytics.sales_funnel.order_reviews - (analytics.period_comparison?.previous_period?.sales_funnel?.order_reviews || 0)) >= 0 ? 'positive' : 'negative'
+                      (analytics.sales_funnel.order_reviews - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.order_reviews || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
-                      {(analytics.sales_funnel.order_reviews - (analytics.period_comparison?.previous_period?.sales_funnel?.order_reviews || 0)) >= 0 ? '+' : ''}
-                      {formatNumber(analytics.sales_funnel.order_reviews - (analytics.period_comparison?.previous_period?.sales_funnel?.order_reviews || 0))} vs período anterior
+                      {(analytics.sales_funnel.order_reviews - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.order_reviews || 0)) >= 0 ? '+' : ''}
+                      {formatNumber(analytics.sales_funnel.order_reviews - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.order_reviews || 0))} vs período anterior
                     </div>
                   </div>
                 </div>

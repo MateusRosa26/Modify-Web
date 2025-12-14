@@ -38,7 +38,7 @@ export interface InsightsHistoryMetadata {
 }
 
 export interface InsightsHistory {
-  [insightId: string]: InsightHistoryEntry | InsightsHistoryMetadata;
+  [insightId: string]: InsightHistoryEntry;
   _metadata?: InsightsHistoryMetadata;  // Metadados do histórico (não é um insight)
 }
 

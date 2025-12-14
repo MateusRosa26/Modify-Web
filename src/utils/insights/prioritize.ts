@@ -37,13 +37,18 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
   const filtered = insightsWithSeverity.filter(insight => {
     const historyEntry = history[insight.id];
     
+    // Verificar se é uma entrada válida (não é metadata)
+    if (!historyEntry || !('last_shown' in historyEntry)) {
+      return true; // Sem histórico, pode mostrar
+    }
+    
     // Se foi resolvido, não mostrar (por enquanto - revalidação será implementada depois)
-    if (historyEntry?.resolved) {
+    if (historyEntry.resolved) {
       return false;
     }
     
     // Se está em cooldown, não mostrar
-    if (historyEntry?.last_shown) {
+    if (historyEntry.last_shown) {
       try {
         const lastShown = new Date(historyEntry.last_shown);
         const twoWeeksAgo = new Date(now.getTime() - twoWeeksInMs);
@@ -141,8 +146,11 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
           resolved: false,
         };
       }
-      updatedHistory[insight.id].last_shown = new Date().toISOString();
-      updatedHistory[insight.id].times_shown = (updatedHistory[insight.id].times_shown || 0) + 1;
+      const entry = updatedHistory[insight.id];
+      if (entry && 'last_shown' in entry) {
+        entry.last_shown = new Date().toISOString();
+        entry.times_shown = (entry.times_shown || 0) + 1;
+      }
     });
     saveInsightsHistorySafe(updatedHistory);
   }
