@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
 import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
 import './PersonalDataSettings.css';
 
@@ -32,6 +33,10 @@ export const PersonalDataSettings: React.FC = () => {
   const [neighborhood, setNeighborhood] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
+  
+  // Estados para busca de CEP
+  const [isLoadingCEP, setIsLoadingCEP] = useState(false);
+  const [lastFetchedCEP, setLastFetchedCEP] = useState('');
 
   // Estados para senha
   const [currentPassword, setCurrentPassword] = useState('');
@@ -87,9 +92,62 @@ export const PersonalDataSettings: React.FC = () => {
     return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
   };
 
+  // Função para buscar CEP via ViaCEP
+  const fetchCEP = async (cepValue: string) => {
+    const cleanCEP = cepValue.replace(/\D/g, '');
+    if (cleanCEP.length !== 8) return;
+    
+    // Evitar buscar novamente se já foi buscado o mesmo CEP
+    if (cleanCEP === lastFetchedCEP && !isLoadingCEP) {
+      return;
+    }
+    
+    setIsLoadingCEP(true);
+    setLastFetchedCEP(cleanCEP);
+    
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${cleanCEP}/json/`);
+      const data = await response.json();
+      
+      if (data.erro) {
+        setMessage({ type: 'error', text: 'CEP não encontrado' });
+        setIsLoadingCEP(false);
+        return;
+      }
+      
+      // Preencher campos automaticamente
+      setStreet(data.logradouro || '');
+      setCity(data.localidade || '');
+      setState(data.uf || '');
+      setNeighborhood(data.bairro || '');
+      
+      // Formatar CEP retornado
+      if (data.cep) {
+        setCep(formatCEP(data.cep));
+      }
+      
+      // Limpar mensagem de erro se houver
+      setMessage(null);
+    } catch (error) {
+      setMessage({ type: 'error', text: 'Erro ao buscar CEP. Tente novamente.' });
+      setLastFetchedCEP(''); // Reset para permitir tentar novamente
+    } finally {
+      setIsLoadingCEP(false);
+    }
+  };
+
   const handleCEPChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatCEP(e.target.value);
     setCep(formatted);
+    
+    // Buscar CEP automaticamente quando tiver 8 dígitos
+    const cleanCEP = formatted.replace(/\D/g, '');
+    if (cleanCEP.length === 8) {
+      // Usar setTimeout para dar tempo do estado atualizar e evitar múltiplas chamadas
+      setTimeout(() => {
+        fetchCEP(formatted);
+      }, 300); // Delay de 300ms para evitar chamadas enquanto usuário ainda está digitando
+    }
   };
 
   // Formatar telefone
@@ -138,11 +196,11 @@ export const PersonalDataSettings: React.FC = () => {
     setPhone(formatted);
   };
 
-  // Buscar endereço por CEP (opcional - pode integrar com API de CEP)
+  // Buscar endereço por CEP ao sair do campo (onBlur)
   const handleCEPBlur = async () => {
-    if (cep.replace(/\D/g, '').length === 8) {
-      // Aqui você pode integrar com uma API de CEP como ViaCEP
-      // Por enquanto, apenas valida o formato
+    const cleanCEP = cep.replace(/\D/g, '');
+    if (cleanCEP.length === 8) {
+      await fetchCEP(cep);
     }
   };
 
@@ -485,6 +543,7 @@ export const PersonalDataSettings: React.FC = () => {
             <div className="form-group">
               <label htmlFor="cep">
                 CEP <span className="required">*</span>
+                {isLoadingCEP && <span style={{ marginLeft: '8px', color: '#e6a57e', fontSize: '14px' }}>Buscando...</span>}
               </label>
               <input
                 id="cep"
@@ -494,6 +553,7 @@ export const PersonalDataSettings: React.FC = () => {
                 onBlur={handleCEPBlur}
                 placeholder="00000-000"
                 maxLength={9}
+                disabled={isLoadingCEP}
               />
             </div>
 
@@ -609,8 +669,9 @@ export const PersonalDataSettings: React.FC = () => {
                   type="button"
                   className="toggle-password"
                   onClick={() => setShowPasswords(prev => ({ ...prev, current: !prev.current }))}
+                  aria-label={showPasswords.current ? 'Ocultar senha' : 'Mostrar senha'}
                 >
-                  {showPasswords.current ? '👁️' : '👁️‍🗨️'}
+                  {showPasswords.current ? <FiEyeOff /> : <FiEye />}
                 </button>
               </div>
             </div>
@@ -631,8 +692,9 @@ export const PersonalDataSettings: React.FC = () => {
                   type="button"
                   className="toggle-password"
                   onClick={() => setShowPasswords(prev => ({ ...prev, new: !prev.new }))}
+                  aria-label={showPasswords.new ? 'Ocultar senha' : 'Mostrar senha'}
                 >
-                  {showPasswords.new ? '👁️' : '👁️‍🗨️'}
+                  {showPasswords.new ? <FiEyeOff /> : <FiEye />}
                 </button>
               </div>
             </div>
@@ -653,8 +715,9 @@ export const PersonalDataSettings: React.FC = () => {
                   type="button"
                   className="toggle-password"
                   onClick={() => setShowPasswords(prev => ({ ...prev, confirm: !prev.confirm }))}
+                  aria-label={showPasswords.confirm ? 'Ocultar senha' : 'Mostrar senha'}
                 >
-                  {showPasswords.confirm ? '👁️' : '👁️‍🗨️'}
+                  {showPasswords.confirm ? <FiEyeOff /> : <FiEye />}
                 </button>
               </div>
             </div>

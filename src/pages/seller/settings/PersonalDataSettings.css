@@ -283,10 +283,17 @@ section h2 {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
 }
 
 .toggle-password:hover {
   color: #374151;
+}
+
+.toggle-password svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* ============================================
