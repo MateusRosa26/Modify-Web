@@ -232,10 +232,17 @@ section h2 {
   font-size: 15px;
   font-weight: 500;
   z-index: 1;
+  pointer-events: none;
 }
 
 .input-with-prefix input {
   padding-left: 28px;
+}
+
+/* Ajustar placeholder para aparecer após o prefixo @ */
+.input-with-prefix input::placeholder {
+  color: #9ca3af;
+  opacity: 1;
 }
 
 /* Password input wrapper */

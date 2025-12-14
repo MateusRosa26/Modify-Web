@@ -51,8 +51,12 @@ export const PersonalDataSettings: React.FC = () => {
       
       setFirstName(personalData.first_name || '');
       setLastName(personalData.last_name || '');
-      setInstagram(personalData.instagram_handle || '');
-      setPhone(personalData.phone || '');
+      // Garantir que o instagram sempre comece com @ quando carregado
+      const instagramValue = personalData.instagram_handle || '';
+      setInstagram(instagramValue.startsWith('@') ? instagramValue : (instagramValue ? `@${instagramValue}` : ''));
+      // Remover "Não informado" e deixar vazio para mostrar o placeholder
+      const phoneValue = personalData.phone || '';
+      setPhone(phoneValue === 'Não informado' ? '' : phoneValue);
 
       // Carregar endereço
       if (personalData.address) {
@@ -133,7 +137,7 @@ export const PersonalDataSettings: React.FC = () => {
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         phone: phone.replace(/\D/g, ''),
-        instagram_handle: instagram.trim() || undefined,
+        instagram_handle: instagram.trim().startsWith('@') ? instagram.trim().slice(1) : instagram.trim() || undefined,
         cep: cep.replace(/\D/g, '') || undefined,
         street_address: streetAddress || undefined,
         address_line_2: complement.trim() || undefined,
@@ -259,16 +263,49 @@ export const PersonalDataSettings: React.FC = () => {
             <div className="form-row">
               <div className="form-group">
                 <label htmlFor="instagram">Instagram</label>
-                <div className="input-with-prefix">
-                  <span className="prefix">@</span>
-                  <input
-                    id="instagram"
-                    type="text"
-                    value={instagram}
-                    onChange={(e) => setInstagram(e.target.value.replace('@', ''))}
-                    placeholder="seuinstagram"
-                  />
-                </div>
+                <input
+                  id="instagram"
+                  type="text"
+                  value={instagram}
+                  onChange={(e) => {
+                    let value = e.target.value;
+                    // Garante que sempre comece com @
+                    if (!value.startsWith('@')) {
+                      value = value ? `@${value.replace(/@/g, '')}` : '';
+                    }
+                    // Remove @ duplicados no meio do texto
+                    if (value) {
+                      value = value.charAt(0) + value.slice(1).replace(/@/g, '');
+                    }
+                    setInstagram(value);
+                  }}
+                  onFocus={(e) => {
+                    // Se estiver vazio, adiciona @ automaticamente
+                    if (!instagram || instagram === '') {
+                      setInstagram('@');
+                      // Move o cursor para depois do @
+                      setTimeout(() => {
+                        e.target.setSelectionRange(1, 1);
+                      }, 0);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    // Impede deletar o @ quando estiver na posição 0 ou 1
+                    if (e.key === 'Backspace' && instagram === '@') {
+                      e.preventDefault();
+                    }
+                    if (e.key === 'Backspace' && instagram.length > 1 && (e.target as HTMLInputElement).selectionStart === 1) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onBlur={(e) => {
+                    // Se o valor for apenas @, limpa o campo para mostrar o placeholder
+                    if (instagram === '@') {
+                      setInstagram('');
+                    }
+                  }}
+                  placeholder="@seuinstagram"
+                />
               </div>
 
               <div className="form-group">
