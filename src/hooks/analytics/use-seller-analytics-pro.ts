@@ -1692,7 +1692,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
             name: product.name,
             image_url: primaryImage?.image || null,
             category_id: product.category_id || null,
-            category_name: (Array.isArray(product.categories) ? product.categories[0]?.name : product.categories?.name) || null,
+            category_name: (product.categories && (Array.isArray(product.categories) ? product.categories[0]?.name : (product.categories as any)?.name)) || null,
             views: finalViews,
             sales: analytics.sales,
             revenue: analytics.revenue,

@@ -39,7 +39,10 @@ export interface InsightsHistoryMetadata {
 
 export interface InsightsHistory {
   [insightId: string]: InsightHistoryEntry;
-  _metadata?: InsightsHistoryMetadata;  // Metadados do histórico (não é um insight)
+}
+
+export interface InsightsHistoryWithMetadata extends InsightsHistory {
+  _metadata?: InsightsHistoryMetadata;
 }
 
 export interface FunnelRates {

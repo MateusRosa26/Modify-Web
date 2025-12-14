@@ -4,7 +4,7 @@ import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
-import type { Period } from '@types/insights';
+import type { Period } from '../../types/insights';
 import { generateInsights } from '@utils/insights/generate-insights';
 import { shouldGenerateNewInsights } from '@utils/insights/cycle';
 import { shouldCleanupHistory, cleanupInsightsHistory, saveLastGeneration, getLastGeneration, getCachedInsights, saveCachedInsights, clearCachedInsights } from '@utils/insights/localStorage';
@@ -136,7 +136,7 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
 
 // Componente de Card do Insight
 interface InsightCardProps {
-  insight: import('@types/insights').Insight;
+  insight: import('../../types/insights').Insight;
 }
 
 const InsightCard: React.FC<InsightCardProps> = ({ insight }) => {

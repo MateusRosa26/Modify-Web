@@ -1,6 +1,6 @@
 // Funções para gerenciar histórico de insights no localStorage
 
-import type { InsightsHistory } from '../../types/insights';
+import type { InsightsHistory, InsightsHistoryWithMetadata } from '../../types/insights';
 import { getLastMonday } from './cycle';
 
 const STORAGE_KEY = 'insights_history';
@@ -16,7 +16,10 @@ export function getInsightsHistorySafe(): InsightsHistory {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return {};
     
-    return JSON.parse(stored) as InsightsHistory;
+    const parsed = JSON.parse(stored) as InsightsHistoryWithMetadata;
+    // Remover _metadata do retorno para manter compatibilidade
+    const { _metadata, ...history } = parsed;
+    return history;
   } catch (error) {
     console.warn('Erro ao ler histórico de insights do localStorage:', error);
     return {}; // Retornar objeto vazio em caso de erro
@@ -29,7 +32,13 @@ export function getInsightsHistorySafe(): InsightsHistory {
  */
 export function saveInsightsHistorySafe(history: InsightsHistory): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    // Ler metadata existente se houver
+    const existing = getInsightsHistorySafe() as InsightsHistoryWithMetadata;
+    const withMetadata: InsightsHistoryWithMetadata = {
+      ...history,
+      _metadata: existing._metadata || { last_cleanup: new Date().toISOString(), version: 1 }
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(withMetadata));
   } catch (error) {
     console.warn('Erro ao salvar histórico de insights no localStorage:', error);
     // Não quebrar a aplicação se localStorage falhar

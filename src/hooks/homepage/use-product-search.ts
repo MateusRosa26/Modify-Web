@@ -140,16 +140,26 @@ export function useProductSearch(options: UseProductSearchOptions) {
       }
 
       // Processar e formatar os dados
-      return allProducts.map((product: any) => ({
-        ...product,
-        images: product.images?.sort((a: any, b: any) => {
-          if (a.is_primary && !b.is_primary) return -1;
-          if (!a.is_primary && b.is_primary) return 1;
-          return (a.order || 0) - (b.order || 0);
-        }) || [],
-        // Garantir que product_categories existe (pode vir como category)
-        product_categories: product.product_categories || (product.category ? [product.category] : []),
-      })) as HomepageProduct[];
+      return allProducts.map((product: any) => {
+        // Normalizar category para product_categories
+        let product_categories = product.product_categories;
+        if (!product_categories && product.category) {
+          product_categories = Array.isArray(product.category) ? product.category : [product.category];
+        }
+        if (!product_categories) {
+          product_categories = [];
+        }
+        
+        return {
+          ...product,
+          images: product.images?.sort((a: any, b: any) => {
+            if (a.is_primary && !b.is_primary) return -1;
+            if (!a.is_primary && b.is_primary) return 1;
+            return (a.order || 0) - (b.order || 0);
+          }) || [],
+          product_categories,
+        };
+      }) as HomepageProduct[];
     },
     enabled: enabled && searchQuery.trim().length > 0,
     staleTime: 2 * 60 * 1000, // 2 minutos
