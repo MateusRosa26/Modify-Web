@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
-import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart } from 'react-icons/fi';
+import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiHeart, FiXCircle, FiRotateCcw } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
 // Componente de Gráfico de Pizza para Segmentação
@@ -173,7 +173,9 @@ export const SellerAnalyticsPro: React.FC = () => {
       console.log("📊 ANALYTICS PRO PAGE - Category performance:", analytics.category_performance);
       console.log("📊 ANALYTICS PRO PAGE - Period comparison:", analytics.period_comparison);
       
-      // Verificar inconsistências
+      // Debug: Comparação entre métricas (apenas para visualização)
+      // NOTA: category_performance.sales_count conta ITENS, enquanto 
+      // period_comparison.sales_count conta PEDIDOS. São métricas diferentes.
       const totalCategorySales = analytics.category_performance.reduce((sum, cat) => sum + cat.sales_count, 0);
       console.log("📊 ANALYTICS PRO PAGE - Total sales in categories:", totalCategorySales);
       console.log("📊 ANALYTICS PRO PAGE - Total sales in comparison:", analytics.period_comparison.current_period.sales_count);
@@ -577,7 +579,7 @@ export const SellerAnalyticsPro: React.FC = () => {
 
             <div className="advanced-metrics-grid">
               <div className="advanced-metric-card">
-                <div className="metric-icon"><FiShoppingCart /></div>
+                <div className="metric-icon"><FiPackage /></div>
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
                     <h3>Abandono de Carrinho</h3>
@@ -621,21 +623,21 @@ export const SellerAnalyticsPro: React.FC = () => {
               </div>
 
               <div className="advanced-metric-card">
-                <div className="metric-icon"><FiTrendingDown /></div>
+                <div className="metric-icon"><FiShoppingCart /></div>
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
-                    <h3>Taxa de Churn</h3>
-                    <p>Clientes que não compraram nos últimos 30 dias</p>
+                    <h3>Abandono de Carrinho</h3>
+                    <p>Produtos adicionados ao carrinho que não viraram compra</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
-                      {analytics.sales_count > 0 
-                        ? formatPercentage(analytics.churn_rate)
+                      {analytics.sales_funnel.cart_adds > 0 
+                        ? formatPercentage(analytics.cart_abandonment)
                         : '0,00%'}
                     </div>
                     <div className="metric-change">
-                      {analytics.sales_count > 0
-                        ? `Baseado em todos os clientes`
+                      {analytics.sales_funnel.cart_adds > 0 
+                        ? `${analytics.sales_funnel.cart_adds - analytics.sales_funnel.sales_completed} produtos abandonados`
                         : 'Sem dados suficientes'}
                     </div>
                   </div>
@@ -643,20 +645,44 @@ export const SellerAnalyticsPro: React.FC = () => {
               </div>
 
               <div className="advanced-metric-card">
-                <div className="metric-icon"><FiHeart /></div>
+                <div className="metric-icon"><FiXCircle /></div>
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
-                    <h3>Receita de Clientes Fiéis</h3>
-                    <p>Receita gerada por clientes que compraram 2+ vezes</p>
+                    <h3>Pedidos Cancelados</h3>
+                    <p>Pedidos cancelados desde a abertura da loja</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
-                      {formatCurrency(analytics.loyal_customers_revenue)}
+                      {analytics.cancelled_orders_count > 0
+                        ? `${formatNumber(analytics.cancelled_orders_count)} pedidos`
+                        : '0 pedidos'}
                     </div>
                     <div className="metric-change">
-                      {analytics.loyal_customers_percentage > 0
-                        ? `${formatPercentage(analytics.loyal_customers_percentage)} da receita total`
-                        : 'Sem dados suficientes'}
+                      {analytics.cancelled_orders_percentage > 0
+                        ? `${formatPercentage(analytics.cancelled_orders_percentage)} do total`
+                        : 'Sem cancelamentos'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiRotateCcw /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Devoluções</h3>
+                    <p>Devoluções desde a abertura da loja</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {analytics.refunded_orders_count > 0
+                        ? `${formatNumber(analytics.refunded_orders_count)} devoluções`
+                        : '0 devoluções'}
+                    </div>
+                    <div className="metric-change">
+                      {analytics.refunded_orders_percentage > 0
+                        ? `${formatPercentage(analytics.refunded_orders_percentage)} das vendas`
+                        : 'Sem devoluções'}
                     </div>
                   </div>
                 </div>
