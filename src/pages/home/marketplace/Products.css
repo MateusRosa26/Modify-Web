@@ -105,7 +105,7 @@
 .product-image-wrapper {
   position: relative;
   width: 100%;
-  padding-top: 100%; /* Aspect ratio 1:1 - quadrado */
+  padding-top: 130%; /* Aspect ratio retangular vertical (altura maior que largura) */
   background: #f5f5f5;
   overflow: hidden;
   border-radius: 12px;
