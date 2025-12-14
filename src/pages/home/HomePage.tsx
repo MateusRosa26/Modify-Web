@@ -156,9 +156,14 @@ export const HomePage = () => {
                 <a href="#sobre" className="cta-secondary" aria-label="Saiba mais sobre a Modify">
                   <span>Saiba Mais</span>
                 </a>
-                <a href="/marketplace" className="cta-secondary" aria-label="Explorar marketplace">
+                <button 
+                  onClick={() => navigate('/marketplace')} 
+                  className="cta-secondary" 
+                  aria-label="Explorar marketplace"
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, font: 'inherit' }}
+                >
                   <span>Explorar Marketplace</span>
-                </a>
+                </button>
               </div>
 
               <div className="hero-features">
