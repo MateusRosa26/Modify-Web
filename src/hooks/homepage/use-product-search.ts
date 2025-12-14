@@ -81,7 +81,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
         console.error('Erro ao buscar vendedores:', sellersError);
       }
 
-      let allProducts = productsData || [];
+      let allProducts: any[] = productsData || [];
 
       // Se encontrou vendedores, buscar produtos deles
       if (sellersData && sellersData.length > 0) {
@@ -119,7 +119,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
               brand_name,
               profile_image
             ),
-            category:product_categories(
+            product_categories!category_id(
               id,
               name,
               slug
@@ -139,7 +139,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
         }
       }
 
-      // Processar e formatar os dados
+      // Processar e formatar os dados - normalizar todos os produtos
       return allProducts.map((product: any) => {
         // Normalizar category para product_categories
         let product_categories = product.product_categories;
@@ -150,8 +150,11 @@ export function useProductSearch(options: UseProductSearchOptions) {
           product_categories = [];
         }
         
+        // Remover category se existir para evitar confusão
+        const { category, ...productWithoutCategory } = product;
+        
         return {
-          ...product,
+          ...productWithoutCategory,
           images: product.images?.sort((a: any, b: any) => {
             if (a.is_primary && !b.is_primary) return -1;
             if (!a.is_primary && b.is_primary) return 1;

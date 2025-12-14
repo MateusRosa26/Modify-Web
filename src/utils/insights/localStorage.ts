@@ -33,10 +33,22 @@ export function getInsightsHistorySafe(): InsightsHistory {
 export function saveInsightsHistorySafe(history: InsightsHistory): void {
   try {
     // Ler metadata existente se houver
-    const existing = getInsightsHistorySafe() as InsightsHistoryWithMetadata;
+    const stored = localStorage.getItem(STORAGE_KEY);
+    let existingMetadata: InsightsHistoryMetadata | undefined;
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored) as InsightsHistoryWithMetadata;
+        if (parsed._metadata && 'last_cleanup' in parsed._metadata) {
+          existingMetadata = parsed._metadata as InsightsHistoryMetadata;
+        }
+      } catch {
+        // Ignorar erro
+      }
+    }
+    
     const withMetadata: InsightsHistoryWithMetadata = {
       ...history,
-      _metadata: existing._metadata || { last_cleanup: new Date().toISOString(), version: 1 }
+      _metadata: existingMetadata || { last_cleanup: new Date().toISOString(), version: 1 }
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(withMetadata));
   } catch (error) {
@@ -74,10 +86,6 @@ export function cleanupInsightsHistory(): void {
     });
     
     if (cleaned) {
-      history._metadata = {
-        last_cleanup: new Date().toISOString(),
-        version: 1,
-      };
       saveInsightsHistorySafe(history);
     }
   } catch (error) {
@@ -90,9 +98,15 @@ export function cleanupInsightsHistory(): void {
  */
 export function shouldCleanupHistory(): boolean {
   try {
-    const history = getInsightsHistorySafe();
-    const lastCleanup = history._metadata?.last_cleanup;
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) return true;
     
+    const parsed = JSON.parse(stored) as InsightsHistoryWithMetadata;
+    const metadata = parsed._metadata;
+    
+    if (!metadata || !('last_cleanup' in metadata)) return true;
+    
+    const lastCleanup = (metadata as InsightsHistoryMetadata).last_cleanup;
     if (!lastCleanup) return true;
     
     const lastCleanupDate = new Date(lastCleanup);

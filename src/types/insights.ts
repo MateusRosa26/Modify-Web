@@ -41,8 +41,8 @@ export interface InsightsHistory {
   [insightId: string]: InsightHistoryEntry;
 }
 
-export interface InsightsHistoryWithMetadata extends InsightsHistory {
-  _metadata?: InsightsHistoryMetadata;
+export interface InsightsHistoryWithMetadata {
+  [insightId: string]: InsightHistoryEntry | InsightsHistoryMetadata;
 }
 
 export interface FunnelRates {
