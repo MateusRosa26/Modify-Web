@@ -1,6 +1,6 @@
 // Funções para gerenciar histórico de insights no localStorage
 
-import type { InsightsHistory, InsightsHistoryWithMetadata } from '../../types/insights';
+import type { InsightsHistory, InsightsHistoryWithMetadata, InsightsHistoryMetadata, InsightHistoryEntry } from '../../types/insights';
 import { getLastMonday } from './cycle';
 
 const STORAGE_KEY = 'insights_history';
@@ -17,8 +17,16 @@ export function getInsightsHistorySafe(): InsightsHistory {
     if (!stored) return {};
     
     const parsed = JSON.parse(stored) as InsightsHistoryWithMetadata;
-    // Remover _metadata do retorno para manter compatibilidade
-    const { _metadata, ...history } = parsed;
+    // Filtrar apenas entries (excluir _metadata e outros metadados)
+    const history: InsightsHistory = {};
+    Object.keys(parsed).forEach(key => {
+      if (key === '_metadata') return;
+      const entry = parsed[key];
+      // Verificar se é uma entrada válida (tem last_shown)
+      if (entry && 'last_shown' in entry) {
+        history[key] = entry as InsightHistoryEntry;
+      }
+    });
     return history;
   } catch (error) {
     console.warn('Erro ao ler histórico de insights do localStorage:', error);
