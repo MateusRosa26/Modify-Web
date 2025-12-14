@@ -2,15 +2,14 @@
 
 import { supabase } from '@lib/supabase';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
-import type { CatalogData } from '@types/insights';
+import type { CatalogData } from '../../types/insights';
 
 /**
  * Busca dados de catálogo necessários para insights
  * OTIMIZAÇÃO: Executar queries em paralelo para melhor performance
  */
 export async function getCatalogData(
-  analytics: SellerAnalyticsPro,
-  sellerId: string
+  analytics: SellerAnalyticsPro
 ): Promise<CatalogData | null> {
   try {
     // Buscar seller_profile_id
@@ -188,12 +187,7 @@ export async function getCatalogData(
       productsWithoutQuality,
       hasCustomSizeGuide,
       hasClothingProducts,
-      lowStockHighViews: lowStockHighViews.map(p => ({
-        product_id: p.product_id,
-        name: p.name,
-        views: p.views,
-        stock: inventoryMap.get(p.product_id)?.available || 0
-      })),
+      lowStockHighViews,
     };
     
   } catch (error) {

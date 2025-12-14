@@ -1,14 +1,13 @@
 // Geração de insights compostos (cruzamento de métricas)
 
-import type { Insight, FunnelRates } from '@types/insights';
+import type { Insight, FunnelRates } from '../../types/insights';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 
 /**
  * Gera insights compostos baseados em cruzamento de múltiplas métricas
  */
 export function generateCompoundInsights(
-  rates: FunnelRates,
-  analytics: SellerAnalyticsPro
+  rates: FunnelRates
 ): Insight[] {
   const insights: Insight[] = [];
   const now = new Date().toISOString();

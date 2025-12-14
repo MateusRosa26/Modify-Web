@@ -1,15 +1,13 @@
 // Geração de insights de variação temporal
 
-import type { Insight, FunnelRates } from '@types/insights';
+import type { Insight, FunnelRates } from '../../types/insights';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 
 /**
  * Gera insights baseados em variação temporal (comparação com período anterior)
  */
 export function generateTemporalInsights(
-  analytics: SellerAnalyticsPro,
-  previousRates: FunnelRates,
-  currentRates: FunnelRates
+  analytics: SellerAnalyticsPro
 ): Insight[] {
   const insights: Insight[] = [];
   const now = new Date().toISOString();

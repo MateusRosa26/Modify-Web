@@ -1,15 +1,14 @@
 // Geração de insights de catálogo
 
-import type { Insight } from '@types/insights';
-import type { CatalogData } from '@types/insights';
+import type { Insight } from '../../types/insights';
+import type { CatalogData } from '../../types/insights';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 
 /**
  * Gera insights baseados em dados do catálogo
  */
 export function generateCatalogInsights(
-  catalogData: CatalogData | null,
-  analytics: SellerAnalyticsPro
+  catalogData: CatalogData | null
 ): Insight[] {
   const insights: Insight[] = [];
   if (!catalogData) return insights;

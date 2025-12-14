@@ -1,7 +1,7 @@
 // Funções para calcular taxas do funil de vendas
 
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
-import type { FunnelRates } from '@types/insights';
+import type { FunnelRates } from '../../types/insights';
 
 /**
  * Calcula as taxas de conversão de cada etapa do funil

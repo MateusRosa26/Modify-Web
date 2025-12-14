@@ -85,7 +85,6 @@ export function getLastMonday(date: Date): Date {
   const brtYear = parseInt(brtParts.find(p => p.type === 'year')?.value || '0', 10);
   const brtMonth = parseInt(brtParts.find(p => p.type === 'month')?.value || '0', 10) - 1; // Month é 0-indexed
   const brtDay = parseInt(brtParts.find(p => p.type === 'day')?.value || '0', 10);
-  const brtWeekday = brtParts.find(p => p.type === 'weekday')?.value || '';
   
   // Calcular dia da semana em BRT
   // Criar uma data temporária para calcular o dia da semana

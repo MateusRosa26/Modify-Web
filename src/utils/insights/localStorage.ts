@@ -1,6 +1,6 @@
 // Funções para gerenciar histórico de insights no localStorage
 
-import type { InsightsHistory } from '@types/insights';
+import type { InsightsHistory } from '../../types/insights';
 import { getLastMonday } from './cycle';
 
 const STORAGE_KEY = 'insights_history';
@@ -121,7 +121,7 @@ export function getLastGeneration(): string | null {
 /**
  * Salva insights gerados no cache (para reutilização durante a semana)
  */
-export function saveCachedInsights(insights: import('@types/insights').Insight[], sellerId: string, period: string): void {
+export function saveCachedInsights(insights: import('../../types/insights').Insight[], sellerId: string, period: string): void {
   try {
     const cacheKey = `${CACHED_INSIGHTS_KEY}_${sellerId}_${period}`;
     const cacheData = {
@@ -140,7 +140,7 @@ export function saveCachedInsights(insights: import('@types/insights').Insight[]
  * Obtém insights do cache (se ainda válidos)
  * Retorna null se não houver cache ou se expirou
  */
-export function getCachedInsights(sellerId: string, period: string): import('@types/insights').Insight[] | null {
+export function getCachedInsights(sellerId: string, period: string): import('../../types/insights').Insight[] | null {
   try {
     const cacheKey = `${CACHED_INSIGHTS_KEY}_${sellerId}_${period}`;
     const cached = localStorage.getItem(cacheKey);

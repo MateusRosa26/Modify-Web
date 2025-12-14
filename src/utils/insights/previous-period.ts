@@ -1,7 +1,7 @@
 // Funções para calcular taxas do período anterior
 
 import { supabase } from '@lib/supabase';
-import type { Period, FunnelRates } from '@types/insights';
+import type { Period, FunnelRates } from '../../types/insights';
 import { calculateFunnelRates } from './funnel-rates';
 
 /**
@@ -13,11 +13,7 @@ import { calculateFunnelRates } from './funnel-rates';
  */
 export async function calculatePreviousPeriodRates(
   sellerId: string,
-  period: Period,
-  periodComparison?: {
-    current_period: any;
-    previous_period: any;
-  }
+  period: Period
 ): Promise<FunnelRates> {
   const days = period === '7d' ? 7 : period === '30d' ? 30 : period === '60d' ? 60 : 90;
   

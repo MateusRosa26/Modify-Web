@@ -1,6 +1,6 @@
 // Função principal para gerar todos os insights
 
-import type { Insight, Period, FunnelRates, CatalogData } from '@types/insights';
+import type { Insight, Period, FunnelRates, CatalogData } from '../../types/insights';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 import { calculateFunnelRates } from './funnel-rates';
 import { calculatePreviousPeriodRates } from './previous-period';
@@ -78,8 +78,7 @@ export async function generateInsights(
     try {
       previousRates = await calculatePreviousPeriodRates(
         sellerId,
-        period,
-        analytics.period_comparison
+        period
       );
     } catch (error) {
       console.warn('Erro ao calcular período anterior, usando zeros:', error);
@@ -97,7 +96,7 @@ export async function generateInsights(
     // Se houver erro, continuar sem dados de catálogo (não quebrar geração)
     let catalogData: CatalogData | null = null;
     try {
-      catalogData = await getCatalogData(analytics, sellerId);
+      catalogData = await getCatalogData(analytics);
     } catch (error) {
       console.warn('Erro ao buscar dados de catálogo, continuando sem eles:', error);
       // Continuar sem dados de catálogo - alguns insights ainda podem ser gerados
@@ -108,14 +107,14 @@ export async function generateInsights(
     
     // 6. Gerar insights de catálogo (síncrono, usa dados já buscados)
     const catalogInsights = catalogData 
-      ? generateCatalogInsights(catalogData, analytics)
+      ? generateCatalogInsights(catalogData)
       : [];
     
     // 7. Gerar insights compostos (síncrono)
-    const compoundInsights = generateCompoundInsights(rates, analytics);
+    const compoundInsights = generateCompoundInsights(rates);
     
     // 8. Gerar insights de variação temporal (síncrono, usa dados já calculados)
-    const temporalInsights = generateTemporalInsights(analytics, previousRates, rates);
+    const temporalInsights = generateTemporalInsights(analytics);
     
     // 9. Combinar todos os insights
     const allInsights = [

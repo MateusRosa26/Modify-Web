@@ -1,6 +1,6 @@
 // Funções para priorizar e filtrar insights
 
-import type { Insight, InsightsHistory } from '@types/insights';
+import type { Insight } from '../../types/insights';
 import { getInsightsHistorySafe, saveInsightsHistorySafe } from './localStorage';
 
 /**

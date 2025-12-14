@@ -1,6 +1,6 @@
 // Geração de insights por etapa do funil
 
-import type { Insight, FunnelRates, Benchmark, CatalogData } from '@types/insights';
+import type { Insight, FunnelRates, Benchmark, CatalogData } from '../../types/insights';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 
 const BENCHMARKS: Record<string, Benchmark> = {
