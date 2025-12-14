@@ -218,6 +218,20 @@ section h2 {
   color: #9ca3af;
 }
 
+/* Campos somente leitura (readonly) */
+.form-group input.readonly-field {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+  color: #6b7280;
+  cursor: not-allowed;
+  opacity: 0.9;
+}
+
+.form-group input.readonly-field:focus {
+  border-color: #e5e7eb;
+  box-shadow: none;
+}
+
 /* Input com prefixo (Instagram) */
 .input-with-prefix {
   position: relative;
@@ -232,10 +246,17 @@ section h2 {
   font-size: 15px;
   font-weight: 500;
   z-index: 1;
+  pointer-events: none;
 }
 
 .input-with-prefix input {
   padding-left: 28px;
+}
+
+/* Ajustar placeholder para aparecer após o prefixo @ */
+.input-with-prefix input::placeholder {
+  color: #9ca3af;
+  opacity: 1;
 }
 
 /* Password input wrapper */
@@ -262,10 +283,17 @@ section h2 {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
 }
 
 .toggle-password:hover {
   color: #374151;
+}
+
+.toggle-password svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* ============================================

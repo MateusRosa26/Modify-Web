@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
 import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
 import './PersonalDataSettings.css';
 
@@ -21,6 +22,8 @@ export const PersonalDataSettings: React.FC = () => {
   const [lastName, setLastName] = useState('');
   const [instagram, setInstagram] = useState('');
   const [phone, setPhone] = useState('');
+  const [brandName, setBrandName] = useState('');
+  const [stateRegistration, setStateRegistration] = useState('');
 
   // Estados para endereço
   const [cep, setCep] = useState('');
@@ -30,6 +33,10 @@ export const PersonalDataSettings: React.FC = () => {
   const [neighborhood, setNeighborhood] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
+  
+  // Estados para busca de CEP
+  const [isLoadingCEP, setIsLoadingCEP] = useState(false);
+  const [lastFetchedCEP, setLastFetchedCEP] = useState('');
 
   // Estados para senha
   const [currentPassword, setCurrentPassword] = useState('');
@@ -51,8 +58,14 @@ export const PersonalDataSettings: React.FC = () => {
       
       setFirstName(personalData.first_name || '');
       setLastName(personalData.last_name || '');
-      setInstagram(personalData.instagram_handle || '');
-      setPhone(personalData.phone || '');
+      // Garantir que o instagram sempre comece com @ quando carregado
+      const instagramValue = personalData.instagram_handle || '';
+      setInstagram(instagramValue.startsWith('@') ? instagramValue : (instagramValue ? `@${instagramValue}` : ''));
+      // Remover "Não informado" e deixar vazio para mostrar o placeholder
+      const phoneValue = personalData.phone || '';
+      setPhone(phoneValue === 'Não informado' ? '' : phoneValue);
+      setBrandName(personalData.brand_name || '');
+      setStateRegistration(personalData.inscricao_estadual_municipal || '');
 
       // Carregar endereço
       if (personalData.address) {
@@ -79,9 +92,62 @@ export const PersonalDataSettings: React.FC = () => {
     return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
   };
 
+  // Função para buscar CEP via ViaCEP
+  const fetchCEP = async (cepValue: string) => {
+    const cleanCEP = cepValue.replace(/\D/g, '');
+    if (cleanCEP.length !== 8) return;
+    
+    // Evitar buscar novamente se já foi buscado o mesmo CEP
+    if (cleanCEP === lastFetchedCEP && !isLoadingCEP) {
+      return;
+    }
+    
+    setIsLoadingCEP(true);
+    setLastFetchedCEP(cleanCEP);
+    
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${cleanCEP}/json/`);
+      const data = await response.json();
+      
+      if (data.erro) {
+        setMessage({ type: 'error', text: 'CEP não encontrado' });
+        setIsLoadingCEP(false);
+        return;
+      }
+      
+      // Preencher campos automaticamente
+      setStreet(data.logradouro || '');
+      setCity(data.localidade || '');
+      setState(data.uf || '');
+      setNeighborhood(data.bairro || '');
+      
+      // Formatar CEP retornado
+      if (data.cep) {
+        setCep(formatCEP(data.cep));
+      }
+      
+      // Limpar mensagem de erro se houver
+      setMessage(null);
+    } catch (error) {
+      setMessage({ type: 'error', text: 'Erro ao buscar CEP. Tente novamente.' });
+      setLastFetchedCEP(''); // Reset para permitir tentar novamente
+    } finally {
+      setIsLoadingCEP(false);
+    }
+  };
+
   const handleCEPChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatCEP(e.target.value);
     setCep(formatted);
+    
+    // Buscar CEP automaticamente quando tiver 8 dígitos
+    const cleanCEP = formatted.replace(/\D/g, '');
+    if (cleanCEP.length === 8) {
+      // Usar setTimeout para dar tempo do estado atualizar e evitar múltiplas chamadas
+      setTimeout(() => {
+        fetchCEP(formatted);
+      }, 300); // Delay de 300ms para evitar chamadas enquanto usuário ainda está digitando
+    }
   };
 
   // Formatar telefone
@@ -93,16 +159,48 @@ export const PersonalDataSettings: React.FC = () => {
     return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
   };
 
+  // Formatar CNPJ
+  const formatCNPJ = (cnpj: string) => {
+    if (!cnpj) return '';
+    const numbers = cnpj.replace(/\D/g, '');
+    if (numbers.length === 14) {
+      return numbers.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+    }
+    return cnpj;
+  };
+
+  // Formatar CPF
+  const formatCPF = (cpf: string) => {
+    if (!cpf) return '';
+    const numbers = cpf.replace(/\D/g, '');
+    if (numbers.length === 11) {
+      return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+    }
+    return cpf;
+  };
+
+  // Formatar data de nascimento
+  const formatBirthDate = (date: string) => {
+    if (!date) return '';
+    // Se estiver no formato ISO (YYYY-MM-DD), converter para DD/MM/YYYY
+    if (date.includes('-')) {
+      const [year, month, day] = date.split('-');
+      return `${day}/${month}/${year}`;
+    }
+    // Se já estiver no formato DD/MM/YYYY, retornar como está
+    return date;
+  };
+
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatPhone(e.target.value);
     setPhone(formatted);
   };
 
-  // Buscar endereço por CEP (opcional - pode integrar com API de CEP)
+  // Buscar endereço por CEP ao sair do campo (onBlur)
   const handleCEPBlur = async () => {
-    if (cep.replace(/\D/g, '').length === 8) {
-      // Aqui você pode integrar com uma API de CEP como ViaCEP
-      // Por enquanto, apenas valida o formato
+    const cleanCEP = cep.replace(/\D/g, '');
+    if (cleanCEP.length === 8) {
+      await fetchCEP(cep);
     }
   };
 
@@ -133,7 +231,9 @@ export const PersonalDataSettings: React.FC = () => {
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         phone: phone.replace(/\D/g, ''),
-        instagram_handle: instagram.trim() || undefined,
+        instagram_handle: instagram.trim().startsWith('@') ? instagram.trim().slice(1) : instagram.trim() || undefined,
+        brand_name: brandName.trim() || undefined,
+        inscricao_estadual_municipal: stateRegistration.trim() || undefined,
         cep: cep.replace(/\D/g, '') || undefined,
         street_address: streetAddress || undefined,
         address_line_2: complement.trim() || undefined,
@@ -226,9 +326,9 @@ export const PersonalDataSettings: React.FC = () => {
 
         {/* Conteúdo Principal */}
         <div className="personal-data-content">
-          {/* Seção: Dados Pessoais */}
+          {/* Seção: Informações Gerais */}
           <section className="personal-info-section">
-            <h2>Informações Pessoais</h2>
+            <h2>Informações Gerais</h2>
 
             <div className="form-row">
               <div className="form-group">
@@ -258,17 +358,14 @@ export const PersonalDataSettings: React.FC = () => {
 
             <div className="form-row">
               <div className="form-group">
-                <label htmlFor="instagram">Instagram</label>
-                <div className="input-with-prefix">
-                  <span className="prefix">@</span>
-                  <input
-                    id="instagram"
-                    type="text"
-                    value={instagram}
-                    onChange={(e) => setInstagram(e.target.value.replace('@', ''))}
-                    placeholder="seuinstagram"
-                  />
-                </div>
+                <label htmlFor="email">E-mail</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={personalData?.email || 'Não informado'}
+                  readOnly
+                  className="readonly-field"
+                />
               </div>
 
               <div className="form-group">
@@ -285,13 +382,156 @@ export const PersonalDataSettings: React.FC = () => {
               </div>
             </div>
 
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="birthDate">Data de Nascimento</label>
+                <input
+                  id="birthDate"
+                  type="text"
+                  value={personalData?.birth_date ? formatBirthDate(personalData.birth_date) : 'Não informado'}
+                  readOnly
+                  className="readonly-field"
+                />
+              </div>
+              <div className="form-group">
+                {/* Espaço vazio para manter o layout em duas colunas */}
+              </div>
+            </div>
+
             <div className="section-actions">
               <button
                 className="save-button"
                 onClick={handleSavePersonalData}
                 disabled={isUpdating}
               >
-                {isUpdating ? 'Salvando...' : 'Salvar Dados Pessoais'}
+                {isUpdating ? 'Salvando...' : 'Salvar'}
+              </button>
+            </div>
+          </section>
+
+          {/* Seção: Dados da Empresa */}
+          <section className="personal-info-section">
+            <h2>Dados da Empresa</h2>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="brandName">Nome Fantasia</label>
+                <input
+                  id="brandName"
+                  type="text"
+                  value={brandName}
+                  onChange={(e) => setBrandName(e.target.value)}
+                  placeholder="Nome fantasia da empresa"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="razaoSocial">Razão Social</label>
+                <input
+                  id="razaoSocial"
+                  type="text"
+                  value={
+                    personalData?.first_name && personalData?.last_name
+                      ? `${personalData.first_name} ${personalData.last_name}`.trim()
+                      : personalData?.first_name || personalData?.last_name || 'Não informado'
+                  }
+                  readOnly
+                  className="readonly-field"
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="cnpj">CNPJ</label>
+                <input
+                  id="cnpj"
+                  type="text"
+                  value={personalData?.cnpj ? formatCNPJ(personalData.cnpj) : 'Não informado'}
+                  readOnly
+                  className="readonly-field"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="cpf">CPF do Responsável Legal</label>
+                <input
+                  id="cpf"
+                  type="text"
+                  value={personalData?.cpf ? formatCPF(personalData.cpf) : 'Não informado'}
+                  readOnly
+                  className="readonly-field"
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="stateRegistration">Inscrição estadual</label>
+                <input
+                  id="stateRegistration"
+                  type="text"
+                  value={stateRegistration}
+                  onChange={(e) => setStateRegistration(e.target.value)}
+                  placeholder="Inscrição estadual"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="instagram">Instagram</label>
+                <input
+                  id="instagram"
+                  type="text"
+                  value={instagram}
+                  onChange={(e) => {
+                    let value = e.target.value;
+                    // Garante que sempre comece com @
+                    if (!value.startsWith('@')) {
+                      value = value ? `@${value.replace(/@/g, '')}` : '';
+                    }
+                    // Remove @ duplicados no meio do texto
+                    if (value) {
+                      value = value.charAt(0) + value.slice(1).replace(/@/g, '');
+                    }
+                    setInstagram(value);
+                  }}
+                  onFocus={(e) => {
+                    // Se estiver vazio, adiciona @ automaticamente
+                    if (!instagram || instagram === '') {
+                      setInstagram('@');
+                      // Move o cursor para depois do @
+                      setTimeout(() => {
+                        e.target.setSelectionRange(1, 1);
+                      }, 0);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    // Impede deletar o @ quando estiver na posição 0 ou 1
+                    if (e.key === 'Backspace' && instagram === '@') {
+                      e.preventDefault();
+                    }
+                    if (e.key === 'Backspace' && instagram.length > 1 && (e.target as HTMLInputElement).selectionStart === 1) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onBlur={(e) => {
+                    // Se o valor for apenas @, limpa o campo para mostrar o placeholder
+                    if (instagram === '@') {
+                      setInstagram('');
+                    }
+                  }}
+                  placeholder="@seu_instagram"
+                />
+              </div>
+            </div>
+
+            <div className="section-actions">
+              <button
+                className="save-button"
+                onClick={handleSavePersonalData}
+                disabled={isUpdating}
+              >
+                {isUpdating ? 'Salvando...' : 'Salvar'}
               </button>
             </div>
           </section>
@@ -303,6 +543,7 @@ export const PersonalDataSettings: React.FC = () => {
             <div className="form-group">
               <label htmlFor="cep">
                 CEP <span className="required">*</span>
+                {isLoadingCEP && <span style={{ marginLeft: '8px', color: '#e6a57e', fontSize: '14px' }}>Buscando...</span>}
               </label>
               <input
                 id="cep"
@@ -312,6 +553,7 @@ export const PersonalDataSettings: React.FC = () => {
                 onBlur={handleCEPBlur}
                 placeholder="00000-000"
                 maxLength={9}
+                disabled={isLoadingCEP}
               />
             </div>
 
@@ -402,7 +644,7 @@ export const PersonalDataSettings: React.FC = () => {
                 onClick={handleSavePersonalData}
                 disabled={isUpdating}
               >
-                {isUpdating ? 'Salvando...' : 'Salvar Endereço'}
+                {isUpdating ? 'Salvando...' : 'Salvar'}
               </button>
             </div>
           </section>
@@ -427,8 +669,9 @@ export const PersonalDataSettings: React.FC = () => {
                   type="button"
                   className="toggle-password"
                   onClick={() => setShowPasswords(prev => ({ ...prev, current: !prev.current }))}
+                  aria-label={showPasswords.current ? 'Ocultar senha' : 'Mostrar senha'}
                 >
-                  {showPasswords.current ? '👁️' : '👁️‍🗨️'}
+                  {showPasswords.current ? <FiEyeOff /> : <FiEye />}
                 </button>
               </div>
             </div>
@@ -449,8 +692,9 @@ export const PersonalDataSettings: React.FC = () => {
                   type="button"
                   className="toggle-password"
                   onClick={() => setShowPasswords(prev => ({ ...prev, new: !prev.new }))}
+                  aria-label={showPasswords.new ? 'Ocultar senha' : 'Mostrar senha'}
                 >
-                  {showPasswords.new ? '👁️' : '👁️‍🗨️'}
+                  {showPasswords.new ? <FiEyeOff /> : <FiEye />}
                 </button>
               </div>
             </div>
@@ -471,8 +715,9 @@ export const PersonalDataSettings: React.FC = () => {
                   type="button"
                   className="toggle-password"
                   onClick={() => setShowPasswords(prev => ({ ...prev, confirm: !prev.confirm }))}
+                  aria-label={showPasswords.confirm ? 'Ocultar senha' : 'Mostrar senha'}
                 >
-                  {showPasswords.confirm ? '👁️' : '👁️‍🗨️'}
+                  {showPasswords.confirm ? <FiEyeOff /> : <FiEye />}
                 </button>
               </div>
             </div>
