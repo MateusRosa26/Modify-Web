@@ -292,43 +292,17 @@ export const SellerSupport: React.FC = () => {
         </div>
 
         <div className="support-search">
-        <div className="search-input-wrapper">
-          <FiSearch className="search-icon" />
-          <input
-            type="text"
-            placeholder="Como posso te ajudar hoje?"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
-          />
+          <div className="search-input-wrapper">
+            <FiSearch className="search-icon" />
+            <input
+              type="text"
+              placeholder="Como posso te ajudar hoje?"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+            />
+          </div>
         </div>
-        <div className="status-filters">
-          <button 
-            className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('all')}
-          >
-            Todos
-          </button>
-          <button 
-            className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('open')}
-          >
-            Abertos
-          </button>
-          <button 
-            className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('in_progress')}
-          >
-            Em Andamento
-          </button>
-          <button 
-            className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('resolved')}
-          >
-            Resolvidos
-          </button>
-        </div>
-      </div>
 
       <SellerFAQSection />
 
@@ -408,6 +382,33 @@ export const SellerSupport: React.FC = () => {
             <h2>Meus Tickets de Suporte</h2>
             <button className="btn-new-ticket" onClick={() => setShowNewTicket(true)}>
               <FiPlus /> Criar Novo Ticket
+            </button>
+          </div>
+
+          <div className="status-filters">
+            <button 
+              className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('all')}
+            >
+              Todos
+            </button>
+            <button 
+              className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('open')}
+            >
+              Abertos
+            </button>
+            <button 
+              className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('in_progress')}
+            >
+              Em Andamento
+            </button>
+            <button 
+              className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('resolved')}
+            >
+              Resolvidos
             </button>
           </div>
 
