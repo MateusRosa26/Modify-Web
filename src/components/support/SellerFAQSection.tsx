@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { 
   FiHome, 
   FiPackage, 
-  FiFileText, 
+  FiTruck, 
+  FiRotateCcw,
   FiCreditCard, 
-  FiTag, 
-  FiAlertCircle,
+  FiMessageCircle, 
+  FiShield,
+  FiHelpCircle,
   FiChevronDown,
   FiChevronUp,
   FiClock
@@ -42,12 +44,14 @@ export const SellerFAQSection: React.FC = () => {
     const iconMap: Record<string, React.ReactNode> = {
       'store': <FiHome size={24} />,
       'package': <FiPackage size={24} />,
-      'file-text': <FiFileText size={24} />,
+      'truck': <FiTruck size={24} />,
+      'rotate-ccw': <FiRotateCcw size={24} />,
       'credit-card': <FiCreditCard size={24} />,
-      'megaphone': <FiTag size={24} />,
-      'alert-circle': <FiAlertCircle size={24} />,
+      'message-circle': <FiMessageCircle size={24} />,
+      'shield': <FiShield size={24} />,
+      'help-circle': <FiHelpCircle size={24} />,
     };
-    return iconMap[iconName] || <FiFileText size={24} />;
+    return iconMap[iconName] || <FiHelpCircle size={24} />;
   };
 
   const formatAnswer = (answer: string) => {

@@ -135,10 +135,11 @@
 }
 
 .faq-questions {
-  padding: 20px 24px 24px 24px;
+  padding: 20px 28px 24px 28px;
   border-top: 1px solid #e2e8f0;
   background-color: #f9fafb;
 }
+
 
 .faq-empty {
   padding: 24px;
@@ -174,7 +175,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 18px;
+  padding: 16px 28px;
   background: none;
   border: none;
   cursor: pointer;
@@ -195,7 +196,7 @@
 }
 
 .faq-answer {
-  padding: 18px 18px 20px 18px;
+  padding: 18px 28px 20px 28px;
   background-color: #ffffff;
   border-top: 1px solid #e2e8f0;
   animation: slideDown 0.2s ease-out;

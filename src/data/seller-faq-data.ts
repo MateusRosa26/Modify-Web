@@ -66,7 +66,7 @@ export const SELLER_FAQ_DATA: SellerFAQCategory[] = [
   {
     id: 'orders-sales',
     name: 'Pedidos e Envio',
-    icon: 'file-text',
+    icon: 'truck',
     questions: [
       {
         id: 'posting-deadline',
@@ -98,7 +98,7 @@ export const SELLER_FAQ_DATA: SellerFAQCategory[] = [
   {
     id: 'returns-exchanges',
     name: 'Devoluções e Trocas',
-    icon: 'file-text',
+    icon: 'rotate-ccw',
     questions: [
       {
         id: 'reverse-logistics',
@@ -147,7 +147,7 @@ export const SELLER_FAQ_DATA: SellerFAQCategory[] = [
   {
     id: 'customer-service',
     name: 'Atendimento',
-    icon: 'megaphone',
+    icon: 'message-circle',
     questions: [
       {
         id: 'customer-communication',
@@ -164,7 +164,7 @@ export const SELLER_FAQ_DATA: SellerFAQCategory[] = [
   {
     id: 'rules',
     name: 'Regras',
-    icon: 'alert-circle',
+    icon: 'shield',
     questions: [
       {
         id: 'rules-violation',
@@ -181,7 +181,7 @@ export const SELLER_FAQ_DATA: SellerFAQCategory[] = [
   {
     id: 'technical-support',
     name: 'Suporte',
-    icon: 'alert-circle',
+    icon: 'help-circle',
     questions: [
       {
         id: 'contact-modify',
