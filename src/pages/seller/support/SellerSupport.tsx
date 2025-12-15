@@ -11,7 +11,7 @@ import {
   useDeleteTicket
 } from '@hooks/support/use-support-tickets';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
-import { FiArrowLeft, FiPlus, FiCheck, FiTrash2, FiSend, FiSearch } from 'react-icons/fi';
+import { FiPlus, FiCheck, FiTrash2, FiSend, FiSearch } from 'react-icons/fi';
 import { SellerFAQSection } from '@components/support/SellerFAQSection';
 import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
 import './SellerSupport.css';
@@ -304,7 +304,7 @@ export const SellerSupport: React.FC = () => {
           </div>
         </div>
 
-      <SellerFAQSection />
+      <SellerFAQSection searchQuery={searchQuery} />
 
       {showNewTicket ? (
         <div className="new-ticket-form">

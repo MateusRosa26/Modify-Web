@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   FiHome, 
   FiPackage, 
@@ -15,10 +15,16 @@ import {
 import { SELLER_FAQ_DATA } from '@/data/seller-faq-data';
 import './SellerFAQSection.css';
 
-export const SellerFAQSection: React.FC = () => {
+interface SellerFAQSectionProps {
+  searchQuery?: string;
+}
+
+export const SellerFAQSection: React.FC<SellerFAQSectionProps> = ({ searchQuery = '' }) => {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
   const [isDeadlinesExpanded, setIsDeadlinesExpanded] = useState(false);
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+  const firstMatchRef = useRef<HTMLDivElement | null>(null);
 
   const toggleCategory = (categoryId: string) => {
     const newExpanded = new Set(expandedCategories);
@@ -39,6 +45,123 @@ export const SellerFAQSection: React.FC = () => {
     }
     setExpandedQuestions(newExpanded);
   };
+
+  // Função para buscar no FAQ - retorna a primeira correspondência encontrada
+  const searchInFAQ = (query: string) => {
+    if (!query.trim()) {
+      return null;
+    }
+
+    const lowerQuery = query.toLowerCase().trim();
+
+    // Buscar em "Prazos importantes" primeiro
+    for (const deadline of importantDeadlines) {
+      if (
+        deadline.action.toLowerCase().includes(lowerQuery) ||
+        deadline.deadline.toLowerCase().includes(lowerQuery)
+      ) {
+        return { type: 'deadlines' as const };
+      }
+    }
+
+    // Buscar nas perguntas primeiro (mais específico)
+    for (const category of SELLER_FAQ_DATA) {
+      for (const question of category.questions) {
+        const questionMatch = question.question.toLowerCase().includes(lowerQuery);
+        const answerMatch = question.answer.toLowerCase().includes(lowerQuery);
+
+        if (questionMatch || answerMatch) {
+          return {
+            type: 'question' as const,
+            categoryId: category.id,
+            questionId: question.id
+          };
+        }
+      }
+    }
+
+    // Se não encontrou pergunta, buscar por categoria
+    for (const category of SELLER_FAQ_DATA) {
+      if (category.name.toLowerCase().includes(lowerQuery)) {
+        return { type: 'category' as const, categoryId: category.id };
+      }
+    }
+
+    return null;
+  };
+
+  // Debounce do searchQuery com delay de 300ms
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Efeito para expandir automaticamente quando houver busca
+  useEffect(() => {
+    if (!debouncedSearchQuery.trim()) {
+      // Se não houver busca, colapsar tudo
+      setIsDeadlinesExpanded(false);
+      setExpandedCategories(new Set());
+      setExpandedQuestions(new Set());
+      return;
+    }
+
+    const match = searchInFAQ(debouncedSearchQuery);
+    
+    if (match) {
+      if (match.type === 'deadlines') {
+        setIsDeadlinesExpanded(true);
+        // Scroll para o card de prazos
+        setTimeout(() => {
+          const element = document.querySelector('.faq-category:first-child');
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 100);
+      } else if (match.type === 'category') {
+        setExpandedCategories(prev => {
+          const newExpanded = new Set(prev);
+          newExpanded.add(match.categoryId);
+          return newExpanded;
+        });
+        // Scroll para a categoria
+        setTimeout(() => {
+          const element = document.querySelector(`[data-category-id="${match.categoryId}"]`);
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 100);
+      } else if (match.type === 'question') {
+        // Expandir categoria
+        setExpandedCategories(prev => {
+          const newExpanded = new Set(prev);
+          newExpanded.add(match.categoryId);
+          return newExpanded;
+        });
+
+        // Expandir pergunta
+        setTimeout(() => {
+          setExpandedQuestions(prev => {
+            const newExpanded = new Set(prev);
+            newExpanded.add(match.questionId);
+            return newExpanded;
+          });
+
+          // Scroll para a pergunta
+          setTimeout(() => {
+            const element = document.querySelector(`[data-question-id="${match.questionId}"]`);
+            if (element) {
+              element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              firstMatchRef.current = element as HTMLDivElement;
+            }
+          }, 150);
+        }, 100);
+      }
+    }
+  }, [debouncedSearchQuery]);
 
   const getCategoryIcon = (iconName: string) => {
     const iconMap: Record<string, React.ReactNode> = {
@@ -76,7 +199,7 @@ export const SellerFAQSection: React.FC = () => {
     // Detecta telefones (formato brasileiro)
     const phoneRegex = /(\(?\d{2}\)?\s?\d{4,5}-?\d{4})/g;
     
-    const parts: (string | JSX.Element)[] = [];
+    const parts: (string | React.ReactElement)[] = [];
     let lastIndex = 0;
     let match;
     
@@ -155,7 +278,7 @@ export const SellerFAQSection: React.FC = () => {
       
       <div className="faq-categories">
         {/* Card de Prazos Importantes */}
-        <div className="faq-category">
+        <div className="faq-category" data-category-id="deadlines">
           <button
             className="faq-category-header"
             onClick={() => setIsDeadlinesExpanded(!isDeadlinesExpanded)}
@@ -195,8 +318,25 @@ export const SellerFAQSection: React.FC = () => {
         {SELLER_FAQ_DATA.map((category) => {
           const isCategoryExpanded = expandedCategories.has(category.id);
           
+          // Filtrar perguntas se houver busca
+          const filteredQuestions = debouncedSearchQuery.trim()
+            ? category.questions.filter(q => {
+                const lowerQuery = debouncedSearchQuery.toLowerCase();
+                return (
+                  q.question.toLowerCase().includes(lowerQuery) ||
+                  q.answer.toLowerCase().includes(lowerQuery) ||
+                  category.name.toLowerCase().includes(lowerQuery)
+                );
+              })
+            : category.questions;
+
+          // Se houver busca e não houver correspondências, não mostrar a categoria
+          if (debouncedSearchQuery.trim() && filteredQuestions.length === 0 && !category.name.toLowerCase().includes(debouncedSearchQuery.toLowerCase())) {
+            return null;
+          }
+          
           return (
-            <div key={category.id} className="faq-category">
+            <div key={category.id} className="faq-category" data-category-id={category.id}>
               <button
                 className="faq-category-header"
                 onClick={() => toggleCategory(category.id)}
@@ -213,16 +353,21 @@ export const SellerFAQSection: React.FC = () => {
               
               {isCategoryExpanded && (
                 <div className="faq-questions">
-                  {category.questions.length === 0 ? (
+                  {filteredQuestions.length === 0 ? (
                     <div className="faq-empty">
                       <p>Nenhuma pergunta cadastrada nesta categoria ainda.</p>
                     </div>
                   ) : (
-                    category.questions.map((question) => {
+                    filteredQuestions.map((question) => {
                       const isQuestionExpanded = expandedQuestions.has(question.id);
                       
                       return (
-                        <div key={question.id} className="faq-question-item">
+                        <div 
+                          key={question.id} 
+                          className="faq-question-item"
+                          data-question-id={question.id}
+                          ref={firstMatchRef.current === null && searchQuery.trim() && (question.question.toLowerCase().includes(searchQuery.toLowerCase()) || question.answer.toLowerCase().includes(searchQuery.toLowerCase())) ? (el) => { firstMatchRef.current = el; } : undefined}
+                        >
                           <button
                             className="faq-question-header"
                             onClick={() => toggleQuestion(question.id)}
