@@ -11,7 +11,9 @@ import {
   useDeleteTicket
 } from '@hooks/support/use-support-tickets';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
-import { FiArrowLeft, FiPlus, FiCheck, FiTrash2, FiSend, FiSearch } from 'react-icons/fi';
+import { FiPlus, FiCheck, FiTrash2, FiSend, FiSearch } from 'react-icons/fi';
+import { SellerFAQSection } from '@components/support/SellerFAQSection';
+import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
 import './SellerSupport.css';
 
 export const SellerSupport: React.FC = () => {
@@ -168,12 +170,14 @@ export const SellerSupport: React.FC = () => {
   if (selectedTicket && ticket) {
     return (
       <div className="seller-support">
-        <div className="support-header">
-          <button className="back-button" onClick={() => setSelectedTicket(null)}>
-            <FiArrowLeft /> Voltar
-          </button>
-          <h1>Ticket #{ticket.ticket_number}</h1>
-        </div>
+        <div className="seller-support-container">
+          <div className="support-header">
+            <button className="back-button" onClick={() => setSelectedTicket(null)}>
+              <img src={VoltarIcon} alt="Voltar" />
+            </button>
+            <h1>Ticket #{ticket.ticket_number}</h1>
+            <div className="header-spacer"></div>
+          </div>
 
         <div className="ticket-detail">
           <div className="ticket-info-card">
@@ -271,58 +275,36 @@ export const SellerSupport: React.FC = () => {
             </div>
           </div>
         </div>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="seller-support">
-      <div className="support-header">
-        <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
-          <FiArrowLeft /> Voltar
-        </button>
-        <h1>Suporte para Vendedores</h1>
-        <p className="support-subtitle">Encontre respostas rápidas ou entre em contato conosco</p>
-      </div>
+      <div className="seller-support-container">
+        <div className="support-header">
+          <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
+            <img src={VoltarIcon} alt="Voltar" />
+          </button>
+          <h1>Suporte para Vendedores</h1>
+          <div className="header-spacer"></div>
+        </div>
 
-      <div className="support-search">
-        <div className="search-input-wrapper">
-          <FiSearch className="search-icon" />
-          <input
-            type="text"
-            placeholder="Como posso te ajudar hoje?"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
-          />
+        <div className="support-search">
+          <div className="search-input-wrapper">
+            <FiSearch className="search-icon" />
+            <input
+              type="text"
+              placeholder="Como posso te ajudar hoje?"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+            />
+          </div>
         </div>
-        <div className="status-filters">
-          <button 
-            className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('all')}
-          >
-            Todos
-          </button>
-          <button 
-            className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('open')}
-          >
-            Abertos
-          </button>
-          <button 
-            className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('in_progress')}
-          >
-            Em Andamento
-          </button>
-          <button 
-            className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('resolved')}
-          >
-            Resolvidos
-          </button>
-        </div>
-      </div>
+
+      <SellerFAQSection searchQuery={searchQuery} />
 
       {showNewTicket ? (
         <div className="new-ticket-form">
@@ -403,6 +385,33 @@ export const SellerSupport: React.FC = () => {
             </button>
           </div>
 
+          <div className="status-filters">
+            <button 
+              className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('all')}
+            >
+              Todos
+            </button>
+            <button 
+              className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('open')}
+            >
+              Abertos
+            </button>
+            <button 
+              className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('in_progress')}
+            >
+              Em Andamento
+            </button>
+            <button 
+              className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('resolved')}
+            >
+              Resolvidos
+            </button>
+          </div>
+
           {ticketsLoading ? (
             <div className="loading">Carregando tickets...</div>
           ) : filteredTickets.length === 0 ? (
@@ -448,7 +457,8 @@ export const SellerSupport: React.FC = () => {
             </div>
           )}
         </>
-      )}
+        )}
+      </div>
     </div>
   );
 };
