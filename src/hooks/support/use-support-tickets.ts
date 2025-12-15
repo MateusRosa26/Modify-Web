@@ -97,22 +97,126 @@ export function useUserSupportCategories() {
   });
 }
 
+// Categorias estáticas para vendedores
+const SELLER_SUPPORT_CATEGORIES: Omit<SupportCategory, 'created_at' | 'updated_at'>[] = [
+  {
+    id: 'account-plan',
+    name: 'Conta e Plano',
+    description: 'Dúvidas sobre conta, planos e assinaturas',
+    is_active: true,
+    sort_order: 1,
+    color: '#E6A57E'
+  },
+  {
+    id: 'mercadopago-integration',
+    name: 'Integração Mercado Pago',
+    description: 'Problemas com integração e configuração do Mercado Pago',
+    is_active: true,
+    sort_order: 2,
+    color: '#009EE3'
+  },
+  {
+    id: 'product-management',
+    name: 'Gestão de Produtos',
+    description: 'Dúvidas sobre cadastro, edição e gestão de produtos',
+    is_active: true,
+    sort_order: 3,
+    color: '#10B981'
+  },
+  {
+    id: 'shipping-labels',
+    name: 'Envios e Etiquetas',
+    description: 'Problemas com etiquetas de envio e postagem',
+    is_active: true,
+    sort_order: 4,
+    color: '#3B82F6'
+  },
+  {
+    id: 'returns-disputes',
+    name: 'Devoluções e Disputas',
+    description: 'Questões sobre devoluções, trocas e disputas',
+    is_active: true,
+    sort_order: 5,
+    color: '#F59E0B'
+  },
+  {
+    id: 'payments-transfers',
+    name: 'Pagamentos e Repasses',
+    description: 'Dúvidas sobre pagamentos, repasses e comissões',
+    is_active: true,
+    sort_order: 6,
+    color: '#8B5CF6'
+  },
+  {
+    id: 'technical-issues',
+    name: 'Problemas Técnicos',
+    description: 'Bugs, erros e problemas técnicos da plataforma',
+    is_active: true,
+    sort_order: 7,
+    color: '#EF4444'
+  },
+  {
+    id: 'complaint-irregularity',
+    name: 'Denúncia ou Irregularidade',
+    description: 'Denúncias de irregularidades ou violações',
+    is_active: true,
+    sort_order: 8,
+    color: '#DC2626'
+  },
+  {
+    id: 'suggestions-feedback',
+    name: 'Sugestões e Feedback',
+    description: 'Sugestões de melhorias e feedback sobre a plataforma',
+    is_active: true,
+    sort_order: 9,
+    color: '#06B6D4'
+  },
+  {
+    id: 'others',
+    name: 'Outros',
+    description: 'Outras questões não categorizadas',
+    is_active: true,
+    sort_order: 10,
+    color: '#6B7280'
+  }
+];
+
 // Hook para buscar categorias de suporte para vendedores
 export function useSellerSupportCategories() {
   return useQuery({
     queryKey: ['support-categories', 'seller'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('support_categories')
-        .select('*')
-        .eq('is_active', true)
-        .in('user_type', ['seller', 'both'])
-        .order('sort_order', { ascending: true });
-
-      if (error) throw error;
-      return data as SupportCategory[];
+      // Retorna categorias estáticas com timestamps
+      const now = new Date().toISOString();
+      return SELLER_SUPPORT_CATEGORIES.map(category => ({
+        ...category,
+        created_at: now,
+        updated_at: now
+      })) as SupportCategory[];
     },
   });
+}
+
+// Função helper para enriquecer tickets com categorias estáticas quando necessário
+function enrichTicketWithStaticCategory(ticket: SupportTicket): SupportTicket {
+  if (!ticket.category_id) {
+    return ticket;
+  }
+
+  // Se a categoria não foi carregada do banco, buscar das estáticas
+  if (!ticket.category) {
+    const staticCategory = SELLER_SUPPORT_CATEGORIES.find(cat => cat.id === ticket.category_id);
+    if (staticCategory) {
+      const now = new Date().toISOString();
+      ticket.category = {
+        ...staticCategory,
+        created_at: now,
+        updated_at: now
+      } as SupportCategory;
+    }
+  }
+
+  return ticket;
 }
 
 // Hook para buscar tickets do usuário
@@ -136,7 +240,9 @@ export function useSupportTickets() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      return data as SupportTicket[];
+      
+      // Enriquecer tickets com categorias estáticas quando necessário
+      return (data as SupportTicket[]).map(enrichTicketWithStaticCategory);
     },
     enabled: !!user?.id,
   });
@@ -157,7 +263,9 @@ export function useSupportTicket(ticketId: string) {
         .single();
 
       if (error) throw error;
-      return data as SupportTicket;
+      
+      // Enriquecer ticket com categoria estática quando necessário
+      return enrichTicketWithStaticCategory(data as SupportTicket);
     },
     enabled: !!ticketId,
   });
@@ -181,6 +289,62 @@ export function useSupportMessages(ticketId: string) {
   });
 }
 
+// Função para garantir que uma categoria estática existe no banco
+async function ensureCategoryExists(categoryId: string): Promise<string> {
+  // Buscar a categoria estática
+  const staticCategory = SELLER_SUPPORT_CATEGORIES.find(cat => cat.id === categoryId);
+  if (!staticCategory) {
+    return categoryId; // Retorna o ID original se não encontrar
+  }
+
+  // Verificar se a categoria já existe no banco
+  const { data: existingCategory } = await supabase
+    .from('support_categories')
+    .select('id')
+    .eq('id', categoryId)
+    .single();
+
+  if (existingCategory) {
+    return categoryId; // Já existe, retorna o ID
+  }
+
+  // Se não existe, criar no banco
+  const now = new Date().toISOString();
+  const categoryData: any = {
+    id: staticCategory.id,
+    name: staticCategory.name,
+    description: staticCategory.description,
+    icon: staticCategory.icon,
+    color: staticCategory.color,
+    is_active: staticCategory.is_active,
+    sort_order: staticCategory.sort_order,
+    created_at: now,
+    updated_at: now
+  };
+
+  // Tentar adicionar user_type (pode não existir em todas as versões do schema)
+  // Se a coluna não existir, o Supabase vai ignorar
+  try {
+    categoryData.user_type = 'seller';
+  } catch (e) {
+    // Ignora se não conseguir adicionar
+  }
+
+  const { data: newCategory, error } = await supabase
+    .from('support_categories')
+    .insert([categoryData])
+    .select('id')
+    .single();
+
+  if (error) {
+    // Se der erro ao criar (pode ser constraint ou outro problema), retorna o ID mesmo assim
+    console.warn('Erro ao criar categoria no banco:', error);
+    return categoryId;
+  }
+
+  return newCategory.id;
+}
+
 // Hook para criar um novo ticket
 export function useCreateSupportTicket() {
   const queryClient = useQueryClient();
@@ -201,11 +365,23 @@ export function useCreateSupportTicket() {
 
       const userType = userProfile?.user_type === 'SELLER' ? 'Vendedor' : 'Usuário';
 
+      // Garantir que a categoria existe no banco antes de criar o ticket
+      let finalCategoryId = ticketData.category_id;
+      if (ticketData.category_id) {
+        try {
+          finalCategoryId = await ensureCategoryExists(ticketData.category_id);
+        } catch (error) {
+          console.error('Erro ao garantir categoria:', error);
+          // Continua com o ID original mesmo se der erro
+        }
+      }
+
       // Criar o ticket no banco
       const { data, error } = await supabase
         .from('support_tickets')
         .insert([{
           ...ticketData,
+          category_id: finalCategoryId,
           user_id: user.id
         }])
         .select()
@@ -213,16 +389,23 @@ export function useCreateSupportTicket() {
 
       if (error) throw error;
 
-      // Buscar nome da categoria
+      // Buscar nome da categoria (primeiro das estáticas, depois do banco)
       let categoryName = 'Geral';
       if (ticketData.category_id) {
-        const { data: category } = await supabase
-          .from('support_categories')
-          .select('name')
-          .eq('id', ticketData.category_id)
-          .single();
-        if (category) {
-          categoryName = category.name;
+        // Buscar nas categorias estáticas primeiro
+        const staticCategory = SELLER_SUPPORT_CATEGORIES.find(cat => cat.id === ticketData.category_id);
+        if (staticCategory) {
+          categoryName = staticCategory.name;
+        } else {
+          // Se não encontrar nas estáticas, buscar no banco
+          const { data: category } = await supabase
+            .from('support_categories')
+            .select('name')
+            .eq('id', ticketData.category_id)
+            .single();
+          if (category) {
+            categoryName = category.name;
+          }
         }
       }
 
