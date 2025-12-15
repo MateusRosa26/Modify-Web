@@ -183,6 +183,11 @@
   transition: background-color 0.2s;
 }
 
+/* Maior especificidade para garantir que o padding seja aplicado mesmo com o reset CSS */
+.seller-faq-section .faq-question-item .faq-question-header {
+  padding: 16px 28px 16px 24px;
+}
+
 .faq-question-header:hover {
   background-color: #f7fafc;
 }
@@ -200,6 +205,11 @@
   background-color: #ffffff;
   border-top: 1px solid #e2e8f0;
   animation: slideDown 0.2s ease-out;
+}
+
+/* Maior especificidade para garantir que o padding seja aplicado mesmo com o reset CSS */
+.seller-faq-section .faq-question-item .faq-answer {
+  padding: 18px 36px 20px 24px;
 }
 
 .faq-answer p {
@@ -315,6 +325,14 @@
 
   .faq-answer {
     padding: 16px 24px 18px 24px;
+  }
+
+  .seller-faq-section .faq-question-item .faq-answer {
+    padding: 16px 20px 18px 16px;
+  }
+
+  .seller-faq-section .faq-question-item .faq-question-header {
+    padding: 14px 20px 14px 16px;
   }
 
   .faq-answer p {
