@@ -135,7 +135,7 @@
 }
 
 .faq-questions {
-  padding: 20px 28px 24px 28px;
+  padding: 20px 36px 24px 36px;
   border-top: 1px solid #e2e8f0;
   background-color: #f9fafb;
 }
@@ -196,7 +196,7 @@
 }
 
 .faq-answer {
-  padding: 18px 28px 20px 28px;
+  padding: 18px 36px 20px 36px;
   background-color: #ffffff;
   border-top: 1px solid #e2e8f0;
   animation: slideDown 0.2s ease-out;
@@ -302,11 +302,11 @@
   }
 
   .faq-questions {
-    padding: 16px 18px 20px 18px;
+    padding: 16px 24px 20px 24px;
   }
 
   .faq-question-header {
-    padding: 14px 16px;
+    padding: 14px 20px;
   }
 
   .faq-question-text {
@@ -314,7 +314,7 @@
   }
 
   .faq-answer {
-    padding: 16px 16px 18px 16px;
+    padding: 16px 24px 18px 24px;
   }
 
   .faq-answer p {
