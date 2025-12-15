@@ -514,7 +514,7 @@ export const PersonalDataSettings: React.FC = () => {
                       e.preventDefault();
                     }
                   }}
-                  onBlur={(e) => {
+                  onBlur={() => {
                     // Se o valor for apenas @, limpa o campo para mostrar o placeholder
                     if (instagram === '@') {
                       setInstagram('');
