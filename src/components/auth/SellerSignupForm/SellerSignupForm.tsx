@@ -413,14 +413,14 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
           </div>
 
           <div className="form-group">
-            <label htmlFor="inscricao_estadual_municipal">Inscrição Estadual/Municipal</label>
+            <label htmlFor="inscricao_estadual_municipal">Inscrição Estadual <span style={{ color: '#666', fontWeight: 'normal' }}>(Opcional)</span></label>
             <input
               type="text"
               id="inscricao_estadual_municipal"
               value={formData.inscricao_estadual_municipal || ''}
               onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
               className={errors.inscricao_estadual_municipal ? 'error' : ''}
-              placeholder="Opcional"
+              placeholder="Inscrição estadual (opcional)"
             />
             {errors.inscricao_estadual_municipal && <span className="error-message">{errors.inscricao_estadual_municipal}</span>}
           </div>

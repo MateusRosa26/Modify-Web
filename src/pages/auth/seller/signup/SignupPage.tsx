@@ -181,7 +181,7 @@ export default function SellerSignUp() {
     cpfResponsavel: "", // CPF do responsável legal (obrigatório)
     cnpj: "",
     nomeFantasia: "",
-    inscricao_estadual_municipal: "", // Inscrição estadual/municipal (opcional)
+    inscricao_estadual_municipal: "", // Inscrição estadual (opcional)
     
     // Endereço (separado)
     endereco: "", // Rua, Avenida, etc. (obrigatório)
@@ -394,7 +394,7 @@ export default function SellerSignUp() {
         if (formData.nomeFantasia) {
           validationFields.nomeFantasia = { value: formData.nomeFantasia, validator: validateRazaoSocial };
         }
-        // Inscrição estadual/municipal é opcional (removida validação obrigatória)
+        // Inscrição estadual é opcional (removida validação obrigatória)
         
         // Validar endereço (obrigatório)
         if (!formData.endereco || formData.endereco.trim() === '') {
@@ -917,15 +917,15 @@ export default function SellerSignUp() {
         />
       </div>
 
-      {/* Inscrição Estadual/Municipal */}
+      {/* Inscrição Estadual */}
       <div className="form-group">
         <label className="form-label">
-          Inscrição Estadual ou Municipal <span className="optional">(Opcional)</span>
+          Inscrição Estadual <span className="optional">(Opcional)</span>
         </label>
         <input
           type="text"
           className={`form-input ${errors.inscricao_estadual_municipal ? 'error' : ''}`}
-          placeholder="Inscrição estadual ou municipal (opcional)"
+          placeholder="Inscrição estadual (opcional)"
           value={formData.inscricao_estadual_municipal}
           onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
         />
