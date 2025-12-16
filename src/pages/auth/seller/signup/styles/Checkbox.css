@@ -24,6 +24,7 @@
   white-space: nowrap;
   margin: 0;
   padding: 0;
+  padding-left: 10px;
   cursor: pointer;
 }
 
@@ -41,5 +42,27 @@
 
 .terms-checkbox-group .terms-link:hover {
   color: #d4946e;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .terms-checkbox-group .terms-text {
+    font-size: 13px;
+  }
+  
+  .terms-checkbox-group .terms-link {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .terms-checkbox-group .terms-text {
+    font-size: 12px;
+    padding-left: 2px;
+  }
+  
+  .terms-checkbox-group .terms-link {
+    font-size: 12px;
+  }
 }
 

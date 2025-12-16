@@ -479,7 +479,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
             {errors.complemento && <span className="error-message">{errors.complemento}</span>}
           </div>
           
-          <div className="form-group terms-checkbox-group">
+          <div className="terms-checkbox-group">
             <input
               type="checkbox"
               checked={formData.acceptedTerms}

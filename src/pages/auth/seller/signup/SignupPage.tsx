@@ -1059,7 +1059,7 @@ export default function SellerSignUp() {
       </div>
 
       {/* Checkbox de Termos de Uso - OBRIGATÓRIO */}
-      <div className="form-group terms-checkbox-group">
+      <div className="terms-checkbox-group">
         <input
           type="checkbox"
           checked={formData.acceptedTerms}
