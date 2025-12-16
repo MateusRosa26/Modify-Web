@@ -35,6 +35,8 @@ import {
 import { useMPOAuth } from "@utils/use-mp-oauth";
 import { safeCreateUser } from "@utils/auth/safe-signup";
 import type { SignupData } from "@utils/auth/signup-validation";
+import { AlertModal } from "@components/common/AlertModal";
+import { useAlert } from "@hooks/common/useAlert";
 import "./styles/index.css";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
@@ -121,6 +123,7 @@ export default function SellerSignUp() {
   const [searchParams] = useSearchParams();
   const { validateForm } = useValidation();
   const { getMPOAuthURL } = useMPOAuth();
+  const { alert, showAlert, closeAlert } = useAlert();
   
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
@@ -353,11 +356,9 @@ export default function SellerSignUp() {
     }
   };
 
-  // Função para notificações web (substitui Alert.alert)
-  const showNotification = (title: string, message: string, _type?: 'success' | 'error' | 'info') => {
-    // TODO: Implementar sistema de toast/notificações
-    // Por enquanto usa alert nativo
-    alert(`${title}: ${message}`);
+  // Função para notificações web (usa modal personalizado)
+  const showNotification = (title: string, message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info') => {
+    showAlert(title, message, type);
   };
 
   // Função para validar campos da etapa atual
@@ -1369,6 +1370,16 @@ export default function SellerSignUp() {
           </div>
         </div>
       )}
+
+      {/* Modal de Alert/Notificação */}
+      <AlertModal
+        isOpen={alert.isOpen}
+        type={alert.type}
+        title={alert.title}
+        message={alert.message}
+        onClose={closeAlert}
+        autoClose={false}
+      />
     </div>
   );
 }
