@@ -4,6 +4,7 @@ import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import { InsightsSection } from '@components/analytics/InsightsSection';
+import { exportToCSV, exportToExcel, exportToPDF } from '@utils/analytics/export-analytics';
 import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiXCircle, FiRotateCcw, FiSearch } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
@@ -1625,9 +1626,51 @@ export const SellerAnalyticsPro: React.FC = () => {
               <div className="export-content">
                 <h3>Baixe seus dados em diferentes formatos</h3>
                 <div className="export-buttons">
-                  <button className="export-btn csv">CSV</button>
-                  <button className="export-btn excel">Excel</button>
-                  <button className="export-btn pdf">PDF</button>
+                  <button 
+                    className="export-btn csv" 
+                    onClick={() => {
+                      if (analytics) {
+                        try {
+                          exportToCSV(analytics, periodLabels[selectedPeriod]);
+                        } catch (error) {
+                          console.error('Erro ao exportar CSV:', error);
+                          alert('Erro ao exportar dados para CSV. Por favor, tente novamente.');
+                        }
+                      }
+                    }}
+                  >
+                    CSV
+                  </button>
+                  <button 
+                    className="export-btn excel" 
+                    onClick={() => {
+                      if (analytics) {
+                        try {
+                          exportToExcel(analytics, periodLabels[selectedPeriod]);
+                        } catch (error) {
+                          console.error('Erro ao exportar Excel:', error);
+                          alert('Erro ao exportar dados para Excel. Por favor, tente novamente.');
+                        }
+                      }
+                    }}
+                  >
+                    Excel
+                  </button>
+                  <button 
+                    className="export-btn pdf" 
+                    onClick={() => {
+                      if (analytics) {
+                        try {
+                          exportToPDF(analytics, selectedPeriod);
+                        } catch (error) {
+                          console.error('Erro ao exportar PDF:', error);
+                          alert('Erro ao exportar dados para PDF. Por favor, tente novamente.');
+                        }
+                      }
+                    }}
+                  >
+                    PDF
+                  </button>
                 </div>
               </div>
             </div>
