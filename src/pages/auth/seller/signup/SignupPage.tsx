@@ -35,7 +35,7 @@ import {
 import { useMPOAuth } from "@utils/use-mp-oauth";
 import { safeCreateUser } from "@utils/auth/safe-signup";
 import type { SignupData } from "@utils/auth/signup-validation";
-import "./SignupPage.css";
+import "./styles/index.css";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {
@@ -1059,51 +1059,38 @@ export default function SellerSignUp() {
       </div>
 
       {/* Checkbox de Termos de Uso - OBRIGATÓRIO */}
-      <div className="form-group">
-        <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
-          <input
-            type="checkbox"
-            checked={formData.acceptedTerms}
-            onChange={(e) => {
-              setFormData(prev => ({ ...prev, acceptedTerms: e.target.checked }));
-              if (errors.acceptedTerms) {
-                setErrors(prev => ({ ...prev, acceptedTerms: '' }));
-              }
+      <div className="form-group terms-checkbox-group">
+        <input
+          type="checkbox"
+          checked={formData.acceptedTerms}
+          onChange={(e) => {
+            setFormData(prev => ({ ...prev, acceptedTerms: e.target.checked }));
+            if (errors.acceptedTerms) {
+              setErrors(prev => ({ ...prev, acceptedTerms: '' }));
+            }
+          }}
+          style={{ 
+            accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
+          }}
+          required
+        />
+        <span className="terms-text" onClick={() => setFormData(prev => ({ ...prev, acceptedTerms: !prev.acceptedTerms }))}>
+          Eu aceito os{' '}
+          <button
+            type="button"
+            className="terms-link"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowTermsModal(true);
             }}
-            style={{ 
-              marginTop: '4px', 
-              cursor: 'pointer',
-              accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
-            }}
-            required
-          />
-          <span style={{ fontSize: '14px', lineHeight: '1.5' }}>
-            Eu aceito os{' '}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                setShowTermsModal(true);
-              }}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#e6a57e',
-                textDecoration: 'underline',
-                cursor: 'pointer',
-                padding: 0,
-                fontSize: '14px'
-              }}
-            >
-              Termos de Uso do Vendedor
-            </button>
-            {' '}<span className="required">*</span>
-          </span>
-        </label>
+          >
+            Termos de Uso do Vendedor
+          </button>
+          {' '}<span className="required">*</span>
+        </span>
         {errors.acceptedTerms && (
-          <span className="error-message" style={{ display: 'block', marginTop: '4px', color: '#ef4444', fontSize: '14px' }}>
-            {errors.acceptedTerms}
-          </span>
+          <span className="error-message">{errors.acceptedTerms}</span>
         )}
       </div>
     </div>
