@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
-import { FiEye, FiEyeOff } from 'react-icons/fi';
+import { useDeleteSellerAccount } from '@hooks/seller/use-delete-seller-account';
+import { FiEye, FiEyeOff, FiX } from 'react-icons/fi';
 import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
 import './PersonalDataSettings.css';
 
@@ -16,6 +17,11 @@ export const PersonalDataSettings: React.FC = () => {
     isChangingPassword,
     refetch
   } = useSellerPersonalData();
+
+  const deleteAccount = useDeleteSellerAccount();
+
+  // Estado para modal de confirmação
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   // Estados para dados pessoais
   const [firstName, setFirstName] = useState('');
@@ -293,6 +299,26 @@ export const PersonalDataSettings: React.FC = () => {
     } catch (error: any) {
       console.error('Erro ao alterar senha:', error);
       setMessage({ type: 'error', text: error.message || 'Erro ao alterar senha' });
+    }
+  };
+
+  // Função para deletar conta
+  const handleDeleteAccount = async () => {
+    try {
+      setMessage(null);
+      await deleteAccount.mutateAsync();
+      setMessage({ type: 'success', text: 'Conta deletada com sucesso. Você será redirecionado...' });
+      setTimeout(() => {
+        navigate('/');
+        window.location.reload();
+      }, 2000);
+    } catch (error: any) {
+      console.error('Erro ao deletar conta:', error);
+      setMessage({ 
+        type: 'error', 
+        text: error.message || 'Erro ao deletar conta. Tente novamente ou entre em contato com o suporte.' 
+      });
+      setShowDeleteModal(false);
     }
   };
 
@@ -733,7 +759,76 @@ export const PersonalDataSettings: React.FC = () => {
             </div>
           </section>
         </div>
+
+        {/* Botão de deletar conta - sem card */}
+        <div className="delete-account-section">
+          <button
+            className="delete-account-button"
+            onClick={() => setShowDeleteModal(true)}
+            type="button"
+          >
+            Deletar Conta
+          </button>
+        </div>
       </div>
+
+      {/* Modal de confirmação */}
+      {showDeleteModal && (
+        <div className="delete-modal-overlay" onClick={() => setShowDeleteModal(false)}>
+          <div className="delete-modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="delete-modal-header">
+              <h2>Confirmar Exclusão de Conta</h2>
+              <button
+                className="delete-modal-close"
+                onClick={() => setShowDeleteModal(false)}
+                type="button"
+                aria-label="Fechar modal"
+              >
+                <FiX size={24} />
+              </button>
+            </div>
+            
+            <div className="delete-modal-body">
+              <div className="delete-warning">
+                <p className="delete-warning-title">⚠️ Atenção: Esta ação é irreversível!</p>
+                <p className="delete-warning-text">
+                  Ao confirmar a exclusão da sua conta, todos os seus dados serão permanentemente deletados, incluindo:
+                </p>
+                <ul className="delete-warning-list">
+                  <li>Seu perfil de vendedor e informações pessoais</li>
+                  <li>Todos os seus produtos cadastrados</li>
+                  <li>Histórico de pedidos e vendas</li>
+                  <li>Dados de analytics e estatísticas</li>
+                  <li>Imagens e arquivos enviados</li>
+                  <li>Configurações e preferências</li>
+                </ul>
+                <p className="delete-warning-text">
+                  <strong>Esta ação não pode ser desfeita.</strong> Se você tem certeza que deseja prosseguir, clique em "Confirmar Exclusão".
+                </p>
+              </div>
+            </div>
+
+            <div className="delete-modal-footer">
+              <button
+                className="delete-modal-cancel"
+                onClick={() => setShowDeleteModal(false)}
+                type="button"
+                disabled={deleteAccount.isPending}
+              >
+                Cancelar
+              </button>
+              <button
+                className="delete-modal-confirm"
+                onClick={handleDeleteAccount}
+                type="button"
+                disabled={deleteAccount.isPending}
+              >
+                {deleteAccount.isPending ? 'Deletando...' : 'Confirmar Exclusão'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
