@@ -98,11 +98,7 @@
   transform: translateY(-2px);
 }
 
-.product-card-marketplace:hover .product-image {
-  transform: scale(1.02);
-}
-
-.product-image-wrapper {
+.product-card-marketplace .product-image-wrapper {
   position: relative;
   width: 100%;
   padding-top: 130%; /* Aspect ratio retangular vertical (altura maior que largura) */
@@ -112,7 +108,7 @@
   margin-bottom: 0.75rem;
 }
 
-.product-image {
+.product-card-marketplace .product-image {
   position: absolute;
   top: 0;
   left: 0;
@@ -132,7 +128,7 @@
   transform: scale(1.05);
 }
 
-.product-image-placeholder {
+.product-card-marketplace .product-image-placeholder {
   position: absolute;
   top: 0;
   left: 0;

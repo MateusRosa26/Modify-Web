@@ -126,6 +126,33 @@ export interface ProductBase {
       fabric_type?: string | null;
       display_name?: string | null;
     } | null;
+    finishing?: {
+      id: string;
+      params: {
+        id: string;
+        name: string;
+        display_name: string;
+        description: string;
+      };
+    }[];
+    performance?: {
+      id: string;
+      params: {
+        id: string;
+        name: string;
+        display_name: string;
+        description: string;
+      };
+    }[];
+    construction?: {
+      id: string;
+      params: {
+        id: string;
+        name: string;
+        display_name: string;
+        description: string;
+      };
+    }[];
   } | null;
   
   // Campos calculados
