@@ -4,11 +4,14 @@ import { useProductDetails } from '@hooks/product';
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
 import { ROUTES } from '@constants/routes';
+import { Header } from '@components/layout/Header/Header';
+import { useCart } from '@contexts/CartContext';
 import './ProductDetailsPage.css';
 
 export const ProductDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { addToCart } = useCart();
   const { data: product, isLoading: isLoadingProduct, error } = useProductDetails(id || '');
   const { 
     getPrimaryTable, 
@@ -78,25 +81,40 @@ export const ProductDetailsPage: React.FC = () => {
     !selectedColor || item.color_name === selectedColor
   ).map((item: any) => item.size_name) || [];
 
-  const handleBuy = () => {
+  const handleAddToCart = () => {
     if (!selectedSize) {
       alert('Por favor, selecione um tamanho.');
       return;
     }
-    // Add to cart logic or redirect to checkout
-    console.log('Comprando produto:', {
-      id: product.id,
+
+    const selectedColorData = colors.find(c => c.name === selectedColor);
+    const primaryImage = product.images?.find(img => img.is_primary) || product.images?.[0];
+
+    addToCart({
+      productId: product.id,
       name: product.name,
+      price: currentPrice,
+      image: primaryImage?.image || '',
+      color: {
+        name: selectedColor,
+        hex: selectedColorData?.hex || '#000'
+      },
       size: selectedSize,
-      color: selectedColor,
-      price: currentPrice
+      sellerName: product.seller?.brand_name || 'Loja Parceira'
     });
+  };
+
+  const handleBuy = () => {
+    handleAddToCart();
+    // In a real app, you might want to wait for addToCart or just navigate
+    // navigate('/checkout'); 
   };
 
   const primarySizeTable = getPrimaryTable();
 
   return (
     <div className="product-details-page">
+      <Header />
       <div className="container">
         {/* Breadcrumbs */}
         <nav className="breadcrumbs">
@@ -249,7 +267,10 @@ export const ProductDetailsPage: React.FC = () => {
 
             <div className="actions-group">
               <button className="btn-buy" onClick={handleBuy}>
-                COMPRAR
+                COMPRAR AGORA
+              </button>
+              <button className="btn-add-cart" onClick={handleAddToCart}>
+                ADICIONAR AO CARRINHO
               </button>
               <button className="btn-wishlist">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
