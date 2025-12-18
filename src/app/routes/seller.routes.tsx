@@ -3,6 +3,7 @@ import { SellerProtectedRoute } from '@components/routes/SellerProtectedRoute'
 import { SellerDashboard } from '@pages/seller/dashboard/SellerDashboard'
 import { OrdersManagement } from '@pages/seller/orders/OrdersManagement'
 import { ProductWizard } from '@pages/seller/products/wizard/ProductWizard'
+import { ProductFormSinglePage } from '@pages/seller/products/wizard/ProductFormSinglePage'
 import { MyProducts } from '@pages/seller/products/list/MyProducts'
 import { StoreSettings } from '@pages/seller/store/settings/StoreSettings'
 import { StoreSections } from '@pages/seller/store/sections/StoreSections'
@@ -45,7 +46,7 @@ export const SellerRoutes = () => {
         path="/seller/products/new" 
         element={
           <SellerProtectedRoute>
-            <ProductWizard />
+            <ProductFormSinglePage />
           </SellerProtectedRoute>
         } 
       />
@@ -120,16 +121,16 @@ export const sellerRoutes = (
         </SellerProtectedRoute>
       } 
     />
-    <Route 
-      path="/seller/products/new" 
-      element={
-        <SellerProtectedRoute>
-          <ProductWizard />
-        </SellerProtectedRoute>
-      } 
-    />
-    <Route 
-      path="/seller/store-settings" 
+      <Route 
+        path="/seller/products/new" 
+        element={
+          <SellerProtectedRoute>
+            <ProductFormSinglePage />
+          </SellerProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/seller/store-settings"
       element={
         <SellerProtectedRoute>
           <StoreSettings />
