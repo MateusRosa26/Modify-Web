@@ -87,13 +87,6 @@ export const Header: React.FC = () => {
 
         <div className="marketplace-auth">
           <button 
-            className="auth-button"
-            onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
-          >
-            SELL
-          </button>
-          
-          <button 
             className="cart-button"
             onClick={() => setIsCartOpen(true)}
             aria-label="Ver carrinho"
@@ -106,6 +99,13 @@ export const Header: React.FC = () => {
             {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
           </button>
 
+          <button 
+            className="auth-button"
+            onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
+          >
+            SELL
+          </button>
+          
           <button 
             className="auth-button"
             onClick={() => navigate(ROUTES.USER_SIGNUP)}
