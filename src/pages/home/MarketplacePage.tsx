@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
-import { formatCurrency } from '@utils/formatters';
 import { Header } from '@components/layout/Header/Header';
+import { ProductCard } from '@components/marketplace/Cards/ProductCard';
+import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import './MarketplacePage.css';
 import './marketplace/Banners.css';
 import './marketplace/Sections.css';
@@ -257,21 +258,7 @@ export const MarketplacePage = () => {
 
 // Componente de Carrossel de Produtos com Setas
 interface ProductsCarouselProps {
-  products: Array<{
-    id: string;
-    name: string;
-    price: number;
-    sale_price?: number | null;
-    images?: Array<{
-      image: string;
-      alt_text?: string;
-    }>;
-    seller?: {
-      brand_name: string | null;
-    };
-    discount_value?: number | null;
-    slug?: string;
-  }>;
+  products: any[];
   onProductClick: (productId: string, slug?: string) => void;
 }
 
@@ -352,110 +339,6 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
           </svg>
         </button>
       )}
-    </div>
-  );
-};
-
-// Componente de Card de Produto simplificado
-interface ProductCardProps {
-  product: {
-    id: string;
-    name: string;
-    price: number;
-    sale_price?: number | null;
-    images?: Array<{
-      image: string;
-      alt_text?: string;
-    }>;
-    seller?: {
-      brand_name: string | null;
-    };
-    discount_value?: number | null;
-    slug?: string;
-  };
-  onClick: () => void;
-}
-
-const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
-  const hasDiscount = product.sale_price && product.sale_price < product.price;
-  const currentPrice = product.sale_price || product.price;
-  const discountPercentage = hasDiscount && product.discount_value
-    ? product.discount_value
-    : hasDiscount
-    ? Math.round(((product.price - (product.sale_price || 0)) / product.price) * 100)
-    : 0;
-
-  return (
-    <div className="product-card-marketplace" onClick={onClick}>
-      <div className="product-image-wrapper">
-        {product.images && product.images.length > 0 ? (
-          <img
-            src={product.images[0].image}
-            alt={product.images[0].alt_text || product.name}
-            className="product-image"
-          />
-        ) : (
-          <div className="product-image-placeholder">📦</div>
-        )}
-        {hasDiscount && (
-          <span className="discount-badge">-{discountPercentage}%</span>
-        )}
-      </div>
-      <div className="product-info">
-        <h3 className="product-name">{product.name}</h3>
-        {product.seller?.brand_name && (
-          <p className="product-seller">{product.seller.brand_name}</p>
-        )}
-        <div className="product-price">
-          {hasDiscount ? (
-            <>
-              <span className="price-original">{formatCurrency(product.price)}</span>
-              <span className="price-current">{formatCurrency(currentPrice)}</span>
-            </>
-          ) : (
-            <span className="price-current">{formatCurrency(product.price)}</span>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// Componente de Card de Loja
-interface StoreCardProps {
-  store: {
-    id: string;
-    brand_name: string | null;
-    bio: string | null;
-    profile_image: string | null;
-    cover_image: string | null;
-    average_rating: number;
-    total_reviews: number;
-    is_verified: boolean;
-  };
-  onClick: () => void;
-}
-
-const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
-  return (
-    <div className="store-card-marketplace" onClick={onClick}>
-      {store.cover_image ? (
-        <img src={store.cover_image} alt={store.brand_name || 'Loja'} className="store-cover" />
-      ) : (
-        <div className="store-cover-placeholder">🏪</div>
-      )}
-      <div className="store-info">
-        {store.profile_image && (
-          <img src={store.profile_image} alt={store.brand_name || 'Loja'} className="store-avatar" />
-        )}
-        <h3 className="store-name">{store.brand_name || 'Loja'}</h3>
-        {store.bio && <p className="store-bio">{store.bio}</p>}
-        <div className="store-rating">
-          <span>⭐ {store.average_rating.toFixed(1)}</span>
-          <span>({store.total_reviews} avaliações)</span>
-        </div>
-        {store.is_verified && <span className="verified-badge">✓ Verificado</span>}
-      </div>
     </div>
   );
 };

@@ -6,13 +6,23 @@ import { formatCurrency } from '@utils/formatters';
 import { ROUTES } from '@constants/routes';
 import { Header } from '@components/layout/Header/Header';
 import { useCart } from '@contexts/CartContext';
+import { useWishlist } from '@contexts/WishlistContext';
 import './ProductDetailsPage.css';
 
 export const ProductDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { toggleFavorite, isFavorited } = useWishlist();
   const { data: product, isLoading: isLoadingProduct, error } = useProductDetails(id || '');
+  
+  const favorited = product ? isFavorited(product.id) : false;
+
+  const handleFavoriteClick = () => {
+    if (product) {
+      toggleFavorite(product.id, 'product', product);
+    }
+  };
   const { 
     getPrimaryTable, 
     isLoading: isLoadingCharts 
@@ -272,8 +282,12 @@ export const ProductDetailsPage: React.FC = () => {
               <button className="btn-add-cart" onClick={handleAddToCart}>
                 ADICIONAR AO CARRINHO
               </button>
-              <button className="btn-wishlist">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <button 
+                className={`btn-wishlist ${favorited ? 'active' : ''}`}
+                onClick={handleFavoriteClick}
+                aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill={favorited ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.84-8.84 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                 </svg>
               </button>

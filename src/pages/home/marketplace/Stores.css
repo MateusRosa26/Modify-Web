@@ -12,6 +12,17 @@
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  position: relative;
+}
+
+.store-image-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.store-image-wrapper .favorite-button {
+  top: 10px;
+  right: 10px;
 }
 
 .store-card-marketplace:hover {

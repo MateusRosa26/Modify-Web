@@ -404,11 +404,19 @@
   align-items: center;
   justify-content: center;
   transition: all 0.2s;
+  color: #666;
 }
 
 .btn-wishlist:hover {
   border-color: #000;
   background-color: #f9f9f9;
+  color: #000;
+}
+
+.btn-wishlist.active {
+  color: #e31b23;
+  border-color: #e31b23;
+  background-color: #fff1f2;
 }
 
 .shipping-info {

@@ -108,6 +108,42 @@
   margin-bottom: 0.75rem;
 }
 
+.favorite-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: all 0.2s ease;
+  color: #666;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.favorite-button:hover {
+  transform: scale(1.1);
+  background: #fff;
+}
+
+.favorite-button.active {
+  color: #e31b23;
+}
+
+.favorite-button svg {
+  transition: transform 0.2s ease;
+}
+
+.favorite-button:active svg {
+  transform: scale(0.8);
+}
+
 .product-card-marketplace .product-image {
   position: absolute;
   top: 0;
