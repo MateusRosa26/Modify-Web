@@ -4,6 +4,7 @@ import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks
 import { Header } from '@components/layout/Header/Header';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
+import { ROUTES } from '@constants/routes';
 import './MarketplacePage.css';
 import './marketplace/Banners.css';
 import './marketplace/Sections.css';
@@ -238,13 +239,23 @@ export const MarketplacePage = () => {
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Explorar Produtos</h2>
-                  <button className="section-link">Ver todos</button>
+                  <button 
+                    className="section-link"
+                    onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
+                  >
+                    Ver todos
+                  </button>
                 </div>
                 <div className="explore-card">
                   <div className="explore-content">
                     <h3>Descubra produtos que combinam com você</h3>
                     <p>Feito por quem ama o que faz</p>
-                    <button className="explore-button">Explorar</button>
+                    <button 
+                      className="explore-button"
+                      onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
+                    >
+                      Explorar
+                    </button>
                   </div>
                 </div>
               </div>
