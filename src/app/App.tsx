@@ -6,8 +6,40 @@ import { CartProvider } from '@contexts/CartContext'
 import { WishlistProvider } from '@contexts/WishlistContext'
 import { AppRoutes } from './routes'
 import { CartDrawer } from '@components/cart/CartDrawer/CartDrawer'
+import { ConnectionMonitor } from '@components/common/ConnectionMonitor/ConnectionMonitor'
 
-const queryClient = new QueryClient()
+// Configurar QueryClient com retry e timeout adequados
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failureCount, error: any) => {
+        // Não tentar novamente para erros 4xx (client errors)
+        if (error?.status >= 400 && error?.status < 500) {
+          return false;
+        }
+        // Tentar até 3 vezes para erros de conexão ou servidor
+        return failureCount < 3;
+      },
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+      staleTime: 5 * 60 * 1000, // 5 minutos
+      gcTime: 10 * 60 * 1000, // 10 minutos (anteriormente cacheTime)
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      refetchOnMount: true,
+    },
+    mutations: {
+      retry: (failureCount, error: any) => {
+        // Não tentar novamente para erros 4xx
+        if (error?.status >= 400 && error?.status < 500) {
+          return false;
+        }
+        // Tentar até 2 vezes para erros de conexão
+        return failureCount < 2;
+      },
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
+    },
+  },
+})
 
 function App() {
   return (
@@ -16,6 +48,7 @@ function App() {
         <AuthProvider>
           <WishlistProvider>
             <CartProvider>
+              <ConnectionMonitor />
               <AppRoutes />
               <CartDrawer />
             </CartProvider>

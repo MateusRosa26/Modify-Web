@@ -10,6 +10,7 @@ import { StoreSections } from '@pages/seller/store/sections/StoreSections'
 import { PersonalDataSettings } from '@pages/seller/settings/PersonalDataSettings'
 import { SellerAnalyticsPro } from '@pages/seller/analytics/SellerAnalyticsPro'
 import { SellerSupport } from '@pages/seller/support/SellerSupport'
+import { ProductReviews } from '@pages/seller/reviews/ProductReviews'
 
 /**
  * Rotas protegidas do seller - apenas usuários com user_type = 'SELLER'
@@ -47,6 +48,14 @@ export const SellerRoutes = () => {
         element={
           <SellerProtectedRoute>
             <ProductFormSinglePage />
+          </SellerProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/seller/reviews" 
+        element={
+          <SellerProtectedRoute>
+            <ProductReviews />
           </SellerProtectedRoute>
         } 
       />
@@ -126,6 +135,14 @@ export const sellerRoutes = (
         element={
           <SellerProtectedRoute>
             <ProductFormSinglePage />
+          </SellerProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/seller/reviews" 
+        element={
+          <SellerProtectedRoute>
+            <ProductReviews />
           </SellerProtectedRoute>
         } 
       />

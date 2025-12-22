@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@lib/supabase";
 import { useAuthSupabase } from "@hooks/auth/use-auth-supabase";
 
-export interface SellerDashboardReview {
+export type SellerDashboardReview = {
   id: string;
   product_id: string;
   product_name: string;
@@ -19,7 +19,7 @@ export interface SellerDashboardReview {
   is_approved: boolean;
   created_at: string;
   order_id: string;
-}
+};
 
 export function useSellerDashboardReviews() {
   const { user } = useAuthSupabase();

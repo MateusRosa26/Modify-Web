@@ -38,8 +38,7 @@ export const SellerSupport: React.FC = () => {
   const [newTicketForm, setNewTicketForm] = useState({
     category_id: '',
     subject: '',
-    description: '',
-    priority: 'medium' as 'low' | 'medium' | 'high' | 'urgent'
+    description: ''
   });
 
   // Formulário de nova mensagem
@@ -64,7 +63,7 @@ export const SellerSupport: React.FC = () => {
       const result = await createTicket.mutateAsync(newTicketForm);
       setShowNewTicket(false);
       setSelectedTicket(result.id);
-      setNewTicketForm({ category_id: '', subject: '', description: '', priority: 'medium' });
+      setNewTicketForm({ category_id: '', subject: '', description: '' });
       alert('Ticket criado com sucesso! Você receberá uma resposta por email.');
     } catch (error) {
       console.error('Erro ao criar ticket:', error);
@@ -346,19 +345,6 @@ export const SellerSupport: React.FC = () => {
                 rows={6}
                 required
               />
-            </div>
-
-            <div className="form-group">
-              <label>Prioridade</label>
-              <select
-                value={newTicketForm.priority}
-                onChange={(e) => setNewTicketForm({ ...newTicketForm, priority: e.target.value as any })}
-              >
-                <option value="low">Baixa</option>
-                <option value="medium">Média</option>
-                <option value="high">Alta</option>
-                <option value="urgent">Urgente</option>
-              </select>
             </div>
 
             <div className="form-actions">
