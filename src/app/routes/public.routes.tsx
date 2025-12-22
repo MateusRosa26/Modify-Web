@@ -3,6 +3,7 @@ import { HomePage } from '@pages/home/HomePage'
 import { MarketplacePage } from '@pages/home/MarketplacePage'
 import { ProductDetailsPage } from '@pages/product/ProductDetailsPage'
 import { ExploreProductsPage } from '@pages/product/ExploreProductsPage'
+import { ExploreStoresPage } from '@pages/store/ExploreStoresPage'
 import { UserSignupPage } from '@pages/auth/user/SignupPage'
 import { LoginPage } from '@pages/auth/login/LoginPage'
 import WishlistPage from '@pages/user/WishlistPage'
@@ -25,6 +26,9 @@ export const PublicRoutes = () => {
       {/* Explore Products */}
       <Route path="/explore/products" element={<ExploreProductsPage />} />
 
+      {/* Explore Stores */}
+      <Route path="/explore/stores" element={<ExploreStoresPage />} />
+
       {/* Wishlist */}
       <Route path="/wishlist" element={<WishlistPage />} />
       
@@ -42,6 +46,7 @@ export const publicRoutes = (
     <Route path="/marketplace" element={<MarketplacePage />} />
     <Route path="/product/:id" element={<ProductDetailsPage />} />
     <Route path="/explore/products" element={<ExploreProductsPage />} />
+    <Route path="/explore/stores" element={<ExploreStoresPage />} />
     <Route path="/wishlist" element={<WishlistPage />} />
     <Route path="/user/signup" element={<UserSignupPage />} />
     <Route path="/login" element={<LoginPage />} />

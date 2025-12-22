@@ -1,0 +1,178 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Header } from '@components/layout/Header/Header';
+import { useExploreStores } from '@hooks/homepage/use-explore-stores';
+import { formatCurrency } from '@utils/formatters';
+import './ExploreStoresPage.css';
+
+export const ExploreStoresPage: React.FC = () => {
+  const navigate = useNavigate();
+  const { stores, isLoading } = useExploreStores({ limit: 50 });
+
+  const handleStoreClick = (storeId: string) => {
+    navigate(`/store/${storeId}`);
+  };
+
+  const handleProductClick = (productId: string, slug?: string | null) => {
+    if (slug) {
+      navigate(`/product/${slug}`);
+    } else {
+      navigate(`/product/${productId}`);
+    }
+  };
+
+  return (
+    <div className="explore-stores-page">
+      <Header />
+      
+      <main className="explore-stores-main">
+        <div className="explore-stores-container">
+          <header className="explore-stores-header">
+            <h1>Explorar Lojas</h1>
+            {stores.length > 0 && (
+              <p className="stores-count">{stores.length} lojas encontradas</p>
+            )}
+          </header>
+
+          {isLoading ? (
+            <div className="explore-stores-loading">
+              <div className="loader"></div>
+              <p>Carregando lojas...</p>
+            </div>
+          ) : stores.length === 0 ? (
+            <div className="explore-stores-empty">
+              <div className="empty-icon">🏪</div>
+              <h2>Nenhuma loja encontrada</h2>
+              <p>Não há lojas disponíveis no momento.</p>
+            </div>
+          ) : (
+            <div className="stores-list">
+              {stores.map((store) => (
+                <div 
+                  key={store.id} 
+                  className="store-card-horizontal"
+                  onClick={() => handleStoreClick(store.id)}
+                >
+                  {/* Store Image - Left Side */}
+                  <div className="store-image-section">
+                    {store.cover_image ? (
+                      <img 
+                        src={store.cover_image} 
+                        alt={store.brand_name || 'Loja'} 
+                        className="store-main-image"
+                      />
+                    ) : (
+                      <div className="store-image-placeholder">
+                        <span>🏪</span>
+                      </div>
+                    )}
+                    {store.is_verified && (
+                      <div className="verified-badge-overlay">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Store Content - Right Side */}
+                  <div className="store-content-section">
+                    <div className="store-header-info">
+                      <div className="store-title-row">
+                        {store.profile_image && (
+                          <img 
+                            src={store.profile_image} 
+                            alt={store.brand_name || 'Loja'} 
+                            className="store-avatar-small"
+                          />
+                        )}
+                        <div className="store-title-group">
+                          <h3 className="store-name">{store.brand_name || 'Loja'}</h3>
+                          <div className="store-rating-row">
+                            <span className="rating-icon">⭐</span>
+                            <span className="rating-value">{store.average_rating.toFixed(1)}</span>
+                            <span className="rating-count">({store.total_reviews})</span>
+                            {store.category && (
+                              <span className="store-category-dot">•</span>
+                            )}
+                            {store.category && (
+                              <span className="store-category-text">{store.category.label}</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {store.bio && (
+                      <p className="store-bio">{store.bio}</p>
+                    )}
+
+                    {/* Products Preview - Horizontal */}
+                    {store.products && store.products.length > 0 && (
+                      <div className="store-products-row">
+                        {store.products.map((product) => {
+                          const primaryImage = product.images.find(img => img.is_primary) || product.images[0];
+                          const displayPrice = product.sale_price || product.price;
+                          const hasDiscount = product.sale_price && product.sale_price < product.price;
+
+                          return (
+                            <div
+                              key={product.id}
+                              className="product-preview-item"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleProductClick(product.id, product.slug);
+                              }}
+                            >
+                              {primaryImage ? (
+                                <div className="product-preview-img">
+                                  <img src={primaryImage.image} alt={product.name} />
+                                  {hasDiscount && (
+                                    <span className="product-discount-tag">
+                                      -{Math.round(((product.price - product.sale_price!) / product.price) * 100)}%
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="product-preview-placeholder">
+                                  <span>📦</span>
+                                </div>
+                              )}
+                              <div className="product-preview-details">
+                                <p className="product-preview-title" title={product.name}>
+                                  {product.name}
+                                </p>
+                                <div className="product-preview-pricing">
+                                  {hasDiscount && (
+                                    <span className="product-old-price">
+                                      {formatCurrency(product.price)}
+                                    </span>
+                                  )}
+                                  <span className="product-new-price">
+                                    {formatCurrency(displayPrice)}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Store Footer */}
+                    <div className="store-footer-info">
+                      <span className="store-orders-count">
+                        <strong>{store.completed_orders || 0}</strong> pedidos realizados
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+};
+

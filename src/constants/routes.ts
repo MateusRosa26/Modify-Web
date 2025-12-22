@@ -7,6 +7,7 @@ export const ROUTES = {
   HOME: '/',
   MARKETPLACE: '/marketplace',
   EXPLORE_PRODUCTS: '/explore/products',
+  EXPLORE_STORES: '/explore/stores',
   USER_SIGNUP: '/user/signup',
   USER_LOGIN: '/login',
   

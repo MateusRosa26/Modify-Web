@@ -216,7 +216,12 @@ export const MarketplacePage = () => {
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Explorar Lojas</h2>
-                  <button className="section-link">Ver todos</button>
+                  <button 
+                    className="section-link"
+                    onClick={() => navigate(ROUTES.EXPLORE_STORES)}
+                  >
+                    Ver todos
+                  </button>
                 </div>
                 {isLoadingStores ? (
                   <div className="loading-state">Carregando...</div>
