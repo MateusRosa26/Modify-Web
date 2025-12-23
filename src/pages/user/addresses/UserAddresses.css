@@ -8,7 +8,7 @@
   margin: 0 auto;
 }
 
-/* Header */
+/* Header - Alinhamento corrigido */
 .addresses-header {
   display: flex;
   align-items: center;
@@ -16,10 +16,12 @@
   margin-bottom: 32px;
   padding-bottom: 24px;
   border-bottom: 1px solid #e2e8f0;
+  flex-wrap: nowrap;
+  position: relative;
 }
 
 .btn-back {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   background: #ffffff;
@@ -31,6 +33,19 @@
   cursor: pointer;
   transition: all 0.2s;
   font-size: 14px;
+  line-height: 1.2;
+  flex-shrink: 0;
+  margin: 0;
+  box-sizing: border-box;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.btn-back svg {
+  flex-shrink: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
 }
 
 .btn-back:hover {
@@ -42,7 +57,17 @@
   font-size: 28px;
   font-weight: 700;
   color: #1a202c;
-  margin: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.2 !important;
+  display: flex !important;
+  align-items: center;
+  box-sizing: border-box;
+  position: absolute !important;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -60%);
+  white-space: nowrap;
 }
 
 /* Addresses List */
@@ -81,8 +106,15 @@
 
 .address-icon {
   color: #e6a57e;
-  margin-top: 2px;
   flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  margin-top: 2px;
+}
+
+.address-label-section > div {
+  display: flex;
+  flex-direction: column;
 }
 
 .address-label {
@@ -90,6 +122,8 @@
   font-weight: 700;
   color: #1a202c;
   margin: 0 0 4px 0;
+  line-height: 1.2;
+  padding: 0;
 }
 
 .default-badge {

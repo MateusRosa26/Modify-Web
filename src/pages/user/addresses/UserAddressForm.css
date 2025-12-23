@@ -16,10 +16,12 @@
   margin-bottom: 32px;
   padding-bottom: 24px;
   border-bottom: 1px solid #e2e8f0;
+  position: relative;
+  flex-wrap: nowrap;
 }
 
 .btn-back {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   background: #ffffff;
@@ -31,6 +33,12 @@
   cursor: pointer;
   transition: all 0.2s;
   font-size: 14px;
+  line-height: 1.2;
+  flex-shrink: 0;
+  margin: 0;
+  box-sizing: border-box;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 .btn-back:hover {
@@ -42,7 +50,17 @@
   font-size: 28px;
   font-weight: 700;
   color: #1a202c;
-  margin: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.2 !important;
+  display: flex !important;
+  align-items: center;
+  box-sizing: border-box;
+  position: absolute !important;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
 }
 
 /* Form */
@@ -124,13 +142,35 @@
   margin-bottom: 32px;
 }
 
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  font-size: 16px;
-  color: #1a202c;
+.form-group.checkbox-group .checkbox-label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  cursor: pointer !important;
+  font-size: 16px !important;
+  color: #1a202c !important;
+  justify-content: flex-start !important;
+  flex-direction: row !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.form-group.checkbox-group .checkbox-label input[type="checkbox"].checkbox-input {
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  order: 1 !important;
+  width: 20px !important;
+  height: 20px !important;
+  cursor: pointer !important;
+}
+
+.form-group.checkbox-group .checkbox-label span {
+  flex: 0 0 auto !important;
+  order: 2 !important;
+  text-align: left !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .checkbox-input {
