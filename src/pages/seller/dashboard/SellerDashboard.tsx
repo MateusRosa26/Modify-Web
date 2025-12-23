@@ -173,10 +173,7 @@ export const SellerDashboard: React.FC = () => {
             onClick={() => navigate('/seller/store-settings')}
             style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
-            </svg>
+            <FiSettings style={{ fontSize: '18px', color: '#4a5568' }} />
             Configurações
           </button>
           <button 
@@ -245,7 +242,7 @@ export const SellerDashboard: React.FC = () => {
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={vendasIcon} alt="Vendas" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+            <FiShoppingCart className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Total de Vendas</h3>
@@ -255,7 +252,7 @@ export const SellerDashboard: React.FC = () => {
 
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={totalPedidosIcon} alt="Total de Pedidos" style={{ width: '85%', height: '85%', objectFit: 'contain', background: 'transparent' }} />
+            <FiPackage className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Total de Pedidos</h3>
@@ -265,7 +262,7 @@ export const SellerDashboard: React.FC = () => {
 
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={produtosAtivosIcon} alt="Produtos Ativos" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+            <FiShoppingBag className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Produtos Ativos</h3>
@@ -275,7 +272,7 @@ export const SellerDashboard: React.FC = () => {
 
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={pedidosPendentesIcon} alt="Aguardando Envio" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+            <FiClock className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Aguardando Envio</h3>
@@ -285,7 +282,7 @@ export const SellerDashboard: React.FC = () => {
 
         <div className="stat-card">
           <div className="stat-icon">
-            <MdSwapVert style={{ width: '100%', height: '100%', color: '#e6a57e', fontSize: '32px' }} />
+            <FiTrendingUp className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Taxa de Conversão</h3>
@@ -295,7 +292,7 @@ export const SellerDashboard: React.FC = () => {
 
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={visitasIcon} alt="Visitas" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+            <FiEye className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Visitas</h3>
@@ -329,10 +326,10 @@ export const SellerDashboard: React.FC = () => {
                     <div className="order-details">
                       <span className="order-value">{formatCurrency(order.total_amount)}</span>
                       <span className={`order-status status-${order.status?.toLowerCase()}`}>
-                        {order.status === 'PENDING_PAYMENT' ? 'Aguardando Pagamento' :
-                         order.status === 'PAYMENT_CONFIRMED' ? 'Pagamento Confirmado' :
-                         order.status === 'READY_TO_SHIP' ? 'Pronto para Envio' :
-                         order.status === 'IN_PRODUCTION' ? 'Em Produção' :
+                        {order.status === 'PENDING_PAYMENT' ? 'Aguardando pagamento' :
+                         order.status === 'PAYMENT_CONFIRMED' ? 'Pagamento confirmado' :
+                         order.status === 'READY_TO_SHIP' ? 'Pronto para envio' :
+                         order.status === 'IN_PRODUCTION' ? 'Em produção' :
                          order.status === 'SHIPPED' ? 'Enviado' :
                          order.status === 'DELIVERED' ? 'Entregue' :
                          order.status === 'CANCELLED' ? 'Cancelado' :
