@@ -17,6 +17,7 @@ export interface SellerProduct extends ProductBase {
   stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock';
   salesThisMonth?: number;
   viewsThisMonth?: number;
+  cartAdditionsThisMonth?: number; // Número de adições ao carrinho
   qualityLevel?: string | null; // Nome do nível de qualidade (basico, qualidade, premium, alta_qualidade, luxo)
   exclusivityType?: string | null; // Tipo de exclusividade (unique_piece, on_demand, upcycling)
 }
@@ -175,6 +176,62 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         return [];
       }
 
+      // Buscar contagem de adições ao carrinho por produto
+      // IMPORTANTE: Buscar TODOS os eventos de cart_add dos produtos do vendedor
+      // O seller_id em analytics_events é o user.id do VENDEDOR do produto (não do cliente que adicionou)
+      // Quando qualquer cliente adiciona um produto ao carrinho, o evento é registrado com o seller_id do vendedor
+      const productIds = data.map((p: any) => p.id);
+      let cartAdditionsCount: Record<string, number> = {};
+      
+      if (productIds.length > 0) {
+        try {
+          // Buscar eventos de cart_add dos produtos do vendedor
+          // Não filtrar por seller_id do evento, apenas pelos product_ids
+          // O seller_id no analytics_events já é o user.id do vendedor do produto
+          const { data: analyticsData, error: analyticsError } = await supabase
+            .from('analytics_events')
+            .select('product_id, seller_id')
+            .eq('event_type', 'cart_add')
+            .in('product_id', productIds);
+
+          if (analyticsError) {
+            console.warn('⚠️ Erro ao buscar adições ao carrinho (analytics_events):', analyticsError);
+          } else if (analyticsData) {
+            // Filtrar apenas eventos onde o seller_id corresponde ao user.id do vendedor
+            // (garantir que estamos contando apenas eventos dos produtos deste vendedor)
+            const filteredEvents = analyticsData.filter((event: any) => {
+              // Verificar se o seller_id do evento corresponde ao user.id do vendedor
+              return event.seller_id === user.id;
+            });
+
+            // Contar eventos de cart_add por produto (histórico completo)
+            filteredEvents.forEach((event: any) => {
+              if (event.product_id) {
+                cartAdditionsCount[event.product_id] = (cartAdditionsCount[event.product_id] || 0) + 1;
+              }
+            });
+            
+            // Debug em desenvolvimento
+            if (__DEV__) {
+              console.log('🛒 Adições ao carrinho encontradas (analytics_events):', {
+                totalEvents: analyticsData.length,
+                filteredEvents: filteredEvents.length,
+                productsWithAdditions: Object.keys(cartAdditionsCount).length,
+                counts: cartAdditionsCount,
+                sellerId: user.id
+              });
+            }
+          } else {
+            // Se não há dados em analytics_events, pode ser que o sistema de tracking não esteja coletando
+            if (__DEV__) {
+              console.warn('⚠️ Nenhum evento de cart_add encontrado em analytics_events. O sistema de analytics pode não estar coletando dados quando produtos são adicionados ao carrinho.');
+            }
+          }
+        } catch (error) {
+          console.error('❌ Erro ao processar adições ao carrinho:', error);
+        }
+      }
+
       return (data || []).map((product: any): SellerProduct => {
         const hasDiscount = !!product.sale_price && product.sale_price < product.price;
         const originalPrice = product.price;
@@ -273,6 +330,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           stockStatus,
           salesThisMonth: product.sales_count || 0,
           viewsThisMonth: product.views_count || 0,
+          cartAdditionsThisMonth: cartAdditionsCount[product.id] || 0,
           qualityLevel,
           exclusivityType: product.exclusivity_type || null
         } as unknown as SellerProduct;

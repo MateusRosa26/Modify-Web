@@ -19,6 +19,7 @@ import DimensoesPacoteIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do 
 import FecharIcon from '@assets/Icons/Icones Principais/Fechar.svg?url';
 import PecaUnicaIcon from '@assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
 import UpcyclingIcon from '@assets/Icons/Cadastro de Produto/upcycling.svg?url';
+import CarrinhoIcon from '@assets/Icons/Icones Principais/Carrinho.svg?url';
 
 // Gêneros - ENUM do banco de dados
 const GENDERS = [
@@ -798,7 +799,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Ordem: Métricas, depois badges de status */}
         <div className="product-stats">
-          {/* Primeira fileira: Métricas (vendas e visualizações) */}
+          {/* Primeira fileira: Métricas (vendas, visualizações e adições ao carrinho) */}
           <div className="product-stats-row-metrics">
             <span className="sales-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
               <img src={DimensoesPacoteIcon} alt="" style={{ width: '16px', height: '16px' }} />
@@ -807,6 +808,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
             <span className="views-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
               <img src={VisitasIcon} alt="" style={{ width: '16px', height: '16px' }} />
               {product.viewsThisMonth} visualizações
+            </span>
+            <span className="cart-additions-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <img src={CarrinhoIcon} alt="" style={{ width: '16px', height: '16px' }} />
+              {product.cartAdditionsThisMonth || 0} adições ao carrinho
             </span>
             {product.exclusivityType === 'unique_piece' && (
               <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
