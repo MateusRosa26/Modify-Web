@@ -28,8 +28,9 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    host: true,
-    open: true
+    host: 'localhost',
+    open: '/',
+    strictPort: false
   },
   build: {
     rollupOptions: {
