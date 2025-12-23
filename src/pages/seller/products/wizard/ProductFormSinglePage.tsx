@@ -47,17 +47,57 @@ export const ProductFormSinglePage: React.FC = () => {
     isStepValid
   } = useProductWizard();
 
-  const { createProductWithInventory } = useProductCreation();
+  const { createProductWithInventory, updateProductWithInventory } = useProductCreation();
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
 
   const [activeSection, setActiveSection] = useState<string>('gender');
   const [completedSections, setCompletedSections] = useState<Set<string>>(new Set());
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  // Carregar dados de duplicação do localStorage se existirem
+  // Carregar dados de duplicação ou edição do localStorage se existirem
   useEffect(() => {
+    // Verificar primeiro se há dados de edição
+    const editData = localStorage.getItem('product_edit_data');
+    if (editData) {
+      try {
+        const data = JSON.parse(editData);
+        
+        // Limpar localStorage após carregar
+        localStorage.removeItem('product_edit_data');
+        
+        // Extrair ID do produto sendo editado
+        const productId = data.editingProductId;
+        if (productId) {
+          setEditingProductId(productId);
+        }
+        
+        // Preparar dados para o wizard (remover campos auxiliares)
+        const { editingProductId, originalImages, duplicationImages, ...wizardData } = data;
+        
+        // Preencher wizard com os dados do produto
+        updateData(wizardData);
+        
+        // Se há imagens, armazenar para o ImageUploadStep processar
+        if (originalImages && originalImages.length > 0) {
+          updateData({ 
+            duplicationImages: originalImages.map((img: any) => ({
+              url: img.image || img.image_url,
+              isPrimary: img.is_primary || false,
+              order: img.order || 0,
+              imageType: img.image_type
+            }))
+          });
+        }
+      } catch (error) {
+        console.error('Erro ao carregar dados de edição:', error);
+      }
+      return; // Não processar duplicação se já processou edição
+    }
+    
+    // Verificar dados de duplicação
     const duplicationData = localStorage.getItem('product_duplication_data');
     if (duplicationData) {
       try {
@@ -219,14 +259,21 @@ export const ProductFormSinglePage: React.FC = () => {
         deliveryDays: state.data.exclusivityType === 'on_demand' ? 14 : undefined
       } : undefined;
 
-      console.log('Salvando produto:', { productData, inventoryItems, exclusivityData });
+      console.log('Salvando produto:', { productData, inventoryItems, exclusivityData, isEditing: !!editingProductId });
 
-      // Criar produto no banco
-      const result = await createProductWithInventory(
-        productData,
-        inventoryItems,
-        exclusivityData
-      );
+      // Criar ou atualizar produto no banco
+      const result = editingProductId
+        ? await updateProductWithInventory(
+            editingProductId,
+            productData,
+            inventoryItems,
+            exclusivityData
+          )
+        : await createProductWithInventory(
+            productData,
+            inventoryItems,
+            exclusivityData
+          );
 
       if (result.success && result.productId) {
         // Fazer upload das imagens
@@ -234,30 +281,75 @@ export const ProductFormSinglePage: React.FC = () => {
           try {
             console.log('📸 Iniciando upload de imagens...');
             
-            const imageFiles = state.data.productImages.map(img => ({
-              id: img.id,
-              file: img.file,
-              preview: img.preview,
-              isMain: img.isMain,
-              colorId: img.colorId,
-              colorName: img.colorName,
-            }));
+            // Se estiver editando, deletar imagens antigas que não estão mais na lista
+            if (editingProductId) {
+              // Buscar imagens atuais do produto
+              const { data: existingImages } = await supabase
+                .from('product_images')
+                .select('id')
+                .eq('product_id', result.productId);
+              
+              // Identificar IDs das imagens que devem ser mantidas (imagens que têm ID do banco e não têm file novo)
+              const keptImageIds = state.data.productImages
+                .filter(img => {
+                  // Se tem file, é nova ou foi alterada
+                  // Se não tem file mas tem preview que é URL (não blob), é imagem existente
+                  return !img.file && img.preview && !img.preview.startsWith('blob:');
+                })
+                .map(img => {
+                  // Tentar extrair ID do preview se for URL do banco
+                  // Ou usar o ID se já estiver no formato correto
+                  return img.id && img.id.startsWith && !img.id.startsWith('temp_') ? img.id : null;
+                })
+                .filter(id => id !== null) as string[];
+              
+              // Deletar imagens que não estão mais na lista
+              if (existingImages && existingImages.length > 0) {
+                const imagesToDelete = existingImages
+                  .filter(img => !keptImageIds.includes(img.id))
+                  .map(img => img.id);
+                
+                if (imagesToDelete.length > 0) {
+                  console.log(`🗑️ Deletando ${imagesToDelete.length} imagens antigas...`);
+                  await supabase
+                    .from('product_images')
+                    .delete()
+                    .in('id', imagesToDelete);
+                }
+              }
+            }
             
-            const uploadedImages = await uploadProductImages(
-              imageFiles,
-              result.productId,
-              state.data.sellerId!
-            );
+            // Filtrar apenas imagens novas (que têm file) para fazer upload
+            const newImageFiles = state.data.productImages
+              .filter(img => img.file !== null && img.file !== undefined)
+              .map(img => ({
+                id: img.id,
+                file: img.file!,
+                preview: img.preview,
+                isMain: img.isMain,
+                colorId: img.colorId,
+                colorName: img.colorName,
+              }));
             
-            console.log(`✅ ${uploadedImages.length} imagens enviadas com sucesso`);
-            
-            if (uploadedImages.length === 0) {
-              console.warn('⚠️ Nenhuma imagem foi enviada com sucesso');
+            // Fazer upload apenas das imagens novas
+            if (newImageFiles.length > 0) {
+              const uploadedImages = await uploadProductImages(
+                newImageFiles,
+                result.productId,
+                state.data.sellerId!
+              );
+              
+              console.log(`✅ ${uploadedImages.length} imagens novas enviadas com sucesso`);
+            } else {
+              console.log('ℹ️ Nenhuma imagem nova para fazer upload (todas já existem)');
             }
           } catch (imageError: any) {
             console.error('Erro ao fazer upload de imagens:', imageError);
             // Não falhar o salvamento se apenas o upload de imagens falhar
-            setSaveError('Produto criado, mas houve erro ao fazer upload de algumas imagens. Você pode adicioná-las depois.');
+            const errorMessage = editingProductId 
+              ? 'Produto atualizado, mas houve erro ao fazer upload de algumas imagens. Você pode adicioná-las depois.'
+              : 'Produto criado, mas houve erro ao fazer upload de algumas imagens. Você pode adicioná-las depois.';
+            setSaveError(errorMessage);
           }
         }
 

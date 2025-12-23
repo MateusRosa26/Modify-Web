@@ -1242,9 +1242,11 @@
 
 /* Color Step */
 .color-step {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 3rem 2rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .create-color-section {
@@ -1350,8 +1352,25 @@
 
 .colors-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Garantir que tenha pelo menos 3 colunas em telas maiores */
+@media (min-width: 768px) {
+  .colors-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* 4 colunas em telas muito grandes */
+@media (min-width: 1200px) {
+  .colors-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .color-option {

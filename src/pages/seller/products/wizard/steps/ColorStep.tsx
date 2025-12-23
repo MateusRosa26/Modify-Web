@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useProductColors } from '@hooks/product/use-product-colors';
 
 interface StepProps {
@@ -34,6 +34,26 @@ export const ColorStep: React.FC<StepProps> = ({
     isDeletingColor,
     createColorError
   } = useProductColors(data.sellerId);
+
+  // Sincronizar estado local quando dados do wizard mudarem (importante para edição)
+  // Usar useRef para rastrear se já sincronizou para evitar loops
+  const hasSyncedRef = useRef(false);
+  
+  useEffect(() => {
+    // Só sincronizar uma vez quando os dados forem carregados inicialmente
+    if (!hasSyncedRef.current) {
+      if (data.selectedColors && Array.isArray(data.selectedColors) && data.selectedColors.length > 0) {
+        console.log('🎨 ColorStep - Sincronizando cores selecionadas (inicial):', data.selectedColors);
+        setSelectedColors(data.selectedColors);
+        hasSyncedRef.current = true;
+      }
+      if (data.colorMatrix && Object.keys(data.colorMatrix).length > 0) {
+        console.log('🎨 ColorStep - Sincronizando matriz de cores (inicial):', data.colorMatrix);
+        setColorMatrix(data.colorMatrix);
+        hasSyncedRef.current = true;
+      }
+    }
+  }, [data.selectedColors, data.colorMatrix]);
 
   // Inicializar matriz de cores quando tamanhos mudarem
   useEffect(() => {
@@ -203,6 +223,17 @@ export const ColorStep: React.FC<StepProps> = ({
   }
 
   const availableColors = colorsData?.availableColors || [];
+
+  // Debug: verificar se cores estão carregando
+  console.log('🎨 ColorStep - Debug:', {
+    hasColorsData: !!colorsData,
+    availableColorsCount: availableColors.length,
+    selectedColorsCount: selectedColors.length,
+    selectedColors: selectedColors,
+    sellerId: data.sellerId,
+    loadingColors,
+    colorsError: colorsError?.message
+  });
 
   return (
     <div className="color-step">

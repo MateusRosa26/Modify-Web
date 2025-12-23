@@ -57,9 +57,11 @@ export const MyProducts: React.FC = () => {
     toggleProductStatus,
     deleteProduct,
     prepareProductDuplication,
+    prepareProductForEdit,
     isToggling,
     isDeleting,
-    isDuplicating
+    isDuplicating,
+    isPreparingEdit
   } = useSellerProducts(filters);
 
   const {
@@ -184,6 +186,17 @@ export const MyProducts: React.FC = () => {
       } catch (error) {
         console.error('Erro ao deletar produto:', error);
       }
+    }
+  };
+
+  const handleEditProduct = async (productId: string) => {
+    try {
+      await prepareProductForEdit({ productId });
+      // Redirecionar para página de criação/edição
+      navigate('/seller/products/new');
+    } catch (error) {
+      console.error('Erro ao preparar produto para edição:', error);
+      alert('Erro ao carregar produto para edição. Tente novamente.');
     }
   };
 
@@ -699,9 +712,11 @@ export const MyProducts: React.FC = () => {
                   setProductToDuplicate(product);
                   setShowDuplicateModal(true);
                 }}
+                onEdit={() => handleEditProduct(product.id)}
                 onRemoveDiscount={() => handleRemoveDiscount([product.id])}
                 isToggling={isToggling}
                 isDeleting={isDeleting}
+                isPreparingEdit={isPreparingEdit}
               />
             ))}
           </div>
@@ -757,9 +772,11 @@ interface ProductCardProps {
   onToggleStatus: () => void;
   onDelete: () => void;
   onDuplicate: () => void;
+  onEdit: () => void;
   onRemoveDiscount: () => void;
   isToggling: boolean;
   isDeleting: boolean;
+  isPreparingEdit: boolean;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({
@@ -769,9 +786,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
   onToggleStatus,
   onDelete,
   onDuplicate,
+  onEdit,
   onRemoveDiscount,
   isToggling,
-  isDeleting
+  isDeleting,
+  isPreparingEdit
 }) => {
   return (
     <div className={`product-card ${isSelected ? 'selected' : ''}`}>
@@ -897,6 +916,14 @@ const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       <div className="product-actions">
+        <button
+          className="btn-sm btn-outline"
+          onClick={onEdit}
+          disabled={isPreparingEdit}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+        >
+          {isPreparingEdit ? 'Carregando...' : 'Editar'}
+        </button>
         <button
           className="btn-sm btn-outline"
           onClick={onDuplicate}

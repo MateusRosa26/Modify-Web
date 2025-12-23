@@ -52,6 +52,16 @@ export const SizeStep: React.FC<StepProps> = ({
     prevSubcategoryRef.current = data.subcategoryId;
   }, [data.categoryId, data.subcategoryId, onUpdate]);
 
+  // Sincronizar estado local quando dados do wizard mudarem (importante para edição)
+  useEffect(() => {
+    if (data.selectedSizes && Array.isArray(data.selectedSizes) && data.selectedSizes.length > 0) {
+      setSelectedSizes(data.selectedSizes);
+    }
+    if (data.selectedSizeTable) {
+      setSelectedTable(data.selectedSizeTable);
+    }
+  }, [data.selectedSizes, data.selectedSizeTable]);
+
   // Atualizar tabela selecionada quando dados mudarem
   useEffect(() => {
     // Se não há tabelas carregadas ainda, não fazer nada
@@ -106,16 +116,17 @@ export const SizeStep: React.FC<StepProps> = ({
   }, [sizeTablesData, selectedTable, data.selectedSizeTable, onUpdate]);
 
   // Atualizar tamanhos selecionados quando tabela mudar
+  // IMPORTANTE: Não resetar se já há tamanhos selecionados (vindo da edição)
   useEffect(() => {
     if (selectedTable && sizeTablesData) {
       const allTables = [...sizeTablesData.subcategoryTables, ...sizeTablesData.categoryTables];
       const table = allTables.find(t => t.id === selectedTable);
-      if (table) {
-        // Resetar seleções quando trocar de tabela
-        setSelectedSizes([]);
+      if (table && selectedSizes.length === 0) {
+        // Só resetar se não há tamanhos selecionados (evitar resetar dados de edição)
+        // Não fazer nada se já há tamanhos selecionados
       }
     }
-  }, [selectedTable, sizeTablesData]);
+  }, [selectedTable, sizeTablesData, selectedSizes.length]);
 
   const handleTableChange = (tableId: string) => {
     if (!sizeTablesData) return; // Proteção: não executar se dados não carregaram

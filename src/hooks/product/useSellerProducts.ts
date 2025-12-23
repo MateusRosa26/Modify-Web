@@ -467,21 +467,25 @@ export function useSellerProducts(filters: ProductFilters = {}) {
   });
 
   // Preparar dados para duplicação (não cria produto, apenas prepara dados)
-  const prepareProductDuplication = useMutation({
-    mutationFn: async ({ 
-      productId, 
-      newName, 
-      copyImages 
-    }: { 
-      productId: string; 
-      newName: string; 
-      copyImages: boolean;
-    }) => {
+  // Preparar produto para edição
+  const prepareProductForEdit = useMutation({
+    mutationFn: async ({ productId }: { productId: string }) => {
       if (!user) {
         throw new Error('Usuário não autenticado');
       }
 
+      // Buscar seller_profile para obter o ID correto
+      const { data: sellerProfile, error: profileError } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      const sellerId = profileError || !sellerProfile ? user.id : sellerProfile.id;
+
       // Buscar produto original com todos os dados
+      // IMPORTANTE: Filtrar por seller_id para garantir que o produto pertence ao vendedor
+      // IMPORTANTE: Especificar explicitamente a foreign key para product_exclusivity usando !product_id
       const { data: originalProduct, error: fetchError } = await supabase
         .from('products')
         .select(`
@@ -498,7 +502,258 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             performance:product_quality_performance(*),
             construction:product_quality_construction(*)
           ),
-          exclusivity:product_exclusivity(*)
+          exclusivity:product_exclusivity!product_id(*)
+        `)
+        .eq('id', productId)
+        .eq('seller_id', sellerId)
+        .single();
+
+      if (fetchError) {
+        console.error('Erro ao buscar produto para edição:', fetchError);
+        // Melhorar mensagem de erro
+        if (fetchError.code === 'PGRST116') {
+          throw new Error('Produto não encontrado ou você não tem permissão para editá-lo');
+        }
+        throw new Error(`Erro ao buscar produto: ${fetchError.message}`);
+      }
+
+      if (!originalProduct) {
+        throw new Error('Produto não encontrado ou você não tem permissão para editá-lo');
+      }
+
+      // Preparar dados para o wizard (formato WizardData) - MANTENDO TODOS OS DADOS ORIGINAIS
+      const wizardData: any = {
+        // ID do produto para edição
+        editingProductId: productId,
+        
+        // IMPORTANTE: sellerId é necessário para carregar cores customizadas
+        sellerId: sellerId,
+        
+        // Informações básicas
+        name: originalProduct.name,
+        description: originalProduct.description || '',
+        price: originalProduct.price || 0,
+        cuidadosConservacao: originalProduct.cuidados_conservacao || '',
+        tipoEstampa: originalProduct.tipo_estampa || '',
+        
+        // Gênero, categoria, subcategoria
+        gender: originalProduct.gender,
+        categoryId: originalProduct.category_id,
+        categoryName: originalProduct.category?.name || null,
+        subcategoryId: originalProduct.subcategory_id,
+        subcategoryName: originalProduct.subcategory?.name || null,
+        
+        // Tamanhos
+        // size_data pode vir como JSON string ou array
+        selectedSizes: (() => {
+          const sizeData = originalProduct.size_data;
+          if (!sizeData) return [];
+          if (Array.isArray(sizeData)) return sizeData;
+          if (typeof sizeData === 'string') {
+            try {
+              return JSON.parse(sizeData);
+            } catch (e) {
+              console.warn('Erro ao parsear size_data:', e);
+              return [];
+            }
+          }
+          return [];
+        })(),
+        sizeTableId: originalProduct.size_chart_id,
+        subcategorySizeTableId: originalProduct.subcategory_size_chart_id,
+        selectedSizeTable: originalProduct.size_chart_id || originalProduct.subcategory_size_chart_id || undefined,
+        selectedSizeTableType: originalProduct.subcategory_size_chart_id ? 'subcategory' : (originalProduct.size_chart_id ? 'category' : undefined),
+        
+        // Cores
+        // color_data pode vir como JSON string ou array
+        selectedColors: (() => {
+          const colorData = originalProduct.color_data;
+          if (!colorData) return [];
+          if (Array.isArray(colorData)) return colorData;
+          if (typeof colorData === 'string') {
+            try {
+              return JSON.parse(colorData);
+            } catch (e) {
+              console.warn('Erro ao parsear color_data:', e);
+              return [];
+            }
+          }
+          return [];
+        })(),
+        colorImages: originalProduct.color_images || [],
+        colorVariants: originalProduct.color_variants || [],
+        
+        // Envio
+        weight: originalProduct.weight,
+        packageLength: originalProduct.package_length,
+        packageWidth: originalProduct.package_width,
+        packageHeight: originalProduct.package_height,
+        packageType: originalProduct.package_type,
+        fragility: originalProduct.fragility,
+        shippingInstructions: originalProduct.shipping_instructions,
+        
+        // Exclusividade
+        exclusivityType: originalProduct.exclusivity_type,
+        exclusivityData: originalProduct.exclusivity_data,
+        exclusivityMetadata: originalProduct.exclusivity_metadata,
+        
+        // Qualidade
+        qualityLevel: null,
+        fabricId: null,
+        finishingIds: [],
+        performanceIds: [],
+        constructionIds: [],
+        grammage: null,
+        
+        // Estoque (inventory será mapeado depois)
+        inventory: [],
+        
+        // Status (manter status original)
+        status: originalProduct.status || 'DRAFT',
+        
+        // Imagens (sempre incluir para edição)
+        originalImages: originalProduct.images || [],
+      };
+
+      // Mapear qualidade se existir
+      if (originalProduct.quality && Array.isArray(originalProduct.quality) && originalProduct.quality.length > 0) {
+        const quality = originalProduct.quality[0];
+        wizardData.qualityLevel = quality.quality_levels?.name || null;
+        wizardData.fabricId = quality.fabric_id || null;
+        wizardData.grammage = quality.grammage_points || null;
+        
+        // Mapear finishing, performance, construction
+        if (quality.finishing && Array.isArray(quality.finishing)) {
+          wizardData.finishingIds = quality.finishing
+            .map((f: any) => f.finishing_id || f.finishing?.id)
+            .filter((id: any) => id);
+        }
+        
+        if (quality.performance && Array.isArray(quality.performance)) {
+          wizardData.performanceIds = quality.performance
+            .map((p: any) => p.performance_id || p.performance?.id)
+            .filter((id: any) => id);
+        }
+        
+        if (quality.construction && Array.isArray(quality.construction)) {
+          wizardData.constructionIds = quality.construction
+            .map((c: any) => c.construction_id || c.construction?.id)
+            .filter((id: any) => id);
+        }
+      }
+
+      // Mapear exclusividade se existir
+      if (originalProduct.exclusivity && Array.isArray(originalProduct.exclusivity) && originalProduct.exclusivity.length > 0) {
+        const exclusivity = originalProduct.exclusivity[0];
+        wizardData.exclusivityDisplayTag = exclusivity.display_tag;
+        wizardData.exclusivityIsHighlighted = exclusivity.is_highlighted;
+        wizardData.exclusivityAllowRestock = exclusivity.allow_restock;
+      }
+
+      // Mapear inventory para o formato do wizard (MANTENDO quantidades originais)
+      if (originalProduct.inventory && Array.isArray(originalProduct.inventory) && originalProduct.inventory.length > 0) {
+        wizardData.inventory = originalProduct.inventory.map((inv: any) => ({
+          sizeTableId: inv.size_table_id,
+          subcategorySizeTableId: inv.subcategory_size_table_id,
+          sizeName: inv.size_name,
+          standardColorId: inv.standard_color_id,
+          sellerCustomColorId: inv.seller_custom_color_id,
+          colorName: inv.color_name,
+          quantity: inv.quantity || 0, // MANTER quantidade original
+          isActive: inv.is_active,
+        }));
+
+        // Extrair tamanhos únicos do inventory se size_data estiver vazio
+        if ((!wizardData.selectedSizes || wizardData.selectedSizes.length === 0) && originalProduct.inventory.length > 0) {
+          const uniqueSizes = [...new Set(originalProduct.inventory
+            .map((inv: any) => inv.size_name)
+            .filter((size: any) => size && size.trim() !== '')
+          )];
+          if (uniqueSizes.length > 0) {
+            wizardData.selectedSizes = uniqueSizes;
+          }
+        }
+
+        // Extrair cores únicas do inventory se color_data estiver vazio
+        if ((!wizardData.selectedColors || wizardData.selectedColors.length === 0) && originalProduct.inventory.length > 0) {
+          const uniqueColors = [...new Set(originalProduct.inventory
+            .map((inv: any) => inv.color_name || inv.standard_color_id || inv.seller_custom_color_id)
+            .filter((color: any) => color && (typeof color === 'string' ? color.trim() !== '' : true))
+          )];
+          if (uniqueColors.length > 0) {
+            wizardData.selectedColors = uniqueColors;
+            console.log('🎨 Cores extraídas do inventory:', uniqueColors);
+          }
+        }
+      }
+
+      // Log para debug
+      console.log('📦 Dados preparados para edição:', {
+        selectedSizes: wizardData.selectedSizes,
+        selectedColors: wizardData.selectedColors,
+        selectedSizeTable: wizardData.selectedSizeTable,
+        selectedSizeTableType: wizardData.selectedSizeTableType,
+        inventoryCount: wizardData.inventory?.length || 0
+      });
+
+      // Garantir que size_data e color_data sejam arrays (podem vir como JSON string)
+      if (wizardData.selectedSizes && typeof wizardData.selectedSizes === 'string') {
+        try {
+          wizardData.selectedSizes = JSON.parse(wizardData.selectedSizes);
+        } catch (e) {
+          console.warn('Erro ao parsear size_data:', e);
+          wizardData.selectedSizes = [];
+        }
+      }
+      if (wizardData.selectedColors && typeof wizardData.selectedColors === 'string') {
+        try {
+          wizardData.selectedColors = JSON.parse(wizardData.selectedColors);
+        } catch (e) {
+          console.warn('Erro ao parsear color_data:', e);
+          wizardData.selectedColors = [];
+        }
+      }
+
+      // Salvar dados no localStorage para o wizard carregar
+      localStorage.setItem('product_edit_data', JSON.stringify(wizardData));
+      
+      return { success: true };
+    },
+  });
+
+  const prepareProductDuplication = useMutation({
+    mutationFn: async ({ 
+      productId, 
+      newName, 
+      copyImages 
+    }: { 
+      productId: string; 
+      newName: string; 
+      copyImages: boolean;
+    }) => {
+      if (!user) {
+        throw new Error('Usuário não autenticado');
+      }
+
+      // Buscar produto original com todos os dados
+      // IMPORTANTE: Especificar explicitamente a foreign key para product_exclusivity usando !product_id
+      const { data: originalProduct, error: fetchError } = await supabase
+        .from('products')
+        .select(`
+          *,
+          images:product_images(*),
+          inventory:product_inventory(*),
+          category:category_id(id, name),
+          subcategory:subcategory_id(id, name),
+          quality:product_quality(
+            *,
+            quality_levels:quality_level_id(*),
+            fabric:fabric_id(*),
+            finishing:product_quality_finishing(*),
+            performance:product_quality_performance(*),
+            construction:product_quality_construction(*)
+          ),
+          exclusivity:product_exclusivity!product_id(*)
         `)
         .eq('id', productId)
         .single();
@@ -642,8 +897,10 @@ export function useSellerProducts(filters: ProductFilters = {}) {
     toggleProductStatus: toggleProductStatus.mutateAsync,
     deleteProduct: deleteProduct.mutateAsync,
     prepareProductDuplication: prepareProductDuplication.mutateAsync,
+    prepareProductForEdit: prepareProductForEdit.mutateAsync,
     isToggling: toggleProductStatus.isPending,
     isDeleting: deleteProduct.isPending,
-    isDuplicating: prepareProductDuplication.isPending
+    isDuplicating: prepareProductDuplication.isPending,
+    isPreparingEdit: prepareProductForEdit.isPending
   };
 }
