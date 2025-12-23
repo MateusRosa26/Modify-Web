@@ -56,6 +56,39 @@ export const ProductFormSinglePage: React.FC = () => {
   const [completedSections, setCompletedSections] = useState<Set<string>>(new Set());
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
+  // Carregar dados de duplicação do localStorage se existirem
+  useEffect(() => {
+    const duplicationData = localStorage.getItem('product_duplication_data');
+    if (duplicationData) {
+      try {
+        const data = JSON.parse(duplicationData);
+        
+        // Limpar localStorage após carregar
+        localStorage.removeItem('product_duplication_data');
+        
+        // Preparar dados para o wizard (remover campos auxiliares)
+        const { copyImages, originalImages, duplicationImages, ...wizardData } = data;
+        
+        // Preencher wizard com os dados duplicados
+        updateData(wizardData);
+        
+        // Se há imagens para copiar, armazenar para o ImageUploadStep processar
+        if (copyImages && originalImages && originalImages.length > 0) {
+          updateData({ 
+            duplicationImages: originalImages.map((img: any) => ({
+              url: img.image,
+              isPrimary: img.is_primary,
+              order: img.order || 0,
+              imageType: img.image_type
+            }))
+          });
+        }
+      } catch (error) {
+        console.error('Erro ao carregar dados de duplicação:', error);
+      }
+    }
+  }, []); // Executar apenas uma vez ao montar
+
   // Verificar seções completas
   useEffect(() => {
     const completed = new Set<string>();

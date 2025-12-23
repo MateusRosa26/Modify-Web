@@ -45,6 +45,8 @@ export const MyProducts: React.FC = () => {
   const [showCategoryFilter, setShowCategoryFilter] = useState(false);
   const [showSubcategoryFilter, setShowSubcategoryFilter] = useState(false);
   const [showGenderFilter, setShowGenderFilter] = useState(false);
+  const [showDuplicateModal, setShowDuplicateModal] = useState(false);
+  const [productToDuplicate, setProductToDuplicate] = useState<any>(null);
 
   const {
     products = [],
@@ -54,8 +56,10 @@ export const MyProducts: React.FC = () => {
     refetch,
     toggleProductStatus,
     deleteProduct,
+    prepareProductDuplication,
     isToggling,
-    isDeleting
+    isDeleting,
+    isDuplicating
   } = useSellerProducts(filters);
 
   const {
@@ -691,6 +695,10 @@ export const MyProducts: React.FC = () => {
                 onSelect={() => handleSelectProduct(product.id)}
                 onToggleStatus={() => handleToggleStatus(product.id, product.status)}
                 onDelete={() => handleDeleteProduct(product.id)}
+                onDuplicate={() => {
+                  setProductToDuplicate(product);
+                  setShowDuplicateModal(true);
+                }}
                 onRemoveDiscount={() => handleRemoveDiscount([product.id])}
                 isToggling={isToggling}
                 isDeleting={isDeleting}
@@ -709,6 +717,34 @@ export const MyProducts: React.FC = () => {
           isApplying={isApplyingDiscount}
         />
       )}
+
+      {/* Duplicate Product Modal */}
+      {showDuplicateModal && productToDuplicate && (
+        <DuplicateProductModal
+          product={productToDuplicate}
+          onDuplicate={async (newName, copyImages) => {
+            try {
+              await prepareProductDuplication({
+                productId: productToDuplicate.id,
+                newName,
+                copyImages
+              });
+              setShowDuplicateModal(false);
+              setProductToDuplicate(null);
+              // Redirecionar para página de criação
+              navigate('/seller/products/new');
+            } catch (error) {
+              console.error('Erro ao preparar duplicação:', error);
+              alert('Erro ao preparar duplicação. Tente novamente.');
+            }
+          }}
+          onClose={() => {
+            setShowDuplicateModal(false);
+            setProductToDuplicate(null);
+          }}
+          isDuplicating={isDuplicating}
+        />
+      )}
     </div>
   );
 };
@@ -720,6 +756,7 @@ interface ProductCardProps {
   onSelect: () => void;
   onToggleStatus: () => void;
   onDelete: () => void;
+  onDuplicate: () => void;
   onRemoveDiscount: () => void;
   isToggling: boolean;
   isDeleting: boolean;
@@ -731,6 +768,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   onSelect,
   onToggleStatus,
   onDelete,
+  onDuplicate,
   onRemoveDiscount,
   isToggling,
   isDeleting
@@ -861,6 +899,13 @@ const ProductCard: React.FC<ProductCardProps> = ({
       <div className="product-actions">
         <button
           className="btn-sm btn-outline"
+          onClick={onDuplicate}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+        >
+          Duplicar
+        </button>
+        <button
+          className="btn-sm btn-outline"
           onClick={onToggleStatus}
           disabled={isToggling}
           style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
@@ -875,6 +920,100 @@ const ProductCard: React.FC<ProductCardProps> = ({
         >
           Deletar
         </button>
+      </div>
+    </div>
+  );
+};
+
+// Componente DuplicateProductModal
+interface DuplicateProductModalProps {
+  product: any;
+  onDuplicate: (newName: string, copyImages: boolean) => Promise<void>;
+  onClose: () => void;
+  isDuplicating: boolean;
+}
+
+const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
+  product,
+  onDuplicate,
+  onClose,
+  isDuplicating
+}) => {
+  const [newName, setNewName] = useState(product.name || '');
+  const [copyImages, setCopyImages] = useState(true);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!newName.trim()) {
+      alert('Por favor, informe um nome para o produto duplicado.');
+      return;
+    }
+
+    await onDuplicate(newName.trim(), copyImages);
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
+        <div className="modal-header">
+          <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            Duplicar Produto
+          </h3>
+          <button className="modal-close" onClick={onClose}>
+            <img src={FecharIcon} alt="Fechar" style={{ width: '20px', height: '20px' }} />
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Nome do Produto:</label>
+              <input
+                type="text"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Digite o nome do produto duplicado"
+                required
+                disabled={isDuplicating}
+                style={{ width: '100%', padding: '0.5rem', fontSize: '14px' }}
+              />
+            </div>
+
+            <div className="form-group checkbox-form-group">
+              <label className="checkbox-label-modal" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={copyImages}
+                  onChange={(e) => setCopyImages(e.target.checked)}
+                  disabled={isDuplicating}
+                />
+                <span style={{ whiteSpace: 'nowrap' }}>Duplicar fotos do produto</span>
+              </label>
+              <p style={{ fontSize: '12px', color: '#666', marginTop: '0.25rem', marginLeft: '1.5rem' }}>
+                Se marcado, as fotos serão copiadas. Se desmarcado, apenas as informações do produto serão duplicadas.
+              </p>
+            </div>
+
+            <div className="modal-footer" style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={onClose}
+                disabled={isDuplicating}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={isDuplicating || !newName.trim()}
+              >
+                {isDuplicating ? 'Duplicando...' : 'Duplicar Produto'}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

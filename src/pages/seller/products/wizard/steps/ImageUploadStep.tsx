@@ -38,6 +38,61 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     }
   }, [data.productImages]);
 
+  // Carregar imagens duplicadas se existirem (apenas uma vez)
+  const hasLoadedDuplicationImages = React.useRef(false);
+  
+  React.useEffect(() => {
+    if (
+      data.duplicationImages && 
+      Array.isArray(data.duplicationImages) && 
+      data.duplicationImages.length > 0 && 
+      uploadedImages.length === 0 &&
+      !hasLoadedDuplicationImages.current
+    ) {
+      hasLoadedDuplicationImages.current = true;
+      
+      const loadDuplicationImages = async () => {
+        const loadedImages: UploadedImage[] = [];
+        
+        for (let i = 0; i < data.duplicationImages.length; i++) {
+          const imgData = data.duplicationImages[i];
+          try {
+            // Baixar imagem da URL
+            const response = await fetch(imgData.url);
+            if (!response.ok) {
+              console.warn(`Erro ao baixar imagem ${i + 1}:`, response.statusText);
+              continue;
+            }
+            
+            const blob = await response.blob();
+            const file = new File([blob], `copied_${Date.now()}_${i}.jpg`, { type: blob.type || 'image/jpeg' });
+            
+            // Criar preview
+            const preview = URL.createObjectURL(file);
+            
+            loadedImages.push({
+              id: `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+              file: file,
+              preview: preview,
+              isMain: i === 0 || imgData.isPrimary || false, // Primeira imagem ou marcada como principal
+            });
+          } catch (error) {
+            console.error(`Erro ao carregar imagem duplicada ${i + 1}:`, error);
+          }
+        }
+        
+        if (loadedImages.length > 0) {
+          setUploadedImages(loadedImages);
+          onUpdate({ productImages: loadedImages });
+          // Limpar duplicationImages após carregar
+          onUpdate({ duplicationImages: undefined });
+        }
+      };
+      
+      loadDuplicationImages();
+    }
+  }, [data.duplicationImages]); // Executar apenas quando duplicationImages mudar
+
   // NÃO revogar URLs de blob aqui - elas são necessárias no PreviewStep
   // As URLs serão revogadas apenas quando o produto for criado ou o wizard cancelado
   // Removido o cleanup que estava revogando as URLs prematuramente

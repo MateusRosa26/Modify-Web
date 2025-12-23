@@ -466,6 +466,162 @@ export function useSellerProducts(filters: ProductFilters = {}) {
     },
   });
 
+  // Preparar dados para duplicação (não cria produto, apenas prepara dados)
+  const prepareProductDuplication = useMutation({
+    mutationFn: async ({ 
+      productId, 
+      newName, 
+      copyImages 
+    }: { 
+      productId: string; 
+      newName: string; 
+      copyImages: boolean;
+    }) => {
+      if (!user) {
+        throw new Error('Usuário não autenticado');
+      }
+
+      // Buscar produto original com todos os dados
+      const { data: originalProduct, error: fetchError } = await supabase
+        .from('products')
+        .select(`
+          *,
+          images:product_images(*),
+          inventory:product_inventory(*),
+          category:category_id(id, name),
+          subcategory:subcategory_id(id, name),
+          quality:product_quality(
+            *,
+            quality_levels:quality_level_id(*),
+            fabric:fabric_id(*),
+            finishing:product_quality_finishing(*),
+            performance:product_quality_performance(*),
+            construction:product_quality_construction(*)
+          ),
+          exclusivity:product_exclusivity(*)
+        `)
+        .eq('id', productId)
+        .single();
+
+      if (fetchError || !originalProduct) {
+        throw new Error('Produto não encontrado');
+      }
+
+      // Preparar dados para o wizard (formato WizardData)
+      const wizardData: any = {
+        // Informações básicas
+        name: newName,
+        description: originalProduct.description || '',
+        price: originalProduct.price || 0,
+        cuidadosConservacao: originalProduct.cuidados_conservacao || '',
+        tipoEstampa: originalProduct.tipo_estampa || '',
+        
+        // Gênero, categoria, subcategoria
+        gender: originalProduct.gender,
+        categoryId: originalProduct.category_id,
+        categoryName: originalProduct.category?.name || null,
+        subcategoryId: originalProduct.subcategory_id,
+        subcategoryName: originalProduct.subcategory?.name || null,
+        
+        // Tamanhos
+        selectedSizes: originalProduct.size_data || [],
+        sizeTableId: originalProduct.size_chart_id,
+        subcategorySizeTableId: originalProduct.subcategory_size_chart_id,
+        
+        // Cores
+        selectedColors: originalProduct.color_data || [],
+        colorImages: originalProduct.color_images || [],
+        colorVariants: originalProduct.color_variants || [],
+        
+        // Envio
+        weight: originalProduct.weight,
+        packageLength: originalProduct.package_length,
+        packageWidth: originalProduct.package_width,
+        packageHeight: originalProduct.package_height,
+        packageType: originalProduct.package_type,
+        fragility: originalProduct.fragility,
+        shippingInstructions: originalProduct.shipping_instructions,
+        
+        // Exclusividade
+        exclusivityType: originalProduct.exclusivity_type,
+        exclusivityData: originalProduct.exclusivity_data,
+        exclusivityMetadata: originalProduct.exclusivity_metadata,
+        
+        // Qualidade
+        qualityLevel: null,
+        fabricId: null,
+        finishingIds: [],
+        performanceIds: [],
+        constructionIds: [],
+        grammage: null,
+        
+        // Estoque (inventory será mapeado depois)
+        inventory: [],
+        
+        // Status
+        status: 'DRAFT',
+        
+        // Imagens (se copyImages = true, serão copiadas depois)
+        copyImages: copyImages,
+        originalImages: copyImages ? (originalProduct.images || []) : [],
+      };
+
+      // Mapear qualidade se existir
+      if (originalProduct.quality && Array.isArray(originalProduct.quality) && originalProduct.quality.length > 0) {
+        const quality = originalProduct.quality[0];
+        wizardData.qualityLevel = quality.quality_levels?.name || null;
+        wizardData.fabricId = quality.fabric_id || null;
+        wizardData.grammage = quality.grammage_points || null;
+        
+        // Mapear finishing, performance, construction
+        if (quality.finishing && Array.isArray(quality.finishing)) {
+          wizardData.finishingIds = quality.finishing
+            .map((f: any) => f.finishing_id || f.finishing?.id)
+            .filter((id: any) => id);
+        }
+        
+        if (quality.performance && Array.isArray(quality.performance)) {
+          wizardData.performanceIds = quality.performance
+            .map((p: any) => p.performance_id || p.performance?.id)
+            .filter((id: any) => id);
+        }
+        
+        if (quality.construction && Array.isArray(quality.construction)) {
+          wizardData.constructionIds = quality.construction
+            .map((c: any) => c.construction_id || c.construction?.id)
+            .filter((id: any) => id);
+        }
+      }
+
+      // Mapear exclusividade se existir
+      if (originalProduct.exclusivity && Array.isArray(originalProduct.exclusivity) && originalProduct.exclusivity.length > 0) {
+        const exclusivity = originalProduct.exclusivity[0];
+        wizardData.exclusivityDisplayTag = exclusivity.display_tag;
+        wizardData.exclusivityIsHighlighted = exclusivity.is_highlighted;
+        wizardData.exclusivityAllowRestock = exclusivity.allow_restock;
+      }
+
+      // Mapear inventory para o formato do wizard
+      if (originalProduct.inventory && Array.isArray(originalProduct.inventory) && originalProduct.inventory.length > 0) {
+        wizardData.inventory = originalProduct.inventory.map((inv: any) => ({
+          sizeTableId: inv.size_table_id,
+          subcategorySizeTableId: inv.subcategory_size_table_id,
+          sizeName: inv.size_name,
+          standardColorId: inv.standard_color_id,
+          sellerCustomColorId: inv.seller_custom_color_id,
+          colorName: inv.color_name,
+          quantity: 0, // Resetar quantidade
+          isActive: inv.is_active,
+        }));
+      }
+
+      // Salvar dados no localStorage para o wizard carregar
+      localStorage.setItem('product_duplication_data', JSON.stringify(wizardData));
+      
+      return { success: true };
+    },
+  });
+
   // Aplicar filtros adicionais
   const filteredProducts = products.filter(product => {
     if (filters.hasDiscount !== undefined && product.hasDiscount !== filters.hasDiscount) {
@@ -485,7 +641,9 @@ export function useSellerProducts(filters: ProductFilters = {}) {
     refetch,
     toggleProductStatus: toggleProductStatus.mutateAsync,
     deleteProduct: deleteProduct.mutateAsync,
+    prepareProductDuplication: prepareProductDuplication.mutateAsync,
     isToggling: toggleProductStatus.isPending,
-    isDeleting: deleteProduct.isPending
+    isDeleting: deleteProduct.isPending,
+    isDuplicating: prepareProductDuplication.isPending
   };
 }

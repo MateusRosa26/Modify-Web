@@ -941,6 +941,40 @@
   margin-bottom: 0.5rem;
 }
 
+/* Override para checkbox no modal - alinhar à esquerda e texto em linha */
+.modal-content .form-group.checkbox-form-group {
+  margin-bottom: 1.5rem;
+}
+
+.modal-content .form-group.checkbox-form-group .checkbox-label-modal {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  cursor: pointer !important;
+  margin-bottom: 0 !important;
+  justify-content: flex-start !important;
+  flex-direction: row !important;
+  font-weight: 500 !important;
+  color: #374151 !important;
+  font-size: 0.875rem !important;
+}
+
+.modal-content .form-group.checkbox-form-group .checkbox-label-modal span {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.modal-content .form-group.checkbox-form-group .checkbox-label-modal input[type="checkbox"] {
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  width: auto !important;
+  height: auto !important;
+}
+
 .radio-group {
   display: flex;
   gap: 1rem;
