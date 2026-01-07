@@ -1,5 +1,6 @@
 import { Route } from 'react-router-dom'
 import { SellerProtectedRoute } from '@components/routes/SellerProtectedRoute'
+import { SellerLayout } from '@components/layout/SellerLayout'
 import { SellerDashboard } from '@pages/seller/dashboard/SellerDashboard'
 import { OrdersManagement } from '@pages/seller/orders/OrdersManagement'
 import { ProductWizard } from '@pages/seller/products/wizard/ProductWizard'
@@ -23,7 +24,9 @@ export const SellerRoutes = () => {
         path="/area-do-vendedor" 
         element={
           <SellerProtectedRoute>
-            <SellerDashboard />
+            <SellerLayout>
+              <SellerDashboard />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -31,7 +34,9 @@ export const SellerRoutes = () => {
         path="/seller/orders" 
         element={
           <SellerProtectedRoute>
-            <OrdersManagement />
+            <SellerLayout>
+              <OrdersManagement />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -39,7 +44,9 @@ export const SellerRoutes = () => {
         path="/seller/products" 
         element={
           <SellerProtectedRoute>
-            <MyProducts />
+            <SellerLayout>
+              <MyProducts />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -47,7 +54,9 @@ export const SellerRoutes = () => {
         path="/seller/products/new" 
         element={
           <SellerProtectedRoute>
-            <ProductFormSinglePage />
+            <SellerLayout>
+              <ProductFormSinglePage />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -55,7 +64,9 @@ export const SellerRoutes = () => {
         path="/seller/reviews" 
         element={
           <SellerProtectedRoute>
-            <ProductReviews />
+            <SellerLayout>
+              <ProductReviews />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -63,7 +74,9 @@ export const SellerRoutes = () => {
         path="/seller/store-settings" 
         element={
           <SellerProtectedRoute>
-            <StoreSettings />
+            <SellerLayout>
+              <StoreSettings />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -71,7 +84,9 @@ export const SellerRoutes = () => {
         path="/seller/store-sections" 
         element={
           <SellerProtectedRoute>
-            <StoreSections />
+            <SellerLayout>
+              <StoreSections />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -79,7 +94,9 @@ export const SellerRoutes = () => {
         path="/seller/personal-data" 
         element={
           <SellerProtectedRoute>
-            <PersonalDataSettings />
+            <SellerLayout>
+              <PersonalDataSettings />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -87,7 +104,9 @@ export const SellerRoutes = () => {
         path="/seller/analytics-pro" 
         element={
           <SellerProtectedRoute>
-            <SellerAnalyticsPro />
+            <SellerLayout>
+              <SellerAnalyticsPro />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -95,7 +114,9 @@ export const SellerRoutes = () => {
         path="/seller/support" 
         element={
           <SellerProtectedRoute>
-            <SellerSupport />
+            <SellerLayout>
+              <SellerSupport />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -110,7 +131,9 @@ export const sellerRoutes = (
       path="/area-do-vendedor" 
       element={
         <SellerProtectedRoute>
-          <SellerDashboard />
+          <SellerLayout>
+            <SellerDashboard />
+          </SellerLayout>
         </SellerProtectedRoute>
       } 
     />
@@ -118,7 +141,9 @@ export const sellerRoutes = (
       path="/seller/orders" 
       element={
         <SellerProtectedRoute>
-          <OrdersManagement />
+          <SellerLayout>
+            <OrdersManagement />
+          </SellerLayout>
         </SellerProtectedRoute>
       } 
     />
@@ -126,7 +151,9 @@ export const sellerRoutes = (
       path="/seller/products" 
       element={
         <SellerProtectedRoute>
-          <MyProducts />
+          <SellerLayout>
+            <MyProducts />
+          </SellerLayout>
         </SellerProtectedRoute>
       } 
     />
@@ -134,7 +161,9 @@ export const sellerRoutes = (
         path="/seller/products/new" 
         element={
           <SellerProtectedRoute>
-            <ProductFormSinglePage />
+            <SellerLayout>
+              <ProductFormSinglePage />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -142,7 +171,9 @@ export const sellerRoutes = (
         path="/seller/reviews" 
         element={
           <SellerProtectedRoute>
-            <ProductReviews />
+            <SellerLayout>
+              <ProductReviews />
+            </SellerLayout>
           </SellerProtectedRoute>
         } 
       />
@@ -150,7 +181,9 @@ export const sellerRoutes = (
         path="/seller/store-settings"
       element={
         <SellerProtectedRoute>
-          <StoreSettings />
+          <SellerLayout>
+            <StoreSettings />
+          </SellerLayout>
         </SellerProtectedRoute>
       } 
     />
@@ -158,7 +191,9 @@ export const sellerRoutes = (
       path="/seller/store-sections" 
       element={
         <SellerProtectedRoute>
-          <StoreSections />
+          <SellerLayout>
+            <StoreSections />
+          </SellerLayout>
         </SellerProtectedRoute>
       } 
     />
@@ -166,7 +201,9 @@ export const sellerRoutes = (
       path="/seller/personal-data" 
       element={
         <SellerProtectedRoute>
-          <PersonalDataSettings />
+          <SellerLayout>
+            <PersonalDataSettings />
+          </SellerLayout>
         </SellerProtectedRoute>
       } 
     />
@@ -174,7 +211,9 @@ export const sellerRoutes = (
       path="/seller/analytics-pro" 
       element={
         <SellerProtectedRoute>
-          <SellerAnalyticsPro />
+          <SellerLayout>
+            <SellerAnalyticsPro />
+          </SellerLayout>
         </SellerProtectedRoute>
       } 
     />
@@ -182,7 +221,9 @@ export const sellerRoutes = (
       path="/seller/support" 
       element={
         <SellerProtectedRoute>
-          <SellerSupport />
+          <SellerLayout>
+            <SellerSupport />
+          </SellerLayout>
         </SellerProtectedRoute>
       } 
     />
