@@ -12,6 +12,7 @@ import { PersonalDataSettings } from '@pages/seller/settings/PersonalDataSetting
 import { SellerAnalyticsPro } from '@pages/seller/analytics/SellerAnalyticsPro'
 import { SellerSupport } from '@pages/seller/support/SellerSupport'
 import { ProductReviews } from '@pages/seller/reviews/ProductReviews'
+import { PricingPage } from '@pages/pricing/PricingPage'
 
 /**
  * Rotas protegidas do seller - apenas usuários com user_type = 'SELLER'
@@ -120,6 +121,16 @@ export const SellerRoutes = () => {
           </SellerProtectedRoute>
         } 
       />
+      <Route 
+        path="/pricing" 
+        element={
+          <SellerProtectedRoute>
+            <SellerLayout>
+              <PricingPage />
+            </SellerLayout>
+          </SellerProtectedRoute>
+        } 
+      />
     </>
   )
 }
@@ -223,6 +234,16 @@ export const sellerRoutes = (
         <SellerProtectedRoute>
           <SellerLayout>
             <SellerSupport />
+          </SellerLayout>
+        </SellerProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/pricing" 
+      element={
+        <SellerProtectedRoute>
+          <SellerLayout>
+            <PricingPage />
           </SellerLayout>
         </SellerProtectedRoute>
       } 

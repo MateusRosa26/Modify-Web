@@ -12,7 +12,8 @@ import {
   FiStar, 
   FiSettings,
   FiLogOut,
-  FiGrid
+  FiGrid,
+  FiCreditCard
 } from 'react-icons/fi';
 import './SellerSidebar.css';
 
@@ -112,6 +113,12 @@ export const SellerSidebar: React.FC = () => {
           label: 'Dados Pessoais',
           icon: <FiUser size={20} />,
           path: '/seller/personal-data'
+        },
+        {
+          id: 'pricing',
+          label: 'Planos',
+          icon: <FiCreditCard size={20} />,
+          path: '/pricing'
         },
         {
           id: 'support',

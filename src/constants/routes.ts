@@ -2,12 +2,13 @@
  * Constantes de rotas da aplicação
  */
 
-// Rotas públicas
+  // Rotas públicas
 export const ROUTES = {
   HOME: '/',
   MARKETPLACE: '/marketplace',
   EXPLORE_PRODUCTS: '/explore/products',
   EXPLORE_STORES: '/explore/stores',
+  PRICING: '/pricing',
   USER_SIGNUP: '/user/signup',
   USER_LOGIN: '/login',
   
