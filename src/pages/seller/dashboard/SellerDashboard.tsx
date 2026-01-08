@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '@hooks/analytics/use-seller-analytics-adapter';
+import { useSellerSubscription } from '@hooks/seller/use-seller-subscription';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import { FiPackage, FiShoppingCart, FiShoppingBag, FiClock, FiTrendingUp, FiEye, FiPlus } from 'react-icons/fi';
 import './SellerDashboard.css';
@@ -16,6 +17,8 @@ export const SellerDashboard: React.FC = () => {
     isLoading,
     error
   } = useSellerAnalyticsAdapter();
+
+  const { subscriptionPlan, isLoading: isLoadingSubscription } = useSellerSubscription();
 
   console.log("🔍 SellerDashboard: Dados recebidos", {
     stats,
@@ -48,7 +51,18 @@ export const SellerDashboard: React.FC = () => {
     <div className="seller-dashboard">
       {/* Dashboard Header */}
       <div className="dashboard-header-simple">
-        <h1>Dashboard</h1>
+        <div className="dashboard-header-left">
+          <h1>Dashboard</h1>
+          {!isLoadingSubscription && (
+            <span className={`subscription-badge subscription-badge-${subscriptionPlan?.toLowerCase() || 'free'}`}>
+              {subscriptionPlan === 'FREE' ? 'Plano Grátis' :
+               subscriptionPlan === 'PLUS' ? 'Plano Plus' :
+               subscriptionPlan === 'PRO' ? 'Plano Pro' :
+               subscriptionPlan === 'PREMIUM' ? 'Plano Premium' :
+               'Plano Grátis'}
+            </span>
+          )}
+        </div>
         <button 
           className="btn-new-product"
           onClick={() => navigate('/seller/products/new')}
