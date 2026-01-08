@@ -118,27 +118,6 @@ export const BasicInfoStep: React.FC<StepProps> = ({
             rows={2}
           />
         </div>
-
-        {/* Tipo de Estampa */}
-        <div className="form-group full-width">
-          <label htmlFor="tipoEstampa" className="form-label">
-            Tipo de estampa
-          </label>
-          <select
-            id="tipoEstampa"
-            className="form-select"
-            value={data.tipoEstampa || ''}
-            onChange={(e) => handleInputChange('tipoEstampa', e.target.value)}
-          >
-            <option value="">Selecione o tipo de estampa</option>
-            <option value="LISA">Lisa (sem estampa)</option>
-            <option value="ESTAMPADA">Estampada</option>
-            <option value="LISTRADA">Listrada</option>
-            <option value="XADREZ">Xadrez</option>
-            <option value="PONTO">Ponto</option>
-            <option value="OUTRO">Outro</option>
-          </select>
-        </div>
       </div>
 
 

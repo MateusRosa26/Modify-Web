@@ -22,7 +22,6 @@ const INITIAL_DATA: WizardData = {
   price: 0,
   images: [],
   cuidadosConservacao: '',
-  tipoEstampa: '',
   
   // Passo 5: Tamanhos
   selectedSizeTable: undefined,

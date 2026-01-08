@@ -227,7 +227,6 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         isActive: publishAction === 'publish',
         gender: data.gender ?? undefined,
         cuidadosConservacao: data.cuidadosConservacao,
-        tipoEstampa: data.tipoEstampa,
         selectedSizes: data.selectedSizes,
         selectedColors: data.selectedColors,
         sizeTableId: data.selectedSizeTableType === 'category' ? data.selectedSizeTable : undefined,

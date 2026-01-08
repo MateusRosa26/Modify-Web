@@ -185,7 +185,8 @@ export const ProductFormSinglePage: React.FC = () => {
     }
   };
 
-  const handleSave = async () => {
+  // Função base para salvar produto (reutilizável para rascunho e publicação)
+  const saveProduct = async (status: 'DRAFT' | 'ACTIVE', requireFullValidation: boolean = false) => {
     setIsSaving(true);
     setSaveError(null);
     setSaveSuccess(false);
@@ -205,11 +206,32 @@ export const ProductFormSinglePage: React.FC = () => {
         return;
       }
 
-      // Validar imagens (mínimo 3)
-      if (!state.data.productImages || state.data.productImages.length < 3) {
-        setSaveError('É necessário pelo menos 3 imagens para criar o produto.');
-        setIsSaving(false);
-        return;
+      // Validações mais rigorosas para publicação
+      if (status === 'ACTIVE') {
+        // Validar imagens (mínimo 3) - obrigatório para publicação
+        if (!state.data.productImages || state.data.productImages.length < 3) {
+          setSaveError('É necessário pelo menos 3 imagens para publicar o produto.');
+          setIsSaving(false);
+          return;
+        }
+
+        // Validações adicionais apenas se requireFullValidation for true
+        if (requireFullValidation) {
+          // Validar que há estoque se necessário
+          if (!state.data.stockEntries || state.data.stockEntries.length === 0) {
+            setSaveError('É necessário adicionar pelo menos um item de estoque para publicar o produto.');
+            setIsSaving(false);
+            return;
+          }
+
+          // Validar que há estoque disponível
+          const hasStock = state.data.stockEntries.some(entry => entry.quantity > 0);
+          if (!hasStock) {
+            setSaveError('É necessário ter pelo menos um item com estoque disponível para publicar o produto.');
+            setIsSaving(false);
+            return;
+          }
+        }
       }
 
       // Mapear dados do wizard para ProductData
@@ -221,10 +243,9 @@ export const ProductFormSinglePage: React.FC = () => {
         subcategoryId: state.data.subcategoryId ?? undefined,
         sellerId: state.data.sellerId,
         images: [], // Não usado - imagens serão salvas em product_images separadamente
-        isActive: false, // Sempre salvar como rascunho primeiro
+        isActive: status === 'ACTIVE', // true para ACTIVE, false para DRAFT
         gender: state.data.gender ?? undefined,
         cuidadosConservacao: state.data.cuidadosConservacao,
-        tipoEstampa: state.data.tipoEstampa,
         selectedSizes: state.data.selectedSizes,
         selectedColors: state.data.selectedColors,
         sizeTableId: state.data.selectedSizeTableType === 'category' ? state.data.selectedSizeTable : undefined,
@@ -234,7 +255,7 @@ export const ProductFormSinglePage: React.FC = () => {
         packageWidth: state.data.packageWidth,
         packageHeight: state.data.packageHeight,
         exclusivityType: state.data.exclusivityType as any,
-        status: 'DRAFT' as const,
+        status: status,
       };
 
       // Mapear estoque
@@ -259,7 +280,7 @@ export const ProductFormSinglePage: React.FC = () => {
         deliveryDays: state.data.exclusivityType === 'on_demand' ? 14 : undefined
       } : undefined;
 
-      console.log('Salvando produto:', { productData, inventoryItems, exclusivityData, isEditing: !!editingProductId });
+      console.log('Salvando produto:', { productData, inventoryItems, exclusivityData, isEditing: !!editingProductId, status });
 
       // Criar ou atualizar produto no banco
       const result = editingProductId
@@ -354,7 +375,10 @@ export const ProductFormSinglePage: React.FC = () => {
         }
 
         setSaveSuccess(true);
-        alert('Produto salvo com sucesso!');
+        const successMessage = status === 'ACTIVE' 
+          ? 'Produto publicado com sucesso!'
+          : 'Produto salvo como rascunho com sucesso!';
+        alert(successMessage);
         
         // Redirecionar para lista de produtos após 1 segundo
         setTimeout(() => {
@@ -369,6 +393,16 @@ export const ProductFormSinglePage: React.FC = () => {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  // Handler para salvar como rascunho
+  const handleSaveDraft = async () => {
+    await saveProduct('DRAFT', false);
+  };
+
+  // Handler para publicar produto
+  const handlePublish = async () => {
+    await saveProduct('ACTIVE', true);
   };
 
   const handleBackToSite = () => {
@@ -421,15 +455,23 @@ export const ProductFormSinglePage: React.FC = () => {
               <button 
                 onClick={handleCancel}
                 className="btn btn-secondary"
+                disabled={isSaving}
               >
                 Cancelar
               </button>
               <button 
-                onClick={handleSave}
+                onClick={handleSaveDraft}
+                className="btn btn-secondary"
+                disabled={isSaving}
+              >
+                {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
+              </button>
+              <button 
+                onClick={handlePublish}
                 className="btn btn-primary"
                 disabled={isSaving}
               >
-                {isSaving ? 'Salvando...' : 'Salvar alterações'}
+                {isSaving ? 'Publicando...' : 'Publicar Produto'}
               </button>
             </div>
           </div>
@@ -756,15 +798,23 @@ export const ProductFormSinglePage: React.FC = () => {
             <button 
               onClick={handleCancel}
               className="btn btn-secondary"
+              disabled={isSaving}
             >
               Cancelar
             </button>
             <button 
-              onClick={handleSave}
+              onClick={handleSaveDraft}
+              className="btn btn-secondary"
+              disabled={isSaving}
+            >
+              {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
+            </button>
+            <button 
+              onClick={handlePublish}
               className="btn btn-primary"
               disabled={isSaving}
             >
-              {isSaving ? 'Salvando...' : 'Salvar alterações'}
+              {isSaving ? 'Publicando...' : 'Publicar Produto'}
             </button>
           </div>
         </footer>

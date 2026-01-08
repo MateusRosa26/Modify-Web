@@ -22,7 +22,6 @@ interface ProductData {
   
   // Campos de produto (apenas os que vendedor pode definir)
   cuidadosConservacao?: string;
-  tipoEstampa?: string;
   tags?: string[];
   
   // Campos de tamanhos
@@ -325,7 +324,6 @@ export function useProductCreation(): UseProductCreationReturn {
           
           // Campos de produto (apenas os que vendedor pode definir)
           cuidados_conservacao: productData.cuidadosConservacao,
-          tipo_estampa: productData.tipoEstampa,
           
           // Campos de tamanhos
           size_data: productData.selectedSizes,
@@ -407,13 +405,17 @@ export function useProductCreation(): UseProductCreationReturn {
         };
       }
 
-      // Validar itens de estoque
-      const inventoryValidation = validateInventoryItems(inventoryItems);
-      if (!inventoryValidation.isValid) {
-        return {
-          success: false,
-          error: inventoryValidation.errors.join(', ')
-        };
+      // Validar itens de estoque apenas se não for rascunho ou se houver itens
+      // Para rascunhos (DRAFT), permitir salvar sem estoque
+      const isDraft = productData.status === 'DRAFT' || (!productData.status && !productData.isActive);
+      if (!isDraft || inventoryItems.length > 0) {
+        const inventoryValidation = validateInventoryItems(inventoryItems);
+        if (!inventoryValidation.isValid) {
+          return {
+            success: false,
+            error: inventoryValidation.errors.join(', ')
+          };
+        }
       }
 
       // Validar exclusividade se fornecida
@@ -450,7 +452,6 @@ export function useProductCreation(): UseProductCreationReturn {
           
           // Campos de produto
           cuidados_conservacao: productData.cuidadosConservacao,
-          tipo_estampa: productData.tipoEstampa,
           
           // Campos de tamanhos
           size_data: productData.selectedSizes,
@@ -553,13 +554,14 @@ export function useProductCreation(): UseProductCreationReturn {
         );
       }
 
-      // Inserir apenas itens únicos
-      const { error: inventoryError } = await supabase
-        .from('product_inventory')
-        .insert(finalInventoryData);
+      // Inserir apenas itens únicos (se houver itens)
+      if (finalInventoryData.length > 0) {
+        const { error: inventoryError } = await supabase
+          .from('product_inventory')
+          .insert(finalInventoryData);
 
-      // ✅ TAREFA 1.4: Tratamento de erros específico para UNIQUE constraint
-      if (inventoryError) {
+        // ✅ TAREFA 1.4: Tratamento de erros específico para UNIQUE constraint
+        if (inventoryError) {
         console.error('❌ Erro ao inserir estoque:', inventoryError);
         console.error('📦 Dados enviados:', JSON.stringify(finalInventoryData, null, 2));
         
@@ -617,6 +619,7 @@ export function useProductCreation(): UseProductCreationReturn {
         throw new Error(
           `Erro ao inserir estoque: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
         );
+        }
       }
 
       // Criar exclusividade se fornecida
@@ -669,7 +672,7 @@ export function useProductCreation(): UseProductCreationReturn {
     }
   }, [validateProductData, validateInventoryItems, validateExclusivityData]);
 
-  // Atualizar produto com estoque
+      // Atualizar produto com estoque
   const updateProductWithInventory = useCallback(async (
     productId: string,
     productData: ProductData,
@@ -689,13 +692,17 @@ export function useProductCreation(): UseProductCreationReturn {
         };
       }
 
-      // Validar itens de estoque
-      const inventoryValidation = validateInventoryItems(inventoryItems);
-      if (!inventoryValidation.isValid) {
-        return {
-          success: false,
-          error: inventoryValidation.errors.join(', ')
-        };
+      // Validar itens de estoque apenas se não for rascunho ou se houver itens
+      // Para rascunhos (DRAFT), permitir salvar sem estoque
+      const isDraft = productData.status === 'DRAFT' || (!productData.status && !productData.isActive);
+      if (!isDraft || inventoryItems.length > 0) {
+        const inventoryValidation = validateInventoryItems(inventoryItems);
+        if (!inventoryValidation.isValid) {
+          return {
+            success: false,
+            error: inventoryValidation.errors.join(', ')
+          };
+        }
       }
 
       // Validar exclusividade se fornecida
@@ -728,7 +735,6 @@ export function useProductCreation(): UseProductCreationReturn {
           
           // Campos de produto
           cuidados_conservacao: productData.cuidadosConservacao,
-          tipo_estampa: productData.tipoEstampa,
           
           // Campos de tamanhos
           size_data: productData.selectedSizes,
@@ -780,25 +786,27 @@ export function useProductCreation(): UseProductCreationReturn {
 
       if (deleteInventoryError) throw deleteInventoryError;
 
-      // Inserir novo estoque
-      const inventoryData = uniqueInventoryItems.map(item => ({
-        product_id: productId,
-        size_table_id: item.sizeTableId || null,
-        subcategory_size_table_id: item.subcategorySizeTableId || null,
-        size_name: item.sizeName || null,
-        standard_color_id: (!item.isCustomColor && item.colorId) ? item.colorId : null,
-        seller_custom_color_id: (item.isCustomColor && item.colorId) ? item.colorId : null,
-        color_name: item.colorName || null,
-        quantity: item.quantity,
-        reserved_quantity: 0,
-        is_active: item.isActive
-      }));
+      // Inserir novo estoque (se houver itens)
+      if (uniqueInventoryItems.length > 0) {
+        const inventoryData = uniqueInventoryItems.map(item => ({
+          product_id: productId,
+          size_table_id: item.sizeTableId || null,
+          subcategory_size_table_id: item.subcategorySizeTableId || null,
+          size_name: item.sizeName || null,
+          standard_color_id: (!item.isCustomColor && item.colorId) ? item.colorId : null,
+          seller_custom_color_id: (item.isCustomColor && item.colorId) ? item.colorId : null,
+          color_name: item.colorName || null,
+          quantity: item.quantity,
+          reserved_quantity: 0,
+          is_active: item.isActive
+        }));
 
-      const { error: inventoryError } = await supabase
-        .from('product_inventory')
-        .insert(inventoryData);
+        const { error: inventoryError } = await supabase
+          .from('product_inventory')
+          .insert(inventoryData);
 
-      if (inventoryError) throw inventoryError;
+        if (inventoryError) throw inventoryError;
+      }
 
       // Atualizar exclusividade se fornecida
       if (exclusivityData) {
