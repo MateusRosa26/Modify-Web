@@ -46,10 +46,27 @@ export const CheckoutPage: React.FC = () => {
     return null; // Será redirecionado pelo useEffect
   }
 
+  const handleCancel = () => {
+    navigate(ROUTES.HOME);
+  };
+
   return (
     <div className="checkout-page">
       <div className="checkout-container">
-        <h1 className="checkout-title">Finalizar Compra</h1>
+        <div className="checkout-header">
+          <button 
+            className="btn-cancel-checkout"
+            onClick={handleCancel}
+            aria-label="Cancelar compra e voltar"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            Cancelar
+          </button>
+          <h1 className="checkout-title">Finalizar Compra</h1>
+        </div>
         
         <CheckoutStepIndicator 
           currentStep={currentStep} 
@@ -65,22 +82,30 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             <div className="checkout-navigation">
-              {currentStep > 1 && (
-                <button 
-                  className="btn-secondary" 
-                  onClick={previousStep}
-                >
-                  Voltar
-                </button>
-              )}
-              {currentStep < totalSteps && (
-                <button 
-                  className="btn-primary" 
-                  onClick={nextStep}
-                >
-                  Continuar
-                </button>
-              )}
+              <button 
+                className="btn-cancel" 
+                onClick={handleCancel}
+              >
+                Cancelar Compra
+              </button>
+              <div className="checkout-nav-buttons">
+                {currentStep > 1 && (
+                  <button 
+                    className="btn-secondary" 
+                    onClick={previousStep}
+                  >
+                    Voltar
+                  </button>
+                )}
+                {currentStep < totalSteps && (
+                  <button 
+                    className="btn-primary" 
+                    onClick={nextStep}
+                  >
+                    Continuar
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

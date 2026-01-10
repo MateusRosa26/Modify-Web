@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 
-export type CheckoutStep = 1 | 2 | 3 | 4 | 5 | 6;
+export type CheckoutStep = 1 | 2;
 
 export interface CheckoutState {
   currentStep: CheckoutStep;
@@ -8,7 +8,7 @@ export interface CheckoutState {
   canGoPrevious: boolean;
 }
 
-const TOTAL_STEPS: CheckoutStep = 6;
+const TOTAL_STEPS: CheckoutStep = 2;
 
 export const useCheckout = () => {
   const [currentStep, setCurrentStep] = useState<CheckoutStep>(1);

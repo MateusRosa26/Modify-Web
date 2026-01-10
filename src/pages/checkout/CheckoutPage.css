@@ -10,12 +10,48 @@
   padding: 0 1rem;
 }
 
+.checkout-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
 .checkout-title {
   font-size: 2rem;
   font-weight: 700;
   color: #111827;
-  margin-bottom: 2rem;
   text-align: center;
+  margin: 0;
+}
+
+.btn-cancel-checkout {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  color: #6b7280;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-cancel-checkout:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  color: #374151;
+}
+
+.btn-cancel-checkout svg {
+  width: 18px;
+  height: 18px;
 }
 
 .checkout-content {
@@ -52,10 +88,35 @@
 .checkout-navigation {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
   margin-top: 2rem;
   padding-top: 2rem;
   border-top: 1px solid #e5e7eb;
+}
+
+.checkout-nav-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.btn-cancel {
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: transparent;
+  border: 1px solid #d1d5db;
+  color: #6b7280;
+}
+
+.btn-cancel:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  color: #374151;
 }
 
 .btn-primary,
@@ -160,12 +221,36 @@
     padding: 1rem 0;
   }
 
+  .checkout-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .btn-cancel-checkout {
+    position: static;
+    align-self: flex-start;
+  }
+
+  .checkout-title {
+    width: 100%;
+  }
+
   .checkout-navigation {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  .checkout-nav-buttons {
+    margin-left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   .btn-primary,
-  .btn-secondary {
+  .btn-secondary,
+  .btn-cancel {
     width: 100%;
   }
 }

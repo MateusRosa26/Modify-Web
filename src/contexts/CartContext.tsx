@@ -29,25 +29,58 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-
-  // Load cart from localStorage on mount
-  useEffect(() => {
+// Função helper para carregar carrinho do localStorage de forma síncrona
+const loadCartFromStorage = (): CartItem[] => {
+  try {
     const savedCart = localStorage.getItem('modify_cart');
     if (savedCart) {
-      try {
-        setCartItems(JSON.parse(savedCart));
-      } catch (error) {
-        console.error('Failed to parse cart from localStorage:', error);
+      const parsed = JSON.parse(savedCart);
+      // Validar que é um array
+      if (Array.isArray(parsed)) {
+        return parsed;
       }
     }
+  } catch (error) {
+    console.error('Failed to load cart from localStorage:', error);
+  }
+  return [];
+};
+
+export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Inicializar estado diretamente do localStorage
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => loadCartFromStorage());
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // Sincronizar com localStorage quando outras abas mudarem o carrinho
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'modify_cart' && e.newValue) {
+        try {
+          const newCart = JSON.parse(e.newValue);
+          if (Array.isArray(newCart)) {
+            setCartItems(newCart);
+          }
+        } catch (error) {
+          console.error('Failed to parse cart from storage event:', error);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   // Save cart to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem('modify_cart', JSON.stringify(cartItems));
+    try {
+      localStorage.setItem('modify_cart', JSON.stringify(cartItems));
+    } catch (error) {
+      console.error('Failed to save cart to localStorage:', error);
+      // Se o localStorage estiver cheio, tentar limpar dados antigos
+      if (error instanceof DOMException && error.code === 22) {
+        console.warn('LocalStorage is full. Consider clearing old data.');
+      }
+    }
   }, [cartItems]);
 
   const addToCart = useCallback((item: Omit<CartItem, 'quantity' | 'id'>) => {

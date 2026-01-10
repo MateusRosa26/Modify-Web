@@ -8,12 +8,8 @@ interface CheckoutStepIndicatorProps {
 }
 
 const STEP_LABELS: Record<CheckoutStep, string> = {
-  1: 'Revisão do Pedido',
-  2: 'Endereço de Entrega',
-  3: 'Cálculo de Frete',
-  4: 'Cupom de Desconto',
-  5: 'Revisão Final',
-  6: 'Pagamento',
+  1: 'Revisão e Informações',
+  2: 'Pagamento',
 };
 
 export const CheckoutStepIndicator: React.FC<CheckoutStepIndicatorProps> = ({
