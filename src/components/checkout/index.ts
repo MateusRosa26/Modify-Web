@@ -1,0 +1,2 @@
+export { CheckoutStepIndicator } from './CheckoutStepIndicator';
+

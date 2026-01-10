@@ -1,6 +1,9 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCart } from '@contexts/CartContext';
+import { useAuth } from '@hooks/auth';
 import { formatCurrency } from '@utils/formatters';
+import { ROUTES } from '@constants/routes';
 import './CartDrawer.css';
 
 export const CartDrawer: React.FC = () => {
@@ -13,6 +16,23 @@ export const CartDrawer: React.FC = () => {
     totalPrice, 
     totalItems 
   } = useCart();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const handleCheckout = () => {
+    if (!user) {
+      // Redirecionar para login se não estiver autenticado
+      navigate(ROUTES.USER_LOGIN, { 
+        state: { from: ROUTES.CHECKOUT } 
+      });
+      setIsCartOpen(false);
+      return;
+    }
+
+    // Redirecionar para checkout se estiver autenticado
+    navigate(ROUTES.CHECKOUT);
+    setIsCartOpen(false);
+  };
 
   if (!isCartOpen) return null;
 
@@ -88,7 +108,10 @@ export const CartDrawer: React.FC = () => {
               <span>Subtotal</span>
               <span className="total-amount">{formatCurrency(totalPrice)}</span>
             </div>
-            <button className="btn-checkout">
+            <button 
+              className="btn-checkout"
+              onClick={handleCheckout}
+            >
               FINALIZAR COMPRA
             </button>
           </div>

@@ -1,5 +1,6 @@
 import { Route, Navigate } from 'react-router-dom'
 import { UserProtectedRoute } from '@components/routes/UserProtectedRoute'
+import { AuthProtectedRoute } from '@components/routes/AuthProtectedRoute'
 import { UserProfile } from '@pages/user/profile/UserProfile'
 import { UserOrders } from '@pages/user/orders/UserOrders'
 import { UserOrderDetail } from '@pages/user/orders/UserOrderDetail'
@@ -9,6 +10,7 @@ import { UserPersonalData } from '@pages/user/personal-data/UserPersonalData'
 import { UserSupport } from '@pages/user/support/UserSupport'
 import { UserSupportTickets } from '@pages/user/support/UserSupportTickets'
 import { UserNewTicket } from '@pages/user/support/UserNewTicket'
+import { CheckoutPage } from '@pages/checkout/CheckoutPage'
 
 /**
  * Rotas protegidas do usuário - apenas usuários que não são SELLER
@@ -102,6 +104,14 @@ export const UserRoutes = () => {
           </UserProtectedRoute>
         } 
       />
+      <Route 
+        path="/checkout" 
+        element={
+          <AuthProtectedRoute>
+            <CheckoutPage />
+          </AuthProtectedRoute>
+        } 
+      />
     </>
   )
 }
@@ -191,6 +201,14 @@ export const userRoutes = (
         <UserProtectedRoute>
           <UserNewTicket />
         </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/checkout" 
+      element={
+        <AuthProtectedRoute>
+          <CheckoutPage />
+        </AuthProtectedRoute>
       } 
     />
   </>
