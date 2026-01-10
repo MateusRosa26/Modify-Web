@@ -1,0 +1,185 @@
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
+
+export interface PublicSectionProduct {
+  id: string;
+  name: string;
+  price: number;
+  sale_price: number | null;
+  slug: string | null;
+  discount_type: string | null;
+  discount_value: number | null;
+  images: Array<{
+    id: string;
+    image: string;
+    alt_text: string | null;
+    is_primary: boolean;
+    order: number;
+  }>;
+}
+
+export function usePublicSectionProducts(sectionId: string | null, sellerId: string | null) {
+  const { data: products = [], isLoading, error, refetch } = useQuery({
+    queryKey: ['public-section-products', sectionId, sellerId],
+    queryFn: async (): Promise<PublicSectionProduct[]> => {
+      if (!sectionId || !sellerId) return [];
+
+      // Buscar informações da seção
+      const { data: section, error: sectionError } = await supabase
+        .from('seller_store_sections')
+        .select('section_type, name, seller_id')
+        .eq('id', sectionId)
+        .single();
+
+      if (sectionError || !section) {
+        return [];
+      }
+
+      // Verificar primeiro se há produtos na tabela de relacionamento
+      const { data: manualOrderProducts } = await supabase
+        .from('seller_store_section_products')
+        .select(`
+          *,
+          product:products(
+            id,
+            name,
+            price,
+            sale_price,
+            slug,
+            discount_type,
+            discount_value,
+            status,
+            product_images(
+              id,
+              image,
+              alt_text,
+              is_primary,
+              order
+            )
+          )
+        `)
+        .eq('section_id', sectionId)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
+
+      // Se houver produtos na tabela de relacionamento, usar eles
+      if (manualOrderProducts && manualOrderProducts.length > 0) {
+        const validProducts = manualOrderProducts
+          .filter((item: any) => item && item.product !== null && item.product !== undefined && item.product.status === 'ACTIVE')
+          .map((item: any) => ({
+            id: item.product.id,
+            name: item.product.name,
+            price: item.product.price,
+            sale_price: item.product.sale_price,
+            slug: item.product.slug,
+            discount_type: item.product.discount_type,
+            discount_value: item.product.discount_value,
+            images: (item.product.product_images || []).sort((a: any, b: any) => {
+              if (a.is_primary) return -1;
+              if (b.is_primary) return 1;
+              return a.order - b.order;
+            }),
+          })) as PublicSectionProduct[];
+
+        // Aplicar display_limit se existir
+        const sectionData = await supabase
+          .from('seller_store_sections')
+          .select('display_limit')
+          .eq('id', sectionId)
+          .single();
+
+        const displayLimit = sectionData.data?.display_limit;
+        if (displayLimit && displayLimit > 0) {
+          return validProducts.slice(0, displayLimit);
+        }
+
+        return validProducts;
+      }
+
+      // Se não houver produtos na tabela e for seção AUTO, buscar pela categoria
+      if (section.section_type === 'AUTO') {
+        const { data: categories } = await supabase
+          .from('product_categories')
+          .select('id')
+          .eq('name', section.name);
+
+        if (!categories || categories.length === 0) {
+          return [];
+        }
+
+        const category = categories[0];
+
+        let query = supabase
+          .from('products')
+          .select(`
+            id,
+            name,
+            price,
+            sale_price,
+            slug,
+            discount_type,
+            discount_value,
+            status,
+            product_images(
+              id,
+              image,
+              alt_text,
+              is_primary,
+              order
+            )
+          `)
+          .eq('seller_id', sellerId)
+          .eq('category_id', category.id)
+          .eq('status', 'ACTIVE')
+          .order('created_at', { ascending: false });
+
+        // Aplicar display_limit se existir
+        const sectionData = await supabase
+          .from('seller_store_sections')
+          .select('display_limit')
+          .eq('id', sectionId)
+          .single();
+
+        const displayLimit = sectionData.data?.display_limit;
+        if (displayLimit && displayLimit > 0) {
+          query = query.limit(displayLimit);
+        }
+
+        const { data: productsData, error: productsError } = await query;
+
+        if (productsError) {
+          throw new Error(`Erro ao buscar produtos: ${productsError.message}`);
+        }
+
+        return (productsData || []).map((product) => ({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          sale_price: product.sale_price,
+          slug: product.slug,
+          discount_type: product.discount_type,
+          discount_value: product.discount_value,
+          images: (product.product_images || []).sort((a: any, b: any) => {
+            if (a.is_primary) return -1;
+            if (b.is_primary) return 1;
+            return a.order - b.order;
+          }),
+        })) as PublicSectionProduct[];
+      }
+
+      // Seção MANUAL sem produtos - retornar vazio
+      return [];
+    },
+    enabled: !!sectionId && !!sellerId,
+    staleTime: 5 * 60 * 1000, // 5 minutos
+    gcTime: 30 * 60 * 1000, // 30 minutos
+  });
+
+  return {
+    products,
+    isLoading,
+    error,
+    refetch,
+  };
+}
+
