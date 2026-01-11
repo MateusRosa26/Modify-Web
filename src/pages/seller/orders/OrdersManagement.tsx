@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { formatCurrency } from '@utils/formatters';
+import { FiArrowLeft } from 'react-icons/fi';
 import './OrdersManagement.css';
 
 interface Order {
@@ -151,14 +152,16 @@ export const OrdersManagement: React.FC = () => {
     <div className="orders-management">
       {/* Header */}
       <div className="orders-header">
-        <div className="orders-header-left">
-          <button 
-            className="btn-back"
-            onClick={() => navigate('/area-do-vendedor')}
-          >
-            ← Voltar ao Dashboard
-          </button>
-          <h1>Gerenciamento de Pedidos</h1>
+        <button 
+          className="btn-back"
+          onClick={() => navigate('/area-do-vendedor')}
+        >
+          <FiArrowLeft /> Voltar
+        </button>
+        <div className="header-content">
+          <div className="header-title-group">
+            <h1>Gerenciamento de Pedidos</h1>
+          </div>
         </div>
         <div className="orders-stats">
           <span>Total: {orders?.length || 0}</span>
