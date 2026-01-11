@@ -106,7 +106,10 @@ export const OrdersManagement: React.FC = () => {
       
       return data || [];
     },
-    enabled: !!user?.id
+    enabled: !!user?.id,
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
+    staleTime: 0
   });
 
   // Filtrar e buscar pedidos
