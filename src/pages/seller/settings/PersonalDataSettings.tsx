@@ -343,7 +343,7 @@ export const PersonalDataSettings: React.FC = () => {
           </button>
           <div className="header-content">
             <div className="header-title-group">
-              <h1>Dados Pessoais</h1>
+              <h1>Informações Gerais</h1>
             </div>
           </div>
         </div>
@@ -359,7 +359,7 @@ export const PersonalDataSettings: React.FC = () => {
         <div className="personal-data-content">
           {/* Seção: Informações Gerais */}
           <section className="personal-info-section">
-            <h2>Informações Gerais</h2>
+            <h2>Dados Pessoais</h2>
 
             <div className="form-row">
               <div className="form-group">

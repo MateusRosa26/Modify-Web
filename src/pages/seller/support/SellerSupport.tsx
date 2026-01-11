@@ -287,7 +287,7 @@ export const SellerSupport: React.FC = () => {
           </button>
           <div className="header-content">
             <div className="header-title-group">
-              <h1>Suporte para Vendedores</h1>
+              <h1>Central de Ajuda</h1>
             </div>
           </div>
           <div className="header-actions">

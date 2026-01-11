@@ -1958,7 +1958,7 @@ export const StoreSections: React.FC = () => {
           </button>
           <div className="header-content">
             <div className="header-title-group">
-              <h1>Seções da Loja</h1>
+              <h1>Categorias da Loja</h1>
             </div>
           </div>
           <div className="header-actions">
@@ -1966,7 +1966,7 @@ export const StoreSections: React.FC = () => {
               className="btn-primary"
               onClick={() => setShowCreateForm(true)}
             >
-              <FiPlus /> Nova Seção
+              <FiPlus /> Nova Categoria
             </button>
           </div>
         </div>
@@ -2017,7 +2017,7 @@ export const StoreSections: React.FC = () => {
       {/* Sections List */}
       <div className="sections-content">
         <div className="sections-header-row">
-          <h2>SUAS SEÇÕES ({sections.length})</h2>
+          <h2>SUAS CATEGORIAS ({sections.length})</h2>
         </div>
 
         {sections.length === 0 ? (

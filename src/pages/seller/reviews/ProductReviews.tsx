@@ -131,7 +131,7 @@ export const ProductReviews: React.FC = () => {
         </button>
         <div className="header-content">
           <div className="header-title-group">
-            <h1>Avaliações dos Produtos</h1>
+            <h1>Minhas Avaliações</h1>
           </div>
         </div>
         <div className="reviews-stats">
