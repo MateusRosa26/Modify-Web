@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
 import { useDeleteSellerAccount } from '@hooks/seller/use-delete-seller-account';
-import { FiEye, FiEyeOff, FiX } from 'react-icons/fi';
-import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
+import { FiEye, FiEyeOff, FiX, FiArrowLeft } from 'react-icons/fi';
 import './PersonalDataSettings.css';
 
 export const PersonalDataSettings: React.FC = () => {
@@ -336,11 +335,17 @@ export const PersonalDataSettings: React.FC = () => {
       <div className="personal-data-container">
         {/* Header */}
         <div className="personal-data-header">
-          <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
-            <img src={VoltarIcon} alt="Voltar" />
+          <button 
+            className="btn-back"
+            onClick={() => navigate('/area-do-vendedor')}
+          >
+            <FiArrowLeft /> Voltar
           </button>
-          <h1>Dados Pessoais</h1>
-          <div className="header-spacer"></div>
+          <div className="header-content">
+            <div className="header-title-group">
+              <h1>Dados Pessoais</h1>
+            </div>
+          </div>
         </div>
 
         {/* Mensagem de feedback */}
