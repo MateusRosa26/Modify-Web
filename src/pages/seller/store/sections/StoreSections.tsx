@@ -23,8 +23,7 @@ import { useAuth } from '@contexts/AuthContext';
 import { formatCurrency } from '@utils/formatters';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { useProductCategories } from '@hooks/product/use-product-categories';
-import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiCheck, FiSquare } from 'react-icons/fi';
-import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
+import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiCheck, FiSquare, FiArrowLeft } from 'react-icons/fi';
 import EditarIcon from '@assets/Icons/Icones Principais/Editar.svg?url';
 import LixeiraIcon from '@assets/Icons/Icones Principais/Lixeira.svg?url';
 import PriceTagIcon from '@assets/Icons/Icones Principais/Price tag.svg?url';
@@ -1951,11 +1950,25 @@ export const StoreSections: React.FC = () => {
 
         {/* Header */}
         <div className="store-sections-header">
-          <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
-            <img src={VoltarIcon} alt="Voltar" />
+          <button 
+            className="btn-back"
+            onClick={() => navigate('/area-do-vendedor')}
+          >
+            <FiArrowLeft /> Voltar
           </button>
-          <h1>Seções da Loja</h1>
-          <div className="header-spacer"></div>
+          <div className="header-content">
+            <div className="header-title-group">
+              <h1>Seções da Loja</h1>
+            </div>
+          </div>
+          <div className="header-actions">
+            <button 
+              className="btn-primary"
+              onClick={() => setShowCreateForm(true)}
+            >
+              <FiPlus /> Nova Seção
+            </button>
+          </div>
         </div>
 
       {/* Create Section Form */}
@@ -2005,9 +2018,6 @@ export const StoreSections: React.FC = () => {
       <div className="sections-content">
         <div className="sections-header-row">
           <h2>SUAS SEÇÕES ({sections.length})</h2>
-          <button className="btn-primary" onClick={() => setShowCreateForm(true)}>
-            <FiPlus /> Nova Seção
-          </button>
         </div>
 
         {sections.length === 0 ? (
