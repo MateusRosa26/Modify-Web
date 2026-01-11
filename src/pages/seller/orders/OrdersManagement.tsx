@@ -1,23 +1,34 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerOrders, type SellerOrder } from '@hooks/seller/use-seller-orders';
-import { formatCurrency } from '@utils/formatters';
 import { FiArrowLeft } from 'react-icons/fi';
+import { OrderCard } from '@components/orders/OrderCard';
+import { OrderDetailsModal } from '@components/orders/OrderDetailsModal';
 import './OrdersManagement.css';
 
 const statusOptions = [
   { value: 'all', label: 'Todos os Pedidos' },
   { value: 'PENDING_PAYMENT', label: 'Aguardando Pagamento' },
   { value: 'PAYMENT_CONFIRMED', label: 'Pagamento Confirmado' },
-  { value: 'SHIPPED', label: 'Enviado' },
-  { value: 'CANCELLED', label: 'Cancelado' }
+  { value: 'LABEL_GENERATED', label: 'Etiqueta Gerada' },
+  { value: 'LABEL_EXPIRED', label: 'Etiqueta Expirada' },
+  { value: 'SHIPPED', label: 'Postado' },
+  { value: 'COMPLETED', label: 'Concluído' },
+  { value: 'CANCELLED', label: 'Cancelado' },
+  { value: 'REFUNDED', label: 'Reembolsado' },
+  { value: 'DISPUTED', label: 'Em Disputa' }
 ];
 
 const statusLabels: Record<string, string> = {
   'PENDING_PAYMENT': 'Aguardando Pagamento',
   'PAYMENT_CONFIRMED': 'Pagamento Confirmado',
-  'SHIPPED': 'Enviado',
-  'CANCELLED': 'Cancelado'
+  'LABEL_GENERATED': 'Etiqueta Gerada',
+  'LABEL_EXPIRED': 'Etiqueta Expirada',
+  'SHIPPED': 'Postado',
+  'COMPLETED': 'Concluído',
+  'CANCELLED': 'Cancelado',
+  'REFUNDED': 'Reembolsado',
+  'DISPUTED': 'Em Disputa'
 };
 
 export const OrdersManagement: React.FC = () => {
@@ -123,32 +134,12 @@ export const OrdersManagement: React.FC = () => {
       <div className="orders-list">
         {filteredOrders.length > 0 ? (
           filteredOrders.map(order => (
-            <div key={order.id} className="order-card">
-              <div className="order-info">
-                <div className="order-header">
-                  <span className="order-number">#{order.order_number}</span>
-                  <span className="order-date">
-                    {new Date(order.created_at).toLocaleDateString('pt-BR')}
-                  </span>
-                </div>
-                
-                <div className="order-details">
-                  <span className="order-value">{formatCurrency(order.total_amount)}</span>
-                  <span className={`order-status status-${order.status?.toLowerCase()}`}>
-                    {statusLabels[order.status] || order.status}
-                  </span>
-                </div>
-              </div>
-
-              <div className="order-actions">
-                <button
-                  onClick={() => handleViewDetails(order)}
-                  className="btn-view"
-                >
-                  Ver Detalhes
-                </button>
-              </div>
-            </div>
+            <OrderCard
+              key={order.id}
+              order={order}
+              onViewDetails={handleViewDetails}
+              statusLabels={statusLabels}
+            />
           ))
         ) : (
           <div className="empty-state">
@@ -158,60 +149,13 @@ export const OrdersManagement: React.FC = () => {
       </div>
 
       {/* Modal de Detalhes do Pedido */}
-      {showOrderDetails && selectedOrder && (
-        <div className="modal-overlay" onClick={() => setShowOrderDetails(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>Detalhes do Pedido #{selectedOrder.order_number}</h2>
-              <button
-                className="modal-close"
-                onClick={() => setShowOrderDetails(false)}
-              >
-                ×
-              </button>
-            </div>
-            
-            <div className="modal-body">
-              <div className="order-detail-section">
-                <h3>Informações do Pedido</h3>
-                <div className="detail-grid">
-                  <div className="detail-item">
-                    <label>Status:</label>
-                    <span className={`status-badge status-${selectedOrder.status?.toLowerCase()}`}>
-                      {statusLabels[selectedOrder.status] || selectedOrder.status}
-                    </span>
-                  </div>
-                  <div className="detail-item">
-                    <label>Valor Total:</label>
-                    <span>{formatCurrency(selectedOrder.total_amount)}</span>
-                  </div>
-                  <div className="detail-item">
-                    <label>Data do Pedido:</label>
-                    <span>{new Date(selectedOrder.created_at).toLocaleDateString('pt-BR')}</span>
-                  </div>
-                  <div className="detail-item">
-                    <label>Última Atualização:</label>
-                    <span>{new Date(selectedOrder.updated_at).toLocaleDateString('pt-BR')}</span>
-                  </div>
-                </div>
-              </div>
-
-              {selectedOrder.customer_notes && (
-                <div className="order-detail-section">
-                  <h3>Observações do Cliente</h3>
-                  <p>{selectedOrder.customer_notes}</p>
-                </div>
-              )}
-
-              {selectedOrder.seller_notes && (
-                <div className="order-detail-section">
-                  <h3>Observações do Vendedor</h3>
-                  <p>{selectedOrder.seller_notes}</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+      {selectedOrder && (
+        <OrderDetailsModal
+          order={selectedOrder}
+          isOpen={showOrderDetails}
+          onClose={() => setShowOrderDetails(false)}
+          statusLabels={statusLabels}
+        />
       )}
     </div>
   );
