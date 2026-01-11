@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSubscriptionPlans } from '@hooks/subscription/use-subscription-plans';
 import { ROUTES } from '@constants/routes';
-import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
+import { FiArrowLeft } from 'react-icons/fi';
 import './PricingPage.css';
 
 export const PricingPage: React.FC = () => {
   const navigate = useNavigate();
   const { data: plans = [], isLoading, error } = useSubscriptionPlans();
+  const [isYearly, setIsYearly] = useState(false);
 
   const handleGetStarted = (planSlug: string) => {
     // Redirecionar para signup do seller com o plano selecionado
@@ -51,15 +52,41 @@ export const PricingPage: React.FC = () => {
       <div className="pricing-page-container">
         {/* Page Header */}
         <div className="pricing-page-header">
-          <button className="btn-back" onClick={handleBack}>
-            <img src={VoltarIcon} alt="Voltar" />
-            <span>Voltar</span>
+          <button 
+            className="btn-back"
+            onClick={handleBack}
+          >
+            <FiArrowLeft /> Voltar
           </button>
-          <div className="pricing-header-content">
-            <h1 className="pricing-page-title">Planos</h1>
-            <p className="pricing-page-subtitle">
-              Escolha o plano ideal para sua loja e comece a vender hoje mesmo
-            </p>
+          <div className="header-content">
+            <div className="header-title-group">
+              <h1>Planos</h1>
+              <p>Escolha o plano ideal para sua loja e comece a vender hoje mesmo</p>
+            </div>
+          </div>
+          <div className="header-actions">
+            <div className="billing-toggle">
+              <span 
+                className={!isYearly ? 'active' : ''}
+                onClick={() => setIsYearly(false)}
+              >
+                Mensal
+              </span>
+              <label className="toggle-switch">
+                <input
+                  type="checkbox"
+                  checked={isYearly}
+                  onChange={(e) => setIsYearly(e.target.checked)}
+                />
+                <span className="toggle-slider"></span>
+              </label>
+              <span 
+                className={isYearly ? 'active' : ''}
+                onClick={() => setIsYearly(true)}
+              >
+                Anual
+              </span>
+            </div>
           </div>
         </div>
 
@@ -82,10 +109,17 @@ export const PricingPage: React.FC = () => {
                   <h3 className="plan-name">{plan.name}</h3>
                   <div className="plan-price">
                     <span className="price-amount">
-                      R$ {plan.price_monthly.toFixed(2)}
+                      R$ {isYearly ? plan.price_yearly.toFixed(2) : plan.price_monthly.toFixed(2)}
                     </span>
-                    <span className="price-period">/ mês</span>
+                    <span className="price-period">
+                      {isYearly ? '/ ano' : '/ mês'}
+                    </span>
                   </div>
+                  {isYearly && plan.price_yearly > 0 && (
+                    <p className="yearly-savings">
+                      Economize {((1 - (plan.price_yearly / (plan.price_monthly * 12))) * 100).toFixed(0)}% com o plano anual
+                    </p>
+                  )}
                   <p className="plan-description">{plan.description}</p>
                 </div>
 
