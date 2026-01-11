@@ -427,52 +427,40 @@ export const ProductFormSinglePage: React.FC = () => {
               ← Voltar
             </button>
             <h1 className="form-header-title">Novo Produto</h1>
-            {saveError && (
-              <div className="save-error-message" style={{ 
-                color: '#ef4444', 
-                fontSize: '14px', 
-                padding: '8px 16px',
-                background: '#fee2e2',
-                borderRadius: '8px',
-                marginRight: '12px'
-              }}>
-                {saveError}
+            <div className="form-header-right">
+              {saveError && (
+                <div className="save-error-message">
+                  {saveError}
+                </div>
+              )}
+              {saveSuccess && (
+                <div className="save-success-message">
+                  Produto salvo com sucesso!
+                </div>
+              )}
+              <div className="form-header-actions">
+                <button 
+                  onClick={handleCancel}
+                  className="btn btn-secondary"
+                  disabled={isSaving}
+                >
+                  Cancelar
+                </button>
+                <button 
+                  onClick={handleSaveDraft}
+                  className="btn btn-secondary"
+                  disabled={isSaving}
+                >
+                  {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
+                </button>
+                <button 
+                  onClick={handlePublish}
+                  className="btn btn-primary"
+                  disabled={isSaving}
+                >
+                  {isSaving ? 'Publicando...' : 'Publicar Produto'}
+                </button>
               </div>
-            )}
-            {saveSuccess && (
-              <div className="save-success-message" style={{ 
-                color: '#059669', 
-                fontSize: '14px', 
-                padding: '8px 16px',
-                background: '#d1fae5',
-                borderRadius: '8px',
-                marginRight: '12px'
-              }}>
-                Produto salvo com sucesso!
-              </div>
-            )}
-            <div className="form-header-actions">
-              <button 
-                onClick={handleCancel}
-                className="btn btn-secondary"
-                disabled={isSaving}
-              >
-                Cancelar
-              </button>
-              <button 
-                onClick={handleSaveDraft}
-                className="btn btn-secondary"
-                disabled={isSaving}
-              >
-                {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
-              </button>
-              <button 
-                onClick={handlePublish}
-                className="btn btn-primary"
-                disabled={isSaving}
-              >
-                {isSaving ? 'Publicando...' : 'Publicar Produto'}
-              </button>
             </div>
           </div>
         </header>
