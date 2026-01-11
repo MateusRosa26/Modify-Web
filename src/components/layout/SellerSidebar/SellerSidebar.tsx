@@ -93,13 +93,13 @@ export const SellerSidebar: React.FC = () => {
         },
         {
           id: 'store-sections',
-          label: 'Seções da Loja',
+          label: 'CATEGORIAS',
           icon: <FiGrid size={20} />,
           path: '/seller/store-sections'
         },
         {
           id: 'store-settings',
-          label: 'Configurações da Loja',
+          label: 'Configurações',
           icon: <FiSettings size={20} />,
           path: '/seller/store-settings'
         }
@@ -110,7 +110,7 @@ export const SellerSidebar: React.FC = () => {
       items: [
         {
           id: 'personal-data',
-          label: 'Dados Pessoais',
+          label: 'Meus dados',
           icon: <FiUser size={20} />,
           path: '/seller/personal-data'
         },
