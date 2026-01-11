@@ -11,9 +11,8 @@ import {
   useDeleteTicket
 } from '@hooks/support/use-support-tickets';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
-import { FiPlus, FiCheck, FiTrash2, FiSend, FiSearch } from 'react-icons/fi';
+import { FiPlus, FiCheck, FiTrash2, FiSend, FiSearch, FiArrowLeft } from 'react-icons/fi';
 import { SellerFAQSection } from '@components/support/SellerFAQSection';
-import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
 import './SellerSupport.css';
 
 export const SellerSupport: React.FC = () => {
@@ -283,11 +282,17 @@ export const SellerSupport: React.FC = () => {
     <div className="seller-support">
       <div className="seller-support-container">
         <div className="support-header">
-          <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
-            <img src={VoltarIcon} alt="Voltar" />
+          <button className="btn-back" onClick={() => navigate('/area-do-vendedor')}>
+            <FiArrowLeft /> Voltar
           </button>
-          <h1>Suporte para Vendedores</h1>
-          <div className="header-spacer"></div>
+          <div className="header-content">
+            <div className="header-title-group">
+              <h1>Suporte para Vendedores</h1>
+            </div>
+          </div>
+          <div className="header-actions">
+            {/* Ações futuras podem ser adicionadas aqui */}
+          </div>
         </div>
 
         <div className="support-search">
