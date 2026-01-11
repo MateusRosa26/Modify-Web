@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { supabase } from '@lib/supabase';
+import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import { 
   FiHome, 
   FiPackage, 
@@ -142,7 +143,23 @@ export const SellerSidebar: React.FC = () => {
           onClick={() => navigate('/')}
           title="Voltar ao Site"
         >
-          <span className="logo-text">MODIFY</span>
+          <img 
+            src={modifyLogo} 
+            alt="MODIFY" 
+            className="logo-image"
+            onError={(e) => {
+              // Fallback para texto se a imagem não carregar
+              const target = e.target as HTMLImageElement;
+              target.style.display = 'none';
+              const parent = target.parentElement;
+              if (parent && !parent.querySelector('.logo-text')) {
+                const fallback = document.createElement('span');
+                fallback.className = 'logo-text';
+                fallback.textContent = 'MODIFY';
+                parent.appendChild(fallback);
+              }
+            }}
+          />
         </button>
       </div>
 

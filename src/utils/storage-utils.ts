@@ -15,6 +15,7 @@ export const getStoragePublicUrl = (bucket: string, path: string): string => {
  * URLs específicas para logos do projeto
  */
 export const STORAGE_URLS = {
-  LOGO_MAIN: () => getStoragePublicUrl('logos', 'LOGO C EFEITOS S_ BG.png'),
-  LOGO_SMALL: () => getStoragePublicUrl('logos', 'LOGO C EFEITOS S_ BG.png'),
+  LOGO_MAIN: () => getStoragePublicUrl('logos', 'modify-logo.png'),
+  LOGO_SMALL: () => getStoragePublicUrl('logos', 'modify-logo.png'),
+  LOGO_OLD: () => getStoragePublicUrl('logos', 'LOGO C EFEITOS S_ BG.png'),
 } as const;
