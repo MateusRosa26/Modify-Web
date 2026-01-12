@@ -62,6 +62,18 @@ export const PricingPage: React.FC = () => {
     return name;
   };
 
+  // Valores anuais customizados (à vista e parcelado)
+  const yearlyPrices: Record<string, { cash: number; installment: number }> = {
+    'plus': {
+      cash: 400.00,
+      installment: 478.00
+    },
+    'premium': {
+      cash: 1200.00,
+      installment: 1438.00
+    }
+  };
+
   // Conteúdo customizado dos planos (copy da imagem)
   const planCopyContent: Record<string, { description: string; features: string[] }> = {
     'free': {
@@ -167,7 +179,7 @@ export const PricingPage: React.FC = () => {
                 className={isYearly ? 'active' : ''}
                 onClick={() => setIsYearly(true)}
               >
-                Anual
+                Anual -33%
               </span>
             </div>
           </div>
@@ -244,14 +256,34 @@ export const PricingPage: React.FC = () => {
 
                 {/* Preço centralizado */}
                 <div className="plan-price-section">
-                  <div className="plan-price">
-                    <span className="price-amount">
-                      R${isYearly ? plan.price_yearly.toFixed(2).replace('.', ',') : plan.price_monthly.toFixed(2).replace('.', ',')}
-                    </span>
-                    <span className="price-period">
-                      {isYearly ? '/ANO' : '/MÊS'}
-                    </span>
-                  </div>
+                  {isYearly && yearlyPrices[normalizedName] ? (
+                    // Plano anual com valores à vista e parcelado
+                    <div className="yearly-pricing">
+                      <div className="plan-price">
+                        <span className="price-amount">
+                          R${yearlyPrices[normalizedName].cash.toFixed(2).replace('.', ',')}
+                        </span>
+                        <span className="price-period">/ANO</span>
+                      </div>
+                      <div className="installment-price">
+                        <span className="installment-label">ou</span>
+                        <span className="installment-amount">
+                          R${yearlyPrices[normalizedName].installment.toFixed(2).replace('.', ',')}
+                        </span>
+                        <span className="installment-period">parcelado em até 12x</span>
+                      </div>
+                    </div>
+                  ) : (
+                    // Plano mensal ou plano sem valores customizados
+                    <div className="plan-price">
+                      <span className="price-amount">
+                        R${isYearly ? plan.price_yearly.toFixed(2).replace('.', ',') : plan.price_monthly.toFixed(2).replace('.', ',')}
+                      </span>
+                      <span className="price-period">
+                        {isYearly ? '/ANO' : '/MÊS'}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <div className="pricing-card-footer">
