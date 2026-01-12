@@ -137,6 +137,33 @@
   margin-top: 4px;
 }
 
+/* CEP Input Wrapper */
+.cep-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cep-input-wrapper .form-input {
+  padding-right: 40px;
+}
+
+.cep-loading-icon {
+  position: absolute;
+  right: 12px;
+  color: #e6a57e;
+  animation: spin 1s linear infinite;
+  pointer-events: none;
+}
+
+.cep-hint {
+  display: block;
+  font-size: 12px;
+  color: #718096;
+  margin-top: 4px;
+  font-style: italic;
+}
+
 /* Checkbox Group */
 .checkbox-group {
   margin-bottom: 32px;
