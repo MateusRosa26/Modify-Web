@@ -25,6 +25,7 @@ const statusLabels: Record<string, string> = {
   'LABEL_GENERATED': 'Etiqueta Gerada',
   'LABEL_EXPIRED': 'Etiqueta Expirada',
   'SHIPPED': 'Postado',
+  'DELIVERED': 'Concluído',
   'COMPLETED': 'Concluído',
   'CANCELLED': 'Cancelado',
   'REFUNDED': 'Reembolsado',

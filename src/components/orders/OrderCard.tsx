@@ -15,6 +15,14 @@ const getContextualAction = (status: string) => {
   return null;
 };
 
+// Mapear status para classes CSS equivalentes
+const getStatusClass = (status: string): string => {
+  const statusMap: Record<string, string> = {
+    'DELIVERED': 'completed'
+  };
+  return statusMap[status] || status.toLowerCase();
+};
+
 export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, statusLabels }) => {
   const contextualAction = getContextualAction(order.status);
 
@@ -56,7 +64,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
           </div>
         </div>
         <div className="order-status-wrapper">
-          <span className={`order-status status-${order.status?.toLowerCase()}`}>
+          <span className={`order-status status-${getStatusClass(order.status || '')}`}>
             {statusLabels[order.status] || order.status}
           </span>
         </div>

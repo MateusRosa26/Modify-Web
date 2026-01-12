@@ -33,6 +33,14 @@ const getAvailableActions = (status: string): OrderAction[] => {
   return actions;
 };
 
+// Mapear status para classes CSS equivalentes
+const getStatusClass = (status: string): string => {
+  const statusMap: Record<string, string> = {
+    'DELIVERED': 'completed'
+  };
+  return statusMap[status] || status.toLowerCase();
+};
+
 export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({ 
   order, 
   isOpen, 
@@ -77,7 +85,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
             <div className="detail-grid">
               <div className="detail-item">
                 <label>Status:</label>
-                <span className={`status-badge status-${order.status?.toLowerCase()}`}>
+                <span className={`status-badge status-${getStatusClass(order.status || '')}`}>
                   {statusLabels[order.status] || order.status}
                 </span>
               </div>
