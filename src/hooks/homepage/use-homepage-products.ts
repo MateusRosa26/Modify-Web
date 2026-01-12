@@ -110,11 +110,13 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
         
         case 'promotions':
           // Produtos com desconto ativo
+          // Buscar produtos que têm sale_price não nulo
+          // Filtrar no código os que têm sale_price < price
+          // E se tiver discount_valid_until, deve ser NULL ou maior que agora
           query = query
-            .not('discount_type', 'is', null)
-            .not('discount_value', 'is', null)
-            .gte('discount_valid_until', new Date().toISOString())
-            .order('discount_value', { ascending: false });
+            .not('sale_price', 'is', null)
+            .order('discount_value', { ascending: false, nullsLast: true })
+            .order('created_at', { ascending: false });
           break;
         
         case 'featured':
@@ -138,7 +140,7 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
       }
 
       // Processar e formatar os dados
-      return data.map((product: any) => ({
+      let processedData = data.map((product: any) => ({
         ...product,
         images: product.images?.sort((a: any, b: any) => {
           // Ordenar por is_primary primeiro, depois por order
@@ -147,6 +149,37 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
           return (a.order || 0) - (b.order || 0);
         }) || [],
       })) as HomepageProduct[];
+
+      // Filtro adicional para promoções: sale_price deve ser menor que price
+      // E discount_valid_until deve ser NULL ou maior que agora
+      if (section === 'promotions') {
+        const now = new Date();
+        processedData = processedData.filter((product: any) => {
+          // Verificar se tem sale_price e é menor que price
+          const hasValidDiscount = product.sale_price !== null && 
+                                   product.sale_price < product.price;
+          
+          if (!hasValidDiscount) return false;
+
+          // Verificar se desconto ainda é válido (se tiver data de expiração)
+          if (product.discount_valid_until) {
+            const validUntil = new Date(product.discount_valid_until);
+            return validUntil > now;
+          }
+
+          // Se não tiver data de expiração, está válido
+          return true;
+        });
+
+        // Ordenar por maior desconto primeiro
+        processedData.sort((a: any, b: any) => {
+          const discountA = a.discount_value || ((a.price - a.sale_price) / a.price * 100);
+          const discountB = b.discount_value || ((b.price - b.sale_price) / b.price * 100);
+          return discountB - discountA;
+        });
+      }
+
+      return processedData;
     },
     staleTime: 5 * 60 * 1000, // 5 minutos
     gcTime: 10 * 60 * 1000, // 10 minutos
