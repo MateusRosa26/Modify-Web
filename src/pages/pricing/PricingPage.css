@@ -230,7 +230,7 @@
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 32px;
+  padding: 48px 32px 32px 32px;
   position: relative;
   transition: all 0.3s ease;
   display: flex;
@@ -244,9 +244,27 @@
   border-color: #cbd5e0;
 }
 
+/* Card Popular (PRO) - com contorno na cor brand */
 .pricing-card.popular {
   border: 2px solid #e6a57e;
   box-shadow: 0 4px 12px rgba(230, 165, 126, 0.2);
+}
+
+/* Badge de Taxa no topo direito */
+.tax-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: #e6a57e;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 10;
 }
 
 .popular-badge {
@@ -266,34 +284,18 @@
 
 /* Card Header */
 .pricing-card-header {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
+  text-align: center;
 }
 
 .plan-name {
-  font-size: 24px;
+  font-size: 32px;
   font-weight: 700;
   color: #1e293b;
-  margin: 0 0 16px 0;
-}
-
-.plan-price {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  margin-bottom: 12px;
-}
-
-.price-amount {
-  font-size: 48px;
-  font-weight: 700;
-  color: #1e293b;
-  line-height: 1;
-}
-
-.price-period {
-  font-size: 18px;
-  color: #64748b;
-  font-weight: 400;
+  margin: 0 0 12px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
 }
 
 .plan-description {
@@ -301,6 +303,35 @@
   color: #64748b;
   margin: 0;
   line-height: 1.5;
+  text-align: center;
+}
+
+/* Seção de Preço */
+.plan-price-section {
+  margin: 24px 0;
+  text-align: center;
+}
+
+.plan-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 0;
+}
+
+.price-amount {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1;
+}
+
+.price-period {
+  font-size: 16px;
+  color: #64748b;
+  font-weight: 400;
+  text-transform: uppercase;
 }
 
 .yearly-savings {
@@ -354,8 +385,8 @@
   cursor: pointer;
   transition: all 0.2s;
   border: none;
-  text-transform: none;
-  letter-spacing: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .pricing-button.primary {
@@ -472,6 +503,10 @@
 
   .pricing-card {
     padding: 24px;
+  }
+
+  .plan-name {
+    font-size: 28px;
   }
 
   .price-amount {
