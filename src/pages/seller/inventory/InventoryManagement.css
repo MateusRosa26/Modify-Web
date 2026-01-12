@@ -1,39 +1,103 @@
 .inventory-management {
-  padding: 2rem;
-  max-width: 1400px;
+  min-height: 100vh;
+  background: #f8fafc;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.inventory-container {
+  width: 100%;
+  max-width: 100%;
   margin: 0 auto;
+  padding: 32px;
+  box-sizing: border-box;
 }
 
 /* Header */
 .inventory-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid #e2e8f0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  margin-bottom: 32px;
+  padding: 28px 36px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+  gap: 24px;
+  border: 1px solid #E5E5E5;
 }
 
-.header-title {
+.btn-back {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-}
-
-.header-title h1 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #1e293b;
+  gap: 8px;
+  background: #F5F5F5;
+  border: 1px solid #E5E5E5;
+  padding: 8px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: #404040;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  justify-self: flex-start;
+  align-self: baseline;
+  line-height: 1.5;
   margin: 0;
 }
 
-.header-title svg {
-  color: #e6a57e;
+.btn-back:hover {
+  background: #E5E5E5;
+  border-color: #D4D4D4;
+  transform: translateX(-2px);
+  color: #171717;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-width: 200px;
+  width: 100%;
+  align-self: baseline;
+}
+
+.header-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.header-content h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #171717;
+  margin: 0;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+}
+
+.header-content p {
+  font-size: 15px;
+  color: #737373;
+  margin: 0;
+  font-weight: 400;
 }
 
 .header-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 12px;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: nowrap;
+  align-self: baseline;
 }
 
 .btn-icon {
@@ -65,59 +129,59 @@
   cursor: pointer;
 }
 
-/* Summary Cards */
-.inventory-summary {
+/* Estatísticas - Cards de Resumo */
+.inventory-stats-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
 }
 
-.summary-card {
+.stat-card {
   background: white;
-  border: 1px solid #e2e8f0;
+  padding: 20px;
   border-radius: 12px;
-  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
   text-align: center;
   transition: all 0.2s;
 }
 
-.summary-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+.stat-card:hover {
   transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.summary-card.warning {
+.stat-card.warning {
   border-color: #fbbf24;
   background: #fef3c7;
 }
 
-.summary-card.danger {
+.stat-card.danger {
   border-color: #ef4444;
   background: #fee2e2;
 }
 
-.summary-label {
-  font-size: 0.875rem;
-  color: #64748b;
+.stat-label {
+  font-size: 14px;
+  color: #6B7280; /* gray-500 */
   font-weight: 500;
-  margin-bottom: 0.5rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  margin-bottom: 8px;
 }
 
-.summary-value {
-  font-size: 2rem;
+/* Especificidade maior para sobrescrever regras globais */
+.inventory-stats-section .stat-card .stat-value {
+  font-size: 32px;
   font-weight: 700;
-  color: #1e293b;
+  color: #e6a57e; /* brand */
 }
 
-.summary-card.warning .summary-value {
-  color: #d97706;
+.inventory-stats-section .stat-card.warning .stat-value {
+  color: #e6a57e; /* brand */
 }
 
-.summary-card.danger .summary-value {
-  color: #dc2626;
+.inventory-stats-section .stat-card.danger .stat-value {
+  color: #e6a57e; /* brand */
 }
 
 /* Filters */
@@ -543,17 +607,28 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-  .inventory-management {
+  .inventory-container {
     padding: 1rem;
   }
 
   .inventory-header {
-    flex-direction: column;
-    align-items: flex-start;
+    grid-template-columns: 1fr;
     gap: 1rem;
   }
 
-  .inventory-summary {
+  .btn-back {
+    justify-self: flex-start;
+  }
+
+  .header-content {
+    justify-self: center;
+  }
+
+  .header-actions {
+    justify-self: flex-end;
+  }
+
+  .inventory-stats-section {
     grid-template-columns: repeat(2, 1fr);
   }
 

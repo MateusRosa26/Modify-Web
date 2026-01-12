@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useStockManagement } from '@hooks/inventory/use-stock-management';
 import { formatCurrency } from '@utils/formatters';
-import { FiPackage, FiSearch, FiDownload, FiUpload, FiRefreshCw, FiAlertTriangle, FiEdit2, FiSave, FiX } from 'react-icons/fi';
+import { FiPackage, FiSearch, FiDownload, FiUpload, FiRefreshCw, FiAlertTriangle, FiEdit2, FiSave, FiX, FiArrowLeft } from 'react-icons/fi';
 import './InventoryManagement.css';
 
 interface ProductInventoryItem {
@@ -20,6 +21,7 @@ interface ProductInventoryItem {
 }
 
 export const InventoryManagement: React.FC = () => {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterLowStock, setFilterLowStock] = useState(false);
   const [editingItem, setEditingItem] = useState<string | null>(null);
@@ -198,58 +200,68 @@ export const InventoryManagement: React.FC = () => {
 
   return (
     <div className="inventory-management">
-      <div className="inventory-header">
-        <div className="header-title">
-          <FiPackage size={24} />
-          <h1>Gestão de Estoque</h1>
-        </div>
-        <div className="header-actions">
-          <button onClick={refreshInventory} className="btn-icon" title="Atualizar">
-            <FiRefreshCw />
+      <div className="inventory-container">
+        {/* Header */}
+        <div className="inventory-header">
+          <button 
+            className="btn-back"
+            onClick={() => navigate('/area-do-vendedor')}
+          >
+            <FiArrowLeft /> Voltar
           </button>
-          <button onClick={handleExport} className="btn-icon" title="Exportar CSV">
-            <FiDownload />
-          </button>
-          <label className="btn-icon" title="Importar CSV">
-            <FiUpload />
-            <input
-              type="file"
-              accept=".csv"
-              onChange={handleImport}
-              style={{ display: 'none' }}
-            />
-          </label>
-        </div>
-      </div>
-
-      {/* Cards de resumo */}
-      {stockReport && (
-        <div className="inventory-summary">
-          <div className="summary-card">
-            <div className="summary-label">Total de Produtos</div>
-            <div className="summary-value">{stockReport.totalProducts}</div>
+          <div className="header-content">
+            <div className="header-title-group">
+              <h1>Gestão de Estoque</h1>
+              <p>Gerencie o estoque dos seus produtos de forma eficiente</p>
+            </div>
           </div>
-          <div className="summary-card">
-            <div className="summary-label">Estoque Total</div>
-            <div className="summary-value">{stockReport.totalStock}</div>
-          </div>
-          <div className="summary-card">
-            <div className="summary-label">Disponível</div>
-            <div className="summary-value">{stockReport.availableStock}</div>
-          </div>
-          <div className="summary-card warning">
-            <div className="summary-label">Estoque Baixo</div>
-            <div className="summary-value">{stockReport.lowStockItems}</div>
-          </div>
-          <div className="summary-card danger">
-            <div className="summary-label">Sem Estoque</div>
-            <div className="summary-value">{stockReport.outOfStockItems}</div>
+          <div className="header-actions">
+            <button onClick={refreshInventory} className="btn-icon" title="Atualizar">
+              <FiRefreshCw />
+            </button>
+            <button onClick={handleExport} className="btn-icon" title="Exportar CSV">
+              <FiDownload />
+            </button>
+            <label className="btn-icon" title="Importar CSV">
+              <FiUpload />
+              <input
+                type="file"
+                accept=".csv"
+                onChange={handleImport}
+                style={{ display: 'none' }}
+              />
+            </label>
           </div>
         </div>
-      )}
 
-      {/* Filtros */}
-      <div className="inventory-filters">
+        {/* Cards de resumo */}
+        {stockReport && (
+        <div className="inventory-stats-section">
+          <div className="stat-card">
+            <div className="stat-label">Total de Produtos</div>
+            <div className="stat-value">{stockReport.totalProducts}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Estoque Total</div>
+            <div className="stat-value">{stockReport.totalStock}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Disponível</div>
+            <div className="stat-value">{stockReport.availableStock}</div>
+          </div>
+          <div className="stat-card warning">
+            <div className="stat-label">Estoque Baixo</div>
+            <div className="stat-value">{stockReport.lowStockItems}</div>
+          </div>
+          <div className="stat-card danger">
+            <div className="stat-label">Sem Estoque</div>
+            <div className="stat-value">{stockReport.outOfStockItems}</div>
+          </div>
+        </div>
+        )}
+
+        {/* Filtros */}
+        <div className="inventory-filters">
         <div className="search-box">
           <FiSearch className="search-icon" />
           <input
@@ -268,10 +280,10 @@ export const InventoryManagement: React.FC = () => {
           />
           <span>Mostrar apenas estoque baixo (≤ 5)</span>
         </label>
-      </div>
+        </div>
 
-      {/* Lista de produtos */}
-      <div className="inventory-list">
+        {/* Lista de produtos */}
+        <div className="inventory-list">
         {Object.values(groupedInventory).map((group) => (
           <div key={group.productId} className="product-group">
             <div className="product-group-header">
@@ -421,6 +433,7 @@ export const InventoryManagement: React.FC = () => {
             )}
           </div>
         )}
+        </div>
       </div>
     </div>
   );
