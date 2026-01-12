@@ -158,15 +158,9 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                 <span>Frete</span>
                 <span>{formatCurrency(order.shipping_cost)}</span>
               </div>
-              {order.discount_amount > 0 && (
-                <div className="summary-row">
-                  <span>Desconto</span>
-                  <span>-{formatCurrency(order.discount_amount)}</span>
-                </div>
-              )}
               <div className="summary-row">
-                <span>Taxa Modify ({(commissionRate * 100).toFixed(0)}%)</span>
-                <span>{formatCurrency(commission)}</span>
+                <span>Desconto</span>
+                <span>{order.discount_amount > 0 ? `-${formatCurrency(order.discount_amount)}` : formatCurrency(0)}</span>
               </div>
               <div className="summary-row summary-total">
                 <span>Valor Total do Pedido</span>
