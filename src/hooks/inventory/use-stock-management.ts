@@ -23,10 +23,11 @@ interface ProductInventoryItem {
 
 interface StockData {
   productId: string;
-  sizeId: string;
-  colorId: string;
+  sizeId?: string;
+  colorId?: string;
   quantity: number;
   reason?: string;
+  inventoryId?: string; // ID direto do item de inventory para atualização precisa
 }
 
 interface StockUpdate {
@@ -81,7 +82,15 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
     setError(null);
 
     try {
-      let query = supabase
+      // A política RLS "sellers_manage_own_inventory" já filtra automaticamente
+      // pelo auth.uid(), então não precisamos filtrar manualmente por seller_id
+      // A política verifica: EXISTS (SELECT 1 FROM products p JOIN seller_profiles sp 
+      // ON sp.id = p.seller_id WHERE p.id = product_inventory.product_id AND sp.user_id = auth.uid())
+      
+      // Query simplificada - buscar dados básicos primeiro
+      // A política RLS já filtra automaticamente pelo vendedor logado
+      // Usar query simples para evitar problemas com relacionamentos aninhados
+      const { data: inventoryData, error: fetchError } = await supabase
         .from('product_inventory')
         .select(`
           id,
@@ -96,43 +105,39 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
           reserved_quantity,
           available_quantity,
           is_active,
-          updated_at,
-          products(name, seller_id),
-          category_size_tables(name),
-          subcategory_size_tables(name),
-          standard_colors(name, display_name),
-          seller_custom_colors(name, display_name)
+          updated_at
         `)
         .eq('is_active', true);
 
-      // Filtrar por vendedor se especificado
-      if (sellerId) {
-        query = query.eq('products.seller_id', sellerId);
-      }
+      if (fetchError) throw fetchError;
 
-      const { data, error: fetchError } = await query;
+      // Buscar nomes dos produtos separadamente
+      const productIds = [...new Set(inventoryData?.map(item => item.product_id) || [])];
+      const { data: productsData } = await supabase
+        .from('products')
+        .select('id, name')
+        .in('id', productIds);
+
+      // Criar mapa de produtos para lookup rápido
+      const productsMap = new Map(productsData?.map(p => [p.id, p.name]) || []);
 
       if (fetchError) throw fetchError;
 
-      const mappedInventory: ProductInventoryItem[] = data?.map(item => ({
+      // Os dados já vêm com size_name e color_name diretamente da tabela
+      // Não precisamos buscar relacionamentos, pois esses campos são armazenados diretamente
+      const mappedInventory: ProductInventoryItem[] = inventoryData?.map((item: any) => ({
         id: item.id,
         productId: item.product_id,
-        productName: item.products?.[0]?.name || 'Produto',
-        sizeId: item.size_table_id || item.subcategory_size_table_id,
-        colorId: item.standard_color_id || item.seller_custom_color_id,
-        sizeName: item.category_size_tables?.[0]?.name || 
-                 item.subcategory_size_tables?.[0]?.name || 
-                 item.size_name || 'N/A',
-        colorName: item.standard_colors?.[0]?.display_name || 
-                  item.seller_custom_colors?.[0]?.display_name ||
-                  item.standard_colors?.[0]?.name ||
-                  item.seller_custom_colors?.[0]?.name ||
-                  item.color_name || 'N/A',
-        quantity: item.quantity,
-        reservedQuantity: item.reserved_quantity,
-        availableQuantity: item.available_quantity,
-        isActive: item.is_active,
-        lastUpdated: item.updated_at
+        productName: productsMap.get(item.product_id) || 'Produto',
+        sizeId: item.size_table_id || item.subcategory_size_table_id || null,
+        colorId: item.standard_color_id || item.seller_custom_color_id || null,
+        sizeName: item.size_name || 'N/A',
+        colorName: item.color_name || 'N/A',
+        quantity: item.quantity || 0,
+        reservedQuantity: item.reserved_quantity || 0,
+        availableQuantity: item.available_quantity || item.quantity || 0,
+        isActive: item.is_active !== false,
+        lastUpdated: item.updated_at || new Date().toISOString()
       })) || [];
 
       setInventory(mappedInventory);
@@ -191,15 +196,69 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
   // Atualizar estoque
   const updateStock = useCallback(async (stockData: StockData) => {
     try {
-      const { error: updateError } = await supabase
+      // Se temos inventoryId, usar diretamente (mais preciso)
+      if (stockData.inventoryId) {
+        // Buscar quantidade anterior para registrar na transação
+        const { data: currentItem } = await supabase
+          .from('product_inventory')
+          .select('quantity')
+          .eq('id', stockData.inventoryId)
+          .single();
+
+        const previousQuantity = currentItem?.quantity || 0;
+
+        const { error: updateError } = await supabase
+          .from('product_inventory')
+          .update({ 
+            quantity: stockData.quantity,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', stockData.inventoryId);
+
+        if (updateError) throw updateError;
+
+        // Registrar transação (opcional - pode falhar se a tabela não existir)
+        try {
+          await supabase
+            .from('inventory_transactions')
+            .insert({
+              inventory_id: stockData.inventoryId,
+              product_id: stockData.productId,
+              transaction_type: 'adjustment',
+              quantity_change: stockData.quantity - previousQuantity,
+              previous_quantity: previousQuantity,
+              new_quantity: stockData.quantity,
+              reason: stockData.reason || 'Estoque atualizado pelo vendedor'
+            });
+        } catch (transactionError) {
+          // Se falhar ao registrar transação, apenas logar (não é crítico)
+          console.warn('Erro ao registrar transação de inventory:', transactionError);
+        }
+
+        await loadInventory();
+        return;
+      }
+
+      // Fallback: tentar atualizar por product_id + size + color (menos preciso)
+      let query = supabase
         .from('product_inventory')
         .update({ 
           quantity: stockData.quantity,
           updated_at: new Date().toISOString()
         })
-        .eq('product_id', stockData.productId)
-        .or(`size_table_id.eq.${stockData.sizeId},subcategory_size_table_id.eq.${stockData.sizeId}`)
-        .or(`standard_color_id.eq.${stockData.colorId},seller_custom_color_id.eq.${stockData.colorId}`);
+        .eq('product_id', stockData.productId);
+
+      // Adicionar filtros de tamanho se disponível
+      if (stockData.sizeId) {
+        query = query.or(`size_table_id.eq.${stockData.sizeId},subcategory_size_table_id.eq.${stockData.sizeId}`);
+      }
+
+      // Adicionar filtros de cor se disponível
+      if (stockData.colorId) {
+        query = query.or(`standard_color_id.eq.${stockData.colorId},seller_custom_color_id.eq.${stockData.colorId}`);
+      }
+
+      const { error: updateError } = await query;
 
       if (updateError) throw updateError;
 
@@ -210,7 +269,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
           product_id: stockData.productId,
           transaction_type: 'adjustment',
           quantity_change: stockData.quantity,
-          previous_quantity: 0, // Será calculado automaticamente
+          previous_quantity: 0,
           new_quantity: stockData.quantity,
           reason: stockData.reason || 'Estoque atualizado pelo vendedor'
         });
@@ -218,6 +277,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       await loadInventory();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao atualizar estoque');
+      throw err;
     }
   }, [loadInventory]);
 

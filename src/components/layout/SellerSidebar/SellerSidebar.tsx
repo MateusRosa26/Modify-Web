@@ -14,7 +14,8 @@ import {
   FiSettings,
   FiLogOut,
   FiGrid,
-  FiCreditCard
+  FiCreditCard,
+  FiBox
 } from 'react-icons/fi';
 import './SellerSidebar.css';
 
@@ -91,6 +92,12 @@ export const SellerSidebar: React.FC = () => {
           label: 'Produtos',
           icon: <FiPackage size={20} />,
           path: '/seller/products'
+        },
+        {
+          id: 'inventory',
+          label: 'Estoque',
+          icon: <FiBox size={20} />,
+          path: '/seller/inventory'
         },
         {
           id: 'store-sections',
