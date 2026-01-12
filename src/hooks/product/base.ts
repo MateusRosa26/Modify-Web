@@ -22,6 +22,7 @@ export interface ProductBase {
   published_at?: string | null;
   sales_count?: number | null;
   favorites_count?: number | null;
+  total_favorites_count?: number | null;
   views_count?: number | null;
   category_id?: string | null;
   seller_id?: string | null;
@@ -306,7 +307,8 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
           discount_created_at,
           sales_count,
           views_count,
-          favorites_count`;
+          favorites_count,
+          total_favorites_count`;
 
         if (config.include.category) {
           selectFields += `,

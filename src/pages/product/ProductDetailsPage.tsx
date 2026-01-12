@@ -7,6 +7,8 @@ import { ROUTES } from '@constants/routes';
 import { Header } from '@components/layout/Header/Header';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
+import { useAnalytics } from '@hooks/analytics/use-analytics';
+import { supabase } from '@lib/supabase';
 import './ProductDetailsPage.css';
 
 export const ProductDetailsPage: React.FC = () => {
@@ -14,6 +16,7 @@ export const ProductDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const { toggleFavorite, isFavorited } = useWishlist();
+  const { trackCartAdd } = useAnalytics();
   const { data: product, isLoading: isLoadingProduct, error } = useProductDetails(id || '');
   
   const favorited = product ? isFavorited(product.id) : false;
@@ -91,7 +94,7 @@ export const ProductDetailsPage: React.FC = () => {
     !selectedColor || item.color_name === selectedColor
   ).map((item: any) => item.size_name) || [];
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!selectedSize) {
       alert('Por favor, selecione um tamanho.');
       return;
@@ -112,6 +115,38 @@ export const ProductDetailsPage: React.FC = () => {
       size: selectedSize,
       sellerName: product.seller?.brand_name || 'Loja Parceira'
     });
+
+    // Rastrear adição ao carrinho para analytics
+    if (product.seller_id) {
+      try {
+        // Buscar user_id do vendedor a partir do seller_id
+        const { data: sellerProfile, error: sellerError } = await supabase
+          .from('seller_profiles')
+          .select('user_id')
+          .eq('id', product.seller_id)
+          .single();
+
+        if (sellerError) {
+          console.warn('⚠️ Erro ao buscar seller_profile para tracking:', sellerError);
+          return;
+        }
+
+        if (sellerProfile?.user_id) {
+          console.log('🛒 Rastreando adição ao carrinho:', {
+            productId: product.id,
+            sellerId: sellerProfile.user_id,
+            sellerProfileId: product.seller_id
+          });
+          await trackCartAdd(product.id, sellerProfile.user_id, 1);
+        } else {
+          console.warn('⚠️ Seller profile não encontrado ou sem user_id:', product.seller_id);
+        }
+      } catch (error) {
+        console.error('❌ Erro ao rastrear adição ao carrinho:', error);
+      }
+    } else {
+      console.warn('⚠️ Produto sem seller_id, não é possível rastrear adição ao carrinho');
+    }
   };
 
   const handleBuy = () => {

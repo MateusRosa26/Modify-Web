@@ -653,6 +653,8 @@
 /* MELHORIA 3: Métricas com melhor destaque visual */
 .sales-count,
 .views-count,
+.cart-additions-count,
+.favorites-count,
 .exclusivity-info {
   color: #374151; /* Cor mais forte */
   font-weight: 500;
@@ -664,9 +666,16 @@
 /* Aplicar a mesma cor do ícone de visualizações aos ícones de vendas, estoque e exclusividade */
 .my-products .sales-count img,
 .my-products .views-count img,
+.my-products .cart-additions-count img,
 .my-products .stock-status img,
 .my-products .exclusivity-info img {
   filter: brightness(0) saturate(100%) invert(28%) sepia(8%) saturate(1200%) hue-rotate(184deg) brightness(96%) contrast(89%);
+}
+
+/* Estilo para o ícone SVG de favoritos */
+.my-products .favorites-count svg {
+  color: #374151;
+  flex-shrink: 0;
 }
 
 /* FIX 1: Reduzir espaçamento do status */

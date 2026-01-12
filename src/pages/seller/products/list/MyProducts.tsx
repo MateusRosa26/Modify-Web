@@ -869,6 +869,12 @@ const ProductCard: React.FC<ProductCardProps> = ({
               <img src={CarrinhoIcon} alt="" style={{ width: '16px', height: '16px' }} />
               {product.cartAdditionsThisMonth || 0} adições ao carrinho
             </span>
+            <span className="favorites-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              {product.totalFavorites || 0} favoritos
+            </span>
             {product.exclusivityType === 'unique_piece' && (
               <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                 <img src={PecaUnicaIcon} alt="Peça única" style={{ width: '16px', height: '16px' }} />

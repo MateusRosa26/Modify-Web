@@ -12,6 +12,7 @@ export type HomepageProduct = {
   sales_count?: number;
   views_count?: number;
   favorites_count?: number;
+  total_favorites_count?: number;
   slug?: string;
   seller_id: string;
   category_id?: string;
@@ -65,6 +66,7 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
           sales_count,
           views_count,
           favorites_count,
+          total_favorites_count,
           slug,
           seller_id,
           category_id,

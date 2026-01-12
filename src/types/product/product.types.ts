@@ -13,6 +13,7 @@ export interface Product {
   published_at?: string | null;
   sales_count?: number;
   favorites_count?: number;
+  total_favorites_count?: number;
   views_count?: number;
   category_id?: string;
   seller_id?: string;

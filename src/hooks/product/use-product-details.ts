@@ -10,6 +10,7 @@ export function useProductDetails(idOrSlug: string) {
       
       let selectFields = `
         *,
+        seller_id,
         categories:category_id(
           id,
           name,

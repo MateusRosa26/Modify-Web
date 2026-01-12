@@ -18,6 +18,7 @@ export interface SellerProduct extends ProductBase {
   salesThisMonth?: number;
   viewsThisMonth?: number;
   cartAdditionsThisMonth?: number; // Número de adições ao carrinho
+  totalFavorites?: number; // Total de vezes que o produto foi favoritado
   qualityLevel?: string | null; // Nome do nível de qualidade (basico, qualidade, premium, alta_qualidade, luxo)
   exclusivityType?: string | null; // Tipo de exclusividade (unique_piece, on_demand, upcycling)
 }
@@ -92,6 +93,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           published_at,
           sales_count,
           favorites_count,
+          total_favorites_count,
           views_count,
           category_id,
           subcategory_id,
@@ -331,6 +333,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           salesThisMonth: product.sales_count || 0,
           viewsThisMonth: product.views_count || 0,
           cartAdditionsThisMonth: cartAdditionsCount[product.id] || 0,
+          totalFavorites: product.total_favorites_count || 0,
           qualityLevel,
           exclusivityType: product.exclusivity_type || null
         } as unknown as SellerProduct;
