@@ -24,26 +24,46 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
 
   return (
     <div className="order-card">
-      <div className="order-info">
-        <div className="order-header">
-          <span className="order-number">#{order.order_number}</span>
-          <span className="order-date">
-            {new Date(order.created_at).toLocaleDateString('pt-BR')}
-          </span>
+      {/* Header: Número do Pedido e Data */}
+      <div className="order-card-header">
+        <span className="order-number">Pedido #{order.order_number}</span>
+        <span className="order-date">
+          {new Date(order.created_at).toLocaleDateString('pt-BR')}
+        </span>
+      </div>
+
+      {/* Body: Informações do Pedido */}
+      <div className="order-card-body">
+        <div className="order-info-group">
+          <div className="order-info-item">
+            <span className="order-info-label">Produtos</span>
+            <div className="order-products-list">
+              {order.items && order.items.length > 0 ? (
+                order.items.map((item) => (
+                  <div key={item.id} className="order-product-item">
+                    <span className="product-quantity">{item.quantity}x</span>
+                    <span className="product-name">{item.product?.name || 'Produto não encontrado'}</span>
+                  </div>
+                ))
+              ) : (
+                <span className="order-info-value">Nenhum item</span>
+              )}
+            </div>
+          </div>
+          <div className="order-info-item">
+            <span className="order-info-label">Valor Total</span>
+            <span className="order-info-value order-value">{formatCurrency(order.total_amount)}</span>
+          </div>
         </div>
-        
-        <div className="order-details">
-          <span className="order-items-count">
-            {order.items?.length || 0} {order.items?.length === 1 ? 'item' : 'itens'}
-          </span>
-          <span className="order-value">{formatCurrency(order.total_amount)}</span>
+        <div className="order-status-wrapper">
           <span className={`order-status status-${order.status?.toLowerCase()}`}>
             {statusLabels[order.status] || order.status}
           </span>
         </div>
       </div>
 
-      <div className="order-actions">
+      {/* Footer: Ações */}
+      <div className="order-card-footer">
         {contextualAction && (
           <button 
             className="btn-contextual btn-placeholder"
