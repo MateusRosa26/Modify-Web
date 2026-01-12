@@ -1,13 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Header } from '@components/layout/Header/Header';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
+import { StoreTagFilters, type StoreTagFiltersData } from '@components/store/StoreTagFilters';
 import { formatCurrency } from '@utils/formatters';
 import './ExploreStoresPage.css';
 
 export const ExploreStoresPage: React.FC = () => {
   const navigate = useNavigate();
-  const { stores, isLoading } = useExploreStores({ limit: 50 });
+  const [tagFilters, setTagFilters] = useState<StoreTagFiltersData>({});
+  const { stores, isLoading } = useExploreStores({ 
+    limit: 50,
+    tagFilters: tagFilters.tags 
+  });
 
   const handleStoreClick = (storeId: string) => {
     navigate(`/store/${storeId}`);
@@ -33,6 +38,12 @@ export const ExploreStoresPage: React.FC = () => {
               <p className="stores-count">{stores.length} lojas encontradas</p>
             )}
           </header>
+
+          {/* Filtros de Tags */}
+          <StoreTagFilters
+            filters={tagFilters}
+            onFiltersChange={setTagFilters}
+          />
 
           {isLoading ? (
             <div className="explore-stores-loading">

@@ -36,16 +36,17 @@ export interface StoreWithProducts {
 
 interface UseExploreStoresOptions {
   limit?: number;
+  tagFilters?: string[]; // Array de valores de tags para filtrar
 }
 
 export function useExploreStores(options: UseExploreStoresOptions = {}) {
-  const { limit = 50 } = options;
+  const { limit = 50, tagFilters } = options;
+  const normalizedTagFilters = tagFilters && tagFilters.length > 0 ? tagFilters.sort() : undefined;
 
   const { data: stores = [], isLoading, error, refetch } = useQuery({
-    queryKey: ['explore-stores', limit],
+    queryKey: ['explore-stores', limit, normalizedTagFilters],
     queryFn: async (): Promise<StoreWithProducts[]> => {
-      // Buscar lojas ativas
-      const { data: storesData, error: storesError } = await supabase
+      let query = supabase
         .from('seller_profiles')
         .select(`
           id,
@@ -68,7 +69,28 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
           )
         `)
         .eq('is_active', true)
-        .eq('is_accepting_orders', true)
+        .eq('is_accepting_orders', true);
+
+      // Se houver filtros de tags, buscar apenas lojas que têm essas tags
+      if (normalizedTagFilters && normalizedTagFilters.length > 0) {
+        // Buscar IDs de lojas que têm pelo menos uma das tags selecionadas
+        const { data: storesWithTags, error: tagsError } = await supabase
+          .from('seller_profile_tags')
+          .select('seller_profile_id')
+          .in('tag_value', normalizedTagFilters);
+
+        if (tagsError) {
+          console.error('Erro ao buscar lojas com tags:', tagsError);
+        } else if (storesWithTags && storesWithTags.length > 0) {
+          const storeIds = [...new Set(storesWithTags.map((item: any) => item.seller_profile_id))];
+          query = query.in('id', storeIds);
+        } else {
+          // Se não há lojas com essas tags, retornar array vazio
+          return [];
+        }
+      }
+
+      const { data: storesData, error: storesError } = await query
         .order('average_rating', { ascending: false })
         .order('total_orders', { ascending: false })
         .limit(limit);
