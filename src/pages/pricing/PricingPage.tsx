@@ -261,14 +261,14 @@ export const PricingPage: React.FC = () => {
                     <div className="yearly-pricing">
                       <div className="plan-price">
                         <span className="price-amount">
-                          R${yearlyPrices[normalizedName].cash.toFixed(2).replace('.', ',')}
+                          R${yearlyPrices[normalizedName].cash.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                         <span className="price-period">/ANO</span>
                       </div>
                       <div className="installment-price">
                         <span className="installment-label">ou</span>
                         <span className="installment-amount">
-                          R${yearlyPrices[normalizedName].installment.toFixed(2).replace('.', ',')}
+                          R${yearlyPrices[normalizedName].installment.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </span>
                         <span className="installment-period">parcelado em até 12x</span>
                       </div>
