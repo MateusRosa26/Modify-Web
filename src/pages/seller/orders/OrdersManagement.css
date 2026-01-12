@@ -286,6 +286,7 @@
   justify-content: flex-end;
   padding-top: 12px;
   border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
 }
 
 .order-status {
@@ -351,6 +352,31 @@
   display: flex;
   gap: 12px;
   align-items: center;
+}
+
+.btn-attach-invoice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.btn-attach-invoice:hover {
+  background: #059669;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+}
+
+.btn-attach-invoice svg {
+  font-size: 16px;
 }
 
 .btn-view {
@@ -787,6 +813,7 @@
     width: 100%;
   }
   
+  .order-card-footer .btn-attach-invoice,
   .order-card-footer .btn-contextual,
   .order-card-footer .btn-view {
     width: 100%;

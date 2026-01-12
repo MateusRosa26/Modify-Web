@@ -1,0 +1,116 @@
+/**
+ * Hook para gerenciar upload e visualização de NF-Es de pedidos
+ */
+
+import { useState, useCallback } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
+import { supabase } from '@lib/supabase';
+import { uploadInvoiceFile, getOrderInvoices, deactivateInvoice } from '@utils/invoice-upload';
+import type { OrderInvoice } from '@types/order';
+
+export function useOrderInvoice(orderId: string) {
+  const { user } = useAuthSupabase();
+  const queryClient = useQueryClient();
+  const [uploadProgress, setUploadProgress] = useState(0);
+
+  // Buscar NF-Es do pedido
+  const {
+    data: invoices,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['order-invoices', orderId],
+    queryFn: async () => {
+      if (!orderId) return [];
+      return await getOrderInvoices(orderId);
+    },
+    enabled: !!orderId,
+  });
+
+  // Mutation para upload de NF-E
+  const uploadMutation = useMutation({
+    mutationFn: async (file: File) => {
+      if (!user?.id) {
+        throw new Error('Usuário não autenticado');
+      }
+
+      // Buscar seller_id do pedido
+      const { data: orderData, error: orderError } = await supabase
+        .from('orders')
+        .select('seller_id')
+        .eq('id', orderId)
+        .single();
+
+      if (orderError || !orderData) {
+        throw new Error('Erro ao buscar informações do pedido');
+      }
+
+      setUploadProgress(50);
+
+      const result = await uploadInvoiceFile(
+        file,
+        orderId,
+        orderData.seller_id,
+        user.id
+      );
+
+      setUploadProgress(100);
+
+      if (!result.success) {
+        throw new Error(result.error || 'Erro ao fazer upload da NF-E');
+      }
+
+      return result.invoice!;
+    },
+    onSuccess: () => {
+      // Invalidar cache para atualizar a lista de NF-Es
+      queryClient.invalidateQueries({ queryKey: ['order-invoices', orderId] });
+      queryClient.invalidateQueries({ queryKey: ['seller-orders'] });
+      setUploadProgress(0);
+    },
+    onError: () => {
+      setUploadProgress(0);
+    },
+  });
+
+  // Mutation para remover NF-E
+  const removeMutation = useMutation({
+    mutationFn: async (invoiceId: string) => {
+      return await deactivateInvoice(invoiceId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['order-invoices', orderId] });
+      queryClient.invalidateQueries({ queryKey: ['seller-orders'] });
+    },
+  });
+
+  const uploadInvoice = useCallback(
+    (file: File) => {
+      uploadMutation.mutate(file);
+    },
+    [uploadMutation]
+  );
+
+  const removeInvoice = useCallback(
+    (invoiceId: string) => {
+      removeMutation.mutate(invoiceId);
+    },
+    [removeMutation]
+  );
+
+  return {
+    invoices: invoices || [],
+    isLoading,
+    error,
+    refetch,
+    uploadInvoice,
+    removeInvoice,
+    isUploading: uploadMutation.isPending,
+    isRemoving: removeMutation.isPending,
+    uploadProgress,
+    uploadError: uploadMutation.error,
+  };
+}
+

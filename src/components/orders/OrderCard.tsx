@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { formatCurrency } from '@utils/formatters';
+import { InvoiceUploadModal } from './InvoiceUploadModal';
+import { FiFileText } from 'react-icons/fi';
 
 interface OrderCardProps {
   order: SellerOrder;
@@ -24,10 +26,16 @@ const getStatusClass = (status: string): string => {
 };
 
 export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, statusLabels }) => {
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const contextualAction = getContextualAction(order.status);
 
   const handlePlaceholder = (actionName: string) => {
     alert(`Funcionalidade "${actionName}" em breve`);
+  };
+
+  const handleAttachInvoice = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevenir que abra o modal de detalhes
+    setShowInvoiceModal(true);
   };
 
   return (
@@ -72,6 +80,14 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
 
       {/* Footer: Ações */}
       <div className="order-card-footer">
+        <button
+          onClick={handleAttachInvoice}
+          className="btn-attach-invoice"
+          title="Anexar NF-e"
+        >
+          <FiFileText />
+          Anexar NF-e
+        </button>
         {contextualAction && (
           <button 
             className="btn-contextual btn-placeholder"
@@ -87,6 +103,14 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
           Ver Detalhes
         </button>
       </div>
+
+      {/* Modal de Upload de NF-e */}
+      <InvoiceUploadModal
+        orderId={order.id}
+        orderNumber={order.order_number}
+        isOpen={showInvoiceModal}
+        onClose={() => setShowInvoiceModal(false)}
+      />
     </div>
   );
 };
