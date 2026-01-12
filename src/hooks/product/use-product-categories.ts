@@ -18,11 +18,16 @@ export interface ProductCategory {
   updated_at: string;
 }
 
-export function useProductCategories(gender?: string) {
+export function useProductCategories(gender?: string | null) {
   return useQuery({
     queryKey: ['product-categories', gender],
     queryFn: async () => {
       console.log('🔍 Carregando categorias para gênero:', gender);
+      
+      if (!gender) {
+        console.warn('⚠️ useProductCategories - gender não está definido');
+        return [];
+      }
       
       let query = supabase
         .from('product_categories')
@@ -53,6 +58,7 @@ export function useProductCategories(gender?: string) {
 
       return data as ProductCategory[];
     },
+    enabled: !!gender, // Só executar a query se o gender estiver definido
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
 }

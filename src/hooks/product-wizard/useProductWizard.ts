@@ -147,10 +147,24 @@ export function useProductWizard() {
   }, [sellerProfile?.id, user?.id, state.data.sellerId]);
 
   const updateData = useCallback((updates: Partial<WizardData>) => {
-    setState(prev => ({
-      ...prev,
-      data: { ...prev.data, ...updates },
-    }));
+    try {
+      console.log('🔍 useProductWizard - updateData chamado com:', updates);
+      setState(prev => {
+        const newState = {
+          ...prev,
+          data: { ...prev.data, ...updates },
+        };
+        console.log('✅ useProductWizard - Estado atualizado:', {
+          currentStep: newState.currentStep,
+          categoryId: newState.data.categoryId,
+          categoryName: newState.data.categoryName
+        });
+        return newState;
+      });
+    } catch (error) {
+      console.error('❌ useProductWizard - Erro ao atualizar dados:', error);
+      throw error;
+    }
   }, []);
 
   const nextStep = useCallback(() => {
