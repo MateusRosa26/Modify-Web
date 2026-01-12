@@ -241,11 +241,15 @@ export const InventoryManagement: React.FC = () => {
             <div className="stat-label">Total de Produtos</div>
             <div className="stat-value">{stockReport.totalProducts}</div>
           </div>
+          <div className="stat-card success">
+            <div className="stat-label">Produtos Ativos</div>
+            <div className="stat-value">{stockReport.activeProducts}</div>
+          </div>
           <div className="stat-card">
             <div className="stat-label">Estoque Total</div>
             <div className="stat-value">{stockReport.totalStock}</div>
           </div>
-          <div className="stat-card">
+          <div className="stat-card success">
             <div className="stat-label">Disponível</div>
             <div className="stat-value">{stockReport.availableStock}</div>
           </div>

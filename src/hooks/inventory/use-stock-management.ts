@@ -38,6 +38,7 @@ interface StockUpdate {
 
 interface StockReport {
   totalProducts: number;
+  activeProducts: number;
   totalStock: number;
   availableStock: number;
   reservedStock: number;
@@ -417,16 +418,52 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
   // Obter relatório de estoque
   const getStockReport = useCallback(async (): Promise<StockReport> => {
     try {
-      const totalProducts = new Set(inventory.map(item => item.productId)).size;
-      const totalStock = inventory.reduce((sum, item) => sum + item.quantity, 0);
-      const availableStock = inventory.reduce((sum, item) => sum + item.availableQuantity, 0);
+      // Buscar status dos produtos
+      const productIds = [...new Set(inventory.map(item => item.productId))];
+      const { data: productsData } = await supabase
+        .from('products')
+        .select('id, status')
+        .in('id', productIds);
+
+      // Criar mapa de produtos ativos (para disponível, estoque baixo e sem estoque)
+      const activeProductIds = new Set(
+        productsData
+          ?.filter(p => p.status === 'ACTIVE')
+          .map(p => p.id) || []
+      );
+
+      // Criar mapa de produtos válidos (ativos, inativos e esgotados - excluindo rascunhos e arquivados)
+      const validProductIds = new Set(
+        productsData
+          ?.filter(p => ['ACTIVE', 'DISCONTINUED', 'SOLD_OUT'].includes(p.status))
+          .map(p => p.id) || []
+      );
+
+      // Filtrar inventário apenas para produtos ativos (para métricas de disponibilidade)
+      const activeInventory = inventory.filter(item => activeProductIds.has(item.productId));
+
+      // Filtrar inventário para produtos válidos (para total de produtos e estoque total)
+      const validInventory = inventory.filter(item => validProductIds.has(item.productId));
+
+      // Calcular total de produtos e estoque total apenas com produtos válidos (ativos, inativos e esgotados)
+      const totalProducts = new Set(validInventory.map(item => item.productId)).size;
+      const totalStock = validInventory.reduce((sum, item) => sum + item.quantity, 0);
+      
+      // Calcular produtos ativos (apenas status ACTIVE)
+      const activeProducts = new Set(activeInventory.map(item => item.productId)).size;
+      
+      // Calcular availableStock apenas para produtos ativos
+      const availableStock = activeInventory.reduce((sum, item) => sum + item.availableQuantity, 0);
       const reservedStock = inventory.reduce((sum, item) => sum + item.reservedQuantity, 0);
-      const lowStockItems = inventory.filter(item => item.availableQuantity <= 5).length;
-      const outOfStockItems = inventory.filter(item => item.availableQuantity <= 0).length;
+      
+      // Estoque baixo e sem estoque também consideram apenas produtos ativos
+      const lowStockItems = activeInventory.filter(item => item.availableQuantity <= 5).length;
+      const outOfStockItems = activeInventory.filter(item => item.availableQuantity <= 0).length;
       const lastUpdated = new Date().toISOString();
 
       return {
         totalProducts,
+        activeProducts,
         totalStock,
         availableStock,
         reservedStock,
@@ -438,6 +475,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       console.error('Erro ao gerar relatório:', err);
       return {
         totalProducts: 0,
+        activeProducts: 0,
         totalStock: 0,
         availableStock: 0,
         reservedStock: 0,

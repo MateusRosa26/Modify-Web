@@ -152,14 +152,19 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
+.stat-card.success {
+  border-color: #10b981; /* green-500 */
+  background: white;
+}
+
 .stat-card.warning {
   border-color: #fbbf24;
-  background: #fef3c7;
+  background: white;
 }
 
 .stat-card.danger {
   border-color: #ef4444;
-  background: #fee2e2;
+  background: white;
 }
 
 .stat-label {
@@ -173,6 +178,10 @@
 .inventory-stats-section .stat-card .stat-value {
   font-size: 32px;
   font-weight: 700;
+  color: #e6a57e; /* brand */
+}
+
+.inventory-stats-section .stat-card.success .stat-value {
   color: #e6a57e; /* brand */
 }
 
