@@ -159,29 +159,31 @@ export const PricingPage: React.FC = () => {
               <p>Escolha o plano ideal para sua loja e comece a vender hoje mesmo</p>
             </div>
           </div>
-          <div className="header-actions">
-            <div className="billing-toggle">
-              <span 
-                className={!isYearly ? 'active' : ''}
-                onClick={() => setIsYearly(false)}
-              >
-                Mensal
-              </span>
-              <label className="toggle-switch">
-                <input
-                  type="checkbox"
-                  checked={isYearly}
-                  onChange={(e) => setIsYearly(e.target.checked)}
-                />
-                <span className="toggle-slider"></span>
-              </label>
-              <span 
-                className={isYearly ? 'active' : ''}
-                onClick={() => setIsYearly(true)}
-              >
-                Anual -33%
-              </span>
-            </div>
+        </div>
+
+        {/* Billing Toggle - Centralizado abaixo do header */}
+        <div className="billing-toggle-container">
+          <div className="billing-toggle">
+            <span 
+              className={!isYearly ? 'active' : ''}
+              onClick={() => setIsYearly(false)}
+            >
+              Mensal
+            </span>
+            <label className="toggle-switch">
+              <input
+                type="checkbox"
+                checked={isYearly}
+                onChange={(e) => setIsYearly(e.target.checked)}
+              />
+              <span className="toggle-slider"></span>
+            </label>
+            <span 
+              className={isYearly ? 'active' : ''}
+              onClick={() => setIsYearly(true)}
+            >
+              Anual -33%
+            </span>
           </div>
         </div>
 
