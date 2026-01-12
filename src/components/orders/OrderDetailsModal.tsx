@@ -191,15 +191,15 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                   className="btn-action btn-placeholder"
                   onClick={() => handlePlaceholder('Gerar Etiqueta')}
                 >
-                  Gerar Etiqueta de Envio
+                  Gerar Etiqueta
                 </button>
               )}
               {availableActions.includes('attachInvoice') && (
                 <button 
                   className="btn-action btn-placeholder"
-                  onClick={() => handlePlaceholder('Anexar Nota Fiscal')}
+                  onClick={() => handlePlaceholder('Anexar NF-e')}
                 >
-                  Anexar Nota Fiscal
+                  Anexar NF-e
                 </button>
               )}
               {availableActions.includes('cancel') && (
@@ -212,7 +212,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               )}
               {availableActions.includes('support') && (
                 <button className="btn-action btn-support" onClick={handleSupport}>
-                  Solicitar Suporte
+                  Suporte
                 </button>
               )}
             </div>
