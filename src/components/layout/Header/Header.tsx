@@ -6,12 +6,14 @@ import { LoginForm } from '@components/auth/LoginForm/LoginForm';
 import { supabase } from '@lib/supabase';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
+import { useAuth } from '@hooks/auth';
 import './Header.css';
 
 export const Header: React.FC = () => {
   const navigate = useNavigate();
   const { totalItems, setIsCartOpen } = useCart();
   const { wishlist } = useWishlist();
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export const Header: React.FC = () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
       setIsLoginModalOpen(false);
-      window.location.reload();
+      // Não precisa recarregar a página, o hook useAuth vai atualizar automaticamente
     }
   };
 
@@ -120,18 +122,34 @@ export const Header: React.FC = () => {
             SELL
           </button>
           
-          <button 
-            className="auth-button"
-            onClick={() => navigate(ROUTES.USER_SIGNUP)}
-          >
-            SIGN UP
-          </button>
-          <button 
-            className="auth-button primary"
-            onClick={() => setIsLoginModalOpen(true)}
-          >
-            LOG IN
-          </button>
+          {!user ? (
+            <>
+              <button 
+                className="auth-button"
+                onClick={() => navigate(ROUTES.USER_SIGNUP)}
+              >
+                SIGN UP
+              </button>
+              <button 
+                className="auth-button primary"
+                onClick={() => setIsLoginModalOpen(true)}
+              >
+                LOG IN
+              </button>
+            </>
+          ) : (
+            <button 
+              className="auth-button profile-button"
+              onClick={() => navigate(ROUTES.USER_PROFILE)}
+              aria-label="Ir para meu perfil"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              PERFIL
+            </button>
+          )}
         </div>
       </div>
 

@@ -102,6 +102,19 @@
   color: white;
 }
 
+.auth-button.profile-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #1a1a1a;
+  color: white;
+}
+
+.auth-button.profile-button:hover {
+  background: #333;
+  color: white;
+}
+
 /* Cart & Wishlist Buttons */
 .cart-button,
 .wishlist-button {
