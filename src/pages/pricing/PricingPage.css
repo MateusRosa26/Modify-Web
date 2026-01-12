@@ -22,7 +22,7 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
   padding: 28px 36px;
   background: #FFFFFF;
   border-radius: 20px;
@@ -101,6 +101,14 @@
   align-self: center;
 }
 
+/* Billing Toggle Container - Centralizado abaixo do header */
+.billing-toggle-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
 .billing-toggle {
   display: flex;
   align-items: center;
@@ -108,7 +116,7 @@
   gap: 0;
   background: #F5F5F5;
   padding: 6px;
-  border-radius: 12px;
+  border-radius: 20px;
   border: 1px solid #E5E5E5;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
@@ -120,7 +128,7 @@
   padding: 10px 20px;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
-  border-radius: 8px;
+  border-radius: 16px;
   user-select: none;
   white-space: nowrap;
   min-width: 70px;
@@ -169,23 +177,23 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #e6a57e !important;
+  background-color: #4b5563 !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 26px;
-  box-shadow: inset 0 2px 4px rgba(230, 165, 126, 0.3);
+  box-shadow: inset 0 2px 4px rgba(75, 85, 99, 0.3);
   display: flex;
   align-items: center;
   width: 100%;
   height: 100%;
-  border: 1px solid #d4946b !important;
+  border: 1px solid #374151 !important;
 }
 
 .toggle-slider:before {
   position: absolute;
   content: "";
-  height: 20px;
-  width: 20px;
-  left: 3px;
+  height: 18px;
+  width: 18px;
+  left: 4px;
   background-color: white;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 50%;
@@ -201,14 +209,14 @@
 }
 
 .toggle-switch input:checked + .toggle-slider:before {
-  left: calc(100% - 23px);
+  left: calc(100% - 22px);
   transform: translateY(-50%);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
 
 .toggle-switch:hover .toggle-slider {
-  background-color: #d4946b !important;
-  border-color: #c4845a !important;
+  background-color: #374151 !important;
+  border-color: #1f2937 !important;
 }
 
 .toggle-switch input:checked:hover + .toggle-slider {
@@ -222,7 +230,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 24px;
-  margin-bottom: 48px;
+  margin-bottom: 16px;
 }
 
 /* Pricing Card */
@@ -230,7 +238,7 @@
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 32px;
+  padding: 48px 32px 32px 32px;
   position: relative;
   transition: all 0.3s ease;
   display: flex;
@@ -244,9 +252,27 @@
   border-color: #cbd5e0;
 }
 
+/* Card Popular (PRO) - com contorno na cor brand */
 .pricing-card.popular {
   border: 2px solid #e6a57e;
   box-shadow: 0 4px 12px rgba(230, 165, 126, 0.2);
+}
+
+/* Badge de Taxa no topo direito */
+.tax-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: #e6a57e;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 10;
 }
 
 .popular-badge {
@@ -266,34 +292,18 @@
 
 /* Card Header */
 .pricing-card-header {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
+  text-align: center;
 }
 
 .plan-name {
-  font-size: 24px;
+  font-size: 32px;
   font-weight: 700;
   color: #1e293b;
-  margin: 0 0 16px 0;
-}
-
-.plan-price {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  margin-bottom: 12px;
-}
-
-.price-amount {
-  font-size: 48px;
-  font-weight: 700;
-  color: #1e293b;
-  line-height: 1;
-}
-
-.price-period {
-  font-size: 18px;
-  color: #64748b;
-  font-weight: 400;
+  margin: 0 0 12px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: center;
 }
 
 .plan-description {
@@ -301,6 +311,72 @@
   color: #64748b;
   margin: 0;
   line-height: 1.5;
+  text-align: center;
+}
+
+/* Seção de Preço */
+.plan-price-section {
+  margin: 24px 0;
+  text-align: center;
+}
+
+.plan-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 0;
+}
+
+.price-amount {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1;
+}
+
+.price-period {
+  font-size: 16px;
+  color: #64748b;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+/* Preços anuais com à vista e parcelado */
+.yearly-pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+
+.installment-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.installment-label {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 400;
+  margin-right: 4px;
+}
+
+.installment-amount {
+  font-size: 20px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.installment-period {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 400;
+  text-transform: lowercase;
 }
 
 .yearly-savings {
@@ -329,7 +405,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  font-size: 15px;
+  font-size: 16px;
   color: #475569;
   line-height: 1.6;
 }
@@ -354,8 +430,7 @@
   cursor: pointer;
   transition: all 0.2s;
   border: none;
-  text-transform: none;
-  letter-spacing: 0;
+  letter-spacing: 0.3px;
 }
 
 .pricing-button.primary {
@@ -378,6 +453,24 @@
   border-color: #cbd5e0;
 }
 
+/* Botão "Plano Atual" - estilo cinza desabilitado */
+.pricing-button.current-plan-button {
+  background: #e0e0e0;
+  color: #757575;
+  cursor: not-allowed;
+  border: 1px solid #c0c0c0;
+  box-shadow: none;
+  transition: none;
+}
+
+.pricing-button.current-plan-button:hover {
+  background: #e0e0e0;
+  color: #757575;
+  border-color: #c0c0c0;
+  transform: none;
+  cursor: not-allowed;
+}
+
 .pricing-note {
   margin: 12px 0 0 0;
   font-size: 14px;
@@ -394,7 +487,7 @@
 /* Footer */
 .pricing-footer {
   text-align: center;
-  margin-top: 64px;
+  margin-top: 16px;
 }
 
 .pricing-disclaimer {
@@ -454,14 +547,13 @@
     font-size: 14px;
   }
 
-  .header-actions {
-    justify-content: flex-start;
-    width: 100%;
-    align-self: flex-start;
+  .billing-toggle-container {
+    margin-bottom: 24px;
   }
 
   .billing-toggle {
     width: 100%;
+    max-width: 300px;
     justify-content: center;
   }
 
@@ -472,6 +564,10 @@
 
   .pricing-card {
     padding: 24px;
+  }
+
+  .plan-name {
+    font-size: 28px;
   }
 
   .price-amount {
