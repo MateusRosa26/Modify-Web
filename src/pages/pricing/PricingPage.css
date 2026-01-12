@@ -385,8 +385,7 @@
   cursor: pointer;
   transition: all 0.2s;
   border: none;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
 }
 
 .pricing-button.primary {
@@ -407,6 +406,24 @@
 .pricing-button.secondary:hover {
   background: #f8fafc;
   border-color: #cbd5e0;
+}
+
+/* Botão "Plano Atual" - estilo cinza desabilitado */
+.pricing-button.current-plan-button {
+  background: #e0e0e0;
+  color: #757575;
+  cursor: not-allowed;
+  border: 1px solid #c0c0c0;
+  box-shadow: none;
+  transition: none;
+}
+
+.pricing-button.current-plan-button:hover {
+  background: #e0e0e0;
+  color: #757575;
+  border-color: #c0c0c0;
+  transform: none;
+  cursor: not-allowed;
 }
 
 .pricing-note {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSubscriptionPlans } from '@hooks/subscription/use-subscription-plans';
+import { useProfile } from '@hooks/profile/use-profile';
 import { ROUTES } from '@constants/routes';
 import { FiArrowLeft } from 'react-icons/fi';
 import './PricingPage.css';
@@ -8,6 +9,7 @@ import './PricingPage.css';
 export const PricingPage: React.FC = () => {
   const navigate = useNavigate();
   const { data: plans = [], isLoading, error } = useSubscriptionPlans();
+  const { profile } = useProfile();
   const [isYearly, setIsYearly] = useState(false);
 
   const handleGetStarted = (planSlug: string) => {
@@ -178,6 +180,19 @@ export const PricingPage: React.FC = () => {
             const displayName = getDisplayName(plan.name);
             // Verificar se é o plano PRO (Premium) para mostrar "Mais Popular"
             const isPopular = normalizedName === 'premium';
+            
+            // Identificar se este é o plano ativo do vendedor
+            // O profile.subscription_plan pode ser 'FREE', 'PLUS', 'PRO', 'PREMIUM' (maiúsculas)
+            const activePlanName = profile?.subscription_plan 
+              ? normalizePlanName(profile.subscription_plan) 
+              : null;
+            const isCurrentPlan = activePlanName && (
+              normalizedName === activePlanName || 
+              (normalizedName === 'premium' && (activePlanName === 'pro' || activePlanName === 'premium')) ||
+              (normalizedName === 'freegratis' && (activePlanName === 'free' || activePlanName === 'freegratis')) ||
+              (normalizedName === 'free' && (activePlanName === 'free' || activePlanName === 'freegratis'))
+            );
+            
             // Gerar slug a partir do displayName (nome de exibição)
             const planSlug = displayName.toLowerCase();
             
@@ -189,7 +204,7 @@ export const PricingPage: React.FC = () => {
             return (
               <div 
                 key={plan.id} 
-                className={`pricing-card ${isPopular ? 'popular' : ''}`}
+                className={`pricing-card ${isPopular ? 'popular' : ''} ${isCurrentPlan ? 'current-active-plan' : ''}`}
               >
                 {/* Badge de Taxa no topo direito */}
                 <div className="tax-badge">
@@ -240,12 +255,21 @@ export const PricingPage: React.FC = () => {
                 </div>
 
                 <div className="pricing-card-footer">
-                  <button
-                    className="pricing-button primary"
-                    onClick={() => handleGetStarted(planSlug)}
-                  >
-                    {normalizedName === 'free' || normalizedName === 'freegratis' ? 'COMECE GRÁTIS' : `ASSINAR ${displayName.toUpperCase()}`}
-                  </button>
+                  {isCurrentPlan ? (
+                    <button
+                      className="pricing-button current-plan-button"
+                      disabled
+                    >
+                      Plano Atual
+                    </button>
+                  ) : (
+                    <button
+                      className="pricing-button primary"
+                      onClick={() => handleGetStarted(planSlug)}
+                    >
+                      Solicitar Plano
+                    </button>
+                  )}
                 </div>
               </div>
             );
