@@ -512,12 +512,8 @@ export const ProductFormSinglePage: React.FC = () => {
             <section 
               id="gender"
               ref={(el) => (sectionRefs.current['gender'] = el)}
-              className="form-section"
+              className="form-section form-section-gender"
             >
-              <div className="section-header">
-                <h2 className="section-title">📋 Gênero</h2>
-                <p className="section-description">Para quem é este produto?</p>
-              </div>
               <div className="section-content">
                 <GenderStep
                   data={state.data}
@@ -536,10 +532,6 @@ export const ProductFormSinglePage: React.FC = () => {
               ref={(el) => (sectionRefs.current['category'] = el)}
               className="form-section"
             >
-              <div className="section-header">
-                <h2 className="section-title">📁 Categoria</h2>
-                <p className="section-description">Selecione a categoria do produto</p>
-              </div>
               <div className="section-content">
                 <CategoryStep
                   data={state.data}
@@ -558,10 +550,6 @@ export const ProductFormSinglePage: React.FC = () => {
               ref={(el) => (sectionRefs.current['subcategory'] = el)}
               className="form-section"
             >
-              <div className="section-header">
-                <h2 className="section-title">📂 Subcategoria</h2>
-                <p className="section-description">Selecione a subcategoria do produto</p>
-              </div>
               <div className="section-content">
                 <SubcategoryStep
                   data={state.data}

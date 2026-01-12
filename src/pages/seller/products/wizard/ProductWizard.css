@@ -219,16 +219,17 @@
   border-radius: 8px;
   padding: 16px;
   margin-top: 24px;
+  gap: 12px;
 }
 
 .tip-icon {
   font-size: 20px;
-  margin-right: 2px;
-  margin-left: 12px;
+  margin: 0;
   margin-top: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .tip-icon img {
@@ -254,6 +255,34 @@
 
 .category-step {
   text-align: center;
+}
+
+/* Ocultar header do topo com ícone de pasta, "Categoria" e "Selecione a categoria do produto" */
+/* Seguindo o padrão do GenderStep, removemos qualquer header adicional no topo */
+.step-container:has(.category-step) > *:first-child:not(.category-step),
+.step-content:has(.category-step) > *:first-child:not(.category-step),
+.step-container:has(.category-step) .section-title,
+.step-container:has(.category-step) .section-description,
+.step-content:has(.category-step) .section-title,
+.step-content:has(.category-step) .section-description,
+.category-step-header,
+.step-title-header,
+.step-container:has(.category-step) > header,
+.step-content:has(.category-step) > header,
+.step-container:has(.category-step) > div:first-child:not(.category-step),
+.step-content:has(.category-step) > div:first-child:not(.category-step) {
+  display: none !important;
+}
+
+/* Ocultar qualquer elemento que apareça antes do category-step dentro do step-content */
+.step-content:has(.category-step) > *:not(.category-step):first-child {
+  display: none !important;
+}
+
+/* Ocultar h2 e p que contenham "Categoria" ou "Selecione" quando estiverem antes do category-step */
+.step-content:has(.category-step) > h2,
+.step-content:has(.category-step) > p:first-of-type {
+  display: none !important;
 }
 
 .category-step .step-header {

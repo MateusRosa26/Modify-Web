@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --open",
+    "dev:3001": "vite --port 3001 --open",
+    "dev:5173": "vite --port 5173 --open",
+    "dev:8081": "vite --port 8081 --open",
     "start": "vite --open",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

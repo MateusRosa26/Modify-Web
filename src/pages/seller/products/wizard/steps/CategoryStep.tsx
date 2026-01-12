@@ -38,37 +38,38 @@ interface StepProps {
 const CATEGORY_ORDER_MASCULINO = [
   'Camisetas e Tops',
   'Blusas e Camisas',
+  'Casacos e Jaquetas',
   'Calças',
   'Shorts e Bermudas',
-  'Praia',
-  'Casacos e Jaquetas',
-  'Macacões',
   'Calçados',
+  'Macacões',
+  'Praia',
   'Bolsas e Acessórios',
+  'Bolsas e Acessorios',
   'Íntima e Homewear',
-  'Intima e Homewear',
-  'Infantil',
-  'Moda Pet'
+  'Intima e Homewear'
 ];
 
 // Ordem customizada das categorias para gênero FEMININO (de cima para baixo, da esquerda para direita)
 const CATEGORY_ORDER_FEMININO = [
   'Camisetas e Tops',
   'Blusas e Camisas',
+  'Casacos e Jaquetas',
   'Calças',
   'Shorts e Bermudas',
+  'Calçados',
   'Saias',
   'Vestidos',
-  'Praia',
-  'Casacos e Jaquetas',
   'Macacões',
-  'Calçados',
+  'Praia',
   'Bolsas e Acessórios',
+  'Bolsas e Acessorios',
   'Íntima e Homewear',
-  'Intima e Homewear',
-  'Infantil',
-  'Moda Pet'
+  'Intima e Homewear'
 ];
+
+// Categorias que devem ser ocultadas
+const HIDDEN_CATEGORIES = ['Infantil', 'Moda Pet', 'moda pet'];
 
 // Função para ordenar categorias conforme a ordem customizada baseada no gênero
 const sortCategoriesByCustomOrder = (categories: any[], gender?: string) => {
@@ -161,7 +162,6 @@ export const CategoryStep: React.FC<StepProps> = ({
     return (
       <div className="category-step">
         <div className="step-header">
-          <h3>Categoria</h3>
           <p>Carregando categorias...</p>
         </div>
         <div className="loading-spinner">
@@ -175,7 +175,6 @@ export const CategoryStep: React.FC<StepProps> = ({
     return (
       <div className="category-step">
         <div className="step-header">
-          <h3>Categoria</h3>
           <p>Erro ao carregar categorias</p>
         </div>
         <div className="error-message">
@@ -186,8 +185,16 @@ export const CategoryStep: React.FC<StepProps> = ({
   }
 
 
+  // Filtrar categorias ocultas (Infantil e Moda Pet)
+  const filteredCategories = (categories || []).filter(category => {
+    const categoryName = category.name?.toLowerCase().trim() || '';
+    return !HIDDEN_CATEGORIES.some(hidden => 
+      categoryName === hidden.toLowerCase().trim()
+    );
+  });
+
   // Ordenar categorias conforme a ordem customizada baseada no gênero
-  const sortedCategories = sortCategoriesByCustomOrder(categories || [], data.gender);
+  const sortedCategories = sortCategoriesByCustomOrder(filteredCategories, data.gender);
 
   return (
     <div className="category-step">
