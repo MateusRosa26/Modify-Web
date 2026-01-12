@@ -2,12 +2,13 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@hooks/auth';
 import { useCart } from '@contexts/CartContext';
+import { CheckoutProvider, useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCheckout } from '@hooks/checkout';
-import { CheckoutStepIndicator } from '@components/checkout';
+import { CheckoutStepIndicator, CheckoutReviewStep, CheckoutOrderSummary } from '@components/checkout';
 import { ROUTES } from '@constants/routes';
 import './CheckoutPage.css';
 
-export const CheckoutPage: React.FC = () => {
+const CheckoutPageContent: React.FC = () => {
   const { user, loading: authLoading } = useAuth();
   const { cartItems } = useCart();
   const navigate = useNavigate();
@@ -75,50 +76,39 @@ export const CheckoutPage: React.FC = () => {
 
         <div className="checkout-content">
           <div className="checkout-main">
-            {/* Conteúdo dos steps será implementado nas próximas fases */}
-            <div className="checkout-step-content">
-              <h2>Step {currentStep}</h2>
-              <p>Conteúdo do step {currentStep} será implementado nas próximas fases.</p>
-            </div>
-
-            <div className="checkout-navigation">
-              <button 
-                className="btn-cancel" 
-                onClick={handleCancel}
-              >
-                Cancelar Compra
-              </button>
-              <div className="checkout-nav-buttons">
-                {currentStep > 1 && (
+            {currentStep === 1 && (
+              <CheckoutReviewStep onContinue={nextStep} />
+            )}
+            {currentStep === 2 && (
+              <div className="checkout-step-content">
+                <h2>Pagamento</h2>
+                <p>Step 2 - Pagamento será implementado na próxima fase.</p>
+                <div className="checkout-navigation">
                   <button 
                     className="btn-secondary" 
                     onClick={previousStep}
                   >
                     Voltar
                   </button>
-                )}
-                {currentStep < totalSteps && (
-                  <button 
-                    className="btn-primary" 
-                    onClick={nextStep}
-                  >
-                    Continuar
-                  </button>
-                )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <div className="checkout-sidebar">
-            {/* Resumo do pedido será implementado nas próximas fases */}
-            <div className="checkout-summary">
-              <h3>Resumo do Pedido</h3>
-              <p>Resumo será implementado nas próximas fases.</p>
-            </div>
+            <CheckoutOrderSummary />
           </div>
         </div>
       </div>
     </div>
+  );
+};
+
+export const CheckoutPage: React.FC = () => {
+  return (
+    <CheckoutProvider>
+      <CheckoutPageContent />
+    </CheckoutProvider>
   );
 };
 
