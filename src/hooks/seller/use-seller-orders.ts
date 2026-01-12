@@ -5,7 +5,7 @@ import { useAuthSupabase } from "@hooks/auth/use-auth-supabase";
 export interface SellerOrder {
   id: string;
   order_number: string;
-  customer_id: string;
+  user_id: string;
   seller_id: string;
   status:
     | "PENDING_PAYMENT"
@@ -36,9 +36,7 @@ export interface SellerOrder {
     | "FAILED"
     | "REFUNDED"
     | "PARTIALLY_REFUNDED";
-  order_date: string;
-  estimated_delivery_date: string | null;
-  actual_delivery_date: string | null;
+  order_date: string | null;
   customer_notes: string | null;
   seller_notes: string | null;
   created_at: string;
@@ -118,7 +116,7 @@ export function useSellerOrders() {
           `
           id,
           order_number,
-          customer_id,
+          user_id,
           seller_id,
           status,
           order_type,
@@ -130,8 +128,6 @@ export function useSellerOrders() {
           payment_method,
           payment_status,
           order_date,
-          estimated_delivery_date,
-          actual_delivery_date,
           customer_notes,
           seller_notes,
           created_at,
@@ -167,7 +163,13 @@ export function useSellerOrders() {
 
       if (ordersError) {
         console.error("Erro ao buscar pedidos:", ordersError);
-        throw new Error("Erro ao buscar pedidos");
+        console.error("Detalhes do erro:", {
+          message: ordersError.message,
+          details: ordersError.details,
+          hint: ordersError.hint,
+          code: ordersError.code
+        });
+        throw new Error(`Erro ao buscar pedidos: ${ordersError.message || 'Erro desconhecido'}`);
       }
 
       return (ordersData as any) || [];
