@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { useSellerTags } from '@hooks/seller/use-seller-tags';
-import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
+import { FiArrowLeft } from 'react-icons/fi';
 import './StoreSettings.css';
 
 export const StoreSettings: React.FC = () => {
@@ -303,11 +303,17 @@ export const StoreSettings: React.FC = () => {
       <div className="store-settings-container">
         {/* Header */}
         <div className="store-settings-header">
-          <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
-            <img src={VoltarIcon} alt="Voltar" />
+          <button 
+            className="btn-back"
+            onClick={() => navigate('/area-do-vendedor')}
+          >
+            <FiArrowLeft /> Voltar
           </button>
-          <h1>Configurações da Loja</h1>
-          <div className="header-spacer"></div>
+          <div className="header-content">
+            <div className="header-title-group">
+              <h1>Configurações da Loja</h1>
+            </div>
+          </div>
         </div>
 
         {/* Mensagem de feedback */}

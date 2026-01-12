@@ -484,16 +484,18 @@ export const SellerAnalyticsPro: React.FC = () => {
             <p>Insights detalhados para impulsionar suas vendas</p>
           </div>
         </div>
-        <div className="period-selector">
-          {(['7d', '30d', '60d', '90d'] as const).map(period => (
-            <button
-              key={period}
-              className={`period-btn ${selectedPeriod === period ? 'active' : ''}`}
-              onClick={() => setSelectedPeriod(period)}
-            >
-              {periodLabels[period]}
-            </button>
-          ))}
+        <div className="header-actions">
+          <div className="period-selector">
+            {(['7d', '30d', '60d', '90d'] as const).map(period => (
+              <button
+                key={period}
+                className={`period-btn ${selectedPeriod === period ? 'active' : ''}`}
+                onClick={() => setSelectedPeriod(period)}
+              >
+                {periodLabels[period]}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -48,17 +48,17 @@ export const SellerSidebar: React.FC = () => {
 
   const menuSections = [
     {
-      title: 'Principal',
+      title: 'Visão geral',
       items: [
         {
           id: 'dashboard',
-          label: 'Início',
+          label: 'Dashboard',
           icon: <FiHome size={20} />,
           path: '/area-do-vendedor'
         },
         {
           id: 'analytics',
-          label: 'Estatísticas',
+          label: 'Insights',
           icon: <FiBarChart2 size={20} />,
           path: '/seller/analytics-pro',
           requiresAnalytics: true
@@ -66,19 +66,13 @@ export const SellerSidebar: React.FC = () => {
       ]
     },
     {
-      title: 'Gestão',
+      title: 'Vendas',
       items: [
         {
           id: 'orders',
           label: 'Pedidos',
           icon: <FiShoppingCart size={20} />,
           path: '/seller/orders'
-        },
-        {
-          id: 'products',
-          label: 'Produtos',
-          icon: <FiPackage size={20} />,
-          path: '/seller/products'
         },
         {
           id: 'reviews',
@@ -89,19 +83,25 @@ export const SellerSidebar: React.FC = () => {
       ]
     },
     {
-      title: 'Loja',
+      title: 'Minha loja',
       items: [
         {
-          id: 'store-settings',
-          label: 'Configurações da Loja',
-          icon: <FiSettings size={20} />,
-          path: '/seller/store-settings'
+          id: 'products',
+          label: 'Produtos',
+          icon: <FiPackage size={20} />,
+          path: '/seller/products'
         },
         {
           id: 'store-sections',
-          label: 'Seções da Loja',
+          label: 'CATEGORIAS',
           icon: <FiGrid size={20} />,
           path: '/seller/store-sections'
+        },
+        {
+          id: 'store-settings',
+          label: 'Configurações',
+          icon: <FiSettings size={20} />,
+          path: '/seller/store-settings'
         }
       ]
     },
@@ -110,7 +110,7 @@ export const SellerSidebar: React.FC = () => {
       items: [
         {
           id: 'personal-data',
-          label: 'Dados Pessoais',
+          label: 'Meus dados',
           icon: <FiUser size={20} />,
           path: '/seller/personal-data'
         },

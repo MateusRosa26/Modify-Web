@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerDashboardReviews, type SellerDashboardReview } from '@hooks/seller/use-seller-dashboard-reviews';
-import { FiStar, FiSearch, FiFilter, FiChevronRight } from 'react-icons/fi';
+import { FiStar, FiSearch, FiFilter, FiChevronRight, FiArrowLeft } from 'react-icons/fi';
 import './ProductReviews.css';
 
 const ratingOptions = [
@@ -123,14 +123,16 @@ export const ProductReviews: React.FC = () => {
     <div className="product-reviews">
       {/* Header */}
       <div className="reviews-header">
-        <div className="reviews-header-left">
-          <button 
-            className="btn-back"
-            onClick={() => navigate('/area-do-vendedor')}
-          >
-            ← Voltar ao Dashboard
-          </button>
-          <h1>Avaliações dos Produtos</h1>
+        <button 
+          className="btn-back"
+          onClick={() => navigate('/area-do-vendedor')}
+        >
+          <FiArrowLeft /> Voltar
+        </button>
+        <div className="header-content">
+          <div className="header-title-group">
+            <h1>Minhas Avaliações</h1>
+          </div>
         </div>
         <div className="reviews-stats">
           <span>Total: {stats.total}</span>

@@ -7,6 +7,7 @@ import type { ProductFilters } from '@hooks/product/useSellerProducts';
 import { useDiscounts } from '@hooks/discounts/useDiscounts';
 import { useProductCategories } from '@hooks/product/use-product-categories';
 import { formatCurrency, formatPercentage } from '@utils/formatters';
+import { FiArrowLeft } from 'react-icons/fi';
 import './MyProducts.css';
 
 // Imports dos ícones
@@ -324,31 +325,29 @@ export const MyProducts: React.FC = () => {
   }
 
   return (
-    <div className="my-products" style={{ minHeight: '100vh', padding: '2rem', backgroundColor: '#f5f5f5' }}>
+    <div className="my-products">
       {/* Header */}
-      <div className="my-products-header" style={{ backgroundColor: '#fff', padding: '1.5rem', borderRadius: '8px', marginBottom: '2rem' }}>
-        <div className="header-content" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <h1 style={{ margin: 0, color: '#1a1a1a' }}>Meus Produtos</h1>
-          <div className="header-actions" style={{ display: 'flex', gap: '1rem', flexDirection: 'row' }}>
-            <button 
-              className="btn-primary"
-              onClick={() => {
-                navigate('/seller/products/new');
-              }}
-              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#e6a57e', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}
-            >
-              + Novo Produto
-            </button>
-            <button 
-              className="btn-secondary"
-              onClick={() => {
-                navigate('/area-do-vendedor');
-              }}
-              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}
-            >
-              Dashboard
-            </button>
+      <div className="my-products-header">
+        <button 
+          className="btn-back"
+          onClick={() => navigate('/area-do-vendedor')}
+        >
+          <FiArrowLeft /> Voltar
+        </button>
+        <div className="header-content">
+          <div className="header-title-group">
+            <h1>Meus Produtos</h1>
           </div>
+        </div>
+        <div className="header-actions">
+          <button 
+            className="btn-primary"
+            onClick={() => {
+              navigate('/seller/products/new');
+            }}
+          >
+            + Novo Produto
+          </button>
         </div>
       </div>
 
