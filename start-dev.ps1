@@ -1,8 +1,8 @@
 # Script PowerShell para iniciar o servidor de desenvolvimento e abrir o navegador
 Write-Host "🚀 Iniciando servidor de desenvolvimento..." -ForegroundColor Green
 
-# Matar processos Node existentes na porta 5173 (opcional)
-$port = 5173
+# Matar processos Node existentes na porta 3000 (opcional)
+$port = 3000
 $processes = Get-NetTCPConnection -LocalPort $port -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique
 if ($processes) {
     Write-Host "⚠️  Encerrando processos existentes na porta $port..." -ForegroundColor Yellow

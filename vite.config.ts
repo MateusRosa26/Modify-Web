@@ -27,9 +27,9 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    port: 8080,
     host: 'localhost',
-    open: '/',
+    open: true,
     strictPort: false
   },
   build: {

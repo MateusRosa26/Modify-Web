@@ -20,6 +20,9 @@
   padding: 24px 20px;
   border-bottom: 1px solid #e2e8f0;
   background: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .sidebar-logo {
@@ -29,7 +32,8 @@
   padding: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 0;
   width: 100%;
   transition: opacity 0.2s;
 }
@@ -46,6 +50,14 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
   letter-spacing: 1px;
+}
+
+.logo-image {
+  max-width: 140px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  margin: 0 auto;
 }
 
 /* Navigation */
