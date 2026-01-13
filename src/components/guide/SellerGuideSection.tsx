@@ -14,9 +14,14 @@ import {
   FiHelpCircle,
   FiChevronDown,
   FiChevronUp,
-  FiX
+  FiX,
+  FiRefreshCw,
+  FiTag,
+  FiAlertOctagon
 } from 'react-icons/fi';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
+import PecaUnicaIcon from '@assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
+import UpcyclingIcon from '@assets/Icons/Cadastro de Produto/upcycling.svg?url';
 import { SELLER_GUIDE_DATA } from '@/data/seller-guide-data';
 import './SellerGuideSection.css';
 
@@ -80,12 +85,21 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
     return iconMap[iconName] || <FiHelpCircle size={24} />;
   };
 
+  const getSubsectionIcon = (iconName: string) => {
+    const iconMap: Record<string, React.ReactNode> = {
+      'peca-unica': <img src={PecaUnicaIcon} alt="Peça Única" className="guide-subsection-icon-img" />,
+      'upcycling': <img src={UpcyclingIcon} alt="Upcycling" className="guide-subsection-icon-img" />,
+      'novidade': <FiStar size={18} className="guide-subsection-icon-star" />,
+    };
+    return iconMap[iconName] || null;
+  };
+
   const formatContent = (content: string, sectionId?: string) => {
     // Se contém apenas "|" (lista simples com bullets)
     if (!content.includes('\n') && content.includes('|')) {
       const items = content.split('|').map(item => item.trim()).filter(item => item);
       const isForbidden = sectionId?.includes('conteudo-proibido');
-      const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar');
+      const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas');
       return (
         <ul className={isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : ''}>
           {items.map((item, index) => (
@@ -160,7 +174,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
           } else {
             // Lógica padrão para outras seções
             const isForbidden = sectionId?.includes('conteudo-proibido');
-            const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar');
+            const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas');
             listClassName = isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : '';
           }
           
@@ -192,6 +206,28 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
           <p key={parts.length} className="guide-tip-with-icon">
             <img src={DicaIcon} alt="Dica" className="guide-tip-icon" />
             {formatTextWithLinks(tipMatch[1])}
+          </p>
+        );
+        return;
+      }
+      
+      // Verifica se é um título com alerta (Atrasos: ou Penalidade:)
+      const alertTitleMatch = trimmed.match(/^(Atrasos|Penalidade):\s*$/);
+      if (alertTitleMatch) {
+        // Finaliza parágrafo anterior
+        if (currentParagraph.length > 0) {
+          const text = currentParagraph.join(' ').trim();
+          if (text) {
+            parts.push(<p key={parts.length}>{formatTextWithLinks(text)}</p>);
+          }
+          currentParagraph = [];
+        }
+        
+        // Adiciona título com ícone de alerta
+        parts.push(
+          <p key={parts.length} className="guide-alert-title">
+            <FiAlertOctagon className="guide-alert-icon" />
+            <span style={{ fontWeight: 'bold' }}>{trimmed}</span>
           </p>
         );
         return;

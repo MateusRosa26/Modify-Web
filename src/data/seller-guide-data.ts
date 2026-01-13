@@ -19,6 +19,7 @@ export interface GuideSubsection {
   id: string;
   title: string;
   content: string;
+  icon?: string;
 }
 
 // Dados completos do Guia do Vendedor
@@ -221,17 +222,20 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
           {
             id: 'peca-unica',
             title: 'Peça Única',
-            content: 'Exatamente 1 unidade disponível.|Aparece em destaque no card e na página do produto.'
+            content: 'Exatamente 1 unidade disponível.|Aparece em destaque no card e na página do produto.',
+            icon: 'peca-unica'
           },
           {
             id: 'upcycling',
             title: 'Upcycling',
-            content: 'Produtos ressignificados a partir de peças ou materiais pré-existentes.|Use para: roupas reformadas, customizadas ou criadas a partir de reaproveitamento.|Comunica sustentabilidade e unicidade ao cliente.|Pode ter múltiplas unidades, cada uma com variações únicas.'
+            content: 'Produtos ressignificados a partir de peças ou materiais pré-existentes.|Use para: roupas reformadas, customizadas ou criadas a partir de reaproveitamento.|Comunica sustentabilidade e unicidade ao cliente.|Pode ter múltiplas unidades, cada uma com variações únicas.',
+            icon: 'upcycling'
           },
           {
             id: 'novidade',
             title: 'Novidade',
-            content: 'Aplicado automaticamente a produtos cadastrados há menos de 30 dias.|Dá visibilidade extra às suas novidades.'
+            content: 'Aplicado automaticamente a produtos cadastrados há menos de 30 dias.|Dá visibilidade extra às suas novidades.',
+            icon: 'novidade'
           }
         ]
       },
@@ -246,7 +250,33 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
     id: 'pedidos-postagem-entrega',
     title: 'Pedidos, Postagem e Entrega',
     icon: 'shopping-bag',
-    sections: []
+    sections: [
+      {
+        id: 'como-funciona-frete',
+        title: 'Como funciona o frete',
+        content: 'Cálculo automático: O frete é cotado em tempo real para o cliente no checkout|Etiqueta gerada automaticamente: Após o pagamento, a etiqueta é criada via integração com Melhor Envio|Você recebe a etiqueta pronta: Basta imprimir e colar no pacote'
+      },
+      {
+        id: 'prazo-postagem',
+        title: 'Prazo de postagem',
+        content: 'Você tem até 2 dias úteis para postar o pedido após a confirmação do pagamento.\n\nContagem:\nPedido confirmado na segunda-feira → postar até quarta-feira|Pedido confirmado na sexta-feira → postar até terça-feira (pula fim de semana)'
+      },
+      {
+        id: 'rastreamento',
+        title: 'Rastreamento',
+        content: 'Atualizado automaticamente no sistema|Cliente acompanha diretamente pelo app|Você não precisa lançar código manualmente'
+      },
+      {
+        id: 'atrasos-penalidades',
+        title: 'Atrasos e penalidades',
+        content: 'Atrasos:\nEm caso de atraso no prazo de 2 dias úteis, entre em contato conosco para explicarmos o motivo ao cliente.|O prazo máximo tolerado para postagem é de 7 dias corridos.\n\nPenalidade:\nApós o prazo de 7 dias corridos a etiqueta será cancelada automaticamente.|O cliente será reembolsado.|Atrasos recorrentes podem resultar em sanções ou desativação da conta.'
+      },
+      {
+        id: 'boas-praticas',
+        title: 'Boas práticas',
+        content: 'Embale com cuidado para evitar danos no transporte|Poste o quanto antes - clientes satisfeitos compram novamente|Se houver algum imprevisto, comunique imediatamente|Guarde o comprovante de postagem'
+      }
+    ]
   },
   {
     id: 'trocas-devolucoes',
