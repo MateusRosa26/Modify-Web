@@ -1112,51 +1112,63 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
         </div>
 
         <div className="modal-body">
-          <p>Aplicar desconto a {selectedProducts.length} produto(s) selecionado(s)</p>
-
           <form onSubmit={handleSubmit}>
+            <div className="discount-info">
+              <span className="discount-info-text">
+                {selectedProducts.length} {selectedProducts.length === 1 ? 'produto selecionado' : 'produtos selecionados'}
+              </span>
+            </div>
+
             <div className="form-group">
-              <label>Tipo de Desconto:</label>
+              <label className="form-label">Tipo de desconto</label>
               <div className="radio-group">
-                <label>
+                <label className={`radio-option ${discountType === 'percentage' ? 'active' : ''}`}>
                   <input
                     type="radio"
                     value="percentage"
                     checked={discountType === 'percentage'}
                     onChange={(e) => setDiscountType(e.target.value as any)}
                   />
-                  Porcentagem (%)
+                  <span>Porcentagem</span>
                 </label>
-                <label>
+                <label className={`radio-option ${discountType === 'fixed_amount' ? 'active' : ''}`}>
                   <input
                     type="radio"
                     value="fixed_amount"
                     checked={discountType === 'fixed_amount'}
                     onChange={(e) => setDiscountType(e.target.value as any)}
                   />
-                  Valor Fixo (R$)
+                  <span>Valor fixo</span>
                 </label>
               </div>
             </div>
 
             <div className="form-group">
-              <label>
-                {discountType === 'percentage' ? 'Porcentagem' : 'Valor'}:
+              <label className="form-label" htmlFor="discount-value">
+                {discountType === 'percentage' ? 'Porcentagem' : 'Valor'}
               </label>
-              <input
-                type="number"
-                value={discountValue}
-                onChange={(e) => setDiscountValue(e.target.value)}
-                placeholder={discountType === 'percentage' ? 'Ex: 20' : 'Ex: 50'}
-                min="0"
-                max={discountType === 'percentage' ? '90' : undefined}
-                required
-              />
+              <div className="input-with-suffix">
+                <input
+                  id="discount-value"
+                  type="number"
+                  value={discountValue}
+                  onChange={(e) => setDiscountValue(e.target.value)}
+                  placeholder={discountType === 'percentage' ? '20' : '50.00'}
+                  min="0"
+                  max={discountType === 'percentage' ? '90' : undefined}
+                  step={discountType === 'percentage' ? '1' : '0.01'}
+                  required
+                />
+                <span className="input-suffix">{discountType === 'percentage' ? '%' : 'R$'}</span>
+              </div>
             </div>
 
             <div className="form-group">
-              <label>Válido até (opcional):</label>
+              <label className="form-label" htmlFor="valid-until">
+                Válido até <span className="optional">(opcional)</span>
+              </label>
               <input
+                id="valid-until"
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
@@ -1167,7 +1179,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
             <div className="modal-actions">
               <button
                 type="button"
-                className="btn-outline"
+                className="btn-outline modal-btn-cancel"
                 onClick={onClose}
                 disabled={isApplying}
               >
@@ -1175,7 +1187,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="btn-primary"
+                className="btn-primary modal-btn-submit"
                 disabled={isApplying || !discountValue}
               >
                 {isApplying ? 'Aplicando...' : 'Aplicar Desconto'}
