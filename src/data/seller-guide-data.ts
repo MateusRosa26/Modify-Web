@@ -212,7 +212,35 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
     id: 'selos-exclusividade',
     title: 'Selos de Exclusividade',
     icon: 'shield',
-    sections: []
+    sections: [
+      {
+        id: 'tipos-selo',
+        title: 'Tipos de selo',
+        content: 'Os selos destacam características especiais e genuínas dos seus produtos, ajudando clientes a identificar peças únicas ou com diferenciais reais.',
+        subsections: [
+          {
+            id: 'peca-unica',
+            title: 'Peça Única',
+            content: 'Exatamente 1 unidade disponível.|Aparece em destaque no card e na página do produto.'
+          },
+          {
+            id: 'upcycling',
+            title: 'Upcycling',
+            content: 'Produtos ressignificados a partir de peças ou materiais pré-existentes.|Use para: roupas reformadas, customizadas ou criadas a partir de reaproveitamento.|Comunica sustentabilidade e unicidade ao cliente.|Pode ter múltiplas unidades, cada uma com variações únicas.'
+          },
+          {
+            id: 'novidade',
+            title: 'Novidade',
+            content: 'Aplicado automaticamente a produtos cadastrados há menos de 30 dias.|Dá visibilidade extra às suas novidades.'
+          }
+        ]
+      },
+      {
+        id: 'como-usar',
+        title: 'Como usar',
+        content: 'Marque Peça Única apenas quando houver exatamente 1 unidade|Marque Upcycling para peças genuinamente ressignificadas|Novidade é automático – você não precisa fazer nada'
+      }
+    ]
   },
   {
     id: 'pedidos-postagem-entrega',

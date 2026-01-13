@@ -85,7 +85,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
     if (!content.includes('\n') && content.includes('|')) {
       const items = content.split('|').map(item => item.trim()).filter(item => item);
       const isForbidden = sectionId?.includes('conteudo-proibido');
-      const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente');
+      const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar');
       return (
         <ul className={isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : ''}>
           {items.map((item, index) => (
@@ -160,7 +160,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
           } else {
             // Lógica padrão para outras seções
             const isForbidden = sectionId?.includes('conteudo-proibido');
-            const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente');
+            const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar');
             listClassName = isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : '';
           }
           
