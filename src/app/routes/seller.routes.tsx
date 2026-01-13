@@ -11,6 +11,7 @@ import { StoreSections } from '@pages/seller/store/sections/StoreSections'
 import { PersonalDataSettings } from '@pages/seller/settings/PersonalDataSettings'
 import { SellerAnalyticsPro } from '@pages/seller/analytics/SellerAnalyticsPro'
 import { SellerSupport } from '@pages/seller/support/SellerSupport'
+import { SellerSupportTickets } from '@pages/seller/support/SellerSupportTickets'
 import { ProductReviews } from '@pages/seller/reviews/ProductReviews'
 import { PricingPage } from '@pages/pricing/PricingPage'
 import { InventoryManagement } from '@pages/seller/inventory/InventoryManagement'
@@ -128,6 +129,16 @@ export const SellerRoutes = () => {
           <SellerProtectedRoute>
             <SellerLayout>
               <SellerSupport />
+            </SellerLayout>
+          </SellerProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/seller/support/tickets" 
+        element={
+          <SellerProtectedRoute>
+            <SellerLayout>
+              <SellerSupportTickets />
             </SellerLayout>
           </SellerProtectedRoute>
         } 
@@ -255,6 +266,16 @@ export const sellerRoutes = (
         <SellerProtectedRoute>
           <SellerLayout>
             <SellerSupport />
+          </SellerLayout>
+        </SellerProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/seller/support/tickets" 
+      element={
+        <SellerProtectedRoute>
+          <SellerLayout>
+            <SellerSupportTickets />
           </SellerLayout>
         </SellerProtectedRoute>
       } 

@@ -170,6 +170,14 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  gap: 16px;
+}
+
+.tickets-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .status-filters {
@@ -184,6 +192,28 @@
   font-weight: 700;
   color: #1a202c;
   margin: 0;
+}
+
+.btn-view-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: white;
+  border: 2px solid #E6A57E;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #E6A57E;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-view-all:hover {
+  background: #E6A57E;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
 }
 
 .btn-new-ticket {

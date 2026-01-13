@@ -11,7 +11,7 @@ import {
   useDeleteTicket
 } from '@hooks/support/use-support-tickets';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
-import { FiPlus, FiCheck, FiTrash2, FiSend, FiSearch, FiArrowLeft } from 'react-icons/fi';
+import { FiPlus, FiCheck, FiTrash2, FiSend, FiSearch, FiArrowLeft, FiList } from 'react-icons/fi';
 import { SellerFAQSection } from '@components/support/SellerFAQSection';
 import './SellerSupport.css';
 
@@ -171,7 +171,8 @@ export const SellerSupport: React.FC = () => {
         <div className="seller-support-container">
           <div className="support-header">
             <button className="back-button" onClick={() => setSelectedTicket(null)}>
-              <img src={VoltarIcon} alt="Voltar" />
+              <FiArrowLeft size={20} />
+              Voltar
             </button>
             <h1>Ticket #{ticket.ticket_number}</h1>
             <div className="header-spacer"></div>
@@ -370,7 +371,18 @@ export const SellerSupport: React.FC = () => {
       ) : (
         <>
           <div className="tickets-header">
-            <h2>Meus Tickets de Suporte</h2>
+            <div className="tickets-header-left">
+              <h2>Meus Tickets de Suporte</h2>
+              {tickets.length > 0 && (
+                <button 
+                  className="btn-view-all"
+                  onClick={() => navigate('/seller/support/tickets')}
+                >
+                  <FiList size={16} />
+                  Ver Todos
+                </button>
+              )}
+            </div>
             <button className="btn-new-ticket" onClick={() => setShowNewTicket(true)}>
               <FiPlus /> Criar Novo Ticket
             </button>
