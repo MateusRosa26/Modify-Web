@@ -260,7 +260,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
-  background: #f7fafc;
+  background: white;
   border: 1px solid #e2e8f0;
   border-radius: 6px;
   cursor: pointer;
@@ -269,8 +269,8 @@
 }
 
 .guide-subsection-header:hover {
-  background-color: #edf2f7;
-  border-color: #cbd5e0;
+  background-color: #f7fafc;
+  border-color: #E6A57E;
 }
 
 .guide-subsection-title {

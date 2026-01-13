@@ -118,7 +118,7 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'precisao-tolerancia',
         title: 'Precisão e tolerância',
-        content: 'Tolerância de confecção: ±1-2 cm|Evite faixas sobrepostas entre tamanhos|Use sempre a ficha técnica do fornecedor\n\nImportante:\nTórax/Cintura/Quadril = medidas do CORPO\nComprimento/Ombro = medidas da PEÇA'
+        content: 'Tolerância de confecção: ±1-2 cm|Evite faixas sobrepostas entre tamanhos|Use sempre a ficha técnica do fornecedor\n\nTórax/Cintura/Quadril = medidas do corpo\n\nComprimento/Ombro = medidas da peça'
       }
     ]
   },
@@ -126,7 +126,85 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
     id: 'sistema-qualidade',
     title: 'Sistema de Qualidade',
     icon: 'star',
-    sections: []
+    sections: [
+      {
+        id: 'o-que-e',
+        title: 'O que é',
+        content: 'Um sistema que classifica automaticamente seus produtos em 5 níveis de qualidade, com base nas características técnicas que você informar:\nBásico|Qualidade|Premium|Alta Qualidade|Luxo\n\nObjetivo: Dar ao cliente um sinal rápido e comparável de qualidade dentro de cada categoria, com total transparência sobre as características do produto.'
+      },
+      {
+        id: 'como-funciona',
+        title: 'Como funciona',
+        content: 'Para o vendedor:\nPreencha as características técnicas da peça com base na ficha técnica do fornecedor|O sistema calcula automaticamente o selo de qualidade|O preenchimento é opcional, mas recomendado\n\nPara o cliente:\nVê o selo de qualidade no card do produto|Acessa informações detalhadas na descrição|Produtos com selo têm maior relevância na busca orgânica da plataforma\n\nTransparência e auditoria:\nA Modify audita periodicamente as informações|Selos inconsistentes podem ser removidos ou alterados|Use sempre dados reais da peça'
+      },
+      {
+        id: 'o-que-define-selo',
+        title: 'O que define o selo',
+        content: 'O sistema avalia 5 aspectos do produto. Cada um contribui para a pontuação final:\n1. Material (principal peso na pontuação)\n2. Acabamento\n3. Performance\n4. Confecção\n5. Gramatura (GSM/OZ) (impacta apenas em alguns tipos de produto)'
+      },
+      {
+        id: 'como-pontuacao-funciona',
+        title: 'Como a pontuação funciona',
+        content: 'Cada variável pontua de acordo com sua categoria.|Material tem maior peso na pontuação final.|Nenhum item perde pontos por deixar campos em branco.|A partir do momento que o material é preenchido, o item já recebe um selo equivalente.|Ao adicionar outras variáveis, a pontuação é recalculada e o selo pode melhorar.\n\nExemplo prático:\nItem com apenas "Algodão Penteado" recebe selo "Qualidade".\nO mesmo item + "Mercerizado" + "Sanforizado" + "Costura Reforçada" e "Forro" → sobe para "Premium".'
+      },
+      {
+        id: 'como-preencher-corretamente',
+        title: 'Como preencher corretamente',
+        content: 'Use dados reais da ficha técnica do fornecedor|Marque apenas o que a peça realmente tem|Se não se aplica, deixe em branco (não invente equivalentes)|Múltiplos materiais: marque o predominante (>50%) para o selo; descreva misturas na descrição|Em caso de dúvida: não marque ou consulte o fornecedor\n\nNão marque características que a peça não possui|Não invente equivalentes para campos que não se aplicam'
+      },
+      {
+        id: 'materiais',
+        title: 'Materiais',
+        content: '',
+        subsections: [
+          {
+            id: 'sinteticos',
+            title: 'Sintéticos',
+            content: 'Poliéster: Resistente, não amassa e seca rápido. Menos respirável. Excelente para uso do dia a dia.|Couro sintético: Visual de couro com preço menor. Fácil de limpar, esquenta mais e respira menos que couro legítimo.|Acrílico: Fibra sintética inspirada na lã. Quente, leve e acessível. Pode formar bolinhas com o uso.|Polipropileno: Super leve e seca muito rápido. Usado em segunda pele e roupas térmicas.|Poliamida: Leve, resistente e seca rápido. Comum em esportivo e lingerie.|Poliamida 6.6: Versão nobre do nylon. Toque melhor e excelente durabilidade.'
+          },
+          {
+            id: 'celulose-regenerada',
+            title: 'Celulose Regenerada',
+            content: 'Acetato: Toque macio e caimento bonito, com brilho discreto. Bom para peças mais arrumadas.|Viscose: Leve, fresca e com caimento fluido. Ideal para clima quente.|Lyocell: Toque macio e caimento elegante. Respira bem e é confortável.|Modal: Muito macio, leve e fresco. Conforto premium para o dia a dia.'
+          },
+          {
+            id: 'natural-vegetal',
+            title: 'Natural - Vegetal',
+            content: 'Algodão Comum: Confortável e respirável. Versátil para o dia a dia. Pode amassar e encolher levemente.|Algodão Penteado: Mais macio e uniforme que o comum. Melhor conforto e menos bolinhas.|Cânhamo: Natural, resistente e respirável. Visual rústico e alta durabilidade.|Algodão Egípcio: Algodão fino e de fibra longa. Maciez natural e brilho.|Algodão Pima: Algodão de fibra longa. Muito macio e mais durável que o comum.|Linho: Fresco, respirável e elegante. Amassar faz parte do charme.'
+          },
+          {
+            id: 'natural-animal',
+            title: 'Natural - Animal',
+            content: 'Lã Comum: Esquenta bem e é clássica no frio. Pode pinicar em peles sensíveis.|Lã Merino: Lã mais macia que a comum. Não pinica, regula bem a temperatura e o suor.|Couro Legítimo: Durável, respira e cria pátina com o uso. Visual premium clássico.|Cashmere: Supermacio e muito quente com pouco peso. Sensação de luxo.|Vicuña: Fibra raríssima e finíssima. Maciez e leveza excepcionais.|Seda: Brilho natural, toque suave e caimento nobre. Conforto térmico.'
+          }
+        ]
+      },
+      {
+        id: 'acabamentos',
+        title: 'Acabamentos',
+        content: 'Mercerizado: Tratamento para algodão que dá leve brilho e melhor fixação de cor.|Sanforizado: Processo que reduz encolhimento após lavagem.|Escovado/Peletizado: Tratamentos que dão toque aveludado e macio (como em moletons e flanela), aumentando conforto.|Anti-bolinhas: Acabamento que minimiza formação de bolinhas no tecido.|Lavagem com Efeito: Processos de lavagem elaborados (stone wash, acid wash, enzyme wash, etc.) que criam efeitos diferenciadores.|Construção Especial: Tecidos com estrutura trabalhada que adicionam textura ou relevo simples ao tecido. Exemplos: Matelassê, Tweed, Jacquard, Piqué.|Construção Premium: Tecidos altamente complexos, muitas vezes com transparência ou tridimensionalidade, que exigem técnicas mais caras e elaboradas. Exemplos: Lace, Tule Bordado, Brocado, Crochê, Renda Tricotada.|Tingimento na peça: Tingimento da peça pronta, resultando em cor mais vibrante/tonal e toque mais macio.|Tratamento anti-amassado: Tratamento que reduz necessidade de passar e ajuda a manter aparência arrumada.'
+      },
+      {
+        id: 'performance',
+        title: 'Performance',
+        content: 'Impermeável: Proteção forte contra chuva intensa e prolongada.|Corta-vento: Barreira contra vento; útil em jaquetas corta-vento.|Resistente à Água: Repele respingos e garoa leve; não segura chuva forte.|Proteção UV: Ajuda a bloquear raios solares (UVA/UVB).|Antiodor: Tratamento que reduz odores causados por bactérias.|Secagem Rápida: Tecido que seca mais rápido após uso/lavagem.|Respirável: Permite saída do vapor corporal, reduzindo abafamento.|Elástico: Maior conforto e mobilidade.'
+      },
+      {
+        id: 'confeccao',
+        title: 'Confecção',
+        content: 'Costura Reforçada: Pespontos duplos e reforços nos pontos de tensão.|Acabamento Interno Limpo: Interior sem fiapos, costuras embutidas ou com viés.|Forro: Segunda camada interna que melhora conforto e caimento.|Entretela: Estrutura que mantém colarinho, lapela ou cós firmes.|Aviamentos Premium: Zíperes e botões de alta qualidade (YKK, madrepérola, corozo).'
+      },
+      {
+        id: 'gramatura',
+        title: 'Gramatura (GSM/OZ)',
+        content: 'Impacta a qualidade somente em alguns tipos de produto. Será solicitada apenas quando relevante.'
+      },
+      {
+        id: 'beneficios-preencher-corretamente',
+        title: 'Benefícios de preencher corretamente',
+        content: 'Maior conversão: Clientes confiam mais em produtos com informações detalhadas|Menos devoluções: Expectativas alinhadas com a realidade do produto|Melhor posicionamento: Produtos com selo têm prioridade na busca orgânica|Diferenciação: Destaque-se da concorrência com transparência\n\nO sistema está em fase beta, e ele poderá mudar conforme feedback.'
+      }
+    ]
   },
   {
     id: 'selos-exclusividade',
