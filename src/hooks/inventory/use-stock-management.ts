@@ -40,6 +40,7 @@ interface StockReport {
   totalProducts: number;
   activeProducts: number;
   totalStock: number;
+  stockValue: number;
   availableStock: number;
   reservedStock: number;
   lowStockItems: number;
@@ -418,11 +419,11 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
   // Obter relatório de estoque
   const getStockReport = useCallback(async (): Promise<StockReport> => {
     try {
-      // Buscar status dos produtos
+      // Buscar status e preços dos produtos
       const productIds = [...new Set(inventory.map(item => item.productId))];
       const { data: productsData } = await supabase
         .from('products')
-        .select('id, status')
+        .select('id, status, price, sale_price')
         .in('id', productIds);
 
       // Criar mapa de produtos ativos (para disponível, estoque baixo e sem estoque)
@@ -439,6 +440,14 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
           .map(p => p.id) || []
       );
 
+      // Criar mapa de preços dos produtos (sale_price se existir, senão price)
+      const productPriceMap = new Map(
+        productsData?.map(p => [
+          p.id,
+          p.sale_price && p.sale_price > 0 ? p.sale_price : p.price
+        ]) || []
+      );
+
       // Filtrar inventário apenas para produtos ativos (para métricas de disponibilidade)
       const activeInventory = inventory.filter(item => activeProductIds.has(item.productId));
 
@@ -448,6 +457,12 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       // Calcular total de produtos e estoque total apenas com produtos válidos (ativos, inativos e esgotados)
       const totalProducts = new Set(validInventory.map(item => item.productId)).size;
       const totalStock = validInventory.reduce((sum, item) => sum + item.quantity, 0);
+      
+      // Calcular valor em estoque (quantity * preço de venda) apenas para produtos válidos
+      const stockValue = validInventory.reduce((sum, item) => {
+        const price = productPriceMap.get(item.productId) || 0;
+        return sum + (item.quantity * price);
+      }, 0);
       
       // Calcular produtos ativos (apenas status ACTIVE)
       const activeProducts = new Set(activeInventory.map(item => item.productId)).size;
@@ -465,6 +480,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         totalProducts,
         activeProducts,
         totalStock,
+        stockValue,
         availableStock,
         reservedStock,
         lowStockItems,
@@ -477,6 +493,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         totalProducts: 0,
         activeProducts: 0,
         totalStock: 0,
+        stockValue: 0,
         availableStock: 0,
         reservedStock: 0,
         lowStockItems: 0,

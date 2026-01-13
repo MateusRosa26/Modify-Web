@@ -139,7 +139,7 @@
 
 .stat-card {
   background: white;
-  padding: 20px;
+  padding: 16px;
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border: 1px solid #e2e8f0;
@@ -176,9 +176,14 @@
 
 /* Especificidade maior para sobrescrever regras globais */
 .inventory-stats-section .stat-card .stat-value {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 700;
   color: #e6a57e; /* brand */
+}
+
+/* Reduzir tamanho da fonte apenas do valor no card "Valor em Estoque" */
+.inventory-stats-section .stat-card .stat-value.stock-value-amount {
+  font-size: 24px;
 }
 
 .inventory-stats-section .stat-card.success .stat-value {
