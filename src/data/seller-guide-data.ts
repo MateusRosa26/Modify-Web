@@ -94,7 +94,33 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
     id: 'guia-medidas',
     title: 'Guia de Medidas',
     icon: 'square',
-    sections: []
+    sections: [
+      {
+        id: 'como-funciona',
+        title: 'Como funciona',
+        content: 'O guia ajuda o cliente a escolher o tamanho certo e reduz devoluções. Use sempre medidas do corpo do cliente, não da peça.'
+      },
+      {
+        id: 'padrao-modify',
+        title: 'Padrão Modify',
+        content: 'Tabelas prontas baseadas em pesquisa de mercado:\nBaseadas nas medidas do corpo do cliente|Faixas mínima-máxima por tamanho|Caimento padrão: Regular\nA tabela padrão é uma aproximação. Personalize sempre que possível para garantir precisão.'
+      },
+      {
+        id: 'complemento-peca',
+        title: 'Complemento da peça',
+        content: 'Adicione medidas específicas da peça para o cliente comparar com roupas que já tem:\nComprimento|Ombro a ombro|Outras dimensões relevantes'
+      },
+      {
+        id: 'personalizacao',
+        title: 'Personalização',
+        content: 'Por que personalizar:\nMesmo peças regulares variam entre marcas|Tabela fiel = menos devoluções|Fica salva como modelo para reutilizar\n\nComo ajustar:\nRegular: ajuste conforme ficha técnica da sua peça|Slim/justa: reduza as faixas|Oversized/ampla: aumente as faixas\n\n[TIP] Sem ficha técnica agora? Use o padrão temporariamente e personalize depois.'
+      },
+      {
+        id: 'precisao-tolerancia',
+        title: 'Precisão e tolerância',
+        content: 'Tolerância de confecção: ±1-2 cm|Evite faixas sobrepostas entre tamanhos|Use sempre a ficha técnica do fornecedor\n\nImportante:\nTórax/Cintura/Quadril = medidas do CORPO\nComprimento/Ombro = medidas da PEÇA'
+      }
+    ]
   },
   {
     id: 'sistema-qualidade',

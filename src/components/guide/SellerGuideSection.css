@@ -210,6 +210,20 @@
   line-height: 1;
 }
 
+.guide-section-content .guide-tip-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.guide-section-content .guide-tip-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
 .guide-section-content ol.guide-numbered-list {
   list-style: decimal;
   padding-left: 24px;

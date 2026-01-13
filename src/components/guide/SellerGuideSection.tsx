@@ -16,6 +16,7 @@ import {
   FiChevronUp,
   FiX
 } from 'react-icons/fi';
+import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
 import { SELLER_GUIDE_DATA } from '@/data/seller-guide-data';
 import './SellerGuideSection.css';
 
@@ -156,6 +157,28 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
             </ul>
           );
         }
+        return;
+      }
+      
+      // Verifica se é uma dica com ícone de lâmpada (começa com [TIP] ou [LAMP])
+      const tipMatch = trimmed.match(/^\[TIP\]\s*(.+)$/i) || trimmed.match(/^\[LAMP\]\s*(.+)$/i);
+      if (tipMatch) {
+        // Finaliza parágrafo anterior
+        if (currentParagraph.length > 0) {
+          const text = currentParagraph.join(' ').trim();
+          if (text) {
+            parts.push(<p key={parts.length}>{formatTextWithLinks(text)}</p>);
+          }
+          currentParagraph = [];
+        }
+        
+        // Adiciona parágrafo com ícone de lâmpada
+        parts.push(
+          <p key={parts.length} className="guide-tip-with-icon">
+            <img src={DicaIcon} alt="Dica" className="guide-tip-icon" />
+            {formatTextWithLinks(tipMatch[1])}
+          </p>
+        );
         return;
       }
       
