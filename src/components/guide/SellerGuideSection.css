@@ -210,6 +210,20 @@
   line-height: 1;
 }
 
+.guide-section-content ul.guide-positive-list li::before {
+  content: '✔';
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  color: #10B981;
+  font-size: 16px;
+  font-weight: bold;
+  left: -2px;
+  top: 0.2em;
+  line-height: 1;
+}
+
 .guide-section-content .guide-tip-with-icon {
   display: flex;
   align-items: center;

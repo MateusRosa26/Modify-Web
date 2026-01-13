@@ -145,7 +145,7 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'como-pontuacao-funciona',
         title: 'Como a pontuação funciona',
-        content: 'Cada variável pontua de acordo com sua categoria.|Material tem maior peso na pontuação final.|Nenhum item perde pontos por deixar campos em branco.|A partir do momento que o material é preenchido, o item já recebe um selo equivalente.|Ao adicionar outras variáveis, a pontuação é recalculada e o selo pode melhorar.\n\nExemplo prático:\nItem com apenas "Algodão Penteado" recebe selo "Qualidade".\nO mesmo item + "Mercerizado" + "Sanforizado" + "Costura Reforçada" e "Forro" → sobe para "Premium".'
+        content: 'Cada variável pontua de acordo com sua categoria.|Material tem peso maior na pontuação final.|Nenhuma peça perde pontos por deixar campos em branco.|A partir do preenchimento do material, a peça já recebe um selo equivalente.|Ao adicionar outras variáveis, a pontuação é recalculada e o selo pode melhorar.\n\nExemplo prático:\nPeça com apenas "Algodão Penteado" → recebe selo "Qualidade"|Mesma peça + "Mercerizado" + "Sanforizado" + "Costura Reforçada" e "Forro" → sobe para Premium'
       },
       {
         id: 'como-preencher-corretamente',

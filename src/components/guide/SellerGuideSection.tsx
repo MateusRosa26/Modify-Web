@@ -85,8 +85,9 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
     if (!content.includes('\n') && content.includes('|')) {
       const items = content.split('|').map(item => item.trim()).filter(item => item);
       const isForbidden = sectionId?.includes('conteudo-proibido');
+      const isPositive = sectionId?.includes('precisao-tolerancia');
       return (
-        <ul className={isForbidden ? 'guide-forbidden-list' : ''}>
+        <ul className={isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : ''}>
           {items.map((item, index) => (
             <li key={index}>{formatTextWithLinks(item)}</li>
           ))}
@@ -98,6 +99,8 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
     const parts: React.ReactElement[] = [];
     const lines = content.split('\n');
     let currentParagraph: string[] = [];
+    const isComoPreencherCorretamente = sectionId?.includes('como-preencher-corretamente');
+    let listCount = 0; // Contador para rastrear quantas listas foram processadas
     
     lines.forEach((line) => {
       const trimmed = line.trim();
@@ -148,9 +151,21 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
         
         const items = trimmed.split('|').map(item => item.trim()).filter(item => item);
         if (items.length > 0) {
-          const isForbidden = sectionId?.includes('conteudo-proibido');
+          let listClassName = '';
+          
+          if (isComoPreencherCorretamente) {
+            // Primeira lista (índice 0) = checkmarks, segunda lista (índice 1) = X
+            listClassName = listCount === 0 ? 'guide-positive-list' : 'guide-forbidden-list';
+            listCount++;
+          } else {
+            // Lógica padrão para outras seções
+            const isForbidden = sectionId?.includes('conteudo-proibido');
+            const isPositive = sectionId?.includes('precisao-tolerancia');
+            listClassName = isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : '';
+          }
+          
           parts.push(
-            <ul key={parts.length} className={isForbidden ? 'guide-forbidden-list' : ''}>
+            <ul key={parts.length} className={listClassName}>
               {items.map((item, index) => (
                 <li key={index}>{formatTextWithLinks(item)}</li>
               ))}
