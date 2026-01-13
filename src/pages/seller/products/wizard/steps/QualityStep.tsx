@@ -4,6 +4,15 @@ import { useQualitySystem } from '@hooks/quality/useQualitySystem';
 import type { ProductQualitySelection, QualityParameter } from '@/types/product/quality-system.types';
 import '../QualityStep.css';
 
+// Import dos ícones
+import SelecaoTecidoIcon from '@assets/Icons/Qualidade/Selecao do tecido.svg?url';
+import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
+import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
+import ConfeccaoIcon from '@assets/Icons/Qualidade/Confeccao.svg?url';
+import BalancaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
+import TecidoNaturalIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
+import MaterialSinteticoIcon from '@assets/Icons/Qualidade/Material Sintetico.svg?url';
+
 interface QualityStepProps {
   data: WizardData;
   onUpdate: (updates: Partial<WizardData>) => void;
@@ -113,7 +122,10 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
     
     return (
       <div className="quality-section">
-        <h3>🧵 Seleção do Tecido</h3>
+        <div className="section-title-with-icon">
+          <img src={SelecaoTecidoIcon} alt="Seleção do Tecido" className="section-icon" />
+          <h3>Seleção do Tecido</h3>
+        </div>
         <p>Escolha o tecido principal do seu produto.</p>
         
         <div className="fabric-dropdown-container">
@@ -145,7 +157,20 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
           {currentFabric && (
             <div className="fabric-info">
               <p><strong>Descrição:</strong> {currentFabric.description}</p>
-              <p><strong>Tipo:</strong> {currentFabric.fabric_type === 'natural' ? '🌿 Natural' : '🧪 Sintético'}</p>
+              <p className="fabric-type">
+                <strong>Tipo:</strong> 
+                {currentFabric.fabric_type === 'natural' ? (
+                  <>
+                    <img src={TecidoNaturalIcon} alt="Natural" className="fabric-type-icon" />
+                    Natural
+                  </>
+                ) : (
+                  <>
+                    <img src={MaterialSinteticoIcon} alt="Sintético" className="fabric-type-icon" />
+                    Sintético
+                  </>
+                )}
+              </p>
               {currentFabric.has_grammage && <p><strong>Gramatura:</strong> Disponível</p>}
             </div>
           )}
@@ -178,11 +203,19 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
     const optionsToDisplay = showAll[type] ? allOptions : shortlist;
     const selectedIds = selection[`${type}Ids` as keyof ProductQualitySelection] as string[];
 
+    // Mapear ícones
+    const iconMap: { [key: string]: string } = {
+      'finishing': AcabamentoIcon,
+      'performance': PerformanceIcon,
+      'construction': ConfeccaoIcon,
+    };
+
     return (
       <div className="quality-section">
-        <h3>
-          {icon} {title}
-        </h3>
+        <div className="section-title-with-icon">
+          <img src={iconMap[type]} alt={title} className="section-icon" />
+          <h3>{title}</h3>
+        </div>
         <p>Selecione as características que se aplicam ao seu produto.</p>
 
         {localErrors[type] && (
@@ -218,7 +251,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
                   <div className="checkbox-content">
                     <div className="parameter-header">
                       <span className="parameter-name">
-                        {parameter.icon} {parameter.display_name}
+                        {parameter.display_name}
                       </span>
                     </div>
                     <p className="parameter-description">{parameter.description}</p>
@@ -241,7 +274,10 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
     if (!grammageRule || !grammageRule.is_applicable) {
       return (
         <div className="quality-section">
-          <h3>📏 Gramatura</h3>
+          <div className="section-title-with-icon">
+            <img src={BalancaIcon} alt="Gramatura" className="section-icon" />
+            <h3>Gramatura</h3>
+          </div>
           <p>Gramatura não é aplicável para este tipo de produto.</p>
         </div>
       );
@@ -249,7 +285,10 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
 
     return (
       <div className="quality-section">
-        <h3>📏 Gramatura - {grammageRule.display_name}</h3>
+        <div className="section-title-with-icon">
+          <img src={BalancaIcon} alt="Gramatura" className="section-icon" />
+          <h3>Gramatura - {grammageRule.display_name}</h3>
+        </div>
         <p>Informe o peso do tecido para avaliação de qualidade.</p>
         
         <div className="grammage-rule-info">
@@ -293,11 +332,11 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
           <div className="grammage-result">
             {selection.grammageWeight >= grammageRule.min_weight ? (
               <div className="result-success">
-                ✅ Atende ao padrão de qualidade
+                Atende ao padrão de qualidade
               </div>
             ) : (
               <div className="result-warning">
-                ⚠️ Abaixo do padrão recomendado
+                Abaixo do padrão recomendado
               </div>
             )}
           </div>
@@ -340,15 +379,12 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
       <div className="step-header">
         <h3>Sistema de Qualidade</h3>
         <p>Defina os atributos de qualidade do seu produto</p>
-        <p className="step-description">
-          Este passo é opcional
-        </p>
       </div>
 
       {renderFabricDropdown()}
-      {renderParameterCheckboxes('finishing', 'Acabamentos', '✨')}
-      {renderParameterCheckboxes('performance', 'Performance', '⚡')}
-      {renderParameterCheckboxes('construction', 'Construção', '🔧')}
+      {renderParameterCheckboxes('finishing', 'Acabamentos', '')}
+      {renderParameterCheckboxes('performance', 'Performance', '')}
+      {renderParameterCheckboxes('construction', 'Construção', '')}
       {renderGrammageSection()}
 
     </div>

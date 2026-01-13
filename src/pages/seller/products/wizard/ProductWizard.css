@@ -730,7 +730,13 @@
   }
   
   .exclusivity-icon {
-    font-size: 1rem;
+    width: 40px;
+    height: 40px;
+  }
+  
+  .exclusivity-icon img {
+    width: 40px;
+    height: 40px;
   }
   
   .exclusivity-title {
@@ -1092,21 +1098,40 @@
   padding-top: 1rem;
 }
 
+/* Ocultar header genérico que aparece antes do size-step */
+.step-container:has(.size-step) > *:first-child:not(.size-step),
+.step-content:has(.size-step) > *:first-child:not(.size-step),
+.step-container:has(.size-step) .section-title,
+.step-container:has(.size-step) .section-description,
+.step-content:has(.size-step) .section-title,
+.step-content:has(.size-step) .section-description,
+.step-container:has(.size-step) > header,
+.step-content:has(.size-step) > header,
+.step-container:has(.size-step) > div:first-child:not(.size-step),
+.step-content:has(.size-step) > div:first-child:not(.size-step) {
+  display: none !important;
+}
+
 .size-step .step-header {
-  text-align: left !important;
+  text-align: center !important;
   max-width: 900px;
-  margin: 0 auto 16px auto;
+  margin: 0 auto 32px auto;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
 .size-step .step-header h3 {
   font-size: 36px !important;
   color: #2d3748 !important;
-  margin-bottom: 0 !important;
+  margin: 0 auto 8px auto !important;
   font-weight: 700 !important;
   line-height: 1.2;
   letter-spacing: -0.5px;
+  text-align: center !important;
+  width: 100%;
+  display: block;
 }
 
 .size-step .step-header p:not(.step-description) {
@@ -1116,6 +1141,8 @@
   margin-top: 0 !important;
   line-height: 1.5;
   font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
 }
 
 .size-step .step-header .step-description {
@@ -1124,6 +1151,8 @@
   margin-top: 8px !important;
   line-height: 1.5;
   font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
 }
 
 .table-selection {
@@ -1378,20 +1407,25 @@
 }
 
 .color-step .step-header {
-  text-align: left !important;
+  text-align: center !important;
   max-width: 900px;
-  margin: 0 auto 16px auto;
+  margin: 0 auto 32px auto;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
 .color-step .step-header h3 {
   font-size: 36px !important;
   color: #2d3748 !important;
-  margin-bottom: 0 !important;
+  margin: 0 auto 8px auto !important;
   font-weight: 700 !important;
   line-height: 1.2;
   letter-spacing: -0.5px;
+  text-align: center !important;
+  width: 100%;
+  display: block;
 }
 
 .color-step .step-header p:not(.step-description) {
@@ -1401,6 +1435,8 @@
   margin-top: 0 !important;
   line-height: 1.5;
   font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
 }
 
 .color-step .step-header .step-description {
@@ -1409,6 +1445,8 @@
   margin-top: 8px !important;
   line-height: 1.5;
   font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
 }
 
 .create-color-section {
@@ -1898,6 +1936,25 @@
   font-size: 1.5rem;
   flex-shrink: 0;
   margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  max-width: 40px;
+  max-height: 40px;
+}
+
+.exclusivity-icon img {
+  width: 40px !important;
+  height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  object-fit: contain;
+  filter: brightness(0);
+  display: block;
 }
 
 .exclusivity-content {
@@ -2266,6 +2323,17 @@
 .summary-icon {
   font-size: 2rem;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summary-icon img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: brightness(0);
+  display: block;
 }
 
 .summary-content h4 {
@@ -2820,20 +2888,25 @@
 
 /* ColorStep */
 .color-step .step-header {
-  text-align: left !important;
+  text-align: center !important;
   max-width: 900px;
-  margin: 0 auto 16px auto;
+  margin: 0 auto 32px auto;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
 .color-step .step-header h3 {
   font-size: 36px !important;
   color: #2d3748 !important;
-  margin-bottom: 0 !important;
+  margin: 0 auto 8px auto !important;
   font-weight: 700 !important;
   line-height: 1.2;
   letter-spacing: -0.5px;
+  text-align: center !important;
+  width: 100%;
+  display: block;
 }
 
 .color-step .step-header p:not(.step-description) {
@@ -2843,6 +2916,8 @@
   margin-top: 0 !important;
   line-height: 1.5;
   font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
 }
 
 .color-step .step-header .step-description {
@@ -2851,41 +2926,52 @@
   margin-top: 8px !important;
   line-height: 1.5;
   font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
 }
 
 /* QualityStep */
-.quality-step .step-header {
-  text-align: left !important;
+.quality-step-container .step-header {
+  text-align: center !important;
   max-width: 900px;
-  margin: 0 auto 16px auto;
+  margin: 0 auto 32px auto;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
-.quality-step .step-header h3 {
+.quality-step-container .step-header h3 {
   font-size: 36px !important;
   color: #2d3748 !important;
-  margin-bottom: 0 !important;
+  margin: 0 auto 8px auto !important;
   font-weight: 700 !important;
   line-height: 1.2;
   letter-spacing: -0.5px;
+  text-align: center !important;
+  width: 100%;
+  display: block;
 }
 
-.quality-step .step-header p:not(.step-description) {
+.quality-step-container .step-header p:not(.step-description) {
   color: #718096 !important;
   font-size: 20px !important;
   margin-bottom: 8px !important;
   margin-top: 0 !important;
   line-height: 1.5;
   font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
 }
 
-.quality-step .step-header .step-description {
+.quality-step-container .step-header .step-description {
   color: #718096 !important;
   font-size: 16px !important;
   margin-top: 8px !important;
   line-height: 1.5;
   font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
 }
 
 /* ShippingStep */

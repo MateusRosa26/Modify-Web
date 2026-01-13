@@ -54,7 +54,7 @@ export const BasicInfoStep: React.FC<StepProps> = ({
         <h3>Informações Básicas</h3>
         <p>Preencha os dados essenciais do seu produto</p>
         <p className="step-description">
-          Essas informações ajudam os compradores a entender melhor seu produto
+          Conte mais sobre o produto que você está cadastrando
         </p>
       </div>
 
@@ -92,7 +92,7 @@ export const BasicInfoStep: React.FC<StepProps> = ({
             className="form-textarea"
             value={data.description || ''}
             onChange={(e) => handleInputChange('description', e.target.value)}
-            placeholder="Descreva seu produto com detalhes..."
+            placeholder="Descreva detalhadamente seu produto, conte sobre tecido, caimento e inspiração da peça!"
             rows={4}
             maxLength={500}
             required
@@ -135,7 +135,7 @@ export const BasicInfoStep: React.FC<StepProps> = ({
             className="form-textarea"
             value={data.cuidadosConservacao || ''}
             onChange={(e) => handleInputChange('cuidadosConservacao', e.target.value)}
-            placeholder="Ex: Lavar à mão, não usar alvejante..."
+            placeholder="Ex: Lavar à mão, não usar alvejante, passar ferro em temperatura baixa..."
             rows={2}
             maxLength={200}
           />
@@ -152,7 +152,7 @@ export const BasicInfoStep: React.FC<StepProps> = ({
           <img src={DicaIcon} alt="Dica" />
         </div>
         <div className="tip-content">
-          <strong>Dica:</strong> Seja específico na descrição e preço. Essas informações ajudam os compradores a entender melhor seu produto.
+          <strong>Dica:</strong> Descrições completas ajudam o cliente a decidir e reduzem devoluções.
         </div>
       </div>
     </div>
