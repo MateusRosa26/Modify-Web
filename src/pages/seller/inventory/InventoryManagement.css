@@ -350,6 +350,18 @@
   text-align: center;
 }
 
+.category-badge {
+  display: inline-block;
+  padding: 0.375rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #64748b;
+  background: white;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+}
+
 .color-badge {
   display: inline-block;
   padding: 0.25rem 0.75rem;

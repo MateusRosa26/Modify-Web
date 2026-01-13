@@ -9,6 +9,7 @@ interface ProductInventoryItem {
   id: string;
   productId: string;
   productName: string;
+  categoryName: string;
   sizeId: string | null;
   colorId: string | null;
   sizeName: string;
@@ -296,9 +297,14 @@ export const InventoryManagement: React.FC = () => {
           <div key={group.productId} className="product-group">
             <div className="product-group-header">
               <h3>{group.productName}</h3>
-              <span className="product-variants-count">
-                {group.items.length} {group.items.length === 1 ? 'variação' : 'variações'}
-              </span>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <span className="product-variants-count">
+                  {group.items.length} {group.items.length === 1 ? 'variação' : 'variações'}
+                </span>
+                <span className="category-badge">
+                  {group.items[0]?.categoryName || 'Sem categoria'}
+                </span>
+              </div>
             </div>
             <div className="inventory-table">
               <table>
@@ -308,8 +314,6 @@ export const InventoryManagement: React.FC = () => {
                     <th>Tamanho</th>
                     <th>Cor</th>
                     <th>Quantidade Total</th>
-                    <th>Reservado</th>
-                    <th>Disponível</th>
                     <th>Status</th>
                     <th>Ações</th>
                   </tr>
@@ -368,12 +372,6 @@ export const InventoryManagement: React.FC = () => {
                         ) : (
                           <span className="quantity-value">{item.quantity}</span>
                         )}
-                      </td>
-                      <td>{item.reservedQuantity}</td>
-                      <td>
-                        <span className={`available-quantity ${item.availableQuantity <= 5 ? 'warning' : ''}`}>
-                          {item.availableQuantity}
-                        </span>
                       </td>
                       <td>
                         {item.availableQuantity === 0 ? (

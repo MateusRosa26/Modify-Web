@@ -10,6 +10,7 @@ interface ProductInventoryItem {
   id: string;
   productId: string;
   productName: string;
+  categoryName: string;
   sizeId: string | null;
   colorId: string | null;
   sizeName: string;
@@ -113,15 +114,21 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
 
       if (fetchError) throw fetchError;
 
-      // Buscar nomes dos produtos separadamente
+      // Buscar nomes dos produtos e categorias separadamente
       const productIds = [...new Set(inventoryData?.map(item => item.product_id) || [])];
       const { data: productsData } = await supabase
         .from('products')
-        .select('id, name')
+        .select('id, name, category:category_id(id, name)')
         .in('id', productIds);
 
-      // Criar mapa de produtos para lookup rápido
+      // Criar mapas de produtos e categorias para lookup rápido
       const productsMap = new Map(productsData?.map(p => [p.id, p.name]) || []);
+      const categoriesMap = new Map(
+        productsData?.map(p => [
+          p.id,
+          ((p as any).category?.name) || 'Sem categoria'
+        ]) || []
+      );
 
       if (fetchError) throw fetchError;
 
@@ -131,6 +138,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         id: item.id,
         productId: item.product_id,
         productName: productsMap.get(item.product_id) || 'Produto',
+        categoryName: categoriesMap.get(item.product_id) || 'Sem categoria',
         sizeId: item.size_table_id || item.subcategory_size_table_id || null,
         colorId: item.standard_color_id || item.seller_custom_color_id || null,
         sizeName: item.size_name || 'N/A',
