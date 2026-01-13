@@ -17,6 +17,9 @@ export const UserPersonalData: React.FC = () => {
     email: '',
     phone: '',
     birth_date: '',
+    cpf: '',
+    gender: '',
+    instagram: '',
     marketing_emails: true,
   });
 
@@ -34,12 +37,23 @@ export const UserPersonalData: React.FC = () => {
       // Formatar telefone
       const formattedPhone = formatPhone(personalData.phone || '');
 
+      // Formatar CPF
+      const formattedCPF = personalData.cpf ? formatCPF(personalData.cpf) : '';
+
+      // Formatar Instagram
+      const formattedInstagram = personalData.instagram_handle 
+        ? formatInstagram(personalData.instagram_handle)
+        : '';
+
       setFormData({
         first_name: personalData.first_name || '',
         last_name: personalData.last_name || '',
         email: personalData.email || '',
         phone: formattedPhone,
         birth_date: birthDate,
+        cpf: formattedCPF,
+        gender: personalData.gender || '',
+        instagram: formattedInstagram,
         marketing_emails: personalData.marketing_emails ?? true,
       });
     }
@@ -57,13 +71,36 @@ export const UserPersonalData: React.FC = () => {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
+  // Formatar CPF
+  const formatCPF = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 3) return numbers;
+    if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
+    if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
+    return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9, 11)}`;
+  };
+
+  // Formatar Instagram
+  const formatInstagram = (value: string) => {
+    if (!value) return '';
+    // Remove @ se já existir no início
+    const cleanValue = value.replace(/^@+/, '');
+    return cleanValue ? `@${cleanValue}` : '';
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
 
     if (name === 'phone') {
       setFormData(prev => ({
         ...prev,
         [name]: formatPhone(value),
+      }));
+    } else if (name === 'instagram') {
+      setFormData(prev => ({
+        ...prev,
+        [name]: formatInstagram(value),
       }));
     } else if (type === 'checkbox') {
       setFormData(prev => ({
@@ -137,12 +174,15 @@ export const UserPersonalData: React.FC = () => {
 
     try {
       const cleanPhone = formData.phone.replace(/\D/g, '');
+      const cleanInstagram = formData.instagram.replace(/^@+/, '').trim() || null;
 
       await updatePersonalData.mutateAsync({
         first_name: formData.first_name.trim(),
         last_name: formData.last_name.trim(),
         phone: cleanPhone,
         birth_date: formData.birth_date,
+        gender: formData.gender || null,
+        instagram_handle: cleanInstagram,
         marketing_emails: formData.marketing_emails,
       });
 
@@ -325,6 +365,62 @@ export const UserPersonalData: React.FC = () => {
               max={new Date().toISOString().split('T')[0]}
             />
             {errors.birth_date && <span className="error-message">{errors.birth_date}</span>}
+          </div>
+
+          {/* CPF */}
+          <div className="form-group">
+            <label htmlFor="cpf" className="form-label">
+              CPF
+            </label>
+            <input
+              type="text"
+              id="cpf"
+              name="cpf"
+              value={formData.cpf}
+              readOnly
+              className="form-input readonly"
+              placeholder="000.000.000-00"
+            />
+            <p className="field-hint">
+              CPF não pode ser alterado após o cadastro
+            </p>
+          </div>
+
+          {/* Gênero */}
+          <div className="form-group">
+            <label htmlFor="gender" className="form-label">
+              Gênero
+            </label>
+            <select
+              id="gender"
+              name="gender"
+              value={formData.gender}
+              onChange={handleChange}
+              className={`form-input ${errors.gender ? 'error' : ''}`}
+            >
+              <option value="">Selecione</option>
+              <option value="MASCULINO">Masculino</option>
+              <option value="FEMININO">Feminino</option>
+              <option value="PREFIRO_NAO_INFORMAR">Prefiro não informar</option>
+            </select>
+            {errors.gender && <span className="error-message">{errors.gender}</span>}
+          </div>
+
+          {/* Instagram */}
+          <div className="form-group">
+            <label htmlFor="instagram" className="form-label">
+              Instagram
+            </label>
+            <input
+              type="text"
+              id="instagram"
+              name="instagram"
+              value={formData.instagram}
+              onChange={handleChange}
+              className={`form-input ${errors.instagram ? 'error' : ''}`}
+              placeholder="@seu_instagram"
+            />
+            {errors.instagram && <span className="error-message">{errors.instagram}</span>}
           </div>
         </div>
 

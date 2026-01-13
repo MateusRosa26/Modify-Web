@@ -15,6 +15,7 @@ export interface UserPersonalData {
   is_email_verified: boolean;
   username: string;
   cpf: string;
+  instagram_handle: string | null;
 }
 
 export interface UpdateUserPersonalData {
@@ -25,6 +26,8 @@ export interface UpdateUserPersonalData {
   gender?: "MASCULINO" | "FEMININO" | "PREFIRO_NAO_INFORMAR" | null;
   marketing_emails?: boolean;
   email_notifications?: boolean;
+  cpf?: string;
+  instagram_handle?: string | null;
 }
 
 export function useUserPersonalData() {
@@ -47,7 +50,7 @@ export function useUserPersonalData() {
       const { data, error: dataError } = await supabase
         .from("users")
         .select(
-          "id, first_name, last_name, email, phone, birth_date, gender, marketing_emails, email_notifications, is_email_verified, username, cpf"
+          "id, first_name, last_name, email, phone, birth_date, gender, marketing_emails, email_notifications, is_email_verified, username, cpf, instagram_handle"
         )
         .eq("id", user.id)
         .single();
