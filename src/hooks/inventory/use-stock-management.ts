@@ -11,6 +11,7 @@ interface ProductInventoryItem {
   productId: string;
   productName: string;
   categoryName: string;
+  productStatus: string; // Status do produto (ACTIVE, DISCONTINUED, SOLD_OUT, DRAFT, ARCHIVED)
   sizeId: string | null;
   colorId: string | null;
   sizeName: string;
@@ -114,20 +115,23 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
 
       if (fetchError) throw fetchError;
 
-      // Buscar nomes dos produtos e categorias separadamente
+      // Buscar nomes dos produtos, categorias e status separadamente
       const productIds = [...new Set(inventoryData?.map(item => item.product_id) || [])];
       const { data: productsData } = await supabase
         .from('products')
-        .select('id, name, category:category_id(id, name)')
+        .select('id, name, status, category:category_id(id, name)')
         .in('id', productIds);
 
-      // Criar mapas de produtos e categorias para lookup rápido
+      // Criar mapas de produtos, categorias e status para lookup rápido
       const productsMap = new Map(productsData?.map(p => [p.id, p.name]) || []);
       const categoriesMap = new Map(
         productsData?.map(p => [
           p.id,
           ((p as any).category?.name) || 'Sem categoria'
         ]) || []
+      );
+      const statusMap = new Map(
+        productsData?.map(p => [p.id, p.status || 'DRAFT']) || []
       );
 
       if (fetchError) throw fetchError;
@@ -139,6 +143,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         productId: item.product_id,
         productName: productsMap.get(item.product_id) || 'Produto',
         categoryName: categoriesMap.get(item.product_id) || 'Sem categoria',
+        productStatus: statusMap.get(item.product_id) || 'DRAFT',
         sizeId: item.size_table_id || item.subcategory_size_table_id || null,
         colorId: item.standard_color_id || item.seller_custom_color_id || null,
         sizeName: item.size_name || 'N/A',

@@ -237,6 +237,34 @@
   box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
 }
 
+.status-filter-select,
+.category-filter-select,
+.sort-filter-select {
+  padding: 0.75rem 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: #475569;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 180px;
+}
+
+.status-filter-select:focus,
+.category-filter-select:focus,
+.sort-filter-select:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
+}
+
+.status-filter-select:hover,
+.category-filter-select:hover,
+.sort-filter-select:hover {
+  border-color: #cbd5e1;
+}
+
 .filter-checkbox {
   display: flex;
   align-items: center;

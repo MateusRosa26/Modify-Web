@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStockManagement } from '@hooks/inventory/use-stock-management';
 import { formatCurrency, toTitleCase } from '@utils/formatters';
@@ -10,6 +10,7 @@ interface ProductInventoryItem {
   productId: string;
   productName: string;
   categoryName: string;
+  productStatus: string; // Status do produto (ACTIVE, DISCONTINUED, SOLD_OUT, DRAFT, ARCHIVED)
   sizeId: string | null;
   colorId: string | null;
   sizeName: string;
@@ -25,6 +26,10 @@ export const InventoryManagement: React.FC = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterLowStock, setFilterLowStock] = useState(false);
+  const [filterStatus, setFilterStatus] = useState<string>('all'); // 'all' | 'ACTIVE' | 'DISCONTINUED' | 'SOLD_OUT' | 'DRAFT' | 'ARCHIVED'
+  const [filterCategory, setFilterCategory] = useState<string>('all'); // 'all' | categoryName
+  const [sortBy, setSortBy] = useState<string>('productName'); // 'productName' | 'categoryName' | 'quantity' | 'availableQuantity' | 'lastUpdated'
+  const [sortOrder, setSortOrder] = useState<string>('asc'); // 'asc' | 'desc'
   const [editingItem, setEditingItem] = useState<string | null>(null);
   const [editQuantity, setEditQuantity] = useState<number>(0);
   const [stockReport, setStockReport] = useState<any>(null);
@@ -58,17 +63,31 @@ export const InventoryManagement: React.FC = () => {
     loadReport();
   }, [inventory, getStockReport]);
 
+  // Extrair categorias únicas do inventário
+  const availableCategories = useMemo(() => {
+    const categories = new Set<string>();
+    inventory.forEach(item => {
+      if (item.categoryName && item.categoryName !== 'Sem categoria') {
+        categories.add(item.categoryName);
+      }
+    });
+    return Array.from(categories).sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
+  }, [inventory]);
+
   // Filtrar inventário
   const filteredInventory = inventory.filter(item => {
     const matchesSearch = item.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.sizeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.colorName.toLowerCase().includes(searchTerm.toLowerCase());
     
+    const matchesStatus = filterStatus === 'all' || item.productStatus === filterStatus;
+    const matchesCategory = filterCategory === 'all' || item.categoryName === filterCategory;
+    
     if (filterLowStock) {
-      return matchesSearch && item.availableQuantity <= 5;
+      return matchesSearch && matchesStatus && matchesCategory && item.availableQuantity <= 5;
     }
     
-    return matchesSearch;
+    return matchesSearch && matchesStatus && matchesCategory;
   });
 
   // Agrupar por produto
@@ -77,12 +96,55 @@ export const InventoryManagement: React.FC = () => {
       acc[item.productId] = {
         productId: item.productId,
         productName: item.productName,
+        categoryName: item.categoryName,
         items: []
       };
     }
     acc[item.productId].items.push(item);
     return acc;
-  }, {} as Record<string, { productId: string; productName: string; items: ProductInventoryItem[] }>);
+  }, {} as Record<string, { productId: string; productName: string; categoryName: string; items: ProductInventoryItem[] }>);
+
+  // Ordenar grupos de produtos
+  const sortedGroupedInventory = useMemo(() => {
+    const groups = Object.values(groupedInventory);
+    
+    groups.sort((a, b) => {
+      let comparison = 0;
+      
+      switch (sortBy) {
+        case 'productName':
+          comparison = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
+          break;
+        case 'categoryName':
+          comparison = a.categoryName.localeCompare(b.categoryName, 'pt-BR', { sensitivity: 'base' });
+          if (comparison === 0) {
+            comparison = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
+          }
+          break;
+        case 'quantity':
+          const totalQuantityA = a.items.reduce((sum, item) => sum + item.quantity, 0);
+          const totalQuantityB = b.items.reduce((sum, item) => sum + item.quantity, 0);
+          comparison = totalQuantityA - totalQuantityB;
+          break;
+        case 'availableQuantity':
+          const totalAvailableA = a.items.reduce((sum, item) => sum + item.availableQuantity, 0);
+          const totalAvailableB = b.items.reduce((sum, item) => sum + item.availableQuantity, 0);
+          comparison = totalAvailableA - totalAvailableB;
+          break;
+        case 'lastUpdated':
+          const lastUpdatedA = Math.max(...a.items.map(item => new Date(item.lastUpdated).getTime()));
+          const lastUpdatedB = Math.max(...b.items.map(item => new Date(item.lastUpdated).getTime()));
+          comparison = lastUpdatedA - lastUpdatedB;
+          break;
+        default:
+          comparison = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
+      }
+      
+      return sortOrder === 'asc' ? comparison : -comparison;
+    });
+    
+    return groups;
+  }, [groupedInventory, sortBy, sortOrder]);
 
   // Iniciar edição
   const handleStartEdit = (item: ProductInventoryItem) => {
@@ -285,6 +347,49 @@ export const InventoryManagement: React.FC = () => {
             className="search-input"
           />
         </div>
+        <select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+          className="status-filter-select"
+        >
+          <option value="all">Todos os status</option>
+          <option value="ACTIVE">Ativo</option>
+          <option value="DISCONTINUED">Inativo</option>
+          <option value="SOLD_OUT">Esgotado</option>
+          <option value="DRAFT">Rascunho</option>
+          <option value="ARCHIVED">Arquivado</option>
+        </select>
+        <select
+          value={filterCategory}
+          onChange={(e) => setFilterCategory(e.target.value)}
+          className="category-filter-select"
+        >
+          <option value="all">Todas as categorias</option>
+          {availableCategories.map(category => (
+            <option key={category} value={category}>
+              {toTitleCase(category)}
+            </option>
+          ))}
+        </select>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          className="sort-filter-select"
+        >
+          <option value="productName">Nome</option>
+          <option value="categoryName">Categoria</option>
+          <option value="quantity">Quantidade total</option>
+          <option value="availableQuantity">Quantidade disponível</option>
+          <option value="lastUpdated">Data de atualização</option>
+        </select>
+        <select
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value)}
+          className="sort-filter-select"
+        >
+          <option value="asc">Crescente</option>
+          <option value="desc">Decrescente</option>
+        </select>
         <label className="filter-checkbox">
           <input
             type="checkbox"
@@ -297,7 +402,7 @@ export const InventoryManagement: React.FC = () => {
 
         {/* Lista de produtos */}
         <div className="inventory-list">
-        {Object.values(groupedInventory).map((group) => (
+        {sortedGroupedInventory.map((group) => (
           <div key={group.productId} className="product-group">
             <div className="product-group-header">
               <h3>{group.productName}</h3>
