@@ -9,6 +9,7 @@ import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalytics } from '@hooks/analytics/use-analytics';
 import { supabase } from '@lib/supabase';
+import { FiShoppingBag, FiArrowRight } from 'react-icons/fi';
 import './ProductDetailsPage.css';
 
 export const ProductDetailsPage: React.FC = () => {
@@ -89,10 +90,34 @@ export const ProductDetailsPage: React.FC = () => {
     return acc;
   }, []) || [];
 
-  // Filter sizes based on selected color
+  // Get primary size table first
+  const primarySizeTable = getPrimaryTable();
+
+  // Filter sizes based on selected color (only sizes with available stock)
   const availableSizes = product.inventory?.filter((item: any) => 
-    !selectedColor || item.color_name === selectedColor
-  ).map((item: any) => item.size_name) || [];
+    (!selectedColor || item.color_name === selectedColor) && 
+    item.available_quantity > 0
+  ).map((item: any) => item.size_name).filter(Boolean) || [];
+
+  // Get all sizes from the size table (if available)
+  const sizeTableSizes = primarySizeTable?.sizes?.map((s: any) => 
+    s.size || s.size_name || s.tamanho
+  ).filter(Boolean) || [];
+
+  // Get all unique sizes from inventory (regardless of color or stock)
+  const allInventorySizes = Array.from(new Set(
+    product.inventory?.map((item: any) => item.size_name).filter(Boolean) || []
+  ));
+
+  // Determine which sizes to show:
+  // 1. If size table exists, show all sizes from table
+  // 2. Otherwise, show all sizes that exist in inventory
+  const sizesToShow = sizeTableSizes.length > 0 ? sizeTableSizes : allInventorySizes;
+
+  // Get sizes that exist in inventory but are out of stock (for the selected color or all if no color selected)
+  const outOfStockSizes = sizesToShow.filter((size: string) => 
+    allInventorySizes.includes(size) && !availableSizes.includes(size)
+  );
 
   const handleAddToCart = async () => {
     if (!selectedSize) {
@@ -155,8 +180,6 @@ export const ProductDetailsPage: React.FC = () => {
     // navigate('/checkout'); 
   };
 
-  const primarySizeTable = getPrimaryTable();
-
   return (
     <div className="product-details-page">
       <Header />
@@ -205,11 +228,24 @@ export const ProductDetailsPage: React.FC = () => {
           {/* Product Info */}
           <div className="product-info-section">
             <div className="brand-header">
-              {product.seller?.brand_name && (
-                <span className="brand-name">{product.seller.brand_name}</span>
-              )}
-              {product.seller?.is_verified && (
-                <span className="verified-badge" title="Loja Verificada">✓</span>
+              <div className="brand-header-left">
+                {product.seller?.brand_name && (
+                  <span className="brand-name">{product.seller.brand_name}</span>
+                )}
+                {product.seller?.is_verified && (
+                  <span className="verified-badge" title="Loja Verificada">✓</span>
+                )}
+              </div>
+              {product.seller_id && (
+                <button 
+                  className="btn-visit-store"
+                  onClick={() => navigate(`/store/${product.seller_id}`)}
+                  title={`Visitar loja ${product.seller?.brand_name || ''}`}
+                >
+                  <FiShoppingBag size={16} />
+                  Ver Loja
+                  <FiArrowRight size={14} />
+                </button>
               )}
             </div>
 
@@ -294,14 +330,16 @@ export const ProductDetailsPage: React.FC = () => {
                 )}
               </div>
               <div className="size-buttons">
-                {['PP', 'P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'].map((size) => {
+                {sizesToShow.map((size: string) => {
                   const isAvailable = availableSizes.includes(size);
+                  const isOutOfStock = outOfStockSizes.includes(size);
                   return (
                     <button
                       key={size}
-                      className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''}`}
+                      className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''} ${isOutOfStock ? 'out-of-stock' : ''}`}
                       disabled={!isAvailable}
                       onClick={() => setSelectedSize(size)}
+                      title={isOutOfStock ? 'Tamanho esgotado' : isAvailable ? 'Disponível' : 'Indisponível'}
                     >
                       {size}
                     </button>
