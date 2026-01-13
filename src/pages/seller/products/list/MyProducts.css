@@ -506,11 +506,23 @@
   align-items: flex-start;
 }
 
+/* Data de validade do desconto */
+.discount-validity {
+  margin-top: 0.25rem;
+}
+
+.discount-validity-text {
+  font-size: 0.75rem;
+  color: #6b7280;
+  font-weight: 400;
+}
+
 /* Wrapper para badge de desconto + botão X */
 .my-products .discount-badge-wrapper {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  margin-top: 0.5rem;
 }
 
 /* Seletor mais específico para ganhar prioridade */
@@ -574,15 +586,17 @@
 
 .product-pricing {
   display: flex;
-  flex-direction: row; /* Preços lado a lado */
+  flex-direction: row;
   gap: 0.5rem;
-  align-items: center;
+  align-items: baseline;
+  flex-wrap: wrap;
 }
 
 .regular-price {
   font-size: 1.125rem; /* Meio termo */
   font-weight: 700;
   color: #1a1a1a;
+  line-height: 1.5;
 }
 
 
@@ -592,12 +606,14 @@
   color: #6b7280;
   text-decoration: line-through;
   font-weight: 500;
+  line-height: 1.5;
 }
 
 .sale-price {
   font-size: 1.125rem; /* Meio termo */
   font-weight: 700;
   color: #1a1a1a;
+  line-height: 1.5;
 }
 
 /* Badge de desconto à direita da imagem */
@@ -614,32 +630,40 @@
   box-shadow: 0 2px 6px rgba(244, 63, 94, 0.3);
 }
 
-/* Botão X sem círculo, ícone cinza */
+/* Botão X sem círculo, ícone vermelho */
 .remove-discount-icon {
   flex-shrink: 0;
   background: transparent;
   border: none;
   width: auto;
   height: auto;
-  display: flex;
-  align-items: center;
+  display: inline-flex;
+  align-items: baseline;
   justify-content: center;
   cursor: pointer;
   transition: all 0.15s ease;
   padding: 0;
+  border-radius: 4px;
+  vertical-align: baseline;
+  line-height: 1;
+  position: relative;
+  top: 0.1875rem;
 }
 
-.remove-discount-icon img {
-  width: 16px;
-  height: 16px;
-  /* Filtro para gray-700 do Tailwind (#374151) - mais escuro */
-  filter: brightness(0) saturate(100%) invert(22%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(95%) contrast(90%);
-  transition: filter 0.15s ease;
+.remove-discount-icon svg {
+  color: #ef4444;
+  width: 20px;
+  height: 20px;
+  display: block;
+  vertical-align: text-bottom;
 }
 
-.remove-discount-icon:hover img {
-  /* Filtro para gray-800 do Tailwind (#1f2937) - ainda mais escuro no hover */
-  filter: brightness(0) saturate(100%) invert(12%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(95%) contrast(90%);
+.remove-discount-icon:hover {
+  background: #fef2f2;
+}
+
+.remove-discount-icon:hover svg {
+  color: #dc2626;
 }
 
 /* FIX 3: Layout em 2 fileiras - container principal */

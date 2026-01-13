@@ -7,7 +7,7 @@ import type { ProductFilters } from '@hooks/product/useSellerProducts';
 import { useDiscounts } from '@hooks/discounts/useDiscounts';
 import { useProductCategories } from '@hooks/product/use-product-categories';
 import { formatCurrency, formatPercentage } from '@utils/formatters';
-import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart } from 'react-icons/fi';
+import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart, FiX } from 'react-icons/fi';
 import './MyProducts.css';
 
 // Imports dos ícones
@@ -831,27 +831,35 @@ const ProductCard: React.FC<ProductCardProps> = ({
               <>
                 <span className="original-price">{formatCurrency(product.originalPrice)}</span>
                 <span className="sale-price">{formatCurrency(product.currentPrice)}</span>
+                <button 
+                  className="remove-discount-icon"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemoveDiscount();
+                  }}
+                  title="Remover desconto"
+                >
+                  <FiX size={20} />
+                </button>
               </>
             ) : (
               <span className="regular-price">{formatCurrency(product.price)}</span>
             )}
           </div>
           
+          {product.hasDiscount && product.discount_valid_until && (
+            <div className="discount-validity">
+              <span className="discount-validity-text">
+                Válido até {new Date(product.discount_valid_until).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+              </span>
+            </div>
+          )}
+          
           {product.hasDiscount && (
             <div className="discount-badge-wrapper">
               <span className="discount-badge">
                 -{formatPercentage(product.discountPercentage || 0)}
               </span>
-              <button 
-                className="remove-discount-icon"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onRemoveDiscount();
-                }}
-                title="Remover desconto"
-              >
-                <img src={FecharIcon} alt="Remover desconto" style={{ width: '14px', height: '14px' }} />
-              </button>
             </div>
           )}
         </div>
