@@ -12,6 +12,7 @@ export interface GuideSection {
   title: string;
   content: string;
   subsections?: GuideSubsection[];
+  note?: string;
 }
 
 export interface GuideSubsection {
@@ -202,7 +203,8 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'beneficios-preencher-corretamente',
         title: 'Benefícios de preencher corretamente',
-        content: 'Maior conversão: Clientes confiam mais em produtos com informações detalhadas|Menos devoluções: Expectativas alinhadas com a realidade do produto|Melhor posicionamento: Produtos com selo têm prioridade na busca orgânica|Diferenciação: Destaque-se da concorrência com transparência\n\nO sistema está em fase beta, e ele poderá mudar conforme feedback.'
+        content: 'Maior conversão: Clientes confiam mais em produtos com informações detalhadas|Menos devoluções: Expectativas alinhadas com a realidade do produto|Melhor posicionamento: Produtos com selo têm prioridade na busca orgânica|Diferenciação: Destaque-se da concorrência com transparência',
+        note: 'O sistema está em fase beta, e ele poderá mudar conforme feedback.'
       }
     ]
   },
