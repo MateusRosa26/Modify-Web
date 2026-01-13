@@ -338,8 +338,11 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
   return (
     <div className="quality-step-container">
       <div className="step-header">
-        <h2>Sistema de Qualidade do Produto</h2>
-        <p>Defina os atributos de qualidade do seu produto. Este passo é opcional.</p>
+        <h3>Sistema de Qualidade</h3>
+        <p>Defina os atributos de qualidade do seu produto</p>
+        <p className="step-description">
+          Este passo é opcional
+        </p>
       </div>
 
       {renderFabricDropdown()}

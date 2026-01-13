@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import type { WizardData } from '@/types/product/product-wizard.types';
 import '../ShippingStep.css';
 
+// Import dos ícones
+import DimensoesIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
+import PesoIcon from '@assets/Icons/Cadastro de Produto/Peso do produto.svg?url';
+
 interface ShippingStepProps {
   data: WizardData;
   onUpdate: (updates: Partial<WizardData>) => void;
@@ -77,14 +81,17 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
   return (
     <div className="shipping-step">
       <div className="step-header">
-        <h2>📦 Informações de Envio</h2>
-        <p>Defina as dimensões e características do pacote para cálculo de frete.</p>
+        <h3>Informações de Envio</h3>
+        <p>Defina as dimensões e características do pacote para cálculo de frete</p>
       </div>
 
       <div className="shipping-form">
         {/* Dimensões do Pacote */}
         <div className="form-section">
-          <h3>📏 Dimensões do Pacote <span className="required">*</span></h3>
+          <div className="section-title-with-icon">
+            <img src={DimensoesIcon} alt="Dimensões" className="section-icon" />
+            <h3>Dimensões do Pacote <span className="required">*</span></h3>
+          </div>
           <p>Informe as dimensões da embalagem em centímetros. <strong>Campo obrigatório.</strong></p>
           
           <div className="dimensions-grid">
@@ -166,7 +173,10 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
 
         {/* Peso do Produto */}
         <div className="form-section">
-          <h3>⚖️ Peso do Produto <span className="required">*</span></h3>
+          <div className="section-title-with-icon">
+            <img src={PesoIcon} alt="Peso" className="section-icon" />
+            <h3>Peso do Produto <span className="required">*</span></h3>
+          </div>
           <p>Informe o peso aproximado do produto em gramas. <strong>Campo obrigatório.</strong></p>
           
           <div className="input-group">

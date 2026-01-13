@@ -1,5 +1,8 @@
 import React, { useState, useRef } from 'react';
 
+// Import do ícone de dica
+import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
+
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
@@ -97,16 +100,14 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   // As URLs serão revogadas apenas quando o produto for criado ou o wizard cancelado
   // Removido o cleanup que estava revogando as URLs prematuramente
 
-  // Calcular máximo de imagens baseado nas cores selecionadas
+  // Calcular máximo de imagens (fixo em 6)
   function calculateMaxImages(): number {
-    const baseImages = 3; // Mínimo obrigatório
-    const colorsCount = data.selectedColors?.length || 0;
-    return baseImages + colorsCount;
+    return 6; // Máximo fixo de 6 imagens
   }
 
   // Calcular mínimo de imagens
   function calculateMinImages(): number {
-    return 3; // Mínimo obrigatório
+    return 3; // Mínimo obrigatório de 3 imagens
   }
 
 
@@ -227,9 +228,9 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     <div className="image-upload-step">
       <div className="step-header">
         <h3>Imagens do Produto</h3>
-        <p>
-          Adicione imagens do seu produto. Mínimo: {calculateMinImages()} imagens, 
-          Máximo: {calculateMaxImages()} imagens ({calculateMaxImages() - calculateMinImages()} por cor selecionada).
+        <p>Adicione imagens do seu produto para mostrar aos compradores</p>
+        <p className="step-description">
+          Mínimo: {calculateMinImages()} imagens, Máximo: {calculateMaxImages()} imagens
         </p>
       </div>
 
@@ -304,17 +305,15 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         </div>
       )}
 
-      {/* Informações sobre cores */}
-      {data.selectedColors && data.selectedColors.length > 0 && (
-        <div className="color-info">
-          <h4>Imagens por Cor:</h4>
-          <p>
-            Você selecionou {data.selectedColors.length} cor(es). 
-            Pode adicionar até {data.selectedColors.length} imagem(ns) adicional(is) 
-            para mostrar as variações de cor.
-          </p>
+      {/* Dica */}
+      <div className="step-tip">
+        <div className="tip-icon">
+          <img src={DicaIcon} alt="Dica" />
         </div>
-      )}
+        <div className="tip-content">
+          <strong>Dica:</strong> Fotos com fundo mais claros, ajudam o comprador a ver bem o produto!
+        </div>
+      </div>
 
     </div>
   );

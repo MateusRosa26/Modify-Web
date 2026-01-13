@@ -609,7 +609,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
   return (
     <div className="step-content">
       <div className="step-header">
-        <h2>Passo 12: Preview e Confirmação</h2>
+        <h3>Preview e Confirmação</h3>
         <p>Revise os dados do seu produto antes de salvar</p>
       </div>
 

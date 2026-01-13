@@ -231,6 +231,114 @@ export const ProductWizard: React.FC = () => {
                     />
                   );
                 }
+                if (state.currentStep === 4) {
+                  return (
+                    <BasicInfoStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={handleNext}
+                      onPrevious={handlePrevious}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  );
+                }
+                if (state.currentStep === 5) {
+                  return (
+                    <ImageUploadStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={handleNext}
+                      onPrevious={handlePrevious}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  );
+                }
+                if (state.currentStep === 6) {
+                  return (
+                    <SizeStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={handleNext}
+                      onPrevious={handlePrevious}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  );
+                }
+                if (state.currentStep === 7) {
+                  return (
+                    <ColorStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={handleNext}
+                      onPrevious={handlePrevious}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  );
+                }
+                if (state.currentStep === 8) {
+                  return (
+                    <ExclusivityStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={handleNext}
+                      onPrevious={handlePrevious}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  );
+                }
+                if (state.currentStep === 9) {
+                  return (
+                    <StockStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={handleNext}
+                      onPrevious={handlePrevious}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  );
+                }
+                if (state.currentStep === 10) {
+                  return (
+                    <QualityStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={handleNext}
+                      onPrevious={handlePrevious}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  );
+                }
+                if (state.currentStep === 11) {
+                  return (
+                    <ShippingStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={handleNext}
+                      onPrevious={handlePrevious}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  );
+                }
+                if (state.currentStep === 12) {
+                  return (
+                    <PreviewStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={handleNext}
+                      onPrevious={handlePrevious}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  );
+                }
                 return null;
               } catch (error) {
                 console.error('❌ Erro ao renderizar step:', error);
@@ -256,96 +364,6 @@ export const ProductWizard: React.FC = () => {
                 );
               }
             })()}
-      {state.currentStep === 4 && (
-        <BasicInfoStep
-          data={state.data}
-          onUpdate={updateData}
-          onNext={handleNext}
-          onPrevious={handlePrevious}
-          errors={state.errors}
-          isLoading={false}
-        />
-      )}
-      {state.currentStep === 5 && (
-        <SizeStep
-          data={state.data}
-          onUpdate={updateData}
-          onNext={handleNext}
-          onPrevious={handlePrevious}
-          errors={state.errors}
-          isLoading={false}
-        />
-      )}
-      {state.currentStep === 6 && (
-        <ColorStep
-          data={state.data}
-          onUpdate={updateData}
-          onNext={handleNext}
-          onPrevious={handlePrevious}
-          errors={state.errors}
-          isLoading={false}
-        />
-      )}
-      {state.currentStep === 7 && (
-        <ExclusivityStep
-          data={state.data}
-          onUpdate={updateData}
-          onNext={handleNext}
-          onPrevious={handlePrevious}
-          errors={state.errors}
-          isLoading={false}
-        />
-      )}
-                   {state.currentStep === 8 && (
-                     <StockStep
-                       data={state.data}
-                       onUpdate={updateData}
-                       onNext={handleNext}
-                       onPrevious={handlePrevious}
-                       errors={state.errors}
-                       isLoading={false}
-                     />
-                   )}
-                   {state.currentStep === 9 && (
-                     <ImageUploadStep
-                       data={state.data}
-                       onUpdate={updateData}
-                       onNext={handleNext}
-                       onPrevious={handlePrevious}
-                       errors={state.errors}
-                       isLoading={false}
-                     />
-                   )}
-                   {state.currentStep === 10 && (
-                     <QualityStep
-                       data={state.data}
-                       onUpdate={updateData}
-                       onNext={handleNext}
-                       onPrevious={handlePrevious}
-                       errors={state.errors}
-                       isLoading={false}
-                     />
-                   )}
-        {state.currentStep === 11 && (
-            <ShippingStep
-                data={state.data}
-                onUpdate={updateData}
-                onNext={handleNext}
-                onPrevious={handlePrevious}
-                errors={state.errors}
-                isLoading={false}
-            />
-        )}
-        {state.currentStep === 12 && (
-            <PreviewStep
-                data={state.data}
-                onUpdate={updateData}
-                onNext={handleNext}
-                onPrevious={handlePrevious}
-                errors={state.errors}
-                isLoading={false}
-            />
-        )}
           </div>
         </div>
 
