@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStockManagement } from '@hooks/inventory/use-stock-management';
-import { formatCurrency } from '@utils/formatters';
+import { formatCurrency, toTitleCase } from '@utils/formatters';
 import { FiPackage, FiSearch, FiDownload, FiUpload, FiRefreshCw, FiAlertTriangle, FiEdit2, FiSave, FiX, FiArrowLeft } from 'react-icons/fi';
 import './InventoryManagement.css';
 
@@ -302,7 +302,7 @@ export const InventoryManagement: React.FC = () => {
                   {group.items.length} {group.items.length === 1 ? 'variação' : 'variações'}
                 </span>
                 <span className="category-badge">
-                  {group.items[0]?.categoryName || 'Sem categoria'}
+                  {toTitleCase(group.items[0]?.categoryName) || 'Sem categoria'}
                 </span>
               </div>
             </div>
