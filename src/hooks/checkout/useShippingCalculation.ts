@@ -117,7 +117,7 @@ export const useShippingCalculation = ({
       // Buscar token do Melhor Envio do vendedor
       // TODO: Implementar busca do token do vendedor
       // Por enquanto, usar token de ambiente ou config
-      const melhorEnvioToken = process.env.VITE_MELHOR_ENVIO_TOKEN || '';
+      const melhorEnvioToken = import.meta.env.VITE_MELHOR_ENVIO_TOKEN || '';
       
       if (!melhorEnvioToken) {
         // Fallback: retornar opções simuladas
@@ -166,7 +166,7 @@ export const useShippingCalculation = ({
       // Chamar API do Melhor Envio
       const quotes = await calculateShippingQuotes(request, {
         token: melhorEnvioToken,
-        environment: process.env.VITE_MELHOR_ENVIO_ENV === 'sandbox' ? 'sandbox' : 'production',
+        environment: import.meta.env.VITE_MELHOR_ENVIO_ENV === 'sandbox' ? 'sandbox' : 'production',
       });
 
       // Formatar cotações
