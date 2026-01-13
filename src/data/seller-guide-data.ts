@@ -296,7 +296,8 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'defeitos',
         title: 'Defeitos',
-        content: '1. Cliente relata com fotos\n\n2. Você responde em até 2 dias úteis\nAceitar: Você gera a etiqueta de devolução|Contestar: cliente pode enviar por conta própria para análise\n\n3. Ao receber\nReembolse, conserte ou substitua|Se não houver defeito real, gere a etiqueta e reenvie ao cliente\n\nDefeitos são direito legal do consumidor. Conteste apenas se tiver certeza de que não há defeito.'
+        content: '1. Cliente relata com fotos\n\n2. Você responde em até 2 dias úteis\nAceitar: Você gera a etiqueta de devolução|Contestar: cliente pode enviar por conta própria para análise\n\n3. Ao receber\nReembolse, conserte ou substitua|Se não houver defeito real, gere a etiqueta e reenvie ao cliente',
+        note: 'Defeitos são direito legal do consumidor. Conteste apenas se tiver certeza de que não há defeito.'
       },
       {
         id: 'quem-paga-que',

@@ -444,49 +444,51 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
                             </button>
                             
                             {isSectionExpanded && (
-                              <div className="guide-section-content">
-                                {formatContent(section.content, sectionId)}
-                                
-                                {section.subsections && section.subsections.length > 0 && (
-                                  <div className="guide-subsections">
-                                    {section.subsections.map((subsection) => {
-                                      const subsectionId = `${sectionId}-${subsection.id}`;
-                                      const isSubsectionExpanded = expandedSubsections.has(subsectionId);
-                                      
-                                      return (
-                                        <div key={subsection.id} className="guide-subsection-item">
-                                          <button
-                                            className="guide-subsection-header"
-                                            onClick={() => toggleSubsection(subsectionId)}
-                                            aria-expanded={isSubsectionExpanded}
-                                          >
-                                            <span className="guide-subsection-title">{subsection.title}</span>
-                                            <div className="guide-chevron">
-                                              {isSubsectionExpanded ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
-                                            </div>
-                                          </button>
-                                          
-                                          {isSubsectionExpanded && (
-                                            <div className="guide-subsection-content">
-                                              {formatContent(subsection.content, subsectionId)}
-                                            </div>
-                                          )}
-                                        </div>
-                                      );
-                                    })}
+                              <>
+                                <div className="guide-section-content">
+                                  {formatContent(section.content, sectionId)}
+                                  
+                                  {section.subsections && section.subsections.length > 0 && (
+                                    <div className="guide-subsections">
+                                      {section.subsections.map((subsection) => {
+                                        const subsectionId = `${sectionId}-${subsection.id}`;
+                                        const isSubsectionExpanded = expandedSubsections.has(subsectionId);
+                                        
+                                        return (
+                                          <div key={subsection.id} className="guide-subsection-item">
+                                            <button
+                                              className="guide-subsection-header"
+                                              onClick={() => toggleSubsection(subsectionId)}
+                                              aria-expanded={isSubsectionExpanded}
+                                            >
+                                              <span className="guide-subsection-title">{subsection.title}</span>
+                                              <div className="guide-chevron">
+                                                {isSubsectionExpanded ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
+                                              </div>
+                                            </button>
+                                            
+                                            {isSubsectionExpanded && (
+                                              <div className="guide-subsection-content">
+                                                {formatContent(subsection.content, subsectionId)}
+                                              </div>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+                                </div>
+                                {section.note && (
+                                  <div className="guide-section-note">
+                                    <div className="guide-section-note-content">
+                                      <div className="guide-section-note-icon"></div>
+                                      <p>{section.note}</p>
+                                    </div>
                                   </div>
                                 )}
-                              </div>
+                              </>
                             )}
                           </div>
-                          {section.note && (
-                            <div className="guide-section-note">
-                              <div className="guide-section-note-content">
-                                <div className="guide-section-note-icon"></div>
-                                <p>{section.note}</p>
-                              </div>
-                            </div>
-                          )}
                         </React.Fragment>
                       );
                     })
