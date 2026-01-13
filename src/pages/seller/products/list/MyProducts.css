@@ -659,8 +659,24 @@
   align-items: center;
 }
 
-/* FIX 3: Segunda fileira - métricas */
-.product-stats-row-metrics {
+/* Primeira fileira de métricas: Visualizações e Vendas */
+.product-stats-row-metrics-1 {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Segunda fileira de métricas: Favoritos e Adições ao carrinho */
+.product-stats-row-metrics-2 {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Fileira de exclusividade */
+.product-stats-row-exclusivity {
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
@@ -714,19 +730,21 @@
   gap: 0.25rem;
 }
 
-/* Aplicar a mesma cor do ícone de visualizações aos ícones de vendas, estoque e exclusividade */
-.my-products .sales-count img,
-.my-products .views-count img,
-.my-products .cart-additions-count img,
+/* Aplicar cor consistente aos ícones do react-icons */
+.my-products .sales-count svg,
+.my-products .views-count svg,
+.my-products .cart-additions-count svg,
+.my-products .favorites-count svg,
+.my-products .stock-status img,
+.my-products .exclusivity-info img {
+  color: #374151;
+  flex-shrink: 0;
+}
+
+/* Manter filtro para imagens SVG antigas (caso ainda existam) */
 .my-products .stock-status img,
 .my-products .exclusivity-info img {
   filter: brightness(0) saturate(100%) invert(28%) sepia(8%) saturate(1200%) hue-rotate(184deg) brightness(96%) contrast(89%);
-}
-
-/* Estilo para o ícone SVG de favoritos */
-.my-products .favorites-count svg {
-  color: #374151;
-  flex-shrink: 0;
 }
 
 /* FIX 1: Reduzir espaçamento do status */

@@ -7,7 +7,7 @@ import type { ProductFilters } from '@hooks/product/useSellerProducts';
 import { useDiscounts } from '@hooks/discounts/useDiscounts';
 import { useProductCategories } from '@hooks/product/use-product-categories';
 import { formatCurrency, formatPercentage } from '@utils/formatters';
-import { FiArrowLeft } from 'react-icons/fi';
+import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart } from 'react-icons/fi';
 import './MyProducts.css';
 
 // Imports dos ícones
@@ -863,39 +863,47 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Ordem: Métricas, depois badges de status */}
         <div className="product-stats">
-          {/* Primeira fileira: Métricas (vendas, visualizações e adições ao carrinho) */}
-          <div className="product-stats-row-metrics">
-            <span className="sales-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <img src={DimensoesPacoteIcon} alt="" style={{ width: '16px', height: '16px' }} />
-              {product.salesThisMonth} vendas
-            </span>
+          {/* Primeira fileira: Visualizações e Vendas */}
+          <div className="product-stats-row-metrics-1">
             <span className="views-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <img src={VisitasIcon} alt="" style={{ width: '16px', height: '16px' }} />
+              <FiEye size={16} />
               {product.viewsThisMonth} visualizações
             </span>
-            <span className="cart-additions-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <img src={CarrinhoIcon} alt="" style={{ width: '16px', height: '16px' }} />
-              {product.cartAdditionsThisMonth || 0} adições ao carrinho
+            <span className="sales-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <FiShoppingBag size={16} />
+              {product.salesThisMonth} vendas
             </span>
+          </div>
+          
+          {/* Segunda fileira: Favoritos e Adições ao carrinho */}
+          <div className="product-stats-row-metrics-2">
             <span className="favorites-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-              </svg>
+              <FiHeart size={16} />
               {product.totalFavorites || 0} favoritos
             </span>
-            {product.exclusivityType === 'unique_piece' && (
-              <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                <img src={PecaUnicaIcon} alt="Peça única" style={{ width: '16px', height: '16px' }} />
-                Peça única
-              </span>
-            )}
-            {product.exclusivityType === 'upcycling' && (
-              <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                <img src={UpcyclingIcon} alt="Upcycling" style={{ width: '16px', height: '16px' }} />
-                Upcycling
-              </span>
-            )}
+            <span className="cart-additions-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <FiShoppingCart size={16} />
+              {product.cartAdditionsThisMonth || 0} adições ao carrinho
+            </span>
           </div>
+          
+          {/* Exclusividade (mantém na mesma estrutura) */}
+          {(product.exclusivityType === 'unique_piece' || product.exclusivityType === 'upcycling') && (
+            <div className="product-stats-row-exclusivity">
+              {product.exclusivityType === 'unique_piece' && (
+                <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                  <img src={PecaUnicaIcon} alt="Peça única" style={{ width: '16px', height: '16px' }} />
+                  Peça única
+                </span>
+              )}
+              {product.exclusivityType === 'upcycling' && (
+                <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                  <img src={UpcyclingIcon} alt="Upcycling" style={{ width: '16px', height: '16px' }} />
+                  Upcycling
+                </span>
+              )}
+            </div>
+          )}
           
           {/* Segunda fileira: Badges (status primeiro, depois estoque, depois qualidade) */}
           <div className="product-stats-row-status">
