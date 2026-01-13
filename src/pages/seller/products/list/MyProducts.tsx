@@ -38,6 +38,7 @@ export const MyProducts: React.FC = () => {
     sortOrder: 'desc'
   });
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -140,6 +141,25 @@ export const MyProducts: React.FC = () => {
     }));
   }, [selectedCategories, selectedSubcategories, selectedGenders]);
 
+  // Debounce para o campo de busca - delay de 500ms
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 500); // 500ms de delay
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [searchTerm]);
+
+  // Atualizar filtros quando o termo de busca com debounce mudar
+  useEffect(() => {
+    setFilters(prev => ({
+      ...prev,
+      search: debouncedSearchTerm || undefined,
+    }));
+  }, [debouncedSearchTerm]);
+
   // Os produtos já vêm filtrados do hook, então não precisamos filtrar novamente
   const filteredProducts = products;
 
@@ -149,10 +169,7 @@ export const MyProducts: React.FC = () => {
 
   const handleSearch = (term: string) => {
     setSearchTerm(term);
-    setFilters(prev => ({
-      ...prev,
-      search: term || undefined,
-    }));
+    // A atualização dos filtros será feita pelo useEffect com debounce
   };
 
   const handleSelectProduct = (productId: string) => {
@@ -397,24 +414,16 @@ export const MyProducts: React.FC = () => {
       )}
 
       {/* Filters and Search */}
-      <div className="filters-section" style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
-        <div className="filters-row" style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap', width: '100%' }}>
+      <div className="filters-section">
+        <div className="filters-row">
           {/* Campo de Busca */}
-          <div className="filter-group" style={{ maxWidth: '400px', minWidth: '200px' }}>
-            <label style={{ visibility: 'hidden' }}>Buscar:</label>
-            <div className="search-bar" style={{ position: 'relative' }}>
+          <div className="filter-group search-filter-group">
+            <label>Buscar:</label>
+            <div className="search-input-container">
               <img 
                 src={LupaIcon} 
                 alt="" 
-                style={{ 
-                  position: 'absolute', 
-                  left: '0.75rem', 
-                  top: '50%', 
-                  transform: 'translateY(-50%)', 
-                  width: '18px', 
-                  height: '18px', 
-                  pointerEvents: 'none'
-                }} 
+                className="search-icon"
               />
               <input
                 type="text"
@@ -422,7 +431,6 @@ export const MyProducts: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => handleSearch(e.target.value)}
                 className="search-input"
-                style={{ width: '100%', maxWidth: '400px' }}
               />
             </div>
           </div>
