@@ -49,6 +49,8 @@ export const MyProducts: React.FC = () => {
   const [showGenderFilter, setShowGenderFilter] = useState(false);
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
   const [productToDuplicate, setProductToDuplicate] = useState<any>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<string | null>(null);
 
   const {
     products = [],
@@ -197,13 +199,20 @@ export const MyProducts: React.FC = () => {
     }
   };
 
-  const handleDeleteProduct = async (productId: string) => {
-    if (window.confirm('Tem certeza que deseja deletar este produto?')) {
-      try {
-        await deleteProduct(productId);
-      } catch (error) {
-        console.error('Erro ao deletar produto:', error);
-      }
+  const handleDeleteProduct = (productId: string) => {
+    setProductToDelete(productId);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete) return;
+    
+    try {
+      await deleteProduct(productToDelete);
+      setShowDeleteModal(false);
+      setProductToDelete(null);
+    } catch (error) {
+      console.error('Erro ao deletar produto:', error);
     }
   };
 
@@ -787,6 +796,18 @@ export const MyProducts: React.FC = () => {
           isDuplicating={isDuplicating}
         />
       )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <DeleteConfirmModal
+          onConfirm={confirmDeleteProduct}
+          onClose={() => {
+            setShowDeleteModal(false);
+            setProductToDelete(null);
+          }}
+          isDeleting={isDeleting}
+        />
+      )}
     </div>
   );
 };
@@ -1222,6 +1243,62 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               </button>
             </div>
           </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Componente DeleteConfirmModal
+interface DeleteConfirmModalProps {
+  onConfirm: () => void;
+  onClose: () => void;
+  isDeleting: boolean;
+}
+
+const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
+  onConfirm,
+  onClose,
+  isDeleting
+}) => {
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '450px' }}>
+        <div className="modal-header">
+          <h3>Confirmar Exclusão</h3>
+          <button className="modal-close" onClick={onClose}>
+            <img src={FecharIcon} alt="Fechar" style={{ width: '20px', height: '20px' }} />
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <p style={{ 
+            fontSize: '1rem', 
+            color: '#374151', 
+            lineHeight: '1.6',
+            margin: '0 0 1.5rem 0'
+          }}>
+            Tem certeza que deseja deletar este produto? Esta ação não pode ser desfeita.
+          </p>
+
+          <div className="modal-actions" style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={onClose}
+              disabled={isDeleting}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={onConfirm}
+              disabled={isDeleting}
+            >
+              {isDeleting ? 'Deletando...' : 'Deletar Produto'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
