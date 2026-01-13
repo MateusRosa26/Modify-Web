@@ -280,38 +280,39 @@ export const UserPersonalData: React.FC = () => {
             <h2 className="section-title">Informações Pessoais</h2>
           </div>
 
-          {/* Nome */}
-          <div className="form-group">
-            <label htmlFor="first_name" className="form-label">
-              Nome <span className="required">*</span>
-            </label>
-            <input
-              type="text"
-              id="first_name"
-              name="first_name"
-              value={formData.first_name}
-              onChange={handleChange}
-              className={`form-input ${errors.first_name ? 'error' : ''}`}
-              placeholder="Seu nome"
-            />
-            {errors.first_name && <span className="error-message">{errors.first_name}</span>}
-          </div>
+          {/* Nome e Sobrenome - 2 colunas */}
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="first_name" className="form-label">
+                Nome <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="first_name"
+                name="first_name"
+                value={formData.first_name}
+                onChange={handleChange}
+                className={`form-input ${errors.first_name ? 'error' : ''}`}
+                placeholder="Seu nome"
+              />
+              {errors.first_name && <span className="error-message">{errors.first_name}</span>}
+            </div>
 
-          {/* Sobrenome */}
-          <div className="form-group">
-            <label htmlFor="last_name" className="form-label">
-              Sobrenome <span className="required">*</span>
-            </label>
-            <input
-              type="text"
-              id="last_name"
-              name="last_name"
-              value={formData.last_name}
-              onChange={handleChange}
-              className={`form-input ${errors.last_name ? 'error' : ''}`}
-              placeholder="Seu sobrenome"
-            />
-            {errors.last_name && <span className="error-message">{errors.last_name}</span>}
+            <div className="form-group">
+              <label htmlFor="last_name" className="form-label">
+                Sobrenome <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="last_name"
+                name="last_name"
+                value={formData.last_name}
+                onChange={handleChange}
+                className={`form-input ${errors.last_name ? 'error' : ''}`}
+                placeholder="Seu sobrenome"
+              />
+              {errors.last_name && <span className="error-message">{errors.last_name}</span>}
+            </div>
           </div>
 
           {/* E-mail */}
@@ -332,39 +333,40 @@ export const UserPersonalData: React.FC = () => {
             </p>
           </div>
 
-          {/* Telefone */}
-          <div className="form-group">
-            <label htmlFor="phone" className="form-label">
-              Telefone <span className="required">*</span>
-            </label>
-            <input
-              type="text"
-              id="phone"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              maxLength={15}
-              className={`form-input ${errors.phone ? 'error' : ''}`}
-              placeholder="(00) 00000-0000"
-            />
-            {errors.phone && <span className="error-message">{errors.phone}</span>}
-          </div>
+          {/* Telefone e Data de Nascimento - 2 colunas */}
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="phone" className="form-label">
+                Telefone <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="phone"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                maxLength={15}
+                className={`form-input ${errors.phone ? 'error' : ''}`}
+                placeholder="(00) 00000-0000"
+              />
+              {errors.phone && <span className="error-message">{errors.phone}</span>}
+            </div>
 
-          {/* Data de Nascimento */}
-          <div className="form-group">
-            <label htmlFor="birth_date" className="form-label">
-              Data de Nascimento <span className="required">*</span>
-            </label>
-            <input
-              type="date"
-              id="birth_date"
-              name="birth_date"
-              value={formData.birth_date}
-              onChange={handleChange}
-              className={`form-input ${errors.birth_date ? 'error' : ''}`}
-              max={new Date().toISOString().split('T')[0]}
-            />
-            {errors.birth_date && <span className="error-message">{errors.birth_date}</span>}
+            <div className="form-group">
+              <label htmlFor="birth_date" className="form-label">
+                Data de Nascimento <span className="required">*</span>
+              </label>
+              <input
+                type="date"
+                id="birth_date"
+                name="birth_date"
+                value={formData.birth_date}
+                onChange={handleChange}
+                className={`form-input ${errors.birth_date ? 'error' : ''}`}
+                max={new Date().toISOString().split('T')[0]}
+              />
+              {errors.birth_date && <span className="error-message">{errors.birth_date}</span>}
+            </div>
           </div>
 
           {/* CPF */}
@@ -386,41 +388,42 @@ export const UserPersonalData: React.FC = () => {
             </p>
           </div>
 
-          {/* Gênero */}
-          <div className="form-group">
-            <label htmlFor="gender" className="form-label">
-              Gênero
-            </label>
-            <select
-              id="gender"
-              name="gender"
-              value={formData.gender}
-              onChange={handleChange}
-              className={`form-input ${errors.gender ? 'error' : ''}`}
-            >
-              <option value="">Selecione</option>
-              <option value="MASCULINO">Masculino</option>
-              <option value="FEMININO">Feminino</option>
-              <option value="PREFIRO_NAO_INFORMAR">Prefiro não informar</option>
-            </select>
-            {errors.gender && <span className="error-message">{errors.gender}</span>}
-          </div>
+          {/* Gênero e Instagram - 2 colunas */}
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="gender" className="form-label">
+                Gênero
+              </label>
+              <select
+                id="gender"
+                name="gender"
+                value={formData.gender}
+                onChange={handleChange}
+                className={`form-input ${errors.gender ? 'error' : ''}`}
+              >
+                <option value="">Selecione</option>
+                <option value="MASCULINO">Masculino</option>
+                <option value="FEMININO">Feminino</option>
+                <option value="PREFIRO_NAO_INFORMAR">Prefiro não informar</option>
+              </select>
+              {errors.gender && <span className="error-message">{errors.gender}</span>}
+            </div>
 
-          {/* Instagram */}
-          <div className="form-group">
-            <label htmlFor="instagram" className="form-label">
-              Instagram
-            </label>
-            <input
-              type="text"
-              id="instagram"
-              name="instagram"
-              value={formData.instagram}
-              onChange={handleChange}
-              className={`form-input ${errors.instagram ? 'error' : ''}`}
-              placeholder="@seu_instagram"
-            />
-            {errors.instagram && <span className="error-message">{errors.instagram}</span>}
+            <div className="form-group">
+              <label htmlFor="instagram" className="form-label">
+                Instagram
+              </label>
+              <input
+                type="text"
+                id="instagram"
+                name="instagram"
+                value={formData.instagram}
+                onChange={handleChange}
+                className={`form-input ${errors.instagram ? 'error' : ''}`}
+                placeholder="@seu_instagram"
+              />
+              {errors.instagram && <span className="error-message">{errors.instagram}</span>}
+            </div>
           </div>
         </div>
 
