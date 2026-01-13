@@ -150,6 +150,24 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         lastUpdated: item.updated_at || new Date().toISOString()
       })) || [];
 
+      // Ordenar por categoria, depois nome do produto, tamanho e cor para manter ordem consistente
+      mappedInventory.sort((a, b) => {
+        // Primeiro ordenar por categoria (agrupar produtos da mesma categoria)
+        const categoryCompare = a.categoryName.localeCompare(b.categoryName, 'pt-BR', { sensitivity: 'base' });
+        if (categoryCompare !== 0) return categoryCompare;
+        
+        // Se for a mesma categoria, ordenar por nome do produto
+        const nameCompare = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
+        if (nameCompare !== 0) return nameCompare;
+        
+        // Se for o mesmo produto, ordenar por tamanho
+        const sizeCompare = a.sizeName.localeCompare(b.sizeName, 'pt-BR', { sensitivity: 'base' });
+        if (sizeCompare !== 0) return sizeCompare;
+        
+        // Se for o mesmo tamanho, ordenar por cor
+        return a.colorName.localeCompare(b.colorName, 'pt-BR', { sensitivity: 'base' });
+      });
+
       setInventory(mappedInventory);
 
     } catch (err) {

@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStockManagement } from '@hooks/inventory/use-stock-management';
 import { formatCurrency, toTitleCase } from '@utils/formatters';
-import { FiPackage, FiSearch, FiDownload, FiUpload, FiRefreshCw, FiAlertTriangle, FiEdit2, FiSave, FiX, FiArrowLeft } from 'react-icons/fi';
+import { FiPackage, FiSearch, FiDownload, FiUpload, FiRefreshCw, FiAlertTriangle, FiArrowLeft } from 'react-icons/fi';
 import './InventoryManagement.css';
 
 interface ProductInventoryItem {
@@ -30,6 +30,7 @@ export const InventoryManagement: React.FC = () => {
   const [stockReport, setStockReport] = useState<any>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const cancelEditRef = useRef(false);
 
   // A política RLS já filtra automaticamente pelo auth.uid()
   // Não precisamos passar sellerId, a política "sellers_manage_own_inventory" já faz isso
@@ -85,14 +86,17 @@ export const InventoryManagement: React.FC = () => {
 
   // Iniciar edição
   const handleStartEdit = (item: ProductInventoryItem) => {
+    cancelEditRef.current = false;
     setEditingItem(item.id);
     setEditQuantity(item.quantity);
   };
 
   // Cancelar edição
   const handleCancelEdit = () => {
+    cancelEditRef.current = true;
     setEditingItem(null);
     setEditQuantity(0);
+    setSaveError(null);
   };
 
   // Salvar edição
@@ -311,11 +315,8 @@ export const InventoryManagement: React.FC = () => {
                 <thead>
                   <tr>
                     <th>Variante</th>
-                    <th>Tamanho</th>
-                    <th>Cor</th>
-                    <th>Quantidade Total</th>
+                    <th>Quantidade</th>
                     <th>Status</th>
-                    <th>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -333,12 +334,6 @@ export const InventoryManagement: React.FC = () => {
                       <td>
                         <span className="variant-badge">
                           {item.sizeName} / {item.colorName}
-                        </span>
-                      </td>
-                      <td>{item.sizeName}</td>
-                      <td>
-                        <span className="color-badge" style={{ backgroundColor: item.colorName === 'N/A' ? '#ccc' : item.colorName }}>
-                          {item.colorName}
                         </span>
                       </td>
                       <td>
@@ -361,6 +356,15 @@ export const InventoryManagement: React.FC = () => {
                                   handleCancelEdit();
                                 }
                               }}
+                              onBlur={() => {
+                                // Usar setTimeout para garantir que o onClick do botão cancelar seja processado primeiro
+                                setTimeout(() => {
+                                  if (!cancelEditRef.current && editingItem === item.id) {
+                                    handleSaveEdit(item);
+                                  }
+                                  cancelEditRef.current = false;
+                                }, 0);
+                              }}
                               className="quantity-input"
                               autoFocus
                               disabled={isSaving}
@@ -370,7 +374,13 @@ export const InventoryManagement: React.FC = () => {
                             )}
                           </div>
                         ) : (
-                          <span className="quantity-value">{item.quantity}</span>
+                          <span 
+                            className="quantity-value"
+                            onClick={() => handleStartEdit(item)}
+                            title="Clique para editar a quantidade"
+                          >
+                            {item.quantity}
+                          </span>
                         )}
                       </td>
                       <td>
@@ -380,41 +390,6 @@ export const InventoryManagement: React.FC = () => {
                           <span className="status-badge warning">Estoque baixo</span>
                         ) : (
                           <span className="status-badge success">Em estoque</span>
-                        )}
-                      </td>
-                      <td>
-                        {editingItem === item.id ? (
-                          <div className="edit-actions">
-                            <button
-                              onClick={() => handleSaveEdit(item)}
-                              className="btn-save"
-                              title="Salvar"
-                              disabled={isSaving}
-                            >
-                              {isSaving ? (
-                                <div className="spinner-small"></div>
-                              ) : (
-                                <FiSave />
-                              )}
-                            </button>
-                            <button
-                              onClick={handleCancelEdit}
-                              className="btn-cancel"
-                              title="Cancelar"
-                              disabled={isSaving}
-                            >
-                              <FiX />
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => handleStartEdit(item)}
-                            className="btn-edit"
-                            title="Clique para editar a quantidade de estoque"
-                          >
-                            <FiEdit2 />
-                            <span className="btn-edit-text">Editar</span>
-                          </button>
                         )}
                       </td>
                     </tr>

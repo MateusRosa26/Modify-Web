@@ -256,8 +256,8 @@
 
 /* Inventory List */
 .inventory-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 2rem;
 }
 
@@ -309,7 +309,7 @@
 
 .inventory-table th {
   padding: 1rem;
-  text-align: left;
+  text-align: center;
   font-size: 0.75rem;
   font-weight: 600;
   color: #64748b;
@@ -323,6 +323,7 @@
   border-bottom: 1px solid #e2e8f0;
   font-size: 0.875rem;
   color: #475569;
+  text-align: center;
 }
 
 .inventory-table tbody tr:hover {
@@ -378,6 +379,17 @@
 .quantity-value {
   font-weight: 600;
   color: #1e293b;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  transition: all 0.2s;
+  display: inline-block;
+  user-select: none;
+}
+
+.quantity-value:hover {
+  background: #f8fafc;
+  color: #e6a57e;
 }
 
 .quantity-edit-wrapper {
@@ -669,6 +681,10 @@
 
   .search-box {
     min-width: 100%;
+  }
+
+  .inventory-list {
+    grid-template-columns: 1fr;
   }
 
   .inventory-table {
