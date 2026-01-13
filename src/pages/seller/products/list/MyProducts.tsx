@@ -438,7 +438,7 @@ export const MyProducts: React.FC = () => {
         <div className="filters-row">
           {/* Campo de Busca */}
           <div className="filter-group search-filter-group">
-            <label>Buscar:</label>
+            <label>Buscar</label>
             <div className="search-input-container">
               <img 
                 src={LupaIcon} 
@@ -456,7 +456,7 @@ export const MyProducts: React.FC = () => {
           </div>
           {/* Filtro Status */}
           <div className="filter-group">
-            <label>Status:</label>
+            <label>Status</label>
             <select
               value={filters.status || ''}
               onChange={(e) => handleFilterChange({ status: e.target.value as any })}
@@ -478,7 +478,7 @@ export const MyProducts: React.FC = () => {
 
           {/* Filtro Gênero */}
           <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Gênero:</label>
+            <label>Gênero</label>
             <button
               className="filter-select"
               onClick={(e) => {
@@ -511,7 +511,7 @@ export const MyProducts: React.FC = () => {
 
           {/* Filtro Categoria */}
           <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Categoria:</label>
+            <label>Categoria</label>
             <button
               className="filter-select"
               onClick={(e) => {
@@ -544,7 +544,7 @@ export const MyProducts: React.FC = () => {
 
           {/* Filtro Subcategoria */}
           <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Subcategoria:</label>
+            <label>Subcategoria</label>
             <button
               className="filter-select"
               onClick={(e) => {
@@ -615,7 +615,7 @@ export const MyProducts: React.FC = () => {
 
           {/* Filtro Ordenar por */}
           <div className="filter-group">
-            <label>Ordenar por:</label>
+            <label>Ordenar por</label>
             <select
               value={filters.sortBy || 'name'}
               onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
@@ -636,7 +636,7 @@ export const MyProducts: React.FC = () => {
 
           {/* Filtro Ordem */}
           <div className="filter-group">
-            <label>Ordem:</label>
+            <label>Ordem</label>
             <select
               value={filters.sortOrder || 'desc'}
               onChange={(e) => handleFilterChange({ sortOrder: e.target.value as any })}
