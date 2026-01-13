@@ -585,6 +585,33 @@
   text-overflow: ellipsis;
 }
 
+/* Badges de cores disponíveis */
+.product-colors {
+  margin: 0.75rem 0;
+}
+
+.product-colors-badges {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.color-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+
+.color-badge:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
 .product-pricing {
   display: flex;
   flex-direction: row;

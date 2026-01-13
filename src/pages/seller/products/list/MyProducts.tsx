@@ -8,6 +8,7 @@ import { useDiscounts } from '@hooks/discounts/useDiscounts';
 import { useProductCategories } from '@hooks/product/use-product-categories';
 import { formatCurrency, formatPercentage } from '@utils/formatters';
 import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart, FiX } from 'react-icons/fi';
+import { getColorHexByName } from '@lib/colors';
 import './MyProducts.css';
 
 // Imports dos ícones
@@ -840,6 +841,100 @@ const ProductCard: React.FC<ProductCardProps> = ({
   isDeleting,
   isPreparingEdit
 }) => {
+  // Função helper para processar cores do produto
+  const getProductColors = () => {
+    // Primeiro, tentar extrair cores únicas do inventory (mais confiável)
+    const inventoryColors = new Map<string, { name: string; hex: string }>();
+    
+    if (product.inventory && Array.isArray(product.inventory)) {
+      product.inventory.forEach((inv: any) => {
+        if (inv.color_name) {
+          const colorName = inv.color_name;
+          // Se já tem hex_code do standard_colors, usar ele
+          const hex = inv.standard_colors?.hex_code || getColorHexByName(colorName);
+          if (!inventoryColors.has(colorName)) {
+            inventoryColors.set(colorName, { name: colorName, hex });
+          }
+        }
+      });
+    }
+    
+    // Se encontrou cores no inventory, retornar elas
+    if (inventoryColors.size > 0) {
+      return Array.from(inventoryColors.values());
+    }
+    
+    // Caso contrário, tentar usar color_data
+    if (!product.color_data) return [];
+    
+    let colorData = product.color_data;
+    
+    // Se color_data é uma string JSON, fazer parse
+    if (typeof colorData === 'string') {
+      try {
+        colorData = JSON.parse(colorData);
+      } catch (e) {
+        console.warn('Erro ao parsear color_data:', e);
+        return [];
+      }
+    }
+    
+    // Se não é array, retornar vazio
+    if (!Array.isArray(colorData)) return [];
+    
+    // Processar cores - pode ser array de IDs ou nomes
+    const colorsMap = new Map<string, { name: string; hex: string }>();
+    
+    colorData.forEach((color: any) => {
+      // Se é um objeto com nome e hex
+      if (typeof color === 'object' && color.name) {
+        const colorName = color.name;
+        if (!colorsMap.has(colorName)) {
+          colorsMap.set(colorName, {
+            name: colorName,
+            hex: color.hex || getColorHexByName(colorName)
+          });
+        }
+        return;
+      }
+      
+      // Se é uma string (nome da cor ou ID)
+      if (typeof color === 'string') {
+        // Tentar buscar do inventory se disponível
+        const inventoryColor = product.inventory?.find((inv: any) => 
+          inv.color_name === color || 
+          inv.standard_color_id === color || 
+          inv.seller_custom_color_id === color
+        );
+        
+        if (inventoryColor?.color_name) {
+          const colorName = inventoryColor.color_name;
+          const hex = inventoryColor.standard_colors?.hex_code || getColorHexByName(colorName);
+          if (!colorsMap.has(colorName)) {
+            colorsMap.set(colorName, { name: colorName, hex });
+          }
+        } else {
+          // Se não encontrou no inventory, tratar como nome da cor
+          if (!colorsMap.has(color)) {
+            colorsMap.set(color, {
+              name: color,
+              hex: getColorHexByName(color)
+            });
+          }
+        }
+      }
+    });
+    
+    return Array.from(colorsMap.values());
+  };
+
+  const productColors = getProductColors();
+  
+  // Debug: verificar cores encontradas
+  if (productColors.length > 0) {
+    console.log('🎨 Cores encontradas para produto:', product.name, productColors);
+  }
+
   return (
     <div className={`product-card ${isSelected ? 'selected' : ''}`}>
       <div className="product-checkbox">
@@ -909,6 +1004,22 @@ const ProductCard: React.FC<ProductCardProps> = ({
       <div className="product-info">
         <h4 className="product-name">{product.name}</h4>
         <p className="product-description">{product.description}</p>
+
+        {/* Badges de cores disponíveis */}
+        {productColors.length > 0 && (
+          <div className="product-colors">
+            <div className="product-colors-badges">
+              {productColors.map((color: any, index: number) => (
+                <div
+                  key={index}
+                  className="color-badge"
+                  style={{ backgroundColor: color.hex }}
+                  title={color.name}
+                />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Ordem: Métricas, depois badges de status */}
         <div className="product-stats">

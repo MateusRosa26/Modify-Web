@@ -184,7 +184,9 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       // IMPORTANTE: Buscar TODOS os eventos de cart_add dos produtos do vendedor
       // O seller_id em analytics_events é o user.id do VENDEDOR do produto (não do cliente que adicionou)
       // Quando qualquer cliente adiciona um produto ao carrinho, o evento é registrado com o seller_id do vendedor
-      const productIds = data.map((p: any) => p.id);
+      const productIds = data
+        .map((p: any) => p?.id)
+        .filter((id: any): id is string => id !== undefined && id !== null);
       let cartAdditionsCount: Record<string, number> = {};
       
       if (productIds.length > 0) {
@@ -397,7 +399,9 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         : 0;
 
       // Buscar total de adições ao carrinho
-      const productIds = products.map((p: any) => p.id);
+      const productIds = products
+        .map((p: any) => p?.id)
+        .filter((id: any): id is string => id !== undefined && id !== null);
       let totalCartAdditions = 0;
       
       if (productIds.length > 0) {
