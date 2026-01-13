@@ -226,6 +226,17 @@
   border-radius: 2px;
 }
 
+.guide-section-content ul.guide-nested-list {
+  margin-top: 8px;
+  margin-bottom: 8px;
+  margin-left: 20px;
+  padding-left: 0;
+}
+
+.guide-section-content ul.guide-nested-list li {
+  padding-left: 20px;
+}
+
 .guide-section-content ul.guide-forbidden-list li::before {
   content: '✕';
   width: auto;

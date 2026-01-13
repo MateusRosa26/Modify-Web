@@ -99,7 +99,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
     if (!content.includes('\n') && content.includes('|')) {
       const items = content.split('|').map(item => item.trim()).filter(item => item);
       const isForbidden = sectionId?.includes('conteudo-proibido');
-      const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas');
+      const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas') || sectionId?.includes('boas-praticas-reduzir-devolucoes');
       return (
         <ul className={isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : ''}>
           {items.map((item, index) => (
@@ -115,8 +115,10 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
     let currentParagraph: string[] = [];
     const isComoPreencherCorretamente = sectionId?.includes('como-preencher-corretamente');
     let listCount = 0; // Contador para rastrear quantas listas foram processadas
+    let lastWasColonTitle = false; // Flag para indicar se o último elemento foi um título com ":"
     
-    lines.forEach((line) => {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
       const trimmed = line.trim();
       
       // Linha vazia - finaliza parágrafo atual
@@ -128,7 +130,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
           }
           currentParagraph = [];
         }
-        return;
+        continue;
       }
       
       // Verifica se é lista numerada (ex: "1. Título")
@@ -149,7 +151,39 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
             {numberedMatch[1]}. {formatTextWithLinks(numberedMatch[2])}
           </p>
         );
-        return;
+        continue;
+      }
+      
+      // Verifica se é linha com sub-bullet (começa com →)
+      if (trimmed.startsWith('→')) {
+        // Finaliza parágrafo anterior
+        if (currentParagraph.length > 0) {
+          const text = currentParagraph.join(' ').trim();
+          if (text) {
+            parts.push(<p key={parts.length}>{formatTextWithLinks(text)}</p>);
+          }
+          currentParagraph = [];
+        }
+        
+        // Coleta todas as linhas consecutivas que começam com →
+        const subItems: string[] = [];
+        while (i < lines.length && lines[i].trim().startsWith('→')) {
+          subItems.push(lines[i].trim().substring(1).trim());
+          i++;
+        }
+        i--; // Ajusta o índice porque o for vai incrementar
+        
+        // Cria lista aninhada
+        if (subItems.length > 0) {
+          parts.push(
+            <ul key={parts.length} className="guide-nested-list">
+              {subItems.map((item, index) => (
+                <li key={index}>{formatTextWithLinks(item)}</li>
+              ))}
+            </ul>
+          );
+        }
+        continue;
       }
       
       // Verifica se contém "|" (lista com bullets dentro do texto)
@@ -174,7 +208,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
           } else {
             // Lógica padrão para outras seções
             const isForbidden = sectionId?.includes('conteudo-proibido');
-            const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas');
+            const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas') || sectionId?.includes('boas-praticas-reduzir-devolucoes');
             listClassName = isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : '';
           }
           
@@ -186,7 +220,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
             </ul>
           );
         }
-        return;
+        continue;
       }
       
       // Verifica se é uma dica com ícone de lâmpada (começa com [TIP] ou [LAMP])
@@ -208,7 +242,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
             {formatTextWithLinks(tipMatch[1])}
           </p>
         );
-        return;
+        continue;
       }
       
       // Verifica se é um título com alerta (Atrasos: ou Penalidade:)
@@ -230,12 +264,47 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
             <span style={{ fontWeight: 'bold' }}>{trimmed}</span>
           </p>
         );
-        return;
+        continue;
       }
+      
+      // Verifica se é um título que termina com ":" (para renderizar em negrito)
+      if (trimmed.endsWith(':') && !trimmed.match(/^(\d+)\./)) {
+        // Finaliza parágrafo anterior
+        if (currentParagraph.length > 0) {
+          const text = currentParagraph.join(' ').trim();
+          if (text) {
+            parts.push(<p key={parts.length}>{formatTextWithLinks(text)}</p>);
+          }
+          currentParagraph = [];
+        }
+        
+        // Adiciona título em negrito
+        parts.push(
+          <p key={parts.length} style={{ fontWeight: 'bold', marginBottom: '4px' }}>
+            {formatTextWithLinks(trimmed)}
+          </p>
+        );
+        lastWasColonTitle = true;
+        continue;
+      }
+      
+      // Se o último elemento foi um título com ":" e esta linha é texto simples (sem |, sem →, etc)
+      // renderiza como lista de um item
+      if (lastWasColonTitle && trimmed && !trimmed.includes('|') && !trimmed.startsWith('→') && !trimmed.match(/^(\d+)\./) && !trimmed.endsWith(':')) {
+        parts.push(
+          <ul key={parts.length}>
+            <li>{formatTextWithLinks(trimmed)}</li>
+          </ul>
+        );
+        lastWasColonTitle = false;
+        continue;
+      }
+      
+      lastWasColonTitle = false;
       
       // Texto normal - adiciona ao parágrafo atual
       currentParagraph.push(trimmed);
-    });
+    }
     
     // Finaliza último parágrafo
     if (currentParagraph.length > 0) {

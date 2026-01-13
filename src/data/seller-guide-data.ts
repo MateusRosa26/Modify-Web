@@ -282,7 +282,43 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
     id: 'trocas-devolucoes',
     title: 'Trocas e Devoluções',
     icon: 'rotate-ccw',
-    sections: []
+    sections: [
+      {
+        id: 'tipos-solicitacao',
+        title: 'Tipos de solicitação',
+        content: 'Arrependimento (até 7 dias):\nDireito garantido por lei (CDC) - cliente pode devolver sem justificativa|Produto deve estar em condições de revenda\n\nDefeito (até 90 dias):\nProduto com problema de fabricação ou qualidade|Vendedor deve consertar, trocar ou reembolsar\n\nTroca por tamanho/cor:\nDentro dos 7 dias: mesmas regras do arrependimento|Após 7 dias: cliente arca com custo da logística reversa'
+      },
+      {
+        id: 'como-funciona-fluxo',
+        title: 'Como funciona o fluxo',
+        content: '1. Cliente solicita no app\n\n2. Etiqueta de logística reversa\nEtiqueta gerada automaticamente via Melhor Envio\n\nQuem paga:\n→ Arrependimento até 7 dias = Modify\n→ Troca até 7 dias = Modify\n→ Troca após 7 dias = Cliente\n→ Defeito = Vendedor\n\n3. Você recebe o produto\nAvalie em até 2 dias úteis|Não avaliou? Aceite automático após 2 dias\n\n4. Decisões possíveis\n\n\n\nDevolução aceita:\nCliente reembolsado automaticamente pelo Mercado Pago|Produto volta ao estoque\n\nTroca aceita:\nGere etiqueta e envie novo tamanho/cor em até 2 dias úteis\n\nDevolução recusada (produto veio usado/danificado):\nVocê gera a etiqueta e reenvia ao cliente|Dentro dos 7 dias, recuse apenas se impossível revender.'
+      },
+      {
+        id: 'defeitos',
+        title: 'Defeitos',
+        content: '1. Cliente relata com fotos\n\n2. Você responde em até 2 dias úteis\nAceitar: Você gera a etiqueta de devolução|Contestar: cliente pode enviar por conta própria para análise\n\n3. Ao receber\nReembolse, conserte ou substitua|Se não houver defeito real, gere a etiqueta e reenvie ao cliente\n\nDefeitos são direito legal do consumidor. Conteste apenas se tiver certeza de que não há defeito.'
+      },
+      {
+        id: 'quem-paga-que',
+        title: 'Quem paga o quê?',
+        content: 'Logística reversa (cliente → vendedor):\nArrependimento até 7 dias: Modify|Troca até 7 dias: Modify|Troca após 7 dias: Cliente|Defeito: Vendedor\n\nEnvio de produto novo (Vendedor → cliente):\nTroca (qualquer prazo): Vendedor|Defeito (substituto ou conserto): Vendedor|Recusa de devolução (reenvio): Vendedor'
+      },
+      {
+        id: 'pagamento-saldo-negativo',
+        title: 'Pagamento e saldo negativo',
+        content: 'Reembolsos debitam automaticamente da sua conta Mercado Pago|Sem saldo? Fica negativo no MP (eles adiantam ao cliente)|Regularize por novas vendas ou depósito direto|Modify não se envolve nesse processo'
+      },
+      {
+        id: 'prazos-importantes',
+        title: 'Prazos importantes',
+        content: 'Cliente solicita: até 7 dias (arrependimento) ou 90 dias (defeito)|Etiqueta reversa: válida por 7 dias corridos|Você avalia produto: 2 dias úteis (ou aceite automático)|Você responde defeito: 2 dias úteis'
+      },
+      {
+        id: 'boas-praticas-reduzir-devolucoes',
+        title: 'Boas práticas para reduzir devoluções',
+        content: 'Fotos reais e detalhadas - cliente vê exatamente o que vai receber|Tabela de medidas precisa - reduz erro de tamanho|Descrição honesta sobre tecido, caimento e modelagem|Responda dúvidas rapidamente - esclarece antes da compra|Embale com cuidado - evita danos no transporte\n\nProdutos bem descritos = menos devoluções = mais lucro'
+      }
+    ]
   },
   {
     id: 'planos-comissoes-repasses',
