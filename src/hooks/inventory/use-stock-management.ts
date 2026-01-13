@@ -10,6 +10,8 @@ interface ProductInventoryItem {
   id: string;
   productId: string;
   productName: string;
+  categoryName: string;
+  productStatus: string; // Status do produto (ACTIVE, DISCONTINUED, SOLD_OUT, DRAFT, ARCHIVED)
   sizeId: string | null;
   colorId: string | null;
   sizeName: string;
@@ -38,7 +40,9 @@ interface StockUpdate {
 
 interface StockReport {
   totalProducts: number;
+  activeProducts: number;
   totalStock: number;
+  stockValue: number;
   availableStock: number;
   reservedStock: number;
   lowStockItems: number;
@@ -111,15 +115,24 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
 
       if (fetchError) throw fetchError;
 
-      // Buscar nomes dos produtos separadamente
+      // Buscar nomes dos produtos, categorias e status separadamente
       const productIds = [...new Set(inventoryData?.map(item => item.product_id) || [])];
       const { data: productsData } = await supabase
         .from('products')
-        .select('id, name')
+        .select('id, name, status, category:category_id(id, name)')
         .in('id', productIds);
 
-      // Criar mapa de produtos para lookup rápido
+      // Criar mapas de produtos, categorias e status para lookup rápido
       const productsMap = new Map(productsData?.map(p => [p.id, p.name]) || []);
+      const categoriesMap = new Map(
+        productsData?.map(p => [
+          p.id,
+          ((p as any).category?.name) || 'Sem categoria'
+        ]) || []
+      );
+      const statusMap = new Map(
+        productsData?.map(p => [p.id, p.status || 'DRAFT']) || []
+      );
 
       if (fetchError) throw fetchError;
 
@@ -129,6 +142,8 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         id: item.id,
         productId: item.product_id,
         productName: productsMap.get(item.product_id) || 'Produto',
+        categoryName: categoriesMap.get(item.product_id) || 'Sem categoria',
+        productStatus: statusMap.get(item.product_id) || 'DRAFT',
         sizeId: item.size_table_id || item.subcategory_size_table_id || null,
         colorId: item.standard_color_id || item.seller_custom_color_id || null,
         sizeName: item.size_name || 'N/A',
@@ -139,6 +154,24 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         isActive: item.is_active !== false,
         lastUpdated: item.updated_at || new Date().toISOString()
       })) || [];
+
+      // Ordenar por categoria, depois nome do produto, tamanho e cor para manter ordem consistente
+      mappedInventory.sort((a, b) => {
+        // Primeiro ordenar por categoria (agrupar produtos da mesma categoria)
+        const categoryCompare = a.categoryName.localeCompare(b.categoryName, 'pt-BR', { sensitivity: 'base' });
+        if (categoryCompare !== 0) return categoryCompare;
+        
+        // Se for a mesma categoria, ordenar por nome do produto
+        const nameCompare = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
+        if (nameCompare !== 0) return nameCompare;
+        
+        // Se for o mesmo produto, ordenar por tamanho
+        const sizeCompare = a.sizeName.localeCompare(b.sizeName, 'pt-BR', { sensitivity: 'base' });
+        if (sizeCompare !== 0) return sizeCompare;
+        
+        // Se for o mesmo tamanho, ordenar por cor
+        return a.colorName.localeCompare(b.colorName, 'pt-BR', { sensitivity: 'base' });
+      });
 
       setInventory(mappedInventory);
 
@@ -417,17 +450,68 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
   // Obter relatório de estoque
   const getStockReport = useCallback(async (): Promise<StockReport> => {
     try {
-      const totalProducts = new Set(inventory.map(item => item.productId)).size;
-      const totalStock = inventory.reduce((sum, item) => sum + item.quantity, 0);
-      const availableStock = inventory.reduce((sum, item) => sum + item.availableQuantity, 0);
+      // Buscar status e preços dos produtos
+      const productIds = [...new Set(inventory.map(item => item.productId))];
+      const { data: productsData } = await supabase
+        .from('products')
+        .select('id, status, price, sale_price')
+        .in('id', productIds);
+
+      // Criar mapa de produtos ativos (para disponível, estoque baixo e sem estoque)
+      const activeProductIds = new Set(
+        productsData
+          ?.filter(p => p.status === 'ACTIVE')
+          .map(p => p.id) || []
+      );
+
+      // Criar mapa de produtos válidos (ativos, inativos e esgotados - excluindo rascunhos e arquivados)
+      const validProductIds = new Set(
+        productsData
+          ?.filter(p => ['ACTIVE', 'DISCONTINUED', 'SOLD_OUT'].includes(p.status))
+          .map(p => p.id) || []
+      );
+
+      // Criar mapa de preços dos produtos (sale_price se existir, senão price)
+      const productPriceMap = new Map(
+        productsData?.map(p => [
+          p.id,
+          p.sale_price && p.sale_price > 0 ? p.sale_price : p.price
+        ]) || []
+      );
+
+      // Filtrar inventário apenas para produtos ativos (para métricas de disponibilidade)
+      const activeInventory = inventory.filter(item => activeProductIds.has(item.productId));
+
+      // Filtrar inventário para produtos válidos (para total de produtos e estoque total)
+      const validInventory = inventory.filter(item => validProductIds.has(item.productId));
+
+      // Calcular total de produtos e estoque total apenas com produtos válidos (ativos, inativos e esgotados)
+      const totalProducts = new Set(validInventory.map(item => item.productId)).size;
+      const totalStock = validInventory.reduce((sum, item) => sum + item.quantity, 0);
+      
+      // Calcular valor em estoque (quantity * preço de venda) apenas para produtos válidos
+      const stockValue = validInventory.reduce((sum, item) => {
+        const price = productPriceMap.get(item.productId) || 0;
+        return sum + (item.quantity * price);
+      }, 0);
+      
+      // Calcular produtos ativos (apenas status ACTIVE)
+      const activeProducts = new Set(activeInventory.map(item => item.productId)).size;
+      
+      // Calcular availableStock apenas para produtos ativos
+      const availableStock = activeInventory.reduce((sum, item) => sum + item.availableQuantity, 0);
       const reservedStock = inventory.reduce((sum, item) => sum + item.reservedQuantity, 0);
-      const lowStockItems = inventory.filter(item => item.availableQuantity <= 5).length;
-      const outOfStockItems = inventory.filter(item => item.availableQuantity <= 0).length;
+      
+      // Estoque baixo e sem estoque também consideram apenas produtos ativos
+      const lowStockItems = activeInventory.filter(item => item.availableQuantity <= 5).length;
+      const outOfStockItems = activeInventory.filter(item => item.availableQuantity <= 0).length;
       const lastUpdated = new Date().toISOString();
 
       return {
         totalProducts,
+        activeProducts,
         totalStock,
+        stockValue,
         availableStock,
         reservedStock,
         lowStockItems,
@@ -438,7 +522,9 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       console.error('Erro ao gerar relatório:', err);
       return {
         totalProducts: 0,
+        activeProducts: 0,
         totalStock: 0,
+        stockValue: 0,
         availableStock: 0,
         reservedStock: 0,
         lowStockItems: 0,

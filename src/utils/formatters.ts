@@ -53,3 +53,34 @@ export const formatNumber = (value: number | undefined | null): string => {
     maximumFractionDigits: 0,
   }).format(value);
 };
+
+/**
+ * Formata texto em title case (primeira letra de cada palavra maiúscula)
+ * Mantém palavras curtas (e, a, o, de, da, etc.) em minúsculas no meio do texto
+ * 
+ * @param str - String para formatar
+ * @returns String formatada em title case
+ */
+export const toTitleCase = (str: string | undefined | null): string => {
+  if (!str) return '';
+  
+  // Palavras que devem permanecer em minúsculas (exceto se forem a primeira palavra)
+  const lowercaseWords = ['e', 'a', 'o', 'de', 'da', 'do', 'das', 'dos', 'em', 'na', 'no', 'nas', 'nos', 'para', 'com', 'por', 'sem'];
+  
+  return str
+    .toLowerCase()
+    .split(' ')
+    .map((word, index) => {
+      // Se for a primeira palavra, sempre capitaliza
+      if (index === 0) {
+        return word.charAt(0).toUpperCase() + word.slice(1);
+      }
+      // Se for uma palavra que deve ficar em minúsculas, mantém minúscula
+      if (lowercaseWords.includes(word)) {
+        return word;
+      }
+      // Caso contrário, capitaliza
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(' ');
+};

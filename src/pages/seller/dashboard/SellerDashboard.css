@@ -172,12 +172,12 @@
   text-align: center;
 }
 
-/* Valores devem ter EXATAMENTE a mesma cor dos títulos (h3) */
-.stat-card .stat-content .stat-value,
-.stat-card p.stat-value,
-.stat-content .stat-value,
-.stat-content p.stat-value,
-.stat-value {
+/* Valores devem ter EXATAMENTE a mesma cor dos títulos (h3) - Específico para SellerDashboard */
+.seller-dashboard .stat-card .stat-content .stat-value,
+.seller-dashboard .stat-card p.stat-value,
+.seller-dashboard .stat-content .stat-value,
+.seller-dashboard .stat-content p.stat-value,
+.seller-dashboard .stat-value {
   font-size: 20px;
   font-weight: 700;
   color: #718096 !important;
@@ -186,9 +186,9 @@
   line-height: 1.2;
 }
 
-/* Garantir que não haja herança de cor */
-.stat-card .stat-content h3 + p.stat-value,
-.stat-content h3 + .stat-value {
+/* Garantir que não haja herança de cor - Específico para SellerDashboard */
+.seller-dashboard .stat-card .stat-content h3 + p.stat-value,
+.seller-dashboard .stat-content h3 + .stat-value {
   color: #718096 !important;
 }
 
