@@ -1,0 +1,358 @@
+import React, { useState } from 'react';
+import { 
+  FiUser,
+  FiHome,
+  FiPackage,
+  FiSquare,
+  FiStar,
+  FiShield,
+  FiShoppingBag,
+  FiRotateCcw,
+  FiCreditCard,
+  FiMessageCircle,
+  FiFileText,
+  FiHelpCircle,
+  FiChevronDown,
+  FiChevronUp,
+  FiX
+} from 'react-icons/fi';
+import { SELLER_GUIDE_DATA } from '@/data/seller-guide-data';
+import './SellerGuideSection.css';
+
+interface SellerGuideSectionProps {
+  searchQuery?: string;
+}
+
+export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQuery = '' }) => {
+  const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set());
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
+  const [expandedSubsections, setExpandedSubsections] = useState<Set<string>>(new Set());
+
+  const toggleTopic = (topicId: string) => {
+    const newExpanded = new Set(expandedTopics);
+    if (newExpanded.has(topicId)) {
+      newExpanded.delete(topicId);
+    } else {
+      newExpanded.add(topicId);
+    }
+    setExpandedTopics(newExpanded);
+  };
+
+  const toggleSection = (sectionId: string) => {
+    const newExpanded = new Set(expandedSections);
+    if (newExpanded.has(sectionId)) {
+      newExpanded.delete(sectionId);
+    } else {
+      newExpanded.add(sectionId);
+    }
+    setExpandedSections(newExpanded);
+  };
+
+  const toggleSubsection = (subsectionId: string) => {
+    const newExpanded = new Set(expandedSubsections);
+    if (newExpanded.has(subsectionId)) {
+      newExpanded.delete(subsectionId);
+    } else {
+      newExpanded.add(subsectionId);
+    }
+    setExpandedSubsections(newExpanded);
+  };
+
+  const getTopicIcon = (iconName: string) => {
+    const iconMap: Record<string, React.ReactNode> = {
+      'user-plus': <FiUser size={24} />,
+      'user': <FiUser size={24} />,
+      'home': <FiHome size={24} />,
+      'package': <FiPackage size={24} />,
+      'ruler': <FiSquare size={24} />,
+      'square': <FiSquare size={24} />,
+      'star': <FiStar size={24} />,
+      'award': <FiShield size={24} />,
+      'shopping-bag': <FiShoppingBag size={24} />,
+      'rotate-ccw': <FiRotateCcw size={24} />,
+      'credit-card': <FiCreditCard size={24} />,
+      'message-circle': <FiMessageCircle size={24} />,
+      'file-text': <FiFileText size={24} />,
+      'shield': <FiShield size={24} />,
+      'help-circle': <FiHelpCircle size={24} />,
+    };
+    return iconMap[iconName] || <FiHelpCircle size={24} />;
+  };
+
+  const formatContent = (content: string, sectionId?: string) => {
+    // Se contém apenas "|" (lista simples com bullets)
+    if (!content.includes('\n') && content.includes('|')) {
+      const items = content.split('|').map(item => item.trim()).filter(item => item);
+      const isForbidden = sectionId?.includes('conteudo-proibido');
+      return (
+        <ul className={isForbidden ? 'guide-forbidden-list' : ''}>
+          {items.map((item, index) => (
+            <li key={index}>{formatTextWithLinks(item)}</li>
+          ))}
+        </ul>
+      );
+    }
+    
+    // Se contém quebras de linha, processa de forma mais complexa
+    const parts: React.ReactElement[] = [];
+    const lines = content.split('\n');
+    let currentParagraph: string[] = [];
+    
+    lines.forEach((line) => {
+      const trimmed = line.trim();
+      
+      // Linha vazia - finaliza parágrafo atual
+      if (!trimmed) {
+        if (currentParagraph.length > 0) {
+          const text = currentParagraph.join(' ').trim();
+          if (text) {
+            parts.push(<p key={parts.length}>{formatTextWithLinks(text)}</p>);
+          }
+          currentParagraph = [];
+        }
+        return;
+      }
+      
+      // Verifica se é lista numerada (ex: "1. Título")
+      const numberedMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
+      if (numberedMatch) {
+        // Finaliza parágrafo anterior
+        if (currentParagraph.length > 0) {
+          const text = currentParagraph.join(' ').trim();
+          if (text) {
+            parts.push(<p key={parts.length}>{formatTextWithLinks(text)}</p>);
+          }
+          currentParagraph = [];
+        }
+        
+        // Adiciona título do passo em negrito
+        parts.push(
+          <p key={parts.length} style={{ fontWeight: 'bold', marginBottom: '4px' }}>
+            {numberedMatch[1]}. {formatTextWithLinks(numberedMatch[2])}
+          </p>
+        );
+        return;
+      }
+      
+      // Verifica se contém "|" (lista com bullets dentro do texto)
+      if (trimmed.includes('|')) {
+        // Finaliza parágrafo anterior
+        if (currentParagraph.length > 0) {
+          const text = currentParagraph.join(' ').trim();
+          if (text) {
+            parts.push(<p key={parts.length}>{formatTextWithLinks(text)}</p>);
+          }
+          currentParagraph = [];
+        }
+        
+        const items = trimmed.split('|').map(item => item.trim()).filter(item => item);
+        if (items.length > 0) {
+          const isForbidden = sectionId?.includes('conteudo-proibido');
+          parts.push(
+            <ul key={parts.length} className={isForbidden ? 'guide-forbidden-list' : ''}>
+              {items.map((item, index) => (
+                <li key={index}>{formatTextWithLinks(item)}</li>
+              ))}
+            </ul>
+          );
+        }
+        return;
+      }
+      
+      // Texto normal - adiciona ao parágrafo atual
+      currentParagraph.push(trimmed);
+    });
+    
+    // Finaliza último parágrafo
+    if (currentParagraph.length > 0) {
+      const text = currentParagraph.join(' ').trim();
+      if (text) {
+        parts.push(<p key={parts.length}>{formatTextWithLinks(text)}</p>);
+      }
+    }
+    
+    return parts.length > 0 ? <>{parts}</> : <p>{formatTextWithLinks(content)}</p>;
+  };
+
+  const formatTextWithLinks = (text: string) => {
+    // Detecta emails
+    const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/g;
+    // Detecta telefones (formato brasileiro)
+    const phoneRegex = /(\(?\d{2}\)?\s?\d{4,5}-?\d{4})/g;
+    
+    const parts: (string | React.ReactElement)[] = [];
+    let lastIndex = 0;
+    let match;
+    
+    const allMatches: Array<{ index: number; length: number; type: 'email' | 'phone'; value: string }> = [];
+    
+    while ((match = emailRegex.exec(text)) !== null) {
+      allMatches.push({ index: match.index, length: match[0].length, type: 'email', value: match[0] });
+    }
+    
+    while ((match = phoneRegex.exec(text)) !== null) {
+      allMatches.push({ index: match.index, length: match[0].length, type: 'phone', value: match[0] });
+    }
+    
+    allMatches.sort((a, b) => a.index - b.index);
+    
+    allMatches.forEach((matchInfo) => {
+      if (matchInfo.index > lastIndex) {
+        parts.push(text.substring(lastIndex, matchInfo.index));
+      }
+      
+      if (matchInfo.type === 'email') {
+        parts.push(
+          <a key={matchInfo.index} href={`mailto:${matchInfo.value}`} className="guide-link">
+            {matchInfo.value}
+          </a>
+        );
+      } else {
+        parts.push(
+          <a key={matchInfo.index} href={`tel:${matchInfo.value.replace(/\D/g, '')}`} className="guide-link">
+            {matchInfo.value}
+          </a>
+        );
+      }
+      
+      lastIndex = matchInfo.index + matchInfo.length;
+    });
+    
+    if (lastIndex < text.length) {
+      parts.push(text.substring(lastIndex));
+    }
+    
+    return parts.length > 0 ? <>{parts}</> : text;
+  };
+
+  // Filtrar tópicos se houver busca
+  const filteredTopics = searchQuery.trim()
+    ? SELLER_GUIDE_DATA.filter(topic => {
+        const lowerQuery = searchQuery.toLowerCase();
+        return (
+          topic.title.toLowerCase().includes(lowerQuery) ||
+          topic.sections.some(section => 
+            section.title.toLowerCase().includes(lowerQuery) ||
+            section.content.toLowerCase().includes(lowerQuery) ||
+            section.subsections?.some(sub => 
+              sub.title.toLowerCase().includes(lowerQuery) ||
+              sub.content.toLowerCase().includes(lowerQuery)
+            )
+          )
+        );
+      })
+    : SELLER_GUIDE_DATA;
+
+  if (SELLER_GUIDE_DATA.length === 0) {
+    return (
+      <div className="seller-guide-section">
+        <p className="guide-empty-message">
+          O guia está sendo organizado. Em breve você encontrará todas as informações aqui.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="seller-guide-section">
+      <div className="guide-topics">
+        {filteredTopics.map((topic) => {
+          const isTopicExpanded = expandedTopics.has(topic.id);
+          
+          return (
+            <div key={topic.id} className="guide-topic">
+              <button
+                className="guide-topic-header"
+                onClick={() => toggleTopic(topic.id)}
+                aria-expanded={isTopicExpanded}
+              >
+                <div className="guide-topic-icon">
+                  {getTopicIcon(topic.icon)}
+                </div>
+                <span className="guide-topic-title">{topic.title}</span>
+                <div className="guide-chevron">
+                  {isTopicExpanded ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
+                </div>
+              </button>
+              
+              {isTopicExpanded && (
+                <div className="guide-sections">
+                  {topic.sections.length === 0 ? (
+                    <div className="guide-empty">
+                      <p>Nenhuma seção cadastrada neste tópico ainda.</p>
+                    </div>
+                  ) : (
+                    topic.sections.map((section) => {
+                      const sectionId = `${topic.id}-${section.id}`;
+                      const isSectionExpanded = expandedSections.has(sectionId);
+                      
+                      return (
+                        <div key={section.id} className="guide-section-item">
+                          <button
+                            className="guide-section-header"
+                            onClick={() => toggleSection(sectionId)}
+                            aria-expanded={isSectionExpanded}
+                          >
+                            <span className="guide-section-title">{section.title}</span>
+                            <div className="guide-chevron">
+                              {isSectionExpanded ? <FiChevronUp size={18} /> : <FiChevronDown size={18} />}
+                            </div>
+                          </button>
+                          
+                          {isSectionExpanded && (
+                            <div className="guide-section-content">
+                              {formatContent(section.content, sectionId)}
+                              
+                              {section.subsections && section.subsections.length > 0 && (
+                                <div className="guide-subsections">
+                                  {section.subsections.map((subsection) => {
+                                    const subsectionId = `${sectionId}-${subsection.id}`;
+                                    const isSubsectionExpanded = expandedSubsections.has(subsectionId);
+                                    
+                                    return (
+                                      <div key={subsection.id} className="guide-subsection-item">
+                                        <button
+                                          className="guide-subsection-header"
+                                          onClick={() => toggleSubsection(subsectionId)}
+                                          aria-expanded={isSubsectionExpanded}
+                                        >
+                                          <span className="guide-subsection-title">{subsection.title}</span>
+                                          <div className="guide-chevron">
+                                            {isSubsectionExpanded ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
+                                          </div>
+                                        </button>
+                                        
+                                        {isSubsectionExpanded && (
+                                          <div className="guide-subsection-content">
+                                            {formatContent(subsection.content, subsectionId)}
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                  
+                  {topic.tip && (
+                    <div className="guide-topic-tip">
+                      <div className="guide-topic-tip-content">
+                        <div className="guide-topic-tip-icon"></div>
+                        <p>{topic.tip}</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiArrowLeft } from 'react-icons/fi';
+import { FiArrowLeft, FiSearch } from 'react-icons/fi';
+import { SellerGuideSection } from '@components/guide/SellerGuideSection';
 import './SellerGuide.css';
 
 export const SellerGuide: React.FC = () => {
   const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
 
   return (
     <div className="seller-guide">
@@ -23,10 +25,28 @@ export const SellerGuide: React.FC = () => {
           </div>
         </div>
 
+        <div className="guide-search">
+          <div className="search-input-wrapper">
+            <FiSearch className="search-icon" />
+            <input
+              type="text"
+              placeholder="Buscar no guia..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+            />
+          </div>
+        </div>
+
         <div className="guide-content">
-          <div className="guide-section">
-            <p className="guide-placeholder">
-              Conteúdo do guia será organizado aqui passo a passo.
+          <SellerGuideSection searchQuery={searchQuery} />
+        </div>
+
+        <div className="guide-footer-note">
+          <div className="guide-footer-content">
+            <div className="guide-footer-icon"></div>
+            <p>
+              Este guia cobre o essencial para operar na Modify. Para mais detalhes, consulte os Termos do Vendedor. Qualquer dúvida, estamos aqui para ajudar!
             </p>
           </div>
         </div>
