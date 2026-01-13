@@ -410,6 +410,36 @@ export const MyProducts: React.FC = () => {
               <p className="stat-value">{stats.totalViews}</p>
             </div>
           </div>
+
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FiHeart size={32} style={{ color: '#e6a57e' }} />
+            </div>
+            <div className="stat-content">
+              <h3>Favoritos</h3>
+              <p className="stat-value">{stats.totalFavorites}</p>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FiShoppingBag size={32} style={{ color: '#e6a57e' }} />
+            </div>
+            <div className="stat-content">
+              <h3>Vendas</h3>
+              <p className="stat-value">{stats.totalSales}</p>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FiShoppingCart size={32} style={{ color: '#e6a57e' }} />
+            </div>
+            <div className="stat-content">
+              <h3>Adições ao Carrinho</h3>
+              <p className="stat-value">{stats.totalCartAdditions}</p>
+            </div>
+          </div>
         </div>
       )}
 
