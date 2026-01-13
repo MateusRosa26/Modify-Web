@@ -383,16 +383,6 @@ export const MyProducts: React.FC = () => {
 
           <div className="stat-card">
             <div className="stat-icon">
-              <img src={ProdutosAtivosIcon} alt="Produtos ativos" style={{ width: '100%', height: '100%' }} />
-            </div>
-            <div className="stat-content">
-              <h3>Produtos Ativos</h3>
-              <p className="stat-value">{stats.activeProducts}</p>
-            </div>
-          </div>
-
-          <div className="stat-card">
-            <div className="stat-icon">
               <img src={PriceTagIcon} alt="Descontos" style={{ width: '100%', height: '100%' }} />
             </div>
             <div className="stat-content">
@@ -413,7 +403,7 @@ export const MyProducts: React.FC = () => {
 
           <div className="stat-card">
             <div className="stat-icon">
-              <FiHeart size={32} style={{ color: '#e6a57e' }} />
+              <FiHeart size={28} style={{ color: '#e6a57e' }} />
             </div>
             <div className="stat-content">
               <h3>Favoritos</h3>
@@ -423,7 +413,7 @@ export const MyProducts: React.FC = () => {
 
           <div className="stat-card">
             <div className="stat-icon">
-              <FiShoppingBag size={32} style={{ color: '#e6a57e' }} />
+              <FiShoppingBag size={28} style={{ color: '#e6a57e' }} />
             </div>
             <div className="stat-content">
               <h3>Vendas</h3>
@@ -433,7 +423,7 @@ export const MyProducts: React.FC = () => {
 
           <div className="stat-card">
             <div className="stat-icon">
-              <FiShoppingCart size={32} style={{ color: '#e6a57e' }} />
+              <FiShoppingCart size={28} style={{ color: '#e6a57e' }} />
             </div>
             <div className="stat-content">
               <h3>Adições ao Carrinho</h3>
