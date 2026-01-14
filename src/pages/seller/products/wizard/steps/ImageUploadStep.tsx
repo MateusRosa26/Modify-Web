@@ -100,9 +100,9 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   // As URLs serão revogadas apenas quando o produto for criado ou o wizard cancelado
   // Removido o cleanup que estava revogando as URLs prematuramente
 
-  // Calcular máximo de imagens (fixo em 6)
+  // Calcular máximo de imagens (fixo em 4)
   function calculateMaxImages(): number {
-    return 6; // Máximo fixo de 6 imagens
+    return 4; // Máximo fixo de 4 imagens
   }
 
   // Calcular mínimo de imagens
@@ -227,10 +227,13 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   return (
     <div className="image-upload-step">
       <div className="step-header">
-        <h3>Imagens do Produto</h3>
-        <p>Adicione imagens do seu produto para mostrar aos compradores</p>
+        <h3>Fotos do Produto</h3>
+        <p>Selecione suas melhores imagens</p>
         <p className="step-description">
-          Mínimo: {calculateMinImages()} imagens, Máximo: {calculateMaxImages()} imagens
+          Escolha uma como foto de capa
+        </p>
+        <p className="step-description" style={{ marginTop: '8px' }}>
+          Mínimo: {calculateMinImages()} fotos, Máximo: {calculateMaxImages()} fotos
         </p>
       </div>
 
@@ -311,7 +314,13 @@ export const ImageUploadStep: React.FC<StepProps> = ({
           <img src={DicaIcon} alt="Dica" />
         </div>
         <div className="tip-content">
-          <strong>Dica:</strong> Fotos com fundo mais claros, ajudam o comprador a ver bem o produto!
+          <strong>Dica: Sobre suas imagens</strong>
+          <ul style={{ marginTop: '8px', marginBottom: '0', paddingLeft: '20px' }}>
+            <li>Você pode adicionar uma imagem extra para cada variação de cor</li>
+            <li>Use luz natural ou ambiente bem iluminado</li>
+            <li>Mostre detalhes, texturas e acabamentos</li>
+            <li>Fotos nítidas vendem mais (Mínimo 600x800px)</li>
+          </ul>
         </div>
       </div>
 

@@ -5,6 +5,7 @@ import '../ShippingStep.css';
 // Import dos ícones
 import DimensoesIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
 import PesoIcon from '@assets/Icons/Cadastro de Produto/Peso do produto.svg?url';
+import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
 
 interface ShippingStepProps {
   data: WizardData;
@@ -82,7 +83,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
     <div className="shipping-step">
       <div className="step-header">
         <h3>Informações de Envio</h3>
-        <p>Defina as dimensões e características do pacote para cálculo de frete</p>
+        <p>Essas informações calculam o frete para seus clientes</p>
       </div>
 
       <div className="shipping-form">
@@ -92,7 +93,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
             <img src={DimensoesIcon} alt="Dimensões" className="section-icon" />
             <h3>Dimensões do Pacote <span className="required">*</span></h3>
           </div>
-          <p>Informe as dimensões da embalagem em centímetros. <strong>Campo obrigatório.</strong></p>
+          <p>Meça a caixa ou envelope que você vai usar (em cm)</p>
           
           <div className="dimensions-grid">
             <div className="input-group">
@@ -177,7 +178,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
             <img src={PesoIcon} alt="Peso" className="section-icon" />
             <h3>Peso do Produto <span className="required">*</span></h3>
           </div>
-          <p>Informe o peso aproximado do produto em gramas. <strong>Campo obrigatório.</strong></p>
+          <p>Peso com embalagem</p>
           
           <div className="input-group">
             <label htmlFor="weight">Peso (gramas)</label>
@@ -237,6 +238,24 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
             </p>
           </div>
         )}
+      </div>
+
+      {/* Dica */}
+      <div className="step-tip">
+        <div className="tip-icon">
+          <img src={DicaIcon} alt="Dica" />
+        </div>
+        <div className="tip-content">
+          <strong>Dica: Como medir corretamente</strong>
+          <ul style={{ marginTop: '8px', marginBottom: '8px', paddingLeft: '20px' }}>
+            <li>Embale o produto como se fosse enviar</li>
+            <li>Meça o comprimento, largura e altura da embalagem</li>
+            <li>Pese tudo junto (produto+embalagem)</li>
+          </ul>
+          <p style={{ marginTop: '8px', marginBottom: '0' }}>
+            <strong>Exemplo para camiseta:</strong> 25cm x 18cm x 2cm, peso 0,250kg
+          </p>
+        </div>
       </div>
     </div>
   );

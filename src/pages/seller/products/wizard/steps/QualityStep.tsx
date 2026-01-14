@@ -34,6 +34,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
     getGrammageRuleBySubcategory,
     validatePerformanceSelection,
     validateGrammageSelection,
+    getQualityParameterById,
   } = useQualitySystem({
     categoryId: data.categoryId,
     subcategoryId: data.subcategoryId,
@@ -351,7 +352,40 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
     );
   };
 
-  // Removido renderQualitySummary - informações de pontuação são apenas para uso interno
+  // Renderizar resumo da qualidade
+  const renderQualitySummary = () => {
+    const selectedFabric = selection.fabricId ? getFabricById(selection.fabricId) : null;
+    const finishingCount = selection.finishingIds?.length || 0;
+    const performanceCount = selection.performanceIds?.length || 0;
+    const constructionCount = selection.constructionIds?.length || 0;
+    const hasGrammage = selection.grammageWeight && selection.grammageUnit;
+
+    return (
+      <div className="quality-summary">
+        <h4>Resumo da Qualidade</h4>
+        <div className="summary-list">
+          <div className="summary-item">
+            <strong>Tecido:</strong> {selectedFabric ? selectedFabric.display_name : 'Não selecionado'}
+          </div>
+          <div className="summary-item">
+            <strong>Acabamentos:</strong> {finishingCount > 0 ? `${finishingCount} selecionado${finishingCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}
+          </div>
+          <div className="summary-item">
+            <strong>Performance:</strong> {performanceCount > 0 ? `${performanceCount} selecionado${performanceCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}
+          </div>
+          <div className="summary-item">
+            <strong>Confeção:</strong> {constructionCount > 0 ? `${constructionCount} selecionado${constructionCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}
+          </div>
+          <div className="summary-item">
+            <strong>Peso:</strong> {hasGrammage ? `${selection.grammageWeight} ${selection.grammageUnit}` : 'Não selecionado'}
+          </div>
+        </div>
+        <p className="summary-disclaimer">
+          Todos os campos são opcionais. Em caso de dúvidas, consulte o seu fabricante. Os dados poderão ser editados posteriormente.
+        </p>
+      </div>
+    );
+  };
 
   if (isLoading) {
     return (
@@ -378,14 +412,17 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
     <div className="quality-step-container">
       <div className="step-header">
         <h3>Sistema de Qualidade</h3>
-        <p>Defina os atributos de qualidade do seu produto</p>
+        <p>Destaque a qualidade do seu produto com selos que educam e inspiram confiança nos compradores. Preenchimento opcional</p>
       </div>
 
       {renderFabricDropdown()}
       {renderParameterCheckboxes('finishing', 'Acabamentos', '')}
       {renderParameterCheckboxes('performance', 'Performance', '')}
-      {renderParameterCheckboxes('construction', 'Construção', '')}
+      {renderParameterCheckboxes('construction', 'Confeção', '')}
       {renderGrammageSection()}
+
+      {/* Resumo da Qualidade */}
+      {renderQualitySummary()}
 
     </div>
   );

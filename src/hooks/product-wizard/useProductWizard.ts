@@ -207,8 +207,8 @@ export function useProductWizard() {
         if (!state.data.productImages || state.data.productImages.length < 3) {
           return false; // Mínimo de 3 imagens
         }
-        // Máximo fixo de 6 imagens
-        return state.data.productImages.length <= 6;
+        // Máximo fixo de 4 imagens
+        return state.data.productImages.length <= 4;
       case 6: // Tamanhos
         // Se não há tabela de tamanhos, passo é opcional
         return true; // Sempre válido, pode ser pulado se não há tabelas
