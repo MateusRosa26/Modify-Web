@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
 
-// Import do ícone de dica
+// Import dos ícones
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
+import ImagensProdutoIcon from '@assets/Icons/Cadastro de Produto/Imagens do produto.svg?url';
 
 interface StepProps {
   data: any;
@@ -247,7 +248,9 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         onDrop={handleDrop}
       >
         <div className="upload-content">
-          <div className="upload-icon">📸</div>
+          <div className="upload-icon">
+            <img src={ImagensProdutoIcon} alt="Upload de Imagens" />
+          </div>
           <h4>Arraste e solte suas imagens aqui</h4>
           <p>ou clique para selecionar arquivos</p>
           <input

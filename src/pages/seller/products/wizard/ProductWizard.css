@@ -2102,6 +2102,17 @@
 .upload-icon {
   font-size: 3rem;
   margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-icon img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: brightness(0);
+  display: block;
 }
 
 .upload-content h4 {

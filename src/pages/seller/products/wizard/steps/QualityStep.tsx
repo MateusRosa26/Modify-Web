@@ -5,10 +5,10 @@ import type { ProductQualitySelection, QualityParameter } from '@/types/product/
 import '../QualityStep.css';
 
 // Import dos ícones
-import SelecaoTecidoIcon from '@assets/Icons/Qualidade/Selecao do tecido.svg?url';
+import SelecaoTecidoIcon from '@assets/Icons/Qualidade/Novilho.svg?url';
 import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
 import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
-import ConfeccaoIcon from '@assets/Icons/Qualidade/Confeccao.svg?url';
+import ConfeccaoIcon from '@assets/Icons/Qualidade/thread and needle.svg?url';
 import BalancaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
 import TecidoNaturalIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
 import MaterialSinteticoIcon from '@assets/Icons/Qualidade/Material Sintetico.svg?url';
