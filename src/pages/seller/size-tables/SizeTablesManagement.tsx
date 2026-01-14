@@ -1,13 +1,15 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSellerSizeTables, type UnifiedSizeTable } from '@hooks/size-tables/useSellerSizeTables';
 import { useProductCategories } from '@hooks/product/use-product-categories';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { CreateSizeTableModal } from '@components/product-wizard/CreateSizeTableModal';
-import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiFilter, FiX } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiFilter, FiX, FiArrowLeft } from 'react-icons/fi';
 import './SizeTablesManagement.css';
 
 export const SizeTablesManagement: React.FC = () => {
+  const navigate = useNavigate();
   const {
     tables,
     isLoading,
@@ -185,14 +187,24 @@ export const SizeTablesManagement: React.FC = () => {
   return (
     <div className="size-tables-management">
       <div className="page-header">
-        <div>
-          <h1>Tabelas de Tamanho</h1>
-          <p>Gerencie suas tabelas de medidas para categorias e subcategorias</p>
-        </div>
-        <button onClick={handleCreateTable} className="btn-primary">
-          <FiPlus size={20} />
-          Nova Tabela
+        <button 
+          className="btn-back"
+          onClick={() => navigate('/area-do-vendedor')}
+        >
+          <FiArrowLeft /> Voltar
         </button>
+        <div className="header-content">
+          <div className="header-title-group">
+            <h1>Tabelas de Tamanho</h1>
+            <p>Gerencie suas tabelas de medidas para categorias e subcategorias</p>
+          </div>
+        </div>
+        <div className="header-actions">
+          <button onClick={handleCreateTable} className="btn-primary">
+            <FiPlus size={20} />
+            Nova Tabela
+          </button>
+        </div>
       </div>
 
       {/* Filtros */}
