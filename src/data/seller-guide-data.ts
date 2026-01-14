@@ -95,7 +95,7 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
   {
     id: 'guia-medidas',
     title: 'Guia de Medidas',
-    icon: 'square',
+    icon: 'ruler',
     sections: [
       {
         id: 'como-funciona',
@@ -212,7 +212,7 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
   {
     id: 'selos-exclusividade',
     title: 'Selos de Exclusividade',
-    icon: 'shield',
+    icon: 'award',
     sections: [
       {
         id: 'tipos-selo',

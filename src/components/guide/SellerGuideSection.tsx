@@ -17,7 +17,11 @@ import {
   FiX,
   FiRefreshCw,
   FiTag,
-  FiAlertOctagon
+  FiAlertOctagon,
+  FiMaximize2,
+  FiGrid,
+  FiLayout,
+  FiAward
 } from 'react-icons/fi';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
 import PecaUnicaIcon from '@assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
@@ -70,10 +74,10 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
       'user': <FiUser size={24} />,
       'home': <FiHome size={24} />,
       'package': <FiPackage size={24} />,
-      'ruler': <FiSquare size={24} />,
+      'ruler': <FiMaximize2 size={24} />,
       'square': <FiSquare size={24} />,
       'star': <FiStar size={24} />,
-      'award': <FiShield size={24} />,
+      'award': <FiAward size={24} />,
       'shopping-bag': <FiShoppingBag size={24} />,
       'rotate-ccw': <FiRotateCcw size={24} />,
       'credit-card': <FiCreditCard size={24} />,

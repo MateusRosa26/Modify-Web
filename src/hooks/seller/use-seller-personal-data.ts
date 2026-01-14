@@ -105,13 +105,13 @@ export const useSellerPersonalData = () => {
         .single();
 
       // Buscar endereço padrão
-      const { data: addressData } = await supabase
+      const { data: addressData, error: addressError } = await supabase
         .from("addresses")
         .select("*")
         .eq("user_id", user.id)
         .eq("is_default", true)
         .eq("is_active", true)
-        .single();
+        .maybeSingle(); // Usar maybeSingle() ao invés de single() para evitar erro 406 quando não há resultado
 
       const combinedData: SellerPersonalData = {
         id: userData.id,
