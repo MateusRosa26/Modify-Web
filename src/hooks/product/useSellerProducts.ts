@@ -42,6 +42,8 @@ export interface ProductStats {
   productsWithDiscount: number;
   totalSales: number;
   totalViews: number;
+  totalFavorites: number;
+  totalCartAdditions: number;
   averagePrice: number;
 }
 
@@ -182,7 +184,9 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       // IMPORTANTE: Buscar TODOS os eventos de cart_add dos produtos do vendedor
       // O seller_id em analytics_events é o user.id do VENDEDOR do produto (não do cliente que adicionou)
       // Quando qualquer cliente adiciona um produto ao carrinho, o evento é registrado com o seller_id do vendedor
-      const productIds = data.map((p: any) => p.id);
+      const productIds = data
+        .map((p: any) => p?.id)
+        .filter((id: any): id is string => id !== undefined && id !== null);
       let cartAdditionsCount: Record<string, number> = {};
       
       if (productIds.length > 0) {
@@ -355,6 +359,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         productsWithDiscount: 0,
         totalSales: 0,
         totalViews: 0,
+        totalFavorites: 0,
+        totalCartAdditions: 0,
         averagePrice: 0
       };
 
@@ -368,7 +374,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
 
       const { data: products } = await supabase
         .from('products')
-        .select('price, sale_price, status, sales_count, views_count')
+        .select('price, sale_price, status, sales_count, views_count, total_favorites_count')
         .eq('seller_id', sellerId);
 
       if (!products) return {
@@ -377,6 +383,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         productsWithDiscount: 0,
         totalSales: 0,
         totalViews: 0,
+        totalFavorites: 0,
+        totalCartAdditions: 0,
         averagePrice: 0
       };
 
@@ -385,9 +393,39 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       const productsWithDiscount = products.filter(p => p.sale_price && p.sale_price < p.price).length;
       const totalSales = products.reduce((sum, p) => sum + (p.sales_count || 0), 0);
       const totalViews = products.reduce((sum, p) => sum + (p.views_count || 0), 0);
+      const totalFavorites = products.reduce((sum, p) => sum + (p.total_favorites_count || 0), 0);
       const averagePrice = products.length > 0 
         ? products.reduce((sum, p) => sum + p.price, 0) / products.length 
         : 0;
+
+      // Buscar total de adições ao carrinho
+      const productIds = products
+        .map((p: any) => p?.id)
+        .filter((id: any): id is string => id !== undefined && id !== null);
+      let totalCartAdditions = 0;
+      
+      if (productIds.length > 0) {
+        try {
+          const { data: analyticsData, error: analyticsError } = await supabase
+            .from('analytics_events')
+            .select('product_id, seller_id')
+            .eq('event_type', 'cart_add')
+            .in('product_id', productIds);
+
+          if (analyticsError) {
+            console.warn('⚠️ Erro ao buscar adições ao carrinho (analytics_events):', analyticsError);
+          } else if (analyticsData) {
+            // Filtrar apenas eventos onde o seller_id corresponde ao user.id do vendedor
+            const filteredEvents = analyticsData.filter((event: any) => {
+              return event.seller_id === user.id;
+            });
+
+            totalCartAdditions = filteredEvents.length;
+          }
+        } catch (error) {
+          console.error('❌ Erro ao processar adições ao carrinho:', error);
+        }
+      }
 
       return {
         totalProducts,
@@ -395,6 +433,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         productsWithDiscount,
         totalSales,
         totalViews,
+        totalFavorites,
+        totalCartAdditions,
         averagePrice
       };
     },

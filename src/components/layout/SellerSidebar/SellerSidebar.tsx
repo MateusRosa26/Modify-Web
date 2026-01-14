@@ -17,6 +17,7 @@ import {
   FiCreditCard,
   FiBox
 } from 'react-icons/fi';
+import { RiShirtLine } from 'react-icons/ri';
 import './SellerSidebar.css';
 
 interface MenuItem {
@@ -90,7 +91,7 @@ export const SellerSidebar: React.FC = () => {
         {
           id: 'products',
           label: 'Produtos',
-          icon: <FiPackage size={20} />,
+          icon: <RiShirtLine size={20} />,
           path: '/seller/products'
         },
         {
