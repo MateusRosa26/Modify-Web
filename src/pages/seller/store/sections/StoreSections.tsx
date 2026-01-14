@@ -2383,9 +2383,12 @@ export const StoreSections: React.FC = () => {
                           }
                         }}
                       >
-                        {/* Badge "Adicionado" no canto superior direito */}
+                        {/* Badges no canto superior direito */}
                         {isInSection && (
                           <span className="badge badge-info badge-top-right">Adicionado</span>
+                        )}
+                        {isWithoutSection && !isInSection && (
+                          <span className="badge badge-warning badge-top-right">Sem seção</span>
                         )}
                         <div className="product-image">
                           {product.product_images?.find((img: any) => img.is_primary)?.image ? (
@@ -2418,9 +2421,6 @@ export const StoreSections: React.FC = () => {
                           <div className="product-header">
                             <h4>{product.name}</h4>
                             <div className="product-badges">
-                              {isWithoutSection && (
-                                <span className="badge badge-warning">Sem seção</span>
-                              )}
                               {isInactive && (
                                 <span className="badge badge-inactive">Inativo</span>
                               )}
