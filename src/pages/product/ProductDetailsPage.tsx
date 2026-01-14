@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProductDetails } from '@hooks/product';
 import { useProductSizeCharts } from '@hooks/size-tables';
@@ -7,7 +7,7 @@ import { ROUTES } from '@constants/routes';
 import { Header } from '@components/layout/Header/Header';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
-import { useAnalytics } from '@hooks/analytics/use-analytics';
+import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { supabase } from '@lib/supabase';
 import { FiShoppingBag, FiArrowRight } from 'react-icons/fi';
 import './ProductDetailsPage.css';
@@ -17,8 +17,9 @@ export const ProductDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const { addToCart } = useCart();
   const { toggleFavorite, isFavorited } = useWishlist();
-  const { trackCartAdd } = useAnalytics();
+  const { trackProductView } = useAnalyticsUnified();
   const { data: product, isLoading: isLoadingProduct, error } = useProductDetails(id || '');
+  const hasTrackedView = useRef(false);
   
   const favorited = product ? isFavorited(product.id) : false;
 
@@ -51,6 +52,41 @@ export const ProductDetailsPage: React.FC = () => {
       if (firstAvailable.color_name) setSelectedColor(firstAvailable.color_name);
     }
   }, [product]);
+
+  // Trackear product_view quando produto carrega
+  useEffect(() => {
+    if (product && product.seller_id && !hasTrackedView.current) {
+      const trackView = async () => {
+        try {
+          // Buscar user_id do seller_profile
+          const { data: sellerProfile, error } = await supabase
+            .from('seller_profiles')
+            .select('user_id')
+            .eq('id', product.seller_id)
+            .single();
+
+          if (error || !sellerProfile) {
+            console.warn('⚠️ Erro ao buscar seller_profile para product_view:', error);
+            return;
+          }
+
+          await trackProductView(product.id, sellerProfile.user_id, {
+            product_name: product.name,
+            product_price: product.sale_price || product.price,
+            category_id: product.category_id,
+            subcategory_id: product.subcategory_id
+          });
+
+          hasTrackedView.current = true;
+          console.log('✅ [ProductDetailsPage] product_view trackeado');
+        } catch (error) {
+          console.error('❌ Erro ao trackear product_view:', error);
+        }
+      };
+
+      trackView();
+    }
+  }, [product, trackProductView]);
 
   if (isLoadingProduct) {
     return (
@@ -140,38 +176,7 @@ export const ProductDetailsPage: React.FC = () => {
       size: selectedSize,
       sellerName: product.seller?.brand_name || 'Loja Parceira'
     });
-
-    // Rastrear adição ao carrinho para analytics
-    if (product.seller_id) {
-      try {
-        // Buscar user_id do vendedor a partir do seller_id
-        const { data: sellerProfile, error: sellerError } = await supabase
-          .from('seller_profiles')
-          .select('user_id')
-          .eq('id', product.seller_id)
-          .single();
-
-        if (sellerError) {
-          console.warn('⚠️ Erro ao buscar seller_profile para tracking:', sellerError);
-          return;
-        }
-
-        if (sellerProfile?.user_id) {
-          console.log('🛒 Rastreando adição ao carrinho:', {
-            productId: product.id,
-            sellerId: sellerProfile.user_id,
-            sellerProfileId: product.seller_id
-          });
-          await trackCartAdd(product.id, sellerProfile.user_id, 1);
-        } else {
-          console.warn('⚠️ Seller profile não encontrado ou sem user_id:', product.seller_id);
-        }
-      } catch (error) {
-        console.error('❌ Erro ao rastrear adição ao carrinho:', error);
-      }
-    } else {
-      console.warn('⚠️ Produto sem seller_id, não é possível rastrear adição ao carrinho');
-    }
+    // Tracking de cart_add agora é feito automaticamente pelo CartContext
   };
 
   const handleBuy = () => {

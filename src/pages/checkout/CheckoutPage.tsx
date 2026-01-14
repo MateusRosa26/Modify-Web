@@ -1,18 +1,22 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@hooks/auth';
 import { useCart } from '@contexts/CartContext';
 import { CheckoutProvider, useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCheckout } from '@hooks/checkout';
+import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
+import { supabase } from '@lib/supabase';
 import { CheckoutStepIndicator, CheckoutReviewStep, CheckoutOrderSummary } from '@components/checkout';
 import { ROUTES } from '@constants/routes';
 import './CheckoutPage.css';
 
 const CheckoutPageContent: React.FC = () => {
   const { user, loading: authLoading } = useAuth();
-  const { cartItems } = useCart();
+  const { cartItems, totalPrice, totalItems } = useCart();
   const navigate = useNavigate();
   const { currentStep, totalSteps, nextStep, previousStep } = useCheckout();
+  const { trackEvent } = useAnalyticsUnified();
+  const hasTrackedStart = useRef(false);
 
   // Redirecionar se não estiver autenticado
   useEffect(() => {
@@ -30,6 +34,57 @@ const CheckoutPageContent: React.FC = () => {
       navigate(ROUTES.HOME, { replace: true });
     }
   }, [cartItems.length, authLoading, navigate]);
+
+  // Trackear checkout_start quando página é carregada
+  useEffect(() => {
+    if (!authLoading && user && cartItems.length > 0 && !hasTrackedStart.current) {
+      const trackCheckoutStart = async () => {
+        try {
+          // Buscar seller_id do primeiro item do carrinho
+          let sellerId: string | null = null;
+          if (cartItems.length > 0) {
+            try {
+              const firstItem = cartItems[0];
+              const { data: product, error } = await supabase
+                .from('products')
+                .select('seller_id')
+                .eq('id', firstItem.productId)
+                .single();
+
+              if (!error && product?.seller_id) {
+                const { data: sellerProfile, error: sellerError } = await supabase
+                  .from('seller_profiles')
+                  .select('user_id')
+                  .eq('id', product.seller_id)
+                  .single();
+
+                if (!sellerError && sellerProfile) {
+                  sellerId = sellerProfile.user_id;
+                }
+              }
+            } catch (error) {
+              console.warn('⚠️ Erro ao buscar seller_id para checkout_start:', error);
+            }
+          }
+
+          trackEvent({
+            event_type: 'checkout_start',
+            seller_id: sellerId || undefined,
+            event_data: {
+              cart_value: totalPrice,
+              items_count: totalItems
+            }
+          });
+          hasTrackedStart.current = true;
+          console.log('✅ [CheckoutPage] checkout_start trackeado');
+        } catch (error) {
+          console.error('❌ Erro ao trackear checkout_start:', error);
+        }
+      };
+
+      trackCheckoutStart();
+    }
+  }, [authLoading, user, cartItems, totalPrice, totalItems, trackEvent]);
 
   if (authLoading) {
     return (
