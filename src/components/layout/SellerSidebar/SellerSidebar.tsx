@@ -15,7 +15,8 @@ import {
   FiLogOut,
   FiGrid,
   FiCreditCard,
-  FiBox
+  FiBox,
+  FiBook
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import './SellerSidebar.css';
@@ -128,6 +129,12 @@ export const SellerSidebar: React.FC = () => {
           label: 'Planos',
           icon: <FiCreditCard size={20} />,
           path: '/pricing'
+        },
+        {
+          id: 'guide',
+          label: 'Guia',
+          icon: <FiBook size={20} />,
+          path: '/seller/guide'
         },
         {
           id: 'support',

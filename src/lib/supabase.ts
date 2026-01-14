@@ -28,8 +28,18 @@ const createFetchWithRetry = () => {
         const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
         
         try {
+          // Garantir que os headers corretos sejam enviados para o Supabase
+          const headers = new Headers(options?.headers);
+          if (!headers.has('Accept')) {
+            headers.set('Accept', 'application/json');
+          }
+          if (!headers.has('Content-Type') && options?.method && ['POST', 'PUT', 'PATCH'].includes(options.method)) {
+            headers.set('Content-Type', 'application/json');
+          }
+          
           const response = await fetch(url, {
             ...options,
+            headers,
             signal: controller.signal,
           });
           
