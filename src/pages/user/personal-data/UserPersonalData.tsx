@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUserPersonalData } from '@hooks/user/use-user-personal-data';
 import { useDeleteAccount } from '@hooks/user/use-delete-account';
 import { supabase } from '@lib/supabase';
-import { FiArrowLeft, FiSave, FiUser, FiLogOut, FiTrash2 } from 'react-icons/fi';
+import { FiSave, FiUser, FiLogOut, FiTrash2 } from 'react-icons/fi';
 import './UserPersonalData.css';
 
 export const UserPersonalData: React.FC = () => {
@@ -237,17 +237,7 @@ export const UserPersonalData: React.FC = () => {
 
   return (
     <div className="user-personal-data">
-      {/* Header */}
-      <div className="form-header">
-        <button 
-          className="btn-back"
-          onClick={() => navigate('/user/profile')}
-        >
-          <FiArrowLeft size={20} />
-          Voltar
-        </button>
-        <h1 className="form-title">Dados Pessoais</h1>
-      </div>
+      <h1>Dados Pessoais</h1>
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="personal-data-form">

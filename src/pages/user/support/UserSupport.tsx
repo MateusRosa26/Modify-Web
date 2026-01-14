@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSupportTickets, useUserSupportCategories } from '@hooks/support/use-support-tickets';
 import { FAQ_DATA } from '@/data/faq-data';
-import { FiArrowLeft, FiPlus, FiSearch, FiChevronDown, FiChevronUp, FiList } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiChevronDown, FiChevronUp, FiList } from 'react-icons/fi';
 import './UserSupport.css';
 
 export const UserSupport: React.FC = () => {
@@ -92,22 +92,10 @@ export const UserSupport: React.FC = () => {
 
   return (
     <div className="user-support">
-      {/* Header */}
-      <div className="support-header">
-        <button 
-          className="btn-back"
-          onClick={() => navigate('/user/profile')}
-        >
-          <FiArrowLeft size={20} />
-          Voltar
-        </button>
-        <div className="header-content">
-          <h1 className="support-title">Suporte</h1>
-          <p className="support-subtitle">
-            Encontre respostas rápidas ou entre em contato conosco
-          </p>
-        </div>
-      </div>
+      <h1>Suporte</h1>
+      <p className="support-subtitle">
+        Encontre respostas rápidas ou entre em contato conosco
+      </p>
 
       {/* Search Bar */}
       <div className="search-section">

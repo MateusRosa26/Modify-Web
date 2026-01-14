@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
 import { BRAZILIAN_STATES, getCitiesByState, fetchAddressByCEP } from '@utils/address-validation';
-import { FiArrowLeft, FiSave, FiLoader } from 'react-icons/fi';
+import { FiSave, FiLoader } from 'react-icons/fi';
 import './UserAddressForm.css';
 
 export const UserAddressForm: React.FC = () => {
@@ -336,19 +336,7 @@ export const UserAddressForm: React.FC = () => {
 
   return (
     <div className="user-address-form">
-      {/* Header */}
-      <div className="form-header">
-        <button 
-          className="btn-back"
-          onClick={() => navigate('/user/addresses')}
-        >
-          <FiArrowLeft size={20} />
-          Voltar
-        </button>
-        <h1 className="form-title">
-          {isEditing ? 'Editar Endereço' : 'Novo Endereço'}
-        </h1>
-      </div>
+      <h1>{isEditing ? 'Editar Endereço' : 'Novo Endereço'}</h1>
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="address-form">

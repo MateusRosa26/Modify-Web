@@ -7,7 +7,6 @@ import { ExploreStoresPage } from '@pages/store/ExploreStoresPage'
 import { StorePage } from '@pages/store/StorePage'
 import { UserSignupPage } from '@pages/auth/user/SignupPage'
 import { LoginPage } from '@pages/auth/login/LoginPage'
-import WishlistPage from '@pages/user/WishlistPage'
 
 /**
  * Rotas públicas - acessíveis sem autenticação
@@ -32,9 +31,6 @@ export const PublicRoutes = () => {
 
       {/* Store Page */}
       <Route path="/store/:id" element={<StorePage />} />
-
-      {/* Wishlist */}
-      <Route path="/wishlist" element={<WishlistPage />} />
       
       {/* User Routes */}
       <Route path="/user/signup" element={<UserSignupPage />} />
@@ -52,7 +48,6 @@ export const publicRoutes = (
     <Route path="/explore/products" element={<ExploreProductsPage />} />
     <Route path="/explore/stores" element={<ExploreStoresPage />} />
     <Route path="/store/:id" element={<StorePage />} />
-    <Route path="/wishlist" element={<WishlistPage />} />
     <Route path="/user/signup" element={<UserSignupPage />} />
     <Route path="/login" element={<LoginPage />} />
   </>

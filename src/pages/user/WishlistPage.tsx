@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useWishlist } from '@contexts/WishlistContext';
-import { Header } from '@components/layout/Header/Header';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import './WishlistPage.css';
@@ -23,14 +22,11 @@ const WishlistPage: React.FC = () => {
 
   return (
     <div className="wishlist-page">
-      <Header />
-      
-      <main className="wishlist-main">
-        <div className="wishlist-container">
-          <header className="wishlist-header">
-            <h1>Minha Lista de Desejos</h1>
-            
-            <div className="wishlist-toggle-container">
+      <div className="wishlist-container">
+        <div className="wishlist-header">
+          <h1>Minha Lista de Desejos</h1>
+          
+          <div className="wishlist-toggle-container">
               <div className="wishlist-toggle">
                 <button 
                   className={`toggle-btn ${activeTab === 'product' ? 'active' : ''}`}
@@ -50,9 +46,9 @@ const WishlistPage: React.FC = () => {
                 />
               </div>
             </div>
-          </header>
+        </div>
 
-          {isLoading ? (
+        {isLoading ? (
             <div className="wishlist-loading">Carregando seus favoritos...</div>
           ) : filteredItems.length === 0 ? (
             <div className="wishlist-empty">
@@ -83,8 +79,7 @@ const WishlistPage: React.FC = () => {
               ))}
             </div>
           )}
-        </div>
-      </main>
+      </div>
     </div>
   );
 };

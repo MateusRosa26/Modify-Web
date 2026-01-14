@@ -1,6 +1,7 @@
 import { Route, Navigate } from 'react-router-dom'
 import { UserProtectedRoute } from '@components/routes/UserProtectedRoute'
 import { AuthProtectedRoute } from '@components/routes/AuthProtectedRoute'
+import { UserLayout } from '@components/layout/UserLayout'
 import { UserProfile } from '@pages/user/profile/UserProfile'
 import { UserOrders } from '@pages/user/orders/UserOrders'
 import { UserOrderDetail } from '@pages/user/orders/UserOrderDetail'
@@ -10,6 +11,7 @@ import { UserPersonalData } from '@pages/user/personal-data/UserPersonalData'
 import { UserSupport } from '@pages/user/support/UserSupport'
 import { UserSupportTickets } from '@pages/user/support/UserSupportTickets'
 import { UserNewTicket } from '@pages/user/support/UserNewTicket'
+import WishlistPage from '@pages/user/WishlistPage'
 import { CheckoutPage } from '@pages/checkout/CheckoutPage'
 
 /**
@@ -28,7 +30,9 @@ export const UserRoutes = () => {
         path="/user/profile" 
         element={
           <UserProtectedRoute>
-            <UserProfile />
+            <UserLayout>
+              <UserProfile />
+            </UserLayout>
           </UserProtectedRoute>
         } 
       />
@@ -36,7 +40,9 @@ export const UserRoutes = () => {
         path="/user/orders" 
         element={
           <UserProtectedRoute>
-            <UserOrders />
+            <UserLayout>
+              <UserOrders />
+            </UserLayout>
           </UserProtectedRoute>
         } 
       />
@@ -44,7 +50,9 @@ export const UserRoutes = () => {
         path="/user/orders/:id" 
         element={
           <UserProtectedRoute>
-            <UserOrderDetail />
+            <UserLayout>
+              <UserOrderDetail />
+            </UserLayout>
           </UserProtectedRoute>
         } 
       />
@@ -52,7 +60,9 @@ export const UserRoutes = () => {
         path="/user/addresses" 
         element={
           <UserProtectedRoute>
-            <UserAddresses />
+            <UserLayout>
+              <UserAddresses />
+            </UserLayout>
           </UserProtectedRoute>
         } 
       />
@@ -60,7 +70,9 @@ export const UserRoutes = () => {
         path="/user/addresses/new" 
         element={
           <UserProtectedRoute>
-            <UserAddressForm />
+            <UserLayout>
+              <UserAddressForm />
+            </UserLayout>
           </UserProtectedRoute>
         } 
       />
@@ -68,7 +80,9 @@ export const UserRoutes = () => {
         path="/user/addresses/edit/:id" 
         element={
           <UserProtectedRoute>
-            <UserAddressForm />
+            <UserLayout>
+              <UserAddressForm />
+            </UserLayout>
           </UserProtectedRoute>
         } 
       />
@@ -76,7 +90,9 @@ export const UserRoutes = () => {
         path="/user/personal-data" 
         element={
           <UserProtectedRoute>
-            <UserPersonalData />
+            <UserLayout>
+              <UserPersonalData />
+            </UserLayout>
           </UserProtectedRoute>
         } 
       />
@@ -84,7 +100,9 @@ export const UserRoutes = () => {
         path="/user/support" 
         element={
           <UserProtectedRoute>
-            <UserSupport />
+            <UserLayout>
+              <UserSupport />
+            </UserLayout>
           </UserProtectedRoute>
         } 
       />
@@ -92,7 +110,9 @@ export const UserRoutes = () => {
         path="/user/support/tickets" 
         element={
           <UserProtectedRoute>
-            <UserSupportTickets />
+            <UserLayout>
+              <UserSupportTickets />
+            </UserLayout>
           </UserProtectedRoute>
         } 
       />
@@ -100,8 +120,20 @@ export const UserRoutes = () => {
         path="/user/support/new" 
         element={
           <UserProtectedRoute>
-            <UserNewTicket />
+            <UserLayout>
+              <UserNewTicket />
+            </UserLayout>
           </UserProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/wishlist" 
+        element={
+          <AuthProtectedRoute>
+            <UserLayout>
+              <WishlistPage />
+            </UserLayout>
+          </AuthProtectedRoute>
         } 
       />
       <Route 
@@ -127,7 +159,9 @@ export const userRoutes = (
       path="/user/profile" 
       element={
         <UserProtectedRoute>
-          <UserProfile />
+          <UserLayout>
+            <UserProfile />
+          </UserLayout>
         </UserProtectedRoute>
       } 
     />
@@ -135,7 +169,9 @@ export const userRoutes = (
       path="/user/orders" 
       element={
         <UserProtectedRoute>
-          <UserOrders />
+          <UserLayout>
+            <UserOrders />
+          </UserLayout>
         </UserProtectedRoute>
       } 
     />
@@ -143,7 +179,9 @@ export const userRoutes = (
       path="/user/orders/:id" 
       element={
         <UserProtectedRoute>
-          <UserOrderDetail />
+          <UserLayout>
+            <UserOrderDetail />
+          </UserLayout>
         </UserProtectedRoute>
       } 
     />
@@ -151,7 +189,9 @@ export const userRoutes = (
       path="/user/addresses" 
       element={
         <UserProtectedRoute>
-          <UserAddresses />
+          <UserLayout>
+            <UserAddresses />
+          </UserLayout>
         </UserProtectedRoute>
       } 
     />
@@ -159,7 +199,9 @@ export const userRoutes = (
       path="/user/addresses/new" 
       element={
         <UserProtectedRoute>
-          <UserAddressForm />
+          <UserLayout>
+            <UserAddressForm />
+          </UserLayout>
         </UserProtectedRoute>
       } 
     />
@@ -167,7 +209,9 @@ export const userRoutes = (
       path="/user/addresses/edit/:id" 
       element={
         <UserProtectedRoute>
-          <UserAddressForm />
+          <UserLayout>
+            <UserAddressForm />
+          </UserLayout>
         </UserProtectedRoute>
       } 
     />
@@ -175,7 +219,9 @@ export const userRoutes = (
       path="/user/personal-data" 
       element={
         <UserProtectedRoute>
-          <UserPersonalData />
+          <UserLayout>
+            <UserPersonalData />
+          </UserLayout>
         </UserProtectedRoute>
       } 
     />
@@ -183,7 +229,9 @@ export const userRoutes = (
       path="/user/support" 
       element={
         <UserProtectedRoute>
-          <UserSupport />
+          <UserLayout>
+            <UserSupport />
+          </UserLayout>
         </UserProtectedRoute>
       } 
     />
@@ -191,7 +239,9 @@ export const userRoutes = (
       path="/user/support/tickets" 
       element={
         <UserProtectedRoute>
-          <UserSupportTickets />
+          <UserLayout>
+            <UserSupportTickets />
+          </UserLayout>
         </UserProtectedRoute>
       } 
     />
@@ -199,8 +249,20 @@ export const userRoutes = (
       path="/user/support/new" 
       element={
         <UserProtectedRoute>
-          <UserNewTicket />
+          <UserLayout>
+            <UserNewTicket />
+          </UserLayout>
         </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/wishlist" 
+      element={
+        <AuthProtectedRoute>
+          <UserLayout>
+            <WishlistPage />
+          </UserLayout>
+        </AuthProtectedRoute>
       } 
     />
     <Route 

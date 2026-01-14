@@ -5,7 +5,7 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
 import { supabase } from '@lib/supabase';
-import { FiEdit2, FiBell, FiEye, FiMapPin, FiUser, FiHelpCircle, FiHome } from 'react-icons/fi';
+import { FiEdit2, FiEye, FiMapPin, FiUser, FiHelpCircle } from 'react-icons/fi';
 import './UserProfile.css';
 
 export const UserProfile: React.FC = () => {
@@ -103,13 +103,7 @@ export const UserProfile: React.FC = () => {
 
   return (
     <div className="user-profile">
-      {/* Header */}
-      <div className="profile-header">
-        <h1 className="profile-title">Meu Perfil</h1>
-        <button className="btn-notification" aria-label="Notificações">
-          <FiBell size={24} />
-        </button>
-      </div>
+      <h1>Meu Perfil</h1>
 
       {/* User Info Section */}
       <div className="profile-info-section">
@@ -127,13 +121,6 @@ export const UserProfile: React.FC = () => {
         <h2 className="user-name">{userName}</h2>
         <p className="user-email">{userEmail}</p>
         <div className="profile-actions">
-          <button 
-            className="btn-home"
-            onClick={() => navigate('/')}
-          >
-            <FiHome size={16} />
-            Voltar para Homepage
-          </button>
           <button 
             className="btn-edit-profile"
             onClick={() => navigate('/user/personal-data')}

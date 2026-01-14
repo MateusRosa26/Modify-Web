@@ -1,10 +1,9 @@
 .wishlist-page {
-  min-height: 100vh;
   background-color: #fff;
+  padding: 24px;
 }
 
-.wishlist-main {
-  padding: 4rem 2rem;
+.wishlist-container {
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -144,8 +143,8 @@
 }
 
 @media (max-width: 768px) {
-  .wishlist-main {
-    padding: 2rem 1rem;
+  .wishlist-page {
+    padding: 16px;
   }
   
   .wishlist-header h1 {

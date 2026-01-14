@@ -6,7 +6,7 @@ import { useUserOrders } from '@hooks/user/use-user-orders';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { useProfile } from '@hooks/profile/use-profile';
 import { formatCurrency } from '@utils/formatters';
-import { FiX, FiSend, FiShoppingBag, FiUser, FiCreditCard, FiRotateCcw, FiAlertCircle, FiHelpCircle } from 'react-icons/fi';
+import { FiSend, FiShoppingBag, FiUser, FiCreditCard, FiRotateCcw, FiAlertCircle, FiHelpCircle } from 'react-icons/fi';
 import './UserNewTicket.css';
 
 export const UserNewTicket: React.FC = () => {
@@ -149,16 +149,7 @@ export const UserNewTicket: React.FC = () => {
 
   return (
     <div className="user-new-ticket">
-      {/* Header */}
-      <div className="ticket-header">
-        <button 
-          className="btn-close"
-          onClick={() => navigate('/user/support')}
-        >
-          <FiX size={24} />
-        </button>
-        <h1 className="ticket-title">Novo Ticket</h1>
-      </div>
+      <h1>Novo Ticket</h1>
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="new-ticket-form">

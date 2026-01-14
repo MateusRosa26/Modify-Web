@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
-import { FiArrowLeft, FiPlus, FiEdit2, FiTrash2, FiMapPin, FiCheck } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiMapPin, FiCheck } from 'react-icons/fi';
 import './UserAddresses.css';
 
 export const UserAddresses: React.FC = () => {
@@ -52,17 +52,7 @@ export const UserAddresses: React.FC = () => {
 
   return (
     <div className="user-addresses">
-      {/* Header */}
-      <div className="addresses-header">
-        <button 
-          className="btn-back"
-          onClick={() => navigate('/user/profile')}
-        >
-          <FiArrowLeft size={20} />
-          Voltar
-        </button>
-        <h1 className="addresses-title">Meus Endereços</h1>
-      </div>
+      <h1>Meus Endereços</h1>
 
       {/* Addresses List */}
       {addresses.length > 0 ? (
