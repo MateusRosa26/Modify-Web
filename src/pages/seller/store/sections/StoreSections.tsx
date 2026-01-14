@@ -540,7 +540,6 @@ interface SectionWithProductsProps {
   isExpanded: boolean;
   onToggleExpand: (id: string) => void;
   onToggleVisibility: (id: string, currentStatus: boolean) => void;
-  onSelect: (id: string) => void;
   onDelete: (id: string) => void;
   isDeleting: boolean;
   onRemoveProduct: (sectionId: string, productId: string) => void;
@@ -561,7 +560,6 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
   isExpanded,
   onToggleExpand,
   onToggleVisibility,
-  onSelect,
   onDelete,
   isDeleting,
   onRemoveProduct,
@@ -704,13 +702,6 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
             title={section.is_active ? 'Ocultar' : 'Mostrar'}
           >
             {section.is_active ? <FiEyeOff /> : <FiEye />}
-          </button>
-          <button
-            className="btn-icon"
-            onClick={() => onSelect(section.id)}
-            title="Editar seção"
-          >
-            <img src={EditarIcon} alt="Editar" />
           </button>
           <button
             className="btn-icon btn-danger"
@@ -2038,7 +2029,6 @@ export const StoreSections: React.FC = () => {
                       setExpandedSections(newExpanded);
                     }}
                     onToggleVisibility={handleToggleVisibility}
-                    onSelect={setSelectedSection}
                     onDelete={handleDeleteSection}
                     isDeleting={isDeleting}
                     onRemoveProduct={handleRemoveProduct}
