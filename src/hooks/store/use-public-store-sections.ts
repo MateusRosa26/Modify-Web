@@ -19,7 +19,7 @@ export function usePublicStoreSections(sellerId: string | null) {
     queryFn: async (): Promise<PublicStoreSection[]> => {
       if (!sellerId) return [];
 
-      // Buscar seções ativas
+      // Buscar seções visíveis (is_active = true significa visível)
       const { data: sectionsData, error: sectionsError } = await supabase
         .from('seller_store_sections')
         .select('*')

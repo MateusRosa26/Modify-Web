@@ -701,7 +701,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
             onClick={() => onToggleVisibility(section.id, section.is_active)}
             title={section.is_active ? 'Ocultar' : 'Mostrar'}
           >
-            {section.is_active ? <FiEyeOff /> : <FiEye />}
+            {section.is_active ? <FiEye /> : <FiEyeOff />}
           </button>
           <button
             className="btn-icon btn-danger"
@@ -1187,6 +1187,8 @@ export const StoreSections: React.FC = () => {
 
   const handleToggleVisibility = async (id: string, currentStatus: boolean) => {
     try {
+      // Se currentStatus = true (visível), queremos ocultar (isActive = false)
+      // Se currentStatus = false (oculta), queremos mostrar (isActive = true)
       await toggleSectionVisibility({ id, isActive: !currentStatus });
     } catch (error: any) {
       alert(`Erro ao alterar visibilidade: ${error.message}`);
