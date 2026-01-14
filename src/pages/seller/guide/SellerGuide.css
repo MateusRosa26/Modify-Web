@@ -99,39 +99,50 @@
 .search-input-wrapper {
   position: relative;
   width: 100%;
-  max-width: 600px;
+  max-width: 700px;
   margin: 0 auto;
 }
 
 .search-icon {
   position: absolute;
-  left: 16px;
+  left: 20px;
   top: 50%;
   transform: translateY(-50%);
-  color: #718096;
-  font-size: 20px;
+  color: #E6A57E;
+  font-size: 22px;
   pointer-events: none;
+  z-index: 2;
 }
 
 .search-input {
   width: 100%;
-  padding: 14px 16px 14px 48px;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  font-size: 15px;
+  padding: 18px 20px 18px 56px;
+  border: 2.5px solid #E6A57E;
+  border-radius: 16px;
+  font-size: 16px;
   color: #1a202c;
-  background: white;
-  transition: all 0.2s;
+  background: #FFFFFF;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.15), 0 1px 3px rgba(0, 0, 0, 0.1);
+  font-weight: 500;
+}
+
+.search-input:hover {
+  border-color: #D4946A;
+  box-shadow: 0 4px 12px rgba(230, 165, 126, 0.2), 0 2px 4px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
 }
 
 .search-input:focus {
   outline: none;
-  border-color: #E6A57E;
-  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
+  border-color: #D4946A;
+  box-shadow: 0 0 0 4px rgba(230, 165, 126, 0.2), 0 4px 16px rgba(230, 165, 126, 0.25);
+  transform: translateY(-1px);
 }
 
 .search-input::placeholder {
-  color: #a0aec0;
+  color: #9CA3AF;
+  font-weight: 400;
 }
 
 .guide-content {
