@@ -301,6 +301,14 @@ export const ProductFormSinglePage: React.FC = () => {
         if (state.data.productImages && state.data.productImages.length > 0) {
           try {
             console.log('📸 Iniciando upload de imagens...');
+            console.log(`📊 Total de imagens no estado: ${state.data.productImages.length}`);
+            console.log('📋 Imagens no estado:', state.data.productImages.map((img, idx) => ({
+              index: idx,
+              id: img.id,
+              hasFile: !!img.file,
+              isMain: img.isMain,
+              preview: img.preview?.substring(0, 50) + '...'
+            })));
             
             // Se estiver editando, deletar imagens antigas que não estão mais na lista
             if (editingProductId) {
@@ -351,6 +359,13 @@ export const ProductFormSinglePage: React.FC = () => {
                 colorId: img.colorId,
                 colorName: img.colorName,
               }));
+            
+            console.log(`🔍 Imagens filtradas com file: ${newImageFiles.length} de ${state.data.productImages.length}`);
+            console.log('📋 Imagens que serão enviadas:', newImageFiles.map((img, idx) => ({
+              index: idx,
+              isMain: img.isMain,
+              fileName: img.file.name
+            })));
             
             // Fazer upload apenas das imagens novas
             if (newImageFiles.length > 0) {

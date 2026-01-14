@@ -149,6 +149,14 @@ export const ImageUploadStep: React.FC<StepProps> = ({
 
         setUploadedImages(prev => {
           const updatedImages = [...prev, newImage];
+          console.log(`✅ Imagem adicionada ao estado. Total agora: ${updatedImages.length}`);
+          console.log('📋 Todas as imagens no estado:', updatedImages.map((img, idx) => ({
+            index: idx,
+            id: img.id,
+            hasFile: !!img.file,
+            isMain: img.isMain,
+            fileName: img.file?.name
+          })));
           // Atualizar wizard
           onUpdate({ productImages: updatedImages });
           return updatedImages;
@@ -210,6 +218,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   // File input handler
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
+      console.log(`📤 Arquivos selecionados: ${e.target.files.length}`);
       handleImageUpload(e.target.files);
     }
   };

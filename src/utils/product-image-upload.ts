@@ -25,6 +25,13 @@ export async function uploadProductImages(
   sellerId: string
 ): Promise<UploadedProductImage[]> {
   console.log('🚀 Iniciando upload de imagens...');
+  console.log(`📊 Total de imagens a fazer upload: ${images.length}`);
+  console.log('📋 Detalhes das imagens:', images.map((img, idx) => ({
+    index: idx,
+    isMain: img.isMain,
+    fileName: img.file.name,
+    size: img.file.size
+  })));
   
   const uploadedImages: UploadedProductImage[] = [];
   
@@ -74,21 +81,32 @@ export async function uploadProductImages(
       console.log('🔗 URL pública:', publicUrl);
 
       // 5. Salvar referência no banco
-      const { error: dbError } = await supabase
+      const imageRecord = {
+        product_id: productId,
+        image: publicUrl,
+        image_type: image.isMain ? 'MAIN' : 'SECONDARY',
+        is_primary: image.isMain,
+        order: i,
+      };
+      
+      console.log(`💾 Salvando no banco (imagem ${i + 1}):`, imageRecord);
+      
+      const { data: insertedData, error: dbError } = await supabase
         .from('product_images')
-        .insert({
-          product_id: productId,
-          image: publicUrl,
-          image_type: image.isMain ? 'MAIN' : 'SECONDARY',
-          is_primary: image.isMain,
-          order: i,
-        });
+        .insert(imageRecord)
+        .select();
 
       if (dbError) {
         console.error('❌ Erro ao salvar no banco:', dbError);
+        console.error('❌ Detalhes do erro:', {
+          message: dbError.message,
+          code: dbError.code,
+          details: dbError.details,
+          hint: dbError.hint
+        });
         // Continuar mesmo se falhar o banco - a imagem já está no storage
       } else {
-        console.log('✅ Salvo no banco!');
+        console.log('✅ Salvo no banco!', insertedData);
       }
 
       uploadedImages.push({
