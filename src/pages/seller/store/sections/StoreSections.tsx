@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DndContext,
@@ -806,6 +806,7 @@ export const StoreSections: React.FC = () => {
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
   const [productsInSection, setProductsInSection] = useState<Set<string>>(new Set());
   const [productsWithoutSection, setProductsWithoutSection] = useState<Set<string>>(new Set());
+  const [showOnlyWithoutSection, setShowOnlyWithoutSection] = useState<boolean>(false);
   const [productToMove, setProductToMove] = useState<{ productId: string; productName: string } | null>(null);
   const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
@@ -1272,12 +1273,33 @@ export const StoreSections: React.FC = () => {
     });
   };
 
+  // Calcular produtos filtrados (considerando filtro "sem seção")
+  const filteredAvailableProducts = useMemo(() => {
+    if (showOnlyWithoutSection) {
+      return availableProducts.filter((product) => productsWithoutSection.has(product.id));
+    }
+    return availableProducts;
+  }, [availableProducts, productsWithoutSection, showOnlyWithoutSection]);
+
   // Selecionar todos / desmarcar todos
   const handleSelectAll = () => {
-    if (selectedProductIds.size === availableProducts.length) {
-      setSelectedProductIds(new Set());
+    const filteredIds = new Set(filteredAvailableProducts.map((p) => p.id));
+    const allFilteredSelected = filteredIds.size > 0 && Array.from(filteredIds).every(id => selectedProductIds.has(id));
+    
+    if (allFilteredSelected) {
+      // Desmarcar apenas os produtos filtrados
+      setSelectedProductIds((prev) => {
+        const newSet = new Set(prev);
+        filteredIds.forEach(id => newSet.delete(id));
+        return newSet;
+      });
     } else {
-      setSelectedProductIds(new Set(availableProducts.map((p) => p.id)));
+      // Selecionar todos os produtos filtrados
+      setSelectedProductIds((prev) => {
+        const newSet = new Set(prev);
+        filteredIds.forEach(id => newSet.add(id));
+        return newSet;
+      });
     }
   };
 
@@ -2320,6 +2342,17 @@ export const StoreSections: React.FC = () => {
                     onToggleDropdown={() => setShowSubcategoryFilter(!showSubcategoryFilter)}
                   />
                 </div>
+                <div className="filter-group" style={{ marginLeft: '20px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '14px', color: '#374151', whiteSpace: 'nowrap' }}>
+                    <input
+                      type="checkbox"
+                      checked={showOnlyWithoutSection}
+                      onChange={(e) => setShowOnlyWithoutSection(e.target.checked)}
+                      style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#e6a57e', flexShrink: 0 }}
+                    />
+                    <span style={{ whiteSpace: 'nowrap' }}>Mostrar apenas produtos sem seção</span>
+                  </label>
+                </div>
               </div>
 
               {/* Controles de seleção */}
@@ -2328,9 +2361,9 @@ export const StoreSections: React.FC = () => {
                   <label className="select-all-checkbox">
                     <input
                       type="checkbox"
-                      checked={selectedProductIds.size === availableProducts.length && availableProducts.length > 0}
+                      checked={filteredAvailableProducts.length > 0 && filteredAvailableProducts.every((p) => selectedProductIds.has(p.id))}
                       onChange={handleSelectAll}
-                      disabled={isSavingProducts || availableProducts.length === 0}
+                      disabled={isSavingProducts || filteredAvailableProducts.length === 0}
                     />
                     <span>Selecionar Todos</span>
                   </label>
@@ -2347,13 +2380,13 @@ export const StoreSections: React.FC = () => {
               {/* Lista de produtos */}
               {isLoadingAvailable ? (
                 <div className="loading-products">Carregando produtos...</div>
-              ) : availableProducts.length === 0 ? (
+              ) : filteredAvailableProducts.length === 0 ? (
                 <div className="no-products">
                   <p>Nenhum produto encontrado com os filtros aplicados.</p>
                 </div>
               ) : (
                 <div className="available-products-list">
-                  {availableProducts.map((product) => {
+                  {filteredAvailableProducts.map((product) => {
                     const isSelected = selectedProductIds.has(product.id);
                     const isInSection = productsInSection.has(product.id);
                     const isWithoutSection = productsWithoutSection.has(product.id);
