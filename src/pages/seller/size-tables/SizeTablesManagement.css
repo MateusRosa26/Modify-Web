@@ -140,15 +140,22 @@
 }
 
 .filters-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  display: flex;
   gap: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
 }
 
 .filter-group {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  flex: 1;
+  min-width: 200px;
+}
+
+.filter-group:first-child {
+  flex: 1.5; /* Busca um pouco maior */
 }
 
 .filter-group label {
@@ -524,7 +531,11 @@
   }
 
   .filters-grid {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+
+  .filter-group {
+    min-width: 100%;
   }
 
   .tables-grid {
