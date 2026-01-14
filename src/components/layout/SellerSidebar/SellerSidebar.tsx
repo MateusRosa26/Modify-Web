@@ -16,7 +16,8 @@ import {
   FiGrid,
   FiCreditCard,
   FiBox,
-  FiBook
+  FiBook,
+  FiLayers
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import './SellerSidebar.css';
@@ -106,6 +107,12 @@ export const SellerSidebar: React.FC = () => {
           label: 'CATEGORIAS',
           icon: <FiGrid size={20} />,
           path: '/seller/store-sections'
+        },
+        {
+          id: 'size-tables',
+          label: 'Tabelas de Tamanho',
+          icon: <FiLayers size={20} />,
+          path: '/seller/size-tables'
         },
         {
           id: 'store-settings',

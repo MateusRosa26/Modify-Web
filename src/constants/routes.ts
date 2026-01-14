@@ -25,6 +25,7 @@ export const ROUTES = {
   SELLER_PRODUCTS_NEW: '/seller/products/new',
   SELLER_STORE_SETTINGS: '/seller/store-settings',
   SELLER_STORE_SECTIONS: '/seller/store-sections',
+  SELLER_SIZE_TABLES: '/seller/size-tables',
   SELLER_PERSONAL_DATA: '/seller/personal-data',
   SELLER_ANALYTICS_PRO: '/seller/analytics-pro',
   SELLER_SUPPORT: '/seller/support',

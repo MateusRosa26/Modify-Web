@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { 
   createCategorySizeTable, 
-  createSubcategorySizeTable
+  createSubcategorySizeTable,
+  updateCategorySizeTable,
+  updateSubcategorySizeTable
 } from '@lib/size-tables';
 
 // Tipo SizeData (mesma estrutura de src/lib/size-tables.ts)
@@ -35,6 +37,8 @@ interface CreateSizeTableModalProps {
     description?: string;
     sizes: any[];
   } | null;
+  editingTableId?: string | null;
+  editingTableType?: 'category' | 'subcategory' | null;
 }
 
 // Mapeamento de termos em português para chaves
@@ -125,7 +129,9 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   categoryId,
   subcategoryId,
   gender,
-  templateTable
+  templateTable,
+  editingTableId,
+  editingTableType
 }) => {
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
@@ -139,10 +145,11 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Inicializar com template se fornecido
+      // Inicializar com template se fornecido
   useEffect(() => {
     if (isOpen && templateTable) {
-      setName(`${templateTable.name} (Editada)`);
+      // Se está editando, usar o nome original. Se não, adicionar "(Editada)"
+      setName(editingTableId ? templateTable.name : `${templateTable.name} (Editada)`);
       setDescription(templateTable.description || '');
       
       // Converter template para SizeData com campos estruturados
@@ -275,7 +282,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       setAvailableStandardFields(new Set()); // Sem template, sem campos padrão
       setTemplateStandardMeasurements({});
     }
-  }, [isOpen, templateTable]);
+  }, [isOpen, templateTable, editingTableId]);
 
   const handleAddSize = () => {
     setSizes([...sizes, { size: '', measurements: '' }]);
@@ -492,17 +499,41 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       };
 
       let result;
-      if (tableType === 'subcategory') {
-        result = await createSubcategorySizeTable(subcategoryId!, tableData);
+      
+      // Se está editando, atualizar. Se não, criar nova
+      if (editingTableId && editingTableType) {
+        if (editingTableType === 'subcategory') {
+          result = await updateSubcategorySizeTable(editingTableId, {
+            name: tableData.name,
+            description: tableData.description,
+            sizes: tableData.sizes,
+            gender: tableData.gender
+          });
+        } else {
+          result = await updateCategorySizeTable(editingTableId, {
+            name: tableData.name,
+            description: tableData.description,
+            sizes: tableData.sizes,
+            gender: tableData.gender
+          });
+        }
       } else {
-        result = await createCategorySizeTable(categoryId, tableData);
+        // Criar nova tabela
+        if (tableType === 'subcategory') {
+          result = await createSubcategorySizeTable(subcategoryId!, tableData);
+        } else {
+          result = await createCategorySizeTable(categoryId, tableData);
+        }
       }
 
       queryClient.invalidateQueries({ 
         queryKey: ['product-size-tables', subcategoryId, categoryId, gender, sellerId] 
       });
+      queryClient.invalidateQueries({ 
+        queryKey: ['seller-size-tables'] 
+      });
 
-      onTableCreated(result.id, tableType);
+      onTableCreated(result.id, editingTableType || tableType);
 
       setName('');
       setDescription('');
@@ -568,7 +599,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
           flexShrink: 0
         }}>
           <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: '#1a1a1a' }}>
-            {templateTable ? 'Editar Tabela de Tamanhos' : 'Criar Nova Tabela de Tamanhos'}
+            {editingTableId ? 'Editar Tabela de Tamanhos' : 'Criar Nova Tabela de Tamanhos'}
           </h3>
           <button 
             className="modal-close" 

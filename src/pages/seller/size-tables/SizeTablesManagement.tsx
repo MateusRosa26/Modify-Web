@@ -1,0 +1,465 @@
+import React, { useState, useMemo } from 'react';
+import { useSellerSizeTables, type UnifiedSizeTable } from '@hooks/size-tables/useSellerSizeTables';
+import { useProductCategories } from '@hooks/product/use-product-categories';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
+import { CreateSizeTableModal } from '@components/product-wizard/CreateSizeTableModal';
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiFilter, FiX } from 'react-icons/fi';
+import './SizeTablesManagement.css';
+
+export const SizeTablesManagement: React.FC = () => {
+  const {
+    tables,
+    isLoading,
+    error,
+    refetch,
+    createCategoryTable,
+    createSubcategoryTable,
+    updateTable,
+    deleteTable,
+    sellerProfileId
+  } = useSellerSizeTables();
+
+  const { data: categories = [] } = useProductCategories();
+
+  // Buscar subcategorias
+  const { data: subcategories = [] } = useQuery({
+    queryKey: ['all-subcategories'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('product_subcategories')
+        .select('*')
+        .eq('is_active', true)
+        .order('name', { ascending: true });
+
+      if (error) throw error;
+      return data || [];
+    }
+  });
+
+  // Estados
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterType, setFilterType] = useState<'all' | 'category' | 'subcategory'>('all');
+  const [filterCategory, setFilterCategory] = useState<string>('');
+  const [filterSubcategory, setFilterSubcategory] = useState<string>('');
+  const [filterGender, setFilterGender] = useState<'all' | 'MASCULINO' | 'FEMININO' | 'UNISEX'>('all');
+  const [filterActive, setFilterActive] = useState<'all' | 'active' | 'inactive'>('all');
+  
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingTable, setEditingTable] = useState<UnifiedSizeTable | null>(null);
+  const [deletingTable, setDeletingTable] = useState<UnifiedSizeTable | null>(null);
+
+  // Filtros aplicados
+  const filteredTables = useMemo(() => {
+    let filtered = [...tables];
+
+    // Filtro de busca
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase();
+      filtered = filtered.filter(table =>
+        table.name.toLowerCase().includes(term) ||
+        table.description?.toLowerCase().includes(term) ||
+        table.category_name.toLowerCase().includes(term) ||
+        table.subcategory_name?.toLowerCase().includes(term)
+      );
+    }
+
+    // Filtro de tipo
+    if (filterType !== 'all') {
+      filtered = filtered.filter(table => table.table_type === filterType);
+    }
+
+    // Filtro de categoria
+    if (filterCategory) {
+      filtered = filtered.filter(table => table.category_id === filterCategory);
+    }
+
+    // Filtro de subcategoria
+    if (filterSubcategory) {
+      filtered = filtered.filter(table => table.subcategory_id === filterSubcategory);
+    }
+
+    // Filtro de gênero
+    if (filterGender !== 'all') {
+      filtered = filtered.filter(table => table.gender === filterGender);
+    }
+
+    // Filtro de ativo
+    if (filterActive === 'active') {
+      filtered = filtered.filter(table => table.is_active);
+    } else if (filterActive === 'inactive') {
+      filtered = filtered.filter(table => !table.is_active);
+    }
+
+    return filtered;
+  }, [tables, searchTerm, filterType, filterCategory, filterSubcategory, filterGender, filterActive]);
+
+  // Subcategorias filtradas por categoria selecionada
+  const filteredSubcategories = useMemo(() => {
+    if (!filterCategory) return subcategories;
+    return subcategories.filter(sub => sub.category_id === filterCategory);
+  }, [subcategories, filterCategory]);
+
+  // Handlers
+  const handleCreateTable = () => {
+    setEditingTable(null);
+    setShowCreateModal(true);
+  };
+
+  const handleEditTable = (table: UnifiedSizeTable) => {
+    setEditingTable(table);
+    setShowCreateModal(true);
+  };
+
+  const handleDeleteTable = async (table: UnifiedSizeTable) => {
+    if (!window.confirm(`Tem certeza que deseja deletar a tabela "${table.name}"?`)) {
+      return;
+    }
+
+    try {
+      await deleteTable.mutateAsync({
+        id: table.id,
+        tableType: table.table_type
+      });
+      setDeletingTable(null);
+    } catch (error) {
+      console.error('Erro ao deletar tabela:', error);
+      alert('Erro ao deletar tabela. Tente novamente.');
+    }
+  };
+
+  const handleToggleActive = async (table: UnifiedSizeTable) => {
+    try {
+      await updateTable.mutateAsync({
+        id: table.id,
+        tableType: table.table_type,
+        updates: {
+          is_active: !table.is_active
+        }
+      });
+    } catch (error) {
+      console.error('Erro ao atualizar status:', error);
+      alert('Erro ao atualizar status. Tente novamente.');
+    }
+  };
+
+  const handleTableCreated = (tableId: string, tableType: 'category' | 'subcategory') => {
+    setShowCreateModal(false);
+    setEditingTable(null);
+    refetch();
+  };
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setFilterType('all');
+    setFilterCategory('');
+    setFilterSubcategory('');
+    setFilterGender('all');
+    setFilterActive('all');
+  };
+
+  const hasActiveFilters = searchTerm || filterType !== 'all' || filterCategory || filterSubcategory || filterGender !== 'all' || filterActive !== 'all';
+
+  if (isLoading) {
+    return (
+      <div className="size-tables-management">
+        <div className="loading-container">
+          <div className="loading-spinner"></div>
+          <p>Carregando tabelas de tamanho...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="size-tables-management">
+        <div className="error-container">
+          <p>Erro ao carregar tabelas: {error instanceof Error ? error.message : 'Erro desconhecido'}</p>
+          <button onClick={() => refetch()} className="btn-primary">Tentar novamente</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="size-tables-management">
+      <div className="page-header">
+        <div>
+          <h1>Tabelas de Tamanho</h1>
+          <p>Gerencie suas tabelas de medidas para categorias e subcategorias</p>
+        </div>
+        <button onClick={handleCreateTable} className="btn-primary">
+          <FiPlus size={20} />
+          Nova Tabela
+        </button>
+      </div>
+
+      {/* Filtros */}
+      <div className="filters-section">
+        <div className="filters-header">
+          <div className="filters-title">
+            <FiFilter size={18} />
+            <span>Filtros</span>
+          </div>
+          {hasActiveFilters && (
+            <button onClick={clearFilters} className="btn-clear-filters">
+              <FiX size={16} />
+              Limpar filtros
+            </button>
+          )}
+        </div>
+
+        <div className="filters-grid">
+          {/* Busca */}
+          <div className="filter-group">
+            <label>Buscar</label>
+            <div className="search-input-wrapper">
+              <FiSearch size={18} className="search-icon" />
+              <input
+                type="text"
+                placeholder="Nome, descrição, categoria..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="search-input"
+              />
+            </div>
+          </div>
+
+          {/* Tipo */}
+          <div className="filter-group">
+            <label>Tipo</label>
+            <select
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value as any)}
+              className="filter-select"
+            >
+              <option value="all">Todos</option>
+              <option value="category">Categoria</option>
+              <option value="subcategory">Subcategoria</option>
+            </select>
+          </div>
+
+          {/* Categoria */}
+          <div className="filter-group">
+            <label>Categoria</label>
+            <select
+              value={filterCategory}
+              onChange={(e) => {
+                setFilterCategory(e.target.value);
+                setFilterSubcategory(''); // Reset subcategoria quando categoria muda
+              }}
+              className="filter-select"
+            >
+              <option value="">Todas</option>
+              {categories.map(cat => (
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Subcategoria */}
+          <div className="filter-group">
+            <label>Subcategoria</label>
+            <select
+              value={filterSubcategory}
+              onChange={(e) => setFilterSubcategory(e.target.value)}
+              className="filter-select"
+              disabled={!filterCategory}
+            >
+              <option value="">Todas</option>
+              {filteredSubcategories.map(sub => (
+                <option key={sub.id} value={sub.id}>{sub.name}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Gênero */}
+          <div className="filter-group">
+            <label>Gênero</label>
+            <select
+              value={filterGender}
+              onChange={(e) => setFilterGender(e.target.value as any)}
+              className="filter-select"
+            >
+              <option value="all">Todos</option>
+              <option value="MASCULINO">Masculino</option>
+              <option value="FEMININO">Feminino</option>
+              <option value="UNISEX">Unissex</option>
+            </select>
+          </div>
+
+          {/* Status */}
+          <div className="filter-group">
+            <label>Status</label>
+            <select
+              value={filterActive}
+              onChange={(e) => setFilterActive(e.target.value as any)}
+              className="filter-select"
+            >
+              <option value="all">Todos</option>
+              <option value="active">Ativas</option>
+              <option value="inactive">Inativas</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Estatísticas */}
+      <div className="stats-section">
+        <div className="stat-card">
+          <div className="stat-value">{tables.length}</div>
+          <div className="stat-label">Total de Tabelas</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{tables.filter(t => t.is_active).length}</div>
+          <div className="stat-label">Tabelas Ativas</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{tables.filter(t => t.table_type === 'category').length}</div>
+          <div className="stat-label">Tabelas de Categoria</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{tables.filter(t => t.table_type === 'subcategory').length}</div>
+          <div className="stat-label">Tabelas de Subcategoria</div>
+        </div>
+      </div>
+
+      {/* Lista de Tabelas */}
+      <div className="tables-section">
+        {filteredTables.length === 0 ? (
+          <div className="empty-state">
+            <p>{tables.length === 0 ? 'Você ainda não criou nenhuma tabela de tamanho.' : 'Nenhuma tabela encontrada com os filtros aplicados.'}</p>
+            {tables.length === 0 && (
+              <button onClick={handleCreateTable} className="btn-primary">
+                <FiPlus size={20} />
+                Criar Primeira Tabela
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="tables-grid">
+            {filteredTables.map(table => (
+              <div key={table.id} className={`table-card ${!table.is_active ? 'inactive' : ''}`}>
+                <div className="table-card-header">
+                  <div>
+                    <h3>{table.name}</h3>
+                    <div className="table-badges">
+                      <span className={`badge badge-type-${table.table_type}`}>
+                        {table.table_type === 'category' ? 'Categoria' : 'Subcategoria'}
+                      </span>
+                      <span className={`badge badge-gender-${table.gender.toLowerCase()}`}>
+                        {table.gender}
+                      </span>
+                      {table.is_default && (
+                        <span className="badge badge-default">Padrão</span>
+                      )}
+                      {!table.is_active && (
+                        <span className="badge badge-inactive">Inativa</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="table-actions">
+                    <button
+                      onClick={() => handleEditTable(table)}
+                      className="btn-icon"
+                      title="Editar"
+                    >
+                      <FiEdit2 size={18} />
+                    </button>
+                    <button
+                      onClick={() => handleToggleActive(table)}
+                      className="btn-icon"
+                      title={table.is_active ? 'Desativar' : 'Ativar'}
+                    >
+                      {table.is_active ? '👁️' : '👁️‍🗨️'}
+                    </button>
+                    <button
+                      onClick={() => handleDeleteTable(table)}
+                      className="btn-icon btn-danger"
+                      title="Deletar"
+                    >
+                      <FiTrash2 size={18} />
+                    </button>
+                  </div>
+                </div>
+
+                {table.description && (
+                  <p className="table-description">{table.description}</p>
+                )}
+
+                <div className="table-info">
+                  <div className="info-row">
+                    <span className="info-label">Categoria:</span>
+                    <span className="info-value">{table.category_name}</span>
+                  </div>
+                  {table.subcategory_name && (
+                    <div className="info-row">
+                      <span className="info-label">Subcategoria:</span>
+                      <span className="info-value">{table.subcategory_name}</span>
+                    </div>
+                  )}
+                  <div className="info-row">
+                    <span className="info-label">Tamanhos:</span>
+                    <span className="info-value">{table.sizes.length} tamanho(s)</span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">Criada em:</span>
+                    <span className="info-value">
+                      {new Date(table.created_at).toLocaleDateString('pt-BR')}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Preview dos tamanhos */}
+                {table.sizes.length > 0 && (
+                  <div className="table-sizes-preview">
+                    <div className="sizes-preview-header">
+                      <span>Tamanhos:</span>
+                      <span className="sizes-count">{table.sizes.length}</span>
+                    </div>
+                    <div className="sizes-list">
+                      {table.sizes.slice(0, 5).map((size, idx) => (
+                        <span key={idx} className="size-tag">
+                          {size.size || `Tamanho ${idx + 1}`}
+                        </span>
+                      ))}
+                      {table.sizes.length > 5 && (
+                        <span className="size-tag-more">+{table.sizes.length - 5}</span>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Modal de Criação/Edição */}
+      {showCreateModal && sellerProfileId && (
+        <CreateSizeTableModal
+          isOpen={showCreateModal}
+          onClose={() => {
+            setShowCreateModal(false);
+            setEditingTable(null);
+          }}
+          onTableCreated={handleTableCreated}
+          sellerId={sellerProfileId}
+          categoryId={editingTable?.category_id || (filterCategory || categories[0]?.id || '')}
+          subcategoryId={editingTable?.subcategory_id || (filterSubcategory || null)}
+          gender={editingTable?.gender || 'UNISEX'}
+          templateTable={editingTable ? {
+            id: editingTable.id,
+            name: editingTable.name,
+            description: editingTable.description,
+            sizes: editingTable.sizes
+          } : null}
+          editingTableId={editingTable?.id || null}
+          editingTableType={editingTable?.table_type || null}
+        />
+      )}
+    </div>
+  );
+};
+
