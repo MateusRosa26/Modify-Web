@@ -203,30 +203,22 @@ export function useProductWizard() {
         return state.data.name.trim() !== '' && 
                state.data.description.trim() !== '' && 
                state.data.price > 0;
-      case 5: // Upload de Imagens
+      case 5: // Tamanhos
+        // Se não há tabela de tamanhos, passo é opcional
+        return true; // Sempre válido, pode ser pulado se não há tabelas
+      case 6: // Cores
+        // Validar se pelo menos uma cor está selecionada
+        return state.data.selectedColors.length > 0;
+      case 7: // Estoque
+        // Verificar se há estoque configurado
+        return state.data.totalStock !== null && state.data.totalStock !== undefined && state.data.totalStock > 0;
+      case 8: // Upload de Imagens
         if (!state.data.productImages || state.data.productImages.length < 3) {
           return false; // Mínimo de 3 imagens
         }
         // Máximo fixo de 4 imagens
         return state.data.productImages.length <= 4;
-      case 6: // Tamanhos
-        // Se não há tabela de tamanhos, passo é opcional
-        return true; // Sempre válido, pode ser pulado se não há tabelas
-      case 7: // Cores
-        // Validar se pelo menos uma cor está selecionada
-        return state.data.selectedColors.length > 0;
-      case 8: // Exclusividade (Opcional)
-        return true; // Passo opcional - sempre válido
-      case 9: // Estoque
-        // Para "Peça Única", sempre válido. Para outros, verificar se há estoque configurado
-        if (state.data.exclusivityType === 'unique_piece') {
-          return true; // Peça única sempre tem estoque (1 por combinação)
-        }
-        return state.data.totalStock !== null && state.data.totalStock !== undefined && state.data.totalStock > 0;
-      case 10: // Sistema de Qualidade
-        // Sistema opcional - sempre válido
-        return true;
-      case 11: // Informações de Envio
+      case 9: // Informações de Envio
         // Validar apenas campos obrigatórios: dimensões e peso
         if (!state.data.shippingData) return false;
         const { weight, packageLength, packageWidth, packageHeight } = state.data.shippingData;
@@ -234,8 +226,8 @@ export function useProductWizard() {
                packageLength > 0 && 
                packageWidth > 0 && 
                packageHeight > 0;
-      case 12: // Preview e Publicação
-        // Step sempre válido - é apenas preview
+      case 10: // Sistema de Qualidade
+        // Sistema opcional - sempre válido
         return true;
       default:
             return true;

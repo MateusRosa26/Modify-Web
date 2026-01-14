@@ -11,12 +11,10 @@ import { SubcategoryStep } from './steps/SubcategoryStep';
 import { BasicInfoStep } from './steps/BasicInfoStep';
 import { SizeStep } from './steps/SizeStep';
 import { ColorStep } from './steps/ColorStep';
-import { ExclusivityStep } from './steps/ExclusivityStep';
 import { StockStep } from './steps/StockStep';
 import { ImageUploadStep } from './steps/ImageUploadStep';
 import { QualityStep } from './steps/QualityStep';
 import { ShippingStep } from './steps/ShippingStep';
-import { PreviewStep } from './steps/PreviewStep';
 import './ProductWizard.css';
 
 const queryClient = new QueryClient();
@@ -245,7 +243,7 @@ export const ProductWizard: React.FC = () => {
                 }
                 if (state.currentStep === 5) {
                   return (
-                    <ImageUploadStep
+                    <SizeStep
                       data={state.data}
                       onUpdate={updateData}
                       onNext={handleNext}
@@ -257,7 +255,7 @@ export const ProductWizard: React.FC = () => {
                 }
                 if (state.currentStep === 6) {
                   return (
-                    <SizeStep
+                    <ColorStep
                       data={state.data}
                       onUpdate={updateData}
                       onNext={handleNext}
@@ -269,7 +267,7 @@ export const ProductWizard: React.FC = () => {
                 }
                 if (state.currentStep === 7) {
                   return (
-                    <ColorStep
+                    <StockStep
                       data={state.data}
                       onUpdate={updateData}
                       onNext={handleNext}
@@ -281,7 +279,7 @@ export const ProductWizard: React.FC = () => {
                 }
                 if (state.currentStep === 8) {
                   return (
-                    <ExclusivityStep
+                    <ImageUploadStep
                       data={state.data}
                       onUpdate={updateData}
                       onNext={handleNext}
@@ -293,7 +291,7 @@ export const ProductWizard: React.FC = () => {
                 }
                 if (state.currentStep === 9) {
                   return (
-                    <StockStep
+                    <ShippingStep
                       data={state.data}
                       onUpdate={updateData}
                       onNext={handleNext}
@@ -306,30 +304,6 @@ export const ProductWizard: React.FC = () => {
                 if (state.currentStep === 10) {
                   return (
                     <QualityStep
-                      data={state.data}
-                      onUpdate={updateData}
-                      onNext={handleNext}
-                      onPrevious={handlePrevious}
-                      errors={state.errors}
-                      isLoading={false}
-                    />
-                  );
-                }
-                if (state.currentStep === 11) {
-                  return (
-                    <ShippingStep
-                      data={state.data}
-                      onUpdate={updateData}
-                      onNext={handleNext}
-                      onPrevious={handlePrevious}
-                      errors={state.errors}
-                      isLoading={false}
-                    />
-                  );
-                }
-                if (state.currentStep === 12) {
-                  return (
-                    <PreviewStep
                       data={state.data}
                       onUpdate={updateData}
                       onNext={handleNext}

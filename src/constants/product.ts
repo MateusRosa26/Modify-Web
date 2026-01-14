@@ -5,5 +5,5 @@
 /**
  * Total de passos no wizard de criação de produto
  */
-export const TOTAL_STEPS = 11;
+export const TOTAL_STEPS = 10;
 
