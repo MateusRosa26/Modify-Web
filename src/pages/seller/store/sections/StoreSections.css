@@ -1580,6 +1580,17 @@
   margin-bottom: 1rem;
 }
 
+.add-products-modal .selection-controls .btn-primary {
+  background: #e6a57e; /* cor brand */
+  color: white;
+  border-color: #e6a57e;
+}
+
+.add-products-modal .selection-controls .btn-primary:hover:not(:disabled) {
+  background: #d4946b; /* cor brand hover */
+  border-color: #d4946b;
+}
+
 .selection-info {
   display: flex;
   align-items: center;
