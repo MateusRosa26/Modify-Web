@@ -6,7 +6,6 @@ export interface PublicStoreSection {
   seller_id: string;
   name: string;
   slug: string;
-  description: string | null;
   section_type: 'AUTO' | 'MANUAL' | 'FILTER';
   is_active: boolean;
   sort_order: number;

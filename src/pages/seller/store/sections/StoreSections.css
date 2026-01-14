@@ -280,20 +280,38 @@
 }
 
 .btn-close {
-  background: none;
-  border: none;
+  background: transparent;
+  border: 1px solid transparent;
   font-size: 1.5rem;
-  color: #718096;
+  color: #4a5568;
   cursor: pointer;
-  padding: 0.25rem;
+  padding: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.2s;
+  transition: all 0.2s;
+  border-radius: 6px;
+  min-width: 36px;
+  min-height: 36px;
+  opacity: 1;
+  visibility: visible;
 }
 
 .btn-close:hover {
   color: #1a202c;
+  background: #f7fafc;
+  border-color: #e2e8f0;
+}
+
+.btn-close:active {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+}
+
+.btn-close svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
 }
 
 .create-section-form {
@@ -987,14 +1005,6 @@
   opacity: 1;
 }
 
-.section-description {
-  color: #718096;
-  font-size: 0.875rem;
-  margin: 0.75rem 0;
-  line-height: 1.5;
-  flex: 1;
-}
-
 .section-footer {
   margin-top: auto;
   padding-top: 1rem;
@@ -1050,6 +1060,63 @@
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.section-detail-modal .modal-content {
+  overflow: visible;
+}
+
+.section-detail-modal .modal-content .modal-header {
+  overflow: visible;
+}
+
+/* Garantir que o botão de fechar seja sempre visível no modal de detalhes */
+.section-detail-modal .modal-header .btn-close {
+  flex-shrink: 0 !important;
+  margin-left: 1rem !important;
+  z-index: 100 !important;
+  position: relative !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #f7fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #4a5568 !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0.5rem !important;
+  cursor: pointer !important;
+  border-radius: 6px !important;
+}
+
+.section-detail-modal .modal-header .btn-close:hover {
+  color: #1a202c !important;
+  background: #edf2f7 !important;
+  border-color: #cbd5e0 !important;
+  transform: scale(1.05);
+}
+
+.section-detail-modal .modal-header .btn-close svg,
+.section-detail-modal .modal-header .btn-close .fi-x {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2 !important;
+  color: inherit !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Garantir que todos os ícones dentro do botão sejam visíveis */
+.section-detail-modal .modal-header .btn-close * {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 .modal-header {
@@ -1058,6 +1125,10 @@
   align-items: center;
   padding: 1.5rem;
   border-bottom: 1px solid #e0e0e0;
+  position: relative;
+  background: white;
+  border-radius: 12px 12px 0 0;
+  flex-shrink: 0;
 }
 
 .modal-header h2 {
@@ -1065,6 +1136,37 @@
   font-weight: 600;
   color: #1a202c;
   margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-header .btn-close {
+  flex-shrink: 0;
+  margin-left: 1rem;
+  z-index: 10;
+  position: relative;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #4a5568 !important;
+}
+
+.modal-header .btn-close:hover {
+  color: #1a202c !important;
+  background: #f7fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.modal-header .btn-close svg {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2 !important;
 }
 
 .modal-body {
@@ -1979,6 +2081,17 @@
   .form-actions button {
     width: 100%;
   }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+  }
+
+  .modal-actions .btn-danger,
+  .modal-actions .btn-primary {
+    width: 100%;
+    flex: 1;
+  }
 }
 
 @media (max-width: 480px) {
@@ -2146,5 +2259,12 @@
   margin-top: 1.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.modal-actions .btn-danger,
+.modal-actions .btn-primary {
+  flex: 1;
+  min-width: 0;
 }
 

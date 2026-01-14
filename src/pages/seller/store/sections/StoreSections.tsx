@@ -534,7 +534,6 @@ interface SectionWithProductsProps {
     id: string;
     name: string;
     section_type: 'AUTO' | 'MANUAL' | 'FILTER';
-    description: string | null;
     product_count?: number;
     is_active: boolean;
   };
@@ -795,7 +794,6 @@ export const StoreSections: React.FC = () => {
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
-    description: '',
   });
 
   const { products: sectionProducts, isLoading: isLoadingProducts, updateProductOrder, moveProductToSection, getAvailableProducts, isReordering: isReorderingProducts, isMoving: isMovingProduct } = useSectionProducts(selectedSection);
@@ -874,9 +872,8 @@ export const StoreSections: React.FC = () => {
     try {
       await createSection({
         name: formData.name,
-        description: formData.description || undefined,
       });
-      setFormData({ name: '', description: '' });
+      setFormData({ name: '' });
       setShowCreateForm(false);
     } catch (error: any) {
       alert(`Erro ao criar seção: ${error.message}`);
@@ -892,10 +889,9 @@ export const StoreSections: React.FC = () => {
         id: editingSection,
         data: {
           name: formData.name,
-          description: formData.description || undefined,
         },
       });
-      setFormData({ name: '', description: '' });
+      setFormData({ name: '' });
       setEditingSection(null);
     } catch (error: any) {
       alert(`Erro ao atualizar seção: ${error.message}`);
@@ -1885,11 +1881,10 @@ export const StoreSections: React.FC = () => {
       if (section) {
         setFormData({
           name: section.name,
-          description: section.description || '',
         });
       }
     } else {
-      setFormData({ name: '', description: '' });
+      setFormData({ name: '' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editingSection]); // Remover sections das dependências para evitar loops
@@ -1992,16 +1987,6 @@ export const StoreSections: React.FC = () => {
                 required
               />
             </div>
-            <div className="form-group">
-              <label htmlFor="section-description">Descrição (opcional)</label>
-              <textarea
-                id="section-description"
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Descreva esta seção"
-                rows={3}
-              />
-            </div>
             <div className="form-actions">
               <button type="button" className="btn-secondary" onClick={() => setShowCreateForm(false)}>
                 Cancelar
@@ -2082,12 +2067,30 @@ export const StoreSections: React.FC = () => {
 
       {/* Section Detail Modal */}
       {selectedSection && selectedSectionData && (
-        <div className="section-detail-modal">
-          <div className="modal-content">
+        <div 
+          className="section-detail-modal"
+          onClick={(e) => {
+            // Fechar modal ao clicar no overlay (fora do conteúdo)
+            if (e.target === e.currentTarget) {
+              setSelectedSection(null);
+              setEditingSection(null);
+            }
+          }}
+        >
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{selectedSectionData.name}</h2>
-              <button className="btn-close" onClick={() => setSelectedSection(null)}>
-                <FiX />
+              <button 
+                className="btn-close" 
+                onClick={() => {
+                  setSelectedSection(null);
+                  setEditingSection(null);
+                }}
+                title="Fechar modal"
+                aria-label="Fechar modal"
+                type="button"
+              >
+                <FiX size={20} />
               </button>
             </div>
 
@@ -2096,12 +2099,32 @@ export const StoreSections: React.FC = () => {
               <div className="section-info-card">
                 <div className="info-header">
                   <h3>Informações</h3>
-                  <button
-                    className="btn-secondary btn-sm"
-                    onClick={() => setEditingSection(selectedSection)}
-                  >
-                    <img src={EditarIcon} alt="Editar" /> Editar
-                  </button>
+                  {editingSection === selectedSection ? (
+                    <button
+                      className="btn-secondary btn-sm"
+                      onClick={() => {
+                        setEditingSection(null);
+                        // Restaurar valores originais
+                        const section = sections.find((s) => s.id === selectedSection);
+                        if (section) {
+                          setFormData({
+                            name: section.name,
+                          });
+                        }
+                      }}
+                      title="Cancelar edição"
+                    >
+                      <FiX /> Cancelar Edição
+                    </button>
+                  ) : (
+                    <button
+                      className="btn-secondary btn-sm"
+                      onClick={() => setEditingSection(selectedSection)}
+                      title="Editar seção"
+                    >
+                      <img src={EditarIcon} alt="Editar" /> Editar
+                    </button>
+                  )}
                 </div>
                 {editingSection === selectedSection ? (
                   <form onSubmit={handleUpdateSection}>
@@ -2115,20 +2138,20 @@ export const StoreSections: React.FC = () => {
                         required
                       />
                     </div>
-                    <div className="form-group">
-                      <label htmlFor="edit-section-description">Descrição</label>
-                      <textarea
-                        id="edit-section-description"
-                        value={formData.description}
-                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                        rows={3}
-                      />
-                    </div>
                     <div className="form-actions">
                       <button
                         type="button"
                         className="btn-secondary"
-                        onClick={() => setEditingSection(null)}
+                        onClick={() => {
+                          setEditingSection(null);
+                          // Restaurar valores originais
+                          const section = sections.find((s) => s.id === selectedSection);
+                          if (section) {
+                            setFormData({
+                              name: section.name,
+                            });
+                          }
+                        }}
                       >
                         Cancelar
                       </button>
@@ -2139,7 +2162,6 @@ export const StoreSections: React.FC = () => {
                   </form>
                 ) : (
                   <div className="info-content">
-                    <p><strong>Descrição:</strong> {selectedSectionData.description || 'Sem descrição'}</p>
                     <p><strong>Produtos:</strong> {selectedSectionData.product_count || 0}</p>
                   </div>
                 )}
@@ -2202,14 +2224,23 @@ export const StoreSections: React.FC = () => {
                 )}
               </div>
 
-              {/* Delete Section Button */}
-              <div className="delete-section">
+              {/* Modal Actions */}
+              <div className="modal-actions">
                 <button
-                  className="btn-danger btn-full"
+                  className="btn-danger"
                   onClick={() => handleDeleteSection(selectedSection)}
                   disabled={isDeleting}
                 >
-                  <img src={LixeiraIcon} alt="Excluir" /> Excluir Seção
+                  Excluir Seção
+                </button>
+                <button
+                  className="btn-primary"
+                  onClick={() => {
+                    setSelectedSection(null);
+                    setEditingSection(null);
+                  }}
+                >
+                  Concluir
                 </button>
               </div>
             </div>

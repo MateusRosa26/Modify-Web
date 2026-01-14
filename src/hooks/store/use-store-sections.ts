@@ -7,7 +7,6 @@ export interface StoreSection {
   seller_id: string;
   name: string;
   slug: string;
-  description: string | null;
   section_type: 'AUTO' | 'MANUAL' | 'FILTER';
   is_active: boolean;
   sort_order: number;
@@ -21,7 +20,6 @@ export interface StoreSection {
 
 export interface CreateSectionData {
   name: string;
-  description?: string;
   section_type?: 'AUTO' | 'MANUAL' | 'FILTER';
   is_active?: boolean;
   sort_order?: number;
@@ -31,7 +29,6 @@ export interface CreateSectionData {
 
 export interface UpdateSectionData {
   name?: string;
-  description?: string;
   is_active?: boolean;
   sort_order?: number;
   display_limit?: number;
@@ -146,7 +143,6 @@ export function useStoreSections() {
           seller_id: sellerId,
           name: data.name,
           slug: slug,
-          description: data.description || null,
           section_type: data.section_type || 'MANUAL',
           is_active: data.is_active !== undefined ? data.is_active : true,
           sort_order: data.sort_order || 0,
