@@ -694,17 +694,29 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       }
 
       // Mapear inventory para o formato do wizard (MANTENDO quantidades originais)
+      // IMPORTANTE: O wizard espera stockEntries, não inventory
       if (originalProduct.inventory && Array.isArray(originalProduct.inventory) && originalProduct.inventory.length > 0) {
-        wizardData.inventory = originalProduct.inventory.map((inv: any) => ({
+        const mappedInventory = originalProduct.inventory.map((inv: any) => ({
           sizeTableId: inv.size_table_id,
           subcategorySizeTableId: inv.subcategory_size_table_id,
           sizeName: inv.size_name,
           standardColorId: inv.standard_color_id,
           sellerCustomColorId: inv.seller_custom_color_id,
+          colorId: inv.standard_color_id || inv.seller_custom_color_id, // Usar o ID correto
           colorName: inv.color_name,
-          quantity: inv.quantity || 0, // MANTER quantidade original
-          isActive: inv.is_active,
+          colorHex: null, // Será preenchido se for cor customizada
+          quantity: inv.quantity ||  inv.available_quantity || 0, // MANTER quantidade original
+          isActive: inv.is_active !== false, // Default true se não especificado
         }));
+        
+        wizardData.inventory = mappedInventory;
+        wizardData.stockEntries = mappedInventory; // DUPLICAR para stockEntries que é o esperado
+        
+        console.log('📦 Estoque mapeado para edição:', {
+          original: originalProduct.inventory.length,
+          mapped: mappedInventory.length,
+          sample: mappedInventory[0]
+        });
 
         // Extrair tamanhos únicos do inventory se size_data estiver vazio
         if ((!wizardData.selectedSizes || wizardData.selectedSizes.length === 0) && originalProduct.inventory.length > 0) {

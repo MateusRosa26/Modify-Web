@@ -263,12 +263,16 @@ export const ProductFormSinglePage: React.FC = () => {
         sizeName: entry.sizeName,
         colorId: entry.colorId,
         colorName: entry.colorName,
-        isCustomColor: entry.colorHex ? false : true, // Simplificado - pode melhorar depois
+        // CORRIGIDO: Se tem colorHex É uma cor customizada
+        isCustomColor: !!entry.colorHex,
         sizeTableId: productData.sizeTableId,
         subcategorySizeTableId: productData.subcategorySizeTableId,
         quantity: entry.quantity,
         isActive: true
       })) || [];
+
+      console.log('📦 Itens de estoque mapeados:', inventoryItems.length);
+      console.log('📋 Detalhes do estoque:', inventoryItems);
 
       // Mapear exclusividade
       const exclusivityData = state.data.exclusivityType ? {
@@ -280,7 +284,7 @@ export const ProductFormSinglePage: React.FC = () => {
         deliveryDays: state.data.exclusivityType === 'on_demand' ? 14 : undefined
       } : undefined;
 
-      console.log('Salvando produto:', { productData, inventoryItems, exclusivityData, isEditing: !!editingProductId, status });
+      console.log('💾 Salvando produto:', { productData, inventoryItems, exclusivityData, isEditing: !!editingProductId, status });
 
       // Criar ou atualizar produto no banco
       const result = editingProductId
@@ -296,7 +300,10 @@ export const ProductFormSinglePage: React.FC = () => {
             exclusivityData
           );
 
+      console.log('✅ Resultado da criação do produto:', result);
+
       if (result.success && result.productId) {
+        console.log(`✅ Produto ${editingProductId ? 'atualizado' : 'criado'} com sucesso! ID: ${result.productId}`);
         // Fazer upload das imagens
         if (state.data.productImages && state.data.productImages.length > 0) {
           try {
@@ -393,14 +400,18 @@ export const ProductFormSinglePage: React.FC = () => {
         const successMessage = status === 'ACTIVE' 
           ? 'Produto publicado com sucesso!'
           : 'Produto salvo como rascunho com sucesso!';
-        alert(successMessage);
         
-        // Redirecionar para lista de produtos após 1 segundo
-        setTimeout(() => {
-          window.location.href = '/seller/products';
-        }, 1000);
+        // Mostrar mensagem de sucesso e aguardar confirmação do usuário
+        alert(successMessage + '\n\nClique em OK para ver seus produtos.');
+        
+        // Redirecionar para lista de produtos
+        window.location.href = '/seller/products';
       } else {
-        setSaveError(result.error || 'Erro ao salvar produto. Por favor, tente novamente.');
+        // Erro ao criar produto
+        console.error('❌ Erro ao criar produto:', result.error);
+        const errorMsg = result.error || 'Erro ao salvar produto. Por favor, tente novamente.';
+        setSaveError(errorMsg);
+        alert('❌ Erro ao criar produto:\n\n' + errorMsg);
       }
     } catch (error: any) {
       console.error('Erro ao salvar produto:', error);
@@ -442,6 +453,7 @@ export const ProductFormSinglePage: React.FC = () => {
               ← Voltar
             </button>
             <h1 className="form-header-title">Novo Produto</h1>
+            
             {saveError && (
               <div className="save-error-message" style={{ 
                 color: '#ef4444', 

@@ -24,16 +24,34 @@ export async function uploadProductImages(
   productId: string,
   sellerId: string
 ): Promise<UploadedProductImage[]> {
-  console.log('🚀 Iniciando upload de imagens...');
+  console.log('');
+  console.log('🚀'.repeat(30));
+  console.log('🚀 INICIANDO UPLOAD DE IMAGENS');
+  console.log('🚀'.repeat(30));
   console.log(`📊 Total de imagens a fazer upload: ${images.length}`);
-  console.log('📋 Detalhes das imagens:', images.map((img, idx) => ({
-    index: idx,
-    isMain: img.isMain,
-    fileName: img.file.name,
-    size: img.file.size
-  })));
+  console.log(`🆔 Product ID: ${productId}`);
+  console.log(`👤 Seller ID: ${sellerId}`);
+  
+  // Calcular tamanho total (apenas informativo)
+  const totalSize = images.reduce((sum, img) => sum + img.file.size, 0);
+  const totalSizeMB = (totalSize / 1024 / 1024).toFixed(2);
+  
+  console.log(`📦 Tamanho total: ${totalSizeMB}MB (${images.length} arquivos)`);
+  console.log('💡 Lembre-se: Limite de 50MB é POR ARQUIVO, não total');
+  console.log('');
+  
+  console.log('📋 RESUMO DAS IMAGENS:');
+  images.forEach((img, idx) => {
+    console.log(`  ${idx + 1}. ${img.file.name}`);
+    console.log(`     - Principal? ${img.isMain ? '⭐ SIM' : 'NÃO'}`);
+    console.log(`     - Tipo: ${img.file.type}`);
+    console.log(`     - Tamanho: ${(img.file.size / 1024 / 1024).toFixed(2)}MB`);
+    console.log(`     - ID: ${img.id}`);
+  });
+  console.log('');
   
   const uploadedImages: UploadedProductImage[] = [];
+  const errors: { fileName: string; error: any }[] = [];
   
   // Buscar usuário autenticado
   const { data: { user } } = await supabase.auth.getUser();
@@ -45,7 +63,27 @@ export async function uploadProductImages(
     const image = images[i];
     
     try {
-      console.log(`📤 Upload ${i + 1}/${images.length}: ${image.file.name}`);
+      console.log('');
+      console.log('═'.repeat(60));
+      console.log(`📤 UPLOAD ${i + 1}/${images.length}: ${image.file.name}`);
+      console.log(`   📋 Tipo original: ${image.file.type}`);
+      console.log(`   📏 Tamanho: ${(image.file.size / 1024 / 1024).toFixed(2)}MB`);
+      console.log(`   🎯 É principal? ${image.isMain ? 'SIM' : 'NÃO'}`);
+      
+      // Validar tipo MIME
+      if (!image.file.type || !image.file.type.startsWith('image/')) {
+        console.error(`❌ Tipo MIME inválido: "${image.file.type || 'undefined'}"`);
+        console.error(`❌ Arquivo completo:`, {
+          name: image.file.name,
+          type: image.file.type,
+          size: image.file.size,
+          lastModified: image.file.lastModified
+        });
+        throw new Error(
+          `Arquivo ${image.file.name} tem tipo MIME inválido: "${image.file.type || 'vazio'}". ` +
+          `Tipos aceitos: image/jpeg, image/png, image/webp, image/gif`
+        );
+      }
       
       // 1. Gerar nome único
       const timestamp = Date.now();
@@ -58,20 +96,87 @@ export async function uploadProductImages(
       
       console.log('📁 Caminho:', storagePath);
       
-      // 3. Upload DIRETO para o Storage (imagem original)
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('product-images')
-        .upload(storagePath, image.file, {
-          cacheControl: '3600',
-          upsert: false,
-        });
-
-      if (uploadError) {
-        console.error('❌ Erro no upload:', uploadError);
-        throw new Error(`Erro no upload: ${uploadError.message}`);
+      // Validar tamanho do arquivo (máximo 50MB conforme bucket)
+      const maxSize = 50 * 1024 * 1024; // 50MB
+      if (image.file.size > maxSize) {
+        throw new Error(`Imagem ${image.file.name} é muito grande (${(image.file.size / 1024 / 1024).toFixed(2)}MB). Máximo permitido: 50MB`);
       }
-
-      console.log('✅ Upload OK:', uploadData.path);
+      
+      console.log(`📏 Tamanho do arquivo: ${(image.file.size / 1024 / 1024).toFixed(2)}MB`);
+      
+      // DIAGNÓSTICO: Log completo do objeto File
+      console.log('🔬 DIAGNÓSTICO COMPLETO DO FILE:', {
+        name: image.file.name,
+        type: image.file.type,
+        size: image.file.size,
+        lastModified: image.file.lastModified,
+        constructor: image.file.constructor.name,
+        isFile: image.file instanceof File,
+        isBlob: image.file instanceof Blob
+      });
+      
+      // SOLUÇÃO DEFINITIVA: Converter para Blob com tipo correto
+      // O problema pode ser que o File object não está sendo serializado corretamente
+      let contentType = image.file.type;
+      
+      // Se tipo vazio, detectar pela extensão
+      if (!contentType || !contentType.startsWith('image/')) {
+        const extension = fileName.split('.').pop()?.toLowerCase();
+        contentType = extension === 'png' ? 'image/png' :
+                     extension === 'jpg' || extension === 'jpeg' ? 'image/jpeg' :
+                     extension === 'webp' ? 'image/webp' :
+                     extension === 'gif' ? 'image/gif' : 'image/jpeg';
+        console.log(`⚠️ Tipo detectado pela extensão (${extension}): ${contentType}`);
+      }
+      
+      console.log('📤 Preparando upload com Content-Type:', contentType);
+      
+      // Converter File para Blob explicitamente com o tipo correto
+      const blob = new Blob([image.file], { type: contentType });
+      
+      console.log('🔬 BLOB CRIADO:', {
+        size: blob.size,
+        type: blob.type,
+        isBlob: blob instanceof Blob
+      });
+      
+      // ✅ SOLUÇÃO DEFINITIVA: Usar FETCH DIRETO em vez do SDK
+      // O SDK do Supabase tem bug e envia Content-Type errado
+      console.log('🚀 Upload com FETCH direto (bypass SDK)...');
+      
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        throw new Error('Sessão não encontrada');
+      }
+      
+      const projectUrl = import.meta.env.VITE_SUPABASE_URL;
+      const uploadUrl = `${projectUrl}/storage/v1/object/product-images/${storagePath}`;
+      
+      console.log('📍 URL:', uploadUrl);
+      console.log('🔐 Token:', session.access_token.substring(0, 20) + '...');
+      
+      const response = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': contentType,
+          'x-upsert': 'true'
+        },
+        body: blob
+      });
+      
+      console.log('📡 Response:', response.status, response.statusText);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('❌ Erro no upload:', errorText);
+        throw new Error(
+          `Erro no upload de ${image.file.name}: ${response.status} - ${errorText}`
+        );
+      }
+      
+      const uploadData = await response.json();
+      console.log('✅ Upload OK:', uploadData.Key || storagePath);
 
       // 4. Obter URL pública
       const { data: { publicUrl } } = supabase.storage
@@ -84,7 +189,7 @@ export async function uploadProductImages(
       const imageRecord = {
         product_id: productId,
         image: publicUrl,
-        image_type: image.isMain ? 'MAIN' : 'SECONDARY',
+        image_type: image.isMain ? 'MAIN' : 'GALLERY', // ✅ Corrigido: GALLERY em vez de SECONDARY
         is_primary: image.isMain,
         order: i,
       };
@@ -114,15 +219,54 @@ export async function uploadProductImages(
         uploadedUrl: publicUrl
       });
 
-      console.log(`✅ Imagem ${i + 1} concluída!`);
+      console.log(`✅ ✅ ✅ Imagem ${i + 1}/${images.length} concluída!`);
+      console.log('═'.repeat(60));
       
-    } catch (error) {
-      console.error(`❌ Erro na imagem ${image.file.name}:`, error);
-      throw error;
+    } catch (error: any) {
+      console.error('');
+      console.error('❌'.repeat(20));
+      console.error(`❌ ERRO na imagem ${i + 1}/${images.length}: ${image.file.name}`);
+      console.error(`❌ Motivo:`, error.message || error);
+      console.error(`❌ Stack:`, error.stack);
+      console.error('❌'.repeat(20));
+      console.error('');
+      
+      errors.push({
+        fileName: image.file.name,
+        error: error.message || error
+      });
+      
+      // ⚠️ NÃO jogar erro - continuar com as outras imagens
+      // Se quiser que TODAS as imagens sejam obrigatórias, descomente a linha abaixo:
+      // throw error;
+      
+      console.log('⚠️ Continuando com as próximas imagens...');
     }
   }
 
-  console.log(`🎉 Upload completo! ${uploadedImages.length} imagens enviadas`);
+  console.log('');
+  console.log('🎉'.repeat(30));
+  console.log(`🎉 UPLOAD COMPLETO! ${uploadedImages.length}/${images.length} imagens enviadas`);
+  
+  if (errors.length > 0) {
+    console.log('');
+    console.log('⚠️ ERROS ENCONTRADOS:');
+    errors.forEach((err, idx) => {
+      console.log(`  ${idx + 1}. ${err.fileName}: ${err.error}`);
+    });
+  }
+  
+  console.log('');
+  console.log('📊 RESULTADO FINAL:');
+  console.log(`   ✅ Sucesso: ${uploadedImages.length}`);
+  console.log(`   ❌ Falhas: ${errors.length}`);
+  console.log(`   📁 Total processado: ${images.length}`);
+  console.log('🎉'.repeat(30));
+  
+  if (uploadedImages.length === 0) {
+    throw new Error('Nenhuma imagem foi enviada com sucesso');
+  }
+  
   return uploadedImages;
 }
 
@@ -136,4 +280,5 @@ export function cleanupLocalImages(images: ProductImageFile[]): void {
     }
   });
 }
+
 
