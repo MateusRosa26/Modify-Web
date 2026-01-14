@@ -777,7 +777,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         }
         
         if (totalEventsViews === 0 && totalAggregatedViews > 0) {
-          // Se não há eventos de visualização, mas há visualizações agregadas
+          // Se não há eventos de visualização (deletados após 7 dias), mas há visualizações agregadas
           // Distribuir proporcionalmente baseado em vendas ou uniformemente
           const hoursWithSales = Object.entries(hourlyData)
             .filter(([_, data]) => data.sales > 0)
@@ -795,14 +795,20 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
             const remainingViews = totalAggregatedViews - hoursWithSales.reduce((sum, hour) => sum + hourlyData[hour].views, 0);
             const viewsPerHour = Math.floor(remainingViews / 24);
             for (let h = 0; h < 24; h++) {
+              if (!hourlyData[h]) hourlyData[h] = { views: 0, sales: 0 };
               hourlyData[h].views += viewsPerHour;
             }
           } else {
             // Se não há vendas, distribuir uniformemente
             const viewsPerHour = Math.floor(totalAggregatedViews / 24);
             for (let h = 0; h < 24; h++) {
+              if (!hourlyData[h]) hourlyData[h] = { views: 0, sales: 0 };
               hourlyData[h].views = viewsPerHour;
             }
+          }
+          
+          if (__DEV__) {
+            console.log("⚠️ Peak Hours: Eventos de visualização não disponíveis, distribuindo dados agregados proporcionalmente");
           }
         } else if (totalEventsViews > 0 && totalAggregatedViews > totalEventsViews) {
           // Ajustar proporcionalmente se os dados agregados são maiores
@@ -849,6 +855,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         // ===== FUNIL DE VENDAS (COMO UMA PENEIRA) =====
         // Contar carrinhos únicos do período atual (user_id + data), não eventos de produtos
+        // IMPORTANTE: Eventos brutos são deletados após 7 dias, então usamos fallback para dados agregados
         const { data: periodCartEvents } = await supabase
           .from('analytics_events')
           .select('event_data, created_at')
@@ -856,19 +863,35 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .eq('event_type', 'cart_add')
           .gte('created_at', startDate.toISOString());
 
-        // Contar carrinhos únicos do período: user_id + data
-        const uniqueCartsPeriod = new Set<string>();
-        
-        periodCartEvents?.forEach(event => {
-          const userId = event.event_data?.user_id;
-          const eventDate = event.created_at ? new Date(event.created_at).toISOString().split('T')[0] : null;
-          
-          if (userId && eventDate) {
-            uniqueCartsPeriod.add(`${userId}_${eventDate}`);
-          }
-        });
+        let uniqueCartsCount = 0;
 
-        const uniqueCartsCount = uniqueCartsPeriod.size;
+        if (periodCartEvents && periodCartEvents.length > 0) {
+          // Se há eventos brutos disponíveis, contar carrinhos únicos (mais preciso)
+          const uniqueCartsPeriod = new Set<string>();
+          
+          periodCartEvents.forEach(event => {
+            const userId = event.event_data?.user_id;
+            const eventDate = event.created_at ? new Date(event.created_at).toISOString().split('T')[0] : null;
+            
+            if (userId && eventDate) {
+              uniqueCartsPeriod.add(`${userId}_${eventDate}`);
+            }
+          });
+
+          uniqueCartsCount = uniqueCartsPeriod.size;
+        } else {
+          // Se não há eventos brutos (foram deletados após 7 dias), usar dados agregados
+          // Nota: dados agregados não têm informação de carrinhos únicos, então usamos o total
+          // Isso é uma aproximação, mas melhor que zero para períodos > 7 dias
+          uniqueCartsCount = aggregated.cart_adds;
+          
+          if (__DEV__) {
+            console.log("⚠️ Funil de Vendas: Eventos brutos não disponíveis, usando dados agregados:", {
+              aggregatedCartAdds: aggregated.cart_adds,
+              uniqueCartsCount
+            });
+          }
+        }
 
         const funnelCounts = {
           store_views: aggregated.store_views,
@@ -1109,26 +1132,60 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         }
 
         // Processar eventos de visualização
-        viewEvents?.forEach(event => {
-          const productId = event.product_id || event.event_data?.product_id;
-          if (productId) {
-            const product = productMap.get(productId);
-            const categoryName = getCategoryName(product, productId);
-            ensureCategory(categoryName);
-            categoryAggregated[categoryName].views += 1;
+        if (viewEvents && viewEvents.length > 0) {
+          viewEvents.forEach(event => {
+            const productId = event.product_id || event.event_data?.product_id;
+            if (productId) {
+              const product = productMap.get(productId);
+              const categoryName = getCategoryName(product, productId);
+              ensureCategory(categoryName);
+              categoryAggregated[categoryName].views += 1;
+            }
+          });
+        } else {
+          // Se não há eventos brutos (deletados após 7 dias), distribuir views agregadas proporcionalmente por categoria
+          // Baseado nas vendas de cada categoria (melhor aproximação disponível)
+          const totalCategoryRevenue = Object.values(categoryAggregated).reduce((sum, cat) => sum + cat.revenue, 0);
+          if (totalCategoryRevenue > 0 && aggregated.product_views > 0) {
+            Object.keys(categoryAggregated).forEach(categoryName => {
+              const categoryRevenue = categoryAggregated[categoryName].revenue;
+              const proportion = categoryRevenue / totalCategoryRevenue;
+              categoryAggregated[categoryName].views = Math.round(aggregated.product_views * proportion);
+            });
           }
-        });
+          
+          if (__DEV__) {
+            console.log("⚠️ Category Performance: Eventos de visualização não disponíveis, distribuindo proporcionalmente");
+          }
+        }
 
         // Processar eventos de adição ao carrinho
-        cartAddEvents?.forEach(event => {
-          const productId = event.product_id || event.event_data?.product_id;
-          if (productId) {
-            const product = productMap.get(productId);
-            const categoryName = getCategoryName(product, productId);
-            ensureCategory(categoryName);
-            categoryAggregated[categoryName].cart_adds += 1;
+        if (cartAddEvents && cartAddEvents.length > 0) {
+          cartAddEvents.forEach(event => {
+            const productId = event.product_id || event.event_data?.product_id;
+            if (productId) {
+              const product = productMap.get(productId);
+              const categoryName = getCategoryName(product, productId);
+              ensureCategory(categoryName);
+              categoryAggregated[categoryName].cart_adds += 1;
+            }
+          });
+        } else {
+          // Se não há eventos brutos (deletados após 7 dias), distribuir cart_adds agregados proporcionalmente por categoria
+          // Baseado nas vendas de cada categoria (melhor aproximação disponível)
+          const totalCategoryRevenue = Object.values(categoryAggregated).reduce((sum, cat) => sum + cat.revenue, 0);
+          if (totalCategoryRevenue > 0 && aggregated.cart_adds > 0) {
+            Object.keys(categoryAggregated).forEach(categoryName => {
+              const categoryRevenue = categoryAggregated[categoryName].revenue;
+              const proportion = categoryRevenue / totalCategoryRevenue;
+              categoryAggregated[categoryName].cart_adds = Math.round(aggregated.cart_adds * proportion);
+            });
           }
-        });
+          
+          if (__DEV__) {
+            console.log("⚠️ Category Performance: Eventos de cart_add não disponíveis, distribuindo proporcionalmente");
+          }
+        }
 
         // Validação: Verificar se a soma bate com os totais
         const totalViewsFromEvents = viewEvents?.length || 0;

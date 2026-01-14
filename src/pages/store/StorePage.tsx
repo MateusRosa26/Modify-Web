@@ -1,10 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Header } from '@components/layout/Header/Header';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { usePublicStore } from '@hooks/store/use-public-store';
 import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
+import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
+import { supabase } from '@lib/supabase';
 import { formatCurrency } from '@utils/formatters';
 import { FiSearch, FiStar, FiMapPin, FiShoppingBag, FiChevronRight } from 'react-icons/fi';
 import './StorePage.css';
@@ -13,6 +15,8 @@ export const StorePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
+  const { trackStoreView } = useAnalyticsUnified();
+  const hasTrackedView = useRef(false);
 
   const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
@@ -33,6 +37,41 @@ export const StorePage: React.FC = () => {
       navigate(`/product/${product.id}`);
     }
   };
+
+  // Trackear store_view quando loja carrega
+  useEffect(() => {
+    if (store && store.id && !hasTrackedView.current) {
+      const trackView = async () => {
+        try {
+          // Buscar user_id do seller_profile
+          const { data: sellerProfile, error } = await supabase
+            .from('seller_profiles')
+            .select('user_id')
+            .eq('id', store.id)
+            .single();
+
+          if (error || !sellerProfile) {
+            console.warn('⚠️ Erro ao buscar seller_profile para store_view:', error);
+            return;
+          }
+
+          await trackStoreView(sellerProfile.user_id, {
+            store_name: store.brand_name || 'Loja',
+            store_id: store.id,
+            is_verified: store.is_verified || false,
+            total_products: store.total_products || 0
+          });
+
+          hasTrackedView.current = true;
+          console.log('✅ [StorePage] store_view trackeado');
+        } catch (error) {
+          console.error('❌ Erro ao trackear store_view:', error);
+        }
+      };
+
+      trackView();
+    }
+  }, [store, trackStoreView]);
 
   if (isLoadingStore) {
     return (
