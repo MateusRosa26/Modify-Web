@@ -280,20 +280,38 @@
 }
 
 .btn-close {
-  background: none;
-  border: none;
+  background: transparent;
+  border: 1px solid transparent;
   font-size: 1.5rem;
-  color: #718096;
+  color: #4a5568;
   cursor: pointer;
-  padding: 0.25rem;
+  padding: 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.2s;
+  transition: all 0.2s;
+  border-radius: 6px;
+  min-width: 36px;
+  min-height: 36px;
+  opacity: 1;
+  visibility: visible;
 }
 
 .btn-close:hover {
   color: #1a202c;
+  background: #f7fafc;
+  border-color: #e2e8f0;
+}
+
+.btn-close:active {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+}
+
+.btn-close svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
 }
 
 .create-section-form {
@@ -776,6 +794,14 @@
   display: flex;
   gap: 0.375rem;
   flex-shrink: 0;
+  align-items: center;
+}
+
+.product-item-inline .product-actions .btn-icon {
+  flex: none;
+  width: 36px;
+  min-width: 36px;
+  max-width: 36px;
 }
 
 .loading-products,
@@ -915,7 +941,7 @@
 .btn-icon {
   background: transparent;
   border: 1px solid transparent;
-  padding: 0.5rem;
+  padding: 0;
   cursor: pointer;
   /* Tailwind gray-900: #111827 */
   color: #111827;
@@ -926,15 +952,24 @@
   transition: all 0.2s;
   font-size: 1.125rem;
   width: 36px;
+  min-width: 36px;
+  max-width: 36px;
   height: 36px;
   box-sizing: border-box;
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
 .btn-icon img {
   width: 18px;
   height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  min-height: 18px;
+  max-height: 18px;
   object-fit: contain;
   display: block;
+  flex-shrink: 0;
   /* Converte o ícone de editar para gray-900 (#111827) - mesma cor dos ícones SVG */
   /* Adiciona um leve stroke para aumentar a espessura das linhas e ficar mais consistente */
   filter: brightness(0) saturate(100%) drop-shadow(0 0 0.15px currentColor);
@@ -946,6 +981,9 @@
   color: #111827;
   stroke-width: 1.5;
   opacity: 0.9;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .btn-icon:hover {
@@ -967,11 +1005,19 @@
 
 .btn-icon.btn-danger {
   color: #111827;
-  border: none !important;
+  border: 1px solid transparent;
 }
 
 .btn-icon.btn-danger img {
-  /* Tailwind gray-900: #111827 - mesma cor dos outros ícones */
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
   filter: brightness(0) saturate(100%);
   opacity: 0.9;
 }
@@ -979,20 +1025,12 @@
 .btn-icon.btn-danger:hover {
   background: #f9fafb;
   color: #111827;
-  border: none !important;
+  border-color: #e5e7eb;
 }
 
 .btn-icon.btn-danger:hover img {
   filter: brightness(0) saturate(100%);
   opacity: 1;
-}
-
-.section-description {
-  color: #718096;
-  font-size: 0.875rem;
-  margin: 0.75rem 0;
-  line-height: 1.5;
-  flex: 1;
 }
 
 .section-footer {
@@ -1050,6 +1088,63 @@
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.section-detail-modal .modal-content {
+  overflow: visible;
+}
+
+.section-detail-modal .modal-content .modal-header {
+  overflow: visible;
+}
+
+/* Garantir que o botão de fechar seja sempre visível no modal de detalhes */
+.section-detail-modal .modal-header .btn-close {
+  flex-shrink: 0 !important;
+  margin-left: 1rem !important;
+  z-index: 100 !important;
+  position: relative !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #f7fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #4a5568 !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0.5rem !important;
+  cursor: pointer !important;
+  border-radius: 6px !important;
+}
+
+.section-detail-modal .modal-header .btn-close:hover {
+  color: #1a202c !important;
+  background: #edf2f7 !important;
+  border-color: #cbd5e0 !important;
+  transform: scale(1.05);
+}
+
+.section-detail-modal .modal-header .btn-close svg,
+.section-detail-modal .modal-header .btn-close .fi-x {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2 !important;
+  color: inherit !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Garantir que todos os ícones dentro do botão sejam visíveis */
+.section-detail-modal .modal-header .btn-close * {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 .modal-header {
@@ -1058,6 +1153,10 @@
   align-items: center;
   padding: 1.5rem;
   border-bottom: 1px solid #e0e0e0;
+  position: relative;
+  background: white;
+  border-radius: 12px 12px 0 0;
+  flex-shrink: 0;
 }
 
 .modal-header h2 {
@@ -1065,6 +1164,37 @@
   font-weight: 600;
   color: #1a202c;
   margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-header .btn-close {
+  flex-shrink: 0;
+  margin-left: 1rem;
+  z-index: 10;
+  position: relative;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #4a5568 !important;
+}
+
+.modal-header .btn-close:hover {
+  color: #1a202c !important;
+  background: #f7fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.modal-header .btn-close svg {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2 !important;
 }
 
 .modal-body {
@@ -1342,6 +1472,13 @@
   text-transform: none;
 }
 
+.badge-warning.badge-top-right {
+  background: transparent;
+  color: #e6a57e; /* cor brand */
+  border: 1.5px solid #e6a57e; /* cor brand */
+  font-weight: 600; /* texto mais espesso */
+}
+
 .badge-inactive {
   background: #fee2e2;
   color: #991b1b;
@@ -1471,6 +1608,17 @@
   margin-bottom: 1rem;
 }
 
+.add-products-modal .selection-controls .btn-primary {
+  background: #e6a57e; /* cor brand */
+  color: white;
+  border-color: #e6a57e;
+}
+
+.add-products-modal .selection-controls .btn-primary:hover:not(:disabled) {
+  background: #d4946b; /* cor brand hover */
+  border-color: #d4946b;
+}
+
 .selection-info {
   display: flex;
   align-items: center;
@@ -1493,9 +1641,12 @@
 }
 
 .modal-content-large {
-  max-width: 1200px;
-  width: 95%;
   min-height: 600px;
+}
+
+.add-products-modal .modal-content.modal-content-large {
+  max-width: calc(100% - 320px);
+  width: calc(100% - 320px);
 }
 
 .product-item {
@@ -1870,6 +2021,11 @@
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 1.25rem;
   }
+
+  .add-products-modal .modal-content.modal-content-large {
+    max-width: calc(100% - 160px);
+    width: calc(100% - 160px);
+  }
 }
 
 @media (max-width: 768px) {
@@ -1949,7 +2105,8 @@
     margin: 0;
   }
 
-  .modal-content-large {
+  .add-products-modal .modal-content.modal-content-large {
+    max-width: 100%;
     width: 100%;
     min-height: auto;
     max-height: 100vh;
@@ -1978,6 +2135,17 @@
 
   .form-actions button {
     width: 100%;
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+  }
+
+  .modal-actions .btn-danger,
+  .modal-actions .btn-primary {
+    width: 100%;
+    flex: 1;
   }
 }
 
@@ -2146,5 +2314,12 @@
   margin-top: 1.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.modal-actions .btn-danger,
+.modal-actions .btn-primary {
+  flex: 1;
+  min-width: 0;
 }
 

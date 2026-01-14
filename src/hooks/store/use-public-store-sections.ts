@@ -6,7 +6,6 @@ export interface PublicStoreSection {
   seller_id: string;
   name: string;
   slug: string;
-  description: string | null;
   section_type: 'AUTO' | 'MANUAL' | 'FILTER';
   is_active: boolean;
   sort_order: number;
@@ -20,7 +19,7 @@ export function usePublicStoreSections(sellerId: string | null) {
     queryFn: async (): Promise<PublicStoreSection[]> => {
       if (!sellerId) return [];
 
-      // Buscar seções ativas
+      // Buscar seções visíveis (is_active = true significa visível)
       const { data: sectionsData, error: sectionsError } = await supabase
         .from('seller_store_sections')
         .select('*')

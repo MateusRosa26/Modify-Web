@@ -26,7 +26,7 @@ export const StorePage: React.FC = () => {
     if (!searchQuery.trim()) return sections;
     return sections.filter(section => 
       section.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (section.description && section.description.toLowerCase().includes(searchQuery.toLowerCase()))
+      false
     );
   }, [sections, searchQuery]);
 
@@ -229,7 +229,6 @@ interface StoreSectionProps {
   section: {
     id: string;
     name: string;
-    description: string | null;
     display_limit: number | null;
   };
   sellerId: string;
@@ -244,9 +243,6 @@ const StoreSection: React.FC<StoreSectionProps> = ({ section, sellerId, onProduc
       <section className="store-section">
         <div className="section-header">
           <h2 className="section-title">{section.name}</h2>
-          {section.description && (
-            <p className="section-description">{section.description}</p>
-          )}
         </div>
         <div className="section-loading">
           <div className="loading-spinner-small"></div>
@@ -263,9 +259,6 @@ const StoreSection: React.FC<StoreSectionProps> = ({ section, sellerId, onProduc
     <section className="store-section">
       <div className="section-header">
         <h2 className="section-title">{section.name}</h2>
-        {section.description && (
-          <p className="section-description">{section.description}</p>
-        )}
       </div>
       
       <div className="section-products">

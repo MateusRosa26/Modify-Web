@@ -104,7 +104,7 @@ export const SellerSidebar: React.FC = () => {
         },
         {
           id: 'store-sections',
-          label: 'CATEGORIAS',
+          label: 'SEÇÕES',
           icon: <FiGrid size={20} />,
           path: '/seller/store-sections'
         },
