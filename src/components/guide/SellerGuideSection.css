@@ -151,6 +151,19 @@
   flex: 1;
 }
 
+.guide-section-note .guide-tip-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-section-note .guide-tip-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
 .guide-section-header {
   width: 100%;
   display: flex;

@@ -325,19 +325,73 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
     id: 'planos-comissoes-repasses',
     title: 'Planos, Comissões e Repasses',
     icon: 'credit-card',
-    sections: []
+    sections: [
+      {
+        id: 'planos-disponiveis',
+        title: 'Planos disponíveis',
+        content: 'Escolha o plano que melhor se adapta ao seu negócio:\n\nFREE - R$ 0/mês:\nComissão: 15% por venda|Até 20 produtos ativos|Dashboard básico\n\nPLUS - R$ 49,90/mês:\nComissão: 12% por venda|Até 50 produtos ativos|Dashboard básico\n\nPRO - R$ 149,90/mês:\nComissão: 10% por venda|Produtos ativos ilimitados|Dashboard com insights avançados\n\nQuer saber todas as funcionalidades? Consulte a página de planos completa.',
+        note: '[TIP] Você pode fazer upgrade a qualquer momento. Ao mudar de plano, os dias pagos do plano anterior são somados ao novo.'
+      },
+      {
+        id: 'como-funcionam-repasses',
+        title: 'Como funcionam os repasses',
+        content: 'Os valores das suas vendas são repassados após a confirmação da compra:\n\nPix e Débito:\nRepasse imediato (D+0)\n\nCrédito:\nRepasse em 30 dias (D+30)|Quer receber antes? O Mercado Pago oferece antecipação opcional para D+14 ou D+0 mediante taxas adicionais. Configure diretamente no painel do Mercado Pago.\n\nO que é descontado:\nComissão Modify (conforme seu plano)|Taxa do Mercado Pago (PSP) - varia conforme sua conta'
+      },
+      {
+        id: 'pagamento-mensalidade',
+        title: 'Pagamento da mensalidade',
+        content: 'Planos PLUS e PRO são cobrados mensalmente via cartão de crédito.'
+      }
+    ]
   },
   {
     id: 'atendimento-avaliacoes',
     title: 'Atendimento ao Cliente e Avaliações',
     icon: 'message-circle',
-    sections: []
+    sections: [
+      {
+        id: 'como-funciona-comunicacao',
+        title: 'Como funciona a comunicação',
+        content: 'A Modify intermedia toda a comunicação entre você e seus clientes através de um sistema de tickets.\n\nFluxo:\nCliente abre ticket no app|Modify analisa e entra em contato com você quando necessário|Você responde à Modify|Modify repassa a resposta ao cliente\n\nImportante:\nMantenha seus dados de contato atualizados|Responda solicitações em até 24 horas úteis|Respostas rápidas melhoram sua reputação na plataforma'
+      },
+      {
+        id: 'sistema-avaliacoes',
+        title: 'Sistema de avaliações',
+        content: 'Após receber o pedido, o cliente pode avaliar:\n\nCritérios de avaliação:\nCaimento: O produto serviu conforme esperado?|Qualidade: Acabamento, material e confecção atendem o prometido?|Satisfação geral: Experiência completa com o produto\n\nClientes podem anexar fotos nas avaliações.'
+      },
+      {
+        id: 'uso-avaliacoes-fotos',
+        title: 'Uso de avaliações e fotos',
+        content: 'A Modify pode usar avaliações e fotos em materiais de marketing da plataforma (licença não exclusiva)|Você também pode usar fotos de clientes para divulgar seus produtos (respeitando direitos de imagem)'
+      },
+      {
+        id: 'boas-praticas-atendimento',
+        title: 'Boas práticas',
+        content: 'Mantenha seus dados de contato atualizados|Responda solicitações dentro do prazo|Use avaliações como feedback para melhorar seus produtos|Seja proativo: descrições claras = menos dúvidas e problemas\n\nVendedores bem avaliados vendem mais e ganham destaque na plataforma.'
+      }
+    ]
   },
   {
     id: 'nota-fiscal',
     title: 'Nota Fiscal',
     icon: 'file-text',
-    sections: []
+    sections: [
+      {
+        id: 'emissao-obrigatoria',
+        title: 'Emissão obrigatória',
+        content: 'Como vendedor formalizado, você deve emitir Nota Fiscal Eletrônica (NF-e) para cada venda realizada através da Modify.\n\nPrazo de emissão e anexação:\nEmita a NF-e em até 2 dias úteis após a confirmação do pagamento|Anexe a nota no pedido através do dashboard no site|O cliente recebe acesso à nota automaticamente após o anexo\n\n[ALERT] Atrasos recorrentes na emissão ou anexação podem resultar em sanções, incluindo suspensão temporária ou desativação da loja.\n\nComo funciona:\n1. Pedido é confirmado no sistema\n2. Você emite a NF-e no sistema da sua prefeitura/SEFAZ\n3. Anexe o PDF da NF-e no pedido através do dashboard\n4. Cliente recebe acesso à nota automaticamente'
+      },
+      {
+        id: 'nota-fisica-pacote',
+        title: 'Nota física no pacote',
+        content: 'Incluir uma cópia impressa da nota dentro do pacote é opcional, mas recomendado:\n\nFacilita conferência do cliente|Evita dúvidas e chamados|Alguns clientes preferem ter o documento físico'
+      },
+      {
+        id: 'responsabilidade-fiscal',
+        title: 'Responsabilidade fiscal',
+        content: 'Você é responsável por:\n\nEmitir NF-e conforme legislação vigente|Anexar a nota fiscal no sistema dentro do prazo|Recolher impostos devidos sobre suas vendas|Manter sua contabilidade em dia|Declarar rendimentos conforme seu regime tributário\n\n[ALERT] A Modify não retém impostos, não presta consultoria fiscal e não emite notas em nome do vendedor. Consulte sempre um contador.'
+      }
+    ]
   },
   {
     id: 'regras-conduta-sancoes',

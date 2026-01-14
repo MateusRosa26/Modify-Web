@@ -99,7 +99,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
     if (!content.includes('\n') && content.includes('|')) {
       const items = content.split('|').map(item => item.trim()).filter(item => item);
       const isForbidden = sectionId?.includes('conteudo-proibido');
-      const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas') || sectionId?.includes('boas-praticas-reduzir-devolucoes');
+      const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas') || sectionId?.includes('boas-praticas-reduzir-devolucoes') || sectionId?.includes('nota-fisica-pacote');
       return (
         <ul className={isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : ''}>
           {items.map((item, index) => (
@@ -208,7 +208,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
           } else {
             // Lógica padrão para outras seções
             const isForbidden = sectionId?.includes('conteudo-proibido');
-            const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas') || sectionId?.includes('boas-praticas-reduzir-devolucoes');
+            const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas') || sectionId?.includes('boas-praticas-reduzir-devolucoes') || sectionId?.includes('nota-fisica-pacote');
             listClassName = isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : '';
           }
           
@@ -220,6 +220,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
             </ul>
           );
         }
+        lastWasColonTitle = false; // Reseta flag após processar lista
         continue;
       }
       
@@ -240,6 +241,28 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
           <p key={parts.length} className="guide-tip-with-icon">
             <img src={DicaIcon} alt="Dica" className="guide-tip-icon" />
             {formatTextWithLinks(tipMatch[1])}
+          </p>
+        );
+        continue;
+      }
+      
+      // Verifica se é um parágrafo com alerta (começa com [ALERT])
+      const alertMatch = trimmed.match(/^\[ALERT\]\s*(.+)$/i);
+      if (alertMatch) {
+        // Finaliza parágrafo anterior
+        if (currentParagraph.length > 0) {
+          const text = currentParagraph.join(' ').trim();
+          if (text) {
+            parts.push(<p key={parts.length}>{formatTextWithLinks(text)}</p>);
+          }
+          currentParagraph = [];
+        }
+        
+        // Adiciona parágrafo com ícone de alerta
+        parts.push(
+          <p key={parts.length} className="guide-alert-title">
+            <FiAlertOctagon className="guide-alert-icon" />
+            {formatTextWithLinks(alertMatch[1])}
           </p>
         );
         continue;
@@ -482,7 +505,14 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
                                   <div className="guide-section-note">
                                     <div className="guide-section-note-content">
                                       <div className="guide-section-note-icon"></div>
-                                      <p>{section.note}</p>
+                                      {section.note.match(/^\[TIP\]\s*(.+)$/i) ? (
+                                        <p className="guide-tip-with-icon">
+                                          <img src={DicaIcon} alt="Dica" className="guide-tip-icon" />
+                                          {formatTextWithLinks(section.note.replace(/^\[TIP\]\s*/i, ''))}
+                                        </p>
+                                      ) : (
+                                        <p>{section.note}</p>
+                                      )}
                                     </div>
                                   </div>
                                 )}
