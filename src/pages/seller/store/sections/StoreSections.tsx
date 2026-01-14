@@ -501,13 +501,6 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
           {isProductActive ? <FiEye /> : <FiEyeOff />}
         </button>
         <button
-          className="btn-icon"
-          onClick={() => {}}
-          title="Editar produto"
-        >
-          <img src={EditarIcon} alt="Editar" />
-        </button>
-        <button
           className="btn-icon btn-danger"
           onClick={() => onRemove(product.product_id)}
           title="Remover produto da seção"
