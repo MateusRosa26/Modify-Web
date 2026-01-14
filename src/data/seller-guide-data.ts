@@ -397,12 +397,34 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
     id: 'regras-conduta-sancoes',
     title: 'Regras de Conduta e Sanções',
     icon: 'shield',
-    sections: []
+    sections: [
+      {
+        id: 'condutas-proibidas',
+        title: 'Condutas proibidas',
+        content: 'Fraude: Produtos inexistentes, fotos falsas, manipulação de avaliações|Falsificação: Produtos pirateados, réplicas ou que violem marcas/direitos autorais|Práticas abusivas: Abuso de logística reversa, exploração de bugs, spam|Desvio de vendas: Direcionar clientes para canais externos ou solicitar pagamento fora da plataforma'
+      },
+      {
+        id: 'sancoes',
+        title: 'Sanções',
+        content: 'Conforme a gravidade, podemos aplicar:\n\nAdvertência|Remoção de selos|Suspensão temporária|Banimento permanente\n\nA Modify avalia cada caso individualmente e pode agir imediatamente para proteger a comunidade.'
+      }
+    ]
   },
   {
     id: 'suporte-modify',
     title: 'Suporte Modify',
     icon: 'help-circle',
-    sections: []
+    sections: [
+      {
+        id: 'canais-atendimento',
+        title: 'Canais de atendimento',
+        content: 'Estamos aqui para ajudar você a ter sucesso na plataforma!\n\nE-mail:\ncontato@modifybr.com\n\nSistema de tickets:\nAcesse pelo painel do vendedor - organize suas solicitações por tipo de atendimento\n\nWhatsApp:\n(21) 98821-9077\n\nHorário de atendimento:\nSegunda a sexta, 10h às 18h (horário de Brasília)\n\nFora do horário comercial, faremos o possível para atender, mas não garantimos resposta imediata.'
+      },
+      {
+        id: 'informacoes-empresa',
+        title: 'Informações da empresa',
+        content: 'MODIFY PLATAFORMA DE MODA E TECNOLOGIA LTDA\n\nCNPJ: 62.671.289/0001-28\n\nAv. Paulista, 1636 - Conj. 4, Pavimento 15\n\nBela Vista, São Paulo/SP - CEP 01310-200'
+      }
+    ]
   }
 ];
