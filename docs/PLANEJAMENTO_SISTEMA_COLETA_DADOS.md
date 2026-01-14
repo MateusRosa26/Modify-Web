@@ -172,12 +172,65 @@ Este documento apresenta o planejamento completo para o desenvolvimento e aprimo
 ### Eventos Existentes (Manter)
 
 1. ✅ **`product_view`** - Visualização de produto
-2. ✅ **`store_view`** - Visualização de loja
-3. ✅ **`cart_add`** - Adição ao carrinho
-4. ✅ **`order_review`** - Revisão de pedido
-5. ✅ **`sale`** - Venda concluída
+   - **Status**: ✅ **IMPLEMENTADO** (2026-01-14)
+   - **Localização**: `src/pages/product/ProductDetailsPage.tsx`
+   - **Dados coletados**: `product_name`, `product_price`, `category_id`, `subcategory_id`
 
-### Novos Eventos Propostos
+2. ✅ **`store_view`** - Visualização de loja
+   - **Status**: ✅ **IMPLEMENTADO** (2026-01-14)
+   - **Localização**: `src/pages/store/StorePage.tsx`
+   - **Dados coletados**: `store_name`, `store_id`, `is_verified`, `total_products`
+
+3. ✅ **`cart_add`** - Adição ao carrinho
+   - **Status**: ✅ **IMPLEMENTADO** (2026-01-13)
+   - **Localização**: `src/contexts/CartContext.tsx`
+   - **Dados coletados**: `is_new_item`, `quantity`, `price`, `color`, `size`
+
+4. ✅ **`order_review`** - Revisão de pedido
+   - **Status**: ⏳ Pendente
+
+5. ✅ **`sale`** - Venda concluída
+   - **Status**: ⏳ Pendente
+
+### Novos Eventos Implementados ✅
+
+1. ✅ **`cart_remove`** - Remoção do carrinho
+   - **Status**: ✅ **IMPLEMENTADO** (2026-01-13)
+   - **Localização**: `src/contexts/CartContext.tsx`
+   - **Dados coletados**: `reason` (removed/quantity_decreased), `quantity`, `price`, `color`, `size`
+   - **Quando dispara**: Remover item do carrinho ou reduzir quantidade
+
+2. ✅ **`wishlist_add`** - Adição à lista de desejos
+   - **Status**: ✅ **IMPLEMENTADO** (2026-01-13)
+   - **Localização**: `src/contexts/WishlistContext.tsx`
+   - **Dados coletados**: `item_id`, `item_type` (product/store)
+
+3. ✅ **`wishlist_remove`** - Remoção da lista de desejos
+   - **Status**: ✅ **IMPLEMENTADO** (2026-01-13)
+   - **Localização**: `src/contexts/WishlistContext.tsx`
+   - **Dados coletados**: `item_id`, `item_type` (product/store)
+
+4. ✅ **`checkout_start`** - Início do checkout
+   - **Status**: ✅ **IMPLEMENTADO** (2026-01-13)
+   - **Localização**: `src/pages/checkout/CheckoutPage.tsx`
+   - **Dados coletados**: `cart_value`, `items_count`
+
+5. ✅ **`checkout_step`** - Etapa do checkout
+   - **Status**: ✅ **IMPLEMENTADO** (2026-01-13)
+   - **Localização**: `src/contexts/CheckoutContext.tsx`
+   - **Dados coletados**: `step_name` (address/shipping), `step_number`, `cart_value`, `items_count`, `shipping_cost`
+
+6. ✅ **`coupon_applied`** - Cupom aplicado
+   - **Status**: ✅ **IMPLEMENTADO** (2026-01-13)
+   - **Localização**: `src/contexts/CheckoutContext.tsx`
+   - **Dados coletados**: `coupon_code`, `discount_amount`, `cart_value`, `cart_value_after_discount`
+
+7. ✅ **`coupon_removed`** - Cupom removido
+   - **Status**: ✅ **IMPLEMENTADO** (2026-01-13)
+   - **Localização**: `src/contexts/CheckoutContext.tsx`
+   - **Dados coletados**: `coupon_code`, `reason`, `cart_value`
+
+### Novos Eventos Propostos (Pendentes)
 
 1. **`page_view`** - Visualização de página genérica
    - Dados: `page_path`, `page_title`, `referrer`
@@ -191,37 +244,9 @@ Este documento apresenta o planejamento completo para o desenvolvimento e aprimo
    - Dados: `filter_type`, `filter_value`, `context` (store/product_list)
    - Uso: Entender preferências do usuário
 
-4. **`wishlist_add`** - Adição à lista de desejos
-   - Dados: `product_id`, `item_type` (product/store)
-   - Uso: Análise de interesse sem compra
-
-5. **`wishlist_remove`** - Remoção da lista de desejos
-   - Dados: `product_id`, `item_type`
-   - Uso: Entender mudanças de interesse
-
-6. **`cart_remove`** - Remoção do carrinho
-   - Dados: `product_id`, `quantity`, `reason` (opcional)
-   - Uso: Análise de abandono de carrinho
-
-7. **`checkout_start`** - Início do checkout
-   - Dados: `cart_value`, `items_count`
-   - Uso: Funil de conversão
-
-8. **`checkout_step`** - Etapa do checkout
-   - Dados: `step_name`, `step_number`, `time_spent`
-   - Uso: Análise de abandono no checkout
-
-9. **`payment_method_selected`** - Método de pagamento selecionado
+4. **`payment_method_selected`** - Método de pagamento selecionado
    - Dados: `payment_method`, `cart_value`
    - Uso: Preferências de pagamento
-
-10. **`coupon_applied`** - Cupom aplicado
-    - Dados: `coupon_code`, `discount_amount`, `cart_value`
-    - Uso: Efetividade de cupons
-
-11. **`coupon_removed`** - Cupom removido
-    - Dados: `coupon_code`, `reason`
-    - Uso: Análise de remoção de cupons
 
 12. **`review_submitted`** - Avaliação submetida
     - Dados: `product_id`, `rating`, `order_id`
@@ -438,47 +463,47 @@ Este documento apresenta o planejamento completo para o desenvolvimento e aprimo
 ### Fase 4: Integração com Componentes
 
 #### Task 4.1: Integração em Páginas de Produto
-- [ ] Adicionar tracking de `product_view` (já existe, verificar)
+- [x] ✅ Adicionar tracking de `product_view` - **IMPLEMENTADO** (2026-01-14)
 - [ ] Adicionar tracking de `image_view` na galeria
 - [ ] Adicionar tracking de `video_play` se houver vídeos
 - [ ] Adicionar tracking de `share_product` no botão de compartilhar
 
 **Arquivos:**
-- `src/pages/product/ProductDetailsPage.tsx`
+- `src/pages/product/ProductDetailsPage.tsx` ✅
 
 #### Task 4.2: Integração em Páginas de Loja
-- [ ] Adicionar tracking de `store_view` (já existe, verificar)
+- [x] ✅ Adicionar tracking de `store_view` - **IMPLEMENTADO** (2026-01-14)
 - [ ] Adicionar tracking de `search` na busca
 - [ ] Adicionar tracking de `filter_applied` nos filtros
 - [ ] Adicionar tracking de `page_view` para navegação
 
 **Arquivos:**
-- `src/pages/store/StorePage.tsx`
+- `src/pages/store/StorePage.tsx` ✅
 
 #### Task 4.3: Integração no Carrinho
-- [ ] Adicionar tracking de `cart_remove` ao remover item
-- [ ] Melhorar tracking de `cart_add` existente
-- [ ] Adicionar tracking de `checkout_start` ao iniciar checkout
+- [x] ✅ Adicionar tracking de `cart_remove` ao remover item - **IMPLEMENTADO** (2026-01-13)
+- [x] ✅ Melhorar tracking de `cart_add` existente - **IMPLEMENTADO** (2026-01-13)
+- [x] ✅ Adicionar tracking de `checkout_start` ao iniciar checkout - **IMPLEMENTADO** (2026-01-13)
 
 **Arquivos:**
-- `src/components/cart/CartDrawer.tsx`
-- `src/contexts/CartContext.tsx`
+- `src/contexts/CartContext.tsx` ✅
+- `src/pages/checkout/CheckoutPage.tsx` ✅
 
 #### Task 4.4: Integração no Checkout
-- [ ] Adicionar tracking de `checkout_step` em cada etapa
+- [x] ✅ Adicionar tracking de `checkout_step` em cada etapa - **IMPLEMENTADO** (2026-01-13)
 - [ ] Adicionar tracking de `payment_method_selected`
-- [ ] Adicionar tracking de `coupon_applied` e `coupon_removed`
+- [x] ✅ Adicionar tracking de `coupon_applied` e `coupon_removed` - **IMPLEMENTADO** (2026-01-13)
 
 **Arquivos:**
-- `src/pages/checkout/CheckoutPage.tsx`
-- `src/components/checkout/` (todos os componentes)
+- `src/pages/checkout/CheckoutPage.tsx` ✅
+- `src/contexts/CheckoutContext.tsx` ✅
 
 #### Task 4.5: Integração na Wishlist
-- [ ] Adicionar tracking de `wishlist_add`
-- [ ] Adicionar tracking de `wishlist_remove`
+- [x] ✅ Adicionar tracking de `wishlist_add` - **IMPLEMENTADO** (2026-01-13)
+- [x] ✅ Adicionar tracking de `wishlist_remove` - **IMPLEMENTADO** (2026-01-13)
 
 **Arquivos:**
-- `src/contexts/WishlistContext.tsx`
+- `src/contexts/WishlistContext.tsx` ✅
 
 #### Task 4.6: Integração de Sessão
 - [ ] Adicionar tracking de `session_start` no App.tsx
@@ -834,8 +859,8 @@ Antes de iniciar implementação, validar:
 
 ## 📊 Status da Revisão
 
-**Última Atualização**: 2026-01-13
-**Versão**: 1.1 (Revisada via MCP)
+**Última Atualização**: 2026-01-14
+**Versão**: 1.2 (Implementações Sprint 1 Completas)
 **Autor**: Sistema de Planejamento Modify
 
 ### ✅ Confirmado via MCP (100% Validado)
@@ -902,6 +927,105 @@ Antes de iniciar implementação, validar:
 - Apenas 1 arquivo tem tracking implementado (`ProductDetailsPage.tsx`)
 - **93.75% dos componentes SEM tracking** ⚠️
 - **Conclusão**: Fase 4 (Integração) é MUITO MAIS CRÍTICA que pensávamos
+
+---
+
+## ✅ STATUS ATUAL DAS IMPLEMENTAÇÕES (2026-01-14)
+
+### Sprint 1: Componentes Críticos ✅ COMPLETO
+
+#### Eventos Implementados e Testados
+
+| Evento | Status | Localização | Dados Coletados | Teste MCP |
+|--------|--------|-------------|-----------------|-----------|
+| `product_view` | ✅ | `ProductDetailsPage.tsx` | `product_name`, `product_price`, `category_id`, `subcategory_id` | ✅ |
+| `store_view` | ✅ | `StorePage.tsx` | `store_name`, `store_id`, `is_verified`, `total_products` | ✅ |
+| `cart_add` | ✅ | `CartContext.tsx` | `is_new_item`, `quantity`, `price`, `color`, `size` | ✅ |
+| `cart_remove` | ✅ | `CartContext.tsx` | `reason`, `quantity`, `price`, `color`, `size` | ✅ |
+| `wishlist_add` | ✅ | `WishlistContext.tsx` | `item_id`, `item_type` | ✅ |
+| `wishlist_remove` | ✅ | `WishlistContext.tsx` | `item_id`, `item_type` | ✅ |
+| `checkout_start` | ✅ | `CheckoutPage.tsx` | `cart_value`, `items_count` | ✅ |
+| `checkout_step` | ✅ | `CheckoutContext.tsx` | `step_name`, `step_number`, `cart_value`, `items_count`, `shipping_cost` | ✅ |
+| `coupon_applied` | ✅ | `CheckoutContext.tsx` | `coupon_code`, `discount_amount`, `cart_value`, `cart_value_after_discount` | ✅ |
+| `coupon_removed` | ✅ | `CheckoutContext.tsx` | `coupon_code`, `reason`, `cart_value` | ✅ |
+
+**Total de Eventos Implementados**: 10/15 (66.7%)
+**Total de Eventos Testados**: 10/10 (100%)
+
+#### Componentes Modificados
+
+1. ✅ **`src/pages/product/ProductDetailsPage.tsx`**
+   - Implementado `product_view` tracking
+   - Usa `useAnalyticsUnified` hook
+   - Busca `seller_id` via `seller_profiles`
+
+2. ✅ **`src/pages/store/StorePage.tsx`**
+   - Implementado `store_view` tracking
+   - Usa `useAnalyticsUnified` hook
+   - Busca `seller_id` via `seller_profiles`
+
+3. ✅ **`src/contexts/CartContext.tsx`**
+   - Implementado `cart_add` tracking (centralizado)
+   - Implementado `cart_remove` tracking (removed + quantity_decreased)
+   - Usa `useAnalyticsUnified` hook
+   - Busca `seller_id` via `seller_profiles`
+
+4. ✅ **`src/contexts/WishlistContext.tsx`**
+   - Implementado `wishlist_add` tracking
+   - Implementado `wishlist_remove` tracking
+   - Usa `useAnalyticsUnified` hook
+   - Busca `seller_id` via `seller_profiles` (produtos e lojas)
+
+5. ✅ **`src/contexts/CheckoutContext.tsx`**
+   - Implementado `checkout_step` tracking (address + shipping)
+   - Implementado `coupon_applied` tracking
+   - Implementado `coupon_removed` tracking
+   - Usa `useAnalyticsUnified` hook
+
+6. ✅ **`src/pages/checkout/CheckoutPage.tsx`**
+   - Implementado `checkout_start` tracking
+   - Usa `useAnalyticsUnified` hook
+   - Previne tracking duplicado com `useRef`
+
+#### Melhorias de Performance
+
+- ✅ **Trigger Pesado Desabilitado** (2026-01-13)
+  - Migration `003_disable_heavy_trigger.sql` aplicada
+  - Agregação agora depende apenas de cron jobs (diários)
+  - Performance de inserção melhorada significativamente
+
+#### Expansão de Event Types
+
+- ✅ **Migration 004 Aplicada** (2026-01-13)
+  - Constraint expandida de 5 para 15 event types
+  - Novos tipos aceitos: `cart_remove`, `wishlist_add`, `wishlist_remove`, `checkout_start`, `checkout_step`, `coupon_applied`, `coupon_removed`, `search`, `filter_applied`, `payment_method_selected`
+
+#### Validações Realizadas
+
+- ✅ Compilação TypeScript: Sem erros
+- ✅ Linter: Sem erros
+- ✅ Estrutura de dados: Validada via MCP
+- ✅ Testes de inserção: Todos os 10 eventos testados e validados
+- ✅ Integração de código: Todos os componentes verificados
+
+### Próximos Passos (Sprint 2)
+
+1. **`search`** - Tracking de buscas
+2. **`filter_applied`** - Tracking de filtros aplicados
+3. **`payment_method_selected`** - Tracking de método de pagamento selecionado
+
+### Eventos Pendentes (Futuro)
+
+- `page_view` - Visualização de página genérica
+- `order_review` - Revisão de pedido
+- `sale` - Venda concluída
+- `review_submitted` - Avaliação submetida
+- `share_product` - Compartilhamento de produto
+- `image_view` - Visualização de imagem
+- `video_play` - Reprodução de vídeo
+- `error_occurred` - Erro ocorrido
+- `session_start` - Início de sessão
+- `session_end` - Fim de sessão
 
 ### Descobertas que Mudam o Planejamento
 
