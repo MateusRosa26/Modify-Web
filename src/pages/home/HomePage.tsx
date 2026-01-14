@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { TestAuth } from '@pages/__tests__/auth/TestAuth';
@@ -10,6 +10,31 @@ export const HomePage = () => {
   const { user } = useAuthSupabase();
   const [showLogin, setShowLogin] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showUserTermsModal, setShowUserTermsModal] = useState(false);
+  const [showSellerTermsModal, setShowSellerTermsModal] = useState(false);
+  const [userTermsContent, setUserTermsContent] = useState<string>('');
+  const [sellerTermsContent, setSellerTermsContent] = useState<string>('');
+
+  // Carregar termos de uso ao montar o componente
+  useEffect(() => {
+    // Carregar termos do usuário
+    fetch('/termosDeUsoUsuario.md')
+      .then(response => response.text())
+      .then(text => setUserTermsContent(text))
+      .catch(error => {
+        console.error('Erro ao carregar termos de uso do usuário:', error);
+        setUserTermsContent('Erro ao carregar os termos de uso. Por favor, tente novamente.');
+      });
+
+    // Carregar termos do vendedor
+    fetch('/termosDeUsoVendedor.md')
+      .then(response => response.text())
+      .then(text => setSellerTermsContent(text))
+      .catch(error => {
+        console.error('Erro ao carregar termos de uso do vendedor:', error);
+        setSellerTermsContent('Erro ao carregar os termos de uso. Por favor, tente novamente.');
+      });
+  }, []);
 
   const handleAuthButtonClick = () => {
     if (user) {
@@ -689,8 +714,64 @@ export const HomePage = () => {
               
               <div className="footer-column">
                 <h5>Legal</h5>
-                <a href="#" aria-label="Termo de uso para usuários">Termo de Uso - Usuário</a>
-                <a href="#" aria-label="Termo de uso para vendedores">Termo de Uso - Vendedor</a>
+                <button 
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowUserTermsModal(true);
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#b0b0b0',
+                    textDecoration: 'none',
+                    fontSize: '15px',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    padding: 0,
+                    fontFamily: 'inherit',
+                    transition: 'color 0.3s ease',
+                    lineHeight: '1.6'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = '#ffffff';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = '#b0b0b0';
+                  }}
+                  aria-label="Termo de uso para usuários"
+                >
+                  Termo de Uso - Usuário
+                </button>
+                <button 
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setShowSellerTermsModal(true);
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#b0b0b0',
+                    textDecoration: 'none',
+                    fontSize: '15px',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    padding: 0,
+                    fontFamily: 'inherit',
+                    transition: 'color 0.3s ease',
+                    lineHeight: '1.6'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = '#ffffff';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = '#b0b0b0';
+                  }}
+                  aria-label="Termo de uso para vendedores"
+                >
+                  Termo de Uso - Vendedor
+                </button>
                 <a href="#" aria-label="Política de trocas e devoluções">Política de Trocas</a>
               </div>
               
@@ -724,6 +805,240 @@ export const HomePage = () => {
           </div>
         </div>
       </footer>
+
+      {/* Modal de Termos de Uso do Usuário */}
+      {showUserTermsModal && (
+        <div 
+          className="modal-overlay" 
+          onClick={() => setShowUserTermsModal(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div 
+            className="modal-content" 
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#fff',
+              borderRadius: '12px',
+              maxWidth: '800px',
+              width: '100%',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <div className="modal-header" style={{
+              padding: '1.5rem',
+              borderBottom: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 'bold', color: '#1a1a1a' }}>
+                Termos de Uso do Consumidor
+              </h2>
+              <button
+                onClick={() => setShowUserTermsModal(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.5rem',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  padding: '0.25rem 0.5rem',
+                  borderRadius: '6px',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f3f4f6';
+                  e.currentTarget.style.color = '#1a1a1a';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                  e.currentTarget.style.color = '#6b7280';
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body" style={{
+              padding: '1.5rem',
+              overflowY: 'auto',
+              flex: 1
+            }}>
+              <pre style={{
+                whiteSpace: 'pre-wrap',
+                fontFamily: 'inherit',
+                fontSize: '0.875rem',
+                lineHeight: '1.6',
+                color: '#374151',
+                margin: 0
+              }}>
+                {userTermsContent || 'Carregando termos de uso...'}
+              </pre>
+            </div>
+            <div className="modal-footer" style={{
+              padding: '1rem 1.5rem',
+              borderTop: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'flex-end'
+            }}>
+              <button
+                type="button"
+                onClick={() => setShowUserTermsModal(false)}
+                style={{
+                  backgroundColor: '#e6a57e',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '0.625rem 1.25rem',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.875rem',
+                  fontWeight: '500',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#d4946e';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#e6a57e';
+                }}
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Termos de Uso do Vendedor */}
+      {showSellerTermsModal && (
+        <div 
+          className="modal-overlay" 
+          onClick={() => setShowSellerTermsModal(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div 
+            className="modal-content" 
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#fff',
+              borderRadius: '12px',
+              maxWidth: '800px',
+              width: '100%',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <div className="modal-header" style={{
+              padding: '1.5rem',
+              borderBottom: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 'bold', color: '#1a1a1a' }}>
+                Termos de Uso do Vendedor
+              </h2>
+              <button
+                onClick={() => setShowSellerTermsModal(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.5rem',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  padding: '0.25rem 0.5rem',
+                  borderRadius: '6px',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f3f4f6';
+                  e.currentTarget.style.color = '#1a1a1a';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                  e.currentTarget.style.color = '#6b7280';
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body" style={{
+              padding: '1.5rem',
+              overflowY: 'auto',
+              flex: 1
+            }}>
+              <pre style={{
+                whiteSpace: 'pre-wrap',
+                fontFamily: 'inherit',
+                fontSize: '0.875rem',
+                lineHeight: '1.6',
+                color: '#374151',
+                margin: 0
+              }}>
+                {sellerTermsContent || 'Carregando termos de uso...'}
+              </pre>
+            </div>
+            <div className="modal-footer" style={{
+              padding: '1rem 1.5rem',
+              borderTop: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'flex-end'
+            }}>
+              <button
+                type="button"
+                onClick={() => setShowSellerTermsModal(false)}
+                style={{
+                  backgroundColor: '#e6a57e',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '0.625rem 1.25rem',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.875rem',
+                  fontWeight: '500',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#d4946e';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#e6a57e';
+                }}
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
