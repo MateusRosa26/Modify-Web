@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useProductCategories, useProductSubcategories } from '@hooks/product/use-product-categories';
 import { ROUTES } from '@constants/routes';
 import { LoginForm } from '@components/auth/LoginForm/LoginForm';
@@ -7,6 +8,7 @@ import { supabase } from '@lib/supabase';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAuth } from '@hooks/auth';
+import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell } from 'react-icons/fi';
 import './Header.css';
 
 export const Header: React.FC = () => {
@@ -17,10 +19,68 @@ export const Header: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const leaveTimeoutRef = useRef<number | null>(null);
+  const profileButtonRef = useRef<HTMLButtonElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { data: categories = [] } = useProductCategories();
   const wishlistCount = wishlist.length;
+
+  // Buscar dados do usuário para exibir no dropdown
+  const { data: userData } = useQuery({
+    queryKey: ['user-profile-header', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      const { data, error } = await supabase
+        .from('users')
+        .select('first_name, last_name, username')
+        .eq('id', user.id)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user?.id,
+  });
+
+  // Formatar nome do usuário
+  const userName = userData?.first_name && userData?.last_name
+    ? `${userData.first_name} ${userData.last_name}`
+    : userData?.username || 'Usuário';
+
+  // Handler de logout
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setIsProfileDropdownOpen(false);
+    navigate('/');
+  };
+
+  // Handlers de navegação
+  const handleNavigateToOrders = () => {
+    navigate(ROUTES.USER_ORDERS);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const handleNavigateToAddresses = () => {
+    navigate(ROUTES.USER_ADDRESSES);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const handleNavigateToSupport = () => {
+    navigate(ROUTES.USER_SUPPORT);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const handleNavigateToPersonalData = () => {
+    navigate(ROUTES.USER_PERSONAL_DATA);
+    setIsProfileDropdownOpen(false);
+  };
+
+  // Handler para Guia (placeholder - não faz nada)
+  const handleNavigateToGuide = () => {
+    setIsProfileDropdownOpen(false);
+    // Placeholder - não navega para lugar nenhum
+  };
 
   const handleLogoClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -65,6 +125,29 @@ export const Header: React.FC = () => {
     };
   }, []);
 
+  // Fechar dropdown ao clicar fora
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        isProfileDropdownOpen &&
+        dropdownRef.current &&
+        profileButtonRef.current &&
+        !dropdownRef.current.contains(event.target as Node) &&
+        !profileButtonRef.current.contains(event.target as Node)
+      ) {
+        setIsProfileDropdownOpen(false);
+      }
+    };
+
+    if (isProfileDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isProfileDropdownOpen]);
+
   return (
     <header className="marketplace-header">
       {/* Top Bar */}
@@ -91,6 +174,15 @@ export const Header: React.FC = () => {
         </form>
 
         <div className="marketplace-auth">
+          {user && (
+            <button 
+              className="notification-button"
+              aria-label="Notificações"
+            >
+              <FiBell size={24} />
+            </button>
+          )}
+
           <Link 
             to="/wishlist" 
             className="wishlist-button"
@@ -138,17 +230,55 @@ export const Header: React.FC = () => {
               </button>
             </>
           ) : (
-            <button 
-              className="auth-button profile-button"
-              onClick={() => navigate(ROUTES.USER_PROFILE)}
-              aria-label="Ir para meu perfil"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
-              PERFIL
-            </button>
+            <div style={{ position: 'relative' }}>
+              <button 
+                ref={profileButtonRef}
+                className="auth-button profile-button"
+                onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+                aria-label="Abrir menu do perfil"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                PERFIL
+              </button>
+
+              {/* Profile Dropdown */}
+              {user && isProfileDropdownOpen && (
+                <div className="profile-dropdown" ref={dropdownRef}>
+                  <div className="dropdown-header">
+                    <h3>Olá, {userName}</h3>
+                  </div>
+                  <div className="dropdown-menu">
+                    <button className="dropdown-item" onClick={handleNavigateToOrders}>
+                      <FiShoppingBag size={18} />
+                      <span>Pedidos</span>
+                    </button>
+                    <button className="dropdown-item" onClick={handleNavigateToAddresses}>
+                      <FiMapPin size={18} />
+                      <span>Endereços</span>
+                    </button>
+                    <button className="dropdown-item" onClick={handleNavigateToSupport}>
+                      <FiHelpCircle size={18} />
+                      <span>Ajuda</span>
+                    </button>
+                    <button className="dropdown-item" onClick={handleNavigateToGuide}>
+                      <FiBook size={18} />
+                      <span>Guia</span>
+                    </button>
+                    <button className="dropdown-item" onClick={handleNavigateToPersonalData}>
+                      <FiUser size={18} />
+                      <span>Meus dados</span>
+                    </button>
+                    <button className="dropdown-item dropdown-item-logout" onClick={handleLogout}>
+                      <FiLogOut size={18} />
+                      <span>Sair</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
