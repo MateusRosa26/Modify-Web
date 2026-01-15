@@ -14,10 +14,13 @@ import { LoginPage } from '@pages/auth/login/LoginPage'
 export const PublicRoutes = () => {
   return (
     <>
-      {/* Home */}
-      <Route path="/" element={<HomePage />} />
+      {/* Home - agora é o Marketplace */}
+      <Route path="/" element={<MarketplacePage />} />
       
-      {/* Marketplace */}
+      {/* Sobre - página institucional */}
+      <Route path="/sobre" element={<HomePage />} />
+      
+      {/* Marketplace - mantido para compatibilidade */}
       <Route path="/marketplace" element={<MarketplacePage />} />
       
       {/* Product Details */}
@@ -42,7 +45,8 @@ export const PublicRoutes = () => {
 // Exporta os elementos das rotas para uso direto
 export const publicRoutes = (
   <>
-    <Route path="/" element={<HomePage />} />
+    <Route path="/" element={<MarketplacePage />} />
+    <Route path="/sobre" element={<HomePage />} />
     <Route path="/marketplace" element={<MarketplacePage />} />
     <Route path="/product/:id" element={<ProductDetailsPage />} />
     <Route path="/explore/products" element={<ExploreProductsPage />} />
