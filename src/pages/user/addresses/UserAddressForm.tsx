@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
 import { BRAZILIAN_STATES, getCitiesByState, fetchAddressByCEP } from '@utils/address-validation';
-import { FiSave, FiLoader } from 'react-icons/fi';
+import { FiSave, FiLoader, FiArrowLeft, FiX } from 'react-icons/fi';
 import './UserAddressForm.css';
 
 export const UserAddressForm: React.FC = () => {
@@ -279,6 +279,10 @@ export const UserAddressForm: React.FC = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  const handleCancel = () => {
+    navigate('/user/addresses');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -336,7 +340,18 @@ export const UserAddressForm: React.FC = () => {
 
   return (
     <div className="user-address-form">
-      <h1>{isEditing ? 'Editar Endereço' : 'Novo Endereço'}</h1>
+      <div className="page-header">
+        <button
+          type="button"
+          className="btn-back"
+          onClick={handleCancel}
+          title="Voltar para endereços"
+        >
+          <FiArrowLeft size={20} />
+          Voltar
+        </button>
+        <h1>{isEditing ? 'Editar Endereço' : 'Novo Endereço'}</h1>
+      </div>
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="address-form">
@@ -510,8 +525,16 @@ export const UserAddressForm: React.FC = () => {
           </label>
         </div>
 
-        {/* Submit Button */}
+        {/* Form Actions */}
         <div className="form-actions">
+          <button
+            type="button"
+            className="btn-cancel"
+            onClick={handleCancel}
+          >
+            <FiX size={18} />
+            Cancelar
+          </button>
           <button
             type="submit"
             className="btn-submit"

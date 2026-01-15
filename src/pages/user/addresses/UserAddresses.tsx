@@ -50,15 +50,36 @@ export const UserAddresses: React.FC = () => {
     );
   }
 
+  // Ordenar endereços: padrão primeiro
+  const sortedAddresses = [...addresses].sort((a, b) => {
+    if (a.is_default) return -1;
+    if (b.is_default) return 1;
+    return 0;
+  });
+
   return (
     <div className="user-addresses">
       <h1>Meus Endereços</h1>
+      {addresses.length > 0 && (
+        <div className="page-actions">
+          <button
+            className="btn-add-address"
+            onClick={() => navigate('/user/addresses/new')}
+          >
+            <FiPlus size={18} />
+            Adicionar Endereço
+          </button>
+        </div>
+      )}
 
       {/* Addresses List */}
       {addresses.length > 0 ? (
         <div className="addresses-list">
-          {addresses.map((address) => (
-            <div key={address.id} className="address-card">
+          {sortedAddresses.map((address) => (
+            <div 
+              key={address.id} 
+              className={`address-card ${address.is_default ? 'address-card-default' : ''}`}
+            >
               <div className="address-header">
                 <div className="address-label-section">
                   <FiMapPin size={20} className="address-icon" />
@@ -94,15 +115,8 @@ export const UserAddresses: React.FC = () => {
                 )}
               </div>
 
-              <div className="address-footer">
-                <button
-                  className="btn-edit"
-                  onClick={() => navigate(`/user/addresses/edit/${address.id}`)}
-                >
-                  <FiEdit2 size={16} />
-                  Editar
-                </button>
-                {!address.is_default && (
+              {!address.is_default && (
+                <div className="address-footer">
                   <button
                     className="btn-set-default"
                     onClick={() => handleSetDefault(address.id)}
@@ -110,8 +124,8 @@ export const UserAddresses: React.FC = () => {
                     <FiCheck size={16} />
                     Tornar Padrão
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
