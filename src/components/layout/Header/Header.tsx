@@ -251,6 +251,10 @@ export const Header: React.FC = () => {
                     <h3>Olá, {userName}</h3>
                   </div>
                   <div className="dropdown-menu">
+                    <button className="dropdown-item" onClick={handleNavigateToPersonalData}>
+                      <FiUser size={18} />
+                      <span>Meus dados</span>
+                    </button>
                     <button className="dropdown-item" onClick={handleNavigateToOrders}>
                       <FiShoppingBag size={18} />
                       <span>Pedidos</span>
@@ -259,17 +263,13 @@ export const Header: React.FC = () => {
                       <FiMapPin size={18} />
                       <span>Endereços</span>
                     </button>
-                    <button className="dropdown-item" onClick={handleNavigateToSupport}>
-                      <FiHelpCircle size={18} />
-                      <span>Ajuda</span>
-                    </button>
                     <button className="dropdown-item" onClick={handleNavigateToGuide}>
                       <FiBook size={18} />
                       <span>Guia</span>
                     </button>
-                    <button className="dropdown-item" onClick={handleNavigateToPersonalData}>
-                      <FiUser size={18} />
-                      <span>Meus dados</span>
+                    <button className="dropdown-item" onClick={handleNavigateToSupport}>
+                      <FiHelpCircle size={18} />
+                      <span>Ajuda</span>
                     </button>
                     <button className="dropdown-item dropdown-item-logout" onClick={handleLogout}>
                       <FiLogOut size={18} />
