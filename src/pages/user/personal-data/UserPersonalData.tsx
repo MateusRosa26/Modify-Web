@@ -244,7 +244,7 @@ export const UserPersonalData: React.FC = () => {
         {/* Personal Information Section */}
         <div className="form-section">
           <div className="section-header">
-            <FiUser size={20} className="section-icon" />
+            <FiUser size={28} className="section-icon" />
             <h2 className="section-title">Informações Pessoais</h2>
           </div>
 
