@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
 import { compressProductImage, needsCompression, formatFileSize } from '@utils/image-compressor';
-import { testeUploadDiagnostico } from '@utils/test-upload-diagnostico';
 import './ImageUploadStep.css';
 
 interface StepProps {
@@ -357,30 +356,6 @@ export const ImageUploadStep: React.FC<StepProps> = ({
           </span>
         </div>
       )}
-
-      {/* Botão de Teste Diagnóstico */}
-      <div style={{ marginBottom: '1rem' }}>
-        <button
-          type="button"
-          onClick={async () => {
-            console.log('🔬 Executando teste diagnóstico...');
-            const resultado = await testeUploadDiagnostico();
-            console.log('📊 Resultado:', resultado);
-            alert('Teste concluído! Verifique o console (F12)');
-          }}
-          style={{
-            padding: '0.75rem 1.5rem',
-            background: '#0ea5e9',
-            color: 'white',
-            border: 'none',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            fontWeight: 600
-          }}
-        >
-          🔬 Executar Teste Diagnóstico
-        </button>
-      </div>
 
       {/* Área de Upload */}
       <div 

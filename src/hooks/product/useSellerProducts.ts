@@ -534,7 +534,11 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         .select(`
           *,
           images:product_images(*),
-          inventory:product_inventory(*),
+          inventory:product_inventory(
+            *,
+            standard_colors:standard_color_id(id, name, hex_code),
+            seller_custom_colors:seller_custom_color_id(id, name, hex_code)
+          ),
           category:category_id(id, name),
           subcategory:subcategory_id(id, name),
           quality:product_quality(
@@ -626,7 +630,13 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         colorImages: originalProduct.color_images || [],
         colorVariants: originalProduct.color_variants || [],
         
-        // Envio
+        // Envio - Agrupar em shippingData para o ShippingStep
+        shippingData: {
+          weight: originalProduct.weight || 0,
+          packageLength: originalProduct.package_length || 0,
+          packageWidth: originalProduct.package_width || 0,
+          packageHeight: originalProduct.package_height || 0,
+        },
         weight: originalProduct.weight,
         packageLength: originalProduct.package_length,
         packageWidth: originalProduct.package_width,
@@ -696,18 +706,29 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       // Mapear inventory para o formato do wizard (MANTENDO quantidades originais)
       // IMPORTANTE: O wizard espera stockEntries, não inventory
       if (originalProduct.inventory && Array.isArray(originalProduct.inventory) && originalProduct.inventory.length > 0) {
-        const mappedInventory = originalProduct.inventory.map((inv: any) => ({
-          sizeTableId: inv.size_table_id,
-          subcategorySizeTableId: inv.subcategory_size_table_id,
-          sizeName: inv.size_name,
-          standardColorId: inv.standard_color_id,
-          sellerCustomColorId: inv.seller_custom_color_id,
-          colorId: inv.standard_color_id || inv.seller_custom_color_id, // Usar o ID correto
-          colorName: inv.color_name,
-          colorHex: null, // Será preenchido se for cor customizada
-          quantity: inv.quantity ||  inv.available_quantity || 0, // MANTER quantidade original
-          isActive: inv.is_active !== false, // Default true se não especificado
-        }));
+        const mappedInventory = originalProduct.inventory.map((inv: any) => {
+          // Buscar hex da cor (standard ou custom)
+          let colorHex = '#000000'; // Fallback
+          
+          if (inv.standard_colors && inv.standard_colors.hex_code) {
+            colorHex = inv.standard_colors.hex_code;
+          } else if (inv.seller_custom_colors && inv.seller_custom_colors.hex_code) {
+            colorHex = inv.seller_custom_colors.hex_code;
+          }
+          
+          return {
+            sizeTableId: inv.size_table_id,
+            subcategorySizeTableId: inv.subcategory_size_table_id,
+            sizeName: inv.size_name,
+            standardColorId: inv.standard_color_id,
+            sellerCustomColorId: inv.seller_custom_color_id,
+            colorId: inv.standard_color_id || inv.seller_custom_color_id, // Usar o ID correto
+            colorName: inv.color_name,
+            colorHex: colorHex, // ✅ Pegar do relacionamento
+            quantity: inv.quantity || inv.available_quantity || 0, // MANTER quantidade original
+            isActive: inv.is_active !== false, // Default true se não especificado
+          };
+        });
         
         wizardData.inventory = mappedInventory;
         wizardData.stockEntries = mappedInventory; // DUPLICAR para stockEntries que é o esperado
@@ -730,14 +751,15 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         }
 
         // Extrair cores únicas do inventory se color_data estiver vazio
+        // IMPORTANTE: Usar IDs das cores, não os nomes
         if ((!wizardData.selectedColors || wizardData.selectedColors.length === 0) && originalProduct.inventory.length > 0) {
           const uniqueColors = [...new Set(originalProduct.inventory
-            .map((inv: any) => inv.color_name || inv.standard_color_id || inv.seller_custom_color_id)
+            .map((inv: any) => inv.standard_color_id || inv.seller_custom_color_id)
             .filter((color: any) => color && (typeof color === 'string' ? color.trim() !== '' : true))
           )];
           if (uniqueColors.length > 0) {
             wizardData.selectedColors = uniqueColors;
-            console.log('🎨 Cores extraídas do inventory:', uniqueColors);
+            console.log('🎨 Cores extraídas do inventory (IDs):', uniqueColors);
           }
         }
       }

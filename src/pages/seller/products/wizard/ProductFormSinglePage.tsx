@@ -31,7 +31,6 @@ const SECTIONS = [
   { id: 'subcategory', label: 'Subcategoria', icon: '📂', required: true },
   { id: 'name-description', label: 'Nome e Descrição', icon: '📝', required: true },
   { id: 'photos', label: 'Fotos e Vídeo', icon: '📸', required: true },
-  { id: 'prices', label: 'Preços', icon: '💰', required: true },
   { id: 'dimensions', label: 'Peso e Dimensões', icon: '📏', required: false },
   { id: 'variations', label: 'Variações', icon: '🎨', required: false },
   { id: 'stock', label: 'Estoque', icon: '📦', required: false },
@@ -654,40 +653,6 @@ export const ProductFormSinglePage: React.FC = () => {
                   errors={state.errors}
                   isLoading={false}
                 />
-              </div>
-            </section>
-
-            {/* Seção: Preços */}
-            <section 
-              id="prices"
-              ref={(el) => (sectionRefs.current['prices'] = el)}
-              className="form-section"
-            >
-              <div className="section-header">
-                <h2 className="section-title">💰 Preços</h2>
-                <p className="section-description">Defina o preço de venda</p>
-              </div>
-              <div className="section-content">
-                {/* Preço já está no BasicInfoStep, vamos extrair para seção separada depois */}
-                <div className="price-section">
-                  <label className="form-label">
-                    Preço de venda (R$) *
-                  </label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={state.data.price ? state.data.price.toFixed(2).replace('.', ',') : ''}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, '');
-                      const numericValue = value === '' ? 0 : parseFloat(value) / 100;
-                      updateData({ price: numericValue });
-                    }}
-                    placeholder="0,00"
-                  />
-                  {state.errors.price && (
-                    <div className="form-error">{state.errors.price.join(', ')}</div>
-                  )}
-                </div>
               </div>
             </section>
 
