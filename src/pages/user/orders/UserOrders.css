@@ -1,9 +1,12 @@
 /* User Orders Styles */
 .user-orders {
+  background: #f7fafc;
   padding: 24px;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  max-width: 800px;
+  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .user-orders h1 {
@@ -253,12 +256,12 @@
 /* Empty State */
 .empty-state {
   text-align: center;
-  padding: 60px 20px;
+  padding: 40px 20px;
   color: #718096;
 }
 
 .empty-state p {
-  font-size: 18px;
+  font-size: 16px;
   margin: 0;
 }
 

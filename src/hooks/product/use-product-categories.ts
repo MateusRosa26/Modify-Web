@@ -22,8 +22,6 @@ export function useProductCategories(gender?: string) {
   return useQuery({
     queryKey: ['product-categories', gender],
     queryFn: async () => {
-      console.log('🔍 Carregando categorias para gênero:', gender);
-      
       let query = supabase
         .from('product_categories')
         .select('*')
@@ -43,8 +41,6 @@ export function useProductCategories(gender?: string) {
       }
 
       const { data, error } = await query;
-
-      console.log('🔍 Resultado da query:', { data, error, gender });
 
       if (error) {
         console.error('Erro ao carregar categorias:', error);

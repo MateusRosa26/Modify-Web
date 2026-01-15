@@ -1,13 +1,16 @@
 /* User Profile Styles */
 .user-profile {
+  background: #f7fafc;
   padding: 24px;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  max-width: 600px;
+  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .user-profile h1 {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
   color: #1a202c;
   margin: 0 0 32px 0;
@@ -303,7 +306,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
+  min-height: 400px;
   gap: 16px;
 }
 

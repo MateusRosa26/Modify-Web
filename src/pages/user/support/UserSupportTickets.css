@@ -3,15 +3,17 @@
   background: #f7fafc;
   padding: 24px;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  max-width: 900px;
+  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .user-support-tickets h1 {
   font-size: 28px;
   font-weight: 700;
   color: #1a202c;
-  margin: 0 0 8px 0;
+  margin: 0 0 32px 0;
 }
 
 .tickets-subtitle {
@@ -329,7 +331,7 @@
 /* Empty State */
 .empty-state {
   text-align: center;
-  padding: 60px 20px;
+  padding: 40px 20px;
   background: #ffffff;
   border-radius: 12px;
   border: 1px solid #e2e8f0;
