@@ -2,6 +2,10 @@ import React, { useState, useRef } from 'react';
 import { compressProductImage, needsCompression, formatFileSize } from '@utils/image-compressor';
 import './ImageUploadStep.css';
 
+// Import dos ícones
+import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
+import ImagensProdutoIcon from '@assets/Icons/Cadastro de Produto/Imagens do produto.svg?url';
+
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
@@ -101,16 +105,14 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   // As URLs serão revogadas apenas quando o produto for criado ou o wizard cancelado
   // Removido o cleanup que estava revogando as URLs prematuramente
 
-  // Calcular máximo de imagens baseado nas cores selecionadas
+  // Calcular máximo de imagens (fixo em 4)
   function calculateMaxImages(): number {
-    const baseImages = 3; // Mínimo obrigatório
-    const colorsCount = data.selectedColors?.length || 0;
-    return baseImages + colorsCount;
+    return 4; // Máximo fixo de 4 imagens
   }
 
   // Calcular mínimo de imagens
   function calculateMinImages(): number {
-    return 3; // Mínimo obrigatório
+    return 3; // Mínimo obrigatório de 3 imagens
   }
 
 
@@ -310,10 +312,13 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   return (
     <div className="image-upload-step">
       <div className="step-header">
-        <h3>Imagens do Produto</h3>
-        <p>
-          Adicione imagens do seu produto. Mínimo: {calculateMinImages()} imagens, 
-          Máximo: {calculateMaxImages()} imagens ({calculateMaxImages() - calculateMinImages()} por cor selecionada).
+        <h3>Fotos do Produto</h3>
+        <p>Selecione suas melhores imagens</p>
+        <p className="step-description">
+          Escolha uma como foto de capa
+        </p>
+        <p className="step-description" style={{ marginTop: '8px' }}>
+          Mínimo: {calculateMinImages()} fotos, Máximo: {calculateMaxImages()} fotos
         </p>
         <div style={{ 
           marginTop: '0.75rem',
@@ -367,7 +372,9 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         onDrop={handleDrop}
       >
         <div className="upload-content">
-          <div className="upload-icon">📸</div>
+          <div className="upload-icon">
+            <img src={ImagensProdutoIcon} alt="Upload de Imagens" />
+          </div>
           <h4>Arraste e solte suas imagens aqui</h4>
           <p>ou clique para selecionar arquivos</p>
           <input
@@ -460,17 +467,21 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         </div>
       )}
 
-      {/* Informações sobre cores */}
-      {data.selectedColors && data.selectedColors.length > 0 && (
-        <div className="color-info">
-          <h4>Imagens por Cor:</h4>
-          <p>
-            Você selecionou {data.selectedColors.length} cor(es). 
-            Pode adicionar até {data.selectedColors.length} imagem(ns) adicional(is) 
-            para mostrar as variações de cor.
-          </p>
+      {/* Dica */}
+      <div className="step-tip">
+        <div className="tip-icon">
+          <img src={DicaIcon} alt="Dica" />
         </div>
-      )}
+        <div className="tip-content">
+          <strong>Dica: Sobre suas imagens</strong>
+          <ul style={{ marginTop: '8px', marginBottom: '0', paddingLeft: '20px' }}>
+            <li>Você pode adicionar uma imagem extra para cada variação de cor</li>
+            <li>Use luz natural ou ambiente bem iluminado</li>
+            <li>Mostre detalhes, texturas e acabamentos</li>
+            <li>Fotos nítidas vendem mais (Mínimo 600x800px)</li>
+          </ul>
+        </div>
+      </div>
 
     </div>
   );

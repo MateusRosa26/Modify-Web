@@ -163,10 +163,10 @@ export const SizeStep: React.FC<StepProps> = ({
   if (sizeTablesData && !sizeTablesData.hasTables) {
     return (
       <div className="size-step">
-        <div className="step-header">
-          <p className="step-subtitle">Este produto não possui tabela de tamanhos disponível</p>
-          <h3>Tamanhos</h3>
-        </div>
+      <div className="step-header">
+        <h3>Tamanhos</h3>
+        <p>Este produto não possui tabela de tamanhos disponível</p>
+      </div>
 
         <div className="no-sizes-message">
           <div className="message-icon">📏</div>
@@ -182,8 +182,8 @@ export const SizeStep: React.FC<StepProps> = ({
     return (
       <div className="size-step">
         <div className="step-header">
-          <p className="step-subtitle">Carregando tabelas de tamanho disponíveis...</p>
           <h3>Tamanhos</h3>
+          <p>Carregando tabelas de tamanho disponíveis...</p>
         </div>
         <div className="loading-spinner">
           <div className="spinner"></div>
@@ -196,8 +196,8 @@ export const SizeStep: React.FC<StepProps> = ({
     return (
       <div className="size-step">
         <div className="step-header">
-          <p className="step-subtitle">Erro ao carregar tabelas de tamanho</p>
           <h3>Tamanhos</h3>
+          <p>Erro ao carregar tabelas de tamanho</p>
         </div>
         <div className="error-message">
           <p>Erro: {error.message}</p>
@@ -212,8 +212,8 @@ export const SizeStep: React.FC<StepProps> = ({
   return (
     <div className="size-step">
       <div className="step-header">
-        <p className="step-subtitle">Selecione os tamanhos disponíveis para este produto</p>
         <h3>Tamanhos</h3>
+        <p>Selecione os tamanhos disponíveis para este produto</p>
       </div>
 
       {/* Botão para criar nova tabela */}

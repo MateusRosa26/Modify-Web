@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useProductColors } from '@hooks/product/use-product-colors';
+import ResumoEstoqueIcon from '@assets/Icons/Cadastro de Produto/Resumo do estoque.svg?url';
 
 interface StepProps {
   data: any;
@@ -230,7 +231,9 @@ export const StockStep: React.FC<StepProps> = ({
       {/* Resumo do estoque */}
       <div className="stock-summary">
         <div className="summary-card">
-          <div className="summary-icon">📊</div>
+          <div className="summary-icon">
+            <img src={ResumoEstoqueIcon} alt="Resumo do Estoque" />
+          </div>
           <div className="summary-content">
             <h4>Resumo do Estoque</h4>
             <div className="summary-stats">

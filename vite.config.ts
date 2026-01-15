@@ -32,6 +32,8 @@ export default defineConfig({
     open: true,
     strictPort: false
   },
+  // Porta alternativa: 3001
+  // Para usar, execute: npm run dev -- --port 3001
   build: {
     rollupOptions: {
       output: {

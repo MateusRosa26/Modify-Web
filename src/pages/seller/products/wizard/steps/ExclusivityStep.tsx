@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
 
+// Import dos ícones
+import PecaUnicaIcon from '@assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
+import UpcyclingIcon from '@assets/Icons/Cadastro de Produto/upcycling.svg?url';
+import ProdutoRegularIcon from '@assets/Icons/Categorias/tshirt.svg?url';
+
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
@@ -15,7 +20,7 @@ interface ExclusivityOption {
   description: string;
   isHighlighted: boolean;
   allowRestock: boolean;
-  icon: string;
+  icon: string; // Caminho do ícone SVG
   impact: string;
 }
 
@@ -26,7 +31,7 @@ const EXCLUSIVITY_OPTIONS: ExclusivityOption[] = [
     description: 'Apenas uma unidade disponível',
     isHighlighted: true,
     allowRestock: false,
-    icon: '💎',
+    icon: PecaUnicaIcon,
     impact: 'Estoque máximo: 1'
   },
   {
@@ -35,7 +40,7 @@ const EXCLUSIVITY_OPTIONS: ExclusivityOption[] = [
     description: 'Criado a partir de materiais reutilizados',
     isHighlighted: true,
     allowRestock: true,
-    icon: '♻️',
+    icon: UpcyclingIcon,
     impact: 'Materiais sustentáveis'
   }
 ];
@@ -110,7 +115,9 @@ export const ExclusivityStep: React.FC<StepProps> = ({
             });
           }}
         >
-          <div className="exclusivity-icon">➖</div>
+          <div className="exclusivity-icon">
+            <img src={ProdutoRegularIcon} alt="Produto Regular" />
+          </div>
           <div className="exclusivity-content">
             <h4 className="exclusivity-title">Produto Regular</h4>
             <p className="exclusivity-description">Produto padrão sem tipo de exclusividade específico</p>
@@ -127,7 +134,9 @@ export const ExclusivityStep: React.FC<StepProps> = ({
             className={`exclusivity-option ${selectedExclusivity === option.type ? 'selected' : ''} ${option.isHighlighted ? 'highlighted' : ''}`}
             onClick={() => handleExclusivitySelect(option.type)}
           >
-            <div className="exclusivity-icon">{option.icon}</div>
+            <div className="exclusivity-icon">
+              <img src={option.icon} alt={option.displayTag} />
+            </div>
             <div className="exclusivity-content">
               <h4 className="exclusivity-title">{option.displayTag}</h4>
               <p className="exclusivity-description">{option.description}</p>
@@ -143,7 +152,7 @@ export const ExclusivityStep: React.FC<StepProps> = ({
       {/* Informações sobre o impacto */}
       {selectedExclusivity && (
         <div className="exclusivity-info">
-          <h4>ℹ️ Impacto da Exclusividade</h4>
+          <h4>Impacto da Exclusividade</h4>
           <p>
             A exclusividade selecionada afetará diretamente como o estoque será gerenciado 
             e se o produto poderá ser reabastecido no futuro.
