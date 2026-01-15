@@ -78,16 +78,24 @@ export const UserAddresses: React.FC = () => {
           {sortedAddresses.map((address) => (
             <div 
               key={address.id} 
-              className={`address-card ${address.is_default ? 'address-card-default' : ''}`}
+              className="address-card"
             >
+              {address.is_default ? (
+                <span className="default-badge">Endereço Padrão</span>
+              ) : (
+                <button
+                  className="btn-set-default-badge"
+                  onClick={() => handleSetDefault(address.id)}
+                  title="Tornar Padrão"
+                >
+                  Tornar Padrão
+                </button>
+              )}
               <div className="address-header">
                 <div className="address-label-section">
                   <FiMapPin size={20} className="address-icon" />
                   <div>
                     <h3 className="address-label">{address.label || 'Endereço'}</h3>
-                    {address.is_default && (
-                      <span className="default-badge">Endereço Padrão</span>
-                    )}
                   </div>
                 </div>
                 <div className="address-actions">
@@ -114,18 +122,6 @@ export const UserAddresses: React.FC = () => {
                   <p className="address-recipient">Destinatário: {address.recipient_name}</p>
                 )}
               </div>
-
-              {!address.is_default && (
-                <div className="address-footer">
-                  <button
-                    className="btn-set-default"
-                    onClick={() => handleSetDefault(address.id)}
-                  >
-                    <FiCheck size={16} />
-                    Tornar Padrão
-                  </button>
-                </div>
-              )}
             </div>
           ))}
         </div>
