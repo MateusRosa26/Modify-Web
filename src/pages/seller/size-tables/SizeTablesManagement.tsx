@@ -458,8 +458,8 @@ export const SizeTablesManagement: React.FC = () => {
           }}
           onTableCreated={handleTableCreated}
           sellerId={sellerProfileId}
-          categoryId={editingTable?.category_id || (filterCategory || categories[0]?.id || '')}
-          subcategoryId={editingTable?.subcategory_id || (filterSubcategory || null)}
+          categoryId={editingTable?.category_id || filterCategory || ''}
+          subcategoryId={editingTable?.subcategory_id || filterSubcategory || null}
           gender={editingTable?.gender || 'UNISEX'}
           templateTable={editingTable ? {
             id: editingTable.id,
