@@ -12,7 +12,18 @@ import {
 } from '@hooks/support/use-support-tickets';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { FiPlus, FiCheck, FiTrash2, FiSend, FiSearch, FiArrowLeft, FiList } from 'react-icons/fi';
-import { SellerFAQSection } from '@components/support/SellerFAQSection';
+import { FAQSection, type FAQCategory } from '@components/support/FAQSection';
+import { SELLER_FAQ_DATA } from '@/data/seller-faq-data';
+import { 
+  FiHome, 
+  FiPackage, 
+  FiTruck, 
+  FiRotateCcw,
+  FiCreditCard, 
+  FiMessageCircle, 
+  FiShield,
+  FiHelpCircle,
+} from 'react-icons/fi';
 import './SellerSupport.css';
 
 export const SellerSupport: React.FC = () => {
@@ -309,7 +320,46 @@ export const SellerSupport: React.FC = () => {
           </div>
         </div>
 
-      <SellerFAQSection searchQuery={searchQuery} />
+      <FAQSection
+        faqData={SELLER_FAQ_DATA as FAQCategory[]}
+        searchQuery={searchQuery}
+        showDeadlines={true}
+        deadlinesData={[
+          {
+            action: 'Postagem do pedido',
+            deadline: 'até 2 dias úteis'
+          },
+          {
+            action: 'Avaliar devolução recebida',
+            deadline: '2 dias úteis (ou aceite automático)'
+          },
+          {
+            action: 'Responder ticket de cliente',
+            deadline: '24 horas úteis'
+          },
+          {
+            action: 'Anexar NF-e',
+            deadline: '2 dias úteis após pagamento'
+          },
+          {
+            action: 'Validade da etiqueta',
+            deadline: '7 dias corridos'
+          }
+        ]}
+        getCategoryIcon={(iconName: string) => {
+          const iconMap: Record<string, React.ReactNode> = {
+            'store': <FiHome size={24} />,
+            'package': <FiPackage size={24} />,
+            'truck': <FiTruck size={24} />,
+            'rotate-ccw': <FiRotateCcw size={24} />,
+            'credit-card': <FiCreditCard size={24} />,
+            'message-circle': <FiMessageCircle size={24} />,
+            'shield': <FiShield size={24} />,
+            'help-circle': <FiHelpCircle size={24} />,
+          };
+          return iconMap[iconName] || <FiHelpCircle size={24} />;
+        }}
+      />
 
       {showNewTicket ? (
         <div className="new-ticket-form">
