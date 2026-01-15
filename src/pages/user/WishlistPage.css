@@ -1,30 +1,32 @@
 .wishlist-page {
-  min-height: 100vh;
-  background-color: #fff;
+  background: #f7fafc;
+  padding: 24px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  box-sizing: border-box;
 }
 
-.wishlist-main {
-  padding: 4rem 2rem;
+.wishlist-container {
   max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .wishlist-header {
-  margin-bottom: 3rem;
-  text-align: center;
+  margin-bottom: 0;
 }
 
 .wishlist-header h1 {
-  font-size: 2.5rem;
-  font-weight: 800;
-  margin-bottom: 2rem;
-  letter-spacing: -0.02em;
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 32px 0;
 }
 
 .wishlist-toggle-container {
   display: flex;
   justify-content: center;
-  margin-bottom: 1rem;
+  margin-bottom: 32px;
 }
 
 .wishlist-toggle {
@@ -144,12 +146,12 @@
 }
 
 @media (max-width: 768px) {
-  .wishlist-main {
-    padding: 2rem 1rem;
+  .wishlist-page {
+    padding: 16px;
   }
   
   .wishlist-header h1 {
-    font-size: 2rem;
+    font-size: 24px;
   }
   
   .wishlist-toggle {

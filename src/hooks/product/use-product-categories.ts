@@ -22,8 +22,6 @@ export function useProductCategories(gender?: string | null) {
   return useQuery({
     queryKey: ['product-categories', gender],
     queryFn: async () => {
-      console.log('🔍 Carregando categorias para gênero:', gender);
-      
       if (!gender) {
         console.warn('⚠️ useProductCategories - gender não está definido');
         return [];
@@ -48,8 +46,6 @@ export function useProductCategories(gender?: string | null) {
       }
 
       const { data, error } = await query;
-
-      console.log('🔍 Resultado da query:', { data, error, gender });
 
       if (error) {
         console.error('Erro ao carregar categorias:', error);
