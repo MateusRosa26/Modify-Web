@@ -1,0 +1,65 @@
+/* Description Highlights */
+.description-highlights {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: #fafafa;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.highlights-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.highlight-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #333;
+}
+
+.highlight-icon {
+  font-size: 1.125rem;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+}
+
+.highlight-label {
+  font-weight: 600;
+  color: #1a1a1a;
+  min-width: fit-content;
+}
+
+.highlight-value {
+  color: #666;
+  flex: 1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .description-highlights {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+  }
+
+  .highlight-item {
+    font-size: 0.875rem;
+    gap: 0.625rem;
+  }
+
+  .highlight-icon {
+    font-size: 1rem;
+  }
+
+  .highlights-list {
+    gap: 0.75rem;
+  }
+}

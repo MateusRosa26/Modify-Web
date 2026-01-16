@@ -1,0 +1,57 @@
+/* Stock Indicator */
+.stock-indicator {
+  margin: 1rem 0;
+}
+
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.stock-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.stock-message {
+  font-weight: 600;
+}
+
+/* Critical Stock (Menos de 5 unidades) */
+.stock-badge-critical {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #dc2626;
+}
+
+/* Low Stock (5-9 unidades) */
+.stock-badge-low {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #d97706;
+}
+
+/* Out of Stock */
+.stock-badge-out-of-stock {
+  background: #f3f4f6;
+  border: 1px solid #9ca3af;
+  color: #6b7280;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .stock-badge {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+  }
+
+  .stock-icon {
+    font-size: 0.9375rem;
+  }
+}

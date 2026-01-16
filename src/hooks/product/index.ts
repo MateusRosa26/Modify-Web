@@ -49,3 +49,18 @@ export {
   type Fabric 
 } from './product-quality';
 export { useProductDetails } from './use-product-details';
+export { 
+  useProductReviews,
+  type ProductReview,
+  type ReviewSummary,
+  type ProductReviewsData
+} from './use-product-reviews';
+export { 
+  useStickyCTA,
+  type UseStickyCTAResult
+} from './use-sticky-cta';
+export { 
+  useProductStock,
+  type StockStatus,
+  type StockInfo
+} from './use-product-stock';

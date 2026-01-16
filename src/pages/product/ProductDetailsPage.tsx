@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useProductDetails } from '@hooks/product';
+import { useProductDetails, useProductReviews, useStickyCTA } from '@hooks/product';
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
 import { Header } from '@components/layout/Header/Header';
-import { MaterialBadge } from '@components/product';
+import { MaterialBadge, ProductReviews, ImageGallery, StickyCTABar, DescriptionHighlights, StockIndicator } from '@components/product';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { supabase } from '@lib/supabase';
+import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
 import { FiShoppingBag, FiArrowRight } from 'react-icons/fi';
 import './ProductDetailsPage.css';
 
@@ -19,6 +20,8 @@ export const ProductDetailsPage: React.FC = () => {
   const { toggleFavorite, isFavorited } = useWishlist();
   const { trackProductView } = useAnalyticsUnified();
   const { data: product, isLoading: isLoadingProduct, error } = useProductDetails(id || '');
+  const { data: reviewsData } = useProductReviews(id || '');
+  const { shouldShow: shouldShowStickyCTA } = useStickyCTA(200);
   const hasTrackedView = useRef(false);
   
   const favorited = product ? isFavorited(product.id) : false;
@@ -32,19 +35,11 @@ export const ProductDetailsPage: React.FC = () => {
     getPrimaryTable
   } = useProductSizeCharts(product?.id);
   
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
 
   useEffect(() => {
-    if (product?.images && product.images.length > 0) {
-      const primaryImage = product.images.find(img => img.is_primary) || product.images[0];
-      setSelectedImage(primaryImage.image);
-    } else if (product) {
-      setSelectedImage(null);
-    }
-    
     if (product?.inventory && product.inventory.length > 0) {
       // Set initial color and size if available
       const firstAvailable = product.inventory[0];
@@ -57,19 +52,17 @@ export const ProductDetailsPage: React.FC = () => {
     if (product && product.seller_id && !hasTrackedView.current) {
       const trackView = async () => {
         try {
-          // Buscar user_id do seller_profile
-          const { data: sellerProfile, error } = await supabase
-            .from('seller_profiles')
-            .select('user_id')
-            .eq('id', product.seller_id)
-            .single();
+          // Buscar user_id do seller_profile usando utilitário que trata erros de RLS
+          const userId = await convertSellerIdForAnalytics(product.seller_id);
 
-          if (error || !sellerProfile) {
-            console.warn('⚠️ Erro ao buscar seller_profile para product_view:', error);
+          if (!userId) {
+            // Se não conseguir converter, não bloqueia o carregamento da página
+            // O tracking falhou mas não é crítico
+            console.warn('⚠️ Não foi possível obter user_id para tracking de product_view');
             return;
           }
 
-          await trackProductView(product.id, sellerProfile.user_id, {
+          await trackProductView(product.id, userId, {
             product_name: product.name,
             product_price: product.sale_price || product.price,
             category_id: product.category_id,
@@ -205,29 +198,22 @@ export const ProductDetailsPage: React.FC = () => {
 
         <div className="product-main">
           {/* Image Gallery */}
-          <div className="product-gallery">
-            <div className="thumbnails">
-              {product.images?.sort((a, b) => (a.order || 0) - (b.order || 0)).map((img) => (
-                <div 
-                  key={img.id} 
-                  className={`thumbnail ${selectedImage === img.image ? 'active' : ''}`}
-                  onClick={() => setSelectedImage(img.image)}
-                >
-                  <img src={img.image} alt={img.alt_text || product.name} />
-                </div>
-              ))}
+          {product.images && product.images.length > 0 ? (
+            <ImageGallery
+              images={product.images}
+              productName={product.name}
+              discountPercentage={hasDiscount ? discountPercentage : undefined}
+              initialImageIndex={
+                product.images.findIndex(img => img.is_primary) >= 0
+                  ? product.images.findIndex(img => img.is_primary)
+                  : 0
+              }
+            />
+          ) : (
+            <div className="product-gallery">
+              <div className="no-image-placeholder">Sem imagem disponível</div>
             </div>
-            <div className="main-image">
-              {selectedImage ? (
-                <img src={selectedImage} alt={product.name} />
-              ) : (
-                <div className="no-image-placeholder">Sem imagem disponível</div>
-              )}
-              {hasDiscount && (
-                <div className="discount-tag">-{discountPercentage}%</div>
-              )}
-            </div>
-          </div>
+          )}
 
           {/* Product Info */}
           <div className="product-info-section">
@@ -255,12 +241,17 @@ export const ProductDetailsPage: React.FC = () => {
             
             <div className="product-meta">
               <span className="product-code">Código: {product.sku || product.id.slice(0, 8)}</span>
-              {product.seller?.average_rating && (
+              {reviewsData?.summary && reviewsData.summary.totalReviews > 0 ? (
+                <div className="rating">
+                  <span className="stars">⭐ {reviewsData.summary.averageRating.toFixed(1)}</span>
+                  <span className="reviews-count">({reviewsData.summary.totalReviews} {reviewsData.summary.totalReviews === 1 ? 'avaliação' : 'avaliações'})</span>
+                </div>
+              ) : product.seller?.average_rating ? (
                 <div className="rating">
                   <span className="stars">⭐ {product.seller.average_rating.toFixed(1)}</span>
                   {/* total_reviews not available in seller type */}
                 </div>
-              )}
+              ) : null}
             </div>
 
             {/* Material Badge (Premium) */}
@@ -376,12 +367,18 @@ export const ProductDetailsPage: React.FC = () => {
 
         {/* Detailed Sections */}
         <div className="product-details-content">
+          {/* Description Highlights (Bullets) */}
+          <DescriptionHighlights product={product} />
+
           <section className="details-section">
             <h2>Sobre o produto</h2>
             <div className="description">
               {product.description || 'Nenhuma descrição disponível.'}
             </div>
           </section>
+
+          {/* Product Reviews Section */}
+          {id && <ProductReviews productId={id} initialDisplayCount={3} />}
 
           {product.quality && (
             <section className="details-section quality-details">
@@ -574,6 +571,17 @@ export const ProductDetailsPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Sticky CTA Bar (Mobile Only) */}
+      {shouldShowStickyCTA && product && (
+        <StickyCTABar
+          price={currentPrice}
+          originalPrice={hasDiscount ? product.price : undefined}
+          onAddToCart={handleAddToCart}
+          disabled={!selectedSize}
+          disabledMessage={!selectedSize ? 'Selecione um tamanho' : undefined}
+        />
       )}
     </div>
   );
