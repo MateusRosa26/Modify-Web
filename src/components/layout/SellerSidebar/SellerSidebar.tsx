@@ -5,7 +5,6 @@ import { supabase } from '@lib/supabase';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import { 
   FiHome, 
-  FiPackage, 
   FiShoppingCart, 
   FiUser, 
   FiBarChart2, 
@@ -22,14 +21,7 @@ import {
 import { RiShirtLine } from 'react-icons/ri';
 import './SellerSidebar.css';
 
-interface MenuItem {
-  id: string;
-  label: string;
-  icon: React.ReactNode;
-  path: string;
-  badge?: string;
-  requiresAnalytics?: boolean;
-}
+// MenuItem interface removed - using inline type
 
 export const SellerSidebar: React.FC = () => {
   const navigate = useNavigate();
@@ -206,7 +198,7 @@ export const SellerSidebar: React.FC = () => {
                   >
                     <span className="nav-item-icon">{item.icon}</span>
                     <span className="nav-item-label">{item.label}</span>
-                    {item.badge && (
+                    {'badge' in item && item.badge && (
                       <span className="nav-item-badge">{item.badge}</span>
                     )}
                   </button>

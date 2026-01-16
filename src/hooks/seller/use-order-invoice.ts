@@ -7,7 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { supabase } from '@lib/supabase';
 import { uploadInvoiceFile, getOrderInvoices, deactivateInvoice } from '@utils/invoice-upload';
-import type { OrderInvoice } from '../../types/order';
+// OrderInvoice type not used - removed import
 
 export function useOrderInvoice(orderId: string) {
   const { user } = useAuthSupabase();

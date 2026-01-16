@@ -129,9 +129,12 @@ export function useProductDetails(idOrSlug: string) {
         return null;
       }
 
+      // Type guard para garantir que data é ProductBase
+      const productData = data as ProductBase;
+
       // ✅ CORREÇÃO: Ordenar imagens por is_primary DESC, order ASC
-      if (data && 'images' in data && data.images && Array.isArray(data.images)) {
-        data.images.sort((a: any, b: any) => {
+      if (productData.images && Array.isArray(productData.images)) {
+        productData.images.sort((a: any, b: any) => {
           // Primeiro: is_primary (true vem antes de false)
           if (a.is_primary && !b.is_primary) return -1;
           if (!a.is_primary && b.is_primary) return 1;
@@ -140,7 +143,7 @@ export function useProductDetails(idOrSlug: string) {
         });
       }
 
-      return data as ProductBase;
+      return productData;
     },
     enabled: !!idOrSlug,
   });

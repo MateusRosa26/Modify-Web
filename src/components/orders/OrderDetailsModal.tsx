@@ -48,9 +48,9 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   statusLabels
 }) => {
   const navigate = useNavigate();
-  const { subscriptionPlan } = useSellerSubscription();
-  const commissionRate = getCommissionRate(subscriptionPlan);
-  const subtotalAfterDiscount = order.subtotal - (order.discount_amount || 0);
+  // const { subscriptionPlan } = useSellerSubscription();
+  // const commissionRate = getCommissionRate(subscriptionPlan);
+  // const subtotalAfterDiscount = order.subtotal - (order.discount_amount || 0);
   // const commission = subtotalAfterDiscount * commissionRate; // Not used
 
   const handleSupport = () => {

@@ -14,13 +14,8 @@ import {
   FiHelpCircle,
   FiChevronDown,
   FiChevronUp,
-  FiX,
-  FiRefreshCw,
-  FiTag,
   FiAlertOctagon,
   FiMaximize2,
-  FiGrid,
-  FiLayout,
   FiAward
 } from 'react-icons/fi';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
@@ -89,7 +84,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
     return iconMap[iconName] || <FiHelpCircle size={24} />;
   };
 
-  const getSubsectionIcon = (iconName: string) => {
+  const _getSubsectionIcon = (iconName: string) => {
     const iconMap: Record<string, React.ReactNode> = {
       'peca-unica': <img src={PecaUnicaIcon} alt="Peça Única" className="guide-subsection-icon-img" />,
       'upcycling': <img src={UpcyclingIcon} alt="Upcycling" className="guide-subsection-icon-img" />,
