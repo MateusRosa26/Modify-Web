@@ -594,10 +594,6 @@ export const ProductFormSinglePage: React.FC = () => {
               ref={(el) => (sectionRefs.current['name-description'] = el)}
               className="form-section"
             >
-              <div className="section-header">
-                <h2 className="section-title">📝 Nome e Descrição</h2>
-                <p className="section-description">Informações básicas do produto</p>
-              </div>
               <div className="section-content">
                 <BasicInfoStep
                   data={state.data}
@@ -616,10 +612,6 @@ export const ProductFormSinglePage: React.FC = () => {
               ref={(el) => (sectionRefs.current['photos'] = el)}
               className="form-section"
             >
-              <div className="section-header">
-                <h2 className="section-title">📸 Fotos e Vídeo</h2>
-                <p className="section-description">Adicione imagens do produto</p>
-              </div>
               <div className="section-content">
                 <ImageUploadStep
                   data={state.data}
@@ -638,10 +630,6 @@ export const ProductFormSinglePage: React.FC = () => {
               ref={(el) => (sectionRefs.current['dimensions'] = el)}
               className="form-section"
             >
-              <div className="section-header">
-                <h2 className="section-title">📏 Peso e Dimensões</h2>
-                <p className="section-description">Informações para cálculo de frete</p>
-              </div>
               <div className="section-content">
                 <ShippingStep
                   data={state.data}
@@ -660,14 +648,9 @@ export const ProductFormSinglePage: React.FC = () => {
               ref={(el) => (sectionRefs.current['variations'] = el)}
               className="form-section"
             >
-              <div className="section-header">
-                <h2 className="section-title">🎨 Variações</h2>
-                <p className="section-description">Tamanhos e cores disponíveis</p>
-              </div>
               <div className="section-content">
                 <div className="variations-grid">
                   <div className="variation-item">
-                    <h3>Tamanhos</h3>
                     <SizeStep
                       data={state.data}
                       onUpdate={updateData}
@@ -678,7 +661,6 @@ export const ProductFormSinglePage: React.FC = () => {
                     />
                   </div>
                   <div className="variation-item">
-                    <h3>Cores</h3>
                     <ColorStep
                       data={state.data}
                       onUpdate={updateData}
@@ -698,10 +680,6 @@ export const ProductFormSinglePage: React.FC = () => {
               ref={(el) => (sectionRefs.current['stock'] = el)}
               className="form-section"
             >
-              <div className="section-header">
-                <h2 className="section-title">📦 Estoque</h2>
-                <p className="section-description">Controle de estoque por variação</p>
-              </div>
               <div className="section-content">
                 <StockStep
                   data={state.data}
@@ -720,10 +698,6 @@ export const ProductFormSinglePage: React.FC = () => {
               ref={(el) => (sectionRefs.current['quality'] = el)}
               className="form-section"
             >
-              <div className="section-header">
-                <h2 className="section-title">✨ Qualidade (Beta)</h2>
-                <p className="section-description">Nível de qualidade e características</p>
-              </div>
               <div className="section-content">
                 <QualityStep
                   data={state.data}
