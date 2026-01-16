@@ -237,12 +237,10 @@ export const ProductDetailsPage: React.FC = () => {
               <h1 className="product-title">{product.name}</h1>
               <div className="pricing-block">
                 {hasDiscount ? (
-                  <>
+                  <div className="pricing-row">
                     <span className="original-price">{formatCurrency(product.price)}</span>
-                    <div className="current-price-row">
-                      <span className="current-price">{formatCurrency(currentPrice)}</span>
-                    </div>
-                  </>
+                    <span className="current-price">{formatCurrency(currentPrice)}</span>
+                  </div>
                 ) : (
                   <span className="current-price">{formatCurrency(product.price)}</span>
                 )}
