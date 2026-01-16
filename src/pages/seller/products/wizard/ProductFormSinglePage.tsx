@@ -18,7 +18,6 @@ import { ShippingStep } from './steps/ShippingStep';
 import { SizeStep } from './steps/SizeStep';
 import { ColorStep } from './steps/ColorStep';
 import { StockStep } from './steps/StockStep';
-import { ExclusivityStep } from './steps/ExclusivityStep';
 import { QualityStep } from './steps/QualityStep';
 import './ProductFormSinglePage.css';
 
@@ -34,7 +33,6 @@ const SECTIONS = [
   { id: 'dimensions', label: 'Peso e Dimensões', icon: '📏', required: false },
   { id: 'variations', label: 'Variações', icon: '🎨', required: false },
   { id: 'stock', label: 'Estoque', icon: '📦', required: false },
-  { id: 'exclusivity', label: 'Exclusividade', icon: '⭐', required: false },
   { id: 'quality', label: 'Qualidade', icon: '✨', required: false },
 ];
 
@@ -141,7 +139,6 @@ export const ProductFormSinglePage: React.FC = () => {
     if (state.data.weight && state.data.packageLength) completed.add('dimensions');
     if (state.data.selectedSizes && state.data.selectedSizes.length > 0) completed.add('variations');
     if (state.data.inventory && state.data.inventory.length > 0) completed.add('stock');
-    if (state.data.exclusivityType) completed.add('exclusivity');
     if (state.data.qualityLevel) completed.add('quality');
     
     setCompletedSections(completed);
@@ -249,11 +246,10 @@ export const ProductFormSinglePage: React.FC = () => {
         selectedColors: state.data.selectedColors,
         sizeTableId: state.data.selectedSizeTableType === 'category' ? state.data.selectedSizeTable : undefined,
         subcategorySizeTableId: state.data.selectedSizeTableType === 'subcategory' ? state.data.selectedSizeTable : undefined,
-        weight: state.data.weight,
-        packageLength: state.data.packageLength,
-        packageWidth: state.data.packageWidth,
-        packageHeight: state.data.packageHeight,
-        exclusivityType: state.data.exclusivityType as any,
+        weight: state.data.weight || state.data.shippingData?.weight || null,
+        packageLength: state.data.packageLength || state.data.shippingData?.packageLength || null,
+        packageWidth: state.data.packageWidth || state.data.shippingData?.packageWidth || null,
+        packageHeight: state.data.packageHeight || state.data.shippingData?.packageHeight || null,
         status: status,
       };
 
@@ -262,8 +258,9 @@ export const ProductFormSinglePage: React.FC = () => {
         sizeName: entry.sizeName,
         colorId: entry.colorId,
         colorName: entry.colorName,
-        // CORRIGIDO: Se tem colorHex É uma cor customizada
-        isCustomColor: !!entry.colorHex,
+        // CORRIGIDO: Usar sellerCustomColorId para determinar se é cor customizada
+        // (colorHex existe tanto para cores padrão quanto customizadas)
+        isCustomColor: !!entry.sellerCustomColorId,
         sizeTableId: productData.sizeTableId,
         subcategorySizeTableId: productData.subcategorySizeTableId,
         quantity: entry.quantity,
@@ -273,30 +270,18 @@ export const ProductFormSinglePage: React.FC = () => {
       console.log('📦 Itens de estoque mapeados:', inventoryItems.length);
       console.log('📋 Detalhes do estoque:', inventoryItems);
 
-      // Mapear exclusividade
-      const exclusivityData = state.data.exclusivityType ? {
-        exclusivityType: state.data.exclusivityType as any,
-        displayTag: state.data.exclusivityDisplayTag || '',
-        isHighlighted: state.data.exclusivityIsHighlighted || false,
-        allowRestock: state.data.exclusivityAllowRestock || false,
-        maxQuantity: state.data.exclusivityType === 'unique_piece' ? 1 : undefined,
-        deliveryDays: state.data.exclusivityType === 'on_demand' ? 14 : undefined
-      } : undefined;
-
-      console.log('💾 Salvando produto:', { productData, inventoryItems, exclusivityData, isEditing: !!editingProductId, status });
+      console.log('💾 Salvando produto:', { productData, inventoryItems, isEditing: !!editingProductId, status });
 
       // Criar ou atualizar produto no banco
       const result = editingProductId
         ? await updateProductWithInventory(
             editingProductId,
             productData,
-            inventoryItems,
-            exclusivityData
+            inventoryItems
           )
         : await createProductWithInventory(
             productData,
-            inventoryItems,
-            exclusivityData
+            inventoryItems
           );
 
       console.log('✅ Resultado da criação do produto:', result);
@@ -396,9 +381,13 @@ export const ProductFormSinglePage: React.FC = () => {
         }
 
         setSaveSuccess(true);
-        const successMessage = status === 'ACTIVE' 
-          ? 'Produto publicado com sucesso!'
-          : 'Produto salvo como rascunho com sucesso!';
+        const successMessage = editingProductId
+          ? (status === 'ACTIVE' 
+              ? 'Alterações salvas com sucesso!'
+              : 'Alterações salvas como rascunho com sucesso!')
+          : (status === 'ACTIVE' 
+              ? 'Produto publicado com sucesso!'
+              : 'Produto salvo como rascunho com sucesso!');
         
         // Mostrar mensagem de sucesso e aguardar confirmação do usuário
         alert(successMessage + '\n\nClique em OK para ver seus produtos.');
@@ -420,14 +409,22 @@ export const ProductFormSinglePage: React.FC = () => {
     }
   };
 
-  // Handler para salvar como rascunho
+  // Handler para salvar como rascunho (apenas na criação)
   const handleSaveDraft = async () => {
     await saveProduct('DRAFT', false);
   };
 
-  // Handler para publicar produto
+  // Handler para publicar produto (criação) ou salvar alterações (edição)
   const handlePublish = async () => {
-    await saveProduct('ACTIVE', true);
+    if (editingProductId) {
+      // Na edição, manter o status atual do produto
+      // Buscar o status atual do produto
+      const currentStatus = state.data.status || 'DRAFT';
+      await saveProduct(currentStatus as 'DRAFT' | 'ACTIVE', false);
+    } else {
+      // Na criação, publicar como ACTIVE
+      await saveProduct('ACTIVE', true);
+    }
   };
 
   const handleBackToSite = () => {
@@ -471,19 +468,23 @@ export const ProductFormSinglePage: React.FC = () => {
                 >
                   Cancelar
                 </button>
-                <button 
-                  onClick={handleSaveDraft}
-                  className="btn btn-secondary"
-                  disabled={isSaving}
-                >
-                  {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
-                </button>
+                {!editingProductId && (
+                  <button 
+                    onClick={handleSaveDraft}
+                    className="btn btn-secondary"
+                    disabled={isSaving}
+                  >
+                    {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
+                  </button>
+                )}
                 <button 
                   onClick={handlePublish}
                   className="btn btn-primary"
                   disabled={isSaving}
                 >
-                  {isSaving ? 'Publicando...' : 'Publicar Produto'}
+                  {isSaving 
+                    ? (editingProductId ? 'Salvando alterações...' : 'Publicando...') 
+                    : (editingProductId ? '💾 Salvar Alterações' : '🚀 Publicar Produto')}
                 </button>
               </div>
             </div>
@@ -713,28 +714,6 @@ export const ProductFormSinglePage: React.FC = () => {
               </div>
             </section>
 
-            {/* Seção: Exclusividade */}
-            <section 
-              id="exclusivity"
-              ref={(el) => (sectionRefs.current['exclusivity'] = el)}
-              className="form-section"
-            >
-              <div className="section-header">
-                <h2 className="section-title">⭐ Exclusividade</h2>
-                <p className="section-description">Tipo de exclusividade do produto</p>
-              </div>
-              <div className="section-content">
-                <ExclusivityStep
-                  data={state.data}
-                  onUpdate={updateData}
-                  onNext={() => {}}
-                  onPrevious={() => {}}
-                  errors={state.errors}
-                  isLoading={false}
-                />
-              </div>
-            </section>
-
             {/* Seção: Qualidade */}
             <section 
               id="quality"
@@ -769,19 +748,23 @@ export const ProductFormSinglePage: React.FC = () => {
             >
               Cancelar
             </button>
-            <button 
-              onClick={handleSaveDraft}
-              className="btn btn-secondary"
-              disabled={isSaving}
-            >
-              {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
-            </button>
+            {!editingProductId && (
+              <button 
+                onClick={handleSaveDraft}
+                className="btn btn-secondary"
+                disabled={isSaving}
+              >
+                {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
+              </button>
+            )}
             <button 
               onClick={handlePublish}
               className="btn btn-primary"
               disabled={isSaving}
             >
-              {isSaving ? 'Publicando...' : 'Publicar Produto'}
+              {isSaving 
+                ? (editingProductId ? 'Salvando alterações...' : 'Publicando...') 
+                : (editingProductId ? '💾 Salvar Alterações' : '🚀 Publicar Produto')}
             </button>
           </div>
         </footer>

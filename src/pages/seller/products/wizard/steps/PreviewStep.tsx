@@ -32,11 +32,6 @@ interface ProductPreview {
   sizes: string[];
   colors: string[];
   stock: number;
-  exclusivity: {
-    type: string;
-    displayTag: string;
-    description: string;
-  };
   quality: {
     fabric: string;
     finishing: string[];
@@ -147,11 +142,6 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
     sizes: data.selectedSizes || [],
     colors: data.selectedColors || [],
     stock: data.totalStock || 0,
-    exclusivity: {
-      type: data.exclusivityType || 'N/A',
-      displayTag: data.exclusivityDisplayTag || 'N/A',
-      description: data.exclusivityDescription || 'N/A'
-    },
     quality: {
       fabric: fabricName,
       finishing: finishingNames,
@@ -320,23 +310,12 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         );
       }
 
-      // Mapear exclusividade
-      const exclusivityData = data.exclusivityType ? {
-        exclusivityType: data.exclusivityType as any,
-        displayTag: data.exclusivityDisplayTag || '',
-        isHighlighted: data.exclusivityIsHighlighted || false,
-        allowRestock: data.exclusivityAllowRestock || false,
-        maxQuantity: data.exclusivityType === 'unique_piece' ? 1 : undefined,
-        deliveryDays: data.exclusivityType === 'on_demand' ? 14 : undefined
-      } : undefined;
-
-      console.log('Salvando produto:', { productData, inventoryItems, exclusivityData });
+      console.log('Salvando produto:', { productData, inventoryItems });
 
       // Criar produto no banco
       const result = await createProductWithInventory(
         productData,
-        inventoryItems,
-        exclusivityData
+        inventoryItems
       );
 
       if (result.success && result.productId) {
@@ -717,22 +696,6 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
             </div>
           </div>
         </div>
-
-        {productPreview.exclusivity.type !== 'N/A' && (
-          <div className="preview-section">
-            <h3>Exclusividade</h3>
-            <div className="preview-grid">
-              <div className="preview-item">
-                <span className="label">Tipo:</span>
-                <span className="value">{productPreview.exclusivity.type}</span>
-              </div>
-              <div className="preview-item">
-                <span className="label">Tag:</span>
-                <span className="value">{productPreview.exclusivity.displayTag}</span>
-              </div>
-            </div>
-          </div>
-        )}
 
         {data.qualitySelection && (
           <div className="preview-section">

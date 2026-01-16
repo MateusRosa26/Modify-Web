@@ -29,24 +29,52 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
   onUpdate
 }) => {
   const [shippingData, setShippingData] = useState<ShippingData>({
-    weight: data.shippingData?.weight || 0,
-    packageLength: data.shippingData?.packageLength || 0,
-    packageWidth: data.shippingData?.packageWidth || 0,
-    packageHeight: data.shippingData?.packageHeight || 0
+    weight: data.shippingData?.weight || data.weight || 0,
+    packageLength: data.shippingData?.packageLength || data.packageLength || 0,
+    packageWidth: data.shippingData?.packageWidth || data.packageWidth || 0,
+    packageHeight: data.shippingData?.packageHeight || data.packageHeight || 0
   });
 
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
 
   // Sincronizar com dados existentes do wizard
   useEffect(() => {
-    if (data.shippingData) {
-      setShippingData(data.shippingData);
-    }
-  }, [data.shippingData]);
+    // Priorizar shippingData, mas usar campos diretos como fallback
+    // Converter null/undefined para 0 para evitar problemas
+    const weight = data.shippingData?.weight ?? data.weight ?? 0;
+    const packageLength = data.shippingData?.packageLength ?? data.packageLength ?? 0;
+    const packageWidth = data.shippingData?.packageWidth ?? data.packageWidth ?? 0;
+    const packageHeight = data.shippingData?.packageHeight ?? data.packageHeight ?? 0;
+    
+    // Só atualizar se os valores mudaram (evitar loop infinito)
+    setShippingData(prev => {
+      if (
+        prev.weight !== weight ||
+        prev.packageLength !== packageLength ||
+        prev.packageWidth !== packageWidth ||
+        prev.packageHeight !== packageHeight
+      ) {
+        return {
+          weight,
+          packageLength,
+          packageWidth,
+          packageHeight
+        };
+      }
+      return prev;
+    });
+  }, [data.shippingData, data.weight, data.packageLength, data.packageWidth, data.packageHeight]);
 
   // Atualizar dados do wizard quando shippingData mudar
+  // Atualizar tanto shippingData quanto os campos diretos para garantir compatibilidade
   useEffect(() => {
-    onUpdate({ shippingData });
+    onUpdate({ 
+      shippingData,
+      weight: shippingData.weight,
+      packageLength: shippingData.packageLength,
+      packageWidth: shippingData.packageWidth,
+      packageHeight: shippingData.packageHeight
+    });
   }, [shippingData, onUpdate]);
 
   const handleInputChange = (field: keyof ShippingData, value: string | number) => {

@@ -47,11 +47,6 @@ interface ProductData {
   packageType?: string;             // products.package_type
   fragility?: string;                // products.fragility
   
-  // Campos de exclusividade
-  exclusivityType?: 'unique_piece' | 'on_demand' | 'upcycling';
-  exclusivityData?: any;
-  exclusivityMetadata?: any;
-  exclusivityId?: string;
   
   // Campos de qualidade
   qualityLevel?: 'basico' | 'qualidade' | 'premium' | 'alta_qualidade' | 'luxo';
@@ -86,14 +81,6 @@ interface InventoryItem {
   isActive: boolean;
 }
 
-interface ExclusivityData {
-  exclusivityType: 'unique_piece' | 'on_demand' | 'upcycling';
-  displayTag: string;
-  isHighlighted: boolean;
-  allowRestock: boolean;
-  maxQuantity?: number;
-  deliveryDays?: number;
-}
 
 interface CreateProductResult {
   success: boolean;
@@ -109,22 +96,19 @@ interface UseProductCreationReturn {
   createProduct: (productData: ProductData) => Promise<CreateProductResult>;
   createProductWithInventory: (
     productData: ProductData, 
-    inventoryItems: InventoryItem[],
-    exclusivityData?: ExclusivityData
+    inventoryItems: InventoryItem[]
   ) => Promise<CreateProductResult>;
   
   // Atualização de produto
   updateProductWithInventory: (
     productId: string,
     productData: ProductData, 
-    inventoryItems: InventoryItem[],
-    exclusivityData?: ExclusivityData
+    inventoryItems: InventoryItem[]
   ) => Promise<CreateProductResult>;
   
   // Validações
   validateProductData: (productData: ProductData) => { isValid: boolean; errors: string[] };
   validateInventoryItems: (inventoryItems: InventoryItem[]) => { isValid: boolean; errors: string[] };
-  validateExclusivityData: (exclusivityData: ExclusivityData) => { isValid: boolean; errors: string[] };
 }
 
 export function useProductCreation(): UseProductCreationReturn {
@@ -240,52 +224,6 @@ export function useProductCreation(): UseProductCreationReturn {
     };
   }, []);
 
-  // Validar dados de exclusividade
-  const validateExclusivityData = useCallback((exclusivityData: ExclusivityData): { isValid: boolean; errors: string[] } => {
-    const errors: string[] = [];
-
-    if (!exclusivityData.exclusivityType) {
-      errors.push('Tipo de exclusividade é obrigatório');
-    }
-
-    if (!exclusivityData.displayTag || exclusivityData.displayTag.trim().length < 2) {
-      errors.push('Tag de exibição deve ter pelo menos 2 caracteres');
-    }
-
-    if (exclusivityData.maxQuantity && exclusivityData.maxQuantity <= 0) {
-      errors.push('Quantidade máxima deve ser maior que 0');
-    }
-
-    if (exclusivityData.deliveryDays && exclusivityData.deliveryDays <= 0) {
-      errors.push('Dias de entrega devem ser maiores que 0');
-    }
-
-    // Validações específicas por tipo
-    switch (exclusivityData.exclusivityType) {
-      case 'unique_piece':
-        if (exclusivityData.maxQuantity && exclusivityData.maxQuantity !== 1) {
-          errors.push('Peça única: quantidade máxima deve ser 1');
-        }
-        if (exclusivityData.allowRestock) {
-          errors.push('Peça única: não pode permitir re-estoque');
-        }
-        break;
-      
-      case 'on_demand':
-        if (exclusivityData.maxQuantity) {
-          errors.push('Sob demanda: não deve ter quantidade máxima');
-        }
-        if (!exclusivityData.deliveryDays || exclusivityData.deliveryDays < 7) {
-          errors.push('Sob demanda: dias de entrega devem ser pelo menos 7');
-        }
-        break;
-    }
-
-    return {
-      isValid: errors.length === 0,
-      errors
-    };
-  }, []);
 
   // Criar produto básico
   const createProduct = useCallback(async (productData: ProductData): Promise<CreateProductResult> => {
@@ -341,12 +279,6 @@ export function useProductCreation(): UseProductCreationReturn {
           package_width: productData.packageWidth,
           package_height: productData.packageHeight,
           
-          // Campos de exclusividade (null se não houver exclusividade)
-          exclusivity_type: productData.exclusivityType || null,
-          exclusivity_data: productData.exclusivityData || null,
-          exclusivity_metadata: productData.exclusivityMetadata || null,
-          exclusivity_id: productData.exclusivityId || null,
-          
           // Campos de qualidade - REMOVIDO: serão salvos em product_quality separadamente
           // quality_level, fabric_id, finishing_ids, etc. não existem em products
           
@@ -389,8 +321,7 @@ export function useProductCreation(): UseProductCreationReturn {
   // Criar produto com estoque
   const createProductWithInventory = useCallback(async (
     productData: ProductData,
-    inventoryItems: InventoryItem[],
-    exclusivityData?: ExclusivityData
+    inventoryItems: InventoryItem[]
   ): Promise<CreateProductResult> => {
     setIsCreating(true);
     setError(null);
@@ -414,17 +345,6 @@ export function useProductCreation(): UseProductCreationReturn {
           return {
             success: false,
             error: inventoryValidation.errors.join(', ')
-          };
-        }
-      }
-
-      // Validar exclusividade se fornecida
-      if (exclusivityData) {
-        const exclusivityValidation = validateExclusivityData(exclusivityData);
-        if (!exclusivityValidation.isValid) {
-          return {
-            success: false,
-            error: exclusivityValidation.errors.join(', ')
           };
         }
       }
@@ -468,12 +388,6 @@ export function useProductCreation(): UseProductCreationReturn {
           package_length: productData.packageLength,
           package_width: productData.packageWidth,
           package_height: productData.packageHeight,
-          
-          // Campos de exclusividade (null se não houver exclusividade)
-          exclusivity_type: productData.exclusivityType || null,
-          exclusivity_data: productData.exclusivityData || null,
-          exclusivity_metadata: productData.exclusivityMetadata || null,
-          exclusivity_id: productData.exclusivityId || null,
           
           // Campos de configuração
           published_at: productData.publishDate?.toISOString(),
@@ -663,39 +577,6 @@ export function useProductCreation(): UseProductCreationReturn {
         }
       }
 
-      // Criar exclusividade se fornecida
-      if (exclusivityData) {
-        const { error: exclusivityError } = await supabase
-          .from('product_exclusivity')
-          .insert({
-            product_id: product.id,
-            exclusivity_type: exclusivityData.exclusivityType,
-            display_tag: exclusivityData.displayTag,
-            is_highlighted: exclusivityData.isHighlighted,
-            allow_restock: exclusivityData.allowRestock,
-            max_quantity: exclusivityData.maxQuantity || null,
-            delivery_days: exclusivityData.deliveryDays || null,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
-          });
-
-        if (exclusivityError) throw exclusivityError;
-
-        // Atualizar produto com exclusivity_id
-        const { data: exclusivity, error: fetchExclusivityError } = await supabase
-          .from('product_exclusivity')
-          .select('id')
-          .eq('product_id', product.id)
-          .single();
-
-        if (fetchExclusivityError) throw fetchExclusivityError;
-
-        await supabase
-          .from('products')
-          .update({ exclusivity_id: exclusivity.id })
-          .eq('id', product.id);
-      }
-
       return {
         success: true,
         productId: product.id
@@ -711,14 +592,13 @@ export function useProductCreation(): UseProductCreationReturn {
     } finally {
       setIsCreating(false);
     }
-  }, [validateProductData, validateInventoryItems, validateExclusivityData]);
+  }, [validateProductData, validateInventoryItems]);
 
       // Atualizar produto com estoque
   const updateProductWithInventory = useCallback(async (
     productId: string,
     productData: ProductData,
-    inventoryItems: InventoryItem[],
-    exclusivityData?: ExclusivityData
+    inventoryItems: InventoryItem[]
   ): Promise<CreateProductResult> => {
     setIsCreating(true);
     setError(null);
@@ -742,17 +622,6 @@ export function useProductCreation(): UseProductCreationReturn {
           return {
             success: false,
             error: inventoryValidation.errors.join(', ')
-          };
-        }
-      }
-
-      // Validar exclusividade se fornecida
-      if (exclusivityData) {
-        const exclusivityValidation = validateExclusivityData(exclusivityData);
-        if (!exclusivityValidation.isValid) {
-          return {
-            success: false,
-            error: exclusivityValidation.errors.join(', ')
           };
         }
       }
@@ -793,11 +662,6 @@ export function useProductCreation(): UseProductCreationReturn {
           package_width: productData.packageWidth,
           package_height: productData.packageHeight,
           
-          // Campos de exclusividade (null se não houver exclusividade)
-          exclusivity_type: productData.exclusivityType || null,
-          exclusivity_data: productData.exclusivityData || null,
-          exclusivity_metadata: productData.exclusivityMetadata || null,
-          
           // Campos de configuração
           published_at: productData.publishDate?.toISOString(),
           
@@ -819,13 +683,30 @@ export function useProductCreation(): UseProductCreationReturn {
         });
       });
 
-      // Deletar estoque existente e inserir novo
-      const { error: deleteInventoryError } = await supabase
+      // Buscar estoque existente para atualizar em vez de deletar tudo
+      // Isso evita erro 409 quando há referências em cart_items, order_items, etc.
+      const { data: existingInventory, error: fetchInventoryError } = await supabase
         .from('product_inventory')
-        .delete()
+        .select('id, size_table_id, subcategory_size_table_id, size_name, standard_color_id, seller_custom_color_id, color_name, reserved_quantity')
         .eq('product_id', productId);
 
-      if (deleteInventoryError) throw deleteInventoryError;
+      if (fetchInventoryError) {
+        console.error('❌ [UPDATE] Erro ao buscar estoque existente:', fetchInventoryError);
+        throw fetchInventoryError;
+      }
+
+      console.log('📦 [UPDATE] Estoque existente encontrado:', existingInventory?.length || 0, 'itens');
+
+      // Criar um mapa dos itens existentes para facilitar a busca
+      const existingInventoryMap = new Map<string, any>();
+      if (existingInventory) {
+        existingInventory.forEach((inv: any) => {
+          const sizeKey = inv.size_table_id || inv.subcategory_size_table_id || inv.size_name?.trim().toLowerCase() || '';
+          const colorKey = inv.standard_color_id || inv.seller_custom_color_id || inv.color_name?.trim().toLowerCase() || '';
+          const key = `${sizeKey}|${colorKey}`;
+          existingInventoryMap.set(key, inv);
+        });
+      }
 
       // Inserir novo estoque (se houver itens)
       if (uniqueInventoryItems.length > 0) {
@@ -868,94 +749,116 @@ export function useProductCreation(): UseProductCreationReturn {
           );
         }
         
-        const inventoryData = uniqueInventoryItems.map(item => ({
-          product_id: productId,
-          size_table_id: item.sizeTableId || null,
-          subcategory_size_table_id: item.subcategorySizeTableId || null,
-          size_name: item.sizeName || null,
-          // ✅ Diferenciar cores padrão de customizadas BASEADO NA VALIDAÇÃO
-          standard_color_id: (item.colorId && standardColorIds.has(item.colorId)) ? item.colorId : null,
-          seller_custom_color_id: (item.colorId && customColorIds.has(item.colorId)) ? item.colorId : null,
-          color_name: item.colorName || null,
-          quantity: item.quantity,
-          reserved_quantity: 0,
-          is_active: item.isActive
-        }));
-        
-        console.log('📦 [UPDATE] Inventory data preparado:', inventoryData.length, 'itens');
+        // Separar itens para atualizar e criar
+        const itemsToUpdate: any[] = [];
+        const itemsToCreate: any[] = [];
+        const existingIdsToKeep = new Set<string>();
 
-        const { error: inventoryError } = await supabase
-          .from('product_inventory')
-          .insert(inventoryData);
-
-        if (inventoryError) throw inventoryError;
-      }
-
-      // Atualizar exclusividade se fornecida
-      if (exclusivityData) {
-        // Verificar se já existe exclusividade
-        const { data: existingExclusivity } = await supabase
-          .from('product_exclusivity')
-          .select('id')
-          .eq('product_id', productId)
-          .single();
-
-        if (existingExclusivity) {
-          // Atualizar existente
-          const { error: exclusivityError } = await supabase
-            .from('product_exclusivity')
-            .update({
-              exclusivity_type: exclusivityData.exclusivityType,
-              display_tag: exclusivityData.displayTag,
-              is_highlighted: exclusivityData.isHighlighted,
-              allow_restock: exclusivityData.allowRestock,
-              max_quantity: exclusivityData.maxQuantity || null,
-              delivery_days: exclusivityData.deliveryDays || null,
-              updated_at: new Date().toISOString()
-            })
-            .eq('id', existingExclusivity.id);
-
-          if (exclusivityError) throw exclusivityError;
-        } else {
-          // Criar nova
-          const { data: newExclusivity, error: createExclusivityError } = await supabase
-            .from('product_exclusivity')
-            .insert({
+        uniqueInventoryItems.forEach(item => {
+          const sizeKey = item.sizeTableId || item.subcategorySizeTableId || item.sizeName?.trim().toLowerCase() || '';
+          const colorKey = item.colorId || item.colorName?.trim().toLowerCase() || '';
+          const key = `${sizeKey}|${colorKey}`;
+          
+          const existingItem = existingInventoryMap.get(key);
+          
+          if (existingItem) {
+            // Item existe, vamos atualizar (preservando reserved_quantity)
+            existingIdsToKeep.add(existingItem.id);
+            itemsToUpdate.push({
+              id: existingItem.id,
+              size_table_id: item.sizeTableId || null,
+              subcategory_size_table_id: item.subcategorySizeTableId || null,
+              size_name: item.sizeName || null,
+              standard_color_id: (item.colorId && standardColorIds.has(item.colorId)) ? item.colorId : null,
+              seller_custom_color_id: (item.colorId && customColorIds.has(item.colorId)) ? item.colorId : null,
+              color_name: item.colorName || null,
+              quantity: item.quantity,
+              reserved_quantity: existingItem.reserved_quantity || 0, // Preservar reservas existentes
+              is_active: item.isActive
+            });
+          } else {
+            // Item novo, vamos criar
+            itemsToCreate.push({
               product_id: productId,
-              exclusivity_type: exclusivityData.exclusivityType,
-              display_tag: exclusivityData.displayTag,
-              is_highlighted: exclusivityData.isHighlighted,
-              allow_restock: exclusivityData.allowRestock,
-              max_quantity: exclusivityData.maxQuantity || null,
-              delivery_days: exclusivityData.deliveryDays || null,
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString()
-            })
-            .select('id')
-            .single();
+              size_table_id: item.sizeTableId || null,
+              subcategory_size_table_id: item.subcategorySizeTableId || null,
+              size_name: item.sizeName || null,
+              standard_color_id: (item.colorId && standardColorIds.has(item.colorId)) ? item.colorId : null,
+              seller_custom_color_id: (item.colorId && customColorIds.has(item.colorId)) ? item.colorId : null,
+              color_name: item.colorName || null,
+              quantity: item.quantity,
+              reserved_quantity: 0,
+              is_active: item.isActive
+            });
+          }
+        });
 
-          if (createExclusivityError) throw createExclusivityError;
+        console.log('📦 [UPDATE] Itens para atualizar:', itemsToUpdate.length);
+        console.log('📦 [UPDATE] Itens para criar:', itemsToCreate.length);
 
-          // Atualizar produto com exclusivity_id
-          await supabase
-            .from('products')
-            .update({ exclusivity_id: newExclusivity.id })
-            .eq('id', productId);
+        // Atualizar itens existentes
+        if (itemsToUpdate.length > 0) {
+          console.log('🔄 [UPDATE] Atualizando', itemsToUpdate.length, 'itens existentes');
+          for (const item of itemsToUpdate) {
+            const { id, ...updateData } = item;
+            console.log(`🔄 [UPDATE] Atualizando item ${id}:`, updateData);
+            const { error: updateError } = await supabase
+              .from('product_inventory')
+              .update(updateData)
+              .eq('id', id);
+            
+            if (updateError) {
+              console.error(`❌ [UPDATE] Erro ao atualizar item ${id}:`, updateError);
+              throw new Error(`Erro ao atualizar item de estoque ${id}: ${updateError.message}`);
+            }
+          }
         }
-      } else {
-        // Se não há exclusividade, remover se existir
-        const { error: deleteExclusivityError } = await supabase
-          .from('product_exclusivity')
-          .delete()
-          .eq('product_id', productId);
 
-        if (deleteExclusivityError) throw deleteExclusivityError;
+        // Criar novos itens
+        if (itemsToCreate.length > 0) {
+          console.log('➕ [UPDATE] Criando', itemsToCreate.length, 'novos itens');
+          const { error: insertError } = await supabase
+            .from('product_inventory')
+            .insert(itemsToCreate);
 
-        // Limpar exclusivity_id do produto
-        await supabase
-          .from('products')
-          .update({ exclusivity_id: null })
-          .eq('id', productId);
+          if (insertError) {
+            console.error('❌ [UPDATE] Erro ao criar novos itens:', insertError);
+            throw new Error(`Erro ao criar novos itens de estoque: ${insertError.message}`);
+          }
+        }
+
+        // Deletar apenas itens que não estão mais na lista E não têm reservas/pedidos
+        // Verificar quais itens podem ser deletados com segurança
+        if (existingInventory && existingInventory.length > 0) {
+          const itemsToDelete = existingInventory.filter((inv: any) => {
+            // Não deletar se está na lista de manter
+            if (existingIdsToKeep.has(inv.id)) return false;
+            
+            // Não deletar se tem reservas (reserved_quantity > 0)
+            if (inv.reserved_quantity > 0) {
+              console.log(`⚠️ [UPDATE] Mantendo item ${inv.id} pois tem ${inv.reserved_quantity} reservas`);
+              return false;
+            }
+            
+            return true;
+          });
+
+          if (itemsToDelete.length > 0) {
+            const idsToDelete = itemsToDelete.map((inv: any) => inv.id);
+            console.log('🗑️ [UPDATE] Deletando itens obsoletos:', idsToDelete.length);
+            
+            // Tentar deletar, mas não falhar se houver constraint (pode ter referências em outras tabelas)
+            const { error: deleteError } = await supabase
+              .from('product_inventory')
+              .delete()
+              .in('id', idsToDelete);
+            
+            if (deleteError) {
+              // Log do erro mas não falhar - pode haver referências em cart_items, order_items, etc.
+              console.warn('⚠️ [UPDATE] Não foi possível deletar alguns itens (podem ter referências):', deleteError.message);
+            }
+          }
+        }
       }
 
       return {
@@ -964,6 +867,7 @@ export function useProductCreation(): UseProductCreationReturn {
       };
 
     } catch (err) {
+      console.error('❌ [UPDATE] Erro completo ao atualizar produto:', err);
       const errorMessage = err instanceof Error ? err.message : 'Erro ao atualizar produto com estoque';
       setError(errorMessage);
       return {
@@ -973,7 +877,7 @@ export function useProductCreation(): UseProductCreationReturn {
     } finally {
       setIsCreating(false);
     }
-  }, [validateProductData, validateInventoryItems, validateExclusivityData]);
+  }, [validateProductData, validateInventoryItems]);
 
   return {
     isCreating,
@@ -982,7 +886,6 @@ export function useProductCreation(): UseProductCreationReturn {
     createProductWithInventory,
     updateProductWithInventory,
     validateProductData,
-    validateInventoryItems,
-    validateExclusivityData
+    validateInventoryItems
   };
 }

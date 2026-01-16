@@ -548,8 +548,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             finishing:product_quality_finishing(*),
             performance:product_quality_performance(*),
             construction:product_quality_construction(*)
-          ),
-          exclusivity:product_exclusivity!product_id(*)
+          )
         `)
         .eq('id', productId)
         .eq('seller_id', sellerId)
@@ -645,11 +644,6 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         fragility: originalProduct.fragility,
         shippingInstructions: originalProduct.shipping_instructions,
         
-        // Exclusividade
-        exclusivityType: originalProduct.exclusivity_type,
-        exclusivityData: originalProduct.exclusivity_data,
-        exclusivityMetadata: originalProduct.exclusivity_metadata,
-        
         // Qualidade
         qualityLevel: null,
         fabricId: null,
@@ -693,14 +687,6 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             .map((c: any) => c.construction_id || c.construction?.id)
             .filter((id: any) => id);
         }
-      }
-
-      // Mapear exclusividade se existir
-      if (originalProduct.exclusivity && Array.isArray(originalProduct.exclusivity) && originalProduct.exclusivity.length > 0) {
-        const exclusivity = originalProduct.exclusivity[0];
-        wizardData.exclusivityDisplayTag = exclusivity.display_tag;
-        wizardData.exclusivityIsHighlighted = exclusivity.is_highlighted;
-        wizardData.exclusivityAllowRestock = exclusivity.allow_restock;
       }
 
       // Mapear inventory para o formato do wizard (MANTENDO quantidades originais)
@@ -829,8 +815,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             finishing:product_quality_finishing(*),
             performance:product_quality_performance(*),
             construction:product_quality_construction(*)
-          ),
-          exclusivity:product_exclusivity!product_id(*)
+          )
         `)
         .eq('id', productId)
         .single();
@@ -873,11 +858,6 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         packageType: originalProduct.package_type,
         fragility: originalProduct.fragility,
         shippingInstructions: originalProduct.shipping_instructions,
-        
-        // Exclusividade
-        exclusivityType: originalProduct.exclusivity_type,
-        exclusivityData: originalProduct.exclusivity_data,
-        exclusivityMetadata: originalProduct.exclusivity_metadata,
         
         // Qualidade
         qualityLevel: null,
@@ -923,14 +903,6 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             .map((c: any) => c.construction_id || c.construction?.id)
             .filter((id: any) => id);
         }
-      }
-
-      // Mapear exclusividade se existir
-      if (originalProduct.exclusivity && Array.isArray(originalProduct.exclusivity) && originalProduct.exclusivity.length > 0) {
-        const exclusivity = originalProduct.exclusivity[0];
-        wizardData.exclusivityDisplayTag = exclusivity.display_tag;
-        wizardData.exclusivityIsHighlighted = exclusivity.is_highlighted;
-        wizardData.exclusivityAllowRestock = exclusivity.allow_restock;
       }
 
       // Mapear inventory para o formato do wizard

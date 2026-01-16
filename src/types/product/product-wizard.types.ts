@@ -7,11 +7,6 @@ export type Gender = 'FEMININO' | 'MASCULINO' | 'UNISEX';
 
 export type ProductStatus = 'DRAFT' | 'ACTIVE' | 'SOLD_OUT' | 'DISCONTINUED' | 'ARCHIVED';
 
-export type ExclusivityType = 
-  | 'unique_piece' 
-  | 'on_demand' 
-  | 'upcycling';
-
 export type WizardQualityLevel = 
   | 'basico' 
   | 'qualidade' 
@@ -90,13 +85,7 @@ export interface WizardData {
   packageWidth: number | null;              // products.package_width (cm)
   packageHeight: number | null;             // products.package_height (cm)
   
-  // Passo 8: Exclusividade (tabela product_exclusivity)
-  exclusivityType: ExclusivityType | null; // product_exclusivity.exclusivity_type
-  exclusivityData?: any;          // products.exclusivity_data
-  exclusivityMetadata?: any;      // products.exclusivity_metadata
-  exclusivityId?: string;         // products.exclusivity_id
-  
-  // Passo 9: Qualidade (Beta) - tabelas de qualidade
+  // Passo 8: Qualidade (Beta) - tabelas de qualidade
   qualityLevel: WizardQualityLevel | null;
   fabricId: string | null;
   finishingIds: string[];
@@ -128,10 +117,6 @@ export interface WizardData {
     colorHex: string;
     quantity: number;
   }>;
-  exclusivityDisplayTag?: string;
-  exclusivityDescription?: string;
-  exclusivityIsHighlighted?: boolean;
-  exclusivityAllowRestock?: boolean;
   selectedSizeTable?: string;
   selectedSizeTableType?: 'category' | 'subcategory';
   
