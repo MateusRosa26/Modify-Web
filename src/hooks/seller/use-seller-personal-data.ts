@@ -11,11 +11,15 @@ export interface SellerPersonalData {
   email: string;
   phone: string;
   cpf: string;
+  birth_date?: string;
   
   // Dados do seller_profile
   instagram_handle?: string;
   cep?: string;
   endereco_completo?: string;
+  cnpj?: string;
+  brand_name?: string;
+  inscricao_estadual_municipal?: string;
   
   // Dados do endereço (addresses)
   address?: {
@@ -40,6 +44,8 @@ export interface UpdatePersonalData {
   
   // Dados do seller_profile
   instagram_handle?: string;
+  brand_name?: string;
+  inscricao_estadual_municipal?: string;
   
   // Dados de endereço
   cep?: string;
@@ -94,18 +100,18 @@ export const useSellerPersonalData = () => {
       // Buscar dados do seller_profile
       const { data: sellerProfile } = await supabase
         .from("seller_profiles")
-        .select("instagram_handle, cep, endereco_completo")
+        .select("instagram_handle, cep, endereco_completo, cnpj, brand_name, inscricao_estadual_municipal")
         .eq("user_id", user.id)
         .single();
 
       // Buscar endereço padrão
-      const { data: addressData } = await supabase
+      const { data: addressData, error: addressError } = await supabase
         .from("addresses")
         .select("*")
         .eq("user_id", user.id)
         .eq("is_default", true)
         .eq("is_active", true)
-        .single();
+        .maybeSingle(); // Usar maybeSingle() ao invés de single() para evitar erro 406 quando não há resultado
 
       const combinedData: SellerPersonalData = {
         id: userData.id,
@@ -115,9 +121,13 @@ export const useSellerPersonalData = () => {
         email: userData.email || "",
         phone: userData.phone || "",
         cpf: userData.cpf || "",
+        birth_date: userData.birth_date || "",
         instagram_handle: sellerProfile?.instagram_handle || "",
         cep: sellerProfile?.cep || addressData?.postal_code || "",
         endereco_completo: sellerProfile?.endereco_completo || "",
+        cnpj: sellerProfile?.cnpj || "",
+        brand_name: sellerProfile?.brand_name || "",
+        inscricao_estadual_municipal: sellerProfile?.inscricao_estadual_municipal || "",
         address: addressData ? {
           id: addressData.id,
           street_address: addressData.street_address || "",
@@ -171,6 +181,8 @@ export const useSellerPersonalData = () => {
       const sellerUpdates: any = {};
       if (updates.instagram_handle !== undefined) sellerUpdates.instagram_handle = updates.instagram_handle;
       if (updates.cep !== undefined) sellerUpdates.cep = updates.cep;
+      if (updates.brand_name !== undefined) sellerUpdates.brand_name = updates.brand_name;
+      if (updates.inscricao_estadual_municipal !== undefined) sellerUpdates.inscricao_estadual_municipal = updates.inscricao_estadual_municipal;
 
       if (Object.keys(sellerUpdates).length > 0) {
         const { error: sellerError } = await supabase

@@ -7,7 +7,6 @@ export interface StoreSection {
   seller_id: string;
   name: string;
   slug: string;
-  description: string | null;
   section_type: 'AUTO' | 'MANUAL' | 'FILTER';
   is_active: boolean;
   sort_order: number;
@@ -21,7 +20,6 @@ export interface StoreSection {
 
 export interface CreateSectionData {
   name: string;
-  description?: string;
   section_type?: 'AUTO' | 'MANUAL' | 'FILTER';
   is_active?: boolean;
   sort_order?: number;
@@ -31,7 +29,6 @@ export interface CreateSectionData {
 
 export interface UpdateSectionData {
   name?: string;
-  description?: string;
   is_active?: boolean;
   sort_order?: number;
   display_limit?: number;
@@ -146,7 +143,6 @@ export function useStoreSections() {
           seller_id: sellerId,
           name: data.name,
           slug: slug,
-          description: data.description || null,
           section_type: data.section_type || 'MANUAL',
           is_active: data.is_active !== undefined ? data.is_active : true,
           sort_order: data.sort_order || 0,
@@ -240,10 +236,17 @@ export function useStoreSections() {
 
       return { ...updatedSection, product_count: productCount } as StoreSection;
     },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['store-sections'] });
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: ['store-sections'] });
       // Invalidar também a query de produtos da seção para garantir que os produtos sejam recarregados
-      queryClient.invalidateQueries({ queryKey: ['section-products', data.id] });
+      await queryClient.invalidateQueries({ queryKey: ['section-products', data.id] });
+      // Se is_active foi alterado, forçar refetch imediato da loja pública usando o seller_id específico
+      if (data.is_active !== undefined) {
+        await queryClient.refetchQueries({ 
+          queryKey: ['public-store-sections', data.seller_id],
+          exact: false 
+        });
+      }
     },
   });
 
@@ -347,9 +350,25 @@ export function useStoreSections() {
   // Toggle visibilidade (is_active)
   const toggleSectionVisibility = useMutation({
     mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }): Promise<StoreSection> => {
-      return updateSection.mutateAsync({
+      const result = await updateSection.mutateAsync({
         id,
         data: { is_active: isActive },
+      });
+      return result;
+    },
+    onSuccess: async (data) => {
+      // Invalidar e forçar refetch das queries do painel do vendedor
+      await queryClient.invalidateQueries({ queryKey: ['store-sections'] });
+      // Remover o cache e forçar refetch imediato das queries da loja pública
+      // usando o seller_id da seção para garantir que invalidamos a query correta
+      queryClient.removeQueries({ 
+        queryKey: ['public-store-sections', data.seller_id],
+        exact: false 
+      });
+      // Forçar refetch imediato (ignora staleTime)
+      await queryClient.refetchQueries({ 
+        queryKey: ['public-store-sections', data.seller_id],
+        exact: false 
       });
     },
   });

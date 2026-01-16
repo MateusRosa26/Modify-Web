@@ -25,6 +25,7 @@ export interface UpdateUserPersonalData {
   gender?: "MASCULINO" | "FEMININO" | "PREFIRO_NAO_INFORMAR" | null;
   marketing_emails?: boolean;
   email_notifications?: boolean;
+  cpf?: string;
 }
 
 export function useUserPersonalData() {

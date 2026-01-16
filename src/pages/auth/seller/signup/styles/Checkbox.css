@@ -1,0 +1,68 @@
+/* =====================================================
+   CHECKBOX DE TERMOS DE USO
+   ===================================================== */
+
+.terms-checkbox-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.terms-checkbox-group input[type="checkbox"] {
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.terms-checkbox-group .terms-text {
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  padding-left: 10px;
+  cursor: pointer;
+}
+
+.terms-checkbox-group .terms-link {
+  background: none;
+  border: none;
+  color: #e6a57e;
+  text-decoration: 'underline';
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+  display: inline;
+  margin: 0;
+}
+
+.terms-checkbox-group .terms-link:hover {
+  color: #d4946e;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .terms-checkbox-group .terms-text {
+    font-size: 13px;
+  }
+  
+  .terms-checkbox-group .terms-link {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .terms-checkbox-group .terms-text {
+    font-size: 12px;
+    padding-left: 2px;
+  }
+  
+  .terms-checkbox-group .terms-link {
+    font-size: 12px;
+  }
+}
+

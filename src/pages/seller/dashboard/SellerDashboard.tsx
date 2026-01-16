@@ -1,85 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '@hooks/analytics/use-seller-analytics-adapter';
-import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
+import { useSellerSubscription } from '@hooks/seller/use-seller-subscription';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
-import { supabase } from '@lib/supabase';
-import { hasValidPaymentCredentials } from '@utils/auth/check-payment-credentials';
-import { MdSwapVert } from 'react-icons/md';
-import { FiPackage, FiUser, FiBarChart2, FiMessageCircle, FiLogOut } from 'react-icons/fi';
-import vendasIcon from '@assets/Icons/Dashboard/Vendas.svg?url';
-import totalPedidosIcon from '@assets/Icons/Dashboard/Total de pedidos.svg?url';
-import produtosAtivosIcon from '@assets/Icons/Dashboard/Produtos Ativos.svg?url';
-import pedidosPendentesIcon from '@assets/Icons/Dashboard/Pedidos pendentes.svg?url';
-import visitasIcon from '@assets/Icons/Dashboard/visitas.svg?url';
+import { FiPackage, FiShoppingCart, FiShoppingBag, FiClock, FiTrendingUp, FiEye, FiPlus } from 'react-icons/fi';
 import './SellerDashboard.css';
 
 export const SellerDashboard: React.FC = () => {
   const navigate = useNavigate();
   console.log("🔍 SellerDashboard: Iniciando componente");
-  const [isCheckingMP, setIsCheckingMP] = useState(true);
-
-  // Verificar se Mercado Pago está conectado
-  // IMPORTANTE: Esta verificação só deve rodar quando o usuário acessa o dashboard diretamente,
-  // não durante o fluxo de cadastro
-  useEffect(() => {
-    const checkMercadoPagoConnection = async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        
-        if (!user) {
-          console.log('⚠️ Usuário não autenticado, redirecionando para home...');
-          navigate('/', { replace: true });
-          return;
-        }
-
-        // Buscar dados do usuário
-        const { data: userData, error: userError } = await supabase
-          .from('users')
-          .select('user_type, is_email_verified, mp_connected')
-          .eq('id', user.id)
-          .single();
-
-        if (userError) {
-          console.error('❌ Erro ao buscar dados do usuário:', userError);
-          setIsCheckingMP(false);
-          return;
-        }
-
-        // Verificar se é vendedor
-        if (userData?.user_type !== 'SELLER') {
-          // Usuário não é SELLER, redirecionar para home
-          console.log('⚠️ Usuário não é SELLER, redirecionando para home...');
-          navigate('/', { replace: true });
-          return;
-        }
-
-        // Verificar se email está verificado
-        if (!userData.is_email_verified) {
-          console.log('⚠️ Email não verificado, redirecionando para verificação...');
-          navigate('/seller/verify-email', { replace: true });
-          return;
-        }
-
-        // Verificar se tem payment credentials válidas
-        const hasValidCredentials = await hasValidPaymentCredentials(user.id);
-        
-        if (!hasValidCredentials) {
-          // Não tem credentials válidas, redirecionar para step 3 (apenas quando acessa dashboard diretamente)
-          console.log('⚠️ Não tem payment credentials válidas, redirecionando para vinculação...');
-          navigate('/seller/signup?step=3', { replace: true });
-          return;
-        }
-
-        setIsCheckingMP(false);
-      } catch (error) {
-        console.error('❌ Erro ao verificar conexão MP:', error);
-        setIsCheckingMP(false);
-      }
-    };
-
-    checkMercadoPagoConnection();
-  }, [navigate]);
 
   const {
     stats,
@@ -89,7 +18,7 @@ export const SellerDashboard: React.FC = () => {
     error
   } = useSellerAnalyticsAdapter();
 
-  const { canAccessAnalyticsPro } = useAnalyticsAccess();
+  const { subscriptionPlan, isLoading: isLoadingSubscription } = useSellerSubscription();
 
   console.log("🔍 SellerDashboard: Dados recebidos", {
     stats,
@@ -98,31 +27,6 @@ export const SellerDashboard: React.FC = () => {
     isLoading,
     error
   });
-
-  const handleLogout = async () => {
-    if (!window.confirm('Tem certeza que deseja sair da sua conta?')) {
-      return;
-    }
-
-    try {
-      await supabase.auth.signOut();
-      navigate('/');
-      window.location.reload(); // Força recarregamento para limpar estado
-    } catch (error: any) {
-      console.error('Erro ao fazer logout:', error);
-      alert('Erro ao fazer logout. Tente novamente.');
-    }
-  };
-
-  // Mostrar loading enquanto verifica MP
-  if (isCheckingMP) {
-    return (
-      <div className="dashboard-loading">
-        <div className="loading-spinner"></div>
-        <h2>Verificando conexão...</h2>
-      </div>
-    );
-  }
 
   if (isLoading) {
     return (
@@ -145,99 +49,34 @@ export const SellerDashboard: React.FC = () => {
 
   return (
     <div className="seller-dashboard">
-      {/* Header */}
-      <div className="dashboard-header">
-        <button 
-          className="btn-back-to-site"
-          onClick={() => navigate('/')}
-        >
-          ← Voltar ao Site
-        </button>
-        <div className="dashboard-actions">
-          <button 
-            className="btn-primary"
-            onClick={() => navigate('/seller/products/new')}
-          >
-            + Novo Produto
-          </button>
-          <button 
-            className="btn-secondary"
-            onClick={() => navigate('/seller/products')}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-          >
-            <FiPackage style={{ fontSize: '18px', color: '#4a5568' }} />
-            Meus Produtos
-          </button>
-          <button 
-            className="btn-secondary"
-            onClick={() => navigate('/seller/store-settings')}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"/>
-            </svg>
-            Configurações
-          </button>
-          <button 
-            className="btn-secondary"
-            onClick={() => navigate('/seller/store-sections')}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-              <line x1="9" y1="3" x2="9" y2="21"/>
-              <line x1="3" y1="9" x2="21" y2="9"/>
-            </svg>
-            Seções da Loja
-          </button>
-          <button 
-            className="btn-secondary"
-            onClick={() => navigate('/seller/personal-data')}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-          >
-            <FiUser style={{ fontSize: '18px', color: '#4a5568' }} />
-            Dados Pessoais
-          </button>
-          {canAccessAnalyticsPro && (
-            <button 
-              className="btn-secondary"
-              onClick={() => navigate('/seller/analytics-pro')}
-              style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-            >
-              <FiBarChart2 style={{ fontSize: '18px', color: '#4a5568' }} />
-              Ver Analytics
-            </button>
+      {/* Dashboard Header */}
+      <div className="dashboard-header-simple">
+        <div className="dashboard-header-left">
+          <h1>Dashboard</h1>
+          {!isLoadingSubscription && (
+            <span className={`subscription-badge subscription-badge-${subscriptionPlan?.toLowerCase() || 'free'}`}>
+              {subscriptionPlan === 'FREE' ? 'Plano Grátis' :
+               subscriptionPlan === 'PLUS' ? 'Plano Plus' :
+               subscriptionPlan === 'PRO' ? 'Plano Pro' :
+               subscriptionPlan === 'PREMIUM' ? 'Plano Premium' :
+               'Plano Grátis'}
+            </span>
           )}
-          <button 
-            className="btn-secondary"
-            onClick={() => navigate('/seller/support')}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-          >
-            <FiMessageCircle style={{ fontSize: '18px', color: '#4a5568' }} />
-            Suporte
-          </button>
-          <button 
-            className="btn-logout"
-            onClick={handleLogout}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-          >
-            <FiLogOut style={{ fontSize: '18px', color: '#991b1b' }} />
-            Sair
-          </button>
         </div>
-      </div>
-
-      {/* Dashboard Title */}
-      <div className="dashboard-title-section">
-        <h1>Dashboard do Vendedor</h1>
+        <button 
+          className="btn-new-product"
+          onClick={() => navigate('/seller/products/new')}
+        >
+          <FiPlus size={20} />
+          Novo Produto
+        </button>
       </div>
 
       {/* Stats Cards */}
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={vendasIcon} alt="Vendas" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+            <FiShoppingCart className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Total de Vendas</h3>
@@ -247,7 +86,7 @@ export const SellerDashboard: React.FC = () => {
 
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={totalPedidosIcon} alt="Total de Pedidos" style={{ width: '85%', height: '85%', objectFit: 'contain', background: 'transparent' }} />
+            <FiPackage className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Total de Pedidos</h3>
@@ -257,7 +96,7 @@ export const SellerDashboard: React.FC = () => {
 
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={produtosAtivosIcon} alt="Produtos Ativos" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+            <FiShoppingBag className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Produtos Ativos</h3>
@@ -267,7 +106,7 @@ export const SellerDashboard: React.FC = () => {
 
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={pedidosPendentesIcon} alt="Aguardando Envio" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+            <FiClock className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Aguardando Envio</h3>
@@ -277,7 +116,7 @@ export const SellerDashboard: React.FC = () => {
 
         <div className="stat-card">
           <div className="stat-icon">
-            <MdSwapVert style={{ width: '100%', height: '100%', color: '#e6a57e', fontSize: '32px' }} />
+            <FiTrendingUp className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Taxa de Conversão</h3>
@@ -287,7 +126,7 @@ export const SellerDashboard: React.FC = () => {
 
         <div className="stat-card">
           <div className="stat-icon">
-            <img src={visitasIcon} alt="Visitas" style={{ width: '100%', height: '100%', objectFit: 'contain', background: 'transparent' }} />
+            <FiEye className="stat-icon-react" />
           </div>
           <div className="stat-content">
             <h3>Visitas</h3>
@@ -321,10 +160,10 @@ export const SellerDashboard: React.FC = () => {
                     <div className="order-details">
                       <span className="order-value">{formatCurrency(order.total_amount)}</span>
                       <span className={`order-status status-${order.status?.toLowerCase()}`}>
-                        {order.status === 'PENDING_PAYMENT' ? 'Aguardando Pagamento' :
-                         order.status === 'PAYMENT_CONFIRMED' ? 'Pagamento Confirmado' :
-                         order.status === 'READY_TO_SHIP' ? 'Pronto para Envio' :
-                         order.status === 'IN_PRODUCTION' ? 'Em Produção' :
+                        {order.status === 'PENDING_PAYMENT' ? 'Aguardando pagamento' :
+                         order.status === 'PAYMENT_CONFIRMED' ? 'Pagamento confirmado' :
+                         order.status === 'READY_TO_SHIP' ? 'Pronto para envio' :
+                         order.status === 'IN_PRODUCTION' ? 'Em produção' :
                          order.status === 'SHIPPED' ? 'Enviado' :
                          order.status === 'DELIVERED' ? 'Entregue' :
                          order.status === 'CANCELLED' ? 'Cancelado' :

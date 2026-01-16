@@ -22,7 +22,6 @@ const INITIAL_DATA: WizardData = {
   price: 0,
   images: [],
   cuidadosConservacao: '',
-  tipoEstampa: '',
   
   // Passo 5: Tamanhos
   selectedSizeTable: undefined,
@@ -148,10 +147,24 @@ export function useProductWizard() {
   }, [sellerProfile?.id, user?.id, state.data.sellerId]);
 
   const updateData = useCallback((updates: Partial<WizardData>) => {
-    setState(prev => ({
-      ...prev,
-      data: { ...prev.data, ...updates },
-    }));
+    try {
+      console.log('🔍 useProductWizard - updateData chamado com:', updates);
+      setState(prev => {
+        const newState = {
+          ...prev,
+          data: { ...prev.data, ...updates },
+        };
+        console.log('✅ useProductWizard - Estado atualizado:', {
+          currentStep: newState.currentStep,
+          categoryId: newState.data.categoryId,
+          categoryName: newState.data.categoryName
+        });
+        return newState;
+      });
+    } catch (error) {
+      console.error('❌ useProductWizard - Erro ao atualizar dados:', error);
+      throw error;
+    }
   }, []);
 
   const nextStep = useCallback(() => {
@@ -196,38 +209,27 @@ export function useProductWizard() {
       case 6: // Cores
         // Validar se pelo menos uma cor está selecionada
         return state.data.selectedColors.length > 0;
-      case 7: // Exclusividade (Opcional)
-        return true; // Passo opcional - sempre válido
-          case 8: // Estoque
-            // Para "Peça Única", sempre válido. Para outros, verificar se há estoque configurado
-            if (state.data.exclusivityType === 'unique_piece') {
-              return true; // Peça única sempre tem estoque (1 por combinação)
-            }
-            return state.data.totalStock !== null && state.data.totalStock !== undefined && state.data.totalStock > 0;
-          case 9: // Upload de Imagens
-            if (!state.data.productImages || state.data.productImages.length < 3) {
-              return false; // Mínimo de 3 imagens
-            }
-            // Calcular máximo baseado nas cores selecionadas
-            const baseImages = 3; // Mínimo obrigatório
-            const colorsCount = state.data.selectedColors?.length || 0;
-            const maxImages = baseImages + colorsCount;
-            return state.data.productImages.length <= maxImages;
-          case 10: // Sistema de Qualidade
-            // Sistema opcional - sempre válido
-            return true;
-          case 11: // Informações de Envio
-            // Validar apenas campos obrigatórios: dimensões e peso
-            if (!state.data.shippingData) return false;
-            const { weight, packageLength, packageWidth, packageHeight } = state.data.shippingData;
-            return weight > 0 && 
-                   packageLength > 0 && 
-                   packageWidth > 0 && 
-                   packageHeight > 0;
-          case 12: // Preview e Publicação
-            // Step sempre válido - é apenas preview
-            return true;
-          default:
+      case 7: // Estoque
+        // Verificar se há estoque configurado
+        return state.data.totalStock !== null && state.data.totalStock !== undefined && state.data.totalStock > 0;
+      case 8: // Upload de Imagens
+        if (!state.data.productImages || state.data.productImages.length < 3) {
+          return false; // Mínimo de 3 imagens
+        }
+        // Máximo fixo de 4 imagens
+        return state.data.productImages.length <= 4;
+      case 9: // Informações de Envio
+        // Validar apenas campos obrigatórios: dimensões e peso
+        if (!state.data.shippingData) return false;
+        const { weight, packageLength, packageWidth, packageHeight } = state.data.shippingData;
+        return weight > 0 && 
+               packageLength > 0 && 
+               packageWidth > 0 && 
+               packageHeight > 0;
+      case 10: // Sistema de Qualidade
+        // Sistema opcional - sempre válido
+        return true;
+      default:
             return true;
     }
   }, [state.data]);

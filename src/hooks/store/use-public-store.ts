@@ -1,0 +1,89 @@
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
+
+export interface PublicStore {
+  id: string;
+  brand_name: string | null;
+  bio: string | null;
+  profile_image: string | null;
+  cover_image: string | null;
+  average_rating: number;
+  total_reviews: number;
+  is_verified: boolean;
+  is_active: boolean;
+  is_accepting_orders: boolean;
+  total_orders: number;
+  completed_orders: number;
+  category_key: string | null;
+  category?: {
+    key: string;
+    label: string;
+    icon: string | null;
+    color: string | null;
+  };
+}
+
+export function usePublicStore(storeId: string | null) {
+  const { data: store, isLoading, error, refetch } = useQuery({
+    queryKey: ['public-store', storeId],
+    queryFn: async (): Promise<PublicStore | null> => {
+      if (!storeId) return null;
+
+      const { data, error: queryError } = await supabase
+        .from('seller_profiles')
+        .select(`
+          id,
+          brand_name,
+          bio,
+          profile_image,
+          cover_image,
+          average_rating,
+          total_reviews,
+          is_verified,
+          is_active,
+          is_accepting_orders,
+          total_orders,
+          completed_orders,
+          category_key,
+          category:seller_categories(
+            key,
+            label,
+            icon,
+            color
+          )
+        `)
+        .eq('id', storeId)
+        .eq('is_active', true)
+        .single();
+
+      if (queryError) {
+        throw new Error(`Erro ao buscar loja: ${queryError.message}`);
+      }
+
+      if (!data) {
+        return null;
+      }
+
+      // Transformar category de array para objeto único
+      const storeData = {
+        ...data,
+        category: Array.isArray(data.category) && data.category.length > 0 
+          ? data.category[0] 
+          : data.category || undefined
+      } as PublicStore;
+
+      return storeData;
+    },
+    enabled: !!storeId,
+    staleTime: 5 * 60 * 1000, // 5 minutos
+    gcTime: 30 * 60 * 1000, // 30 minutos
+  });
+
+  return {
+    store,
+    isLoading,
+    error,
+    refetch,
+  };
+}
+

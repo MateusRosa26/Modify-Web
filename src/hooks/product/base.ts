@@ -22,6 +22,7 @@ export interface ProductBase {
   published_at?: string | null;
   sales_count?: number | null;
   favorites_count?: number | null;
+  total_favorites_count?: number | null;
   views_count?: number | null;
   category_id?: string | null;
   seller_id?: string | null;
@@ -126,6 +127,33 @@ export interface ProductBase {
       fabric_type?: string | null;
       display_name?: string | null;
     } | null;
+    finishing?: {
+      id: string;
+      params: {
+        id: string;
+        name: string;
+        display_name: string;
+        description: string;
+      };
+    }[];
+    performance?: {
+      id: string;
+      params: {
+        id: string;
+        name: string;
+        display_name: string;
+        description: string;
+      };
+    }[];
+    construction?: {
+      id: string;
+      params: {
+        id: string;
+        name: string;
+        display_name: string;
+        description: string;
+      };
+    }[];
   } | null;
   
   // Campos calculados
@@ -279,7 +307,8 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
           discount_created_at,
           sales_count,
           views_count,
-          favorites_count`;
+          favorites_count,
+          total_favorites_count`;
 
         if (config.include.category) {
           selectFields += `,
@@ -305,7 +334,8 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
               id,
               image,
               alt_text,
-              is_primary
+              is_primary,
+              order
             )`;
         }
 
@@ -381,6 +411,19 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
       const validProducts = data.filter((item) => {
         return item && typeof item === 'object' && 'id' in item && 'name' in item && !('error' in item);
       }) as ProductBase[];
+      
+      // ✅ CORREÇÃO: Ordenar imagens por is_primary DESC, order ASC para cada produto
+      validProducts.forEach((product: any) => {
+        if (product.images && Array.isArray(product.images)) {
+          product.images.sort((a: any, b: any) => {
+            // Primeiro: is_primary (true vem antes de false)
+            if (a.is_primary && !b.is_primary) return -1;
+            if (!a.is_primary && b.is_primary) return 1;
+            // Segundo: order (menor vem antes)
+            return (a.order || 0) - (b.order || 0);
+          });
+        }
+      });
       
       return validProducts;
     },

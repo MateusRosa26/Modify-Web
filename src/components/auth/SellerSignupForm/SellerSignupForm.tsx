@@ -413,14 +413,14 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
           </div>
 
           <div className="form-group">
-            <label htmlFor="inscricao_estadual_municipal">Inscrição Estadual/Municipal</label>
+            <label htmlFor="inscricao_estadual_municipal">Inscrição Estadual <span style={{ color: '#666', fontWeight: 'normal' }}>(Opcional)</span></label>
             <input
               type="text"
               id="inscricao_estadual_municipal"
               value={formData.inscricao_estadual_municipal || ''}
               onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
               className={errors.inscricao_estadual_municipal ? 'error' : ''}
-              placeholder="Opcional"
+              placeholder="Inscrição estadual (opcional)"
             />
             {errors.inscricao_estadual_municipal && <span className="error-message">{errors.inscricao_estadual_municipal}</span>}
           </div>
@@ -479,46 +479,33 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
             {errors.complemento && <span className="error-message">{errors.complemento}</span>}
           </div>
           
-          <div className="form-group">
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={formData.acceptedTerms}
-                onChange={(e) => handleInputChange('acceptedTerms', e.target.checked)}
-                style={{ 
-                  marginTop: '4px', 
-                  cursor: 'pointer',
-                  accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
+          <div className="terms-checkbox-group">
+            <input
+              type="checkbox"
+              checked={formData.acceptedTerms}
+              onChange={(e) => handleInputChange('acceptedTerms', e.target.checked)}
+              style={{ 
+                accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
+              }}
+              required
+            />
+            <span className="terms-text" onClick={() => handleInputChange('acceptedTerms', !formData.acceptedTerms)}>
+              Eu aceito os{' '}
+              <button
+                type="button"
+                className="terms-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowTermsModal(true);
                 }}
-                required
-              />
-              <span style={{ fontSize: '14px', lineHeight: '1.5' }}>
-                Eu aceito os{' '}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setShowTermsModal(true);
-                  }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#e6a57e',
-                    textDecoration: 'underline',
-                    cursor: 'pointer',
-                    padding: 0,
-                    fontSize: '14px'
-                  }}
-                >
-                  Termos de Uso do Vendedor
-                </button>
-                {' '}<span style={{ color: '#ef4444' }}>*</span>
-              </span>
-            </label>
+              >
+                Termos de Uso do Vendedor
+              </button>
+              {' '}<span className="required">*</span>
+            </span>
             {errors.acceptedTerms && (
-              <span className="error-message" style={{ display: 'block', marginTop: '4px', color: '#ef4444', fontSize: '14px' }}>
-                {errors.acceptedTerms}
-              </span>
+              <span className="error-message">{errors.acceptedTerms}</span>
             )}
           </div>
           

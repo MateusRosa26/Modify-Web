@@ -80,6 +80,46 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+/* SOLUÇÃO: Cortar o topo da box quando contém basic-info-step para remover header indesejado */
+.step-container:has(.basic-info-step) {
+  padding-top: 0 !important;
+  padding-bottom: 32px;
+  padding-left: 32px;
+  padding-right: 32px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Cobrir os primeiros 120px do topo com fundo branco para "cortar" o header */
+.step-container:has(.basic-info-step)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: white;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Mover o conteúdo para cima para compensar o espaço cortado */
+.step-content:has(.basic-info-step) {
+  position: relative;
+  z-index: 20;
+  margin-top: -120px;
+  padding-top: 120px;
+}
+
+/* Ocultar qualquer elemento que apareça ANTES do basic-info-step dentro do step-content */
+.step-content:has(.basic-info-step) > *:first-child:not(.basic-info-step) {
+  display: none !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
 .step-content {
   max-width: 600px;
   margin: 0 auto;
@@ -219,16 +259,17 @@
   border-radius: 8px;
   padding: 16px;
   margin-top: 24px;
+  gap: 12px;
 }
 
 .tip-icon {
   font-size: 20px;
-  margin-right: 2px;
-  margin-left: 12px;
+  margin: 0;
   margin-top: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .tip-icon img {
@@ -254,6 +295,34 @@
 
 .category-step {
   text-align: center;
+}
+
+/* Ocultar header do topo com ícone de pasta, "Categoria" e "Selecione a categoria do produto" */
+/* Seguindo o padrão do GenderStep, removemos qualquer header adicional no topo */
+.step-container:has(.category-step) > *:first-child:not(.category-step),
+.step-content:has(.category-step) > *:first-child:not(.category-step),
+.step-container:has(.category-step) .section-title,
+.step-container:has(.category-step) .section-description,
+.step-content:has(.category-step) .section-title,
+.step-content:has(.category-step) .section-description,
+.category-step-header,
+.step-title-header,
+.step-container:has(.category-step) > header,
+.step-content:has(.category-step) > header,
+.step-container:has(.category-step) > div:first-child:not(.category-step),
+.step-content:has(.category-step) > div:first-child:not(.category-step) {
+  display: none !important;
+}
+
+/* Ocultar qualquer elemento que apareça antes do category-step dentro do step-content */
+.step-content:has(.category-step) > *:not(.category-step):first-child {
+  display: none !important;
+}
+
+/* Ocultar h2 e p que contenham "Categoria" ou "Selecione" quando estiverem antes do category-step */
+.step-content:has(.category-step) > h2,
+.step-content:has(.category-step) > p:first-of-type {
+  display: none !important;
 }
 
 .category-step .step-header {
@@ -661,7 +730,13 @@
   }
   
   .exclusivity-icon {
-    font-size: 1rem;
+    width: 40px;
+    height: 40px;
+  }
+  
+  .exclusivity-icon img {
+    width: 40px;
+    height: 40px;
   }
   
   .exclusivity-title {
@@ -876,16 +951,62 @@
    ESTILOS PARA INFORMAÇÕES BÁSICAS
    ===================================================== */
 
+/* Ocultar header genérico que aparece antes do basic-info-step */
+/* Seguindo EXATAMENTE o padrão do CategoryStep e SubcategoryStep */
+.step-container:has(.basic-info-step) > *:first-child:not(.basic-info-step),
+.step-content:has(.basic-info-step) > *:first-child:not(.basic-info-step),
+.step-container:has(.basic-info-step) .section-title,
+.step-container:has(.basic-info-step) .section-description,
+.step-container:has(.basic-info-step) .section-header,
+.step-content:has(.basic-info-step) .section-title,
+.step-content:has(.basic-info-step) .section-description,
+.step-content:has(.basic-info-step) .section-header,
+.basic-info-step-header,
+.step-title-header,
+.step-container:has(.basic-info-step) > header,
+.step-content:has(.basic-info-step) > header,
+.step-container:has(.basic-info-step) > div:first-child:not(.basic-info-step),
+.step-content:has(.basic-info-step) > div:first-child:not(.basic-info-step) {
+  display: none !important;
+}
+
+/* Ocultar qualquer elemento que apareça antes do basic-info-step dentro do step-content */
+.step-content:has(.basic-info-step) > *:not(.basic-info-step):first-child {
+  display: none !important;
+}
+
+/* Ocultar h2 e p genéricos que aparecem antes do basic-info-step */
+.step-content:has(.basic-info-step) > h2,
+.step-content:has(.basic-info-step) > p:first-of-type {
+  display: none !important;
+}
+
+/* Ocultar qualquer div ou elemento que contenha section-header antes do basic-info-step */
+.step-container:has(.basic-info-step) > div:has(.section-header),
+.step-content:has(.basic-info-step) > div:has(.section-header),
+.step-container:has(.basic-info-step) > div:has(h2.section-title),
+.step-content:has(.basic-info-step) > div:has(h2.section-title),
+/* Ocultar qualquer elemento que apareça ANTES do step-content quando contém basic-info-step */
+.product-wizard:has(.basic-info-step) > div:first-child:not(.wizard-progress):not(.step-container),
+.product-wizard:has(.basic-info-step) .step-container:before,
+.product-wizard:has(.basic-info-step) .step-content:before {
+  display: none !important;
+  content: none !important;
+}
+
 .basic-info-step {
   padding: 2rem;
-  padding-top: 1rem;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0;
 }
 
 .basic-info-step .step-header {
-  text-align: center !important;
+  text-align: left !important;
   max-width: 900px;
-  margin: 0 auto 32px auto;
-  margin-top: 0;
+  margin: 0 auto 16px auto;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
   display: flex;
   flex-direction: column;
 }
@@ -899,14 +1020,21 @@
   letter-spacing: -0.5px;
 }
 
-.basic-info-step .step-header .step-subtitle {
+.basic-info-step .step-header p:not(.step-description) {
   color: #718096 !important;
   font-size: 20px !important;
   margin-bottom: 8px !important;
   margin-top: 0 !important;
   line-height: 1.5;
   font-weight: 400 !important;
-  text-align: center !important;
+}
+
+.basic-info-step .step-header .step-description {
+  color: #718096 !important;
+  font-size: 16px !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
 }
 
 .form-grid {
@@ -970,25 +1098,43 @@
   padding-top: 1rem;
 }
 
+/* Ocultar header genérico que aparece antes do size-step */
+.step-container:has(.size-step) > *:first-child:not(.size-step),
+.step-content:has(.size-step) > *:first-child:not(.size-step),
+.step-container:has(.size-step) .section-title,
+.step-container:has(.size-step) .section-description,
+.step-content:has(.size-step) .section-title,
+.step-content:has(.size-step) .section-description,
+.step-container:has(.size-step) > header,
+.step-content:has(.size-step) > header,
+.step-container:has(.size-step) > div:first-child:not(.size-step),
+.step-content:has(.size-step) > div:first-child:not(.size-step) {
+  display: none !important;
+}
+
 .size-step .step-header {
   text-align: center !important;
   max-width: 900px;
   margin: 0 auto 32px auto;
-  margin-top: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
 .size-step .step-header h3 {
   font-size: 36px !important;
   color: #2d3748 !important;
-  margin-bottom: 0 !important;
+  margin: 0 auto 8px auto !important;
   font-weight: 700 !important;
   line-height: 1.2;
   letter-spacing: -0.5px;
+  text-align: center !important;
+  width: 100%;
+  display: block;
 }
 
-.size-step .step-header .step-subtitle {
+.size-step .step-header p:not(.step-description) {
   color: #718096 !important;
   font-size: 20px !important;
   margin-bottom: 8px !important;
@@ -996,6 +1142,17 @@
   line-height: 1.5;
   font-weight: 400 !important;
   text-align: center !important;
+  width: 100%;
+}
+
+.size-step .step-header .step-description {
+  color: #718096 !important;
+  font-size: 16px !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
 }
 
 .table-selection {
@@ -1242,9 +1399,54 @@
 
 /* Color Step */
 .color-step {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 3rem 2rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.color-step .step-header {
+  text-align: center !important;
+  max-width: 900px;
+  margin: 0 auto 32px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.color-step .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin: 0 auto 8px auto !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  text-align: center !important;
+  width: 100%;
+  display: block;
+}
+
+.color-step .step-header p:not(.step-description) {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 8px !important;
+  margin-top: 0 !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
+}
+
+.color-step .step-header .step-description {
+  color: #718096 !important;
+  font-size: 16px !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
 }
 
 .create-color-section {
@@ -1350,8 +1552,25 @@
 
 .colors-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Garantir que tenha pelo menos 3 colunas em telas maiores */
+@media (min-width: 768px) {
+  .colors-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* 4 colunas em telas muito grandes */
+@media (min-width: 1200px) {
+  .colors-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .color-option {
@@ -1645,6 +1864,40 @@
   padding: 2rem 1.5rem;
 }
 
+.exclusivity-step .step-header {
+  text-align: left !important;
+  max-width: 900px;
+  margin: 0 auto 16px auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.exclusivity-step .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin-bottom: 0 !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.exclusivity-step .step-header p:not(.step-description) {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 8px !important;
+  margin-top: 0 !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
+.exclusivity-step .step-header .step-description {
+  color: #718096 !important;
+  font-size: 16px !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
 .exclusivity-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -1683,6 +1936,25 @@
   font-size: 1.5rem;
   flex-shrink: 0;
   margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  max-width: 40px;
+  max-height: 40px;
+}
+
+.exclusivity-icon img {
+  width: 40px !important;
+  height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  object-fit: contain;
+  filter: brightness(0);
+  display: block;
 }
 
 .exclusivity-content {
@@ -1753,10 +2025,52 @@
    PASSO 9: UPLOAD DE IMAGENS
    ===================================================== */
 
+/* =====================================================
+   ESTILOS PARA IMAGENS DO PRODUTO
+   ===================================================== */
+
 .image-upload-step {
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem 1.5rem;
+}
+
+.image-upload-step .step-header {
+  text-align: left !important;
+  max-width: 900px;
+  margin: 0 auto 16px auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.image-upload-step .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin-bottom: 0 !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.image-upload-step .step-header p:not(.step-description) {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 8px !important;
+  margin-top: 0 !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
+.image-upload-step .step-header .step-description {
+  color: #718096 !important;
+  font-size: 16px !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
+.image-upload-step .step-tip {
+  margin-top: 40px;
 }
 
 .upload-area {
@@ -1788,6 +2102,17 @@
 .upload-icon {
   font-size: 3rem;
   margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-icon img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: brightness(0);
+  display: block;
 }
 
 .upload-content h4 {
@@ -1958,6 +2283,40 @@
   padding: 2rem 1.5rem;
 }
 
+.stock-step .step-header {
+  text-align: left !important;
+  max-width: 900px;
+  margin: 0 auto 16px auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.stock-step .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin-bottom: 0 !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.stock-step .step-header p:not(.step-description) {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 8px !important;
+  margin-top: 0 !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
+.stock-step .step-header .step-description {
+  color: #718096 !important;
+  font-size: 16px !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
 .stock-summary {
   margin: 2rem 0;
 }
@@ -1975,6 +2334,17 @@
 .summary-icon {
   font-size: 2rem;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.summary-icon img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: brightness(0);
+  display: block;
 }
 
 .summary-content h4 {
@@ -2521,5 +2891,171 @@
   .action-buttons .btn {
     width: 100%;
   }
+}
+
+/* =====================================================
+   ESTILOS PADRONIZADOS PARA TODOS OS STEPS
+   ===================================================== */
+
+/* ColorStep */
+.color-step .step-header {
+  text-align: center !important;
+  max-width: 900px;
+  margin: 0 auto 32px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.color-step .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin: 0 auto 8px auto !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  text-align: center !important;
+  width: 100%;
+  display: block;
+}
+
+.color-step .step-header p:not(.step-description) {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 8px !important;
+  margin-top: 0 !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
+}
+
+.color-step .step-header .step-description {
+  color: #718096 !important;
+  font-size: 16px !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
+}
+
+/* QualityStep */
+.quality-step-container .step-header {
+  text-align: center !important;
+  max-width: 900px;
+  margin: 0 auto 32px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.quality-step-container .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin: 0 auto 8px auto !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  text-align: center !important;
+  width: 100%;
+  display: block;
+}
+
+.quality-step-container .step-header p:not(.step-description) {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 8px !important;
+  margin-top: 0 !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
+}
+
+.quality-step-container .step-header .step-description {
+  color: #718096 !important;
+  font-size: 16px !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+  text-align: center !important;
+  width: 100%;
+}
+
+/* ShippingStep */
+.shipping-step .step-header {
+  text-align: left !important;
+  max-width: 900px;
+  margin: 0 auto 16px auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.shipping-step .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin-bottom: 0 !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.shipping-step .step-header p:not(.step-description) {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 8px !important;
+  margin-top: 0 !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
+.shipping-step .step-header .step-description {
+  color: #718096 !important;
+  font-size: 16px !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
+/* PreviewStep */
+.step-content .step-header,
+.preview-step .step-header {
+  text-align: left !important;
+  max-width: 900px;
+  margin: 0 auto 16px auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.step-content .step-header h3,
+.preview-step .step-header h3 {
+  font-size: 36px !important;
+  color: #2d3748 !important;
+  margin-bottom: 0 !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+.step-content .step-header p:not(.step-description),
+.preview-step .step-header p:not(.step-description) {
+  color: #718096 !important;
+  font-size: 20px !important;
+  margin-bottom: 8px !important;
+  margin-top: 0 !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
+}
+
+.step-content .step-header .step-description,
+.preview-step .step-header .step-description {
+  color: #718096 !important;
+  font-size: 16px !important;
+  margin-top: 8px !important;
+  line-height: 1.5;
+  font-weight: 400 !important;
 }
 

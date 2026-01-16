@@ -1,0 +1,32 @@
+/* =====================================================
+   CONTAINER
+   ===================================================== */
+
+.seller-signup-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.seller-signup-content {
+  max-width: 600px;
+  width: 100%;
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+  .seller-signup-container {
+    padding: 20px 16px;
+  }
+
+  .seller-signup-content {
+    padding: 24px 20px;
+  }
+}
+

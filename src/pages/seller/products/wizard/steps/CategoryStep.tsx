@@ -38,37 +38,38 @@ interface StepProps {
 const CATEGORY_ORDER_MASCULINO = [
   'Camisetas e Tops',
   'Blusas e Camisas',
+  'Casacos e Jaquetas',
   'Calças',
   'Shorts e Bermudas',
-  'Praia',
-  'Casacos e Jaquetas',
-  'Macacões',
   'Calçados',
+  'Macacões',
+  'Praia',
   'Bolsas e Acessórios',
+  'Bolsas e Acessorios',
   'Íntima e Homewear',
-  'Intima e Homewear',
-  'Infantil',
-  'Moda Pet'
+  'Intima e Homewear'
 ];
 
 // Ordem customizada das categorias para gênero FEMININO (de cima para baixo, da esquerda para direita)
 const CATEGORY_ORDER_FEMININO = [
   'Camisetas e Tops',
   'Blusas e Camisas',
+  'Casacos e Jaquetas',
   'Calças',
   'Shorts e Bermudas',
+  'Calçados',
   'Saias',
   'Vestidos',
-  'Praia',
-  'Casacos e Jaquetas',
   'Macacões',
-  'Calçados',
+  'Praia',
   'Bolsas e Acessórios',
+  'Bolsas e Acessorios',
   'Íntima e Homewear',
-  'Intima e Homewear',
-  'Infantil',
-  'Moda Pet'
+  'Intima e Homewear'
 ];
+
+// Categorias que devem ser ocultadas
+const HIDDEN_CATEGORIES = ['Infantil', 'Moda Pet', 'moda pet'];
 
 // Função para ordenar categorias conforme a ordem customizada baseada no gênero
 const sortCategoriesByCustomOrder = (categories: any[], gender?: string) => {
@@ -142,26 +143,69 @@ const getCategoryIcon = (categoryName: string): string => {
   return ModaPetIcon;
 };
 
-export const CategoryStep: React.FC<StepProps> = ({
+const CategoryStepComponent: React.FC<StepProps> = ({
   data,
   onUpdate,
   errors
 }) => {
   console.log('🔍 CategoryStep - data.gender:', data.gender);
+  
+  // Verificar se o gênero está definido antes de fazer a query
+  if (!data.gender) {
+    return (
+      <div className="category-step">
+        <div className="step-header">
+          <h3>Categoria</h3>
+          <p>Por favor, selecione um gênero primeiro</p>
+        </div>
+        <div className="error-message">
+          <p>Nenhum gênero foi selecionado. Por favor, volte e selecione um gênero.</p>
+        </div>
+      </div>
+    );
+  }
+
   const { data: categories, isLoading: categoriesLoading, error: categoriesError } = useProductCategories(data.gender);
 
-  const handleCategorySelect = (categoryId: string, categoryName: string) => {
-    onUpdate({ 
-      categoryId, 
-      categoryName 
-    });
-  };
+  const handleCategorySelect = React.useCallback((categoryId: string, categoryName: string) => {
+    try {
+      console.log('🔍 CategoryStep - Selecionando categoria:', { 
+        categoryId, 
+        categoryName,
+        currentGender: data.gender,
+        currentCategoryId: data.categoryId
+      });
+      
+      // Verificar se os dados são válidos antes de atualizar
+      if (!categoryId || !categoryName) {
+        console.error('❌ CategoryStep - Dados inválidos:', { categoryId, categoryName });
+        return;
+      }
+
+      if (!data.gender) {
+        console.error('❌ CategoryStep - Gênero não está definido!', data.gender);
+        alert('Por favor, selecione um gênero primeiro.');
+        return;
+      }
+
+      console.log('🔍 CategoryStep - Chamando onUpdate com:', { categoryId, categoryName });
+      
+      onUpdate({ 
+        categoryId, 
+        categoryName 
+      });
+      
+      console.log('✅ CategoryStep - Categoria selecionada com sucesso');
+    } catch (error) {
+      console.error('❌ CategoryStep - Erro ao selecionar categoria:', error);
+      // Não propagar o erro, apenas logar para evitar quebrar a aplicação
+    }
+  }, [onUpdate, data.gender, data.categoryId]);
 
   if (categoriesLoading) {
     return (
       <div className="category-step">
         <div className="step-header">
-          <h3>Categoria</h3>
           <p>Carregando categorias...</p>
         </div>
         <div className="loading-spinner">
@@ -175,7 +219,6 @@ export const CategoryStep: React.FC<StepProps> = ({
     return (
       <div className="category-step">
         <div className="step-header">
-          <h3>Categoria</h3>
           <p>Erro ao carregar categorias</p>
         </div>
         <div className="error-message">
@@ -186,8 +229,46 @@ export const CategoryStep: React.FC<StepProps> = ({
   }
 
 
+  // Verificar se categories está definido
+  if (!categories || categories.length === 0) {
+    return (
+      <div className="category-step">
+        <div className="step-header">
+          <h3>Categoria</h3>
+          <p>Nenhuma categoria disponível</p>
+        </div>
+        <div className="error-message">
+          <p>Não foi possível carregar as categorias. Por favor, tente novamente.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Filtrar categorias ocultas (Infantil e Moda Pet)
+  const filteredCategories = (categories || []).filter(category => {
+    const categoryName = category.name?.toLowerCase().trim() || '';
+    return !HIDDEN_CATEGORIES.some(hidden => 
+      categoryName === hidden.toLowerCase().trim()
+    );
+  });
+
   // Ordenar categorias conforme a ordem customizada baseada no gênero
-  const sortedCategories = sortCategoriesByCustomOrder(categories || [], data.gender);
+  const sortedCategories = sortCategoriesByCustomOrder(filteredCategories, data.gender);
+
+  // Verificar se há categorias após filtro e ordenação
+  if (!sortedCategories || sortedCategories.length === 0) {
+    return (
+      <div className="category-step">
+        <div className="step-header">
+          <h3>Categoria</h3>
+          <p>Nenhuma categoria disponível para este gênero</p>
+        </div>
+        <div className="error-message">
+          <p>Não há categorias disponíveis para o gênero selecionado.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="category-step">
@@ -252,3 +333,6 @@ export const CategoryStep: React.FC<StepProps> = ({
     </div>
   );
 };
+
+// Exportar com React.memo para evitar re-renders desnecessários
+export const CategoryStep = React.memo(CategoryStepComponent);

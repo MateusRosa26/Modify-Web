@@ -1,0 +1,31 @@
+/* =====================================================
+   HEADER
+   ===================================================== */
+
+.signup-header {
+  position: relative;
+  text-align: center;
+  margin-bottom: 32px;
+  padding-top: 60px;
+  min-height: 100px;
+}
+
+.signup-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0 0 8px 0;
+}
+
+.signup-subtitle {
+  font-size: 14px;
+  color: #718096;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .signup-title {
+    font-size: 24px;
+  }
+}
+

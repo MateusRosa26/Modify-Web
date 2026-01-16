@@ -1,0 +1,433 @@
+import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSellerDashboardReviews, type SellerDashboardReview } from '@hooks/seller/use-seller-dashboard-reviews';
+import { FiStar, FiSearch, FiFilter, FiChevronRight, FiArrowLeft } from 'react-icons/fi';
+import './ProductReviews.css';
+
+const ratingOptions = [
+  { value: 'all', label: 'Todas as Avaliações' },
+  { value: '5', label: '5 Estrelas' },
+  { value: '4', label: '4 Estrelas' },
+  { value: '3', label: '3 Estrelas' },
+  { value: '2', label: '2 Estrelas' },
+  { value: '1', label: '1 Estrela' },
+];
+
+export const ProductReviews: React.FC = () => {
+  const navigate = useNavigate();
+  const { reviews, isLoading, error } = useSellerDashboardReviews();
+  
+  const [searchTerm, setSearchTerm] = useState('');
+  const [ratingFilter, setRatingFilter] = useState('all');
+  const [productFilter, setProductFilter] = useState('all');
+  const [selectedReview, setSelectedReview] = useState<SellerDashboardReview | null>(null);
+  const [showReviewDetails, setShowReviewDetails] = useState(false);
+
+  // Obter lista única de produtos para o filtro
+  const uniqueProducts = useMemo(() => {
+    if (!reviews) return [];
+    const products = new Map<string, { id: string; name: string }>();
+    reviews.forEach(review => {
+      if (!products.has(review.product_id)) {
+        products.set(review.product_id, {
+          id: review.product_id,
+          name: review.product_name
+        });
+      }
+    });
+    return Array.from(products.values());
+  }, [reviews]);
+
+  // Calcular estatísticas
+  const stats = useMemo(() => {
+    if (!reviews || reviews.length === 0) {
+      return {
+        total: 0,
+        average: 0,
+        distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }
+      };
+    }
+
+    const total = reviews.length;
+    const sum = reviews.reduce((acc, review) => acc + review.rating, 0);
+    const average = sum / total;
+
+    const distribution = reviews.reduce((acc, review) => {
+      const rating = review.rating as 1 | 2 | 3 | 4 | 5;
+      acc[rating] = (acc[rating] || 0) + 1;
+      return acc;
+    }, { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } as Record<number, number>);
+
+    return { total, average, distribution };
+  }, [reviews]);
+
+  // Filtrar avaliações
+  const filteredReviews = useMemo(() => {
+    if (!reviews) return [];
+    
+    return reviews.filter(review => {
+      const matchesSearch = 
+        review.product_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        review.user_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        review.content.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const matchesRating = ratingFilter === 'all' || review.rating.toString() === ratingFilter;
+      const matchesProduct = productFilter === 'all' || review.product_id === productFilter;
+      
+      return matchesSearch && matchesRating && matchesProduct;
+    });
+  }, [reviews, searchTerm, ratingFilter, productFilter]);
+
+  // Função para renderizar estrelas
+  const renderStars = (rating: number) => {
+    return Array.from({ length: 5 }, (_, i) => (
+      <FiStar
+        key={i}
+        className={i < rating ? 'star filled' : 'star'}
+        size={16}
+      />
+    ));
+  };
+
+  // Função para formatar data
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="reviews-loading">
+        <div className="loading-spinner"></div>
+        <h2>Carregando avaliações...</h2>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="reviews-error">
+        <h2>Erro ao carregar avaliações</h2>
+        <p>{error.message}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="product-reviews">
+      {/* Header */}
+      <div className="reviews-header">
+        <button 
+          className="btn-back"
+          onClick={() => navigate('/area-do-vendedor')}
+        >
+          <FiArrowLeft /> Voltar
+        </button>
+        <div className="header-content">
+          <div className="header-title-group">
+            <h1>Minhas Avaliações</h1>
+          </div>
+        </div>
+        <div className="reviews-stats">
+          <span>Total: {stats.total}</span>
+          <span>Média: {stats.average.toFixed(1)} ⭐</span>
+        </div>
+      </div>
+
+      {/* Estatísticas */}
+      <div className="reviews-stats-section">
+        <div className="stat-card">
+          <div className="stat-value">{stats.total}</div>
+          <div className="stat-label">Total de Avaliações</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{stats.average.toFixed(1)}</div>
+          <div className="stat-label">Avaliação Média</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{stats.distribution[5]}</div>
+          <div className="stat-label">5 Estrelas</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{stats.distribution[4]}</div>
+          <div className="stat-label">4 Estrelas</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{stats.distribution[3]}</div>
+          <div className="stat-label">3 Estrelas</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{stats.distribution[2] + stats.distribution[1]}</div>
+          <div className="stat-label">1-2 Estrelas</div>
+        </div>
+      </div>
+
+      {/* Filtros */}
+      <div className="reviews-filters">
+        <div className="search-box">
+          <FiSearch className="search-icon" />
+          <input
+            type="text"
+            placeholder="Buscar por produto, cliente ou comentário..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="search-input"
+          />
+        </div>
+        
+        <div className="filter-group">
+          <FiFilter className="filter-icon" />
+          <select
+            value={ratingFilter}
+            onChange={(e) => setRatingFilter(e.target.value)}
+            className="filter-select"
+          >
+            {ratingOptions.map(option => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {uniqueProducts.length > 0 && (
+          <div className="filter-group">
+            <select
+              value={productFilter}
+              onChange={(e) => setProductFilter(e.target.value)}
+              className="filter-select"
+            >
+              <option value="all">Todos os Produtos</option>
+              {uniqueProducts.map(product => (
+                <option key={product.id} value={product.id}>
+                  {product.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* Lista de Avaliações */}
+      <div className="reviews-list">
+        {filteredReviews.length > 0 ? (
+          filteredReviews.map(review => (
+            <div key={review.id} className="review-card">
+              <div className="review-main">
+                <div className="review-product-info">
+                  {review.product_image && (
+                    <img 
+                      src={review.product_image} 
+                      alt={review.product_name}
+                      className="product-image"
+                    />
+                  )}
+                  <div className="product-details">
+                    <h3 className="product-name">{review.product_name}</h3>
+                    <div className="review-rating">
+                      {renderStars(review.rating)}
+                      <span className="rating-value">{review.rating}.0</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="review-content">
+                  <div className="review-header">
+                    <div className="reviewer-info">
+                      <span className="reviewer-name">{review.user_name}</span>
+                      {review.is_verified_purchase && (
+                        <span className="verified-badge" title="Compra Verificada">
+                          ✓ Verificado
+                        </span>
+                      )}
+                    </div>
+                    <span className="review-date">{formatDate(review.created_at)}</span>
+                  </div>
+                  
+                  {review.content && (
+                    <p className="review-text">{review.content}</p>
+                  )}
+
+                  {/* Ratings detalhados */}
+                  <div className="detailed-ratings">
+                    {review.quality_rating > 0 && (
+                      <div className="rating-item">
+                        <span className="rating-label">Qualidade:</span>
+                        <div className="rating-stars-small">
+                          {renderStars(review.quality_rating)}
+                        </div>
+                      </div>
+                    )}
+                    {review.fit_rating > 0 && (
+                      <div className="rating-item">
+                        <span className="rating-label">Ajuste:</span>
+                        <div className="rating-stars-small">
+                          {renderStars(review.fit_rating)}
+                        </div>
+                      </div>
+                    )}
+                    {review.satisfaction_rating > 0 && (
+                      <div className="rating-item">
+                        <span className="rating-label">Satisfação:</span>
+                        <div className="rating-stars-small">
+                          {renderStars(review.satisfaction_rating)}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {review.review_image && (
+                    <div className="review-image">
+                      <img src={review.review_image} alt="Imagem da avaliação" />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="review-actions">
+                <button
+                  onClick={() => {
+                    setSelectedReview(review);
+                    setShowReviewDetails(true);
+                  }}
+                  className="btn-view-details"
+                >
+                  Ver Detalhes
+                  <FiChevronRight />
+                </button>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="empty-state">
+            <p>Nenhuma avaliação encontrada.</p>
+          </div>
+        )}
+      </div>
+
+      {/* Modal de Detalhes da Avaliação */}
+      {showReviewDetails && selectedReview && (
+        <div className="modal-overlay" onClick={() => setShowReviewDetails(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Detalhes da Avaliação</h2>
+              <button
+                className="modal-close"
+                onClick={() => setShowReviewDetails(false)}
+              >
+                ×
+              </button>
+            </div>
+            
+            <div className="modal-body">
+              <div className="review-detail-section">
+                <h3>Produto</h3>
+                <div className="detail-product">
+                  {selectedReview.product_image && (
+                    <img 
+                      src={selectedReview.product_image} 
+                      alt={selectedReview.product_name}
+                      className="detail-product-image"
+                    />
+                  )}
+                  <div>
+                    <p className="detail-product-name">{selectedReview.product_name}</p>
+                    <p className="detail-product-id">ID: {selectedReview.product_id}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="review-detail-section">
+                <h3>Avaliação Geral</h3>
+                <div className="detail-rating">
+                  {renderStars(selectedReview.rating)}
+                  <span className="detail-rating-value">{selectedReview.rating}.0</span>
+                </div>
+              </div>
+
+              {selectedReview.content && (
+                <div className="review-detail-section">
+                  <h3>Comentário</h3>
+                  <p className="detail-content">{selectedReview.content}</p>
+                </div>
+              )}
+
+              <div className="review-detail-section">
+                <h3>Avaliações Detalhadas</h3>
+                <div className="detail-ratings-grid">
+                  {selectedReview.quality_rating > 0 && (
+                    <div className="detail-rating-item">
+                      <span className="detail-rating-label">Qualidade</span>
+                      <div className="detail-rating-stars">
+                        {renderStars(selectedReview.quality_rating)}
+                        <span>{selectedReview.quality_rating}.0</span>
+                      </div>
+                    </div>
+                  )}
+                  {selectedReview.fit_rating > 0 && (
+                    <div className="detail-rating-item">
+                      <span className="detail-rating-label">Ajuste</span>
+                      <div className="detail-rating-stars">
+                        {renderStars(selectedReview.fit_rating)}
+                        <span>{selectedReview.fit_rating}.0</span>
+                      </div>
+                    </div>
+                  )}
+                  {selectedReview.satisfaction_rating > 0 && (
+                    <div className="detail-rating-item">
+                      <span className="detail-rating-label">Satisfação</span>
+                      <div className="detail-rating-stars">
+                        {renderStars(selectedReview.satisfaction_rating)}
+                        <span>{selectedReview.satisfaction_rating}.0</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="review-detail-section">
+                <h3>Informações</h3>
+                <div className="detail-grid">
+                  <div className="detail-item">
+                    <label>Avaliador:</label>
+                    <span>{selectedReview.user_name}</span>
+                  </div>
+                  <div className="detail-item">
+                    <label>Data:</label>
+                    <span>{formatDate(selectedReview.created_at)}</span>
+                  </div>
+                  <div className="detail-item">
+                    <label>Compra Verificada:</label>
+                    <span>{selectedReview.is_verified_purchase ? 'Sim' : 'Não'}</span>
+                  </div>
+                  {selectedReview.order_id && (
+                    <div className="detail-item">
+                      <label>Pedido:</label>
+                      <span>#{selectedReview.order_id}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {selectedReview.review_image && (
+                <div className="review-detail-section">
+                  <h3>Imagem da Avaliação</h3>
+                  <div className="detail-review-image">
+                    <img src={selectedReview.review_image} alt="Imagem da avaliação" />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUserPersonalData } from '@hooks/user/use-user-personal-data';
 import { useDeleteAccount } from '@hooks/user/use-delete-account';
 import { supabase } from '@lib/supabase';
-import { FiArrowLeft, FiSave, FiUser, FiLogOut, FiTrash2 } from 'react-icons/fi';
+import { FiSave, FiUser, FiLogOut, FiTrash2 } from 'react-icons/fi';
 import './UserPersonalData.css';
 
 export const UserPersonalData: React.FC = () => {
@@ -17,6 +17,8 @@ export const UserPersonalData: React.FC = () => {
     email: '',
     phone: '',
     birth_date: '',
+    cpf: '',
+    gender: '',
     marketing_emails: true,
   });
 
@@ -34,12 +36,17 @@ export const UserPersonalData: React.FC = () => {
       // Formatar telefone
       const formattedPhone = formatPhone(personalData.phone || '');
 
+      // Formatar CPF
+      const formattedCPF = personalData.cpf ? formatCPF(personalData.cpf) : '';
+
       setFormData({
         first_name: personalData.first_name || '',
         last_name: personalData.last_name || '',
         email: personalData.email || '',
         phone: formattedPhone,
         birth_date: birthDate,
+        cpf: formattedCPF,
+        gender: personalData.gender || '',
         marketing_emails: personalData.marketing_emails ?? true,
       });
     }
@@ -57,8 +64,18 @@ export const UserPersonalData: React.FC = () => {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
+  // Formatar CPF
+  const formatCPF = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 3) return numbers;
+    if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
+    if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
+    return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9, 11)}`;
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
 
     if (name === 'phone') {
       setFormData(prev => ({
@@ -143,6 +160,7 @@ export const UserPersonalData: React.FC = () => {
         last_name: formData.last_name.trim(),
         phone: cleanPhone,
         birth_date: formData.birth_date,
+        gender: formData.gender || null,
         marketing_emails: formData.marketing_emails,
       });
 
@@ -219,59 +237,50 @@ export const UserPersonalData: React.FC = () => {
 
   return (
     <div className="user-personal-data">
-      {/* Header */}
-      <div className="form-header">
-        <button 
-          className="btn-back"
-          onClick={() => navigate('/user/profile')}
-        >
-          <FiArrowLeft size={20} />
-          Voltar
-        </button>
-        <h1 className="form-title">Dados Pessoais</h1>
-      </div>
+      <h1>Dados Pessoais</h1>
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="personal-data-form">
         {/* Personal Information Section */}
         <div className="form-section">
           <div className="section-header">
-            <FiUser size={20} className="section-icon" />
+            <FiUser size={28} className="section-icon" />
             <h2 className="section-title">Informações Pessoais</h2>
           </div>
 
-          {/* Nome */}
-          <div className="form-group">
-            <label htmlFor="first_name" className="form-label">
-              Nome <span className="required">*</span>
-            </label>
-            <input
-              type="text"
-              id="first_name"
-              name="first_name"
-              value={formData.first_name}
-              onChange={handleChange}
-              className={`form-input ${errors.first_name ? 'error' : ''}`}
-              placeholder="Seu nome"
-            />
-            {errors.first_name && <span className="error-message">{errors.first_name}</span>}
-          </div>
+          {/* Nome e Sobrenome - 2 colunas */}
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="first_name" className="form-label">
+                Nome <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="first_name"
+                name="first_name"
+                value={formData.first_name}
+                onChange={handleChange}
+                className={`form-input ${errors.first_name ? 'error' : ''}`}
+                placeholder="Seu nome"
+              />
+              {errors.first_name && <span className="error-message">{errors.first_name}</span>}
+            </div>
 
-          {/* Sobrenome */}
-          <div className="form-group">
-            <label htmlFor="last_name" className="form-label">
-              Sobrenome <span className="required">*</span>
-            </label>
-            <input
-              type="text"
-              id="last_name"
-              name="last_name"
-              value={formData.last_name}
-              onChange={handleChange}
-              className={`form-input ${errors.last_name ? 'error' : ''}`}
-              placeholder="Seu sobrenome"
-            />
-            {errors.last_name && <span className="error-message">{errors.last_name}</span>}
+            <div className="form-group">
+              <label htmlFor="last_name" className="form-label">
+                Sobrenome <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="last_name"
+                name="last_name"
+                value={formData.last_name}
+                onChange={handleChange}
+                className={`form-input ${errors.last_name ? 'error' : ''}`}
+                placeholder="Seu sobrenome"
+              />
+              {errors.last_name && <span className="error-message">{errors.last_name}</span>}
+            </div>
           </div>
 
           {/* E-mail */}
@@ -292,39 +301,79 @@ export const UserPersonalData: React.FC = () => {
             </p>
           </div>
 
-          {/* Telefone */}
+          {/* Telefone e Data de Nascimento - 2 colunas */}
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="phone" className="form-label">
+                Telefone <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="phone"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                maxLength={15}
+                className={`form-input ${errors.phone ? 'error' : ''}`}
+                placeholder="(00) 00000-0000"
+              />
+              {errors.phone && <span className="error-message">{errors.phone}</span>}
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="birth_date" className="form-label">
+                Data de Nascimento <span className="required">*</span>
+              </label>
+              <input
+                type="date"
+                id="birth_date"
+                name="birth_date"
+                value={formData.birth_date}
+                onChange={handleChange}
+                className={`form-input ${errors.birth_date ? 'error' : ''}`}
+                max={new Date().toISOString().split('T')[0]}
+              />
+              {errors.birth_date && <span className="error-message">{errors.birth_date}</span>}
+            </div>
+          </div>
+
+          {/* CPF */}
           <div className="form-group">
-            <label htmlFor="phone" className="form-label">
-              Telefone <span className="required">*</span>
+            <label htmlFor="cpf" className="form-label">
+              CPF
             </label>
             <input
               type="text"
-              id="phone"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              maxLength={15}
-              className={`form-input ${errors.phone ? 'error' : ''}`}
-              placeholder="(00) 00000-0000"
+              id="cpf"
+              name="cpf"
+              value={formData.cpf}
+              readOnly
+              className="form-input readonly"
+              placeholder="000.000.000-00"
             />
-            {errors.phone && <span className="error-message">{errors.phone}</span>}
+            <p className="field-hint">
+              CPF não pode ser alterado após o cadastro
+            </p>
           </div>
 
-          {/* Data de Nascimento */}
+          {/* Gênero */}
           <div className="form-group">
-            <label htmlFor="birth_date" className="form-label">
-              Data de Nascimento <span className="required">*</span>
+            <label htmlFor="gender" className="form-label">
+              Gênero
             </label>
-            <input
-              type="date"
-              id="birth_date"
-              name="birth_date"
-              value={formData.birth_date}
+            <select
+              id="gender"
+              name="gender"
+              value={formData.gender}
               onChange={handleChange}
-              className={`form-input ${errors.birth_date ? 'error' : ''}`}
-              max={new Date().toISOString().split('T')[0]}
-            />
-            {errors.birth_date && <span className="error-message">{errors.birth_date}</span>}
+              className={`form-input ${errors.gender ? 'error' : ''}`}
+            >
+              <option value="">Selecione</option>
+              <option value="MASCULINO">Masculino</option>
+              <option value="FEMININO">Feminino</option>
+              <option value="PREFIRO_NAO_INFORMAR">Prefiro não informar</option>
+            </select>
+            {errors.gender && <span className="error-message">{errors.gender}</span>}
           </div>
         </div>
 

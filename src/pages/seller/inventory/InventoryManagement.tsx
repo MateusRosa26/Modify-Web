@@ -1,0 +1,527 @@
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useStockManagement } from '@hooks/inventory/use-stock-management';
+import { formatCurrency, toTitleCase } from '@utils/formatters';
+import { FiPackage, FiSearch, FiDownload, FiUpload, FiRefreshCw, FiAlertTriangle, FiArrowLeft } from 'react-icons/fi';
+import './InventoryManagement.css';
+
+interface ProductInventoryItem {
+  id: string;
+  productId: string;
+  productName: string;
+  categoryName: string;
+  productStatus: string; // Status do produto (ACTIVE, DISCONTINUED, SOLD_OUT, DRAFT, ARCHIVED)
+  sizeId: string | null;
+  colorId: string | null;
+  sizeName: string;
+  colorName: string;
+  quantity: number;
+  reservedQuantity: number;
+  availableQuantity: number;
+  isActive: boolean;
+  lastUpdated: string;
+}
+
+export const InventoryManagement: React.FC = () => {
+  const navigate = useNavigate();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterLowStock, setFilterLowStock] = useState(false);
+  const [filterStatus, setFilterStatus] = useState<string>('all'); // 'all' | 'ACTIVE' | 'DISCONTINUED' | 'SOLD_OUT' | 'DRAFT' | 'ARCHIVED'
+  const [filterCategory, setFilterCategory] = useState<string>('all'); // 'all' | categoryName
+  const [sortBy, setSortBy] = useState<string>('productName'); // 'productName' | 'categoryName' | 'quantity' | 'availableQuantity' | 'lastUpdated'
+  const [sortOrder, setSortOrder] = useState<string>('asc'); // 'asc' | 'desc'
+  const [editingItem, setEditingItem] = useState<string | null>(null);
+  const [editQuantity, setEditQuantity] = useState<number>(0);
+  const [stockReport, setStockReport] = useState<any>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const cancelEditRef = useRef(false);
+
+  // A política RLS já filtra automaticamente pelo auth.uid()
+  // Não precisamos passar sellerId, a política "sellers_manage_own_inventory" já faz isso
+  const {
+    inventory,
+    isLoading,
+    error,
+    updateStock,
+    bulkUpdateStock,
+    exportStock,
+    importStock,
+    getStockReport,
+    getLowStockItems,
+    refreshInventory
+  } = useStockManagement();
+
+  // Carregar relatório ao montar
+  useEffect(() => {
+    const loadReport = async () => {
+      if (inventory.length > 0) {
+        const report = await getStockReport();
+        setStockReport(report);
+      }
+    };
+    loadReport();
+  }, [inventory, getStockReport]);
+
+  // Extrair categorias únicas do inventário
+  const availableCategories = useMemo(() => {
+    const categories = new Set<string>();
+    inventory.forEach(item => {
+      if (item.categoryName && item.categoryName !== 'Sem categoria') {
+        categories.add(item.categoryName);
+      }
+    });
+    return Array.from(categories).sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
+  }, [inventory]);
+
+  // Filtrar inventário
+  const filteredInventory = inventory.filter(item => {
+    const matchesSearch = item.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         item.sizeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         item.colorName.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = filterStatus === 'all' || item.productStatus === filterStatus;
+    const matchesCategory = filterCategory === 'all' || item.categoryName === filterCategory;
+    
+    if (filterLowStock) {
+      return matchesSearch && matchesStatus && matchesCategory && item.availableQuantity <= 5;
+    }
+    
+    return matchesSearch && matchesStatus && matchesCategory;
+  });
+
+  // Agrupar por produto
+  const groupedInventory = filteredInventory.reduce((acc, item) => {
+    if (!acc[item.productId]) {
+      acc[item.productId] = {
+        productId: item.productId,
+        productName: item.productName,
+        categoryName: item.categoryName,
+        items: []
+      };
+    }
+    acc[item.productId].items.push(item);
+    return acc;
+  }, {} as Record<string, { productId: string; productName: string; categoryName: string; items: ProductInventoryItem[] }>);
+
+  // Ordenar grupos de produtos
+  const sortedGroupedInventory = useMemo(() => {
+    const groups = Object.values(groupedInventory);
+    
+    groups.sort((a, b) => {
+      let comparison = 0;
+      
+      switch (sortBy) {
+        case 'productName':
+          comparison = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
+          break;
+        case 'categoryName':
+          comparison = a.categoryName.localeCompare(b.categoryName, 'pt-BR', { sensitivity: 'base' });
+          if (comparison === 0) {
+            comparison = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
+          }
+          break;
+        case 'quantity':
+          const totalQuantityA = a.items.reduce((sum, item) => sum + item.quantity, 0);
+          const totalQuantityB = b.items.reduce((sum, item) => sum + item.quantity, 0);
+          comparison = totalQuantityA - totalQuantityB;
+          break;
+        case 'availableQuantity':
+          const totalAvailableA = a.items.reduce((sum, item) => sum + item.availableQuantity, 0);
+          const totalAvailableB = b.items.reduce((sum, item) => sum + item.availableQuantity, 0);
+          comparison = totalAvailableA - totalAvailableB;
+          break;
+        case 'lastUpdated':
+          const lastUpdatedA = Math.max(...a.items.map(item => new Date(item.lastUpdated).getTime()));
+          const lastUpdatedB = Math.max(...b.items.map(item => new Date(item.lastUpdated).getTime()));
+          comparison = lastUpdatedA - lastUpdatedB;
+          break;
+        default:
+          comparison = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
+      }
+      
+      return sortOrder === 'asc' ? comparison : -comparison;
+    });
+    
+    return groups;
+  }, [groupedInventory, sortBy, sortOrder]);
+
+  // Iniciar edição
+  const handleStartEdit = (item: ProductInventoryItem) => {
+    cancelEditRef.current = false;
+    setEditingItem(item.id);
+    setEditQuantity(item.quantity);
+  };
+
+  // Cancelar edição
+  const handleCancelEdit = () => {
+    cancelEditRef.current = true;
+    setEditingItem(null);
+    setEditQuantity(0);
+    setSaveError(null);
+  };
+
+  // Salvar edição
+  const handleSaveEdit = async (item: ProductInventoryItem) => {
+    if (editQuantity < 0) {
+      setSaveError('A quantidade não pode ser negativa');
+      return;
+    }
+
+    if (editQuantity === item.quantity) {
+      // Não há mudança, apenas cancelar edição
+      setEditingItem(null);
+      setEditQuantity(0);
+      setSaveError(null);
+      return;
+    }
+
+    setIsSaving(true);
+    setSaveError(null);
+
+    try {
+      console.log('Salvando estoque:', {
+        inventoryId: item.id,
+        productId: item.productId,
+        quantity: editQuantity,
+        previousQuantity: item.quantity
+      });
+
+      await updateStock({
+        productId: item.productId,
+        inventoryId: item.id, // Usar ID direto do inventory item
+        quantity: editQuantity,
+        reason: 'Atualização manual pelo vendedor'
+      });
+
+      setEditingItem(null);
+      setEditQuantity(0);
+      setSaveError(null);
+    } catch (error: any) {
+      console.error('Erro ao atualizar estoque:', error);
+      setSaveError(error?.message || 'Erro ao atualizar estoque. Tente novamente.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Exportar CSV
+  const handleExport = async () => {
+    try {
+      const csv = await exportStock();
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `estoque_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error('Erro ao exportar:', error);
+      alert('Erro ao exportar estoque. Tente novamente.');
+    }
+  };
+
+  // Importar CSV
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const csv = e.target?.result as string;
+      try {
+        await importStock(csv);
+        alert('Estoque importado com sucesso!');
+        await refreshInventory();
+      } catch (error) {
+        console.error('Erro ao importar:', error);
+        alert('Erro ao importar estoque. Verifique o formato do arquivo.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="inventory-loading">
+        <div className="loading-spinner"></div>
+        <p>Carregando estoque...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="inventory-error">
+        <h2>Erro ao carregar estoque</h2>
+        <p>{error}</p>
+        <button onClick={refreshInventory} className="btn-retry">
+          <FiRefreshCw /> Tentar novamente
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="inventory-management">
+      <div className="inventory-container">
+        {/* Header */}
+        <div className="inventory-header">
+          <button 
+            className="btn-back"
+            onClick={() => navigate('/area-do-vendedor')}
+          >
+            <FiArrowLeft /> Voltar
+          </button>
+          <div className="header-content">
+            <div className="header-title-group">
+              <h1>Gestão de Estoque</h1>
+              <p>Gerencie o estoque dos seus produtos de forma eficiente</p>
+            </div>
+          </div>
+          <div className="header-actions">
+            <button onClick={refreshInventory} className="btn-icon" title="Atualizar">
+              <FiRefreshCw />
+            </button>
+            <button onClick={handleExport} className="btn-icon" title="Exportar CSV">
+              <FiDownload />
+            </button>
+            <label className="btn-icon" title="Importar CSV">
+              <FiUpload />
+              <input
+                type="file"
+                accept=".csv"
+                onChange={handleImport}
+                style={{ display: 'none' }}
+              />
+            </label>
+          </div>
+        </div>
+
+        {/* Cards de resumo */}
+        {stockReport && (
+        <div className="inventory-stats-section">
+          <div className="stat-card">
+            <div className="stat-label">Valor em Estoque</div>
+            <div className="stat-value stock-value-amount">{formatCurrency(stockReport.stockValue)}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Total de Produtos</div>
+            <div className="stat-value">{stockReport.totalProducts}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Produtos Ativos</div>
+            <div className="stat-value">{stockReport.activeProducts}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Estoque Total</div>
+            <div className="stat-value">{stockReport.totalStock}</div>
+          </div>
+          <div className="stat-card success">
+            <div className="stat-label">Disponível</div>
+            <div className="stat-value">{stockReport.availableStock}</div>
+          </div>
+          <div className="stat-card warning">
+            <div className="stat-label">Estoque Baixo</div>
+            <div className="stat-value">{stockReport.lowStockItems}</div>
+          </div>
+          <div className="stat-card danger">
+            <div className="stat-label">Sem Estoque</div>
+            <div className="stat-value">{stockReport.outOfStockItems}</div>
+          </div>
+        </div>
+        )}
+
+        {/* Filtros */}
+        <div className="inventory-filters">
+        <div className="search-box">
+          <FiSearch className="search-icon" />
+          <input
+            type="text"
+            placeholder="Buscar por produto, tamanho ou cor..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="search-input"
+          />
+        </div>
+        <select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+          className="status-filter-select"
+        >
+          <option value="all">Todos os status</option>
+          <option value="ACTIVE">Ativo</option>
+          <option value="DISCONTINUED">Inativo</option>
+          <option value="SOLD_OUT">Esgotado</option>
+          <option value="DRAFT">Rascunho</option>
+          <option value="ARCHIVED">Arquivado</option>
+        </select>
+        <select
+          value={filterCategory}
+          onChange={(e) => setFilterCategory(e.target.value)}
+          className="category-filter-select"
+        >
+          <option value="all">Todas as categorias</option>
+          {availableCategories.map(category => (
+            <option key={category} value={category}>
+              {toTitleCase(category)}
+            </option>
+          ))}
+        </select>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          className="sort-filter-select"
+        >
+          <option value="productName">Nome</option>
+          <option value="categoryName">Categoria</option>
+          <option value="quantity">Quantidade total</option>
+          <option value="availableQuantity">Quantidade disponível</option>
+          <option value="lastUpdated">Data de atualização</option>
+        </select>
+        <select
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value)}
+          className="sort-filter-select"
+        >
+          <option value="asc">Crescente</option>
+          <option value="desc">Decrescente</option>
+        </select>
+        <label className="filter-checkbox">
+          <input
+            type="checkbox"
+            checked={filterLowStock}
+            onChange={(e) => setFilterLowStock(e.target.checked)}
+          />
+          <span>Mostrar apenas estoque baixo (≤ 5)</span>
+        </label>
+        </div>
+
+        {/* Lista de produtos */}
+        <div className="inventory-list">
+        {sortedGroupedInventory.map((group) => (
+          <div key={group.productId} className="product-group">
+            <div className="product-group-header">
+              <h3>{group.productName}</h3>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <span className="product-variants-count">
+                  {group.items.length} {group.items.length === 1 ? 'variação' : 'variações'}
+                </span>
+                <span className="category-badge">
+                  {toTitleCase(group.items[0]?.categoryName) || 'Sem categoria'}
+                </span>
+              </div>
+            </div>
+            <div className="inventory-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Variante</th>
+                    <th>Quantidade</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {group.items.map((item) => (
+                    <tr
+                      key={item.id}
+                      className={
+                        item.availableQuantity === 0
+                          ? 'out-of-stock'
+                          : item.availableQuantity <= 5
+                          ? 'low-stock'
+                          : ''
+                      }
+                    >
+                      <td>
+                        <span className="variant-badge">
+                          {item.sizeName} / {item.colorName}
+                        </span>
+                      </td>
+                      <td>
+                        {editingItem === item.id ? (
+                          <div className="quantity-edit-wrapper">
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              value={editQuantity}
+                              onChange={(e) => {
+                                const value = parseInt(e.target.value) || 0;
+                                setEditQuantity(value);
+                                setSaveError(null);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  handleSaveEdit(item);
+                                } else if (e.key === 'Escape') {
+                                  handleCancelEdit();
+                                }
+                              }}
+                              onBlur={() => {
+                                // Usar setTimeout para garantir que o onClick do botão cancelar seja processado primeiro
+                                setTimeout(() => {
+                                  if (!cancelEditRef.current && editingItem === item.id) {
+                                    handleSaveEdit(item);
+                                  }
+                                  cancelEditRef.current = false;
+                                }, 0);
+                              }}
+                              className="quantity-input"
+                              autoFocus
+                              disabled={isSaving}
+                            />
+                            {saveError && editingItem === item.id && (
+                              <span className="error-message-small">{saveError}</span>
+                            )}
+                          </div>
+                        ) : (
+                          <span 
+                            className="quantity-value"
+                            onClick={() => handleStartEdit(item)}
+                            title="Clique para editar a quantidade"
+                          >
+                            {item.quantity}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        {item.availableQuantity === 0 ? (
+                          <span className="status-badge danger">Sem estoque</span>
+                        ) : item.availableQuantity <= 5 ? (
+                          <span className="status-badge warning">Estoque baixo</span>
+                        ) : (
+                          <span className="status-badge success">Em estoque</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+
+        {filteredInventory.length === 0 && (
+          <div className="empty-state">
+            <FiPackage size={48} />
+            <p>Nenhum item encontrado</p>
+            {filterLowStock && (
+              <button
+                onClick={() => setFilterLowStock(false)}
+                className="btn-clear-filter"
+              >
+                Limpar filtro
+              </button>
+            )}
+          </div>
+        )}
+        </div>
+      </div>
+    </div>
+  );
+};
+

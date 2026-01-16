@@ -2,6 +2,11 @@ import React, { useState, useEffect } from 'react';
 import type { WizardData } from '@/types/product/product-wizard.types';
 import '../ShippingStep.css';
 
+// Import dos ícones
+import DimensoesIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
+import PesoIcon from '@assets/Icons/Cadastro de Produto/Peso do produto.svg?url';
+import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
+
 interface ShippingStepProps {
   data: WizardData;
   onUpdate: (updates: Partial<WizardData>) => void;
@@ -24,24 +29,52 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
   onUpdate
 }) => {
   const [shippingData, setShippingData] = useState<ShippingData>({
-    weight: data.shippingData?.weight || 0,
-    packageLength: data.shippingData?.packageLength || 0,
-    packageWidth: data.shippingData?.packageWidth || 0,
-    packageHeight: data.shippingData?.packageHeight || 0
+    weight: data.shippingData?.weight || data.weight || 0,
+    packageLength: data.shippingData?.packageLength || data.packageLength || 0,
+    packageWidth: data.shippingData?.packageWidth || data.packageWidth || 0,
+    packageHeight: data.shippingData?.packageHeight || data.packageHeight || 0
   });
 
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
 
   // Sincronizar com dados existentes do wizard
   useEffect(() => {
-    if (data.shippingData) {
-      setShippingData(data.shippingData);
-    }
-  }, [data.shippingData]);
+    // Priorizar shippingData, mas usar campos diretos como fallback
+    // Converter null/undefined para 0 para evitar problemas
+    const weight = data.shippingData?.weight ?? data.weight ?? 0;
+    const packageLength = data.shippingData?.packageLength ?? data.packageLength ?? 0;
+    const packageWidth = data.shippingData?.packageWidth ?? data.packageWidth ?? 0;
+    const packageHeight = data.shippingData?.packageHeight ?? data.packageHeight ?? 0;
+    
+    // Só atualizar se os valores mudaram (evitar loop infinito)
+    setShippingData(prev => {
+      if (
+        prev.weight !== weight ||
+        prev.packageLength !== packageLength ||
+        prev.packageWidth !== packageWidth ||
+        prev.packageHeight !== packageHeight
+      ) {
+        return {
+          weight,
+          packageLength,
+          packageWidth,
+          packageHeight
+        };
+      }
+      return prev;
+    });
+  }, [data.shippingData, data.weight, data.packageLength, data.packageWidth, data.packageHeight]);
 
   // Atualizar dados do wizard quando shippingData mudar
+  // Atualizar tanto shippingData quanto os campos diretos para garantir compatibilidade
   useEffect(() => {
-    onUpdate({ shippingData });
+    onUpdate({ 
+      shippingData,
+      weight: shippingData.weight,
+      packageLength: shippingData.packageLength,
+      packageWidth: shippingData.packageWidth,
+      packageHeight: shippingData.packageHeight
+    });
   }, [shippingData, onUpdate]);
 
   const handleInputChange = (field: keyof ShippingData, value: string | number) => {
@@ -77,15 +110,18 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
   return (
     <div className="shipping-step">
       <div className="step-header">
-        <h2>📦 Informações de Envio</h2>
-        <p>Defina as dimensões e características do pacote para cálculo de frete.</p>
+        <h3>Informações de Envio</h3>
+        <p>Essas informações calculam o frete para seus clientes</p>
       </div>
 
       <div className="shipping-form">
         {/* Dimensões do Pacote */}
         <div className="form-section">
-          <h3>📏 Dimensões do Pacote <span className="required">*</span></h3>
-          <p>Informe as dimensões da embalagem em centímetros. <strong>Campo obrigatório.</strong></p>
+          <div className="section-title-with-icon">
+            <img src={DimensoesIcon} alt="Dimensões" className="section-icon" />
+            <h3>Dimensões do Pacote <span className="required">*</span></h3>
+          </div>
+          <p>Meça a caixa ou envelope que você vai usar (em cm)</p>
           
           <div className="dimensions-grid">
             <div className="input-group">
@@ -166,8 +202,11 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
 
         {/* Peso do Produto */}
         <div className="form-section">
-          <h3>⚖️ Peso do Produto <span className="required">*</span></h3>
-          <p>Informe o peso aproximado do produto em gramas. <strong>Campo obrigatório.</strong></p>
+          <div className="section-title-with-icon">
+            <img src={PesoIcon} alt="Peso" className="section-icon" />
+            <h3>Peso do Produto <span className="required">*</span></h3>
+          </div>
+          <p>Peso com embalagem</p>
           
           <div className="input-group">
             <label htmlFor="weight">Peso (gramas)</label>
@@ -227,6 +266,24 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
             </p>
           </div>
         )}
+      </div>
+
+      {/* Dica */}
+      <div className="step-tip">
+        <div className="tip-icon">
+          <img src={DicaIcon} alt="Dica" />
+        </div>
+        <div className="tip-content">
+          <strong>Dica: Como medir corretamente</strong>
+          <ul style={{ marginTop: '8px', marginBottom: '8px', paddingLeft: '20px' }}>
+            <li>Embale o produto como se fosse enviar</li>
+            <li>Meça o comprimento, largura e altura da embalagem</li>
+            <li>Pese tudo junto (produto+embalagem)</li>
+          </ul>
+          <p style={{ marginTop: '8px', marginBottom: '0' }}>
+            <strong>Exemplo para camiseta:</strong> 25cm x 18cm x 2cm, peso 0,250kg
+          </p>
+        </div>
       </div>
     </div>
   );

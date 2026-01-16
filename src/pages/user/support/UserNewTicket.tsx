@@ -6,7 +6,7 @@ import { useUserOrders } from '@hooks/user/use-user-orders';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { useProfile } from '@hooks/profile/use-profile';
 import { formatCurrency } from '@utils/formatters';
-import { FiX, FiSend, FiShoppingBag, FiUser, FiCreditCard, FiRotateCcw, FiAlertCircle, FiHelpCircle } from 'react-icons/fi';
+import { FiSend, FiShoppingBag, FiUser, FiCreditCard, FiRotateCcw, FiAlertCircle, FiHelpCircle } from 'react-icons/fi';
 import './UserNewTicket.css';
 
 export const UserNewTicket: React.FC = () => {
@@ -22,7 +22,6 @@ export const UserNewTicket: React.FC = () => {
     subject: '',
     description: '',
     order_id: '',
-    priority: 'medium' as 'low' | 'medium' | 'high' | 'urgent',
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -66,11 +65,21 @@ export const UserNewTicket: React.FC = () => {
   };
 
   const handleOrderSelect = (orderId: string) => {
-    setSelectedOrderId(orderId);
-    setFormData(prev => ({
-      ...prev,
-      order_id: orderId || '',
-    }));
+    // Se o pedido já está selecionado, deseleciona
+    if (selectedOrderId === orderId) {
+      setSelectedOrderId('');
+      setFormData(prev => ({
+        ...prev,
+        order_id: '',
+      }));
+    } else {
+      // Caso contrário, seleciona o novo pedido
+      setSelectedOrderId(orderId);
+      setFormData(prev => ({
+        ...prev,
+        order_id: orderId,
+      }));
+    }
   };
 
   const validateForm = (): boolean => {
@@ -105,7 +114,6 @@ export const UserNewTicket: React.FC = () => {
         subject: formData.subject.trim(),
         description: formData.description.trim(),
         order_id: formData.order_id || undefined,
-        priority: formData.priority,
       });
 
       alert('Ticket criado com sucesso! Você receberá uma resposta por email.');
@@ -141,22 +149,15 @@ export const UserNewTicket: React.FC = () => {
 
   return (
     <div className="user-new-ticket">
-      {/* Header */}
-      <div className="ticket-header">
-        <button 
-          className="btn-close"
-          onClick={() => navigate('/user/support')}
-        >
-          <FiX size={24} />
-        </button>
-        <h1 className="ticket-title">Novo Ticket</h1>
-      </div>
+      <h1>Novo Ticket</h1>
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="new-ticket-form">
+        <h2>Criar Novo Ticket</h2>
+
         {/* User Data Section */}
-        <div className="form-section">
-          <p className="section-hint">Seus dados (preenchidos automaticamente)</p>
+        <div className="form-group">
+          <label>Seus dados (preenchidos automaticamente)</label>
           <div className="user-data-display">
             <div className="user-data-item">
               <span className="data-label">Nome:</span>
@@ -170,8 +171,8 @@ export const UserNewTicket: React.FC = () => {
         </div>
 
         {/* Category Section */}
-        <div className="form-section">
-          <label className="form-label">
+        <div className="form-group">
+          <label>
             Categoria <span className="required">*</span>
           </label>
           <div className="category-buttons">
@@ -198,8 +199,8 @@ export const UserNewTicket: React.FC = () => {
 
         {/* Related Order Section */}
         {orders.length > 0 && (
-          <div className="form-section">
-            <label className="form-label">
+          <div className="form-group">
+            <label>
               Pedido relacionado <span className="optional">(opcional)</span>
             </label>
             <div className="orders-scroll">
@@ -222,8 +223,8 @@ export const UserNewTicket: React.FC = () => {
         )}
 
         {/* Subject Field */}
-        <div className="form-section">
-          <label htmlFor="subject" className="form-label">
+        <div className="form-group">
+          <label htmlFor="subject">
             Assunto <span className="required">*</span>
           </label>
           <input
@@ -233,14 +234,15 @@ export const UserNewTicket: React.FC = () => {
             value={formData.subject}
             onChange={handleChange}
             placeholder="Descreva brevemente o problema"
-            className={`form-input ${errors.subject ? 'error' : ''}`}
+            className={errors.subject ? 'error' : ''}
+            required
           />
           {errors.subject && <span className="error-message">{errors.subject}</span>}
         </div>
 
         {/* Description Field */}
-        <div className="form-section">
-          <label htmlFor="description" className="form-label">
+        <div className="form-group">
+          <label htmlFor="description">
             Descrição <span className="required">*</span>
           </label>
           <textarea
@@ -250,61 +252,34 @@ export const UserNewTicket: React.FC = () => {
             onChange={handleChange}
             placeholder="Descreva detalhadamente o problema"
             rows={6}
-            className={`form-textarea ${errors.description ? 'error' : ''}`}
+            className={errors.description ? 'error' : ''}
+            required
           />
           {errors.description && <span className="error-message">{errors.description}</span>}
         </div>
 
-        {/* Priority Field */}
-        <div className="form-section">
-          <label htmlFor="priority" className="form-label">
-            Prioridade
-          </label>
-          <select
-            id="priority"
-            name="priority"
-            value={formData.priority}
-            onChange={handleChange}
-            className="form-select"
-          >
-            <option value="low">Baixa</option>
-            <option value="medium">Média</option>
-            <option value="high">Alta</option>
-            <option value="urgent">Urgente</option>
-          </select>
-        </div>
-
-        {/* Email Response Info */}
-        <div className="form-section">
-          <div className="email-info-card">
-            <div className="email-info-header">
-              <input
-                type="checkbox"
-                id="email_response"
-                checked={true}
-                readOnly
-                className="email-checkbox"
-              />
-              <label htmlFor="email_response" className="email-label">
-                Resposta por Email
-              </label>
-            </div>
-            <p className="email-hint">
-              Você receberá a resposta do nosso suporte no email cadastrado: <strong>{userEmail}</strong>
-            </p>
-          </div>
-        </div>
-
-        {/* Submit Button */}
+        {/* Form Actions */}
         <div className="form-actions">
+          <button
+            type="button"
+            className="btn-cancel"
+            onClick={() => navigate('/user/support')}
+          >
+            Cancelar
+          </button>
           <button
             type="submit"
             className="btn-submit"
             disabled={createTicket.isPending}
           >
-            <FiSend size={18} />
             {createTicket.isPending ? 'Enviando...' : 'Enviar Ticket'}
           </button>
+        </div>
+
+        {/* Email Response Info */}
+        <div className="email-info">
+          <p>📧 <strong>Resposta por Email</strong></p>
+          <p>Você receberá a resposta do nosso suporte no email cadastrado: {userEmail}</p>
         </div>
       </form>
     </div>

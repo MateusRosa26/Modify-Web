@@ -18,19 +18,40 @@ declare const __DEV__: boolean;
 
 // Tipos de eventos de analytics
 export type AnalyticsEventType = 
+  // Existentes (5)
   | 'product_view' 
   | 'store_view' 
   | 'cart_add' 
   | 'order_review' 
-  | 'sale';
+  | 'sale'
+  // Sprint 1 - Críticos (7)
+  | 'cart_remove'
+  | 'wishlist_add'
+  | 'wishlist_remove'
+  | 'checkout_start'
+  | 'checkout_step'
+  | 'coupon_applied'
+  | 'coupon_removed'
+  // Sprint 2 - Importantes (3)
+  | 'search'
+  | 'filter_applied'
+  | 'payment_method_selected';
 
 // Validação de event_type
 const VALID_EVENT_TYPES: AnalyticsEventType[] = [
-  'product_view', 'store_view', 'cart_add', 'order_review', 'sale'
+  // Existentes (5)
+  'product_view', 'store_view', 'cart_add', 'order_review', 'sale',
+  // Sprint 1 - Críticos (7)
+  'cart_remove', 'wishlist_add', 'wishlist_remove', 
+  'checkout_start', 'checkout_step',
+  'coupon_applied', 'coupon_removed',
+  // Sprint 2 - Importantes (3)
+  'search', 'filter_applied', 'payment_method_selected'
 ];
 
 // Interface para dados seguros do evento
 export interface SafeEventData {
+  // Campos gerais
   platform?: string;
   app_version?: string;
   user_type?: string;
@@ -38,6 +59,10 @@ export interface SafeEventData {
   quantity?: number;
   order_id?: string;
   total?: number;
+  price?: number;
+  reason?: string;
+  
+  // Order data
   order_data?: {
     order_id?: string;
     total?: number;
@@ -51,6 +76,32 @@ export interface SafeEventData {
       email?: string;
     };
   };
+  
+  // Wishlist
+  item_id?: string;
+  item_type?: 'product' | 'store';
+  
+  // Checkout
+  step_name?: string;
+  step_number?: number;
+  cart_value?: number;
+  items_count?: number;
+  
+  // Coupon
+  coupon_code?: string;
+  discount_amount?: number;
+  
+  // Search
+  query?: string;
+  results_count?: number;
+  
+  // Filters
+  filter_type?: string;
+  filter_value?: string | string[];
+  
+  // Payment
+  payment_method?: string;
+  
   [key: string]: unknown; // Restrito a tipos conhecidos
 }
 

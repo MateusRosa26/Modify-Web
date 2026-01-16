@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSupportTickets, useMarkTicketResolved, useDeleteTicket } from '@hooks/support/use-support-tickets';
-import { FiArrowLeft, FiPlus, FiSearch, FiCheck, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiCheck, FiTrash2 } from 'react-icons/fi';
 import './UserSupportTickets.css';
 
 export const UserSupportTickets: React.FC = () => {
@@ -117,22 +117,10 @@ export const UserSupportTickets: React.FC = () => {
 
   return (
     <div className="user-support-tickets">
-      {/* Header */}
-      <div className="tickets-header">
-        <button 
-          className="btn-back"
-          onClick={() => navigate('/user/support')}
-        >
-          <FiArrowLeft size={20} />
-          Voltar
-        </button>
-        <div className="header-content">
-          <h1 className="tickets-title">Todos os Tickets</h1>
-          <p className="tickets-subtitle">
-            Visualize e gerencie todos os seus tickets de suporte
-          </p>
-        </div>
-      </div>
+      <h1>Todos os Tickets</h1>
+      <p className="tickets-subtitle">
+        Visualize e gerencie todos os seus tickets de suporte
+      </p>
 
       {/* Search Bar */}
       <div className="search-section">

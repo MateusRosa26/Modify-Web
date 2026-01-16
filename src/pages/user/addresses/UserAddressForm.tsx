@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
-import { BRAZILIAN_STATES, getCitiesByState } from '@utils/address-validation';
-import { FiArrowLeft, FiSave } from 'react-icons/fi';
+import { BRAZILIAN_STATES, getCitiesByState, fetchAddressByCEP } from '@utils/address-validation';
+import { FiSave, FiLoader, FiArrowLeft, FiX } from 'react-icons/fi';
 import './UserAddressForm.css';
 
 export const UserAddressForm: React.FC = () => {
@@ -28,17 +28,30 @@ export const UserAddressForm: React.FC = () => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [availableCities, setAvailableCities] = useState<string[]>([]);
+  const [isLoadingCEP, setIsLoadingCEP] = useState(false);
+  const lastFetchedCEP = useRef<string>('');
+  const isInitialLoad = useRef<boolean>(true);
+
+  // Formatar CEP
+  const formatCEP = (value: string) => {
+    const cleanValue = value.replace(/\D/g, '');
+    if (cleanValue.length <= 5) {
+      return cleanValue;
+    }
+    return `${cleanValue.substring(0, 5)}-${cleanValue.substring(5, 8)}`;
+  };
 
   // Carregar dados do endereço se estiver editando
   useEffect(() => {
     if (existingAddress) {
+      const formattedCEP = formatCEP(existingAddress.postal_code);
       setFormData({
         label: existingAddress.label || '',
         street_address: existingAddress.street_address,
         address_line_2: existingAddress.address_line_2 || '',
         city: existingAddress.city,
         state: existingAddress.state,
-        postal_code: existingAddress.postal_code,
+        postal_code: formattedCEP,
         country: existingAddress.country,
         recipient_name: existingAddress.recipient_name || '',
         is_default: existingAddress.is_default,
@@ -47,6 +60,17 @@ export const UserAddressForm: React.FC = () => {
       if (existingAddress.state) {
         setAvailableCities(getCitiesByState(existingAddress.state));
       }
+      // Marcar o CEP como já buscado para evitar busca automática
+      const cleanCEP = existingAddress.postal_code.replace(/\D/g, '');
+      if (cleanCEP.length === 8) {
+        lastFetchedCEP.current = cleanCEP;
+      }
+      isInitialLoad.current = false;
+    } else {
+      // Se não estiver editando, marcar como não é carregamento inicial após um pequeno delay
+      setTimeout(() => {
+        isInitialLoad.current = false;
+      }, 1000);
     }
   }, [existingAddress]);
 
@@ -63,24 +87,149 @@ export const UserAddressForm: React.FC = () => {
     }
   }, [formData.state]);
 
-  // Formatar CEP
-  const formatCEP = (value: string) => {
-    const cleanValue = value.replace(/\D/g, '');
-    if (cleanValue.length <= 5) {
-      return cleanValue;
+  // Buscar endereço por CEP
+  const handleCEPBlur = async () => {
+    const cleanCEP = formData.postal_code.replace(/\D/g, '');
+    
+    if (cleanCEP.length !== 8) {
+      return;
     }
-    return `${cleanValue.substring(0, 5)}-${cleanValue.substring(5, 8)}`;
+
+    // Evitar buscar novamente se já foi buscado o mesmo CEP
+    if (cleanCEP === lastFetchedCEP.current && !isLoadingCEP) {
+      return;
+    }
+
+    setIsLoadingCEP(true);
+    lastFetchedCEP.current = cleanCEP;
+
+    try {
+      const addressData = await fetchAddressByCEP(formData.postal_code);
+
+      if (!addressData) {
+        setErrors(prev => ({
+          ...prev,
+          postal_code: 'CEP não encontrado'
+        }));
+        setIsLoadingCEP(false);
+        return;
+      }
+
+      // Preencher campos automaticamente
+      setFormData(prev => ({
+        ...prev,
+        street_address: addressData.logradouro || prev.street_address,
+        city: addressData.localidade || prev.city,
+        state: addressData.uf || prev.state,
+        postal_code: formatCEP(addressData.cep || prev.postal_code),
+      }));
+
+      // Atualizar lista de cidades se o estado mudou
+      if (addressData.uf) {
+        setAvailableCities(getCitiesByState(addressData.uf));
+      }
+
+      // Limpar erro de CEP se houver
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.postal_code;
+        return newErrors;
+      });
+    } catch (error) {
+      console.error('Erro ao buscar CEP:', error);
+      setErrors(prev => ({
+        ...prev,
+        postal_code: 'Erro ao buscar CEP. Tente novamente.'
+      }));
+      lastFetchedCEP.current = ''; // Reset para permitir tentar novamente
+    } finally {
+      setIsLoadingCEP(false);
+    }
   };
+
+  // Buscar CEP automaticamente quando tiver 8 dígitos
+  useEffect(() => {
+    // Não buscar durante o carregamento inicial
+    if (isInitialLoad.current) {
+      return;
+    }
+
+    const cleanCEP = formData.postal_code.replace(/\D/g, '');
+    
+    if (cleanCEP.length === 8 && cleanCEP !== lastFetchedCEP.current && !isLoadingCEP) {
+      // Usar setTimeout para evitar múltiplas chamadas enquanto o usuário está digitando
+      const timeoutId = setTimeout(() => {
+        const fetchAddress = async () => {
+          setIsLoadingCEP(true);
+          lastFetchedCEP.current = cleanCEP;
+
+          try {
+            const addressData = await fetchAddressByCEP(formData.postal_code);
+
+            if (!addressData) {
+              setErrors(prev => ({
+                ...prev,
+                postal_code: 'CEP não encontrado'
+              }));
+              setIsLoadingCEP(false);
+              return;
+            }
+
+            // Preencher campos automaticamente
+            setFormData(prev => ({
+              ...prev,
+              street_address: addressData.logradouro || prev.street_address,
+              city: addressData.localidade || prev.city,
+              state: addressData.uf || prev.state,
+              postal_code: formatCEP(addressData.cep || prev.postal_code),
+            }));
+
+            // Atualizar lista de cidades se o estado mudou
+            if (addressData.uf) {
+              setAvailableCities(getCitiesByState(addressData.uf));
+            }
+
+            // Limpar erro de CEP se houver
+            setErrors(prev => {
+              const newErrors = { ...prev };
+              delete newErrors.postal_code;
+              return newErrors;
+            });
+          } catch (error) {
+            console.error('Erro ao buscar CEP:', error);
+            setErrors(prev => ({
+              ...prev,
+              postal_code: 'Erro ao buscar CEP. Tente novamente.'
+            }));
+            lastFetchedCEP.current = '';
+          } finally {
+            setIsLoadingCEP(false);
+          }
+        };
+
+        fetchAddress();
+      }, 500);
+
+      return () => clearTimeout(timeoutId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.postal_code]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
     const checked = (e.target as HTMLInputElement).checked;
 
     if (name === 'postal_code') {
+      const formatted = formatCEP(value);
       setFormData(prev => ({
         ...prev,
-        [name]: formatCEP(value),
+        [name]: formatted,
       }));
+      // Resetar referência do último CEP buscado se o usuário alterar manualmente
+      const cleanCEP = formatted.replace(/\D/g, '');
+      if (cleanCEP !== lastFetchedCEP.current) {
+        lastFetchedCEP.current = '';
+      }
     } else if (type === 'checkbox') {
       setFormData(prev => ({
         ...prev,
@@ -128,6 +277,10 @@ export const UserAddressForm: React.FC = () => {
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
+  };
+
+  const handleCancel = () => {
+    navigate('/user/addresses');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -187,18 +340,17 @@ export const UserAddressForm: React.FC = () => {
 
   return (
     <div className="user-address-form">
-      {/* Header */}
-      <div className="form-header">
-        <button 
+      <div className="page-header">
+        <button
+          type="button"
           className="btn-back"
-          onClick={() => navigate('/user/addresses')}
+          onClick={handleCancel}
+          title="Voltar para endereços"
         >
           <FiArrowLeft size={20} />
           Voltar
         </button>
-        <h1 className="form-title">
-          {isEditing ? 'Editar Endereço' : 'Novo Endereço'}
-        </h1>
+        <h1>{isEditing ? 'Editar Endereço' : 'Novo Endereço'}</h1>
       </div>
 
       {/* Form */}
@@ -225,17 +377,26 @@ export const UserAddressForm: React.FC = () => {
           <label htmlFor="postal_code" className="form-label">
             CEP <span className="required">*</span>
           </label>
-          <input
-            type="text"
-            id="postal_code"
-            name="postal_code"
-            value={formData.postal_code}
-            onChange={handleChange}
-            placeholder="00000-000"
-            maxLength={9}
-            className={`form-input ${errors.postal_code ? 'error' : ''}`}
-          />
+          <div className="cep-input-wrapper">
+            <input
+              type="text"
+              id="postal_code"
+              name="postal_code"
+              value={formData.postal_code}
+              onChange={handleChange}
+              onBlur={handleCEPBlur}
+              placeholder="00000-000"
+              maxLength={9}
+              className={`form-input ${errors.postal_code ? 'error' : ''}`}
+            />
+            {isLoadingCEP && (
+              <FiLoader className="cep-loading-icon" size={18} />
+            )}
+          </div>
           {errors.postal_code && <span className="error-message">{errors.postal_code}</span>}
+          {!errors.postal_code && formData.postal_code.replace(/\D/g, '').length === 8 && !isLoadingCEP && (
+            <span className="cep-hint">Digite o CEP para preencher automaticamente o endereço</span>
+          )}
         </div>
 
         {/* Endereço */}
@@ -364,8 +525,16 @@ export const UserAddressForm: React.FC = () => {
           </label>
         </div>
 
-        {/* Submit Button */}
+        {/* Form Actions */}
         <div className="form-actions">
+          <button
+            type="button"
+            className="btn-cancel"
+            onClick={handleCancel}
+          >
+            <FiX size={18} />
+            Cancelar
+          </button>
           <button
             type="submit"
             className="btn-submit"

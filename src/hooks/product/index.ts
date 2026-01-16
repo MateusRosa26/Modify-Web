@@ -48,3 +48,4 @@ export {
   type QualityLevel, 
   type Fabric 
 } from './product-quality';
+export { useProductDetails } from './use-product-details';

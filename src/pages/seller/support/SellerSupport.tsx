@@ -11,7 +11,19 @@ import {
   useDeleteTicket
 } from '@hooks/support/use-support-tickets';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
-import { FiArrowLeft, FiPlus, FiCheck, FiTrash2, FiSend, FiSearch } from 'react-icons/fi';
+import { FiPlus, FiCheck, FiTrash2, FiSend, FiSearch, FiArrowLeft, FiList } from 'react-icons/fi';
+import { FAQSection, type FAQCategory } from '@components/support/FAQSection';
+import { SELLER_FAQ_DATA } from '@/data/seller-faq-data';
+import { 
+  FiHome, 
+  FiPackage, 
+  FiTruck, 
+  FiRotateCcw,
+  FiCreditCard, 
+  FiMessageCircle, 
+  FiShield,
+  FiHelpCircle,
+} from 'react-icons/fi';
 import './SellerSupport.css';
 
 export const SellerSupport: React.FC = () => {
@@ -36,8 +48,7 @@ export const SellerSupport: React.FC = () => {
   const [newTicketForm, setNewTicketForm] = useState({
     category_id: '',
     subject: '',
-    description: '',
-    priority: 'medium' as 'low' | 'medium' | 'high' | 'urgent'
+    description: ''
   });
 
   // Formulário de nova mensagem
@@ -62,7 +73,7 @@ export const SellerSupport: React.FC = () => {
       const result = await createTicket.mutateAsync(newTicketForm);
       setShowNewTicket(false);
       setSelectedTicket(result.id);
-      setNewTicketForm({ category_id: '', subject: '', description: '', priority: 'medium' });
+      setNewTicketForm({ category_id: '', subject: '', description: '' });
       alert('Ticket criado com sucesso! Você receberá uma resposta por email.');
     } catch (error) {
       console.error('Erro ao criar ticket:', error);
@@ -168,12 +179,15 @@ export const SellerSupport: React.FC = () => {
   if (selectedTicket && ticket) {
     return (
       <div className="seller-support">
-        <div className="support-header">
-          <button className="back-button" onClick={() => setSelectedTicket(null)}>
-            <FiArrowLeft /> Voltar
-          </button>
-          <h1>Ticket #{ticket.ticket_number}</h1>
-        </div>
+        <div className="seller-support-container">
+          <div className="support-header">
+            <button className="back-button" onClick={() => setSelectedTicket(null)}>
+              <FiArrowLeft size={20} />
+              Voltar
+            </button>
+            <h1>Ticket #{ticket.ticket_number}</h1>
+            <div className="header-spacer"></div>
+          </div>
 
         <div className="ticket-detail">
           <div className="ticket-info-card">
@@ -271,58 +285,81 @@ export const SellerSupport: React.FC = () => {
             </div>
           </div>
         </div>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="seller-support">
-      <div className="support-header">
-        <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
-          <FiArrowLeft /> Voltar
-        </button>
-        <h1>Suporte para Vendedores</h1>
-        <p className="support-subtitle">Encontre respostas rápidas ou entre em contato conosco</p>
-      </div>
+      <div className="seller-support-container">
+        <div className="support-header">
+          <button className="btn-back" onClick={() => navigate('/area-do-vendedor')}>
+            <FiArrowLeft /> Voltar
+          </button>
+          <div className="header-content">
+            <div className="header-title-group">
+              <h1>Central de Ajuda</h1>
+            </div>
+          </div>
+          <div className="header-actions">
+            {/* Ações futuras podem ser adicionadas aqui */}
+          </div>
+        </div>
 
-      <div className="support-search">
-        <div className="search-input-wrapper">
-          <FiSearch className="search-icon" />
-          <input
-            type="text"
-            placeholder="Como posso te ajudar hoje?"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
-          />
+        <div className="support-search">
+          <div className="search-input-wrapper">
+            <FiSearch className="search-icon" />
+            <input
+              type="text"
+              placeholder="Como posso te ajudar hoje?"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+            />
+          </div>
         </div>
-        <div className="status-filters">
-          <button 
-            className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('all')}
-          >
-            Todos
-          </button>
-          <button 
-            className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('open')}
-          >
-            Abertos
-          </button>
-          <button 
-            className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('in_progress')}
-          >
-            Em Andamento
-          </button>
-          <button 
-            className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('resolved')}
-          >
-            Resolvidos
-          </button>
-        </div>
-      </div>
+
+      <FAQSection
+        faqData={SELLER_FAQ_DATA as FAQCategory[]}
+        searchQuery={searchQuery}
+        showDeadlines={true}
+        deadlinesData={[
+          {
+            action: 'Postagem do pedido',
+            deadline: 'até 2 dias úteis'
+          },
+          {
+            action: 'Avaliar devolução recebida',
+            deadline: '2 dias úteis (ou aceite automático)'
+          },
+          {
+            action: 'Responder ticket de cliente',
+            deadline: '24 horas úteis'
+          },
+          {
+            action: 'Anexar NF-e',
+            deadline: '2 dias úteis após pagamento'
+          },
+          {
+            action: 'Validade da etiqueta',
+            deadline: '7 dias corridos'
+          }
+        ]}
+        getCategoryIcon={(iconName: string) => {
+          const iconMap: Record<string, React.ReactNode> = {
+            'store': <FiHome size={24} />,
+            'package': <FiPackage size={24} />,
+            'truck': <FiTruck size={24} />,
+            'rotate-ccw': <FiRotateCcw size={24} />,
+            'credit-card': <FiCreditCard size={24} />,
+            'message-circle': <FiMessageCircle size={24} />,
+            'shield': <FiShield size={24} />,
+            'help-circle': <FiHelpCircle size={24} />,
+          };
+          return iconMap[iconName] || <FiHelpCircle size={24} />;
+        }}
+      />
 
       {showNewTicket ? (
         <div className="new-ticket-form">
@@ -366,19 +403,6 @@ export const SellerSupport: React.FC = () => {
               />
             </div>
 
-            <div className="form-group">
-              <label>Prioridade</label>
-              <select
-                value={newTicketForm.priority}
-                onChange={(e) => setNewTicketForm({ ...newTicketForm, priority: e.target.value as any })}
-              >
-                <option value="low">Baixa</option>
-                <option value="medium">Média</option>
-                <option value="high">Alta</option>
-                <option value="urgent">Urgente</option>
-              </select>
-            </div>
-
             <div className="form-actions">
               <button type="button" className="btn-cancel" onClick={() => setShowNewTicket(false)}>
                 Cancelar
@@ -397,9 +421,47 @@ export const SellerSupport: React.FC = () => {
       ) : (
         <>
           <div className="tickets-header">
-            <h2>Meus Tickets de Suporte</h2>
+            <div className="tickets-header-left">
+              <h2>Meus Tickets de Suporte</h2>
+              {tickets.length > 0 && (
+                <button 
+                  className="btn-view-all"
+                  onClick={() => navigate('/seller/support/tickets')}
+                >
+                  <FiList size={16} />
+                  Ver Todos
+                </button>
+              )}
+            </div>
             <button className="btn-new-ticket" onClick={() => setShowNewTicket(true)}>
               <FiPlus /> Criar Novo Ticket
+            </button>
+          </div>
+
+          <div className="status-filters">
+            <button 
+              className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('all')}
+            >
+              Todos
+            </button>
+            <button 
+              className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('open')}
+            >
+              Abertos
+            </button>
+            <button 
+              className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('in_progress')}
+            >
+              Em Andamento
+            </button>
+            <button 
+              className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('resolved')}
+            >
+              Resolvidos
             </button>
           </div>
 
@@ -448,7 +510,8 @@ export const SellerSupport: React.FC = () => {
             </div>
           )}
         </>
-      )}
+        )}
+      </div>
     </div>
   );
 };

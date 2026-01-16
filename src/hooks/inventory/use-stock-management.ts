@@ -10,6 +10,8 @@ interface ProductInventoryItem {
   id: string;
   productId: string;
   productName: string;
+  categoryName: string;
+  productStatus: string; // Status do produto (ACTIVE, DISCONTINUED, SOLD_OUT, DRAFT, ARCHIVED)
   sizeId: string | null;
   colorId: string | null;
   sizeName: string;
@@ -23,10 +25,11 @@ interface ProductInventoryItem {
 
 interface StockData {
   productId: string;
-  sizeId: string;
-  colorId: string;
+  sizeId?: string;
+  colorId?: string;
   quantity: number;
   reason?: string;
+  inventoryId?: string; // ID direto do item de inventory para atualização precisa
 }
 
 interface StockUpdate {
@@ -37,7 +40,9 @@ interface StockUpdate {
 
 interface StockReport {
   totalProducts: number;
+  activeProducts: number;
   totalStock: number;
+  stockValue: number;
   availableStock: number;
   reservedStock: number;
   lowStockItems: number;
@@ -81,7 +86,15 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
     setError(null);
 
     try {
-      let query = supabase
+      // A política RLS "sellers_manage_own_inventory" já filtra automaticamente
+      // pelo auth.uid(), então não precisamos filtrar manualmente por seller_id
+      // A política verifica: EXISTS (SELECT 1 FROM products p JOIN seller_profiles sp 
+      // ON sp.id = p.seller_id WHERE p.id = product_inventory.product_id AND sp.user_id = auth.uid())
+      
+      // Query simplificada - buscar dados básicos primeiro
+      // A política RLS já filtra automaticamente pelo vendedor logado
+      // Usar query simples para evitar problemas com relacionamentos aninhados
+      const { data: inventoryData, error: fetchError } = await supabase
         .from('product_inventory')
         .select(`
           id,
@@ -96,44 +109,69 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
           reserved_quantity,
           available_quantity,
           is_active,
-          updated_at,
-          products(name, seller_id),
-          category_size_tables(name),
-          subcategory_size_tables(name),
-          standard_colors(name, display_name),
-          seller_custom_colors(name, display_name)
+          updated_at
         `)
         .eq('is_active', true);
 
-      // Filtrar por vendedor se especificado
-      if (sellerId) {
-        query = query.eq('products.seller_id', sellerId);
-      }
+      if (fetchError) throw fetchError;
 
-      const { data, error: fetchError } = await query;
+      // Buscar nomes dos produtos, categorias e status separadamente
+      const productIds = [...new Set(inventoryData?.map(item => item.product_id) || [])];
+      const { data: productsData } = await supabase
+        .from('products')
+        .select('id, name, status, category:category_id(id, name)')
+        .in('id', productIds);
+
+      // Criar mapas de produtos, categorias e status para lookup rápido
+      const productsMap = new Map(productsData?.map(p => [p.id, p.name]) || []);
+      const categoriesMap = new Map(
+        productsData?.map(p => [
+          p.id,
+          ((p as any).category?.name) || 'Sem categoria'
+        ]) || []
+      );
+      const statusMap = new Map(
+        productsData?.map(p => [p.id, p.status || 'DRAFT']) || []
+      );
 
       if (fetchError) throw fetchError;
 
-      const mappedInventory: ProductInventoryItem[] = data?.map(item => ({
+      // Os dados já vêm com size_name e color_name diretamente da tabela
+      // Não precisamos buscar relacionamentos, pois esses campos são armazenados diretamente
+      const mappedInventory: ProductInventoryItem[] = inventoryData?.map((item: any) => ({
         id: item.id,
         productId: item.product_id,
-        productName: item.products?.[0]?.name || 'Produto',
-        sizeId: item.size_table_id || item.subcategory_size_table_id,
-        colorId: item.standard_color_id || item.seller_custom_color_id,
-        sizeName: item.category_size_tables?.[0]?.name || 
-                 item.subcategory_size_tables?.[0]?.name || 
-                 item.size_name || 'N/A',
-        colorName: item.standard_colors?.[0]?.display_name || 
-                  item.seller_custom_colors?.[0]?.display_name ||
-                  item.standard_colors?.[0]?.name ||
-                  item.seller_custom_colors?.[0]?.name ||
-                  item.color_name || 'N/A',
-        quantity: item.quantity,
-        reservedQuantity: item.reserved_quantity,
-        availableQuantity: item.available_quantity,
-        isActive: item.is_active,
-        lastUpdated: item.updated_at
+        productName: productsMap.get(item.product_id) || 'Produto',
+        categoryName: categoriesMap.get(item.product_id) || 'Sem categoria',
+        productStatus: statusMap.get(item.product_id) || 'DRAFT',
+        sizeId: item.size_table_id || item.subcategory_size_table_id || null,
+        colorId: item.standard_color_id || item.seller_custom_color_id || null,
+        sizeName: item.size_name || 'N/A',
+        colorName: item.color_name || 'N/A',
+        quantity: item.quantity || 0,
+        reservedQuantity: item.reserved_quantity || 0,
+        availableQuantity: item.available_quantity || item.quantity || 0,
+        isActive: item.is_active !== false,
+        lastUpdated: item.updated_at || new Date().toISOString()
       })) || [];
+
+      // Ordenar por categoria, depois nome do produto, tamanho e cor para manter ordem consistente
+      mappedInventory.sort((a, b) => {
+        // Primeiro ordenar por categoria (agrupar produtos da mesma categoria)
+        const categoryCompare = a.categoryName.localeCompare(b.categoryName, 'pt-BR', { sensitivity: 'base' });
+        if (categoryCompare !== 0) return categoryCompare;
+        
+        // Se for a mesma categoria, ordenar por nome do produto
+        const nameCompare = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
+        if (nameCompare !== 0) return nameCompare;
+        
+        // Se for o mesmo produto, ordenar por tamanho
+        const sizeCompare = a.sizeName.localeCompare(b.sizeName, 'pt-BR', { sensitivity: 'base' });
+        if (sizeCompare !== 0) return sizeCompare;
+        
+        // Se for o mesmo tamanho, ordenar por cor
+        return a.colorName.localeCompare(b.colorName, 'pt-BR', { sensitivity: 'base' });
+      });
 
       setInventory(mappedInventory);
 
@@ -191,15 +229,69 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
   // Atualizar estoque
   const updateStock = useCallback(async (stockData: StockData) => {
     try {
-      const { error: updateError } = await supabase
+      // Se temos inventoryId, usar diretamente (mais preciso)
+      if (stockData.inventoryId) {
+        // Buscar quantidade anterior para registrar na transação
+        const { data: currentItem } = await supabase
+          .from('product_inventory')
+          .select('quantity')
+          .eq('id', stockData.inventoryId)
+          .single();
+
+        const previousQuantity = currentItem?.quantity || 0;
+
+        const { error: updateError } = await supabase
+          .from('product_inventory')
+          .update({ 
+            quantity: stockData.quantity,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', stockData.inventoryId);
+
+        if (updateError) throw updateError;
+
+        // Registrar transação (opcional - pode falhar se a tabela não existir)
+        try {
+          await supabase
+            .from('inventory_transactions')
+            .insert({
+              inventory_id: stockData.inventoryId,
+              product_id: stockData.productId,
+              transaction_type: 'adjustment',
+              quantity_change: stockData.quantity - previousQuantity,
+              previous_quantity: previousQuantity,
+              new_quantity: stockData.quantity,
+              reason: stockData.reason || 'Estoque atualizado pelo vendedor'
+            });
+        } catch (transactionError) {
+          // Se falhar ao registrar transação, apenas logar (não é crítico)
+          console.warn('Erro ao registrar transação de inventory:', transactionError);
+        }
+
+        await loadInventory();
+        return;
+      }
+
+      // Fallback: tentar atualizar por product_id + size + color (menos preciso)
+      let query = supabase
         .from('product_inventory')
         .update({ 
           quantity: stockData.quantity,
           updated_at: new Date().toISOString()
         })
-        .eq('product_id', stockData.productId)
-        .or(`size_table_id.eq.${stockData.sizeId},subcategory_size_table_id.eq.${stockData.sizeId}`)
-        .or(`standard_color_id.eq.${stockData.colorId},seller_custom_color_id.eq.${stockData.colorId}`);
+        .eq('product_id', stockData.productId);
+
+      // Adicionar filtros de tamanho se disponível
+      if (stockData.sizeId) {
+        query = query.or(`size_table_id.eq.${stockData.sizeId},subcategory_size_table_id.eq.${stockData.sizeId}`);
+      }
+
+      // Adicionar filtros de cor se disponível
+      if (stockData.colorId) {
+        query = query.or(`standard_color_id.eq.${stockData.colorId},seller_custom_color_id.eq.${stockData.colorId}`);
+      }
+
+      const { error: updateError } = await query;
 
       if (updateError) throw updateError;
 
@@ -210,7 +302,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
           product_id: stockData.productId,
           transaction_type: 'adjustment',
           quantity_change: stockData.quantity,
-          previous_quantity: 0, // Será calculado automaticamente
+          previous_quantity: 0,
           new_quantity: stockData.quantity,
           reason: stockData.reason || 'Estoque atualizado pelo vendedor'
         });
@@ -218,6 +310,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       await loadInventory();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao atualizar estoque');
+      throw err;
     }
   }, [loadInventory]);
 
@@ -357,17 +450,68 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
   // Obter relatório de estoque
   const getStockReport = useCallback(async (): Promise<StockReport> => {
     try {
-      const totalProducts = new Set(inventory.map(item => item.productId)).size;
-      const totalStock = inventory.reduce((sum, item) => sum + item.quantity, 0);
-      const availableStock = inventory.reduce((sum, item) => sum + item.availableQuantity, 0);
+      // Buscar status e preços dos produtos
+      const productIds = [...new Set(inventory.map(item => item.productId))];
+      const { data: productsData } = await supabase
+        .from('products')
+        .select('id, status, price, sale_price')
+        .in('id', productIds);
+
+      // Criar mapa de produtos ativos (para disponível, estoque baixo e sem estoque)
+      const activeProductIds = new Set(
+        productsData
+          ?.filter(p => p.status === 'ACTIVE')
+          .map(p => p.id) || []
+      );
+
+      // Criar mapa de produtos válidos (ativos, inativos e esgotados - excluindo rascunhos e arquivados)
+      const validProductIds = new Set(
+        productsData
+          ?.filter(p => ['ACTIVE', 'DISCONTINUED', 'SOLD_OUT'].includes(p.status))
+          .map(p => p.id) || []
+      );
+
+      // Criar mapa de preços dos produtos (sale_price se existir, senão price)
+      const productPriceMap = new Map(
+        productsData?.map(p => [
+          p.id,
+          p.sale_price && p.sale_price > 0 ? p.sale_price : p.price
+        ]) || []
+      );
+
+      // Filtrar inventário apenas para produtos ativos (para métricas de disponibilidade)
+      const activeInventory = inventory.filter(item => activeProductIds.has(item.productId));
+
+      // Filtrar inventário para produtos válidos (para total de produtos e estoque total)
+      const validInventory = inventory.filter(item => validProductIds.has(item.productId));
+
+      // Calcular total de produtos e estoque total apenas com produtos válidos (ativos, inativos e esgotados)
+      const totalProducts = new Set(validInventory.map(item => item.productId)).size;
+      const totalStock = validInventory.reduce((sum, item) => sum + item.quantity, 0);
+      
+      // Calcular valor em estoque (quantity * preço de venda) apenas para produtos válidos
+      const stockValue = validInventory.reduce((sum, item) => {
+        const price = productPriceMap.get(item.productId) || 0;
+        return sum + (item.quantity * price);
+      }, 0);
+      
+      // Calcular produtos ativos (apenas status ACTIVE)
+      const activeProducts = new Set(activeInventory.map(item => item.productId)).size;
+      
+      // Calcular availableStock apenas para produtos ativos
+      const availableStock = activeInventory.reduce((sum, item) => sum + item.availableQuantity, 0);
       const reservedStock = inventory.reduce((sum, item) => sum + item.reservedQuantity, 0);
-      const lowStockItems = inventory.filter(item => item.availableQuantity <= 5).length;
-      const outOfStockItems = inventory.filter(item => item.availableQuantity <= 0).length;
+      
+      // Estoque baixo e sem estoque também consideram apenas produtos ativos
+      const lowStockItems = activeInventory.filter(item => item.availableQuantity <= 5).length;
+      const outOfStockItems = activeInventory.filter(item => item.availableQuantity <= 0).length;
       const lastUpdated = new Date().toISOString();
 
       return {
         totalProducts,
+        activeProducts,
         totalStock,
+        stockValue,
         availableStock,
         reservedStock,
         lowStockItems,
@@ -378,7 +522,9 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       console.error('Erro ao gerar relatório:', err);
       return {
         totalProducts: 0,
+        activeProducts: 0,
         totalStock: 0,
+        stockValue: 0,
         availableStock: 0,
         reservedStock: 0,
         lowStockItems: 0,

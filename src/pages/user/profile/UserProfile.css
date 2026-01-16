@@ -1,43 +1,19 @@
 /* User Profile Styles */
 .user-profile {
-  min-height: 100vh;
-  background: #ffffff;
+  background: #f7fafc;
   padding: 24px;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  max-width: 600px;
+  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
-/* Header */
-.profile-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 32px;
-}
-
-.profile-title {
-  font-size: 24px;
+.user-profile h1 {
+  font-size: 28px;
   font-weight: 700;
   color: #1a202c;
-  margin: 0;
-}
-
-.btn-notification {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #4a5568;
-  padding: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  transition: background 0.2s;
-}
-
-.btn-notification:hover {
-  background: #f7fafc;
+  margin: 0 0 32px 0;
 }
 
 /* Profile Info Section */
@@ -101,27 +77,6 @@
   gap: 12px;
   flex-wrap: wrap;
   justify-content: center;
-}
-
-.btn-home {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #ffffff;
-  color: #4a5568;
-  border: 1px solid #e2e8f0;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-home:hover {
-  background: #f7fafc;
-  border-color: #cbd5e0;
-  color: #2d3748;
 }
 
 .btn-edit-profile {
@@ -351,7 +306,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
+  min-height: 400px;
   gap: 16px;
 }
 

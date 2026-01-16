@@ -7,6 +7,8 @@ import type { ProductFilters } from '@hooks/product/useSellerProducts';
 import { useDiscounts } from '@hooks/discounts/useDiscounts';
 import { useProductCategories } from '@hooks/product/use-product-categories';
 import { formatCurrency, formatPercentage } from '@utils/formatters';
+import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart, FiX } from 'react-icons/fi';
+import { getColorHexByName } from '@lib/colors';
 import './MyProducts.css';
 
 // Imports dos ícones
@@ -19,6 +21,7 @@ import DimensoesPacoteIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do 
 import FecharIcon from '@assets/Icons/Icones Principais/Fechar.svg?url';
 import PecaUnicaIcon from '@assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
 import UpcyclingIcon from '@assets/Icons/Cadastro de Produto/upcycling.svg?url';
+import CarrinhoIcon from '@assets/Icons/Icones Principais/Carrinho.svg?url';
 
 // Gêneros - ENUM do banco de dados
 const GENDERS = [
@@ -36,6 +39,7 @@ export const MyProducts: React.FC = () => {
     sortOrder: 'desc'
   });
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -44,6 +48,10 @@ export const MyProducts: React.FC = () => {
   const [showCategoryFilter, setShowCategoryFilter] = useState(false);
   const [showSubcategoryFilter, setShowSubcategoryFilter] = useState(false);
   const [showGenderFilter, setShowGenderFilter] = useState(false);
+  const [showDuplicateModal, setShowDuplicateModal] = useState(false);
+  const [productToDuplicate, setProductToDuplicate] = useState<any>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<string | null>(null);
 
   const {
     products = [],
@@ -53,8 +61,12 @@ export const MyProducts: React.FC = () => {
     refetch,
     toggleProductStatus,
     deleteProduct,
+    prepareProductDuplication,
+    prepareProductForEdit,
     isToggling,
-    isDeleting
+    isDeleting,
+    isDuplicating,
+    isPreparingEdit
   } = useSellerProducts(filters);
 
   const {
@@ -132,6 +144,25 @@ export const MyProducts: React.FC = () => {
     }));
   }, [selectedCategories, selectedSubcategories, selectedGenders]);
 
+  // Debounce para o campo de busca - delay de 500ms
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 500); // 500ms de delay
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [searchTerm]);
+
+  // Atualizar filtros quando o termo de busca com debounce mudar
+  useEffect(() => {
+    setFilters(prev => ({
+      ...prev,
+      search: debouncedSearchTerm || undefined,
+    }));
+  }, [debouncedSearchTerm]);
+
   // Os produtos já vêm filtrados do hook, então não precisamos filtrar novamente
   const filteredProducts = products;
 
@@ -141,10 +172,7 @@ export const MyProducts: React.FC = () => {
 
   const handleSearch = (term: string) => {
     setSearchTerm(term);
-    setFilters(prev => ({
-      ...prev,
-      search: term || undefined,
-    }));
+    // A atualização dos filtros será feita pelo useEffect com debounce
   };
 
   const handleSelectProduct = (productId: string) => {
@@ -172,13 +200,31 @@ export const MyProducts: React.FC = () => {
     }
   };
 
-  const handleDeleteProduct = async (productId: string) => {
-    if (window.confirm('Tem certeza que deseja deletar este produto?')) {
-      try {
-        await deleteProduct(productId);
-      } catch (error) {
-        console.error('Erro ao deletar produto:', error);
-      }
+  const handleDeleteProduct = (productId: string) => {
+    setProductToDelete(productId);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete) return;
+    
+    try {
+      await deleteProduct(productToDelete);
+      setShowDeleteModal(false);
+      setProductToDelete(null);
+    } catch (error) {
+      console.error('Erro ao deletar produto:', error);
+    }
+  };
+
+  const handleEditProduct = async (productId: string) => {
+    try {
+      await prepareProductForEdit({ productId });
+      // Redirecionar para página de criação/edição
+      navigate('/seller/products/new');
+    } catch (error) {
+      console.error('Erro ao preparar produto para edição:', error);
+      alert('Erro ao carregar produto para edição. Tente novamente.');
     }
   };
 
@@ -306,31 +352,29 @@ export const MyProducts: React.FC = () => {
   }
 
   return (
-    <div className="my-products" style={{ minHeight: '100vh', padding: '2rem', backgroundColor: '#f5f5f5' }}>
+    <div className="my-products">
       {/* Header */}
-      <div className="my-products-header" style={{ backgroundColor: '#fff', padding: '1.5rem', borderRadius: '8px', marginBottom: '2rem' }}>
-        <div className="header-content" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <h1 style={{ margin: 0, color: '#1a1a1a' }}>Meus Produtos</h1>
-          <div className="header-actions" style={{ display: 'flex', gap: '1rem', flexDirection: 'row' }}>
-            <button 
-              className="btn-primary"
-              onClick={() => {
-                navigate('/seller/products/new');
-              }}
-              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#e6a57e', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}
-            >
-              + Novo Produto
-            </button>
-            <button 
-              className="btn-secondary"
-              onClick={() => {
-                navigate('/area-do-vendedor');
-              }}
-              style={{ padding: '0.75rem 1.5rem', backgroundColor: '#6c757d', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap' }}
-            >
-              Dashboard
-            </button>
+      <div className="my-products-header">
+        <button 
+          className="btn-back"
+          onClick={() => navigate('/area-do-vendedor')}
+        >
+          <FiArrowLeft /> Voltar
+        </button>
+        <div className="header-content">
+          <div className="header-title-group">
+            <h1>Meus Produtos</h1>
           </div>
+        </div>
+        <div className="header-actions">
+          <button 
+            className="btn-primary"
+            onClick={() => {
+              navigate('/seller/products/new');
+            }}
+          >
+            + Novo Produto
+          </button>
         </div>
       </div>
 
@@ -344,16 +388,6 @@ export const MyProducts: React.FC = () => {
             <div className="stat-content">
               <h3>Total de Produtos</h3>
               <p className="stat-value">{stats.totalProducts}</p>
-            </div>
-          </div>
-
-          <div className="stat-card">
-            <div className="stat-icon">
-              <img src={ProdutosAtivosIcon} alt="Produtos ativos" style={{ width: '100%', height: '100%' }} />
-            </div>
-            <div className="stat-content">
-              <h3>Produtos Ativos</h3>
-              <p className="stat-value">{stats.activeProducts}</p>
             </div>
           </div>
 
@@ -376,28 +410,50 @@ export const MyProducts: React.FC = () => {
               <p className="stat-value">{stats.totalViews}</p>
             </div>
           </div>
+
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FiHeart size={28} style={{ color: '#e6a57e' }} />
+            </div>
+            <div className="stat-content">
+              <h3>Favoritos</h3>
+              <p className="stat-value">{stats.totalFavorites}</p>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FiShoppingBag size={28} style={{ color: '#e6a57e' }} />
+            </div>
+            <div className="stat-content">
+              <h3>Vendas</h3>
+              <p className="stat-value">{stats.totalSales}</p>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-icon">
+              <FiShoppingCart size={28} style={{ color: '#e6a57e' }} />
+            </div>
+            <div className="stat-content">
+              <h3>Adições ao Carrinho</h3>
+              <p className="stat-value">{stats.totalCartAdditions}</p>
+            </div>
+          </div>
         </div>
       )}
 
       {/* Filters and Search */}
-      <div className="filters-section" style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
-        <div className="filters-row" style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', flexWrap: 'wrap', width: '100%' }}>
+      <div className="filters-section">
+        <div className="filters-row">
           {/* Campo de Busca */}
-          <div className="filter-group" style={{ maxWidth: '400px', minWidth: '200px' }}>
-            <label style={{ visibility: 'hidden' }}>Buscar:</label>
-            <div className="search-bar" style={{ position: 'relative' }}>
+          <div className="filter-group search-filter-group">
+            <label>Buscar</label>
+            <div className="search-input-container">
               <img 
                 src={LupaIcon} 
                 alt="" 
-                style={{ 
-                  position: 'absolute', 
-                  left: '0.75rem', 
-                  top: '50%', 
-                  transform: 'translateY(-50%)', 
-                  width: '18px', 
-                  height: '18px', 
-                  pointerEvents: 'none'
-                }} 
+                className="search-icon"
               />
               <input
                 type="text"
@@ -405,13 +461,12 @@ export const MyProducts: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => handleSearch(e.target.value)}
                 className="search-input"
-                style={{ width: '100%', maxWidth: '400px' }}
               />
             </div>
           </div>
           {/* Filtro Status */}
           <div className="filter-group">
-            <label>Status:</label>
+            <label>Status</label>
             <select
               value={filters.status || ''}
               onChange={(e) => handleFilterChange({ status: e.target.value as any })}
@@ -433,7 +488,7 @@ export const MyProducts: React.FC = () => {
 
           {/* Filtro Gênero */}
           <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Gênero:</label>
+            <label>Gênero</label>
             <button
               className="filter-select"
               onClick={(e) => {
@@ -466,7 +521,7 @@ export const MyProducts: React.FC = () => {
 
           {/* Filtro Categoria */}
           <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Categoria:</label>
+            <label>Categoria</label>
             <button
               className="filter-select"
               onClick={(e) => {
@@ -499,7 +554,7 @@ export const MyProducts: React.FC = () => {
 
           {/* Filtro Subcategoria */}
           <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Subcategoria:</label>
+            <label>Subcategoria</label>
             <button
               className="filter-select"
               onClick={(e) => {
@@ -570,7 +625,7 @@ export const MyProducts: React.FC = () => {
 
           {/* Filtro Ordenar por */}
           <div className="filter-group">
-            <label>Ordenar por:</label>
+            <label>Ordenar por</label>
             <select
               value={filters.sortBy || 'name'}
               onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
@@ -591,7 +646,7 @@ export const MyProducts: React.FC = () => {
 
           {/* Filtro Ordem */}
           <div className="filter-group">
-            <label>Ordem:</label>
+            <label>Ordem</label>
             <select
               value={filters.sortOrder || 'desc'}
               onChange={(e) => handleFilterChange({ sortOrder: e.target.value as any })}
@@ -690,9 +745,15 @@ export const MyProducts: React.FC = () => {
                 onSelect={() => handleSelectProduct(product.id)}
                 onToggleStatus={() => handleToggleStatus(product.id, product.status)}
                 onDelete={() => handleDeleteProduct(product.id)}
+                onDuplicate={() => {
+                  setProductToDuplicate(product);
+                  setShowDuplicateModal(true);
+                }}
+                onEdit={() => handleEditProduct(product.id)}
                 onRemoveDiscount={() => handleRemoveDiscount([product.id])}
                 isToggling={isToggling}
                 isDeleting={isDeleting}
+                isPreparingEdit={isPreparingEdit}
               />
             ))}
           </div>
@@ -708,6 +769,46 @@ export const MyProducts: React.FC = () => {
           isApplying={isApplyingDiscount}
         />
       )}
+
+      {/* Duplicate Product Modal */}
+      {showDuplicateModal && productToDuplicate && (
+        <DuplicateProductModal
+          product={productToDuplicate}
+          onDuplicate={async (newName, copyImages) => {
+            try {
+              await prepareProductDuplication({
+                productId: productToDuplicate.id,
+                newName,
+                copyImages
+              });
+              setShowDuplicateModal(false);
+              setProductToDuplicate(null);
+              // Redirecionar para página de criação
+              navigate('/seller/products/new');
+            } catch (error) {
+              console.error('Erro ao preparar duplicação:', error);
+              alert('Erro ao preparar duplicação. Tente novamente.');
+            }
+          }}
+          onClose={() => {
+            setShowDuplicateModal(false);
+            setProductToDuplicate(null);
+          }}
+          isDuplicating={isDuplicating}
+        />
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <DeleteConfirmModal
+          onConfirm={confirmDeleteProduct}
+          onClose={() => {
+            setShowDeleteModal(false);
+            setProductToDelete(null);
+          }}
+          isDeleting={isDeleting}
+        />
+      )}
     </div>
   );
 };
@@ -719,9 +820,12 @@ interface ProductCardProps {
   onSelect: () => void;
   onToggleStatus: () => void;
   onDelete: () => void;
+  onDuplicate: () => void;
+  onEdit: () => void;
   onRemoveDiscount: () => void;
   isToggling: boolean;
   isDeleting: boolean;
+  isPreparingEdit: boolean;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({
@@ -730,10 +834,107 @@ const ProductCard: React.FC<ProductCardProps> = ({
   onSelect,
   onToggleStatus,
   onDelete,
+  onDuplicate,
+  onEdit,
   onRemoveDiscount,
   isToggling,
-  isDeleting
+  isDeleting,
+  isPreparingEdit
 }) => {
+  // Função helper para processar cores do produto
+  const getProductColors = () => {
+    // Primeiro, tentar extrair cores únicas do inventory (mais confiável)
+    const inventoryColors = new Map<string, { name: string; hex: string }>();
+    
+    if (product.inventory && Array.isArray(product.inventory)) {
+      product.inventory.forEach((inv: any) => {
+        if (inv.color_name) {
+          const colorName = inv.color_name;
+          // Se já tem hex_code do standard_colors, usar ele
+          const hex = inv.standard_colors?.hex_code || getColorHexByName(colorName);
+          if (!inventoryColors.has(colorName)) {
+            inventoryColors.set(colorName, { name: colorName, hex });
+          }
+        }
+      });
+    }
+    
+    // Se encontrou cores no inventory, retornar elas
+    if (inventoryColors.size > 0) {
+      return Array.from(inventoryColors.values());
+    }
+    
+    // Caso contrário, tentar usar color_data
+    if (!product.color_data) return [];
+    
+    let colorData = product.color_data;
+    
+    // Se color_data é uma string JSON, fazer parse
+    if (typeof colorData === 'string') {
+      try {
+        colorData = JSON.parse(colorData);
+      } catch (e) {
+        console.warn('Erro ao parsear color_data:', e);
+        return [];
+      }
+    }
+    
+    // Se não é array, retornar vazio
+    if (!Array.isArray(colorData)) return [];
+    
+    // Processar cores - pode ser array de IDs ou nomes
+    const colorsMap = new Map<string, { name: string; hex: string }>();
+    
+    colorData.forEach((color: any) => {
+      // Se é um objeto com nome e hex
+      if (typeof color === 'object' && color.name) {
+        const colorName = color.name;
+        if (!colorsMap.has(colorName)) {
+          colorsMap.set(colorName, {
+            name: colorName,
+            hex: color.hex || getColorHexByName(colorName)
+          });
+        }
+        return;
+      }
+      
+      // Se é uma string (nome da cor ou ID)
+      if (typeof color === 'string') {
+        // Tentar buscar do inventory se disponível
+        const inventoryColor = product.inventory?.find((inv: any) => 
+          inv.color_name === color || 
+          inv.standard_color_id === color || 
+          inv.seller_custom_color_id === color
+        );
+        
+        if (inventoryColor?.color_name) {
+          const colorName = inventoryColor.color_name;
+          const hex = inventoryColor.standard_colors?.hex_code || getColorHexByName(colorName);
+          if (!colorsMap.has(colorName)) {
+            colorsMap.set(colorName, { name: colorName, hex });
+          }
+        } else {
+          // Se não encontrou no inventory, tratar como nome da cor
+          if (!colorsMap.has(color)) {
+            colorsMap.set(color, {
+              name: color,
+              hex: getColorHexByName(color)
+            });
+          }
+        }
+      }
+    });
+    
+    return Array.from(colorsMap.values());
+  };
+
+  const productColors = getProductColors();
+  
+  // Debug: verificar cores encontradas
+  if (productColors.length > 0) {
+    console.log('🎨 Cores encontradas para produto:', product.name, productColors);
+  }
+
   return (
     <div className={`product-card ${isSelected ? 'selected' : ''}`}>
       <div className="product-checkbox">
@@ -749,8 +950,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
         <div className="product-image">
           {product.images && product.images.length > 0 ? (
             <img
-              src={product.images[0].image}
-              alt={product.images[0].alt_text || product.name}
+              src={product.images.find((img: any) => img.is_primary)?.image || product.images[0].image}
+              alt={product.images.find((img: any) => img.is_primary)?.alt_text || product.images[0].alt_text || product.name}
             />
           ) : (
             <div className="no-image" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -766,27 +967,35 @@ const ProductCard: React.FC<ProductCardProps> = ({
               <>
                 <span className="original-price">{formatCurrency(product.originalPrice)}</span>
                 <span className="sale-price">{formatCurrency(product.currentPrice)}</span>
+                <button 
+                  className="remove-discount-icon"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemoveDiscount();
+                  }}
+                  title="Remover desconto"
+                >
+                  <FiX size={20} />
+                </button>
               </>
             ) : (
               <span className="regular-price">{formatCurrency(product.price)}</span>
             )}
           </div>
           
+          {product.hasDiscount && product.discount_valid_until && (
+            <div className="discount-validity">
+              <span className="discount-validity-text">
+                Válido até {new Date(product.discount_valid_until).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+              </span>
+            </div>
+          )}
+          
           {product.hasDiscount && (
             <div className="discount-badge-wrapper">
               <span className="discount-badge">
                 -{formatPercentage(product.discountPercentage || 0)}
               </span>
-              <button 
-                className="remove-discount-icon"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onRemoveDiscount();
-                }}
-                title="Remover desconto"
-              >
-                <img src={FecharIcon} alt="Remover desconto" style={{ width: '14px', height: '14px' }} />
-              </button>
             </div>
           )}
         </div>
@@ -796,31 +1005,65 @@ const ProductCard: React.FC<ProductCardProps> = ({
         <h4 className="product-name">{product.name}</h4>
         <p className="product-description">{product.description}</p>
 
+        {/* Badges de cores disponíveis */}
+        {productColors.length > 0 && (
+          <div className="product-colors">
+            <div className="product-colors-badges">
+              {productColors.map((color: any, index: number) => (
+                <div
+                  key={index}
+                  className="color-badge"
+                  style={{ backgroundColor: color.hex }}
+                  title={color.name}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Ordem: Métricas, depois badges de status */}
         <div className="product-stats">
-          {/* Primeira fileira: Métricas (vendas e visualizações) */}
-          <div className="product-stats-row-metrics">
-            <span className="sales-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <img src={DimensoesPacoteIcon} alt="" style={{ width: '16px', height: '16px' }} />
-              {product.salesThisMonth} vendas
-            </span>
+          {/* Primeira fileira: Visualizações e Vendas */}
+          <div className="product-stats-row-metrics-1">
             <span className="views-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <img src={VisitasIcon} alt="" style={{ width: '16px', height: '16px' }} />
+              <FiEye size={16} />
               {product.viewsThisMonth} visualizações
             </span>
-            {product.exclusivityType === 'unique_piece' && (
-              <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                <img src={PecaUnicaIcon} alt="Peça única" style={{ width: '16px', height: '16px' }} />
-                Peça única
-              </span>
-            )}
-            {product.exclusivityType === 'upcycling' && (
-              <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                <img src={UpcyclingIcon} alt="Upcycling" style={{ width: '16px', height: '16px' }} />
-                Upcycling
-              </span>
-            )}
+            <span className="sales-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <FiShoppingBag size={16} />
+              {product.salesThisMonth} vendas
+            </span>
           </div>
+          
+          {/* Segunda fileira: Favoritos e Adições ao carrinho */}
+          <div className="product-stats-row-metrics-2">
+            <span className="favorites-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <FiHeart size={16} />
+              {product.totalFavorites || 0} favoritos
+            </span>
+            <span className="cart-additions-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              <FiShoppingCart size={16} />
+              {product.cartAdditionsThisMonth || 0} adições ao carrinho
+            </span>
+          </div>
+          
+          {/* Exclusividade (mantém na mesma estrutura) */}
+          {(product.exclusivityType === 'unique_piece' || product.exclusivityType === 'upcycling') && (
+            <div className="product-stats-row-exclusivity">
+              {product.exclusivityType === 'unique_piece' && (
+                <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                  <img src={PecaUnicaIcon} alt="Peça única" style={{ width: '16px', height: '16px' }} />
+                  Peça única
+                </span>
+              )}
+              {product.exclusivityType === 'upcycling' && (
+                <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                  <img src={UpcyclingIcon} alt="Upcycling" style={{ width: '16px', height: '16px' }} />
+                  Upcycling
+                </span>
+              )}
+            </div>
+          )}
           
           {/* Segunda fileira: Badges (status primeiro, depois estoque, depois qualidade) */}
           <div className="product-stats-row-status">
@@ -856,6 +1099,21 @@ const ProductCard: React.FC<ProductCardProps> = ({
       <div className="product-actions">
         <button
           className="btn-sm btn-outline"
+          onClick={onEdit}
+          disabled={isPreparingEdit}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+        >
+          {isPreparingEdit ? 'Carregando...' : 'Editar'}
+        </button>
+        <button
+          className="btn-sm btn-outline"
+          onClick={onDuplicate}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+        >
+          Duplicar
+        </button>
+        <button
+          className="btn-sm btn-outline"
           onClick={onToggleStatus}
           disabled={isToggling}
           style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
@@ -870,6 +1128,100 @@ const ProductCard: React.FC<ProductCardProps> = ({
         >
           Deletar
         </button>
+      </div>
+    </div>
+  );
+};
+
+// Componente DuplicateProductModal
+interface DuplicateProductModalProps {
+  product: any;
+  onDuplicate: (newName: string, copyImages: boolean) => Promise<void>;
+  onClose: () => void;
+  isDuplicating: boolean;
+}
+
+const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
+  product,
+  onDuplicate,
+  onClose,
+  isDuplicating
+}) => {
+  const [newName, setNewName] = useState(product.name || '');
+  const [copyImages, setCopyImages] = useState(true);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!newName.trim()) {
+      alert('Por favor, informe um nome para o produto duplicado.');
+      return;
+    }
+
+    await onDuplicate(newName.trim(), copyImages);
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
+        <div className="modal-header">
+          <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            Duplicar Produto
+          </h3>
+          <button className="modal-close" onClick={onClose}>
+            <img src={FecharIcon} alt="Fechar" style={{ width: '20px', height: '20px' }} />
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Nome do Produto:</label>
+              <input
+                type="text"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Digite o nome do produto duplicado"
+                required
+                disabled={isDuplicating}
+                style={{ width: '100%', padding: '0.5rem', fontSize: '14px' }}
+              />
+            </div>
+
+            <div className="form-group checkbox-form-group">
+              <label className="checkbox-label-modal" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={copyImages}
+                  onChange={(e) => setCopyImages(e.target.checked)}
+                  disabled={isDuplicating}
+                />
+                <span style={{ whiteSpace: 'nowrap' }}>Duplicar fotos do produto</span>
+              </label>
+              <p style={{ fontSize: '12px', color: '#666', marginTop: '0.25rem', marginLeft: '1.5rem' }}>
+                Se marcado, as fotos serão copiadas. Se desmarcado, apenas as informações do produto serão duplicadas.
+              </p>
+            </div>
+
+            <div className="modal-footer" style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={onClose}
+                disabled={isDuplicating}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={isDuplicating || !newName.trim()}
+              >
+                {isDuplicating ? 'Duplicando...' : 'Duplicar Produto'}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
@@ -920,51 +1272,63 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
         </div>
 
         <div className="modal-body">
-          <p>Aplicar desconto a {selectedProducts.length} produto(s) selecionado(s)</p>
-
           <form onSubmit={handleSubmit}>
+            <div className="discount-info">
+              <span className="discount-info-text">
+                {selectedProducts.length} {selectedProducts.length === 1 ? 'produto selecionado' : 'produtos selecionados'}
+              </span>
+            </div>
+
             <div className="form-group">
-              <label>Tipo de Desconto:</label>
+              <label className="form-label">Tipo de desconto</label>
               <div className="radio-group">
-                <label>
+                <label className={`radio-option ${discountType === 'percentage' ? 'active' : ''}`}>
                   <input
                     type="radio"
                     value="percentage"
                     checked={discountType === 'percentage'}
                     onChange={(e) => setDiscountType(e.target.value as any)}
                   />
-                  Porcentagem (%)
+                  <span>Porcentagem</span>
                 </label>
-                <label>
+                <label className={`radio-option ${discountType === 'fixed_amount' ? 'active' : ''}`}>
                   <input
                     type="radio"
                     value="fixed_amount"
                     checked={discountType === 'fixed_amount'}
                     onChange={(e) => setDiscountType(e.target.value as any)}
                   />
-                  Valor Fixo (R$)
+                  <span>Valor fixo</span>
                 </label>
               </div>
             </div>
 
             <div className="form-group">
-              <label>
-                {discountType === 'percentage' ? 'Porcentagem' : 'Valor'}:
+              <label className="form-label" htmlFor="discount-value">
+                {discountType === 'percentage' ? 'Porcentagem' : 'Valor'}
               </label>
-              <input
-                type="number"
-                value={discountValue}
-                onChange={(e) => setDiscountValue(e.target.value)}
-                placeholder={discountType === 'percentage' ? 'Ex: 20' : 'Ex: 50'}
-                min="0"
-                max={discountType === 'percentage' ? '90' : undefined}
-                required
-              />
+              <div className="input-with-suffix">
+                <input
+                  id="discount-value"
+                  type="number"
+                  value={discountValue}
+                  onChange={(e) => setDiscountValue(e.target.value)}
+                  placeholder={discountType === 'percentage' ? '20' : '50.00'}
+                  min="0"
+                  max={discountType === 'percentage' ? '90' : undefined}
+                  step={discountType === 'percentage' ? '1' : '0.01'}
+                  required
+                />
+                <span className="input-suffix">{discountType === 'percentage' ? '%' : 'R$'}</span>
+              </div>
             </div>
 
             <div className="form-group">
-              <label>Válido até (opcional):</label>
+              <label className="form-label" htmlFor="valid-until">
+                Válido até <span className="optional">(opcional)</span>
+              </label>
               <input
+                id="valid-until"
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
@@ -975,7 +1339,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
             <div className="modal-actions">
               <button
                 type="button"
-                className="btn-outline"
+                className="btn-outline modal-btn-cancel"
                 onClick={onClose}
                 disabled={isApplying}
               >
@@ -983,13 +1347,69 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="btn-primary"
+                className="btn-primary modal-btn-submit"
                 disabled={isApplying || !discountValue}
               >
                 {isApplying ? 'Aplicando...' : 'Aplicar Desconto'}
               </button>
             </div>
           </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Componente DeleteConfirmModal
+interface DeleteConfirmModalProps {
+  onConfirm: () => void;
+  onClose: () => void;
+  isDeleting: boolean;
+}
+
+const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
+  onConfirm,
+  onClose,
+  isDeleting
+}) => {
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '450px' }}>
+        <div className="modal-header">
+          <h3>Confirmar Exclusão</h3>
+          <button className="modal-close" onClick={onClose}>
+            <img src={FecharIcon} alt="Fechar" style={{ width: '20px', height: '20px' }} />
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <p style={{ 
+            fontSize: '1rem', 
+            color: '#374151', 
+            lineHeight: '1.6',
+            margin: '0 0 1.5rem 0'
+          }}>
+            Tem certeza que deseja deletar este produto? Esta ação não pode ser desfeita.
+          </p>
+
+          <div className="modal-actions" style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={onClose}
+              disabled={isDeleting}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={onConfirm}
+              disabled={isDeleting}
+            >
+              {isDeleting ? 'Deletando...' : 'Deletar Produto'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

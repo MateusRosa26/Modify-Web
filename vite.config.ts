@@ -27,10 +27,13 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
-    host: true,
-    open: true
+    port: 8080,
+    host: 'localhost',
+    open: true,
+    strictPort: false
   },
+  // Porta alternativa: 3001
+  // Para usar, execute: npm run dev -- --port 3001
   build: {
     rollupOptions: {
       output: {

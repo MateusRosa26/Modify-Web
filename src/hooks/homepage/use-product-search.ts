@@ -33,6 +33,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
           sales_count,
           views_count,
           favorites_count,
+          total_favorites_count,
           slug,
           seller_id,
           category_id,

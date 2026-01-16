@@ -1,13 +1,12 @@
 import React from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
-import { FiArrowLeft, FiPackage, FiCreditCard } from 'react-icons/fi';
+import { FiPackage, FiCreditCard } from 'react-icons/fi';
 import './UserOrderDetail.css';
 
 export const UserOrderDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { orders, isLoading, error } = useUserOrders();
 
   // Encontrar o pedido específico
@@ -110,13 +109,6 @@ export const UserOrderDetail: React.FC = () => {
         <div className="error-state">
           <h2>Pedido não encontrado</h2>
           <p>O pedido solicitado não foi encontrado ou você não tem permissão para visualizá-lo.</p>
-          <button 
-            className="btn-back"
-            onClick={() => navigate('/user/orders')}
-          >
-            <FiArrowLeft size={20} />
-            Voltar para Meus Pedidos
-          </button>
         </div>
       </div>
     );
@@ -124,17 +116,7 @@ export const UserOrderDetail: React.FC = () => {
 
   return (
     <div className="user-order-detail">
-      {/* Header */}
-      <div className="detail-header">
-        <button 
-          className="btn-back"
-          onClick={() => navigate('/user/orders')}
-        >
-          <FiArrowLeft size={20} />
-          Voltar
-        </button>
-        <h1 className="detail-title">Detalhes do Pedido</h1>
-      </div>
+      <h1>Detalhes do Pedido</h1>
 
       {/* Order Info Card */}
       <div className="order-info-card">

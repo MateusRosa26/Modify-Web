@@ -1,0 +1,44 @@
+/* =====================================================
+   RADIO GROUP
+   ===================================================== */
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.radio-option {
+  padding: 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.radio-option:hover {
+  border-color: #e6a57e;
+  background: #fef9f5;
+}
+
+.radio-option.active {
+  border-color: #e6a57e;
+  background: #fef9f5;
+}
+
+.radio-title {
+  font-weight: 600;
+  font-size: 16px;
+  color: #2d3748;
+}
+
+.radio-subtitle {
+  font-size: 14px;
+  color: #718096;
+}
+

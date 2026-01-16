@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   DndContext,
@@ -23,8 +23,7 @@ import { useAuth } from '@contexts/AuthContext';
 import { formatCurrency } from '@utils/formatters';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { useProductCategories } from '@hooks/product/use-product-categories';
-import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiCheck, FiSquare } from 'react-icons/fi';
-import VoltarIcon from '@assets/Icons/Icones Principais/Voltar.svg?url';
+import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiCheck, FiSquare, FiArrowLeft } from 'react-icons/fi';
 import EditarIcon from '@assets/Icons/Icones Principais/Editar.svg?url';
 import LixeiraIcon from '@assets/Icons/Icones Principais/Lixeira.svg?url';
 import PriceTagIcon from '@assets/Icons/Icones Principais/Price tag.svg?url';
@@ -502,13 +501,6 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
           {isProductActive ? <FiEye /> : <FiEyeOff />}
         </button>
         <button
-          className="btn-icon"
-          onClick={() => {}}
-          title="Editar produto"
-        >
-          <img src={EditarIcon} alt="Editar" />
-        </button>
-        <button
           className="btn-icon btn-danger"
           onClick={() => onRemove(product.product_id)}
           title="Remover produto da seção"
@@ -535,14 +527,12 @@ interface SectionWithProductsProps {
     id: string;
     name: string;
     section_type: 'AUTO' | 'MANUAL' | 'FILTER';
-    description: string | null;
     product_count?: number;
     is_active: boolean;
   };
   isExpanded: boolean;
   onToggleExpand: (id: string) => void;
   onToggleVisibility: (id: string, currentStatus: boolean) => void;
-  onSelect: (id: string) => void;
   onDelete: (id: string) => void;
   isDeleting: boolean;
   onRemoveProduct: (sectionId: string, productId: string) => void;
@@ -563,7 +553,6 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
   isExpanded,
   onToggleExpand,
   onToggleVisibility,
-  onSelect,
   onDelete,
   isDeleting,
   onRemoveProduct,
@@ -705,14 +694,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
             onClick={() => onToggleVisibility(section.id, section.is_active)}
             title={section.is_active ? 'Ocultar' : 'Mostrar'}
           >
-            {section.is_active ? <FiEyeOff /> : <FiEye />}
-          </button>
-          <button
-            className="btn-icon"
-            onClick={() => onSelect(section.id)}
-            title="Editar seção"
-          >
-            <img src={EditarIcon} alt="Editar" />
+            {section.is_active ? <FiEye /> : <FiEyeOff />}
           </button>
           <button
             className="btn-icon btn-danger"
@@ -796,7 +778,6 @@ export const StoreSections: React.FC = () => {
   const [sellerId, setSellerId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
-    description: '',
   });
 
   const { products: sectionProducts, isLoading: isLoadingProducts, updateProductOrder, moveProductToSection, getAvailableProducts, isReordering: isReorderingProducts, isMoving: isMovingProduct } = useSectionProducts(selectedSection);
@@ -818,6 +799,7 @@ export const StoreSections: React.FC = () => {
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
   const [productsInSection, setProductsInSection] = useState<Set<string>>(new Set());
   const [productsWithoutSection, setProductsWithoutSection] = useState<Set<string>>(new Set());
+  const [showOnlyWithoutSection, setShowOnlyWithoutSection] = useState<boolean>(false);
   const [productToMove, setProductToMove] = useState<{ productId: string; productName: string } | null>(null);
   const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error' | null; message: string }>({ type: null, message: '' });
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
@@ -875,9 +857,8 @@ export const StoreSections: React.FC = () => {
     try {
       await createSection({
         name: formData.name,
-        description: formData.description || undefined,
       });
-      setFormData({ name: '', description: '' });
+      setFormData({ name: '' });
       setShowCreateForm(false);
     } catch (error: any) {
       alert(`Erro ao criar seção: ${error.message}`);
@@ -893,10 +874,9 @@ export const StoreSections: React.FC = () => {
         id: editingSection,
         data: {
           name: formData.name,
-          description: formData.description || undefined,
         },
       });
-      setFormData({ name: '', description: '' });
+      setFormData({ name: '' });
       setEditingSection(null);
     } catch (error: any) {
       alert(`Erro ao atualizar seção: ${error.message}`);
@@ -1201,6 +1181,8 @@ export const StoreSections: React.FC = () => {
 
   const handleToggleVisibility = async (id: string, currentStatus: boolean) => {
     try {
+      // Se currentStatus = true (visível), queremos ocultar (isActive = false)
+      // Se currentStatus = false (oculta), queremos mostrar (isActive = true)
       await toggleSectionVisibility({ id, isActive: !currentStatus });
     } catch (error: any) {
       alert(`Erro ao alterar visibilidade: ${error.message}`);
@@ -1284,12 +1266,33 @@ export const StoreSections: React.FC = () => {
     });
   };
 
+  // Calcular produtos filtrados (considerando filtro "sem seção")
+  const filteredAvailableProducts = useMemo(() => {
+    if (showOnlyWithoutSection) {
+      return availableProducts.filter((product) => productsWithoutSection.has(product.id));
+    }
+    return availableProducts;
+  }, [availableProducts, productsWithoutSection, showOnlyWithoutSection]);
+
   // Selecionar todos / desmarcar todos
   const handleSelectAll = () => {
-    if (selectedProductIds.size === availableProducts.length) {
-      setSelectedProductIds(new Set());
+    const filteredIds = new Set(filteredAvailableProducts.map((p) => p.id));
+    const allFilteredSelected = filteredIds.size > 0 && Array.from(filteredIds).every(id => selectedProductIds.has(id));
+    
+    if (allFilteredSelected) {
+      // Desmarcar apenas os produtos filtrados
+      setSelectedProductIds((prev) => {
+        const newSet = new Set(prev);
+        filteredIds.forEach(id => newSet.delete(id));
+        return newSet;
+      });
     } else {
-      setSelectedProductIds(new Set(availableProducts.map((p) => p.id)));
+      // Selecionar todos os produtos filtrados
+      setSelectedProductIds((prev) => {
+        const newSet = new Set(prev);
+        filteredIds.forEach(id => newSet.add(id));
+        return newSet;
+      });
     }
   };
 
@@ -1886,11 +1889,10 @@ export const StoreSections: React.FC = () => {
       if (section) {
         setFormData({
           name: section.name,
-          description: section.description || '',
         });
       }
     } else {
-      setFormData({ name: '', description: '' });
+      setFormData({ name: '' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editingSection]); // Remover sections das dependências para evitar loops
@@ -1951,11 +1953,25 @@ export const StoreSections: React.FC = () => {
 
         {/* Header */}
         <div className="store-sections-header">
-          <button className="back-button" onClick={() => navigate('/area-do-vendedor')}>
-            <img src={VoltarIcon} alt="Voltar" />
+          <button 
+            className="btn-back"
+            onClick={() => navigate('/area-do-vendedor')}
+          >
+            <FiArrowLeft /> Voltar
           </button>
-          <h1>Seções da Loja</h1>
-          <div className="header-spacer"></div>
+          <div className="header-content">
+            <div className="header-title-group">
+              <h1>Seções da loja</h1>
+            </div>
+          </div>
+          <div className="header-actions">
+            <button 
+              className="btn-primary"
+              onClick={() => setShowCreateForm(true)}
+            >
+              <FiPlus /> Nova Seção
+            </button>
+          </div>
         </div>
 
       {/* Create Section Form */}
@@ -1979,16 +1995,6 @@ export const StoreSections: React.FC = () => {
                 required
               />
             </div>
-            <div className="form-group">
-              <label htmlFor="section-description">Descrição (opcional)</label>
-              <textarea
-                id="section-description"
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Descreva esta seção"
-                rows={3}
-              />
-            </div>
             <div className="form-actions">
               <button type="button" className="btn-secondary" onClick={() => setShowCreateForm(false)}>
                 Cancelar
@@ -2005,9 +2011,6 @@ export const StoreSections: React.FC = () => {
       <div className="sections-content">
         <div className="sections-header-row">
           <h2>SUAS SEÇÕES ({sections.length})</h2>
-          <button className="btn-primary" onClick={() => setShowCreateForm(true)}>
-            <FiPlus /> Nova Seção
-          </button>
         </div>
 
         {sections.length === 0 ? (
@@ -2043,7 +2046,6 @@ export const StoreSections: React.FC = () => {
                       setExpandedSections(newExpanded);
                     }}
                     onToggleVisibility={handleToggleVisibility}
-                    onSelect={setSelectedSection}
                     onDelete={handleDeleteSection}
                     isDeleting={isDeleting}
                     onRemoveProduct={handleRemoveProduct}
@@ -2072,12 +2074,30 @@ export const StoreSections: React.FC = () => {
 
       {/* Section Detail Modal */}
       {selectedSection && selectedSectionData && (
-        <div className="section-detail-modal">
-          <div className="modal-content">
+        <div 
+          className="section-detail-modal"
+          onClick={(e) => {
+            // Fechar modal ao clicar no overlay (fora do conteúdo)
+            if (e.target === e.currentTarget) {
+              setSelectedSection(null);
+              setEditingSection(null);
+            }
+          }}
+        >
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{selectedSectionData.name}</h2>
-              <button className="btn-close" onClick={() => setSelectedSection(null)}>
-                <FiX />
+              <button 
+                className="btn-close" 
+                onClick={() => {
+                  setSelectedSection(null);
+                  setEditingSection(null);
+                }}
+                title="Fechar modal"
+                aria-label="Fechar modal"
+                type="button"
+              >
+                <FiX size={20} />
               </button>
             </div>
 
@@ -2086,12 +2106,32 @@ export const StoreSections: React.FC = () => {
               <div className="section-info-card">
                 <div className="info-header">
                   <h3>Informações</h3>
-                  <button
-                    className="btn-secondary btn-sm"
-                    onClick={() => setEditingSection(selectedSection)}
-                  >
-                    <img src={EditarIcon} alt="Editar" /> Editar
-                  </button>
+                  {editingSection === selectedSection ? (
+                    <button
+                      className="btn-secondary btn-sm"
+                      onClick={() => {
+                        setEditingSection(null);
+                        // Restaurar valores originais
+                        const section = sections.find((s) => s.id === selectedSection);
+                        if (section) {
+                          setFormData({
+                            name: section.name,
+                          });
+                        }
+                      }}
+                      title="Cancelar edição"
+                    >
+                      <FiX /> Cancelar Edição
+                    </button>
+                  ) : (
+                    <button
+                      className="btn-secondary btn-sm"
+                      onClick={() => setEditingSection(selectedSection)}
+                      title="Editar seção"
+                    >
+                      <img src={EditarIcon} alt="Editar" /> Editar
+                    </button>
+                  )}
                 </div>
                 {editingSection === selectedSection ? (
                   <form onSubmit={handleUpdateSection}>
@@ -2105,20 +2145,20 @@ export const StoreSections: React.FC = () => {
                         required
                       />
                     </div>
-                    <div className="form-group">
-                      <label htmlFor="edit-section-description">Descrição</label>
-                      <textarea
-                        id="edit-section-description"
-                        value={formData.description}
-                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                        rows={3}
-                      />
-                    </div>
                     <div className="form-actions">
                       <button
                         type="button"
                         className="btn-secondary"
-                        onClick={() => setEditingSection(null)}
+                        onClick={() => {
+                          setEditingSection(null);
+                          // Restaurar valores originais
+                          const section = sections.find((s) => s.id === selectedSection);
+                          if (section) {
+                            setFormData({
+                              name: section.name,
+                            });
+                          }
+                        }}
                       >
                         Cancelar
                       </button>
@@ -2129,7 +2169,6 @@ export const StoreSections: React.FC = () => {
                   </form>
                 ) : (
                   <div className="info-content">
-                    <p><strong>Descrição:</strong> {selectedSectionData.description || 'Sem descrição'}</p>
                     <p><strong>Produtos:</strong> {selectedSectionData.product_count || 0}</p>
                   </div>
                 )}
@@ -2192,14 +2231,23 @@ export const StoreSections: React.FC = () => {
                 )}
               </div>
 
-              {/* Delete Section Button */}
-              <div className="delete-section">
+              {/* Modal Actions */}
+              <div className="modal-actions">
                 <button
-                  className="btn-danger btn-full"
+                  className="btn-danger"
                   onClick={() => handleDeleteSection(selectedSection)}
                   disabled={isDeleting}
                 >
-                  <img src={LixeiraIcon} alt="Excluir" /> Excluir Seção
+                  Excluir Seção
+                </button>
+                <button
+                  className="btn-primary"
+                  onClick={() => {
+                    setSelectedSection(null);
+                    setEditingSection(null);
+                  }}
+                >
+                  Concluir
                 </button>
               </div>
             </div>
@@ -2287,6 +2335,17 @@ export const StoreSections: React.FC = () => {
                     onToggleDropdown={() => setShowSubcategoryFilter(!showSubcategoryFilter)}
                   />
                 </div>
+                <div className="filter-group" style={{ marginLeft: '20px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '14px', color: '#374151', whiteSpace: 'nowrap' }}>
+                    <input
+                      type="checkbox"
+                      checked={showOnlyWithoutSection}
+                      onChange={(e) => setShowOnlyWithoutSection(e.target.checked)}
+                      style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#e6a57e', flexShrink: 0 }}
+                    />
+                    <span style={{ whiteSpace: 'nowrap' }}>Mostrar apenas produtos sem seção</span>
+                  </label>
+                </div>
               </div>
 
               {/* Controles de seleção */}
@@ -2295,9 +2354,9 @@ export const StoreSections: React.FC = () => {
                   <label className="select-all-checkbox">
                     <input
                       type="checkbox"
-                      checked={selectedProductIds.size === availableProducts.length && availableProducts.length > 0}
+                      checked={filteredAvailableProducts.length > 0 && filteredAvailableProducts.every((p) => selectedProductIds.has(p.id))}
                       onChange={handleSelectAll}
-                      disabled={isSavingProducts || availableProducts.length === 0}
+                      disabled={isSavingProducts || filteredAvailableProducts.length === 0}
                     />
                     <span>Selecionar Todos</span>
                   </label>
@@ -2314,13 +2373,13 @@ export const StoreSections: React.FC = () => {
               {/* Lista de produtos */}
               {isLoadingAvailable ? (
                 <div className="loading-products">Carregando produtos...</div>
-              ) : availableProducts.length === 0 ? (
+              ) : filteredAvailableProducts.length === 0 ? (
                 <div className="no-products">
                   <p>Nenhum produto encontrado com os filtros aplicados.</p>
                 </div>
               ) : (
                 <div className="available-products-list">
-                  {availableProducts.map((product) => {
+                  {filteredAvailableProducts.map((product) => {
                     const isSelected = selectedProductIds.has(product.id);
                     const isInSection = productsInSection.has(product.id);
                     const isWithoutSection = productsWithoutSection.has(product.id);
@@ -2342,9 +2401,12 @@ export const StoreSections: React.FC = () => {
                           }
                         }}
                       >
-                        {/* Badge "Adicionado" no canto superior direito */}
+                        {/* Badges no canto superior direito */}
                         {isInSection && (
                           <span className="badge badge-info badge-top-right">Adicionado</span>
+                        )}
+                        {isWithoutSection && !isInSection && (
+                          <span className="badge badge-warning badge-top-right">Sem seção</span>
                         )}
                         <div className="product-image">
                           {product.product_images?.find((img: any) => img.is_primary)?.image ? (
@@ -2377,9 +2439,6 @@ export const StoreSections: React.FC = () => {
                           <div className="product-header">
                             <h4>{product.name}</h4>
                             <div className="product-badges">
-                              {isWithoutSection && (
-                                <span className="badge badge-warning">Sem seção</span>
-                              )}
                               {isInactive && (
                                 <span className="badge badge-inactive">Inativo</span>
                               )}

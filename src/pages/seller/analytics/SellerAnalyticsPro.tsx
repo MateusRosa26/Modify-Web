@@ -4,6 +4,7 @@ import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import { InsightsSection } from '@components/analytics/InsightsSection';
+import { exportToCSV, exportToExcel, exportToPDF } from '@utils/analytics/export-analytics';
 import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiXCircle, FiRotateCcw, FiSearch } from 'react-icons/fi';
 import './SellerAnalyticsPro.css';
 
@@ -214,6 +215,77 @@ const SegmentationPieChart: React.FC<SegmentationPieChartProps> = ({ data }) => 
   );
 };
 
+// Componente para renderizar uma linha de produto com gerenciamento de estado de imagem
+interface ProductImageRowProps {
+  product: {
+    product_id: string;
+    name: string;
+    image_url?: string | null;
+    sales: number;
+    revenue: number;
+  };
+  rank: number;
+}
+
+const ProductImageRow: React.FC<ProductImageRowProps> = ({ product, rank }) => {
+  const [imageError, setImageError] = useState(false);
+  const [imageLoading, setImageLoading] = useState(!!product.image_url);
+
+  const handleImageError = () => {
+    setImageError(true);
+    setImageLoading(false);
+  };
+
+  const handleImageLoad = () => {
+    setImageLoading(false);
+  };
+
+  return (
+    <div className="product-row">
+      {/* Ranking */}
+      <div className="product-rank">{rank}º</div>
+      
+      {/* Imagem */}
+      <div className="product-image">
+        {product.image_url && !imageError ? (
+          <>
+            {imageLoading && (
+              <div className="no-image product-image-placeholder">📦</div>
+            )}
+            <img
+              src={product.image_url}
+              alt={product.name}
+              width={64}
+              height={64}
+              loading="lazy"
+              onError={handleImageError}
+              onLoad={handleImageLoad}
+              className={imageLoading ? 'product-image-loading' : 'product-image-loaded'}
+            />
+          </>
+        ) : (
+          <div className="no-image">📦</div>
+        )}
+      </div>
+      
+      {/* Nome */}
+      <div className="product-info">
+        <h3>{product.name}</h3>
+      </div>
+      
+      {/* Vendas */}
+      <div className="product-sales">
+        {formatNumber(product.sales)}
+      </div>
+      
+      {/* Total Vendas */}
+      <div className="product-revenue">
+        {formatCurrency(product.revenue)}
+      </div>
+    </div>
+  );
+};
+
 export const SellerAnalyticsPro: React.FC = () => {
   const navigate = useNavigate();
   const [selectedPeriod, setSelectedPeriod] = useState<'7d' | '30d' | '60d' | '90d'>('30d');
@@ -412,16 +484,18 @@ export const SellerAnalyticsPro: React.FC = () => {
             <p>Insights detalhados para impulsionar suas vendas</p>
           </div>
         </div>
-        <div className="period-selector">
-          {(['7d', '30d', '60d', '90d'] as const).map(period => (
-            <button
-              key={period}
-              className={`period-btn ${selectedPeriod === period ? 'active' : ''}`}
-              onClick={() => setSelectedPeriod(period)}
-            >
-              {periodLabels[period]}
-            </button>
-          ))}
+        <div className="header-actions">
+          <div className="period-selector">
+            {(['7d', '30d', '60d', '90d'] as const).map(period => (
+              <button
+                key={period}
+                className={`period-btn ${selectedPeriod === period ? 'active' : ''}`}
+                onClick={() => setSelectedPeriod(period)}
+              >
+                {periodLabels[period]}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -1328,48 +1402,11 @@ export const SellerAnalyticsPro: React.FC = () => {
                 paginatedProducts.map((product, index) => {
                   const rank = (productsCurrentPage - 1) * productsItemsPerPage + index + 1;
                   return (
-                    <div key={product.product_id} className="product-row">
-                      {/* Ranking */}
-                      <div className="product-rank">{rank}º</div>
-                      
-                      {/* Imagem */}
-                      <div className="product-image">
-                        {product.image_url ? (
-                          <img
-                            src={product.image_url}
-                            alt={product.name}
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                              const parent = target.parentElement;
-                              if (parent && !parent.querySelector('.no-image')) {
-                                const noImageDiv = document.createElement('div');
-                                noImageDiv.className = 'no-image';
-                                noImageDiv.textContent = '📦';
-                                parent.appendChild(noImageDiv);
-                              }
-                            }}
-                          />
-                        ) : (
-                          <div className="no-image">📦</div>
-                        )}
-                      </div>
-                      
-                      {/* Nome */}
-                      <div className="product-info">
-                        <h3>{product.name}</h3>
-                      </div>
-                      
-                      {/* Vendas */}
-                      <div className="product-sales">
-                        {formatNumber(product.sales)}
-                      </div>
-                      
-                      {/* Total Vendas */}
-                      <div className="product-revenue">
-                        {formatCurrency(product.revenue)}
-                      </div>
-                    </div>
+                    <ProductImageRow
+                      key={product.product_id}
+                      product={product}
+                      rank={rank}
+                    />
                   );
                 })
               ) : (
@@ -1591,9 +1628,51 @@ export const SellerAnalyticsPro: React.FC = () => {
               <div className="export-content">
                 <h3>Baixe seus dados em diferentes formatos</h3>
                 <div className="export-buttons">
-                  <button className="export-btn csv">CSV</button>
-                  <button className="export-btn excel">Excel</button>
-                  <button className="export-btn pdf">PDF</button>
+                  <button 
+                    className="export-btn csv" 
+                    onClick={() => {
+                      if (analytics) {
+                        try {
+                          exportToCSV(analytics, periodLabels[selectedPeriod]);
+                        } catch (error) {
+                          console.error('Erro ao exportar CSV:', error);
+                          alert('Erro ao exportar dados para CSV. Por favor, tente novamente.');
+                        }
+                      }
+                    }}
+                  >
+                    CSV
+                  </button>
+                  <button 
+                    className="export-btn excel" 
+                    onClick={() => {
+                      if (analytics) {
+                        try {
+                          exportToExcel(analytics, periodLabels[selectedPeriod]);
+                        } catch (error) {
+                          console.error('Erro ao exportar Excel:', error);
+                          alert('Erro ao exportar dados para Excel. Por favor, tente novamente.');
+                        }
+                      }
+                    }}
+                  >
+                    Excel
+                  </button>
+                  <button 
+                    className="export-btn pdf" 
+                    onClick={() => {
+                      if (analytics) {
+                        try {
+                          exportToPDF(analytics, selectedPeriod);
+                        } catch (error) {
+                          console.error('Erro ao exportar PDF:', error);
+                          alert('Erro ao exportar dados para PDF. Por favor, tente novamente.');
+                        }
+                      }
+                    }}
+                  >
+                    PDF
+                  </button>
                 </div>
               </div>
             </div>

@@ -30,9 +30,9 @@ export const GenderStep: React.FC<StepProps> = ({
     <div className="gender-step">
       <div className="step-header">
         <h3>Gênero</h3>
-        <p>Para quem é este produto?</p>
+        <p>Para quem foi pensado este produto?</p>
         <p className="step-description">
-          Isso nos ajuda a mostrar as categorias certas para você
+          Isso melhora os filtros, recomendações e a busca no app.
         </p>
       </div>
 
@@ -86,8 +86,7 @@ export const GenderStep: React.FC<StepProps> = ({
           <img src={DicaIcon} alt="Dica" />
         </div>
         <div className="tip-content">
-          <strong>Dica:</strong> Escolha o gênero que melhor descreve seu produto. 
-          Isso ajuda os clientes a encontrar o que procuram.
+          <strong>Dica:</strong> Isso garante que seu produto apareça nas buscas e filtros certos, com guias de medidas apropriados.
         </div>
       </div>
 

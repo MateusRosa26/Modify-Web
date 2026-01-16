@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
-import { FiArrowLeft, FiPlus, FiEdit2, FiTrash2, FiMapPin, FiCheck } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiMapPin, FiCheck } from 'react-icons/fi';
 import './UserAddresses.css';
 
 export const UserAddresses: React.FC = () => {
@@ -50,33 +50,52 @@ export const UserAddresses: React.FC = () => {
     );
   }
 
+  // Ordenar endereços: padrão primeiro
+  const sortedAddresses = [...addresses].sort((a, b) => {
+    if (a.is_default) return -1;
+    if (b.is_default) return 1;
+    return 0;
+  });
+
   return (
     <div className="user-addresses">
-      {/* Header */}
-      <div className="addresses-header">
-        <button 
-          className="btn-back"
-          onClick={() => navigate('/user/profile')}
-        >
-          <FiArrowLeft size={20} />
-          Voltar
-        </button>
-        <h1 className="addresses-title">Meus Endereços</h1>
-      </div>
+      <h1>Meus Endereços</h1>
+      {addresses.length > 0 && (
+        <div className="page-actions">
+          <button
+            className="btn-add-address"
+            onClick={() => navigate('/user/addresses/new')}
+          >
+            <FiPlus size={18} />
+            Adicionar Endereço
+          </button>
+        </div>
+      )}
 
       {/* Addresses List */}
       {addresses.length > 0 ? (
         <div className="addresses-list">
-          {addresses.map((address) => (
-            <div key={address.id} className="address-card">
+          {sortedAddresses.map((address) => (
+            <div 
+              key={address.id} 
+              className="address-card"
+            >
+              {address.is_default ? (
+                <span className="default-badge">Endereço Padrão</span>
+              ) : (
+                <button
+                  className="btn-set-default-badge"
+                  onClick={() => handleSetDefault(address.id)}
+                  title="Tornar Padrão"
+                >
+                  Tornar Padrão
+                </button>
+              )}
               <div className="address-header">
                 <div className="address-label-section">
                   <FiMapPin size={20} className="address-icon" />
                   <div>
                     <h3 className="address-label">{address.label || 'Endereço'}</h3>
-                    {address.is_default && (
-                      <span className="default-badge">Endereço Padrão</span>
-                    )}
                   </div>
                 </div>
                 <div className="address-actions">
@@ -101,25 +120,6 @@ export const UserAddresses: React.FC = () => {
                 <p className="address-text">{formatAddress(address)}</p>
                 {address.recipient_name && (
                   <p className="address-recipient">Destinatário: {address.recipient_name}</p>
-                )}
-              </div>
-
-              <div className="address-footer">
-                <button
-                  className="btn-edit"
-                  onClick={() => navigate(`/user/addresses/edit/${address.id}`)}
-                >
-                  <FiEdit2 size={16} />
-                  Editar
-                </button>
-                {!address.is_default && (
-                  <button
-                    className="btn-set-default"
-                    onClick={() => handleSetDefault(address.id)}
-                  >
-                    <FiCheck size={16} />
-                    Tornar Padrão
-                  </button>
                 )}
               </div>
             </div>

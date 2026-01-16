@@ -52,6 +52,16 @@ export const SizeStep: React.FC<StepProps> = ({
     prevSubcategoryRef.current = data.subcategoryId;
   }, [data.categoryId, data.subcategoryId, onUpdate]);
 
+  // Sincronizar estado local quando dados do wizard mudarem (importante para edição)
+  useEffect(() => {
+    if (data.selectedSizes && Array.isArray(data.selectedSizes) && data.selectedSizes.length > 0) {
+      setSelectedSizes(data.selectedSizes);
+    }
+    if (data.selectedSizeTable) {
+      setSelectedTable(data.selectedSizeTable);
+    }
+  }, [data.selectedSizes, data.selectedSizeTable]);
+
   // Atualizar tabela selecionada quando dados mudarem
   useEffect(() => {
     // Se não há tabelas carregadas ainda, não fazer nada
@@ -106,16 +116,17 @@ export const SizeStep: React.FC<StepProps> = ({
   }, [sizeTablesData, selectedTable, data.selectedSizeTable, onUpdate]);
 
   // Atualizar tamanhos selecionados quando tabela mudar
+  // IMPORTANTE: Não resetar se já há tamanhos selecionados (vindo da edição)
   useEffect(() => {
     if (selectedTable && sizeTablesData) {
       const allTables = [...sizeTablesData.subcategoryTables, ...sizeTablesData.categoryTables];
       const table = allTables.find(t => t.id === selectedTable);
-      if (table) {
-        // Resetar seleções quando trocar de tabela
-        setSelectedSizes([]);
+      if (table && selectedSizes.length === 0) {
+        // Só resetar se não há tamanhos selecionados (evitar resetar dados de edição)
+        // Não fazer nada se já há tamanhos selecionados
       }
     }
-  }, [selectedTable, sizeTablesData]);
+  }, [selectedTable, sizeTablesData, selectedSizes.length]);
 
   const handleTableChange = (tableId: string) => {
     if (!sizeTablesData) return; // Proteção: não executar se dados não carregaram
@@ -152,10 +163,10 @@ export const SizeStep: React.FC<StepProps> = ({
   if (sizeTablesData && !sizeTablesData.hasTables) {
     return (
       <div className="size-step">
-        <div className="step-header">
-          <p className="step-subtitle">Este produto não possui tabela de tamanhos disponível</p>
-          <h3>Tamanhos</h3>
-        </div>
+      <div className="step-header">
+        <h3>Tamanhos</h3>
+        <p>Este produto não possui tabela de tamanhos disponível</p>
+      </div>
 
         <div className="no-sizes-message">
           <div className="message-icon">📏</div>
@@ -171,8 +182,8 @@ export const SizeStep: React.FC<StepProps> = ({
     return (
       <div className="size-step">
         <div className="step-header">
-          <p className="step-subtitle">Carregando tabelas de tamanho disponíveis...</p>
           <h3>Tamanhos</h3>
+          <p>Carregando tabelas de tamanho disponíveis...</p>
         </div>
         <div className="loading-spinner">
           <div className="spinner"></div>
@@ -185,8 +196,8 @@ export const SizeStep: React.FC<StepProps> = ({
     return (
       <div className="size-step">
         <div className="step-header">
-          <p className="step-subtitle">Erro ao carregar tabelas de tamanho</p>
           <h3>Tamanhos</h3>
+          <p>Erro ao carregar tabelas de tamanho</p>
         </div>
         <div className="error-message">
           <p>Erro: {error.message}</p>
@@ -201,8 +212,8 @@ export const SizeStep: React.FC<StepProps> = ({
   return (
     <div className="size-step">
       <div className="step-header">
-        <p className="step-subtitle">Selecione os tamanhos disponíveis para este produto</p>
         <h3>Tamanhos</h3>
+        <p>Selecione os tamanhos disponíveis para este produto</p>
       </div>
 
       {/* Botão para criar nova tabela */}

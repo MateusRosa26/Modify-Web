@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useProductColors } from '@hooks/product/use-product-colors';
+import ResumoEstoqueIcon from '@assets/Icons/Cadastro de Produto/Resumo do estoque.svg?url';
 
 interface StepProps {
   data: any;
@@ -24,42 +25,9 @@ export const StockStep: React.FC<StepProps> = ({
 }) => {
   const [stockEntries, setStockEntries] = useState<StockEntry[]>([]);
   const [totalStock, setTotalStock] = useState(0);
-  const previousExclusivityType = useRef<string | null | undefined>(data.exclusivityType);
 
   // Buscar informações das cores
   const { colorsData } = useProductColors(data.sellerId);
-
-  // Ajustar estoque quando exclusividade muda para "peça única"
-  useEffect(() => {
-    // Verificar se a exclusividade mudou para "peça única"
-    const changedToUniquePiece = 
-      previousExclusivityType.current !== 'unique_piece' && 
-      data.exclusivityType === 'unique_piece';
-    
-    // Se mudou para "peça única" e já existem entradas de estoque nos dados, ajustar todas para quantidade 1
-    if (changedToUniquePiece && data.stockEntries && data.stockEntries.length > 0) {
-      const hasInvalidQuantities = data.stockEntries.some((entry: any) => entry.quantity !== 1);
-      
-      if (hasInvalidQuantities) {
-        console.log('🔍 StockStep - Ajustando estoque para Peça Única (quantidade 1 por variante)');
-        const adjustedEntries = data.stockEntries.map((entry: any) => ({
-          ...entry,
-          quantity: 1 // Forçar quantidade 1 para cada variante
-        }));
-        
-        setStockEntries(adjustedEntries);
-        
-        // Atualizar dados automaticamente
-        onUpdate({
-          stockEntries: adjustedEntries,
-          totalStock: adjustedEntries.length // Total = número de variantes (cada uma com 1)
-        });
-      }
-    }
-    
-    // Atualizar referência da exclusividade anterior
-    previousExclusivityType.current = data.exclusivityType;
-  }, [data.exclusivityType, data.stockEntries, onUpdate]); // Executar quando exclusividade ou stockEntries mudarem
 
   // Inicializar entradas de estoque baseadas nos tamanhos e cores selecionados
   useEffect(() => {
@@ -68,106 +36,113 @@ export const StockStep: React.FC<StepProps> = ({
       selectedColors: data.selectedColors,
       colorMatrix: data.colorMatrix,
       hasColorsData: !!colorsData?.availableColors,
-      exclusivityType: data.exclusivityType,
       existingStockEntries: data.stockEntries
     });
 
-    // Se já existem dados de estoque, usar eles (mas ajustar se for peça única)
-    if (data.stockEntries && data.stockEntries.length > 0) {
-      console.log('🔍 StockStep - Usando dados existentes de estoque');
-      
-      // Se for "Peça Única", garantir que todas as quantidades sejam 1
-      if (data.exclusivityType === 'unique_piece') {
-        const adjustedEntries = data.stockEntries.map((entry: any) => ({
-          ...entry,
-          quantity: 1 // Forçar quantidade 1 para cada variante
-        }));
-        setStockEntries(adjustedEntries);
-      } else {
-        setStockEntries(data.stockEntries);
-      }
+    // Verificar se há tamanhos e cores selecionados
+    if (!data.selectedSizes || data.selectedSizes.length === 0 || !data.selectedColors || data.selectedColors.length === 0 || !colorsData?.availableColors) {
+      console.log('🔍 StockStep - Condições não atendidas para criar entradas');
+      setStockEntries([]);
       return;
     }
 
-    // Caso contrário, inicializar com base nos tamanhos e cores
-    if (data.selectedSizes && data.selectedSizes.length > 0 && data.selectedColors && data.selectedColors.length > 0 && colorsData?.availableColors) {
-      const entries: StockEntry[] = [];
-      
-      // Verificar se é "Peça Única" - quantidade fixa em 1
-      const isUniquePiece = data.exclusivityType === 'unique_piece';
-      
-      // Se existe colorMatrix, usar ela. Senão, criar combinações de todas as cores para todos os tamanhos
-      if (data.colorMatrix && Object.keys(data.colorMatrix).length > 0) {
-        console.log('🔍 StockStep - Usando colorMatrix existente');
-        // Usar colorMatrix existente
-        data.selectedSizes.forEach((sizeName: string) => {
-          const colorsForSize = data.colorMatrix[sizeName] || [];
-          console.log(`🔍 StockStep - Tamanho ${sizeName}: cores`, colorsForSize);
-          colorsForSize.forEach((colorId: string) => {
-            // Buscar informações reais da cor
-            const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
-            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
-            const colorHex = colorInfo?.hexCode || '#000000';
-            
-            entries.push({
-              sizeName,
-              colorId,
-              colorName,
-              colorHex,
-              quantity: isUniquePiece ? 1 : 0 // Peça Única = 1, outros = 0
-            });
-          });
-        });
-      } else {
-        console.log('🔍 StockStep - Usando fallback: todas as cores para todos os tamanhos');
-        // Fallback: criar combinações de todas as cores para todos os tamanhos
-        data.selectedSizes.forEach((sizeName: string) => {
-          data.selectedColors.forEach((colorId: string) => {
-            // Buscar informações reais da cor
-            const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
-            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
-            const colorHex = colorInfo?.hexCode || '#000000';
-            
-            entries.push({
-              sizeName,
-              colorId,
-              colorName,
-              colorHex,
-              quantity: isUniquePiece ? 1 : 0 // Peça Única = 1, outros = 0
-            });
-          });
-        });
-      }
-      
-      // ✅ TAREFA 1.2: Filtrar duplicatas (sizeName + colorName)
-      const uniqueEntries = entries.filter((entry, index, self) => {
-        const key = `${entry.sizeName.trim().toLowerCase()}|${entry.colorName.trim().toLowerCase()}`;
-        return index === self.findIndex(e => 
-          `${e.sizeName.trim().toLowerCase()}|${e.colorName.trim().toLowerCase()}` === key
-        );
+    // Criar mapa das entradas existentes para preservar quantidades
+    const existingEntriesMap = new Map<string, StockEntry>();
+    if (data.stockEntries && data.stockEntries.length > 0) {
+      data.stockEntries.forEach((entry: StockEntry) => {
+        const key = `${entry.sizeName.trim().toLowerCase()}|${entry.colorId}`;
+        existingEntriesMap.set(key, entry);
       });
-
-      if (uniqueEntries.length !== entries.length) {
-        console.warn(
-          `⚠️ StockStep - Duplicatas removidas: ${entries.length - uniqueEntries.length} entradas duplicadas foram filtradas`
-        );
-      }
-      
-      console.log('🔍 StockStep - Entradas criadas (sem duplicatas):', uniqueEntries);
-      setStockEntries(uniqueEntries);
-      
-      // Se for "Peça Única", atualizar dados automaticamente
-      if (data.exclusivityType === 'unique_piece') {
-        // Total = número de variantes (cada uma com 1)
-        onUpdate({
-          stockEntries: uniqueEntries,
-          totalStock: uniqueEntries.length
-        });
-      }
-    } else {
-      console.log('🔍 StockStep - Condições não atendidas para criar entradas');
+      console.log('🔍 StockStep - Entradas existentes encontradas:', existingEntriesMap.size);
     }
-  }, [data.selectedSizes, data.selectedColors, data.colorMatrix, data.stockEntries, colorsData?.availableColors, data.exclusivityType, onUpdate]);
+
+    // Criar novas entradas baseadas nos tamanhos e cores atuais
+    const entries: StockEntry[] = [];
+    
+    // Se existe colorMatrix, usar ela. Senão, criar combinações de todas as cores para todos os tamanhos
+    if (data.colorMatrix && Object.keys(data.colorMatrix).length > 0) {
+      console.log('🔍 StockStep - Usando colorMatrix existente');
+      // Usar colorMatrix existente
+      data.selectedSizes.forEach((sizeName: string) => {
+        const colorsForSize = data.colorMatrix[sizeName] || [];
+        console.log(`🔍 StockStep - Tamanho ${sizeName}: cores`, colorsForSize);
+        colorsForSize.forEach((colorId: string) => {
+          // Verificar se já existe esta combinação
+          const key = `${sizeName.trim().toLowerCase()}|${colorId}`;
+          const existingEntry = existingEntriesMap.get(key);
+          
+          if (existingEntry) {
+            // Preservar entrada existente com quantidade
+            entries.push(existingEntry);
+          } else {
+            // Criar nova entrada
+            const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
+            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
+            const colorHex = colorInfo?.hexCode || '#000000';
+            
+            entries.push({
+              sizeName,
+              colorId,
+              colorName,
+              colorHex,
+              quantity: 0
+            });
+          }
+        });
+      });
+    } else {
+      console.log('🔍 StockStep - Usando fallback: todas as cores para todos os tamanhos');
+      // Fallback: criar combinações de todas as cores para todos os tamanhos
+      data.selectedSizes.forEach((sizeName: string) => {
+        data.selectedColors.forEach((colorId: string) => {
+          // Verificar se já existe esta combinação
+          const key = `${sizeName.trim().toLowerCase()}|${colorId}`;
+          const existingEntry = existingEntriesMap.get(key);
+          
+          if (existingEntry) {
+            // Preservar entrada existente com quantidade
+            entries.push(existingEntry);
+          } else {
+            // Criar nova entrada
+            const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
+            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
+            const colorHex = colorInfo?.hexCode || '#000000';
+            
+            entries.push({
+              sizeName,
+              colorId,
+              colorName,
+              colorHex,
+              quantity: 0
+            });
+          }
+        });
+      });
+    }
+    
+    // ✅ Filtrar duplicatas (sizeName + colorId)
+    const uniqueEntries = entries.filter((entry, index, self) => {
+      const key = `${entry.sizeName.trim().toLowerCase()}|${entry.colorId}`;
+      return index === self.findIndex(e => 
+        `${e.sizeName.trim().toLowerCase()}|${e.colorId}` === key
+      );
+    });
+
+    if (uniqueEntries.length !== entries.length) {
+      console.warn(
+        `⚠️ StockStep - Duplicatas removidas: ${entries.length - uniqueEntries.length} entradas duplicadas foram filtradas`
+      );
+    }
+    
+    console.log('🔍 StockStep - Entradas finais (preservando quantidades existentes):', uniqueEntries.length);
+    setStockEntries(uniqueEntries);
+    
+    // Atualizar dados do wizard com as novas entradas
+    onUpdate({
+      stockEntries: uniqueEntries,
+      totalStock: uniqueEntries.reduce((sum, entry) => sum + entry.quantity, 0)
+    });
+  }, [data.selectedSizes, data.selectedColors, data.colorMatrix, colorsData?.availableColors, onUpdate]);
 
   // Calcular estoque total
   useEffect(() => {
@@ -176,11 +151,6 @@ export const StockStep: React.FC<StepProps> = ({
   }, [stockEntries]);
 
   const handleQuantityChange = (index: number, quantity: number) => {
-    // Se for "Peça Única", não permitir alterações
-    if (data.exclusivityType === 'unique_piece') {
-      return; // Não faz nada - quantidade fica fixa em 1
-    }
-    
     const newEntries = [...stockEntries];
     newEntries[index].quantity = Math.max(0, quantity);
     setStockEntries(newEntries);
@@ -230,7 +200,9 @@ export const StockStep: React.FC<StepProps> = ({
       {/* Resumo do estoque */}
       <div className="stock-summary">
         <div className="summary-card">
-          <div className="summary-icon">📊</div>
+          <div className="summary-icon">
+            <img src={ResumoEstoqueIcon} alt="Resumo do Estoque" />
+          </div>
           <div className="summary-content">
             <h4>Resumo do Estoque</h4>
             <div className="summary-stats">
@@ -270,35 +242,29 @@ export const StockStep: React.FC<StepProps> = ({
               <div className="quantity-control">
                 <label htmlFor={`quantity-${index}`}>
                   Quantidade:
-                  {data.exclusivityType === 'unique_piece' && (
-                    <span className="unique-piece-badge">(Peça Única)</span>
-                  )}
                 </label>
                 <div className="quantity-input-group">
                   <button
                     type="button"
                     className="quantity-btn decrease"
                     onClick={() => handleQuantityChange(index, entry.quantity - 1)}
-                    disabled={entry.quantity <= 0 || data.exclusivityType === 'unique_piece'}
+                    disabled={entry.quantity <= 0}
                   >
                     -
                   </button>
                   <input
                     type="number"
                     id={`quantity-${index}`}
-                    className={`quantity-input ${data.exclusivityType === 'unique_piece' ? 'disabled' : ''}`}
+                    className="quantity-input"
                     value={entry.quantity}
                     onChange={(e) => handleQuantityChange(index, parseInt(e.target.value) || 0)}
                     min="0"
                     max="999"
-                    disabled={data.exclusivityType === 'unique_piece'}
-                    readOnly={data.exclusivityType === 'unique_piece'}
                   />
                   <button
                     type="button"
                     className="quantity-btn increase"
                     onClick={() => handleQuantityChange(index, entry.quantity + 1)}
-                    disabled={data.exclusivityType === 'unique_piece'}
                   >
                     +
                   </button>
@@ -313,17 +279,6 @@ export const StockStep: React.FC<StepProps> = ({
       {totalStock === 0 && (
         <div className="validation-message">
           <p>Defina pelo menos uma quantidade de estoque para continuar</p>
-        </div>
-      )}
-
-      {/* Informações sobre exclusividade */}
-      {data.exclusivityType && (
-        <div className="exclusivity-impact">
-          <h4>ℹ️ Impacto da Exclusividade</h4>
-          <p>
-            A exclusividade selecionada ({data.exclusivityDisplayTag}) pode afetar 
-            as regras de estoque e reabastecimento.
-          </p>
         </div>
       )}
     </div>

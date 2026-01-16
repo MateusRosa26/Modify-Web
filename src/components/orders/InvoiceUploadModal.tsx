@@ -1,0 +1,238 @@
+import React, { useState, useRef } from 'react';
+import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
+import { FiX, FiUpload, FiFile, FiTrash2, FiDownload, FiEye } from 'react-icons/fi';
+import './InvoiceUploadModal.css';
+
+interface InvoiceUploadModalProps {
+  orderId: string;
+  orderNumber: string;
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
+  orderId,
+  orderNumber,
+  isOpen,
+  onClose,
+}) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+
+  const {
+    invoices,
+    isLoading,
+    uploadInvoice,
+    removeInvoice,
+    isUploading,
+    isRemoving,
+    uploadProgress,
+    uploadError,
+  } = useOrderInvoice(orderId);
+
+  if (!isOpen) return null;
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setFileError(null);
+
+    // Validações básicas
+    if (file.type !== 'application/pdf') {
+      setFileError('Apenas arquivos PDF são permitidos.');
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setFileError('O arquivo é muito grande. Tamanho máximo: 10MB.');
+      return;
+    }
+
+    setSelectedFile(file);
+  };
+
+  const handleUpload = () => {
+    if (!selectedFile) return;
+
+    uploadInvoice(selectedFile);
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleRemove = (invoiceId: string) => {
+    if (window.confirm('Tem certeza que deseja remover esta NF-E?')) {
+      removeInvoice(invoiceId);
+    }
+  };
+
+  const handleDownload = (url: string, fileName: string) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.target = '_blank';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const formatFileSize = (bytes: number): string => {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  };
+
+  return (
+    <div className="invoice-modal-overlay" onClick={onClose}>
+      <div className="invoice-modal-content" onClick={(e) => e.stopPropagation()}>
+        <div className="invoice-modal-header">
+          <h2>Anexar NF-e - Pedido #{orderNumber}</h2>
+          <button className="invoice-modal-close" onClick={onClose}>
+            <FiX />
+          </button>
+        </div>
+
+        <div className="invoice-modal-body">
+          {/* Seção de Upload */}
+          <div className="invoice-upload-section">
+            <h3>Enviar Nova NF-e</h3>
+            <div className="invoice-upload-area">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,application/pdf"
+                onChange={handleFileSelect}
+                className="invoice-file-input"
+                id="invoice-file-input"
+                disabled={isUploading}
+              />
+              <label htmlFor="invoice-file-input" className="invoice-file-label">
+                <FiUpload className="upload-icon" />
+                <span>
+                  {selectedFile ? selectedFile.name : 'Selecione um arquivo PDF'}
+                </span>
+              </label>
+
+              {selectedFile && (
+                <div className="invoice-file-info">
+                  <FiFile />
+                  <span>{selectedFile.name}</span>
+                  <span className="file-size">({formatFileSize(selectedFile.size)})</span>
+                  <button
+                    className="btn-remove-file"
+                    onClick={() => {
+                      setSelectedFile(null);
+                      setFileError(null);
+                      if (fileInputRef.current) {
+                        fileInputRef.current.value = '';
+                      }
+                    }}
+                  >
+                    <FiX />
+                  </button>
+                </div>
+              )}
+
+              {fileError && <div className="invoice-error">{fileError}</div>}
+              {uploadError && (
+                <div className="invoice-error">
+                  {uploadError instanceof Error ? uploadError.message : 'Erro ao fazer upload'}
+                </div>
+              )}
+
+              {isUploading && (
+                <div className="invoice-upload-progress">
+                  <div className="progress-bar">
+                    <div
+                      className="progress-fill"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
+                  </div>
+                  <span>Enviando... {uploadProgress}%</span>
+                </div>
+              )}
+
+              <button
+                className="btn-upload-invoice"
+                onClick={handleUpload}
+                disabled={!selectedFile || isUploading}
+              >
+                {isUploading ? 'Enviando...' : 'Enviar NF-e'}
+              </button>
+            </div>
+          </div>
+
+          {/* Lista de NF-Es Anexadas */}
+          <div className="invoice-list-section">
+            <h3>NF-e Anexadas ({invoices.length})</h3>
+            {isLoading ? (
+              <div className="invoice-loading">Carregando...</div>
+            ) : invoices.length === 0 ? (
+              <div className="invoice-empty">
+                <FiFile />
+                <p>Nenhuma NF-e anexada ainda.</p>
+              </div>
+            ) : (
+              <div className="invoice-list">
+                {invoices.map((invoice) => (
+                  <div key={invoice.id} className="invoice-item">
+                    <div className="invoice-item-info">
+                      <FiFile className="invoice-icon" />
+                      <div className="invoice-details">
+                        <span className="invoice-name">{invoice.file_name}</span>
+                        <span className="invoice-meta">
+                          {formatFileSize(invoice.file_size)} •{' '}
+                          {new Date(invoice.uploaded_at).toLocaleDateString('pt-BR', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="invoice-item-actions">
+                      <button
+                        className="btn-action-icon"
+                        onClick={() => window.open(invoice.file_url, '_blank')}
+                        title="Visualizar"
+                      >
+                        <FiEye />
+                      </button>
+                      <button
+                        className="btn-action-icon"
+                        onClick={() => handleDownload(invoice.file_url, invoice.file_name)}
+                        title="Baixar"
+                      >
+                        <FiDownload />
+                      </button>
+                      <button
+                        className="btn-action-icon btn-danger"
+                        onClick={() => handleRemove(invoice.id)}
+                        disabled={isRemoving}
+                        title="Remover"
+                      >
+                        <FiTrash2 />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="invoice-modal-footer">
+          <button className="btn-close-modal" onClick={onClose}>
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+

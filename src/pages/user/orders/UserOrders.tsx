@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
-import { FiEye, FiArrowLeft } from 'react-icons/fi';
+import { FiEye } from 'react-icons/fi';
 import './UserOrders.css';
 
 export const UserOrders: React.FC = () => {
@@ -94,17 +94,7 @@ export const UserOrders: React.FC = () => {
 
   return (
     <div className="user-orders">
-      {/* Header */}
-      <div className="orders-header">
-        <button 
-          className="btn-back"
-          onClick={() => navigate('/user/profile')}
-        >
-          <FiArrowLeft size={20} />
-          Voltar
-        </button>
-        <h1 className="orders-title">Meus Pedidos</h1>
-      </div>
+      <h1>Meus Pedidos</h1>
 
       {/* Filters */}
       <div className="orders-filters">

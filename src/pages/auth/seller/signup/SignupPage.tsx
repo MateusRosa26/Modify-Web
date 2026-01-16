@@ -35,7 +35,9 @@ import {
 import { useMPOAuth } from "@utils/use-mp-oauth";
 import { safeCreateUser } from "@utils/auth/safe-signup";
 import type { SignupData } from "@utils/auth/signup-validation";
-import "./SignupPage.css";
+import { AlertModal } from "@components/common/AlertModal";
+import { useAlert } from "@hooks/common/useAlert";
+import "./styles/index.css";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {
@@ -121,6 +123,7 @@ export default function SellerSignUp() {
   const [searchParams] = useSearchParams();
   const { validateForm } = useValidation();
   const { getMPOAuthURL } = useMPOAuth();
+  const { alert, showAlert, closeAlert } = useAlert();
   
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
@@ -181,7 +184,7 @@ export default function SellerSignUp() {
     cpfResponsavel: "", // CPF do responsável legal (obrigatório)
     cnpj: "",
     nomeFantasia: "",
-    inscricao_estadual_municipal: "", // Inscrição estadual/municipal (opcional)
+    inscricao_estadual_municipal: "", // Inscrição estadual (opcional)
     
     // Endereço (separado)
     endereco: "", // Rua, Avenida, etc. (obrigatório)
@@ -353,11 +356,9 @@ export default function SellerSignUp() {
     }
   };
 
-  // Função para notificações web (substitui Alert.alert)
-  const showNotification = (title: string, message: string, _type?: 'success' | 'error' | 'info') => {
-    // TODO: Implementar sistema de toast/notificações
-    // Por enquanto usa alert nativo
-    alert(`${title}: ${message}`);
+  // Função para notificações web (usa modal personalizado)
+  const showNotification = (title: string, message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info') => {
+    showAlert(title, message, type);
   };
 
   // Função para validar campos da etapa atual
@@ -394,7 +395,7 @@ export default function SellerSignUp() {
         if (formData.nomeFantasia) {
           validationFields.nomeFantasia = { value: formData.nomeFantasia, validator: validateRazaoSocial };
         }
-        // Inscrição estadual/municipal é opcional (removida validação obrigatória)
+        // Inscrição estadual é opcional (removida validação obrigatória)
         
         // Validar endereço (obrigatório)
         if (!formData.endereco || formData.endereco.trim() === '') {
@@ -917,15 +918,15 @@ export default function SellerSignUp() {
         />
       </div>
 
-      {/* Inscrição Estadual/Municipal */}
+      {/* Inscrição Estadual */}
       <div className="form-group">
         <label className="form-label">
-          Inscrição Estadual ou Municipal <span className="optional">(Opcional)</span>
+          Inscrição Estadual <span className="optional">(Opcional)</span>
         </label>
         <input
           type="text"
           className={`form-input ${errors.inscricao_estadual_municipal ? 'error' : ''}`}
-          placeholder="Inscrição estadual ou municipal (opcional)"
+          placeholder="Inscrição estadual (opcional)"
           value={formData.inscricao_estadual_municipal}
           onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
         />
@@ -1059,51 +1060,38 @@ export default function SellerSignUp() {
       </div>
 
       {/* Checkbox de Termos de Uso - OBRIGATÓRIO */}
-      <div className="form-group">
-        <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', cursor: 'pointer' }}>
-          <input
-            type="checkbox"
-            checked={formData.acceptedTerms}
-            onChange={(e) => {
-              setFormData(prev => ({ ...prev, acceptedTerms: e.target.checked }));
-              if (errors.acceptedTerms) {
-                setErrors(prev => ({ ...prev, acceptedTerms: '' }));
-              }
+      <div className="terms-checkbox-group">
+        <input
+          type="checkbox"
+          checked={formData.acceptedTerms}
+          onChange={(e) => {
+            setFormData(prev => ({ ...prev, acceptedTerms: e.target.checked }));
+            if (errors.acceptedTerms) {
+              setErrors(prev => ({ ...prev, acceptedTerms: '' }));
+            }
+          }}
+          style={{ 
+            accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
+          }}
+          required
+        />
+        <span className="terms-text" onClick={() => setFormData(prev => ({ ...prev, acceptedTerms: !prev.acceptedTerms }))}>
+          Eu aceito os{' '}
+          <button
+            type="button"
+            className="terms-link"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowTermsModal(true);
             }}
-            style={{ 
-              marginTop: '4px', 
-              cursor: 'pointer',
-              accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
-            }}
-            required
-          />
-          <span style={{ fontSize: '14px', lineHeight: '1.5' }}>
-            Eu aceito os{' '}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                setShowTermsModal(true);
-              }}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#e6a57e',
-                textDecoration: 'underline',
-                cursor: 'pointer',
-                padding: 0,
-                fontSize: '14px'
-              }}
-            >
-              Termos de Uso do Vendedor
-            </button>
-            {' '}<span className="required">*</span>
-          </span>
-        </label>
+          >
+            Termos de Uso do Vendedor
+          </button>
+          {' '}<span className="required">*</span>
+        </span>
         {errors.acceptedTerms && (
-          <span className="error-message" style={{ display: 'block', marginTop: '4px', color: '#ef4444', fontSize: '14px' }}>
-            {errors.acceptedTerms}
-          </span>
+          <span className="error-message">{errors.acceptedTerms}</span>
         )}
       </div>
     </div>
@@ -1382,6 +1370,16 @@ export default function SellerSignUp() {
           </div>
         </div>
       )}
+
+      {/* Modal de Alert/Notificação */}
+      <AlertModal
+        isOpen={alert.isOpen}
+        type={alert.type}
+        title={alert.title}
+        message={alert.message}
+        onClose={closeAlert}
+        autoClose={false}
+      />
     </div>
   );
 }
