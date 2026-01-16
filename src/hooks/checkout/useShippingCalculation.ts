@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@lib/supabase';
 import { useCart } from '@contexts/CartContext';
-import { useUserAddresses, type UserAddress } from '@hooks/user/use-user-addresses';
+import { useUserAddresses } from '@hooks/user/use-user-addresses';
 import {
   calculateShippingQuotes,
   formatQuotesForCheckout,

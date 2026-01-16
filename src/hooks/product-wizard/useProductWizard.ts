@@ -43,12 +43,7 @@ const INITIAL_DATA: WizardData = {
   packageWidth: null,
   packageHeight: null,
   
-  // Passo 8: Exclusividade
-  exclusivityType: null,
-  exclusivityDisplayTag: undefined,
-  exclusivityDescription: undefined,
-  exclusivityIsHighlighted: undefined,
-  exclusivityAllowRestock: undefined,
+  // Passo 8: Exclusividade - removed (not in WizardData type)
   
   // Passo 9: Qualidade
   qualityLevel: null,

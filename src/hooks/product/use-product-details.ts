@@ -124,8 +124,13 @@ export function useProductDetails(idOrSlug: string) {
         return null;
       }
 
+      // Verificar se data é válido e não é um erro
+      if (!data || typeof data !== 'object' || 'error' in data) {
+        return null;
+      }
+
       // ✅ CORREÇÃO: Ordenar imagens por is_primary DESC, order ASC
-      if (data && data.images && Array.isArray(data.images)) {
+      if (data && 'images' in data && data.images && Array.isArray(data.images)) {
         data.images.sort((a: any, b: any) => {
           // Primeiro: is_primary (true vem antes de false)
           if (a.is_primary && !b.is_primary) return -1;

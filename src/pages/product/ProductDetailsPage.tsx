@@ -286,7 +286,7 @@ export const ProductDetailsPage: React.FC = () => {
             {/* Quality & Exclusivity Badges (Modern style) */}
             <div className="badges-row">
               {product.quality?.quality_levels && (
-                <span className="badge quality-badge" title={product.quality.quality_levels.description}>
+                <span className="badge quality-badge" title={product.quality.quality_levels.description || undefined}>
                   ✨ {product.quality.quality_levels.display_name}
                 </span>
               )}
