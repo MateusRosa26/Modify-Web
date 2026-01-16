@@ -184,55 +184,7 @@
 
 /* Product Info */
 .brand-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
   margin-bottom: 0.5rem;
-}
-
-.brand-header-left {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.btn-visit-store {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: #E6A57E; /* brand-400 */
-  color: #FFFFFF;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  white-space: nowrap;
-}
-
-.btn-visit-store:hover {
-  background: #D4946B; /* brand-500 */
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
-}
-
-.btn-visit-store:active {
-  transform: translateY(0);
-}
-
-@media (max-width: 768px) {
-  .brand-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .btn-visit-store {
-    width: 100%;
-    justify-content: center;
-  }
 }
 
 .brand-name {
@@ -241,6 +193,18 @@
   color: #666;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.brand-name-link {
+  color: #666;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.brand-name-link:hover {
+  color: #1a1a1a;
+  text-decoration: underline;
 }
 
 .verified-badge {

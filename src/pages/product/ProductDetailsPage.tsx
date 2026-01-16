@@ -4,13 +4,12 @@ import { useProductDetails, useProductReviews, useStickyCTA } from '@hooks/produ
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
 import { Header } from '@components/layout/Header/Header';
-import { MaterialBadge, ProductReviews, ImageGallery, StickyCTABar, DescriptionHighlights, StockIndicator } from '@components/product';
+import { ProductReviews, ImageGallery, StickyCTABar, DescriptionHighlights, StockIndicator } from '@components/product';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { supabase } from '@lib/supabase';
 import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
-import { FiShoppingBag, FiArrowRight } from 'react-icons/fi';
 import './ProductDetailsPage.css';
 
 export const ProductDetailsPage: React.FC = () => {
@@ -217,29 +216,26 @@ export const ProductDetailsPage: React.FC = () => {
           {/* Product Info */}
           <div className="product-info-section">
             <div className="brand-header">
-              <div className="brand-header-left">
-                {product.seller?.brand_name && (
-                  <span className="brand-name">{product.seller.brand_name}</span>
-                )}
-                {/* is_verified not available in seller type */}
-              </div>
-              {product.seller_id && (
-                <button 
-                  className="btn-visit-store"
-                  onClick={() => navigate(`/store/${product.seller_id}`)}
-                  title={`Visitar loja ${product.seller?.brand_name || ''}`}
+              {product.seller?.brand_name && product.seller_id ? (
+                <a 
+                  href={`/store/${product.seller_id}`}
+                  className="brand-name brand-name-link"
+                  title={`Visitar loja ${product.seller.brand_name}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate(`/store/${product.seller_id}`);
+                  }}
                 >
-                  <FiShoppingBag size={16} />
-                  Ver Loja
-                  <FiArrowRight size={14} />
-                </button>
-              )}
+                  {product.seller.brand_name}
+                </a>
+              ) : product.seller?.brand_name ? (
+                <span className="brand-name">{product.seller.brand_name}</span>
+              ) : null}
             </div>
 
             <h1 className="product-title">{product.name}</h1>
             
             <div className="product-meta">
-              <span className="product-code">Código: {product.sku || product.id.slice(0, 8)}</span>
               {reviewsData?.summary && reviewsData.summary.totalReviews > 0 ? (
                 <div className="rating">
                   <span className="stars">⭐ {reviewsData.summary.averageRating.toFixed(1)}</span>
@@ -253,11 +249,6 @@ export const ProductDetailsPage: React.FC = () => {
               ) : null}
             </div>
 
-            {/* Material Badge (Premium) */}
-            {product.quality?.fabric_matrix && (
-              <MaterialBadge fabricMatrix={product.quality.fabric_matrix} />
-            )}
-
             <div className="pricing-block">
               {hasDiscount ? (
                 <>
@@ -265,33 +256,20 @@ export const ProductDetailsPage: React.FC = () => {
                   <div className="current-price-row">
                     <span className="current-price">{formatCurrency(currentPrice)}</span>
                   </div>
-                  <p className="installments">
-                    ou 2x de {formatCurrency(currentPrice / 2)} sem juros no cartão
-                  </p>
                 </>
               ) : (
-                <>
-                  <span className="current-price">{formatCurrency(product.price)}</span>
-                  <p className="installments">
-                    ou 2x de {formatCurrency(product.price / 2)} sem juros no cartão
-                  </p>
-                </>
+                <span className="current-price">{formatCurrency(product.price)}</span>
               )}
             </div>
 
-            {/* Quality & Exclusivity Badges (Modern style) */}
-            <div className="badges-row">
-              {product.quality?.quality_levels && (
+            {/* Quality Badge */}
+            {product.quality?.quality_levels && (
+              <div className="badges-row">
                 <span className="badge quality-badge" title={product.quality.quality_levels.description || undefined}>
                   ✨ {product.quality.quality_levels.display_name}
                 </span>
-              )}
-              {product.exclusivity && (
-                <span className={`badge exclusivity-badge ${product.exclusivity.is_highlighted ? 'highlight' : ''}`}>
-                  🔥 {product.exclusivity.display_tag}
-                </span>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Colors */}
             {colors.length > 0 && (
@@ -356,10 +334,6 @@ export const ProductDetailsPage: React.FC = () => {
                   <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.84-8.84 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                 </svg>
               </button>
-            </div>
-
-            <div className="shipping-info">
-              <p>Vendido e entregue por <strong>{product.seller?.brand_name || 'Loja Parceira'}</strong></p>
             </div>
           </div>
         </div>
