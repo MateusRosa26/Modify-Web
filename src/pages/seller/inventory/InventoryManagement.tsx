@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStockManagement } from '@hooks/inventory/use-stock-management';
 import { formatCurrency, toTitleCase } from '@utils/formatters';
-import { FiPackage, FiSearch, FiDownload, FiUpload, FiRefreshCw, FiAlertTriangle, FiArrowLeft } from 'react-icons/fi';
+import { FiPackage, FiSearch, FiDownload, FiUpload, FiRefreshCw, FiArrowLeft } from 'react-icons/fi';
 import './InventoryManagement.css';
 
 interface ProductInventoryItem {
@@ -44,11 +44,9 @@ export const InventoryManagement: React.FC = () => {
     isLoading,
     error,
     updateStock,
-    bulkUpdateStock,
     exportStock,
     importStock,
     getStockReport,
-    getLowStockItems,
     refreshInventory
   } = useStockManagement();
 

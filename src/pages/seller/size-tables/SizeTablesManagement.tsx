@@ -120,7 +120,6 @@ export const SizeTablesManagement: React.FC = () => {
         id: table.id,
         tableType: table.table_type
       });
-      setDeletingTable(null);
     } catch (error) {
       console.error('Erro ao deletar tabela:', error);
       alert('Erro ao deletar tabela. Tente novamente.');

@@ -9,8 +9,6 @@ import {
   updateSubcategorySizeTable,
   deleteCategorySizeTable,
   deleteSubcategorySizeTable,
-  type CategorySizeTable,
-  type SubcategorySizeTable,
   type SizeData
 } from '@lib/size-tables';
 

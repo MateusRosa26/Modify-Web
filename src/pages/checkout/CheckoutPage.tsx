@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@hooks/auth';
 import { useCart } from '@contexts/CartContext';
-import { CheckoutProvider, useCheckoutContext } from '@contexts/CheckoutContext';
+import { CheckoutProvider } from '@contexts/CheckoutContext';
 import { useCheckout } from '@hooks/checkout';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { supabase } from '@lib/supabase';

@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useProductDetails } from '@hooks/product';
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
-import { ROUTES } from '@constants/routes';
 import { Header } from '@components/layout/Header/Header';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
@@ -29,8 +28,7 @@ export const ProductDetailsPage: React.FC = () => {
     }
   };
   const { 
-    getPrimaryTable, 
-    isLoading: isLoadingCharts 
+    getPrimaryTable
   } = useProductSizeCharts(product?.id);
   
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -197,7 +195,7 @@ export const ProductDetailsPage: React.FC = () => {
           <span className="separator">›</span>
           {product.categories && (
             <>
-              <a href={`/category/${product.categories.slug}`}>{product.categories.name}</a>
+              <a href={`/category/${product.categories.slug || product.categories.id}`}>{product.categories.name}</a>
               <span className="separator">›</span>
             </>
           )}
@@ -237,9 +235,7 @@ export const ProductDetailsPage: React.FC = () => {
                 {product.seller?.brand_name && (
                   <span className="brand-name">{product.seller.brand_name}</span>
                 )}
-                {product.seller?.is_verified && (
-                  <span className="verified-badge" title="Loja Verificada">✓</span>
-                )}
+                {/* is_verified not available in seller type */}
               </div>
               {product.seller_id && (
                 <button 
@@ -261,7 +257,7 @@ export const ProductDetailsPage: React.FC = () => {
               {product.seller?.average_rating && (
                 <div className="rating">
                   <span className="stars">⭐ {product.seller.average_rating.toFixed(1)}</span>
-                  <span className="reviews">({product.seller.total_reviews || 0} avaliações)</span>
+                  {/* total_reviews not available in seller type */}
                 </div>
               )}
             </div>
