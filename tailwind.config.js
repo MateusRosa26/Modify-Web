@@ -177,11 +177,17 @@ export default {
 
         // Sistema de badges de qualidade - Tags de qualidade dos produtos
         qualityBadge: {
-          basico: "rgba(158, 158, 158, 0.85)",      // #9e9e9e com 85% opacidade
-          qualidade: "#a3b18a",                     // Verde oliva
-          premium: "rgba(197, 143, 92, 0.85)",     // #c58f5c com 85% opacidade
-          altaQualidade: "rgba(17, 35, 0, 0.85)",  // #112300 com 85% opacidade
-          luxo: "rgba(11, 31, 58, 0.85)",          // #0b1f3a com 85% opacidade
+          basico: "#9E9E9E",        // Básico - Cinza claro
+          qualidade: "#A3B18A",     // Qualidade - Verde oliva
+          premium: "#C58F5C",       // Premium - Marrom claro
+          altaQualidade: "#112300", // Alta Qualidade - Verde muito escuro
+          luxo: "#0B1F3A",          // Luxo - Azul muito escuro
+          luxoBorder: "#E5E4E2",    // Borda do Luxo - Cinza muito claro
+        },
+
+        // Cores de texto para badges de qualidade
+        qualityBadgeText: {
+          light: "#FFFFFF",         // Texto claro para Alta Qualidade e Luxo
         },
 
         // Cores para gráficos e visualizações de dados (analytics e outras aplicações)

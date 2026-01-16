@@ -335,31 +335,36 @@
 .quality-badge-basico {
   background-color: #9E9E9E;
   border-color: #9E9E9E;
-  color: #2F2F2F;
+  color: #171717; /* neutral-900 */
+  font-weight: 800; /* font-extrabold */
 }
 
 .quality-badge-qualidade {
   background-color: #A3B18A;
   border-color: #A3B18A;
-  color: #2F2F2F;
+  color: #171717; /* neutral-900 */
+  font-weight: 800; /* font-extrabold */
 }
 
 .quality-badge-premium {
   background-color: #C58F5C;
   border-color: #C58F5C;
-  color: #2F2F2F;
+  color: #171717; /* neutral-900 */
+  font-weight: 800; /* font-extrabold */
 }
 
 .quality-badge-alta-qualidade {
   background-color: #112300;
   border-color: #112300;
   color: #FFFFFF;
+  font-weight: 700;
 }
 
 .quality-badge-luxo {
   background-color: #0B1F3A;
   border-color: #E5E4E2;
   color: #FFFFFF;
+  font-weight: 700;
 }
 
 /* Exclusivity Badge - Hierarquia visual: menor que Material Badge */
