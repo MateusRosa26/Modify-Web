@@ -4,6 +4,7 @@ import { useProductDetails } from '@hooks/product';
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
 import { Header } from '@components/layout/Header/Header';
+import { MaterialBadge } from '@components/product';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
@@ -262,6 +263,11 @@ export const ProductDetailsPage: React.FC = () => {
               )}
             </div>
 
+            {/* Material Badge (Premium) */}
+            {product.quality?.fabric_matrix && (
+              <MaterialBadge fabricMatrix={product.quality.fabric_matrix} />
+            )}
+
             <div className="pricing-block">
               {hasDiscount ? (
                 <>
@@ -293,11 +299,6 @@ export const ProductDetailsPage: React.FC = () => {
               {product.exclusivity && (
                 <span className={`badge exclusivity-badge ${product.exclusivity.is_highlighted ? 'highlight' : ''}`}>
                   🔥 {product.exclusivity.display_tag}
-                </span>
-              )}
-              {product.quality?.fabric_matrix && (
-                <span className="badge fabric-badge">
-                  🧶 {product.quality.fabric_matrix.display_name}
                 </span>
               )}
             </div>
