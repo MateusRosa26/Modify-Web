@@ -261,14 +261,33 @@ export const ProductDetailsPage: React.FC = () => {
               ) : null}
             </div>
 
-            {/* Quality Badge */}
-            {product.quality?.quality_levels && (
+            {/* Quality Badge - TEMPORÁRIO: Todas as 5 variações lado a lado */}
+            <div className="badges-row">
+              <span className="badge quality-badge" title="Básico">
+                ✨ Básico
+              </span>
+              <span className="badge quality-badge" title="Qualidade">
+                ✨ Qualidade
+              </span>
+              <span className="badge quality-badge" title="Premium">
+                ✨ Premium
+              </span>
+              <span className="badge quality-badge" title="Alta Qualidade">
+                ✨ Alta Qualidade
+              </span>
+              <span className="badge quality-badge" title="Luxo">
+                ✨ Luxo
+              </span>
+            </div>
+            
+            {/* Quality Badge Original (comentado temporariamente) */}
+            {/* {product.quality?.quality_levels && (
               <div className="badges-row">
                 <span className="badge quality-badge" title={product.quality.quality_levels.description || undefined}>
                   ✨ {product.quality.quality_levels.display_name}
                 </span>
               </div>
-            )}
+            )} */}
 
             {/* Colors */}
             {colors.length > 0 && (
