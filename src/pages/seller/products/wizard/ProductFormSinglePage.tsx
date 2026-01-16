@@ -246,10 +246,10 @@ export const ProductFormSinglePage: React.FC = () => {
         selectedColors: state.data.selectedColors,
         sizeTableId: state.data.selectedSizeTableType === 'category' ? state.data.selectedSizeTable : undefined,
         subcategorySizeTableId: state.data.selectedSizeTableType === 'subcategory' ? state.data.selectedSizeTable : undefined,
-        weight: state.data.weight || state.data.shippingData?.weight || null,
-        packageLength: state.data.packageLength || state.data.shippingData?.packageLength || null,
-        packageWidth: state.data.packageWidth || state.data.shippingData?.packageWidth || null,
-        packageHeight: state.data.packageHeight || state.data.shippingData?.packageHeight || null,
+        weight: state.data.weight ?? state.data.shippingData?.weight ?? undefined,
+        packageLength: state.data.packageLength ?? state.data.shippingData?.packageLength ?? undefined,
+        packageWidth: state.data.packageWidth ?? state.data.shippingData?.packageWidth ?? undefined,
+        packageHeight: state.data.packageHeight ?? state.data.shippingData?.packageHeight ?? undefined,
         status: status,
       };
 
@@ -537,7 +537,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Gênero */}
             <section 
               id="gender"
-              ref={(el) => (sectionRefs.current['gender'] = el)}
+              ref={(el) => { sectionRefs.current['gender'] = el as HTMLDivElement | null; }}
               className="form-section form-section-gender"
             >
               <div className="section-content">
@@ -555,7 +555,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Categoria */}
             <section 
               id="category"
-              ref={(el) => (sectionRefs.current['category'] = el)}
+              ref={(el) => { sectionRefs.current['category'] = el as HTMLDivElement | null; }}
               className="form-section"
             >
               <div className="section-content">
@@ -573,7 +573,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Subcategoria */}
             <section 
               id="subcategory"
-              ref={(el) => (sectionRefs.current['subcategory'] = el)}
+              ref={(el) => { sectionRefs.current['subcategory'] = el as HTMLDivElement | null; }}
               className="form-section"
             >
               <div className="section-content">
@@ -591,7 +591,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Nome e Descrição */}
             <section 
               id="name-description"
-              ref={(el) => (sectionRefs.current['name-description'] = el)}
+              ref={(el) => { sectionRefs.current['name-description'] = el as HTMLDivElement | null; }}
               className="form-section"
             >
               <div className="section-header">
@@ -613,7 +613,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Fotos e Vídeo */}
             <section 
               id="photos"
-              ref={(el) => (sectionRefs.current['photos'] = el)}
+              ref={(el) => { sectionRefs.current['photos'] = el as HTMLDivElement | null; }}
               className="form-section"
             >
               <div className="section-header">
@@ -635,7 +635,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Peso e Dimensões */}
             <section 
               id="dimensions"
-              ref={(el) => (sectionRefs.current['dimensions'] = el)}
+              ref={(el) => { sectionRefs.current['dimensions'] = el as HTMLDivElement | null; }}
               className="form-section"
             >
               <div className="section-header">
@@ -657,7 +657,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Variações (Tamanhos e Cores) */}
             <section 
               id="variations"
-              ref={(el) => (sectionRefs.current['variations'] = el)}
+              ref={(el) => { sectionRefs.current['variations'] = el as HTMLDivElement | null; }}
               className="form-section"
             >
               <div className="section-header">
@@ -695,7 +695,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Estoque */}
             <section 
               id="stock"
-              ref={(el) => (sectionRefs.current['stock'] = el)}
+              ref={(el) => { sectionRefs.current['stock'] = el as HTMLDivElement | null; }}
               className="form-section"
             >
               <div className="section-header">
@@ -717,7 +717,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Qualidade */}
             <section 
               id="quality"
-              ref={(el) => (sectionRefs.current['quality'] = el)}
+              ref={(el) => { sectionRefs.current['quality'] = el as HTMLDivElement | null; }}
               className="form-section"
             >
               <div className="section-header">

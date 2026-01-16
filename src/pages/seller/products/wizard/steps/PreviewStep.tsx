@@ -225,7 +225,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         packageLength: data.shippingData?.packageLength,
         packageWidth: data.shippingData?.packageWidth,
         packageHeight: data.shippingData?.packageHeight,
-        exclusivityType: data.exclusivityType as any,
+        // exclusivityType removed - not in WizardData type
         status: productStatus,
         publishDate: publishAction === 'publish' ? new Date() : 
                      publishAction === 'schedule' ? new Date(`${scheduleDate}T${scheduleTime}`) : undefined

@@ -15,8 +15,6 @@ export const SizeTablesManagement: React.FC = () => {
     isLoading,
     error,
     refetch,
-    createCategoryTable,
-    createSubcategoryTable,
     updateTable,
     deleteTable,
     sellerProfileId
@@ -49,7 +47,6 @@ export const SizeTablesManagement: React.FC = () => {
   
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingTable, setEditingTable] = useState<UnifiedSizeTable | null>(null);
-  const [deletingTable, setDeletingTable] = useState<UnifiedSizeTable | null>(null);
 
   // Filtros aplicados
   const filteredTables = useMemo(() => {
@@ -145,7 +142,7 @@ export const SizeTablesManagement: React.FC = () => {
     }
   };
 
-  const handleTableCreated = (tableId: string, tableType: 'category' | 'subcategory') => {
+  const handleTableCreated = (_tableId: string, _tableType: 'category' | 'subcategory') => {
     setShowCreateModal(false);
     setEditingTable(null);
     refetch();

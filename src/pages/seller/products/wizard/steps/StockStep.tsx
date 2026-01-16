@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useProductColors } from '@hooks/product/use-product-colors';
 import ResumoEstoqueIcon from '@assets/Icons/Cadastro de Produto/Resumo do estoque.svg?url';
 
