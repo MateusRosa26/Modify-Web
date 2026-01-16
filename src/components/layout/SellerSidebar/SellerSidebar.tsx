@@ -189,6 +189,7 @@ export const SellerSidebar: React.FC = () => {
                 }
 
                 const isActive = isActiveRoute(item.path);
+                const itemWithBadge = item as typeof item & { badge?: string };
 
                 return (
                   <button
@@ -196,10 +197,10 @@ export const SellerSidebar: React.FC = () => {
                     className={`nav-item ${isActive ? 'active' : ''}`}
                     onClick={() => navigate(item.path)}
                   >
-                    <span className="nav-item-icon">{item.icon}</span>
-                    <span className="nav-item-label">{item.label}</span>
-                    {'badge' in item && item.badge && (
-                      <span className="nav-item-badge">{item.badge}</span>
+                    <span className="nav-item-icon">{item.icon as React.ReactNode}</span>
+                    <span className="nav-item-label">{item.label as string}</span>
+                    {itemWithBadge.badge && (
+                      <span className="nav-item-badge">{itemWithBadge.badge}</span>
                     )}
                   </button>
                 );

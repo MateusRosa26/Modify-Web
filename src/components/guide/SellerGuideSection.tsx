@@ -84,14 +84,6 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
     return iconMap[iconName] || <FiHelpCircle size={24} />;
   };
 
-  const _getSubsectionIcon = (iconName: string) => {
-    const iconMap: Record<string, React.ReactNode> = {
-      'peca-unica': <img src={PecaUnicaIcon} alt="Peça Única" className="guide-subsection-icon-img" />,
-      'upcycling': <img src={UpcyclingIcon} alt="Upcycling" className="guide-subsection-icon-img" />,
-      'novidade': <FiStar size={18} className="guide-subsection-icon-star" />,
-    };
-    return iconMap[iconName] || null;
-  };
 
   const formatContent = (content: string, sectionId?: string) => {
     // Se contém apenas "|" (lista simples com bullets)
