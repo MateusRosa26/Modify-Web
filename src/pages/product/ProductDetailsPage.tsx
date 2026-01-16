@@ -263,20 +263,20 @@ export const ProductDetailsPage: React.FC = () => {
 
             {/* Quality Badge - TEMPORÁRIO: Todas as 5 variações lado a lado */}
             <div className="badges-row">
-              <span className="badge quality-badge" title="Básico">
-                ✨ Básico
+              <span className="badge quality-badge quality-badge-basico" title="Básico">
+                Básico
               </span>
-              <span className="badge quality-badge" title="Qualidade">
-                ✨ Qualidade
+              <span className="badge quality-badge quality-badge-qualidade" title="Qualidade">
+                Qualidade
               </span>
-              <span className="badge quality-badge" title="Premium">
-                ✨ Premium
+              <span className="badge quality-badge quality-badge-premium" title="Premium">
+                Premium
               </span>
-              <span className="badge quality-badge" title="Alta Qualidade">
-                ✨ Alta Qualidade
+              <span className="badge quality-badge quality-badge-alta-qualidade" title="Alta Qualidade">
+                Alta Qualidade
               </span>
-              <span className="badge quality-badge" title="Luxo">
-                ✨ Luxo
+              <span className="badge quality-badge quality-badge-luxo" title="Luxo">
+                Luxo
               </span>
             </div>
             
