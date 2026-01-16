@@ -39,80 +39,110 @@ export const StockStep: React.FC<StepProps> = ({
       existingStockEntries: data.stockEntries
     });
 
-    // Se já existem dados de estoque, usar eles
-    if (data.stockEntries && data.stockEntries.length > 0) {
-      console.log('🔍 StockStep - Usando dados existentes de estoque');
-      setStockEntries(data.stockEntries);
+    // Verificar se há tamanhos e cores selecionados
+    if (!data.selectedSizes || data.selectedSizes.length === 0 || !data.selectedColors || data.selectedColors.length === 0 || !colorsData?.availableColors) {
+      console.log('🔍 StockStep - Condições não atendidas para criar entradas');
+      setStockEntries([]);
       return;
     }
 
-    // Caso contrário, inicializar com base nos tamanhos e cores
-    if (data.selectedSizes && data.selectedSizes.length > 0 && data.selectedColors && data.selectedColors.length > 0 && colorsData?.availableColors) {
-      const entries: StockEntry[] = [];
-      
-      // Se existe colorMatrix, usar ela. Senão, criar combinações de todas as cores para todos os tamanhos
-      if (data.colorMatrix && Object.keys(data.colorMatrix).length > 0) {
-        console.log('🔍 StockStep - Usando colorMatrix existente');
-        // Usar colorMatrix existente
-        data.selectedSizes.forEach((sizeName: string) => {
-          const colorsForSize = data.colorMatrix[sizeName] || [];
-          console.log(`🔍 StockStep - Tamanho ${sizeName}: cores`, colorsForSize);
-          colorsForSize.forEach((colorId: string) => {
-            // Buscar informações reais da cor
-            const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
-            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
-            const colorHex = colorInfo?.hexCode || '#000000';
-            
-            entries.push({
-              sizeName,
-              colorId,
-              colorName,
-              colorHex,
-              quantity: 0
-            });
-          });
-        });
-      } else {
-        console.log('🔍 StockStep - Usando fallback: todas as cores para todos os tamanhos');
-        // Fallback: criar combinações de todas as cores para todos os tamanhos
-        data.selectedSizes.forEach((sizeName: string) => {
-          data.selectedColors.forEach((colorId: string) => {
-            // Buscar informações reais da cor
-            const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
-            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
-            const colorHex = colorInfo?.hexCode || '#000000';
-            
-            entries.push({
-              sizeName,
-              colorId,
-              colorName,
-              colorHex,
-              quantity: 0
-            });
-          });
-        });
-      }
-      
-      // ✅ TAREFA 1.2: Filtrar duplicatas (sizeName + colorName)
-      const uniqueEntries = entries.filter((entry, index, self) => {
-        const key = `${entry.sizeName.trim().toLowerCase()}|${entry.colorName.trim().toLowerCase()}`;
-        return index === self.findIndex(e => 
-          `${e.sizeName.trim().toLowerCase()}|${e.colorName.trim().toLowerCase()}` === key
-        );
+    // Criar mapa das entradas existentes para preservar quantidades
+    const existingEntriesMap = new Map<string, StockEntry>();
+    if (data.stockEntries && data.stockEntries.length > 0) {
+      data.stockEntries.forEach((entry: StockEntry) => {
+        const key = `${entry.sizeName.trim().toLowerCase()}|${entry.colorId}`;
+        existingEntriesMap.set(key, entry);
       });
-
-      if (uniqueEntries.length !== entries.length) {
-        console.warn(
-          `⚠️ StockStep - Duplicatas removidas: ${entries.length - uniqueEntries.length} entradas duplicadas foram filtradas`
-        );
-      }
-      
-      console.log('🔍 StockStep - Entradas criadas (sem duplicatas):', uniqueEntries);
-      setStockEntries(uniqueEntries);
-    } else {
-      console.log('🔍 StockStep - Condições não atendidas para criar entradas');
+      console.log('🔍 StockStep - Entradas existentes encontradas:', existingEntriesMap.size);
     }
-  }, [data.selectedSizes, data.selectedColors, data.colorMatrix, data.stockEntries, colorsData?.availableColors, onUpdate]);
+
+    // Criar novas entradas baseadas nos tamanhos e cores atuais
+    const entries: StockEntry[] = [];
+    
+    // Se existe colorMatrix, usar ela. Senão, criar combinações de todas as cores para todos os tamanhos
+    if (data.colorMatrix && Object.keys(data.colorMatrix).length > 0) {
+      console.log('🔍 StockStep - Usando colorMatrix existente');
+      // Usar colorMatrix existente
+      data.selectedSizes.forEach((sizeName: string) => {
+        const colorsForSize = data.colorMatrix[sizeName] || [];
+        console.log(`🔍 StockStep - Tamanho ${sizeName}: cores`, colorsForSize);
+        colorsForSize.forEach((colorId: string) => {
+          // Verificar se já existe esta combinação
+          const key = `${sizeName.trim().toLowerCase()}|${colorId}`;
+          const existingEntry = existingEntriesMap.get(key);
+          
+          if (existingEntry) {
+            // Preservar entrada existente com quantidade
+            entries.push(existingEntry);
+          } else {
+            // Criar nova entrada
+            const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
+            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
+            const colorHex = colorInfo?.hexCode || '#000000';
+            
+            entries.push({
+              sizeName,
+              colorId,
+              colorName,
+              colorHex,
+              quantity: 0
+            });
+          }
+        });
+      });
+    } else {
+      console.log('🔍 StockStep - Usando fallback: todas as cores para todos os tamanhos');
+      // Fallback: criar combinações de todas as cores para todos os tamanhos
+      data.selectedSizes.forEach((sizeName: string) => {
+        data.selectedColors.forEach((colorId: string) => {
+          // Verificar se já existe esta combinação
+          const key = `${sizeName.trim().toLowerCase()}|${colorId}`;
+          const existingEntry = existingEntriesMap.get(key);
+          
+          if (existingEntry) {
+            // Preservar entrada existente com quantidade
+            entries.push(existingEntry);
+          } else {
+            // Criar nova entrada
+            const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
+            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
+            const colorHex = colorInfo?.hexCode || '#000000';
+            
+            entries.push({
+              sizeName,
+              colorId,
+              colorName,
+              colorHex,
+              quantity: 0
+            });
+          }
+        });
+      });
+    }
+    
+    // ✅ Filtrar duplicatas (sizeName + colorId)
+    const uniqueEntries = entries.filter((entry, index, self) => {
+      const key = `${entry.sizeName.trim().toLowerCase()}|${entry.colorId}`;
+      return index === self.findIndex(e => 
+        `${e.sizeName.trim().toLowerCase()}|${e.colorId}` === key
+      );
+    });
+
+    if (uniqueEntries.length !== entries.length) {
+      console.warn(
+        `⚠️ StockStep - Duplicatas removidas: ${entries.length - uniqueEntries.length} entradas duplicadas foram filtradas`
+      );
+    }
+    
+    console.log('🔍 StockStep - Entradas finais (preservando quantidades existentes):', uniqueEntries.length);
+    setStockEntries(uniqueEntries);
+    
+    // Atualizar dados do wizard com as novas entradas
+    onUpdate({
+      stockEntries: uniqueEntries,
+      totalStock: uniqueEntries.reduce((sum, entry) => sum + entry.quantity, 0)
+    });
+  }, [data.selectedSizes, data.selectedColors, data.colorMatrix, colorsData?.availableColors, onUpdate]);
 
   // Calcular estoque total
   useEffect(() => {
