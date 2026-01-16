@@ -4,11 +4,10 @@ import { useProductDetails, useProductReviews, useStickyCTA } from '@hooks/produ
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
 import { Header } from '@components/layout/Header/Header';
-import { ProductReviews, ImageGallery, StickyCTABar, DescriptionHighlights, StockIndicator } from '@components/product';
+import { ProductReviews, ImageGallery, StickyCTABar } from '@components/product';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
-import { supabase } from '@lib/supabase';
 import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
 import './ProductDetailsPage.css';
 
@@ -437,91 +436,6 @@ export const ProductDetailsPage: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Detailed Sections */}
-        <div className="product-details-content">
-          {/* Description Highlights (Bullets) */}
-          <DescriptionHighlights product={product} />
-
-          <section className="details-section">
-            <h2>Sobre o produto</h2>
-            <div className="description">
-              {product.description || 'Nenhuma descrição disponível.'}
-            </div>
-          </section>
-
-          {/* Product Reviews Section */}
-          {id && <ProductReviews productId={id} initialDisplayCount={3} />}
-
-          {product.quality && (
-            <section className="details-section quality-details">
-              <h2>Especificações de Qualidade</h2>
-              <div className="quality-explanatory-grid">
-                <div className="quality-card">
-                  <div className="quality-card-header">
-                    <span className="icon">✨</span>
-                    <h3>Acabamento</h3>
-                  </div>
-                  <p className="quality-card-content">
-                    {product.quality.finishing?.map(f => f.params.display_name).join(', ') || 'Processo de acabamento padrão de alta qualidade.'}
-                  </p>
-                </div>
-
-                <div className="quality-card">
-                  <div className="quality-card-header">
-                    <span className="icon">🚀</span>
-                    <h3>Desempenho</h3>
-                  </div>
-                  <p className="quality-card-content">
-                    {product.quality.performance?.map(p => p.params.display_name).join(', ') || 'Desenvolvido para durabilidade e conforto no uso diário.'}
-                  </p>
-                </div>
-
-                <div className="quality-card">
-                  <div className="quality-card-header">
-                    <span className="icon">🛠️</span>
-                    <h3>Construção</h3>
-                  </div>
-                  <p className="quality-card-content">
-                    {product.quality.construction?.map(c => c.params.display_name).join(', ') || 'Técnicas de costura e montagem avançadas.'}
-                  </p>
-                </div>
-
-                <div className="quality-card">
-                  <div className="quality-card-header">
-                    <span className="icon">🧶</span>
-                    <h3>Tecido e Matéria-prima</h3>
-                  </div>
-                  <p className="quality-card-content">
-                    {product.quality.fabric_matrix?.display_name || 'Material selecionado'} com gramatura de nível {product.quality.grammage_points || 0}/10.
-                  </p>
-                </div>
-              </div>
-              
-              {product.cuidados_conservacao && (
-                <div className="cuidados-box">
-                  <div className="cuidados-header">
-                    <span className="icon">🧼</span>
-                    <h3>Cuidados e Conservação</h3>
-                  </div>
-                  <p>{product.cuidados_conservacao}</p>
-                </div>
-              )}
-            </section>
-          )}
-
-          {product.exclusivity && (
-            <section className="details-section exclusivity-details">
-              <h2>Exclusividade</h2>
-              <p>Este produto faz parte da nossa linha <strong>{product.exclusivity.display_tag}</strong>.</p>
-              <ul className="exclusivity-features">
-                {product.exclusivity.allow_restock === false && <li>🚫 Edição limitada - Sem reposição</li>}
-                {product.exclusivity.max_quantity && <li>📦 Apenas {product.exclusivity.max_quantity} unidades produzidas</li>}
-                {product.exclusivity.delivery_days && <li>🚚 Prazo de entrega especial: {product.exclusivity.delivery_days} dias</li>}
-              </ul>
-            </section>
-          )}
         </div>
       </div>
 
