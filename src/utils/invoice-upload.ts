@@ -3,7 +3,7 @@
  */
 
 import { supabase } from '@lib/supabase';
-import type { OrderInvoice, InvoiceUploadResult } from '@types/order';
+import type { OrderInvoice, InvoiceUploadResult } from '../types/order';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_FILE_TYPES = ['application/pdf'];
@@ -98,7 +98,7 @@ export async function uploadInvoiceFile(
     const storagePath = `seller/${sellerId}/orders/${orderId}/${fileName}`;
 
     // 3. Upload para Supabase Storage
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const { error: uploadError } = await supabase.storage
       .from('order-invoices')
       .upload(storagePath, file, {
         cacheControl: '3600',

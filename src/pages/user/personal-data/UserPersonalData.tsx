@@ -160,7 +160,7 @@ export const UserPersonalData: React.FC = () => {
         last_name: formData.last_name.trim(),
         phone: cleanPhone,
         birth_date: formData.birth_date,
-        gender: formData.gender || null,
+        gender: (formData.gender === '' ? null : formData.gender) as "MASCULINO" | "FEMININO" | "PREFIRO_NAO_INFORMAR" | null,
         marketing_emails: formData.marketing_emails,
       });
 

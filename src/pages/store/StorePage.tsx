@@ -7,8 +7,7 @@ import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { supabase } from '@lib/supabase';
-import { formatCurrency } from '@utils/formatters';
-import { FiSearch, FiStar, FiMapPin, FiShoppingBag, FiChevronRight } from 'react-icons/fi';
+import { FiSearch, FiStar, FiShoppingBag } from 'react-icons/fi';
 import './StorePage.css';
 
 export const StorePage: React.FC = () => {
@@ -58,8 +57,7 @@ export const StorePage: React.FC = () => {
           await trackStoreView(sellerProfile.user_id, {
             store_name: store.brand_name || 'Loja',
             store_id: store.id,
-            is_verified: store.is_verified || false,
-            total_products: store.total_products || 0
+            is_verified: store.is_verified || false
           });
 
           hasTrackedView.current = true;
@@ -263,10 +261,6 @@ const StoreSection: React.FC<StoreSectionProps> = ({ section, sellerId, onProduc
       
       <div className="section-products">
         {products.map((product) => {
-          const productImage = product.images && product.images.length > 0 
-            ? (product.images.find((img: any) => img.is_primary)?.image || product.images[0].image)
-            : null;
-
           return (
             <ProductCard
               key={product.id}
@@ -275,7 +269,7 @@ const StoreSection: React.FC<StoreSectionProps> = ({ section, sellerId, onProduc
                 name: product.name,
                 price: product.price,
                 sale_price: product.sale_price,
-                slug: product.slug,
+                slug: product.slug || undefined,
                 discount_value: product.discount_value,
                 images: product.images.map(img => ({
                   image: img.image,

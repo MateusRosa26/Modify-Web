@@ -42,5 +42,5 @@
     "noUncheckedSideEffectImports": true
   },
   "include": ["src"],
-  "exclude": ["src/pages/seller-signup.tsx"]
+  "exclude": ["src/pages/seller-signup.tsx", "src/**/__tests__/**", "src/**/*.test.ts", "src/**/*.test.tsx"]
 }
