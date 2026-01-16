@@ -873,12 +873,13 @@
 
 /* Product Details Accordion */
 .product-details-accordion {
-  margin-top: 3rem;
-  border-top: 1px solid #e5e5e5;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid #000;
 }
 
 .accordion-section {
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid #000;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }

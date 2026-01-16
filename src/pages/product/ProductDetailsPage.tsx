@@ -335,107 +335,107 @@ export const ProductDetailsPage: React.FC = () => {
                 </svg>
               </button>
             </div>
-          </div>
-        </div>
 
-        {/* Product Details Accordion */}
-        <div className="product-details-accordion">
-          <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'descricao' ? null : 'descricao')}>
-            <div className="accordion-header">
-              <h3>Descrição</h3>
-              <span className="accordion-icon">{expandedSection === 'descricao' ? '−' : '+'}</span>
-            </div>
-            {expandedSection === 'descricao' && (
-              <div className="accordion-content">
-                <div className="description">
-                  {product.description || 'Nenhuma descrição disponível.'}
+            {/* Product Details Accordion */}
+            <div className="product-details-accordion">
+              <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'descricao' ? null : 'descricao')}>
+                <div className="accordion-header">
+                  <h3>Descrição</h3>
+                  <span className="accordion-icon">{expandedSection === 'descricao' ? '−' : '+'}</span>
                 </div>
-              </div>
-            )}
-          </div>
-
-          <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'especificacoes' ? null : 'especificacoes')}>
-            <div className="accordion-header">
-              <h3>Especificações</h3>
-              <span className="accordion-icon">{expandedSection === 'especificacoes' ? '−' : '+'}</span>
-            </div>
-            {expandedSection === 'especificacoes' && (
-              <div className="accordion-content">
-                {product.quality && (
-                  <div className="quality-explanatory-grid">
-                    <div className="quality-card">
-                      <div className="quality-card-header">
-                        <span className="icon">✨</span>
-                        <h4>Acabamento</h4>
-                      </div>
-                      <p className="quality-card-content">
-                        {product.quality.finishing?.map(f => f.params.display_name).join(', ') || 'Processo de acabamento padrão de alta qualidade.'}
-                      </p>
-                    </div>
-
-                    <div className="quality-card">
-                      <div className="quality-card-header">
-                        <span className="icon">🚀</span>
-                        <h4>Desempenho</h4>
-                      </div>
-                      <p className="quality-card-content">
-                        {product.quality.performance?.map(p => p.params.display_name).join(', ') || 'Desenvolvido para durabilidade e conforto no uso diário.'}
-                      </p>
-                    </div>
-
-                    <div className="quality-card">
-                      <div className="quality-card-header">
-                        <span className="icon">🛠️</span>
-                        <h4>Construção</h4>
-                      </div>
-                      <p className="quality-card-content">
-                        {product.quality.construction?.map(c => c.params.display_name).join(', ') || 'Técnicas de costura e montagem avançadas.'}
-                      </p>
-                    </div>
-
-                    <div className="quality-card">
-                      <div className="quality-card-header">
-                        <span className="icon">🧶</span>
-                        <h4>Tecido e Matéria-prima</h4>
-                      </div>
-                      <p className="quality-card-content">
-                        {product.quality.fabric_matrix?.display_name || 'Material selecionado'} com gramatura de nível {product.quality.grammage_points || 0}/10.
-                      </p>
+                {expandedSection === 'descricao' && (
+                  <div className="accordion-content">
+                    <div className="description">
+                      {product.description || 'Nenhuma descrição disponível.'}
                     </div>
                   </div>
                 )}
               </div>
-            )}
-          </div>
 
-          <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'cuidados' ? null : 'cuidados')}>
-            <div className="accordion-header">
-              <h3>Cuidados</h3>
-              <span className="accordion-icon">{expandedSection === 'cuidados' ? '−' : '+'}</span>
-            </div>
-            {expandedSection === 'cuidados' && (
-              <div className="accordion-content">
-                {product.cuidados_conservacao ? (
-                  <div className="cuidados-box">
-                    <p>{product.cuidados_conservacao}</p>
+              <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'especificacoes' ? null : 'especificacoes')}>
+                <div className="accordion-header">
+                  <h3>Especificações</h3>
+                  <span className="accordion-icon">{expandedSection === 'especificacoes' ? '−' : '+'}</span>
+                </div>
+                {expandedSection === 'especificacoes' && (
+                  <div className="accordion-content">
+                    {product.quality && (
+                      <div className="quality-explanatory-grid">
+                        <div className="quality-card">
+                          <div className="quality-card-header">
+                            <span className="icon">✨</span>
+                            <h4>Acabamento</h4>
+                          </div>
+                          <p className="quality-card-content">
+                            {product.quality.finishing?.map(f => f.params.display_name).join(', ') || 'Processo de acabamento padrão de alta qualidade.'}
+                          </p>
+                        </div>
+
+                        <div className="quality-card">
+                          <div className="quality-card-header">
+                            <span className="icon">🚀</span>
+                            <h4>Desempenho</h4>
+                          </div>
+                          <p className="quality-card-content">
+                            {product.quality.performance?.map(p => p.params.display_name).join(', ') || 'Desenvolvido para durabilidade e conforto no uso diário.'}
+                          </p>
+                        </div>
+
+                        <div className="quality-card">
+                          <div className="quality-card-header">
+                            <span className="icon">🛠️</span>
+                            <h4>Construção</h4>
+                          </div>
+                          <p className="quality-card-content">
+                            {product.quality.construction?.map(c => c.params.display_name).join(', ') || 'Técnicas de costura e montagem avançadas.'}
+                          </p>
+                        </div>
+
+                        <div className="quality-card">
+                          <div className="quality-card-header">
+                            <span className="icon">🧶</span>
+                            <h4>Tecido e Matéria-prima</h4>
+                          </div>
+                          <p className="quality-card-content">
+                            {product.quality.fabric_matrix?.display_name || 'Material selecionado'} com gramatura de nível {product.quality.grammage_points || 0}/10.
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  <p>Informações de cuidados não disponíveis.</p>
                 )}
               </div>
-            )}
-          </div>
 
-          <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'avaliacoes' ? null : 'avaliacoes')}>
-            <div className="accordion-header">
-              <h3>Avaliações</h3>
-              <span className="accordion-icon">{expandedSection === 'avaliacoes' ? '−' : '+'}</span>
-            </div>
-            {expandedSection === 'avaliacoes' && (
-              <div className="accordion-content">
-                {id && <ProductReviews productId={id} initialDisplayCount={10} />}
+              <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'cuidados' ? null : 'cuidados')}>
+                <div className="accordion-header">
+                  <h3>Cuidados</h3>
+                  <span className="accordion-icon">{expandedSection === 'cuidados' ? '−' : '+'}</span>
+                </div>
+                {expandedSection === 'cuidados' && (
+                  <div className="accordion-content">
+                    {product.cuidados_conservacao ? (
+                      <div className="cuidados-box">
+                        <p>{product.cuidados_conservacao}</p>
+                      </div>
+                    ) : (
+                      <p>Informações de cuidados não disponíveis.</p>
+                    )}
+                  </div>
+                )}
               </div>
-            )}
+
+              <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'avaliacoes' ? null : 'avaliacoes')}>
+                <div className="accordion-header">
+                  <h3>Avaliações</h3>
+                  <span className="accordion-icon">{expandedSection === 'avaliacoes' ? '−' : '+'}</span>
+                </div>
+                {expandedSection === 'avaliacoes' && (
+                  <div className="accordion-content">
+                    {id && <ProductReviews productId={id} initialDisplayCount={10} />}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
