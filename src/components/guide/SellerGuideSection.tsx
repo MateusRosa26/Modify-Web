@@ -19,8 +19,6 @@ import {
   FiAward
 } from 'react-icons/fi';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
-import PecaUnicaIcon from '@assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
-import UpcyclingIcon from '@assets/Icons/Cadastro de Produto/upcycling.svg?url';
 import { SELLER_GUIDE_DATA } from '@/data/seller-guide-data';
 import './SellerGuideSection.css';
 
