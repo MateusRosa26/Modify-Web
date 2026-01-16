@@ -124,6 +124,17 @@ export function useProductDetails(idOrSlug: string) {
         return null;
       }
 
+      // ✅ CORREÇÃO: Ordenar imagens por is_primary DESC, order ASC
+      if (data && data.images && Array.isArray(data.images)) {
+        data.images.sort((a: any, b: any) => {
+          // Primeiro: is_primary (true vem antes de false)
+          if (a.is_primary && !b.is_primary) return -1;
+          if (!a.is_primary && b.is_primary) return 1;
+          // Segundo: order (menor vem antes)
+          return (a.order || 0) - (b.order || 0);
+        });
+      }
+
       return data as ProductBase;
     },
     enabled: !!idOrSlug,

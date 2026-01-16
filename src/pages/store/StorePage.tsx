@@ -264,7 +264,7 @@ const StoreSection: React.FC<StoreSectionProps> = ({ section, sellerId, onProduc
       <div className="section-products">
         {products.map((product) => {
           const productImage = product.images && product.images.length > 0 
-            ? product.images[0].image 
+            ? (product.images.find((img: any) => img.is_primary)?.image || product.images[0].image)
             : null;
 
           return (

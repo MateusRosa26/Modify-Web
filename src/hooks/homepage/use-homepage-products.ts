@@ -181,6 +181,19 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
         });
       }
 
+      // ✅ CORREÇÃO: Ordenar imagens por is_primary DESC, order ASC para cada produto
+      processedData.forEach((product: any) => {
+        if (product.images && Array.isArray(product.images)) {
+          product.images.sort((a: any, b: any) => {
+            // Primeiro: is_primary (true vem antes de false)
+            if (a.is_primary && !b.is_primary) return -1;
+            if (!a.is_primary && b.is_primary) return 1;
+            // Segundo: order (menor vem antes)
+            return (a.order || 0) - (b.order || 0);
+          });
+        }
+      });
+
       return processedData;
     },
     staleTime: 5 * 60 * 1000, // 5 minutos

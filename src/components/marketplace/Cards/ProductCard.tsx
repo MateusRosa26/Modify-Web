@@ -40,9 +40,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
     ? Math.round(((product.price - (product.sale_price || 0)) / product.price) * 100)
     : 0;
 
-  // Lógica robusta para encontrar a imagem (suporta estrutura do DB e estrutura simplificada da wishlist)
+  // Lógica robusta para encontrar a imagem principal (suporta estrutura do DB e estrutura simplificada da wishlist)
   const productThumbnail = (product.images && product.images.length > 0)
-    ? product.images[0].image
+    ? (product.images.find((img: any) => img.is_primary)?.image || product.images[0].image)
     : (product.image || null);
 
   return (

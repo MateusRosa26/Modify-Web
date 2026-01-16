@@ -59,6 +59,37 @@ export async function uploadProductImages(
     throw new Error('Usuário não autenticado');
   }
 
+  // ✅ CORREÇÃO: Garantir que apenas UMA imagem seja marcada como principal
+  // Se múltiplas imagens estão marcadas como principais, manter apenas a primeira
+  const mainImagesCount = images.filter(img => img.isMain).length;
+  if (mainImagesCount > 1) {
+    console.warn(`⚠️ Múltiplas imagens marcadas como principais (${mainImagesCount}). Apenas a primeira será mantida como principal.`);
+    let firstMainFound = false;
+    images.forEach(img => {
+      if (img.isMain && !firstMainFound) {
+        firstMainFound = true;
+      } else if (img.isMain && firstMainFound) {
+        img.isMain = false;
+      }
+    });
+  } else if (mainImagesCount === 0 && images.length > 0) {
+    // Se nenhuma imagem está marcada como principal, marcar a primeira
+    console.warn('⚠️ Nenhuma imagem marcada como principal. Marcando a primeira como principal.');
+    images[0].isMain = true;
+  }
+
+  // ✅ CORREÇÃO: Antes de inserir novas imagens, desmarcar todas as imagens principais existentes
+  // Isso garante que apenas a nova imagem principal seja marcada
+  const mainImage = images.find(img => img.isMain);
+  if (mainImage) {
+    console.log('🔧 Desmarcando imagens principais existentes...');
+    await supabase
+      .from('product_images')
+      .update({ is_primary: false })
+      .eq('product_id', productId)
+      .eq('is_primary', true);
+  }
+
   for (let i = 0; i < images.length; i++) {
     const image = images[i];
     

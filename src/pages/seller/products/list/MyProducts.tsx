@@ -950,8 +950,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
         <div className="product-image">
           {product.images && product.images.length > 0 ? (
             <img
-              src={product.images[0].image}
-              alt={product.images[0].alt_text || product.name}
+              src={product.images.find((img: any) => img.is_primary)?.image || product.images[0].image}
+              alt={product.images.find((img: any) => img.is_primary)?.alt_text || product.images[0].alt_text || product.name}
             />
           ) : (
             <div className="no-image" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
