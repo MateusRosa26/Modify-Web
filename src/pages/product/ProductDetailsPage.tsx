@@ -57,8 +57,7 @@ export const ProductDetailsPage: React.FC = () => {
 
           if (!userId) {
             // Se não conseguir converter, não bloqueia o carregamento da página
-            // O tracking falhou mas não é crítico
-            console.warn('⚠️ Não foi possível obter user_id para tracking de product_view');
+            // O tracking falhou mas não é crítico - não logar para evitar spam
             return;
           }
 
