@@ -212,11 +212,20 @@
   font-weight: bold;
 }
 
+.product-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-bottom: 0.5rem;
+}
+
 .product-title {
   font-size: 1.75rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
   line-height: 1.2;
+  flex: 1;
+  margin: 0;
 }
 
 .product-meta {
@@ -246,7 +255,11 @@
 
 /* Pricing */
 .pricing-block {
-  margin-bottom: 2rem;
+  flex-shrink: 0;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
 .original-price {
@@ -257,10 +270,29 @@
   margin-bottom: 0.25rem;
 }
 
+.current-price-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .current-price {
   font-size: 2rem;
   font-weight: 800;
   color: #000;
+}
+
+@media (max-width: 768px) {
+  .product-title-row {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .pricing-block {
+    text-align: left;
+    align-items: flex-start;
+  }
 }
 
 .installments {

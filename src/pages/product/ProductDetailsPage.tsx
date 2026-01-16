@@ -233,7 +233,21 @@ export const ProductDetailsPage: React.FC = () => {
               ) : null}
             </div>
 
-            <h1 className="product-title">{product.name}</h1>
+            <div className="product-title-row">
+              <h1 className="product-title">{product.name}</h1>
+              <div className="pricing-block">
+                {hasDiscount ? (
+                  <>
+                    <span className="original-price">{formatCurrency(product.price)}</span>
+                    <div className="current-price-row">
+                      <span className="current-price">{formatCurrency(currentPrice)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <span className="current-price">{formatCurrency(product.price)}</span>
+                )}
+              </div>
+            </div>
             
             <div className="product-meta">
               {reviewsData?.summary && reviewsData.summary.totalReviews > 0 ? (
@@ -247,19 +261,6 @@ export const ProductDetailsPage: React.FC = () => {
                   {/* total_reviews not available in seller type */}
                 </div>
               ) : null}
-            </div>
-
-            <div className="pricing-block">
-              {hasDiscount ? (
-                <>
-                  <span className="original-price">{formatCurrency(product.price)}</span>
-                  <div className="current-price-row">
-                    <span className="current-price">{formatCurrency(currentPrice)}</span>
-                  </div>
-                </>
-              ) : (
-                <span className="current-price">{formatCurrency(product.price)}</span>
-              )}
             </div>
 
             {/* Quality Badge */}
