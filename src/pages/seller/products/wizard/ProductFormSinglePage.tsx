@@ -40,8 +40,7 @@ export const ProductFormSinglePage: React.FC = () => {
   const {
     state,
     updateData,
-    resetWizard,
-    isStepValid
+    resetWizard
   } = useProductWizard();
 
   const { createProductWithInventory, updateProductWithInventory } = useProductCreation();
@@ -77,16 +76,16 @@ export const ProductFormSinglePage: React.FC = () => {
         // Preencher wizard com os dados do produto
         updateData(wizardData);
         
-        // Se há imagens, armazenar para o ImageUploadStep processar
+        // Se há imagens, armazenar no localStorage para o ImageUploadStep processar
         if (originalImages && originalImages.length > 0) {
-          updateData({ 
-            duplicationImages: originalImages.map((img: any) => ({
+          localStorage.setItem('product_duplication_images', JSON.stringify(
+            originalImages.map((img: any) => ({
               url: img.image || img.image_url,
               isPrimary: img.is_primary || false,
               order: img.order || 0,
               imageType: img.image_type
             }))
-          });
+          ));
         }
       } catch (error) {
         console.error('Erro ao carregar dados de edição:', error);
@@ -109,16 +108,16 @@ export const ProductFormSinglePage: React.FC = () => {
         // Preencher wizard com os dados duplicados
         updateData(wizardData);
         
-        // Se há imagens para copiar, armazenar para o ImageUploadStep processar
+        // Se há imagens para copiar, armazenar no localStorage para o ImageUploadStep processar
         if (copyImages && originalImages && originalImages.length > 0) {
-          updateData({ 
-            duplicationImages: originalImages.map((img: any) => ({
+          localStorage.setItem('product_duplication_images', JSON.stringify(
+            originalImages.map((img: any) => ({
               url: img.image,
               isPrimary: img.is_primary,
               order: img.order || 0,
               imageType: img.image_type
             }))
-          });
+          ));
         }
       } catch (error) {
         console.error('Erro ao carregar dados de duplicação:', error);
@@ -246,10 +245,10 @@ export const ProductFormSinglePage: React.FC = () => {
         selectedColors: state.data.selectedColors,
         sizeTableId: state.data.selectedSizeTableType === 'category' ? state.data.selectedSizeTable : undefined,
         subcategorySizeTableId: state.data.selectedSizeTableType === 'subcategory' ? state.data.selectedSizeTable : undefined,
-        weight: state.data.weight || state.data.shippingData?.weight || null,
-        packageLength: state.data.packageLength || state.data.shippingData?.packageLength || null,
-        packageWidth: state.data.packageWidth || state.data.shippingData?.packageWidth || null,
-        packageHeight: state.data.packageHeight || state.data.shippingData?.packageHeight || null,
+        weight: state.data.weight || state.data.shippingData?.weight || undefined,
+        packageLength: state.data.packageLength || state.data.shippingData?.packageLength || undefined,
+        packageWidth: state.data.packageWidth || state.data.shippingData?.packageWidth || undefined,
+        packageHeight: state.data.packageHeight || state.data.shippingData?.packageHeight || undefined,
         status: status,
       };
 
@@ -258,9 +257,8 @@ export const ProductFormSinglePage: React.FC = () => {
         sizeName: entry.sizeName,
         colorId: entry.colorId,
         colorName: entry.colorName,
-        // CORRIGIDO: Usar sellerCustomColorId para determinar se é cor customizada
-        // (colorHex existe tanto para cores padrão quanto customizadas)
-        isCustomColor: !!entry.sellerCustomColorId,
+        // Determinar se é cor customizada verificando se colorId está em customColors
+        isCustomColor: !!(state.data.customColors && state.data.customColors.some(cc => cc.id === entry.colorId)),
         sizeTableId: productData.sizeTableId,
         subcategorySizeTableId: productData.subcategorySizeTableId,
         quantity: entry.quantity,
@@ -537,7 +535,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Gênero */}
             <section 
               id="gender"
-              ref={(el) => (sectionRefs.current['gender'] = el)}
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['gender'] = el; }}
               className="form-section form-section-gender"
             >
               <div className="section-content">
@@ -555,7 +553,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Categoria */}
             <section 
               id="category"
-              ref={(el) => (sectionRefs.current['category'] = el)}
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['category'] = el; }}
               className="form-section"
             >
               <div className="section-content">
@@ -573,7 +571,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Subcategoria */}
             <section 
               id="subcategory"
-              ref={(el) => (sectionRefs.current['subcategory'] = el)}
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['subcategory'] = el; }}
               className="form-section"
             >
               <div className="section-content">
@@ -591,7 +589,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Nome e Descrição */}
             <section 
               id="name-description"
-              ref={(el) => (sectionRefs.current['name-description'] = el)}
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['name-description'] = el; }}
               className="form-section"
             >
               <div className="section-content">
@@ -609,7 +607,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Fotos e Vídeo */}
             <section 
               id="photos"
-              ref={(el) => (sectionRefs.current['photos'] = el)}
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['photos'] = el; }}
               className="form-section"
             >
               <div className="section-content">
@@ -627,7 +625,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Peso e Dimensões */}
             <section 
               id="dimensions"
-              ref={(el) => (sectionRefs.current['dimensions'] = el)}
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['dimensions'] = el; }}
               className="form-section"
             >
               <div className="section-content">
@@ -645,7 +643,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Variações (Tamanhos e Cores) */}
             <section 
               id="variations"
-              ref={(el) => (sectionRefs.current['variations'] = el)}
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['variations'] = el; }}
               className="form-section"
             >
               <div className="section-content">
@@ -677,7 +675,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Estoque */}
             <section 
               id="stock"
-              ref={(el) => (sectionRefs.current['stock'] = el)}
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['stock'] = el; }}
               className="form-section"
             >
               <div className="section-content">
@@ -695,7 +693,7 @@ export const ProductFormSinglePage: React.FC = () => {
             {/* Seção: Qualidade */}
             <section 
               id="quality"
-              ref={(el) => (sectionRefs.current['quality'] = el)}
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['quality'] = el; }}
               className="form-section"
             >
               <div className="section-content">

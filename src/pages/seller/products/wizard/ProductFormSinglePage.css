@@ -1,23 +1,27 @@
 /* =====================================================
    NOVO FORMULÁRIO DE PRODUTO - 1 PÁGINA ÚNICA
-   Estilos inspirados no Nuvemshop - Otimizado para Web
+   Estilos Refatorados - Cada componente é independente
+   ===================================================== */
+
+/* =====================================================
+   CONTAINER PRINCIPAL
    ===================================================== */
 
 .product-form-single-page {
   min-height: 100vh;
   background: linear-gradient(135deg, #f5f7fa 0%, #e8edf3 100%);
-  padding-top: 80px; /* Espaço para header fixo */
-  padding-bottom: 100px; /* Espaço para footer fixo */
+  padding-top: 80px;
+  padding-bottom: 100px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* =====================================================
-   HEADER FIXO
+   HEADER FIXO - Isolado
    ===================================================== */
 
-.form-header-fixed {
+.product-form-single-page .form-header-fixed {
   position: fixed;
   top: 0;
   left: 260px;
@@ -29,7 +33,7 @@
   backdrop-filter: blur(12px);
 }
 
-.form-header-content {
+.product-form-single-page .form-header-content {
   max-width: 100%;
   margin: 0 auto;
   padding: 20px 40px;
@@ -40,7 +44,7 @@
   min-height: 60px;
 }
 
-.btn-back {
+.product-form-single-page .btn-back {
   padding: 12px 20px;
   background: transparent;
   border: 1px solid #e2e8f0;
@@ -57,12 +61,12 @@
   transform: translateY(2px);
 }
 
-.btn-back:hover {
+.product-form-single-page .btn-back:hover {
   background: #f7fafc;
   border-color: #cbd5e0;
 }
 
-.form-header-title {
+.product-form-single-page .form-header-title {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -77,7 +81,7 @@
   z-index: 0;
 }
 
-.form-header-right {
+.product-form-single-page .form-header-right {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -85,7 +89,7 @@
   z-index: 1;
 }
 
-.form-header-actions {
+.product-form-single-page .form-header-actions {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -93,10 +97,10 @@
 }
 
 /* =====================================================
-   LAYOUT PRINCIPAL
+   LAYOUT PRINCIPAL - Isolado
    ===================================================== */
 
-.form-layout {
+.product-form-single-page .form-layout {
   max-width: 1400px;
   margin: 0 auto;
   display: grid;
@@ -106,15 +110,15 @@
 }
 
 /* =====================================================
-   MENU LATERAL FIXO
+   SIDEBAR FIXO - Completamente Isolado
    ===================================================== */
 
-.form-sidebar {
+.product-form-single-page .form-sidebar {
   align-self: start;
   position: relative;
 }
 
-.sidebar-content {
+.product-form-single-page .sidebar-content {
   position: fixed;
   top: 100px;
   left: 300px;
@@ -130,25 +134,25 @@
   z-index: 100;
 }
 
-.sidebar-progress {
+.product-form-single-page .sidebar-progress {
   margin-bottom: 24px;
   padding-bottom: 24px;
   border-bottom: 1px solid #e2e8f0;
 }
 
-.progress-info {
+.product-form-single-page .progress-info {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.progress-text {
+.product-form-single-page .progress-text {
   font-size: 14px;
   color: #718096;
   font-weight: 500;
 }
 
-.progress-bar-mini {
+.product-form-single-page .progress-bar-mini {
   width: 100%;
   height: 6px;
   background: #e2e8f0;
@@ -156,13 +160,13 @@
   overflow: hidden;
 }
 
-.progress-bar-fill {
+.product-form-single-page .progress-bar-fill {
   height: 100%;
   background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
   transition: width 0.3s ease;
 }
 
-.sidebar-nav-list {
+.product-form-single-page .sidebar-nav-list {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -171,7 +175,7 @@
   gap: 4px;
 }
 
-.sidebar-nav-item {
+.product-form-single-page .sidebar-nav-item {
   width: 100%;
   padding: 12px 16px;
   background: transparent;
@@ -188,46 +192,47 @@
   position: relative;
 }
 
-.sidebar-nav-item:hover {
+.product-form-single-page .sidebar-nav-item:hover {
   background: #f7fafc;
   color: #2d3748;
 }
 
-.sidebar-nav-item.active {
+.product-form-single-page .sidebar-nav-item.active {
   background: #eff6ff;
   color: #2563eb;
   font-weight: 600;
 }
 
-.sidebar-nav-item.completed {
+.product-form-single-page .sidebar-nav-item.completed {
   color: #059669;
 }
 
-.sidebar-nav-item.completed .nav-check {
+.product-form-single-page .sidebar-nav-item.completed .nav-check {
   margin-left: auto;
   color: #059669;
   font-weight: 600;
 }
 
-.nav-icon {
+.product-form-single-page .nav-icon {
   font-size: 18px;
+  flex-shrink: 0;
 }
 
-.nav-label {
+.product-form-single-page .nav-label {
   flex: 1;
 }
 
-.nav-required {
+.product-form-single-page .nav-required {
   color: #ef4444;
   font-size: 12px;
   margin-left: 4px;
 }
 
 /* =====================================================
-   CONTEÚDO PRINCIPAL
+   CONTEÚDO PRINCIPAL - Isolado
    ===================================================== */
 
-.form-main-content {
+.product-form-single-page .form-main-content {
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -235,15 +240,15 @@
 }
 
 /* =====================================================
-   SEÇÕES DO FORMULÁRIO
+   SEÇÕES DO FORMULÁRIO - Base Isolada
    ===================================================== */
 
-.form-section {
+.product-form-single-page .form-section {
   background: white;
   border-radius: 20px;
   padding: 56px 48px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
-  scroll-margin-top: 100px; /* Offset para scroll suave */
+  scroll-margin-top: 100px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   border: 1px solid #e8e8e8;
   display: flex;
@@ -251,18 +256,17 @@
   align-items: center;
 }
 
-/* Ajuste para seção de gênero sem header */
-.form-section-gender {
+.product-form-single-page .form-section-gender {
   padding-top: 32px;
 }
 
-.form-section:hover {
+.product-form-single-page .form-section:hover {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0, 0, 0, 0.08);
   transform: translateY(-4px);
   border-color: #d0d0d0;
 }
 
-.section-header {
+.product-form-single-page .section-header {
   margin-bottom: 40px;
   text-align: center;
   padding-bottom: 28px;
@@ -270,7 +274,7 @@
   width: 100%;
 }
 
-.section-title {
+.product-form-single-page .section-title {
   font-size: 28px;
   font-weight: 700;
   color: #1a202c;
@@ -279,14 +283,14 @@
   line-height: 1.2;
 }
 
-.section-description {
+.product-form-single-page .section-description {
   font-size: 15px;
   color: #718096;
   margin: 0;
   line-height: 1.5;
 }
 
-.section-content {
+.product-form-single-page .section-content {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -294,162 +298,417 @@
   width: 100%;
   max-width: 900px;
   margin: 0 auto;
-}
-
-/* Centralizar conteúdo dos steps dentro das seções */
-.section-content > * {
-  width: 100%;
-}
-
-/* Estilos específicos para centralizar GenderStep */
-.section-content .gender-step {
-  text-align: center;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.section-content .gender-step .step-header {
-  text-align: center !important;
-  max-width: 100%;
-  margin: 0 auto 40px auto;
-  width: 100%;
-}
-
-.section-content .gender-step .step-header h3 {
-  text-align: center !important;
-}
-
-.section-content .gender-step .step-header p {
-  text-align: center !important;
-}
-
-.section-content .gender-step .gender-options {
-  margin: 0 auto;
-  justify-content: center;
-  max-width: 1000px;
-  width: 100%;
-}
-
-/* Estilos específicos para centralizar CategoryStep e SubcategoryStep */
-.section-content .category-step,
-.section-content .subcategory-step {
-  text-align: center;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.section-content .category-step .step-header,
-.section-content .subcategory-step .step-header {
-  text-align: center !important;
-  max-width: 100%;
-  margin: 0 auto 32px auto;
-  width: 100%;
-}
-
-.section-content .category-step .step-header h3,
-.section-content .subcategory-step .step-header h3 {
-  text-align: center !important;
-}
-
-.section-content .category-step .step-header p,
-.section-content .subcategory-step .step-header p {
-  text-align: center !important;
-}
-
-/* Estilos específicos para centralizar BasicInfoStep */
-.section-content .basic-info-step {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.section-content .basic-info-step .step-header {
-  text-align: center !important;
-  max-width: 100%;
-  margin: 0 auto 40px auto;
-  width: 100%;
-}
-
-.section-content .basic-info-step .step-header h3 {
-  text-align: center !important;
-}
-
-.section-content .basic-info-step .step-header .step-subtitle {
-  text-align: center !important;
-}
-
-.section-content .basic-info-step .form-grid {
-  max-width: 900px;
-  width: 100%;
-  margin: 0 auto;
-}
-
-/* Estilos específicos para centralizar outros steps */
-.section-content .size-step,
-.section-content .color-step,
-.section-content .stock-step,
-.section-content .exclusivity-step,
-.section-content .quality-step,
-.section-content .shipping-step,
-.section-content .image-upload-step {
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.section-content .size-step .step-header,
-.section-content .color-step .step-header,
-.section-content .stock-step .step-header,
-.section-content .exclusivity-step .step-header,
-.section-content .quality-step .step-header,
-.section-content .shipping-step .step-header,
-.section-content .image-upload-step .step-header {
-  text-align: center !important;
-  max-width: 100%;
-  margin: 0 auto 32px auto;
-  width: 100%;
-}
-
-.section-content .size-step .step-header h2,
-.section-content .size-step .step-header h3,
-.section-content .color-step .step-header h2,
-.section-content .color-step .step-header h3,
-.section-content .stock-step .step-header h2,
-.section-content .stock-step .step-header h3,
-.section-content .exclusivity-step .step-header h2,
-.section-content .exclusivity-step .step-header h3,
-.section-content .quality-step .step-header h2,
-.section-content .quality-step .step-header h3,
-.section-content .shipping-step .step-header h2,
-.section-content .shipping-step .step-header h3,
-.section-content .image-upload-step .step-header h2,
-.section-content .image-upload-step .step-header h3 {
-  text-align: center !important;
-}
-
-.section-content .size-step .step-header p,
-.section-content .color-step .step-header p,
-.section-content .stock-step .step-header p,
-.section-content .exclusivity-step .step-header p,
-.section-content .quality-step .step-header p,
-.section-content .shipping-step .step-header p,
-.section-content .image-upload-step .step-header p {
-  text-align: center !important;
 }
 
 /* =====================================================
-   SEÇÃO DE PREÇOS (temporária até extrair do BasicInfoStep)
+   GENDER STEP - Completamente Isolado
    ===================================================== */
 
-.price-section {
+.product-form-single-page .section-content .gender-step {
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .gender-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 40px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .gender-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .gender-step .step-header p {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+.product-form-single-page .section-content .gender-step .gender-options {
+  margin: 0 auto;
+  justify-content: center;
+  max-width: 1000px;
+  width: 100%;
+}
+
+/* =====================================================
+   CATEGORY STEP - Completamente Isolado
+   ===================================================== */
+
+.product-form-single-page .section-content .category-step {
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .category-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 32px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .category-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .category-step .step-header p {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+/* =====================================================
+   SUBCATEGORY STEP - Completamente Isolado
+   ===================================================== */
+
+.product-form-single-page .section-content .subcategory-step {
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .subcategory-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 32px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .subcategory-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .subcategory-step .step-header p {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+/* =====================================================
+   BASIC INFO STEP - Completamente Isolado
+   ===================================================== */
+
+.product-form-single-page .section-content .basic-info-step {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .basic-info-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 40px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .basic-info-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .basic-info-step .step-header .step-subtitle {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+.product-form-single-page .section-content .basic-info-step .form-grid {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* =====================================================
+   SIZE STEP - Completamente Isolado
+   ===================================================== */
+
+.product-form-single-page .section-content .size-step {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .size-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 32px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .size-step .step-header h2,
+.product-form-single-page .section-content .size-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .size-step .step-header p {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+/* =====================================================
+   COLOR STEP - Completamente Isolado
+   ===================================================== */
+
+.product-form-single-page .section-content .color-step {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .color-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 32px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .color-step .step-header h2,
+.product-form-single-page .section-content .color-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .color-step .step-header p {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+/* =====================================================
+   STOCK STEP - Completamente Isolado
+   ===================================================== */
+
+.product-form-single-page .section-content .stock-step {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .stock-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 32px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .stock-step .step-header h2,
+.product-form-single-page .section-content .stock-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .stock-step .step-header p {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+/* =====================================================
+   EXCLUSIVITY STEP - Completamente Isolado
+   ===================================================== */
+
+.product-form-single-page .section-content .exclusivity-step {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .exclusivity-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 32px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .exclusivity-step .step-header h2,
+.product-form-single-page .section-content .exclusivity-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .exclusivity-step .step-header p {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+/* =====================================================
+   QUALITY STEP - Completamente Isolado
+   ===================================================== */
+
+.product-form-single-page .section-content .quality-step {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .quality-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 32px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .quality-step .step-header h2,
+.product-form-single-page .section-content .quality-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .quality-step .step-header p {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+/* =====================================================
+   SHIPPING STEP - Completamente Isolado
+   ===================================================== */
+
+.product-form-single-page .section-content .shipping-step {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .shipping-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 32px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .shipping-step .step-header h2,
+.product-form-single-page .section-content .shipping-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .shipping-step .step-header p {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+/* =====================================================
+   IMAGE UPLOAD STEP - Completamente Isolado
+   ===================================================== */
+
+.product-form-single-page .section-content .image-upload-step {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-form-single-page .section-content .image-upload-step .step-header {
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto 32px auto;
+  width: 100%;
+}
+
+.product-form-single-page .section-content .image-upload-step .step-header h2,
+.product-form-single-page .section-content .image-upload-step .step-header h3 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 12px 0;
+}
+
+.product-form-single-page .section-content .image-upload-step .step-header p {
+  text-align: center;
+  font-size: 15px;
+  color: #718096;
+  margin: 0;
+}
+
+/* =====================================================
+   PRICE SECTION - Isolado
+   ===================================================== */
+
+.product-form-single-page .price-section {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -459,17 +718,17 @@
   text-align: center;
 }
 
-.price-section .form-label {
+.product-form-single-page .price-section .form-label {
   text-align: center;
 }
 
-.form-label {
+.product-form-single-page .form-label {
   font-weight: 600;
   color: #374151;
   font-size: 14px;
 }
 
-.form-input {
+.product-form-single-page .form-input {
   padding: 12px 16px;
   border: 2px solid #e2e8f0;
   border-radius: 8px;
@@ -478,23 +737,23 @@
   background: white;
 }
 
-.form-input:focus {
+.product-form-single-page .form-input:focus {
   outline: none;
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-.form-error {
+.product-form-single-page .form-error {
   color: #ef4444;
   font-size: 14px;
   margin-top: 4px;
 }
 
 /* =====================================================
-   SEÇÃO DE VARIAÇÕES
+   VARIATIONS GRID - Isolado
    ===================================================== */
 
-.variations-grid {
+.product-form-single-page .variations-grid {
   display: flex;
   flex-direction: column;
   gap: 48px;
@@ -503,14 +762,14 @@
   margin: 0 auto;
 }
 
-.variation-item {
+.product-form-single-page .variation-item {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   width: 100%;
 }
 
-.variation-item h3 {
+.product-form-single-page .variation-item h3 {
   font-size: 20px;
   font-weight: 600;
   color: #2d3748;
@@ -519,15 +778,11 @@
   text-align: left;
 }
 
-.variation-item > * {
-  width: 100%;
-}
-
 /* =====================================================
-   FOOTER FIXO
+   FOOTER FIXO - Isolado
    ===================================================== */
 
-.form-footer-fixed {
+.product-form-single-page .form-footer-fixed {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -539,7 +794,7 @@
   backdrop-filter: blur(12px);
 }
 
-.form-footer-content {
+.product-form-single-page .form-footer-content {
   max-width: 1400px;
   margin: 0 auto;
   padding: 24px 40px;
@@ -549,10 +804,10 @@
 }
 
 /* =====================================================
-   BOTÕES
+   BOTÕES - Isolados
    ===================================================== */
 
-.btn {
+.product-form-single-page .btn {
   padding: 14px 28px;
   border-radius: 10px;
   font-size: 15px;
@@ -563,44 +818,44 @@
   letter-spacing: 0.3px;
 }
 
-.btn-primary {
+.product-form-single-page .btn-primary {
   background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
   color: white;
   box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
 }
 
-.btn-primary:hover:not(:disabled) {
+.product-form-single-page .btn-primary:hover:not(:disabled) {
   background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
   transform: translateY(-2px);
 }
 
-.btn-primary:disabled {
+.product-form-single-page .btn-primary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.btn-secondary {
+.product-form-single-page .btn-secondary {
   background: white;
   color: #4a5568;
   border: 1px solid #e2e8f0;
 }
 
-.btn-secondary:hover:not(:disabled) {
+.product-form-single-page .btn-secondary:hover:not(:disabled) {
   background: #f7fafc;
   border-color: #cbd5e0;
 }
 
-.btn-secondary:disabled {
+.product-form-single-page .btn-secondary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
 /* =====================================================
-   MENSAGENS DE ERRO/SUCESSO
+   MENSAGENS - Isoladas
    ===================================================== */
 
-.save-error-message {
+.product-form-single-page .save-error-message {
   color: #ef4444;
   font-size: 14px;
   padding: 8px 16px;
@@ -611,7 +866,7 @@
   animation: slideIn 0.3s ease-out;
 }
 
-.save-success-message {
+.product-form-single-page .save-success-message {
   color: #059669;
   font-size: 14px;
   padding: 8px 16px;
@@ -634,41 +889,41 @@
 }
 
 /* =====================================================
-   MELHORIAS DE ACESSIBILIDADE E UX
+   ACESSIBILIDADE - Isolado
    ===================================================== */
 
-.sidebar-nav-item:focus {
+.product-form-single-page .sidebar-nav-item:focus {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
 }
 
-.btn:focus {
+.product-form-single-page .btn:focus {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
 }
 
-.form-input:focus,
-.form-textarea:focus {
+.product-form-single-page .form-input:focus,
+.product-form-single-page .form-textarea:focus {
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 /* Scrollbar personalizada para sidebar */
-.sidebar-content::-webkit-scrollbar {
+.product-form-single-page .sidebar-content::-webkit-scrollbar {
   width: 6px;
 }
 
-.sidebar-content::-webkit-scrollbar-track {
+.product-form-single-page .sidebar-content::-webkit-scrollbar-track {
   background: #f1f1f1;
   border-radius: 10px;
 }
 
-.sidebar-content::-webkit-scrollbar-thumb {
+.product-form-single-page .sidebar-content::-webkit-scrollbar-thumb {
   background: #cbd5e0;
   border-radius: 10px;
 }
 
-.sidebar-content::-webkit-scrollbar-thumb:hover {
+.product-form-single-page .sidebar-content::-webkit-scrollbar-thumb:hover {
   background: #a0aec0;
 }
 
@@ -677,57 +932,56 @@
    ===================================================== */
 
 @media (max-width: 1280px) {
-  .form-layout {
+  .product-form-single-page .form-layout {
     max-width: 100%;
     padding: 40px 32px;
     gap: 36px;
   }
   
-  .form-section {
+  .product-form-single-page .form-section {
     padding: 48px 40px;
   }
   
-  .section-content {
+  .product-form-single-page .section-content {
     max-width: 800px;
   }
 }
 
 @media (max-width: 1024px) {
-  .form-header-fixed {
+  .product-form-single-page .form-header-fixed {
     left: 220px;
   }
 
-  .form-layout {
+  .product-form-single-page .form-layout {
     grid-template-columns: 260px 1fr;
     gap: 32px;
     padding: 32px 24px;
   }
 
-  .sidebar-content {
+  .product-form-single-page .sidebar-content {
     left: 244px;
     width: 260px;
   }
 
-  .variations-grid {
-    grid-template-columns: 1fr;
+  .product-form-single-page .variations-grid {
     max-width: 100%;
   }
   
-  .form-section {
+  .product-form-single-page .form-section {
     padding: 40px 32px;
   }
   
-  .section-title {
+  .product-form-single-page .section-title {
     font-size: 24px;
   }
   
-  .section-content {
+  .product-form-single-page .section-content {
     max-width: 100%;
   }
 }
 
 @media (max-width: 768px) {
-  .form-header-fixed {
+  .product-form-single-page .form-header-fixed {
     left: 0;
   }
 
@@ -735,7 +989,7 @@
     padding-top: 64px;
   }
   
-  .form-header-content {
+  .product-form-single-page .form-header-content {
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
@@ -743,7 +997,7 @@
     min-height: auto;
   }
 
-  .form-header-title {
+  .product-form-single-page .form-header-title {
     position: static;
     transform: none;
     left: auto;
@@ -751,58 +1005,58 @@
     margin: 8px 0;
   }
 
-  .btn-back,
-  .form-header-right {
+  .product-form-single-page .btn-back,
+  .product-form-single-page .form-header-right {
     position: static;
     z-index: auto;
   }
 
-  .form-header-actions {
+  .product-form-single-page .form-header-actions {
     width: 100%;
   }
 
-  .form-header-actions .btn {
+  .product-form-single-page .form-header-actions .btn {
     flex: 1;
   }
 
-  .form-layout {
+  .product-form-single-page .form-layout {
     grid-template-columns: 1fr;
     padding: 20px 16px;
     gap: 20px;
   }
 
-  .form-section {
+  .product-form-single-page .form-section {
     padding: 32px 24px;
     border-radius: 16px;
   }
   
-  .section-title {
+  .product-form-single-page .section-title {
     font-size: 22px;
   }
   
-  .section-description {
+  .product-form-single-page .section-description {
     font-size: 14px;
   }
   
-  .section-content {
+  .product-form-single-page .section-content {
     max-width: 100%;
   }
   
-  .section-header {
+  .product-form-single-page .section-header {
     margin-bottom: 32px;
     padding-bottom: 20px;
   }
 
-  .form-footer-content {
+  .product-form-single-page .form-footer-content {
     flex-direction: column;
     padding: 16px;
   }
 
-  .form-footer-content .btn {
+  .product-form-single-page .form-footer-content .btn {
     width: 100%;
   }
   
-  .sidebar-content {
+  .product-form-single-page .sidebar-content {
     position: relative;
     top: 0;
     left: 0;
@@ -810,4 +1064,3 @@
     max-height: none;
   }
 }
-
