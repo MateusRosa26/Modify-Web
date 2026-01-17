@@ -427,13 +427,9 @@ export const ProductDetailsPage: React.FC = () => {
                 </div>
                 {expandedSection === 'cuidados' && (
                   <div className="accordion-content">
-                    {product.cuidados_conservacao ? (
-                      <div className="cuidados-box">
-                        <p>{product.cuidados_conservacao}</p>
-                      </div>
-                    ) : (
-                      <p>Informações de cuidados não disponíveis.</p>
-                    )}
+                    <div className="description">
+                      {product.cuidados_conservacao || 'Confira a etiqueta do produto para instruções específicas de cuidados. Para dicas adicionais, visite o nosso guia do usuário.'}
+                    </div>
                   </div>
                 )}
               </div>
