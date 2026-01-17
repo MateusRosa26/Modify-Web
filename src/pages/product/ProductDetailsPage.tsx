@@ -231,6 +231,31 @@ export const ProductDetailsPage: React.FC = () => {
               ) : product.seller?.brand_name ? (
                 <span className="brand-name">{product.seller.brand_name}</span>
               ) : null}
+              
+              {/* Quality Badge */}
+              {product.quality?.quality_levels && (() => {
+                const levelName = product.quality.quality_levels.name?.toLowerCase();
+                let badgeClass = 'badge quality-badge';
+                
+                // Mapear o nome do nível para a classe CSS correspondente
+                if (levelName === 'basico') {
+                  badgeClass += ' quality-badge-basico';
+                } else if (levelName === 'qualidade') {
+                  badgeClass += ' quality-badge-qualidade';
+                } else if (levelName === 'premium') {
+                  badgeClass += ' quality-badge-premium';
+                } else if (levelName === 'alta_qualidade' || levelName === 'alta qualidade') {
+                  badgeClass += ' quality-badge-alta-qualidade';
+                } else if (levelName === 'luxo') {
+                  badgeClass += ' quality-badge-luxo';
+                }
+                
+                return (
+                  <span className={badgeClass} title={product.quality.quality_levels.description || undefined}>
+                    {product.quality.quality_levels.display_name}
+                  </span>
+                );
+              })()}
             </div>
 
             <div className="product-title-row">
@@ -260,33 +285,6 @@ export const ProductDetailsPage: React.FC = () => {
                 </div>
               ) : null}
             </div>
-
-            {/* Quality Badge */}
-            {product.quality?.quality_levels && (() => {
-              const levelName = product.quality.quality_levels.name?.toLowerCase();
-              let badgeClass = 'badge quality-badge';
-              
-              // Mapear o nome do nível para a classe CSS correspondente
-              if (levelName === 'basico') {
-                badgeClass += ' quality-badge-basico';
-              } else if (levelName === 'qualidade') {
-                badgeClass += ' quality-badge-qualidade';
-              } else if (levelName === 'premium') {
-                badgeClass += ' quality-badge-premium';
-              } else if (levelName === 'alta_qualidade' || levelName === 'alta qualidade') {
-                badgeClass += ' quality-badge-alta-qualidade';
-              } else if (levelName === 'luxo') {
-                badgeClass += ' quality-badge-luxo';
-              }
-              
-              return (
-                <div className="badges-row">
-                  <span className={badgeClass} title={product.quality.quality_levels.description || undefined}>
-                    {product.quality.quality_levels.display_name}
-                  </span>
-                </div>
-              );
-            })()}
 
             {/* Colors */}
             {colors.length > 0 && (
