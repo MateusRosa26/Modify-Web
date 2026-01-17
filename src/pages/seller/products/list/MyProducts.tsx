@@ -12,7 +12,6 @@ import { getColorHexByName } from '@lib/colors';
 import './MyProducts.css';
 
 // Imports dos ícones
-import ProdutosAtivosIcon from '@assets/Icons/Dashboard/Produtos Ativos.svg?url';
 import VisitasIcon from '@assets/Icons/Dashboard/visitas.svg?url';
 import PriceTagIcon from '@assets/Icons/Icones Principais/Price tag.svg?url';
 import LupaIcon from '@assets/Icons/Icones Principais/Lupa.svg?url';
@@ -21,7 +20,6 @@ import DimensoesPacoteIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do 
 import FecharIcon from '@assets/Icons/Icones Principais/Fechar.svg?url';
 import PecaUnicaIcon from '@assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
 import UpcyclingIcon from '@assets/Icons/Cadastro de Produto/upcycling.svg?url';
-import CarrinhoIcon from '@assets/Icons/Icones Principais/Carrinho.svg?url';
 
 // Gêneros - ENUM do banco de dados
 const GENDERS = [

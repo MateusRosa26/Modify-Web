@@ -6,7 +6,7 @@ import { useUserOrders } from '@hooks/user/use-user-orders';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { useProfile } from '@hooks/profile/use-profile';
 import { formatCurrency } from '@utils/formatters';
-import { FiSend, FiShoppingBag, FiUser, FiCreditCard, FiRotateCcw, FiAlertCircle, FiHelpCircle } from 'react-icons/fi';
+import { FiShoppingBag, FiUser, FiCreditCard, FiRotateCcw, FiAlertCircle, FiHelpCircle } from 'react-icons/fi';
 import './UserNewTicket.css';
 
 export const UserNewTicket: React.FC = () => {

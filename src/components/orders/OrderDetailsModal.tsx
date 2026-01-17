@@ -1,7 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
-import { useSellerSubscription } from '@hooks/seller/use-seller-subscription';
 import { formatCurrency } from '@utils/formatters';
 
 interface OrderDetailsModalProps {
@@ -10,16 +9,6 @@ interface OrderDetailsModalProps {
   onClose: () => void;
   statusLabels: Record<string, string>;
 }
-
-const getCommissionRate = (plan: 'FREE' | 'PLUS' | 'PRO' | 'PREMIUM' | null): number => {
-  switch (plan) {
-    case 'PLUS': return 0.12;
-    case 'PRO':
-    case 'PREMIUM': return 0.10; // PREMIUM e PRO são a mesma coisa
-    case 'FREE':
-    default: return 0.15;
-  }
-};
 
 type OrderAction = 'generateLabel' | 'attachInvoice' | 'cancel' | 'support';
 
@@ -48,10 +37,6 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   statusLabels
 }) => {
   const navigate = useNavigate();
-  const { subscriptionPlan } = useSellerSubscription();
-  const commissionRate = getCommissionRate(subscriptionPlan);
-  const subtotalAfterDiscount = order.subtotal - (order.discount_amount || 0);
-  const commission = subtotalAfterDiscount * commissionRate;
 
   const handleSupport = () => {
     navigate('/seller/support', { state: { orderId: order.id } });

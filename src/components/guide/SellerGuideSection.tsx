@@ -14,18 +14,11 @@ import {
   FiHelpCircle,
   FiChevronDown,
   FiChevronUp,
-  FiX,
-  FiRefreshCw,
-  FiTag,
   FiAlertOctagon,
   FiMaximize2,
-  FiGrid,
-  FiLayout,
   FiAward
 } from 'react-icons/fi';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
-import PecaUnicaIcon from '@assets/Icons/Cadastro de Produto/Peca Unica.svg?url';
-import UpcyclingIcon from '@assets/Icons/Cadastro de Produto/upcycling.svg?url';
 import { SELLER_GUIDE_DATA } from '@/data/seller-guide-data';
 import './SellerGuideSection.css';
 
@@ -87,15 +80,6 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
       'help-circle': <FiHelpCircle size={24} />,
     };
     return iconMap[iconName] || <FiHelpCircle size={24} />;
-  };
-
-  const getSubsectionIcon = (iconName: string) => {
-    const iconMap: Record<string, React.ReactNode> = {
-      'peca-unica': <img src={PecaUnicaIcon} alt="Peça Única" className="guide-subsection-icon-img" />,
-      'upcycling': <img src={UpcyclingIcon} alt="Upcycling" className="guide-subsection-icon-img" />,
-      'novidade': <FiStar size={18} className="guide-subsection-icon-star" />,
-    };
-    return iconMap[iconName] || null;
   };
 
   const formatContent = (content: string, sectionId?: string) => {

@@ -19,7 +19,8 @@ import { SizeStep } from './steps/SizeStep';
 import { ColorStep } from './steps/ColorStep';
 import { StockStep } from './steps/StockStep';
 import { QualityStep } from './steps/QualityStep';
-import './ProductFormSinglePage.css';
+import './ProductWizard.css'; // Importar CSS necessário para os steps compartilhados (carregar primeiro)
+import './ProductFormSinglePage.css'; // Carregar depois para sobrescrever estilos globais
 
 const queryClient = new QueryClient();
 

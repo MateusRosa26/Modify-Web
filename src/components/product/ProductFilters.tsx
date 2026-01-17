@@ -172,7 +172,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         }
       });
 
-      const colorIds = Array.from(colorIdsSet);
       const colorNames = Array.from(colorNamesSet);
 
       // Buscar TODAS as cores padrão de uma vez (mais eficiente)

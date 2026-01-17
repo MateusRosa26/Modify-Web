@@ -105,7 +105,7 @@ export const useSellerPersonalData = () => {
         .single();
 
       // Buscar endereço padrão
-      const { data: addressData, error: addressError } = await supabase
+      const { data: addressData } = await supabase
         .from("addresses")
         .select("*")
         .eq("user_id", user.id)

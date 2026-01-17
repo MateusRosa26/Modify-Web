@@ -124,9 +124,9 @@ export function useProductDetails(idOrSlug: string) {
         return null;
       }
 
-      // ✅ CORREÇÃO: Ordenar imagens por is_primary DESC, order ASC
-      if (data && data.images && Array.isArray(data.images)) {
-        data.images.sort((a: any, b: any) => {
+      // ✅ CORREÇÃO: Verificar se data é um objeto válido e ordenar imagens
+      if (data && typeof data === 'object' && !('error' in data) && 'images' in data && Array.isArray((data as any).images)) {
+        (data as any).images.sort((a: any, b: any) => {
           // Primeiro: is_primary (true vem antes de false)
           if (a.is_primary && !b.is_primary) return -1;
           if (!a.is_primary && b.is_primary) return 1;
@@ -135,7 +135,7 @@ export function useProductDetails(idOrSlug: string) {
         });
       }
 
-      return data as ProductBase;
+      return data as unknown as ProductBase;
     },
     enabled: !!idOrSlug,
   });

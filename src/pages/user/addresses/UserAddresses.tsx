@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
-import { FiPlus, FiEdit2, FiTrash2, FiMapPin, FiCheck } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiMapPin } from 'react-icons/fi';
 import './UserAddresses.css';
 
 export const UserAddresses: React.FC = () => {

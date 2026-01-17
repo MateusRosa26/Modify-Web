@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useProductDetails } from '@hooks/product';
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
-import { ROUTES } from '@constants/routes';
 import { Header } from '@components/layout/Header/Header';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
@@ -29,8 +28,7 @@ export const ProductDetailsPage: React.FC = () => {
     }
   };
   const { 
-    getPrimaryTable, 
-    isLoading: isLoadingCharts 
+    getPrimaryTable
   } = useProductSizeCharts(product?.id);
   
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -237,9 +235,9 @@ export const ProductDetailsPage: React.FC = () => {
                 {product.seller?.brand_name && (
                   <span className="brand-name">{product.seller.brand_name}</span>
                 )}
-                {product.seller?.is_verified && (
+                {product.seller && 'is_verified' in product.seller && product.seller.is_verified ? (
                   <span className="verified-badge" title="Loja Verificada">✓</span>
-                )}
+                ) : null}
               </div>
               {product.seller_id && (
                 <button 
@@ -258,12 +256,12 @@ export const ProductDetailsPage: React.FC = () => {
             
             <div className="product-meta">
               <span className="product-code">Código: {product.sku || product.id.slice(0, 8)}</span>
-              {product.seller?.average_rating && (
+              {product.seller?.average_rating ? (
                 <div className="rating">
                   <span className="stars">⭐ {product.seller.average_rating.toFixed(1)}</span>
-                  <span className="reviews">({product.seller.total_reviews || 0} avaliações)</span>
+                  <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
                 </div>
-              )}
+              ) : null}
             </div>
 
             <div className="pricing-block">
@@ -290,15 +288,15 @@ export const ProductDetailsPage: React.FC = () => {
             {/* Quality & Exclusivity Badges (Modern style) */}
             <div className="badges-row">
               {product.quality?.quality_levels && (
-                <span className="badge quality-badge" title={product.quality.quality_levels.description}>
+                <span className="badge quality-badge" title={product.quality.quality_levels.description || undefined}>
                   ✨ {product.quality.quality_levels.display_name}
                 </span>
               )}
-              {product.exclusivity && (
+              {product.exclusivity && typeof product.exclusivity.display_tag === 'string' ? (
                 <span className={`badge exclusivity-badge ${product.exclusivity.is_highlighted ? 'highlight' : ''}`}>
                   🔥 {product.exclusivity.display_tag}
                 </span>
-              )}
+              ) : null}
               {product.quality?.fabric_matrix && (
                 <span className="badge fabric-badge">
                   🧶 {product.quality.fabric_matrix.display_name}
@@ -446,7 +444,7 @@ export const ProductDetailsPage: React.FC = () => {
           {product.exclusivity && (
             <section className="details-section exclusivity-details">
               <h2>Exclusividade</h2>
-              <p>Este produto faz parte da nossa linha <strong>{product.exclusivity.display_tag}</strong>.</p>
+              <p>Este produto faz parte da nossa linha <strong>{product.exclusivity.display_tag || 'Exclusiva'}</strong>.</p>
               <ul className="exclusivity-features">
                 {product.exclusivity.allow_restock === false && <li>🚫 Edição limitada - Sem reposição</li>}
                 {product.exclusivity.max_quantity && <li>📦 Apenas {product.exclusivity.max_quantity} unidades produzidas</li>}

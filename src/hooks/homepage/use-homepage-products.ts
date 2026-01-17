@@ -117,7 +117,7 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
           // E se tiver discount_valid_until, deve ser NULL ou maior que agora
           query = query
             .not('sale_price', 'is', null)
-            .order('discount_value', { ascending: false, nullsLast: true })
+            .order('discount_value', { ascending: false })
             .order('created_at', { ascending: false });
           break;
         
