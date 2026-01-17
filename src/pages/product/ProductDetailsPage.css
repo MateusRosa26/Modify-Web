@@ -420,6 +420,19 @@
   margin-bottom: 0;
 }
 
+.selection-header .btn-link {
+  background: none;
+  background-color: transparent;
+  border: none;
+  color: #171717;
+}
+
+.selection-header .btn-link:hover {
+  background: none;
+  background-color: transparent;
+  color: #171717;
+}
+
 .swatches {
   display: flex;
   gap: 0.75rem;
@@ -458,13 +471,15 @@
 }
 
 .size-buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+  align-items: flex-end;
 }
 
 .size-btn {
   height: 45px;
+  min-width: 45px;
   border: 1px solid #e5e5e5;
   background: #fff;
   font-size: 0.875rem;
@@ -531,12 +546,55 @@
 
 .btn-link {
   background: none;
+  background-color: transparent;
   border: none;
-  color: #666;
+  color: #171717;
   font-size: 0.75rem;
   text-decoration: underline;
   cursor: pointer;
   padding: 0;
+  transition: color 0.2s;
+}
+
+.btn-link:hover {
+  background: none;
+  background-color: transparent;
+  color: #000;
+}
+
+.btn-link.btn-size-guide-link {
+  margin-left: auto;
+  align-self: flex-end;
+  background: none;
+  background-color: transparent;
+  border: none;
+  color: #171717;
+}
+
+.btn-link.btn-size-guide-link:hover {
+  background: none;
+  background-color: transparent;
+  color: #000;
+}
+
+.btn-size-guide {
+  padding: 0.625rem 1.25rem;
+  border: 1px solid #171717;
+  background: white;
+  color: #171717;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 0;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+  align-self: flex-end;
+}
+
+.btn-size-guide:hover {
+  background: #171717;
+  color: white;
 }
 
 /* Actions */
@@ -775,7 +833,7 @@
 }
 
 .modal-content {
-  background: #fff;
+  background: transparent;
   width: 90%;
   max-width: 600px;
   max-height: 90vh;
@@ -786,7 +844,7 @@
 
 .modal-header {
   padding: 1.5rem;
-  border-bottom: 1px solid #eee;
+  border-bottom: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -819,6 +877,7 @@
 .modal-body {
   padding: 1.5rem;
   overflow-y: auto;
+  background: transparent;
 }
 
 .table-responsive {
@@ -840,12 +899,12 @@
 
 .size-table th, .size-table td {
   padding: 1rem;
-  border: 1px solid #eee;
+  border: none;
   text-align: center;
 }
 
 .size-table th {
-  background-color: #f9f9f9;
+  background-color: transparent;
   font-weight: 700;
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -861,11 +920,11 @@
 .size-table td.font-bold {
   font-weight: 700;
   color: #000;
-  background-color: #fcfcfc;
+  background-color: transparent;
 }
 
 .size-table tr:hover td {
-  background-color: #f5f5f5;
+  background-color: transparent;
 }
 
 .table-description {

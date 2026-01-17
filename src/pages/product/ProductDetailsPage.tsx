@@ -308,11 +308,6 @@ export const ProductDetailsPage: React.FC = () => {
             <div className="selection-group">
               <div className="selection-header">
                 <label>Tamanho</label>
-                {primarySizeTable && (
-                  <button className="btn-link" onClick={() => setIsSizeModalOpen(true)}>
-                    📏 Tabela de Medidas
-                  </button>
-                )}
               </div>
               <div className="size-buttons">
                 {sizesToShow.map((size: string) => {
@@ -330,6 +325,11 @@ export const ProductDetailsPage: React.FC = () => {
                     </button>
                   );
                 })}
+                {primarySizeTable && (
+                  <button className="btn-link btn-size-guide-link" onClick={() => setIsSizeModalOpen(true)}>
+                    Guia de tamanhos
+                  </button>
+                )}
               </div>
             </div>
 
@@ -461,7 +461,7 @@ export const ProductDetailsPage: React.FC = () => {
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div className="modal-title-group">
-                <h2>Tabela de Medidas</h2>
+                <h2>Guia de tamanhos</h2>
                 <span className="table-name">{primarySizeTable.name}</span>
               </div>
               <button className="close-btn" onClick={() => setIsSizeModalOpen(false)}>×</button>
