@@ -232,7 +232,7 @@ export const ColorStep: React.FC<StepProps> = ({
     selectedColors: selectedColors,
     sellerId: data.sellerId,
     loadingColors,
-    colorsError: colorsError?.message
+    colorsError: colorsError ? (typeof colorsError === 'object' && colorsError !== null && 'message' in colorsError ? (colorsError as any).message : String(colorsError)) : undefined
   });
 
   return (

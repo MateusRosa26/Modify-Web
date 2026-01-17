@@ -34,7 +34,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
     getGrammageRuleBySubcategory,
     validatePerformanceSelection,
     validateGrammageSelection,
-    getQualityParameterById,
   } = useQualitySystem({
     categoryId: data.categoryId,
     subcategoryId: data.subcategoryId,
@@ -182,8 +181,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
 
   const renderParameterCheckboxes = (
     type: 'finishing' | 'performance' | 'construction',
-    title: string,
-    icon: string
+    title: string
   ) => {
     // Acessar a shortlist de forma type-safe
     let shortlist: QualityParameter[] = [];
@@ -416,9 +414,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate }) => {
       </div>
 
       {renderFabricDropdown()}
-      {renderParameterCheckboxes('finishing', 'Acabamentos', '')}
-      {renderParameterCheckboxes('performance', 'Performance', '')}
-      {renderParameterCheckboxes('construction', 'Confeção', '')}
+      {renderParameterCheckboxes('finishing', 'Acabamentos')}
+      {renderParameterCheckboxes('performance', 'Performance')}
+      {renderParameterCheckboxes('construction', 'Confeção')}
       {renderGrammageSection()}
 
       {/* Resumo da Qualidade */}

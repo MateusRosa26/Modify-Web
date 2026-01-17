@@ -33,19 +33,10 @@ export const ProductTest: React.FC = () => {
         }
       ];
 
-      const exclusivityData = {
-        exclusivityType: 'unique_piece' as const,
-        displayTag: 'Peça Única',
-        isHighlighted: true,
-        allowRestock: false,
-        maxQuantity: 1
-      };
-
       console.log('Testando criação de produto...');
       const result = await createProductWithInventory(
         productData,
-        inventoryItems,
-        exclusivityData
+        inventoryItems
       );
 
       setTestResults({
