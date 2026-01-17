@@ -135,9 +135,8 @@
 /* Product Info */
 .brand-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
   margin-bottom: 0.5rem;
 }
 
@@ -147,50 +146,24 @@
   gap: 0.5rem;
 }
 
-.btn-visit-store {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: #E6A57E; /* brand-400 */
-  color: #FFFFFF;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  white-space: nowrap;
-}
-
-.btn-visit-store:hover {
-  background: #D4946B; /* brand-500 */
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
-}
-
-.btn-visit-store:active {
-  transform: translateY(0);
-}
-
-@media (max-width: 768px) {
-  .brand-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .btn-visit-store {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
 .brand-name {
   font-size: 1rem;
   font-weight: 600;
   color: #666;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.brand-name-link {
+  text-decoration: none;
+  color: #666;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.brand-name-link:hover {
+  color: #000;
+  text-decoration: underline;
 }
 
 .verified-badge {
@@ -226,8 +199,30 @@
 }
 
 /* Pricing */
+.product-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  margin-bottom: 0.5rem;
+}
+
 .pricing-block {
-  margin-bottom: 2rem;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  .product-title-row {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .pricing-block {
+    text-align: left;
+    align-items: flex-start;
+  }
 }
 
 .original-price {
@@ -239,9 +234,14 @@
 }
 
 .current-price {
-  font-size: 2rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-weight: 600;
   color: #000;
+}
+
+.current-price-row {
+  display: flex;
+  align-items: center;
 }
 
 .installments {
@@ -267,10 +267,45 @@
   background-color: #fff;
 }
 
+/* Quality Badge - Hierarquia visual: menor que Material Badge */
 .quality-badge {
-  background-color: #f0fdf4;
-  border-color: #bbf7d0;
-  color: #166534;
+  font-size: 0.8125rem;
+}
+
+/* Quality Badge Variations */
+.quality-badge-basico {
+  background-color: #9E9E9E;
+  border-color: #9E9E9E;
+  color: #171717; /* neutral-900 */
+  font-weight: 800; /* font-extrabold */
+}
+
+.quality-badge-qualidade {
+  background-color: #A3B18A;
+  border-color: #A3B18A;
+  color: #171717; /* neutral-900 */
+  font-weight: 800; /* font-extrabold */
+}
+
+.quality-badge-premium {
+  background-color: #C58F5C;
+  border-color: #C58F5C;
+  color: #171717; /* neutral-900 */
+  font-weight: 800; /* font-extrabold */
+}
+
+.quality-badge-alta-qualidade {
+  background-color: #112300;
+  border-color: #112300;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.quality-badge-luxo {
+  background-color: #0B1F3A;
+  border-color: #E5E4E2;
+  color: #FFFFFF;
+  font-weight: 700;
 }
 
 .exclusivity-badge.highlight {
@@ -420,6 +455,21 @@
   padding: 0;
 }
 
+.btn-link.btn-size-guide-link {
+  margin-left: auto;
+  align-self: flex-end;
+  background: none;
+  background-color: transparent;
+  border: none;
+  color: #171717;
+}
+
+.btn-link.btn-size-guide-link:hover {
+  background: none;
+  background-color: transparent;
+  color: #000;
+}
+
 /* Actions */
 .actions-group {
   display: flex;
@@ -496,35 +546,64 @@
   padding-top: 1.5rem;
 }
 
-/* Content Sections */
-.product-details-content {
-  margin-top: 4rem;
-  border-top: 1px solid #eee;
-  padding-top: 3rem;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
+/* Product Details Accordion */
+.product-details-accordion {
+  margin-top: 2rem;
+  border-top: 1px solid #000;
 }
 
-@media (max-width: 768px) {
-  .product-details-content {
-    grid-template-columns: 1fr;
-    gap: 2rem;
+.accordion-section {
+  border-bottom: 1px solid #000;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.accordion-section:hover {
+  background-color: #fafafa;
+}
+
+.accordion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 0;
+}
+
+.accordion-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #000;
+}
+
+.accordion-icon {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #000;
+  line-height: 1;
+  user-select: none;
+}
+
+.accordion-content {
+  padding-bottom: 1.5rem;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.details-section h2 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 1.5rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.description {
+.accordion-content .description {
+  font-size: 0.875rem;
   line-height: 1.6;
-  color: #444;
-  white-space: pre-line;
+  color: #333;
 }
 
 /* Quality Bar */
@@ -536,52 +615,43 @@
 }
 
 /* Seção de Qualidade Explicativa */
-.quality-explanatory-grid {
+.accordion-content .quality-explanatory-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 1.5rem;
-  margin-bottom: 2.5rem;
+  margin-top: 1rem;
 }
 
-.quality-card {
-  background: #fdfdfd;
-  border: 1px solid #eee;
-  padding: 1.5rem;
+.accordion-content .quality-card {
+  background: #fff;
+  border: 1px solid #e5e5e5;
   border-radius: 8px;
-  transition: transform 0.2s, box-shadow 0.2s;
+  padding: 1rem;
 }
 
-.quality-card:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-  border-color: #ddd;
-}
-
-.quality-card-header {
+.accordion-content .quality-card-header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
-.quality-card-header .icon {
+.accordion-content .quality-card-header .icon {
   font-size: 1.25rem;
 }
 
-.quality-card-header h3 {
+.accordion-content .quality-card-header h4 {
   margin: 0;
   font-size: 0.9rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #333;
+  color: #000;
 }
 
-.quality-card-content {
-  margin: 0;
+.accordion-content .quality-card-content {
   font-size: 0.875rem;
   line-height: 1.5;
   color: #666;
-  font-weight: 500;
+  margin: 0;
 }
 
 .cuidados-box {

@@ -1,14 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProductDetails } from '@hooks/product';
+import { useStickyCTA } from '@hooks/product/use-sticky-cta';
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
 import { Header } from '@components/layout/Header/Header';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
-import { supabase } from '@lib/supabase';
-import { FiShoppingBag, FiArrowRight } from 'react-icons/fi';
+import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
+// Component imports - using direct paths to avoid Vite cache issues
+import { ImageGallery } from '@components/product/ImageGallery';
+import { ProductReviews } from '@components/product/ProductReviews';
+import { StickyCTABar } from '@components/product/StickyCTABar';
+import { MaterialBadge } from '@components/product/MaterialBadge';
+import { FiHeart } from 'react-icons/fi';
 import './ProductDetailsPage.css';
 
 export const ProductDetailsPage: React.FC = () => {
@@ -19,6 +25,7 @@ export const ProductDetailsPage: React.FC = () => {
   const { trackProductView } = useAnalyticsUnified();
   const { data: product, isLoading: isLoadingProduct, error } = useProductDetails(id || '');
   const hasTrackedView = useRef(false);
+  const { shouldShow: shouldShowStickyCTA } = useStickyCTA(200);
   
   const favorited = product ? isFavorited(product.id) : false;
 
@@ -31,19 +38,12 @@ export const ProductDetailsPage: React.FC = () => {
     getPrimaryTable
   } = useProductSizeCharts(product?.id);
   
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
+  const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
   useEffect(() => {
-    if (product?.images && product.images.length > 0) {
-      const primaryImage = product.images.find(img => img.is_primary) || product.images[0];
-      setSelectedImage(primaryImage.image);
-    } else if (product) {
-      setSelectedImage(null);
-    }
-    
     if (product?.inventory && product.inventory.length > 0) {
       // Set initial color and size if available
       const firstAvailable = product.inventory[0];
@@ -56,19 +56,13 @@ export const ProductDetailsPage: React.FC = () => {
     if (product && product.seller_id && !hasTrackedView.current) {
       const trackView = async () => {
         try {
-          // Buscar user_id do seller_profile
-          const { data: sellerProfile, error } = await supabase
-            .from('seller_profiles')
-            .select('user_id')
-            .eq('id', product.seller_id)
-            .single();
+          const userId = await convertSellerIdForAnalytics(product.seller_id);
 
-          if (error || !sellerProfile) {
-            console.warn('⚠️ Erro ao buscar seller_profile para product_view:', error);
+          if (!userId) {
             return;
           }
 
-          await trackProductView(product.id, sellerProfile.user_id, {
+          await trackProductView(product.id, userId, {
             product_name: product.name,
             product_price: product.sale_price || product.price,
             category_id: product.category_id,
@@ -204,110 +198,111 @@ export const ProductDetailsPage: React.FC = () => {
 
         <div className="product-main">
           {/* Image Gallery */}
-          <div className="product-gallery">
-            <div className="thumbnails">
-              {product.images?.sort((a, b) => (a.order || 0) - (b.order || 0)).map((img) => (
-                <div 
-                  key={img.id} 
-                  className={`thumbnail ${selectedImage === img.image ? 'active' : ''}`}
-                  onClick={() => setSelectedImage(img.image)}
-                >
-                  <img src={img.image} alt={img.alt_text || product.name} />
-                </div>
-              ))}
+          {product.images && product.images.length > 0 ? (
+            <ImageGallery
+              images={product.images}
+              productName={product.name}
+              discountPercentage={hasDiscount ? discountPercentage : undefined}
+              initialImageIndex={
+                product.images.findIndex(img => img.is_primary) >= 0
+                  ? product.images.findIndex(img => img.is_primary)
+                  : 0
+              }
+            />
+          ) : (
+            <div className="product-gallery">
+              <div className="no-image-placeholder">Sem imagem disponível</div>
             </div>
-            <div className="main-image">
-              {selectedImage ? (
-                <img src={selectedImage} alt={product.name} />
-              ) : (
-                <div className="no-image-placeholder">Sem imagem disponível</div>
-              )}
-              {hasDiscount && (
-                <div className="discount-tag">-{discountPercentage}%</div>
-              )}
-            </div>
-          </div>
+          )}
 
           {/* Product Info */}
           <div className="product-info-section">
             <div className="brand-header">
               <div className="brand-header-left">
-                {product.seller?.brand_name && (
+                {product.seller?.brand_name && product.seller_id ? (
+                  <a 
+                    href={`/store/${product.seller_id}`}
+                    className="brand-name brand-name-link"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate(`/store/${product.seller_id}`);
+                    }}
+                  >
+                    {product.seller.brand_name}
+                  </a>
+                ) : product.seller?.brand_name ? (
                   <span className="brand-name">{product.seller.brand_name}</span>
-                )}
+                ) : null}
                 {product.seller && 'is_verified' in product.seller && product.seller.is_verified ? (
                   <span className="verified-badge" title="Loja Verificada">✓</span>
                 ) : null}
               </div>
-              {product.seller_id && (
-                <button 
-                  className="btn-visit-store"
-                  onClick={() => navigate(`/store/${product.seller_id}`)}
-                  title={`Visitar loja ${product.seller?.brand_name || ''}`}
-                >
-                  <FiShoppingBag size={16} />
-                  Ver Loja
-                  <FiArrowRight size={14} />
-                </button>
-              )}
             </div>
 
-            <h1 className="product-title">{product.name}</h1>
+            <div className="product-title-row">
+              <h1 className="product-title">{product.name}</h1>
+              <div className="pricing-block">
+                {hasDiscount ? (
+                  <>
+                    <span className="original-price">{formatCurrency(product.price)}</span>
+                    <div className="current-price-row">
+                      <span className="current-price">{formatCurrency(currentPrice)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <span className="current-price">{formatCurrency(product.price)}</span>
+                )}
+              </div>
+            </div>
             
-            <div className="product-meta">
-              <span className="product-code">Código: {product.sku || product.id.slice(0, 8)}</span>
-              {product.seller?.average_rating ? (
+            {product.seller?.average_rating ? (
+              <div className="product-meta">
                 <div className="rating">
                   <span className="stars">⭐ {product.seller.average_rating.toFixed(1)}</span>
                   <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
                 </div>
-              ) : null}
-            </div>
-
-            <div className="pricing-block">
-              {hasDiscount ? (
-                <>
-                  <span className="original-price">{formatCurrency(product.price)}</span>
-                  <div className="current-price-row">
-                    <span className="current-price">{formatCurrency(currentPrice)}</span>
-                  </div>
-                  <p className="installments">
-                    ou 2x de {formatCurrency(currentPrice / 2)} sem juros no cartão
-                  </p>
-                </>
-              ) : (
-                <>
-                  <span className="current-price">{formatCurrency(product.price)}</span>
-                  <p className="installments">
-                    ou 2x de {formatCurrency(product.price / 2)} sem juros no cartão
-                  </p>
-                </>
-              )}
-            </div>
+              </div>
+            ) : null}
 
             {/* Quality & Exclusivity Badges (Modern style) */}
             <div className="badges-row">
-              {product.quality?.quality_levels && (
-                <span className="badge quality-badge" title={product.quality.quality_levels.description || undefined}>
-                  ✨ {product.quality.quality_levels.display_name}
-                </span>
+              {product.quality?.fabric_matrix && (
+                <MaterialBadge fabricMatrix={product.quality.fabric_matrix} />
               )}
+              {product.quality?.quality_levels && (() => {
+                const levelName = product.quality.quality_levels.name?.toLowerCase();
+                let badgeClass = 'badge quality-badge';
+                
+                // Mapear o nome do nível para a classe CSS correspondente
+                if (levelName === 'basico') {
+                  badgeClass += ' quality-badge-basico';
+                } else if (levelName === 'qualidade') {
+                  badgeClass += ' quality-badge-qualidade';
+                } else if (levelName === 'premium') {
+                  badgeClass += ' quality-badge-premium';
+                } else if (levelName === 'alta_qualidade' || levelName === 'alta qualidade') {
+                  badgeClass += ' quality-badge-alta-qualidade';
+                } else if (levelName === 'luxo') {
+                  badgeClass += ' quality-badge-luxo';
+                }
+                
+                return (
+                  <span className={badgeClass} title={product.quality.quality_levels.description || undefined}>
+                    {product.quality.quality_levels.display_name}
+                  </span>
+                );
+              })()}
               {product.exclusivity && typeof product.exclusivity.display_tag === 'string' ? (
                 <span className={`badge exclusivity-badge ${product.exclusivity.is_highlighted ? 'highlight' : ''}`}>
                   🔥 {product.exclusivity.display_tag}
                 </span>
               ) : null}
-              {product.quality?.fabric_matrix && (
-                <span className="badge fabric-badge">
-                  🧶 {product.quality.fabric_matrix.display_name}
-                </span>
-              )}
             </div>
 
             {/* Colors */}
             {colors.length > 0 && (
               <div className="selection-group">
-                <label>Cor: <strong>{selectedColor}</strong></label>
+                <label><strong>{selectedColor}</strong></label>
                 <div className="swatches">
                   {colors.map((color) => (
                     <button
@@ -327,8 +322,8 @@ export const ProductDetailsPage: React.FC = () => {
               <div className="selection-header">
                 <label>Tamanho</label>
                 {primarySizeTable && (
-                  <button className="btn-link" onClick={() => setIsSizeModalOpen(true)}>
-                    📏 Tabela de Medidas
+                  <button className="btn-link btn-size-guide-link" onClick={() => setIsSizeModalOpen(true)}>
+                    Guia de tamanhos
                   </button>
                 )}
               </div>
@@ -363,9 +358,7 @@ export const ProductDetailsPage: React.FC = () => {
                 onClick={handleFavoriteClick}
                 aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill={favorited ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.84-8.84 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                </svg>
+                <FiHeart size={24} fill={favorited ? "currentColor" : "none"} />
               </button>
             </div>
 
@@ -375,83 +368,105 @@ export const ProductDetailsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Detailed Sections */}
-        <div className="product-details-content">
-          <section className="details-section">
-            <h2>Sobre o produto</h2>
-            <div className="description">
-              {product.description || 'Nenhuma descrição disponível.'}
+        {/* Product Details Accordion */}
+        <div className="product-details-accordion">
+          {/* Descrição */}
+          <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'descricao' ? null : 'descricao')}>
+            <div className="accordion-header">
+              <h3>Descrição</h3>
+              <span className="accordion-icon">{expandedSection === 'descricao' ? '−' : '+'}</span>
             </div>
-          </section>
-
-          {product.quality && (
-            <section className="details-section quality-details">
-              <h2>Especificações de Qualidade</h2>
-              <div className="quality-explanatory-grid">
-                <div className="quality-card">
-                  <div className="quality-card-header">
-                    <span className="icon">✨</span>
-                    <h3>Acabamento</h3>
-                  </div>
-                  <p className="quality-card-content">
-                    {product.quality.finishing?.map(f => f.params.display_name).join(', ') || 'Processo de acabamento padrão de alta qualidade.'}
-                  </p>
-                </div>
-
-                <div className="quality-card">
-                  <div className="quality-card-header">
-                    <span className="icon">🚀</span>
-                    <h3>Desempenho</h3>
-                  </div>
-                  <p className="quality-card-content">
-                    {product.quality.performance?.map(p => p.params.display_name).join(', ') || 'Desenvolvido para durabilidade e conforto no uso diário.'}
-                  </p>
-                </div>
-
-                <div className="quality-card">
-                  <div className="quality-card-header">
-                    <span className="icon">🛠️</span>
-                    <h3>Construção</h3>
-                  </div>
-                  <p className="quality-card-content">
-                    {product.quality.construction?.map(c => c.params.display_name).join(', ') || 'Técnicas de costura e montagem avançadas.'}
-                  </p>
-                </div>
-
-                <div className="quality-card">
-                  <div className="quality-card-header">
-                    <span className="icon">🧶</span>
-                    <h3>Tecido e Matéria-prima</h3>
-                  </div>
-                  <p className="quality-card-content">
-                    {product.quality.fabric_matrix?.display_name || 'Material selecionado'} com gramatura de nível {product.quality.grammage_points || 0}/10.
-                  </p>
+            {expandedSection === 'descricao' && (
+              <div className="accordion-content">
+                <div className="description">
+                  {product.description || 'Nenhuma descrição disponível.'}
                 </div>
               </div>
-              
-              {product.cuidados_conservacao && (
-                <div className="cuidados-box">
-                  <div className="cuidados-header">
-                    <span className="icon">🧼</span>
-                    <h3>Cuidados e Conservação</h3>
-                  </div>
-                  <p>{product.cuidados_conservacao}</p>
-                </div>
-              )}
-            </section>
-          )}
+            )}
+          </div>
 
-          {product.exclusivity && (
-            <section className="details-section exclusivity-details">
-              <h2>Exclusividade</h2>
-              <p>Este produto faz parte da nossa linha <strong>{product.exclusivity.display_tag || 'Exclusiva'}</strong>.</p>
-              <ul className="exclusivity-features">
-                {product.exclusivity.allow_restock === false && <li>🚫 Edição limitada - Sem reposição</li>}
-                {product.exclusivity.max_quantity && <li>📦 Apenas {product.exclusivity.max_quantity} unidades produzidas</li>}
-                {product.exclusivity.delivery_days && <li>🚚 Prazo de entrega especial: {product.exclusivity.delivery_days} dias</li>}
-              </ul>
-            </section>
-          )}
+          {/* Especificações */}
+          <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'especificacoes' ? null : 'especificacoes')}>
+            <div className="accordion-header">
+              <h3>Especificações</h3>
+              <span className="accordion-icon">{expandedSection === 'especificacoes' ? '−' : '+'}</span>
+            </div>
+            {expandedSection === 'especificacoes' && (
+              <div className="accordion-content">
+                {product.quality && (
+                  <div className="quality-explanatory-grid">
+                    <div className="quality-card">
+                      <div className="quality-card-header">
+                        <span className="icon">✨</span>
+                        <h4>Acabamento</h4>
+                      </div>
+                      <p className="quality-card-content">
+                        {product.quality.finishing?.map(f => f.params.display_name).join(', ') || 'Processo de acabamento padrão de alta qualidade.'}
+                      </p>
+                    </div>
+
+                    <div className="quality-card">
+                      <div className="quality-card-header">
+                        <span className="icon">🚀</span>
+                        <h4>Desempenho</h4>
+                      </div>
+                      <p className="quality-card-content">
+                        {product.quality.performance?.map(p => p.params.display_name).join(', ') || 'Desenvolvido para durabilidade e conforto no uso diário.'}
+                      </p>
+                    </div>
+
+                    <div className="quality-card">
+                      <div className="quality-card-header">
+                        <span className="icon">🛠️</span>
+                        <h4>Construção</h4>
+                      </div>
+                      <p className="quality-card-content">
+                        {product.quality.construction?.map(c => c.params.display_name).join(', ') || 'Técnicas de costura e montagem avançadas.'}
+                      </p>
+                    </div>
+
+                    <div className="quality-card">
+                      <div className="quality-card-header">
+                        <span className="icon">🧶</span>
+                        <h4>Tecido e Matéria-prima</h4>
+                      </div>
+                      <p className="quality-card-content">
+                        {product.quality.fabric_matrix?.display_name || 'Material selecionado'} com gramatura de nível {product.quality.grammage_points || 0}/10.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Cuidados */}
+          <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'cuidados' ? null : 'cuidados')}>
+            <div className="accordion-header">
+              <h3>Cuidados</h3>
+              <span className="accordion-icon">{expandedSection === 'cuidados' ? '−' : '+'}</span>
+            </div>
+            {expandedSection === 'cuidados' && (
+              <div className="accordion-content">
+                <div className="description">
+                  {product.cuidados_conservacao || 'Confira a etiqueta do produto para instruções específicas de cuidados. Para dicas adicionais, visite o nosso guia do usuário.'}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Avaliações */}
+          <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'avaliacoes' ? null : 'avaliacoes')}>
+            <div className="accordion-header">
+              <h3>Avaliações</h3>
+              <span className="accordion-icon">{expandedSection === 'avaliacoes' ? '−' : '+'}</span>
+            </div>
+            {expandedSection === 'avaliacoes' && (
+              <div className="accordion-content">
+                {id && <ProductReviews productId={id} initialDisplayCount={10} />}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -575,6 +590,17 @@ export const ProductDetailsPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Sticky CTA Bar (Mobile) */}
+      {shouldShowStickyCTA && product && (
+        <StickyCTABar
+          price={currentPrice}
+          originalPrice={hasDiscount ? product.price : undefined}
+          onAddToCart={handleAddToCart}
+          disabled={!selectedSize}
+          disabledMessage={!selectedSize ? 'Selecione um tamanho' : undefined}
+        />
       )}
     </div>
   );
