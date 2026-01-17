@@ -290,7 +290,7 @@ export const ProductDetailsPage: React.FC = () => {
             {/* Colors */}
             {colors.length > 0 && (
               <div className="selection-group">
-                <label>Cor: <strong>{selectedColor}</strong></label>
+                <label><strong>{selectedColor}</strong></label>
                 <div className="swatches">
                   {colors.map((color) => (
                     <button
