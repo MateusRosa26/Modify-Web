@@ -5,6 +5,7 @@ import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
 import { Header } from '@components/layout/Header/Header';
 import { ProductReviews, ImageGallery, StickyCTABar } from '@components/product';
+import { FiHeart } from 'react-icons/fi';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
@@ -345,9 +346,7 @@ export const ProductDetailsPage: React.FC = () => {
                 onClick={handleFavoriteClick}
                 aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill={favorited ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.84-8.84 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                </svg>
+                <FiHeart size={24} fill={favorited ? "currentColor" : "none"} />
               </button>
             </div>
 
