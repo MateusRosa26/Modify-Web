@@ -531,7 +531,17 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                                               
                                               {isSubsectionExpanded && (
                                                 <div className="guide-subsection-content">
-                                                  {formatContent(subsection.content, subsectionId)}
+                                                  {subsectionId.includes('tipos-tags') ? (
+                                                    <div className="guide-quality-badges">
+                                                      <span className="badge quality-badge quality-badge-basico">Básico</span>
+                                                      <span className="badge quality-badge quality-badge-qualidade">Qualidade</span>
+                                                      <span className="badge quality-badge quality-badge-premium">Premium</span>
+                                                      <span className="badge quality-badge quality-badge-alta-qualidade">Alta Qualidade</span>
+                                                      <span className="badge quality-badge quality-badge-luxo">Luxo</span>
+                                                    </div>
+                                                  ) : (
+                                                    formatContent(subsection.content, subsectionId)
+                                                  )}
                                                 </div>
                                               )}
                                             </div>

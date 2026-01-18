@@ -511,6 +511,60 @@
   }
 }
 
+/* Quality Badges - Tipos de tags */
+.guide-quality-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.guide-quality-badges .badge {
+  padding: 0.3rem 0.7rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid;
+}
+
+.guide-quality-badges .quality-badge-basico {
+  background-color: #9E9E9E;
+  border-color: #9E9E9E;
+  color: #171717;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.guide-quality-badges .quality-badge-qualidade {
+  background-color: #A3B18A;
+  border-color: #A3B18A;
+  color: #171717;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.guide-quality-badges .quality-badge-premium {
+  background-color: #C58F5C;
+  border-color: #C58F5C;
+  color: #171717;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.guide-quality-badges .quality-badge-alta-qualidade {
+  background-color: #112300;
+  border-color: #112300;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.guide-quality-badges .quality-badge-luxo {
+  background-color: #0B1F3A;
+  border-color: #E5E4E2;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
 @keyframes slideDown {
   from {
     opacity: 0;
