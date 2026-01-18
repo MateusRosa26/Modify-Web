@@ -18,7 +18,8 @@ import {
   FiMaximize2,
   FiAward,
   FiSearch,
-  FiBook
+  FiBook,
+  FiHeart
 } from 'react-icons/fi';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
 import { USER_GUIDE_DATA } from '@/data/user-guide-data';
@@ -83,6 +84,7 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
       'search': <FiSearch size={24} />,
       'book': <FiBook size={24} />,
       'alert-octagon': <FiAlertOctagon size={24} />,
+      'heart': <FiHeart size={24} />,
     };
     return iconMap[iconName] || <FiHelpCircle size={24} />;
   };
@@ -429,73 +431,103 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                       const sectionId = `${topic.id}-${section.id}`;
                       const isSectionExpanded = expandedSections.has(sectionId);
                       
+                      // Se tópico tem apenas uma section sem subsections, mostra conteúdo diretamente
+                      const hasSingleSectionNoSubsections = 
+                        topic.sections.length === 1 && 
+                        (!section.subsections || section.subsections.length === 0);
+                      
                       return (
                         <React.Fragment key={section.id}>
-                          <div className="guide-section-item">
-                            <button
-                              className="guide-section-header"
-                              onClick={() => toggleSection(sectionId)}
-                              aria-expanded={isSectionExpanded}
-                            >
-                              <span className="guide-section-title">{section.title}</span>
-                              <div className="guide-chevron">
-                                {isSectionExpanded ? <FiChevronUp size={18} /> : <FiChevronDown size={18} />}
+                          {hasSingleSectionNoSubsections ? (
+                            // Renderização direta sem botão da section
+                            <>
+                              <div className="guide-section-content">
+                                {section.content && formatContent(section.content, sectionId)}
                               </div>
-                            </button>
-                            
-                            {isSectionExpanded && (
-                              <>
-                                <div className="guide-section-content">
-                                  {section.content && formatContent(section.content, sectionId)}
-                                  
-                                  {section.subsections && section.subsections.length > 0 && (
-                                    <div className="guide-subsections">
-                                      {section.subsections.map((subsection) => {
-                                        const subsectionId = `${sectionId}-${subsection.id}`;
-                                        const isSubsectionExpanded = expandedSubsections.has(subsectionId);
-                                        
-                                        return (
-                                          <div key={subsection.id} className="guide-subsection-item">
-                                            <button
-                                              className="guide-subsection-header"
-                                              onClick={() => toggleSubsection(subsectionId)}
-                                              aria-expanded={isSubsectionExpanded}
-                                            >
-                                              <span className="guide-subsection-title">{subsection.title}</span>
-                                              <div className="guide-chevron">
-                                                {isSubsectionExpanded ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
-                                              </div>
-                                            </button>
-                                            
-                                            {isSubsectionExpanded && (
-                                              <div className="guide-subsection-content">
-                                                {formatContent(subsection.content, subsectionId)}
-                                              </div>
-                                            )}
-                                          </div>
-                                        );
-                                      })}
+                              {section.note && (
+                                <div className="guide-section-note">
+                                  <div className="guide-section-note-content">
+                                    <div className="guide-section-note-icon"></div>
+                                    {section.note.match(/^\[TIP\]\s*(.+)$/i) ? (
+                                      <p className="guide-tip-with-icon">
+                                        <img src={DicaIcon} alt="Dica" className="guide-tip-icon" />
+                                        {formatTextWithLinks(section.note.replace(/^\[TIP\]\s*/i, ''))}
+                                      </p>
+                                    ) : (
+                                      <p>{section.note}</p>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            // Renderização normal com botão da section
+                            <div className="guide-section-item">
+                              <button
+                                className="guide-section-header"
+                                onClick={() => toggleSection(sectionId)}
+                                aria-expanded={isSectionExpanded}
+                              >
+                                <span className="guide-section-title">{section.title}</span>
+                                <div className="guide-chevron">
+                                  {isSectionExpanded ? <FiChevronUp size={18} /> : <FiChevronDown size={18} />}
+                                </div>
+                              </button>
+                              
+                              {isSectionExpanded && (
+                                <>
+                                  <div className="guide-section-content">
+                                    {section.content && formatContent(section.content, sectionId)}
+                                    
+                                    {section.subsections && section.subsections.length > 0 && (
+                                      <div className="guide-subsections">
+                                        {section.subsections.map((subsection) => {
+                                          const subsectionId = `${sectionId}-${subsection.id}`;
+                                          const isSubsectionExpanded = expandedSubsections.has(subsectionId);
+                                          
+                                          return (
+                                            <div key={subsection.id} className="guide-subsection-item">
+                                              <button
+                                                className="guide-subsection-header"
+                                                onClick={() => toggleSubsection(subsectionId)}
+                                                aria-expanded={isSubsectionExpanded}
+                                              >
+                                                <span className="guide-subsection-title">{subsection.title}</span>
+                                                <div className="guide-chevron">
+                                                  {isSubsectionExpanded ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
+                                                </div>
+                                              </button>
+                                              
+                                              {isSubsectionExpanded && (
+                                                <div className="guide-subsection-content">
+                                                  {formatContent(subsection.content, subsectionId)}
+                                                </div>
+                                              )}
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
+                                    )}
+                                  </div>
+                                  {section.note && (
+                                    <div className="guide-section-note">
+                                      <div className="guide-section-note-content">
+                                        <div className="guide-section-note-icon"></div>
+                                        {section.note.match(/^\[TIP\]\s*(.+)$/i) ? (
+                                          <p className="guide-tip-with-icon">
+                                            <img src={DicaIcon} alt="Dica" className="guide-tip-icon" />
+                                            {formatTextWithLinks(section.note.replace(/^\[TIP\]\s*/i, ''))}
+                                          </p>
+                                        ) : (
+                                          <p>{section.note}</p>
+                                        )}
+                                      </div>
                                     </div>
                                   )}
-                                </div>
-                                {section.note && (
-                                  <div className="guide-section-note">
-                                    <div className="guide-section-note-content">
-                                      <div className="guide-section-note-icon"></div>
-                                      {section.note.match(/^\[TIP\]\s*(.+)$/i) ? (
-                                        <p className="guide-tip-with-icon">
-                                          <img src={DicaIcon} alt="Dica" className="guide-tip-icon" />
-                                          {formatTextWithLinks(section.note.replace(/^\[TIP\]\s*/i, ''))}
-                                        </p>
-                                      ) : (
-                                        <p>{section.note}</p>
-                                      )}
-                                    </div>
-                                  </div>
-                                )}
-                              </>
-                            )}
-                          </div>
+                                </>
+                              )}
+                            </div>
+                          )}
                         </React.Fragment>
                       );
                     })

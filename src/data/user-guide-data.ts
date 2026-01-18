@@ -160,7 +160,11 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
     title: 'Pagamentos e parcelas',
     icon: 'credit-card',
     sections: [
-      // Seções serão adicionadas aqui
+      {
+        id: 'informacoes-pagamento',
+        title: 'Informações de pagamento',
+        content: 'Aceitamos: Pix, débito e crédito.|Parcelamento: disponível com juros; as opções aparecem no checkout.'
+      }
     ]
   },
   {
@@ -168,7 +172,11 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
     title: 'Frete e entrega',
     icon: 'package',
     sections: [
-      // Seções serão adicionadas aqui
+      {
+        id: 'informacoes-frete',
+        title: 'Informações de frete',
+        content: 'Frete é cotado na hora; escolha a melhor opção.|Após aprovado, o vendedor posta em até 7 dias corridos. O rastreamento aparece no pedido assim que a transportadora registra a coleta.'
+      }
     ]
   },
   {
@@ -176,15 +184,24 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
     title: 'Troca ou devolução',
     icon: 'rotate-ccw',
     sections: [
-      // Seções serão adicionadas aqui
-    ]
+      {
+        id: 'como-fazer',
+        title: 'Como fazer (leva poucos minutos):',
+        content: '1. Abra o pedido e selecione: Devolver/Trocar.\n2. Geramos a etiqueta reversa.\n3. Poste preferencialmente em até 2 dias corridos após a emissão.\n4. Assim que o vendedor receber, fazemos o reembolso no mesmo meio de pagamento ou o vendedor envia a troca.\n5. Em caso de reembolso, ele é realizado após a conferência do produto.'
+      }
+    ],
+    tip: 'Depois de 7 dias: se quiser devolver, o frete de envio é por sua conta.'
   },
   {
     id: 'problemas-comuns',
     title: 'Problemas comuns',
     icon: 'alert-octagon',
     sections: [
-      // Seções serão adicionadas aqui
+      {
+        id: 'informacoes-problemas',
+        title: 'Informações sobre problemas',
+        content: 'Chegou danificado: abra o pedido e anexe fotos (produto, embalagem, etiqueta) preferencialmente em até 48h do recebimento.|Atrasou/extraviou: abra um ticket no pedido; acompanhamos com a transportadora.|Tamanho não serviu: use o fluxo de Devolução/Troca no pedido (até 7 dias).'
+      }
     ]
   },
   {
@@ -192,23 +209,66 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
     title: 'Dicas para comprar melhor',
     icon: 'star',
     sections: [
-      // Seções serão adicionadas aqui
+      {
+        id: 'dicas-compras',
+        title: 'Dicas de compras',
+        content: 'Utilize nossos filtros para encontrar o que deseja.|Confira nosso sistema de tags informativas.|Veja avaliações e fotos de outros clientes.|Compare frete vs. prazo no checkout.|Salve suas medidas no perfil para decidir mais rápido.'
+      }
     ]
   },
   {
     id: 'guia-cuidados',
     title: 'Guia rápido de cuidados',
-    icon: 'shield',
+    icon: 'heart',
     sections: [
-      // Seções serão adicionadas aqui
-    ]
+      {
+        id: 'antes-de-lavar',
+        title: 'Antes de lavar',
+        content: 'Separe por cores (brancas / escuras / coloridas).|Vire do avesso camisetas/jeans/estampas.'
+      },
+      {
+        id: 'lavagem',
+        title: 'Lavagem',
+        content: 'Prefira água fria (menos encolhimento e desbotamento).|Use saco de lavagem para rendas, bordados, paetês e tricôs delicados.|Feche zíper/velcro para não danificar outras peças.|Amaciante: evite em têxteis técnicos e toalhas (piora desempenho/absorção).'
+      },
+      {
+        id: 'secagem',
+        title: 'Secagem',
+        content: 'Sombra sempre; sol direto amarela brancos e desbota cores.|Evite secadora para algodão, viscose, lyocell, lã e seda (podem encolher/deformar).'
+      },
+      {
+        id: 'passar-vapor',
+        title: 'Passar/Vapor',
+        content: 'Use steamer ou ferro em temperatura mínima; passe do avesso.'
+      },
+      {
+        id: 'pilling',
+        title: 'Pilling (bolinhas)',
+        content: 'Lave separado de peças ásperas. Se aparecer, use pente anti-pilling.'
+      },
+      {
+        id: 'manchas-odores',
+        title: 'Manchas & odores',
+        content: 'Mancha: aja rápido; enxágue com água fria e use detergente neutro.|Perfume/desodorante: aplique na pele e espere secar antes de vestir.'
+      },
+      {
+        id: 'cuidados-por-material',
+        title: 'Cuidados por material',
+        content: 'Malhas: seque na horizontal; não pendure (deforma).|Lã / Cashmere: molde úmido, seque na horizontal; guardar dobrado.|Seda: ferro morno, do avesso, com pano de proteção; vapor leve.|Jeans: pode soltar tinta nas primeiras lavagens; evite contato com superfícies claras.|Couro legítimo: se molhar, seque à sombra, longe de calor; hidratar periodicamente.|Couro sintético (PU/PVC): limpe com pano úmido; evite solventes e calor alto (pode rachar).'
+      }
+    ],
+    tip: 'Sempre siga as regras na etiqueta da roupa.'
   },
   {
     id: 'dicas-escolher-roupa',
     title: 'Dicas rápidas para escolher roupa',
     icon: 'shopping-bag',
     sections: [
-      // Seções serão adicionadas aqui
+      {
+        id: 'dicas-escolha',
+        title: 'Dicas de escolha',
+        content: 'Calor: linho, viscose, lyocell, modal, algodão claro.|Frio: lã merino, cashmere, poliamida 6.6.|Não curte passar: poliéster, acetato, anti-amassado.|Viagem/mala compacta: poliéster/nylon (secam rápido e amassam pouco).|Treino/academia: poliamida 6.6 (técnico) + secagem rápida.|Praia/piscina: poliamida com elastano (melhor toque/cobertura).|Alfaiataria leve: linho (mais fresco) ou misturas com viscose.|Caimento elegante e frio ao toque: lyocell, modal, seda.|Evitar transparência: GSM/gramatura maior ou peça forrada.|Roupas claras/brancas: tecidos mais encorpados ou forrados.|Alta resistência: cânhamo, algodão pima/egípcio, jeans pesado (>11 oz).|Tem pets: fuja de malhas muito felpudas; sarjas/denims lisos resistem melhor.|Roupa que move com você: elastano (3-8% em malhas; 1-3% em jeans).|Marcas imperceptíveis (sob a roupa): malhas encorpadas (GSM alto), crepe, sarja com elastano.|Anti-Atrito: poliamida 6.6 "second skin" ou similar.'
+      }
     ]
   },
   {
