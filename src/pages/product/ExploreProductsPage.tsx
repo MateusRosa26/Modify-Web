@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Header } from '@components/layout/Header/Header';
+import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, type ProductFiltersData } from '@components/product';
 import { useProductsExplore } from '@hooks/product/use-products-explore';
@@ -62,6 +63,8 @@ export const ExploreProductsPage: React.FC = () => {
           )}
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 };
