@@ -447,25 +447,45 @@
   margin: 0;
 }
 
-/* Products Grid */
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+/* Products Grid - Aumentada especificidade para garantir que seja aplicado */
+.my-products .products-section .products-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important; /* Força exatamente 4 colunas em telas grandes */
   gap: 1.5rem;
   padding: 1.5rem;
+  max-width: 2000px; /* Limita a largura máxima */
+  margin: 0 auto; /* Centraliza o grid quando não ocupa toda a largura */
+  width: 100%; /* Garante que ocupe toda a largura disponível até o max-width */
+}
+
+/* Tablet - 3 colunas */
+@media (max-width: 1400px) {
+  .my-products .products-section .products-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+
+/* Tablet menor - 2 colunas */
+@media (max-width: 1024px) {
+  .my-products .products-section .products-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 }
 
 /* Product Card */
 .product-card {
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 1rem 1.5rem 1.5rem 1.5rem; /* Menos padding no topo */
+  padding: 1rem 1.25rem 1.5rem 1.25rem; /* Padding ajustado para dar mais espaço interno */
   background: #fff;
   transition: all 0.2s ease;
   position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
+  overflow: hidden; /* Garantir que nada saia do card */
+  box-sizing: border-box; /* Incluir padding e border no cálculo de largura */
+  min-height: 0; /* Permitir que flex items encolham */
 }
 
 .product-card:hover {
@@ -491,20 +511,28 @@
   cursor: pointer;
 }
 
-/* Container: imagem ao lado de coluna (preços + badge) */
+/* Container: imagem sozinha, preço embaixo */
 .my-products .product-image-wrapper {
   display: flex;
+  flex-direction: column; /* Imagem em cima, preço embaixo */
   gap: 0.75rem;
   align-items: flex-start;
   margin-bottom: 1rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-right: 2rem; /* Espaço para o checkbox */
+  margin-top: 0.5rem;
 }
 
-/* Coluna vertical com preços e badge */
+/* Coluna vertical com preços e badge - embaixo da imagem */
 .my-products .product-price-badge-column {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   align-items: flex-start;
+  width: 100%;
+  overflow: visible; /* Permitir que preço apareça completo */
 }
 
 /* Data de validade do desconto */
@@ -529,8 +557,8 @@
 /* Seletor mais específico para ganhar prioridade */
 .my-products .product-image-wrapper .product-image {
   flex-shrink: 0;
-  width: 120px; /* Tamanho ajustado */
-  height: 120px; /* Mantém proporção quadrada */
+  width: 100%; /* Ocupa toda a largura disponível */
+  height: 180px; /* Altura aumentada para melhor visualização */
   border-radius: 8px;
   overflow: hidden;
   background: #f3f4f6;
@@ -554,6 +582,9 @@
 .product-info {
   margin-bottom: 0.75rem; /* Reduzido */
   flex: 1; /* Permite que o conteúdo cresça */
+  min-height: 0; /* Permitir que encolha se necessário */
+  overflow: hidden; /* Garantir que nada saia */
+  width: 100%;
 }
 
 .product-name {
@@ -562,13 +593,15 @@
   color: #1a1a1a;
   margin: 0 0 0.5rem 0;
   line-height: 1.4;
-  /* Limite de 1 linha com reticências */
+  /* Limite de 2 linhas com reticências */
   display: -webkit-box;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+  word-break: break-word; /* Quebrar palavras longas */
+  max-width: 100%; /* Garantir que não ultrapasse o card */
 }
 
 .product-description {
@@ -583,11 +616,15 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+  word-break: break-word; /* Quebrar palavras longas */
+  max-width: 100%; /* Garantir que não ultrapasse o card */
 }
 
 /* Badges de cores disponíveis */
 .product-colors {
   margin: 0.5rem 0 0.75rem 0;
+  width: 100%;
+  min-height: 0; /* Permitir que encolha se necessário */
 }
 
 .product-colors-badges {
@@ -595,6 +632,8 @@
   gap: 0.5rem;
   align-items: center;
   flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%; /* Garantir que não ultrapasse o card */
 }
 
 .color-badge {
@@ -614,13 +653,17 @@
   font-weight: 600;
   color: #1a1a1a;
   line-height: 1;
+  box-sizing: border-box; /* Incluir padding e border no cálculo */
+  /* Remover max-width para permitir que a badge tenha o tamanho necessário */
 }
 
 .color-badge-name {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  max-width: 120px;
+  max-width: 180px; /* Aumentado para mostrar mais texto antes de truncar */
+  display: block;
+  min-width: 0; /* Permitir que encolha */
 }
 
 .color-badge:hover {
@@ -635,6 +678,9 @@
   gap: 0.5rem;
   align-items: baseline;
   flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%; /* Garantir que não ultrapasse */
+  overflow: visible; /* Permitir que preço apareça completo */
 }
 
 .regular-price {
@@ -642,6 +688,9 @@
   font-weight: 700;
   color: #1a1a1a;
   line-height: 1.5;
+  white-space: nowrap; /* Não quebrar preço */
+  overflow: visible; /* Permitir que apareça completo */
+  text-overflow: clip; /* Não truncar */
 }
 
 
@@ -652,6 +701,9 @@
   text-decoration: line-through;
   font-weight: 500;
   line-height: 1.5;
+  white-space: nowrap; /* Não quebrar preço */
+  overflow: visible; /* Permitir que apareça completo */
+  text-overflow: clip; /* Não truncar */
 }
 
 .sale-price {
@@ -659,6 +711,9 @@
   font-weight: 700;
   color: #1a1a1a;
   line-height: 1.5;
+  white-space: nowrap; /* Não quebrar preço */
+  overflow: visible; /* Permitir que apareça completo */
+  text-overflow: clip; /* Não truncar */
 }
 
 /* Badge de desconto à direita da imagem */
@@ -700,7 +755,6 @@
   width: 20px;
   height: 20px;
   display: block;
-  vertical-align: text-bottom;
 }
 
 .remove-discount-icon:hover {
@@ -718,6 +772,9 @@
   gap: 0.625rem;
   margin-bottom: 0.75rem;
   font-size: 0.8125rem;
+  width: 100%;
+  overflow: hidden; /* Garantir que nada saia */
+  min-width: 0; /* Permitir que encolha */
 }
 
 /* FIX 3: Primeira fileira - status badges */
@@ -726,6 +783,8 @@
   gap: 0.625rem;
   flex-wrap: wrap;
   align-items: center;
+  width: 100%;
+  max-width: 100%; /* Garantir que não ultrapasse */
 }
 
 /* Primeira fileira de métricas: Visualizações e Vendas */
@@ -734,6 +793,8 @@
   gap: 0.75rem;
   flex-wrap: wrap;
   align-items: center;
+  width: 100%;
+  max-width: 100%; /* Garantir que não ultrapasse */
 }
 
 /* Segunda fileira de métricas: Favoritos e Adições ao carrinho */
@@ -742,6 +803,8 @@
   gap: 0.75rem;
   flex-wrap: wrap;
   align-items: center;
+  width: 100%;
+  max-width: 100%; /* Garantir que não ultrapasse */
 }
 
 /* Fileira de exclusividade */
@@ -750,6 +813,8 @@
   gap: 0.75rem;
   flex-wrap: wrap;
   align-items: center;
+  width: 100%;
+  max-width: 100%; /* Garantir que não ultrapasse */
 }
 
 /* Badge de estoque padronizada - Estilo minimalista (fundo branco, borda preta, texto preto) */
@@ -758,7 +823,7 @@
   border-radius: 9999px; /* Formato pill/arredondado */
   font-weight: 600;
   font-size: 0.75rem; /* Padronizado */
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   letter-spacing: 0.5px;
@@ -766,6 +831,11 @@
   background: #ffffff; /* Fundo branco */
   color: #000000; /* Texto preto */
   border: 1px solid #000000; /* Borda preta fina */
+  flex-shrink: 0; /* Não encolher */
+  white-space: nowrap; /* Não quebrar linha */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%; /* Mas respeitar o limite do container */
 }
 
 .my-products .stock-status.in_stock {
@@ -797,6 +867,11 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  flex-shrink: 0; /* Não encolher */
+  white-space: nowrap; /* Não quebrar linha */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%; /* Mas respeitar o limite do container */
 }
 
 /* Aplicar cor consistente aos ícones do react-icons */
@@ -833,6 +908,13 @@
   background: #ffffff; /* Fundo branco */
   color: #000000; /* Texto preto */
   border: 1px solid #000000; /* Borda preta fina */
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0; /* Não encolher */
+  white-space: nowrap; /* Não quebrar linha */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%; /* Mas respeitar o limite do container */
 }
 
 .my-products .status-badge.status-active {
@@ -870,6 +952,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  flex-shrink: 0; /* Não encolher */
+  white-space: nowrap; /* Não quebrar linha */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%; /* Mas respeitar o limite do container */
 }
 
 /* Sistema de badges de qualidade - Cores do Tailwind config */
@@ -906,11 +993,14 @@
 /* FIX 1: Reduzir espaçamento dos botões */
 .product-actions {
   display: flex;
-  gap: 0.625rem;
+  gap: 0.5rem; /* Reduzido para melhor aproveitamento */
   flex-wrap: wrap;
   padding-top: 0.75rem; /* Reduzido */
   border-top: 1px solid #f3f4f6;
   margin-top: auto; /* Empurra os botões para o final do card */
+  width: 100%;
+  max-width: 100%; /* Garantir que não ultrapasse */
+  box-sizing: border-box;
 }
 
 /* Buttons */
@@ -918,7 +1008,7 @@
 .btn-secondary,
 .btn-danger,
 .btn-outline {
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 0.875rem; /* Reduzido horizontalmente para melhor ajuste */
   border-radius: 6px;
   font-size: 0.875rem; /* Padronizado - mesmo tamanho do Remover Desconto */
   font-weight: 500;
@@ -933,6 +1023,11 @@
   height: 36px; /* Altura fixa padronizada */
   box-sizing: border-box;
   line-height: 1;
+  flex: 1 1 auto; /* Permitir que cresçam e encolham */
+  min-width: 0; /* Permitir que encolham abaixo do conteúdo mínimo */
+  white-space: nowrap; /* Não quebrar texto do botão */
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Garantir que os botões na área de ações tenham o tamanho correto */
@@ -1369,9 +1464,10 @@
     gap: 1rem;
   }
 
-  .products-grid {
-    grid-template-columns: 1fr;
+  .my-products .products-section .products-grid {
+    grid-template-columns: 1fr !important;
     padding: 1rem;
+    max-width: 100%; /* Remove limite em telas pequenas */
   }
 
   .product-card {
