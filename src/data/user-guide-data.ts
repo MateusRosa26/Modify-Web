@@ -276,7 +276,11 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
     title: 'Suporte',
     icon: 'help-circle',
     sections: [
-      // Seções serão adicionadas aqui
+      {
+        id: 'informacoes-suporte',
+        title: 'Informações de suporte',
+        content: 'Se precisar de ajuda, fale com a gente:\nPelo próprio pedido (Ajuda → Abrir ticket).|Ou por e-mail: contato@modifybr.com (seg-sex, 10h-18h).|SLA: Tickets e e-mails normalmente são respondidos em até 2 dias úteis.'
+      }
     ]
   }
 ];
