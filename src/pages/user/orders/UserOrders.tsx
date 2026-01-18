@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
-import { FiEye } from 'react-icons/fi';
+import { FiEye, FiHelpCircle } from 'react-icons/fi';
 import './UserOrders.css';
 
 export const UserOrders: React.FC = () => {
@@ -159,6 +159,14 @@ export const UserOrders: React.FC = () => {
                           {order.seller?.brand_name || 'Modify Upcycle Studio'} - Qtd: {item.quantity}
                         </p>
                       </div>
+                      <button
+                        className="btn-help"
+                        onClick={() => navigate(`/user/support/new?orderId=${order.id}&productId=${item.product_id}`)}
+                        title="Preciso de ajuda com este produto"
+                      >
+                        <FiHelpCircle size={18} />
+                        Ajuda
+                      </button>
                     </div>
                   ))}
                 </div>

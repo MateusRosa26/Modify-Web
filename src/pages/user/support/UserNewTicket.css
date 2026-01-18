@@ -16,6 +16,34 @@
   margin: 0 0 32px 0;
 }
 
+/* Back to Orders Button */
+.btn-back-to-orders {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid #e2e8f0;
+  color: #4a5568;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 10px 16px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  margin-bottom: 16px;
+}
+
+.btn-back-to-orders:hover {
+  background: #f7fafc;
+  border-color: #e6a57e;
+  color: #e6a57e;
+}
+
+.btn-back-to-orders:active {
+  background: #edf2f7;
+  transform: translateY(1px);
+}
+
 /* Form */
 .new-ticket-form {
   background: white;
@@ -310,6 +338,11 @@
 
   .user-new-ticket h1 {
     font-size: 24px;
+  }
+
+  .btn-back-to-orders {
+    width: 100%;
+    justify-content: center;
   }
 
   .new-ticket-form {
