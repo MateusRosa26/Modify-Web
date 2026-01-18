@@ -14,52 +14,11 @@
   width: 100%;
 }
 
-/* Header com título - adaptado do padrão UserProfile */
-.guide-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 32px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.btn-back {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  padding: 10px 20px;
-  border-radius: 8px;
-  cursor: pointer;
-  color: #4a5568;
-  font-weight: 600;
-  font-size: 14px;
-  transition: all 0.2s;
-}
-
-.btn-back:hover {
-  background: #f7fafc;
-  border-color: #cbd5e0;
-  color: #1a202c;
-}
-
 .user-guide h1 {
   font-size: 28px;
   font-weight: 700;
   color: #1a202c;
-  margin: 0;
-}
-
-.header-content {
-  flex: 1;
-}
-
-.header-title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  margin: 0 0 32px 0;
 }
 
 /* Busca - seguindo padrão visual do Header */
@@ -152,12 +111,6 @@
 @media (max-width: 768px) {
   .user-guide {
     padding: 16px;
-  }
-
-  .guide-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
   }
 
   .user-guide h1 {
