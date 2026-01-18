@@ -431,7 +431,7 @@
 .guide-visual-content {
   display: flex;
   gap: 32px;
-  align-items: flex-start;
+  align-items: center;
 }
 
 .guide-visual-image-container {
