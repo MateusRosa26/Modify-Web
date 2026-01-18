@@ -1,14 +1,17 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
-import { FiEye } from 'react-icons/fi';
+import { FiEye, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import './UserOrders.css';
+
+const ITEMS_PER_PAGE = 5;
 
 export const UserOrders: React.FC = () => {
   const navigate = useNavigate();
   const { orders, isLoading, error } = useUserOrders();
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   // Formatar número do pedido
   const formatOrderNumber = (orderNumber: string | null, orderId: string) => {
@@ -71,6 +74,34 @@ export const UserOrders: React.FC = () => {
     return orders.filter(order => order.status === selectedStatus);
   }, [orders, selectedStatus]);
 
+  // Resetar página quando o filtro mudar
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedStatus]);
+
+  // Calcular total de páginas
+  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / ITEMS_PER_PAGE));
+
+  // Calcular pedidos da página atual
+  const paginatedOrders = useMemo(() => {
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    const endIndex = startIndex + ITEMS_PER_PAGE;
+    return filteredOrders.slice(startIndex, endIndex);
+  }, [filteredOrders, currentPage]);
+
+  // Funções de navegação
+  const handlePreviousPage = () => {
+    setCurrentPage(prev => Math.max(1, prev - 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage(prev => Math.min(totalPages, prev + 1));
+  };
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
+
   if (isLoading) {
     return (
       <div className="user-orders">
@@ -117,8 +148,9 @@ export const UserOrders: React.FC = () => {
 
       {/* Orders List */}
       {filteredOrders.length > 0 ? (
-        <div className="orders-list">
-          {filteredOrders.map((order) => {
+        <>
+          <div className="orders-list">
+            {paginatedOrders.map((order) => {
             const firstItem = order.items?.[0];
             const productImage = firstItem?.product?.images?.find((img: any) => img.is_primary)?.image 
               || firstItem?.product?.images?.[0]?.image;
@@ -173,7 +205,53 @@ export const UserOrders: React.FC = () => {
               </div>
             );
           })}
-        </div>
+          </div>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="pagination-controls">
+              <button
+                className="pagination-btn"
+                onClick={handlePreviousPage}
+                disabled={currentPage === 1}
+                aria-label="Página anterior"
+              >
+                <FiChevronLeft size={20} />
+              </button>
+
+              <div className="pagination-numbers">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    className={`pagination-number ${currentPage === page ? 'active' : ''}`}
+                    onClick={() => handlePageChange(page)}
+                    aria-label={`Ir para página ${page}`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                className="pagination-btn"
+                onClick={handleNextPage}
+                disabled={currentPage === totalPages}
+                aria-label="Próxima página"
+              >
+                <FiChevronRight size={20} />
+              </button>
+            </div>
+          )}
+
+          {/* Pagination Info */}
+          {filteredOrders.length > 0 && (
+            <div className="pagination-info">
+              <p>
+                Mostrando {((currentPage - 1) * ITEMS_PER_PAGE) + 1} - {Math.min(currentPage * ITEMS_PER_PAGE, filteredOrders.length)} de {filteredOrders.length} pedidos
+              </p>
+            </div>
+          )}
+        </>
       ) : (
         <div className="empty-state">
           <p>Nenhum pedido encontrado.</p>
