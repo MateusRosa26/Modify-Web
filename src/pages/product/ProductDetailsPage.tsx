@@ -9,13 +9,38 @@ import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
 // Component imports - using direct paths to avoid Vite cache issues
 import { ImageGallery } from '@components/product/ImageGallery';
 import { ProductReviews } from '@components/product/ProductReviews';
 import { StickyCTABar } from '@components/product/StickyCTABar';
-import { MaterialBadge } from '@components/product/MaterialBadge';
-import { FiHeart } from 'react-icons/fi';
+import { FiHeart, FiStar } from 'react-icons/fi';
+import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
+import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
+import ConfeccaoIcon from '@assets/Icons/Qualidade/thread and needle.svg?url';
+import TecidoIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
+import GramaturaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
 import './ProductDetailsPage.css';
+
+// Função helper para verificar se uma subcategoria requer gramatura
+function subcategoryRequiresGrammage(subcategoryName: string | null | undefined): boolean {
+  if (!subcategoryName) return false;
+  const name = subcategoryName.toLowerCase().trim();
+  
+  // Subcategorias que requerem gramatura:
+  // - camiseta
+  // - manga longa
+  // - moletom (casaco ou calça)
+  // - jeans (calça)
+  return (
+    name === 'camiseta' || name.includes('camiseta') ||
+    name === 'manga longa' || name.includes('manga longa') ||
+    name.includes('moletom') ||
+    (name.includes('jeans') && (name.includes('calça') || name.includes('calca'))) ||
+    name.includes('lã') || name.includes('merino') || name.includes('la_merino')
+  );
+}
 
 export const ProductDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -28,6 +53,24 @@ export const ProductDetailsPage: React.FC = () => {
   const { shouldShow: shouldShowStickyCTA } = useStickyCTA(200);
   
   const favorited = product ? isFavorited(product.id) : false;
+
+  // Buscar nome da subcategoria para verificar se requer gramatura
+  const { data: subcategory } = useQuery({
+    queryKey: ['subcategory', product?.subcategory_id],
+    queryFn: async () => {
+      if (!product?.subcategory_id) return null;
+      const { data, error } = await supabase
+        .from('product_subcategories')
+        .select('name')
+        .eq('id', product.subcategory_id)
+        .single();
+      if (error) return null;
+      return data;
+    },
+    enabled: !!product?.subcategory_id,
+  });
+
+  const requiresGrammage = subcategoryRequiresGrammage(subcategory?.name);
 
   const handleFavoriteClick = () => {
     if (product) {
@@ -43,11 +86,19 @@ export const ProductDetailsPage: React.FC = () => {
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
+  // Helper function to capitalize first letter
+  const capitalizeFirstLetter = (str: string): string => {
+    if (!str) return str;
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
   useEffect(() => {
     if (product?.inventory && product.inventory.length > 0) {
       // Set initial color and size if available
       const firstAvailable = product.inventory[0];
-      if (firstAvailable.color_name) setSelectedColor(firstAvailable.color_name);
+      if (firstAvailable.color_name) {
+        setSelectedColor(capitalizeFirstLetter(firstAvailable.color_name));
+      }
     }
   }, [product]);
 
@@ -106,14 +157,20 @@ export const ProductDetailsPage: React.FC = () => {
   const discountPercentage = hasDiscount 
     ? Math.round(((product.price - product.sale_price!) / product.price) * 100) 
     : 0;
+  const discountAmount = hasDiscount 
+    ? product.price - (product.sale_price || 0)
+    : 0;
 
   // Group inventory by color to show swatches
   const colors = product.inventory?.reduce((acc: any[], item: any) => {
-    if (item.standard_colors && !acc.find(c => c.name === item.color_name)) {
-      acc.push({
-        name: item.color_name,
-        hex: item.standard_colors.hex_code
-      });
+    if (item.standard_colors && item.color_name) {
+      const capitalizedColorName = capitalizeFirstLetter(item.color_name);
+      if (!acc.find(c => c.name === capitalizedColorName)) {
+        acc.push({
+          name: capitalizedColorName,
+          hex: item.standard_colors.hex_code
+        });
+      }
     }
     return acc;
   }, []) || [];
@@ -123,7 +180,7 @@ export const ProductDetailsPage: React.FC = () => {
 
   // Filter sizes based on selected color (only sizes with available stock)
   const availableSizes = product.inventory?.filter((item: any) => 
-    (!selectedColor || item.color_name === selectedColor) && 
+    (!selectedColor || capitalizeFirstLetter(item.color_name) === selectedColor) && 
     item.available_quantity > 0
   ).map((item: any) => item.size_name).filter(Boolean) || [];
 
@@ -202,7 +259,7 @@ export const ProductDetailsPage: React.FC = () => {
             <ImageGallery
               images={product.images}
               productName={product.name}
-              discountPercentage={hasDiscount ? discountPercentage : undefined}
+              discountPercentage={undefined}
               initialImageIndex={
                 product.images.findIndex(img => img.is_primary) >= 0
                   ? product.images.findIndex(img => img.is_primary)
@@ -233,42 +290,9 @@ export const ProductDetailsPage: React.FC = () => {
                 ) : product.seller?.brand_name ? (
                   <span className="brand-name">{product.seller.brand_name}</span>
                 ) : null}
-                {product.seller && 'is_verified' in product.seller && product.seller.is_verified ? (
-                  <span className="verified-badge" title="Loja Verificada">✓</span>
-                ) : null}
               </div>
-            </div>
-
-            <div className="product-title-row">
-              <h1 className="product-title">{product.name}</h1>
-              <div className="pricing-block">
-                {hasDiscount ? (
-                  <>
-                    <span className="original-price">{formatCurrency(product.price)}</span>
-                    <div className="current-price-row">
-                      <span className="current-price">{formatCurrency(currentPrice)}</span>
-                    </div>
-                  </>
-                ) : (
-                  <span className="current-price">{formatCurrency(product.price)}</span>
-                )}
-              </div>
-            </div>
-            
-            {product.seller?.average_rating ? (
-              <div className="product-meta">
-                <div className="rating">
-                  <span className="stars">⭐ {product.seller.average_rating.toFixed(1)}</span>
-                  <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
-                </div>
-              </div>
-            ) : null}
-
-            {/* Quality & Exclusivity Badges (Modern style) */}
-            <div className="badges-row">
-              {product.quality?.fabric_matrix && (
-                <MaterialBadge fabricMatrix={product.quality.fabric_matrix} />
-              )}
+              
+              {/* Quality Badge */}
               {product.quality?.quality_levels && (() => {
                 const levelName = product.quality.quality_levels.name?.toLowerCase();
                 let badgeClass = 'badge quality-badge';
@@ -292,12 +316,37 @@ export const ProductDetailsPage: React.FC = () => {
                   </span>
                 );
               })()}
-              {product.exclusivity && typeof product.exclusivity.display_tag === 'string' ? (
-                <span className={`badge exclusivity-badge ${product.exclusivity.is_highlighted ? 'highlight' : ''}`}>
-                  🔥 {product.exclusivity.display_tag}
-                </span>
-              ) : null}
             </div>
+
+            <div className="product-title-section">
+              <div className="product-title-row">
+                <h1 className="product-title">{product.name}</h1>
+                <div className="pricing-block">
+                  <span className="original-price">{formatCurrency(product.price)}</span>
+                  <span className="current-price">{formatCurrency(currentPrice)}</span>
+                </div>
+              </div>
+              
+              <div className="product-title-second-row">
+                <div className="product-title-spacer"></div>
+                {hasDiscount && (
+                  <div className="discount-explanation">
+                    <p className="discount-text">
+                      Você economiza <strong>{formatCurrency(discountAmount)}</strong> ({discountPercentage}% de desconto)
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {product.seller?.average_rating && (
+              <div className="product-meta">
+                <div className="rating">
+                  <span className="stars"><FiStar size={16} /> {product.seller.average_rating.toFixed(1)}</span>
+                  <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
+                </div>
+              </div>
+            )}
 
             {/* Colors */}
             {colors.length > 0 && (
@@ -362,14 +411,8 @@ export const ProductDetailsPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="shipping-info">
-              <p>Vendido e entregue por <strong>{product.seller?.brand_name || 'Loja Parceira'}</strong></p>
-            </div>
-          </div>
-        </div>
-
-        {/* Product Details Accordion */}
-        <div className="product-details-accordion">
+            {/* Product Details Accordion */}
+            <div className="product-details-accordion">
           {/* Descrição */}
           <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'descricao' ? null : 'descricao')}>
             <div className="accordion-header">
@@ -393,49 +436,130 @@ export const ProductDetailsPage: React.FC = () => {
             </div>
             {expandedSection === 'especificacoes' && (
               <div className="accordion-content">
-                {product.quality && (
-                  <div className="quality-explanatory-grid">
+                {(() => {
+                  // Se não existe product.quality, mostra mensagem
+                  if (!product.quality) {
+                    return (
+                      <p className="quality-card-content" style={{ margin: 0, padding: '1rem 0' }}>
+                        Especificações técnicas do produto não informadas.
+                      </p>
+                    );
+                  }
+
+                  // Verifica se há dados válidos em alguma especificação
+                  // Acabamento
+                  const finishingArray = Array.isArray(product.quality.finishing) ? product.quality.finishing : [];
+                  const hasFinishing = finishingArray.length > 0 && 
+                    finishingArray.some(f => f?.params?.display_name);
+                  
+                  // Performance
+                  const performanceArray = Array.isArray(product.quality.performance) ? product.quality.performance : [];
+                  const hasPerformance = performanceArray.length > 0 && 
+                    performanceArray.some(p => p?.params?.display_name);
+                  
+                  // Confecção
+                  const constructionArray = Array.isArray(product.quality.construction) ? product.quality.construction : [];
+                  const hasConstruction = constructionArray.length > 0 && 
+                    constructionArray.some(c => c?.params?.display_name);
+                  
+                  // Tecido
+                  const fabricName = product.quality.fabric_matrix?.display_name || product.quality.fabric_matrix?.name;
+                  const hasFabric = !!(fabricName && String(fabricName).trim() !== '');
+                  
+                  // Gramatura só conta se a subcategoria requerer esse campo
+                  const grammageValue = product.quality.grammage_points;
+                  const hasGrammage = requiresGrammage && 
+                    grammageValue !== null && 
+                    grammageValue !== undefined &&
+                    !isNaN(Number(grammageValue)) &&
+                    Number(grammageValue) >= 0;
+
+                  const hasAnyData = hasFinishing || hasPerformance || hasConstruction || hasFabric || hasGrammage;
+
+                  if (!hasAnyData) {
+                    return (
+                      <p className="quality-card-content" style={{ margin: 0, padding: '1rem 0' }}>
+                        Especificações técnicas do produto não informadas.
+                      </p>
+                    );
+                  }
+
+                  return (
+                    <div className="quality-explanatory-grid">
                     <div className="quality-card">
                       <div className="quality-card-header">
-                        <span className="icon">✨</span>
+                        <span className="icon">
+                          <img src={AcabamentoIcon} alt="Acabamento" />
+                        </span>
                         <h4>Acabamento</h4>
                       </div>
                       <p className="quality-card-content">
-                        {product.quality.finishing?.map(f => f.params.display_name).join(', ') || 'Processo de acabamento padrão de alta qualidade.'}
+                        {Array.isArray(product.quality.finishing) && product.quality.finishing.length > 0
+                          ? product.quality.finishing.map(f => f?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                          : 'Não informado'}
                       </p>
                     </div>
 
                     <div className="quality-card">
                       <div className="quality-card-header">
-                        <span className="icon">🚀</span>
-                        <h4>Desempenho</h4>
+                        <span className="icon">
+                          <img src={PerformanceIcon} alt="Performance" />
+                        </span>
+                        <h4>Performance</h4>
                       </div>
                       <p className="quality-card-content">
-                        {product.quality.performance?.map(p => p.params.display_name).join(', ') || 'Desenvolvido para durabilidade e conforto no uso diário.'}
+                        {Array.isArray(product.quality.performance) && product.quality.performance.length > 0
+                          ? product.quality.performance.map(p => p?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                          : 'Não informado'}
                       </p>
                     </div>
 
                     <div className="quality-card">
                       <div className="quality-card-header">
-                        <span className="icon">🛠️</span>
-                        <h4>Construção</h4>
+                        <span className="icon">
+                          <img src={ConfeccaoIcon} alt="Confecção" />
+                        </span>
+                        <h4>Confecção</h4>
                       </div>
                       <p className="quality-card-content">
-                        {product.quality.construction?.map(c => c.params.display_name).join(', ') || 'Técnicas de costura e montagem avançadas.'}
+                        {Array.isArray(product.quality.construction) && product.quality.construction.length > 0
+                          ? product.quality.construction.map(c => c?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                          : 'Não informado'}
                       </p>
                     </div>
 
                     <div className="quality-card">
                       <div className="quality-card-header">
-                        <span className="icon">🧶</span>
-                        <h4>Tecido e Matéria-prima</h4>
+                        <span className="icon icon-tecido">
+                          <img src={TecidoIcon} alt="Tecido" />
+                        </span>
+                        <h4>Tecido</h4>
                       </div>
                       <p className="quality-card-content">
-                        {product.quality.fabric_matrix?.display_name || 'Material selecionado'} com gramatura de nível {product.quality.grammage_points || 0}/10.
+                        {product.quality.fabric_matrix?.display_name || product.quality.fabric_matrix?.name || 'Não informado'}
                       </p>
                     </div>
+
+                    {requiresGrammage && (
+                      <div className="quality-card">
+                        <div className="quality-card-header">
+                          <span className="icon">
+                            <img src={GramaturaIcon} alt="Gramatura" />
+                          </span>
+                          <h4>Gramatura</h4>
+                        </div>
+                        <p className="quality-card-content">
+                          {product.quality.grammage_points !== null && 
+                           product.quality.grammage_points !== undefined &&
+                           !isNaN(Number(product.quality.grammage_points))
+                            ? `Nível ${product.quality.grammage_points}/10`
+                            : 'Não informado'}
+                        </p>
+                      </div>
+                    )}
                   </div>
-                )}
+                  );
+                })()}
               </div>
             )}
           </div>
@@ -466,6 +590,8 @@ export const ProductDetailsPage: React.FC = () => {
                 {id && <ProductReviews productId={id} initialDisplayCount={10} />}
               </div>
             )}
+          </div>
+          </div>
           </div>
         </div>
       </div>

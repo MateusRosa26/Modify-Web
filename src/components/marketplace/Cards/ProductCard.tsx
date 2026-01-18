@@ -35,9 +35,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
 
   const hasDiscount = (product.sale_price && product.sale_price < product.price);
   const currentPrice = product.sale_price || product.price;
-  const discountPercentage = hasDiscount && product.discount_value
-    ? product.discount_value
-    : hasDiscount
+  const discountPercentage = hasDiscount
     ? Math.round(((product.price - (product.sale_price || 0)) / product.price) * 100)
     : 0;
 

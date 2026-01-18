@@ -1,5 +1,5 @@
 .product-details-page {
-  padding-top: 2rem;
+  padding-top: 1rem;
   padding-bottom: 4rem;
   background-color: #fff;
   color: #1a1a1a;
@@ -12,6 +12,22 @@
   padding: 0 1rem;
 }
 
+/* Container maior em telas desktop */
+@media (min-width: 1280px) {
+  .product-details-page .container {
+    max-width: 1400px;
+    padding: 0 1.5rem;
+  }
+}
+
+/* Container ainda maior para telas muito grandes (Full HD+, 4K, etc) */
+@media (min-width: 1920px) {
+  .product-details-page .container {
+    max-width: 1600px;
+    padding: 0 1.75rem;
+  }
+}
+
 /* Breadcrumbs */
 .breadcrumbs {
   display: flex;
@@ -19,6 +35,7 @@
   gap: 0.5rem;
   font-size: 0.75rem;
   color: #666;
+  margin-top: 1.5rem;
   margin-bottom: 2rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -46,11 +63,27 @@
 /* Main Layout */
 .product-main {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr; /* Ajustado para diminuir levemente a coluna da imagem */
+  grid-template-columns: 1fr 1fr; /* Desktop padrão: 50% : 50% - mais equilíbrio */
   gap: 3rem;
   margin-bottom: 4rem;
+  align-items: start; /* Alinha ambas as colunas ao topo */
 }
 
+/* Desktop grande: leve vantagem para coluna de informações - 52% : 48% */
+@media (min-width: 1280px) {
+  .product-main {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+}
+
+/* Telas muito grandes: mais espaço para informações - 55% : 45% */
+@media (min-width: 1920px) {
+  .product-main {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+}
+
+/* Mobile: 1 coluna */
 @media (max-width: 992px) {
   .product-main {
     grid-template-columns: 1fr;
@@ -97,15 +130,30 @@
 .main-image {
   flex: 1;
   position: relative;
-  max-width: 520px; /* Adicionado um limite de largura para a imagem não ficar gigante */
+  max-width: 100%; /* Garante que não ultrapasse o container */
 }
 
 .main-image img {
   width: 100%;
+  max-width: 600px; /* Limita tamanho em desktop para manter qualidade e proporção */
   height: auto; /* A altura será definida pela proporção da própria imagem */
   display: block;
   border-radius: 8px;
-  /* Removemos object-fit e contain para evitar qualquer container fixo */
+  /* Mantém proporção natural sem distorções */
+}
+
+/* Imagem um pouco maior em telas grandes, mas ainda controlada */
+@media (min-width: 1280px) {
+  .main-image img {
+    max-width: 650px;
+  }
+}
+
+/* Imagem controlada mesmo em telas muito grandes */
+@media (min-width: 1920px) {
+  .main-image img {
+    max-width: 700px;
+  }
 }
 
 .no-image-placeholder {
@@ -123,27 +171,37 @@
 .discount-tag {
   position: absolute;
   top: 1rem;
-  right: 1rem;
-  background-color: #e31b23;
-  color: #fff;
+  right: 2rem;
+  background-color: #fefefe;
+  color: #e31b23;
+  border: none;
   padding: 0.25rem 0.5rem;
   font-weight: 700;
   font-size: 0.875rem;
-  border-radius: 2px;
+  border-radius: 8px;
 }
 
 /* Product Info */
+.product-info-section {
+  margin-top: 0;
+  padding-top: 0;
+}
+
 .brand-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-top: 28px; /* Ajusta alinhamento com topo da thumbnail */
   margin-bottom: 0.5rem;
+  padding-top: 0;
 }
 
 .brand-header-left {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin: 0;
+  padding: 0;
 }
 
 .brand-name {
@@ -152,6 +210,8 @@
   color: #666;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  margin: 0;
+  padding: 0;
 }
 
 .brand-name-link {
@@ -172,19 +232,26 @@
 }
 
 .product-title {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0;
   line-height: 1.2;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  grid-column: 1;
+  grid-row: 1 / 3; /* Ocupa ambas as linhas do grid */
 }
 
 .product-meta {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
+  margin-top: 0.5rem;
   margin-bottom: 1.5rem;
   font-size: 0.8125rem;
   color: #666;
+  flex-shrink: 0;
 }
 
 .rating {
@@ -194,49 +261,144 @@
 }
 
 .stars {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   font-weight: 700;
   color: #000;
 }
 
 /* Pricing */
-.product-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 2rem;
+.product-title-section {
   margin-bottom: 0.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 0 2rem;
+  align-items: start;
+}
+
+.product-title-row {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: contents; /* Faz os filhos participarem do grid pai */
+}
+
+.product-title-second-row {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: contents; /* Faz os filhos participarem do grid pai */
+}
+
+.product-title-spacer {
+  grid-column: 1;
+  grid-row: 2;
+  height: 0;
+  width: 100%;
 }
 
 .pricing-block {
   flex-shrink: 0;
   text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 200px;
+  grid-column: 2;
+  grid-row: 1;
 }
 
 @media (max-width: 768px) {
+  .product-title-section {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 0;
+  }
+
   .product-title-row {
+    display: flex;
     flex-direction: column;
     gap: 1rem;
     align-items: flex-start;
   }
 
+  .product-title {
+    grid-row: 1;
+    max-width: 100%;
+  }
+
   .pricing-block {
+    grid-column: 1;
+    grid-row: 2;
     text-align: left;
     align-items: flex-start;
+    min-width: auto;
+    width: 100%;
+  }
+
+  .product-title-second-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .discount-explanation {
+    grid-column: 1;
+    grid-row: 3;
+    text-align: left;
+    margin-top: 0;
   }
 }
 
 .original-price {
-  display: block;
+  display: inline;
   text-decoration: line-through;
   color: #999;
   font-size: 0.9375rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0;
+  text-align: right;
 }
 
 .current-price {
   font-size: 1.5rem;
   font-weight: 600;
   color: #000;
+  text-align: right;
+}
+
+.discount-explanation {
+  text-align: right;
+  flex-shrink: 0;
+  min-width: fit-content;
+  grid-column: 2;
+  grid-row: 2; /* Segunda linha do grid, alinhada com a segunda linha do título */
+  align-self: start; /* Alinha ao topo da segunda linha */
+}
+
+.discount-text {
+  font-size: 0.875rem;
+  color: #666;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.discount-text strong {
+  color: #e31b23;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .product-title-second-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .discount-explanation {
+    text-align: left;
+  }
 }
 
 .current-price-row {
@@ -277,21 +439,24 @@
   background-color: #9E9E9E;
   border-color: #9E9E9E;
   color: #171717; /* neutral-900 */
-  font-weight: 800; /* font-extrabold */
+  font-weight: 900; /* font-black - mais negrito */
+  letter-spacing: 0.02em; /* Adiciona leve espaçamento para destacar */
 }
 
 .quality-badge-qualidade {
   background-color: #A3B18A;
   border-color: #A3B18A;
   color: #171717; /* neutral-900 */
-  font-weight: 800; /* font-extrabold */
+  font-weight: 900; /* font-black - mais negrito */
+  letter-spacing: 0.02em; /* Adiciona leve espaçamento para destacar */
 }
 
 .quality-badge-premium {
   background-color: #C58F5C;
   border-color: #C58F5C;
   color: #171717; /* neutral-900 */
-  font-weight: 800; /* font-extrabold */
+  font-weight: 900; /* font-black - mais negrito */
+  letter-spacing: 0.02em; /* Adiciona leve espaçamento para destacar */
 }
 
 .quality-badge-alta-qualidade {
@@ -548,7 +713,7 @@
 
 /* Product Details Accordion */
 .product-details-accordion {
-  margin-top: 2rem;
+  margin-top: 0;
   border-top: 1px solid #000;
 }
 
@@ -604,6 +769,9 @@
   font-size: 0.875rem;
   line-height: 1.6;
   color: #333;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 /* Quality Bar */
@@ -637,7 +805,35 @@
 }
 
 .accordion-content .quality-card-header .icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.accordion-content .quality-card-header h4 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.accordion-content .quality-card-header .icon {
   font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  flex-shrink: 0;
+}
+
+.accordion-content .quality-card-header .icon img {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+
+.accordion-content .quality-card-header .icon-tecido img {
+  filter: brightness(0);
 }
 
 .accordion-content .quality-card-header h4 {
