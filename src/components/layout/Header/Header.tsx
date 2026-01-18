@@ -108,10 +108,10 @@ export const Header: React.FC = () => {
     setIsProfileDropdownOpen(false);
   };
 
-  // Handler para Guia (placeholder - não faz nada)
+  // Handler para Guia
   const handleNavigateToGuide = () => {
+    navigate(ROUTES.USER_GUIDE);
     setIsProfileDropdownOpen(false);
-    // Placeholder - não navega para lugar nenhum
   };
 
   const handleLogoClick = (e: React.MouseEvent) => {

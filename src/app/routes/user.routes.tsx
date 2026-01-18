@@ -11,6 +11,7 @@ import { UserPersonalData } from '@pages/user/personal-data/UserPersonalData'
 import { UserSupport } from '@pages/user/support/UserSupport'
 import { UserSupportTickets } from '@pages/user/support/UserSupportTickets'
 import { UserNewTicket } from '@pages/user/support/UserNewTicket'
+import { UserGuide } from '@pages/user/guide/UserGuide'
 import WishlistPage from '@pages/user/WishlistPage'
 import { CheckoutPage } from '@pages/checkout/CheckoutPage'
 
@@ -122,6 +123,16 @@ export const UserRoutes = () => {
           <UserProtectedRoute>
             <UserLayout>
               <UserNewTicket />
+            </UserLayout>
+          </UserProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/user/guide" 
+        element={
+          <UserProtectedRoute>
+            <UserLayout>
+              <UserGuide />
             </UserLayout>
           </UserProtectedRoute>
         } 
@@ -251,6 +262,16 @@ export const userRoutes = (
         <UserProtectedRoute>
           <UserLayout>
             <UserNewTicket />
+          </UserLayout>
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/guide" 
+      element={
+        <UserProtectedRoute>
+          <UserLayout>
+            <UserGuide />
           </UserLayout>
         </UserProtectedRoute>
       } 

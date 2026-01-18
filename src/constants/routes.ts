@@ -42,6 +42,7 @@ export const ROUTES = {
   USER_SUPPORT: '/user/support',
   USER_SUPPORT_TICKETS: '/user/support/tickets',
   USER_SUPPORT_NEW: '/user/support/new',
+  USER_GUIDE: '/user/guide',
   CHECKOUT: '/checkout',
 } as const;
 
