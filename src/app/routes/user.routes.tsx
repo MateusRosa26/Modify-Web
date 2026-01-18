@@ -2,7 +2,6 @@ import { Route, Navigate } from 'react-router-dom'
 import { UserProtectedRoute } from '@components/routes/UserProtectedRoute'
 import { AuthProtectedRoute } from '@components/routes/AuthProtectedRoute'
 import { UserLayout } from '@components/layout/UserLayout'
-import { UserProfile } from '@pages/user/profile/UserProfile'
 import { UserOrders } from '@pages/user/orders/UserOrders'
 import { UserOrderDetail } from '@pages/user/orders/UserOrderDetail'
 import { UserAddresses } from '@pages/user/addresses/UserAddresses'
@@ -21,21 +20,10 @@ import { CheckoutPage } from '@pages/checkout/CheckoutPage'
 export const UserRoutes = () => {
   return (
     <>
-      {/* Redirect /user to /user/profile */}
+      {/* Redirect /user to /user/personal-data */}
       <Route 
         path="/user" 
-        element={<Navigate to="/user/profile" replace />} 
-      />
-      {/* User Routes - Protected (not SELLER user_type) */}
-      <Route 
-        path="/user/profile" 
-        element={
-          <UserProtectedRoute>
-            <UserLayout>
-              <UserProfile />
-            </UserLayout>
-          </UserProtectedRoute>
-        } 
+        element={<Navigate to="/user/personal-data" replace />} 
       />
       <Route 
         path="/user/orders" 
@@ -164,17 +152,7 @@ export const userRoutes = (
   <>
     <Route 
       path="/user" 
-      element={<Navigate to="/user/profile" replace />} 
-    />
-    <Route 
-      path="/user/profile" 
-      element={
-        <UserProtectedRoute>
-          <UserLayout>
-            <UserProfile />
-          </UserLayout>
-        </UserProtectedRoute>
-      } 
+      element={<Navigate to="/user/personal-data" replace />} 
     />
     <Route 
       path="/user/orders" 

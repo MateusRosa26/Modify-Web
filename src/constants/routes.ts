@@ -33,7 +33,6 @@ export const ROUTES = {
   SELLER_GUIDE: '/seller/guide',
   
   // Rotas protegidas do usuário
-  USER_PROFILE: '/user/profile',
   USER_ORDERS: '/user/orders',
   USER_ADDRESSES: '/user/addresses',
   USER_ADDRESS_NEW: '/user/addresses/new',
