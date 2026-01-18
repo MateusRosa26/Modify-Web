@@ -9,7 +9,6 @@ export interface ProductCategory {
   id: string;
   name: string;
   slug: string;
-  description?: string;
   gender: 'FEMININO' | 'MASCULINO' | 'UNISEX';
   is_active: boolean;
   sort_order: number;
