@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   FiUser,
   FiHome,
@@ -64,6 +64,56 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
     }
     setExpandedSubsections(newExpanded);
   };
+
+  // Expandir automaticamente tópicos, seções e subseções que contêm o termo de busca
+  useEffect(() => {
+    if (!searchQuery.trim()) {
+      // Se não há busca, mantém o estado atual (não colapsa automaticamente)
+      return;
+    }
+
+    const lowerQuery = searchQuery.toLowerCase();
+    const topicsToExpand = new Set<string>();
+    const sectionsToExpand = new Set<string>();
+    const subsectionsToExpand = new Set<string>();
+
+    USER_GUIDE_DATA.forEach(topic => {
+      const topicMatches = topic.title.toLowerCase().includes(lowerQuery);
+      
+      topic.sections.forEach(section => {
+        const sectionId = `${topic.id}-${section.id}`;
+        const sectionMatches = 
+          section.title.toLowerCase().includes(lowerQuery) ||
+          (section.content && section.content.toLowerCase().includes(lowerQuery));
+
+        section.subsections?.forEach(subsection => {
+          const subsectionId = `${sectionId}-${subsection.id}`;
+          const subsectionMatches = 
+            subsection.title.toLowerCase().includes(lowerQuery) ||
+            (subsection.content && subsection.content.toLowerCase().includes(lowerQuery));
+
+          if (subsectionMatches) {
+            subsectionsToExpand.add(subsectionId);
+            sectionsToExpand.add(sectionId);
+            topicsToExpand.add(topic.id);
+          }
+        });
+
+        if (sectionMatches) {
+          sectionsToExpand.add(sectionId);
+          topicsToExpand.add(topic.id);
+        }
+      });
+
+      if (topicMatches) {
+        topicsToExpand.add(topic.id);
+      }
+    });
+
+    setExpandedTopics(topicsToExpand);
+    setExpandedSections(sectionsToExpand);
+    setExpandedSubsections(subsectionsToExpand);
+  }, [searchQuery]);
 
   const getTopicIcon = (iconName: string) => {
     const iconMap: Record<string, React.ReactNode> = {
@@ -322,6 +372,53 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
     return parts.length > 0 ? <>{parts}</> : <p>{formatTextWithLinks(content)}</p>;
   };
 
+  const highlightSearchTerm = (text: string, query: string, keyPrefix: string = ''): (string | React.ReactElement)[] => {
+    if (!query || !query.trim()) {
+      return [text];
+    }
+
+    const lowerQuery = query.toLowerCase();
+    const lowerText = text.toLowerCase();
+    const parts: (string | React.ReactElement)[] = [];
+    let lastIndex = 0;
+    let searchIndex = lowerText.indexOf(lowerQuery, lastIndex);
+    let matchCount = 0;
+
+    while (searchIndex !== -1) {
+      // Adiciona texto antes da correspondência
+      if (searchIndex > lastIndex) {
+        parts.push(text.substring(lastIndex, searchIndex));
+      }
+
+      // Adiciona o termo destacado
+      const matchedText = text.substring(searchIndex, searchIndex + query.length);
+      parts.push(
+        <span
+          key={`${keyPrefix}-highlight-${matchCount}`}
+          style={{
+            textDecoration: 'underline',
+            textDecorationColor: '#E6A57E',
+            textDecorationThickness: '2px',
+            textUnderlineOffset: '2px'
+          }}
+        >
+          {matchedText}
+        </span>
+      );
+
+      lastIndex = searchIndex + query.length;
+      searchIndex = lowerText.indexOf(lowerQuery, lastIndex);
+      matchCount++;
+    }
+
+    // Adiciona texto restante
+    if (lastIndex < text.length) {
+      parts.push(text.substring(lastIndex));
+    }
+
+    return parts.length > 0 ? parts : [text];
+  };
+
   const formatTextWithLinks = (text: string) => {
     const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/g;
     const phoneRegex = /(\(?\d{2}\)?\s?\d{4,5}-?\d{4})/g;
@@ -342,9 +439,16 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
     
     allMatches.sort((a, b) => a.index - b.index);
     
-    allMatches.forEach((matchInfo) => {
+    allMatches.forEach((matchInfo, matchIdx) => {
       if (matchInfo.index > lastIndex) {
-        parts.push(text.substring(lastIndex, matchInfo.index));
+        const segment = text.substring(lastIndex, matchInfo.index);
+        // Aplica highlight no segmento de texto
+        if (searchQuery.trim()) {
+          const highlighted = highlightSearchTerm(segment, searchQuery.trim(), `link-text-${matchIdx}`);
+          parts.push(...highlighted);
+        } else {
+          parts.push(segment);
+        }
       }
       
       if (matchInfo.type === 'email') {
@@ -365,7 +469,14 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
     });
     
     if (lastIndex < text.length) {
-      parts.push(text.substring(lastIndex));
+      const segment = text.substring(lastIndex);
+      // Aplica highlight no segmento final
+      if (searchQuery.trim()) {
+        const highlighted = highlightSearchTerm(segment, searchQuery.trim(), `link-text-final`);
+        parts.push(...highlighted);
+      } else {
+        parts.push(segment);
+      }
     }
     
     return parts.length > 0 ? <>{parts}</> : text;
@@ -415,7 +526,11 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                 <div className="guide-topic-icon">
                   {getTopicIcon(topic.icon)}
                 </div>
-                <span className="guide-topic-title">{topic.title}</span>
+                <span className="guide-topic-title">
+                  {searchQuery.trim() 
+                    ? <>{highlightSearchTerm(topic.title, searchQuery.trim(), `topic-${topic.id}`)}</>
+                    : topic.title}
+                </span>
                 <div className="guide-chevron">
                   {isTopicExpanded ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
                 </div>
@@ -469,7 +584,11 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                                 onClick={() => toggleSection(sectionId)}
                                 aria-expanded={isSectionExpanded}
                               >
-                                <span className="guide-section-title">{section.title}</span>
+                                <span className="guide-section-title">
+                                  {searchQuery.trim() 
+                                    ? <>{highlightSearchTerm(section.title, searchQuery.trim(), `section-${section.id}`)}</>
+                                    : section.title}
+                                </span>
                                 <div className="guide-chevron">
                                   {isSectionExpanded ? <FiChevronUp size={18} /> : <FiChevronDown size={18} />}
                                 </div>
@@ -523,7 +642,11 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                                                 onClick={() => toggleSubsection(subsectionId)}
                                                 aria-expanded={isSubsectionExpanded}
                                               >
-                                                <span className="guide-subsection-title">{subsection.title}</span>
+                                                <span className="guide-subsection-title">
+                                                  {searchQuery.trim() 
+                                                    ? <>{highlightSearchTerm(subsection.title, searchQuery.trim(), `subsection-${subsection.id}`)}</>
+                                                    : subsection.title}
+                                                </span>
                                                 <div className="guide-chevron">
                                                   {isSubsectionExpanded ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
                                                 </div>
