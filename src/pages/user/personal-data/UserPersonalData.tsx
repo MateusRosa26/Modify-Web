@@ -19,6 +19,7 @@ export const UserPersonalData: React.FC = () => {
     birth_date: '',
     cpf: '',
     gender: '',
+    instagram: '',
     marketing_emails: true,
   });
 
@@ -47,6 +48,7 @@ export const UserPersonalData: React.FC = () => {
         birth_date: birthDate,
         cpf: formattedCPF,
         gender: personalData.gender || '',
+        instagram: personalData.instagram_handle || '',
         marketing_emails: personalData.marketing_emails ?? true,
       });
     }
@@ -161,6 +163,7 @@ export const UserPersonalData: React.FC = () => {
         phone: cleanPhone,
         birth_date: formData.birth_date,
         gender: (formData.gender === 'FEMININO' || formData.gender === 'MASCULINO' || formData.gender === 'PREFIRO_NAO_INFORMAR') ? formData.gender : null,
+        instagram_handle: formData.instagram?.trim() || null,
         marketing_emails: formData.marketing_emails,
       });
 
@@ -374,6 +377,22 @@ export const UserPersonalData: React.FC = () => {
               <option value="PREFIRO_NAO_INFORMAR">Prefiro não informar</option>
             </select>
             {errors.gender && <span className="error-message">{errors.gender}</span>}
+          </div>
+
+          {/* Instagram */}
+          <div className="form-group">
+            <label htmlFor="instagram" className="form-label">
+              Instagram <span style={{ fontSize: '0.85em', color: '#666', fontWeight: 'normal' }}>(Opcional)</span>
+            </label>
+            <input
+              type="text"
+              id="instagram"
+              name="instagram"
+              value={formData.instagram}
+              onChange={handleChange}
+              className="form-input"
+              placeholder="@seuusuario"
+            />
           </div>
         </div>
 
