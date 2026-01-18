@@ -42,11 +42,19 @@ export const ProductDetailsPage: React.FC = () => {
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
+  // Helper function to capitalize first letter
+  const capitalizeFirstLetter = (str: string): string => {
+    if (!str) return str;
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
   useEffect(() => {
     if (product?.inventory && product.inventory.length > 0) {
       // Set initial color and size if available
       const firstAvailable = product.inventory[0];
-      if (firstAvailable.color_name) setSelectedColor(firstAvailable.color_name);
+      if (firstAvailable.color_name) {
+        setSelectedColor(capitalizeFirstLetter(firstAvailable.color_name));
+      }
     }
   }, [product]);
 
@@ -108,11 +116,14 @@ export const ProductDetailsPage: React.FC = () => {
 
   // Group inventory by color to show swatches
   const colors = product.inventory?.reduce((acc: any[], item: any) => {
-    if (item.standard_colors && !acc.find(c => c.name === item.color_name)) {
-      acc.push({
-        name: item.color_name,
-        hex: item.standard_colors.hex_code
-      });
+    if (item.standard_colors && item.color_name) {
+      const capitalizedColorName = capitalizeFirstLetter(item.color_name);
+      if (!acc.find(c => c.name === capitalizedColorName)) {
+        acc.push({
+          name: capitalizedColorName,
+          hex: item.standard_colors.hex_code
+        });
+      }
     }
     return acc;
   }, []) || [];
@@ -122,7 +133,7 @@ export const ProductDetailsPage: React.FC = () => {
 
   // Filter sizes based on selected color (only sizes with available stock)
   const availableSizes = product.inventory?.filter((item: any) => 
-    (!selectedColor || item.color_name === selectedColor) && 
+    (!selectedColor || capitalizeFirstLetter(item.color_name) === selectedColor) && 
     item.available_quantity > 0
   ).map((item: any) => item.size_name).filter(Boolean) || [];
 
