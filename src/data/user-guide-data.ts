@@ -38,7 +38,7 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'nosso-valor',
         title: 'Nosso valor para você',
-        content: 'Descoberta com curada: encontre criações únicas de marcas independentes.|Transparência: Temos tags e filtros que explicam sobre o tipo da peça, o caimento e a qualidade, ajudando na comparação e na decisão consciente.|Informação clara: descrições objetivas para que você saiba exatamente o que está comprando.'
+        content: 'Descoberta com curadoria: encontre criações únicas de marcas independentes.|Transparência: Temos tags e filtros que explicam sobre o tipo da peça, o caimento e a qualidade, ajudando na comparação e na decisão consciente.|Informação clara: descrições objetivas para que você saiba exatamente o que está comprando.'
       },
       {
         id: 'nossos-principios',
