@@ -277,21 +277,24 @@
   background-color: #9E9E9E;
   border-color: #9E9E9E;
   color: #171717; /* neutral-900 */
-  font-weight: 800; /* font-extrabold */
+  font-weight: 900; /* font-black - mais negrito */
+  letter-spacing: 0.02em; /* Adiciona leve espaçamento para destacar */
 }
 
 .quality-badge-qualidade {
   background-color: #A3B18A;
   border-color: #A3B18A;
   color: #171717; /* neutral-900 */
-  font-weight: 800; /* font-extrabold */
+  font-weight: 900; /* font-black - mais negrito */
+  letter-spacing: 0.02em; /* Adiciona leve espaçamento para destacar */
 }
 
 .quality-badge-premium {
   background-color: #C58F5C;
   border-color: #C58F5C;
   color: #171717; /* neutral-900 */
-  font-weight: 800; /* font-extrabold */
+  font-weight: 900; /* font-black - mais negrito */
+  letter-spacing: 0.02em; /* Adiciona leve espaçamento para destacar */
 }
 
 .quality-badge-alta-qualidade {

@@ -13,7 +13,6 @@ import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converte
 import { ImageGallery } from '@components/product/ImageGallery';
 import { ProductReviews } from '@components/product/ProductReviews';
 import { StickyCTABar } from '@components/product/StickyCTABar';
-import { MaterialBadge } from '@components/product/MaterialBadge';
 import { FiHeart } from 'react-icons/fi';
 import './ProductDetailsPage.css';
 
@@ -255,11 +254,8 @@ export const ProductDetailsPage: React.FC = () => {
               </div>
             ) : null}
 
-            {/* Quality & Exclusivity Badges (Modern style) */}
+            {/* Quality Badges */}
             <div className="badges-row">
-              {product.quality?.fabric_matrix && (
-                <MaterialBadge fabricMatrix={product.quality.fabric_matrix} />
-              )}
               {product.quality?.quality_levels && (() => {
                 const levelName = product.quality.quality_levels.name?.toLowerCase();
                 let badgeClass = 'badge quality-badge';
@@ -283,11 +279,6 @@ export const ProductDetailsPage: React.FC = () => {
                   </span>
                 );
               })()}
-              {product.exclusivity && typeof product.exclusivity.display_tag === 'string' ? (
-                <span className={`badge exclusivity-badge ${product.exclusivity.is_highlighted ? 'highlight' : ''}`}>
-                  🔥 {product.exclusivity.display_tag}
-                </span>
-              ) : null}
             </div>
 
             {/* Colors */}
