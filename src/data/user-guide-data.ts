@@ -118,12 +118,12 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
           {
             id: 'sintetico',
             title: 'Sintético',
-            content: 'Poliéster: Resistente, não amassa e seca rápido. Menos respirável. Ótimo para peças do dia a dia.|Couro sintético: Visual de couro por menor preço. Fácil de limpar, esquenta mais e respira menos que o couro natural.|Acrílico: Fibra sintética inspirada na lã. Aquece bem, é leve e acessível. Pode formar bolinhas com o uso.|Polipropileno: Superleve e seca muito rápido. Usado em segunda pele e peças térmicas.|Poliamida: Leve, resistente e de secagem rápida. Comum em moda esportiva e lingerie.|Poliamida 6.6: Versão mais \'nobre\' do nylon: toque melhor e ótima durabilidade.'
+            content: 'Poliéster: Resistente, não amassa e seca rápido. Menos respirável. Usado em peças do dia a dia.|Couro sintético: Visual de couro por menor preço. Fácil de limpar, esquenta mais e respira menos que o couro natural.|Acrílico: Fibra sintética inspirada na lã. Aquece bem, é leve e acessível. Pode formar bolinhas com o uso.|Polipropileno: Superleve e seca muito rápido. Usado em segunda pele e peças térmicas.|Poliamida: Leve, resistente e de secagem rápida. Comum em moda esportiva e lingerie.|Poliamida 6.6: Versão mais \'nobre\' do nylon: toque melhor e ótima durabilidade.'
           },
           {
             id: 'celulose-regenerada',
             title: 'Celulose Regenerada',
-            content: 'Acetato: Toque macio e caimento bonito, com brilho discreto. Bom para peças mais arrumadas.|Viscose: Leve, fresca e com caimento fluido. Ideal para clima quente.|Lyocell: Toque macio e caimento elegante. Respira bem e é confortável.|Modal: Muito macio, leve e fresco. Conforto premium para o dia a dia.'
+            content: 'Acetato: Toque macio e caimento bonito, com brilho discreto.|Viscose: Leve, fresca e com caimento fluido. Ideal para clima quente.|Lyocell: Toque macio e caimento elegante. Respira bem e é confortável.|Modal: Muito macio, leve e fresco. Conforto premium para o dia a dia.'
           },
           {
             id: 'natural-vegetal',
@@ -187,7 +187,7 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'como-fazer',
         title: 'Como fazer (leva poucos minutos):',
-        content: '1. Abra o pedido e selecione: Devolver/Trocar.\n2. Geramos a etiqueta reversa.\n3. Poste preferencialmente em até 2 dias corridos após a emissão.\n4. Assim que o vendedor receber, fazemos o reembolso no mesmo meio de pagamento ou o vendedor envia a troca.\n5. Em caso de reembolso, ele é realizado após a conferência do produto.'
+        content: 'Como fazer (leva poucos minutos):\n\n1. Abra o pedido e selecione: Devolver/Trocar.\n2. Geramos a etiqueta reversa.\n3. Poste preferencialmente em até 2 dias corridos após a emissão.\n4. Assim que o vendedor receber, fazemos o reembolso no mesmo meio de pagamento ou o vendedor envia a troca.\n5. Em caso de reembolso, ele é realizado após a conferência do produto.'
       }
     ],
     tip: 'Depois de 7 dias: se quiser devolver, o frete de envio é por sua conta.'
