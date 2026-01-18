@@ -321,10 +321,11 @@
   position: absolute;
   top: 6px;
   right: 6px;
-  background: #ef4444;
-  color: white;
+  background-color: #fefefe;
+  color: #e31b23;
+  border: none;
   padding: 3px 6px;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: 10px;
   font-weight: 700;
   line-height: 1.2;
