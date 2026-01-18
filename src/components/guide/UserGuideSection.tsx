@@ -22,6 +22,7 @@ import {
   FiHeart
 } from 'react-icons/fi';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
+import GuiaVisualImage from '@assets/Icons/Guia/avatar-guia-visual.png';
 import { USER_GUIDE_DATA } from '@/data/user-guide-data';
 import './UserGuideSection.css';
 
@@ -477,7 +478,37 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                               {isSectionExpanded && (
                                 <>
                                   <div className="guide-section-content">
-                                    {section.content && formatContent(section.content, sectionId)}
+                                    {sectionId.includes('guia-visual') ? (
+                                      <div className="guide-visual-content">
+                                        <div className="guide-visual-image-container">
+                                          <img src={GuiaVisualImage} alt="Guia visual de medidas" />
+                                        </div>
+                                        <div className="guide-visual-list">
+                                          <div className="guide-visual-list-item">
+                                            <span className="guide-visual-number">1</span>
+                                            <span className="guide-visual-text">Ombro a ombro</span>
+                                          </div>
+                                          <div className="guide-visual-list-item">
+                                            <span className="guide-visual-number">2</span>
+                                            <span className="guide-visual-text">Tórax/Busto</span>
+                                          </div>
+                                          <div className="guide-visual-list-item">
+                                            <span className="guide-visual-number">3</span>
+                                            <span className="guide-visual-text">Cintura</span>
+                                          </div>
+                                          <div className="guide-visual-list-item">
+                                            <span className="guide-visual-number">4</span>
+                                            <span className="guide-visual-text">Quadril</span>
+                                          </div>
+                                          <div className="guide-visual-list-item">
+                                            <span className="guide-visual-number">5</span>
+                                            <span className="guide-visual-text">Comprimento</span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      section.content && formatContent(section.content, sectionId)
+                                    )}
                                     
                                     {section.subsections && section.subsections.length > 0 && (
                                       <div className="guide-subsections">
