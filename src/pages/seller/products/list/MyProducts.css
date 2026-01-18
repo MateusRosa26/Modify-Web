@@ -523,6 +523,7 @@
   box-sizing: border-box;
   padding-right: 2rem; /* Espaço para o checkbox */
   margin-top: 0.5rem;
+  min-height: 200px; /* Altura mínima para padronizar posição do nome do produto */
 }
 
 /* Coluna vertical com preços e badge - ao lado da imagem */
@@ -560,10 +561,14 @@
   flex-shrink: 0;
   width: 50%; /* Ocupa 50% da largura do card */
   height: auto; /* Altura se ajusta automaticamente à proporção da imagem */
+  min-height: 200px; /* Altura mínima para padronizar - imagens menores terão espaço, mas nome fica alinhado */
   border-radius: 8px;
   overflow: hidden;
   background: #f3f4f6;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .my-products .product-image-wrapper .product-image img {
