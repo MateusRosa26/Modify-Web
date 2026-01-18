@@ -312,7 +312,7 @@ export const UserSupport: React.FC = () => {
       <div className="tickets-section">
         <div className="section-header-row">
           <h2 className="section-title">Meus Tickets</h2>
-          {filteredTickets.length > 2 && (
+          {tickets.length > 0 && (
             <button
               className="btn-view-all"
               onClick={() => navigate('/user/support/tickets')}
