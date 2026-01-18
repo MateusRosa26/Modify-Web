@@ -111,22 +111,92 @@ export async function getProductColors(productId: string): Promise<ColorOption[]
 
 // Função helper para mapear nomes de cores para hex
 export function getColorHexByName(colorName: string): string {
+  if (!colorName) return '#808080';
+  
+  // Normalizar nome da cor (remover espaços, converter para minúsculas)
+  const normalized = colorName.trim().toLowerCase();
+  
   const colorMap: Record<string, string> = {
-    'Preto': '#000000',
-    'Branco': '#FFFFFF',
-    'Cinza': '#808080',
-    'Azul': '#0066CC',
-    'Vermelho': '#CC0000',
-    'Verde': '#009900',
-    'Bege': '#F5F5DC',
-    'Marrom': '#8B4513',
-    'Rosa': '#FF69B4',
-    'Amarelo': '#FFD700',
-    'Roxo': '#800080',
-    'Laranja': '#FFA500'
+    // Cores básicas
+    'preto': '#000000',
+    'black': '#000000',
+    'branco': '#FFFFFF',
+    'white': '#FFFFFF',
+    'cinza': '#808080',
+    'gray': '#808080',
+    'grey': '#808080',
+    'azul': '#0066CC',
+    'blue': '#0066CC',
+    'vermelho': '#CC0000',
+    'red': '#CC0000',
+    'verde': '#009900',
+    'green': '#009900',
+    'bege': '#F5F5DC',
+    'beige': '#F5F5DC',
+    'marrom': '#8B4513',
+    'brown': '#8B4513',
+    'rosa': '#FF69B4',
+    'pink': '#FF69B4',
+    'amarelo': '#FFD700',
+    'yellow': '#FFD700',
+    'roxo': '#800080',
+    'purple': '#800080',
+    'laranja': '#FFA500',
+    'orange': '#FFA500',
+    // Variações comuns
+    'azul claro': '#87CEEB',
+    'azul escuro': '#00008B',
+    'verde claro': '#90EE90',
+    'verde escuro': '#006400',
+    'vermelho claro': '#FF6B6B',
+    'vermelho escuro': '#8B0000',
+    'rosa claro': '#FFB6C1',
+    'rosa escuro': '#C71585',
+    'amarelo claro': '#FFFFE0',
+    'amarelo escuro': '#B8860B',
+    'cinza claro': '#D3D3D3',
+    'cinza escuro': '#696969',
+    'marrom claro': '#D2691E',
+    'marrom escuro': '#654321',
+    // Cores adicionais
+    'dourado': '#FFD700',
+    'gold': '#FFD700',
+    'prata': '#C0C0C0',
+    'silver': '#C0C0C0',
+    'turquesa': '#40E0D0',
+    'turquoise': '#40E0D0',
+    'coral': '#FF7F50',
+    'salmon': '#FA8072',
+    'salmão': '#FA8072',
+    'lilás': '#C8A2C8',
+    'lilac': '#C8A2C8',
+    'magenta': '#FF00FF',
+    'ciano': '#00FFFF',
+    'cyan': '#00FFFF',
+    'lima': '#00FF00',
+    'lime': '#00FF00',
+    'navy': '#000080',
+    'marinho': '#000080',
+    'oliva': '#808000',
+    'olive': '#808000',
+    'coral': '#FF7F50',
+    'coral claro': '#FFA07A',
+    'coral escuro': '#FF6347'
   };
   
-  return colorMap[colorName] || '#808080'; // Fallback para cinza
+  // Buscar cor exata
+  if (colorMap[normalized]) {
+    return colorMap[normalized];
+  }
+  
+  // Buscar por substring (para variações como "azul marinho", "verde oliva", etc)
+  for (const [key, hex] of Object.entries(colorMap)) {
+    if (normalized.includes(key) || key.includes(normalized)) {
+      return hex;
+    }
+  }
+  
+  return '#808080'; // Fallback para cinza
 }
 
 // Função para mapear cores disponíveis para vendedor (padrão + customizadas)

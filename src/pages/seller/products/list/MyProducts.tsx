@@ -841,25 +841,59 @@ const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   // Função helper para processar cores do produto
   const getProductColors = () => {
-    // Primeiro, tentar extrair cores únicas do inventory (mais confiável)
-    const inventoryColors = new Map<string, { name: string; hex: string }>();
+    const colorsMap = new Map<string, { name: string; hex: string }>();
     
+    // Primeiro, tentar extrair cores únicas do inventory (mais confiável)
     if (product.inventory && Array.isArray(product.inventory)) {
       product.inventory.forEach((inv: any) => {
-        if (inv.color_name) {
-          const colorName = inv.color_name;
-          // Se já tem hex_code do standard_colors, usar ele
-          const hex = inv.standard_colors?.hex_code || getColorHexByName(colorName);
-          if (!inventoryColors.has(colorName)) {
-            inventoryColors.set(colorName, { name: colorName, hex });
+        // Verificar se tem color_name ou IDs de cores
+        const hasColorName = inv.color_name && inv.color_name.trim();
+        const hasStandardColor = inv.standard_color_id && inv.standard_colors;
+        const hasCustomColor = inv.seller_custom_color_id && inv.seller_custom_colors;
+        
+        if (hasColorName || hasStandardColor || hasCustomColor) {
+          let colorName = '';
+          let hex = '#808080'; // Fallback padrão
+          
+          // Prioridade 1: standard_colors com hex_code
+          // Supabase pode retornar como objeto ou array
+          if (hasStandardColor && inv.standard_colors) {
+            const standardColor = Array.isArray(inv.standard_colors) 
+              ? inv.standard_colors[0] 
+              : inv.standard_colors;
+            
+            if (standardColor) {
+              colorName = standardColor.name || inv.color_name || 'Cor';
+              hex = standardColor.hex_code || getColorHexByName(colorName);
+            }
+          }
+          // Prioridade 2: seller_custom_colors com hex_code
+          else if (hasCustomColor && inv.seller_custom_colors) {
+            const customColor = Array.isArray(inv.seller_custom_colors) 
+              ? inv.seller_custom_colors[0] 
+              : inv.seller_custom_colors;
+            
+            if (customColor) {
+              colorName = customColor.name || inv.color_name || 'Cor';
+              hex = customColor.hex_code || getColorHexByName(colorName);
+            }
+          }
+          // Prioridade 3: usar color_name diretamente
+          else if (hasColorName) {
+            colorName = inv.color_name.trim();
+            hex = getColorHexByName(colorName);
+          }
+          
+          if (colorName && !colorsMap.has(colorName)) {
+            colorsMap.set(colorName, { name: colorName, hex });
           }
         }
       });
     }
     
-    // Se encontrou cores no inventory, retornar elas
-    if (inventoryColors.size > 0) {
-      return Array.from(inventoryColors.values());
+    // Se já encontrou cores no inventory, retornar elas
+    if (colorsMap.size > 0) {
+      return Array.from(colorsMap.values());
     }
     
     // Caso contrário, tentar usar color_data
@@ -881,12 +915,12 @@ const ProductCard: React.FC<ProductCardProps> = ({
     if (!Array.isArray(colorData)) return [];
     
     // Processar cores - pode ser array de IDs ou nomes
-    const colorsMap = new Map<string, { name: string; hex: string }>();
-    
     colorData.forEach((color: any) => {
       // Se é um objeto com nome e hex
       if (typeof color === 'object' && color.name) {
-        const colorName = color.name;
+        const colorName = color.name.trim();
+        if (!colorName) return;
+        
         if (!colorsMap.has(colorName)) {
           colorsMap.set(colorName, {
             name: colorName,
@@ -898,25 +932,40 @@ const ProductCard: React.FC<ProductCardProps> = ({
       
       // Se é uma string (nome da cor ou ID)
       if (typeof color === 'string') {
+        const colorName = color.trim();
+        if (!colorName) return;
+        
         // Tentar buscar do inventory se disponível
         const inventoryColor = product.inventory?.find((inv: any) => 
-          inv.color_name === color || 
-          inv.standard_color_id === color || 
-          inv.seller_custom_color_id === color
+          inv.color_name === colorName || 
+          inv.standard_color_id === colorName || 
+          inv.seller_custom_color_id === colorName
         );
         
-        if (inventoryColor?.color_name) {
-          const colorName = inventoryColor.color_name;
-          const hex = inventoryColor.standard_colors?.hex_code || getColorHexByName(colorName);
-          if (!colorsMap.has(colorName)) {
-            colorsMap.set(colorName, { name: colorName, hex });
+        if (inventoryColor) {
+          const standardColor = Array.isArray(inventoryColor.standard_colors) 
+            ? inventoryColor.standard_colors[0] 
+            : inventoryColor.standard_colors;
+          const customColor = Array.isArray(inventoryColor.seller_custom_colors) 
+            ? inventoryColor.seller_custom_colors[0] 
+            : inventoryColor.seller_custom_colors;
+          
+          const foundColorName = inventoryColor.color_name?.trim() || 
+                                 standardColor?.name ||
+                                 customColor?.name ||
+                                 colorName;
+          const foundHex = standardColor?.hex_code || 
+                          customColor?.hex_code ||
+                          getColorHexByName(foundColorName);
+          if (!colorsMap.has(foundColorName)) {
+            colorsMap.set(foundColorName, { name: foundColorName, hex: foundHex });
           }
         } else {
           // Se não encontrou no inventory, tratar como nome da cor
-          if (!colorsMap.has(color)) {
-            colorsMap.set(color, {
-              name: color,
-              hex: getColorHexByName(color)
+          if (!colorsMap.has(colorName)) {
+            colorsMap.set(colorName, {
+              name: colorName,
+              hex: getColorHexByName(colorName)
             });
           }
         }
@@ -928,9 +977,23 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
   const productColors = getProductColors();
   
-  // Debug: verificar cores encontradas
+  // Debug temporário para verificar se as cores estão sendo encontradas
   if (productColors.length > 0) {
-    console.log('🎨 Cores encontradas para produto:', product.name, productColors);
+    console.log('🎨 Cores encontradas para produto:', product.name, {
+      cores: productColors,
+      inventory: product.inventory?.length || 0,
+      temInventory: !!product.inventory,
+      sampleInventory: product.inventory?.[0]
+    });
+  }
+  
+  // Debug temporário para verificar se as cores estão sendo encontradas
+  if (productColors.length > 0) {
+    console.log('🎨 Cores encontradas para produto:', product.name, {
+      cores: productColors,
+      inventory: product.inventory?.length || 0,
+      temInventory: !!product.inventory
+    });
   }
 
   return (
@@ -1007,14 +1070,48 @@ const ProductCard: React.FC<ProductCardProps> = ({
         {productColors.length > 0 && (
           <div className="product-colors">
             <div className="product-colors-badges">
-              {productColors.map((color: any, index: number) => (
-                <div
-                  key={index}
-                  className="color-badge"
-                  style={{ backgroundColor: color.hex }}
-                  title={color.name}
-                />
-              ))}
+              {productColors.map((color: any, index: number) => {
+                // Converter hex para rgba com opacidade alta (0.85)
+                const hexToRgba = (hex: string, alpha: number) => {
+                  const r = parseInt(hex.slice(1, 3), 16);
+                  const g = parseInt(hex.slice(3, 5), 16);
+                  const b = parseInt(hex.slice(5, 7), 16);
+                  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                };
+                
+                // Calcular luminosidade para determinar cor do texto
+                const getLuminance = (hex: string) => {
+                  const r = parseInt(hex.slice(1, 3), 16) / 255;
+                  const g = parseInt(hex.slice(3, 5), 16) / 255;
+                  const b = parseInt(hex.slice(5, 7), 16) / 255;
+                  
+                  const [rLinear, gLinear, bLinear] = [r, g, b].map(val => {
+                    return val <= 0.03928 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
+                  });
+                  
+                  return 0.2126 * rLinear + 0.7152 * gLinear + 0.0722 * bLinear;
+                };
+                
+                const backgroundColor = hexToRgba(color.hex, 0.85);
+                const borderColor = color.hex;
+                const isLight = getLuminance(color.hex) > 0.5;
+                const textColor = isLight ? '#1a1a1a' : '#ffffff';
+                
+                return (
+                  <div
+                    key={`${color.name}-${index}`}
+                    className="color-badge"
+                    style={{ 
+                      backgroundColor: backgroundColor,
+                      borderColor: borderColor,
+                      color: textColor
+                    }}
+                    title={color.name}
+                  >
+                    <span className="color-badge-name">{color.name}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

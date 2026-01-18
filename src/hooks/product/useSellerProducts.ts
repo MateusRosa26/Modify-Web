@@ -119,8 +119,21 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           ),
           inventory:product_inventory(
             id,
+            size_name,
+            color_name,
+            quantity,
             available_quantity,
-            is_active
+            is_active,
+            standard_color_id,
+            seller_custom_color_id,
+            standard_colors:standard_color_id(
+              name,
+              hex_code
+            ),
+            seller_custom_colors:seller_custom_color_id(
+              name,
+              hex_code
+            )
           ),
           quality:product_quality(
             id,
