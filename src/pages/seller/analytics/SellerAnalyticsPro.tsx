@@ -920,25 +920,25 @@ export const SellerAnalyticsPro: React.FC = () => {
         <div className="analytics-section">
           <div className="funnel-section">
             <div className="section-header">
-              <h2>Funil de Vendas</h2>
-              <span>Jornada completa do cliente</span>
+              <div>
+                <h2>Funil de Vendas</h2>
+                <span>Jornada completa do cliente</span>
+              </div>
             </div>
             
-            <div className="funnel-steps">
-              <div className="funnel-step">
-                <div className="step-icon"><FiEye /></div>
-                <div className="step-content">
-                  <div className="step-header">
+            <div className="advanced-metrics-grid">
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiEye /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
                     <h3>Visitas à loja</h3>
-                    <span className="step-value">{formatNumber(analytics.sales_funnel.store_views)}</span>
+                    <p>Total de acessos à sua loja</p>
                   </div>
-                  <p>Total de acessos à sua loja</p>
-                  <div className="progress-bar">
-                    <div className="progress-fill" style={{ width: '100%' }}></div>
-                  </div>
-                  <div className="progress-info">
-                    <span className="progress-label">100%</span>
-                    <div className={`step-comparison ${
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {formatNumber(analytics.sales_funnel.store_views)}
+                    </div>
+                    <div className={`metric-change ${
                       (analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
                       {(analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0)) >= 0 ? '+' : ''}
@@ -948,23 +948,18 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="funnel-step">
-                <div className="step-icon"><FiBarChart2 /></div>
-                <div className="step-content">
-                  <div className="step-header">
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiBarChart2 /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
                     <h3>Produtos visualizados</h3>
-                    <span className="step-value">{formatNumber(analytics.sales_funnel.product_views)}</span>
+                    <p>Acessos aos seus produtos na plataforma</p>
                   </div>
-                  <p>Acessos aos seus produtos na plataforma</p>
-                  <div className="progress-bar">
-                    <div 
-                      className="progress-fill" 
-                      style={{ width: `${analytics.sales_funnel.funnel_percentages.store_to_product}%` }}
-                    ></div>
-                  </div>
-                  <div className="progress-info">
-                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.store_to_product)}</span>
-                    <div className={`step-comparison ${
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {formatNumber(analytics.sales_funnel.product_views)}
+                    </div>
+                    <div className={`metric-change ${
                       (analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
                       {(analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0)) >= 0 ? '+' : ''}
@@ -974,23 +969,18 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="funnel-step">
-                <div className="step-icon"><FiShoppingCart /></div>
-                <div className="step-content">
-                  <div className="step-header">
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiShoppingCart /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
                     <h3>Adicionados ao carrinho</h3>
-                    <span className="step-value">{formatNumber(analytics.sales_funnel.cart_adds)}</span>
+                    <p>Carrinhos iniciados (sessões únicas)</p>
                   </div>
-                  <p>Carrinhos iniciados (sessões únicas)</p>
-                  <div className="progress-bar">
-                    <div 
-                      className="progress-fill" 
-                      style={{ width: `${analytics.sales_funnel.funnel_percentages.product_to_cart}%` }}
-                    ></div>
-                  </div>
-                  <div className="progress-info">
-                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.product_to_cart)}</span>
-                    <div className={`step-comparison ${
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {formatNumber(analytics.sales_funnel.cart_adds)}
+                    </div>
+                    <div className={`metric-change ${
                       (analytics.sales_funnel.cart_adds - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.cart_adds || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
                       {(analytics.sales_funnel.cart_adds - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.cart_adds || 0)) >= 0 ? '+' : ''}
@@ -1000,23 +990,18 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="funnel-step">
-                <div className="step-icon"><FiClock /></div>
-                <div className="step-content">
-                  <div className="step-header">
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiClock /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
                     <h3>Revisões de pedidos</h3>
-                    <span className="step-value">{formatNumber(analytics.sales_funnel.order_reviews)}</span>
+                    <p>Clientes que começaram a finalizar</p>
                   </div>
-                  <p>Clientes que começaram a finalizar</p>
-                  <div className="progress-bar">
-                    <div 
-                      className="progress-fill" 
-                      style={{ width: `${analytics.sales_funnel.funnel_percentages.cart_to_review}%` }}
-                    ></div>
-                  </div>
-                  <div className="progress-info">
-                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.cart_to_review)}</span>
-                    <div className={`step-comparison ${
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {formatNumber(analytics.sales_funnel.order_reviews)}
+                    </div>
+                    <div className={`metric-change ${
                       (analytics.sales_funnel.order_reviews - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.order_reviews || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
                       {(analytics.sales_funnel.order_reviews - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.order_reviews || 0)) >= 0 ? '+' : ''}
@@ -1026,23 +1011,18 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="funnel-step">
-                <div className="step-icon"><FiCheckCircle /></div>
-                <div className="step-content">
-                  <div className="step-header">
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiCheckCircle /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
                     <h3>Vendas concluídas</h3>
-                    <span className="step-value">{formatNumber(analytics.sales_funnel.sales_completed)}</span>
+                    <p>Pedidos finalizados com sucesso</p>
                   </div>
-                  <p>Pedidos finalizados com sucesso</p>
-                  <div className="progress-bar">
-                    <div 
-                      className="progress-fill" 
-                      style={{ width: `${analytics.sales_funnel.funnel_percentages.review_to_sale}%` }}
-                    ></div>
-                  </div>
-                  <div className="progress-info">
-                    <span className="progress-label">{formatPercentage(analytics.sales_funnel.funnel_percentages.review_to_sale)}</span>
-                    <div className={`step-comparison ${
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {formatNumber(analytics.sales_funnel.sales_completed)}
+                    </div>
+                    <div className={`metric-change ${
                       (analytics.sales_funnel.sales_completed - (analytics.period_comparison.previous_period.sales_count || 0)) >= 0 ? 'positive' : 'negative'
                     }`}>
                       {(analytics.sales_funnel.sales_completed - (analytics.period_comparison.previous_period.sales_count || 0)) >= 0 ? '+' : ''}
