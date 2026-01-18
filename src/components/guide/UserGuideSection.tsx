@@ -87,7 +87,12 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
     return iconMap[iconName] || <FiHelpCircle size={24} />;
   };
 
-  const formatContent = (content: string, sectionId?: string) => {
+  const formatContent = (content: string | undefined, sectionId?: string) => {
+    // Se content não existe, retorna vazio
+    if (!content) {
+      return null;
+    }
+    
     // Se contém apenas "|" (lista simples com bullets)
     if (!content.includes('\n') && content.includes('|')) {
       const items = content.split('|').map(item => item.trim()).filter(item => item);
@@ -441,7 +446,7 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                             {isSectionExpanded && (
                               <>
                                 <div className="guide-section-content">
-                                  {formatContent(section.content, sectionId)}
+                                  {section.content && formatContent(section.content, sectionId)}
                                   
                                   {section.subsections && section.subsections.length > 0 && (
                                     <div className="guide-subsections">
