@@ -1,5 +1,5 @@
 .product-details-page {
-  padding-top: 2rem;
+  padding-top: 1rem;
   padding-bottom: 4rem;
   background-color: #fff;
   color: #1a1a1a;
@@ -35,6 +35,7 @@
   gap: 0.5rem;
   font-size: 0.75rem;
   color: #666;
+  margin-top: 1.5rem;
   margin-bottom: 2rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -65,6 +66,7 @@
   grid-template-columns: 1fr 1fr; /* Desktop padrão: 50% : 50% - mais equilíbrio */
   gap: 3rem;
   margin-bottom: 4rem;
+  align-items: start; /* Alinha ambas as colunas ao topo */
 }
 
 /* Desktop grande: leve vantagem para coluna de informações - 52% : 48% */
@@ -179,17 +181,26 @@
 }
 
 /* Product Info */
+.product-info-section {
+  margin-top: 0;
+  padding-top: 0;
+}
+
 .brand-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-top: 28px; /* Ajusta alinhamento com topo da thumbnail */
   margin-bottom: 0.5rem;
+  padding-top: 0;
 }
 
 .brand-header-left {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin: 0;
+  padding: 0;
 }
 
 .brand-name {
@@ -198,6 +209,8 @@
   color: #666;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  margin: 0;
+  padding: 0;
 }
 
 .brand-name-link {
