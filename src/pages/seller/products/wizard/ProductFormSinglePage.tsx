@@ -9,6 +9,8 @@ import { useProductWizard } from '@hooks/product-wizard/useProductWizard';
 import { useProductCreation } from '@hooks/product/product-creation';
 import { uploadProductImages } from '@utils/product-image-upload';
 import { supabase } from '@lib/supabase';
+import { AlertModal } from '@components/common/AlertModal';
+import type { AlertType } from '@components/common/AlertModal';
 import { GenderStep } from './steps/GenderStep';
 import { CategoryStep } from './steps/CategoryStep';
 import { SubcategoryStep } from './steps/SubcategoryStep';
@@ -49,6 +51,20 @@ export const ProductFormSinglePage: React.FC = () => {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  
+  // Estado do modal de alerta
+  const [alertModal, setAlertModal] = useState<{
+    isOpen: boolean;
+    type: AlertType;
+    title: string;
+    message: string;
+    onAction?: () => void;
+  }>({
+    isOpen: false,
+    type: 'info',
+    title: '',
+    message: '',
+  });
 
   const [activeSection, setActiveSection] = useState<string>('gender');
   const [completedSections, setCompletedSections] = useState<Set<string>>(new Set());
@@ -397,29 +413,60 @@ export const ProductFormSinglePage: React.FC = () => {
         }
 
         setSaveSuccess(true);
+        const successTitle = editingProductId
+          ? (status === 'ACTIVE' 
+              ? 'Alterações salvas!'
+              : 'Rascunho salvo!')
+          : (status === 'ACTIVE' 
+              ? 'Produto publicado!'
+              : 'Rascunho salvo!');
+        
         const successMessage = editingProductId
           ? (status === 'ACTIVE' 
-              ? 'Alterações salvas com sucesso!'
-              : 'Alterações salvas como rascunho com sucesso!')
+              ? 'Suas alterações foram salvas com sucesso.'
+              : 'Suas alterações foram salvas como rascunho.')
           : (status === 'ACTIVE' 
-              ? 'Produto publicado com sucesso!'
-              : 'Produto salvo como rascunho com sucesso!');
+              ? 'Seu produto foi publicado com sucesso e já está disponível na loja.'
+              : 'Seu produto foi salvo como rascunho. Você pode publicá-lo quando estiver pronto.');
         
-        // Mostrar mensagem de sucesso e aguardar confirmação do usuário
-        alert(successMessage + '\n\nClique em OK para ver seus produtos.');
-        
-        // Redirecionar para lista de produtos
-        window.location.href = '/seller/products';
+        // Mostrar modal de sucesso
+        setAlertModal({
+          isOpen: true,
+          type: 'success',
+          title: successTitle,
+          message: successMessage,
+          onAction: () => {
+            setAlertModal(prev => ({ ...prev, isOpen: false }));
+            // Redirecionar para lista de produtos
+            window.location.href = '/seller/products';
+          },
+        });
       } else {
         // Erro ao criar produto
         console.error('❌ Erro ao criar produto:', result.error);
         const errorMsg = result.error || 'Erro ao salvar produto. Por favor, tente novamente.';
         setSaveError(errorMsg);
-        alert('❌ Erro ao criar produto:\n\n' + errorMsg);
+        
+        // Mostrar modal de erro
+        setAlertModal({
+          isOpen: true,
+          type: 'error',
+          title: 'Erro ao salvar produto',
+          message: errorMsg,
+        });
       }
     } catch (error: any) {
       console.error('Erro ao salvar produto:', error);
-      setSaveError(error.message || 'Erro inesperado ao salvar produto. Por favor, tente novamente.');
+      const errorMessage = error.message || 'Erro inesperado ao salvar produto. Por favor, tente novamente.';
+      setSaveError(errorMessage);
+      
+      // Mostrar modal de erro
+      setAlertModal({
+        isOpen: true,
+        type: 'error',
+        title: 'Erro inesperado',
+        message: errorMessage,
+      });
     } finally {
       setIsSaving(false);
     }
@@ -758,6 +805,17 @@ export const ProductFormSinglePage: React.FC = () => {
             </button>
           </div>
         </footer>
+
+        {/* Modal de Alerta */}
+        <AlertModal
+          isOpen={alertModal.isOpen}
+          type={alertModal.type}
+          title={alertModal.title}
+          message={alertModal.message}
+          buttonText={alertModal.type === 'success' ? 'Ver Produtos' : 'Tentar Novamente'}
+          onClose={() => setAlertModal(prev => ({ ...prev, isOpen: false }))}
+          onAction={alertModal.onAction}
+        />
       </div>
     </QueryClientProvider>
   );

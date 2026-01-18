@@ -12,6 +12,8 @@ export interface AlertModalProps {
   onClose: () => void;
   autoClose?: boolean;
   autoCloseDelay?: number; // em milissegundos
+  buttonText?: string; // Texto customizado para o botão (padrão: "OK")
+  onAction?: () => void; // Callback customizado ao clicar no botão (se não fornecido, usa onClose)
 }
 
 export const AlertModal: React.FC<AlertModalProps> = ({
@@ -22,6 +24,8 @@ export const AlertModal: React.FC<AlertModalProps> = ({
   onClose,
   autoClose = false,
   autoCloseDelay = 3000,
+  buttonText = 'OK',
+  onAction,
 }) => {
   useEffect(() => {
     if (isOpen && autoClose) {
@@ -95,9 +99,15 @@ export const AlertModal: React.FC<AlertModalProps> = ({
         
         <button 
           className="alert-modal-button"
-          onClick={onClose}
+          onClick={() => {
+            if (onAction) {
+              onAction();
+            } else {
+              onClose();
+            }
+          }}
         >
-          OK
+          {buttonText}
         </button>
       </div>
     </div>
