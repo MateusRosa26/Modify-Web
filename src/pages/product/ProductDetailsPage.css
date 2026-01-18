@@ -805,7 +805,35 @@
 }
 
 .accordion-content .quality-card-header .icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.accordion-content .quality-card-header h4 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.accordion-content .quality-card-header .icon {
   font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+  flex-shrink: 0;
+}
+
+.accordion-content .quality-card-header .icon img {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+
+.accordion-content .quality-card-header .icon-tecido img {
+  filter: brightness(0);
 }
 
 .accordion-content .quality-card-header h4 {

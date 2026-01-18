@@ -9,12 +9,38 @@ import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
 // Component imports - using direct paths to avoid Vite cache issues
 import { ImageGallery } from '@components/product/ImageGallery';
 import { ProductReviews } from '@components/product/ProductReviews';
 import { StickyCTABar } from '@components/product/StickyCTABar';
 import { FiHeart, FiStar } from 'react-icons/fi';
+import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
+import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
+import ConfeccaoIcon from '@assets/Icons/Qualidade/thread and needle.svg?url';
+import TecidoIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
+import GramaturaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
 import './ProductDetailsPage.css';
+
+// Função helper para verificar se uma subcategoria requer gramatura
+function subcategoryRequiresGrammage(subcategoryName: string | null | undefined): boolean {
+  if (!subcategoryName) return false;
+  const name = subcategoryName.toLowerCase().trim();
+  
+  // Subcategorias que requerem gramatura:
+  // - camiseta
+  // - manga longa
+  // - moletom (casaco ou calça)
+  // - jeans (calça)
+  return (
+    name === 'camiseta' || name.includes('camiseta') ||
+    name === 'manga longa' || name.includes('manga longa') ||
+    name.includes('moletom') ||
+    (name.includes('jeans') && (name.includes('calça') || name.includes('calca'))) ||
+    name.includes('lã') || name.includes('merino') || name.includes('la_merino')
+  );
+}
 
 export const ProductDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -27,6 +53,24 @@ export const ProductDetailsPage: React.FC = () => {
   const { shouldShow: shouldShowStickyCTA } = useStickyCTA(200);
   
   const favorited = product ? isFavorited(product.id) : false;
+
+  // Buscar nome da subcategoria para verificar se requer gramatura
+  const { data: subcategory } = useQuery({
+    queryKey: ['subcategory', product?.subcategory_id],
+    queryFn: async () => {
+      if (!product?.subcategory_id) return null;
+      const { data, error } = await supabase
+        .from('product_subcategories')
+        .select('name')
+        .eq('id', product.subcategory_id)
+        .single();
+      if (error) return null;
+      return data;
+    },
+    enabled: !!product?.subcategory_id,
+  });
+
+  const requiresGrammage = subcategoryRequiresGrammage(subcategory?.name);
 
   const handleFavoriteClick = () => {
     if (product) {
@@ -392,49 +436,130 @@ export const ProductDetailsPage: React.FC = () => {
             </div>
             {expandedSection === 'especificacoes' && (
               <div className="accordion-content">
-                {product.quality && (
-                  <div className="quality-explanatory-grid">
+                {(() => {
+                  // Se não existe product.quality, mostra mensagem
+                  if (!product.quality) {
+                    return (
+                      <p className="quality-card-content" style={{ margin: 0, padding: '1rem 0' }}>
+                        Especificações técnicas do produto não informadas.
+                      </p>
+                    );
+                  }
+
+                  // Verifica se há dados válidos em alguma especificação
+                  // Acabamento
+                  const finishingArray = Array.isArray(product.quality.finishing) ? product.quality.finishing : [];
+                  const hasFinishing = finishingArray.length > 0 && 
+                    finishingArray.some(f => f?.params?.display_name);
+                  
+                  // Performance
+                  const performanceArray = Array.isArray(product.quality.performance) ? product.quality.performance : [];
+                  const hasPerformance = performanceArray.length > 0 && 
+                    performanceArray.some(p => p?.params?.display_name);
+                  
+                  // Confecção
+                  const constructionArray = Array.isArray(product.quality.construction) ? product.quality.construction : [];
+                  const hasConstruction = constructionArray.length > 0 && 
+                    constructionArray.some(c => c?.params?.display_name);
+                  
+                  // Tecido
+                  const fabricName = product.quality.fabric_matrix?.display_name || product.quality.fabric_matrix?.name;
+                  const hasFabric = !!(fabricName && String(fabricName).trim() !== '');
+                  
+                  // Gramatura só conta se a subcategoria requerer esse campo
+                  const grammageValue = product.quality.grammage_points;
+                  const hasGrammage = requiresGrammage && 
+                    grammageValue !== null && 
+                    grammageValue !== undefined &&
+                    !isNaN(Number(grammageValue)) &&
+                    Number(grammageValue) >= 0;
+
+                  const hasAnyData = hasFinishing || hasPerformance || hasConstruction || hasFabric || hasGrammage;
+
+                  if (!hasAnyData) {
+                    return (
+                      <p className="quality-card-content" style={{ margin: 0, padding: '1rem 0' }}>
+                        Especificações técnicas do produto não informadas.
+                      </p>
+                    );
+                  }
+
+                  return (
+                    <div className="quality-explanatory-grid">
                     <div className="quality-card">
                       <div className="quality-card-header">
-                        <span className="icon">✨</span>
+                        <span className="icon">
+                          <img src={AcabamentoIcon} alt="Acabamento" />
+                        </span>
                         <h4>Acabamento</h4>
                       </div>
                       <p className="quality-card-content">
-                        {product.quality.finishing?.map(f => f.params.display_name).join(', ') || 'Processo de acabamento padrão de alta qualidade.'}
+                        {Array.isArray(product.quality.finishing) && product.quality.finishing.length > 0
+                          ? product.quality.finishing.map(f => f?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                          : 'Não informado'}
                       </p>
                     </div>
 
                     <div className="quality-card">
                       <div className="quality-card-header">
-                        <span className="icon">🚀</span>
-                        <h4>Desempenho</h4>
+                        <span className="icon">
+                          <img src={PerformanceIcon} alt="Performance" />
+                        </span>
+                        <h4>Performance</h4>
                       </div>
                       <p className="quality-card-content">
-                        {product.quality.performance?.map(p => p.params.display_name).join(', ') || 'Desenvolvido para durabilidade e conforto no uso diário.'}
+                        {Array.isArray(product.quality.performance) && product.quality.performance.length > 0
+                          ? product.quality.performance.map(p => p?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                          : 'Não informado'}
                       </p>
                     </div>
 
                     <div className="quality-card">
                       <div className="quality-card-header">
-                        <span className="icon">🛠️</span>
-                        <h4>Construção</h4>
+                        <span className="icon">
+                          <img src={ConfeccaoIcon} alt="Confecção" />
+                        </span>
+                        <h4>Confecção</h4>
                       </div>
                       <p className="quality-card-content">
-                        {product.quality.construction?.map(c => c.params.display_name).join(', ') || 'Técnicas de costura e montagem avançadas.'}
+                        {Array.isArray(product.quality.construction) && product.quality.construction.length > 0
+                          ? product.quality.construction.map(c => c?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                          : 'Não informado'}
                       </p>
                     </div>
 
                     <div className="quality-card">
                       <div className="quality-card-header">
-                        <span className="icon">🧶</span>
-                        <h4>Tecido e Matéria-prima</h4>
+                        <span className="icon icon-tecido">
+                          <img src={TecidoIcon} alt="Tecido" />
+                        </span>
+                        <h4>Tecido</h4>
                       </div>
                       <p className="quality-card-content">
-                        {product.quality.fabric_matrix?.display_name || 'Material selecionado'} com gramatura de nível {product.quality.grammage_points || 0}/10.
+                        {product.quality.fabric_matrix?.display_name || product.quality.fabric_matrix?.name || 'Não informado'}
                       </p>
                     </div>
+
+                    {requiresGrammage && (
+                      <div className="quality-card">
+                        <div className="quality-card-header">
+                          <span className="icon">
+                            <img src={GramaturaIcon} alt="Gramatura" />
+                          </span>
+                          <h4>Gramatura</h4>
+                        </div>
+                        <p className="quality-card-content">
+                          {product.quality.grammage_points !== null && 
+                           product.quality.grammage_points !== undefined &&
+                           !isNaN(Number(product.quality.grammage_points))
+                            ? `Nível ${product.quality.grammage_points}/10`
+                            : 'Não informado'}
+                        </p>
+                      </div>
+                    )}
                   </div>
-                )}
+                  );
+                })()}
               </div>
             )}
           </div>
