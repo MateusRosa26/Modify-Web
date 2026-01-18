@@ -38,8 +38,8 @@ export const HomePage = () => {
 
   const handleAuthButtonClick = () => {
     if (user) {
-      // Se estiver logado, navegar para o perfil
-      navigate('/user/profile');
+      // Se estiver logado, navegar para dados pessoais
+      navigate('/user/personal-data');
     } else {
       // Se não estiver logado, mostrar modal de login
       setShowLogin(!showLogin);

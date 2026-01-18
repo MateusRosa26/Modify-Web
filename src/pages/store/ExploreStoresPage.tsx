@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Header } from '@components/layout/Header/Header';
+import { Footer } from '@components/layout/Footer';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
 import { StoreTagFilters, type StoreTagFiltersData } from '@components/store/StoreTagFilters';
 import { formatCurrency } from '@utils/formatters';
@@ -183,6 +184,8 @@ export const ExploreStoresPage: React.FC = () => {
           )}
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Header } from '../Header/Header';
+import { Footer } from '../Footer';
 import './UserLayout.css';
 
 interface UserLayoutProps {
@@ -13,6 +14,7 @@ export const UserLayout: React.FC<UserLayoutProps> = ({ children }) => {
       <main className="user-layout-content">
         {children}
       </main>
+      <Footer />
     </div>
   );
 };

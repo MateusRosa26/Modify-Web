@@ -33,7 +33,6 @@ export const ROUTES = {
   SELLER_GUIDE: '/seller/guide',
   
   // Rotas protegidas do usuário
-  USER_PROFILE: '/user/profile',
   USER_ORDERS: '/user/orders',
   USER_ADDRESSES: '/user/addresses',
   USER_ADDRESS_NEW: '/user/addresses/new',
@@ -42,6 +41,7 @@ export const ROUTES = {
   USER_SUPPORT: '/user/support',
   USER_SUPPORT_TICKETS: '/user/support/tickets',
   USER_SUPPORT_NEW: '/user/support/new',
+  USER_GUIDE: '/user/guide',
   CHECKOUT: '/checkout',
 } as const;
 

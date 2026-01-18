@@ -2,7 +2,6 @@ import { Route, Navigate } from 'react-router-dom'
 import { UserProtectedRoute } from '@components/routes/UserProtectedRoute'
 import { AuthProtectedRoute } from '@components/routes/AuthProtectedRoute'
 import { UserLayout } from '@components/layout/UserLayout'
-import { UserProfile } from '@pages/user/profile/UserProfile'
 import { UserOrders } from '@pages/user/orders/UserOrders'
 import { UserOrderDetail } from '@pages/user/orders/UserOrderDetail'
 import { UserAddresses } from '@pages/user/addresses/UserAddresses'
@@ -11,6 +10,7 @@ import { UserPersonalData } from '@pages/user/personal-data/UserPersonalData'
 import { UserSupport } from '@pages/user/support/UserSupport'
 import { UserSupportTickets } from '@pages/user/support/UserSupportTickets'
 import { UserNewTicket } from '@pages/user/support/UserNewTicket'
+import { UserGuide } from '@pages/user/guide/UserGuide'
 import WishlistPage from '@pages/user/WishlistPage'
 import { CheckoutPage } from '@pages/checkout/CheckoutPage'
 
@@ -20,21 +20,10 @@ import { CheckoutPage } from '@pages/checkout/CheckoutPage'
 export const UserRoutes = () => {
   return (
     <>
-      {/* Redirect /user to /user/profile */}
+      {/* Redirect /user to /user/personal-data */}
       <Route 
         path="/user" 
-        element={<Navigate to="/user/profile" replace />} 
-      />
-      {/* User Routes - Protected (not SELLER user_type) */}
-      <Route 
-        path="/user/profile" 
-        element={
-          <UserProtectedRoute>
-            <UserLayout>
-              <UserProfile />
-            </UserLayout>
-          </UserProtectedRoute>
-        } 
+        element={<Navigate to="/user/personal-data" replace />} 
       />
       <Route 
         path="/user/orders" 
@@ -127,6 +116,16 @@ export const UserRoutes = () => {
         } 
       />
       <Route 
+        path="/user/guide" 
+        element={
+          <UserProtectedRoute>
+            <UserLayout>
+              <UserGuide />
+            </UserLayout>
+          </UserProtectedRoute>
+        } 
+      />
+      <Route 
         path="/wishlist" 
         element={
           <AuthProtectedRoute>
@@ -153,17 +152,7 @@ export const userRoutes = (
   <>
     <Route 
       path="/user" 
-      element={<Navigate to="/user/profile" replace />} 
-    />
-    <Route 
-      path="/user/profile" 
-      element={
-        <UserProtectedRoute>
-          <UserLayout>
-            <UserProfile />
-          </UserLayout>
-        </UserProtectedRoute>
-      } 
+      element={<Navigate to="/user/personal-data" replace />} 
     />
     <Route 
       path="/user/orders" 
@@ -251,6 +240,16 @@ export const userRoutes = (
         <UserProtectedRoute>
           <UserLayout>
             <UserNewTicket />
+          </UserLayout>
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/guide" 
+      element={
+        <UserProtectedRoute>
+          <UserLayout>
+            <UserGuide />
           </UserLayout>
         </UserProtectedRoute>
       } 
