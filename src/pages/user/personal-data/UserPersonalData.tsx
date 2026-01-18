@@ -188,15 +188,72 @@ export const UserPersonalData: React.FC = () => {
     }
 
     try {
-      await supabase.auth.signOut();
+      // 1. Verificar se há uma sessão válida antes de tentar logout
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      // 2. Se houver sessão válida, tentar fazer logout no servidor
+      if (session && !sessionError) {
+        // Tentar logout com escopo global primeiro (para invalidar no servidor)
+        const { error: signOutError } = await supabase.auth.signOut({ scope: 'global' });
+        
+        // Se der erro 403 (session not found), a sessão já foi invalidada
+        // Isso é OK, apenas continuamos com a limpeza local
+        if (signOutError && signOutError.status !== 403) {
+          console.warn('Aviso ao fazer logout no servidor:', signOutError);
+        }
+      }
+      
+      // 3. Sempre fazer logout local (limpa dados locais mesmo se servidor falhar)
+      const { error: localSignOutError } = await supabase.auth.signOut({ scope: 'local' });
+      
+      if (localSignOutError && localSignOutError.status !== 403) {
+        console.warn('Aviso ao fazer logout local:', localSignOutError);
+      }
+      
+      // 4. Limpar dados locais manualmente como fallback
+      try {
+        // Limpar todas as chaves do Supabase do localStorage
+        const keys = Object.keys(localStorage);
+        keys.forEach(key => {
+          if (key.includes('supabase') || key.includes('sb-')) {
+            localStorage.removeItem(key);
+          }
+        });
+        
+        // Limpar sessionStorage também
+        sessionStorage.clear();
+      } catch (clearError) {
+        console.warn('Erro ao limpar storage local:', clearError);
+      }
+      
+      // 5. Navegar e recarregar
       navigate('/');
-      window.location.reload(); // Força recarregamento para limpar estado
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
     } catch (error: any) {
       console.error('Erro ao fazer logout:', error);
-      setMessage({ 
-        type: 'error', 
-        text: 'Erro ao fazer logout. Tente novamente.' 
-      });
+      // Mesmo com erro, tentar limpar localmente e redirecionar
+      try {
+        // Limpar dados do Supabase
+        const keys = Object.keys(localStorage);
+        keys.forEach(key => {
+          if (key.includes('supabase') || key.includes('sb-')) {
+            localStorage.removeItem(key);
+          }
+        });
+        sessionStorage.clear();
+        
+        navigate('/');
+        setTimeout(() => {
+          window.location.reload();
+        }, 100);
+      } catch (clearError) {
+        setMessage({ 
+          type: 'error', 
+          text: 'Erro ao fazer logout. Por favor, limpe os cookies do navegador manualmente.' 
+        });
+      }
     }
   };
 

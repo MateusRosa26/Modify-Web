@@ -32,12 +32,41 @@ export const SellerSidebar: React.FC = () => {
     }
 
     try {
-      await supabase.auth.signOut();
+      // Verificar se há sessão válida
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      // Se houver sessão, tentar logout no servidor
+      if (session) {
+        await supabase.auth.signOut({ scope: 'global' }).catch(() => {
+          // Ignorar erros 403 (sessão já invalidada)
+        });
+      }
+      
+      // Sempre fazer logout local
+      await supabase.auth.signOut({ scope: 'local' });
+      
+      // Limpar dados locais
+      const keys = Object.keys(localStorage);
+      keys.forEach(key => {
+        if (key.includes('supabase') || key.includes('sb-')) {
+          localStorage.removeItem(key);
+        }
+      });
+      sessionStorage.clear();
+      
       navigate('/');
-      window.location.reload();
+      setTimeout(() => window.location.reload(), 100);
     } catch (error: any) {
       console.error('Erro ao fazer logout:', error);
-      alert('Erro ao fazer logout. Tente novamente.');
+      // Mesmo com erro, limpar e redirecionar
+      try {
+        localStorage.clear();
+        sessionStorage.clear();
+        navigate('/');
+        setTimeout(() => window.location.reload(), 100);
+      } catch {
+        alert('Erro ao fazer logout. Por favor, limpe os cookies do navegador manualmente.');
+      }
     }
   };
 

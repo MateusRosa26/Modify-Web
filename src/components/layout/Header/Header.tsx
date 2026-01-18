@@ -50,9 +50,41 @@ export const Header: React.FC = () => {
 
   // Handler de logout
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    setIsProfileDropdownOpen(false);
-    navigate('/');
+    try {
+      // Verificar se há sessão válida
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      // Se houver sessão, tentar logout no servidor
+      if (session) {
+        await supabase.auth.signOut({ scope: 'global' }).catch(() => {
+          // Ignorar erros 403 (sessão já invalidada)
+        });
+      }
+      
+      // Sempre fazer logout local
+      await supabase.auth.signOut({ scope: 'local' });
+      
+      // Limpar dados locais
+      const keys = Object.keys(localStorage);
+      keys.forEach(key => {
+        if (key.includes('supabase') || key.includes('sb-')) {
+          localStorage.removeItem(key);
+        }
+      });
+      sessionStorage.clear();
+      
+      setIsProfileDropdownOpen(false);
+      navigate('/');
+      setTimeout(() => window.location.reload(), 100);
+    } catch (error) {
+      console.error('Erro ao fazer logout:', error);
+      // Mesmo com erro, limpar e redirecionar
+      localStorage.clear();
+      sessionStorage.clear();
+      setIsProfileDropdownOpen(false);
+      navigate('/');
+      setTimeout(() => window.location.reload(), 100);
+    }
   };
 
   // Handlers de navegação
