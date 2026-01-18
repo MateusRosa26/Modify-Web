@@ -343,10 +343,6 @@ export const ProductDetailsPage: React.FC = () => {
                 <FiHeart size={24} fill={favorited ? "currentColor" : "none"} />
               </button>
             </div>
-
-            <div className="shipping-info">
-              <p>Vendido e entregue por <strong>{product.seller?.brand_name || 'Loja Parceira'}</strong></p>
-            </div>
           </div>
         </div>
 
