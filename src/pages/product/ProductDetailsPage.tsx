@@ -549,10 +549,10 @@ export const ProductDetailsPage: React.FC = () => {
                           <h4>Gramatura</h4>
                         </div>
                         <p className="quality-card-content">
-                          {product.quality.grammage_points !== null && 
-                           product.quality.grammage_points !== undefined &&
-                           !isNaN(Number(product.quality.grammage_points))
-                            ? `Nível ${product.quality.grammage_points}/10`
+                          {product.quality.grammage_weight !== null && 
+                           product.quality.grammage_weight !== undefined &&
+                           product.quality.grammage_unit
+                            ? `${product.quality.grammage_weight} ${product.quality.grammage_unit}`
                             : 'Não informado'}
                         </p>
                       </div>

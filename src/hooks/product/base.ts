@@ -112,6 +112,8 @@ export interface ProductBase {
     performance_points?: number | null;
     construction_points?: number | null;
     grammage_points?: number | null;
+    grammage_weight?: number | null;
+    grammage_unit?: string | null;
     total_points?: number | null;
     is_verified?: boolean | null;
     quality_levels?: {

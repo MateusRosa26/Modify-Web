@@ -37,6 +37,8 @@ export function useProductDetails(idOrSlug: string) {
           performance_points,
           construction_points,
           grammage_points,
+          grammage_weight,
+          grammage_unit,
           total_points,
           is_verified,
           quality_levels:quality_level_id(

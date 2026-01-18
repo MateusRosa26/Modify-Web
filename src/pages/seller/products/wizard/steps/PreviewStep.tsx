@@ -485,6 +485,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 performance_points: performancePoints,
                 construction_points: constructionPoints,
                 grammage_points: grammagePoints,
+                grammage_weight: data.qualitySelection.grammageWeight || null,
+                grammage_unit: data.qualitySelection.grammageUnit || null,
                 total_points: totalPoints,
                 is_verified: false,
                 created_at: new Date().toISOString(),
