@@ -511,11 +511,11 @@
   cursor: pointer;
 }
 
-/* Container: imagem sozinha, preço embaixo */
+/* Container: imagem ao lado do preço */
 .my-products .product-image-wrapper {
   display: flex;
-  flex-direction: column; /* Imagem em cima, preço embaixo */
-  gap: 0.75rem;
+  flex-direction: row; /* Imagem à esquerda, preço à direita */
+  gap: 1rem;
   align-items: flex-start;
   margin-bottom: 1rem;
   width: 100%;
@@ -525,13 +525,14 @@
   margin-top: 0.5rem;
 }
 
-/* Coluna vertical com preços e badge - embaixo da imagem */
+/* Coluna vertical com preços e badge - ao lado da imagem */
 .my-products .product-price-badge-column {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   align-items: flex-start;
-  width: 100%;
+  flex: 1; /* Ocupa o espaço restante */
+  min-width: 0;
   overflow: visible; /* Permitir que preço apareça completo */
 }
 
@@ -554,23 +555,23 @@
   margin-top: 0.5rem;
 }
 
-/* Seletor mais específico para ganhar prioridade */
+/* Seletor mais específico para ganhar prioridade - Imagem vertical que se ajusta */
 .my-products .product-image-wrapper .product-image {
   flex-shrink: 0;
-  width: 100%; /* Ocupa toda a largura disponível */
-  height: 180px; /* Altura aumentada para melhor visualização */
+  width: 50%; /* Ocupa 50% da largura do card */
+  height: auto; /* Altura se ajusta automaticamente à proporção da imagem */
   border-radius: 8px;
   overflow: hidden;
   background: #f3f4f6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
 }
 
 .my-products .product-image-wrapper .product-image img {
   width: 100%;
-  height: 100%;
-  object-fit: cover; /* Mantém proporção sem distorcer */
+  height: auto; /* Altura se ajusta automaticamente mantendo proporção */
+  display: block; /* Remove espaço embaixo da imagem */
+  object-fit: contain; /* Mostra a imagem inteira sem cortar */
+  object-position: center; /* Centraliza a imagem */
 }
 
 .no-image {
