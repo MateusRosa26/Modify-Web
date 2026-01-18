@@ -274,32 +274,35 @@ export const ProductDetailsPage: React.FC = () => {
               })()}
             </div>
 
-            <div className="product-title-row">
-              <h1 className="product-title">{product.name}</h1>
-              <div className="pricing-block">
-                <span className="original-price">{formatCurrency(product.price)}</span>
-                <span className="current-price">{formatCurrency(currentPrice)}</span>
+            <div className="product-title-section">
+              <div className="product-title-row">
+                <h1 className="product-title">{product.name}</h1>
+                <div className="pricing-block">
+                  <span className="original-price">{formatCurrency(product.price)}</span>
+                  <span className="current-price">{formatCurrency(currentPrice)}</span>
+                </div>
+              </div>
+              
+              <div className="product-title-second-row">
+                <div className="product-title-spacer"></div>
+                {hasDiscount && (
+                  <div className="discount-explanation">
+                    <p className="discount-text">
+                      Você economiza <strong>{formatCurrency(discountAmount)}</strong> ({discountPercentage}% de desconto)
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
             
-            <div className="discount-rating-row">
-              {product.seller?.average_rating ? (
-                <div className="product-meta">
-                  <div className="rating">
-                    <span className="stars"><FiStar size={16} /> {product.seller.average_rating.toFixed(1)}</span>
-                    <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
-                  </div>
+            {product.seller?.average_rating && (
+              <div className="product-meta">
+                <div className="rating">
+                  <span className="stars"><FiStar size={16} /> {product.seller.average_rating.toFixed(1)}</span>
+                  <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
                 </div>
-              ) : null}
-              
-              {hasDiscount && (
-                <div className="discount-explanation">
-                  <p className="discount-text">
-                    Você economiza <strong>{formatCurrency(discountAmount)}</strong> ({discountPercentage}% de desconto)
-                  </p>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Colors */}
             {colors.length > 0 && (
