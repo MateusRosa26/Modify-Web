@@ -26,6 +26,7 @@ interface FormData {
   cpf: string;
   birthDate: string;
   gender: string;
+  instagram?: string;
   // Endereço
   cep: string;
   address: string;
@@ -50,6 +51,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
     cpf: '',
     birthDate: '',
     gender: '',
+    instagram: '',
     cep: '',
     address: '',
     number: '',
@@ -352,6 +354,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           cpf: cleanCPF,
           birth_date: formData.birthDate,
           gender: formData.gender || null,
+          instagram_handle: formData.instagram?.trim() || null,
           is_verified: false,
           is_email_verified: false,
           is_active: true,
@@ -538,6 +541,17 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               <option value="PREFIRO_NAO_INFORMAR">Prefiro não informar</option>
             </select>
           </div>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="instagram">Instagram <span style={{ fontSize: '0.85em', color: '#666' }}>(Opcional)</span></label>
+          <input
+            type="text"
+            id="instagram"
+            value={formData.instagram || ''}
+            onChange={(e) => handleInputChange('instagram', e.target.value)}
+            placeholder="@seuusuario"
+          />
         </div>
       </div>
 
