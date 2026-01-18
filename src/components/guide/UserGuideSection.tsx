@@ -379,10 +379,10 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
           topic.title.toLowerCase().includes(lowerQuery) ||
           topic.sections.some(section => 
             section.title.toLowerCase().includes(lowerQuery) ||
-            section.content.toLowerCase().includes(lowerQuery) ||
+            (section.content && section.content.toLowerCase().includes(lowerQuery)) ||
             section.subsections?.some(sub => 
               sub.title.toLowerCase().includes(lowerQuery) ||
-              sub.content.toLowerCase().includes(lowerQuery)
+              (sub.content && sub.content.toLowerCase().includes(lowerQuery))
             )
           )
         );
