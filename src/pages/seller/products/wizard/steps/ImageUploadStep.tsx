@@ -122,13 +122,22 @@ export const ImageUploadStep: React.FC<StepProps> = ({
 
   // Preparar imagem localmente (sem upload para o banco)
   const handleImageUpload = async (files: FileList) => {
+    console.log('🚀 handleImageUpload chamado com', files.length, 'arquivo(s)');
     const fileArray = Array.from(files);
+    console.log('📋 Arquivos a processar:', fileArray.map(f => ({ name: f.name, size: f.size, type: f.type })));
     setIsCompressing(true);
+    
+    // ✅ CORREÇÃO: Processar todas as imagens primeiro, depois adicionar ao estado de uma vez
+    // Isso garante que apenas a primeira imagem seja marcada como principal
+    const newImages: UploadedImage[] = [];
+    const currentImagesCount = uploadedImages.length;
+    const hasExistingMain = uploadedImages.some(img => img.isMain);
+    console.log('📊 Estado atual:', { currentImagesCount, hasExistingMain });
     
     for (let i = 0; i < fileArray.length; i++) {
       const file = fileArray[i];
       
-      if (uploadedImages.length >= calculateMaxImages()) {
+      if (currentImagesCount + newImages.length >= calculateMaxImages()) {
         alert(`Máximo de ${calculateMaxImages()} imagens atingido`);
         break;
       }
@@ -213,31 +222,49 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         // Criar preview local
         const preview = URL.createObjectURL(finalFile);
         
+        // ✅ CORREÇÃO: Apenas a primeira imagem do batch será principal
+        // Se já existe uma imagem principal nas imagens existentes, nenhuma nova será principal
+        // Se não existe imagem principal, apenas a primeira do batch será principal
+        const isMain = !hasExistingMain && newImages.length === 0 && currentImagesCount === 0;
+        
         const newImage: UploadedImage = {
-          id: `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          id: `temp_${Date.now()}_${i}_${Math.random().toString(36).substr(2, 9)}`,
           file: finalFile,
           preview: preview,
-          isMain: uploadedImages.length === 0,
+          isMain: isMain,
         };
 
-        setUploadedImages(prev => {
-          const updatedImages = [...prev, newImage];
-          console.log(`✅ Imagem adicionada ao estado. Total agora: ${updatedImages.length}`);
-          console.log('📋 Todas as imagens no estado:', updatedImages.map((img, idx) => ({
-            index: idx,
-            id: img.id,
-            hasFile: !!img.file,
-            isMain: img.isMain,
-            fileName: img.file?.name,
-            size: formatFileSize(img.file?.size || 0)
-          })));
-          // Atualizar wizard
-          onUpdate({ productImages: updatedImages });
-          return updatedImages;
-        });
+        newImages.push(newImage);
+        console.log(`📸 Imagem ${i + 1}/${fileArray.length} processada: ${file.name} (Principal: ${isMain})`);
       } catch (error) {
-        console.error('Erro ao processar imagem:', error);
-        alert('Erro ao processar a imagem');
+        console.error(`❌ Erro ao processar imagem ${i + 1} (${file.name}):`, error);
+        // Continuar processando outras imagens mesmo se uma falhar
+        // Não mostrar alert para cada erro individual para não interromper o fluxo
+      }
+    }
+    
+    // ✅ CORREÇÃO: Adicionar todas as novas imagens ao estado de uma vez
+    if (newImages.length > 0) {
+      console.log(`📦 Preparando para adicionar ${newImages.length} imagem(ns) ao estado`);
+      setUploadedImages(prev => {
+        const updatedImages = [...prev, ...newImages];
+        console.log(`✅ ${newImages.length} imagem(ns) adicionada(s) ao estado. Total agora: ${updatedImages.length}`);
+        console.log('📋 Todas as imagens no estado:', updatedImages.map((img, idx) => ({
+          index: idx,
+          id: img.id,
+          hasFile: !!img.file,
+          isMain: img.isMain,
+          fileName: img.file?.name,
+          size: formatFileSize(img.file?.size || 0)
+        })));
+        // Atualizar wizard
+        onUpdate({ productImages: updatedImages });
+        return updatedImages;
+      });
+    } else {
+      console.warn('⚠️ Nenhuma imagem foi processada com sucesso. Verifique os erros acima.');
+      if (fileArray.length > 0) {
+        alert('Nenhuma imagem pôde ser processada. Verifique se os arquivos são imagens válidas.');
       }
     }
     
@@ -393,39 +420,33 @@ export const ImageUploadStep: React.FC<StepProps> = ({
       {/* Galeria de Imagens */}
       {uploadedImages.length > 0 && (
         <div className="image-gallery">
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'space-between', 
-            alignItems: 'center',
-            marginBottom: '1rem',
-            padding: '1rem',
-            background: '#f9fafb',
-            borderRadius: '8px',
-            border: '1px solid #e5e7eb'
-          }}>
-            <div>
-              <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>
-                Imagens Adicionadas ({uploadedImages.length}/{calculateMaxImages()})
-              </h4>
-              <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.875rem', color: '#6b7280' }}>
-                {uploadedImages.reduce((total, img) => total + (img.file?.size || 0), 0) > 0 && (
-                  <>
-                    Tamanho total: {formatFileSize(uploadedImages.reduce((total, img) => total + (img.file?.size || 0), 0))}
-                    {' '}• Limite: 50MB por imagem
-                  </>
-                )}
-              </p>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>
+          {/* Indicador de Imagens - Linha separada */}
+          <div className="images-indicator">
+            <div className="indicator-content">
+              <div className="indicator-left">
+                <h4 className="indicator-title">
+                  Imagens Adicionadas ({uploadedImages.length}/{calculateMaxImages()})
+                </h4>
+                <p className="indicator-subtitle">
+                  {uploadedImages.reduce((total, img) => total + (img.file?.size || 0), 0) > 0 && (
+                    <>
+                      Tamanho total: {formatFileSize(uploadedImages.reduce((total, img) => total + (img.file?.size || 0), 0))}
+                      {' '}• Limite: 50MB por imagem
+                    </>
+                  )}
+                </p>
+              </div>
+              <div className="indicator-right">
                 {uploadedImages.filter(img => (img.file?.size || 0) > 2 * 1024 * 1024).length > 0 && (
-                  <span style={{ color: '#0ea5e9' }}>
+                  <span className="optimized-badge">
                     ✨ {uploadedImages.filter(img => (img.file?.size || 0) > 2 * 1024 * 1024).length} imagem(ns) otimizada(s)
                   </span>
                 )}
               </div>
             </div>
           </div>
+          
+          {/* Grid de Imagens - Linha separada abaixo do indicador */}
           <div className="gallery-grid">
             {uploadedImages.map((image, index) => (
               <div key={image.id} className="image-item">

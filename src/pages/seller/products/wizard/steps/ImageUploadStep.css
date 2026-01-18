@@ -66,6 +66,9 @@
 /* Image Gallery */
 .image-gallery {
   margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .image-gallery h4 {
@@ -75,9 +78,60 @@
   margin-bottom: 1rem;
 }
 
+/* Indicador de Imagens - Linha separada */
+.images-indicator {
+  width: 100%;
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.indicator-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.indicator-left {
+  flex: 1;
+  min-width: 200px;
+}
+
+.indicator-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.indicator-subtitle {
+  margin: 0.25rem 0 0 0;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.indicator-right {
+  text-align: right;
+}
+
+.optimized-badge {
+  font-size: 0.75rem;
+  color: #0ea5e9;
+  font-weight: 500;
+}
+
+.image-upload-step .gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
 }
 

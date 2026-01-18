@@ -32,7 +32,7 @@ const SECTIONS = [
   { id: 'category', label: 'Categoria', icon: '📁', required: true },
   { id: 'subcategory', label: 'Subcategoria', icon: '📂', required: true },
   { id: 'name-description', label: 'Nome e Descrição', icon: '📝', required: true },
-  { id: 'photos', label: 'Fotos e Vídeo', icon: '📸', required: true },
+  { id: 'photos', label: 'Fotos', icon: '📸', required: true },
   { id: 'dimensions', label: 'Peso e Dimensões', icon: '📏', required: false },
   { id: 'variations', label: 'Variações', icon: '🎨', required: false },
   { id: 'stock', label: 'Estoque', icon: '📦', required: false },
@@ -150,12 +150,18 @@ export const ProductFormSinglePage: React.FC = () => {
     if (state.data.categoryId) completed.add('category');
     if (state.data.subcategoryId) completed.add('subcategory');
     if (state.data.name && state.data.description) completed.add('name-description');
-    if (state.data.images && state.data.images.length > 0) completed.add('photos');
+    // Fotos: verificar productImages com mínimo de 3 imagens
+    if (state.data.productImages && state.data.productImages.length >= 3) completed.add('photos');
     if (state.data.price && state.data.price > 0) completed.add('prices');
     if (state.data.weight && state.data.packageLength) completed.add('dimensions');
     if (state.data.selectedSizes && state.data.selectedSizes.length > 0) completed.add('variations');
-    if (state.data.inventory && state.data.inventory.length > 0) completed.add('stock');
-    if (state.data.qualityLevel) completed.add('quality');
+    // Estoque: verificar stockEntries com pelo menos uma entrada com quantidade > 0
+    if (state.data.stockEntries && state.data.stockEntries.length > 0) {
+      const hasStock = state.data.stockEntries.some((entry: any) => entry.quantity > 0);
+      if (hasStock) completed.add('stock');
+    }
+    // Qualidade: verificar se qualitySelection tem fabricId (campo principal)
+    if (state.data.qualitySelection && state.data.qualitySelection.fabricId) completed.add('quality');
     
     setCompletedSections(completed);
   }, [state.data]);
@@ -669,7 +675,7 @@ export const ProductFormSinglePage: React.FC = () => {
               </div>
             </section>
 
-            {/* Seção: Fotos e Vídeo */}
+            {/* Seção: Fotos */}
             <section 
               id="photos"
               ref={(el: HTMLDivElement | null) => { sectionRefs.current['photos'] = el; }}

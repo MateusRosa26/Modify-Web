@@ -55,6 +55,11 @@ export async function getStandardColors(): Promise<StandardColor[]> {
 // Função para buscar cores customizadas do vendedor
 export async function getSellerCustomColors(sellerId: string): Promise<CustomColor[]> {
   try {
+    if (!sellerId) {
+      console.warn('getSellerCustomColors: sellerId não fornecido');
+      return [];
+    }
+
     const { data, error } = await supabase
       .from('seller_custom_colors')
       .select('*')
@@ -63,12 +68,22 @@ export async function getSellerCustomColors(sellerId: string): Promise<CustomCol
       .order('created_at', { ascending: true });
     
     if (error) {
+      // Se for erro 409 (conflict) ou outros erros de permissão, retornar array vazio
+      if (error.code === '409' || error.code === 'PGRST301' || error.message?.includes('permission') || error.message?.includes('policy')) {
+        console.warn('Aviso ao buscar cores customizadas (possível problema de permissão):', error.message);
+        return [];
+      }
       console.error('Erro ao buscar cores customizadas do vendedor:', error);
       throw error;
     }
     
     return data || [];
-  } catch (error) {
+  } catch (error: any) {
+    // Se for erro de permissão ou constraint, retornar array vazio em vez de lançar erro
+    if (error?.code === '409' || error?.code === 'PGRST301' || error?.message?.includes('permission') || error?.message?.includes('policy')) {
+      console.warn('Aviso ao buscar cores customizadas:', error.message);
+      return [];
+    }
     console.error('Erro ao buscar cores customizadas do vendedor:', error);
     return [];
   }

@@ -35,6 +35,13 @@ export const ColorStep: React.FC<StepProps> = ({
     createColorError
   } = useProductColors(data.sellerId);
 
+  // Verificar se sellerId está disponível
+  useEffect(() => {
+    if (!data.sellerId) {
+      console.warn('⚠️ ColorStep - sellerId não está disponível:', data);
+    }
+  }, [data.sellerId]);
+
   // Sincronizar estado local quando dados do wizard mudarem (importante para edição)
   // Usar useRef para rastrear se já sincronizou para evitar loops
   const hasSyncedRef = useRef(false);
@@ -159,6 +166,12 @@ export const ColorStep: React.FC<StepProps> = ({
   const handleCreateColor = async () => {
     if (!newColorName.trim() || !newColorHex) return;
 
+    if (!data.sellerId) {
+      console.error('Erro: Seller ID não está disponível');
+      alert('Erro: Não foi possível identificar o vendedor. Por favor, recarregue a página.');
+      return;
+    }
+
     try {
       await createCustomColor({
         name: newColorName.trim(),
@@ -168,8 +181,12 @@ export const ColorStep: React.FC<StepProps> = ({
       setNewColorName('');
       setNewColorHex('#000000');
       setShowCreateColor(false);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao criar cor:', error);
+      
+      // Mostrar mensagem de erro amigável ao usuário
+      const errorMessage = error?.message || error?.error?.message || 'Erro ao criar cor. Tente novamente.';
+      alert(errorMessage);
     }
   };
 
@@ -354,7 +371,11 @@ export const ColorStep: React.FC<StepProps> = ({
 
             {createColorError && (
               <div className="form-error">
-                Erro ao criar cor: {createColorError.message}
+                {createColorError instanceof Error 
+                  ? createColorError.message 
+                  : typeof createColorError === 'object' && createColorError !== null && 'message' in createColorError
+                    ? String(createColorError.message)
+                    : 'Erro ao criar cor. Verifique se o nome já existe ou tente novamente.'}
               </div>
             )}
           </div>

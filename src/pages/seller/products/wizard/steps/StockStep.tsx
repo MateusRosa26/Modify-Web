@@ -261,7 +261,7 @@ export const StockStep: React.FC<StepProps> = ({
         <p>Configure as quantidades de estoque para cada combinação de tamanho e cor.</p>
       </div>
 
-      {/* Resumo do estoque */}
+      {/* Resumo do estoque - Linha separada */}
       <div className="stock-summary">
         <div className="summary-card">
           <div className="summary-icon">
@@ -283,60 +283,122 @@ export const StockStep: React.FC<StepProps> = ({
         </div>
       </div>
 
-      {/* Configuração de estoque */}
+      {/* Configuração de estoque - Agrupado por cor */}
       <div className="stock-configuration">
         <h4>Configurar Quantidades</h4>
-        <div className="stock-grid">
-          {stockEntries.map((entry, index) => (
-            <div key={`${entry.sizeName}-${entry.colorId}`} className="stock-entry">
-              <div className="entry-info">
-                <div className="size-info">
-                  <span className="size-label">Tamanho:</span>
-                  <span className="size-value">{entry.sizeName}</span>
-                </div>
-                <div className="color-info">
-                  <div 
-                    className="color-preview" 
-                    style={{ backgroundColor: entry.colorHex }}
-                  ></div>
-                  <span className="color-name">{entry.colorName}</span>
-                </div>
-              </div>
-              
-              <div className="quantity-control">
-                <label htmlFor={`quantity-${index}`}>
-                  Quantidade:
-                </label>
-                <div className="quantity-input-group">
-                  <button
-                    type="button"
-                    className="quantity-btn decrease"
-                    onClick={() => handleQuantityChange(index, entry.quantity - 1)}
-                    disabled={entry.quantity <= 0}
-                  >
-                    -
-                  </button>
-                  <input
-                    type="number"
-                    id={`quantity-${index}`}
-                    className="quantity-input"
-                    value={entry.quantity}
-                    onChange={(e) => handleQuantityChange(index, parseInt(e.target.value) || 0)}
-                    min="0"
-                    max="999"
-                  />
-                  <button
-                    type="button"
-                    className="quantity-btn increase"
-                    onClick={() => handleQuantityChange(index, entry.quantity + 1)}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
+        {(() => {
+          // Agrupar entradas por cor
+          const groupedByColor = stockEntries.reduce((acc, entry, originalIndex) => {
+            if (!acc[entry.colorId]) {
+              acc[entry.colorId] = {
+                colorId: entry.colorId,
+                colorName: entry.colorName,
+                colorHex: entry.colorHex,
+                entries: []
+              };
+            }
+            acc[entry.colorId].entries.push({ ...entry, originalIndex });
+            return acc;
+          }, {} as Record<string, { colorId: string; colorName: string; colorHex: string; entries: Array<StockEntry & { originalIndex: number }> }>);
+
+          // Ordenar cores por nome
+          const sortedColors = Object.values(groupedByColor).sort((a, b) => 
+            a.colorName.localeCompare(b.colorName)
+          );
+
+          return (
+            <div className="stock-groups">
+              {sortedColors.map((colorGroup) => {
+                // Ordenar tamanhos dentro de cada cor (do menor para o maior)
+                const sortedEntries = colorGroup.entries.sort((a, b) => {
+                  // Mapear tamanhos comuns para valores numéricos para ordenação correta
+                  const sizeOrder: Record<string, number> = {
+                    'PP': 0, 'P': 1, 'M': 2, 'G': 3, 'GG': 4, 'XG': 5, 'XXG': 6,
+                    'XS': 0, 'S': 1, 'M': 2, 'L': 3, 'XL': 4, 'XXL': 5, 'XXXL': 6,
+                    '36': 36, '38': 38, '40': 40, '42': 42, '44': 44, '46': 46, '48': 48, '50': 50, '52': 52
+                  };
+                  
+                  // Tentar encontrar no mapeamento primeiro
+                  const aOrder = sizeOrder[a.sizeName.toUpperCase()];
+                  const bOrder = sizeOrder[b.sizeName.toUpperCase()];
+                  
+                  if (aOrder !== undefined && bOrder !== undefined) {
+                    return aOrder - bOrder; // Ordem crescente (menor para maior)
+                  }
+                  
+                  // Se não estiver no mapeamento, tentar como número
+                  const aNum = parseInt(a.sizeName);
+                  const bNum = parseInt(b.sizeName);
+                  if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return aNum - bNum; // Ordem crescente (menor para maior)
+                  }
+                  
+                  // Fallback: ordenação alfabética
+                  return a.sizeName.localeCompare(b.sizeName);
+                });
+
+                return (
+                  <div key={colorGroup.colorId} className="stock-color-group">
+                    <div className="color-group-header">
+                      <div 
+                        className="color-group-preview" 
+                        style={{ backgroundColor: colorGroup.colorHex }}
+                      ></div>
+                      <h5 className="color-group-name">{colorGroup.colorName}</h5>
+                    </div>
+                    <div className="stock-grid">
+                      {sortedEntries.map((entry) => {
+                        const index = entry.originalIndex;
+                        return (
+                          <div key={`${entry.sizeName}-${entry.colorId}`} className="stock-entry">
+                            <div className="entry-info">
+                              <div className="size-info">
+                                <span className="size-label">Tamanho:</span>
+                                <span className="size-value">{entry.sizeName}</span>
+                              </div>
+                            </div>
+                            
+                            <div className="quantity-control">
+                              <label htmlFor={`quantity-${index}`}>
+                                Quantidade:
+                              </label>
+                              <div className="quantity-input-group">
+                                <button
+                                  type="button"
+                                  className="quantity-btn decrease"
+                                  onClick={() => handleQuantityChange(index, entry.quantity - 1)}
+                                  disabled={entry.quantity <= 0}
+                                >
+                                  -
+                                </button>
+                                <input
+                                  type="number"
+                                  id={`quantity-${index}`}
+                                  className="quantity-input"
+                                  value={entry.quantity}
+                                  onChange={(e) => handleQuantityChange(index, parseInt(e.target.value) || 0)}
+                                  min="0"
+                                  max="999"
+                                />
+                                <button
+                                  type="button"
+                                  className="quantity-btn increase"
+                                  onClick={() => handleQuantityChange(index, entry.quantity + 1)}
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          ))}
-        </div>
+          );
+        })()}
       </div>
 
       {/* Validação */}

@@ -58,7 +58,14 @@ export function useProductColors(sellerId?: string) {
         // Buscar cores customizadas se sellerId fornecido
         let customColors: CustomColor[] = [];
         if (sellerId) {
-          customColors = await getSellerCustomColors(sellerId);
+          try {
+            customColors = await getSellerCustomColors(sellerId);
+          } catch (error: any) {
+            // Se der erro 409 ou outro erro ao buscar cores customizadas, logar mas continuar
+            console.warn('Aviso ao buscar cores customizadas:', error);
+            // Continuar com cores padrão apenas
+            customColors = [];
+          }
         }
 
         // Mapear cores padrão
@@ -116,11 +123,30 @@ export function useProductColors(sellerId?: string) {
         throw new Error('Seller ID é obrigatório para criar cores customizadas');
       }
 
+      const trimmedName = name.trim();
+      
+      // Verificar se já existe uma cor com o mesmo nome para este vendedor
+      const { data: existingColor, error: checkError } = await supabase
+        .from('seller_custom_colors')
+        .select('id, name')
+        .eq('seller_id', sellerId)
+        .eq('name', trimmedName)
+        .maybeSingle();
+
+      if (checkError && checkError.code !== 'PGRST116') { // PGRST116 = no rows returned
+        console.error('Erro ao verificar cor existente:', checkError);
+        throw checkError;
+      }
+
+      if (existingColor) {
+        throw new Error(`Já existe uma cor com o nome "${trimmedName}" para este vendedor. Por favor, escolha outro nome.`);
+      }
+
       const { data, error } = await supabase
         .from('seller_custom_colors')
         .insert({
           seller_id: sellerId,
-          name: name.trim(),
+          name: trimmedName,
           hex_code: hexCode.toUpperCase(),
           is_active: true
         })
@@ -129,6 +155,12 @@ export function useProductColors(sellerId?: string) {
 
       if (error) {
         console.error('Erro ao criar cor customizada:', error);
+        
+        // Tratar erro de constraint UNIQUE de forma mais amigável
+        if (error.code === '23505' || error.message?.includes('unique') || error.message?.includes('duplicate')) {
+          throw new Error(`Já existe uma cor com o nome "${trimmedName}" para este vendedor. Por favor, escolha outro nome.`);
+        }
+        
         throw error;
       }
 
