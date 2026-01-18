@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '@hooks/auth/useAuth';
 import { validateEmailForLogin, validatePasswordForLogin } from '@utils/validation';
+import './LoginForm.css';
 
 interface LoginFormProps {
   onSuccess?: () => void;
