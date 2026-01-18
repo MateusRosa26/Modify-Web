@@ -113,6 +113,9 @@ export const ProductDetailsPage: React.FC = () => {
   const discountPercentage = hasDiscount 
     ? Math.round(((product.price - product.sale_price!) / product.price) * 100) 
     : 0;
+  const discountAmount = hasDiscount 
+    ? product.price - (product.sale_price || 0)
+    : 0;
 
   // Group inventory by color to show swatches
   const colors = product.inventory?.reduce((acc: any[], item: any) => {
@@ -212,7 +215,7 @@ export const ProductDetailsPage: React.FC = () => {
             <ImageGallery
               images={product.images}
               productName={product.name}
-              discountPercentage={hasDiscount ? discountPercentage : undefined}
+              discountPercentage={undefined}
               initialImageIndex={
                 product.images.findIndex(img => img.is_primary) >= 0
                   ? product.images.findIndex(img => img.is_primary)
@@ -279,14 +282,24 @@ export const ProductDetailsPage: React.FC = () => {
               </div>
             </div>
             
-            {product.seller?.average_rating ? (
-              <div className="product-meta">
-                <div className="rating">
-                  <span className="stars"><FiStar size={16} /> {product.seller.average_rating.toFixed(1)}</span>
-                  <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
+            <div className="discount-rating-row">
+              {product.seller?.average_rating ? (
+                <div className="product-meta">
+                  <div className="rating">
+                    <span className="stars"><FiStar size={16} /> {product.seller.average_rating.toFixed(1)}</span>
+                    <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
+                  </div>
                 </div>
-              </div>
-            ) : null}
+              ) : null}
+              
+              {hasDiscount && (
+                <div className="discount-explanation">
+                  <p className="discount-text">
+                    Você economiza <strong>{formatCurrency(discountAmount)}</strong> ({discountPercentage}% de desconto)
+                  </p>
+                </div>
+              )}
+            </div>
 
             {/* Colors */}
             {colors.length > 0 && (

@@ -240,11 +240,12 @@
 
 .product-meta {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0;
   font-size: 0.8125rem;
   color: #666;
+  flex-shrink: 0;
 }
 
 .rating {
@@ -303,6 +304,44 @@
   font-size: 1.5rem;
   font-weight: 600;
   color: #000;
+}
+
+.discount-rating-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+.discount-explanation {
+  text-align: right;
+  margin-left: auto;
+}
+
+.discount-text {
+  font-size: 0.875rem;
+  color: #666;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.discount-text strong {
+  color: #e31b23;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .discount-rating-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .discount-explanation {
+    text-align: left;
+  }
 }
 
 .current-price-row {
