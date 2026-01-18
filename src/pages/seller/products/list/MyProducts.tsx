@@ -1026,8 +1026,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
           <div className="product-pricing">
             {product.hasDiscount ? (
               <>
-                <span className="original-price">{formatCurrency(product.originalPrice)}</span>
-                <span className="sale-price">{formatCurrency(product.currentPrice)}</span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                  <span className="sale-price">{formatCurrency(product.currentPrice)}</span>
+                  <span className="original-price">{formatCurrency(product.originalPrice)}</span>
+                </div>
                 <button 
                   className="remove-discount-icon"
                   onClick={(e) => {
