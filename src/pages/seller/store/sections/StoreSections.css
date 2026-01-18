@@ -1003,33 +1003,25 @@
   opacity: 1;
 }
 
-.btn-icon.btn-danger {
-  color: #111827;
-  border: 1px solid transparent;
-}
-
-.btn-icon.btn-danger img {
-  width: 18px;
-  height: 18px;
-  min-width: 18px;
-  max-width: 18px;
-  min-height: 18px;
-  max-height: 18px;
-  object-fit: contain;
-  display: block;
-  flex-shrink: 0;
-  filter: brightness(0) saturate(100%);
+/* Botão lixeira nas seções - container igual aos outros botões */
+.btn-delete-section img {
+  filter: brightness(0) saturate(100%) drop-shadow(0 0 0.15px currentColor);
   opacity: 0.9;
 }
 
-.btn-icon.btn-danger:hover {
-  background: #f9fafb;
-  color: #111827;
-  border-color: #e5e7eb;
+.btn-delete-section:hover img {
+  filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(7471%) hue-rotate(347deg) brightness(92%) contrast(89%);
+  opacity: 1;
 }
 
-.btn-icon.btn-danger:hover img {
-  filter: brightness(0) saturate(100%);
+/* Botão lixeira nos produtos - container igual aos outros botões */
+.btn-delete-product img {
+  filter: brightness(0) saturate(100%) drop-shadow(0 0 0.15px currentColor);
+  opacity: 0.9;
+}
+
+.btn-delete-product:hover img {
+  filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(7471%) hue-rotate(347deg) brightness(92%) contrast(89%);
   opacity: 1;
 }
 
@@ -1830,7 +1822,9 @@
   line-height: 1.5;
 }
 
-.btn-danger {
+/* Botão danger para modais - NÃO afeta os btn-icon */
+.modal-actions .btn-danger,
+button.btn-danger:not(.btn-icon) {
   background: #e53e3e;
   color: white;
   border: none;
@@ -1845,7 +1839,8 @@
   justify-content: center;
 }
 
-.btn-danger img {
+.modal-actions .btn-danger img,
+button.btn-danger:not(.btn-icon) img {
   width: 18px;
   height: 18px;
   object-fit: contain;
@@ -1853,13 +1848,15 @@
   filter: brightness(0) invert(1);
 }
 
-.btn-danger:hover:not(:disabled) {
+.modal-actions .btn-danger:hover:not(:disabled),
+button.btn-danger:not(.btn-icon):hover:not(:disabled) {
   background: #c53030;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
 }
 
-.btn-danger:disabled {
+.modal-actions .btn-danger:disabled,
+button.btn-danger:not(.btn-icon):disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }

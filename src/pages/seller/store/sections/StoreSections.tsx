@@ -501,7 +501,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
           {isProductActive ? <FiEye /> : <FiEyeOff />}
         </button>
         <button
-          className="btn-icon btn-danger"
+          className="btn-icon btn-delete-product"
           onClick={() => onRemove(product.product_id)}
           title="Remover produto da seção"
         >
@@ -697,7 +697,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
             {section.is_active ? <FiEye /> : <FiEyeOff />}
           </button>
           <button
-            className="btn-icon btn-danger"
+            className="btn-icon btn-delete-section"
             onClick={() => onDelete(section.id)}
             disabled={isDeleting}
             title="Excluir seção"
