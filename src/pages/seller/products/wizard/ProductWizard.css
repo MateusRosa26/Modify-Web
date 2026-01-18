@@ -413,8 +413,8 @@
 }
 
 .category-icon img {
-  width: 40px;
-  height: 40px;
+  width: 26px;
+  height: 26px;
   object-fit: contain;
   display: block;
   filter: brightness(0);
@@ -423,19 +423,16 @@
 /* Ícone de Praia - um pouco maior para ficar proporcional */
 .category-icon img[alt*="Praia"],
 .category-icon img[alt*="praia"] {
-  width: 48px;
-  height: 48px;
+  width: 30px;
+  height: 30px;
 }
 
 .category-option.selected .category-icon {
-  background: linear-gradient(135deg, #e6a57e 0%, #d4a574 100%);
-  border-color: #d4a574;
-  color: white;
-  transform: scale(1.1);
+  background: transparent;
 }
 
 .category-option.selected .category-icon img {
-  filter: brightness(0) invert(1);
+  filter: brightness(0);
 }
 
 .category-info h4 {
@@ -899,8 +896,8 @@
 }
 
 .subcategory-icon img {
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
   display: block;
   filter: brightness(0);
@@ -915,16 +912,16 @@
 .subcategory-icon img[alt*="Bikini (conjunto)"],
 .subcategory-icon img[alt*="biquini (conjunto)"],
 .subcategory-icon img[alt*="Biquini (conjunto)"] {
-  width: 46px;
-  height: 46px;
+  width: 36px;
+  height: 36px;
 }
 
 .subcategory-icon img[alt*="maio"],
 .subcategory-icon img[alt*="Maiô"],
 .subcategory-icon img[alt*="maio de praia"],
 .subcategory-icon img[alt*="Maio de praia"] {
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
 }
 
 .subcategory-info {
