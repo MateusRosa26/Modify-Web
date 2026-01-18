@@ -343,11 +343,9 @@ export const ProductDetailsPage: React.FC = () => {
                 <FiHeart size={24} fill={favorited ? "currentColor" : "none"} />
               </button>
             </div>
-          </div>
-        </div>
 
-        {/* Product Details Accordion */}
-        <div className="product-details-accordion">
+            {/* Product Details Accordion */}
+            <div className="product-details-accordion">
           {/* Descrição */}
           <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'descricao' ? null : 'descricao')}>
             <div className="accordion-header">
@@ -444,6 +442,8 @@ export const ProductDetailsPage: React.FC = () => {
                 {id && <ProductReviews productId={id} initialDisplayCount={10} />}
               </div>
             )}
+          </div>
+          </div>
           </div>
         </div>
       </div>

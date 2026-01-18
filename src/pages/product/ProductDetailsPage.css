@@ -540,7 +540,7 @@
   display: flex;
   gap: 1rem;
   margin-top: 2rem;
-  margin-bottom: 2rem;
+  margin-bottom: 0;
 }
 
 .btn-buy {
@@ -613,7 +613,7 @@
 
 /* Product Details Accordion */
 .product-details-accordion {
-  margin-top: 2rem;
+  margin-top: 0;
   border-top: 1px solid #000;
 }
 
