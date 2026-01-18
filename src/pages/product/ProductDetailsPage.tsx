@@ -13,7 +13,7 @@ import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converte
 import { ImageGallery } from '@components/product/ImageGallery';
 import { ProductReviews } from '@components/product/ProductReviews';
 import { StickyCTABar } from '@components/product/StickyCTABar';
-import { FiHeart } from 'react-icons/fi';
+import { FiHeart, FiStar } from 'react-icons/fi';
 import './ProductDetailsPage.css';
 
 export const ProductDetailsPage: React.FC = () => {
@@ -248,7 +248,7 @@ export const ProductDetailsPage: React.FC = () => {
             {product.seller?.average_rating ? (
               <div className="product-meta">
                 <div className="rating">
-                  <span className="stars">⭐ {product.seller.average_rating.toFixed(1)}</span>
+                  <span className="stars"><FiStar size={16} /> {product.seller.average_rating.toFixed(1)}</span>
                   <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
                 </div>
               </div>
