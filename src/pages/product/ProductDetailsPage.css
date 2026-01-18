@@ -272,6 +272,9 @@
 .pricing-block {
   flex-shrink: 0;
   text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 @media (max-width: 768px) {
@@ -288,11 +291,11 @@
 }
 
 .original-price {
-  display: block;
+  display: inline;
   text-decoration: line-through;
   color: #999;
   font-size: 0.9375rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0;
 }
 
 .current-price {

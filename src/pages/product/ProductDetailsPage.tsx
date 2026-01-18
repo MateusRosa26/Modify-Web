@@ -233,29 +233,8 @@ export const ProductDetailsPage: React.FC = () => {
                   <span className="brand-name">{product.seller.brand_name}</span>
                 ) : null}
               </div>
-            </div>
-
-            <div className="product-title-row">
-              <h1 className="product-title">{product.name}</h1>
-              <div className="pricing-block">
-                <span className="original-price">{formatCurrency(product.price)}</span>
-                <div className="current-price-row">
-                  <span className="current-price">{formatCurrency(currentPrice)}</span>
-                </div>
-              </div>
-            </div>
-            
-            {product.seller?.average_rating ? (
-              <div className="product-meta">
-                <div className="rating">
-                  <span className="stars"><FiStar size={16} /> {product.seller.average_rating.toFixed(1)}</span>
-                  <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
-                </div>
-              </div>
-            ) : null}
-
-            {/* Quality Badges */}
-            <div className="badges-row">
+              
+              {/* Quality Badge */}
               {product.quality?.quality_levels && (() => {
                 const levelName = product.quality.quality_levels.name?.toLowerCase();
                 let badgeClass = 'badge quality-badge';
@@ -280,6 +259,23 @@ export const ProductDetailsPage: React.FC = () => {
                 );
               })()}
             </div>
+
+            <div className="product-title-row">
+              <h1 className="product-title">{product.name}</h1>
+              <div className="pricing-block">
+                <span className="original-price">{formatCurrency(product.price)}</span>
+                <span className="current-price">{formatCurrency(currentPrice)}</span>
+              </div>
+            </div>
+            
+            {product.seller?.average_rating ? (
+              <div className="product-meta">
+                <div className="rating">
+                  <span className="stars"><FiStar size={16} /> {product.seller.average_rating.toFixed(1)}</span>
+                  <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
+                </div>
+              </div>
+            ) : null}
 
             {/* Colors */}
             {colors.length > 0 && (
