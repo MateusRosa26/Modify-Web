@@ -21,21 +21,24 @@ import { SizeStep } from './steps/SizeStep';
 import { ColorStep } from './steps/ColorStep';
 import { StockStep } from './steps/StockStep';
 import { QualityStep } from './steps/QualityStep';
+import { useProductSizeTables } from '@hooks/size-tables/useProductSizeTables';
 import './ProductWizard.css'; // Importar CSS necessário para os steps compartilhados (carregar primeiro)
 import './ProductFormSinglePage.css'; // Carregar depois para sobrescrever estilos globais
 
 const queryClient = new QueryClient();
 
 // Definição das seções para o menu lateral
-const SECTIONS = [
+// SECTIONS será definido dinamicamente baseado na existência de tabelas de medidas
+// As seções obrigatórias base são definidas aqui, mas "variations" será dinâmico
+const BASE_SECTIONS = [
   { id: 'gender', label: 'Gênero', icon: '📋', required: true },
   { id: 'category', label: 'Categoria', icon: '📁', required: true },
   { id: 'subcategory', label: 'Subcategoria', icon: '📂', required: true },
   { id: 'name-description', label: 'Nome e Descrição', icon: '📝', required: true },
   { id: 'photos', label: 'Fotos', icon: '📸', required: true },
-  { id: 'dimensions', label: 'Peso e Dimensões', icon: '📏', required: false },
-  { id: 'variations', label: 'Variações', icon: '🎨', required: false },
-  { id: 'stock', label: 'Estoque', icon: '📦', required: false },
+  { id: 'dimensions', label: 'Peso e Dimensões', icon: '📏', required: true }, // Agora obrigatório
+  { id: 'variations', label: 'Variações', icon: '🎨', required: false }, // Será dinâmico baseado em hasTables
+  { id: 'stock', label: 'Estoque', icon: '📦', required: true }, // Agora obrigatório
   { id: 'quality', label: 'Qualidade', icon: '✨', required: false },
 ];
 
@@ -47,6 +50,24 @@ export const ProductFormSinglePage: React.FC = () => {
   } = useProductWizard();
 
   const { createProductWithInventory, updateProductWithInventory } = useProductCreation();
+  
+  // Verificar se há tabelas de medidas para determinar se "Variações" é obrigatório
+  const { data: sizeTablesData } = useProductSizeTables(
+    state.data.subcategoryId || null,
+    state.data.categoryId || null,
+    state.data.gender || null,
+    state.data.sellerId
+  );
+  
+  const hasSizeTables = sizeTablesData?.hasTables || false;
+  
+  // Criar SECTIONS dinamicamente baseado em hasSizeTables
+  const SECTIONS = BASE_SECTIONS.map(section => {
+    if (section.id === 'variations') {
+      return { ...section, required: hasSizeTables };
+    }
+    return section;
+  });
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -153,9 +174,22 @@ export const ProductFormSinglePage: React.FC = () => {
     // Fotos: verificar productImages com mínimo de 3 imagens
     if (state.data.productImages && state.data.productImages.length >= 3) completed.add('photos');
     if (state.data.price && state.data.price > 0) completed.add('prices');
+    // Peso e Dimensões: obrigatório
     if (state.data.weight && state.data.packageLength) completed.add('dimensions');
-    if (state.data.selectedSizes && state.data.selectedSizes.length > 0) completed.add('variations');
-    // Estoque: verificar stockEntries com pelo menos uma entrada com quantidade > 0
+    // Variações: obrigatório apenas se houver tabela de medidas
+    if (hasSizeTables) {
+      if (state.data.selectedSizes && state.data.selectedSizes.length > 0 && 
+          state.data.selectedColors && state.data.selectedColors.length > 0) {
+        completed.add('variations');
+      }
+    } else {
+      // Se não há tabela de medidas, variações é opcional mas pode ser marcada como completa se preenchida
+      if (state.data.selectedSizes && state.data.selectedSizes.length > 0 && 
+          state.data.selectedColors && state.data.selectedColors.length > 0) {
+        completed.add('variations');
+      }
+    }
+    // Estoque: obrigatório - verificar stockEntries com pelo menos uma entrada com quantidade > 0
     if (state.data.stockEntries && state.data.stockEntries.length > 0) {
       const hasStock = state.data.stockEntries.some((entry: any) => entry.quantity > 0);
       if (hasStock) completed.add('stock');
@@ -164,7 +198,7 @@ export const ProductFormSinglePage: React.FC = () => {
     if (state.data.qualitySelection && state.data.qualitySelection.fabricId) completed.add('quality');
     
     setCompletedSections(completed);
-  }, [state.data]);
+  }, [state.data, hasSizeTables]);
 
   // Scroll suave para seção
   const scrollToSection = (sectionId: string) => {
@@ -502,8 +536,8 @@ export const ProductFormSinglePage: React.FC = () => {
 
   // Calcular progresso
   const completedCount = completedSections.size;
-  const totalRequired = SECTIONS.filter(s => s.required).length;
-  const progress = Math.round((completedCount / totalRequired) * 100);
+  const totalSections = SECTIONS.length; // Total de todas as seções (9)
+  const progress = Math.round((completedCount / totalSections) * 100);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -566,7 +600,7 @@ export const ProductFormSinglePage: React.FC = () => {
             <div className="sidebar-content">
               <div className="sidebar-progress">
                 <div className="progress-info">
-                  <span className="progress-text">{completedCount} de {totalRequired} seções</span>
+                  <span className="progress-text">{completedCount} de {totalSections} seções</span>
                   <div className="progress-bar-mini">
                     <div 
                       className="progress-bar-fill"
