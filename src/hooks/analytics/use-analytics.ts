@@ -362,10 +362,18 @@ export const useAnalytics = () => {
         .from('seller_profiles')
         .select('user_id')
         .eq('id', sellerId)
-        .single();
+        .maybeSingle(); // Usa maybeSingle() para não lançar erro quando não encontra
 
-      if (error || !sellerProfile) {
-        console.warn('⚠️ Seller profile not found for seller_id:', sellerId);
+      if (error) {
+        // Não logar erros comuns de RLS/permissão para evitar spam no console
+        if (error.code !== 'PGRST116' && error.code !== '406') {
+          console.warn('⚠️ Erro ao buscar seller_profile para seller_id:', sellerId, error.message);
+        }
+        return;
+      }
+
+      if (!sellerProfile || !sellerProfile.user_id) {
+        // Silenciar aviso se for erro 406 ou PGRST116 (não encontrado/permissão)
         return;
       }
 

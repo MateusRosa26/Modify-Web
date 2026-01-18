@@ -12,6 +12,22 @@
   padding: 0 1rem;
 }
 
+/* Container maior em telas desktop */
+@media (min-width: 1280px) {
+  .product-details-page .container {
+    max-width: 1400px;
+    padding: 0 1.5rem;
+  }
+}
+
+/* Container ainda maior para telas muito grandes (Full HD+, 4K, etc) */
+@media (min-width: 1920px) {
+  .product-details-page .container {
+    max-width: 1600px;
+    padding: 0 1.75rem;
+  }
+}
+
 /* Breadcrumbs */
 .breadcrumbs {
   display: flex;
@@ -46,11 +62,26 @@
 /* Main Layout */
 .product-main {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr; /* Ajustado para diminuir levemente a coluna da imagem */
+  grid-template-columns: 1fr 1fr; /* Desktop padrão: 50% : 50% - mais equilíbrio */
   gap: 3rem;
   margin-bottom: 4rem;
 }
 
+/* Desktop grande: leve vantagem para coluna de informações - 52% : 48% */
+@media (min-width: 1280px) {
+  .product-main {
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+}
+
+/* Telas muito grandes: mais espaço para informações - 55% : 45% */
+@media (min-width: 1920px) {
+  .product-main {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+}
+
+/* Mobile: 1 coluna */
 @media (max-width: 992px) {
   .product-main {
     grid-template-columns: 1fr;
@@ -97,15 +128,30 @@
 .main-image {
   flex: 1;
   position: relative;
-  max-width: 520px; /* Adicionado um limite de largura para a imagem não ficar gigante */
+  max-width: 100%; /* Garante que não ultrapasse o container */
 }
 
 .main-image img {
   width: 100%;
+  max-width: 600px; /* Limita tamanho em desktop para manter qualidade e proporção */
   height: auto; /* A altura será definida pela proporção da própria imagem */
   display: block;
   border-radius: 8px;
-  /* Removemos object-fit e contain para evitar qualquer container fixo */
+  /* Mantém proporção natural sem distorções */
+}
+
+/* Imagem um pouco maior em telas grandes, mas ainda controlada */
+@media (min-width: 1280px) {
+  .main-image img {
+    max-width: 650px;
+  }
+}
+
+/* Imagem controlada mesmo em telas muito grandes */
+@media (min-width: 1920px) {
+  .main-image img {
+    max-width: 700px;
+  }
 }
 
 .no-image-placeholder {
