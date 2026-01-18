@@ -33,6 +33,7 @@ interface FormData {
   complemento?: string;
   cep?: string;
   acceptedTerms: boolean;
+  acceptedPrivacy: boolean;
 }
 
 export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, onError }) => {
@@ -52,7 +53,8 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
     numero: '',
     complemento: '',
     cep: '',
-    acceptedTerms: false
+    acceptedTerms: false,
+    acceptedPrivacy: false
   });
   
   const [loading, setLoading] = useState(false);
@@ -60,6 +62,8 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
   const [currentStep, setCurrentStep] = useState(1);
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [termsContent, setTermsContent] = useState<string>('');
+  const [showPrivacyModal, setShowPrivacyModal] = useState(false);
+  const [privacyContent, setPrivacyContent] = useState<string>('');
 
   // Carregar termos de uso ao montar o componente
   useEffect(() => {
@@ -69,6 +73,17 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
       .catch(error => {
         console.error('Erro ao carregar termos de uso:', error);
         setTermsContent('Erro ao carregar os termos de uso. Por favor, tente novamente.');
+      });
+  }, []);
+
+  // Carregar política de privacidade ao montar o componente
+  useEffect(() => {
+    fetch('/PoliticadePrivacidade.md')
+      .then(response => response.text())
+      .then(text => setPrivacyContent(text))
+      .catch(error => {
+        console.error('Erro ao carregar política de privacidade:', error);
+        setPrivacyContent('Erro ao carregar a política de privacidade. Por favor, tente novamente.');
       });
   }, []);
 
@@ -136,6 +151,10 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
 
       if (!formData.acceptedTerms) {
         newErrors.acceptedTerms = 'Você deve aceitar os termos de uso para continuar';
+      }
+
+      if (!formData.acceptedPrivacy) {
+        newErrors.acceptedPrivacy = 'Você deve aceitar a política de privacidade para continuar';
       }
 
       // Validar endereço (obrigatório)
@@ -508,6 +527,37 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
               <span className="error-message">{errors.acceptedTerms}</span>
             )}
           </div>
+
+          {/* Checkbox de Política de Privacidade - OBRIGATÓRIO */}
+          <div className="terms-checkbox-group">
+            <input
+              type="checkbox"
+              checked={formData.acceptedPrivacy}
+              onChange={(e) => handleInputChange('acceptedPrivacy', e.target.checked)}
+              style={{ 
+                accentColor: errors.acceptedPrivacy ? '#ef4444' : '#e6a57e'
+              }}
+              required
+            />
+            <span className="terms-text" onClick={() => handleInputChange('acceptedPrivacy', !formData.acceptedPrivacy)}>
+              Eu aceito a{' '}
+              <button
+                type="button"
+                className="terms-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowPrivacyModal(true);
+                }}
+              >
+                Política de Privacidade
+              </button>
+              {' '}<span className="required">*</span>
+            </span>
+            {errors.acceptedPrivacy && (
+              <span className="error-message">{errors.acceptedPrivacy}</span>
+            )}
+          </div>
           
           <div className="form-actions">
             <button type="button" onClick={handleBack} className="back-button">
@@ -640,6 +690,157 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
                 }}
               >
                 Aceitar e Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Política de Privacidade */}
+      {showPrivacyModal && (
+        <div 
+          className="modal-overlay" 
+          onClick={() => setShowPrivacyModal(false)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div 
+            className="modal-content" 
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#fff',
+              borderRadius: '12px',
+              maxWidth: '800px',
+              width: '100%',
+              maxHeight: '90vh',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <div className="modal-header" style={{
+              padding: '1.5rem',
+              borderBottom: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 'bold', color: '#1a1a1a' }}>
+                Política de Privacidade
+              </h2>
+              <button
+                onClick={() => setShowPrivacyModal(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.5rem',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  padding: '0.25rem 0.5rem',
+                  borderRadius: '6px',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f3f4f6';
+                  e.currentTarget.style.color = '#1a1a1a';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'transparent';
+                  e.currentTarget.style.color = '#6b7280';
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body" style={{
+              padding: '1.5rem',
+              overflowY: 'auto',
+              flex: 1
+            }}>
+              <pre style={{
+                whiteSpace: 'pre-wrap',
+                fontFamily: 'inherit',
+                fontSize: '0.875rem',
+                lineHeight: '1.6',
+                color: '#374151',
+                margin: 0
+              }}>
+                {privacyContent || 'Carregando política de privacidade...'}
+              </pre>
+            </div>
+            <div className="modal-footer" style={{
+              padding: '1rem 1.5rem',
+              borderTop: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '0.75rem'
+            }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPrivacyModal(false);
+                  handleInputChange('acceptedPrivacy', true);
+                  if (errors.acceptedPrivacy) {
+                    setErrors((prev) => {
+                      const newErrors = { ...prev };
+                      delete newErrors.acceptedPrivacy;
+                      return newErrors;
+                    });
+                  }
+                }}
+                style={{
+                  backgroundColor: '#e6a57e',
+                  color: '#fff',
+                  border: 'none',
+                  padding: '0.625rem 1.25rem',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.875rem',
+                  fontWeight: '500',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#d4946e';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#e6a57e';
+                }}
+              >
+                Aceitar e Fechar
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPrivacyModal(false)}
+                style={{
+                  backgroundColor: '#f3f4f6',
+                  color: '#374151',
+                  border: 'none',
+                  padding: '0.625rem 1.25rem',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.875rem',
+                  fontWeight: '500',
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = '#e5e7eb';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = '#f3f4f6';
+                }}
+              >
+                Fechar
               </button>
             </div>
           </div>
