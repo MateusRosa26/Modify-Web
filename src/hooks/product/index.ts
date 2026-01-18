@@ -49,3 +49,6 @@ export {
   type Fabric 
 } from './product-quality';
 export { useProductDetails } from './use-product-details';
+export { useProductReviews } from './use-product-reviews';
+export { useProductStock } from './use-product-stock';
+export { useStickyCTA } from './use-sticky-cta';

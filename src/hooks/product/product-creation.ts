@@ -174,9 +174,8 @@ export function useProductCreation(): UseProductCreationReturn {
         errors.push(`Item ${index + 1}: Quantidade não pode ser negativa`);
       }
 
-      if (item.quantity === 0 && item.isActive) {
-        errors.push(`Item ${index + 1}: Quantidade não pode ser 0 se estiver ativo`);
-      }
+      // Permitir quantidade 0 - o vendedor pode definir depois ou pode ter variantes sem estoque inicial
+      // Removida validação que impedia quantidade 0 para permitir todas as combinações serem criadas
 
       // ✅ Validar campos obrigatórios
       if (!item.sizeName || item.sizeName.trim() === '') {
@@ -400,16 +399,23 @@ export function useProductCreation(): UseProductCreationReturn {
 
       if (productError) throw productError;
 
+      console.log('🔍 product-creation - Recebidos inventoryItems:', {
+        count: inventoryItems.length,
+        items: inventoryItems.map(i => `${i.sizeName}/${i.colorName} (qty: ${i.quantity})`)
+      });
+      
       // ✅ TAREFA 1.1: Filtrar duplicatas antes de inserir (segurança extra)
-      // Criar chave única baseada em: size_table_id/subcategory_size_table_id + size_name + color_id
+      // IMPORTANTE: A constraint única do banco é: UNIQUE (product_id, size_name, color_name)
+      // Portanto, devemos usar size_name e color_name para criar a chave única
+      // NÃO usar size_table_id ou IDs de cor porque podem ser os mesmos para diferentes combinações
       const uniqueInventoryItems = inventoryItems.filter((item, index, self) => {
-        const sizeKey = item.sizeTableId || item.subcategorySizeTableId || item.sizeName?.trim().toLowerCase() || '';
-        const colorKey = item.colorId || item.colorName?.trim().toLowerCase() || '';
-        const key = `${sizeKey}|${colorKey}`;
+        const sizeName = item.sizeName?.trim().toLowerCase() || '';
+        const colorName = item.colorName?.trim().toLowerCase() || '';
+        const key = `${sizeName}|${colorName}`;
         return index === self.findIndex(i => {
-          const iSizeKey = i.sizeTableId || i.subcategorySizeTableId || i.sizeName?.trim().toLowerCase() || '';
-          const iColorKey = i.colorId || i.colorName?.trim().toLowerCase() || '';
-          return `${iSizeKey}|${iColorKey}` === key;
+          const iSizeName = i.sizeName?.trim().toLowerCase() || '';
+          const iColorName = i.colorName?.trim().toLowerCase() || '';
+          return `${iSizeName}|${iColorName}` === key;
         });
       });
 
@@ -418,6 +424,11 @@ export function useProductCreation(): UseProductCreationReturn {
           `⚠️ Duplicatas removidas: ${inventoryItems.length - uniqueInventoryItems.length} itens duplicados foram filtrados automaticamente`
         );
       }
+      
+      console.log('🔍 product-creation - Itens únicos após filtro:', {
+        count: uniqueInventoryItems.length,
+        items: uniqueInventoryItems.map(i => `${i.sizeName}/${i.colorName} (qty: ${i.quantity})`)
+      });
 
       // Criar itens de estoque
       // IMPORTANTE: 
@@ -484,22 +495,25 @@ export function useProductCreation(): UseProductCreationReturn {
       console.log('📦 Inventory data preparado:', inventoryData);
 
       // ✅ Verificação final: garantir que não há duplicatas no array antes de inserir
-      // Esta verificação é baseada na constraint única provável do banco:
-      // product_id + (size_table_id OU subcategory_size_table_id) + size_name + (standard_color_id OU seller_custom_color_id)
+      // IMPORTANTE: A constraint única do banco é: UNIQUE (product_id, size_name, color_name)
+      // Portanto, devemos usar size_name e color_name para criar a chave única
+      // NÃO usar size_table_id ou subcategory_size_table_id porque podem ser os mesmos para diferentes tamanhos
       const finalInventoryData: typeof inventoryData = [];
       const seenKeys = new Set<string>();
 
       for (const item of inventoryData) {
-        // Criar chave única baseada na constraint do banco
-        const sizeTableKey = item.size_table_id || item.subcategory_size_table_id || item.size_name || '';
-        const colorKey = item.standard_color_id || item.seller_custom_color_id || item.color_name || '';
-        const uniqueKey = `${item.product_id}|${sizeTableKey}|${colorKey}`;
+        // Criar chave única baseada na constraint REAL do banco: (product_id, size_name, color_name)
+        // Usar size_name e color_name diretamente, não os IDs de tabela
+        const sizeName = item.size_name?.trim().toLowerCase() || '';
+        const colorName = item.color_name?.trim().toLowerCase() || '';
+        const uniqueKey = `${item.product_id}|${sizeName}|${colorName}`;
 
         if (!seenKeys.has(uniqueKey)) {
           seenKeys.add(uniqueKey);
           finalInventoryData.push(item);
+          console.log(`✅ Item adicionado: ${item.size_name}/${item.color_name} (key: ${uniqueKey})`);
         } else {
-          console.warn(`⚠️ Item duplicado removido antes da inserção: ${uniqueKey}`);
+          console.warn(`⚠️ Item duplicado removido antes da inserção: ${item.size_name}/${item.color_name} (key: ${uniqueKey})`);
         }
       }
 

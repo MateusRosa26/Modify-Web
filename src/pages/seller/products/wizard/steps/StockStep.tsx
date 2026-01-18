@@ -59,9 +59,34 @@ export const StockStep: React.FC<StepProps> = ({
     // Criar novas entradas baseadas nos tamanhos e cores atuais
     const entries: StockEntry[] = [];
     
-    // Se existe colorMatrix, usar ela. Senão, criar combinações de todas as cores para todos os tamanhos
-    if (data.colorMatrix && Object.keys(data.colorMatrix).length > 0) {
-      console.log('🔍 StockStep - Usando colorMatrix existente');
+    // Verificar se colorMatrix está completo (tem todas as combinações)
+    // Se colorMatrix existe mas está incompleto (não tem todas as combinações), usar fallback
+    const hasCompleteColorMatrix = data.colorMatrix && Object.keys(data.colorMatrix).length > 0;
+    let isColorMatrixComplete = false;
+    
+    if (hasCompleteColorMatrix) {
+      // Verificar se colorMatrix tem todas as combinações esperadas
+      const expectedCombinations = data.selectedSizes.length * data.selectedColors.length;
+      let actualCombinations = 0;
+      
+      data.selectedSizes.forEach((sizeName: string) => {
+        const colorsForSize = data.colorMatrix[sizeName] || [];
+        actualCombinations += colorsForSize.length;
+      });
+      
+      isColorMatrixComplete = actualCombinations === expectedCombinations;
+      console.log('🔍 StockStep - Verificação colorMatrix:', {
+        expectedCombinations,
+        actualCombinations,
+        isColorMatrixComplete,
+        colorMatrixKeys: Object.keys(data.colorMatrix),
+        colorMatrixContent: data.colorMatrix
+      });
+    }
+    
+    // Se existe colorMatrix completo, usar ela. Senão, criar combinações de todas as cores para todos os tamanhos
+    if (hasCompleteColorMatrix && isColorMatrixComplete) {
+      console.log('🔍 StockStep - Usando colorMatrix existente (completo)');
       // Usar colorMatrix existente
       data.selectedSizes.forEach((sizeName: string) => {
         const colorsForSize = data.colorMatrix[sizeName] || [];
@@ -91,8 +116,24 @@ export const StockStep: React.FC<StepProps> = ({
         });
       });
     } else {
-      console.log('🔍 StockStep - Usando fallback: todas as cores para todos os tamanhos');
+      console.log('🔍 StockStep - Usando fallback: todas as cores para todos os tamanhos', {
+        reason: hasCompleteColorMatrix ? 'colorMatrix incompleto' : 'colorMatrix não existe',
+        selectedSizesCount: data.selectedSizes?.length || 0,
+        selectedColorsCount: data.selectedColors?.length || 0
+      });
       // Fallback: criar combinações de todas as cores para todos os tamanhos
+      // Isso garante que todas as combinações sejam criadas, independente do colorMatrix
+      // IMPORTANTE: Sempre usar este fallback para garantir que todas as combinações sejam criadas
+      if (!data.selectedSizes || data.selectedSizes.length === 0) {
+        console.error('❌ StockStep - ERRO: selectedSizes está vazio no fallback!');
+      }
+      if (!data.selectedColors || data.selectedColors.length === 0) {
+        console.error('❌ StockStep - ERRO: selectedColors está vazio no fallback!');
+      }
+      if (!colorsData?.availableColors || colorsData.availableColors.length === 0) {
+        console.error('❌ StockStep - ERRO: colorsData.availableColors está vazio no fallback!');
+      }
+      
       data.selectedSizes.forEach((sizeName: string) => {
         data.selectedColors.forEach((colorId: string) => {
           // Verificar se já existe esta combinação
@@ -102,11 +143,16 @@ export const StockStep: React.FC<StepProps> = ({
           if (existingEntry) {
             // Preservar entrada existente com quantidade
             entries.push(existingEntry);
+            console.log(`✅ StockStep - Preservando entrada existente: ${sizeName}/${existingEntry.colorName}`);
           } else {
             // Criar nova entrada
             const colorInfo = colorsData.availableColors.find(c => c.id === colorId);
-            const colorName = colorInfo?.displayName || `Cor ${colorId.slice(0, 6)}`;
-            const colorHex = colorInfo?.hexCode || '#000000';
+            if (!colorInfo) {
+              console.error(`❌ StockStep - ERRO: Cor não encontrada no colorsData! colorId: ${colorId}`);
+              return; // Pular esta cor se não for encontrada
+            }
+            const colorName = colorInfo.displayName || `Cor ${colorId.slice(0, 6)}`;
+            const colorHex = colorInfo.hexCode || '#000000';
             
             entries.push({
               sizeName,
@@ -115,9 +161,13 @@ export const StockStep: React.FC<StepProps> = ({
               colorHex,
               quantity: 0
             });
+            console.log(`✅ StockStep - Criando nova entrada: ${sizeName}/${colorName}`);
           }
         });
       });
+      
+      console.log(`🔍 StockStep - Total de entradas criadas no fallback: ${entries.length}`);
+      console.log(`🔍 StockStep - Esperado: ${data.selectedSizes.length * data.selectedColors.length} combinações`);
     }
     
     // ✅ Filtrar duplicatas (sizeName + colorId)
@@ -135,6 +185,20 @@ export const StockStep: React.FC<StepProps> = ({
     }
     
     console.log('🔍 StockStep - Entradas finais (preservando quantidades existentes):', uniqueEntries.length);
+    console.log('🔍 StockStep - Detalhes das entradas finais:', uniqueEntries.map(e => `${e.sizeName}/${e.colorName}`));
+    
+    if (uniqueEntries.length === 0) {
+      console.error('❌ StockStep - ERRO: Nenhuma entrada foi criada!');
+      console.error('❌ StockStep - Debug completo:', {
+        selectedSizes: data.selectedSizes,
+        selectedColors: data.selectedColors,
+        colorMatrix: data.colorMatrix,
+        colorsDataAvailable: !!colorsData?.availableColors,
+        colorsDataCount: colorsData?.availableColors?.length || 0,
+        entriesCreated: entries.length
+      });
+    }
+    
     setStockEntries(uniqueEntries);
     
     // Atualizar dados do wizard com as novas entradas

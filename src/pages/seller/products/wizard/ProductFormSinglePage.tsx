@@ -254,6 +254,14 @@ export const ProductFormSinglePage: React.FC = () => {
       };
 
       // Mapear estoque
+      console.log('🔍 ProductFormSinglePage - ANTES do mapeamento:', {
+        stockEntriesCount: state.data.stockEntries?.length || 0,
+        stockEntries: state.data.stockEntries,
+        selectedSizes: state.data.selectedSizes,
+        selectedColors: state.data.selectedColors,
+        colorMatrix: state.data.colorMatrix
+      });
+      
       const inventoryItems = state.data.stockEntries?.map(entry => ({
         sizeName: entry.sizeName,
         colorId: entry.colorId,
@@ -268,6 +276,15 @@ export const ProductFormSinglePage: React.FC = () => {
 
       console.log('📦 Itens de estoque mapeados:', inventoryItems.length);
       console.log('📋 Detalhes do estoque:', inventoryItems);
+      
+      if (inventoryItems.length === 0) {
+        console.error('❌ ProductFormSinglePage - ERRO: Nenhum item de estoque foi mapeado!');
+        console.error('❌ ProductFormSinglePage - Estado completo:', {
+          stockEntries: state.data.stockEntries,
+          selectedSizes: state.data.selectedSizes,
+          selectedColors: state.data.selectedColors
+        });
+      }
 
       console.log('💾 Salvando produto:', { productData, inventoryItems, isEditing: !!editingProductId, status });
 

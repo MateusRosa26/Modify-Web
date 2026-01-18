@@ -59,18 +59,53 @@ export const ColorStep: React.FC<StepProps> = ({
   useEffect(() => {
     if (data.selectedSizes && data.selectedSizes.length > 0 && selectedColors.length > 0) {
       const initialMatrix: {[sizeName: string]: string[]} = {};
+      let needsUpdate = false;
+      
       data.selectedSizes.forEach((size: string) => {
-        // Se já existe dados, manter. Senão, preencher com todas as cores selecionadas
-        if (data.colorMatrix?.[size]) {
-          initialMatrix[size] = data.colorMatrix[size];
+        // Se já existe dados para este tamanho, verificar se está completo
+        if (data.colorMatrix?.[size] && Array.isArray(data.colorMatrix[size])) {
+          const existingColors = data.colorMatrix[size];
+          // Verificar se todas as cores selecionadas estão presentes
+          const missingColors = selectedColors.filter(colorId => !existingColors.includes(colorId));
+          
+          if (missingColors.length > 0) {
+            // Adicionar cores faltantes
+            initialMatrix[size] = [...existingColors, ...missingColors];
+            needsUpdate = true;
+            console.log(`🎨 ColorStep - Adicionando cores faltantes para tamanho ${size}:`, missingColors);
+          } else {
+            // Manter cores existentes
+            initialMatrix[size] = [...existingColors];
+          }
         } else {
           // Preencher automaticamente com todas as cores selecionadas
           initialMatrix[size] = [...selectedColors];
+          needsUpdate = true;
+          console.log(`🎨 ColorStep - Inicializando tamanho ${size} com todas as cores:`, selectedColors);
         }
       });
-      setColorMatrix(initialMatrix);
+      
+      // Verificar se há tamanhos novos que não estão no colorMatrix
+      const existingSizes = Object.keys(data.colorMatrix || {});
+      const newSizes = data.selectedSizes.filter((size: string) => !existingSizes.includes(size));
+      if (newSizes.length > 0) {
+        newSizes.forEach((size: string) => {
+          initialMatrix[size] = [...selectedColors];
+          needsUpdate = true;
+          console.log(`🎨 ColorStep - Adicionando novo tamanho ${size} com todas as cores:`, selectedColors);
+        });
+      }
+      
+      if (needsUpdate || Object.keys(initialMatrix).length !== Object.keys(data.colorMatrix || {}).length) {
+        setColorMatrix(initialMatrix);
+        // Atualizar dados do wizard
+        onUpdate({
+          selectedColors: selectedColors,
+          colorMatrix: initialMatrix
+        });
+      }
     }
-  }, [data.selectedSizes, selectedColors, data.colorMatrix]);
+  }, [data.selectedSizes, selectedColors, data.colorMatrix, onUpdate]);
 
   const handleColorToggle = (colorId: string) => {
     const newSelectedColors = selectedColors.includes(colorId) 
