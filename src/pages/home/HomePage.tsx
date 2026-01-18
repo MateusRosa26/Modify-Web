@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { TestAuth } from '@pages/__tests__/auth/TestAuth';
 import bannerImage from '@assets/Loja de Roupas HD - MODIFY.png';
@@ -53,7 +53,9 @@ export const HomePage = () => {
       <header className="header" role="banner">
         <div className="container">
           <div className="nav-brand">
-            <h1>MODIFY</h1>
+            <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
+              <h1>MODIFY</h1>
+            </Link>
           </div>
           
           {/* Desktop Navigation */}
@@ -682,134 +684,6 @@ export const HomePage = () => {
           </div>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer className="footer" role="contentinfo">
-        <div className="footer-top-line" aria-hidden="true"></div>
-        <div className="container">
-          <div className="footer-content">
-            <div className="footer-brand">
-              <h4>Modify</h4>
-              <p>Moda única com transparência</p>
-              <div className="footer-social-links" role="navigation" aria-label="Links de redes sociais">
-                <a href="https://www.instagram.com/modifybr/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Siga-nos no Instagram">
-                  Instagram
-                </a>
-                <a href="https://www.tiktok.com/@modifybr" target="_blank" rel="noopener noreferrer" aria-label="Siga-nos no TikTok">
-                  TikTok
-                </a>
-                <a href="https://www.youtube.com/@modifybr" target="_blank" rel="noopener noreferrer" aria-label="Siga-nos no YouTube">
-                  YouTube
-                </a>
-              </div>
-            </div>
-            
-            <nav className="footer-links-group" role="navigation" aria-label="Links do rodapé">
-              <div className="footer-column">
-                <h5>Empresa</h5>
-                <a href="#sobre" aria-label="Sobre a Modify">Sobre Nós</a>
-                <a href="#" aria-label="Trabalhe conosco na Modify">Trabalhe Conosco</a>
-              </div>
-              
-              <div className="footer-column">
-                <h5>Suporte</h5>
-                <a href="#differentials" aria-label="Perguntas frequentes">FAQ</a>
-                <a href="#" aria-label="Entre em contato conosco">Contato</a>
-              </div>
-              
-              <div className="footer-column">
-                <h5>Legal</h5>
-                <button 
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setShowUserTermsModal(true);
-                  }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#b0b0b0',
-                    textDecoration: 'none',
-                    fontSize: '15px',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    padding: 0,
-                    fontFamily: 'inherit',
-                    transition: 'color 0.3s ease',
-                    lineHeight: '1.6'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = '#ffffff';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = '#b0b0b0';
-                  }}
-                  aria-label="Termo de uso para usuários"
-                >
-                  Termo de Uso - Usuário
-                </button>
-                <button 
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setShowSellerTermsModal(true);
-                  }}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: '#b0b0b0',
-                    textDecoration: 'none',
-                    fontSize: '15px',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    padding: 0,
-                    fontFamily: 'inherit',
-                    transition: 'color 0.3s ease',
-                    lineHeight: '1.6'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = '#ffffff';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = '#b0b0b0';
-                  }}
-                  aria-label="Termo de uso para vendedores"
-                >
-                  Termo de Uso - Vendedor
-                </button>
-                <a href="#" aria-label="Política de trocas e devoluções">Política de Trocas</a>
-              </div>
-              
-              <div className="footer-column">
-                <h5>Fale Conosco</h5>
-                <div style={{ color: '#b0b0b0', fontSize: '15px', lineHeight: '1.6' }}>
-                  <div style={{ marginBottom: '8px' }}>
-                    <span>Email:</span>
-                    <br />
-                    <a href="mailto:contato@modifybr.com" style={{ color: '#e6a57e', textDecoration: 'none', display: 'inline-block', whiteSpace: 'nowrap' }}>contato@modifybr.com</a>
-                  </div>
-                  <div>
-                    <span>Whatsapp:</span>
-                    <br />
-                    <a href="https://wa.me/5521981699231" target="_blank" rel="noopener noreferrer" style={{ color: '#e6a57e', textDecoration: 'none', display: 'inline-block', whiteSpace: 'nowrap' }}>21 98169-9231</a>
-                  </div>
-                </div>
-              </div>
-            </nav>
-          </div>
-          
-          <div className="footer-bottom">
-            <div className="footer-bottom-content">
-              <div className="footer-copyright">
-                <p>© 2025 Modify. Todos os direitos reservados.</p>
-                <p>CNPJ: 62.671.289/0001-28</p>
-                <p>Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200</p>
-                <p>Feito com ♥ para quem valoriza moda autoral</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </footer>
 
       {/* Modal de Termos de Uso do Usuário */}
       {showUserTermsModal && (

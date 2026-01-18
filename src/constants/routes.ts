@@ -5,6 +5,7 @@
   // Rotas públicas
 export const ROUTES = {
   HOME: '/',
+  SOBRE: '/sobre',
   MARKETPLACE: '/marketplace',
   EXPLORE_PRODUCTS: '/explore/products',
   EXPLORE_STORES: '/explore/stores',
