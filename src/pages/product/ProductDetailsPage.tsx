@@ -233,25 +233,16 @@ export const ProductDetailsPage: React.FC = () => {
                 ) : product.seller?.brand_name ? (
                   <span className="brand-name">{product.seller.brand_name}</span>
                 ) : null}
-                {product.seller && 'is_verified' in product.seller && product.seller.is_verified ? (
-                  <span className="verified-badge" title="Loja Verificada">✓</span>
-                ) : null}
               </div>
             </div>
 
             <div className="product-title-row">
               <h1 className="product-title">{product.name}</h1>
               <div className="pricing-block">
-                {hasDiscount ? (
-                  <>
-                    <span className="original-price">{formatCurrency(product.price)}</span>
-                    <div className="current-price-row">
-                      <span className="current-price">{formatCurrency(currentPrice)}</span>
-                    </div>
-                  </>
-                ) : (
-                  <span className="current-price">{formatCurrency(product.price)}</span>
-                )}
+                <span className="original-price">{formatCurrency(product.price)}</span>
+                <div className="current-price-row">
+                  <span className="current-price">{formatCurrency(currentPrice)}</span>
+                </div>
               </div>
             </div>
             
