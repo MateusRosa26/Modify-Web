@@ -46,6 +46,7 @@
   border-top: none !important;
   border-left: none !important;
   border-right: none !important;
+  position: relative; /* Necessário para posicionamento absoluto do botão */
 }
 
 /* Remover margem inferior do header nas seções de produtos */
@@ -57,6 +58,18 @@
   border-top: none !important;
   border-left: none !important;
   border-right: none !important;
+  position: relative;
+}
+
+/* Alinhar o botão "Ver todos" com a última foto do carrossel */
+.marketplace-section.products-section .section-link {
+  /* Alinha com a borda direita do último produto visível (4 produtos no desktop) */
+  /* A última foto termina onde o último produto termina, que é 100% do container */
+  margin-right: 0;
+  position: absolute;
+  right: 0; /* Alinha com a borda direita do container, que coincide com a última foto visível */
+  top: 50%; /* Centraliza verticalmente */
+  transform: translateY(-50%); /* Ajusta para centralizar perfeitamente */
 }
 
 .section-title {
@@ -87,6 +100,13 @@
 }
 
 /* Responsive */
+@media (max-width: 1024px) {
+  /* Tablet: 3 produtos visíveis */
+  .marketplace-section.products-section .section-link {
+    right: 0; /* Alinha com a última foto visível (3 produtos) */
+  }
+}
+
 @media (max-width: 768px) {
   .marketplace-section {
     margin-bottom: 2rem;
@@ -98,6 +118,11 @@
 
   .section-link {
     font-size: 0.85rem;
+  }
+
+  /* Mobile: 2 produtos visíveis */
+  .marketplace-section.products-section .section-link {
+    right: 0; /* Alinha com a última foto visível (2 produtos) */
   }
 }
 
