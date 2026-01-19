@@ -216,12 +216,19 @@ export const MyProducts: React.FC = () => {
   };
 
   const handleEditProduct = async (productId: string) => {
+    console.log('🔵 MyProducts: handleEditProduct chamado com productId:', productId);
+    console.log('🔵 MyProducts: prepareProductForEdit é:', typeof prepareProductForEdit, prepareProductForEdit);
+    
     try {
-      await prepareProductForEdit({ productId });
+      console.log('🔵 MyProducts: Chamando prepareProductForEdit...');
+      const result = await prepareProductForEdit({ productId });
+      console.log('🔵 MyProducts: prepareProductForEdit retornou:', result);
+      
       // Redirecionar para página de criação/edição
+      console.log('🔵 MyProducts: Navegando para /seller/products/new');
       navigate('/seller/products/new');
     } catch (error) {
-      console.error('Erro ao preparar produto para edição:', error);
+      console.error('❌ MyProducts: Erro ao preparar produto para edição:', error);
       alert('Erro ao carregar produto para edição. Tente novamente.');
     }
   };
@@ -1196,7 +1203,12 @@ const ProductCard: React.FC<ProductCardProps> = ({
       <div className="product-actions">
         <button
           className="btn-sm btn-outline"
-          onClick={onEdit}
+          onClick={(e) => {
+            console.log('🔵 ProductCard: Botão Editar clicado, chamando onEdit');
+            e.preventDefault();
+            e.stopPropagation();
+            onEdit();
+          }}
           disabled={isPreparingEdit}
           style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
         >

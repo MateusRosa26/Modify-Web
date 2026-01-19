@@ -141,16 +141,107 @@ export function useProductWizard() {
 
   const updateData = useCallback((updates: Partial<WizardData>) => {
     try {
-      console.log('🔍 useProductWizard - updateData chamado com:', updates);
+      console.log('🔍 useProductWizard - updateData chamado com:', {
+        ...updates,
+        shippingData: updates.shippingData,
+        weight: updates.weight,
+        packageLength: updates.packageLength,
+        packageWidth: updates.packageWidth,
+        packageHeight: updates.packageHeight,
+        tipos: {
+          shippingData_weight: typeof updates.shippingData?.weight,
+          weight: typeof updates.weight,
+          packageLength: typeof updates.packageLength,
+          packageWidth: typeof updates.packageWidth,
+          packageHeight: typeof updates.packageHeight
+        }
+      });
+      
       setState(prev => {
+        // Fazer merge preservando valores null (não sobrescrever com undefined)
+        const mergedData = { ...prev.data };
+        
+        // Atualizar campos individuais, preservando null explicitamente
+        Object.keys(updates).forEach(key => {
+          const value = (updates as any)[key];
+          // IMPORTANTE: Preservar null, mas não sobrescrever com undefined
+          // Se o valor for null, ele deve sobrescrever o valor anterior
+          if (value !== undefined) {
+            (mergedData as any)[key] = value;
+          }
+        });
+        
+        // Log específico para shipping data após merge
+        if (updates.shippingData || updates.weight !== undefined || updates.packageLength !== undefined) {
+          console.log('🔍 useProductWizard - Merge de shipping data:', {
+            antes: {
+              shippingData: prev.data.shippingData,
+              weight: prev.data.weight,
+              packageLength: prev.data.packageLength,
+              packageWidth: prev.data.packageWidth,
+              packageHeight: prev.data.packageHeight
+            },
+            updates: {
+              shippingData: updates.shippingData,
+              weight: updates.weight,
+              packageLength: updates.packageLength,
+              packageWidth: updates.packageWidth,
+              packageHeight: updates.packageHeight
+            },
+            depois: {
+              shippingData: mergedData.shippingData,
+              weight: mergedData.weight,
+              packageLength: mergedData.packageLength,
+              packageWidth: mergedData.packageWidth,
+              packageHeight: mergedData.packageHeight
+            }
+          });
+          console.log('🔍 useProductWizard - Merge de shipping data (VALORES EXPANDIDOS):', JSON.stringify({
+            antes: {
+              shippingData: prev.data.shippingData,
+              weight: prev.data.weight,
+              packageLength: prev.data.packageLength,
+              packageWidth: prev.data.packageWidth,
+              packageHeight: prev.data.packageHeight
+            },
+            updates: {
+              shippingData: updates.shippingData,
+              weight: updates.weight,
+              packageLength: updates.packageLength,
+              packageWidth: updates.packageWidth,
+              packageHeight: updates.packageHeight
+            },
+            depois: {
+              shippingData: mergedData.shippingData,
+              weight: mergedData.weight,
+              packageLength: mergedData.packageLength,
+              packageWidth: mergedData.packageWidth,
+              packageHeight: mergedData.packageHeight
+            }
+          }, null, 2));
+        }
+        
         const newState = {
           ...prev,
-          data: { ...prev.data, ...updates },
+          data: mergedData,
         };
+        
         console.log('✅ useProductWizard - Estado atualizado:', {
           currentStep: newState.currentStep,
           categoryId: newState.data.categoryId,
-          categoryName: newState.data.categoryName
+          categoryName: newState.data.categoryName,
+          shippingData: newState.data.shippingData,
+          weight: newState.data.weight,
+          packageLength: newState.data.packageLength,
+          packageWidth: newState.data.packageWidth,
+          packageHeight: newState.data.packageHeight,
+          tipos: {
+            shippingData_weight: typeof newState.data.shippingData?.weight,
+            weight: typeof newState.data.weight,
+            packageLength: typeof newState.data.packageLength,
+            packageWidth: typeof newState.data.packageWidth,
+            packageHeight: typeof newState.data.packageHeight
+          }
         });
         return newState;
       });

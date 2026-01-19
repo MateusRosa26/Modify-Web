@@ -95,12 +95,34 @@ export const ProductFormSinglePage: React.FC = () => {
   useEffect(() => {
     // Verificar primeiro se há dados de edição
     const editData = localStorage.getItem('product_edit_data');
+    console.log('🔍 ProductFormSinglePage: Verificando localStorage, editData existe?', !!editData);
+    console.log('🔍 ProductFormSinglePage: editData completo:', editData ? JSON.parse(editData) : null);
+    
     if (editData) {
       try {
         const data = JSON.parse(editData);
         
+        // Debug: Log dos dados de shipping carregados do localStorage
+        console.log('📦 ProductFormSinglePage: Dados carregados do localStorage:', {
+          editingProductId: data.editingProductId,
+          shippingData: data.shippingData,
+          weight: data.weight,
+          packageLength: data.packageLength,
+          packageWidth: data.packageWidth,
+          packageHeight: data.packageHeight,
+          tipos: {
+            shippingData_weight: typeof data.shippingData?.weight,
+            weight: typeof data.weight,
+            packageLength: typeof data.packageLength,
+            packageWidth: typeof data.packageWidth,
+            packageHeight: typeof data.packageHeight
+          },
+          rawShippingData: data.shippingData
+        });
+        
         // Limpar localStorage após carregar
         localStorage.removeItem('product_edit_data');
+        console.log('🗑️ ProductFormSinglePage: localStorage limpo');
         
         // Extrair ID do produto sendo editado
         const productId = data.editingProductId;
@@ -111,7 +133,30 @@ export const ProductFormSinglePage: React.FC = () => {
         // Preparar dados para o wizard (remover campos auxiliares)
         const { editingProductId, originalImages, duplicationImages, ...wizardData } = data;
         
+        // Debug: Log dos dados após remover campos auxiliares
+        console.log('📦 ProductFormSinglePage: Dados após processamento:', {
+          shippingData: wizardData.shippingData,
+          weight: wizardData.weight,
+          packageLength: wizardData.packageLength,
+          packageWidth: wizardData.packageWidth,
+          packageHeight: wizardData.packageHeight
+        });
+        
         // Preencher wizard com os dados do produto
+        console.log('🚀 ProductFormSinglePage: Chamando updateData com wizardData:', {
+          shippingData: wizardData.shippingData,
+          weight: wizardData.weight,
+          packageLength: wizardData.packageLength,
+          packageWidth: wizardData.packageWidth,
+          packageHeight: wizardData.packageHeight,
+          tipos: {
+            shippingData_weight: typeof wizardData.shippingData?.weight,
+            weight: typeof wizardData.weight,
+            packageLength: typeof wizardData.packageLength,
+            packageWidth: typeof wizardData.packageWidth,
+            packageHeight: typeof wizardData.packageHeight
+          }
+        });
         updateData(wizardData);
         
         // ✅ CORREÇÃO: Se há imagens, passar diretamente para o wizard state como duplicationImages
@@ -381,10 +426,11 @@ export const ProductFormSinglePage: React.FC = () => {
         selectedColors: state.data.selectedColors,
         sizeTableId: state.data.selectedSizeTableType === 'category' ? state.data.selectedSizeTable : undefined,
         subcategorySizeTableId: state.data.selectedSizeTableType === 'subcategory' ? state.data.selectedSizeTable : undefined,
-        weight: state.data.weight || state.data.shippingData?.weight || undefined,
-        packageLength: state.data.packageLength || state.data.shippingData?.packageLength || undefined,
-        packageWidth: state.data.packageWidth || state.data.shippingData?.packageWidth || undefined,
-        packageHeight: state.data.packageHeight || state.data.shippingData?.packageHeight || undefined,
+        // Usar ?? para preservar valores 0 (não usar || que trata 0 como falsy)
+        weight: state.data.weight ?? state.data.shippingData?.weight ?? undefined,
+        packageLength: state.data.packageLength ?? state.data.shippingData?.packageLength ?? undefined,
+        packageWidth: state.data.packageWidth ?? state.data.shippingData?.packageWidth ?? undefined,
+        packageHeight: state.data.packageHeight ?? state.data.shippingData?.packageHeight ?? undefined,
         status: status,
       };
 

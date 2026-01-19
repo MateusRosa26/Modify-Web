@@ -600,6 +600,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
   // Preparar produto para edição
   const prepareProductForEdit = useMutation({
     mutationFn: async ({ productId }: { productId: string }) => {
+      console.log('🚀 prepareProductForEdit: INICIANDO para productId:', productId);
+      
       if (!user) {
         throw new Error('Usuário não autenticado');
       }
@@ -653,6 +655,71 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       if (!originalProduct) {
         throw new Error('Produto não encontrado ou você não tem permissão para editá-lo');
       }
+
+      // Debug: Log dos dados de shipping do produto original
+      // IMPORTANTE: Supabase retorna campos numeric como strings, então precisamos converter
+      console.log('📦 Dados de shipping do produto original (RAW do banco):', {
+        weight: originalProduct.weight,
+        package_length: originalProduct.package_length,
+        package_width: originalProduct.package_width,
+        package_height: originalProduct.package_height,
+        package_type: originalProduct.package_type,
+        fragility: originalProduct.fragility,
+        tipos: {
+          weight: typeof originalProduct.weight,
+          package_length: typeof originalProduct.package_length,
+          package_width: typeof originalProduct.package_width,
+          package_height: typeof originalProduct.package_height
+        }
+      });
+
+      // Testar conversão antes de usar
+      const testWeight = Number(originalProduct.weight);
+      const testLength = Number(originalProduct.package_length);
+      const testWidth = Number(originalProduct.package_width);
+      const testHeight = Number(originalProduct.package_height);
+      
+      console.log('🔢 Teste de conversão Number():', {
+        weight: { original: originalProduct.weight, converted: testWeight, type: typeof testWeight },
+        package_length: { original: originalProduct.package_length, converted: testLength, type: typeof testLength },
+        package_width: { original: originalProduct.package_width, converted: testWidth, type: typeof testWidth },
+        package_height: { original: originalProduct.package_height, converted: testHeight, type: typeof testHeight }
+      });
+
+      // Função auxiliar para converter strings numéricas do Supabase para números
+      // O Supabase retorna campos numeric como strings, então precisamos converter
+      const convertToNumber = (value: any): number | null => {
+        if (value == null || value === '') {
+          console.log('⚠️ convertToNumber: valor é null/undefined/vazio:', value);
+          return null;
+        }
+        const num = typeof value === 'string' ? parseFloat(value) : Number(value);
+        if (isNaN(num)) {
+          console.log('⚠️ convertToNumber: resultado é NaN para valor:', value);
+          return null;
+        }
+        console.log('✅ convertToNumber: conversão bem-sucedida:', { original: value, converted: num, type: typeof num });
+        return num;
+      };
+      
+      // Converter dados de shipping
+      const convertedWeight = convertToNumber(originalProduct.weight);
+      const convertedLength = convertToNumber(originalProduct.package_length);
+      const convertedWidth = convertToNumber(originalProduct.package_width);
+      const convertedHeight = convertToNumber(originalProduct.package_height);
+      
+      console.log('🔄 Conversão de shipping data (RESUMO):', {
+        weight: { original: originalProduct.weight, converted: convertedWeight, typeOriginal: typeof originalProduct.weight, typeConverted: typeof convertedWeight },
+        package_length: { original: originalProduct.package_length, converted: convertedLength, typeOriginal: typeof originalProduct.package_length, typeConverted: typeof convertedLength },
+        package_width: { original: originalProduct.package_width, converted: convertedWidth, typeOriginal: typeof originalProduct.package_width, typeConverted: typeof convertedWidth },
+        package_height: { original: originalProduct.package_height, converted: convertedHeight, typeOriginal: typeof originalProduct.package_height, typeConverted: typeof convertedHeight }
+      });
+      console.log('🔄 Conversão de shipping data (VALORES EXPANDIDOS):', JSON.stringify({
+        weight: { original: originalProduct.weight, converted: convertedWeight },
+        package_length: { original: originalProduct.package_length, converted: convertedLength },
+        package_width: { original: originalProduct.package_width, converted: convertedWidth },
+        package_height: { original: originalProduct.package_height, converted: convertedHeight }
+      }, null, 2));
 
       // Preparar dados para o wizard (formato WizardData) - MANTENDO TODOS OS DADOS ORIGINAIS
       const wizardData: any = {
@@ -718,15 +785,15 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         
         // Envio - Agrupar em shippingData para o ShippingStep
         shippingData: {
-          weight: originalProduct.weight || 0,
-          packageLength: originalProduct.package_length || 0,
-          packageWidth: originalProduct.package_width || 0,
-          packageHeight: originalProduct.package_height || 0,
+          weight: convertedWeight,
+          packageLength: convertedLength,
+          packageWidth: convertedWidth,
+          packageHeight: convertedHeight,
         },
-        weight: originalProduct.weight,
-        packageLength: originalProduct.package_length,
-        packageWidth: originalProduct.package_width,
-        packageHeight: originalProduct.package_height,
+        weight: convertedWeight,
+        packageLength: convertedLength,
+        packageWidth: convertedWidth,
+        packageHeight: convertedHeight,
         packageType: originalProduct.package_type,
         fragility: originalProduct.fragility,
         shippingInstructions: originalProduct.shipping_instructions,
@@ -853,12 +920,23 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       }
 
       // Log para debug
-      console.log('📦 Dados preparados para edição:', {
+      console.log('📦 Dados preparados para edição (APÓS conversão):', {
         selectedSizes: wizardData.selectedSizes,
         selectedColors: wizardData.selectedColors,
         selectedSizeTable: wizardData.selectedSizeTable,
         selectedSizeTableType: wizardData.selectedSizeTableType,
-        inventoryCount: wizardData.inventory?.length || 0
+        inventoryCount: wizardData.inventory?.length || 0,
+        shippingData: wizardData.shippingData,
+        weight: wizardData.weight,
+        packageLength: wizardData.packageLength,
+        packageWidth: wizardData.packageWidth,
+        packageHeight: wizardData.packageHeight,
+        tiposAposConversao: {
+          weight: typeof wizardData.weight,
+          packageLength: typeof wizardData.packageLength,
+          packageWidth: typeof wizardData.packageWidth,
+          packageHeight: typeof wizardData.packageHeight
+        }
       });
 
       // Garantir que size_data e color_data sejam arrays (podem vir como JSON string)
@@ -879,8 +957,36 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         }
       }
 
+      // Debug: Log dos dados antes de salvar no localStorage
+      console.log('💾 Salvando no localStorage (ANTES do JSON.stringify):', {
+        shippingData: wizardData.shippingData,
+        weight: wizardData.weight,
+        packageLength: wizardData.packageLength,
+        packageWidth: wizardData.packageWidth,
+        packageHeight: wizardData.packageHeight,
+        tipos: {
+          shippingData_weight: typeof wizardData.shippingData?.weight,
+          weight: typeof wizardData.weight,
+          packageLength: typeof wizardData.packageLength,
+          packageWidth: typeof wizardData.packageWidth,
+          packageHeight: typeof wizardData.packageHeight
+        }
+      });
+      console.log('💾 Salvando no localStorage (VALORES EXPANDIDOS):', JSON.stringify({
+        shippingData: wizardData.shippingData,
+        weight: wizardData.weight,
+        packageLength: wizardData.packageLength,
+        packageWidth: wizardData.packageWidth,
+        packageHeight: wizardData.packageHeight
+      }, null, 2));
+
       // Salvar dados no localStorage para o wizard carregar
-      localStorage.setItem('product_edit_data', JSON.stringify(wizardData));
+      const jsonString = JSON.stringify(wizardData);
+      localStorage.setItem('product_edit_data', jsonString);
+      
+      // Debug: Verificar o que foi salvo (primeiros 500 caracteres)
+      const preview = jsonString.length > 500 ? jsonString.substring(0, 500) + '...' : jsonString;
+      console.log('💾 JSON salvo no localStorage (preview):', preview);
       
       return { success: true };
     },
@@ -926,6 +1032,13 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         throw new Error('Produto não encontrado');
       }
 
+      // Função auxiliar para converter strings numéricas do Supabase para números
+      const convertToNumber = (value: any): number | null => {
+        if (value == null || value === '') return null;
+        const num = typeof value === 'string' ? parseFloat(value) : Number(value);
+        return isNaN(num) ? null : num;
+      };
+
       // Preparar dados para o wizard (formato WizardData)
       const wizardData: any = {
         // Informações básicas
@@ -952,11 +1065,11 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         colorImages: originalProduct.color_images || [],
         colorVariants: originalProduct.color_variants || [],
         
-        // Envio
-        weight: originalProduct.weight,
-        packageLength: originalProduct.package_length,
-        packageWidth: originalProduct.package_width,
-        packageHeight: originalProduct.package_height,
+        // Envio - Converter strings numéricas do Supabase para números
+        weight: convertToNumber(originalProduct.weight),
+        packageLength: convertToNumber(originalProduct.package_length),
+        packageWidth: convertToNumber(originalProduct.package_width),
+        packageHeight: convertToNumber(originalProduct.package_height),
         packageType: originalProduct.package_type,
         fragility: originalProduct.fragility,
         shippingInstructions: originalProduct.shipping_instructions,

@@ -28,60 +28,165 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
   data, 
   onUpdate
 }) => {
-  const [shippingData, setShippingData] = useState<ShippingData>({
-    weight: data.shippingData?.weight || data.weight || 0,
-    packageLength: data.shippingData?.packageLength || data.packageLength || 0,
-    packageWidth: data.shippingData?.packageWidth || data.packageWidth || 0,
-    packageHeight: data.shippingData?.packageHeight || data.packageHeight || 0
+  // Log inicial para debug - EXPANDIR OBJETOS
+  console.log('📦 ShippingStep: Dados recebidos', {
+    shippingData: data.shippingData,
+    shippingData_weight: data.shippingData?.weight,
+    shippingData_packageLength: data.shippingData?.packageLength,
+    shippingData_packageWidth: data.shippingData?.packageWidth,
+    shippingData_packageHeight: data.shippingData?.packageHeight,
+    directFields: {
+      weight: data.weight,
+      packageLength: data.packageLength,
+      packageWidth: data.packageWidth,
+      packageHeight: data.packageHeight
+    },
+    tipos: {
+      shippingData_weight: typeof data.shippingData?.weight,
+      weight: typeof data.weight,
+      packageLength: typeof data.packageLength,
+      packageWidth: typeof data.packageWidth,
+      packageHeight: typeof data.packageHeight
+    },
+    valoresCompletos: {
+      shippingData: JSON.stringify(data.shippingData),
+      weight: data.weight,
+      packageLength: data.packageLength,
+      packageWidth: data.packageWidth,
+      packageHeight: data.packageHeight
+    }
   });
+  console.log('📦 ShippingStep: Dados recebidos (VALORES EXPANDIDOS):', JSON.stringify({
+    shippingData: data.shippingData,
+    weight: data.weight,
+    packageLength: data.packageLength,
+    packageWidth: data.packageWidth,
+    packageHeight: data.packageHeight
+  }, null, 2));
+
+  // Função auxiliar para obter valor numérico (null/undefined vira 0 apenas para exibição)
+  const getNumericValue = (value: number | null | undefined): number => {
+    return value ?? 0;
+  };
+
+  // Inicializar estado com valores do data, priorizando shippingData
+  const getInitialShippingData = (): ShippingData => {
+    const weight = data.shippingData?.weight ?? data.weight;
+    const packageLength = data.shippingData?.packageLength ?? data.packageLength;
+    const packageWidth = data.shippingData?.packageWidth ?? data.packageWidth;
+    const packageHeight = data.shippingData?.packageHeight ?? data.packageHeight;
+    
+    console.log('🔢 getInitialShippingData - Valores antes de getNumericValue:', {
+      weight,
+      packageLength,
+      packageWidth,
+      packageHeight,
+      tipos: {
+        weight: typeof weight,
+        packageLength: typeof packageLength,
+        packageWidth: typeof packageWidth,
+        packageHeight: typeof packageHeight
+      },
+      valoresOriginais: {
+        shippingData_weight: data.shippingData?.weight,
+        shippingData_packageLength: data.shippingData?.packageLength,
+        shippingData_packageWidth: data.shippingData?.packageWidth,
+        shippingData_packageHeight: data.shippingData?.packageHeight,
+        direct_weight: data.weight,
+        direct_packageLength: data.packageLength,
+        direct_packageWidth: data.packageWidth,
+        direct_packageHeight: data.packageHeight
+      }
+    });
+    
+    const result = {
+      weight: getNumericValue(weight),
+      packageLength: getNumericValue(packageLength),
+      packageWidth: getNumericValue(packageWidth),
+      packageHeight: getNumericValue(packageHeight)
+    };
+    
+    console.log('🔢 getInitialShippingData - Valores após getNumericValue:', result);
+    
+    return result;
+  };
+
+  const [shippingData, setShippingData] = useState<ShippingData>(getInitialShippingData());
 
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
 
-  // Sincronizar com dados existentes do wizard
+  // Sincronizar com dados existentes do wizard quando data mudar
   useEffect(() => {
     // Priorizar shippingData, mas usar campos diretos como fallback
-    // Converter null/undefined para 0 para evitar problemas
-    const weight = data.shippingData?.weight ?? data.weight ?? 0;
-    const packageLength = data.shippingData?.packageLength ?? data.packageLength ?? 0;
-    const packageWidth = data.shippingData?.packageWidth ?? data.packageWidth ?? 0;
-    const packageHeight = data.shippingData?.packageHeight ?? data.packageHeight ?? 0;
+    const weight = data.shippingData?.weight ?? data.weight;
+    const packageLength = data.shippingData?.packageLength ?? data.packageLength;
+    const packageWidth = data.shippingData?.packageWidth ?? data.packageWidth;
+    const packageHeight = data.shippingData?.packageHeight ?? data.packageHeight;
     
-    // Só atualizar se os valores mudaram (evitar loop infinito)
+    // Converter para números (null/undefined vira 0)
+    const numericWeight = getNumericValue(weight);
+    const numericLength = getNumericValue(packageLength);
+    const numericWidth = getNumericValue(packageWidth);
+    const numericHeight = getNumericValue(packageHeight);
+    
+    // Sempre atualizar quando data mudar (garantir que valores do banco sejam carregados)
+    // Usar comparação mais robusta que considera null/undefined
     setShippingData(prev => {
-      if (
-        prev.weight !== weight ||
-        prev.packageLength !== packageLength ||
-        prev.packageWidth !== packageWidth ||
-        prev.packageHeight !== packageHeight
-      ) {
+      const hasChanged = 
+        (prev.weight !== numericWeight) ||
+        (prev.packageLength !== numericLength) ||
+        (prev.packageWidth !== numericWidth) ||
+        (prev.packageHeight !== numericHeight);
+      
+      if (hasChanged) {
+        console.log('🔄 ShippingStep: Atualizando dados de shipping', {
+          previous: prev,
+          new: {
+            weight: numericWeight,
+            packageLength: numericLength,
+            packageWidth: numericWidth,
+            packageHeight: numericHeight
+          },
+          originalData: {
+            shippingData: data.shippingData,
+            directFields: {
+              weight: data.weight,
+              packageLength: data.packageLength,
+              packageWidth: data.packageWidth,
+              packageHeight: data.packageHeight
+            }
+          }
+        });
+        
         return {
-          weight,
-          packageLength,
-          packageWidth,
-          packageHeight
+          weight: numericWeight,
+          packageLength: numericLength,
+          packageWidth: numericWidth,
+          packageHeight: numericHeight
         };
       }
       return prev;
     });
   }, [data.shippingData, data.weight, data.packageLength, data.packageWidth, data.packageHeight]);
 
-  // Atualizar dados do wizard quando shippingData mudar
-  // Atualizar tanto shippingData quanto os campos diretos para garantir compatibilidade
-  useEffect(() => {
-    onUpdate({ 
-      shippingData,
-      weight: shippingData.weight,
-      packageLength: shippingData.packageLength,
-      packageWidth: shippingData.packageWidth,
-      packageHeight: shippingData.packageHeight
-    });
-  }, [shippingData, onUpdate]);
-
   const handleInputChange = (field: keyof ShippingData, value: string | number) => {
-    setShippingData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+    const numValue = typeof value === 'string' ? (parseFloat(value) || 0) : value;
+    
+    const newShippingData = {
+      ...shippingData,
+      [field]: numValue
+    };
+    
+    setShippingData(newShippingData);
+
+    // Atualizar wizard state quando usuário alterar valores
+    onUpdate({ 
+      shippingData: newShippingData,
+      weight: newShippingData.weight,
+      packageLength: newShippingData.packageLength,
+      packageWidth: newShippingData.packageWidth,
+      packageHeight: newShippingData.packageHeight
+    });
 
     // Limpar erro local quando usuário começar a digitar
     if (localErrors[field]) {
@@ -129,7 +234,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
               <input
                 id="package-length"
                 type="number"
-                value={shippingData.packageLength || ''}
+                value={shippingData.packageLength ?? ''}
                 onChange={(e) => handleInputChange('packageLength', parseFloat(e.target.value) || 0)}
                 min="0"
                 max="200"
@@ -147,7 +252,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
               <input
                 id="package-width"
                 type="number"
-                value={shippingData.packageWidth || ''}
+                value={shippingData.packageWidth ?? ''}
                 onChange={(e) => handleInputChange('packageWidth', parseFloat(e.target.value) || 0)}
                 min="0"
                 max="200"
@@ -165,7 +270,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
               <input
                 id="package-height"
                 type="number"
-                value={shippingData.packageHeight || ''}
+                value={shippingData.packageHeight ?? ''}
                 onChange={(e) => handleInputChange('packageHeight', parseFloat(e.target.value) || 0)}
                 min="0"
                 max="200"
@@ -213,7 +318,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
             <input
               id="weight"
               type="number"
-              value={shippingData.weight || ''}
+              value={shippingData.weight ?? ''}
               onChange={(e) => handleInputChange('weight', parseFloat(e.target.value) || 0)}
               min="0"
               max="50000"
