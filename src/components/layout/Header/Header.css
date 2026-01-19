@@ -55,6 +55,7 @@
   width: 100%;
   margin: 0 auto;
   display: flex;
+  align-items: center;
   border: 1.5px solid rgba(126, 191, 230, 0.2);
   border-radius: 16px;
   overflow: hidden;
@@ -77,6 +78,7 @@
   border: none;
   border-radius: 0;
   font-size: 0.875rem;
+  line-height: normal;
   outline: none;
   background: transparent;
   color: #343434;
@@ -86,11 +88,17 @@
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
+  height: 100%;
+  box-sizing: border-box;
+  display: block;
+  align-self: stretch;
 }
 
 .marketplace-header .search-input::placeholder {
   color: #9ca3af;
   font-weight: 400;
+  line-height: normal;
+  vertical-align: middle;
 }
 
 .marketplace-header .search-input:focus {
@@ -130,6 +138,8 @@
   box-shadow: none;
   position: relative;
   z-index: 1;
+  height: 100%;
+  align-self: stretch;
 }
 
 .marketplace-header .search-button:hover {
