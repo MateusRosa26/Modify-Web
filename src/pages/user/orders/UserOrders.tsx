@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
-import { FiEye, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FiEye, FiChevronLeft, FiChevronRight, FiHelpCircle } from 'react-icons/fi';
 import './UserOrders.css';
 
 const ITEMS_PER_PAGE = 5;
