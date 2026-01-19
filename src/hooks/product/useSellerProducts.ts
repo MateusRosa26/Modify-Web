@@ -600,6 +600,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
   // Preparar produto para edição
   const prepareProductForEdit = useMutation({
     mutationFn: async ({ productId }: { productId: string }) => {
+      console.warn('🚀 [prepareProductForEdit] INICIANDO - productId:', productId);
+      
       if (!user) {
         throw new Error('Usuário não autenticado');
       }
@@ -612,6 +614,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         .single();
 
       const sellerId = profileError || !sellerProfile ? user.id : sellerProfile.id;
+      console.warn('🔍 [prepareProductForEdit] sellerId:', sellerId);
 
       // Buscar produto original com todos os dados
       // IMPORTANTE: Filtrar por seller_id para garantir que o produto pertence ao vendedor
@@ -629,20 +632,72 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           category:category_id(id, name),
           subcategory:subcategory_id(id, name),
           quality:product_quality(
-            *,
-            quality_levels:quality_level_id(*),
-            fabric:fabric_id(*),
-            finishing:product_quality_finishing(*),
-            performance:product_quality_performance(*),
-            construction:product_quality_construction(*)
+            id,
+            product_id,
+            quality_level_id,
+            fabric_id,
+            grammage_weight,
+            grammage_unit,
+            finishing_points,
+            performance_points,
+            construction_points,
+            grammage_points,
+            total_points,
+            is_verified,
+            quality_levels:quality_level_id(
+              id,
+              name,
+              description,
+              display_name
+            ),
+            fabric_matrix:fabric_id(
+              id,
+              name,
+              description,
+              fabric_type,
+              display_name
+            ),
+            finishing:product_quality_finishing(
+              id,
+              finishing_id,
+              product_quality_id
+            ),
+            performance:product_quality_performance(
+              id,
+              performance_id,
+              product_quality_id
+            ),
+            construction:product_quality_construction(
+              id,
+              construction_id,
+              product_quality_id
+            )
           )
         `)
         .eq('id', productId)
         .eq('seller_id', sellerId)
         .single();
 
+      // Log detalhado ANTES de qualquer processamento
+      console.warn('🔍 [prepareProductForEdit] Query executada, resultado RAW:', {
+        hasData: !!originalProduct,
+        hasError: !!fetchError,
+        error: fetchError,
+        productId: originalProduct?.id,
+        productName: originalProduct?.name,
+        hasQuality: !!originalProduct?.quality,
+        qualityRaw: originalProduct?.quality,
+        qualityType: typeof originalProduct?.quality,
+        qualityIsArray: Array.isArray(originalProduct?.quality),
+        qualityLength: Array.isArray(originalProduct?.quality) ? originalProduct.quality.length : 'N/A',
+        qualityStringified: originalProduct?.quality ? JSON.stringify(originalProduct.quality, null, 2) : 'null',
+        fullProductKeys: originalProduct ? Object.keys(originalProduct) : [],
+        // Log completo do produto (sem stringify para ver estrutura real)
+        fullProduct: originalProduct
+      });
+
       if (fetchError) {
-        console.error('Erro ao buscar produto para edição:', fetchError);
+        console.error('❌ [prepareProductForEdit] Erro ao buscar produto:', fetchError);
         // Melhorar mensagem de erro
         if (fetchError.code === 'PGRST116') {
           throw new Error('Produto não encontrado ou você não tem permissão para editá-lo');
@@ -651,8 +706,190 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       }
 
       if (!originalProduct) {
+        console.error('❌ [prepareProductForEdit] Produto não encontrado');
         throw new Error('Produto não encontrado ou você não tem permissão para editá-lo');
       }
+      
+      console.warn('✅ [prepareProductForEdit] Produto encontrado:', {
+        id: originalProduct.id,
+        name: originalProduct.name,
+        hasQuality: !!originalProduct.quality,
+        qualityType: typeof originalProduct.quality,
+        qualityValue: originalProduct.quality
+      });
+
+      // ✅ CORREÇÃO CRÍTICA: Sempre buscar quality separadamente com queries individuais
+      // O PostgREST pode ter problemas com relacionamentos muito aninhados + RLS
+      console.warn('🔍 [prepareProductForEdit] ===== INICIANDO BUSCA DE QUALIDADE =====');
+      console.warn('🔍 [prepareProductForEdit] productId:', productId);
+      console.warn('🔍 [prepareProductForEdit] sellerId:', sellerId);
+      console.warn('🔍 [prepareProductForEdit] user.id:', user?.id);
+      
+      // Verificar autenticação primeiro
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      console.warn('🔍 [prepareProductForEdit] Sessão:', {
+        hasSession: !!session,
+        sessionError,
+        userId: session?.user?.id,
+        accessToken: session?.access_token ? 'presente' : 'ausente'
+      });
+      
+      // 1. TESTE: Query mais simples possível - apenas product_quality sem relacionamentos
+      console.warn('🔍 [prepareProductForEdit] TESTE 1: Query simples de product_quality...');
+      const { data: qualitySimple, error: qualitySimpleError } = await supabase
+        .from('product_quality')
+        .select('id, product_id, fabric_id, grammage_weight, grammage_unit')
+        .eq('product_id', productId);
+      
+      console.warn('🔍 [prepareProductForEdit] TESTE 1 Resultado:', {
+        hasData: !!qualitySimple,
+        dataLength: Array.isArray(qualitySimple) ? qualitySimple.length : 'N/A',
+        error: qualitySimpleError,
+        data: qualitySimple,
+        errorCode: qualitySimpleError?.code,
+        errorMessage: qualitySimpleError?.message,
+        errorDetails: qualitySimpleError?.details,
+        errorHint: qualitySimpleError?.hint
+      });
+      
+      // 2. Se a query simples funcionou, buscar com relacionamentos
+      let qualityData = null;
+      if (qualitySimple && qualitySimple.length > 0) {
+        const qualityId = qualitySimple[0].id;
+        console.warn('🔍 [prepareProductForEdit] TESTE 1 SUCESSO! qualityId:', qualityId);
+        
+        // Buscar com relacionamentos
+        console.warn('🔍 [prepareProductForEdit] TESTE 2: Query com relacionamentos...');
+        const { data: qualityMain, error: qualityMainError } = await supabase
+          .from('product_quality')
+          .select(`
+            id,
+            product_id,
+            quality_level_id,
+            fabric_id,
+            grammage_weight,
+            grammage_unit,
+            quality_levels:quality_level_id(
+              id,
+              name,
+              display_name
+            ),
+            fabric_matrix:fabric_id(
+              id,
+              name,
+              display_name
+            )
+          `)
+          .eq('product_id', productId)
+          .maybeSingle();
+        
+        console.warn('🔍 [prepareProductForEdit] TESTE 2 Resultado:', {
+          hasData: !!qualityMain,
+          error: qualityMainError,
+          data: qualityMain
+        });
+        
+        if (qualityMain) {
+          // 3. Buscar finishing separadamente
+          console.warn('🔍 [prepareProductForEdit] TESTE 3: Buscando finishing...');
+          const { data: finishingData, error: finishingError } = await supabase
+            .from('product_quality_finishing')
+            .select('id, finishing_id')
+            .eq('product_quality_id', qualityId);
+          
+          console.warn('🔍 [prepareProductForEdit] TESTE 3 Resultado (finishing):', {
+            hasData: !!finishingData,
+            dataLength: Array.isArray(finishingData) ? finishingData.length : 'N/A',
+            error: finishingError,
+            data: finishingData
+          });
+          
+          // 4. Buscar performance separadamente
+          console.warn('🔍 [prepareProductForEdit] TESTE 4: Buscando performance...');
+          const { data: performanceData, error: performanceError } = await supabase
+            .from('product_quality_performance')
+            .select('id, performance_id')
+            .eq('product_quality_id', qualityId);
+          
+          console.warn('🔍 [prepareProductForEdit] TESTE 4 Resultado (performance):', {
+            hasData: !!performanceData,
+            dataLength: Array.isArray(performanceData) ? performanceData.length : 'N/A',
+            error: performanceError,
+            data: performanceData
+          });
+          
+          // 5. Buscar construction separadamente
+          console.warn('🔍 [prepareProductForEdit] TESTE 5: Buscando construction...');
+          const { data: constructionData, error: constructionError } = await supabase
+            .from('product_quality_construction')
+            .select('id, construction_id')
+            .eq('product_quality_id', qualityId);
+          
+          console.warn('🔍 [prepareProductForEdit] TESTE 5 Resultado (construction):', {
+            hasData: !!constructionData,
+            dataLength: Array.isArray(constructionData) ? constructionData.length : 'N/A',
+            error: constructionError,
+            data: constructionData
+          });
+          
+          // Montar objeto quality completo - MESMA LÓGICA DO DIAGNÓSTICO
+          // O diagnóstico monta como objeto único, não array
+          const qualityDataObject = {
+            ...qualityMain,
+            finishing: finishingData || [],
+            performance: performanceData || [],
+            construction: constructionData || []
+          };
+          
+          // Converter para array para compatibilidade com código existente
+          qualityData = [qualityDataObject];
+          
+          console.warn('✅ [prepareProductForEdit] Quality montado manualmente:', {
+            qualityData,
+            qualityDataObject,
+            stringified: JSON.stringify(qualityData, null, 2)
+          });
+        } else {
+          console.warn('⚠️ [prepareProductForEdit] TESTE 2 FALHOU - qualityMain é null');
+          // Usar dados simples como fallback
+          qualityData = qualitySimple;
+        }
+      } else {
+        console.warn('❌ [prepareProductForEdit] TESTE 1 FALHOU - Nenhum dado retornado');
+        console.warn('⚠️ [prepareProductForEdit] Tentando usar quality da query principal como fallback...');
+        qualityData = originalProduct.quality;
+      }
+      
+      // Atualizar originalProduct.quality com os dados buscados
+      originalProduct.quality = qualityData;
+      console.warn('🔍 [prepareProductForEdit] ===== FIM DA BUSCA DE QUALIDADE =====');
+      
+      // ✅ RESUMO FINAL: Verificar se conseguimos dados
+      console.warn('📊 [prepareProductForEdit] ===== RESUMO FINAL =====');
+      console.warn('📊 [prepareProductForEdit] qualityData:', {
+        isNull: qualityData === null,
+        isUndefined: qualityData === undefined,
+        isArray: Array.isArray(qualityData),
+        length: Array.isArray(qualityData) ? qualityData.length : 'N/A',
+        hasData: !!qualityData && (Array.isArray(qualityData) ? qualityData.length > 0 : true),
+        data: qualityData
+      });
+      
+      if (qualityData && (Array.isArray(qualityData) ? qualityData.length > 0 : true)) {
+        console.warn('✅ [prepareProductForEdit] SUCESSO: Dados de qualidade encontrados!');
+        const q = Array.isArray(qualityData) ? qualityData[0] : qualityData;
+        console.warn('✅ [prepareProductForEdit] Dados encontrados:', {
+          fabric_id: q.fabric_id,
+          finishing_count: Array.isArray(q.finishing) ? q.finishing.length : 0,
+          performance_count: Array.isArray(q.performance) ? q.performance.length : 0,
+          construction_count: Array.isArray(q.construction) ? q.construction.length : 0
+        });
+      } else {
+        console.error('❌ [prepareProductForEdit] FALHA: Nenhum dado de qualidade retornado!');
+        console.error('❌ [prepareProductForEdit] Isso significa que as queries não retornaram dados.');
+        console.error('❌ [prepareProductForEdit] Verifique os logs acima para ver qual TESTE falhou.');
+      }
+      console.warn('📊 [prepareProductForEdit] ===== FIM DO RESUMO =====');
 
       // Função auxiliar para converter strings numéricas do Supabase para números
       // O Supabase retorna campos numeric como strings, então precisamos converter
@@ -754,6 +991,12 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         performanceIds: [],
         constructionIds: [],
         grammage: null,
+        qualitySelection: {
+          fabricId: null,
+          finishingIds: [],
+          performanceIds: [],
+          constructionIds: [],
+        },
         
         // Estoque (inventory será mapeado depois)
         inventory: [],
@@ -765,31 +1008,129 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         originalImages: originalProduct.images || [],
       };
 
-      // Mapear qualidade se existir
-      if (originalProduct.quality && Array.isArray(originalProduct.quality) && originalProduct.quality.length > 0) {
-        const quality = originalProduct.quality[0];
-        wizardData.qualityLevel = quality.quality_levels?.name || null;
-        wizardData.fabricId = quality.fabric_id || null;
-        wizardData.grammage = quality.grammage_points || null;
+      // Mapear qualidade se existir - TODOS OS CAMPOS DETALHADOS
+      // Usar qualityData que pode ter vindo da query principal ou da query separada
+      console.log('🔍 [prepareProductForEdit] Verificando qualidade do produto:', {
+        hasQuality: !!qualityData,
+        qualityType: typeof qualityData,
+        isArray: Array.isArray(qualityData),
+        qualityLength: Array.isArray(qualityData) ? qualityData.length : 0,
+        quality: JSON.stringify(qualityData, null, 2),
+        qualityValue: qualityData
+      });
+
+      // Verificar se quality existe e não é um array vazio
+      const hasQualityData = qualityData && 
+        (Array.isArray(qualityData) ? qualityData.length > 0 : true) &&
+        qualityData !== null &&
+        qualityData !== undefined;
+
+      console.log('🔍 [prepareProductForEdit] hasQualityData:', hasQualityData);
+
+      if (hasQualityData) {
+        // Se quality não é array, converter para array
+        const qualityArray = Array.isArray(qualityData) 
+          ? qualityData 
+          : [qualityData];
         
-        // Mapear finishing, performance, construction
-        if (quality.finishing && Array.isArray(quality.finishing)) {
-          wizardData.finishingIds = quality.finishing
-            .map((f: any) => f.finishing_id || f.finishing?.id)
-            .filter((id: any) => id);
-        }
+        console.log('🔍 [prepareProductForEdit] qualityArray:', qualityArray);
         
-        if (quality.performance && Array.isArray(quality.performance)) {
-          wizardData.performanceIds = quality.performance
-            .map((p: any) => p.performance_id || p.performance?.id)
-            .filter((id: any) => id);
+        if (qualityArray.length > 0) {
+          const quality = qualityArray[0];
+          console.log('✅ [prepareProductForEdit] Quality encontrado (OBJETO COMPLETO):', {
+            quality,
+            stringified: JSON.stringify(quality, null, 2),
+            keys: Object.keys(quality),
+            fabric_id: quality.fabric_id,
+            hasFabricMatrix: !!quality.fabric_matrix,
+            fabricMatrix: quality.fabric_matrix,
+            hasFinishing: !!quality.finishing,
+            finishing: quality.finishing,
+            finishingType: typeof quality.finishing,
+            finishingIsArray: Array.isArray(quality.finishing),
+            hasPerformance: !!quality.performance,
+            performance: quality.performance,
+            hasConstruction: !!quality.construction,
+            construction: quality.construction
+          });
+          
+          // ✅ USAR MESMA LÓGICA DO DIAGNÓSTICO QUE FUNCIONA
+          // Mapear fabric_id - pode estar diretamente ou dentro de fabric_matrix
+          const fabricId = quality.fabric_id || quality.fabric_matrix?.id || null;
+          console.log('🔍 [prepareProductForEdit] Fabric ID mapeado:', { 
+            fabricId, 
+            fabric_id: quality.fabric_id, 
+            fabric_matrix: quality.fabric_matrix,
+            allKeys: Object.keys(quality)
+          });
+          
+          // Mapear grammage_weight e grammage_unit (não grammage_points)
+          const grammageWeight = quality.grammage_weight ? convertToNumber(quality.grammage_weight) : null;
+          const grammageUnit = quality.grammage_unit || null;
+          console.log('🔍 [prepareProductForEdit] Grammage mapeado:', { grammageWeight, grammageUnit, grammage_weight: quality.grammage_weight, grammage_unit: quality.grammage_unit });
+          
+          // ✅ USAR MESMA LÓGICA DO DIAGNÓSTICO: .map((f: any) => f.finishing_id).filter((id: any) => id)
+          let finishingIds: string[] = [];
+          if (quality.finishing && Array.isArray(quality.finishing)) {
+            console.log('🔍 [prepareProductForEdit] Finishing array completo:', JSON.stringify(quality.finishing, null, 2));
+            finishingIds = quality.finishing
+              .map((f: any) => f.finishing_id)
+              .filter((id: any) => id);
+          }
+          console.log('✅ [prepareProductForEdit] Finishing IDs mapeados:', finishingIds);
+          
+          // ✅ USAR MESMA LÓGICA DO DIAGNÓSTICO
+          let performanceIds: string[] = [];
+          if (quality.performance && Array.isArray(quality.performance)) {
+            console.log('🔍 [prepareProductForEdit] Performance array completo:', JSON.stringify(quality.performance, null, 2));
+            performanceIds = quality.performance
+              .map((p: any) => p.performance_id)
+              .filter((id: any) => id);
+          }
+          console.log('✅ [prepareProductForEdit] Performance IDs mapeados:', performanceIds);
+          
+          // ✅ USAR MESMA LÓGICA DO DIAGNÓSTICO
+          let constructionIds: string[] = [];
+          if (quality.construction && Array.isArray(quality.construction)) {
+            console.log('🔍 [prepareProductForEdit] Construction array completo:', JSON.stringify(quality.construction, null, 2));
+            constructionIds = quality.construction
+              .map((c: any) => c.construction_id)
+              .filter((id: any) => id);
+          }
+          console.log('✅ [prepareProductForEdit] Construction IDs mapeados:', constructionIds);
+          
+          // ✅ CRIAR qualitySelection EXATAMENTE COMO NO DIAGNÓSTICO
+          wizardData.qualitySelection = {
+            fabricId: fabricId,
+            finishingIds: finishingIds,
+            performanceIds: performanceIds,
+            constructionIds: constructionIds,
+            grammageWeight: grammageWeight || undefined,
+            grammageUnit: grammageUnit as 'GSM' | 'OZ' | undefined,
+          };
+          
+          console.log('✅ [prepareProductForEdit] qualitySelection criado (MESMA LÓGICA DO DIAGNÓSTICO):', wizardData.qualitySelection);
+          console.log('✅ [prepareProductForEdit] qualitySelection stringified:', JSON.stringify(wizardData.qualitySelection, null, 2));
+          
+          // Manter campos individuais para compatibilidade
+          wizardData.qualityLevel = quality.quality_levels?.name || null;
+          wizardData.fabricId = fabricId;
+          wizardData.finishingIds = finishingIds;
+          wizardData.performanceIds = performanceIds;
+          wizardData.constructionIds = constructionIds;
+          wizardData.grammage = grammageWeight; // Para compatibilidade
+        } else {
+          console.log('⚠️ [prepareProductForEdit] qualityArray está vazio');
         }
-        
-        if (quality.construction && Array.isArray(quality.construction)) {
-          wizardData.constructionIds = quality.construction
-            .map((c: any) => c.construction_id || c.construction?.id)
-            .filter((id: any) => id);
-        }
+      } else {
+        console.log('⚠️ [prepareProductForEdit] Nenhuma qualidade encontrada, inicializando vazio');
+        // Inicializar qualitySelection vazio se não houver qualidade
+        wizardData.qualitySelection = {
+          fabricId: null,
+          finishingIds: [],
+          performanceIds: [],
+          constructionIds: [],
+        };
       }
 
       // Mapear inventory para o formato do wizard (MANTENDO quantidades originais)
@@ -865,7 +1206,36 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       }
 
       // Salvar dados no localStorage para o wizard carregar
-      localStorage.setItem('product_edit_data', JSON.stringify(wizardData));
+      console.log('💾 [prepareProductForEdit] Salvando wizardData no localStorage:', {
+        hasQualitySelection: !!wizardData.qualitySelection,
+        qualitySelection: wizardData.qualitySelection,
+        qualitySelectionStringified: JSON.stringify(wizardData.qualitySelection, null, 2),
+        fabricId: wizardData.fabricId,
+        finishingIds: wizardData.finishingIds,
+        performanceIds: wizardData.performanceIds,
+        constructionIds: wizardData.constructionIds
+      });
+      
+      const dataToSave = JSON.stringify(wizardData);
+      localStorage.setItem('product_edit_data', dataToSave);
+      
+      // Verificar se foi salvo corretamente
+      const savedData = localStorage.getItem('product_edit_data');
+      if (savedData) {
+        const parsed = JSON.parse(savedData);
+        console.log('✅ [prepareProductForEdit] Dados salvos no localStorage com sucesso');
+        console.log('✅ [prepareProductForEdit] Verificação - Dados recuperados do localStorage:', {
+          hasQualitySelection: !!parsed.qualitySelection,
+          qualitySelection: parsed.qualitySelection,
+          qualitySelectionStringified: JSON.stringify(parsed.qualitySelection, null, 2),
+          fabricId: parsed.fabricId,
+          finishingIds: parsed.finishingIds,
+          performanceIds: parsed.performanceIds,
+          constructionIds: parsed.constructionIds
+        });
+      } else {
+        console.error('❌ [prepareProductForEdit] ERRO: Dados não foram salvos no localStorage!');
+      }
       
       return { success: true };
     },

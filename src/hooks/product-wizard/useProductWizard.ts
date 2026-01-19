@@ -50,6 +50,7 @@ const INITIAL_DATA: WizardData = {
   performanceIds: [],
   constructionIds: [],
   grammage: null,
+  qualitySelection: null,
   
   // Cover Image
   coverImageIndex: 0,
@@ -141,6 +142,14 @@ export function useProductWizard() {
 
   const updateData = useCallback((updates: Partial<WizardData>) => {
     try {
+      console.warn('🔍 [useProductWizard] updateData chamado com:', {
+        hasQualitySelection: !!updates.qualitySelection,
+        qualitySelection: updates.qualitySelection,
+        qualitySelectionType: typeof updates.qualitySelection,
+        qualitySelectionStringified: updates.qualitySelection ? JSON.stringify(updates.qualitySelection) : 'null/undefined',
+        keys: Object.keys(updates)
+      });
+      
       setState(prev => {
         // Fazer merge preservando valores null (não sobrescrever com undefined)
         const mergedData = { ...prev.data };
@@ -153,6 +162,17 @@ export function useProductWizard() {
           if (value !== undefined) {
             (mergedData as any)[key] = value;
           }
+        });
+        
+        console.warn('🔍 [useProductWizard] Dados após merge:', {
+          hasQualitySelection: !!mergedData.qualitySelection,
+          qualitySelection: mergedData.qualitySelection,
+          qualitySelectionType: typeof mergedData.qualitySelection,
+          qualitySelectionStringified: mergedData.qualitySelection ? JSON.stringify(mergedData.qualitySelection) : 'null/undefined',
+          fabricId: mergedData.fabricId,
+          finishingIds: mergedData.finishingIds,
+          performanceIds: mergedData.performanceIds,
+          constructionIds: mergedData.constructionIds
         });
         
         return {

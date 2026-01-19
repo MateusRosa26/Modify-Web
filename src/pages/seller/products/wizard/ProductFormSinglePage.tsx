@@ -22,6 +22,7 @@ import { ColorStep } from './steps/ColorStep';
 import { StockStep } from './steps/StockStep';
 import { QualityStep } from './steps/QualityStep';
 import { useProductSizeTables } from '@hooks/size-tables/useProductSizeTables';
+import { QualityDiagnostics } from '@components/diagnostics/QualityDiagnostics';
 import './ProductWizard.css'; // Importar CSS necessário para os steps compartilhados (carregar primeiro)
 import './ProductFormSinglePage.css'; // Carregar depois para sobrescrever estilos globais
 
@@ -90,6 +91,31 @@ export const ProductFormSinglePage: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('gender');
   const [completedSections, setCompletedSections] = useState<Set<string>>(new Set());
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
+
+  // Verificar estado após carregamento (para debug)
+  useEffect(() => {
+    if (state.data.qualitySelection) {
+      console.warn('✅ [ProductFormSinglePage] qualitySelection encontrado no estado:', {
+        qualitySelection: state.data.qualitySelection,
+        fabricId: state.data.qualitySelection.fabricId,
+        finishingIds: state.data.qualitySelection.finishingIds,
+        performanceIds: state.data.qualitySelection.performanceIds,
+        constructionIds: state.data.qualitySelection.constructionIds,
+        grammageWeight: state.data.qualitySelection.grammageWeight,
+        grammageUnit: state.data.qualitySelection.grammageUnit,
+      });
+    } else {
+      console.warn('⚠️ [ProductFormSinglePage] qualitySelection NÃO encontrado no estado:', {
+        hasQualitySelection: !!state.data.qualitySelection,
+        qualitySelection: state.data.qualitySelection,
+        fabricId: state.data.fabricId,
+        finishingIds: state.data.finishingIds,
+        performanceIds: state.data.performanceIds,
+        constructionIds: state.data.constructionIds,
+      });
+    }
+  }, [state.data.qualitySelection, state.data.fabricId]);
 
   // Carregar dados de duplicação ou edição do localStorage se existirem
   useEffect(() => {
@@ -112,8 +138,39 @@ export const ProductFormSinglePage: React.FC = () => {
         // Preparar dados para o wizard (remover campos auxiliares)
         const { editingProductId, originalImages, duplicationImages, ...wizardData } = data;
         
+        console.warn('🔍 [ProductFormSinglePage] Dados carregados do localStorage:', {
+          hasQualitySelection: !!wizardData.qualitySelection,
+          qualitySelection: wizardData.qualitySelection,
+          qualitySelectionType: typeof wizardData.qualitySelection,
+          qualitySelectionStringified: JSON.stringify(wizardData.qualitySelection),
+          fabricId: wizardData.fabricId,
+          finishingIds: wizardData.finishingIds,
+          performanceIds: wizardData.performanceIds,
+          constructionIds: wizardData.constructionIds,
+          allKeys: Object.keys(wizardData)
+        });
+        
         // Preencher wizard com os dados do produto
+        console.warn('🚀 [ProductFormSinglePage] Chamando updateData com wizardData:', {
+          hasQualitySelection: !!wizardData.qualitySelection,
+          qualitySelection: wizardData.qualitySelection,
+          qualitySelectionType: typeof wizardData.qualitySelection,
+          qualitySelectionStringified: wizardData.qualitySelection ? JSON.stringify(wizardData.qualitySelection) : 'null/undefined',
+          fabricId: wizardData.fabricId,
+          finishingIds: wizardData.finishingIds,
+          performanceIds: wizardData.performanceIds,
+          constructionIds: wizardData.constructionIds,
+          allKeys: Object.keys(wizardData)
+        });
         updateData(wizardData);
+        
+        // Log após updateData para verificar se os dados foram atualizados
+        setTimeout(() => {
+          console.warn('🔍 [ProductFormSinglePage] Verificando estado após updateData (após 100ms):', {
+            // Não podemos acessar state.data aqui diretamente, mas podemos verificar no próximo render
+            // O estado será verificado no próximo render do componente
+          });
+        }, 100);
         
         // ✅ CORREÇÃO: Se há imagens, passar diretamente para o wizard state como duplicationImages
         // Isso permite que o ImageUploadStep carregue as imagens automaticamente
@@ -883,6 +940,39 @@ export const ProductFormSinglePage: React.FC = () => {
               className="form-section"
             >
               <div className="section-content">
+                <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h2 style={{ margin: 0 }}>Qualidade do Produto</h2>
+                  {editingProductId && (
+                    <button
+                      onClick={() => setShowDiagnostics(!showDiagnostics)}
+                      style={{
+                        padding: '8px 16px',
+                        background: showDiagnostics ? '#dc3545' : '#007bff',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '6px',
+                        cursor: 'pointer',
+                        fontSize: '14px',
+                        fontWeight: 600
+                      }}
+                    >
+                      {showDiagnostics ? '❌ Fechar Diagnóstico' : '🔍 Abrir Diagnóstico'}
+                    </button>
+                  )}
+                </div>
+                
+                {showDiagnostics && editingProductId && (
+                  <div style={{ 
+                    marginBottom: '24px', 
+                    padding: '16px', 
+                    background: '#f8f9fa', 
+                    borderRadius: '8px',
+                    border: '2px solid #007bff'
+                  }}>
+                    <QualityDiagnostics />
+                  </div>
+                )}
+                
                 <QualityStep
                   data={state.data}
                   onUpdate={updateData}
@@ -890,6 +980,7 @@ export const ProductFormSinglePage: React.FC = () => {
                   onPrevious={() => {}}
                   errors={state.errors}
                   isLoading={false}
+                  editingProductId={editingProductId}
                 />
               </div>
             </section>
