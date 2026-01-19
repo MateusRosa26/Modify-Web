@@ -8,10 +8,34 @@
   padding: 0;
 }
 
-.container {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 2rem;
+/* Usar especificidade maior para sobrescrever App.css sem !important */
+.marketplace-page .container {
+  max-width: 100%; /* Remover limitação de largura para aproveitar mais espaço */
+  margin-left: 4rem; /* Margem lateral esquerda aumentada */
+  margin-right: 4rem; /* Margem lateral direita aumentada */
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0 0.5rem; /* Padding mínimo: ~8px */
+}
+
+/* Container maior em telas desktop */
+@media (min-width: 1280px) {
+  .marketplace-page .container {
+    max-width: 100%; /* Remover limitação para aproveitar toda largura disponível */
+    padding: 0 0.625rem; /* Padding mínimo: ~10px */
+    margin-left: 5rem; /* Margem lateral esquerda aumentada em desktop */
+    margin-right: 5rem; /* Margem lateral direita aumentada em desktop */
+  }
+}
+
+/* Container ainda maior para telas muito grandes (Full HD+, 4K, etc) */
+@media (min-width: 1920px) {
+  .marketplace-page .container {
+    max-width: 100%; /* Remover limitação para aproveitar toda largura disponível */
+    padding: 0 0.75rem; /* Padding mínimo: ~12px */
+    margin-left: 6.5rem; /* Margem lateral esquerda aumentada em telas grandes */
+    margin-right: 6.5rem; /* Margem lateral direita aumentada em telas grandes */
+  }
 }
 
 /* Remover bordas do container nas seções de produtos */
@@ -43,15 +67,19 @@
 
 /* Responsive */
 @media (max-width: 1024px) {
-  .container {
+  .marketplace-page .container {
     max-width: 100%;
-    padding: 0 1.5rem;
+    padding: 0 0.5rem; /* Padding mínimo: ~8px */
+    margin-left: 3rem; /* Margem lateral aumentada em tablet */
+    margin-right: 3rem; /* Margem lateral aumentada em tablet */
   }
 }
 
 @media (max-width: 768px) {
-  .container {
-    padding: 0 1rem;
+  .marketplace-page .container {
+    padding: 0 0.5rem; /* Padding mínimo: ~8px */
+    margin-left: 3rem; /* Margem lateral aumentada em mobile */
+    margin-right: 3rem; /* Margem lateral aumentada em mobile */
   }
 
   .marketplace-main {

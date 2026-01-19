@@ -21,7 +21,8 @@
 
 .marketplace-section.products-section .container {
   background: transparent;
-  padding: 2rem;
+  padding: 0; /* Removido padding extra - usa apenas o padding do container principal */
+  max-width: 100%; /* Garantir que não há limitação de largura */
   box-shadow: none;
   border-radius: 0;
   border: none !important;
@@ -36,6 +37,9 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.5rem;
+  padding: 0; /* Garantir que não há padding extra */
+  margin-left: 0; /* Garantir que não há margin lateral */
+  margin-right: 0; /* Garantir que não há margin lateral */
   border: none !important;
   border-bottom: none !important;
   border-top: none !important;
@@ -45,7 +49,8 @@
 
 /* Remover margem inferior do header nas seções de produtos */
 .marketplace-section.products-section .section-header {
-  margin-bottom: 0;
+  margin-bottom: 1rem; /* Pequeno espaçamento antes do carrossel */
+  padding: 0;
   border: none !important;
   border-bottom: none !important;
   border-top: none !important;

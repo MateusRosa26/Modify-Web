@@ -316,8 +316,28 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
   const scroll = (direction: 'left' | 'right') => {
     if (!scrollRef.current) return;
     
-    const scrollAmount = scrollRef.current.clientWidth * 0.8;
-    const newScrollLeft = scrollRef.current.scrollLeft + (direction === 'right' ? scrollAmount : -scrollAmount);
+    // Determinar quantos produtos por linha baseado no tamanho da tela
+    const getProductsPerRow = () => {
+      const width = window.innerWidth;
+      if (width <= 768) return 2; // Mobile
+      if (width <= 1024) return 3; // Tablet
+      return 4; // Desktop
+    };
+    
+    const productsPerRow = getProductsPerRow();
+    const containerWidth = scrollRef.current.clientWidth;
+    
+    // Calcular largura de um card (considerando gaps)
+    // Gap é 1.5rem (24px) no desktop, 1.25rem (20px) no tablet, 1rem (16px) no mobile
+    const gap = window.innerWidth <= 768 ? 16 : window.innerWidth <= 1024 ? 20 : 24;
+    const totalGaps = gap * (productsPerRow - 1);
+    const cardWidth = (containerWidth - totalGaps) / productsPerRow;
+    
+    // Calcular scroll amount: largura de um grupo completo (productsPerRow cards + gaps)
+    const scrollAmount = (cardWidth * productsPerRow) + totalGaps;
+    
+    const newScrollLeft = scrollRef.current.scrollLeft + 
+      (direction === 'right' ? scrollAmount : -scrollAmount);
     
     scrollRef.current.scrollTo({
       left: newScrollLeft,

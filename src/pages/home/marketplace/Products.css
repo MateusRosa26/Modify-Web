@@ -10,16 +10,23 @@
   position: relative;
   width: 100%;
   margin-top: 0;
+  padding: 0; /* Garantir que não há padding extra */
   border: none;
   border-top: none;
   border-bottom: none;
 }
 
 .products-scroll {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column; /* Força layout horizontal - todos os produtos em uma linha */
+  /* Largura de cada card: (100% do container visível - (3 gaps de 1.5rem)) / 4 produtos */
+  /* O padding do container já está aplicado, então calculamos apenas com os gaps */
+  grid-auto-columns: calc((100% - (1.5rem * 3)) / 4);
   gap: 1.5rem;
   overflow-x: auto;
   padding-bottom: 1rem;
+  padding-left: 0; /* Garantir que não há padding lateral extra */
+  padding-right: 0; /* Garantir que não há padding lateral extra */
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none; /* Esconder scrollbar no Firefox */
@@ -27,6 +34,9 @@
   border: none;
   border-top: none;
   border-bottom: none;
+  width: 100%;
+  /* Garantir que o grid não quebre - todos os produtos ficam em uma linha */
+  grid-template-rows: 1fr;
 }
 
 .products-scroll::-webkit-scrollbar {
@@ -80,7 +90,8 @@
 
 /* Product Card */
 .product-card-marketplace {
-  min-width: 280px;
+  width: 100%;
+  min-width: 0; /* Remove min-width fixo para funcionar com grid */
   max-width: 100%;
   background: transparent;
   border-radius: 0;
@@ -248,41 +259,24 @@
 }
 
 /* Responsive */
-@media (max-width: 1280px) {
-  .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .product-card-marketplace {
-    min-width: 260px;
-  }
-}
-
+/* Tablet: 3 produtos por linha */
 @media (max-width: 1024px) {
-  .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  .products-scroll {
+    grid-auto-columns: calc((100% - (1.25rem * 2)) / 3);
     gap: 1.25rem;
   }
-
-  .product-card-marketplace {
-    min-width: 240px;
-  }
 }
 
+/* Mobile: 2 produtos por linha */
 @media (max-width: 768px) {
+  .products-scroll {
+    grid-auto-columns: calc((100% - (1rem * 1)) / 2);
+    gap: 1rem;
+  }
+
   .products-grid {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 1rem;
-  }
-
-  .products-scroll {
-    gap: 1rem;
-  }
-
-  .product-card-marketplace {
-    min-width: 200px;
-    max-width: 240px;
   }
 
   .product-name {
@@ -310,18 +304,13 @@
 }
 
 @media (max-width: 480px) {
-  .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 0.75rem;
-  }
-
   .products-scroll {
     gap: 0.75rem;
   }
 
-  .product-card-marketplace {
-    min-width: 180px;
-    max-width: 220px;
+  .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.75rem;
   }
 
   .product-info {
