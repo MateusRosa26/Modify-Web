@@ -10,9 +10,9 @@
 
 /* Top Bar */
 .marketplace-top-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
   padding: 1rem 2rem;
   gap: 2rem;
   border-bottom: 1px solid #f0f0f0;
@@ -51,8 +51,9 @@
 }
 
 .marketplace-search {
-  flex: 1;
   max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
   display: flex;
   border: 1.5px solid rgba(230, 165, 126, 0.2);
   border-radius: 16px;
@@ -426,14 +427,28 @@
   .marketplace-top-bar {
     padding: 1rem;
     gap: 1rem;
-    flex-wrap: wrap;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+  
+  .marketplace-logo {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
   }
   
   .marketplace-search {
-    order: 3;
+    grid-column: 1;
+    grid-row: 2;
     width: 100%;
     max-width: 100%;
     border-radius: 12px;
+  }
+  
+  .marketplace-auth {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: end;
   }
 
   .search-input {

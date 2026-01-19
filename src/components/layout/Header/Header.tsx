@@ -8,7 +8,7 @@ import { supabase } from '@lib/supabase';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAuth } from '@hooks/auth';
-import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart } from 'react-icons/fi';
+import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart, FiSearch } from 'react-icons/fi';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import './Header.css';
 
@@ -17,10 +17,10 @@ export const Header: React.FC = () => {
   const { totalItems, setIsCartOpen } = useCart();
   const { wishlist } = useWishlist();
   const { user } = useAuth();
-  const [searchQuery, setSearchQuery] = useState('');
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const leaveTimeoutRef = useRef<number | null>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -120,10 +120,11 @@ export const Header: React.FC = () => {
     navigate('/');
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/?search=${encodeURIComponent(searchQuery.trim())}`);
+      navigate(`/marketplace?search=${encodeURIComponent(searchQuery.trim())}`);
+      setSearchQuery('');
     }
   };
 
@@ -206,21 +207,20 @@ export const Header: React.FC = () => {
             />
           </Link>
         </h1>
-        
-        <form onSubmit={handleSearchSubmit} className="marketplace-search">
+
+        {/* Campo de busca centralizado */}
+        <form className="marketplace-search" onSubmit={handleSearch}>
           <input
             type="text"
-            placeholder="Buscar produtos, marcas..."
+            className="search-input"
+            placeholder="Buscar produtos e lojas..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
+            aria-label="Campo de busca"
           />
-          <button type="submit" className="search-button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.35-4.35"></path>
-            </svg>
-            <span className="search-button-text">SEARCH</span>
+          <button type="submit" className="search-button" aria-label="Buscar">
+            <FiSearch size={18} />
+            <span className="search-button-text">BUSCAR</span>
           </button>
         </form>
 
