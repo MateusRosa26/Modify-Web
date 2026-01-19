@@ -50,26 +50,28 @@
   letter-spacing: -0.5px;
 }
 
-.marketplace-search {
+.marketplace-header .marketplace-search {
   max-width: 600px;
   width: 100%;
   margin: 0 auto;
   display: flex;
-  border: 1.5px solid rgba(230, 165, 126, 0.2);
+  border: 1.5px solid rgba(126, 191, 230, 0.2);
   border-radius: 16px;
   overflow: hidden;
   background: white;
   transition: all 0.3s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   position: relative;
+  outline: none;
 }
 
-.marketplace-search:focus-within {
-  border-color: #e6a57e;
-  box-shadow: 0 4px 12px rgba(230, 165, 126, 0.15);
+.marketplace-header .marketplace-search:focus-within {
+  border-color: #7EBFE6;
+  box-shadow: 0 4px 12px rgba(126, 191, 230, 0.15);
+  outline: none;
 }
 
-.search-input {
+.marketplace-header .search-input {
   flex: 1;
   padding: 0.875rem 1.25rem;
   border: none;
@@ -86,21 +88,31 @@
   appearance: none;
 }
 
-.search-input::placeholder {
+.marketplace-header .search-input::placeholder {
   color: #9ca3af;
   font-weight: 400;
 }
 
-.search-input:focus {
+.marketplace-header .search-input:focus {
   color: #1a1a1a;
   outline: none;
   box-shadow: none;
   border: none;
 }
 
-.search-button {
+.marketplace-header .search-input:focus-visible {
+  outline: none;
+  border: none;
+}
+
+.marketplace-header .search-input:active {
+  outline: none;
+  border: none;
+}
+
+.marketplace-header .search-button {
   padding: 0.875rem 1.75rem;
-  background: #e6a57e;
+  background: #7EBFE6;
   color: white;
   border: none;
   cursor: pointer;
@@ -120,17 +132,17 @@
   z-index: 1;
 }
 
-.search-button:hover {
-  background: #d4946b;
+.marketplace-header .search-button:hover {
+  background: #5BA8D1;
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(230, 165, 126, 0.25);
+  box-shadow: 0 4px 8px rgba(126, 191, 230, 0.25);
 }
 
-.search-button:active {
+.marketplace-header .search-button:active {
   transform: translateY(0);
 }
 
-.search-button svg {
+.marketplace-header .search-button svg {
   flex-shrink: 0;
 }
 
@@ -437,7 +449,7 @@
     justify-self: start;
   }
   
-  .marketplace-search {
+  .marketplace-header .marketplace-search {
     grid-column: 1;
     grid-row: 2;
     width: 100%;
@@ -445,27 +457,27 @@
     border-radius: 12px;
   }
   
-  .marketplace-auth {
+  .marketplace-header .marketplace-auth {
     grid-column: 1;
     grid-row: 3;
     justify-self: end;
   }
 
-  .search-input {
+  .marketplace-header .search-input {
     padding: 0.75rem 1rem;
     font-size: 0.875rem;
   }
 
-  .search-button {
+  .marketplace-header .search-button {
     padding: 0.75rem 1.25rem;
     font-size: 0.7rem;
   }
 
-  .search-button-text {
+  .marketplace-header .search-button-text {
     display: none;
   }
 
-  .search-button svg {
+  .marketplace-header .search-button svg {
     width: 18px;
     height: 18px;
   }
