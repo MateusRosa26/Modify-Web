@@ -9,6 +9,7 @@ import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAuth } from '@hooks/auth';
 import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart } from 'react-icons/fi';
+import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import './Header.css';
 
 export const Header: React.FC = () => {
@@ -185,7 +186,25 @@ export const Header: React.FC = () => {
       {/* Top Bar */}
       <div className="marketplace-top-bar">
         <h1 className="marketplace-logo">
-          <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>MODIFY</Link>
+          <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>
+            <img 
+              src={modifyLogo} 
+              alt="MODIFY" 
+              className="logo-image"
+              onError={(e) => {
+                // Fallback para texto se a imagem não carregar
+                const target = e.target as HTMLImageElement;
+                target.style.display = 'none';
+                const parent = target.parentElement;
+                if (parent && !parent.querySelector('.logo-text')) {
+                  const fallback = document.createElement('span');
+                  fallback.className = 'logo-text';
+                  fallback.textContent = 'MODIFY';
+                  parent.appendChild(fallback);
+                }
+              }}
+            />
+          </Link>
         </h1>
         
         <form onSubmit={handleSearchSubmit} className="marketplace-search">

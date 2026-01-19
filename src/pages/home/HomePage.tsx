@@ -5,6 +5,7 @@ import { TestAuth } from '@pages/__tests__/auth/TestAuth';
 import { Footer } from '@components/layout/Footer';
 import bannerImage from '@assets/Loja de Roupas HD - MODIFY.png';
 import clothingInMovementImage from '@assets/Clothing in movement 2.png';
+import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 
 export const HomePage = () => {
   const navigate = useNavigate();
@@ -55,7 +56,23 @@ export const HomePage = () => {
         <div className="container">
           <div className="nav-brand">
             <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
-              <h1>MODIFY</h1>
+              <img 
+                src={modifyLogo} 
+                alt="MODIFY" 
+                className="homepage-logo-image"
+                onError={(e) => {
+                  // Fallback para texto se a imagem não carregar
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  const parent = target.parentElement;
+                  if (parent && !parent.querySelector('.homepage-logo-text')) {
+                    const fallback = document.createElement('h1');
+                    fallback.className = 'homepage-logo-text';
+                    fallback.textContent = 'MODIFY';
+                    parent.appendChild(fallback);
+                  }
+                }}
+              />
             </Link>
           </div>
           
