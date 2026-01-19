@@ -349,44 +349,52 @@ export const useAnalytics = () => {
   // Métodos específicos para cada tipo de evento
   const trackProductView = useCallback(async (productId: string, sellerId: string, additionalData?: SafeEventData) => {
     if (!shouldTrackEvent('product_view', productId, sellerId)) {
+      if (__DEV__) {
+        console.log("⏭️ [useAnalytics] Skipping duplicate product_view event");
+      }
       return;
     }
     
     if (__DEV__) {
-      console.log("👁️ Tracking product view:", productId, "seller:", sellerId);
+      console.log("👁️ [useAnalytics] Tracking product view:", {
+        productId,
+        sellerId,
+        additionalData
+      });
     }
 
-    // CORREÇÃO: Buscar o user_id correto do seller_profiles
+    // CORREÇÃO: sellerId já é user_id (convertido em ProductDetailsPage)
+    // Não precisamos buscar seller_profile novamente
+    // Mas vamos validar se é realmente um user_id válido
     try {
-      const { data: sellerProfile, error } = await supabase
-        .from('seller_profiles')
-        .select('user_id')
-        .eq('id', sellerId)
-        .maybeSingle(); // Usa maybeSingle() para não lançar erro quando não encontra
+      // Verificar se sellerId é um user_id válido (opcional, para debug)
+      if (__DEV__) {
+        const { data: user, error: userError } = await supabase
+          .from('users')
+          .select('id, user_type')
+          .eq('id', sellerId)
+          .maybeSingle();
 
-      if (error) {
-        // Não logar erros comuns de RLS/permissão para evitar spam no console
-        if (error.code !== 'PGRST116' && error.code !== '406') {
-          console.warn('⚠️ Erro ao buscar seller_profile para seller_id:', sellerId, error.message);
+        if (userError && userError.code !== 'PGRST116' && userError.code !== '406') {
+          console.warn('⚠️ [useAnalytics] Erro ao validar user_id:', sellerId, userError.message);
         }
-        return;
+
+        if (user && user.user_type !== 'SELLER') {
+          console.warn('⚠️ [useAnalytics] User não é um vendedor:', sellerId, user.user_type);
+        }
       }
 
-      if (!sellerProfile || !sellerProfile.user_id) {
-        // Silenciar aviso se for erro 406 ou PGRST116 (não encontrado/permissão)
-        return;
-      }
-
+      // Inserir evento diretamente (sellerId já é user_id)
       return trackEvent.mutate({
         event_type: 'product_view',
         product_id: productId,
-        seller_id: sellerProfile.user_id, // Usar user_id
+        seller_id: sellerId, // Já é user_id
         event_data: {
           ...additionalData
         }
       });
     } catch (error) {
-      console.warn('⚠️ Error fetching seller profile:', error);
+      console.error('❌ [useAnalytics] Erro ao trackear product_view:', error);
       return;
     }
   }, [shouldTrackEvent, trackEvent]);

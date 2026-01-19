@@ -54,7 +54,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isCartOpen, setIsCartOpen] = useState(false);
   
   // Hook de analytics unificado
-  const { trackEvent } = useAnalyticsUnified();
+  // IMPORTANTE: Hook deve ser sempre chamado (regra dos hooks do React)
+  // Se falhar, as funções que usam trackEvent terão fallback
+  const analytics = useAnalyticsUnified();
+  const trackEvent = analytics?.trackEvent || (() => {
+    // Fallback silencioso se analytics não estiver disponível
+    if (__DEV__) {
+      console.warn('⚠️ [CartProvider] Analytics não disponível para tracking');
+    }
+  });
 
   // Função helper para buscar seller_id do produto (não bloqueia o fluxo)
   const getSellerIdFromProduct = useCallback(async (productId: string): Promise<string | null> => {
@@ -92,6 +100,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Função helper para trackear cart_add (não bloqueia o fluxo)
   const trackCartAdd = useCallback(async (item: Omit<CartItem, 'quantity' | 'id'>, quantity: number = 1, isNewItem: boolean = true) => {
+    if (!trackEvent) {
+      // Analytics não disponível, continuar sem tracking
+      return;
+    }
+
     try {
       const sellerId = await getSellerIdFromProduct(item.productId);
       
@@ -120,6 +133,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Função helper para trackear cart_remove (não bloqueia o fluxo)
   const trackCartRemove = useCallback(async (item: CartItem, reason?: string) => {
+    if (!trackEvent) {
+      // Analytics não disponível, continuar sem tracking
+      return;
+    }
+
     try {
       console.log('🛒 [CartContext] Trackeando cart_remove:', {
         productId: item.productId,

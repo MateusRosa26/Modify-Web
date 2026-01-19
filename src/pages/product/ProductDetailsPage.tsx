@@ -108,13 +108,27 @@ export const ProductDetailsPage: React.FC = () => {
     if (product && product.seller_id && !hasTrackedView.current) {
       const trackView = async () => {
         try {
-          if (!product.seller_id) return;
-          const userId = await convertSellerIdForAnalytics(product.seller_id);
-
-          if (!userId) {
+          if (!product.seller_id) {
+            console.warn('⚠️ [ProductDetailsPage] product.seller_id não disponível');
             return;
           }
 
+          // Converter seller_profile.id para user_id
+          const userId = await convertSellerIdForAnalytics(product.seller_id);
+
+          if (!userId) {
+            console.warn('⚠️ [ProductDetailsPage] Não foi possível converter seller_id para user_id:', product.seller_id);
+            return;
+          }
+
+          console.log('📊 [ProductDetailsPage] Tentando trackear product_view:', {
+            product_id: product.id,
+            seller_profile_id: product.seller_id,
+            user_id: userId,
+            product_name: product.name
+          });
+
+          // trackProductView espera receber user_id (não seller_profile.id)
           await trackProductView(product.id, userId, {
             product_name: product.name,
             product_price: product.sale_price || product.price,
@@ -123,9 +137,9 @@ export const ProductDetailsPage: React.FC = () => {
           });
 
           hasTrackedView.current = true;
-          console.log('✅ [ProductDetailsPage] product_view trackeado');
+          console.log('✅ [ProductDetailsPage] product_view trackeado com sucesso');
         } catch (error) {
-          console.error('❌ Erro ao trackear product_view:', error);
+          console.error('❌ [ProductDetailsPage] Erro ao trackear product_view:', error);
         }
       };
 
