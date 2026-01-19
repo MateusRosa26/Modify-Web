@@ -28,42 +28,6 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
   data, 
   onUpdate
 }) => {
-  // Log inicial para debug - EXPANDIR OBJETOS
-  console.log('📦 ShippingStep: Dados recebidos', {
-    shippingData: data.shippingData,
-    shippingData_weight: data.shippingData?.weight,
-    shippingData_packageLength: data.shippingData?.packageLength,
-    shippingData_packageWidth: data.shippingData?.packageWidth,
-    shippingData_packageHeight: data.shippingData?.packageHeight,
-    directFields: {
-      weight: data.weight,
-      packageLength: data.packageLength,
-      packageWidth: data.packageWidth,
-      packageHeight: data.packageHeight
-    },
-    tipos: {
-      shippingData_weight: typeof data.shippingData?.weight,
-      weight: typeof data.weight,
-      packageLength: typeof data.packageLength,
-      packageWidth: typeof data.packageWidth,
-      packageHeight: typeof data.packageHeight
-    },
-    valoresCompletos: {
-      shippingData: JSON.stringify(data.shippingData),
-      weight: data.weight,
-      packageLength: data.packageLength,
-      packageWidth: data.packageWidth,
-      packageHeight: data.packageHeight
-    }
-  });
-  console.log('📦 ShippingStep: Dados recebidos (VALORES EXPANDIDOS):', JSON.stringify({
-    shippingData: data.shippingData,
-    weight: data.weight,
-    packageLength: data.packageLength,
-    packageWidth: data.packageWidth,
-    packageHeight: data.packageHeight
-  }, null, 2));
-
   // Função auxiliar para obter valor numérico (null/undefined vira 0 apenas para exibição)
   const getNumericValue = (value: number | null | undefined): number => {
     return value ?? 0;
@@ -76,39 +40,12 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
     const packageWidth = data.shippingData?.packageWidth ?? data.packageWidth;
     const packageHeight = data.shippingData?.packageHeight ?? data.packageHeight;
     
-    console.log('🔢 getInitialShippingData - Valores antes de getNumericValue:', {
-      weight,
-      packageLength,
-      packageWidth,
-      packageHeight,
-      tipos: {
-        weight: typeof weight,
-        packageLength: typeof packageLength,
-        packageWidth: typeof packageWidth,
-        packageHeight: typeof packageHeight
-      },
-      valoresOriginais: {
-        shippingData_weight: data.shippingData?.weight,
-        shippingData_packageLength: data.shippingData?.packageLength,
-        shippingData_packageWidth: data.shippingData?.packageWidth,
-        shippingData_packageHeight: data.shippingData?.packageHeight,
-        direct_weight: data.weight,
-        direct_packageLength: data.packageLength,
-        direct_packageWidth: data.packageWidth,
-        direct_packageHeight: data.packageHeight
-      }
-    });
-    
-    const result = {
+    return {
       weight: getNumericValue(weight),
       packageLength: getNumericValue(packageLength),
       packageWidth: getNumericValue(packageWidth),
       packageHeight: getNumericValue(packageHeight)
     };
-    
-    console.log('🔢 getInitialShippingData - Valores após getNumericValue:', result);
-    
-    return result;
   };
 
   const [shippingData, setShippingData] = useState<ShippingData>(getInitialShippingData());
@@ -139,25 +76,6 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
         (prev.packageHeight !== numericHeight);
       
       if (hasChanged) {
-        console.log('🔄 ShippingStep: Atualizando dados de shipping', {
-          previous: prev,
-          new: {
-            weight: numericWeight,
-            packageLength: numericLength,
-            packageWidth: numericWidth,
-            packageHeight: numericHeight
-          },
-          originalData: {
-            shippingData: data.shippingData,
-            directFields: {
-              weight: data.weight,
-              packageLength: data.packageLength,
-              packageWidth: data.packageWidth,
-              packageHeight: data.packageHeight
-            }
-          }
-        });
-        
         return {
           weight: numericWeight,
           packageLength: numericLength,
