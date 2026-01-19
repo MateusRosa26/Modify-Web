@@ -340,24 +340,15 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           throw metricsError;
         }
 
-        // Agregar dados do período (métricas FREE) - MESMA LÓGICA DO FREE
-        const aggregated = dailyMetrics?.reduce((acc, day) => ({
-          product_views: acc.product_views + (day.product_views || 0),
-          store_views: acc.store_views + (day.store_views || 0),
-          cart_adds: acc.cart_adds + (day.cart_adds || 0),
-          sales_count: acc.sales_count + (day.sales_count || 0),
-          sales_revenue: acc.sales_revenue + (day.sales_revenue || 0),
-          order_reviews: acc.order_reviews + (day.order_reviews || 0),
-          pending_balance: day.pending_balance || acc.pending_balance  // Último valor
-        }), {
-          product_views: 0,
-          store_views: 0,
-          cart_adds: 0,
-          sales_count: 0,
-          sales_revenue: 0,
-          order_reviews: 0,
-          pending_balance: 0
-        }) || {
+        // ===== BUSCAR DADOS DIRETAMENTE DAS FONTES (NÃO USAR analytics_daily_metrics) =====
+        // analytics_daily_metrics pode estar desatualizado ou não ter dados recentes
+        // Buscar diretamente de:
+        // 1. analytics_product_metrics + eventos brutos (para product_views)
+        // 2. analytics_events (para store_views, cart_adds, order_reviews)
+        // 3. orders (para sales_count, sales_revenue - fonte mais confiável)
+        
+        // Inicializar agregado
+        let aggregated = {
           product_views: 0,
           store_views: 0,
           cart_adds: 0,
@@ -366,6 +357,72 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           order_reviews: 0,
           pending_balance: 0
         };
+
+        // 1. BUSCAR STORE_VIEWS de eventos brutos
+        const { data: storeViewEvents, error: storeViewEventsError } = await supabase
+          .from('analytics_events')
+          .select('id')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'store_view')
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDate.toISOString());
+        
+        if (storeViewEventsError && __DEV__) {
+          console.warn("⚠️ Erro ao buscar store_views de eventos brutos:", storeViewEventsError);
+        }
+        aggregated.store_views = storeViewEvents?.length || 0;
+
+        // 2. BUSCAR CART_ADDS de eventos brutos
+        const { data: cartAddEventsRaw, error: cartAddEventsRawError } = await supabase
+          .from('analytics_events')
+          .select('id')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'cart_add')
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDate.toISOString());
+        
+        if (cartAddEventsRawError && __DEV__) {
+          console.warn("⚠️ Erro ao buscar cart_adds de eventos brutos:", cartAddEventsRawError);
+        }
+        aggregated.cart_adds = cartAddEventsRaw?.length || 0;
+
+        // 3. BUSCAR ORDER_REVIEWS de eventos brutos
+        const { data: orderReviewEvents, error: orderReviewEventsError } = await supabase
+          .from('analytics_events')
+          .select('id')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'order_review')
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDate.toISOString());
+        
+        if (orderReviewEventsError && __DEV__) {
+          console.warn("⚠️ Erro ao buscar order_reviews de eventos brutos:", orderReviewEventsError);
+        }
+        aggregated.order_reviews = orderReviewEvents?.length || 0;
+
+        // 4. BUSCAR SALES_COUNT e SALES_REVENUE de orders (fonte mais confiável)
+        const { data: periodOrders, error: periodOrdersError } = await supabase
+          .from('orders')
+          .select('id, total_amount')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDate.toISOString());
+        
+        if (periodOrdersError && __DEV__) {
+          console.warn("⚠️ Erro ao buscar sales de orders:", periodOrdersError);
+        }
+        aggregated.sales_count = periodOrders?.length || 0;
+        aggregated.sales_revenue = periodOrders?.reduce((sum, order) => sum + parseFloat(String(order.total_amount || 0)), 0) || 0;
+
+        // 5. BUSCAR PENDING_BALANCE (último valor de analytics_daily_metrics ou calcular)
+        // Usar último valor de pending_balance de dailyMetrics se disponível
+        if (dailyMetrics && dailyMetrics.length > 0) {
+          const lastMetric = dailyMetrics[dailyMetrics.length - 1];
+          aggregated.pending_balance = lastMetric.pending_balance || 0;
+        }
+
+        // product_views será calculado abaixo com analytics_product_metrics + eventos brutos
 
         // ===== COMPLEMENTAR product_views COM analytics_product_metrics E EVENTOS BRUTOS =====
         // Buscar de analytics_product_metrics (fonte principal para views por produto)
@@ -1375,14 +1432,15 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
             return sum + customerRevenue;
           }, 0);
 
-        // Calcular receita total desde a abertura da loja para o percentual
-        const { data: allTimeRevenueMetrics } = await supabase
-          .from('analytics_daily_metrics')
-          .select('sales_revenue')
-          .eq('seller_id', sellerId)
-          .gte('date', storeStartDate.toISOString().split('T')[0]);
+        // Calcular receita total desde a abertura da loja para o percentual (buscar de orders diretamente)
+        const { data: allTimeOrders } = await supabase
+          .from('orders')
+          .select('total_amount')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', storeStartDate.toISOString());
 
-        const totalRevenueSinceStart = allTimeRevenueMetrics?.reduce((sum, day) => sum + (day.sales_revenue || 0), 0) || 0;
+        const totalRevenueSinceStart = allTimeOrders?.reduce((sum, order) => sum + parseFloat(String(order.total_amount || 0)), 0) || 0;
 
         const loyal_customers_percentage = totalRevenueSinceStart > 0 
           ? (loyal_customers_revenue / totalRevenueSinceStart) * 100 
@@ -1475,32 +1533,8 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         previousStartDate.setHours(0, 0, 0, 0);
 
         
-        const { data: previousMetrics } = await supabase
-          .from('analytics_daily_metrics')
-          .select('*')
-          .eq('seller_id', sellerId)
-          .gte('date', previousStartDate.toISOString().split('T')[0])
-          .lt('date', startDate.toISOString().split('T')[0]);
-
-        const previousAggregated = previousMetrics?.reduce((acc, day) => ({
-          product_views: acc.product_views + (day.product_views || 0),
-          store_views: acc.store_views + (day.store_views || 0),
-          sales_count: acc.sales_count + (day.sales_count || 0),
-          sales_revenue: acc.sales_revenue + (day.sales_revenue || 0),
-          conversion_rate: 0,
-          avg_ticket: 0,
-          customer_rating: 0,
-          pending_balance: 0
-        }), {
-          product_views: 0,
-          store_views: 0,
-          sales_count: 0,
-          sales_revenue: 0,
-          conversion_rate: 0,
-          avg_ticket: 0,
-          customer_rating: 0,
-          pending_balance: 0
-        }) || {
+        // ===== BUSCAR DADOS DO PERÍODO ANTERIOR DIRETAMENTE DAS FONTES =====
+        let previousAggregated = {
           product_views: 0,
           store_views: 0,
           sales_count: 0,
@@ -1510,6 +1544,52 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           customer_rating: 0,
           pending_balance: 0
         };
+
+        // 1. BUSCAR PRODUCT_VIEWS do período anterior (analytics_product_metrics + eventos brutos)
+        const previousStartDateStr = previousStartDate.toISOString().split('T')[0];
+        const previousEndDateStr = startDate.toISOString().split('T')[0];
+        
+        const { data: previousProductMetrics } = await supabase
+          .from('analytics_product_metrics')
+          .select('views')
+          .eq('seller_id', sellerId)
+          .gte('date', previousStartDateStr)
+          .lt('date', previousEndDateStr);
+        
+        const previousViewsFromMetrics = previousProductMetrics?.reduce((sum, m) => sum + (m.views || 0), 0) || 0;
+        
+        const { data: previousRawViews } = await supabase
+          .from('analytics_events')
+          .select('id')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'product_view')
+          .gte('created_at', previousStartDate.toISOString())
+          .lt('created_at', startDate.toISOString());
+        
+        previousAggregated.product_views = Math.max(previousViewsFromMetrics, previousRawViews?.length || 0);
+
+        // 2. BUSCAR STORE_VIEWS do período anterior
+        const { data: previousStoreViews } = await supabase
+          .from('analytics_events')
+          .select('id')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'store_view')
+          .gte('created_at', previousStartDate.toISOString())
+          .lt('created_at', startDate.toISOString());
+        
+        previousAggregated.store_views = previousStoreViews?.length || 0;
+
+        // 3. BUSCAR SALES do período anterior (orders)
+        const { data: previousOrders } = await supabase
+          .from('orders')
+          .select('id, total_amount')
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', previousStartDate.toISOString())
+          .lt('created_at', startDate.toISOString());
+        
+        previousAggregated.sales_count = previousOrders?.length || 0;
+        previousAggregated.sales_revenue = previousOrders?.reduce((sum, order) => sum + parseFloat(String(order.total_amount || 0)), 0) || 0;
 
         const previousTotalViews = previousAggregated.product_views + previousAggregated.store_views;
         previousAggregated.conversion_rate = previousTotalViews > 0 ? (previousAggregated.sales_count / previousTotalViews) * 100 : 0;

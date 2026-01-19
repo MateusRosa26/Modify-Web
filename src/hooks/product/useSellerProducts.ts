@@ -240,31 +240,43 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             }
           }
 
-          // ===== FALLBACK: Se não houver dados em analytics_product_metrics, buscar de eventos brutos =====
-          // Isso pode acontecer se:
-          // 1. Período muito recente (trigger ainda não processou)
-          // 2. Dados históricos antigos (antes do trigger ser criado)
-          if (Object.keys(viewsThisMonth).length === 0) {
+          // ===== COMPLEMENTAR COM EVENTOS BRUTOS (SEMPRE BUSCAR) =====
+          // Sempre buscar eventos brutos para garantir que eventos muito recentes sejam incluídos
+          // e que não perdemos dados por qualquer motivo
+          const { data: viewEvents, error: viewEventsError } = await supabase
+            .from('analytics_events')
+            .select('product_id')
+            .eq('seller_id', user.id)
+            .eq('event_type', 'product_view')
+            .in('product_id', productIds)
+            .gte('created_at', startDate.toISOString())
+            .lte('created_at', endDate.toISOString());
+
+          if (viewEventsError) {
+            console.warn('⚠️ Erro ao buscar views do período (analytics_events):', viewEventsError);
+          } else if (viewEvents) {
+            // Contar views por produto dos eventos brutos
+            const rawEventsCount: Record<string, number> = {};
+            viewEvents.forEach((event: any) => {
+              if (event.product_id) {
+                rawEventsCount[event.product_id] = (rawEventsCount[event.product_id] || 0) + 1;
+              }
+            });
+
+            // Combinar dados: usar analytics_product_metrics como base, mas usar eventos brutos se for maior
+            // Isso garante que eventos muito recentes (não processados pelo trigger) sejam incluídos
+            Object.keys(rawEventsCount).forEach(productId => {
+              const aggregatedViews = viewsThisMonth[productId] || 0;
+              const rawViews = rawEventsCount[productId];
+              // Usar o maior valor entre agregado e eventos brutos (evita perder dados recentes)
+              viewsThisMonth[productId] = Math.max(aggregatedViews, rawViews);
+            });
+
             if (__DEV__) {
-              console.log('⚠️ Nenhum dado encontrado em analytics_product_metrics, usando fallback (analytics_events)...');
-            }
-
-            const { data: viewEvents, error: viewEventsError } = await supabase
-              .from('analytics_events')
-              .select('product_id')
-              .eq('seller_id', user.id)
-              .eq('event_type', 'product_view')
-              .in('product_id', productIds)
-              .gte('created_at', startDate.toISOString())
-              .lte('created_at', endDate.toISOString());
-
-            if (viewEventsError) {
-              console.warn('⚠️ Erro ao buscar views do período (analytics_events fallback):', viewEventsError);
-            } else if (viewEvents) {
-              viewEvents.forEach((event: any) => {
-                if (event.product_id) {
-                  viewsThisMonth[event.product_id] = (viewsThisMonth[event.product_id] || 0) + 1;
-                }
+              console.log('👁️ Views combinadas (analytics_product_metrics + eventos brutos):', {
+                totalRawEvents: viewEvents.length,
+                productsWithRawEvents: Object.keys(rawEventsCount).length,
+                sampleData: Object.entries(viewsThisMonth).slice(0, 3)
               });
             }
           }
