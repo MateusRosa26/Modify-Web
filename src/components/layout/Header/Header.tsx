@@ -210,7 +210,7 @@ export const Header: React.FC = () => {
         <form onSubmit={handleSearchSubmit} className="marketplace-search">
           <input
             type="text"
-            placeholder="Search for anything"
+            placeholder="Buscar produtos, marcas..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="search-input"
@@ -220,7 +220,7 @@ export const Header: React.FC = () => {
               <circle cx="11" cy="11" r="8"></circle>
               <path d="m21 21-4.35-4.35"></path>
             </svg>
-            SEARCH
+            <span className="search-button-text">SEARCH</span>
           </button>
         </form>
 

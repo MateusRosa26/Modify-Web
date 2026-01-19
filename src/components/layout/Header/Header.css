@@ -54,37 +54,83 @@
   flex: 1;
   max-width: 600px;
   display: flex;
-  border: 1px solid #e5e5e5;
-  border-radius: 12px;
+  border: 1.5px solid rgba(230, 165, 126, 0.2);
+  border-radius: 16px;
   overflow: hidden;
+  background: white;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  position: relative;
+}
+
+.marketplace-search:focus-within {
+  border-color: #e6a57e;
+  box-shadow: 0 4px 12px rgba(230, 165, 126, 0.15);
 }
 
 .search-input {
   flex: 1;
-  padding: 0.75rem 1rem;
+  padding: 0.875rem 1.25rem;
   border: none;
+  border-radius: 0;
   font-size: 0.875rem;
   outline: none;
-  background: white;
+  background: transparent;
+  color: #343434;
+  font-weight: 400;
+  margin: 0;
+  box-shadow: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+.search-input::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+.search-input:focus {
+  color: #1a1a1a;
+  outline: none;
+  box-shadow: none;
+  border: none;
 }
 
 .search-button {
-  padding: 0.75rem 1.5rem;
-  background: #1a1a1a;
+  padding: 0.875rem 1.75rem;
+  background: #e6a57e;
   color: white;
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.2s;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  margin: 0;
+  box-shadow: none;
+  position: relative;
+  z-index: 1;
 }
 
 .search-button:hover {
-  background: #333;
+  background: #d4946b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(230, 165, 126, 0.25);
+}
+
+.search-button:active {
+  transform: translateY(0);
+}
+
+.search-button svg {
+  flex-shrink: 0;
 }
 
 .marketplace-auth {
@@ -386,6 +432,27 @@
   .marketplace-search {
     order: 3;
     width: 100%;
+    max-width: 100%;
+    border-radius: 12px;
+  }
+
+  .search-input {
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .search-button {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.7rem;
+  }
+
+  .search-button-text {
+    display: none;
+  }
+
+  .search-button svg {
+    width: 18px;
+    height: 18px;
   }
   
   .marketplace-nav {
