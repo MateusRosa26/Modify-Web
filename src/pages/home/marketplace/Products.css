@@ -14,6 +14,7 @@
   border: none;
   border-top: none;
   border-bottom: none;
+  overflow: visible; /* Permite que as setas fiquem visíveis fora do container */
 }
 
 .products-scroll {
@@ -46,10 +47,13 @@
 /* Carousel Arrows */
 .carousel-arrow {
   position: absolute;
-  top: 50%;
+  /* Centraliza verticalmente no meio da imagem do produto */
+  /* Como a imagem tem padding-top: 130% e margin-bottom: 0.75rem,
+     o centro visual da imagem está aproximadamente em 35-40% da altura total do card */
+  top: 37.5%; /* Posiciona no centro visual da imagem (considerando o aspect ratio 130%) */
   transform: translateY(-50%);
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: #ffffff; /* Fundo branco sólido */
+  border: none;
   border-radius: 50%;
   width: 48px;
   height: 48px;
@@ -58,34 +62,34 @@
   justify-content: center;
   cursor: pointer;
   z-index: 10;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05); /* Sombra suave com borda sutil */
   transition: all 0.2s ease;
-  color: #1a1a1a;
+  color: #1a1a1a; /* Ícone preto */
 }
 
 .carousel-arrow:hover {
-  background: #E6A57E;
+  background: #E6A57E; /* Cor da marca no hover */
   color: white;
-  border-color: #E6A57E;
-  box-shadow: 0 4px 12px rgba(230, 165, 126, 0.3);
-  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 4px 16px rgba(230, 165, 126, 0.4); /* Sombra com cor da marca */
+  transform: translateY(-50%) scale(1.05);
 }
 
 .carousel-arrow:active {
-  transform: translateY(-50%) scale(0.95);
+  transform: translateY(-50%) scale(0.98);
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
 }
 
 .carousel-arrow-left {
-  left: 0.5rem;
+  left: -24px; /* Centralizada na borda esquerda do primeiro produto (metade da largura da seta) */
 }
 
 .carousel-arrow-right {
-  right: 0.5rem;
+  right: -24px; /* Centralizada na borda direita do último produto (metade da largura da seta) */
 }
 
 .carousel-arrow svg {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
 }
 
 /* Product Card */
@@ -115,7 +119,7 @@
   padding-top: 130%; /* Aspect ratio retangular vertical (altura maior que largura) */
   background: #f5f5f5;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 0; /* Bordas retas */
   margin-bottom: 0.75rem;
 }
 
@@ -165,7 +169,7 @@
   object-position: center;
   transition: transform 0.3s ease;
   background-color: #f5f5f5;
-  border-radius: 12px;
+  border-radius: 0; /* Bordas retas */
   display: block;
   min-width: 100%;
   min-height: 100%;
@@ -187,7 +191,7 @@
   font-size: 3rem;
   background: #f5f5f5;
   color: #9ca3af;
-  border-radius: 12px;
+  border-radius: 0; /* Bordas retas */
 }
 
 .discount-badge {
@@ -265,6 +269,14 @@
     grid-auto-columns: calc((100% - (1.25rem * 2)) / 3);
     gap: 1.25rem;
   }
+
+  .carousel-arrow-left {
+    left: -20px; /* Centralizada na borda esquerda do primeiro produto (tablet) */
+  }
+
+  .carousel-arrow-right {
+    right: -20px; /* Centralizada na borda direita do último produto (tablet) */
+  }
 }
 
 /* Mobile: 2 produtos por linha */
@@ -298,8 +310,16 @@
   }
 
   .carousel-arrow svg {
-    width: 16px;
-    height: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  .carousel-arrow-left {
+    left: -20px; /* Centralizada na borda esquerda do primeiro produto (mobile) */
+  }
+
+  .carousel-arrow-right {
+    right: -20px; /* Centralizada na borda direita do último produto (mobile) */
   }
 }
 
@@ -332,8 +352,16 @@
   }
 
   .carousel-arrow svg {
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .carousel-arrow-left {
+    left: -18px; /* Centralizada na borda esquerda do primeiro produto (mobile pequeno) */
+  }
+
+  .carousel-arrow-right {
+    right: -18px; /* Centralizada na borda direita do último produto (mobile pequeno) */
   }
 }
 

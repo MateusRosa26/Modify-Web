@@ -2,10 +2,12 @@
 .marketplace-page {
   min-height: 100vh;
   background-color: #fafafa;
+  overflow-x: visible; /* Permite que as setas do carrossel fiquem visíveis */
 }
 
 .marketplace-main {
   padding: 0;
+  overflow-x: visible; /* Permite que as setas do carrossel fiquem visíveis */
 }
 
 /* Usar especificidade maior para sobrescrever App.css sem !important */
@@ -45,6 +47,7 @@
   border-bottom: none !important;
   border-left: none !important;
   border-right: none !important;
+  overflow: visible; /* Permite que as setas do carrossel fiquem visíveis */
 }
 
 /* Loading and Empty States */

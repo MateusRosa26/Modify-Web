@@ -30,6 +30,7 @@
   border-bottom: none !important;
   border-left: none !important;
   border-right: none !important;
+  overflow: visible; /* Permite que as setas do carrossel fiquem visíveis */
 }
 
 .section-header {
