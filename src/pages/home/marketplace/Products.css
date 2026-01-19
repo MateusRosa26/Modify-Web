@@ -20,10 +20,10 @@
 .products-scroll {
   display: grid;
   grid-auto-flow: column; /* Força layout horizontal - todos os produtos em uma linha */
-  /* Largura de cada card: (100% do container visível - (3 gaps de 1.5rem)) / 4 produtos */
+  /* Largura de cada card: (100% do container visível - (3 gaps de 0.75rem)) / 4 produtos */
   /* O padding do container já está aplicado, então calculamos apenas com os gaps */
-  grid-auto-columns: calc((100% - (1.5rem * 3)) / 4);
-  gap: 1.5rem;
+  grid-auto-columns: calc((100% - (0.75rem * 3)) / 4);
+  gap: 0.75rem;
   overflow-x: auto;
   padding-bottom: 1rem;
   padding-left: 0; /* Garantir que não há padding lateral extra */
@@ -209,14 +209,14 @@
 }
 
 .product-info {
-  padding: 0.5rem 0.5rem 0 0.5rem;
+  padding: 0.25rem 0.5rem 0 0.5rem;
   display: flex;
   flex-direction: column;
   gap: 0;
 }
 
 .product-name {
-  font-size: 0.95rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: #1a1a1a;
   margin: 0;
@@ -226,8 +226,11 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.2;
-  min-height: auto;
+  min-height: 1.2em;
+  max-height: 2.4em;
   text-align: left;
+  margin-top: -0.25rem;
+  margin-bottom: 0;
 }
 
 .product-seller {
@@ -240,7 +243,9 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-align: left;
-  line-height: 1.2;
+  line-height: 0.9;
+  margin-bottom: -0.25rem;
+  margin-top: -0.125rem;
 }
 
 .product-price {
@@ -248,6 +253,7 @@
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
+  margin-top: 0.25rem;
 }
 
 .price-original {
@@ -266,8 +272,8 @@
 /* Tablet: 3 produtos por linha */
 @media (max-width: 1024px) {
   .products-scroll {
-    grid-auto-columns: calc((100% - (1.25rem * 2)) / 3);
-    gap: 1.25rem;
+    grid-auto-columns: calc((100% - (0.625rem * 2)) / 3);
+    gap: 0.625rem;
   }
 
   .carousel-arrow-left {
@@ -282,8 +288,8 @@
 /* Mobile: 2 produtos por linha */
 @media (max-width: 768px) {
   .products-scroll {
-    grid-auto-columns: calc((100% - (1rem * 1)) / 2);
-    gap: 1rem;
+    grid-auto-columns: calc((100% - (0.5rem * 1)) / 2);
+    gap: 0.5rem;
   }
 
   .products-grid {
@@ -292,12 +298,22 @@
   }
 
   .product-name {
-    font-size: 0.85rem;
-    min-height: 2.4em;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    min-height: 1.2em;
+    max-height: 2.4em;
+    margin-top: -0.25rem;
+    margin-bottom: 0;
   }
 
   .product-seller {
     font-size: 0.75rem;
+    line-height: 0.9;
+    margin-bottom: -0.25rem;
+  }
+
+  .product-price {
+    margin-top: 0.25rem;
   }
 
   .price-current {
@@ -325,7 +341,8 @@
 
 @media (max-width: 480px) {
   .products-scroll {
-    gap: 0.75rem;
+    grid-auto-columns: calc((100% - (0.375rem * 1)) / 2);
+    gap: 0.375rem;
   }
 
   .products-grid {
@@ -334,12 +351,25 @@
   }
 
   .product-info {
-    padding: 0.75rem;
+    padding: 0.25rem 0.75rem 0 0.75rem;
   }
 
   .product-name {
-    font-size: 0.8rem;
-    min-height: 2.2em;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    min-height: 1.2em;
+    max-height: 2.4em;
+    margin-top: -0.25rem;
+    margin-bottom: 0;
+  }
+
+  .product-seller {
+    line-height: 0.9;
+    margin-bottom: -0.25rem;
+  }
+
+  .product-price {
+    margin-top: 0.25rem;
   }
 
   .price-current {

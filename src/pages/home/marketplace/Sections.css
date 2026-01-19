@@ -83,20 +83,23 @@
 }
 
 .section-link {
-  background: none;
-  border: none;
-  color: #E6A57E;
+  background: #E6A57E;
+  border: 1px solid #E6A57E;
+  color: white;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition: color 0.2s;
-  padding: 0.25rem 0;
+  transition: all 0.2s;
+  padding: 0.625rem 1.25rem;
+  border-radius: 12px;
 }
 
 .section-link:hover {
-  color: #d8946a;
-  text-decoration: underline;
+  background: #D4946B;
+  border-color: #D4946B;
+  color: white;
+  text-decoration: none;
 }
 
 /* Responsive */

@@ -328,8 +328,8 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
     const containerWidth = scrollRef.current.clientWidth;
     
     // Calcular largura de um card (considerando gaps)
-    // Gap é 1.5rem (24px) no desktop, 1.25rem (20px) no tablet, 1rem (16px) no mobile
-    const gap = window.innerWidth <= 768 ? 16 : window.innerWidth <= 1024 ? 20 : 24;
+    // Gap é 0.75rem (12px) no desktop, 0.625rem (10px) no tablet, 0.5rem (8px) no mobile
+    const gap = window.innerWidth <= 768 ? 8 : window.innerWidth <= 1024 ? 10 : 12;
     const totalGaps = gap * (productsPerRow - 1);
     const cardWidth = (containerWidth - totalGaps) / productsPerRow;
     
