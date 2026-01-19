@@ -67,64 +67,65 @@ export const TestAuth: React.FC = () => {
 
 
   return (
-    <div style={{ padding: '20px', maxWidth: '500px', margin: '0 auto' }}>
-      <h2>Teste de Autenticação</h2>
+    <div className="auth-modal-content">
+      <h2 className="auth-modal-title">Entrar</h2>
       
-      <div style={{ marginBottom: '20px', padding: '10px', backgroundColor: '#f5f5f5' }}>
-        <strong>Status:</strong> {message}
-      </div>
+      {message && (
+        <div className={`auth-status-message ${message.includes('✅') ? 'success' : 'error'}`}>
+          {message}
+        </div>
+      )}
       
       {user ? (
-        <div>
-          <h3>Usuário Logado:</h3>
-          <p><strong>Email:</strong> {user.email}</p>
-          <p><strong>ID:</strong> {user.id}</p>
-          <p><strong>Criado em:</strong> {new Date(user.created_at).toLocaleString()}</p>
-          <div style={{ marginTop: '20px' }}>
-            <button onClick={handleLogout} disabled={loading} style={{ marginRight: '10px' }}>
-              {loading ? 'Saindo...' : 'Logout'}
+        <div className="auth-user-info">
+          <h3 className="auth-user-title">Usuário Logado</h3>
+          <div className="auth-user-details">
+            <p><strong>Email:</strong> {user.email}</p>
+            <p><strong>ID:</strong> {user.id}</p>
+            <p><strong>Criado em:</strong> {new Date(user.created_at).toLocaleString()}</p>
+          </div>
+          <div className="auth-actions">
+            <button 
+              onClick={handleLogout} 
+              disabled={loading}
+              className="auth-btn auth-btn-secondary"
+            >
+              {loading ? 'Saindo...' : 'Sair'}
             </button>
             <button 
               onClick={() => {
                 console.log("🔍 TestAuth: Botão dashboard clicado");
                 navigateToProfile();
               }}
-              style={{ 
-                backgroundColor: '#e6a57e', 
-                color: 'white', 
-                border: 'none', 
-                padding: '8px 16px',
-                borderRadius: '4px',
-                cursor: 'pointer'
-              }}
+              className="auth-btn auth-btn-primary"
             >
               Acessar Dashboard
             </button>
           </div>
         </div>
       ) : (
-        <form onSubmit={handleLogin}>
-          <div style={{ marginBottom: '15px' }}>
-            <label htmlFor="email">Email:</label>
+        <form onSubmit={handleLogin} className="auth-form">
+          <div className="auth-input-group">
+            <label htmlFor="email" className="auth-label">Email</label>
             <input
               type="email"
               id="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              style={{ width: '100%', padding: '8px', marginTop: '5px' }}
+              className="auth-input"
               placeholder="seu@email.com"
               required
             />
           </div>
           
-          <div style={{ marginBottom: '15px' }}>
-            <label htmlFor="password">Senha:</label>
+          <div className="auth-input-group">
+            <label htmlFor="password" className="auth-label">Senha</label>
             <input
               type="password"
               id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              style={{ width: '100%', padding: '8px', marginTop: '5px' }}
+              className="auth-input"
               placeholder="Sua senha"
               required
             />
@@ -133,31 +134,19 @@ export const TestAuth: React.FC = () => {
           <button 
             type="submit" 
             disabled={loading}
-            style={{ 
-              padding: '10px 20px', 
-              backgroundColor: '#007bff', 
-              color: 'white', 
-              border: 'none',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              width: '100%',
-              marginBottom: '10px'
-            }}
+            className="auth-btn auth-btn-primary auth-btn-submit"
           >
-            {loading ? 'Entrando...' : 'Login'}
+            {loading ? 'Entrando...' : 'Entrar'}
           </button>
+          
+          <div className="auth-divider">
+            <span>ou</span>
+          </div>
           
           <button 
             type="button"
             onClick={() => navigate('/user/signup')}
-            style={{ 
-              padding: '10px 20px', 
-              backgroundColor: '#28a745', 
-              color: 'white', 
-              border: 'none',
-              cursor: 'pointer',
-              width: '100%',
-              marginBottom: '10px'
-            }}
+            className="auth-btn auth-btn-secondary"
           >
             Criar Conta de Usuário
           </button>
@@ -165,14 +154,7 @@ export const TestAuth: React.FC = () => {
           <button 
             type="button"
             onClick={() => navigate('/seller/signup')}
-            style={{ 
-              padding: '10px 20px', 
-              backgroundColor: '#e6a57e', 
-              color: 'white', 
-              border: 'none',
-              cursor: 'pointer',
-              width: '100%'
-            }}
+            className="auth-btn auth-btn-outline"
           >
             Cadastrar como Vendedor
           </button>

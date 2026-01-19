@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { TestAuth } from '@pages/__tests__/auth/TestAuth';
+import { Footer } from '@components/layout/Footer';
 import bannerImage from '@assets/Loja de Roupas HD - MODIFY.png';
 import clothingInMovementImage from '@assets/Clothing in movement 2.png';
 
@@ -64,13 +65,20 @@ export const HomePage = () => {
             <a href="#porque" aria-label="Ir para seção Solução">SOLUÇÃO</a>
             <a href="#differentials" aria-label="Ir para seção Nossa Proposta">PROPOSTA</a>
             <a href="#pillars" aria-label="Ir para seção Nossos Pilares">PILARES</a>
-            <a href="#cta" className="download-btn" aria-label="Baixar o aplicativo">BAIXE O APP</a>
+            <a href="#cta" aria-label="Baixar o aplicativo">BAIXE O APP</a>
+            <button 
+              className="explore-marketplace-btn"
+              onClick={() => navigate('/marketplace')}
+              aria-label="Explorar marketplace"
+            >
+              MARKETPLACE
+            </button>
             <button 
               className="login-btn"
               onClick={handleAuthButtonClick}
               aria-label={user ? "Ir para meu perfil" : "Abrir modal de login"}
             >
-              {user ? 'MEU PERFIL' : 'LOGIN'}
+              {user ? 'MEU PERFIL' : 'ENTRAR'}
             </button>
           </nav>
 
@@ -124,18 +132,27 @@ export const HomePage = () => {
             </a>
             <a 
               href="#cta" 
-              className="mobile-download-btn"
               onClick={() => setIsMobileMenuOpen(false)}
               aria-label="Baixar o aplicativo"
             >
               BAIXE O APP
             </a>
             <button 
+              className="mobile-explore-marketplace-btn"
+              onClick={() => {
+                navigate('/marketplace');
+                setIsMobileMenuOpen(false);
+              }}
+              aria-label="Explorar marketplace"
+            >
+              MARKETPLACE
+            </button>
+            <button 
               className="mobile-login-btn"
               onClick={handleAuthButtonClick}
               aria-label={user ? "Ir para meu perfil" : "Abrir modal de login"}
             >
-              {user ? 'MEU PERFIL' : 'LOGIN'}
+              {user ? 'MEU PERFIL' : 'ENTRAR'}
             </button>
           </div>
         </nav>
@@ -187,7 +204,6 @@ export const HomePage = () => {
                   onClick={() => navigate('/marketplace')} 
                   className="cta-secondary" 
                   aria-label="Explorar marketplace"
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, font: 'inherit' }}
                 >
                   <span>Explorar Marketplace</span>
                 </button>
@@ -616,7 +632,7 @@ export const HomePage = () => {
       </section>
 
       {/* Call to Action Section */}
-      <section id="cta" className="section cta-section">
+      <section id="cta" className="cta-section">
         <div className="container">
           <div className="cta-content">
             <div className="cta-badge">FAÇA PARTE DA COMUNIDADE MODIFY</div>
@@ -918,6 +934,9 @@ export const HomePage = () => {
           </div>
         </div>
       )}
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };
