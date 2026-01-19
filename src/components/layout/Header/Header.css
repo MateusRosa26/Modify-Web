@@ -11,7 +11,7 @@
 /* Top Bar */
 .marketplace-top-bar {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(300px, 600px) auto;
   align-items: center;
   padding: 1rem 2rem;
   gap: 2rem;
@@ -23,6 +23,7 @@
   font-weight: 700;
   margin: 0;
   letter-spacing: -0.5px;
+  justify-self: start;
 }
 
 .marketplace-logo-link {
@@ -51,9 +52,7 @@
 }
 
 .marketplace-header .marketplace-search {
-  max-width: 600px;
   width: 100%;
-  margin: 0 auto;
   display: flex;
   align-items: center;
   border: 1px solid #e5e5e5;
@@ -64,6 +63,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   position: relative;
   outline: none;
+  justify-self: stretch;
 }
 
 .marketplace-header .marketplace-search:focus-within {
@@ -159,6 +159,7 @@
   display: flex;
   gap: 0.75rem;
   align-items: center;
+  justify-self: end;
 }
 
 .auth-button {
