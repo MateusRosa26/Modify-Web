@@ -56,7 +56,7 @@
   margin: 0 auto;
   display: flex;
   align-items: center;
-  border: 1.5px solid rgba(126, 191, 230, 0.2);
+  border: 1px solid #e5e5e5;
   border-radius: 16px;
   overflow: hidden;
   background: white;
@@ -67,14 +67,14 @@
 }
 
 .marketplace-header .marketplace-search:focus-within {
-  border-color: #7EBFE6;
-  box-shadow: 0 4px 12px rgba(126, 191, 230, 0.15);
+  border-color: #e5e5e5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   outline: none;
 }
 
 .marketplace-header .search-input {
   flex: 1;
-  padding: 0.875rem 1.25rem;
+  padding: 0.625rem 1rem;
   border: none;
   border-radius: 0;
   font-size: 0.875rem;
@@ -119,8 +119,8 @@
 }
 
 .marketplace-header .search-button {
-  padding: 0.875rem 1.75rem;
-  background: #7EBFE6;
+  padding: 0.625rem 1.5rem;
+  background: #000000;
   color: white;
   border: none;
   cursor: pointer;
@@ -143,13 +143,12 @@
 }
 
 .marketplace-header .search-button:hover {
-  background: #5BA8D1;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(126, 191, 230, 0.25);
+  background: #333333;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
 }
 
 .marketplace-header .search-button:active {
-  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .marketplace-header .search-button svg {
@@ -474,12 +473,12 @@
   }
 
   .marketplace-header .search-input {
-    padding: 0.75rem 1rem;
+    padding: 0.625rem 1rem;
     font-size: 0.875rem;
   }
 
   .marketplace-header .search-button {
-    padding: 0.75rem 1.25rem;
+    padding: 0.625rem 1.25rem;
     font-size: 0.7rem;
   }
 
