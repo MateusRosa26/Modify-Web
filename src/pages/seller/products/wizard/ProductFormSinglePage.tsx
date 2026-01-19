@@ -114,16 +114,68 @@ export const ProductFormSinglePage: React.FC = () => {
         // Preencher wizard com os dados do produto
         updateData(wizardData);
         
-        // Se há imagens, armazenar no localStorage para o ImageUploadStep processar
+        // ✅ CORREÇÃO: Se há imagens, passar diretamente para o wizard state como duplicationImages
+        // Isso permite que o ImageUploadStep carregue as imagens automaticamente
         if (originalImages && originalImages.length > 0) {
-          localStorage.setItem('product_duplication_images', JSON.stringify(
-            originalImages.map((img: any) => ({
-              url: img.image || img.image_url,
-              isPrimary: img.is_primary || false,
-              order: img.order || 0,
-              imageType: img.image_type
-            }))
-          ));
+          const formattedImages = originalImages
+            .filter((img: any) => {
+              // Filtrar apenas imagens com URL válida
+              const url = img.image || img.image_url;
+              return url && typeof url === 'string' && url.trim() !== '';
+            })
+            .map((img: any) => {
+              // Usar image ou image_url, priorizando image
+              const url = img.image || img.image_url;
+              return {
+                url: url,
+                isPrimary: img.is_primary || false,
+                order: img.order || 0,
+                imageType: img.image_type || 'GALLERY'
+              };
+            })
+            // ✅ CORREÇÃO: Ordenar imagens - principal primeiro, depois por order
+            .sort((a: any, b: any) => {
+              // Primeiro: imagens principais primeiro
+              if (a.isPrimary && !b.isPrimary) return -1;
+              if (!a.isPrimary && b.isPrimary) return 1;
+              // Segundo: ordenar por order
+              return (a.order || 0) - (b.order || 0);
+            });
+          
+          // ✅ CORREÇÃO: Garantir que apenas a primeira imagem seja marcada como principal
+          // Mesmo que o banco tenha múltiplas imagens marcadas como principal
+          if (formattedImages.length > 0) {
+            // Contar quantas estão marcadas como principal
+            const primaryCount = formattedImages.filter((img: any) => img.isPrimary).length;
+            if (primaryCount > 1) {
+              console.warn(`⚠️ Encontradas ${primaryCount} imagens marcadas como principal. Corrigindo para apenas 1.`);
+              // Manter apenas a primeira como principal
+              formattedImages.forEach((img: any, index: number) => {
+                img.isPrimary = index === 0;
+              });
+            } else if (primaryCount === 0) {
+              // Se nenhuma estiver marcada como principal, marcar a primeira
+              formattedImages[0].isPrimary = true;
+            }
+          }
+          
+          if (formattedImages.length > 0) {
+            // Passar imagens diretamente para o wizard state
+            updateData({ duplicationImages: formattedImages });
+            
+            // Também salvar no localStorage como backup (caso o ImageUploadStep precise)
+            localStorage.setItem('product_duplication_images', JSON.stringify(formattedImages));
+            
+            console.log('✅ Imagens de edição carregadas:', {
+              total: originalImages.length,
+              validas: formattedImages.length,
+              imagens: formattedImages.map((img: any) => img.url)
+            });
+          } else {
+            console.warn('⚠️ Nenhuma imagem válida encontrada para edição');
+          }
+        } else {
+          console.warn('⚠️ Nenhuma imagem encontrada no produto para edição');
         }
       } catch (error) {
         console.error('Erro ao carregar dados de edição:', error);
@@ -146,22 +198,49 @@ export const ProductFormSinglePage: React.FC = () => {
         // Preencher wizard com os dados duplicados
         updateData(wizardData);
         
-        // Se há imagens para copiar, armazenar no localStorage para o ImageUploadStep processar
+        // Se há imagens para copiar, passar diretamente para o wizard state
         if (copyImages && originalImages && originalImages.length > 0) {
-          localStorage.setItem('product_duplication_images', JSON.stringify(
-            originalImages.map((img: any) => ({
-              url: img.image,
-              isPrimary: img.is_primary,
-              order: img.order || 0,
-              imageType: img.image_type
-            }))
-          ));
+          const formattedImages = originalImages.map((img: any) => ({
+            url: img.image || img.image_url,
+            isPrimary: img.is_primary || false,
+            order: img.order || 0,
+            imageType: img.image_type
+          }));
+          
+          // Passar imagens diretamente para o wizard state
+          updateData({ duplicationImages: formattedImages });
+          
+          // Também salvar no localStorage como backup
+          localStorage.setItem('product_duplication_images', JSON.stringify(formattedImages));
         }
       } catch (error) {
         console.error('Erro ao carregar dados de duplicação:', error);
       }
     }
   }, []); // Executar apenas uma vez ao montar
+
+  // ✅ CORREÇÃO: Carregar imagens do localStorage se ainda não foram carregadas
+  // Isso garante que mesmo se o useEffect acima não tiver executado, as imagens serão carregadas
+  useEffect(() => {
+    // Verificar se já há imagens no wizard state
+    if (state.data.productImages && state.data.productImages.length > 0) {
+      return; // Já há imagens carregadas
+    }
+    
+    // Verificar se há imagens no localStorage que ainda não foram carregadas
+    const duplicationImagesData = localStorage.getItem('product_duplication_images');
+    if (duplicationImagesData && (!state.data.duplicationImages || state.data.duplicationImages.length === 0)) {
+      try {
+        const images = JSON.parse(duplicationImagesData);
+        if (images && images.length > 0) {
+          updateData({ duplicationImages: images });
+          console.log('✅ Imagens carregadas do localStorage:', images.length);
+        }
+      } catch (error) {
+        console.error('Erro ao carregar imagens do localStorage:', error);
+      }
+    }
+  }, [state.data.productImages, state.data.duplicationImages, updateData]);
 
   // Verificar seções completas
   useEffect(() => {

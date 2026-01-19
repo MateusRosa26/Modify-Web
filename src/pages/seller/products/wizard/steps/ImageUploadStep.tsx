@@ -50,25 +50,73 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   const hasLoadedDuplicationImages = React.useRef(false);
   
   React.useEffect(() => {
+    // ✅ CORREÇÃO: Verificar primeiro se há imagens no wizard state
+    let imagesToLoad = data.duplicationImages;
+    
+    console.log('🔍 ImageUploadStep - Verificando imagens:', {
+      duplicationImages: data.duplicationImages?.length || 0,
+      uploadedImages: uploadedImages.length,
+      hasLoaded: hasLoadedDuplicationImages.current
+    });
+    
+    // Se não há imagens no wizard state, verificar localStorage
+    if ((!imagesToLoad || imagesToLoad.length === 0) && !hasLoadedDuplicationImages.current) {
+      const localStorageImages = localStorage.getItem('product_duplication_images');
+      if (localStorageImages) {
+        try {
+          imagesToLoad = JSON.parse(localStorageImages);
+          console.log('📦 Imagens encontradas no localStorage:', imagesToLoad.length, imagesToLoad);
+        } catch (error) {
+          console.error('Erro ao parsear imagens do localStorage:', error);
+        }
+      }
+    }
+    
     if (
-      data.duplicationImages && 
-      Array.isArray(data.duplicationImages) && 
-      data.duplicationImages.length > 0 && 
+      imagesToLoad && 
+      Array.isArray(imagesToLoad) && 
+      imagesToLoad.length > 0 && 
       uploadedImages.length === 0 &&
       !hasLoadedDuplicationImages.current
     ) {
       hasLoadedDuplicationImages.current = true;
       
+      console.log('🚀 Iniciando carregamento de imagens de edição:', imagesToLoad.length);
+      
       const loadDuplicationImages = async () => {
         const loadedImages: UploadedImage[] = [];
         
-        for (let i = 0; i < data.duplicationImages.length; i++) {
-          const imgData = data.duplicationImages[i];
+        // ✅ CORREÇÃO: Encontrar qual imagem deve ser principal ANTES de processar
+        // Priorizar a que já está marcada como principal no banco, senão usar a primeira
+        let primaryIndex = -1;
+        for (let i = 0; i < imagesToLoad.length; i++) {
+          if (imagesToLoad[i].isPrimary === true) {
+            primaryIndex = i;
+            break; // Usar a primeira que encontrar marcada como principal
+          }
+        }
+        // Se nenhuma estiver marcada como principal, usar a primeira
+        if (primaryIndex === -1) {
+          primaryIndex = 0;
+        }
+        
+        console.log(`🎯 Imagem principal definida: índice ${primaryIndex}`);
+        
+        for (let i = 0; i < imagesToLoad.length; i++) {
+          const imgData = imagesToLoad[i];
           try {
+            // Validar URL
+            if (!imgData.url || typeof imgData.url !== 'string') {
+              console.warn(`⚠️ Imagem ${i + 1} sem URL válida:`, imgData);
+              continue;
+            }
+            
+            console.log(`📥 Baixando imagem ${i + 1}/${imagesToLoad.length}:`, imgData.url);
+            
             // Baixar imagem da URL
             const response = await fetch(imgData.url);
             if (!response.ok) {
-              console.warn(`Erro ao baixar imagem ${i + 1}:`, response.statusText);
+              console.warn(`❌ Erro ao baixar imagem ${i + 1}:`, response.status, response.statusText);
               continue;
             }
             
@@ -78,14 +126,19 @@ export const ImageUploadStep: React.FC<StepProps> = ({
             // Criar preview
             const preview = URL.createObjectURL(file);
             
+            // ✅ CORREÇÃO: Marcar como principal apenas se for o índice definido
+            const isMain = i === primaryIndex;
+            
             loadedImages.push({
               id: `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
               file: file,
               preview: preview,
-              isMain: i === 0 || imgData.isPrimary || false, // Primeira imagem ou marcada como principal
+              isMain: isMain,
             });
+            
+            console.log(`✅ Imagem ${i + 1} carregada com sucesso${isMain ? ' (PRINCIPAL)' : ''}`);
           } catch (error) {
-            console.error(`Erro ao carregar imagem duplicada ${i + 1}:`, error);
+            console.error(`❌ Erro ao carregar imagem duplicada ${i + 1}:`, error);
           }
         }
         
@@ -94,12 +147,20 @@ export const ImageUploadStep: React.FC<StepProps> = ({
           onUpdate({ productImages: loadedImages });
           // Limpar duplicationImages após carregar
           onUpdate({ duplicationImages: undefined });
+          // Limpar localStorage após carregar
+          localStorage.removeItem('product_duplication_images');
+          console.log('✅ Imagens de edição carregadas com sucesso:', {
+            total: loadedImages.length,
+            principais: loadedImages.filter(img => img.isMain).length
+          });
+        } else {
+          console.warn('⚠️ Nenhuma imagem foi carregada com sucesso');
         }
       };
       
       loadDuplicationImages();
     }
-  }, [data.duplicationImages]); // Executar apenas quando duplicationImages mudar
+  }, [data.duplicationImages, uploadedImages.length, onUpdate]); // Executar quando duplicationImages mudar ou quando não há imagens carregadas
 
   // NÃO revogar URLs de blob aqui - elas são necessárias no PreviewStep
   // As URLs serão revogadas apenas quando o produto for criado ou o wizard cancelado

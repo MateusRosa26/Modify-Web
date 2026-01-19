@@ -746,7 +746,22 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         status: originalProduct.status || 'DRAFT',
         
         // Imagens (sempre incluir para edição)
-        originalImages: originalProduct.images || [],
+        // ✅ CORREÇÃO: Garantir que as imagens sejam um array válido e logar para debug
+        originalImages: (() => {
+          const images = originalProduct.images || [];
+          console.log('📸 Imagens do produto carregadas para edição:', {
+            count: images.length,
+            images: images.map((img: any) => ({
+              id: img.id,
+              image: img.image,
+              image_url: img.image_url,
+              is_primary: img.is_primary,
+              order: img.order,
+              image_type: img.image_type
+            }))
+          });
+          return images;
+        })(),
       };
 
       // Mapear qualidade se existir
