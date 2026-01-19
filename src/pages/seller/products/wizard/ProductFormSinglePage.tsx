@@ -56,7 +56,7 @@ export const ProductFormSinglePage: React.FC = () => {
     state.data.subcategoryId || null,
     state.data.categoryId || null,
     state.data.gender || null,
-    state.data.sellerId
+    state.data.sellerId || undefined
   );
   
   const hasSizeTables = sizeTablesData?.hasTables || false;

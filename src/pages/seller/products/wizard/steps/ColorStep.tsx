@@ -373,9 +373,9 @@ export const ColorStep: React.FC<StepProps> = ({
               <div className="form-error">
                 {createColorError instanceof Error 
                   ? createColorError.message 
-                  : typeof createColorError === 'object' && createColorError !== null && 'message' in createColorError
-                    ? String(createColorError.message)
-                    : 'Erro ao criar cor. Verifique se o nome já existe ou tente novamente.'}
+                  : (typeof createColorError === 'object' && createColorError !== null && 'message' in createColorError
+                      ? String((createColorError as { message: unknown }).message)
+                      : 'Erro ao criar cor. Verifique se o nome já existe ou tente novamente.')}
               </div>
             )}
           </div>

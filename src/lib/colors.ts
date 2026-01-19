@@ -194,7 +194,6 @@ export function getColorHexByName(colorName: string): string {
     'marinho': '#000080',
     'oliva': '#808000',
     'olive': '#808000',
-    'coral': '#FF7F50',
     'coral claro': '#FFA07A',
     'coral escuro': '#FF6347'
   };

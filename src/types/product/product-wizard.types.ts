@@ -56,6 +56,7 @@ export interface WizardData {
   
   // Passo 6: Cores (tabela products + color_data)
   selectedColors: string[];       // products.color_data
+  colorMatrix?: {[sizeName: string]: string[]}; // Matriz de combinações tamanho x cor
   customColors: Array<{          // seller_custom_colors
     id: string;
     name: string;

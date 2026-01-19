@@ -314,7 +314,7 @@ export const StockStep: React.FC<StepProps> = ({
                   // Mapear tamanhos comuns para valores numéricos para ordenação correta
                   const sizeOrder: Record<string, number> = {
                     'PP': 0, 'P': 1, 'M': 2, 'G': 3, 'GG': 4, 'XG': 5, 'XXG': 6,
-                    'XS': 0, 'S': 1, 'M': 2, 'L': 3, 'XL': 4, 'XXL': 5, 'XXXL': 6,
+                    'XS': 0, 'S': 1, 'L': 3, 'XL': 4, 'XXL': 5, 'XXXL': 6,
                     '36': 36, '38': 38, '40': 40, '42': 42, '44': 44, '46': 46, '48': 48, '50': 50, '52': 52
                   };
                   

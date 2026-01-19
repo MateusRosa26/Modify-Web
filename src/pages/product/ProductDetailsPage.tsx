@@ -108,6 +108,7 @@ export const ProductDetailsPage: React.FC = () => {
     if (product && product.seller_id && !hasTrackedView.current) {
       const trackView = async () => {
         try {
+          if (!product.seller_id) return;
           const userId = await convertSellerIdForAnalytics(product.seller_id);
 
           if (!userId) {
