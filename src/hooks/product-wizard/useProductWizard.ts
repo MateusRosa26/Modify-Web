@@ -76,11 +76,9 @@ export function useProductWizard() {
     queryKey: ['seller-profile', user?.id],
     queryFn: async () => {
       if (!user?.id) {
-        console.log('🔍 useProductWizard - Sem user.id, retornando null');
         return null;
       }
       
-      console.log('🔍 useProductWizard - Buscando seller_profile para user:', user.id);
       const { data, error } = await supabase
         .from('seller_profiles')
         .select('id')
@@ -88,23 +86,15 @@ export function useProductWizard() {
         .single();
       
       if (error) {
-        console.error('❌ useProductWizard - Erro ao buscar seller_profile:', error);
         throw error;
       }
       
-      console.log('✅ useProductWizard - Seller profile encontrado:', data);
       return data;
     },
     enabled: !!user?.id,
     retry: 1
   });
 
-  // Log de erro se houver
-  React.useEffect(() => {
-    if (sellerProfileError) {
-      console.error('❌ useProductWizard - Erro na query de seller_profile:', sellerProfileError);
-    }
-  }, [sellerProfileError]);
 
   const [state, setState] = useState<WizardState>({
     currentStep: 1,
@@ -119,15 +109,8 @@ export function useProductWizard() {
 
   // Atualizar sellerId quando sellerProfile mudar
   React.useEffect(() => {
-    console.log('🔍 useProductWizard - Verificando sellerProfile:', {
-      userId: user?.id,
-      sellerProfileId: sellerProfile?.id,
-      currentSellerId: state.data.sellerId
-    });
-    
     // Só atualizar se o sellerId realmente mudou para evitar re-renders desnecessários
     if (sellerProfile?.id && sellerProfile.id !== state.data.sellerId) {
-      console.log('✅ useProductWizard - Atualizando sellerId:', sellerProfile.id);
       setState(prev => ({
         ...prev,
         data: {
@@ -135,21 +118,11 @@ export function useProductWizard() {
           sellerId: sellerProfile.id
         }
       }));
-    } else if (user?.id && !sellerProfile) {
-      console.warn('⚠️ useProductWizard - Usuário logado mas seller_profile não encontrado');
     }
   }, [sellerProfile?.id, user?.id, state.data.sellerId]);
 
   const updateData = useCallback((updates: Partial<WizardData>) => {
     try {
-      console.warn('🔍 [useProductWizard] updateData chamado com:', {
-        hasQualitySelection: !!updates.qualitySelection,
-        qualitySelection: updates.qualitySelection,
-        qualitySelectionType: typeof updates.qualitySelection,
-        qualitySelectionStringified: updates.qualitySelection ? JSON.stringify(updates.qualitySelection) : 'null/undefined',
-        keys: Object.keys(updates)
-      });
-      
       setState(prev => {
         // Fazer merge preservando valores null (não sobrescrever com undefined)
         const mergedData = { ...prev.data };
@@ -164,24 +137,13 @@ export function useProductWizard() {
           }
         });
         
-        console.warn('🔍 [useProductWizard] Dados após merge:', {
-          hasQualitySelection: !!mergedData.qualitySelection,
-          qualitySelection: mergedData.qualitySelection,
-          qualitySelectionType: typeof mergedData.qualitySelection,
-          qualitySelectionStringified: mergedData.qualitySelection ? JSON.stringify(mergedData.qualitySelection) : 'null/undefined',
-          fabricId: mergedData.fabricId,
-          finishingIds: mergedData.finishingIds,
-          performanceIds: mergedData.performanceIds,
-          constructionIds: mergedData.constructionIds
-        });
-        
         return {
           ...prev,
           data: mergedData,
         };
       });
     } catch (error) {
-      console.error('❌ useProductWizard - Erro ao atualizar dados:', error);
+      console.error('Erro ao atualizar dados do wizard:', error);
       throw error;
     }
   }, []);

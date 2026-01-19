@@ -50,22 +50,7 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
   };
 
   const [selection, setSelection] = useState<ProductQualitySelection>(() => {
-    const initial = getInitialSelection();
-    console.warn('🔍 [useQualitySystem] Estado inicial criado:', {
-      initial,
-      initialSelection,
-      hasInitialSelection: !!initialSelection,
-      fabricId: initial.fabricId,
-      finishingIds: initial.finishingIds,
-      finishingIdsLength: Array.isArray(initial.finishingIds) ? initial.finishingIds.length : 0,
-      performanceIds: initial.performanceIds,
-      performanceIdsLength: Array.isArray(initial.performanceIds) ? initial.performanceIds.length : 0,
-      constructionIds: initial.constructionIds,
-      constructionIdsLength: Array.isArray(initial.constructionIds) ? initial.constructionIds.length : 0,
-      initialStringified: JSON.stringify(initial),
-      initialSelectionStringified: initialSelection ? JSON.stringify(initialSelection) : 'null/undefined'
-    });
-    return initial;
+    return getInitialSelection();
   });
   
   const [showAll, setShowAll] = useState({
@@ -118,48 +103,14 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
     // ✅ CORREÇÃO: Se está transitando de null para dados válidos, SEMPRE atualizar
     // Se não é a primeira vez E não está transitando E a string não mudou, não fazer nada
     if (!isFirstTime && !transitioningFromNull && prevSelectionString === currentSelectionString) {
-      console.warn('⏭️ [useQualitySystem] initialSelection não mudou (mesma string), ignorando', {
-        prev: prevSelectionString,
-        current: currentSelectionString,
-        isFirstTime,
-        transitioningFromNull,
-        hasValidData,
-      });
       return;
     }
-    
-    console.warn('🔄 [useQualitySystem] initialSelection mudou de string ou transitando:', {
-      prev: prevSelectionString,
-      current: currentSelectionString,
-      isFirstTime: isFirstTime,
-      transitioningFromNull,
-      hasValidData,
-      initialSelection,
-      initialSelectionType: typeof initialSelection,
-      initialSelectionIsNull: initialSelection === null,
-      initialSelectionIsUndefined: initialSelection === undefined,
-    });
     
     // Atualizar referência ANTES de processar (para evitar loops)
     prevInitialSelectionRef.current = currentSelectionString;
     
-    console.warn('🔍 [useQualitySystem] initialSelection mudou:', {
-      initialSelection,
-      type: typeof initialSelection,
-      isNull: initialSelection === null,
-      isUndefined: initialSelection === undefined,
-      isObject: typeof initialSelection === 'object',
-      keys: initialSelection ? Object.keys(initialSelection) : [],
-      stringified: currentSelectionString,
-      fabricId: initialSelection?.fabricId,
-      finishingIds: initialSelection?.finishingIds,
-      performanceIds: initialSelection?.performanceIds,
-      constructionIds: initialSelection?.constructionIds,
-    });
-    
     // Se initialSelection é null ou undefined, resetar para estado vazio
     if (initialSelection === null || initialSelection === undefined) {
-      console.warn('⚠️ [useQualitySystem] initialSelection é null/undefined, resetando para estado vazio');
       setSelection(prev => {
         // Só resetar se realmente estiver diferente do estado vazio
         if (prev.fabricId !== null || 
@@ -168,7 +119,6 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
             (prev.constructionIds && prev.constructionIds.length > 0) ||
             prev.grammageWeight !== undefined ||
             prev.grammageUnit !== undefined) {
-          console.warn('🔄 [useQualitySystem] Resetando selection para estado vazio');
           return {
             fabricId: null,
             finishingIds: [],
@@ -187,24 +137,8 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
     
     // Verificar se initialSelection é um objeto válido
     if (typeof initialSelection !== 'object') {
-      console.warn('⚠️ [useQualitySystem] initialSelection não é um objeto:', typeof initialSelection);
       return;
     }
-    
-    // ✅ CORREÇÃO CRÍTICA: Sempre atualizar quando initialSelection mudar de null para objeto ou quando objeto mudar
-    // hasValidData já foi verificado acima, então usar diretamente
-    
-    console.warn('✅ [useQualitySystem] Atualizando selection com initialSelection:', {
-      isFirstTime,
-      transitioningFromNull,
-      hasValidData,
-      fabricId: initialSelection.fabricId,
-      finishingIds: initialSelection.finishingIds,
-      performanceIds: initialSelection.performanceIds,
-      constructionIds: initialSelection.constructionIds,
-      prevRef: prevSelectionString,
-      currentString: currentSelectionString,
-    });
     
     setSelection(prev => {
       // Normalizar arrays

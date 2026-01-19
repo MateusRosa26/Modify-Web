@@ -40,7 +40,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     // Se não tem dados válidos E está em modo de edição, buscar diretamente do banco
     if (!hasDataQualitySelection && editingProductId && !isLoadingQuality) {
       setIsLoadingQuality(true);
-      console.warn('🔍 [QualityStep] Buscando qualitySelection diretamente do banco para productId:', editingProductId);
       
       // Usar a mesma lógica do diagnóstico que sabemos que funciona
       const fetchQualityData = async () => {
@@ -54,7 +53,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             .eq('product_id', editingProductId);
           
           if (qualitySimpleError || !qualitySimple || qualitySimple.length === 0) {
-            console.warn('⚠️ [QualityStep] Nenhum dado de qualidade encontrado no banco');
             setIsLoadingQuality(false);
             return;
           }
@@ -89,12 +87,11 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             grammageUnit: qualitySimple[0].grammage_unit as 'GSM' | 'OZ' | undefined,
           };
           
-          console.warn('✅ [QualityStep] Dados de qualidade buscados diretamente do banco:', qualitySelection);
           setLocalQualitySelection(qualitySelection);
           // Atualizar o estado do wizard também
           onUpdate({ qualitySelection });
         } catch (error) {
-          console.error('❌ [QualityStep] Erro ao buscar qualidade do banco:', error);
+          console.error('Erro ao buscar qualidade do banco:', error);
         } finally {
           setIsLoadingQuality(false);
         }
@@ -109,26 +106,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
   
   // Usar localQualitySelection se disponível, senão usar data.qualitySelection
   const effectiveQualitySelection = localQualitySelection || data.qualitySelection || null;
-  
-  console.warn('🔍 [QualityStep] Renderizando com data:', {
-    qualitySelection: data.qualitySelection,
-    localQualitySelection,
-    effectiveQualitySelection,
-    categoryId: data.categoryId,
-    subcategoryId: data.subcategoryId,
-    hasQualitySelection: !!effectiveQualitySelection,
-    qualitySelectionType: typeof effectiveQualitySelection,
-    qualitySelectionKeys: effectiveQualitySelection ? Object.keys(effectiveQualitySelection) : [],
-    qualitySelectionStringified: JSON.stringify(effectiveQualitySelection),
-    // DETALHES ESPECÍFICOS
-    fabricId: effectiveQualitySelection?.fabricId,
-    finishingIds: effectiveQualitySelection?.finishingIds,
-    performanceIds: effectiveQualitySelection?.performanceIds,
-    constructionIds: effectiveQualitySelection?.constructionIds,
-    finishingIdsLength: Array.isArray(effectiveQualitySelection?.finishingIds) ? effectiveQualitySelection.finishingIds.length : 0,
-    performanceIdsLength: Array.isArray(effectiveQualitySelection?.performanceIds) ? effectiveQualitySelection.performanceIds.length : 0,
-    constructionIdsLength: Array.isArray(effectiveQualitySelection?.constructionIds) ? effectiveQualitySelection.constructionIds.length : 0,
-  });
   
   const {
     selection,
@@ -147,43 +124,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     initialSelection: effectiveQualitySelection,
   });
   
-  // Log detalhado do initialSelection passado para o hook
-  React.useEffect(() => {
-    console.warn('🔍 [QualityStep] initialSelection passado para useQualitySystem:', {
-      qualitySelection: data.qualitySelection,
-      localQualitySelection,
-      effectiveQualitySelection,
-      isNull: effectiveQualitySelection === null,
-      isUndefined: effectiveQualitySelection === undefined,
-      type: typeof effectiveQualitySelection,
-      hasFabricId: effectiveQualitySelection?.fabricId !== null && effectiveQualitySelection?.fabricId !== undefined,
-      fabricId: effectiveQualitySelection?.fabricId,
-      finishingIdsLength: Array.isArray(effectiveQualitySelection?.finishingIds) ? effectiveQualitySelection.finishingIds.length : 0,
-      performanceIdsLength: Array.isArray(effectiveQualitySelection?.performanceIds) ? effectiveQualitySelection.performanceIds.length : 0,
-      constructionIdsLength: Array.isArray(effectiveQualitySelection?.constructionIds) ? effectiveQualitySelection.constructionIds.length : 0,
-    });
-  }, [data.qualitySelection, localQualitySelection, effectiveQualitySelection]);
-
-  console.warn('🔍 [QualityStep] Selection atual do hook:', {
-    selection,
-    fabricId: selection.fabricId,
-    finishingIds: selection.finishingIds,
-    performanceIds: selection.performanceIds,
-    constructionIds: selection.constructionIds,
-    grammageWeight: selection.grammageWeight,
-    grammageUnit: selection.grammageUnit,
-    selectionStringified: JSON.stringify(selection)
-  });
-  
-  // Log quando data.qualitySelection mudar
-  React.useEffect(() => {
-    console.warn('🔍 [QualityStep] data.qualitySelection mudou:', {
-      qualitySelection: data.qualitySelection,
-      localQualitySelection,
-      effectiveQualitySelection,
-      stringified: JSON.stringify(effectiveQualitySelection)
-    });
-  }, [data.qualitySelection, localQualitySelection, effectiveQualitySelection]);
 
   const [localErrors, setLocalErrors] = useState<Record<string, string | null>>({});
 
@@ -213,17 +153,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     // Se selection está vazio mas data.qualitySelection tem dados, não sobrescrever
     // Isso significa que os dados ainda estão sendo carregados pelo useQualitySystem
     if (!selectionHasData && dataHasData) {
-      console.warn('⏭️ [QualityStep] Ignorando updateData - selection vazio mas data.qualitySelection tem dados (aguardando sincronização)');
       return;
     }
     
-    // Caso contrário, atualizar normalmente
-    console.warn('🔄 [QualityStep] Atualizando qualitySelection no estado:', {
-      selectionHasData,
-      dataHasData,
-      selection,
-      dataQualitySelection: data.qualitySelection
-    });
     onUpdateRef.current({ qualitySelection: selection });
   }, [selection, data.qualitySelection]);
 

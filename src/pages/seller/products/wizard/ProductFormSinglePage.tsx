@@ -93,29 +93,6 @@ export const ProductFormSinglePage: React.FC = () => {
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [showDiagnostics, setShowDiagnostics] = useState(false);
 
-  // Verificar estado após carregamento (para debug)
-  useEffect(() => {
-    if (state.data.qualitySelection) {
-      console.warn('✅ [ProductFormSinglePage] qualitySelection encontrado no estado:', {
-        qualitySelection: state.data.qualitySelection,
-        fabricId: state.data.qualitySelection.fabricId,
-        finishingIds: state.data.qualitySelection.finishingIds,
-        performanceIds: state.data.qualitySelection.performanceIds,
-        constructionIds: state.data.qualitySelection.constructionIds,
-        grammageWeight: state.data.qualitySelection.grammageWeight,
-        grammageUnit: state.data.qualitySelection.grammageUnit,
-      });
-    } else {
-      console.warn('⚠️ [ProductFormSinglePage] qualitySelection NÃO encontrado no estado:', {
-        hasQualitySelection: !!state.data.qualitySelection,
-        qualitySelection: state.data.qualitySelection,
-        fabricId: state.data.fabricId,
-        finishingIds: state.data.finishingIds,
-        performanceIds: state.data.performanceIds,
-        constructionIds: state.data.constructionIds,
-      });
-    }
-  }, [state.data.qualitySelection, state.data.fabricId]);
 
   // Carregar dados de duplicação ou edição do localStorage se existirem
   useEffect(() => {
@@ -138,39 +115,8 @@ export const ProductFormSinglePage: React.FC = () => {
         // Preparar dados para o wizard (remover campos auxiliares)
         const { editingProductId, originalImages, duplicationImages, ...wizardData } = data;
         
-        console.warn('🔍 [ProductFormSinglePage] Dados carregados do localStorage:', {
-          hasQualitySelection: !!wizardData.qualitySelection,
-          qualitySelection: wizardData.qualitySelection,
-          qualitySelectionType: typeof wizardData.qualitySelection,
-          qualitySelectionStringified: JSON.stringify(wizardData.qualitySelection),
-          fabricId: wizardData.fabricId,
-          finishingIds: wizardData.finishingIds,
-          performanceIds: wizardData.performanceIds,
-          constructionIds: wizardData.constructionIds,
-          allKeys: Object.keys(wizardData)
-        });
-        
         // Preencher wizard com os dados do produto
-        console.warn('🚀 [ProductFormSinglePage] Chamando updateData com wizardData:', {
-          hasQualitySelection: !!wizardData.qualitySelection,
-          qualitySelection: wizardData.qualitySelection,
-          qualitySelectionType: typeof wizardData.qualitySelection,
-          qualitySelectionStringified: wizardData.qualitySelection ? JSON.stringify(wizardData.qualitySelection) : 'null/undefined',
-          fabricId: wizardData.fabricId,
-          finishingIds: wizardData.finishingIds,
-          performanceIds: wizardData.performanceIds,
-          constructionIds: wizardData.constructionIds,
-          allKeys: Object.keys(wizardData)
-        });
         updateData(wizardData);
-        
-        // Log após updateData para verificar se os dados foram atualizados
-        setTimeout(() => {
-          console.warn('🔍 [ProductFormSinglePage] Verificando estado após updateData (após 100ms):', {
-            // Não podemos acessar state.data aqui diretamente, mas podemos verificar no próximo render
-            // O estado será verificado no próximo render do componente
-          });
-        }, 100);
         
         // ✅ CORREÇÃO: Se há imagens, passar diretamente para o wizard state como duplicationImages
         // Isso permite que o ImageUploadStep carregue as imagens automaticamente
