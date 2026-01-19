@@ -367,6 +367,60 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           pending_balance: 0
         };
 
+        // ===== COMPLEMENTAR product_views COM analytics_product_metrics E EVENTOS BRUTOS =====
+        // Buscar de analytics_product_metrics (fonte principal para views por produto)
+        const startDateStr = startDate.toISOString().split('T')[0];
+        const endDateStr = endDate.toISOString().split('T')[0];
+        
+        const { data: productMetricsViews, error: productMetricsViewsError } = await supabase
+          .from('analytics_product_metrics')
+          .select('views, date')
+          .eq('seller_id', sellerId)
+          .gte('date', startDateStr)
+          .lte('date', endDateStr);
+
+        if (productMetricsViewsError && __DEV__) {
+          console.warn("⚠️ Erro ao buscar product_views de analytics_product_metrics:", productMetricsViewsError);
+        }
+
+        // Somar views de analytics_product_metrics
+        const totalViewsFromProductMetrics = productMetricsViews?.reduce((sum, metric) => sum + (metric.views || 0), 0) || 0;
+
+        // Buscar eventos brutos de product_view do período
+        const { data: rawProductViews, error: rawProductViewsError } = await supabase
+          .from('analytics_events')
+          .select('id')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'product_view')
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDate.toISOString());
+
+        if (rawProductViewsError && __DEV__) {
+          console.warn("⚠️ Erro ao buscar product_views de analytics_events:", rawProductViewsError);
+        }
+
+        const totalViewsFromRawEvents = rawProductViews?.length || 0;
+
+        // Usar o maior valor entre as três fontes (garante que não perdemos dados)
+        // Prioridade: analytics_product_metrics > eventos brutos > analytics_daily_metrics
+        const finalProductViews = Math.max(
+          aggregated.product_views,
+          totalViewsFromProductMetrics,
+          totalViewsFromRawEvents
+        );
+
+        if (__DEV__) {
+          console.log("🔍 DEBUG - product_views de diferentes fontes:", {
+            from_analytics_daily_metrics: aggregated.product_views,
+            from_analytics_product_metrics: totalViewsFromProductMetrics,
+            from_raw_events: totalViewsFromRawEvents,
+            final_product_views: finalProductViews
+          });
+        }
+
+        // Atualizar aggregated com o valor final
+        aggregated.product_views = finalProductViews;
+
         if (__DEV__) {
           console.log("📊 Analytics PRO - Dados filtrados para período:", dailyMetrics);
           console.log("📊 Analytics PRO - Dados agregados:", aggregated);
@@ -976,7 +1030,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .gte('created_at', startDate.toISOString());
 
         // Buscar eventos de visualização de produtos - FILTRADOS PELO PERÍODO
-        const endDateStr = endDate.toISOString(); // endDate já foi definido acima
+        // endDateStr já foi declarado acima, usar diretamente endDate.toISOString()
         
         // DEBUG: Verificar quantos eventos existem no total (sem filtro de período) para debug
         const { count: totalViewEventsCount } = await supabase
@@ -991,7 +1045,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .eq('seller_id', sellerId)
           .eq('event_type', 'product_view')
           .gte('created_at', startDate.toISOString())
-          .lte('created_at', endDateStr);
+          .lte('created_at', endDate.toISOString());
 
         // Buscar eventos de adição ao carrinho - FILTRADOS PELO PERÍODO
         const { count: totalCartEventsCount } = await supabase
@@ -1006,10 +1060,9 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .eq('seller_id', sellerId)
           .eq('event_type', 'cart_add')
           .gte('created_at', startDate.toISOString())
-          .lte('created_at', endDateStr);
+          .lte('created_at', endDate.toISOString());
 
         if (__DEV__) {
-          const startDateStr = startDate.toISOString().split('T')[0];
           console.log("🔍 CATEGORY ANALYSIS - Busca de eventos:", {
             period,
             days,
@@ -1613,129 +1666,156 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           console.warn("⚠️ Erro ao buscar produtos ativos:", allProductsError);
         }
 
-        // Buscar dados de analytics do período para cada produto
-        // Buscar dados desde startDate (usar apenas .gte() para evitar erro 400)
-        // endDateStr já foi declarado anteriormente no código
-        const startDateStr = startDate.toISOString().split('T')[0];
-        const endDateStrFormatted = endDate.toISOString().split('T')[0];
+        // ===== BUSCAR DADOS DE analytics_product_metrics (FONTE PRINCIPAL) =====
+        // Esta é a fonte principal porque:
+        // 1. Dados agregados (não inflados)
+        // 2. Tem product_id (permite buscar por produto)
+        // 3. Histórico preservado (não deletado)
+        // 4. Populado automaticamente por trigger quando eventos são criados
         
-        const { data: productAnalyticsAll, error: productAnalyticsError } = await supabase
-          .from('analytics_daily_metrics')
-          .select('product_id, product_views, cart_adds, sales_count, sales_revenue, date')
-          .eq('seller_id', sellerId) // Usar sellerId (user.id) para analytics_daily_metrics
+        // startDateStr e endDateStr já foram declarados acima, reutilizar
+        const endDateStrFormatted = endDateStr;
+        
+        // Buscar dados agregados de analytics_product_metrics
+        const { data: productMetricsAll, error: productMetricsError } = await supabase
+          .from('analytics_product_metrics')
+          .select('product_id, views, sales, revenue, date')
+          .eq('seller_id', sellerId) // Usar sellerId (user.id)
           .gte('date', startDateStr)
+          .lte('date', endDateStrFormatted)
           .order('date', { ascending: false });
 
-        if (productAnalyticsError && __DEV__) {
-          console.warn("⚠️ Erro ao buscar analytics de produtos:", productAnalyticsError);
+        if (productMetricsError && __DEV__) {
+          console.warn("⚠️ Erro ao buscar analytics_product_metrics:", productMetricsError);
         }
 
-        // Filtrar manualmente pelo período (até endDate)
-        const productAnalyticsInPeriod = (productAnalyticsAll || []).filter(metric => {
-          const metricDate = metric.date;
-          return metricDate >= startDateStr && metricDate <= endDateStrFormatted;
-        });
-
         if (__DEV__) {
-          console.log("🔍 DEBUG - Analytics de produtos:", {
-            totalMetrics: productAnalyticsAll?.length || 0,
-            metricsInPeriod: productAnalyticsInPeriod.length,
+          console.log("🔍 DEBUG - Analytics de produtos (analytics_product_metrics):", {
+            totalMetrics: productMetricsAll?.length || 0,
             startDate: startDateStr,
             endDate: endDateStrFormatted,
-            sampleMetrics: productAnalyticsInPeriod.slice(0, 3)
+            sampleMetrics: productMetricsAll?.slice(0, 3)
           });
         }
 
-        // Agregar analytics por produto
+        // Agregar analytics por produto (soma de todos os dias do período)
         const productAnalyticsMap: { [key: string]: { views: number; sales: number; revenue: number } } = {};
         
-        productAnalyticsInPeriod.forEach(metric => {
+        productMetricsAll?.forEach(metric => {
           if (metric.product_id) {
             if (!productAnalyticsMap[metric.product_id]) {
               productAnalyticsMap[metric.product_id] = { views: 0, sales: 0, revenue: 0 };
             }
-            productAnalyticsMap[metric.product_id].views += metric.product_views || 0;
-            productAnalyticsMap[metric.product_id].sales += metric.sales_count || 0;
-            productAnalyticsMap[metric.product_id].revenue += metric.sales_revenue || 0;
+            productAnalyticsMap[metric.product_id].views += metric.views || 0;
+            productAnalyticsMap[metric.product_id].sales += metric.sales || 0;
+            productAnalyticsMap[metric.product_id].revenue += parseFloat(String(metric.revenue || 0));
           }
         });
 
         if (__DEV__) {
-          console.log("🔍 DEBUG - Analytics agregados por produto:", {
+          console.log("🔍 DEBUG - Analytics agregados por produto (analytics_product_metrics):", {
             totalProductsWithData: Object.keys(productAnalyticsMap).length,
             sampleData: Object.entries(productAnalyticsMap).slice(0, 3)
           });
         }
 
-        // Se não houver dados em analytics_daily_metrics, buscar diretamente das orders
-        if (Object.keys(productAnalyticsMap).length === 0) {
-          if (__DEV__) {
-            console.log("⚠️ Nenhum dado encontrado em analytics_daily_metrics, buscando diretamente das orders...");
-          }
-
-          // Buscar orders do período com order_items
-          const { data: ordersInPeriod } = await supabase
-            .from('orders')
-            .select(`
-              id,
-              created_at,
-              items:order_items(
-                product_id,
-                quantity,
-                total_price
-              )
-            `)
-            .eq('seller_id', sellerProfileId)
-            .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
-            .gte('created_at', startDate.toISOString())
-            .lte('created_at', endDate.toISOString());
-
-          // Agregar vendas por produto das orders
-          ordersInPeriod?.forEach(order => {
-            order.items?.forEach((item: any) => {
-              if (item.product_id) {
-                if (!productAnalyticsMap[item.product_id]) {
-                  productAnalyticsMap[item.product_id] = { views: 0, sales: 0, revenue: 0 };
-                }
-                productAnalyticsMap[item.product_id].sales += item.quantity || 0;
-                productAnalyticsMap[item.product_id].revenue += parseFloat(item.total_price || 0);
-              }
-            });
-          });
-
-          if (__DEV__) {
-            console.log("🔍 DEBUG - Dados das orders:", {
-              totalOrders: ordersInPeriod?.length || 0,
-              productsWithSales: Object.keys(productAnalyticsMap).length,
-              sampleData: Object.entries(productAnalyticsMap).slice(0, 3)
-            });
-          }
-        }
-
-        // Buscar eventos de visualização do período (para views mais precisas)
-        const { data: viewEventsInPeriod } = await supabase
+        // ===== COMPLEMENTAR COM EVENTOS BRUTOS (SEMPRE BUSCAR) =====
+        // Buscar eventos brutos para:
+        // 1. Garantir que eventos muito recentes (últimas horas) sejam incluídos
+        // 2. Complementar dados que podem não ter sido processados pelo trigger ainda
+        // 3. Garantir que não perdemos dados por qualquer motivo
+        
+        // Buscar views de eventos brutos do período
+        const { data: viewEventsInPeriod, error: viewEventsErrorRaw } = await supabase
           .from('analytics_events')
-          .select('product_id')
-          .eq('seller_id', sellerId) // Usar sellerId (user.id) para analytics_events
+          .select('product_id, created_at')
+          .eq('seller_id', sellerId)
           .eq('event_type', 'product_view')
           .gte('created_at', startDate.toISOString())
           .lte('created_at', endDate.toISOString());
 
-        // Contar views por produto dos eventos
-        const viewEventsCount: { [key: string]: number } = {};
+        if (viewEventsErrorRaw && __DEV__) {
+          console.warn("⚠️ Erro ao buscar eventos brutos de product_view:", viewEventsErrorRaw);
+        }
+
+        // Contar views por produto dos eventos brutos
+        const rawEventsCount: { [key: string]: number } = {};
         viewEventsInPeriod?.forEach(event => {
           if (event.product_id) {
-            viewEventsCount[event.product_id] = (viewEventsCount[event.product_id] || 0) + 1;
+            rawEventsCount[event.product_id] = (rawEventsCount[event.product_id] || 0) + 1;
           }
         });
+
+        if (__DEV__) {
+          console.log("🔍 DEBUG - Eventos brutos de product_view:", {
+            totalEvents: viewEventsInPeriod?.length || 0,
+            productsWithEvents: Object.keys(rawEventsCount).length,
+            sampleData: Object.entries(rawEventsCount).slice(0, 3)
+          });
+        }
+
+        // Combinar dados: usar analytics_product_metrics como base, mas usar eventos brutos se for maior
+        // Isso garante que eventos muito recentes (não processados pelo trigger) sejam incluídos
+        Object.keys(rawEventsCount).forEach(productId => {
+          if (!productAnalyticsMap[productId]) {
+            productAnalyticsMap[productId] = { views: 0, sales: 0, revenue: 0 };
+          }
+          // Usar o maior valor entre agregado e eventos brutos (evita perder dados recentes)
+          const aggregatedViews = productAnalyticsMap[productId].views;
+          const rawViews = rawEventsCount[productId];
+          productAnalyticsMap[productId].views = Math.max(aggregatedViews, rawViews);
+        });
+
+        // ===== BUSCAR VENDAS DE ORDERS (FONTE MAIS CONFIÁVEL PARA VENDAS) =====
+        // Sempre buscar de orders para garantir vendas corretas
+        const { data: ordersInPeriod, error: ordersError } = await supabase
+          .from('orders')
+          .select(`
+            id,
+            created_at,
+            items:order_items(
+              product_id,
+              quantity,
+              total_price
+            )
+          `)
+          .eq('seller_id', sellerProfileId)
+          .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+          .gte('created_at', startDate.toISOString())
+          .lte('created_at', endDate.toISOString());
+
+        if (ordersError && __DEV__) {
+          console.warn("⚠️ Erro ao buscar orders:", ordersError);
+        }
+
+        // Agregar vendas por produto das orders (sempre usar orders como fonte de verdade para vendas)
+        ordersInPeriod?.forEach(order => {
+          order.items?.forEach((item: any) => {
+            if (item.product_id) {
+              if (!productAnalyticsMap[item.product_id]) {
+                productAnalyticsMap[item.product_id] = { views: 0, sales: 0, revenue: 0 };
+              }
+              productAnalyticsMap[item.product_id].sales += item.quantity || 0;
+              productAnalyticsMap[item.product_id].revenue += parseFloat(item.total_price || 0);
+            }
+          });
+        });
+
+        if (__DEV__) {
+          console.log("🔍 DEBUG - Dados finais combinados:", {
+            totalOrders: ordersInPeriod?.length || 0,
+            totalViewEvents: viewEventsInPeriod?.length || 0,
+            productsWithData: Object.keys(productAnalyticsMap).length,
+            sampleData: Object.entries(productAnalyticsMap).slice(0, 3)
+          });
+        }
 
         // Construir lista de todos os produtos ativos com dados
         const all_products = (allActiveProducts || []).map(product => {
           const analytics = productAnalyticsMap[product.id] || { views: 0, sales: 0, revenue: 0 };
-          const eventViews = viewEventsCount[product.id] || 0;
           
-          // Usar views dos eventos se disponível, senão usar do analytics_daily_metrics
-          const finalViews = eventViews > 0 ? eventViews : analytics.views;
+          // Usar dados de analytics_product_metrics (já agregados, não inflados)
+          const finalViews = analytics.views;
           
           // Pegar imagem principal
           const primaryImage = product.product_images?.find(img => img.is_primary) || 

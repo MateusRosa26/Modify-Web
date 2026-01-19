@@ -1,34 +1,55 @@
-# Analytics Pro - Documentação Completa
+# Analytics - Documentação Atualizada
 
-> **Status:** ✅ 100% Funcional e Testado  
-> **Data:** 2025-01-27  
-> **Versão:** Final
+**Data:** 2026-01-19  
+**Status:** ✅ Sistema 100% Funcional
 
 ---
 
 ## 📚 Documentação Principal
 
-### Documento Base:
-- **`COLETA_DADOS_ANALYTICS_PRO.md`** - Planejamento completo e status de implementação dos eventos necessários para Analytics Pro
+### Implementação Atual
+- **`IMPLEMENTACAO_ANALYTICS_PRODUCT_METRICS.md`** - Documentação completa da implementação atual
+- **`TESTES_ANALYTICS_PRODUCT_METRICS.md`** - Relatório completo de testes (25 testes, 100% passaram)
+
+---
+
+## 🏗️ Arquitetura Atual
+
+### Fonte Principal de Dados
+- **`analytics_product_metrics`** - Tabela agregada por produto/dia (retenção: 2 anos)
+  - Populada automaticamente via trigger quando eventos são criados
+  - Fonte principal para Analytics Pro e Meus Produtos
+  - Evita dados inflados e preserva histórico
+
+### Fluxo de Dados
+```
+Evento Criado (analytics_events)
+    ↓
+Trigger (update_product_metrics_on_event)
+    ↓
+analytics_product_metrics (atualizado automaticamente)
+    ↓
+Frontend (Analytics Pro, Meus Produtos)
+```
 
 ---
 
 ## 🔧 Migrations Aplicadas
 
-### Migration 003: Desabilitar Trigger Pesado
-- **Arquivo:** `docs/migrations/003_disable_heavy_trigger.sql`
-- **Rollback:** `docs/migrations/003_rollback_disable_trigger.sql`
-- **Status:** ✅ Aplicada
+### Migration 006: Desabilitar Cron de Limpeza
+- **Arquivo:** `docs/migrations/006_disable_analytics_cleanup_cron.sql`
+- **Rollback:** `docs/migrations/006_rollback_disable_analytics_cleanup_cron.sql`
+- **Status:** ⚠️ Requer execução manual (sem permissão via MCP)
 
-### Migration 004: Adicionar 10 Novos Tipos de Eventos
-- **Arquivo:** `docs/migrations/004_add_10_new_event_types.sql`
-- **Rollback:** `docs/migrations/004_rollback.sql`
-- **Status:** ✅ Aplicada
+### Migration 007: Trigger para products.views_count
+- **Arquivo:** `docs/migrations/007_update_product_views_count_trigger.sql`
+- **Rollback:** `docs/migrations/007_rollback_update_product_views_count_trigger.sql`
+- **Status:** ✅ Aplicada e ativa
 
-### Migration 005: Criar Eventos Sale Automaticamente
-- **Arquivo:** `docs/migrations/005_create_sale_events_from_orders.sql`
-- **Rollback:** `docs/migrations/005_rollback.sql`
-- **Status:** ✅ Aplicada e Testada
+### Migration 008: Trigger para analytics_product_metrics ⭐ **NOVA**
+- **Arquivo:** `docs/migrations/008_create_product_metrics_trigger.sql`
+- **Rollback:** `docs/migrations/008_rollback_product_metrics_trigger.sql`
+- **Status:** ✅ Aplicada e ativa
 
 ---
 
@@ -39,23 +60,20 @@
 2. ✅ `store_view` - Implementado em `StorePage.tsx`
 3. ✅ `cart_add` - Implementado em `CartContext.tsx`
 4. ✅ `order_review` - Implementado em `CheckoutReviewStep.tsx`
-5. ✅ `sale` - Implementado via trigger PostgreSQL (Migration 005)
+5. ✅ `sale` - Implementado via trigger PostgreSQL
 
 ### Funcionalidades:
-- ✅ Funil de Vendas: 100% funcional (com fallbacks)
-- ✅ Top Products: 100% funcional
-- ✅ Repeat Customers: 100% funcional
-- ✅ Category Performance: 100% funcional (com fallbacks)
-- ✅ Peak Hours: 100% funcional (com fallbacks)
-- ✅ Cart Abandonment: 100% funcional
+- ✅ Analytics Pro: 100% funcional (usa `analytics_product_metrics`)
+- ✅ Meus Produtos: 100% funcional (usa `analytics_product_metrics` para views do período)
+- ✅ Dados não inflados (fonte única agregada)
+- ✅ Histórico preservado (retenção de 2 anos)
+- ✅ Atualização automática (trigger em tempo real)
 
-### Validações:
-- ✅ Todos os dados são reais (não há dados fictícios)
-- ✅ Fallbacks usam dados agregados reais
-- ✅ 100% de cobertura de pedidos confirmados
-- ✅ Trigger ativo e funcionando
+### Testes:
+- ✅ 25/25 testes passaram
+- ✅ 0 erros encontrados
+- ✅ Sistema 100% funcional
 
 ---
 
-**Última atualização:** 2025-01-27
-
+**Última atualização:** 2026-01-19

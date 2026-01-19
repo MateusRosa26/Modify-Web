@@ -193,20 +193,85 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         return [];
       }
 
-      // Buscar contagem de adições ao carrinho por produto
-      // IMPORTANTE: Buscar TODOS os eventos de cart_add dos produtos do vendedor
-      // O seller_id em analytics_events é o user.id do VENDEDOR do produto (não do cliente que adicionou)
-      // Quando qualquer cliente adiciona um produto ao carrinho, o evento é registrado com o seller_id do vendedor
+      // ===== BUSCAR MÉTRICAS DO PERÍODO (ÚLTIMOS 30 DIAS) =====
+      // Usar analytics_product_metrics como fonte principal (dados agregados, não inflados)
       const productIds = data
         .map((p: any) => p?.id)
         .filter((id: any): id is string => id !== undefined && id !== null);
+      
+      let viewsThisMonth: Record<string, number> = {};
       let cartAdditionsCount: Record<string, number> = {};
       
       if (productIds.length > 0) {
         try {
-          // Buscar eventos de cart_add dos produtos do vendedor
-          // Não filtrar por seller_id do evento, apenas pelos product_ids
-          // O seller_id no analytics_events já é o user.id do vendedor do produto
+          // Calcular período (últimos 30 dias)
+          const endDate = new Date();
+          const startDate = new Date();
+          startDate.setDate(startDate.getDate() - 30);
+          const startDateStr = startDate.toISOString().split('T')[0];
+          const endDateStr = endDate.toISOString().split('T')[0];
+
+          // ===== BUSCAR VIEWS DE analytics_product_metrics (FONTE PRINCIPAL) =====
+          const { data: productMetrics, error: metricsError } = await supabase
+            .from('analytics_product_metrics')
+            .select('product_id, views, date')
+            .eq('seller_id', user.id) // seller_id em analytics_product_metrics é user.id
+            .in('product_id', productIds)
+            .gte('date', startDateStr)
+            .lte('date', endDateStr);
+
+          if (metricsError) {
+            console.warn('⚠️ Erro ao buscar views do período (analytics_product_metrics):', metricsError);
+          } else if (productMetrics) {
+            // Agregar views por produto (soma de todos os dias do período)
+            productMetrics.forEach((metric: any) => {
+              if (metric.product_id) {
+                viewsThisMonth[metric.product_id] = (viewsThisMonth[metric.product_id] || 0) + (metric.views || 0);
+              }
+            });
+
+            if (__DEV__) {
+              console.log('👁️ Views do período (analytics_product_metrics):', {
+                totalMetrics: productMetrics.length,
+                productsWithViews: Object.keys(viewsThisMonth).length,
+                period: `${startDateStr} a ${endDateStr}`,
+                sampleData: Object.entries(viewsThisMonth).slice(0, 3)
+              });
+            }
+          }
+
+          // ===== FALLBACK: Se não houver dados em analytics_product_metrics, buscar de eventos brutos =====
+          // Isso pode acontecer se:
+          // 1. Período muito recente (trigger ainda não processou)
+          // 2. Dados históricos antigos (antes do trigger ser criado)
+          if (Object.keys(viewsThisMonth).length === 0) {
+            if (__DEV__) {
+              console.log('⚠️ Nenhum dado encontrado em analytics_product_metrics, usando fallback (analytics_events)...');
+            }
+
+            const { data: viewEvents, error: viewEventsError } = await supabase
+              .from('analytics_events')
+              .select('product_id')
+              .eq('seller_id', user.id)
+              .eq('event_type', 'product_view')
+              .in('product_id', productIds)
+              .gte('created_at', startDate.toISOString())
+              .lte('created_at', endDate.toISOString());
+
+            if (viewEventsError) {
+              console.warn('⚠️ Erro ao buscar views do período (analytics_events fallback):', viewEventsError);
+            } else if (viewEvents) {
+              viewEvents.forEach((event: any) => {
+                if (event.product_id) {
+                  viewsThisMonth[event.product_id] = (viewsThisMonth[event.product_id] || 0) + 1;
+                }
+              });
+            }
+          }
+
+          // ===== BUSCAR ADIÇÕES AO CARRINHO (analytics_events) =====
+          // IMPORTANTE: Buscar TODOS os eventos de cart_add dos produtos do vendedor
+          // O seller_id em analytics_events é o user.id do VENDEDOR do produto (não do cliente que adicionou)
           const { data: analyticsData, error: analyticsError } = await supabase
             .from('analytics_events')
             .select('product_id, seller_id')
@@ -217,9 +282,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             console.warn('⚠️ Erro ao buscar adições ao carrinho (analytics_events):', analyticsError);
           } else if (analyticsData) {
             // Filtrar apenas eventos onde o seller_id corresponde ao user.id do vendedor
-            // (garantir que estamos contando apenas eventos dos produtos deste vendedor)
             const filteredEvents = analyticsData.filter((event: any) => {
-              // Verificar se o seller_id do evento corresponde ao user.id do vendedor
               return event.seller_id === user.id;
             });
 
@@ -241,13 +304,12 @@ export function useSellerProducts(filters: ProductFilters = {}) {
               });
             }
           } else {
-            // Se não há dados em analytics_events, pode ser que o sistema de tracking não esteja coletando
             if (__DEV__) {
-              console.warn('⚠️ Nenhum evento de cart_add encontrado em analytics_events. O sistema de analytics pode não estar coletando dados quando produtos são adicionados ao carrinho.');
+              console.warn('⚠️ Nenhum evento de cart_add encontrado em analytics_events.');
             }
           }
         } catch (error) {
-          console.error('❌ Erro ao processar adições ao carrinho:', error);
+          console.error('❌ Erro ao processar métricas do período:', error);
         }
       }
 
@@ -348,7 +410,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           currentPrice,
           stockStatus,
           salesThisMonth: product.sales_count || 0,
-          viewsThisMonth: product.views_count || 0,
+          viewsThisMonth: viewsThisMonth[product.id] || 0, // Usar views do período (analytics_product_metrics)
           cartAdditionsThisMonth: cartAdditionsCount[product.id] || 0,
           totalFavorites: product.total_favorites_count || 0,
           qualityLevel,
