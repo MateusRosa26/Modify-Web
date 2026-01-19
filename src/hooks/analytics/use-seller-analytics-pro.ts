@@ -1433,14 +1433,14 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           }, 0);
 
         // Calcular receita total desde a abertura da loja para o percentual (buscar de orders diretamente)
-        const { data: allTimeOrders } = await supabase
+        const { data: allTimeOrdersForRevenue } = await supabase
           .from('orders')
           .select('total_amount')
           .eq('seller_id', sellerProfileId)
           .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
           .gte('created_at', storeStartDate.toISOString());
 
-        const totalRevenueSinceStart = allTimeOrders?.reduce((sum, order) => sum + parseFloat(String(order.total_amount || 0)), 0) || 0;
+        const totalRevenueSinceStart = allTimeOrdersForRevenue?.reduce((sum, order) => sum + parseFloat(String(order.total_amount || 0)), 0) || 0;
 
         const loyal_customers_percentage = totalRevenueSinceStart > 0 
           ? (loyal_customers_revenue / totalRevenueSinceStart) * 100 
