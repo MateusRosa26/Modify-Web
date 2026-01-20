@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@lib/supabase';
 import { hasValidPaymentCredentials } from '@utils/auth/check-payment-credentials';
 import { SellerSidebar } from '../SellerSidebar';
+import { FiMenu, FiX } from 'react-icons/fi';
 import './SellerLayout.css';
 
 interface SellerLayoutProps {
@@ -12,6 +13,7 @@ interface SellerLayoutProps {
 export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Verificar se Mercado Pago está conectado
   useEffect(() => {
@@ -83,7 +85,31 @@ export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
 
   return (
     <div className="seller-layout">
-      <SellerSidebar />
+      {/* Mobile Header with Hamburger */}
+      <header className="seller-mobile-header">
+        <button 
+          className="mobile-menu-toggle"
+          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+          aria-label="Toggle menu"
+        >
+          {isSidebarOpen ? <FiX size={24} /> : <FiMenu size={24} />}
+        </button>
+        <h1 className="mobile-header-title">MODIFY</h1>
+        <div className="mobile-header-spacer"></div>
+      </header>
+
+      {/* Overlay for mobile */}
+      {isSidebarOpen && (
+        <div 
+          className="sidebar-overlay"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
+      <SellerSidebar 
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
       <main className="seller-main-content">
         {children}
       </main>

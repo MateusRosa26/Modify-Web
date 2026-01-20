@@ -21,7 +21,12 @@ import {
 import { RiShirtLine } from 'react-icons/ri';
 import './SellerSidebar.css';
 
-export const SellerSidebar: React.FC = () => {
+interface SellerSidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { canAccessAnalyticsPro } = useAnalyticsAccess();
@@ -176,12 +181,24 @@ export const SellerSidebar: React.FC = () => {
     return location.pathname === path;
   };
 
+  const handleNavClick = (path: string) => {
+    navigate(path);
+    if (onClose) {
+      onClose();
+    }
+  };
+
   return (
-    <aside className="seller-sidebar">
+    <aside className={`seller-sidebar ${isOpen ? 'open' : ''}`}>
       <div className="sidebar-header">
         <button 
           className="sidebar-logo"
-          onClick={() => navigate('/')}
+          onClick={() => {
+            navigate('/');
+            if (onClose) {
+              onClose();
+            }
+          }}
           title="Voltar ao Site"
         >
           <img 
@@ -221,7 +238,7 @@ export const SellerSidebar: React.FC = () => {
                   <button
                     key={item.id}
                     className={`nav-item ${isActive ? 'active' : ''}`}
-                    onClick={() => navigate(item.path)}
+                    onClick={() => handleNavClick(item.path)}
                   >
                   <span className="nav-item-icon">{item.icon}</span>
                   <span className="nav-item-label">{item.label}</span>
