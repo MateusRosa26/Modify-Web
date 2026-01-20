@@ -177,7 +177,16 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   });
   
   // Usar categorias filtradas por gênero se houver gênero, senão todas
-  const categories = selectedGender ? categoriesFromHook : allCategories;
+  const allCategoriesList = selectedGender ? categoriesFromHook : allCategories;
+  
+  // Filtrar categorias ocultas (Infantil e Moda Pet)
+  const HIDDEN_CATEGORIES = ['Infantil', 'Moda Pet', 'moda pet'];
+  const categories = allCategoriesList.filter(category => {
+    const categoryName = category.name?.toLowerCase().trim() || '';
+    return !HIDDEN_CATEGORIES.some(hidden => 
+      categoryName === hidden.toLowerCase().trim()
+    );
+  });
   
   // Buscar subcategorias
   const { data: subcategories = [] } = useQuery({

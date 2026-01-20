@@ -58,7 +58,16 @@ export const SizeTablesManagement: React.FC = () => {
         throw categoriesError;
       }
 
-      return categoriesData || [];
+      // Filtrar categorias ocultas (Infantil e Moda Pet)
+      const HIDDEN_CATEGORIES = ['Infantil', 'Moda Pet', 'moda pet'];
+      const filteredCategories = (categoriesData || []).filter(category => {
+        const categoryName = category.name?.toLowerCase().trim() || '';
+        return !HIDDEN_CATEGORIES.some(hidden => 
+          categoryName === hidden.toLowerCase().trim()
+        );
+      });
+
+      return filteredCategories;
     },
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
