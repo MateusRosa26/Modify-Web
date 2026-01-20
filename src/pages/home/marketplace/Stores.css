@@ -119,8 +119,8 @@
 
 @media (max-width: 768px) {
   .stores-grid {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
   }
 
   .store-cover,
@@ -147,7 +147,7 @@
 @media (max-width: 480px) {
   .stores-grid {
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 1.25rem;
   }
 
   .store-cover,
@@ -169,6 +169,14 @@
   .store-name {
     font-size: 0.95rem;
     margin-top: 1.25rem;
+  }
+
+  .store-bio {
+    font-size: 0.75rem;
+  }
+
+  .store-rating {
+    font-size: 0.8rem;
   }
 }
 

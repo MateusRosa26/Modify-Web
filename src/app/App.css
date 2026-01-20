@@ -1625,13 +1625,18 @@ footer.footer .container {
   
   .footer-content {
     grid-template-columns: 1fr;
-    gap: 40px;
-    margin-bottom: 40px;
+    gap: 32px;
+    margin-bottom: 32px;
   }
   
   .footer-links-group {
-    grid-template-columns: 1fr;
-    gap: 32px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  
+  .footer .container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
   
   .cta-section {
@@ -1841,11 +1846,18 @@ footer.footer .container {
   
   .footer .container {
     padding-top: 40px;
-    padding-bottom: 50px;
+    padding-bottom: 40px;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  .footer-content {
+    gap: 32px;
+    margin-bottom: 32px;
   }
   
   .footer-brand h4 {
-    font-size: 24px;
+    font-size: 22px;
   }
   
   .footer-brand p {
@@ -1853,24 +1865,49 @@ footer.footer .container {
   }
   
   .footer-social-links {
-    flex-direction: column;
-    gap: 12px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 12px;
   }
   
   .footer-social-links a {
     font-size: 14px;
   }
   
-  .footer-column h5 {
-    font-size: 15px;
+  .footer-links-group {
+    gap: 24px;
   }
   
-  .footer-column a {
+  .footer-column {
+    gap: 12px;
+  }
+  
+  .footer-column h5 {
     font-size: 14px;
+    margin-bottom: 8px;
+  }
+  
+  .footer-column a,
+  .footer-column button {
+    font-size: 13px;
+  }
+  
+  .footer-bottom {
+    padding-top: 24px;
+  }
+  
+  .footer-bottom::before {
+    margin-bottom: 24px;
+  }
+  
+  .footer-copyright {
+    gap: 4px;
   }
   
   .footer-copyright p {
-    font-size: 12px;
+    font-size: 11px;
+    line-height: 1.4;
   }
 }
 

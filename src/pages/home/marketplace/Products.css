@@ -277,11 +277,11 @@
   }
 
   .carousel-arrow-left {
-    left: -20px; /* Centralizada na borda esquerda do primeiro produto (tablet) */
+    left: 0.75rem; /* Posicionar dentro da área visível no tablet */
   }
 
   .carousel-arrow-right {
-    right: -20px; /* Centralizada na borda direita do último produto (tablet) */
+    right: 0.75rem; /* Posicionar dentro da área visível no tablet */
   }
 }
 
@@ -331,11 +331,11 @@
   }
 
   .carousel-arrow-left {
-    left: -20px; /* Centralizada na borda esquerda do primeiro produto (mobile) */
+    left: 0.5rem; /* Posicionar dentro da área visível no mobile */
   }
 
   .carousel-arrow-right {
-    right: -20px; /* Centralizada na borda direita do último produto (mobile) */
+    right: 0.5rem; /* Posicionar dentro da área visível no mobile */
   }
 }
 
@@ -387,11 +387,11 @@
   }
 
   .carousel-arrow-left {
-    left: -18px; /* Centralizada na borda esquerda do primeiro produto (mobile pequeno) */
+    left: 0.375rem; /* Posicionar dentro da área visível no mobile pequeno */
   }
 
   .carousel-arrow-right {
-    right: -18px; /* Centralizada na borda direita do último produto (mobile pequeno) */
+    right: 0.375rem; /* Posicionar dentro da área visível no mobile pequeno */
   }
 }
 

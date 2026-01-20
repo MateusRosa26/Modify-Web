@@ -72,21 +72,21 @@
 @media (max-width: 1024px) {
   .marketplace-page .container {
     max-width: 100%;
-    padding: 0 0.5rem; /* Padding mínimo: ~8px */
-    margin-left: 3rem; /* Margem lateral aumentada em tablet */
-    margin-right: 3rem; /* Margem lateral aumentada em tablet */
+    padding: 0 1.5rem; /* Padding adequado para tablet */
+    margin-left: 0; /* Remover margem lateral em tablet */
+    margin-right: 0; /* Remover margem lateral em tablet */
   }
 }
 
 @media (max-width: 768px) {
   .marketplace-page .container {
-    padding: 0 0.5rem; /* Padding mínimo: ~8px */
-    margin-left: 3rem; /* Margem lateral aumentada em mobile */
-    margin-right: 3rem; /* Margem lateral aumentada em mobile */
+    padding: 0 1rem; /* Padding adequado para mobile */
+    margin-left: 0; /* Remover margem lateral em mobile */
+    margin-right: 0; /* Remover margem lateral em mobile */
   }
 
   .marketplace-main {
-    padding: 1.5rem 0;
+    padding: 1rem 0;
   }
 
   .loading-state,
@@ -96,13 +96,19 @@
 }
 
 @media (max-width: 480px) {
+  .marketplace-page .container {
+    padding: 0 0.75rem; /* Padding menor para telas muito pequenas */
+    margin-left: 0;
+    margin-right: 0;
+  }
+
   .marketplace-main {
-    padding: 1rem 0;
+    padding: 0.75rem 0;
   }
 
   .loading-state,
   .empty-state {
-    padding: 2rem 1rem;
+    padding: 2rem 0.75rem;
     font-size: 0.95rem;
   }
 }
