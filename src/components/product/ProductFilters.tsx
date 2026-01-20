@@ -29,6 +29,7 @@ interface Brand {
 
 export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange }) => {
   const [localFilters, setLocalFilters] = useState<ProductFiltersData>(filters);
+  const [isCollapsed, setIsCollapsed] = useState(true); // Começa colapsado no mobile
 
   // Buscar categorias - apenas categorias que têm produtos ativos e em estoque
   const { data: categories = [] } = useQuery({
@@ -511,14 +512,37 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           Filtros
           {hasActiveFilters && <span className="active-filters-badge"></span>}
         </h2>
-        {hasActiveFilters && (
-          <button className="clear-filters" onClick={clearFilters}>
-            Limpar filtros
+        <div className="filters-header-actions">
+          {hasActiveFilters && (
+            <button className="clear-filters" onClick={clearFilters}>
+              Limpar filtros
+            </button>
+          )}
+          <button 
+            className="filters-toggle-mobile" 
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            aria-label={isCollapsed ? "Expandir filtros" : "Colapsar filtros"}
+            aria-expanded={!isCollapsed}
+          >
+            <svg 
+              width="20" 
+              height="20" 
+              viewBox="0 0 24 24" 
+              fill="none" 
+              stroke="currentColor" 
+              strokeWidth="2"
+              style={{ 
+                transform: isCollapsed ? 'rotate(0deg)' : 'rotate(180deg)',
+                transition: 'transform 0.3s ease'
+              }}
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
           </button>
-        )}
+        </div>
       </div>
 
-      <div className="filters-content">
+      <div className={`filters-content ${isCollapsed ? 'filters-collapsed' : ''}`}>
           {/* Filtro de Seção */}
           <div className="filter-section">
             <h3 className="filter-title">Seção</h3>
