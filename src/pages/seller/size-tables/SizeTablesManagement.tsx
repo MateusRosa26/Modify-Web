@@ -387,17 +387,13 @@ export const SizeTablesManagement: React.FC = () => {
                   <div>
                     <h3>{table.name}</h3>
                     <div className="table-badges">
-                      <span className={`badge badge-type-${table.table_type}`}>
-                        {table.table_type === 'category' ? 'Categoria' : 'Subcategoria'}
-                      </span>
                       <span className={`badge badge-gender-${table.gender.toLowerCase()}`}>
-                        {table.gender}
+                        {table.gender.charAt(0).toUpperCase() + table.gender.slice(1).toLowerCase()}
                       </span>
-                      {table.is_default && (
-                        <span className="badge badge-default">Padrão</span>
-                      )}
-                      {!table.is_active && (
-                        <span className="badge badge-inactive">Inativa</span>
+                      {table.category_name && (
+                        <span className="badge badge-category">
+                          {table.category_name}
+                        </span>
                       )}
                     </div>
                   </div>
@@ -408,13 +404,6 @@ export const SizeTablesManagement: React.FC = () => {
                       title="Editar"
                     >
                       <FiEdit2 size={18} />
-                    </button>
-                    <button
-                      onClick={() => handleToggleActive(table)}
-                      className="btn-icon"
-                      title={table.is_active ? 'Desativar' : 'Ativar'}
-                    >
-                      {table.is_active ? '👁️' : '👁️‍🗨️'}
                     </button>
                     <button
                       onClick={() => handleDeleteTable(table)}
@@ -432,6 +421,12 @@ export const SizeTablesManagement: React.FC = () => {
 
                 <div className="table-info">
                   <div className="info-row">
+                    <span className="info-label">Tipo de tabela:</span>
+                    <span className="info-value">
+                      {table.table_type === 'category' ? 'Categoria' : 'Subcategoria'}
+                    </span>
+                  </div>
+                  <div className="info-row">
                     <span className="info-label">Categoria:</span>
                     <span className="info-value">{table.category_name}</span>
                   </div>
@@ -444,12 +439,6 @@ export const SizeTablesManagement: React.FC = () => {
                   <div className="info-row">
                     <span className="info-label">Tamanhos:</span>
                     <span className="info-value">{table.sizes.length} tamanho(s)</span>
-                  </div>
-                  <div className="info-row">
-                    <span className="info-label">Criada em:</span>
-                    <span className="info-value">
-                      {new Date(table.created_at).toLocaleDateString('pt-BR')}
-                    </span>
                   </div>
                 </div>
 
