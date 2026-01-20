@@ -28,6 +28,9 @@ export const PublicRoutes = () => {
 
       {/* Explore Products */}
       <Route path="/explore/products" element={<ExploreProductsPage />} />
+      <Route path="/explore/products/trending" element={<ExploreProductsPage />} />
+      <Route path="/explore/products/new" element={<ExploreProductsPage />} />
+      <Route path="/explore/products/promotions" element={<ExploreProductsPage />} />
 
       {/* Explore Stores */}
       <Route path="/explore/stores" element={<ExploreStoresPage />} />
@@ -50,6 +53,9 @@ export const publicRoutes = (
     <Route path="/marketplace" element={<MarketplacePage />} />
     <Route path="/product/:id" element={<ProductDetailsPage />} />
     <Route path="/explore/products" element={<ExploreProductsPage />} />
+    <Route path="/explore/products/trending" element={<ExploreProductsPage />} />
+    <Route path="/explore/products/new" element={<ExploreProductsPage />} />
+    <Route path="/explore/products/promotions" element={<ExploreProductsPage />} />
     <Route path="/explore/stores" element={<ExploreStoresPage />} />
     <Route path="/store/:id" element={<StorePage />} />
     <Route path="/user/signup" element={<UserSignupPage />} />

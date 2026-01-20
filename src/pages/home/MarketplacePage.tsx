@@ -172,7 +172,12 @@ export const MarketplacePage = () => {
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Em Alta</h2>
-                  <button className="section-link">Ver todos</button>
+                  <button 
+                    className="section-link"
+                    onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS_TRENDING)}
+                  >
+                    Ver todos
+                  </button>
                 </div>
                 {isLoadingTrending ? (
                   <div className="loading-state">Carregando...</div>
@@ -187,7 +192,12 @@ export const MarketplacePage = () => {
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Novidades</h2>
-                  <button className="section-link">Ver todos</button>
+                  <button 
+                    className="section-link"
+                    onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS_NEW)}
+                  >
+                    Ver todos
+                  </button>
                 </div>
                 {isLoadingNew ? (
                   <div className="loading-state">Carregando...</div>
@@ -202,7 +212,12 @@ export const MarketplacePage = () => {
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Promoções</h2>
-                  <button className="section-link">Ver todos</button>
+                  <button 
+                    className="section-link"
+                    onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS_PROMOTIONS)}
+                  >
+                    Ver todos
+                  </button>
                 </div>
                 {isLoadingPromotions ? (
                   <div className="loading-state">Carregando...</div>

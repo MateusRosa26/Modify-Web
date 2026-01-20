@@ -13,6 +13,8 @@ export interface ProductFiltersData {
   subcategoryIds?: string[];
   sizes?: string[];
   colors?: string[];
+  // Filtros de seção
+  section?: 'trending' | 'new' | 'promotions';
 }
 
 interface ProductFiltersProps {
@@ -26,13 +28,55 @@ interface Brand {
 }
 
 export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange }) => {
-  const [isOpen, setIsOpen] = useState(false);
   const [localFilters, setLocalFilters] = useState<ProductFiltersData>(filters);
 
-  // Buscar categorias (sem filtro de gênero para mostrar todas)
-  const { data: categories = [] } = useProductCategories();
+  // Buscar categorias - apenas categorias que têm produtos ativos e em estoque
+  const { data: categories = [] } = useQuery({
+    queryKey: ['product-categories-with-products'],
+    queryFn: async () => {
+      // Primeiro, buscar IDs únicos de categorias que têm produtos ativos
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select('category_id')
+        .eq('status', 'ACTIVE')
+        .eq('is_in_stock', true)
+        .not('category_id', 'is', null);
 
-  // Buscar subcategorias baseadas nas categorias selecionadas (suporta múltiplas)
+      if (productsError) {
+        console.error('Erro ao buscar categorias de produtos:', productsError);
+        return [];
+      }
+
+      // Extrair IDs únicos de categorias
+      const categoryIds = [...new Set(
+        (productsData || [])
+          .map((p: any) => p.category_id)
+          .filter((id: any) => id !== null)
+      )];
+
+      if (categoryIds.length === 0) {
+        return [];
+      }
+
+      // Buscar informações completas das categorias
+      const { data, error } = await supabase
+        .from('product_categories')
+        .select('*')
+        .in('id', categoryIds)
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+
+      if (error) {
+        console.error('Erro ao buscar categorias:', error);
+        return [];
+      }
+
+      return data || [];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Buscar subcategorias baseadas nas categorias selecionadas - apenas as que têm produtos ativos
   const { data: subcategories = [] } = useQuery({
     queryKey: ['product-subcategories-multiple', localFilters.categoryIds],
     queryFn: async () => {
@@ -40,9 +84,36 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return [];
       }
 
+      // Primeiro, buscar IDs únicos de subcategorias que têm produtos ativos nas categorias selecionadas
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select('subcategory_id')
+        .eq('status', 'ACTIVE')
+        .eq('is_in_stock', true)
+        .in('category_id', localFilters.categoryIds)
+        .not('subcategory_id', 'is', null);
+
+      if (productsError) {
+        console.error('Erro ao buscar subcategorias de produtos:', productsError);
+        return [];
+      }
+
+      // Extrair IDs únicos de subcategorias
+      const subcategoryIds = [...new Set(
+        (productsData || [])
+          .map((p: any) => p.subcategory_id)
+          .filter((id: any) => id !== null)
+      )];
+
+      if (subcategoryIds.length === 0) {
+        return [];
+      }
+
+      // Buscar informações completas das subcategorias
       const { data, error } = await supabase
         .from('product_subcategories')
         .select('*')
+        .in('id', subcategoryIds)
         .in('category_id', localFilters.categoryIds)
         .eq('is_active', true)
         .order('sort_order', { ascending: true });
@@ -58,13 +129,39 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     staleTime: 5 * 60 * 1000,
   });
 
-  // Buscar marcas disponíveis
+  // Buscar marcas disponíveis - apenas marcas que têm produtos ativos e em estoque
   const { data: brands = [] } = useQuery({
-    queryKey: ['product-brands'],
+    queryKey: ['product-brands-with-products'],
     queryFn: async (): Promise<Brand[]> => {
+      // Primeiro, buscar IDs únicos de vendedores (marcas) que têm produtos ativos
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select('seller_id')
+        .eq('status', 'ACTIVE')
+        .eq('is_in_stock', true)
+        .not('seller_id', 'is', null);
+
+      if (productsError) {
+        console.error('Erro ao buscar marcas de produtos:', productsError);
+        return [];
+      }
+
+      // Extrair IDs únicos de vendedores
+      const sellerIds = [...new Set(
+        (productsData || [])
+          .map((p: any) => p.seller_id)
+          .filter((id: any) => id !== null)
+      )];
+
+      if (sellerIds.length === 0) {
+        return [];
+      }
+
+      // Buscar informações das marcas (seller_profiles)
       const { data, error } = await supabase
         .from('seller_profiles')
         .select('id, brand_name')
+        .in('id', sellerIds)
         .eq('is_active', true)
         .not('brand_name', 'is', null)
         .order('brand_name', { ascending: true });
@@ -246,18 +343,22 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         });
       }
 
-      // Combinar todos os mapas
+      // Combinar todos os mapas - APENAS cores que estão nos produtos
       const finalColorMap = new Map<string, { id: string; name: string }>();
       
-      // Adicionar cores encontradas por ID
-      standardColorMapById.forEach((name, id) => {
-        finalColorMap.set(id, { id, name });
-      });
-      customColorMapById.forEach((name, id) => {
-        finalColorMap.set(id, { id, name });
+      // Adicionar cores encontradas por ID (apenas as que estão nos produtos)
+      colorIdsSet.forEach((colorId) => {
+        // Verificar se está nas cores padrão
+        if (standardColorMapById.has(colorId)) {
+          finalColorMap.set(colorId, { id: colorId, name: standardColorMapById.get(colorId)! });
+        }
+        // Verificar se está nas cores customizadas
+        else if (customColorMapById.has(colorId)) {
+          finalColorMap.set(colorId, { id: colorId, name: customColorMapById.get(colorId)! });
+        }
       });
 
-      // Adicionar cores encontradas por nome (formato objeto)
+      // Adicionar cores encontradas por nome (formato objeto) - apenas as que estão nos produtos
       colorNames.forEach((colorName) => {
         // Tentar encontrar ID correspondente (busca exata e parcial)
         let colorId = standardColorMapByName.get(colorName) || customColorMapByName.get(colorName);
@@ -278,12 +379,16 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           }
         }
         
-        if (colorId) {
-          // Se encontrou ID, usar o nome do mapa
-          const name = standardColorMapById.get(colorId) || customColorMapById.get(colorId) || colorName;
-          finalColorMap.set(colorId, { id: colorId, name });
-        } else {
+        // Apenas adicionar se encontrou um ID válido
+        if (colorId && !finalColorMap.has(colorId)) {
+          // Buscar o nome da cor
+          const colorNameFromId = standardColorMapById.get(colorId) || customColorMapById.get(colorId);
+          if (colorNameFromId) {
+            finalColorMap.set(colorId, { id: colorId, name: colorNameFromId });
+          }
+        } else if (!colorId) {
           // Se não encontrou ID, usar o nome como ID (para compatibilidade)
+          // Apenas se o nome realmente veio de um produto
           const normalizedName = colorName.charAt(0).toUpperCase() + colorName.slice(1);
           finalColorMap.set(colorName, { id: colorName, name: normalizedName });
         }
@@ -305,7 +410,14 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   }, [filters]);
 
   const handleFilterChange = (key: keyof ProductFiltersData, value: any) => {
-    const newFilters = { ...localFilters, [key]: value };
+    const newFilters = { ...localFilters };
+    if (value === undefined || value === null) {
+      // Remover a propriedade se o valor for undefined/null
+      delete newFilters[key];
+    } else {
+      // Adicionar/atualizar a propriedade
+      newFilters[key] = value;
+    }
     setLocalFilters(newFilters);
     onFiltersChange(newFilters);
   };
@@ -324,13 +436,20 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
   const handleCategoryToggle = (categoryId: string) => {
     const currentCategories = localFilters.categoryIds || [];
-    const newCategories = currentCategories.includes(categoryId)
+    const isRemoving = currentCategories.includes(categoryId);
+    const newCategories = isRemoving
       ? currentCategories.filter(id => id !== categoryId)
       : [...currentCategories, categoryId];
-    handleFilterChange('categoryIds', newCategories.length > 0 ? newCategories : undefined);
-    // Limpar subcategorias quando categoria mudar
-    if (!newCategories.includes(categoryId)) {
-      handleFilterChange('subcategoryIds', undefined);
+    
+    // Se estiver removendo uma categoria, limpar subcategorias
+    // Se estiver adicionando, manter as subcategorias existentes
+    if (isRemoving) {
+      // Limpar subcategorias quando uma categoria é removida
+      const newFilters = { ...localFilters, categoryIds: newCategories.length > 0 ? newCategories : undefined, subcategoryIds: undefined };
+      setLocalFilters(newFilters);
+      onFiltersChange(newFilters);
+    } else {
+      handleFilterChange('categoryIds', newCategories.length > 0 ? newCategories : undefined);
     }
   };
 
@@ -368,12 +487,14 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   };
 
   const clearFilters = () => {
+    // Limpar TODOS os filtros, incluindo a seção
     const emptyFilters: ProductFiltersData = {};
     setLocalFilters(emptyFilters);
     onFiltersChange(emptyFilters);
   };
 
   const hasActiveFilters = 
+    localFilters.section ||
     localFilters.gender ||
     (localFilters.brandIds && localFilters.brandIds.length > 0) ||
     localFilters.minPrice !== undefined ||
@@ -386,25 +507,10 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   return (
     <div className="product-filters">
       <div className="filters-header">
-        <button 
-          className="filters-toggle"
-          onClick={() => setIsOpen(!isOpen)}
-          aria-expanded={isOpen}
-        >
-          <span>Filtros</span>
-          <svg 
-            width="16" 
-            height="16" 
-            viewBox="0 0 24 24" 
-            fill="none" 
-            stroke="currentColor" 
-            strokeWidth="2"
-            className={isOpen ? 'rotated' : ''}
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
+        <h2 className="filters-title">
+          Filtros
           {hasActiveFilters && <span className="active-filters-badge"></span>}
-        </button>
+        </h2>
         {hasActiveFilters && (
           <button className="clear-filters" onClick={clearFilters}>
             Limpar filtros
@@ -412,8 +518,50 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         )}
       </div>
 
-      {isOpen && (
-        <div className="filters-content">
+      <div className="filters-content">
+          {/* Filtro de Seção */}
+          <div className="filter-section">
+            <h3 className="filter-title">Seção</h3>
+            <div className="filter-options">
+              <label className="filter-option">
+                <input
+                  type="radio"
+                  name="section"
+                  checked={!localFilters.section}
+                  onChange={() => handleFilterChange('section', undefined)}
+                />
+                <span>Todas</span>
+              </label>
+              <label className="filter-option">
+                <input
+                  type="radio"
+                  name="section"
+                  checked={localFilters.section === 'trending'}
+                  onChange={() => handleFilterChange('section', 'trending')}
+                />
+                <span>Em Alta</span>
+              </label>
+              <label className="filter-option">
+                <input
+                  type="radio"
+                  name="section"
+                  checked={localFilters.section === 'new'}
+                  onChange={() => handleFilterChange('section', 'new')}
+                />
+                <span>Novidades</span>
+              </label>
+              <label className="filter-option">
+                <input
+                  type="radio"
+                  name="section"
+                  checked={localFilters.section === 'promotions'}
+                  onChange={() => handleFilterChange('section', 'promotions')}
+                />
+                <span>Promoções</span>
+              </label>
+            </div>
+          </div>
+
           {/* Filtro de Gênero */}
           <div className="filter-section">
             <h3 className="filter-title">Gênero</h3>
@@ -485,16 +633,20 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           <div className="filter-section">
             <h3 className="filter-title">Categoria</h3>
             <div className="filter-checkboxes">
-              {categories.map((category) => (
-                <label key={category.id} className="filter-checkbox">
-                  <input
-                    type="checkbox"
-                    checked={localFilters.categoryIds?.includes(category.id) || false}
-                    onChange={() => handleCategoryToggle(category.id)}
-                  />
-                  <span>{category.name}</span>
-                </label>
-              ))}
+              {categories.length === 0 ? (
+                <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando categorias...</p>
+              ) : (
+                categories.map((category: any) => (
+                  <label key={category.id} className="filter-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={localFilters.categoryIds?.includes(category.id) || false}
+                      onChange={() => handleCategoryToggle(category.id)}
+                    />
+                    <span>{category.name}</span>
+                  </label>
+                ))
+              )}
             </div>
           </div>
 
@@ -571,8 +723,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
               </div>
             </div>
           )}
-        </div>
-      )}
+      </div>
     </div>
   );
 };
