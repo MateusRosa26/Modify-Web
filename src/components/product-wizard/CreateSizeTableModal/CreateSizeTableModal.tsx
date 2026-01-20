@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { 
   createCategorySizeTable, 
@@ -423,7 +423,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     if (isOpen && !templateTable && !editingTableId && needsGenderSelection && selectedGenders.length > 1) {
       setShowGenderConflictModal(true);
     }
-  }, [isOpen, templateTable, editingTableId, needsGenderSelection, selectedGenders]);
+  }, [isOpen, templateTable, editingTableId, needsGenderSelection, selectedGenders.length]);
 
   // Handler para quando usuário seleciona gênero no modal de conflito
   const handleGenderConflictConfirm = useCallback((selectedGender: Gender) => {
@@ -436,16 +436,106 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     setShowGenderConflictModal(false);
   }, []);
 
-  // Carregar defaults quando categoria/subcategoria/gênero mudam (apenas para nova tabela, não template)
+  // Carregar dados da tabela quando estiver editando
+  const tableLoadedRef = useRef<string | null>(null);
   useEffect(() => {
-    if (isOpen && !templateTable && !editingTableId && hasDefaults && defaultEditorState) {
+    if (!isOpen || !editingTableId || !editingTableType) {
+      tableLoadedRef.current = null;
+      return;
+    }
+    
+    // Evitar carregar múltiplas vezes para o mesmo ID
+    if (tableLoadedRef.current === editingTableId) return;
+    
+    const loadTableData = async () => {
+      try {
+        setIsLoading(true);
+        let tableData;
+        
+        if (editingTableType === 'category') {
+          const { data, error } = await supabase
+            .from('category_size_tables')
+            .select('*')
+            .eq('id', editingTableId)
+            .single();
+          
+          if (error) throw error;
+          tableData = data;
+        } else {
+          const { data, error } = await supabase
+            .from('subcategory_size_tables')
+            .select('*')
+            .eq('id', editingTableId)
+            .single();
+          
+          if (error) throw error;
+          tableData = data;
+        }
+        
+        // Verificar se modal ainda está aberto antes de atualizar estado
+        if (tableData && isOpen) {
+          setName(tableData.name || '');
+          setDescription(tableData.description || '');
+          setEditorState(convertToEditorState(tableData.sizes || []));
+          setSelectedGenders([tableData.gender]);
+          
+          // Atualizar categoria/subcategoria com os dados da tabela
+          if (editingTableType === 'category' && tableData.category_id) {
+            setSelectedCategoryId(tableData.category_id);
+          } else if (editingTableType === 'subcategory' && tableData.subcategory_id) {
+            setSelectedSubcategoryId(tableData.subcategory_id);
+            setSelectedSubcategoryIds([tableData.subcategory_id]);
+            // Também precisamos da categoria para o select funcionar
+            if (tableData.subcategory_id) {
+              // Buscar a categoria da subcategoria
+              const { data: subData } = await supabase
+                .from('product_subcategories')
+                .select('category_id')
+                .eq('id', tableData.subcategory_id)
+                .single();
+              
+              if (subData?.category_id) {
+                setSelectedCategoryId(subData.category_id);
+              }
+            }
+          }
+          
+          tableLoadedRef.current = editingTableId;
+        }
+      } catch (err) {
+        console.error('Erro ao carregar tabela:', err);
+        if (isOpen) {
+          setError('Erro ao carregar dados da tabela');
+        }
+      } finally {
+        if (isOpen) {
+          setIsLoading(false);
+        }
+      }
+    };
+    
+    loadTableData();
+  }, [isOpen, editingTableId, editingTableType]);
+
+  // Carregar defaults quando categoria/subcategoria/gênero mudam (apenas para nova tabela, não template e não edição)
+  const prevDefaultEditorState = useRef<SizeTableEditorState | null>(null);
+  useEffect(() => {
+    if (!isOpen || templateTable || editingTableId) return;
+    
+    // Comparar com estado anterior para evitar loops
+    const defaultStateStr = JSON.stringify(defaultEditorState);
+    const prevStateStr = JSON.stringify(prevDefaultEditorState.current);
+    
+    if (hasDefaults && defaultEditorState && defaultStateStr !== prevStateStr) {
+      prevDefaultEditorState.current = defaultEditorState;
       setEditorState(defaultEditorState);
     }
-  }, [isOpen, templateTable, editingTableId, hasDefaults, defaultEditorState, selectedCategoryName, selectedGenders]);
+  }, [isOpen, templateTable, editingTableId, hasDefaults, defaultEditorState]);
 
-  // Inicializar valores quando modal abre
+  // Inicializar valores quando modal abre (apenas uma vez quando abre)
+  const hasInitialized = useRef(false);
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !hasInitialized.current) {
       if (editingTableId && editingTableType) {
         setSelectedTableType(editingTableType);
         setSelectedCategoryId(categoryId || '');
@@ -459,15 +549,23 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         setSelectedSubcategoryIds(subcategoryId ? [subcategoryId] : []);
         setSelectedGenders([gender]);
       }
+      hasInitialized.current = true;
+    } else if (!isOpen) {
+      hasInitialized.current = false;
     }
   }, [isOpen, editingTableId, editingTableType, categoryId, subcategoryId, gender]);
   
-  // Resetar subcategorias quando categoria muda
+  // Resetar subcategorias quando categoria muda (apenas quando não está editando)
+  const prevCategoryId = useRef<string>('');
   useEffect(() => {
-    if (!editingTableId && selectedTableType === 'subcategory') {
+    if (editingTableId || selectedTableType !== 'subcategory') return;
+    
+    if (selectedCategoryId !== prevCategoryId.current) {
+      prevCategoryId.current = selectedCategoryId;
       if (selectedCategoryId) {
         setSelectedSubcategoryIds(prev => {
-          return prev.filter(id => filteredSubcategories.some(sub => sub.id === id));
+          const validIds = prev.filter(id => filteredSubcategories.some(sub => sub.id === id));
+          return validIds.length !== prev.length ? validIds : prev;
         });
       } else {
         setSelectedSubcategoryIds([]);
@@ -475,17 +573,27 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     }
   }, [selectedCategoryId, filteredSubcategories, editingTableId, selectedTableType]);
   
-  // Inicializar com template se fornecido
+  // Inicializar com template se fornecido (apenas quando modal abre)
+  const templateInitialized = useRef(false);
   useEffect(() => {
-    if (isOpen && templateTable) {
-      setName(editingTableId ? templateTable.name : `${templateTable.name} (Editada)`);
+    if (!isOpen) {
+      templateInitialized.current = false;
+      return;
+    }
+    
+    if (templateInitialized.current) return;
+    
+    if (templateTable && !editingTableId) {
+      setName(`${templateTable.name} (Editada)`);
       setDescription(templateTable.description || '');
       setEditorState(convertToEditorState(templateTable.sizes));
-    } else if (isOpen && !templateTable && !editingTableId) {
+      templateInitialized.current = true;
+    } else if (!templateTable && !editingTableId) {
       // Resetar nome e descrição, mas NÃO o editorState
       // O editorState será preenchido pelo efeito de defaults
       setName('');
       setDescription('');
+      templateInitialized.current = true;
     }
   }, [isOpen, templateTable, editingTableId]);
 
@@ -540,13 +648,25 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       let result;
       
       if (editingTableId && editingTableType) {
+        console.log('📝 Atualizando tabela:', { editingTableId, editingTableType });
+        
+        // Preparar dados para atualização
+        // Converter description vazio para null (não undefined) para evitar problemas com Supabase
+        const descriptionValue = description.trim() || null;
+        
         const tableData = {
           name: name.trim(),
-          description: description.trim() || undefined,
+          description: descriptionValue,
           sizes: validSizes,
           gender: selectedGenders[0],
-          created_by: sellerId
         };
+        
+        console.log('📦 Dados para atualização:', {
+          name: tableData.name,
+          description: tableData.description,
+          sizesCount: tableData.sizes.length,
+          gender: tableData.gender
+        });
         
         if (editingTableType === 'subcategory') {
           result = await updateSubcategorySizeTable(editingTableId, {
@@ -563,6 +683,8 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
             gender: tableData.gender
           });
         }
+        
+        console.log('✅ Tabela atualizada com sucesso:', result);
       } else {
         if (selectedGenders.length === 0) {
           throw new Error('Selecione pelo menos um gênero');
@@ -627,8 +749,26 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       setSelectedSubcategoryIds([]);
       setError(null);
     } catch (err) {
-      console.error('Erro ao criar tabela:', err);
-      setError(err instanceof Error ? err.message : 'Erro ao criar tabela. Tente novamente.');
+      console.error('Erro ao salvar tabela:', err);
+      
+      let errorMessage = 'Erro ao salvar tabela. Tente novamente.';
+      
+      if (err instanceof Error) {
+        errorMessage = err.message;
+        
+        // Mensagens mais amigáveis para erros comuns
+        if (err.message.includes('Nenhuma linha foi atualizada')) {
+          errorMessage = 'Não foi possível encontrar a tabela para atualizar. Verifique se ela ainda existe.';
+        } else if (err.message.includes('PGRST116')) {
+          errorMessage = 'Erro ao salvar: nenhuma linha foi encontrada. Verifique se você tem permissão para editar esta tabela.';
+        } else if (err.message.includes('406')) {
+          errorMessage = 'Erro ao salvar: requisição não aceita. Verifique os dados e tente novamente.';
+        } else if (err.message.includes('permission') || err.message.includes('permissão')) {
+          errorMessage = 'Você não tem permissão para editar esta tabela.';
+        }
+      }
+      
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -815,7 +955,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
               </div>
             ) : (
               <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                {(['FEMININO', 'MASCULINO', 'UNISEX'] as const).map((genderOption) => (
+                {(['UNISEX', 'FEMININO', 'MASCULINO'] as const).map((genderOption) => (
                   <label
                     key={genderOption}
                     style={{

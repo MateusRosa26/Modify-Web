@@ -37,6 +37,20 @@ export const GenderStep: React.FC<StepProps> = ({
       </div>
 
       <div className="gender-options">
+        {/* Opção Unisex */}
+        <div 
+          className={`gender-option ${data.gender === 'UNISEX' ? 'selected' : ''}`}
+          onClick={() => handleGenderSelect('UNISEX')}
+        >
+          <div className="gender-icon">
+            <img src={GeneroUnisexIcon} alt="Gênero Unisex" />
+          </div>
+          <div className="gender-info">
+            <h4>Unisex</h4>
+            <p>Acessórios, calçados, etc.</p>
+          </div>
+        </div>
+
         {/* Opção Feminino */}
         <div 
           className={`gender-option ${data.gender === 'FEMININO' ? 'selected' : ''}`}
@@ -62,20 +76,6 @@ export const GenderStep: React.FC<StepProps> = ({
           <div className="gender-info">
             <h4>Masculino</h4>
             <p>Camisas, calças, bermudas, etc.</p>
-          </div>
-        </div>
-
-        {/* Opção Unisex */}
-        <div 
-          className={`gender-option ${data.gender === 'UNISEX' ? 'selected' : ''}`}
-          onClick={() => handleGenderSelect('UNISEX')}
-        >
-          <div className="gender-icon">
-            <img src={GeneroUnisexIcon} alt="Gênero Unisex" />
-          </div>
-          <div className="gender-info">
-            <h4>Unisex</h4>
-            <p>Acessórios, calçados, etc.</p>
           </div>
         </div>
       </div>

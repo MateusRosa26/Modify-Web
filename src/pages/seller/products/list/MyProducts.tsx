@@ -23,9 +23,9 @@ import UpcyclingIcon from '@assets/Icons/Cadastro de Produto/upcycling.svg?url';
 
 // Gêneros - ENUM do banco de dados
 const GENDERS = [
+  { value: 'UNISEX', label: 'Unissex' },
   { value: 'FEMININO', label: 'Feminino' },
-  { value: 'MASCULINO', label: 'Masculino' },
-  { value: 'UNISEX', label: 'Unissex' }
+  { value: 'MASCULINO', label: 'Masculino' }
 ];
 
 export const MyProducts: React.FC = () => {
