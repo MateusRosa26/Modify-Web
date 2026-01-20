@@ -12,10 +12,3 @@ export { TableHeader } from './components/TableHeader';
 export { TableActions } from './components/TableActions';
 export { MobileCardView } from './components/MobileCardView';
 
-// Adaptadores para integração com modal existente
-export {
-  legacyToEditorState,
-  editorStateToLegacy,
-  parseMeasurementsString,
-} from './adapters';
-export type { LegacySizeData } from './adapters';

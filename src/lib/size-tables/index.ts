@@ -45,7 +45,12 @@ export {
 } from './utils/validation';
 
 // Dados de Defaults
-export { DEFAULTS_FEMININO } from './defaults/feminino';
-export { DEFAULTS_MASCULINO } from './defaults/masculino';
-export { DEFAULTS_UNISEX } from './defaults/unisex';
-export { ALL_DEFAULTS } from './defaults';
+export {
+  getDefaults,
+  checkGenderConflict,
+  getBestDefaultForMultipleGenders,
+  getCategoryDefaults,
+  getCategoryDefaultsForGender,
+  getSubcategoryDefaults,
+  hasSubcategoryDefaults,
+} from './defaults';

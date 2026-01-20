@@ -2,25 +2,10 @@
 // DEFAULTS PARA TABELAS DE TAMANHO - EXPORTAÇÕES
 // =====================================================
 
-import type { Gender, SizeTableEditorState, GenderDefaults, CategoryDefaults } from '../types';
+import type { Gender, SizeTableEditorState, GenderDefaults } from '../types';
 import { createEditorStateFromDefaults } from '../utils/converters';
 import { getCategoryDefaults, getCategoryDefaultsForGender } from './categories';
 import { getSubcategoryDefaults, hasSubcategoryDefaults } from './subcategories';
-import { DEFAULTS_FEMININO } from './feminino';
-import { DEFAULTS_MASCULINO } from './masculino';
-import { DEFAULTS_UNISEX } from './unisex';
-
-// Re-exports dos defaults por gênero
-export { DEFAULTS_FEMININO } from './feminino';
-export { DEFAULTS_MASCULINO } from './masculino';
-export { DEFAULTS_UNISEX } from './unisex';
-
-// ALL_DEFAULTS combinados
-export const ALL_DEFAULTS: Record<Gender, CategoryDefaults> = {
-  FEMININO: DEFAULTS_FEMININO,
-  MASCULINO: DEFAULTS_MASCULINO,
-  UNISEX: DEFAULTS_UNISEX,
-};
 
 // Re-exports
 export { 
