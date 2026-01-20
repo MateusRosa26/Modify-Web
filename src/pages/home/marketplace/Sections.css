@@ -21,7 +21,8 @@
 
 .marketplace-section.products-section .container {
   background: transparent;
-  padding: 2rem;
+  padding: 0; /* Removido padding extra - usa apenas o padding do container principal */
+  max-width: 100%; /* Garantir que não há limitação de largura */
   box-shadow: none;
   border-radius: 0;
   border: none !important;
@@ -29,6 +30,7 @@
   border-bottom: none !important;
   border-left: none !important;
   border-right: none !important;
+  overflow: visible; /* Permite que as setas do carrossel fiquem visíveis */
 }
 
 .section-header {
@@ -36,21 +38,38 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.5rem;
+  padding: 0; /* Garantir que não há padding extra */
+  margin-left: 0; /* Garantir que não há margin lateral */
+  margin-right: 0; /* Garantir que não há margin lateral */
   border: none !important;
   border-bottom: none !important;
   border-top: none !important;
   border-left: none !important;
   border-right: none !important;
+  position: relative; /* Necessário para posicionamento absoluto do botão */
 }
 
 /* Remover margem inferior do header nas seções de produtos */
 .marketplace-section.products-section .section-header {
-  margin-bottom: 0;
+  margin-bottom: 1rem; /* Pequeno espaçamento antes do carrossel */
+  padding: 0;
   border: none !important;
   border-bottom: none !important;
   border-top: none !important;
   border-left: none !important;
   border-right: none !important;
+  position: relative;
+}
+
+/* Alinhar o botão "Ver todos" com a última foto do carrossel */
+.marketplace-section.products-section .section-link {
+  /* Alinha com a borda direita do último produto visível (4 produtos no desktop) */
+  /* A última foto termina onde o último produto termina, que é 100% do container */
+  margin-right: 0;
+  position: absolute;
+  right: 0; /* Alinha com a borda direita do container, que coincide com a última foto visível */
+  top: 50%; /* Centraliza verticalmente */
+  transform: translateY(-50%); /* Ajusta para centralizar perfeitamente */
 }
 
 .section-title {
@@ -64,23 +83,33 @@
 }
 
 .section-link {
-  background: none;
-  border: none;
-  color: #E6A57E;
+  background: #E6A57E;
+  border: 1px solid #E6A57E;
+  color: white;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  transition: color 0.2s;
-  padding: 0.25rem 0;
+  transition: all 0.2s;
+  padding: 0.625rem 1.25rem;
+  border-radius: 12px;
 }
 
 .section-link:hover {
-  color: #d8946a;
-  text-decoration: underline;
+  background: #D4946B;
+  border-color: #D4946B;
+  color: white;
+  text-decoration: none;
 }
 
 /* Responsive */
+@media (max-width: 1024px) {
+  /* Tablet: 3 produtos visíveis */
+  .marketplace-section.products-section .section-link {
+    right: 0; /* Alinha com a última foto visível (3 produtos) */
+  }
+}
+
 @media (max-width: 768px) {
   .marketplace-section {
     margin-bottom: 2rem;
@@ -92,6 +121,11 @@
 
   .section-link {
     font-size: 0.85rem;
+  }
+
+  /* Mobile: 2 produtos visíveis */
+  .marketplace-section.products-section .section-link {
+    right: 0; /* Alinha com a última foto visível (2 produtos) */
   }
 }
 

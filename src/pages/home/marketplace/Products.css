@@ -10,16 +10,24 @@
   position: relative;
   width: 100%;
   margin-top: 0;
+  padding: 0; /* Garantir que não há padding extra */
   border: none;
   border-top: none;
   border-bottom: none;
+  overflow: visible; /* Permite que as setas fiquem visíveis fora do container */
 }
 
 .products-scroll {
-  display: flex;
-  gap: 1.5rem;
+  display: grid;
+  grid-auto-flow: column; /* Força layout horizontal - todos os produtos em uma linha */
+  /* Largura de cada card: (100% do container visível - (3 gaps de 0.75rem)) / 4 produtos */
+  /* O padding do container já está aplicado, então calculamos apenas com os gaps */
+  grid-auto-columns: calc((100% - (0.75rem * 3)) / 4);
+  gap: 0.75rem;
   overflow-x: auto;
   padding-bottom: 1rem;
+  padding-left: 0; /* Garantir que não há padding lateral extra */
+  padding-right: 0; /* Garantir que não há padding lateral extra */
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none; /* Esconder scrollbar no Firefox */
@@ -27,6 +35,9 @@
   border: none;
   border-top: none;
   border-bottom: none;
+  width: 100%;
+  /* Garantir que o grid não quebre - todos os produtos ficam em uma linha */
+  grid-template-rows: 1fr;
 }
 
 .products-scroll::-webkit-scrollbar {
@@ -36,10 +47,13 @@
 /* Carousel Arrows */
 .carousel-arrow {
   position: absolute;
-  top: 50%;
+  /* Centraliza verticalmente no meio da imagem do produto */
+  /* Como a imagem tem padding-top: 130% e margin-bottom: 0.75rem,
+     o centro visual da imagem está aproximadamente em 35-40% da altura total do card */
+  top: 37.5%; /* Posiciona no centro visual da imagem (considerando o aspect ratio 130%) */
   transform: translateY(-50%);
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: #ffffff; /* Fundo branco sólido */
+  border: none;
   border-radius: 50%;
   width: 48px;
   height: 48px;
@@ -48,39 +62,40 @@
   justify-content: center;
   cursor: pointer;
   z-index: 10;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05); /* Sombra suave com borda sutil */
   transition: all 0.2s ease;
-  color: #1a1a1a;
+  color: #1a1a1a; /* Ícone preto */
 }
 
 .carousel-arrow:hover {
-  background: #E6A57E;
+  background: #E6A57E; /* Cor da marca no hover */
   color: white;
-  border-color: #E6A57E;
-  box-shadow: 0 4px 12px rgba(230, 165, 126, 0.3);
-  transform: translateY(-50%) scale(1.1);
+  box-shadow: 0 4px 16px rgba(230, 165, 126, 0.4); /* Sombra com cor da marca */
+  transform: translateY(-50%) scale(1.05);
 }
 
 .carousel-arrow:active {
-  transform: translateY(-50%) scale(0.95);
+  transform: translateY(-50%) scale(0.98);
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
 }
 
 .carousel-arrow-left {
-  left: 0.5rem;
+  left: -24px; /* Centralizada na borda esquerda do primeiro produto (metade da largura da seta) */
 }
 
 .carousel-arrow-right {
-  right: 0.5rem;
+  right: -24px; /* Centralizada na borda direita do último produto (metade da largura da seta) */
 }
 
 .carousel-arrow svg {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
 }
 
 /* Product Card */
 .product-card-marketplace {
-  min-width: 280px;
+  width: 100%;
+  min-width: 0; /* Remove min-width fixo para funcionar com grid */
   max-width: 100%;
   background: transparent;
   border-radius: 0;
@@ -104,7 +119,7 @@
   padding-top: 130%; /* Aspect ratio retangular vertical (altura maior que largura) */
   background: #f5f5f5;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 0; /* Bordas retas */
   margin-bottom: 0.75rem;
 }
 
@@ -154,7 +169,7 @@
   object-position: center;
   transition: transform 0.3s ease;
   background-color: #f5f5f5;
-  border-radius: 12px;
+  border-radius: 0; /* Bordas retas */
   display: block;
   min-width: 100%;
   min-height: 100%;
@@ -176,7 +191,7 @@
   font-size: 3rem;
   background: #f5f5f5;
   color: #9ca3af;
-  border-radius: 12px;
+  border-radius: 0; /* Bordas retas */
 }
 
 .discount-badge {
@@ -194,14 +209,14 @@
 }
 
 .product-info {
-  padding: 0.5rem 0.5rem 0 0.5rem;
+  padding: 0.25rem 0.5rem 0 0.5rem;
   display: flex;
   flex-direction: column;
   gap: 0;
 }
 
 .product-name {
-  font-size: 0.95rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: #1a1a1a;
   margin: 0;
@@ -211,8 +226,11 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   line-height: 1.2;
-  min-height: auto;
+  min-height: 1.2em;
+  max-height: 2.4em;
   text-align: left;
+  margin-top: -0.25rem;
+  margin-bottom: 0;
 }
 
 .product-seller {
@@ -225,7 +243,9 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-align: left;
-  line-height: 1.2;
+  line-height: 0.9;
+  margin-bottom: -0.25rem;
+  margin-top: -0.125rem;
 }
 
 .product-price {
@@ -233,6 +253,7 @@
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
+  margin-top: 0.25rem;
 }
 
 .price-original {
@@ -248,50 +269,51 @@
 }
 
 /* Responsive */
-@media (max-width: 1280px) {
-  .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .product-card-marketplace {
-    min-width: 260px;
-  }
-}
-
+/* Tablet: 3 produtos por linha */
 @media (max-width: 1024px) {
-  .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 1.25rem;
+  .products-scroll {
+    grid-auto-columns: calc((100% - (0.625rem * 2)) / 3);
+    gap: 0.625rem;
   }
 
-  .product-card-marketplace {
-    min-width: 240px;
+  .carousel-arrow-left {
+    left: -20px; /* Centralizada na borda esquerda do primeiro produto (tablet) */
+  }
+
+  .carousel-arrow-right {
+    right: -20px; /* Centralizada na borda direita do último produto (tablet) */
   }
 }
 
+/* Mobile: 2 produtos por linha */
 @media (max-width: 768px) {
+  .products-scroll {
+    grid-auto-columns: calc((100% - (0.5rem * 1)) / 2);
+    gap: 0.5rem;
+  }
+
   .products-grid {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 1rem;
   }
 
-  .products-scroll {
-    gap: 1rem;
-  }
-
-  .product-card-marketplace {
-    min-width: 200px;
-    max-width: 240px;
-  }
-
   .product-name {
-    font-size: 0.85rem;
-    min-height: 2.4em;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    min-height: 1.2em;
+    max-height: 2.4em;
+    margin-top: -0.25rem;
+    margin-bottom: 0;
   }
 
   .product-seller {
     font-size: 0.75rem;
+    line-height: 0.9;
+    margin-bottom: -0.25rem;
+  }
+
+  .product-price {
+    margin-top: 0.25rem;
   }
 
   .price-current {
@@ -304,33 +326,50 @@
   }
 
   .carousel-arrow svg {
-    width: 16px;
-    height: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  .carousel-arrow-left {
+    left: -20px; /* Centralizada na borda esquerda do primeiro produto (mobile) */
+  }
+
+  .carousel-arrow-right {
+    right: -20px; /* Centralizada na borda direita do último produto (mobile) */
   }
 }
 
 @media (max-width: 480px) {
+  .products-scroll {
+    grid-auto-columns: calc((100% - (0.375rem * 1)) / 2);
+    gap: 0.375rem;
+  }
+
   .products-grid {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     gap: 0.75rem;
   }
 
-  .products-scroll {
-    gap: 0.75rem;
-  }
-
-  .product-card-marketplace {
-    min-width: 180px;
-    max-width: 220px;
-  }
-
   .product-info {
-    padding: 0.75rem;
+    padding: 0.25rem 0.75rem 0 0.75rem;
   }
 
   .product-name {
-    font-size: 0.8rem;
-    min-height: 2.2em;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    min-height: 1.2em;
+    max-height: 2.4em;
+    margin-top: -0.25rem;
+    margin-bottom: 0;
+  }
+
+  .product-seller {
+    line-height: 0.9;
+    margin-bottom: -0.25rem;
+  }
+
+  .product-price {
+    margin-top: 0.25rem;
   }
 
   .price-current {
@@ -343,8 +382,16 @@
   }
 
   .carousel-arrow svg {
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .carousel-arrow-left {
+    left: -18px; /* Centralizada na borda esquerda do primeiro produto (mobile pequeno) */
+  }
+
+  .carousel-arrow-right {
+    right: -18px; /* Centralizada na borda direita do último produto (mobile pequeno) */
   }
 }
 

@@ -70,10 +70,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
         )}
       </div>
       <div className="product-info">
-        <h3 className="product-name">{product.name}</h3>
         {product.seller?.brand_name && (
           <p className="product-seller">{product.seller.brand_name}</p>
         )}
+        <h3 className="product-name">{product.name}</h3>
         <div className="product-price">
           {hasDiscount ? (
             <>
