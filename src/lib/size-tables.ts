@@ -286,13 +286,6 @@ export async function createCategorySizeTable(
         throw new Error('Você não tem permissão para criar tabelas de tamanho. Verifique as políticas de segurança.');
       }
       
-      // Se for erro de constraint única do banco, informar mas permitir tentar novamente
-      // (pode ser uma constraint que precisa ser removida no banco de dados)
-      if (insertError.code === '23505') {
-        console.warn('Constraint única violada no banco de dados. Verifique se há uma constraint única que precisa ser removida.');
-        throw new Error('Erro ao criar tabela: pode haver uma limitação no banco de dados. Entre em contato com o suporte se o problema persistir.');
-      }
-      
       throw new Error(insertError.message || 'Erro ao criar tabela de categoria');
     }
 
@@ -320,12 +313,6 @@ export async function createCategorySizeTable(
   } catch (error) {
     console.error('Erro ao criar tabela de categoria:', error);
     
-    // Se já é um Error com mensagem customizada, apenas relançar
-    if (error instanceof Error && (error.message.includes('Já existe') || error.message.includes('permissão') || error.message.includes('Verifique'))) {
-      throw error;
-    }
-    
-    // Caso contrário, criar um erro mais amigável
     if (error instanceof Error) {
       throw error;
     }
@@ -376,13 +363,6 @@ export async function createSubcategorySizeTable(
         throw new Error('Você não tem permissão para criar tabelas de tamanho. Verifique as políticas de segurança.');
       }
       
-      // Se for erro de constraint única do banco, informar mas permitir tentar novamente
-      // (pode ser uma constraint que precisa ser removida no banco de dados)
-      if (insertError.code === '23505') {
-        console.warn('Constraint única violada no banco de dados. Verifique se há uma constraint única que precisa ser removida.');
-        throw new Error('Erro ao criar tabela: pode haver uma limitação no banco de dados. Entre em contato com o suporte se o problema persistir.');
-      }
-      
       throw new Error(insertError.message || 'Erro ao criar tabela de subcategoria');
     }
 
@@ -410,12 +390,6 @@ export async function createSubcategorySizeTable(
   } catch (error) {
     console.error('Erro ao criar tabela de subcategoria:', error);
     
-    // Se já é um Error com mensagem customizada, apenas relançar
-    if (error instanceof Error && error.message.includes('Já existe') || error.message.includes('permissão') || error.message.includes('Verifique')) {
-      throw error;
-    }
-    
-    // Caso contrário, criar um erro mais amigável
     if (error instanceof Error) {
       throw error;
     }
