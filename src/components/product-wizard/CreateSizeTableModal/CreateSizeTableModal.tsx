@@ -8,7 +8,7 @@ import {
 } from '@lib/size-tables';
 import { useProductCategories } from '@hooks/product/use-product-categories';
 import { supabase } from '@lib/supabase';
-import { SizeTableEditor } from '../../size-tables/SizeTableEditor';
+import { SizeTableEditor, GenderConflictModal } from '../../size-tables';
 import type { SizeTableEditorState, MeasurementValue, Gender } from '../../../lib/size-tables/types';
 import { generateId } from '../../../lib/size-tables/utils/helpers';
 import { useSizeTableDefaults } from '../../../hooks/size-tables/useSizeTableDefaults';
@@ -405,30 +405,40 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   const {
     defaultEditorState,
     hasDefaults,
+    genderConflict,
+    needsGenderSelection,
+    selectGenderForDefaults,
+    resetGenderSelection,
   } = useSizeTableDefaults({
     categoryName: selectedCategoryName,
     subcategoryName: selectedSubcategoryName,
     genders: selectedGenders as Gender[],
   });
 
+  // Estado para controlar o modal de conflito de gênero
+  const [showGenderConflictModal, setShowGenderConflictModal] = useState(false);
+
+  // Verificar se precisa mostrar modal de conflito quando gêneros mudam
+  useEffect(() => {
+    if (isOpen && !templateTable && !editingTableId && needsGenderSelection && selectedGenders.length > 1) {
+      setShowGenderConflictModal(true);
+    }
+  }, [isOpen, templateTable, editingTableId, needsGenderSelection, selectedGenders]);
+
+  // Handler para quando usuário seleciona gênero no modal de conflito
+  const handleGenderConflictConfirm = useCallback((selectedGender: Gender) => {
+    selectGenderForDefaults(selectedGender);
+    setShowGenderConflictModal(false);
+  }, [selectGenderForDefaults]);
+
+  // Handler para fechar modal de conflito sem selecionar
+  const handleGenderConflictClose = useCallback(() => {
+    setShowGenderConflictModal(false);
+  }, []);
+
   // Carregar defaults quando categoria/subcategoria/gênero mudam (apenas para nova tabela, não template)
   useEffect(() => {
-    // Debug temporário
-    console.log('[CreateSizeTableModal] Verificando defaults:', {
-      isOpen,
-      templateTable: !!templateTable,
-      editingTableId,
-      hasDefaults,
-      selectedCategoryName,
-      selectedGenders,
-      defaultEditorState: defaultEditorState ? {
-        columns: defaultEditorState.columns?.length,
-        rows: defaultEditorState.rows?.length
-      } : null
-    });
-    
     if (isOpen && !templateTable && !editingTableId && hasDefaults && defaultEditorState) {
-      console.log('[CreateSizeTableModal] Carregando defaults!', defaultEditorState);
       setEditorState(defaultEditorState);
     }
   }, [isOpen, templateTable, editingTableId, hasDefaults, defaultEditorState, selectedCategoryName, selectedGenders]);
@@ -634,6 +644,8 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       });
       setSelectedSubcategoryIds([]);
       setError(null);
+      setShowGenderConflictModal(false);
+      resetGenderSelection();
       onClose();
     }
   };
@@ -1042,6 +1054,16 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Modal de Conflito de Gênero */}
+      <GenderConflictModal
+        isOpen={showGenderConflictModal}
+        onClose={handleGenderConflictClose}
+        onConfirm={handleGenderConflictConfirm}
+        categoryName={selectedCategoryName}
+        conflictingGenders={genderConflict.conflictingGenders}
+        defaultsPerGender={genderConflict.defaultsPerGender}
+      />
     </div>
   );
 };
