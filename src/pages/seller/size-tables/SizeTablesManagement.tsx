@@ -67,7 +67,52 @@ export const SizeTablesManagement: React.FC = () => {
         );
       });
 
-      return filteredCategories;
+      // Ordem customizada das categorias
+      const CATEGORY_ORDER = [
+        'Camisetas e Tops',
+        'Blusas e Camisas',
+        'Calças',
+        'Calcas',
+        'Shorts e Bermudas',
+        'Saias',
+        'Vestidos',
+        'Praia',
+        'Casacos e Jaquetas',
+        'Macacões',
+        'Macacoes',
+        'Calçados',
+        'Calcados',
+        'Bolsas e Acessórios',
+        'Bolsas e Acessorios',
+        'Íntima e Homewear',
+        'Intima e Homewear'
+      ];
+      
+      // Ordenar categorias conforme a ordem customizada
+      const sortedCategories = [...filteredCategories].sort((a, b) => {
+        const indexA = CATEGORY_ORDER.findIndex(
+          name => name.toLowerCase() === a.name.toLowerCase()
+        );
+        const indexB = CATEGORY_ORDER.findIndex(
+          name => name.toLowerCase() === b.name.toLowerCase()
+        );
+        
+        // Se ambas estão na lista de ordem, ordena pela posição
+        if (indexA !== -1 && indexB !== -1) {
+          return indexA - indexB;
+        }
+        
+        // Se apenas A está na lista, vem primeiro
+        if (indexA !== -1) return -1;
+        
+        // Se apenas B está na lista, vem primeiro
+        if (indexB !== -1) return 1;
+        
+        // Se nenhuma está na lista, mantém ordem original
+        return 0;
+      });
+
+      return sortedCategories;
     },
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
@@ -127,7 +172,34 @@ export const SizeTablesManagement: React.FC = () => {
         throw subcategoriesError;
       }
 
-      return subcategoriesData || [];
+      // Função auxiliar para verificar se é "Outros" (com variações)
+      const isOutros = (name: string): boolean => {
+        const normalized = name.toLowerCase().trim();
+        return normalized === 'outros' || normalized === 'outro' || normalized === 'outras' || normalized === 'outra';
+      };
+      
+      // Ordenar alfabeticamente, mas com "Outros" sempre por último
+      const sorted = (subcategoriesData || []).sort((a, b) => {
+        const nameA = a.name?.toLowerCase().trim() || '';
+        const nameB = b.name?.toLowerCase().trim() || '';
+        
+        const aIsOutros = isOutros(a.name || '');
+        const bIsOutros = isOutros(b.name || '');
+        
+        // Se ambas são "Outros", manter ordem original
+        if (aIsOutros && bIsOutros) return 0;
+        
+        // Se A é "Outros", vai para o final
+        if (aIsOutros) return 1;
+        
+        // Se B é "Outros", vai para o final
+        if (bIsOutros) return -1;
+        
+        // Ordenação alfabética normal
+        return nameA.localeCompare(nameB, 'pt-BR');
+      });
+
+      return sorted;
     },
     enabled: !!filterCategory, // Só executar quando há categoria selecionada
     staleTime: 5 * 60 * 1000, // 5 minutos

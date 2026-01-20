@@ -181,11 +181,56 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   
   // Filtrar categorias ocultas (Infantil e Moda Pet)
   const HIDDEN_CATEGORIES = ['Infantil', 'Moda Pet', 'moda pet'];
-  const categories = allCategoriesList.filter(category => {
+  const filteredCategoriesList = allCategoriesList.filter(category => {
     const categoryName = category.name?.toLowerCase().trim() || '';
     return !HIDDEN_CATEGORIES.some(hidden => 
       categoryName === hidden.toLowerCase().trim()
     );
+  });
+  
+  // Ordem customizada das categorias
+  const CATEGORY_ORDER = [
+    'Camisetas e Tops',
+    'Blusas e Camisas',
+    'Calças',
+    'Calcas',
+    'Shorts e Bermudas',
+    'Saias',
+    'Vestidos',
+    'Praia',
+    'Casacos e Jaquetas',
+    'Macacões',
+    'Macacoes',
+    'Calçados',
+    'Calcados',
+    'Bolsas e Acessórios',
+    'Bolsas e Acessorios',
+    'Íntima e Homewear',
+    'Intima e Homewear'
+  ];
+  
+  // Ordenar categorias conforme a ordem customizada
+  const categories = [...filteredCategoriesList].sort((a, b) => {
+    const indexA = CATEGORY_ORDER.findIndex(
+      name => name.toLowerCase() === a.name.toLowerCase()
+    );
+    const indexB = CATEGORY_ORDER.findIndex(
+      name => name.toLowerCase() === b.name.toLowerCase()
+    );
+    
+    // Se ambas estão na lista de ordem, ordena pela posição
+    if (indexA !== -1 && indexB !== -1) {
+      return indexA - indexB;
+    }
+    
+    // Se apenas A está na lista, vem primeiro
+    if (indexA !== -1) return -1;
+    
+    // Se apenas B está na lista, vem primeiro
+    if (indexB !== -1) return 1;
+    
+    // Se nenhuma está na lista, mantém ordem original
+    return 0;
   });
   
   // Buscar subcategorias
@@ -207,10 +252,37 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     enabled: !!selectedCategoryId,
   });
   
-  // Subcategorias filtradas pela categoria selecionada
+  // Subcategorias filtradas pela categoria selecionada e ordenadas alfabeticamente com "Outros" por último
   const filteredSubcategories = useMemo(() => {
     if (!selectedCategoryId) return [];
-    return subcategories.filter(sub => sub.category_id === selectedCategoryId);
+    const filtered = subcategories.filter(sub => sub.category_id === selectedCategoryId);
+    
+    // Função auxiliar para verificar se é "Outros" (com variações)
+    const isOutros = (name: string): boolean => {
+      const normalized = name.toLowerCase().trim();
+      return normalized === 'outros' || normalized === 'outro' || normalized === 'outras' || normalized === 'outra';
+    };
+    
+    // Ordenar alfabeticamente, mas com "Outros" sempre por último
+    return [...filtered].sort((a, b) => {
+      const nameA = a.name?.toLowerCase().trim() || '';
+      const nameB = b.name?.toLowerCase().trim() || '';
+      
+      const aIsOutros = isOutros(a.name || '');
+      const bIsOutros = isOutros(b.name || '');
+      
+      // Se ambas são "Outros", manter ordem original
+      if (aIsOutros && bIsOutros) return 0;
+      
+      // Se A é "Outros", vai para o final
+      if (aIsOutros) return 1;
+      
+      // Se B é "Outros", vai para o final
+      if (bIsOutros) return -1;
+      
+      // Ordenação alfabética normal
+      return nameA.localeCompare(nameB, 'pt-BR');
+    });
   }, [subcategories, selectedCategoryId]);
 
   // Inicializar valores quando modal abre
