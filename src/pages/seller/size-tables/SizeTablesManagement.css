@@ -332,6 +332,11 @@
   color: #166534;
 }
 
+.badge-subcategory {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
 .badge-gender-masculino {
   background: #dbeafe;
   color: #1e40af;

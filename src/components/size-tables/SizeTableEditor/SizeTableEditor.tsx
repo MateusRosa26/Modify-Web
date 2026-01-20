@@ -228,6 +228,7 @@ export function SizeTableEditor({
                       row={row}
                       columns={state.columns}
                       rowIndex={rowIndex}
+                      totalRows={state.rows.length}
                       onNameChange={(name) => actions.updateRowName(row.id, name)}
                       onMeasurementChange={(columnId, value) => 
                         actions.updateMeasurement(row.id, columnId, value)

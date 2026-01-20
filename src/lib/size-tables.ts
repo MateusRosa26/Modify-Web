@@ -257,7 +257,8 @@ export async function createCategorySizeTable(
   }
 ): Promise<CategorySizeTable> {
   try {
-    const { data: result, error } = await supabase
+    // Primeiro, inserir sem o relacionamento para evitar problemas com inner join
+    const { data: insertedData, error: insertError } = await supabase
       .from('category_size_tables')
       .insert({
         category_id: categoryId,
@@ -270,21 +271,66 @@ export async function createCategorySizeTable(
         sort_order: 0,
         created_by: data.created_by
       })
-      .select(`
-        *,
-        product_categories!inner(name, slug)
-      `)
+      .select('*')
       .single();
 
-    if (error) {
-      console.error('Erro ao criar tabela de categoria:', error);
-      throw error;
+    if (insertError) {
+      console.error('Erro ao criar tabela de categoria:', insertError);
+      
+      // Tratamento de erros de permissão e RLS
+      if (insertError.code === 'PGRST116' || insertError.message?.includes('0 rows')) {
+        throw new Error('Não foi possível criar a tabela. Verifique se a categoria existe e se você tem permissão para criar tabelas.');
+      }
+      
+      if (insertError.code === 'PGRST301' || insertError.message?.includes('permission') || insertError.message?.includes('RLS')) {
+        throw new Error('Você não tem permissão para criar tabelas de tamanho. Verifique as políticas de segurança.');
+      }
+      
+      // Se for erro de constraint única do banco, informar mas permitir tentar novamente
+      // (pode ser uma constraint que precisa ser removida no banco de dados)
+      if (insertError.code === '23505') {
+        console.warn('Constraint única violada no banco de dados. Verifique se há uma constraint única que precisa ser removida.');
+        throw new Error('Erro ao criar tabela: pode haver uma limitação no banco de dados. Entre em contato com o suporte se o problema persistir.');
+      }
+      
+      throw new Error(insertError.message || 'Erro ao criar tabela de categoria');
+    }
+
+    if (!insertedData) {
+      throw new Error('Nenhuma tabela foi criada. Verifique os dados e tente novamente.');
+    }
+
+    // Buscar dados completos com relacionamento após inserção
+    const { data: result, error: selectError } = await supabase
+      .from('category_size_tables')
+      .select(`
+        *,
+        product_categories(name, slug)
+      `)
+      .eq('id', insertedData.id)
+      .single();
+
+    if (selectError) {
+      console.warn('Erro ao buscar dados completos da tabela criada:', selectError);
+      // Retornar os dados inseridos mesmo sem o relacionamento
+      return insertedData as CategorySizeTable;
     }
 
     return result;
   } catch (error) {
     console.error('Erro ao criar tabela de categoria:', error);
-    throw error;
+    
+    // Se já é um Error com mensagem customizada, apenas relançar
+    if (error instanceof Error && (error.message.includes('Já existe') || error.message.includes('permissão') || error.message.includes('Verifique'))) {
+      throw error;
+    }
+    
+    // Caso contrário, criar um erro mais amigável
+    if (error instanceof Error) {
+      throw error;
+    }
+    
+    throw new Error('Erro desconhecido ao criar tabela de categoria');
   }
 }
 
@@ -301,7 +347,8 @@ export async function createSubcategorySizeTable(
   }
 ): Promise<SubcategorySizeTable> {
   try {
-    const { data: result, error } = await supabase
+    // Primeiro, inserir sem o relacionamento para evitar problemas com inner join
+    const { data: insertedData, error: insertError } = await supabase
       .from('subcategory_size_tables')
       .insert({
         subcategory_id: subcategoryId,
@@ -314,21 +361,66 @@ export async function createSubcategorySizeTable(
         sort_order: 0,
         created_by: data.created_by
       })
-      .select(`
-        *,
-        product_subcategories!inner(name, slug)
-      `)
+      .select('*')
       .single();
 
-    if (error) {
-      console.error('Erro ao criar tabela de subcategoria:', error);
-      throw error;
+    if (insertError) {
+      console.error('Erro ao criar tabela de subcategoria:', insertError);
+      
+      // Tratamento de erros de permissão e RLS
+      if (insertError.code === 'PGRST116' || insertError.message?.includes('0 rows')) {
+        throw new Error('Não foi possível criar a tabela. Verifique se a subcategoria existe e se você tem permissão para criar tabelas.');
+      }
+      
+      if (insertError.code === 'PGRST301' || insertError.message?.includes('permission') || insertError.message?.includes('RLS')) {
+        throw new Error('Você não tem permissão para criar tabelas de tamanho. Verifique as políticas de segurança.');
+      }
+      
+      // Se for erro de constraint única do banco, informar mas permitir tentar novamente
+      // (pode ser uma constraint que precisa ser removida no banco de dados)
+      if (insertError.code === '23505') {
+        console.warn('Constraint única violada no banco de dados. Verifique se há uma constraint única que precisa ser removida.');
+        throw new Error('Erro ao criar tabela: pode haver uma limitação no banco de dados. Entre em contato com o suporte se o problema persistir.');
+      }
+      
+      throw new Error(insertError.message || 'Erro ao criar tabela de subcategoria');
+    }
+
+    if (!insertedData) {
+      throw new Error('Nenhuma tabela foi criada. Verifique os dados e tente novamente.');
+    }
+
+    // Buscar dados completos com relacionamento após inserção
+    const { data: result, error: selectError } = await supabase
+      .from('subcategory_size_tables')
+      .select(`
+        *,
+        product_subcategories(name, slug)
+      `)
+      .eq('id', insertedData.id)
+      .single();
+
+    if (selectError) {
+      console.warn('Erro ao buscar dados completos da tabela criada:', selectError);
+      // Retornar os dados inseridos mesmo sem o relacionamento
+      return insertedData as SubcategorySizeTable;
     }
 
     return result;
   } catch (error) {
     console.error('Erro ao criar tabela de subcategoria:', error);
-    throw error;
+    
+    // Se já é um Error com mensagem customizada, apenas relançar
+    if (error instanceof Error && error.message.includes('Já existe') || error.message.includes('permissão') || error.message.includes('Verifique')) {
+      throw error;
+    }
+    
+    // Caso contrário, criar um erro mais amigável
+    if (error instanceof Error) {
+      throw error;
+    }
+    
+    throw new Error('Erro desconhecido ao criar tabela de subcategoria');
   }
 }
 

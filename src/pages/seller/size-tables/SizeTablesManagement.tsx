@@ -476,6 +476,11 @@ export const SizeTablesManagement: React.FC = () => {
                           {table.category_name}
                         </span>
                       )}
+                      {table.subcategory_name && (
+                        <span className="badge badge-subcategory">
+                          {table.subcategory_name}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="table-actions">
