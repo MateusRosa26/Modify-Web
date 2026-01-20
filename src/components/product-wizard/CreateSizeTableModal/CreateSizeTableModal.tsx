@@ -154,10 +154,12 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(categoryId || '');
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(subcategoryId || null);
   const [selectedSubcategoryIds, setSelectedSubcategoryIds] = useState<string[]>(subcategoryId ? [subcategoryId] : []);
-  const [selectedGender, setSelectedGender] = useState<'FEMININO' | 'MASCULINO' | 'UNISEX'>(gender);
+  const [selectedGenders, setSelectedGenders] = useState<('FEMININO' | 'MASCULINO' | 'UNISEX')[]>([gender]);
   
   // Buscar categorias - buscar todas se não houver gênero selecionado ainda
-  const { data: categoriesFromHook = [] } = useProductCategories(selectedGender || null);
+  // Usar o primeiro gênero selecionado para filtrar categorias (ou null se nenhum)
+  const primaryGender = selectedGenders.length > 0 ? selectedGenders[0] : null;
+  const { data: categoriesFromHook = [] } = useProductCategories(primaryGender);
   
   // Buscar todas as categorias quando não há gênero selecionado
   const { data: allCategories = [] } = useQuery({
@@ -172,12 +174,12 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       if (error) throw error;
       return data || [];
     },
-    enabled: !selectedGender,
+    enabled: selectedGenders.length === 0,
     staleTime: 5 * 60 * 1000,
   });
   
   // Usar categorias filtradas por gênero se houver gênero, senão todas
-  const allCategoriesList = selectedGender ? categoriesFromHook : allCategories;
+  const allCategoriesList = selectedGenders.length > 0 ? categoriesFromHook : allCategories;
   
   // Filtrar categorias ocultas (Infantil e Moda Pet)
   const HIDDEN_CATEGORIES = ['Infantil', 'Moda Pet', 'moda pet'];
@@ -295,14 +297,14 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         setSelectedCategoryId(categoryId || '');
         setSelectedSubcategoryId(subcategoryId || null);
         setSelectedSubcategoryIds(subcategoryId ? [subcategoryId] : []);
-        setSelectedGender(gender);
+        setSelectedGenders([gender]); // Edição: manter apenas o gênero original
       } else {
         // Se está criando nova, usar valores das props ou padrões
         setSelectedTableType(subcategoryId ? 'subcategory' : 'category');
         setSelectedCategoryId(categoryId || '');
         setSelectedSubcategoryId(subcategoryId || null);
         setSelectedSubcategoryIds(subcategoryId ? [subcategoryId] : []);
-        setSelectedGender(gender);
+        setSelectedGenders([gender]); // Criar: iniciar com o gênero passado
       }
     }
   }, [isOpen, editingTableId, editingTableType, categoryId, subcategoryId, gender]);
@@ -557,8 +559,8 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       }
     }
 
-    if (!selectedGender) {
-      return 'Selecione um gênero';
+    if (selectedGenders.length === 0) {
+      return 'Selecione pelo menos um gênero';
     }
 
     if (name.trim().length < 3) {
@@ -690,18 +692,19 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
           };
         });
 
-      const tableData = {
-        name: name.trim(),
-        description: description.trim() || undefined,
-        sizes: validSizes,
-        gender: selectedGender,
-        created_by: sellerId
-      };
-
       let result;
       
       // Se está editando, atualizar. Se não, criar nova
       if (editingTableId && editingTableType) {
+        // Edição: usar apenas o primeiro gênero (não permite múltiplos na edição)
+        const tableData = {
+          name: name.trim(),
+          description: description.trim() || undefined,
+          sizes: validSizes,
+          gender: selectedGenders[0],
+          created_by: sellerId
+        };
+        
         if (editingTableType === 'subcategory') {
           result = await updateSubcategorySizeTable(editingTableId, {
             name: tableData.name,
@@ -718,33 +721,56 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
           });
         }
       } else {
-        // Criar nova tabela
-        if (selectedTableType === 'subcategory') {
-          if (selectedSubcategoryIds.length === 0) {
-            throw new Error('Nenhuma subcategoria selecionada');
-          }
-          // Criar tabela para cada subcategoria selecionada
-          const createPromises = selectedSubcategoryIds.map(subId => 
-            createSubcategorySizeTable(subId, tableData)
-          );
-          const results = await Promise.all(createPromises);
-          // Retornar o primeiro resultado para compatibilidade com onTableCreated
-          result = results[0];
-        } else {
-          result = await createCategorySizeTable(selectedCategoryId, tableData);
+        // Criar nova tabela - criar para cada gênero selecionado
+        if (selectedGenders.length === 0) {
+          throw new Error('Selecione pelo menos um gênero');
         }
+        
+        const allResults: any[] = [];
+        
+        for (const genderToCreate of selectedGenders) {
+          const tableData = {
+            name: name.trim(),
+            description: description.trim() || undefined,
+            sizes: validSizes,
+            gender: genderToCreate,
+            created_by: sellerId
+          };
+          
+          if (selectedTableType === 'subcategory') {
+            if (selectedSubcategoryIds.length === 0) {
+              throw new Error('Nenhuma subcategoria selecionada');
+            }
+            // Criar tabela para cada subcategoria selecionada
+            const createPromises = selectedSubcategoryIds.map(subId => 
+              createSubcategorySizeTable(subId, tableData)
+            );
+            const results = await Promise.all(createPromises);
+            allResults.push(...results);
+          } else {
+            const createdTable = await createCategorySizeTable(selectedCategoryId, tableData);
+            allResults.push(createdTable);
+          }
+        }
+        
+        // Retornar o primeiro resultado para compatibilidade com onTableCreated
+        result = allResults[0];
       }
 
-      // Invalidar queries para todas as subcategorias selecionadas
+      // Invalidar queries para todas as combinações de subcategorias e gêneros
       if (selectedTableType === 'subcategory' && selectedSubcategoryIds.length > 0) {
         selectedSubcategoryIds.forEach(subId => {
-          queryClient.invalidateQueries({ 
-            queryKey: ['product-size-tables', subId, selectedCategoryId, selectedGender, sellerId] 
+          selectedGenders.forEach(g => {
+            queryClient.invalidateQueries({ 
+              queryKey: ['product-size-tables', subId, selectedCategoryId, g, sellerId] 
+            });
           });
         });
       } else {
-        queryClient.invalidateQueries({ 
-          queryKey: ['product-size-tables', selectedSubcategoryId, selectedCategoryId, selectedGender, sellerId] 
+        selectedGenders.forEach(g => {
+          queryClient.invalidateQueries({ 
+            queryKey: ['product-size-tables', selectedSubcategoryId, selectedCategoryId, g, sellerId] 
+          });
         });
       }
       queryClient.invalidateQueries({ 
@@ -797,9 +823,9 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     }}>
       <div 
         className="modal-content" 
-        onClick={(e) => e.stopPropagation()} 
-        style={{ 
-          maxWidth: '900px', 
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          maxWidth: '1200px', 
           width: '100%',
           maxHeight: '90vh',
           backgroundColor: '#fff',
@@ -936,29 +962,81 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
             </div>
           )}
 
-          {/* Gênero */}
+          {/* Gênero - Múltipla escolha */}
           <div style={{ marginBottom: '1.5rem' }}>
             <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>
-              Gênero *
+              Gênero * {!editingTableId && selectedGenders.length > 0 && `(${selectedGenders.length} selecionado${selectedGenders.length > 1 ? 's' : ''})`}
             </label>
-            <select
-              value={selectedGender}
-              onChange={(e) => setSelectedGender(e.target.value as 'FEMININO' | 'MASCULINO' | 'UNISEX')}
-              disabled={isLoading || !!editingTableId}
-              style={{
-                width: '100%',
+            {editingTableId ? (
+              // Modo edição: mostrar apenas o gênero atual (não permite alterar)
+              <div style={{
                 padding: '0.75rem',
                 border: '1px solid #d1d5db',
                 borderRadius: '6px',
-                fontSize: '1rem',
-                backgroundColor: editingTableId ? '#f3f4f6' : '#fff',
-                cursor: editingTableId ? 'not-allowed' : 'pointer'
-              }}
-            >
-              <option value="FEMININO">Feminino</option>
-              <option value="MASCULINO">Masculino</option>
-              <option value="UNISEX">Unissex</option>
-            </select>
+                backgroundColor: '#f3f4f6',
+                color: '#6b7280'
+              }}>
+                {selectedGenders[0] === 'FEMININO' ? 'Feminino' : selectedGenders[0] === 'MASCULINO' ? 'Masculino' : 'Unissex'}
+              </div>
+            ) : (
+              // Modo criação: checkboxes para múltipla seleção
+              <div style={{
+                display: 'flex',
+                gap: '1rem',
+                flexWrap: 'wrap'
+              }}>
+                {(['FEMININO', 'MASCULINO', 'UNISEX'] as const).map((genderOption) => (
+                  <label
+                    key={genderOption}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      cursor: isLoading ? 'not-allowed' : 'pointer',
+                      padding: '0.75rem 1rem',
+                      border: `2px solid ${selectedGenders.includes(genderOption) ? '#e6a57e' : '#d1d5db'}`,
+                      borderRadius: '6px',
+                      backgroundColor: selectedGenders.includes(genderOption) ? '#fef9f5' : 'transparent',
+                      transition: 'all 0.2s ease'
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedGenders.includes(genderOption)}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedGenders([...selectedGenders, genderOption]);
+                        } else {
+                          // Não permitir desmarcar se for o último
+                          if (selectedGenders.length > 1) {
+                            setSelectedGenders(selectedGenders.filter(g => g !== genderOption));
+                          }
+                        }
+                      }}
+                      disabled={isLoading}
+                      style={{ 
+                        cursor: isLoading ? 'not-allowed' : 'pointer',
+                        width: '1rem',
+                        height: '1rem'
+                      }}
+                    />
+                    <span style={{ fontWeight: selectedGenders.includes(genderOption) ? 600 : 400 }}>
+                      {genderOption === 'FEMININO' ? 'Feminino' : genderOption === 'MASCULINO' ? 'Masculino' : 'Unissex'}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+            {!editingTableId && selectedGenders.length > 1 && (
+              <p style={{ 
+                marginTop: '0.5rem', 
+                fontSize: '0.875rem', 
+                color: '#6b7280',
+                fontStyle: 'italic'
+              }}>
+                Uma tabela será criada para cada gênero selecionado.
+              </p>
+            )}
           </div>
 
           {/* Categoria */}
