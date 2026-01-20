@@ -1,16 +1,113 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
 import { useWishlist } from '@contexts/WishlistContext';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import './WishlistPage.css';
 
 const WishlistPage: React.FC = () => {
-  const { wishlist, isLoading } = useWishlist();
+  const { wishlist, isLoading: wishlistLoading } = useWishlist();
   const [activeTab, setActiveTab] = useState<'product' | 'store'>('product');
   const navigate = useNavigate();
 
+  // Filtrar itens por tipo
   const filteredItems = wishlist.filter(item => item.item_type === activeTab);
+
+  // Extrair IDs dos produtos da wishlist
+  const productIds = useMemo(() => {
+    return filteredItems
+      .filter(item => item.item_type === 'product')
+      .map(item => item.item_id);
+  }, [filteredItems]);
+
+  // Buscar dados atualizados dos produtos
+  const { data: updatedProducts = [], isLoading: productsLoading } = useQuery({
+    queryKey: ['wishlist-products', productIds],
+    queryFn: async () => {
+      if (productIds.length === 0) return [];
+
+      const { data, error } = await supabase
+        .from('products')
+        .select(`
+          id,
+          name,
+          price,
+          sale_price,
+          status,
+          is_in_stock,
+          slug,
+          discount_type,
+          discount_value,
+          discount_valid_until,
+          images:product_images(
+            id,
+            image,
+            alt_text,
+            is_primary,
+            order
+          ),
+          seller:seller_profiles(
+            id,
+            brand_name,
+            profile_image
+          )
+        `)
+        .in('id', productIds);
+
+      if (error) {
+        console.error('Error fetching wishlist products:', error);
+        return [];
+      }
+
+      // Filtrar apenas produtos ativos e em estoque e ordenar imagens
+      return (data || [])
+        .filter((product: any) => product.status === 'ACTIVE' && product.is_in_stock)
+        .map((product: any) => {
+          // Ordenar imagens: is_primary primeiro, depois por order
+          if (product.images && Array.isArray(product.images)) {
+            product.images.sort((a: any, b: any) => {
+              if (a.is_primary && !b.is_primary) return -1;
+              if (!a.is_primary && b.is_primary) return 1;
+              return (a.order || 0) - (b.order || 0);
+            });
+          }
+          return product;
+        });
+    },
+    enabled: activeTab === 'product' && productIds.length > 0,
+  });
+
+  // Extrair IDs das lojas da wishlist
+  const storeIds = useMemo(() => {
+    return filteredItems
+      .filter(item => item.item_type === 'store')
+      .map(item => item.item_id);
+  }, [filteredItems]);
+
+  // Buscar dados atualizados das lojas
+  const { data: updatedStores = [], isLoading: storesLoading } = useQuery({
+    queryKey: ['wishlist-stores', storeIds],
+    queryFn: async () => {
+      if (storeIds.length === 0) return [];
+
+      const { data, error } = await supabase
+        .from('seller_profiles')
+        .select('*')
+        .in('id', storeIds);
+
+      if (error) {
+        console.error('Error fetching wishlist stores:', error);
+        return [];
+      }
+
+      return data || [];
+    },
+    enabled: activeTab === 'store' && storeIds.length > 0,
+  });
+
+  const isLoading = wishlistLoading || productsLoading || storesLoading;
 
   const handleProductClick = (product: any) => {
     navigate(`/product/${product.slug || product.id}`);
@@ -50,33 +147,46 @@ const WishlistPage: React.FC = () => {
 
         {isLoading ? (
             <div className="wishlist-loading">Carregando seus favoritos...</div>
-          ) : filteredItems.length === 0 ? (
+          ) : (activeTab === 'product' && updatedProducts.length === 0) || (activeTab === 'store' && updatedStores.length === 0) ? (
             <div className="wishlist-empty">
               <div className="empty-icon">❤️</div>
-              <h2>Sua lista está vazia</h2>
+              <h2>
+                {filteredItems.length === 0 
+                  ? 'Sua lista está vazia'
+                  : activeTab === 'product' 
+                    ? 'Nenhum produto ativo na sua lista'
+                    : 'Nenhuma loja disponível na sua lista'}
+              </h2>
               <p>
-                Você ainda não favoritou nenhum {activeTab === 'product' ? 'produto' : 'loja'}.
-                Explore o marketplace e clique no coração para salvar seus itens favoritos!
+                {filteredItems.length === 0 
+                  ? `Você ainda não favoritou nenhum ${activeTab === 'product' ? 'produto' : 'loja'}. Explore o marketplace e clique no coração para salvar seus itens favoritos!`
+                  : activeTab === 'product'
+                    ? 'Alguns produtos da sua lista podem ter sido desativados ou estão fora de estoque.'
+                    : 'Algumas lojas da sua lista podem não estar mais disponíveis.'}
               </p>
               <a href="/marketplace" className="explore-btn">Explorar Marketplace</a>
             </div>
           ) : (
             <div className={`wishlist-grid ${activeTab === 'product' ? 'products-grid' : 'stores-grid'}`}>
-              {filteredItems.map(item => (
-                <div key={item.id} className="wishlist-item-wrapper">
-                  {activeTab === 'product' ? (
+              {activeTab === 'product' ? (
+                updatedProducts.map(product => (
+                  <div key={product.id} className="wishlist-item-wrapper">
                     <ProductCard 
-                      product={item.item_data} 
-                      onClick={() => handleProductClick(item.item_data)}
+                      product={product} 
+                      onClick={() => handleProductClick(product)}
                     />
-                  ) : (
+                  </div>
+                ))
+              ) : (
+                updatedStores.map(store => (
+                  <div key={store.id} className="wishlist-item-wrapper">
                     <StoreCard 
-                      store={item.item_data} 
-                      onClick={() => handleStoreClick(item.item_data)}
+                      store={store} 
+                      onClick={() => handleStoreClick(store)}
                     />
-                  )}
-                </div>
-              ))}
+                  </div>
+                ))
+              )}
             </div>
           )}
       </div>
