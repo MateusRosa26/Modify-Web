@@ -431,6 +431,15 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 <input
                   type="radio"
                   name="gender"
+                  checked={localFilters.gender === 'UNISEX'}
+                  onChange={() => handleGenderChange('UNISEX')}
+                />
+                <span>Unissex</span>
+              </label>
+              <label className="filter-option">
+                <input
+                  type="radio"
+                  name="gender"
                   checked={localFilters.gender === 'FEMININO'}
                   onChange={() => handleGenderChange('FEMININO')}
                 />
@@ -444,15 +453,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                   onChange={() => handleGenderChange('MASCULINO')}
                 />
                 <span>Masculino</span>
-              </label>
-              <label className="filter-option">
-                <input
-                  type="radio"
-                  name="gender"
-                  checked={localFilters.gender === 'UNISEX'}
-                  onChange={() => handleGenderChange('UNISEX')}
-                />
-                <span>Unissex</span>
               </label>
             </div>
           </div>

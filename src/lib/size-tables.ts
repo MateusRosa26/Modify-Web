@@ -346,19 +346,113 @@ export async function updateCategorySizeTable(
   }>
 ): Promise<CategorySizeTable> {
   try {
+    if (!id) {
+      throw new Error('ID da tabela é obrigatório para atualização');
+    }
+
+    // Lista de campos permitidos para atualização (evitar campos protegidos como created_by, created_at, etc)
+    const allowedFields = ['name', 'description', 'sizes', 'gender', 'is_active', 'is_default', 'sort_order'];
+    
+    // Filtrar campos undefined/null e garantir tipos corretos
+    const cleanUpdates: Record<string, any> = {};
+    Object.entries(updates).forEach(([key, value]) => {
+      // Ignorar campos não permitidos
+      if (!allowedFields.includes(key)) {
+        console.warn(`⚠️ Campo "${key}" não é permitido para atualização e será ignorado`);
+        return;
+      }
+      
+      // Ignorar undefined, mas permitir null e outros valores válidos
+      if (value !== undefined) {
+        // Para description, converter string vazia para null
+        if (key === 'description' && value === '') {
+          cleanUpdates[key] = null;
+        } 
+        // Para sizes, garantir que é um array válido
+        else if (key === 'sizes') {
+          if (!Array.isArray(value)) {
+            throw new Error('Campo sizes deve ser um array');
+          }
+          if (value.length === 0) {
+            throw new Error('A tabela deve ter pelo menos um tamanho');
+          }
+          cleanUpdates[key] = value;
+        }
+        // Para outros campos, usar valor diretamente
+        else {
+          cleanUpdates[key] = value;
+        }
+      }
+    });
+
+    if (Object.keys(cleanUpdates).length === 0) {
+      throw new Error('Nenhum campo para atualizar foi fornecido');
+    }
+
+    // Verificar se a tabela existe e obter informações antes de tentar atualizar
+    const { data: existingTable, error: checkError } = await supabase
+      .from('category_size_tables')
+      .select('id, name, created_by, category_id')
+      .eq('id', id)
+      .maybeSingle();
+    
+    if (checkError) {
+      console.error('❌ Erro ao verificar tabela:', checkError);
+      throw new Error(`Erro ao verificar tabela: ${checkError.message}`);
+    }
+    
+    if (!existingTable) {
+      throw new Error(`Tabela com ID ${id} não encontrada. Ela pode ter sido deletada.`);
+    }
+    
+    console.log('📋 Tabela encontrada:', existingTable);
+    console.log('🔄 Tentando atualizar categoria:', { id, cleanUpdates });
+
+    // Obter usuário atual para verificar permissões
+    const { data: { user } } = await supabase.auth.getUser();
+    console.log('👤 Usuário atual:', user?.id);
+    console.log('📝 Criado por:', existingTable.created_by);
+    
+    // Verificar permissões antes de tentar atualizar
+    // Permitir edição se: created_by é null (tabela padrão) OU created_by é o usuário atual
+    const canEdit = !existingTable.created_by || existingTable.created_by === user?.id;
+    
+    if (!canEdit) {
+      throw new Error('Esta tabela foi criada por outro usuário. Você só pode editar tabelas que você criou ou tabelas padrão do sistema.');
+    }
+
     const { data, error } = await supabase
       .from('category_size_tables')
-      .update(updates)
+      .update(cleanUpdates)
       .eq('id', id)
-      .select(`
-        *,
-        product_categories!inner(name, slug)
-      `)
-      .single();
+      .select('*')
+      .maybeSingle();
 
     if (error) {
-      console.error('Erro ao atualizar tabela de categoria:', error);
+      console.error('❌ Erro ao atualizar tabela de categoria:', error);
+      console.error('ID:', id);
+      console.error('Updates:', cleanUpdates);
+      console.error('Error code:', error.code);
+      console.error('Error message:', error.message);
+      console.error('Error details:', error.details);
+      console.error('Error hint:', error.hint);
+      
+      // Tratar erro 406 Not Acceptable
+      if (error.code === 'PGRST301' || error.message?.includes('406') || error.message?.includes('Not Acceptable')) {
+        // Se passou na verificação de permissões mas ainda deu erro, é problema de RLS
+        throw new Error('Erro ao atualizar: permissão negada pelas políticas RLS do banco de dados. Verifique se as políticas permitem UPDATE para esta tabela.');
+      }
+      
+      // Verificar se é erro de permissão ou RLS
+      if (error.code === 'PGRST116' || error.message?.includes('0 rows')) {
+        throw new Error('Não foi possível atualizar a tabela. Verifique se você tem permissão para editar esta tabela ou se as políticas RLS estão configuradas corretamente.');
+      }
+      
       throw error;
+    }
+
+    if (!data) {
+      throw new Error('Nenhuma linha foi atualizada. Verifique se você tem permissão para atualizar esta tabela ou se as políticas RLS estão configuradas corretamente.');
     }
 
     return data;
@@ -382,19 +476,113 @@ export async function updateSubcategorySizeTable(
   }>
 ): Promise<SubcategorySizeTable> {
   try {
+    if (!id) {
+      throw new Error('ID da tabela é obrigatório para atualização');
+    }
+
+    // Lista de campos permitidos para atualização (evitar campos protegidos como created_by, created_at, etc)
+    const allowedFields = ['name', 'description', 'sizes', 'gender', 'is_active', 'is_default', 'sort_order'];
+    
+    // Filtrar campos undefined/null e garantir tipos corretos
+    const cleanUpdates: Record<string, any> = {};
+    Object.entries(updates).forEach(([key, value]) => {
+      // Ignorar campos não permitidos
+      if (!allowedFields.includes(key)) {
+        console.warn(`⚠️ Campo "${key}" não é permitido para atualização e será ignorado`);
+        return;
+      }
+      
+      // Ignorar undefined, mas permitir null e outros valores válidos
+      if (value !== undefined) {
+        // Para description, converter string vazia para null
+        if (key === 'description' && value === '') {
+          cleanUpdates[key] = null;
+        } 
+        // Para sizes, garantir que é um array válido
+        else if (key === 'sizes') {
+          if (!Array.isArray(value)) {
+            throw new Error('Campo sizes deve ser um array');
+          }
+          if (value.length === 0) {
+            throw new Error('A tabela deve ter pelo menos um tamanho');
+          }
+          cleanUpdates[key] = value;
+        }
+        // Para outros campos, usar valor diretamente
+        else {
+          cleanUpdates[key] = value;
+        }
+      }
+    });
+
+    if (Object.keys(cleanUpdates).length === 0) {
+      throw new Error('Nenhum campo para atualizar foi fornecido');
+    }
+
+    // Verificar se a tabela existe e obter informações antes de tentar atualizar
+    const { data: existingTable, error: checkError } = await supabase
+      .from('subcategory_size_tables')
+      .select('id, name, created_by, subcategory_id')
+      .eq('id', id)
+      .maybeSingle();
+    
+    if (checkError) {
+      console.error('❌ Erro ao verificar tabela:', checkError);
+      throw new Error(`Erro ao verificar tabela: ${checkError.message}`);
+    }
+    
+    if (!existingTable) {
+      throw new Error(`Tabela com ID ${id} não encontrada. Ela pode ter sido deletada.`);
+    }
+    
+    console.log('📋 Tabela encontrada:', existingTable);
+    console.log('🔄 Tentando atualizar subcategoria:', { id, cleanUpdates });
+
+    // Obter usuário atual para verificar permissões
+    const { data: { user } } = await supabase.auth.getUser();
+    console.log('👤 Usuário atual:', user?.id);
+    console.log('📝 Criado por:', existingTable.created_by);
+    
+    // Verificar permissões antes de tentar atualizar
+    // Permitir edição se: created_by é null (tabela padrão) OU created_by é o usuário atual
+    const canEdit = !existingTable.created_by || existingTable.created_by === user?.id;
+    
+    if (!canEdit) {
+      throw new Error('Esta tabela foi criada por outro usuário. Você só pode editar tabelas que você criou ou tabelas padrão do sistema.');
+    }
+
     const { data, error } = await supabase
       .from('subcategory_size_tables')
-      .update(updates)
+      .update(cleanUpdates)
       .eq('id', id)
-      .select(`
-        *,
-        product_subcategories!inner(name, slug)
-      `)
-      .single();
+      .select('*')
+      .maybeSingle();
 
     if (error) {
-      console.error('Erro ao atualizar tabela de subcategoria:', error);
+      console.error('❌ Erro ao atualizar tabela de subcategoria:', error);
+      console.error('ID:', id);
+      console.error('Updates:', cleanUpdates);
+      console.error('Error code:', error.code);
+      console.error('Error message:', error.message);
+      console.error('Error details:', error.details);
+      console.error('Error hint:', error.hint);
+      
+      // Tratar erro 406 Not Acceptable
+      if (error.code === 'PGRST301' || error.message?.includes('406') || error.message?.includes('Not Acceptable')) {
+        // Se passou na verificação de permissões mas ainda deu erro, é problema de RLS
+        throw new Error('Erro ao atualizar: permissão negada pelas políticas RLS do banco de dados. Verifique se as políticas permitem UPDATE para esta tabela.');
+      }
+      
+      // Verificar se é erro de permissão ou RLS
+      if (error.code === 'PGRST116' || error.message?.includes('0 rows')) {
+        throw new Error('Não foi possível atualizar a tabela. Verifique se você tem permissão para editar esta tabela ou se as políticas RLS estão configuradas corretamente.');
+      }
+      
       throw error;
+    }
+
+    if (!data) {
+      throw new Error('Nenhuma linha foi atualizada. Verifique se você tem permissão para atualizar esta tabela ou se as políticas RLS estão configuradas corretamente.');
     }
 
     return data;

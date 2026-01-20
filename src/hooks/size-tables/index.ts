@@ -1,16 +1,21 @@
-// hooks/size-tables/index.ts
-// Hooks para sistema de tabelas de tamanho por categoria
+// =====================================================
+// SEÇÃO TAMANHOS - Hooks
+// =====================================================
 
-export { useCategorySizeTables } from './useCategorySizeTables';
-export { useSubcategorySizeTables } from './useSubcategorySizeTables';
-export { useSizeTableTemplates } from './useSizeTableTemplates';
+// Hooks novos do editor
+export { useSizeTableEditor } from './useSizeTableEditor';
+export type { UseSizeTableEditorOptions, UseSizeTableEditorReturn } from './useSizeTableEditor';
+
+export { useSizeTableDefaults } from './useSizeTableDefaults';
+export type { UseSizeTableDefaultsOptions, UseSizeTableDefaultsReturn } from './useSizeTableDefaults';
+
+export { useSizeTableValidation } from './useSizeTableValidation';
+export type { UseSizeTableValidationReturn } from './useSizeTableValidation';
+
+// Hooks existentes (re-exportar para manter compatibilidade)
 export { useProductSizeCharts } from './useProductSizeCharts';
-
-// Re-exportar tipos da lib
-export type {
-  SizeTable,
-  SizeData,
-  CategorySizeTable,
-  SubcategorySizeTable,
-  SizeTableTemplate
-} from '../../lib/size-tables';
+export { useProductSizeTables } from './useProductSizeTables';
+export { useSellerSizeTables } from './useSellerSizeTables';
+export { useSizeTableTemplates } from './useSizeTableTemplates';
+export { useSubcategorySizeTables } from './useSubcategorySizeTables';
+export { useCategorySizeTables } from './useCategorySizeTables';
