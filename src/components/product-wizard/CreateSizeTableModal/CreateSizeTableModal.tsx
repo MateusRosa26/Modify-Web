@@ -153,6 +153,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   );
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(categoryId || '');
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(subcategoryId || null);
+  const [selectedSubcategoryIds, setSelectedSubcategoryIds] = useState<string[]>(subcategoryId ? [subcategoryId] : []);
   const [selectedGender, setSelectedGender] = useState<'FEMININO' | 'MASCULINO' | 'UNISEX'>(gender);
   
   // Buscar categorias - buscar todas se não houver gênero selecionado ainda
@@ -212,26 +213,36 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         // Os valores de categoria/subcategoria vêm das props
         setSelectedCategoryId(categoryId || '');
         setSelectedSubcategoryId(subcategoryId || null);
+        setSelectedSubcategoryIds(subcategoryId ? [subcategoryId] : []);
         setSelectedGender(gender);
       } else {
         // Se está criando nova, usar valores das props ou padrões
         setSelectedTableType(subcategoryId ? 'subcategory' : 'category');
         setSelectedCategoryId(categoryId || '');
         setSelectedSubcategoryId(subcategoryId || null);
+        setSelectedSubcategoryIds(subcategoryId ? [subcategoryId] : []);
         setSelectedGender(gender);
       }
     }
   }, [isOpen, editingTableId, editingTableType, categoryId, subcategoryId, gender]);
   
-  // Resetar subcategoria quando categoria muda
+  // Resetar subcategorias quando categoria muda (apenas no modo criação)
   useEffect(() => {
-    if (selectedCategoryId && selectedSubcategoryId) {
-      const subcategory = filteredSubcategories.find(sub => sub.id === selectedSubcategoryId);
-      if (!subcategory) {
-        setSelectedSubcategoryId(null);
+    if (!editingTableId && selectedTableType === 'subcategory') {
+      if (selectedCategoryId) {
+        // Filtrar apenas subcategorias que pertencem à categoria selecionada
+        setSelectedSubcategoryIds(prev => {
+          const validSubcategoryIds = prev.filter(id => {
+            return filteredSubcategories.some(sub => sub.id === id);
+          });
+          return validSubcategoryIds;
+        });
+      } else {
+        // Se não há categoria selecionada, limpar subcategorias
+        setSelectedSubcategoryIds([]);
       }
     }
-  }, [selectedCategoryId, filteredSubcategories, selectedSubcategoryId]);
+  }, [selectedCategoryId, filteredSubcategories, editingTableId, selectedTableType]);
   
   // Inicializar com template se fornecido
   useEffect(() => {
@@ -451,8 +462,18 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       return 'Selecione uma categoria';
     }
 
-    if (selectedTableType === 'subcategory' && !selectedSubcategoryId) {
-      return 'Selecione uma subcategoria';
+    if (selectedTableType === 'subcategory') {
+      if (editingTableId) {
+        // Modo edição: usar comportamento antigo (uma única subcategoria)
+        if (!selectedSubcategoryId) {
+          return 'Selecione uma subcategoria';
+        }
+      } else {
+        // Modo criação: usar seleção múltipla
+        if (selectedSubcategoryIds.length === 0) {
+          return 'Selecione pelo menos uma subcategoria';
+        }
+      }
     }
 
     if (!selectedGender) {
@@ -618,18 +639,33 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       } else {
         // Criar nova tabela
         if (selectedTableType === 'subcategory') {
-          if (!selectedSubcategoryId) {
-            throw new Error('Subcategoria não selecionada');
+          if (selectedSubcategoryIds.length === 0) {
+            throw new Error('Nenhuma subcategoria selecionada');
           }
-          result = await createSubcategorySizeTable(selectedSubcategoryId, tableData);
+          // Criar tabela para cada subcategoria selecionada
+          const createPromises = selectedSubcategoryIds.map(subId => 
+            createSubcategorySizeTable(subId, tableData)
+          );
+          const results = await Promise.all(createPromises);
+          // Retornar o primeiro resultado para compatibilidade com onTableCreated
+          result = results[0];
         } else {
           result = await createCategorySizeTable(selectedCategoryId, tableData);
         }
       }
 
-      queryClient.invalidateQueries({ 
-        queryKey: ['product-size-tables', selectedSubcategoryId, selectedCategoryId, selectedGender, sellerId] 
-      });
+      // Invalidar queries para todas as subcategorias selecionadas
+      if (selectedTableType === 'subcategory' && selectedSubcategoryIds.length > 0) {
+        selectedSubcategoryIds.forEach(subId => {
+          queryClient.invalidateQueries({ 
+            queryKey: ['product-size-tables', subId, selectedCategoryId, selectedGender, sellerId] 
+          });
+        });
+      } else {
+        queryClient.invalidateQueries({ 
+          queryKey: ['product-size-tables', selectedSubcategoryId, selectedCategoryId, selectedGender, sellerId] 
+        });
+      }
       queryClient.invalidateQueries({ 
         queryKey: ['seller-size-tables'] 
       });
@@ -640,6 +676,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       setDescription('');
       setSizes([{ size: '', measurements: '' }]);
       setCustomMeasurements({});
+      setSelectedSubcategoryIds([]);
       setError(null);
     } catch (err) {
       console.error('Erro ao criar tabela:', err);
@@ -655,6 +692,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       setDescription('');
       setSizes([{ size: '', measurements: '' }]);
       setCustomMeasurements({});
+      setSelectedSubcategoryIds([]);
       setError(null);
       onClose();
     }
@@ -786,6 +824,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
                     onChange={() => {
                       setSelectedTableType('category');
                       setSelectedSubcategoryId(null);
+                      setSelectedSubcategoryIds([]);
                     }}
                     disabled={isLoading}
                     style={{ cursor: 'pointer' }}
@@ -851,6 +890,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
               onChange={(e) => {
                 setSelectedCategoryId(e.target.value);
                 setSelectedSubcategoryId(null); // Reset subcategoria quando categoria muda
+                setSelectedSubcategoryIds([]); // Reset array de subcategorias quando categoria muda
               }}
               disabled={isLoading || !!editingTableId}
               style={{
@@ -874,30 +914,94 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
           {selectedTableType === 'subcategory' && (
             <div style={{ marginBottom: '1.5rem' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>
-                Subcategoria *
+                {editingTableId ? 'Subcategoria *' : 'Subcategorias * (selecione uma ou mais)'}
               </label>
-              <select
-                value={selectedSubcategoryId || ''}
-                onChange={(e) => setSelectedSubcategoryId(e.target.value || null)}
-                disabled={isLoading || !!editingTableId || !selectedCategoryId}
-                style={{
-                  width: '100%',
-                  padding: '0.75rem',
+              {!selectedCategoryId ? (
+                <p style={{ padding: '0.75rem', fontSize: '0.875rem', color: '#6b7280', backgroundColor: '#f3f4f6', borderRadius: '6px' }}>
+                  Selecione uma categoria primeiro
+                </p>
+              ) : filteredSubcategories.length === 0 ? (
+                <p style={{ padding: '0.75rem', fontSize: '0.875rem', color: '#6b7280', backgroundColor: '#f3f4f6', borderRadius: '6px' }}>
+                  Nenhuma subcategoria disponível para esta categoria
+                </p>
+              ) : editingTableId ? (
+                // Modo edição: usar select simples (comportamento antigo)
+                <select
+                  value={selectedSubcategoryId || ''}
+                  onChange={(e) => setSelectedSubcategoryId(e.target.value || null)}
+                  disabled={isLoading || !!editingTableId || !selectedCategoryId}
+                  style={{
+                    width: '100%',
+                    padding: '0.75rem',
+                    border: '1px solid #d1d5db',
+                    borderRadius: '6px',
+                    fontSize: '1rem',
+                    backgroundColor: editingTableId || !selectedCategoryId ? '#f3f4f6' : '#fff',
+                    cursor: editingTableId || !selectedCategoryId ? 'not-allowed' : 'pointer'
+                  }}
+                >
+                  <option value="">Selecione uma subcategoria</option>
+                  {filteredSubcategories.map(sub => (
+                    <option key={sub.id} value={sub.id}>{sub.name}</option>
+                  ))}
+                </select>
+              ) : (
+                // Modo criação: usar checkboxes (seleção múltipla)
+                <div style={{
+                  maxHeight: '200px',
+                  overflowY: 'auto',
                   border: '1px solid #d1d5db',
                   borderRadius: '6px',
-                  fontSize: '1rem',
-                  backgroundColor: editingTableId || !selectedCategoryId ? '#f3f4f6' : '#fff',
-                  cursor: editingTableId || !selectedCategoryId ? 'not-allowed' : 'pointer'
-                }}
-              >
-                <option value="">Selecione uma subcategoria</option>
-                {filteredSubcategories.map(sub => (
-                  <option key={sub.id} value={sub.id}>{sub.name}</option>
-                ))}
-              </select>
-              {!selectedCategoryId && (
+                  padding: '0.5rem',
+                  backgroundColor: '#fff'
+                }}>
+                  {filteredSubcategories.map(sub => (
+                    <label
+                      key={sub.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.75rem',
+                        padding: '0.75rem',
+                        cursor: isLoading ? 'not-allowed' : 'pointer',
+                        borderRadius: '4px',
+                        transition: 'background-color 0.2s'
+                      }}
+                      onMouseEnter={(e) => {
+                        if (!isLoading) {
+                          e.currentTarget.style.backgroundColor = '#f9fafb';
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedSubcategoryIds.includes(sub.id)}
+                        onChange={(e) => {
+                          if (isLoading) return;
+                          if (e.target.checked) {
+                            setSelectedSubcategoryIds([...selectedSubcategoryIds, sub.id]);
+                          } else {
+                            setSelectedSubcategoryIds(selectedSubcategoryIds.filter(id => id !== sub.id));
+                          }
+                        }}
+                        disabled={isLoading || !selectedCategoryId}
+                        style={{
+                          cursor: isLoading ? 'not-allowed' : 'pointer',
+                          width: '1rem',
+                          height: '1rem'
+                        }}
+                      />
+                      <span style={{ fontSize: '0.875rem', color: '#374151' }}>{sub.name}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {!editingTableId && selectedSubcategoryIds.length > 0 && (
                 <p style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#6b7280' }}>
-                  Selecione uma categoria primeiro
+                  {selectedSubcategoryIds.length} subcategoria(s) selecionada(s)
                 </p>
               )}
             </div>
