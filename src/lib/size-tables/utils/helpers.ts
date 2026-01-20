@@ -12,6 +12,17 @@ import type {
 import { getMeasurementKey } from '../constants';
 
 // ============================================
+// GERAÇÃO DE IDs
+// ============================================
+
+/**
+ * Gera um ID único
+ */
+export function generateId(): string {
+  return nanoid();
+}
+
+// ============================================
 // CRIAÇÃO DE ELEMENTOS
 // ============================================
 

@@ -8,7 +8,7 @@ import type { SizeData } from '../size-tables';
 // TIPOS BASE
 // ============================================
 
-export type Gender = 'MASCULINO' | 'FEMININO' | 'UNISSEX';
+export type Gender = 'MASCULINO' | 'FEMININO' | 'UNISEX';
 
 export type MeasurementKey = 
   | 'bust'      // Busto/Torax

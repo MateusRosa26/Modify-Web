@@ -1,62 +1,51 @@
 // =====================================================
-// SISTEMA DE TABELAS DE TAMANHO - EDITOR
+// SEÇÃO TAMANHOS - Exportações Principais
+// Biblioteca de tabelas de tamanho com defaults
 // =====================================================
 
 // Tipos
 export type {
   Gender,
-  MeasurementKey,
-  MeasurementColumn,
+  SizeSystem,
   MeasurementValue,
+  MeasurementColumn,
   SizeRow,
   SizeTableEditorState,
-  CategoryDefaultConfig,
-  GenderDefaults,
-  SubcategoryDefaultConfig,
-  ValidationField,
   ValidationError,
   ValidationResult,
-  SizeTableEditorProps,
-  MeasurementCellProps,
-  SizeRowProps,
-  TableHeaderProps,
-  SizeTableEditorAction,
-  SizeData,
+  DefaultSizeTable,
+  CategoryDefaults,
+  SubcategoryDefaults,
 } from './types';
 
 // Constantes
 export {
-  KNOWN_MEASUREMENTS,
-  getMeasurementKey,
-  getMeasurementDisplayName,
-  VALIDATION,
-  SIZE_PRESETS,
-  MEASUREMENT_PRESETS,
-  CATEGORIES_WITH_GENDER_CONFLICT,
-  hasGenderConflict,
+  SIZE_SYSTEMS,
+  STANDARD_MEASUREMENTS,
+  GENDER_LABELS,
+  CATEGORY_NAMES,
+  SUBCATEGORY_NAMES,
 } from './constants';
 
 // Utilitários
-export * from './utils';
-
-// Defaults
 export {
-  // Funções principais
-  getDefaults,
-  checkGenderConflict,
-  getBestDefaultForMultipleGenders,
-  // Categorias
-  CATEGORY_DEFAULTS,
-  getCategoryDefaults,
-  getCategoryDefaultsForGender,
-  getAvailableCategories,
-  categoryHasGenderDefaults,
-  // Subcategorias
-  SUBCATEGORY_DEFAULTS,
-  getSubcategoryDefaults,
-  hasSubcategoryDefaults,
-  getSubcategoriesWithDefaults,
-  getAllSubcategoryDefaults,
-} from './defaults';
+  generateId,
+  formatMeasurement,
+  parseMeasurementInput,
+  createEmptyRow,
+  createDefaultColumn,
+  createEmptyEditorState,
+  cloneEditorState,
+} from './utils/helpers';
 
-export type { GetDefaultsOptions, GetDefaultsResult } from './defaults';
+export {
+  validateMeasurementValue,
+  validateSizeRow,
+  validateEditorState,
+} from './utils/validation';
+
+// Dados de Defaults
+export { DEFAULTS_FEMININO } from './defaults/feminino';
+export { DEFAULTS_MASCULINO } from './defaults/masculino';
+export { DEFAULTS_UNISEX } from './defaults/unisex';
+export { ALL_DEFAULTS } from './defaults';

@@ -135,7 +135,7 @@ export const SUBCATEGORY_DEFAULTS: SubcategoryDefaultConfig[] = [
   {
     subcategoryName: 'Camisas',
     parentCategoryName: 'Blusas e Camisas',
-    gender: 'UNISSEX',
+    gender: 'UNISEX',
     sizes: ['N1', 'N2', 'N3', 'N4', 'N5', 'N6'],
     measurements: ['Comprimento', 'Pescoço (Gola)', 'Torax', 'Cintura'],
     values: CAMISAS_VALORES,
@@ -163,7 +163,7 @@ export const SUBCATEGORY_DEFAULTS: SubcategoryDefaultConfig[] = [
   {
     subcategoryName: 'Camisa de Time',
     parentCategoryName: 'Blusas e Camisas',
-    gender: 'UNISSEX',
+    gender: 'UNISEX',
     sizes: ['PP', 'P', 'M', 'G', 'GG', 'XG'],
     measurements: ['Torax', 'Comprimento', 'Ombro a Ombro'],
     values: CAMISA_TIME_MASC_VALORES,
@@ -221,7 +221,7 @@ export const SUBCATEGORY_DEFAULTS: SubcategoryDefaultConfig[] = [
   {
     subcategoryName: 'Meia',
     parentCategoryName: 'Calçados',
-    gender: 'UNISSEX',
+    gender: 'UNISEX',
     sizes: ['BR 33-36', 'BR 37-39', 'BR 40-42', 'BR 43-46'],
     measurements: ['Comprimento do pé'],
     values: MEIA_VALORES,
@@ -247,7 +247,7 @@ export const SUBCATEGORY_DEFAULTS: SubcategoryDefaultConfig[] = [
   {
     subcategoryName: 'Cintos',
     parentCategoryName: 'Bolsas e Acessórios',
-    gender: 'UNISSEX',
+    gender: 'UNISEX',
     sizes: ['P', 'M', 'G', 'GG'],
     measurements: ['Cintura'],
     values: CINTOS_VALORES,
@@ -257,7 +257,7 @@ export const SUBCATEGORY_DEFAULTS: SubcategoryDefaultConfig[] = [
   {
     subcategoryName: 'Anéis',
     parentCategoryName: 'Bolsas e Acessórios',
-    gender: 'UNISSEX',
+    gender: 'UNISEX',
     sizes: ['8', '10', '12', '14', '16', '18', '20', '22', '24', '26', '28'],
     measurements: ['Circunferência do dedo'],
     values: ANEIS_VALORES,

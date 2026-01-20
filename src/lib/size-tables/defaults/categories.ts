@@ -39,7 +39,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         measurements: MEASUREMENT_PRESETS.UPPER_BODY,
         values: CAMISETAS_TOPS_MASC,
       },
-      UNISSEX: {
+      UNISEX: {
         sizes: SIZE_PRESETS.LETTERS_WITH_XG,
         measurements: MEASUREMENT_PRESETS.UPPER_BODY,
         values: CAMISETAS_TOPS_MASC,
@@ -61,7 +61,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         measurements: MEASUREMENT_PRESETS.UPPER_BODY,
         values: CASACOS_JAQUETAS_MASC,
       },
-      UNISSEX: {
+      UNISEX: {
         sizes: SIZE_PRESETS.LETTERS_WITH_XG,
         measurements: MEASUREMENT_PRESETS.UPPER_BODY,
         values: CASACOS_JAQUETAS_MASC,
@@ -83,7 +83,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         measurements: MEASUREMENT_PRESETS.LOWER_BODY,
         values: CALCAS_MASC,
       },
-      UNISSEX: {
+      UNISEX: {
         sizes: SIZE_PRESETS.BR_PANTS_MALE,
         measurements: MEASUREMENT_PRESETS.LOWER_BODY,
         values: CALCAS_MASC,
@@ -105,7 +105,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         measurements: MEASUREMENT_PRESETS.LOWER_BODY,
         values: SHORTS_BERMUDAS_MASC,
       },
-      UNISSEX: {
+      UNISEX: {
         sizes: SIZE_PRESETS.LETTERS_WITH_XG,
         measurements: MEASUREMENT_PRESETS.LOWER_BODY,
         values: SHORTS_BERMUDAS_MASC,
@@ -127,7 +127,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         measurements: MEASUREMENT_PRESETS.SKIRTS,
         values: SAIAS_FEM,
       },
-      UNISSEX: {
+      UNISEX: {
         sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
         measurements: MEASUREMENT_PRESETS.SKIRTS,
         values: SAIAS_UNISSEX,
@@ -144,7 +144,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         measurements: MEASUREMENT_PRESETS.FULL_BODY,
         values: VESTIDOS_FEM,
       },
-      UNISSEX: {
+      UNISEX: {
         sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
         measurements: MEASUREMENT_PRESETS.FULL_BODY_UNISEX,
         values: VESTIDOS_UNISSEX,
@@ -183,7 +183,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         measurements: MEASUREMENT_PRESETS.FOOTWEAR,
         values: CALCADOS_UNISSEX,
       },
-      UNISSEX: {
+      UNISEX: {
         sizes: SIZE_PRESETS.BR_SHOES,
         measurements: MEASUREMENT_PRESETS.FOOTWEAR,
         values: CALCADOS_UNISSEX,
@@ -212,7 +212,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         measurements: MEASUREMENT_PRESETS.UNDERWEAR_MALE,
         values: INTIMA_HOMEWEAR_MASC,
       },
-      UNISSEX: {
+      UNISEX: {
         sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
         measurements: MEASUREMENT_PRESETS.UNDERWEAR_MALE,
         values: INTIMA_HOMEWEAR_MASC,
@@ -229,7 +229,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
   {
     categoryName: 'Bolsas e Acessórios',
     genders: {
-      UNISSEX: {
+      UNISEX: {
         sizes: SIZE_PRESETS.SINGLE,
         measurements: MEASUREMENT_PRESETS.BAGS,
         values: {},
@@ -246,7 +246,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         measurements: MEASUREMENT_PRESETS.UPPER_BODY_WITH_SLEEVE,
         values: CAMISETAS_TOPS_MASC, // Usa valores de camisetas como fallback
       },
-      UNISSEX: {
+      UNISEX: {
         sizes: SIZE_PRESETS.LETTERS_WITH_XG,
         measurements: MEASUREMENT_PRESETS.UPPER_BODY_WITH_SLEEVE,
         values: CAMISETAS_TOPS_MASC,
@@ -264,12 +264,32 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
 // FUNÇÕES AUXILIARES
 // ============================================
 
+// Mapeamento de aliases para nomes de categorias
+// (nomes do banco → nomes nos defaults)
+const CATEGORY_ALIASES: Record<string, string> = {
+  'casacos e jaquetas': 'casacos & jaquetas',
+  'calcas': 'calças',
+  'macacoes': 'macacões',
+  'calcados': 'calçados',
+  'bolsas e acessorios': 'bolsas e acessórios',
+  'intima e homewear': 'íntima e homewear',
+};
+
+/**
+ * Normaliza o nome da categoria para busca
+ */
+function normalizeCategoryName(name: string): string {
+  const lower = name.toLowerCase().trim();
+  return CATEGORY_ALIASES[lower] || lower;
+}
+
 /**
  * Obtém os defaults de uma categoria por nome
  */
 export function getCategoryDefaults(categoryName: string): CategoryDefaultConfig | undefined {
+  const normalizedInput = normalizeCategoryName(categoryName);
   return CATEGORY_DEFAULTS.find(
-    c => c.categoryName.toLowerCase() === categoryName.toLowerCase()
+    c => c.categoryName.toLowerCase() === normalizedInput
   );
 }
 

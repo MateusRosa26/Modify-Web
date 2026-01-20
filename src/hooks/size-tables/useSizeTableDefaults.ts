@@ -96,11 +96,11 @@ export function useSizeTableDefaults(options: UseSizeTableDefaultsOptions = {}) 
       return getBestDefaultForMultipleGenders(categoryName, subcategoryName, genders);
     }
 
-    // Fallback para UNISSEX se nenhum gênero especificado
+    // Fallback para UNISEX se nenhum gênero especificado
     return getDefaults({
       categoryName,
       subcategoryName,
-      gender: 'UNISSEX',
+      gender: 'UNISEX',
     });
   }, [categoryName, subcategoryName, genders, selectedGenderForDefaults]);
 
