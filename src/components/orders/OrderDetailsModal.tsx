@@ -105,6 +105,67 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
             </div>
           </div>
 
+          {/* Informações do Cliente */}
+          {order.customer && (
+            <div className="order-detail-section">
+              <h3>Informações do Cliente</h3>
+              <div className="detail-grid">
+                <div className="detail-item">
+                  <label>Nome:</label>
+                  <span>{order.customer.first_name} {order.customer.last_name}</span>
+                </div>
+                <div className="detail-item">
+                  <label>Email:</label>
+                  <span>{order.customer.email || 'Não informado'}</span>
+                </div>
+                <div className="detail-item">
+                  <label>CPF:</label>
+                  <span>{order.customer.cpf || 'Não informado'}</span>
+                </div>
+                <div className="detail-item">
+                  <label>Telefone:</label>
+                  <span>{order.customer.phone || 'Não informado'}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Endereço de Entrega */}
+          {order.shipping_address && (
+            <div className="order-detail-section">
+              <h3>Endereço de Entrega</h3>
+              <div className="address-info">
+                {order.shipping_address.recipient_name && (
+                  <div className="detail-item">
+                    <label>Destinatário:</label>
+                    <span>{order.shipping_address.recipient_name}</span>
+                  </div>
+                )}
+                <div className="detail-item">
+                  <label>Endereço:</label>
+                  <span>
+                    {order.shipping_address.street_address}
+                    {order.shipping_address.address_line_2 && `, ${order.shipping_address.address_line_2}`}
+                  </span>
+                </div>
+                <div className="detail-item">
+                  <label>Cidade/Estado:</label>
+                  <span>{order.shipping_address.city} - {order.shipping_address.state}</span>
+                </div>
+                <div className="detail-item">
+                  <label>CEP:</label>
+                  <span>{order.shipping_address.postal_code}</span>
+                </div>
+                {order.shipping_address.country && (
+                  <div className="detail-item">
+                    <label>País:</label>
+                    <span>{order.shipping_address.country}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="order-detail-section">
             <h3>Itens do Pedido</h3>
             <div className="order-items-list">

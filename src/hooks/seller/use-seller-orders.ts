@@ -41,8 +41,29 @@ export interface SellerOrder {
   seller_notes: string | null;
   created_at: string;
   updated_at: string;
+  billing_address_id: string | null;
   // Relacionamentos
   items: OrderItem[];
+  // Informações do cliente (para envio e NF-e)
+  customer?: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone: string;
+    cpf: string;
+  } | null;
+  // Endereço de entrega
+  shipping_address?: {
+    id: string;
+    street_address: string;
+    address_line_2: string | null;
+    city: string;
+    state: string;
+    postal_code: string;
+    country: string;
+    recipient_name: string | null;
+  } | null;
 }
 
 export interface OrderItem {
@@ -130,6 +151,7 @@ export function useSellerOrders() {
           order_date,
           customer_notes,
           seller_notes,
+          billing_address_id,
           created_at,
           updated_at,
           items:order_items(
@@ -172,7 +194,70 @@ export function useSellerOrders() {
         throw new Error(`Erro ao buscar pedidos: ${ordersError.message || 'Erro desconhecido'}`);
       }
 
-      return (ordersData as any) || [];
+      // Enriquecer pedidos com informações do cliente e endereço
+      const enrichedOrders = await Promise.all(
+        (ordersData || []).map(async (order: any) => {
+          // Buscar informações do cliente
+          let customer = null;
+          if (order.user_id) {
+            const { data: userData, error: userError } = await supabase
+              .from("users")
+              .select("id, first_name, last_name, email, phone, cpf")
+              .eq("id", order.user_id)
+              .single();
+
+            if (!userError && userData) {
+              customer = {
+                id: userData.id,
+                first_name: userData.first_name || "",
+                last_name: userData.last_name || "",
+                email: userData.email || "",
+                phone: userData.phone || "",
+                cpf: userData.cpf || "",
+              };
+            }
+          }
+
+          // Buscar endereço de entrega
+          // Primeiro tenta usar billing_address_id, depois busca endereço padrão do usuário
+          let shippingAddress = null;
+          
+          if (order.billing_address_id) {
+            const { data: addressData, error: addressError } = await supabase
+              .from("addresses")
+              .select("id, street_address, address_line_2, city, state, postal_code, country, recipient_name")
+              .eq("id", order.billing_address_id)
+              .single();
+
+            if (!addressError && addressData) {
+              shippingAddress = addressData;
+            }
+          }
+
+          // Se não encontrou pelo billing_address_id, busca endereço padrão do usuário
+          if (!shippingAddress && order.user_id) {
+            const { data: defaultAddress, error: defaultAddressError } = await supabase
+              .from("addresses")
+              .select("id, street_address, address_line_2, city, state, postal_code, country, recipient_name")
+              .eq("user_id", order.user_id)
+              .eq("is_default", true)
+              .eq("is_active", true)
+              .maybeSingle();
+
+            if (!defaultAddressError && defaultAddress) {
+              shippingAddress = defaultAddress;
+            }
+          }
+
+          return {
+            ...order,
+            customer,
+            shipping_address: shippingAddress,
+          };
+        })
+      );
+
+      return enrichedOrders;
     },
     enabled: !!user?.id,
   });

@@ -847,3 +847,16 @@
     width: 100%;
   }
 }
+
+/* Address Info Styles */
+.address-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.address-info .detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
