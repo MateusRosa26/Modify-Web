@@ -1,11 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerSizeTables, type UnifiedSizeTable } from '@hooks/size-tables/useSellerSizeTables';
-import { useProductCategories } from '@hooks/product/use-product-categories';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { CreateSizeTableModal } from '@components/product-wizard/CreateSizeTableModal';
-import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiFilter, FiX, FiArrowLeft } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiArrowLeft } from 'react-icons/fi';
 import './SizeTablesManagement.css';
 
 export const SizeTablesManagement: React.FC = () => {
@@ -20,26 +19,52 @@ export const SizeTablesManagement: React.FC = () => {
     sellerProfileId
   } = useSellerSizeTables();
 
-  const { data: categories = [] } = useProductCategories();
-
-  // Buscar subcategorias
-  const { data: subcategories = [] } = useQuery({
-    queryKey: ['all-subcategories'],
+  // Buscar categorias que têm pelo menos 1 produto
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories-with-products'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('product_subcategories')
-        .select('*')
-        .eq('is_active', true)
-        .order('name', { ascending: true });
+      // Buscar categorias distintas que têm produtos
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select('category_id')
+        .not('category_id', 'is', null);
 
-      if (error) throw error;
-      return data || [];
-    }
+      if (productsError) {
+        console.error('Erro ao buscar produtos:', productsError);
+        throw productsError;
+      }
+
+      // Extrair IDs únicos de categorias
+      const categoryIds = [...new Set(
+        (productsData || [])
+          .map(p => p.category_id)
+          .filter((id): id is string => !!id)
+      )];
+
+      if (categoryIds.length === 0) {
+        return [];
+      }
+
+      // Buscar informações das categorias
+      const { data: categoriesData, error: categoriesError } = await supabase
+        .from('product_categories')
+        .select('*')
+        .in('id', categoryIds)
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+
+      if (categoriesError) {
+        console.error('Erro ao buscar categorias:', categoriesError);
+        throw categoriesError;
+      }
+
+      return categoriesData || [];
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutos
   });
 
   // Estados
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState<'all' | 'category' | 'subcategory'>('all');
   const [filterCategory, setFilterCategory] = useState<string>('');
   const [filterSubcategory, setFilterSubcategory] = useState<string>('');
   const [filterGender, setFilterGender] = useState<'all' | 'MASCULINO' | 'FEMININO' | 'UNISEX'>('all');
@@ -47,6 +72,57 @@ export const SizeTablesManagement: React.FC = () => {
   
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingTable, setEditingTable] = useState<UnifiedSizeTable | null>(null);
+
+  // Buscar subcategorias que têm pelo menos 1 produto (apenas quando categoria está selecionada)
+  const { data: subcategories = [] } = useQuery({
+    queryKey: ['subcategories-with-products', filterCategory],
+    queryFn: async () => {
+      if (!filterCategory) {
+        return [];
+      }
+
+      // Buscar produtos que têm subcategoria e pertencem à categoria selecionada
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select('subcategory_id')
+        .eq('category_id', filterCategory)
+        .not('subcategory_id', 'is', null);
+
+      if (productsError) {
+        console.error('Erro ao buscar produtos para subcategorias:', productsError);
+        throw productsError;
+      }
+
+      // Extrair IDs únicos de subcategorias
+      const subcategoryIds = [...new Set(
+        (productsData || [])
+          .map(p => p.subcategory_id)
+          .filter((id): id is string => !!id)
+      )];
+
+      if (subcategoryIds.length === 0) {
+        return [];
+      }
+
+      // Buscar informações das subcategorias da categoria selecionada
+      const { data: subcategoriesData, error: subcategoriesError } = await supabase
+        .from('product_subcategories')
+        .select('*')
+        .in('id', subcategoryIds)
+        .eq('category_id', filterCategory)
+        .eq('is_active', true)
+        .order('name', { ascending: true });
+
+      if (subcategoriesError) {
+        console.error('Erro ao buscar subcategorias:', subcategoriesError);
+        throw subcategoriesError;
+      }
+
+      return subcategoriesData || [];
+    },
+    enabled: !!filterCategory, // Só executar quando há categoria selecionada
+    staleTime: 5 * 60 * 1000, // 5 minutos
+  });
 
   // Filtros aplicados
   const filteredTables = useMemo(() => {
@@ -56,16 +132,11 @@ export const SizeTablesManagement: React.FC = () => {
     if (searchTerm) {
       const term = searchTerm.toLowerCase();
       filtered = filtered.filter(table =>
-        table.name.toLowerCase().includes(term) ||
+        table.name?.toLowerCase().includes(term) ||
         table.description?.toLowerCase().includes(term) ||
-        table.category_name.toLowerCase().includes(term) ||
+        table.category_name?.toLowerCase().includes(term) ||
         table.subcategory_name?.toLowerCase().includes(term)
       );
-    }
-
-    // Filtro de tipo
-    if (filterType !== 'all') {
-      filtered = filtered.filter(table => table.table_type === filterType);
     }
 
     // Filtro de categoria
@@ -75,7 +146,10 @@ export const SizeTablesManagement: React.FC = () => {
 
     // Filtro de subcategoria
     if (filterSubcategory) {
-      filtered = filtered.filter(table => table.subcategory_id === filterSubcategory);
+      filtered = filtered.filter(table => 
+        table.table_type === 'subcategory' && 
+        table.subcategory_id === filterSubcategory
+      );
     }
 
     // Filtro de gênero
@@ -91,13 +165,10 @@ export const SizeTablesManagement: React.FC = () => {
     }
 
     return filtered;
-  }, [tables, searchTerm, filterType, filterCategory, filterSubcategory, filterGender, filterActive]);
+  }, [tables, searchTerm, filterCategory, filterSubcategory, filterGender, filterActive]);
 
-  // Subcategorias filtradas por categoria selecionada
-  const filteredSubcategories = useMemo(() => {
-    if (!filterCategory) return subcategories;
-    return subcategories.filter(sub => sub.category_id === filterCategory);
-  }, [subcategories, filterCategory]);
+  // Subcategorias já vêm filtradas pela query (apenas da categoria selecionada e com produtos)
+  const filteredSubcategories = subcategories;
 
   // Handlers
   const handleCreateTable = () => {
@@ -148,16 +219,6 @@ export const SizeTablesManagement: React.FC = () => {
     refetch();
   };
 
-  const clearFilters = () => {
-    setSearchTerm('');
-    setFilterType('all');
-    setFilterCategory('');
-    setFilterSubcategory('');
-    setFilterGender('all');
-    setFilterActive('all');
-  };
-
-  const hasActiveFilters = searchTerm || filterType !== 'all' || filterCategory || filterSubcategory || filterGender !== 'all' || filterActive !== 'all';
 
   if (isLoading) {
     return (
@@ -204,25 +265,31 @@ export const SizeTablesManagement: React.FC = () => {
         </div>
       </div>
 
+      {/* Estatísticas */}
+      <div className="stats-section">
+        <div className="stat-card">
+          <div className="stat-value">{tables.length}</div>
+          <div className="stat-label">Total de Tabelas</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{tables.filter(t => t.is_active).length}</div>
+          <div className="stat-label">Tabelas Ativas</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{tables.filter(t => t.table_type === 'category').length}</div>
+          <div className="stat-label">Tabelas de Categoria</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{tables.filter(t => t.table_type === 'subcategory').length}</div>
+          <div className="stat-label">Tabelas de Subcategoria</div>
+        </div>
+      </div>
+
       {/* Filtros */}
       <div className="filters-section">
-        <div className="filters-header">
-          <div className="filters-title">
-            <FiFilter size={18} />
-            <span>Filtros</span>
-          </div>
-          {hasActiveFilters && (
-            <button onClick={clearFilters} className="btn-clear-filters">
-              <FiX size={16} />
-              Limpar filtros
-            </button>
-          )}
-        </div>
-
         <div className="filters-grid">
           {/* Busca */}
           <div className="filter-group">
-            <label>Buscar</label>
             <div className="search-input-wrapper">
               <FiSearch size={18} className="search-icon" />
               <input
@@ -235,17 +302,32 @@ export const SizeTablesManagement: React.FC = () => {
             </div>
           </div>
 
-          {/* Tipo */}
+          {/* Status */}
           <div className="filter-group">
-            <label>Tipo</label>
+            <label>Status</label>
             <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value as any)}
+              value={filterActive}
+              onChange={(e) => setFilterActive(e.target.value as any)}
               className="filter-select"
             >
               <option value="all">Todos</option>
-              <option value="category">Categoria</option>
-              <option value="subcategory">Subcategoria</option>
+              <option value="active">Ativas</option>
+              <option value="inactive">Inativas</option>
+            </select>
+          </div>
+
+          {/* Gênero */}
+          <div className="filter-group">
+            <label>Gênero</label>
+            <select
+              value={filterGender}
+              onChange={(e) => setFilterGender(e.target.value as any)}
+              className="filter-select"
+            >
+              <option value="all">Todos</option>
+              <option value="MASCULINO">Masculino</option>
+              <option value="FEMININO">Feminino</option>
+              <option value="UNISEX">Unissex</option>
             </select>
           </div>
 
@@ -282,55 +364,6 @@ export const SizeTablesManagement: React.FC = () => {
               ))}
             </select>
           </div>
-
-          {/* Gênero */}
-          <div className="filter-group">
-            <label>Gênero</label>
-            <select
-              value={filterGender}
-              onChange={(e) => setFilterGender(e.target.value as any)}
-              className="filter-select"
-            >
-              <option value="all">Todos</option>
-              <option value="MASCULINO">Masculino</option>
-              <option value="FEMININO">Feminino</option>
-              <option value="UNISEX">Unissex</option>
-            </select>
-          </div>
-
-          {/* Status */}
-          <div className="filter-group">
-            <label>Status</label>
-            <select
-              value={filterActive}
-              onChange={(e) => setFilterActive(e.target.value as any)}
-              className="filter-select"
-            >
-              <option value="all">Todos</option>
-              <option value="active">Ativas</option>
-              <option value="inactive">Inativas</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Estatísticas */}
-      <div className="stats-section">
-        <div className="stat-card">
-          <div className="stat-value">{tables.length}</div>
-          <div className="stat-label">Total de Tabelas</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{tables.filter(t => t.is_active).length}</div>
-          <div className="stat-label">Tabelas Ativas</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{tables.filter(t => t.table_type === 'category').length}</div>
-          <div className="stat-label">Tabelas de Categoria</div>
-        </div>
-        <div className="stat-card">
-          <div className="stat-value">{tables.filter(t => t.table_type === 'subcategory').length}</div>
-          <div className="stat-label">Tabelas de Subcategoria</div>
         </div>
       </div>
 
