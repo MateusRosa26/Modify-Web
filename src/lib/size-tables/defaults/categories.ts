@@ -4,6 +4,9 @@
 
 import type { CategoryDefaultConfig, Gender } from '../types';
 import { SIZE_PRESETS, MEASUREMENT_PRESETS } from '../constants';
+
+// Helper to convert readonly arrays to mutable arrays
+const toMutable = <T>(arr: readonly T[]): T[] => [...arr];
 import { 
   CAMISETAS_TOPS_MASC,
   CAMISETAS_TOPS_FEM,
@@ -35,8 +38,8 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Camisetas e Tops',
     genders: {
       MASCULINO: {
-        sizes: SIZE_PRESETS.LETTERS_WITH_XG,
-        measurements: MEASUREMENT_PRESETS.UPPER_BODY,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITH_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.UPPER_BODY),
         values: CAMISETAS_TOPS_MASC,
       },
       UNISEX: {
@@ -46,7 +49,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
       },
       FEMININO: {
         sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: ['Busto', 'Comprimento', 'Ombro a Ombro'],
+        measurements: toMutable(['Busto', 'Comprimento', 'Ombro a Ombro'] as const),
         values: CAMISETAS_TOPS_FEM,
       },
     },
@@ -57,8 +60,8 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Casacos & Jaquetas',
     genders: {
       MASCULINO: {
-        sizes: SIZE_PRESETS.LETTERS_WITH_XG,
-        measurements: MEASUREMENT_PRESETS.UPPER_BODY,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITH_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.UPPER_BODY),
         values: CASACOS_JAQUETAS_MASC,
       },
       UNISEX: {
@@ -68,7 +71,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
       },
       FEMININO: {
         sizes: SIZE_PRESETS.LETTERS_WITH_XG,
-        measurements: ['Busto', 'Comprimento', 'Ombro a Ombro'],
+        measurements: toMutable(['Busto', 'Comprimento', 'Ombro a Ombro'] as const),
         values: CASACOS_JAQUETAS_FEM,
       },
     },
@@ -79,18 +82,18 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Calças',
     genders: {
       MASCULINO: {
-        sizes: SIZE_PRESETS.BR_PANTS_MALE,
-        measurements: MEASUREMENT_PRESETS.LOWER_BODY,
+        sizes: toMutable(SIZE_PRESETS.BR_PANTS_MALE),
+        measurements: toMutable(MEASUREMENT_PRESETS.LOWER_BODY),
         values: CALCAS_MASC,
       },
       UNISEX: {
-        sizes: SIZE_PRESETS.BR_PANTS_MALE,
-        measurements: MEASUREMENT_PRESETS.LOWER_BODY,
+        sizes: toMutable(SIZE_PRESETS.BR_PANTS_MALE),
+        measurements: toMutable(MEASUREMENT_PRESETS.LOWER_BODY),
         values: CALCAS_MASC,
       },
       FEMININO: {
-        sizes: SIZE_PRESETS.BR_PANTS_FEMALE,
-        measurements: MEASUREMENT_PRESETS.LOWER_BODY,
+        sizes: toMutable(SIZE_PRESETS.BR_PANTS_FEMALE),
+        measurements: toMutable(MEASUREMENT_PRESETS.LOWER_BODY),
         values: CALCAS_FEM,
       },
     },
@@ -111,8 +114,8 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         values: SHORTS_BERMUDAS_MASC,
       },
       FEMININO: {
-        sizes: SIZE_PRESETS.BR_PANTS_FEMALE,
-        measurements: MEASUREMENT_PRESETS.LOWER_BODY,
+        sizes: toMutable(SIZE_PRESETS.BR_PANTS_FEMALE),
+        measurements: toMutable(MEASUREMENT_PRESETS.LOWER_BODY),
         values: SHORTS_BERMUDAS_FEM,
       },
     },
@@ -123,13 +126,13 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Saias',
     genders: {
       FEMININO: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: MEASUREMENT_PRESETS.SKIRTS,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.SKIRTS),
         values: SAIAS_FEM,
       },
       UNISEX: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: MEASUREMENT_PRESETS.SKIRTS,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.SKIRTS),
         values: SAIAS_UNISSEX,
       },
     },
@@ -140,13 +143,13 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Vestidos',
     genders: {
       FEMININO: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: MEASUREMENT_PRESETS.FULL_BODY,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.FULL_BODY),
         values: VESTIDOS_FEM,
       },
       UNISEX: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: MEASUREMENT_PRESETS.FULL_BODY_UNISEX,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.FULL_BODY_UNISEX),
         values: VESTIDOS_UNISSEX,
       },
     },
@@ -157,13 +160,13 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Macacões',
     genders: {
       MASCULINO: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: MEASUREMENT_PRESETS.FULL_BODY,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.FULL_BODY),
         values: MACACOES_MASC,
       },
       FEMININO: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: MEASUREMENT_PRESETS.FULL_BODY,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.FULL_BODY),
         values: MACACOES_FEM,
       },
     },
@@ -174,18 +177,18 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Calçados',
     genders: {
       MASCULINO: {
-        sizes: SIZE_PRESETS.BR_SHOES,
-        measurements: MEASUREMENT_PRESETS.FOOTWEAR,
+        sizes: toMutable(SIZE_PRESETS.BR_SHOES),
+        measurements: toMutable(MEASUREMENT_PRESETS.FOOTWEAR),
         values: CALCADOS_UNISSEX,
       },
       FEMININO: {
-        sizes: SIZE_PRESETS.BR_SHOES,
-        measurements: MEASUREMENT_PRESETS.FOOTWEAR,
+        sizes: toMutable(SIZE_PRESETS.BR_SHOES),
+        measurements: toMutable(MEASUREMENT_PRESETS.FOOTWEAR),
         values: CALCADOS_UNISSEX,
       },
       UNISEX: {
-        sizes: SIZE_PRESETS.BR_SHOES,
-        measurements: MEASUREMENT_PRESETS.FOOTWEAR,
+        sizes: toMutable(SIZE_PRESETS.BR_SHOES),
+        measurements: toMutable(MEASUREMENT_PRESETS.FOOTWEAR),
         values: CALCADOS_UNISSEX,
       },
     },
@@ -196,8 +199,8 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Praia',
     genders: {
       FEMININO: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: MEASUREMENT_PRESETS.FULL_BODY,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.FULL_BODY),
         values: PRAIA_FEM,
       },
     },
@@ -208,18 +211,18 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Íntima e Homewear',
     genders: {
       MASCULINO: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: MEASUREMENT_PRESETS.UNDERWEAR_MALE,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.UNDERWEAR_MALE),
         values: INTIMA_HOMEWEAR_MASC,
       },
       UNISEX: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: MEASUREMENT_PRESETS.UNDERWEAR_MALE,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.UNDERWEAR_MALE),
         values: INTIMA_HOMEWEAR_MASC,
       },
       FEMININO: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
-        measurements: MEASUREMENT_PRESETS.UNDERWEAR_FEMALE,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.UNDERWEAR_FEMALE),
         values: INTIMA_HOMEWEAR_FEM,
       },
     },
@@ -230,8 +233,8 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Bolsas e Acessórios',
     genders: {
       UNISEX: {
-        sizes: SIZE_PRESETS.SINGLE,
-        measurements: MEASUREMENT_PRESETS.BAGS,
+        sizes: toMutable(SIZE_PRESETS.SINGLE),
+        measurements: toMutable(MEASUREMENT_PRESETS.BAGS),
         values: {},
       },
     },

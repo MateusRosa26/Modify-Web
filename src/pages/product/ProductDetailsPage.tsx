@@ -10,8 +10,8 @@ import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@lib/supabase';
+// import { useQuery } from '@tanstack/react-query'; // Not used currently
+// import { supabase } from '@lib/supabase'; // Not used currently
 // Component imports - using direct paths to avoid Vite cache issues
 import { ImageGallery } from '@components/product/ImageGallery';
 import { ProductReviews } from '@components/product/ProductReviews';
@@ -68,8 +68,8 @@ export const ProductDetailsPage: React.FC = () => {
   };
   const { 
     categoryTable,
-    subcategoryTable,
-    getPrimaryTable
+    subcategoryTable
+    // getPrimaryTable // Not used currently
   } = useProductSizeCharts(product?.id);
   
   const [selectedSize, setSelectedSize] = useState<string>('');

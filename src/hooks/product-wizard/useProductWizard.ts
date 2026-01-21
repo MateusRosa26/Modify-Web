@@ -72,7 +72,7 @@ import { TOTAL_STEPS } from '@constants/product';
 export function useProductWizard() {
   // Buscar seller profile ID
   const { user } = useAuthSupabase();
-  const { data: sellerProfile, error: sellerProfileError } = useQuery({
+  const { data: sellerProfile } = useQuery({
     queryKey: ['seller-profile', user?.id],
     queryFn: async () => {
       if (!user?.id) {

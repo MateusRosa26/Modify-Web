@@ -183,7 +183,7 @@ export async function getProductSizeChart(productId: string): Promise<{
 }> {
   try {
     // Buscar produto com suas categorias
-    const { data: product, error: productError } = await supabase
+    const { error: productError } = await supabase
       .from('products')
       .select(`
         id,
@@ -883,7 +883,7 @@ export async function deleteCategorySizeTable(id: string): Promise<void> {
       console.error('❌ NENHUMA LINHA FOI DELETADA! Verificando se a tabela ainda existe...');
       
       // Verificar se a tabela ainda existe
-      const { data: stillExists, error: checkError } = await supabase
+      const { data: stillExists } = await supabase
         .from('category_size_tables')
         .select('id')
         .eq('id', id)
@@ -1043,7 +1043,7 @@ export async function deleteSubcategorySizeTable(id: string): Promise<void> {
       console.error('❌ NENHUMA LINHA FOI DELETADA! Verificando se a tabela ainda existe...');
       
       // Verificar se a tabela ainda existe
-      const { data: stillExists, error: checkError } = await supabase
+      const { data: stillExists } = await supabase
         .from('subcategory_size_tables')
         .select('id')
         .eq('id', id)

@@ -17,7 +17,7 @@ interface TestResult {
 }
 
 export const QualityDiagnostics: React.FC = () => {
-  const { user } = useAuthSupabase();
+  // const { user } = useAuthSupabase(); // Not used currently
   const [productId, setProductId] = useState<string>('02c9e8dd-7815-4b67-b73c-cb3749a12c83');
   const [isRunning, setIsRunning] = useState(false);
   const [results, setResults] = useState<TestResult[]>([]);

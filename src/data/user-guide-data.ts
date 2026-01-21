@@ -88,6 +88,7 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'tags-qualidade',
         title: 'Tags de qualidade',
+        content: '', // Section with subsections doesn't need content
         subsections: [
           {
             id: 'tipos-tags',
@@ -114,6 +115,7 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'materiais',
         title: 'Materiais',
+        content: '', // Section with subsections doesn't need content
         subsections: [
           {
             id: 'sintetico',

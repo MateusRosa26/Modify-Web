@@ -12,7 +12,7 @@ import type {
   MeasurementKey 
 } from '../types';
 import type { SizeData } from '../../size-tables';
-import { getMeasurementKey, getMeasurementDisplayName, KNOWN_MEASUREMENTS } from '../constants';
+import { getMeasurementKey, getMeasurementDisplayName } from '../constants';
 
 // ============================================
 // CONVERSÃO: SizeData[] → Editor State

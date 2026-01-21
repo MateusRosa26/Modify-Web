@@ -295,20 +295,20 @@ export const SizeTablesManagement: React.FC = () => {
     }
   };
 
-  const handleToggleActive = async (table: UnifiedSizeTable) => {
-    try {
-      await updateTable.mutateAsync({
-        id: table.id,
-        tableType: table.table_type,
-        updates: {
-          is_active: !table.is_active
-        }
-      });
-    } catch (error) {
-      console.error('Erro ao atualizar status:', error);
-      alert('Erro ao atualizar status. Tente novamente.');
-    }
-  };
+  // const handleToggleActive = async (table: UnifiedSizeTable) => { // Not used currently
+  //   try {
+  //     await updateTable.mutateAsync({
+  //       id: table.id,
+  //       tableType: table.table_type,
+  //       updates: {
+  //         is_active: !table.is_active
+  //       }
+  //     });
+  //   } catch (error) {
+  //     console.error('Erro ao atualizar status:', error);
+  //     alert('Erro ao atualizar status. Tente novamente.');
+  //   }
+  // };
 
   const handleTableCreated = () => {
     setShowCreateModal(false);

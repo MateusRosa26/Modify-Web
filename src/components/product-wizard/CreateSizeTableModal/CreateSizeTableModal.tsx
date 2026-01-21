@@ -402,7 +402,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     defaultEditorState,
     hasDefaults,
     genderConflict,
-    needsGenderSelection,
+    // needsGenderSelection, // Not used currently
     selectGenderForDefaults,
     resetGenderSelection,
   } = useSizeTableDefaults({
@@ -668,16 +668,16 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         if (editingTableType === 'subcategory') {
           result = await updateSubcategorySizeTable(editingTableId, {
             name: tableData.name,
-            description: tableData.description,
+            description: tableData.description ?? undefined,
             sizes: tableData.sizes,
-            gender: tableData.gender
+            gender: tableData.gender ?? undefined
           });
         } else {
           result = await updateCategorySizeTable(editingTableId, {
             name: tableData.name,
-            description: tableData.description,
+            description: tableData.description ?? undefined,
             sizes: tableData.sizes,
-            gender: tableData.gender
+            gender: tableData.gender ?? undefined
           });
         }
         

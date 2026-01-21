@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useProductCategories } from '@hooks/product/use-product-categories';
+// import { useProductCategories } from '@hooks/product/use-product-categories'; // Not used currently
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import './ProductFilters.css';
