@@ -630,6 +630,11 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   };
 
   const handleSave = async () => {
+    // Proteção contra múltiplos cliques
+    if (isLoading) {
+      return;
+    }
+    
     setError(null);
     
     const validationError = validateForm();
