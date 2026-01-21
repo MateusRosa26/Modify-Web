@@ -430,7 +430,13 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   // Carregar dados da tabela quando estiver editando
   const tableLoadedRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!isOpen || !editingTableId || !editingTableType) {
+    // Resetar quando modal fecha ou quando editingTableId muda
+    if (!isOpen) {
+      tableLoadedRef.current = null;
+      return;
+    }
+    
+    if (!editingTableId || !editingTableType) {
       tableLoadedRef.current = null;
       return;
     }
@@ -526,24 +532,25 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   const hasInitialized = useRef(false);
   useEffect(() => {
     if (isOpen && !hasInitialized.current) {
-      if (editingTableId && editingTableType) {
-        setSelectedTableType(editingTableType);
-        setSelectedCategoryId(categoryId || '');
-        setSelectedSubcategoryId(subcategoryId || null);
-        setSelectedSubcategoryIds(subcategoryId ? [subcategoryId] : []);
-        setSelectedGenders([gender]);
-      } else {
-        setSelectedTableType(subcategoryId ? 'subcategory' : 'category');
-        setSelectedCategoryId(categoryId || '');
-        setSelectedSubcategoryId(subcategoryId || null);
-        setSelectedSubcategoryIds(subcategoryId ? [subcategoryId] : []);
-        setSelectedGenders([gender]);
-      }
+      // Inicializar valores básicos
+      setSelectedCategoryId(categoryId || '');
+      setSelectedSubcategoryId(subcategoryId || null);
+      setSelectedGender(gender);
       hasInitialized.current = true;
     } else if (!isOpen) {
       hasInitialized.current = false;
+      // Resetar estados quando modal fecha
+      setName('');
+      setDescription('');
+      setSelectedCategoryId('');
+      setSelectedSubcategoryId(null);
+      setSelectedGender('UNISEX');
+      setEditorState({
+        columns: [{ id: generateId(), name: 'Busto' }, { id: generateId(), name: 'Cintura' }],
+        rows: [{ id: generateId(), name: '', measurements: {} }],
+      });
     }
-  }, [isOpen, editingTableId, editingTableType, categoryId, subcategoryId, gender]);
+  }, [isOpen, categoryId, subcategoryId, gender]);
   
   // Resetar subcategorias quando categoria muda (apenas quando não está editando)
   const prevCategoryId = useRef<string>('');
@@ -713,7 +720,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         columns: [{ id: generateId(), name: 'Busto' }, { id: generateId(), name: 'Cintura' }],
         rows: [{ id: generateId(), name: '', measurements: {} }],
       });
-      setSelectedSubcategoryIds([]);
+      setSelectedSubcategoryId(null);
       setError(null);
     } catch (err) {
       console.error('Erro ao salvar tabela:', err);
