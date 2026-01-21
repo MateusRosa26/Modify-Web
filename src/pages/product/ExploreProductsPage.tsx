@@ -19,43 +19,66 @@ export const ExploreProductsPage: React.FC = () => {
   const location = useLocation();
   
   // Detectar seção pela URL
-  const getSectionFromPath = (): 'trending' | 'new' | 'promotions' | undefined => {
-    const path = location.pathname;
-    if (path.includes('/trending')) return 'trending';
-    if (path.includes('/new')) return 'new';
-    if (path.includes('/promotions')) return 'promotions';
+  const getSectionFromPath = (pathname: string): 'trending' | 'new' | 'promotions' | undefined => {
+    if (pathname.includes('/trending')) return 'trending';
+    if (pathname.includes('/new')) return 'new';
+    if (pathname.includes('/promotions')) return 'promotions';
     return undefined;
   };
   
-  const section = getSectionFromPath();
+  // Ler query params da URL
+  const getFiltersFromURL = (pathname: string, search: string): ProductFiltersData => {
+    const searchParams = new URLSearchParams(search);
+    const filters: ProductFiltersData = {};
+    
+    // Seção do path
+    const sectionFromPath = getSectionFromPath(pathname);
+    if (sectionFromPath) {
+      filters.section = sectionFromPath;
+    }
+    
+    // Categoria da query string
+    const categoryId = searchParams.get('category');
+    if (categoryId) {
+      filters.categoryIds = [categoryId];
+    }
+    
+    // Subcategoria da query string
+    const subcategoryId = searchParams.get('subcategory');
+    if (subcategoryId) {
+      filters.subcategoryIds = [subcategoryId];
+    }
+    
+    return filters;
+  };
+  
+  const section = getSectionFromPath(location.pathname);
   const isManualChange = useRef(false);
   
-  // Inicializar filtros com a seção da URL
+  // Inicializar filtros com a seção da URL e query params
   const [filters, setFilters] = useState<ProductFiltersData>(() => {
-    if (section) {
-      return { section };
-    }
-    return {};
+    return getFiltersFromURL(location.pathname, location.search);
   });
   
   const { products, isLoading, totalCount } = useProductsExplore({ filters });
 
-  // Atualizar filtros quando a seção mudar na URL, preservando outros filtros
+  // Atualizar filtros quando a URL mudar (pathname ou search), preservando outros filtros
   // Mas apenas se a mudança não veio do usuário (via filtros)
   useEffect(() => {
     if (!isManualChange.current) {
-      if (section) {
-        setFilters(prevFilters => ({ ...prevFilters, section }));
-      } else {
-        setFilters(prevFilters => {
-          const { section: _, ...rest } = prevFilters;
-          return rest;
-        });
-      }
+      const urlFilters = getFiltersFromURL(location.pathname, location.search);
+      setFilters(prevFilters => {
+        // Mesclar filtros da URL com filtros existentes
+        // Priorizar filtros da URL para categoryIds e subcategoryIds
+        return {
+          ...prevFilters,
+          ...urlFilters,
+        };
+      });
     }
     // Resetar a flag após processar
     isManualChange.current = false;
-  }, [section, location.pathname]);
+  }, [location.pathname, location.search]);
 
   const handleProductClick = (productId: string, slug?: string) => {
     if (slug) {
@@ -66,21 +89,34 @@ export const ExploreProductsPage: React.FC = () => {
   };
 
   const handleFiltersChange = (newFilters: ProductFiltersData) => {
-    // Se a seção mudou, atualizar a URL
-    if (newFilters.section !== filters.section) {
-      isManualChange.current = true; // Marcar como mudança manual
-      
-      if (newFilters.section === 'trending') {
-        navigate('/explore/products/trending', { replace: true });
-      } else if (newFilters.section === 'new') {
-        navigate('/explore/products/new', { replace: true });
-      } else if (newFilters.section === 'promotions') {
-        navigate('/explore/products/promotions', { replace: true });
-      } else if (!newFilters.section && (section || filters.section)) {
-        // Se removeu a seção (seja da URL ou dos filtros), voltar para a página base
-        navigate('/explore/products', { replace: true });
-      }
+    isManualChange.current = true; // Marcar como mudança manual
+    
+    // Construir URL com base nos filtros
+    const searchParams = new URLSearchParams();
+    
+    // Adicionar categoria se houver
+    if (newFilters.categoryIds && newFilters.categoryIds.length > 0) {
+      searchParams.set('category', newFilters.categoryIds[0]);
     }
+    
+    // Adicionar subcategoria se houver
+    if (newFilters.subcategoryIds && newFilters.subcategoryIds.length > 0) {
+      searchParams.set('subcategory', newFilters.subcategoryIds[0]);
+    }
+    
+    // Determinar o path baseado na seção
+    let path = '/explore/products';
+    if (newFilters.section === 'trending') {
+      path = '/explore/products/trending';
+    } else if (newFilters.section === 'new') {
+      path = '/explore/products/new';
+    } else if (newFilters.section === 'promotions') {
+      path = '/explore/products/promotions';
+    }
+    
+    // Navegar com query params
+    const queryString = searchParams.toString();
+    navigate(`${path}${queryString ? `?${queryString}` : ''}`, { replace: true });
     
     // Atualizar os filtros
     setFilters(newFilters);

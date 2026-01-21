@@ -56,22 +56,10 @@ export const ProductDetailsPage: React.FC = () => {
   const favorited = product ? isFavorited(product.id) : false;
 
   // Buscar nome da subcategoria para verificar se requer gramatura
-  const { data: subcategory } = useQuery({
-    queryKey: ['subcategory', product?.subcategory_id],
-    queryFn: async () => {
-      if (!product?.subcategory_id) return null;
-      const { data, error } = await supabase
-        .from('product_subcategories')
-        .select('name')
-        .eq('id', product.subcategory_id)
-        .single();
-      if (error) return null;
-      return data;
-    },
-    enabled: !!product?.subcategory_id,
-  });
+  // Agora também usamos product.subcategories se disponível
+  const subcategoryName = product?.subcategories?.name || null;
 
-  const requiresGrammage = subcategoryRequiresGrammage(subcategory?.name);
+  const requiresGrammage = subcategoryRequiresGrammage(subcategoryName);
 
   const handleFavoriteClick = () => {
     if (product) {
@@ -256,13 +244,48 @@ export const ProductDetailsPage: React.FC = () => {
       <div className="container">
         {/* Breadcrumbs */}
         <nav className="breadcrumbs">
-          <a href="/">Início</a>
-          <span className="separator">›</span>
-          <a href="/marketplace">Marketplace</a>
-          <span className="separator">›</span>
+          <a 
+            href="/" 
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('/');
+            }}
+          >
+            Início
+          </a>
           {product.categories && (
             <>
-              <a href={`/category/${product.categories.slug}`}>{product.categories.name}</a>
+              <span className="separator">›</span>
+              <a 
+                href={`/explore/products?category=${product.categories.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(`/explore/products?category=${product.categories.id}`);
+                }}
+              >
+                {product.categories.name}
+              </a>
+              <span className="separator">›</span>
+            </>
+          )}
+          {product.subcategories && (
+            <>
+              <a 
+                href={`/explore/products${product.categories?.id ? `?category=${product.categories.id}&subcategory=${product.subcategories.id}` : `?subcategory=${product.subcategories.id}`}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  const params = new URLSearchParams();
+                  if (product.categories?.id) {
+                    params.set('category', product.categories.id);
+                  }
+                  if (product.subcategories.id) {
+                    params.set('subcategory', product.subcategories.id);
+                  }
+                  navigate(`/explore/products?${params.toString()}`);
+                }}
+              >
+                {product.subcategories.name}
+              </a>
               <span className="separator">›</span>
             </>
           )}

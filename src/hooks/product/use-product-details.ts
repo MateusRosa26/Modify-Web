@@ -16,6 +16,11 @@ export function useProductDetails(idOrSlug: string) {
           name,
           slug
         ),
+        subcategories:product_subcategories!subcategory_id(
+          id,
+          name,
+          slug
+        ),
         seller:seller_id(
           id,
           brand_name,
@@ -124,6 +129,21 @@ export function useProductDetails(idOrSlug: string) {
       if (error) {
         console.error('Error fetching product details:', error);
         return null;
+      }
+
+      // Debug: verificar se subcategoria está sendo retornada
+      if (data) {
+        const dataAny = data as any;
+        if (dataAny.subcategories) {
+          console.log('✅ Subcategoria encontrada:', dataAny.subcategories);
+        } else if (dataAny.product_subcategories) {
+          // Se retornou com nome diferente, ajustar
+          dataAny.subcategories = dataAny.product_subcategories;
+          console.log('✅ Subcategoria encontrada (product_subcategories):', dataAny.subcategories);
+        } else if (dataAny.subcategory_id) {
+          console.log('⚠️ subcategory_id existe mas subcategories não foi retornada:', dataAny.subcategory_id);
+          console.log('📋 Dados retornados:', Object.keys(dataAny));
+        }
       }
 
       // ✅ CORREÇÃO: Verificar se data é um objeto válido e ordenar imagens

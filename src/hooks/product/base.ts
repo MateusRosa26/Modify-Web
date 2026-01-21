@@ -64,6 +64,11 @@ export interface ProductBase {
     slug?: string;
     gender?: string;
   } | null;
+  subcategories?: {
+    id: string;
+    name: string;
+    slug?: string;
+  } | null;
   seller?: {
     id: string;
     brand_name?: string | null;
