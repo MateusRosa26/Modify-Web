@@ -64,7 +64,7 @@
 .measurementHeader {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 4px;
 }
 
@@ -158,13 +158,27 @@
 
 .minMaxLabels {
   display: flex;
-  justify-content: space-between;
-  padding: 0 10px;
+  align-items: center;
+  justify-content: flex-start;
   font-size: 11px;
   font-weight: 500;
   color: #6b7280;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+}
+
+.minMaxLabels span {
+  width: 60px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.minMaxLabels span:first-child {
+  margin-right: 4px;
+}
+
+.minMaxLabels span:last-child {
+  margin-left: 12px;
 }
 
 .emptyCell {

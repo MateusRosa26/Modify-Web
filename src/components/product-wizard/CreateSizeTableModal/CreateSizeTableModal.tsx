@@ -622,6 +622,11 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   };
 
   const handleSave = async () => {
+    // Proteção contra múltiplos cliques
+    if (isLoading) {
+      return;
+    }
+    
     setError(null);
     
     const validationError = validateForm();
@@ -737,8 +742,12 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
           errorMessage = 'Erro ao salvar: nenhuma linha foi encontrada. Verifique se você tem permissão para editar esta tabela.';
         } else if (err.message.includes('406')) {
           errorMessage = 'Erro ao salvar: requisição não aceita. Verifique os dados e tente novamente.';
-        } else if (err.message.includes('permission') || err.message.includes('permissão')) {
-          errorMessage = 'Você não tem permissão para editar esta tabela.';
+        } else if (err.message.includes('permission') || err.message.includes('permissão') || err.message.includes('RLS')) {
+          errorMessage = 'Você não tem permissão para criar/editar esta tabela. Verifique as políticas de segurança.';
+        } else if (err.message.includes('Nenhuma subcategoria selecionada')) {
+          errorMessage = 'Selecione pelo menos uma subcategoria antes de criar a tabela.';
+        } else if (err.message.includes('Selecione pelo menos um gênero')) {
+          errorMessage = 'Selecione pelo menos um gênero antes de criar a tabela.';
         }
       }
       

@@ -205,35 +205,97 @@ export async function getProductSizeChart(productId: string): Promise<{
       subcategoryTable?: SubcategorySizeTable;
     } = {};
 
-    // Buscar tabela de categoria se existir
-    if (product.size_chart_id) {
-      const { data: categoryTable, error: categoryError } = await supabase
-        .from('category_size_tables')
-        .select(`
-          *,
-          product_categories!inner(name, slug)
-        `)
-        .eq('id', product.size_chart_id)
-        .single();
+    // Primeiro, verificar se há tabelas selecionadas no inventory (prioridade)
+    // Buscar tabelas do inventory para encontrar qual foi selecionada
+    const { data: inventoryData, error: inventoryError } = await supabase
+      .from('product_inventory')
+      .select('id, size_table_id, subcategory_size_table_id, size_name')
+      .eq('product_id', productId)
+      .eq('is_active', true)
+      .limit(100);
 
-      if (!categoryError && categoryTable) {
-        result.categoryTable = categoryTable;
+    if (inventoryError) {
+      console.warn('Erro ao buscar inventory para tabela:', inventoryError);
+    }
+
+    // Encontrar a tabela mais comum no inventory (a que foi realmente selecionada)
+    if (inventoryData && inventoryData.length > 0) {
+      // Contar frequência de cada tabela
+      const tableCounts = new Map<string, { type: 'category' | 'subcategory', count: number }>();
+      
+      inventoryData.forEach((item: any) => {
+        if (item.subcategory_size_table_id) {
+          const key = item.subcategory_size_table_id;
+          const current = tableCounts.get(key) || { type: 'subcategory' as const, count: 0 };
+          tableCounts.set(key, { type: 'subcategory', count: current.count + 1 });
+        }
+        if (item.size_table_id) {
+          const key = item.size_table_id;
+          const current = tableCounts.get(key) || { type: 'category' as const, count: 0 };
+          tableCounts.set(key, { type: 'category', count: current.count + 1 });
+        }
+      });
+
+      // Encontrar a tabela mais frequente (prioridade: subcategoria > categoria)
+      let selectedTableId: string | null = null;
+      let selectedTableType: 'category' | 'subcategory' | null = null;
+      let maxCount = 0;
+
+      tableCounts.forEach((value, tableId) => {
+        if (value.count > maxCount || (value.count === maxCount && value.type === 'subcategory' && selectedTableType === 'category')) {
+          maxCount = value.count;
+          selectedTableType = value.type;
+          selectedTableId = tableId;
+        }
+      });
+
+      // Buscar a tabela selecionada
+      if (selectedTableId && selectedTableType === 'subcategory') {
+        const { data: subcategoryTable, error: subcategoryError } = await supabase
+          .from('subcategory_size_tables')
+          .select(`
+            *,
+            product_subcategories(name, slug)
+          `)
+          .eq('id', selectedTableId)
+          .single();
+
+        if (!subcategoryError && subcategoryTable) {
+          result.subcategoryTable = subcategoryTable;
+          return result; // Retornar imediatamente se encontrou na subcategoria
+        }
+      }
+
+      if (selectedTableId && selectedTableType === 'category') {
+        const { data: categoryTable, error: categoryError } = await supabase
+          .from('category_size_tables')
+          .select(`
+            *,
+            product_categories(name, slug)
+          `)
+          .eq('id', selectedTableId)
+          .single();
+
+        if (!categoryError && categoryTable) {
+          result.categoryTable = categoryTable;
+          return result; // Retornar imediatamente se encontrou na categoria
+        }
       }
     }
 
-    // Buscar tabela de subcategoria se existir
-    if (product.subcategory_size_chart_id) {
-      const { data: subcategoryTable, error: subcategoryError } = await supabase
-        .from('subcategory_size_tables')
-        .select(`
-          *,
-          product_subcategories!inner(name, slug)
-        `)
-        .eq('id', product.subcategory_size_chart_id)
-        .single();
-
-      if (!subcategoryError && subcategoryTable) {
-        result.subcategoryTable = subcategoryTable;
+    // Se não encontrou tabela no inventory, verificar se há inventory mas sem tabelas selecionadas
+    if (!result.categoryTable && !result.subcategoryTable) {
+      if (inventoryData && inventoryData.length > 0) {
+        const hasNullTables = inventoryData.some((item: any) => 
+          !item.size_table_id && !item.subcategory_size_table_id
+        );
+        if (hasNullTables) {
+          console.warn('⚠️ [getProductSizeChart] Inventory existe mas não tem tabelas selecionadas (size_table_id ou subcategory_size_table_id são null)');
+        } else {
+          console.warn('⚠️ [getProductSizeChart] Nenhuma tabela encontrada no inventory. Verifique se as tabelas existem no banco.');
+        }
+      } else {
+        console.warn('⚠️ [getProductSizeChart] Produto não tem inventory ativo. Não é possível determinar qual tabela usar.');
       }
     }
 
@@ -257,7 +319,8 @@ export async function createCategorySizeTable(
   }
 ): Promise<CategorySizeTable> {
   try {
-    const { data: result, error } = await supabase
+    // Primeiro, inserir sem o relacionamento para evitar problemas com inner join
+    const { data: insertedData, error: insertError } = await supabase
       .from('category_size_tables')
       .insert({
         category_id: categoryId,
@@ -270,21 +333,53 @@ export async function createCategorySizeTable(
         sort_order: 0,
         created_by: data.created_by
       })
-      .select(`
-        *,
-        product_categories!inner(name, slug)
-      `)
+      .select('*')
       .single();
 
-    if (error) {
-      console.error('Erro ao criar tabela de categoria:', error);
-      throw error;
+    if (insertError) {
+      console.error('Erro ao criar tabela de categoria:', insertError);
+      
+      // Tratamento de erros de permissão e RLS
+      if (insertError.code === 'PGRST116' || insertError.message?.includes('0 rows')) {
+        throw new Error('Não foi possível criar a tabela. Verifique se a categoria existe e se você tem permissão para criar tabelas.');
+      }
+      
+      if (insertError.code === 'PGRST301' || insertError.message?.includes('permission') || insertError.message?.includes('RLS')) {
+        throw new Error('Você não tem permissão para criar tabelas de tamanho. Verifique as políticas de segurança.');
+      }
+      
+      throw new Error(insertError.message || 'Erro ao criar tabela de categoria');
+    }
+
+    if (!insertedData) {
+      throw new Error('Nenhuma tabela foi criada. Verifique os dados e tente novamente.');
+    }
+
+    // Buscar dados completos com relacionamento após inserção
+    const { data: result, error: selectError } = await supabase
+      .from('category_size_tables')
+      .select(`
+        *,
+        product_categories(name, slug)
+      `)
+      .eq('id', insertedData.id)
+      .single();
+
+    if (selectError) {
+      console.warn('Erro ao buscar dados completos da tabela criada:', selectError);
+      // Retornar os dados inseridos mesmo sem o relacionamento
+      return insertedData as CategorySizeTable;
     }
 
     return result;
   } catch (error) {
     console.error('Erro ao criar tabela de categoria:', error);
-    throw error;
+    
+    if (error instanceof Error) {
+      throw error;
+    }
+    
+    throw new Error('Erro desconhecido ao criar tabela de categoria');
   }
 }
 
@@ -301,7 +396,8 @@ export async function createSubcategorySizeTable(
   }
 ): Promise<SubcategorySizeTable> {
   try {
-    const { data: result, error } = await supabase
+    // Primeiro, inserir sem o relacionamento para evitar problemas com inner join
+    const { data: insertedData, error: insertError } = await supabase
       .from('subcategory_size_tables')
       .insert({
         subcategory_id: subcategoryId,
@@ -314,21 +410,53 @@ export async function createSubcategorySizeTable(
         sort_order: 0,
         created_by: data.created_by
       })
-      .select(`
-        *,
-        product_subcategories!inner(name, slug)
-      `)
+      .select('*')
       .single();
 
-    if (error) {
-      console.error('Erro ao criar tabela de subcategoria:', error);
-      throw error;
+    if (insertError) {
+      console.error('Erro ao criar tabela de subcategoria:', insertError);
+      
+      // Tratamento de erros de permissão e RLS
+      if (insertError.code === 'PGRST116' || insertError.message?.includes('0 rows')) {
+        throw new Error('Não foi possível criar a tabela. Verifique se a subcategoria existe e se você tem permissão para criar tabelas.');
+      }
+      
+      if (insertError.code === 'PGRST301' || insertError.message?.includes('permission') || insertError.message?.includes('RLS')) {
+        throw new Error('Você não tem permissão para criar tabelas de tamanho. Verifique as políticas de segurança.');
+      }
+      
+      throw new Error(insertError.message || 'Erro ao criar tabela de subcategoria');
+    }
+
+    if (!insertedData) {
+      throw new Error('Nenhuma tabela foi criada. Verifique os dados e tente novamente.');
+    }
+
+    // Buscar dados completos com relacionamento após inserção
+    const { data: result, error: selectError } = await supabase
+      .from('subcategory_size_tables')
+      .select(`
+        *,
+        product_subcategories(name, slug)
+      `)
+      .eq('id', insertedData.id)
+      .single();
+
+    if (selectError) {
+      console.warn('Erro ao buscar dados completos da tabela criada:', selectError);
+      // Retornar os dados inseridos mesmo sem o relacionamento
+      return insertedData as SubcategorySizeTable;
     }
 
     return result;
   } catch (error) {
     console.error('Erro ao criar tabela de subcategoria:', error);
-    throw error;
+    
+    if (error instanceof Error) {
+      throw error;
+    }
+    
+    throw new Error('Erro desconhecido ao criar tabela de subcategoria');
   }
 }
 

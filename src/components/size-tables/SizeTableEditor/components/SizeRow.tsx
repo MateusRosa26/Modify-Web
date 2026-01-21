@@ -13,6 +13,7 @@ export interface SizeRowProps {
   row: SizeRowType;
   columns: MeasurementColumn[];
   rowIndex: number;
+  totalRows: number;
   onNameChange: (name: string) => void;
   onMeasurementChange: (columnId: string, value: MeasurementValue) => void;
   onRemove: () => void;
@@ -25,6 +26,7 @@ export const SizeRow = memo(function SizeRow({
   row,
   columns,
   rowIndex,
+  totalRows,
   onNameChange,
   onMeasurementChange,
   onRemove,
@@ -72,6 +74,13 @@ export const SizeRow = memo(function SizeRow({
         const cellErrors = getCellErrors(column.id);
         const measurementValue = row.measurements[column.id] || {};
 
+        // Calcular tabIndex para navegação vertical:
+        // Primeiro todos os MIN de uma medida (todas as linhas), depois todos os MAX da mesma medida
+        // Fórmula: (colIndex * totalRows * 2) + (rowIndex * 2) + offset
+        // MIN: (colIndex * totalRows * 2) + (rowIndex * 2) + 100
+        // MAX: (colIndex * totalRows * 2) + (rowIndex * 2) + 1 + 100
+        const baseTabIndex = (colIndex * totalRows * 2) + (rowIndex * 2) + 100;
+
         return (
           <td key={column.id} className={styles.measurementCellWrapper}>
             <MeasurementCell
@@ -82,7 +91,7 @@ export const SizeRow = memo(function SizeRow({
               minErrorMessage={cellErrors.minErrorMessage}
               maxErrorMessage={cellErrors.maxErrorMessage}
               disabled={disabled}
-              tabIndex={(rowIndex * columns.length * 2) + (colIndex * 2) + 100}
+              tabIndex={baseTabIndex}
             />
           </td>
         );
