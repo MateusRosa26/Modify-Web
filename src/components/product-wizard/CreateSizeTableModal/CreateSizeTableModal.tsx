@@ -297,17 +297,15 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   
   // Estados para seleção de categoria/subcategoria
-  const [selectedTableType, setSelectedTableType] = useState<'category' | 'subcategory'>(
-    editingTableType || (subcategoryId ? 'subcategory' : 'category')
-  );
+  // Determinar tipo automaticamente: se tem subcategoria, é subcategoria; senão, é categoria
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(categoryId || '');
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(subcategoryId || null);
-  const [selectedSubcategoryIds, setSelectedSubcategoryIds] = useState<string[]>(subcategoryId ? [subcategoryId] : []);
-  const [selectedGenders, setSelectedGenders] = useState<('FEMININO' | 'MASCULINO' | 'UNISEX')[]>([gender]);
+  // Tipo é determinado automaticamente: se tem subcategoria selecionada, é 'subcategory', senão é 'category'
+  const selectedTableType: 'category' | 'subcategory' = selectedSubcategoryId ? 'subcategory' : 'category';
+  const [selectedGender, setSelectedGender] = useState<'FEMININO' | 'MASCULINO' | 'UNISEX'>(gender);
   
   // Buscar categorias
-  const primaryGender = selectedGenders.length > 0 ? selectedGenders[0] : null;
-  const { data: categoriesFromHook = [] } = useProductCategories(primaryGender);
+  const { data: categoriesFromHook = [] } = useProductCategories(selectedGender);
   
   const { data: allCategories = [] } = useQuery({
     queryKey: ['all-product-categories'],
@@ -321,11 +319,10 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       if (error) throw error;
       return data || [];
     },
-    enabled: selectedGenders.length === 0,
     staleTime: 5 * 60 * 1000,
   });
   
-  const allCategoriesList = selectedGenders.length > 0 ? categoriesFromHook : allCategories;
+  const allCategoriesList = categoriesFromHook.length > 0 ? categoriesFromHook : allCategories;
   
   // Filtrar categorias ocultas
   const HIDDEN_CATEGORIES = ['Infantil', 'Moda Pet', 'moda pet'];
@@ -393,13 +390,12 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     return cat?.name || '';
   }, [categories, selectedCategoryId]);
 
-  // Obter nome da subcategoria selecionada (primeira se múltiplas)
+  // Obter nome da subcategoria selecionada
   const selectedSubcategoryName = useMemo(() => {
-    const subId = selectedSubcategoryIds[0] || selectedSubcategoryId;
-    if (!subId) return undefined;
-    const sub = filteredSubcategories.find(s => s.id === subId);
+    if (!selectedSubcategoryId) return undefined;
+    const sub = filteredSubcategories.find(s => s.id === selectedSubcategoryId);
     return sub?.name;
-  }, [filteredSubcategories, selectedSubcategoryIds, selectedSubcategoryId]);
+  }, [filteredSubcategories, selectedSubcategoryId]);
 
   // Hook para carregar defaults baseados na categoria/subcategoria/gênero
   const {
@@ -412,18 +408,13 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   } = useSizeTableDefaults({
     categoryName: selectedCategoryName,
     subcategoryName: selectedSubcategoryName,
-    genders: selectedGenders as Gender[],
+    genders: [selectedGender] as Gender[],
   });
 
   // Estado para controlar o modal de conflito de gênero
   const [showGenderConflictModal, setShowGenderConflictModal] = useState(false);
 
-  // Verificar se precisa mostrar modal de conflito quando gêneros mudam
-  useEffect(() => {
-    if (isOpen && !templateTable && !editingTableId && needsGenderSelection && selectedGenders.length > 1) {
-      setShowGenderConflictModal(true);
-    }
-  }, [isOpen, templateTable, editingTableId, needsGenderSelection, selectedGenders.length]);
+  // Modal de conflito de gênero não é mais necessário com apenas 1 gênero
 
   // Handler para quando usuário seleciona gênero no modal de conflito
   const handleGenderConflictConfirm = useCallback((selectedGender: Gender) => {
@@ -477,14 +468,13 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
           setName(tableData.name || '');
           setDescription(tableData.description || '');
           setEditorState(convertToEditorState(tableData.sizes || []));
-          setSelectedGenders([tableData.gender]);
+          setSelectedGender(tableData.gender);
           
           // Atualizar categoria/subcategoria com os dados da tabela
           if (editingTableType === 'category' && tableData.category_id) {
             setSelectedCategoryId(tableData.category_id);
           } else if (editingTableType === 'subcategory' && tableData.subcategory_id) {
             setSelectedSubcategoryId(tableData.subcategory_id);
-            setSelectedSubcategoryIds([tableData.subcategory_id]);
             // Também precisamos da categoria para o select funcionar
             if (tableData.subcategory_id) {
               // Buscar a categoria da subcategoria
@@ -558,20 +548,18 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   // Resetar subcategorias quando categoria muda (apenas quando não está editando)
   const prevCategoryId = useRef<string>('');
   useEffect(() => {
-    if (editingTableId || selectedTableType !== 'subcategory') return;
+    if (editingTableId) return;
     
     if (selectedCategoryId !== prevCategoryId.current) {
       prevCategoryId.current = selectedCategoryId;
+      // Quando categoria muda, limpar subcategoria selecionada
       if (selectedCategoryId) {
-        setSelectedSubcategoryIds(prev => {
-          const validIds = prev.filter(id => filteredSubcategories.some(sub => sub.id === id));
-          return validIds.length !== prev.length ? validIds : prev;
-        });
+        setSelectedSubcategoryId(null);
       } else {
-        setSelectedSubcategoryIds([]);
+        setSelectedSubcategoryId(null);
       }
     }
-  }, [selectedCategoryId, filteredSubcategories, editingTableId, selectedTableType]);
+  }, [selectedCategoryId, editingTableId]);
   
   // Inicializar com template se fornecido (apenas quando modal abre)
   const templateInitialized = useRef(false);
@@ -605,15 +593,12 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     if (!sellerId) return 'Dados incompletos. Recarregue a página.';
     if (!selectedCategoryId) return 'Selecione uma categoria';
     
-    if (selectedTableType === 'subcategory') {
-      if (editingTableId) {
-        if (!selectedSubcategoryId) return 'Selecione uma subcategoria';
-      } else {
-        if (selectedSubcategoryIds.length === 0) return 'Selecione pelo menos uma subcategoria';
-      }
+    // Se tem subcategoria selecionada, validar subcategoria
+    if (selectedSubcategoryId && !selectedSubcategoryId) {
+      return 'Selecione uma subcategoria';
     }
 
-    if (selectedGenders.length === 0) return 'Selecione pelo menos um gênero';
+    if (!selectedGender) return 'Selecione um gênero';
     if (name.trim().length < 3) return 'Nome deve ter pelo menos 3 caracteres';
     
     // Validar editor state
@@ -658,7 +643,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
           name: name.trim(),
           description: descriptionValue,
           sizes: validSizes,
-          gender: selectedGenders[0],
+          gender: selectedGender,
         };
         
         console.log('📦 Dados para atualização:', {
@@ -686,53 +671,35 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         
         console.log('✅ Tabela atualizada com sucesso:', result);
       } else {
-        if (selectedGenders.length === 0) {
-          throw new Error('Selecione pelo menos um gênero');
+        if (!selectedGender) {
+          throw new Error('Selecione um gênero');
         }
         
-        const allResults: any[] = [];
+        const tableData = {
+          name: name.trim(),
+          description: description.trim() || undefined,
+          sizes: validSizes,
+          gender: selectedGender,
+          created_by: sellerId
+        };
         
-        for (const genderToCreate of selectedGenders) {
-          const tableData = {
-            name: name.trim(),
-            description: description.trim() || undefined,
-            sizes: validSizes,
-            gender: genderToCreate,
-            created_by: sellerId
-          };
-          
-          if (selectedTableType === 'subcategory') {
-            if (selectedSubcategoryIds.length === 0) {
-              throw new Error('Nenhuma subcategoria selecionada');
-            }
-            const createPromises = selectedSubcategoryIds.map(subId => 
-              createSubcategorySizeTable(subId, tableData)
-            );
-            const results = await Promise.all(createPromises);
-            allResults.push(...results);
-          } else {
-            const createdTable = await createCategorySizeTable(selectedCategoryId, tableData);
-            allResults.push(createdTable);
-          }
+        // Se tem subcategoria selecionada, criar tabela de subcategoria
+        if (selectedSubcategoryId) {
+          result = await createSubcategorySizeTable(selectedSubcategoryId, tableData);
+        } else {
+          // Se só tem categoria, criar tabela de categoria
+          result = await createCategorySizeTable(selectedCategoryId, tableData);
         }
-        
-        result = allResults[0];
       }
 
       // Invalidar queries
-      if (selectedTableType === 'subcategory' && selectedSubcategoryIds.length > 0) {
-        selectedSubcategoryIds.forEach(subId => {
-          selectedGenders.forEach(g => {
-            queryClient.invalidateQueries({ 
-              queryKey: ['product-size-tables', subId, selectedCategoryId, g, sellerId] 
-            });
-          });
+      if (selectedSubcategoryId) {
+        queryClient.invalidateQueries({ 
+          queryKey: ['product-size-tables', selectedSubcategoryId, selectedCategoryId, selectedGender, sellerId] 
         });
       } else {
-        selectedGenders.forEach(g => {
-          queryClient.invalidateQueries({ 
-            queryKey: ['product-size-tables', selectedSubcategoryId, selectedCategoryId, g, sellerId] 
-          });
+        queryClient.invalidateQueries({ 
+          queryKey: ['product-size-tables', null, selectedCategoryId, selectedGender, sellerId] 
         });
       }
       queryClient.invalidateQueries({ queryKey: ['seller-size-tables'] });
@@ -782,7 +749,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         columns: [{ id: generateId(), name: 'Busto' }, { id: generateId(), name: 'Cintura' }],
         rows: [{ id: generateId(), name: '', measurements: {} }],
       });
-      setSelectedSubcategoryIds([]);
+      setSelectedSubcategoryId(null);
       setError(null);
       setShowGenderConflictModal(false);
       resetGenderSelection();
@@ -885,63 +852,19 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
             </div>
           )}
 
-          {/* Tipo de Tabela */}
+          {/* Tipo de Tabela - Automático baseado na seleção */}
           {!editingTableId && (
-            <div style={{ marginBottom: '1.5rem' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>
-                Tipo de Tabela *
-              </label>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <label style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '0.5rem', 
-                  cursor: 'pointer',
-                  padding: '0.75rem',
-                  border: `2px solid ${selectedTableType === 'category' ? '#e6a57e' : '#d1d5db'}`,
-                  borderRadius: '6px',
-                  backgroundColor: selectedTableType === 'category' ? '#fef9f5' : 'transparent',
-                  flex: 1
-                }}>
-                  <input
-                    type="radio"
-                    checked={selectedTableType === 'category'}
-                    onChange={() => {
-                      setSelectedTableType('category');
-                      setSelectedSubcategoryId(null);
-                      setSelectedSubcategoryIds([]);
-                    }}
-                    disabled={isLoading}
-                  />
-                  <span>Categoria</span>
-                </label>
-                <label style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '0.5rem', 
-                  cursor: 'pointer',
-                  padding: '0.75rem',
-                  border: `2px solid ${selectedTableType === 'subcategory' ? '#e6a57e' : '#d1d5db'}`,
-                  borderRadius: '6px',
-                  backgroundColor: selectedTableType === 'subcategory' ? '#fef9f5' : 'transparent',
-                  flex: 1
-                }}>
-                  <input
-                    type="radio"
-                    checked={selectedTableType === 'subcategory'}
-                    onChange={() => setSelectedTableType('subcategory')}
-                    disabled={isLoading}
-                  />
-                  <span>Subcategoria</span>
-                </label>
-              </div>
+            <div style={{ marginBottom: '1rem', padding: '0.75rem', backgroundColor: '#f3f4f6', borderRadius: '6px', fontSize: '0.875rem', color: '#6b7280' }}>
+              {selectedSubcategoryId 
+                ? '📋 Tabela será criada para a subcategoria selecionada'
+                : '📋 Tabela será criada para a categoria (aplicável a todas as subcategorias)'}
             </div>
           )}
 
           {/* Gênero */}
           <div style={{ marginBottom: '1.5rem' }}>
             <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>
-              Gênero * {!editingTableId && selectedGenders.length > 0 && `(${selectedGenders.length} selecionado${selectedGenders.length > 1 ? 's' : ''})`}
+              Gênero *
             </label>
             {editingTableId ? (
               <div style={{
@@ -951,7 +874,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
                 backgroundColor: '#f3f4f6',
                 color: '#6b7280'
               }}>
-                {selectedGenders[0] === 'FEMININO' ? 'Feminino' : selectedGenders[0] === 'MASCULINO' ? 'Masculino' : 'Unissex'}
+                {selectedGender === 'FEMININO' ? 'Feminino' : selectedGender === 'MASCULINO' ? 'Masculino' : 'Unissex'}
               </div>
             ) : (
               <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
@@ -964,36 +887,24 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
                       gap: '0.5rem',
                       cursor: isLoading ? 'not-allowed' : 'pointer',
                       padding: '0.75rem 1rem',
-                      border: `2px solid ${selectedGenders.includes(genderOption) ? '#e6a57e' : '#d1d5db'}`,
+                      border: `2px solid ${selectedGender === genderOption ? '#e6a57e' : '#d1d5db'}`,
                       borderRadius: '6px',
-                      backgroundColor: selectedGenders.includes(genderOption) ? '#fef9f5' : 'transparent'
+                      backgroundColor: selectedGender === genderOption ? '#fef9f5' : 'transparent'
                     }}
                   >
                     <input
-                      type="checkbox"
-                      checked={selectedGenders.includes(genderOption)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedGenders([...selectedGenders, genderOption]);
-                        } else {
-                          if (selectedGenders.length > 1) {
-                            setSelectedGenders(selectedGenders.filter(g => g !== genderOption));
-                          }
-                        }
-                      }}
+                      type="radio"
+                      name="gender"
+                      checked={selectedGender === genderOption}
+                      onChange={() => setSelectedGender(genderOption)}
                       disabled={isLoading}
                     />
-                    <span style={{ fontWeight: selectedGenders.includes(genderOption) ? 600 : 400 }}>
+                    <span style={{ fontWeight: selectedGender === genderOption ? 600 : 400 }}>
                       {genderOption === 'FEMININO' ? 'Feminino' : genderOption === 'MASCULINO' ? 'Masculino' : 'Unissex'}
                     </span>
                   </label>
                 ))}
               </div>
-            )}
-            {!editingTableId && selectedGenders.length > 1 && (
-              <p style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#6b7280', fontStyle: 'italic' }}>
-                Uma tabela será criada para cada gênero selecionado.
-              </p>
             )}
           </div>
 
@@ -1007,7 +918,6 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
               onChange={(e) => {
                 setSelectedCategoryId(e.target.value);
                 setSelectedSubcategoryId(null);
-                setSelectedSubcategoryIds([]);
               }}
               disabled={isLoading || !!editingTableId}
               style={{
@@ -1026,21 +936,17 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
             </select>
           </div>
 
-          {/* Subcategoria */}
-          {selectedTableType === 'subcategory' && (
+          {/* Subcategoria - Opcional */}
+          {selectedCategoryId && (
             <div style={{ marginBottom: '1.5rem' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600 }}>
-                {editingTableId ? 'Subcategoria *' : 'Subcategorias * (selecione uma ou mais)'}
+                Subcategoria {!editingTableId && <span style={{ fontWeight: 400, color: '#6b7280', fontSize: '0.875rem' }}>(opcional - deixe vazio para criar tabela de categoria)</span>}
               </label>
-              {!selectedCategoryId ? (
-                <p style={{ padding: '0.75rem', fontSize: '0.875rem', color: '#6b7280', backgroundColor: '#f3f4f6', borderRadius: '6px' }}>
-                  Selecione uma categoria primeiro
-                </p>
-              ) : filteredSubcategories.length === 0 ? (
+              {filteredSubcategories.length === 0 ? (
                 <p style={{ padding: '0.75rem', fontSize: '0.875rem', color: '#6b7280', backgroundColor: '#f3f4f6', borderRadius: '6px' }}>
                   Nenhuma subcategoria disponível para esta categoria
                 </p>
-              ) : editingTableId ? (
+              ) : (
                 <select
                   value={selectedSubcategoryId || ''}
                   onChange={(e) => setSelectedSubcategoryId(e.target.value || null)}
@@ -1051,56 +957,23 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
                     border: '1px solid #d1d5db',
                     borderRadius: '6px',
                     fontSize: '1rem',
-                    backgroundColor: '#f3f4f6'
+                    backgroundColor: editingTableId ? '#f3f4f6' : '#fff'
                   }}
                 >
-                  <option value="">Selecione uma subcategoria</option>
+                  <option value="">Nenhuma (criar tabela de categoria)</option>
                   {filteredSubcategories.map(sub => (
                     <option key={sub.id} value={sub.id}>{sub.name}</option>
                   ))}
                 </select>
-              ) : (
-                <div style={{
-                  maxHeight: '200px',
-                  overflowY: 'auto',
-                  border: '1px solid #d1d5db',
-                  borderRadius: '6px',
-                  padding: '0.5rem',
-                  backgroundColor: '#fff'
-                }}>
-                  {filteredSubcategories.map(sub => (
-                    <label
-                      key={sub.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.75rem',
-                        padding: '0.75rem',
-                        cursor: isLoading ? 'not-allowed' : 'pointer',
-                        borderRadius: '4px'
-                      }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selectedSubcategoryIds.includes(sub.id)}
-                        onChange={(e) => {
-                          if (isLoading) return;
-                          if (e.target.checked) {
-                            setSelectedSubcategoryIds([...selectedSubcategoryIds, sub.id]);
-                          } else {
-                            setSelectedSubcategoryIds(selectedSubcategoryIds.filter(id => id !== sub.id));
-                          }
-                        }}
-                        disabled={isLoading || !selectedCategoryId}
-                      />
-                      <span style={{ fontSize: '0.875rem', color: '#374151' }}>{sub.name}</span>
-                    </label>
-                  ))}
-                </div>
               )}
-              {!editingTableId && selectedSubcategoryIds.length > 0 && (
-                <p style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#6b7280' }}>
-                  {selectedSubcategoryIds.length} subcategoria(s) selecionada(s)
+              {!editingTableId && selectedSubcategoryId && (
+                <p style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#6b7280', fontStyle: 'italic' }}>
+                  ✓ Tabela será criada especificamente para esta subcategoria
+                </p>
+              )}
+              {!editingTableId && !selectedSubcategoryId && selectedCategoryId && (
+                <p style={{ marginTop: '0.5rem', fontSize: '0.875rem', color: '#6b7280', fontStyle: 'italic' }}>
+                  ✓ Tabela será criada para a categoria (aplicável a todas as subcategorias)
                 </p>
               )}
             </div>
