@@ -177,7 +177,10 @@ export function useSellerSizeTables() {
       return unified;
     },
     enabled: !!sellerProfile?.id,
-    staleTime: 30 * 1000
+    staleTime: 0, // Sempre considerar dados como stale para permitir refetch imediato
+    gcTime: 5 * 60 * 1000, // Manter no cache por 5 minutos
+    refetchOnWindowFocus: true, // Refetch quando a janela ganha foco
+    refetchOnMount: true // Sempre refetch ao montar
   });
 
   // Criar tabela de categoria
@@ -263,15 +266,34 @@ export function useSellerSizeTables() {
       id: string;
       tableType: 'category' | 'subcategory';
     }) => {
-      if (params.tableType === 'category') {
-        return await deleteCategorySizeTable(params.id);
-      } else {
-        return await deleteSubcategorySizeTable(params.id);
+      console.log('🔄 useSellerSizeTables: Iniciando deleção:', params);
+      try {
+        if (params.tableType === 'category') {
+          await deleteCategorySizeTable(params.id);
+        } else {
+          await deleteSubcategorySizeTable(params.id);
+        }
+        console.log('✅ useSellerSizeTables: Deleção concluída com sucesso');
+      } catch (error) {
+        console.error('❌ useSellerSizeTables: Erro na deleção:', error);
+        throw error;
       }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['seller-size-tables'] });
-      queryClient.invalidateQueries({ queryKey: ['product-size-tables'] });
+    onSuccess: async () => {
+      console.log('✅ useSellerSizeTables: Invalidando queries após deleção');
+      // Invalidar todas as queries relacionadas
+      await queryClient.invalidateQueries({ 
+        queryKey: ['seller-size-tables'],
+        refetchType: 'active' // Forçar refetch imediato
+      });
+      await queryClient.invalidateQueries({ 
+        queryKey: ['product-size-tables'],
+        refetchType: 'active'
+      });
+      console.log('✅ useSellerSizeTables: Queries invalidadas e refetch forçado');
+    },
+    onError: (error) => {
+      console.error('❌ useSellerSizeTables: Erro na mutation:', error);
     }
   });
 

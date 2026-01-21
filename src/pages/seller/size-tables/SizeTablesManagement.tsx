@@ -263,19 +263,35 @@ export const SizeTablesManagement: React.FC = () => {
   };
 
   const handleDeleteTable = async (table: UnifiedSizeTable) => {
+    console.log('🗑️ SizeTablesManagement: Botão deletar clicado para tabela:', table);
+    
     if (!window.confirm(`Tem certeza que deseja deletar a tabela "${table.name}"?`)) {
+      console.log('❌ SizeTablesManagement: Usuário cancelou a deleção');
       return;
     }
 
+    console.log('✅ SizeTablesManagement: Usuário confirmou a deleção');
+    
     try {
+      console.log('🔄 SizeTablesManagement: Chamando deleteTable.mutateAsync...');
       await deleteTable.mutateAsync({
         id: table.id,
         tableType: table.table_type
       });
+      console.log('✅ SizeTablesManagement: Deleção concluída com sucesso');
       setEditingTable(null);
+      
+      // Forçar refetch explícito para atualizar a lista
+      console.log('🔄 SizeTablesManagement: Forçando refetch da lista...');
+      const result = await refetch();
+      console.log('✅ SizeTablesManagement: Lista atualizada', {
+        totalTabelas: result.data?.length || 0,
+        dados: result.data
+      });
     } catch (error) {
-      console.error('Erro ao deletar tabela:', error);
-      alert('Erro ao deletar tabela. Tente novamente.');
+      console.error('❌ SizeTablesManagement: Erro ao deletar tabela:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Erro ao deletar tabela. Tente novamente.';
+      alert(errorMessage);
     }
   };
 
@@ -487,11 +503,20 @@ export const SizeTablesManagement: React.FC = () => {
                       <FiEdit2 size={18} />
                     </button>
                     <button
-                      onClick={() => handleDeleteTable(table)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleDeleteTable(table);
+                      }}
                       className="btn-icon btn-danger"
                       title="Deletar"
+                      disabled={deleteTable.isPending}
                     >
-                      <FiTrash2 size={18} />
+                      {deleteTable.isPending ? (
+                        <div className="loading-spinner-small"></div>
+                      ) : (
+                        <FiTrash2 size={18} />
+                      )}
                     </button>
                   </div>
                 </div>
