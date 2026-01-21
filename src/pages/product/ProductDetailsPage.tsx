@@ -79,6 +79,8 @@ export const ProductDetailsPage: React.FC = () => {
     }
   };
   const { 
+    categoryTable,
+    subcategoryTable,
     getPrimaryTable
   } = useProductSizeCharts(product?.id);
   
@@ -92,6 +94,11 @@ export const ProductDetailsPage: React.FC = () => {
     if (!str) return str;
     return str.charAt(0).toUpperCase() + str.slice(1);
   };
+
+  // Get primary size table - recalcula sempre que as tabelas mudarem
+  const primarySizeTable = React.useMemo(() => {
+    return subcategoryTable || categoryTable;
+  }, [subcategoryTable, categoryTable]);
 
   useEffect(() => {
     if (product?.inventory && product.inventory.length > 0) {
@@ -147,6 +154,7 @@ export const ProductDetailsPage: React.FC = () => {
     }
   }, [product, trackProductView]);
 
+
   if (isLoadingProduct) {
     return (
       <div className="product-details-loading">
@@ -191,8 +199,6 @@ export const ProductDetailsPage: React.FC = () => {
     return acc;
   }, []) || [];
 
-  // Get primary size table first
-  const primarySizeTable = getPrimaryTable();
 
   // Filter sizes based on selected color (only sizes with available stock)
   const availableSizes = product.inventory?.filter((item: any) => 
@@ -681,17 +687,21 @@ export const ProductDetailsPage: React.FC = () => {
                           };
 
                           const keys = keyMap[header] || [];
+                          
+                          // Primeiro, tentar campos _min/_max estruturados
                           for (const key of keys) {
                             const min = s[`${key}_min`];
                             const max = s[`${key}_max`];
                             if (min !== undefined && min !== null && min !== '') {
                               return max ? `${min}-${max}` : `${min}`;
                             }
+                            // Tentar campo direto (sem _min/_max)
                             if (s[key] !== undefined && s[key] !== null && s[key] !== '' && typeof s[key] !== 'object') {
                               return s[key];
                             }
                           }
 
+                          // Se não encontrou nos campos estruturados, tentar measurements como string
                           if (typeof s.measurements === 'string' && s.measurements) {
                             const patterns: Record<string, RegExp> = {
                               'TÓRAX': /(?:torax|busto|peito|bust|chest)\s*:?\s*(\d+(?:-\d+)?)/i,
@@ -704,6 +714,22 @@ export const ProductDetailsPage: React.FC = () => {
                             const match = s.measurements.match(patterns[header]);
                             if (match) return match[1].replace('cm', '').trim();
                           }
+                          
+                          // Se measurements é um objeto, tentar buscar dentro dele
+                          if (typeof s.measurements === 'object' && s.measurements !== null) {
+                            for (const key of keys) {
+                              const measureValue = s.measurements[key];
+                              if (measureValue !== undefined && measureValue !== null) {
+                                if (typeof measureValue === 'object' && measureValue.min !== undefined) {
+                                  return measureValue.max ? `${measureValue.min}-${measureValue.max}` : `${measureValue.min}`;
+                                }
+                                if (typeof measureValue === 'string' || typeof measureValue === 'number') {
+                                  return String(measureValue);
+                                }
+                              }
+                            }
+                          }
+                          
                           return '-';
                         };
 
