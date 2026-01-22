@@ -495,18 +495,21 @@ export function useProductCreation(): UseProductCreationReturn {
       console.log('📦 Inventory data preparado:', inventoryData);
 
       // ✅ Verificação final: garantir que não há duplicatas no array antes de inserir
-      // IMPORTANTE: A constraint única do banco é: UNIQUE (product_id, size_name, color_name)
-      // Portanto, devemos usar size_name e color_name para criar a chave única
-      // NÃO usar size_table_id ou subcategory_size_table_id porque podem ser os mesmos para diferentes tamanhos
+      // IMPORTANTE: A constraint única do banco parece ser baseada em:
+      // UNIQUE (product_id, size_table_id, standard_color_id) ou similar
+      // MAS precisamos incluir size_name na verificação porque múltiplos tamanhos (M, G, XG)
+      // da mesma tabela e cor devem ser permitidos
+      // Portanto, usamos: product_id + size_table_id/subcategory_size_table_id + standard_color_id/seller_custom_color_id + size_name
       const finalInventoryData: typeof inventoryData = [];
       const seenKeys = new Set<string>();
 
       for (const item of inventoryData) {
-        // Criar chave única baseada na constraint REAL do banco: (product_id, size_name, color_name)
-        // Usar size_name e color_name diretamente, não os IDs de tabela
+        // Criar chave única que inclui size_name para diferenciar tamanhos da mesma tabela e cor
+        const sizeTableId = item.size_table_id || item.subcategory_size_table_id || 'null';
+        const colorId = item.standard_color_id || item.seller_custom_color_id || 'null';
         const sizeName = item.size_name?.trim().toLowerCase() || '';
-        const colorName = item.color_name?.trim().toLowerCase() || '';
-        const uniqueKey = `${item.product_id}|${sizeName}|${colorName}`;
+        // Incluir size_name na chave para permitir múltiplos tamanhos (M, G, XG) da mesma cor
+        const uniqueKey = `${item.product_id}|${sizeTableId}|${colorId}|${sizeName}`;
 
         if (!seenKeys.has(uniqueKey)) {
           seenKeys.add(uniqueKey);
@@ -524,70 +527,110 @@ export function useProductCreation(): UseProductCreationReturn {
       }
 
       // Inserir apenas itens únicos (se houver itens)
+      // IMPORTANTE: A constraint única do banco pode não incluir size_name,
+      // então inserimos item por item para tratar conflitos individualmente
       if (finalInventoryData.length > 0) {
-        const { error: inventoryError } = await supabase
-          .from('product_inventory')
-          .insert(finalInventoryData);
-
-        // ✅ TAREFA 1.4: Tratamento de erros específico para UNIQUE constraint
-        if (inventoryError) {
-        console.error('❌ Erro ao inserir estoque:', inventoryError);
-        console.error('📦 Dados enviados:', JSON.stringify(finalInventoryData, null, 2));
+        const insertErrors: Array<{ item: typeof finalInventoryData[0], error: any }> = [];
         
-        // Detectar erro de UNIQUE constraint (PostgreSQL code 23505)
-        // Erro 409 (Conflict) também indica violação de constraint única
-        const isConflictError = inventoryError.code === '23505' || 
-            inventoryError.message?.includes('duplicate key') ||
-            inventoryError.message?.includes('unique constraint') ||
-            (inventoryError as any).status === 409 ||
-            (inventoryError as any).statusCode === 409;
-        
-        if (isConflictError) {
+        // Inserir cada item individualmente para tratar conflitos
+        for (const item of finalInventoryData) {
+          const { error: itemError } = await supabase
+            .from('product_inventory')
+            .insert(item);
           
-          // Tentar identificar quais itens causaram o conflito
-          const duplicateItems = finalInventoryData.filter((item, index) => {
-            // Verificar se há duplicatas no próprio array
-            return finalInventoryData.some((otherItem, otherIndex) => 
-              otherIndex !== index &&
-              otherItem.product_id === item.product_id &&
-              (otherItem.size_table_id === item.size_table_id || 
-               (otherItem.size_table_id === null && item.size_table_id === null)) &&
-              (otherItem.subcategory_size_table_id === item.subcategory_size_table_id ||
-               (otherItem.subcategory_size_table_id === null && item.subcategory_size_table_id === null)) &&
-              otherItem.size_name === item.size_name &&
-              ((otherItem.standard_color_id === item.standard_color_id && item.standard_color_id !== null) ||
-               (otherItem.seller_custom_color_id === item.seller_custom_color_id && item.seller_custom_color_id !== null))
-            );
-          });
-
-          if (duplicateItems.length > 0) {
+          if (itemError) {
+            // Se for erro de constraint única, tentar fazer UPDATE ao invés de INSERT
+            if (itemError.code === '23505' || 
+                itemError.message?.includes('duplicate key') ||
+                itemError.message?.includes('unique constraint')) {
+              
+              // Buscar o registro existente para fazer UPDATE
+              const sizeTableId = item.size_table_id || item.subcategory_size_table_id;
+              const colorId = item.standard_color_id || item.seller_custom_color_id;
+              
+              if (sizeTableId && colorId) {
+                let query = supabase
+                  .from('product_inventory')
+                  .select('id')
+                  .eq('product_id', item.product_id)
+                  .eq('is_active', true);
+                
+                if (item.size_table_id) {
+                  query = query.eq('size_table_id', item.size_table_id);
+                } else if (item.subcategory_size_table_id) {
+                  query = query.eq('subcategory_size_table_id', item.subcategory_size_table_id);
+                }
+                
+                if (item.standard_color_id) {
+                  query = query.eq('standard_color_id', item.standard_color_id);
+                } else if (item.seller_custom_color_id) {
+                  query = query.eq('seller_custom_color_id', item.seller_custom_color_id);
+                }
+                
+                const { data: existing, error: findError } = await query.limit(1).single();
+                
+                if (!findError && existing) {
+                  // Fazer UPDATE do registro existente
+                  const { error: updateError } = await supabase
+                    .from('product_inventory')
+                    .update({
+                      size_name: item.size_name,
+                      quantity: item.quantity,
+                      reserved_quantity: item.reserved_quantity || 0,
+                      is_active: item.is_active
+                    })
+                    .eq('id', existing.id);
+                  
+                  if (updateError) {
+                    insertErrors.push({ item, error: updateError });
+                  } else {
+                    console.log(`✅ Estoque atualizado para ${item.size_name}/${item.color_name}`);
+                  }
+                } else {
+                  insertErrors.push({ item, error: itemError });
+                }
+              } else {
+                insertErrors.push({ item, error: itemError });
+              }
+            } else {
+              insertErrors.push({ item, error: itemError });
+            }
+          }
+        }
+        
+        // Se houver erros que não foram tratados, lançar exceção
+        if (insertErrors.length > 0) {
+          const inventoryError = insertErrors[0].error;
+          console.error('❌ Erro ao inserir estoque:', inventoryError);
+          console.error('📦 Item que causou erro:', insertErrors[0].item);
+          
+          // Detectar erro de UNIQUE constraint (PostgreSQL code 23505)
+          const isConflictError = inventoryError.code === '23505' || 
+              inventoryError.message?.includes('duplicate key') ||
+              inventoryError.message?.includes('unique constraint');
+          
+          if (isConflictError) {
             throw new Error(
-              `Erro: Combinação duplicada de tamanho e cor detectada. ` +
-              `Foram encontrados ${duplicateItems.length} itens duplicados. ` +
-              `Verifique se não há entradas repetidas no estoque. ` +
+              'Erro: Conflito ao inserir estoque. ' +
+              'A constraint única do banco de dados não permite múltiplos tamanhos (M, G, XG) da mesma cor ' +
+              'quando usam a mesma tabela de tamanhos. ' +
+              'Isso indica que a constraint do banco precisa incluir size_name. ' +
+              `Detalhes: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
+            );
+          }
+          
+          // Detectar erro de Foreign Key (PostgreSQL code 23503)
+          if (inventoryError.code === '23503' || inventoryError.message?.includes('foreign key')) {
+            throw new Error(
+              'Erro: Referência inválida detectada (cor ou tamanho não existe). ' +
               `Detalhes: ${inventoryError.message}`
             );
           }
-
+          
+          // Outros erros
           throw new Error(
-            'Erro: Conflito ao inserir estoque. ' +
-            'Pode haver uma combinação duplicada de produto, tamanho e cor que já existe no banco. ' +
-            `Detalhes: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
+            `Erro ao inserir estoque: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
           );
-        }
-        
-        // Detectar erro de Foreign Key (PostgreSQL code 23503)
-        if (inventoryError.code === '23503' || inventoryError.message?.includes('foreign key')) {
-          throw new Error(
-            'Erro: Referência inválida detectada (cor ou tamanho não existe). ' +
-            `Detalhes: ${inventoryError.message}`
-          );
-        }
-        
-        // Outros erros
-        throw new Error(
-          `Erro ao inserir estoque: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
-        );
         }
       }
 
