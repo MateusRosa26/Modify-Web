@@ -55,13 +55,13 @@ export const SellerDashboard: React.FC = () => {
           <h1>Dashboard</h1>
           <div className="subscription-badges-container">
             <span className="subscription-badge subscription-badge-free">
-              Plano Grátis
+              Free
             </span>
             <span className="subscription-badge subscription-badge-plus">
-              Plano Plus
+              Plus
             </span>
             <span className="subscription-badge subscription-badge-pro">
-              Plano Pro
+              Pro
             </span>
           </div>
         </div>
