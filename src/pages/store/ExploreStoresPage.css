@@ -214,12 +214,14 @@
 }
 
 .rating-icon {
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  color: #000;
 }
 
 .rating-value {
-  font-weight: 600;
-  color: #1a202c;
+  font-weight: 700;
+  color: #000;
 }
 
 .rating-count {

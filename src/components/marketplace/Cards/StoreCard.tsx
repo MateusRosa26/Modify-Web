@@ -1,6 +1,7 @@
 import React from 'react';
 import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart } from 'react-icons/fi';
+import { AiOutlineStar } from 'react-icons/ai';
 
 export interface StoreCardProps {
   store: {
@@ -64,7 +65,10 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
         <h3 className="store-name">{displayName}</h3>
         {store.bio && <p className="store-bio">{store.bio}</p>}
         <div className="store-rating">
-          <span>⭐ {rating.toFixed(1)}</span>
+          <span className="rating-stars">
+            <AiOutlineStar size={16} />
+            {rating.toFixed(1)}
+          </span>
           <span>({reviews} avaliações)</span>
         </div>
         
