@@ -16,7 +16,6 @@ export const SizeTablesManagement: React.FC = () => {
     isLoading,
     error,
     refetch,
-    updateTable,
     deleteTable,
     sellerProfileId
   } = useSellerSizeTables();
@@ -181,15 +180,6 @@ export const SizeTablesManagement: React.FC = () => {
       };
 
 
-      // IDs das tabelas do vendedor (para filtro inicial)
-      const categoryTableIds = tables
-        .filter(t => t.table_type === 'category')
-        .map(t => t.id);
-
-      const subcategoryTableIds = tables
-        .filter(t => t.table_type === 'subcategory')
-        .map(t => t.id);
-      
       // Primeiro, buscar TODOS os produtos do vendedor para ver quais tabelas estão usando
       // (não apenas produtos que usam tabelas do vendedor)
       // Usar sellerProfileId se disponível, caso contrário usar user.id
@@ -369,7 +359,6 @@ export const SizeTablesManagement: React.FC = () => {
     // Buscar total de produtos do vendedor para calcular produtos sem tabela personalizada
     const totalProducts = tableUsageStats?.totalProductsUsingTables || 0;
     const productsWithCustomTables = tableUsageStats?.productsUsingCustomTables || 0;
-    const productsWithDefaultTables = tableUsageStats?.productsUsingDefaultTables || 0;
     const productsWithoutCustomTables = totalProducts - productsWithCustomTables;
     
     return {

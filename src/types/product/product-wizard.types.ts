@@ -135,6 +135,14 @@ export interface WizardData {
   totalStock: number;            // products.total_stock
   isInStock: boolean;            // products.is_in_stock
   skus: string[];
+  
+  // Campo temporário para duplicação/edição de produtos
+  duplicationImages?: Array<{
+    url: string;
+    isPrimary: boolean;
+    order: number;
+    imageType?: string;
+  }>;
 }
 
 export interface WizardState {

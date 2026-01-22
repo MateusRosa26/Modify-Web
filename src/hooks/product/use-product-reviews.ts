@@ -131,13 +131,13 @@ export function useProductReviews(productIdOrSlug: string) {
         created_at: review.created_at,
         order_id: review.order_id,
         user: review.users && Array.isArray(review.users) && review.users.length > 0 ? {
-          id: review.users[0].id,
-          first_name: review.users[0].first_name,
-          last_name: review.users[0].last_name
+          id: (review.users[0] as any).id,
+          first_name: (review.users[0] as any).first_name,
+          last_name: (review.users[0] as any).last_name
         } : (review.users && !Array.isArray(review.users) ? {
-          id: review.users.id,
-          first_name: review.users.first_name,
-          last_name: review.users.last_name
+          id: (review.users as any).id,
+          first_name: (review.users as any).first_name,
+          last_name: (review.users as any).last_name
         } : null)
       }));
 

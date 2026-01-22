@@ -279,7 +279,7 @@ export const ProductDetailsPage: React.FC = () => {
                 href={`/explore/products?category=${product.categories.id}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  navigate(`/explore/products?category=${product.categories.id}`);
+                  navigate(`/explore/products?category=${product.categories!.id}`);
                 }}
               >
                 {product.categories.name}
@@ -297,7 +297,7 @@ export const ProductDetailsPage: React.FC = () => {
                   if (product.categories?.id) {
                     params.set('category', product.categories.id);
                   }
-                  if (product.subcategories.id) {
+                  if (product.subcategories?.id) {
                     params.set('subcategory', product.subcategories.id);
                   }
                   navigate(`/explore/products?${params.toString()}`);

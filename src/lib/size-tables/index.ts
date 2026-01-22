@@ -6,43 +6,45 @@
 // Tipos
 export type {
   Gender,
-  SizeSystem,
   MeasurementValue,
   MeasurementColumn,
   SizeRow,
   SizeTableEditorState,
   ValidationError,
   ValidationResult,
-  DefaultSizeTable,
-  CategoryDefaults,
-  SubcategoryDefaults,
+  CategoryDefaultConfig,
+  SubcategoryDefaultConfig,
+  GenderDefaults,
 } from './types';
 
 // Constantes
 export {
-  SIZE_SYSTEMS,
-  STANDARD_MEASUREMENTS,
-  GENDER_LABELS,
-  CATEGORY_NAMES,
-  SUBCATEGORY_NAMES,
+  KNOWN_MEASUREMENTS,
+  SIZE_PRESETS,
+  MEASUREMENT_PRESETS,
+  VALIDATION,
+  CATEGORIES_WITH_GENDER_CONFLICT,
+  getMeasurementKey,
+  getMeasurementDisplayName,
+  hasGenderConflict,
 } from './constants';
 
 // Utilitários
 export {
   generateId,
-  formatMeasurement,
+  formatMeasurementValue,
+  formatMeasurementRange,
   parseMeasurementInput,
   createEmptyRow,
-  createDefaultColumn,
-  createEmptyEditorState,
-  cloneEditorState,
+  createEmptyColumn,
+  createColumn,
 } from './utils/helpers';
 
+// Utilitários de conversão
 export {
-  validateMeasurementValue,
-  validateSizeRow,
-  validateEditorState,
-} from './utils/validation';
+  createEmptyEditorState,
+  cloneEditorState,
+} from './utils/converters';
 
 // Dados de Defaults
 export {

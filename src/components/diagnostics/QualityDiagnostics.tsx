@@ -5,7 +5,6 @@
 
 import React, { useState } from 'react';
 import { supabase } from '@lib/supabase';
-import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import './QualityDiagnostics.css';
 
 interface TestResult {
@@ -261,7 +260,10 @@ export const QualityDiagnostics: React.FC = () => {
       let qualitySelection = null;
       
       if (qualityData) {
-        const fabricId = qualityData.fabric_id || qualityData.fabric_matrix?.id || null;
+        const fabricMatrix = Array.isArray(qualityData.fabric_matrix) 
+          ? qualityData.fabric_matrix[0] 
+          : qualityData.fabric_matrix;
+        const fabricId = qualityData.fabric_id || (fabricMatrix as any)?.id || null;
         const finishingIds = Array.isArray(qualityData.finishing)
           ? qualityData.finishing.map((f: any) => f.finishing_id).filter((id: any) => id)
           : [];

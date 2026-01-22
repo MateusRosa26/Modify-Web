@@ -43,12 +43,12 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         values: CAMISETAS_TOPS_MASC,
       },
       UNISEX: {
-        sizes: SIZE_PRESETS.LETTERS_WITH_XG,
-        measurements: MEASUREMENT_PRESETS.UPPER_BODY,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITH_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.UPPER_BODY),
         values: CAMISETAS_TOPS_MASC,
       },
       FEMININO: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
         measurements: toMutable(['Busto', 'Comprimento', 'Ombro a Ombro'] as const),
         values: CAMISETAS_TOPS_FEM,
       },
@@ -65,12 +65,12 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         values: CASACOS_JAQUETAS_MASC,
       },
       UNISEX: {
-        sizes: SIZE_PRESETS.LETTERS_WITH_XG,
-        measurements: MEASUREMENT_PRESETS.UPPER_BODY,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITH_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.UPPER_BODY),
         values: CASACOS_JAQUETAS_MASC,
       },
       FEMININO: {
-        sizes: SIZE_PRESETS.LETTERS_WITH_XG,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITH_XG),
         measurements: toMutable(['Busto', 'Comprimento', 'Ombro a Ombro'] as const),
         values: CASACOS_JAQUETAS_FEM,
       },
@@ -104,13 +104,13 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Shorts e Bermudas',
     genders: {
       MASCULINO: {
-        sizes: SIZE_PRESETS.LETTERS_WITH_XG,
-        measurements: MEASUREMENT_PRESETS.LOWER_BODY,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITH_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.LOWER_BODY),
         values: SHORTS_BERMUDAS_MASC,
       },
       UNISEX: {
-        sizes: SIZE_PRESETS.LETTERS_WITH_XG,
-        measurements: MEASUREMENT_PRESETS.LOWER_BODY,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITH_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.LOWER_BODY),
         values: SHORTS_BERMUDAS_MASC,
       },
       FEMININO: {
@@ -255,17 +255,17 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     categoryName: 'Blusas e Camisas',
     genders: {
       MASCULINO: {
-        sizes: SIZE_PRESETS.LETTERS_WITH_XG,
-        measurements: MEASUREMENT_PRESETS.UPPER_BODY_WITH_SLEEVE,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITH_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.UPPER_BODY_WITH_SLEEVE),
         values: CAMISETAS_TOPS_MASC, // Usa valores de camisetas como fallback
       },
       UNISEX: {
-        sizes: SIZE_PRESETS.LETTERS_WITH_XG,
-        measurements: MEASUREMENT_PRESETS.UPPER_BODY_WITH_SLEEVE,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITH_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.UPPER_BODY_WITH_SLEEVE),
         values: CAMISETAS_TOPS_MASC,
       },
       FEMININO: {
-        sizes: SIZE_PRESETS.LETTERS_WITHOUT_XG,
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
         measurements: ['Busto', 'Comprimento', 'Ombro a Ombro', 'Manga'],
         values: CAMISETAS_TOPS_FEM,
       },
@@ -299,7 +299,6 @@ const CATEGORY_ALIASES: Record<string, string> = {
   // Íntima
   'intima e homewear': 'íntima e homewear',
   'íntima e homewear': 'íntima e homewear',
-  'intima e homewear': 'íntima e homewear',
   // Outras
   'camisetas e tops': 'camisetas e tops',
   'blusas e camisas': 'blusas e camisas',
@@ -382,7 +381,6 @@ export function getCategoryDefaults(categoryName: string): CategoryDefaultConfig
   // Estratégia 3: Busca parcial (contém)
   found = CATEGORY_DEFAULTS.find(c => {
     const normalizedDefault = normalizeCategoryNameForComparison(c.categoryName);
-    const lowerDefault = c.categoryName.toLowerCase().trim();
     
     // Verificar se o input contém palavras-chave do default ou vice-versa
     const inputWords = normalizedInput.split(/\s+/);
