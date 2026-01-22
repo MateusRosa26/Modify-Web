@@ -315,51 +315,9 @@
   border-radius: 12px;
   font-size: 0.75rem;
   font-weight: 500;
-}
-
-.badge-type-category {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.badge-type-subcategory {
-  background: #e0e7ff;
-  color: #3730a3;
-}
-
-.badge-category {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.badge-subcategory {
-  background: #e0e7ff;
-  color: #3730a3;
-}
-
-.badge-gender-masculino {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.badge-gender-feminino {
-  background: #fce7f3;
-  color: #9f1239;
-}
-
-.badge-gender-unisex {
-  background: #f3e8ff;
-  color: #6b21a8;
-}
-
-.badge-default {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.badge-inactive {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: transparent;
+  border: 1.5px solid #E6A57E;
+  color: #E6A57E;
 }
 
 .table-actions {
