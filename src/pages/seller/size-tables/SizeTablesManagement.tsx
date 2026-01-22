@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerSizeTables, type UnifiedSizeTable } from '@hooks/size-tables/useSellerSizeTables';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { CreateSizeTableModal } from '@components/product-wizard/CreateSizeTableModal';
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiArrowLeft, FiAlertCircle } from 'react-icons/fi';
 import './SizeTablesManagement.css';
 
 export const SizeTablesManagement: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuthSupabase();
   const {
     tables,
     isLoading,
@@ -128,6 +130,256 @@ export const SizeTablesManagement: React.FC = () => {
   const [editingTable, setEditingTable] = useState<UnifiedSizeTable | null>(null);
   const [tableToDelete, setTableToDelete] = useState<UnifiedSizeTable | null>(null);
   const [errorModal, setErrorModal] = useState<{ show: boolean; message: string }>({ show: false, message: '' });
+
+  // Buscar estatísticas de uso das tabelas
+  const { data: tableUsageStats } = useQuery({
+    queryKey: ['size-tables-usage-stats', tables.map(t => t.id).join(','), sellerProfileId, user?.id],
+    queryFn: async () => {
+      if (tables.length === 0 || !user) {
+        return {
+          tablesInUse: [],
+          totalProductsUsingTables: 0,
+          productsUsingCustomTables: 0,
+          productsUsingDefaultTables: 0
+        };
+      }
+
+      // Mapear tabelas personalizadas do vendedor (created_by não é null)
+      const customTableIds = new Set<string>();
+      
+      tables.forEach(table => {
+        if (table.created_by) {
+          customTableIds.add(table.id);
+        }
+      });
+      
+      // Buscar todas as tabelas que estão sendo usadas para verificar se são personalizadas
+      // Isso inclui tabelas que não estão na lista do vendedor (tabelas padrão do sistema)
+      const allUsedTableIds = new Set<string>();
+      
+      // Primeiro, coletar todos os IDs de tabelas que estão sendo usadas
+      // (será preenchido durante as queries abaixo)
+      
+      // Mapa para armazenar se uma tabela é personalizada (será preenchido depois)
+      const tableCustomMap = new Map<string, boolean>();
+      
+      // Função para verificar se uma tabela é personalizada
+      const checkIfCustomTable = (tableId: string): boolean => {
+        // Se já está no mapa, retorna
+        if (tableCustomMap.has(tableId)) {
+          return tableCustomMap.get(tableId) || false;
+        }
+        
+        // Se está na lista de tabelas personalizadas do vendedor, é personalizada
+        if (customTableIds.has(tableId)) {
+          tableCustomMap.set(tableId, true);
+          return true;
+        }
+        
+        // Por padrão, assume que não é personalizada (será verificado depois)
+        return false;
+      };
+
+
+      // IDs das tabelas do vendedor (para filtro inicial)
+      const categoryTableIds = tables
+        .filter(t => t.table_type === 'category')
+        .map(t => t.id);
+
+      const subcategoryTableIds = tables
+        .filter(t => t.table_type === 'subcategory')
+        .map(t => t.id);
+      
+      // Primeiro, buscar TODOS os produtos do vendedor para ver quais tabelas estão usando
+      // (não apenas produtos que usam tabelas do vendedor)
+      // Usar sellerProfileId se disponível, caso contrário usar user.id
+      const sellerIdToUse = sellerProfileId || user.id;
+      
+      const { data: allSellerProducts, error: productsError } = await supabase
+        .from('products')
+        .select('id, size_chart_id, subcategory_size_chart_id')
+        .eq('seller_id', sellerIdToUse)
+        .eq('status', 'ACTIVE');
+      
+      if (productsError) {
+        console.error('Erro ao buscar produtos:', productsError);
+        // Continuar mesmo com erro, mas retornar array vazio
+      }
+      
+      const allSellerProductIds = (allSellerProducts || []).map((p: any) => p.id);
+
+      const tablesInUse = new Set<string>();
+      const uniqueProductsUsingTables = new Set<string>();
+      const productsUsingCustomTables = new Set<string>();
+      const productsUsingDefaultTables = new Set<string>();
+
+      // Armazenar dados coletados para processar depois
+      const productTableMappings: Array<{ productId: string; tableId: string; tableType: 'category' | 'subcategory' }> = [];
+
+      // Processar produtos que usam tabelas de categoria (tabela products)
+      if (allSellerProducts) {
+        allSellerProducts.forEach((product: any) => {
+          if (product.size_chart_id) {
+            tablesInUse.add(product.size_chart_id);
+            uniqueProductsUsingTables.add(product.id);
+            allUsedTableIds.add(product.size_chart_id);
+            productTableMappings.push({
+              productId: product.id,
+              tableId: product.size_chart_id,
+              tableType: 'category'
+            });
+          }
+          
+          if (product.subcategory_size_chart_id) {
+            tablesInUse.add(product.subcategory_size_chart_id);
+            uniqueProductsUsingTables.add(product.id);
+            allUsedTableIds.add(product.subcategory_size_chart_id);
+            productTableMappings.push({
+              productId: product.id,
+              tableId: product.subcategory_size_chart_id,
+              tableType: 'subcategory'
+            });
+          }
+        });
+      }
+
+      // Também verificar no inventory (product_inventory) - fonte mais confiável
+      // Buscar inventory de TODOS os produtos do vendedor (não apenas os que usam tabelas do vendedor)
+      if (allSellerProductIds.length > 0) {
+        // Buscar items com size_table_id não nulo
+        const { data: inventoryWithCategory, error: inventoryCategoryError } = await supabase
+          .from('product_inventory')
+          .select('product_id, size_table_id, subcategory_size_table_id')
+          .in('product_id', allSellerProductIds)
+          .eq('is_active', true)
+          .not('size_table_id', 'is', null);
+        
+        // Buscar items com subcategory_size_table_id não nulo
+        const { data: inventoryWithSubcategory, error: inventorySubcategoryError } = await supabase
+          .from('product_inventory')
+          .select('product_id, size_table_id, subcategory_size_table_id')
+          .in('product_id', allSellerProductIds)
+          .eq('is_active', true)
+          .not('subcategory_size_table_id', 'is', null);
+        
+        // Combinar resultados
+        const allInventory: any[] = [];
+        if (!inventoryCategoryError && inventoryWithCategory) {
+          allInventory.push(...inventoryWithCategory);
+        }
+        if (!inventorySubcategoryError && inventoryWithSubcategory) {
+          // Adicionar apenas items que não estão na lista de category
+          inventoryWithSubcategory.forEach((item: any) => {
+            if (!allInventory.find(i => i.product_id === item.product_id && i.size_table_id === item.size_table_id && i.subcategory_size_table_id === item.subcategory_size_table_id)) {
+              allInventory.push(item);
+            }
+          });
+        }
+        
+        if (inventoryCategoryError || inventorySubcategoryError) {
+          console.warn('Aviso ao buscar inventory:', inventoryCategoryError || inventorySubcategoryError);
+        }
+
+        if (allInventory && allInventory.length > 0) {
+          allInventory.forEach((item: any) => {
+            if (item.size_table_id) {
+              tablesInUse.add(item.size_table_id);
+              uniqueProductsUsingTables.add(item.product_id);
+              allUsedTableIds.add(item.size_table_id);
+              productTableMappings.push({
+                productId: item.product_id,
+                tableId: item.size_table_id,
+                tableType: 'category'
+              });
+            }
+            
+            if (item.subcategory_size_table_id) {
+              tablesInUse.add(item.subcategory_size_table_id);
+              uniqueProductsUsingTables.add(item.product_id);
+              allUsedTableIds.add(item.subcategory_size_table_id);
+              productTableMappings.push({
+                productId: item.product_id,
+                tableId: item.subcategory_size_table_id,
+                tableType: 'subcategory'
+              });
+            }
+          });
+        }
+      }
+
+      // Agora buscar informações de todas as tabelas usadas para verificar se são personalizadas
+      const usedTableIdsArray = Array.from(allUsedTableIds);
+      
+      // Buscar todas as tabelas usadas (podem incluir tabelas que não estão na lista do vendedor)
+      // Tentar buscar em ambas as tabelas (category e subcategory) para cobrir todos os casos
+      if (usedTableIdsArray.length > 0) {
+        // Buscar em category_size_tables
+        const { data: categoryTablesData } = await supabase
+          .from('category_size_tables')
+          .select('id, created_by')
+          .in('id', usedTableIdsArray);
+        
+        categoryTablesData?.forEach((table: any) => {
+          tableCustomMap.set(table.id, !!table.created_by);
+        });
+        
+        // Buscar em subcategory_size_tables (pode haver IDs que não foram encontrados na categoria)
+        const foundCategoryIds = new Set(categoryTablesData?.map((t: any) => t.id) || []);
+        const notFoundIds = usedTableIdsArray.filter(id => !foundCategoryIds.has(id));
+        
+        if (notFoundIds.length > 0) {
+          const { data: subcategoryTablesData } = await supabase
+            .from('subcategory_size_tables')
+            .select('id, created_by')
+            .in('id', notFoundIds);
+          
+          subcategoryTablesData?.forEach((table: any) => {
+            tableCustomMap.set(table.id, !!table.created_by);
+          });
+        }
+      }
+
+      // Agora classificar produtos por tipo de tabela usando os mapeamentos coletados
+      productTableMappings.forEach(({ productId, tableId }) => {
+        const isCustom = tableCustomMap.get(tableId) || checkIfCustomTable(tableId);
+        if (isCustom) {
+          productsUsingCustomTables.add(productId);
+        } else {
+          productsUsingDefaultTables.add(productId);
+        }
+      });
+
+      return {
+        tablesInUse: Array.from(tablesInUse),
+        totalProductsUsingTables: uniqueProductsUsingTables.size,
+        productsUsingCustomTables: productsUsingCustomTables.size,
+        productsUsingDefaultTables: productsUsingDefaultTables.size
+      };
+    },
+    enabled: tables.length > 0 && !!user,
+    staleTime: 2 * 60 * 1000, // 2 minutos
+  });
+
+  // Calcular estatísticas
+  const stats = useMemo(() => {
+    const tablesInUseIds = tableUsageStats?.tablesInUse || [];
+    const tablesInUse = tables.filter(t => tablesInUseIds.includes(t.id));
+    const tablesNotInUse = tables.filter(t => !tablesInUseIds.includes(t.id));
+    
+    // Buscar total de produtos do vendedor para calcular produtos sem tabela personalizada
+    const totalProducts = tableUsageStats?.totalProductsUsingTables || 0;
+    const productsWithCustomTables = tableUsageStats?.productsUsingCustomTables || 0;
+    const productsWithDefaultTables = tableUsageStats?.productsUsingDefaultTables || 0;
+    const productsWithoutCustomTables = totalProducts - productsWithCustomTables;
+    
+    return {
+      total: tables.length,
+      inUse: tablesInUse.length,
+      notInUse: tablesNotInUse.length,
+      totalProductsUsingTables: totalProducts,
+      productsWithoutCustomTables: productsWithoutCustomTables
+    };
+  }, [tables, tableUsageStats]);
 
   // Buscar subcategorias que têm pelo menos 1 produto (apenas quando categoria está selecionada)
   const { data: subcategories = [] } = useQuery({
@@ -271,28 +523,18 @@ export const SizeTablesManagement: React.FC = () => {
 
   const confirmDeleteTable = async () => {
     if (!tableToDelete) return;
-
-    console.log('✅ SizeTablesManagement: Usuário confirmou a deleção');
     
     try {
-      console.log('🔄 SizeTablesManagement: Chamando deleteTable.mutateAsync...');
       await deleteTable.mutateAsync({
         id: tableToDelete.id,
         tableType: tableToDelete.table_type
       });
-      console.log('✅ SizeTablesManagement: Deleção concluída com sucesso');
       setEditingTable(null);
       setTableToDelete(null);
       
-      // Forçar refetch explícito para atualizar a lista
-      console.log('🔄 SizeTablesManagement: Forçando refetch da lista...');
-      const result = await refetch();
-      console.log('✅ SizeTablesManagement: Lista atualizada', {
-        totalTabelas: result.data?.length || 0,
-        dados: result.data
-      });
+      // Forçar refetch explícito para atualizar a lista e estatísticas
+      await refetch();
     } catch (error) {
-      console.error('❌ SizeTablesManagement: Erro ao deletar tabela:', error);
       const errorMessage = error instanceof Error ? error.message : 'Erro ao deletar tabela. Tente novamente.';
       setErrorModal({ show: true, message: errorMessage });
       setTableToDelete(null);
@@ -360,7 +602,7 @@ export const SizeTablesManagement: React.FC = () => {
         <div className="header-content">
           <div className="header-title-group">
             <h1>Tabelas de Tamanho</h1>
-            <p>Gerencie suas tabelas de medidas para categorias e subcategorias</p>
+            <p>Gerencie suas tabelas de medidas e ajude seus clientes a encontrar o caimento perfeito</p>
           </div>
         </div>
         <div className="header-actions">
@@ -374,20 +616,24 @@ export const SizeTablesManagement: React.FC = () => {
       {/* Estatísticas */}
       <div className="stats-section">
         <div className="stat-card">
-          <div className="stat-value">{tables.length}</div>
+          <div className="stat-value">{stats.total}</div>
           <div className="stat-label">Total de Tabelas</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{tables.filter(t => t.is_active).length}</div>
-          <div className="stat-label">Tabelas Ativas</div>
+          <div className="stat-value">{stats.inUse}</div>
+          <div className="stat-label">Tabelas em Uso</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{tables.filter(t => t.table_type === 'category').length}</div>
-          <div className="stat-label">Tabelas de Categoria</div>
+          <div className="stat-value">{stats.notInUse}</div>
+          <div className="stat-label">Tabelas não Utilizadas</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{tables.filter(t => t.table_type === 'subcategory').length}</div>
-          <div className="stat-label">Tabelas de Subcategoria</div>
+          <div className="stat-value">{stats.totalProductsUsingTables}</div>
+          <div className="stat-label">Produtos usando Tabelas</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{stats.productsWithoutCustomTables}</div>
+          <div className="stat-label">Produtos sem Tabela Personalizada</div>
         </div>
       </div>
 

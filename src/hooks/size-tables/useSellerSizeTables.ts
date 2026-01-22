@@ -266,21 +266,13 @@ export function useSellerSizeTables() {
       id: string;
       tableType: 'category' | 'subcategory';
     }) => {
-      console.log('🔄 useSellerSizeTables: Iniciando deleção:', params);
-      try {
-        if (params.tableType === 'category') {
-          await deleteCategorySizeTable(params.id);
-        } else {
-          await deleteSubcategorySizeTable(params.id);
-        }
-        console.log('✅ useSellerSizeTables: Deleção concluída com sucesso');
-      } catch (error) {
-        console.error('❌ useSellerSizeTables: Erro na deleção:', error);
-        throw error;
+      if (params.tableType === 'category') {
+        await deleteCategorySizeTable(params.id);
+      } else {
+        await deleteSubcategorySizeTable(params.id);
       }
     },
     onSuccess: async () => {
-      console.log('✅ useSellerSizeTables: Invalidando queries após deleção');
       // Invalidar todas as queries relacionadas
       await queryClient.invalidateQueries({ 
         queryKey: ['seller-size-tables'],
@@ -290,10 +282,10 @@ export function useSellerSizeTables() {
         queryKey: ['product-size-tables'],
         refetchType: 'active'
       });
-      console.log('✅ useSellerSizeTables: Queries invalidadas e refetch forçado');
-    },
-    onError: (error) => {
-      console.error('❌ useSellerSizeTables: Erro na mutation:', error);
+      await queryClient.invalidateQueries({ 
+        queryKey: ['size-tables-usage-stats'],
+        refetchType: 'active'
+      });
     }
   });
 
