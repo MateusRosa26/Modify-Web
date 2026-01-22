@@ -6,6 +6,117 @@
   position: relative;
   background: transparent;
   z-index: 1;
+  border: none;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  box-shadow: none;
+  outline: none;
+  padding: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Forçar remoção de qualquer borda ou linha abaixo do banner - maior especificidade */
+section.marketplace-banners,
+.marketplace-page section.marketplace-banners,
+.marketplace-main section.marketplace-banners,
+section.marketplace-banners.section {
+  border: none;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-bottom: 3rem;
+  /* Sobrescrever estilos globais de .section do App.css */
+  background-color: transparent;
+  background-image: none;
+}
+
+section.marketplace-banners::after,
+.marketplace-page section.marketplace-banners::after,
+.marketplace-main section.marketplace-banners::after {
+  display: none;
+  content: none;
+  border: none;
+  border-bottom: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Remover qualquer linha que possa estar sendo criada pelo espaçamento */
+.marketplace-banners *,
+section.marketplace-banners * {
+  border-bottom: none;
+}
+
+/* Garantir que o último elemento do banner não tenha borda */
+.marketplace-banners .banner-carousel:last-child,
+.marketplace-banners > *:last-child {
+  border-bottom: none;
+  box-shadow: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* Forçar remoção completa de qualquer linha visual abaixo do banner */
+.marketplace-page .marketplace-banners,
+.marketplace-main .marketplace-banners {
+  border-bottom: 0;
+  border-bottom-width: 0;
+  border-bottom-style: none;
+  border-bottom-color: transparent;
+  box-shadow: none;
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+}
+
+/* Remover qualquer linha entre banner e seção usando todos os seletores possíveis */
+.marketplace-page .marketplace-banners + *,
+.marketplace-main .marketplace-banners + *,
+.marketplace-banners + .marketplace-section,
+.marketplace-banners + section {
+  border-top: 0;
+  border-top-width: 0;
+  border-top-style: none;
+  border-top-color: transparent;
+  box-shadow: none;
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Garantir que não há linha entre o banner e a próxima seção - maior especificidade */
+.marketplace-banners + .marketplace-section,
+.marketplace-page .marketplace-banners + .marketplace-section,
+.marketplace-main .marketplace-banners + .marketplace-section,
+section.marketplace-banners + section.marketplace-section {
+  border-top: none;
+  border-bottom: none;
+  box-shadow: none;
+  margin-top: 0;
+  padding-top: 0;
+  background: transparent;
+}
+
+/* Remover qualquer borda ou sombra de pseudo-elementos do banner */
+.marketplace-banners::before,
+.marketplace-banners::after,
+section.marketplace-banners::before,
+section.marketplace-banners::after {
+  display: none;
+  content: none;
+  border: none;
+  border-bottom: none;
+  box-shadow: none;
+  background: transparent;
 }
 
 .banner-carousel {
@@ -16,9 +127,58 @@
   margin: 0 auto;
   margin-left: calc(4rem + 0.5rem);
   margin-right: calc(4rem + 0.5rem);
+  margin-top: 0;
+  margin-bottom: 0;
   padding: 0;
   min-height: 500px;
   z-index: 1;
+  border: none;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  box-shadow: none;
+  outline: none;
+  background: transparent;
+}
+
+/* Garantir que não há linha abaixo do carousel - maior especificidade */
+.marketplace-banners .banner-carousel,
+section.marketplace-banners .banner-carousel,
+.marketplace-page .marketplace-banners .banner-carousel {
+  border: none;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  box-shadow: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* Remover qualquer borda ou sombra de pseudo-elementos do carousel */
+.banner-carousel::before,
+.banner-carousel::after {
+  display: none;
+  content: none;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* Forçar remoção de borda abaixo do carousel com maior especificidade */
+.marketplace-banners .banner-carousel::after {
+  display: none;
+  content: none;
+  border: none;
+  border-bottom: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+div.banner-carousel {
+  border-bottom: none;
+  box-shadow: none;
 }
 
 .banner-item {
@@ -41,12 +201,26 @@
   top: 0;
   left: 0;
   border-radius: 16px; /* Bordas arredondadas no item também */
+  border: none;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  box-shadow: none;
+  outline: none;
 }
 
 .banner-item.active {
   opacity: 1;
   position: relative;
   z-index: 1;
+  border: none;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  box-shadow: none;
+  outline: none;
 }
 
 .banner-overlay {
@@ -58,6 +232,13 @@
   background: linear-gradient(135deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.05) 100%);
   z-index: 1;
   border-radius: 16px; /* Bordas arredondadas no overlay */
+  border: none;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  box-shadow: none;
+  outline: none;
 }
 
 .banner-item::before {
@@ -70,6 +251,13 @@
   background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
   opacity: 0.3;
   border-radius: 16px; /* Bordas arredondadas no padrão */
+  border: none;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  box-shadow: none;
+  outline: none;
 }
 
 .banner-content {

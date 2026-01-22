@@ -1,39 +1,64 @@
 /* Marketplace Sections */
-.marketplace-section {
+.marketplace-page .marketplace-section {
   margin-bottom: 3rem;
-  border: none !important;
-  border-top: none !important;
-  border-bottom: none !important;
-  border-left: none !important;
-  border-right: none !important;
+  border: none;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Remover qualquer linha entre seções adjacentes */
+.marketplace-page .marketplace-section + .marketplace-section {
+  border-top: none;
+  box-shadow: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Remover linha entre banner e primeira seção */
+.marketplace-page .marketplace-banners + .marketplace-section {
+  border-top: none;
+  box-shadow: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Garantir que o espaço entre banner e seção não tenha bordas */
+.marketplace-page .marketplace-banners ~ .marketplace-section:first-of-type {
+  border-top: none;
+  box-shadow: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Remover qualquer borda ou sombra de pseudo-elementos das seções */
+.marketplace-page .marketplace-section::before,
+.marketplace-page .marketplace-section::after {
+  display: none;
+  content: none;
+  border: none;
+  box-shadow: none;
+  background: transparent;
 }
 
 /* Seções de produtos sem card branco */
-.marketplace-section.products-section {
+.marketplace-page .marketplace-section.products-section {
   background: transparent;
   padding: 0;
-  border: none !important;
-  border-top: none !important;
-  border-bottom: none !important;
-  border-left: none !important;
-  border-right: none !important;
+  border: none;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-right: none;
 }
 
-.marketplace-section.products-section .container {
-  background: transparent;
-  padding: 0; /* Removido padding extra - usa apenas o padding do container principal */
-  max-width: 100%; /* Garantir que não há limitação de largura */
-  box-shadow: none;
-  border-radius: 0;
-  border: none !important;
-  border-top: none !important;
-  border-bottom: none !important;
-  border-left: none !important;
-  border-right: none !important;
-  overflow: visible; /* Permite que as setas do carrossel fiquem visíveis */
-}
-
-.section-header {
+.marketplace-page .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -41,28 +66,42 @@
   padding: 0; /* Garantir que não há padding extra */
   margin-left: 0; /* Garantir que não há margin lateral */
   margin-right: 0; /* Garantir que não há margin lateral */
-  border: none !important;
-  border-bottom: none !important;
-  border-top: none !important;
-  border-left: none !important;
-  border-right: none !important;
+  border: none;
+  border-bottom: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
   position: relative; /* Necessário para posicionamento absoluto do botão */
 }
 
+/* Remover qualquer borda ou sombra de pseudo-elementos dos headers */
+.marketplace-page .section-header::before,
+.marketplace-page .section-header::after {
+  display: none;
+  content: none;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
 /* Remover margem inferior do header nas seções de produtos */
-.marketplace-section.products-section .section-header {
+.marketplace-page .marketplace-section.products-section .section-header {
   margin-bottom: 1rem; /* Pequeno espaçamento antes do carrossel */
   padding: 0;
-  border: none !important;
-  border-bottom: none !important;
-  border-top: none !important;
-  border-left: none !important;
-  border-right: none !important;
+  border: none;
+  border-bottom: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  background: transparent;
   position: relative;
 }
 
 /* Alinhar o botão "Ver todos" com a última foto do carrossel */
-.marketplace-section.products-section .section-link {
+.marketplace-page .marketplace-section.products-section .section-link {
   /* Alinha com a borda direita do último produto visível (4 produtos no desktop) */
   /* A última foto termina onde o último produto termina, que é 100% do container */
   margin-right: 0;
@@ -72,17 +111,20 @@
   transform: translateY(-50%); /* Ajusta para centralizar perfeitamente */
 }
 
-.section-title {
+.marketplace-page .section-title {
   font-size: 1.5rem;
   font-weight: 700;
   color: #1a1a1a;
   margin: 0;
-  border: none !important;
-  border-bottom: none !important;
-  border-top: none !important;
+  border: none;
+  border-bottom: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  background: transparent;
 }
 
-.section-link {
+.marketplace-page .section-link {
   background: #E6A57E;
   border: 1px solid #E6A57E;
   color: white;
@@ -95,7 +137,7 @@
   border-radius: 12px;
 }
 
-.section-link:hover {
+.marketplace-page .section-link:hover {
   background: #D4946B;
   border-color: #D4946B;
   color: white;
@@ -105,26 +147,26 @@
 /* Responsive */
 @media (max-width: 1024px) {
   /* Tablet: 3 produtos visíveis */
-  .marketplace-section.products-section .section-link {
+  .marketplace-page .marketplace-section.products-section .section-link {
     right: 0; /* Alinha com a última foto visível (3 produtos) */
   }
 }
 
 @media (max-width: 768px) {
-  .marketplace-section {
+  .marketplace-page .marketplace-section {
     margin-bottom: 2rem;
   }
 
-  .section-header {
+  .marketplace-page .section-header {
     margin-bottom: 1.25rem;
   }
 
-  .section-title {
+  .marketplace-page .section-title {
     font-size: 1.25rem;
     line-height: 1.3;
   }
 
-  .section-link {
+  .marketplace-page .section-link {
     font-size: 0.8rem;
     padding: 0.5rem 1rem;
     position: static; /* Voltar ao fluxo normal no mobile */
@@ -133,7 +175,7 @@
   }
 
   /* Mobile: 2 produtos visíveis */
-  .marketplace-section.products-section .section-link {
+  .marketplace-page .marketplace-section.products-section .section-link {
     position: static;
     transform: none;
     margin-top: 0;
@@ -141,22 +183,22 @@
 }
 
 @media (max-width: 480px) {
-  .marketplace-section {
+  .marketplace-page .marketplace-section {
     margin-bottom: 1.5rem;
   }
 
-  .section-header {
+  .marketplace-page .section-header {
     margin-bottom: 1rem;
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
   }
 
-  .section-title {
+  .marketplace-page .section-title {
     font-size: 1.1rem;
   }
 
-  .section-link {
+  .marketplace-page .section-link {
     font-size: 0.75rem;
     padding: 0.5rem 0.875rem;
     align-self: flex-end;
