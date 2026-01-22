@@ -807,19 +807,41 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="metric-icon"><FiPackage /></div>
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
-                    <h3>Abandono de Carrinho</h3>
-                    <p>Carrinhos iniciados que não viraram compra</p>
+                    <h3>Valor em Estoque</h3>
+                    <p>Valor total dos produtos ativos em estoque</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
-                      {analytics.cart_abandonment_data && analytics.cart_abandonment_data.total_unique_carts > 0 
-                        ? formatPercentage(analytics.cart_abandonment)
-                        : '0,00%'}
+                      {analytics.total_stock_value > 0
+                        ? formatCurrency(analytics.total_stock_value)
+                        : formatCurrency(0)}
                     </div>
                     <div className="metric-change">
-                      {analytics.cart_abandonment_data && analytics.cart_abandonment_data.total_unique_carts > 0 
-                        ? `${analytics.cart_abandonment_data.abandoned_carts} carrinhos abandonados`
-                        : 'Sem dados suficientes'}
+                      {analytics.total_stock_value > 0
+                        ? 'Valor avaliado considerando descontos ativos'
+                        : 'Sem produtos em estoque'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="advanced-metric-card">
+                <div className="metric-icon"><FiDollarSign /></div>
+                <div className="advanced-metric-card-content">
+                  <div className="advanced-metric-card-info">
+                    <h3>Receita de Clientes Recorrentes</h3>
+                    <p>Receita gerada por clientes que compraram 2+ vezes</p>
+                  </div>
+                  <div className="advanced-metric-card-values">
+                    <div className="metric-value-large">
+                      {analytics.loyal_customers_revenue > 0
+                        ? formatCurrency(analytics.loyal_customers_revenue)
+                        : formatCurrency(0)}
+                    </div>
+                    <div className="metric-change">
+                      {analytics.loyal_customers_percentage > 0
+                        ? `${formatPercentage(analytics.loyal_customers_percentage)} da receita total`
+                        : 'Sem receita de clientes recorrentes'}
                     </div>
                   </div>
                 </div>
@@ -852,17 +874,17 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <div className="advanced-metric-card-content">
                   <div className="advanced-metric-card-info">
                     <h3>Abandono de Carrinho</h3>
-                    <p>Produtos adicionados ao carrinho que não viraram compra</p>
+                    <p>Carrinhos iniciados que não viraram compra</p>
                   </div>
                   <div className="advanced-metric-card-values">
                     <div className="metric-value-large">
-                      {analytics.sales_funnel.cart_adds > 0 
+                      {analytics.cart_abandonment_data && analytics.cart_abandonment_data.total_unique_carts > 0 
                         ? formatPercentage(analytics.cart_abandonment)
                         : '0,00%'}
                     </div>
                     <div className="metric-change">
-                      {analytics.sales_funnel.cart_adds > 0 
-                        ? `${analytics.sales_funnel.cart_adds - analytics.sales_funnel.sales_completed} produtos abandonados`
+                      {analytics.cart_abandonment_data && analytics.cart_abandonment_data.total_unique_carts > 0 
+                        ? `${analytics.cart_abandonment_data.abandoned_carts} carrinhos abandonados`
                         : 'Sem dados suficientes'}
                     </div>
                   </div>

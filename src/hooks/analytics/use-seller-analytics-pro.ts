@@ -1448,10 +1448,42 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         // ===== VALOR EM ESTOQUE TOTAL =====
         
-        // Buscar primeiro os produtos ativos do vendedor
+        // Função para calcular preço final considerando desconto ativo
+        const calculateFinalPrice = (
+          price: number,
+          salePrice: number | null,
+          discountType: string | null,
+          discountValue: number | null,
+          discountValidUntil: string | null
+        ): number => {
+          // Se tem sale_price, usar ele (já considera desconto aplicado)
+          if (salePrice && salePrice > 0) {
+            return salePrice;
+          }
+          
+          // Se tem desconto ativo, calcular preço com desconto
+          if (discountType && discountValue && discountValue > 0) {
+            const now = new Date();
+            const validUntil = discountValidUntil ? new Date(discountValidUntil) : null;
+            
+            // Verificar se desconto ainda é válido
+            if (!validUntil || validUntil >= now) {
+              if (discountType === 'percentage') {
+                return price * (1 - discountValue / 100);
+              } else if (discountType === 'fixed_amount') {
+                return Math.max(0, price - discountValue);
+              }
+            }
+          }
+          
+          // Caso contrário, usar preço original
+          return price || 0;
+        };
+        
+        // Buscar primeiro os produtos ativos do vendedor com campos de desconto
         const { data: activeProducts } = await supabase
           .from('products')
-          .select('id, price, sale_price')
+          .select('id, price, sale_price, discount_type, discount_value, discount_valid_until')
           .eq('seller_id', sellerProfileId)
           .eq('status', 'ACTIVE');
 
@@ -1465,14 +1497,20 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .eq('is_active', true)
           .gt('quantity', 0);
 
-        // Criar mapa de preços por produto
+        // Criar mapa de preços finais por produto (considerando descontos)
         const productPriceMap = new Map<string, number>();
         activeProducts?.forEach(product => {
-          const price = product.sale_price || product.price || 0;
-          productPriceMap.set(product.id, price);
+          const finalPrice = calculateFinalPrice(
+            product.price || 0,
+            product.sale_price,
+            product.discount_type,
+            product.discount_value,
+            product.discount_valid_until
+          );
+          productPriceMap.set(product.id, finalPrice);
         });
 
-        // Calcular valor total
+        // Calcular valor total em estoque
         const total_stock_value = inventoryData?.reduce((sum, item) => {
           const price = productPriceMap.get(item.product_id) || 0;
           return sum + (item.quantity * price);
