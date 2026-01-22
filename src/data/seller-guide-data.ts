@@ -381,7 +381,7 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'canais-atendimento',
         title: 'Canais de atendimento',
-        content: 'Estamos aqui para ajudar você a ter sucesso na plataforma!\n\nE-mail:\ncontato@modifybr.com\n\nSistema de tickets:\nAcesse pelo painel do vendedor - organize suas solicitações por tipo de atendimento\n\nWhatsApp:\n(21) 98821-9077\n\nHorário de atendimento:\nSegunda a sexta, 10h às 18h (horário de Brasília)\n\nFora do horário comercial, faremos o possível para atender, mas não garantimos resposta imediata.'
+        content: 'Estamos aqui para ajudar você a ter sucesso na plataforma!\n\nE-mail:\ncontato@modifybr.com\n\nSistema de tickets:\nAcesse pelo painel do vendedor - organize suas solicitações por tipo de atendimento\n\nWhatsApp:\n(21) 93618-2394\n\nHorário de atendimento:\nSegunda a sexta, 10h às 18h (horário de Brasília)\n\nFora do horário comercial, faremos o possível para atender, mas não garantimos resposta imediata.'
       },
       {
         id: 'informacoes-empresa',

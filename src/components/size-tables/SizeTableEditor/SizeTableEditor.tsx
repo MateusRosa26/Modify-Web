@@ -101,6 +101,10 @@ export function SizeTableEditor({
     getErrorsForRow,
   } = useSizeTableValidation(state);
 
+  // Estados para modais de confirmação
+  const [showClearModal, setShowClearModal] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
+
   // ============================================
   // EFEITOS
   // ============================================
@@ -147,16 +151,30 @@ export function SizeTableEditor({
   }, [actions]);
 
   const handleClearAll = useCallback(() => {
-    if (window.confirm('Tem certeza que deseja limpar toda a tabela?')) {
-      actions.clearAll();
-    }
-  }, [actions]);
+    setShowClearModal(true);
+  }, []);
 
   const handleResetDefaults = useCallback(() => {
-    if (window.confirm('Tem certeza que deseja restaurar os valores padrão?')) {
-      actions.loadDefaults(defaultEditorState);
-    }
+    setShowResetModal(true);
+  }, []);
+
+  const confirmClearAll = useCallback(() => {
+    actions.clearAll();
+    setShowClearModal(false);
+  }, [actions]);
+
+  const confirmResetDefaults = useCallback(() => {
+    actions.loadDefaults(defaultEditorState);
+    setShowResetModal(false);
   }, [actions, defaultEditorState]);
+
+  const cancelClearAll = useCallback(() => {
+    setShowClearModal(false);
+  }, []);
+
+  const cancelResetDefaults = useCallback(() => {
+    setShowResetModal(false);
+  }, []);
 
   // ============================================
   // RENDER: Estado vazio
@@ -332,6 +350,336 @@ export function SizeTableEditor({
               Limpar Tabela
             </button>
           )}
+        </div>
+      )}
+
+      {/* Modal de Confirmação - Limpar Tabela */}
+      {showClearModal && (
+        <div 
+          className="modal-overlay"
+          onClick={cancelClearAll}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div 
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#fff',
+              borderRadius: '12px',
+              width: '100%',
+              maxWidth: '450px',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <div className="modal-header" style={{
+              padding: '1.5rem',
+              borderBottom: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <h3 style={{
+                fontSize: '1.25rem',
+                fontWeight: 600,
+                color: '#1a1a1a',
+                margin: 0
+              }}>Confirmar Limpeza</h3>
+              <button 
+                className="modal-close" 
+                onClick={cancelClearAll}
+                type="button"
+                aria-label="Fechar modal"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.5rem',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  padding: 0,
+                  width: '32px',
+                  height: '32px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '6px',
+                  transition: 'all 0.2s ease',
+                  lineHeight: 1
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = '#f3f4f6';
+                  e.currentTarget.style.color = '#374151';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'none';
+                  e.currentTarget.style.color = '#6b7280';
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body" style={{
+              padding: '1.5rem'
+            }}>
+              <p style={{ 
+                fontSize: '1rem', 
+                color: '#374151', 
+                lineHeight: '1.6',
+                margin: '0 0 1.5rem 0'
+              }}>
+                Tem certeza que deseja limpar toda a tabela? Esta ação não pode ser desfeita.
+              </p>
+              <div className="modal-actions" style={{ 
+                display: 'flex', 
+                gap: '0.75rem', 
+                justifyContent: 'flex-end',
+                marginTop: '1.5rem',
+                paddingTop: '1.5rem',
+                borderTop: '1px solid #e5e7eb'
+              }}>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={cancelClearAll}
+                  style={{
+                    padding: '0.5rem 0.875rem',
+                    borderRadius: '6px',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    border: '1.5px solid #d1d5db',
+                    background: '#fff',
+                    color: '#374151',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                    height: '36px'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = '#f9fafb';
+                    e.currentTarget.style.borderColor = '#9ca3af';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = '#fff';
+                    e.currentTarget.style.borderColor = '#d1d5db';
+                  }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn-danger"
+                  onClick={confirmClearAll}
+                  style={{
+                    padding: '0.5rem 0.875rem',
+                    borderRadius: '6px',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    border: '1.5px solid #dc2626',
+                    background: '#dc2626',
+                    color: '#fff',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                    height: '36px'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = '#b91c1c';
+                    e.currentTarget.style.borderColor = '#b91c1c';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = '#dc2626';
+                    e.currentTarget.style.borderColor = '#dc2626';
+                  }}
+                >
+                  Limpar Tabela
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Confirmação - Restaurar Padrão */}
+      {showResetModal && (
+        <div 
+          className="modal-overlay"
+          onClick={cancelResetDefaults}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '1rem'
+          }}
+        >
+          <div 
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#fff',
+              borderRadius: '12px',
+              width: '100%',
+              maxWidth: '450px',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
+            }}
+          >
+            <div className="modal-header" style={{
+              padding: '1.5rem',
+              borderBottom: '1px solid #e5e7eb',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <h3 style={{
+                fontSize: '1.25rem',
+                fontWeight: 600,
+                color: '#1a1a1a',
+                margin: 0
+              }}>Restaurar Valores Padrão</h3>
+              <button 
+                className="modal-close" 
+                onClick={cancelResetDefaults}
+                type="button"
+                aria-label="Fechar modal"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.5rem',
+                  color: '#6b7280',
+                  cursor: 'pointer',
+                  padding: 0,
+                  width: '32px',
+                  height: '32px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: '6px',
+                  transition: 'all 0.2s ease',
+                  lineHeight: 1
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = '#f3f4f6';
+                  e.currentTarget.style.color = '#374151';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'none';
+                  e.currentTarget.style.color = '#6b7280';
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body" style={{
+              padding: '1.5rem'
+            }}>
+              <p style={{ 
+                fontSize: '1rem', 
+                color: '#374151', 
+                lineHeight: '1.6',
+                margin: '0 0 1.5rem 0'
+              }}>
+                Tem certeza que deseja restaurar os valores padrão? Todos os dados atuais serão substituídos.
+              </p>
+              <div className="modal-actions" style={{ 
+                display: 'flex', 
+                gap: '0.75rem', 
+                justifyContent: 'flex-end',
+                marginTop: '1.5rem',
+                paddingTop: '1.5rem',
+                borderTop: '1px solid #e5e7eb'
+              }}>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={cancelResetDefaults}
+                  style={{
+                    padding: '0.5rem 0.875rem',
+                    borderRadius: '6px',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    border: '1.5px solid #d1d5db',
+                    background: '#fff',
+                    color: '#374151',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                    height: '36px'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = '#f9fafb';
+                    e.currentTarget.style.borderColor = '#9ca3af';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = '#fff';
+                    e.currentTarget.style.borderColor = '#d1d5db';
+                  }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={confirmResetDefaults}
+                  style={{
+                    padding: '0.5rem 0.875rem',
+                    borderRadius: '6px',
+                    fontSize: '0.875rem',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                    border: '1.5px solid #E6A57E',
+                    background: '#E6A57E',
+                    color: '#fff',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                    height: '36px'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = '#d4946e';
+                    e.currentTarget.style.borderColor = '#d4946e';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = '#E6A57E';
+                    e.currentTarget.style.borderColor = '#E6A57E';
+                  }}
+                >
+                  Restaurar
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

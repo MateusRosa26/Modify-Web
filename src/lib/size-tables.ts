@@ -909,7 +909,7 @@ export async function updateSubcategorySizeTable(
 
 // Função para deletar tabela de categoria
 export async function deleteCategorySizeTable(id: string): Promise<void> {
-  console.log('🗑️ Iniciando deleção de tabela de categoria:', id);
+  // Iniciando deleção de tabela de categoria
   
   try {
     // Obter usuário atual e seller_profile primeiro para logs
@@ -933,24 +933,49 @@ export async function deleteCategorySizeTable(id: string): Promise<void> {
       console.log('🏪 Seller Profile ID:', sellerProfileId);
     }
 
-    // Verificar se há produtos usando esta tabela
-    console.log('🔍 Verificando produtos usando a tabela...');
+    // Verificar se há produtos usando esta tabela (em products e product_inventory)
     const { data: productsUsingTable, error: checkError } = await supabase
       .from('products')
       .select('id, name')
       .eq('size_chart_id', id)
-      .limit(1);
+      .limit(10);
 
     if (checkError) {
-      console.error('❌ Erro ao verificar produtos usando a tabela:', checkError);
       throw new Error(`Erro ao verificar produtos: ${checkError.message}`);
     }
 
-    if (productsUsingTable && productsUsingTable.length > 0) {
-      const productNames = productsUsingTable.map(p => p.name).join(', ');
-      console.warn('⚠️ Tabela está sendo usada por produtos:', productNames);
+    // Também verificar no inventory
+    const { data: inventoryUsingTable, error: inventoryCheckError } = await supabase
+      .from('product_inventory')
+      .select('product_id, products!inner(id, name)')
+      .eq('size_table_id', id)
+      .eq('is_active', true)
+      .limit(10);
+
+    if (inventoryCheckError) {
+      // Não é crítico, apenas logar
+      console.warn('Aviso ao verificar inventory:', inventoryCheckError);
+    }
+
+    // Combinar produtos encontrados
+    const allProductsUsingTable: Array<{ id: string; name: string }> = [];
+    
+    if (productsUsingTable) {
+      allProductsUsingTable.push(...productsUsingTable);
+    }
+    
+    if (inventoryUsingTable) {
+      inventoryUsingTable.forEach((item: any) => {
+        if (item.products && !allProductsUsingTable.find(p => p.id === item.products.id)) {
+          allProductsUsingTable.push(item.products);
+        }
+      });
+    }
+
+    if (allProductsUsingTable.length > 0) {
+      const productNames = allProductsUsingTable.map(p => p.name).join(', ');
       throw new Error(
-        `Não é possível deletar esta tabela porque ela está sendo usada por ${productsUsingTable.length} produto(s): ${productNames}. ` +
+        `Não é possível deletar esta tabela porque ela está sendo usada por ${allProductsUsingTable.length} produto(s): ${productNames}. ` +
         `Remova a referência da tabela nos produtos antes de deletá-la.`
       );
     }
@@ -1069,7 +1094,7 @@ export async function deleteCategorySizeTable(id: string): Promise<void> {
 
 // Função para deletar tabela de subcategoria
 export async function deleteSubcategorySizeTable(id: string): Promise<void> {
-  console.log('🗑️ Iniciando deleção de tabela de subcategoria:', id);
+  // Iniciando deleção de tabela de subcategoria
   
   try {
     // Obter usuário atual e seller_profile primeiro para logs
@@ -1093,24 +1118,49 @@ export async function deleteSubcategorySizeTable(id: string): Promise<void> {
       console.log('🏪 Seller Profile ID:', sellerProfileId);
     }
 
-    // Verificar se há produtos usando esta tabela
-    console.log('🔍 Verificando produtos usando a tabela...');
+    // Verificar se há produtos usando esta tabela (em products e product_inventory)
     const { data: productsUsingTable, error: checkError } = await supabase
       .from('products')
       .select('id, name')
       .eq('subcategory_size_chart_id', id)
-      .limit(1);
+      .limit(10);
 
     if (checkError) {
-      console.error('❌ Erro ao verificar produtos usando a tabela:', checkError);
       throw new Error(`Erro ao verificar produtos: ${checkError.message}`);
     }
 
-    if (productsUsingTable && productsUsingTable.length > 0) {
-      const productNames = productsUsingTable.map(p => p.name).join(', ');
-      console.warn('⚠️ Tabela está sendo usada por produtos:', productNames);
+    // Também verificar no inventory
+    const { data: inventoryUsingTable, error: inventoryCheckError } = await supabase
+      .from('product_inventory')
+      .select('product_id, products!inner(id, name)')
+      .eq('subcategory_size_table_id', id)
+      .eq('is_active', true)
+      .limit(10);
+
+    if (inventoryCheckError) {
+      // Não é crítico, apenas logar
+      console.warn('Aviso ao verificar inventory:', inventoryCheckError);
+    }
+
+    // Combinar produtos encontrados
+    const allProductsUsingTable: Array<{ id: string; name: string }> = [];
+    
+    if (productsUsingTable) {
+      allProductsUsingTable.push(...productsUsingTable);
+    }
+    
+    if (inventoryUsingTable) {
+      inventoryUsingTable.forEach((item: any) => {
+        if (item.products && !allProductsUsingTable.find(p => p.id === item.products.id)) {
+          allProductsUsingTable.push(item.products);
+        }
+      });
+    }
+
+    if (allProductsUsingTable.length > 0) {
+      const productNames = allProductsUsingTable.map(p => p.name).join(', ');
       throw new Error(
-        `Não é possível deletar esta tabela porque ela está sendo usada por ${productsUsingTable.length} produto(s): ${productNames}. ` +
+        `Não é possível deletar esta tabela porque ela está sendo usada por ${allProductsUsingTable.length} produto(s): ${productNames}. ` +
         `Remova a referência da tabela nos produtos antes de deletá-la.`
       );
     }
