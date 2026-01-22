@@ -85,7 +85,20 @@ export const ProductDetailsPage: React.FC = () => {
 
   // Get primary size table - recalcula sempre que as tabelas mudarem
   const primarySizeTable = React.useMemo(() => {
-    return subcategoryTable || categoryTable;
+    const table = subcategoryTable || categoryTable;
+    if (table) {
+      console.log('📏 [ProductDetailsPage] Tabela de tamanho encontrada:', {
+        name: table.name,
+        type: subcategoryTable ? 'subcategory' : 'category',
+        sizesCount: table.sizes?.length || 0,
+        sizes: table.sizes,
+        sizesType: typeof table.sizes,
+        isArray: Array.isArray(table.sizes)
+      });
+    } else {
+      console.log('⚠️ [ProductDetailsPage] Nenhuma tabela de tamanho encontrada');
+    }
+    return table;
   }, [subcategoryTable, categoryTable]);
 
   useEffect(() => {
@@ -661,8 +674,18 @@ export const ProductDetailsPage: React.FC = () => {
                         <th></th>
                         {/* Headers Dinâmicos: Só aparecem se houver pelo menos um valor preenchido na coluna */}
                         {(() => {
+                          // Detectar qual nome usar para busto/tórax
+                          // O sistema de criação de tabelas usa "Busto" por padrão quando detecta bust_min/bust_max
+                          // Verificar se há referência explícita a "tórax" no nome da tabela ou descrição
+                          const tableNameLower = (primarySizeTable.name || '').toLowerCase();
+                          const tableDescLower = (primarySizeTable.description || '').toLowerCase();
+                          const hasExplicitTorax = tableNameLower.includes('tórax') || tableDescLower.includes('tórax');
+                          
+                          // Usar "BUSTO" por padrão (padrão do sistema), a menos que haja referência explícita a "tórax"
+                          const bustHeader = hasExplicitTorax ? 'TÓRAX' : 'BUSTO';
+                          
                           const keyMap: Record<string, string[]> = {
-                            'TÓRAX': ['bust', 'torax', 'busto', 'chest'],
+                            [bustHeader]: ['bust', 'torax', 'busto', 'chest'],
                             'CINTURA': ['waist', 'cintura'],
                             'QUADRIL': ['hips', 'quadril', 'hip'],
                             'COMPRIMENTO': ['length', 'comprimento', 'height'],
@@ -680,13 +703,14 @@ export const ProductDetailsPage: React.FC = () => {
 
                               if (typeof s.measurements === 'string' && s.measurements) {
                                 const patterns: Record<string, RegExp> = {
+                                  'BUSTO': /(?:busto|peito|bust|chest|torax)/i,
                                   'TÓRAX': /(?:torax|busto|peito|bust|chest)/i,
                                   'CINTURA': /(?:cintura|waist)/i,
                                   'QUADRIL': /(?:quadril|hips|hip)/i,
                                   'COMPRIMENTO': /(?:comprimento|length|altura|height)/i,
                                   'OMBRO/MANGA': /(?:ombro|shoulder|manga|sleeve)/i
                                 };
-                                if (patterns[type].test(s.measurements)) return true;
+                                if (patterns[type] && patterns[type].test(s.measurements)) return true;
                               }
                               return false;
                             });
@@ -701,8 +725,16 @@ export const ProductDetailsPage: React.FC = () => {
                     <tbody>
                       {primarySizeTable.sizes.map((s: any, idx: number) => {
                         const getMeasure = (header: string) => {
+                          // Usar o mesmo mapeamento dinâmico baseado no header detectado
+                          const tableNameLower = (primarySizeTable.name || '').toLowerCase();
+                          const tableDescLower = (primarySizeTable.description || '').toLowerCase();
+                          const hasExplicitTorax = tableNameLower.includes('tórax') || tableDescLower.includes('tórax');
+                          const bustHeader = hasExplicitTorax ? 'TÓRAX' : 'BUSTO';
+                          
                           const keyMap: Record<string, string[]> = {
-                            'TÓRAX': ['bust', 'torax', 'busto', 'chest'],
+                            [bustHeader]: ['bust', 'torax', 'busto', 'chest'],
+                            'BUSTO': ['bust', 'torax', 'busto', 'chest'], // Alias para compatibilidade
+                            'TÓRAX': ['bust', 'torax', 'busto', 'chest'], // Alias para compatibilidade
                             'CINTURA': ['waist', 'cintura'],
                             'QUADRIL': ['hips', 'quadril', 'hip'],
                             'COMPRIMENTO': ['length', 'comprimento', 'height'],
@@ -727,6 +759,7 @@ export const ProductDetailsPage: React.FC = () => {
                           // Se não encontrou nos campos estruturados, tentar measurements como string
                           if (typeof s.measurements === 'string' && s.measurements) {
                             const patterns: Record<string, RegExp> = {
+                              'BUSTO': /(?:busto|peito|bust|chest|torax)\s*:?\s*(\d+(?:-\d+)?)/i,
                               'TÓRAX': /(?:torax|busto|peito|bust|chest)\s*:?\s*(\d+(?:-\d+)?)/i,
                               'CINTURA': /(?:cintura|waist)\s*:?\s*(\d+(?:-\d+)?)/i,
                               'QUADRIL': /(?:quadril|hips|hip)\s*:?\s*(\d+(?:-\d+)?)/i,

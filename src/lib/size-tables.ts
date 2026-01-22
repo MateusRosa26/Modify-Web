@@ -1,6 +1,22 @@
 // lib/size-tables.ts
 import { supabase } from './supabase';
 
+// Helper function para parsear o campo sizes se vier como string JSON
+function parseSizesField(sizes: any): SizeData[] {
+  if (!sizes) return [];
+  if (Array.isArray(sizes)) return sizes;
+  if (typeof sizes === 'string') {
+    try {
+      const parsed = JSON.parse(sizes);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      console.error('Erro ao parsear campo sizes:', e);
+      return [];
+    }
+  }
+  return [];
+}
+
 // Tipos para tabelas de tamanho
 export interface SizeData {
   size: string;
@@ -90,6 +106,15 @@ export async function getCategorySizeTables(
       throw error;
     }
 
+    // Parsear o campo sizes para cada tabela
+    if (data) {
+      data.forEach((table: any) => {
+        if (table.sizes) {
+          table.sizes = parseSizesField(table.sizes);
+        }
+      });
+    }
+
     return data || [];
   } catch (error) {
     console.error('Erro ao buscar tabelas de categoria:', error);
@@ -129,6 +154,15 @@ export async function getSubcategorySizeTables(
     if (error) {
       console.error('Erro ao buscar tabelas de subcategoria:', error);
       throw error;
+    }
+
+    // Parsear o campo sizes para cada tabela
+    if (data) {
+      data.forEach((table: any) => {
+        if (table.sizes) {
+          table.sizes = parseSizesField(table.sizes);
+        }
+      });
     }
 
     return data || [];
@@ -261,6 +295,19 @@ export async function getProductSizeChart(productId: string): Promise<{
           .single();
 
         if (!subcategoryError && subcategoryTable) {
+          console.log('📏 [getProductSizeChart] Tabela de subcategoria encontrada:', {
+            id: subcategoryTable.id,
+            name: subcategoryTable.name,
+            sizesRaw: subcategoryTable.sizes,
+            sizesType: typeof subcategoryTable.sizes,
+            isArray: Array.isArray(subcategoryTable.sizes)
+          });
+          // Parsear o campo sizes se vier como string JSON
+          subcategoryTable.sizes = parseSizesField(subcategoryTable.sizes);
+          console.log('📏 [getProductSizeChart] Tabela de subcategoria após parse:', {
+            sizesParsed: subcategoryTable.sizes,
+            sizesCount: subcategoryTable.sizes?.length || 0
+          });
           result.subcategoryTable = subcategoryTable;
           return result; // Retornar imediatamente se encontrou na subcategoria
         }
@@ -277,6 +324,19 @@ export async function getProductSizeChart(productId: string): Promise<{
           .single();
 
         if (!categoryError && categoryTable) {
+          console.log('📏 [getProductSizeChart] Tabela de categoria encontrada:', {
+            id: categoryTable.id,
+            name: categoryTable.name,
+            sizesRaw: categoryTable.sizes,
+            sizesType: typeof categoryTable.sizes,
+            isArray: Array.isArray(categoryTable.sizes)
+          });
+          // Parsear o campo sizes se vier como string JSON
+          categoryTable.sizes = parseSizesField(categoryTable.sizes);
+          console.log('📏 [getProductSizeChart] Tabela de categoria após parse:', {
+            sizesParsed: categoryTable.sizes,
+            sizesCount: categoryTable.sizes?.length || 0
+          });
           result.categoryTable = categoryTable;
           return result; // Retornar imediatamente se encontrou na categoria
         }
