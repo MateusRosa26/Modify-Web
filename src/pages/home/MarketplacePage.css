@@ -147,6 +147,12 @@ div.marketplace-page header::after {
   outline: none;
 }
 
+/* Zerar padding lateral nos containers das seções normais (não products-section) para alinhar títulos */
+.marketplace-page .marketplace-section:not(.products-section) .container {
+  padding-left: 0;
+  padding-right: 0;
+}
+
 /* Remover qualquer borda ou sombra de pseudo-elementos dos containers */
 .marketplace-page .marketplace-section .container::before,
 .marketplace-page .marketplace-section .container::after {
@@ -227,6 +233,12 @@ div.marketplace-page header::after {
     border: none;
     box-shadow: none;
   }
+
+  /* Zerar padding lateral nos containers das seções normais no tablet */
+  .marketplace-page .marketplace-section:not(.products-section) .container {
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
 @media (max-width: 768px) {
@@ -241,6 +253,12 @@ div.marketplace-page header::after {
     background: transparent;
     border: none;
     box-shadow: none;
+  }
+
+  /* Zerar padding lateral nos containers das seções normais no mobile */
+  .marketplace-page .marketplace-section:not(.products-section) .container {
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .marketplace-main {
@@ -265,6 +283,12 @@ div.marketplace-page header::after {
     background: transparent;
     border: none;
     box-shadow: none;
+  }
+
+  /* Zerar padding lateral nos containers das seções normais no mobile pequeno */
+  .marketplace-page .marketplace-section:not(.products-section) .container {
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .marketplace-main {
