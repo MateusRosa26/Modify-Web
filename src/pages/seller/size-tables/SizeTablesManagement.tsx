@@ -4,7 +4,7 @@ import { useSellerSizeTables, type UnifiedSizeTable } from '@hooks/size-tables/u
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { CreateSizeTableModal } from '@components/product-wizard/CreateSizeTableModal';
-import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiArrowLeft } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiArrowLeft, FiAlertCircle } from 'react-icons/fi';
 import './SizeTablesManagement.css';
 
 export const SizeTablesManagement: React.FC = () => {
@@ -126,6 +126,8 @@ export const SizeTablesManagement: React.FC = () => {
   
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingTable, setEditingTable] = useState<UnifiedSizeTable | null>(null);
+  const [tableToDelete, setTableToDelete] = useState<UnifiedSizeTable | null>(null);
+  const [errorModal, setErrorModal] = useState<{ show: boolean; message: string }>({ show: false, message: '' });
 
   // Buscar subcategorias que têm pelo menos 1 produto (apenas quando categoria está selecionada)
   const { data: subcategories = [] } = useQuery({
@@ -262,24 +264,25 @@ export const SizeTablesManagement: React.FC = () => {
     setShowCreateModal(true);
   };
 
-  const handleDeleteTable = async (table: UnifiedSizeTable) => {
+  const handleDeleteTable = (table: UnifiedSizeTable) => {
     console.log('🗑️ SizeTablesManagement: Botão deletar clicado para tabela:', table);
-    
-    if (!window.confirm(`Tem certeza que deseja deletar a tabela "${table.name}"?`)) {
-      console.log('❌ SizeTablesManagement: Usuário cancelou a deleção');
-      return;
-    }
+    setTableToDelete(table);
+  };
+
+  const confirmDeleteTable = async () => {
+    if (!tableToDelete) return;
 
     console.log('✅ SizeTablesManagement: Usuário confirmou a deleção');
     
     try {
       console.log('🔄 SizeTablesManagement: Chamando deleteTable.mutateAsync...');
       await deleteTable.mutateAsync({
-        id: table.id,
-        tableType: table.table_type
+        id: tableToDelete.id,
+        tableType: tableToDelete.table_type
       });
       console.log('✅ SizeTablesManagement: Deleção concluída com sucesso');
       setEditingTable(null);
+      setTableToDelete(null);
       
       // Forçar refetch explícito para atualizar a lista
       console.log('🔄 SizeTablesManagement: Forçando refetch da lista...');
@@ -291,8 +294,14 @@ export const SizeTablesManagement: React.FC = () => {
     } catch (error) {
       console.error('❌ SizeTablesManagement: Erro ao deletar tabela:', error);
       const errorMessage = error instanceof Error ? error.message : 'Erro ao deletar tabela. Tente novamente.';
-      alert(errorMessage);
+      setErrorModal({ show: true, message: errorMessage });
+      setTableToDelete(null);
     }
+  };
+
+  const cancelDeleteTable = () => {
+    console.log('❌ SizeTablesManagement: Usuário cancelou a deleção');
+    setTableToDelete(null);
   };
 
   // const handleToggleActive = async (table: UnifiedSizeTable) => { // Not used currently
@@ -600,6 +609,109 @@ export const SizeTablesManagement: React.FC = () => {
           editingTableId={editingTable?.id || null}
           editingTableType={editingTable?.table_type || null}
         />
+      )}
+
+      {/* Modal de Confirmação de Exclusão */}
+      {tableToDelete && (
+        <div 
+          className="modal-overlay"
+          onClick={cancelDeleteTable}
+        >
+          <div 
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: '450px' }}
+          >
+            <div className="modal-header">
+              <h3>Confirmar Exclusão</h3>
+              <button 
+                className="modal-close" 
+                onClick={cancelDeleteTable}
+                type="button"
+                aria-label="Fechar modal"
+                disabled={deleteTable.isPending}
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body">
+              <p style={{ 
+                fontSize: '1rem', 
+                color: '#374151', 
+                lineHeight: '1.6',
+                margin: '0 0 1.5rem 0'
+              }}>
+                Tem certeza que deseja deletar a tabela <strong>"{tableToDelete.name}"</strong>? Esta ação não pode ser desfeita.
+              </p>
+              <div className="modal-actions" style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={cancelDeleteTable}
+                  disabled={deleteTable.isPending}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn-danger"
+                  onClick={confirmDeleteTable}
+                  disabled={deleteTable.isPending}
+                >
+                  {deleteTable.isPending ? 'Deletando...' : 'Deletar'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Erro - Tabela em uso */}
+      {errorModal.show && (
+        <div 
+          className="modal-overlay"
+          onClick={() => setErrorModal({ show: false, message: '' })}
+        >
+          <div 
+            className="modal-content modal-warning"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: '500px' }}
+          >
+            <div className="modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <FiAlertCircle size={24} style={{ color: '#F59E0B' }} />
+                <h3>Aviso</h3>
+              </div>
+              <button 
+                className="modal-close" 
+                onClick={() => setErrorModal({ show: false, message: '' })}
+                type="button"
+                aria-label="Fechar modal"
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body">
+              <p style={{ 
+                fontSize: '1rem', 
+                color: '#374151', 
+                lineHeight: '1.6',
+                margin: '0 0 1.5rem 0'
+              }}>
+                {errorModal.message}
+              </p>
+              <div className="modal-actions" style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => setErrorModal({ show: false, message: '' })}
+                >
+                  Entendi
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
