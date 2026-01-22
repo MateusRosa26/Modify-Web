@@ -492,21 +492,6 @@ export const SizeTablesManagement: React.FC = () => {
                 <div className="table-card-header">
                   <div>
                     <h3>{table.name}</h3>
-                    <div className="table-badges">
-                      <span className={`badge badge-gender-${table.gender.toLowerCase()}`}>
-                        {table.gender.charAt(0).toUpperCase() + table.gender.slice(1).toLowerCase()}
-                      </span>
-                      {table.category_name && (
-                        <span className="badge badge-category">
-                          {table.category_name}
-                        </span>
-                      )}
-                      {table.subcategory_name && (
-                        <span className="badge badge-subcategory">
-                          {table.subcategory_name}
-                        </span>
-                      )}
-                    </div>
                   </div>
                   <div className="table-actions">
                     <button
