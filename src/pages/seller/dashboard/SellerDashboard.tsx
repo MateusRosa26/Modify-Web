@@ -53,15 +53,17 @@ export const SellerDashboard: React.FC = () => {
       <div className="dashboard-header-simple">
         <div className="dashboard-header-left">
           <h1>Dashboard</h1>
-          {!isLoadingSubscription && (
-            <span className={`subscription-badge subscription-badge-${subscriptionPlan?.toLowerCase() || 'free'}`}>
-              {subscriptionPlan === 'FREE' ? 'Plano Grátis' :
-               subscriptionPlan === 'PLUS' ? 'Plano Plus' :
-               subscriptionPlan === 'PRO' ? 'Plano Pro' :
-               subscriptionPlan === 'PREMIUM' ? 'Plano Premium' :
-               'Plano Grátis'}
+          <div className="subscription-badges-container">
+            <span className="subscription-badge subscription-badge-free">
+              Plano Grátis
             </span>
-          )}
+            <span className="subscription-badge subscription-badge-plus">
+              Plano Plus
+            </span>
+            <span className="subscription-badge subscription-badge-pro">
+              Plano Pro
+            </span>
+          </div>
         </div>
         <button 
           className="btn-new-product"

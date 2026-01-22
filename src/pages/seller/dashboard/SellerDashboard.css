@@ -33,6 +33,14 @@
   margin: 0;
 }
 
+/* Subscription Badges Container */
+.subscription-badges-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 /* Subscription Badge */
 .subscription-badge {
   display: inline-flex;

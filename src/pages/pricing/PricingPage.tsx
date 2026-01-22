@@ -42,11 +42,19 @@ export const PricingPage: React.FC = () => {
   }
 
   // Função auxiliar para normalizar o nome do plano (remove acentos, barras, etc)
+  // PREMIUM é normalizado para PRO (são tratados como a mesma coisa)
   const normalizePlanName = (name: string): string => {
-    return name.toLowerCase()
+    let normalized = name.toLowerCase()
       .replace(/[\/\s]/g, '') // Remove barras e espaços
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, ''); // Remove acentos
+    
+    // Normalizar PREMIUM para PRO
+    if (normalized === 'premium') {
+      normalized = 'pro';
+    }
+    
+    return normalized;
   };
 
   // Função para converter nome do banco para nome de exibição
@@ -55,10 +63,10 @@ export const PricingPage: React.FC = () => {
     if (normalized === 'freegratis' || normalized === 'free') {
       return 'Free';
     }
-    if (normalized === 'premium') {
-      return 'Pro';
+    if (normalized === 'pro') {
+      return 'PRO';
     }
-    // Plus e outros mantêm o nome original
+    // Plus mantém o nome original
     return name;
   };
 
@@ -68,7 +76,7 @@ export const PricingPage: React.FC = () => {
       cash: 400.00,
       installment: 478.00
     },
-    'premium': {
+    'pro': {
       cash: 1200.00,
       installment: 1438.00
     }
@@ -112,7 +120,7 @@ export const PricingPage: React.FC = () => {
         'Até 50 produtos ativos'
       ]
     },
-    'premium': {
+    'pro': {
       description: 'O melhor da Modify com insights que viram ações e resultados',
       features: [
         'Tudo do plus+',
@@ -126,14 +134,14 @@ export const PricingPage: React.FC = () => {
     }
   };
 
-  // Ordenar planos: Free primeiro, depois Plus, depois Pro (Premium)
+  // Ordenar planos: Free primeiro, depois Plus, depois Pro
+  // PREMIUM é normalizado para PRO antes da ordenação
   const sortedPlans = [...plans].sort((a, b) => {
     const order: Record<string, number> = { 
       'free': 0, 
       'freegratis': 0, // Free/Grátis normalizado
       'plus': 1, 
-      'pro': 2, 
-      'premium': 2 // Premium = Pro (mesma ordem)
+      'pro': 2
     };
     const aNormalized = normalizePlanName(a.name);
     const bNormalized = normalizePlanName(b.name);
@@ -192,11 +200,11 @@ export const PricingPage: React.FC = () => {
           {sortedPlans.map((plan) => {
             const normalizedName = normalizePlanName(plan.name);
             const displayName = getDisplayName(plan.name);
-            // Verificar se é o plano PRO (Premium) para mostrar "Mais Popular"
-            const isPopular = normalizedName === 'premium';
+            // Verificar se é o plano PRO para mostrar "Mais Popular"
+            const isPopular = normalizedName === 'pro';
             
             // Identificar se este é o plano ativo do vendedor
-            // O profile.subscription_plan pode ser 'FREE', 'PLUS', 'PRO', 'PREMIUM' (maiúsculas)
+            // O profile.subscription_plan pode ser 'FREE', 'PLUS', 'PRO' ou 'PREMIUM' (PREMIUM é normalizado para PRO)
             const activePlanName = profile?.subscription_plan 
               ? normalizePlanName(profile.subscription_plan) 
               : null;

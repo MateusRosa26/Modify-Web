@@ -32,13 +32,14 @@ export const useAnalyticsAccess = () => {
     }
 
     const isSeller = profile.user_type === 'SELLER';
-    const subscriptionPlan = profile.subscription_plan;
+    // Normalizar PREMIUM para PRO (são tratados como a mesma coisa)
+    const subscriptionPlan = profile.subscription_plan === 'PREMIUM' ? 'PRO' : profile.subscription_plan;
 
     return {
       hasFreeAccess: isSeller && subscriptionPlan === 'FREE',
       hasPlusAccess: isSeller && subscriptionPlan === 'PLUS',
-      hasProAccess: isSeller && (subscriptionPlan === 'PRO' || subscriptionPlan === 'PREMIUM'),
-      canAccessAnalyticsPro: isSeller && (subscriptionPlan === 'PRO' || subscriptionPlan === 'PREMIUM'), // PRO ou PREMIUM pode acessar
+      hasProAccess: isSeller && subscriptionPlan === 'PRO',
+      canAccessAnalyticsPro: isSeller && subscriptionPlan === 'PRO',
       userType: profile.user_type,
       subscriptionPlan: subscriptionPlan
     };

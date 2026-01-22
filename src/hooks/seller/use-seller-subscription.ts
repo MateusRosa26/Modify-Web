@@ -50,9 +50,14 @@ export const useSellerSubscription = () => {
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
 
+  // Normalizar PREMIUM para PRO (são tratados como a mesma coisa no frontend)
+  const normalizedPlan = subscription?.subscription_plan === 'PREMIUM' 
+    ? 'PRO' 
+    : (subscription?.subscription_plan || 'FREE');
+
   return {
     subscription,
-    subscriptionPlan: subscription?.subscription_plan || 'FREE',
+    subscriptionPlan: normalizedPlan,
     isLoading,
     error,
   };
