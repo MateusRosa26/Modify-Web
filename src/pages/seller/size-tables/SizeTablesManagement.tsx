@@ -535,10 +535,6 @@ export const SizeTablesManagement: React.FC = () => {
                   </div>
                 </div>
 
-                {table.description && (
-                  <p className="table-description">{table.description}</p>
-                )}
-
                 <div className="table-info">
                   <div className="info-row">
                     <span className="info-label">Tipo de tabela:</span>
