@@ -186,7 +186,7 @@ export const SELLER_FAQ_DATA: SellerFAQCategory[] = [
       {
         id: 'contact-modify',
         question: 'Como falo com a Modify?',
-        answer: 'Ticket pelo painel, e-mail (contato@modifybr.com) ou WhatsApp (21) 98821-9077. Seg-sex, 10h-18h.',
+        answer: 'Ticket pelo painel, e-mail (contato@modifybr.com) ou WhatsApp (21) 93618-2394. Seg-sex, 10h-18h.',
       },
       {
         id: 'more-details',

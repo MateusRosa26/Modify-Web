@@ -177,7 +177,7 @@ export const Footer: React.FC = () => {
                   <div>
                     <span>Whatsapp:</span>
                     <br />
-                    <a href="https://wa.me/5521981699231" target="_blank" rel="noopener noreferrer" style={{ color: '#e6a57e', textDecoration: 'none', display: 'inline-block', whiteSpace: 'nowrap' }}>21 98169-9231</a>
+                    <a href="https://wa.me/5521936182394" target="_blank" rel="noopener noreferrer" style={{ color: '#e6a57e', textDecoration: 'none', display: 'inline-block', whiteSpace: 'nowrap' }}>(21) 93618-2394</a>
                   </div>
                 </div>
               </div>
