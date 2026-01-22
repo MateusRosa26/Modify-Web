@@ -14,6 +14,7 @@ export interface HomepageStore {
   total_orders: number;
   completed_orders: number;
   category_key?: string;
+  style_tags?: string[] | null;
   category?: {
     key: string;
     label: string;
@@ -79,13 +80,52 @@ export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
         return [];
       }
 
-      // Transformar category de array para objeto único
-      return data.map((store: any) => ({
-        ...store,
-        category: Array.isArray(store.category) && store.category.length > 0 
-          ? store.category[0] 
-          : store.category || undefined
-      })) as HomepageStore[];
+      // Buscar tags para cada loja
+      const storesWithTags = await Promise.all(
+        data.map(async (store: any) => {
+          // Buscar tags da loja (valores)
+          const { data: tagsData, error: tagsError } = await supabase
+            .from('seller_profile_tags')
+            .select('tag_value')
+            .eq('seller_profile_id', store.id);
+
+          if (tagsError) {
+            console.error(`Erro ao buscar tags da loja ${store.id}:`, tagsError);
+          }
+
+          // Buscar labels das tags
+          let style_tags: string[] = [];
+          if (tagsData && tagsData.length > 0) {
+            const tagValues = tagsData.map((tag: any) => tag.tag_value);
+            const { data: tagsLabelsData, error: tagsLabelsError } = await supabase
+              .from('seller_tags')
+              .select('label, value')
+              .in('value', tagValues);
+
+            if (tagsLabelsError) {
+              console.error(`Erro ao buscar labels das tags:`, tagsLabelsError);
+              // Fallback para os valores
+              style_tags = tagValues;
+            } else {
+              // Usar os labels em vez dos values
+              style_tags = (tagsLabelsData || []).map((tag: any) => tag.label);
+            }
+          }
+
+          // Transformar category de array para objeto único
+          const category = Array.isArray(store.category) && store.category.length > 0 
+            ? store.category[0] 
+            : store.category || undefined;
+
+          return {
+            ...store,
+            category,
+            style_tags,
+          };
+        })
+      );
+
+      return storesWithTags as HomepageStore[];
     },
     staleTime: 10 * 60 * 1000, // 10 minutos
     gcTime: 30 * 60 * 1000, // 30 minutos
