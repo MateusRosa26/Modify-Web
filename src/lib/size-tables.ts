@@ -563,12 +563,38 @@ export async function updateCategorySizeTable(
       throw new Error('Esta tabela foi criada por outro usuário. Você só pode editar tabelas que você criou ou tabelas padrão do sistema.');
     }
 
-    const { data, error } = await supabase
+    console.log('🔄 Executando UPDATE com dados:', cleanUpdates);
+    console.log('🔍 Condições de UPDATE:', {
+      tableId: id,
+      hasCreatedBy: !!existingTable.created_by,
+      createdBy: existingTable.created_by,
+      sellerProfileId: sellerProfileId,
+      canEdit: canEdit
+    });
+
+    // Tentar atualizar com filtro adicional para garantir que a política RLS permita
+    // Adicionar filtro de created_by na query para ajudar a política RLS
+    let updateQuery = supabase
       .from('category_size_tables')
       .update(cleanUpdates)
-      .eq('id', id)
+      .eq('id', id);
+
+    // Se a tabela tem created_by, adicionar filtro para garantir que a política RLS permita
+    // Isso ajuda a política RLS a identificar corretamente a linha a ser atualizada
+    if (existingTable.created_by) {
+      console.log('🔒 Adicionando filtro created_by:', existingTable.created_by);
+      updateQuery = updateQuery.eq('created_by', existingTable.created_by);
+    } else {
+      // Se created_by é null, não adicionar filtro adicional
+      // A política RLS deve permitir UPDATE de tabelas padrão (created_by is null)
+      console.log('🔓 Tabela padrão (created_by é null), sem filtro adicional');
+    }
+
+    const { data, error, count } = await updateQuery
       .select('*')
       .maybeSingle();
+    
+    console.log('📊 Resultado do UPDATE:', { data: !!data, error: !!error, count });
 
     if (error) {
       console.error('❌ Erro ao atualizar tabela de categoria:', error);
@@ -707,12 +733,38 @@ export async function updateSubcategorySizeTable(
       throw new Error('Esta tabela foi criada por outro usuário. Você só pode editar tabelas que você criou ou tabelas padrão do sistema.');
     }
 
-    const { data, error } = await supabase
+    console.log('🔄 Executando UPDATE com dados:', cleanUpdates);
+    console.log('🔍 Condições de UPDATE:', {
+      tableId: id,
+      hasCreatedBy: !!existingTable.created_by,
+      createdBy: existingTable.created_by,
+      sellerProfileId: sellerProfileId,
+      canEdit: canEdit
+    });
+
+    // Tentar atualizar com filtro adicional para garantir que a política RLS permita
+    // Adicionar filtro de created_by na query para ajudar a política RLS
+    let updateQuery = supabase
       .from('subcategory_size_tables')
       .update(cleanUpdates)
-      .eq('id', id)
+      .eq('id', id);
+
+    // Se a tabela tem created_by, adicionar filtro para garantir que a política RLS permita
+    // Isso ajuda a política RLS a identificar corretamente a linha a ser atualizada
+    if (existingTable.created_by) {
+      console.log('🔒 Adicionando filtro created_by:', existingTable.created_by);
+      updateQuery = updateQuery.eq('created_by', existingTable.created_by);
+    } else {
+      // Se created_by é null, não adicionar filtro adicional
+      // A política RLS deve permitir UPDATE de tabelas padrão (created_by is null)
+      console.log('🔓 Tabela padrão (created_by é null), sem filtro adicional');
+    }
+
+    const { data, error, count } = await updateQuery
       .select('*')
       .maybeSingle();
+    
+    console.log('📊 Resultado do UPDATE:', { data: !!data, error: !!error, count });
 
     if (error) {
       console.error('❌ Erro ao atualizar tabela de subcategoria:', error);
