@@ -72,7 +72,28 @@ export function getDefaults(options: GetDefaultsOptions): GetDefaultsResult {
   }
 
   // 2. Tentar categoria
-  const categoryDefaults = getCategoryDefaultsForGender(categoryName, gender);
+  let categoryDefaults = getCategoryDefaultsForGender(categoryName, gender);
+  
+  // 2.1. Se não encontrou e é UNISEX, tentar fallback para FEMININO ou MASCULINO
+  if (!categoryDefaults && gender === 'UNISEX') {
+    // Tentar FEMININO primeiro (mais comum)
+    categoryDefaults = getCategoryDefaultsForGender(categoryName, 'FEMININO');
+    if (!categoryDefaults) {
+      // Se não encontrou FEMININO, tentar MASCULINO
+      categoryDefaults = getCategoryDefaultsForGender(categoryName, 'MASCULINO');
+    }
+  }
+  
+  // 2.2. Se não encontrou e é MASCULINO, tentar fallback para UNISEX
+  if (!categoryDefaults && gender === 'MASCULINO') {
+    categoryDefaults = getCategoryDefaultsForGender(categoryName, 'UNISEX');
+  }
+  
+  // 2.3. Se não encontrou e é FEMININO, tentar fallback para UNISEX
+  if (!categoryDefaults && gender === 'FEMININO') {
+    categoryDefaults = getCategoryDefaultsForGender(categoryName, 'UNISEX');
+  }
+  
   if (categoryDefaults) {
     return {
       found: true,

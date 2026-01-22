@@ -433,14 +433,26 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   // Obter nome da categoria selecionada
   const selectedCategoryName = useMemo(() => {
     const cat = categories.find(c => c.id === selectedCategoryId);
-    return cat?.name || '';
+    const name = cat?.name || '';
+    console.log('📋 [CreateSizeTableModal] Categoria selecionada:', {
+      categoryId: selectedCategoryId,
+      categoryName: name,
+      found: !!cat
+    });
+    return name;
   }, [categories, selectedCategoryId]);
 
   // Obter nome da subcategoria selecionada
   const selectedSubcategoryName = useMemo(() => {
     if (!selectedSubcategoryId) return undefined;
     const sub = filteredSubcategories.find(s => s.id === selectedSubcategoryId);
-    return sub?.name;
+    const name = sub?.name;
+    console.log('📋 [CreateSizeTableModal] Subcategoria selecionada:', {
+      subcategoryId: selectedSubcategoryId,
+      subcategoryName: name,
+      found: !!sub
+    });
+    return name;
   }, [filteredSubcategories, selectedSubcategoryId]);
 
   // Hook para carregar defaults baseados na categoria/subcategoria/gênero
@@ -456,6 +468,20 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     subcategoryName: selectedSubcategoryName,
     genders: [selectedGender] as Gender[],
   });
+  
+  // Log quando defaults mudam
+  useEffect(() => {
+    console.log('📋 [CreateSizeTableModal] Defaults atualizados:', {
+      categoryName: selectedCategoryName,
+      subcategoryName: selectedSubcategoryName,
+      gender: selectedGender,
+      hasDefaults,
+      defaultEditorState: defaultEditorState ? {
+        columnsCount: defaultEditorState.columns?.length || 0,
+        rowsCount: defaultEditorState.rows?.length || 0
+      } : null
+    });
+  }, [selectedCategoryName, selectedSubcategoryName, selectedGender, hasDefaults, defaultEditorState]);
 
   // Estado para controlar o modal de conflito de gênero
   const [showGenderConflictModal, setShowGenderConflictModal] = useState(false);
@@ -561,18 +587,57 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
 
   // Carregar defaults quando categoria/subcategoria/gênero mudam (apenas para nova tabela, não template e não edição)
   const prevDefaultEditorState = useRef<SizeTableEditorState | null>(null);
+  const prevCategoryName = useRef<string>('');
+  const prevSubcategoryName = useRef<string | undefined>(undefined);
+  const prevGender = useRef<Gender | null>(null);
+  
   useEffect(() => {
     if (!isOpen || templateTable || editingTableId) return;
+    
+    // Verificar se categoria/subcategoria/gênero mudaram
+    const categoryChanged = selectedCategoryName !== prevCategoryName.current;
+    const subcategoryChanged = selectedSubcategoryName !== prevSubcategoryName.current;
+    const genderChanged = selectedGender !== prevGender.current;
+    
+    if (categoryChanged || subcategoryChanged || genderChanged) {
+      console.log('🔄 [CreateSizeTableModal] Categoria/Subcategoria/Gênero mudaram:', {
+        categoryName: selectedCategoryName,
+        subcategoryName: selectedSubcategoryName,
+        gender: selectedGender,
+        hasDefaults,
+        defaultEditorState: defaultEditorState ? {
+          columnsCount: defaultEditorState.columns?.length || 0,
+          rowsCount: defaultEditorState.rows?.length || 0
+        } : null
+      });
+      
+      prevCategoryName.current = selectedCategoryName;
+      prevSubcategoryName.current = selectedSubcategoryName;
+      prevGender.current = selectedGender;
+    }
     
     // Comparar com estado anterior para evitar loops
     const defaultStateStr = JSON.stringify(defaultEditorState);
     const prevStateStr = JSON.stringify(prevDefaultEditorState.current);
     
     if (hasDefaults && defaultEditorState && defaultStateStr !== prevStateStr) {
+      console.log('✅ [CreateSizeTableModal] Aplicando defaults:', {
+        categoryName: selectedCategoryName,
+        subcategoryName: selectedSubcategoryName,
+        gender: selectedGender,
+        columnsCount: defaultEditorState.columns?.length || 0,
+        rowsCount: defaultEditorState.rows?.length || 0
+      });
       prevDefaultEditorState.current = defaultEditorState;
       setEditorState(defaultEditorState);
+    } else if (!hasDefaults && selectedCategoryName) {
+      console.warn('⚠️ [CreateSizeTableModal] Categoria selecionada mas sem defaults:', {
+        categoryName: selectedCategoryName,
+        subcategoryName: selectedSubcategoryName,
+        gender: selectedGender
+      });
     }
-  }, [isOpen, templateTable, editingTableId, hasDefaults, defaultEditorState]);
+  }, [isOpen, templateTable, editingTableId, hasDefaults, defaultEditorState, selectedCategoryName, selectedSubcategoryName, selectedGender]);
 
   // Inicializar valores quando modal abre (apenas uma vez quando abre)
   const hasInitialized = useRef(false);

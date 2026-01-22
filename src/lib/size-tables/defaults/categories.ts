@@ -55,7 +55,7 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
     },
   },
 
-  // Casacos & Jaquetas
+  // Casacos & Jaquetas (também aceita "Casacos e Jaquetas")
   {
     categoryName: 'Casacos & Jaquetas',
     genders: {
@@ -164,6 +164,11 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         measurements: toMutable(MEASUREMENT_PRESETS.FULL_BODY),
         values: MACACOES_MASC,
       },
+      UNISEX: {
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.FULL_BODY),
+        values: MACACOES_MASC, // Usa valores masculinos como padrão para unissex
+      },
       FEMININO: {
         sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
         measurements: toMutable(MEASUREMENT_PRESETS.FULL_BODY),
@@ -202,6 +207,11 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
         sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
         measurements: toMutable(MEASUREMENT_PRESETS.FULL_BODY),
         values: PRAIA_FEM,
+      },
+      UNISEX: {
+        sizes: toMutable(SIZE_PRESETS.LETTERS_WITHOUT_XG),
+        measurements: toMutable(MEASUREMENT_PRESETS.FULL_BODY),
+        values: PRAIA_FEM, // Usa valores femininos como padrão para unissex
       },
     },
   },
@@ -269,31 +279,157 @@ export const CATEGORY_DEFAULTS: CategoryDefaultConfig[] = [
 
 // Mapeamento de aliases para nomes de categorias
 // (nomes do banco → nomes nos defaults)
+// IMPORTANTE: O nome no banco pode ser diferente do nome nos defaults
 const CATEGORY_ALIASES: Record<string, string> = {
+  // Casacos - aceita tanto "e" quanto "&"
   'casacos e jaquetas': 'casacos & jaquetas',
+  'casacos & jaquetas': 'casacos & jaquetas',
+  // Calças
   'calcas': 'calças',
+  'calças': 'calças',
+  // Macacões
   'macacoes': 'macacões',
+  'macacões': 'macacões',
+  // Calçados
   'calcados': 'calçados',
+  'calçados': 'calçados',
+  // Bolsas
   'bolsas e acessorios': 'bolsas e acessórios',
+  'bolsas e acessórios': 'bolsas e acessórios',
+  // Íntima
   'intima e homewear': 'íntima e homewear',
+  'íntima e homewear': 'íntima e homewear',
+  'intima e homewear': 'íntima e homewear',
+  // Outras
+  'camisetas e tops': 'camisetas e tops',
+  'blusas e camisas': 'blusas e camisas',
+  'shorts e bermudas': 'shorts e bermudas',
+  'saias': 'saias',
+  'vestidos': 'vestidos',
+  'praia': 'praia',
 };
 
 /**
- * Normaliza o nome da categoria para busca
+ * Normaliza o nome da categoria para comparação
+ * Remove acentos, normaliza espaços, converte para minúsculas e trata caracteres especiais
  */
-function normalizeCategoryName(name: string): string {
-  const lower = name.toLowerCase().trim();
-  return CATEGORY_ALIASES[lower] || lower;
+function normalizeCategoryNameForComparison(name: string): string {
+  if (!name) return '';
+  
+  return name
+    .toLowerCase()
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // Remove diacríticos (acentos)
+    .replace(/\s+/g, ' ') // Normaliza espaços múltiplos
+    .replace(/\s*&\s*/g, ' e ') // Normaliza & para " e " com espaços
+    .replace(/&/g, 'e') // Normaliza & restantes para e
+    .trim();
 }
 
 /**
  * Obtém os defaults de uma categoria por nome
+ * Tenta múltiplas estratégias de matching para encontrar a categoria correta
  */
 export function getCategoryDefaults(categoryName: string): CategoryDefaultConfig | undefined {
-  const normalizedInput = normalizeCategoryName(categoryName);
-  return CATEGORY_DEFAULTS.find(
-    c => c.categoryName.toLowerCase() === normalizedInput
-  );
+  if (!categoryName) {
+    console.warn('⚠️ [getCategoryDefaults] categoryName está vazio');
+    return undefined;
+  }
+  
+  // Normalizar o input para comparação
+  const normalizedInput = normalizeCategoryNameForComparison(categoryName);
+  const lowerInput = categoryName.toLowerCase().trim();
+  
+  console.log('🔍 [getCategoryDefaults] Buscando defaults:', {
+    original: categoryName,
+    normalized: normalizedInput,
+    lower: lowerInput
+  });
+  
+  // Estratégia 1: Busca exata normalizada (sem acentos)
+  let found = CATEGORY_DEFAULTS.find(c => {
+    const normalizedDefault = normalizeCategoryNameForComparison(c.categoryName);
+    return normalizedDefault === normalizedInput;
+  });
+  
+  if (found) {
+    console.log('✅ [getCategoryDefaults] Match encontrado (normalizado):', {
+      input: categoryName,
+      default: found.categoryName
+    });
+    return found;
+  }
+  
+  // Estratégia 2: Busca com alias
+  const aliasMatch = CATEGORY_ALIASES[lowerInput] || CATEGORY_ALIASES[normalizedInput];
+  if (aliasMatch) {
+    found = CATEGORY_DEFAULTS.find(c => {
+      const normalizedDefault = normalizeCategoryNameForComparison(c.categoryName);
+      return normalizedDefault === normalizeCategoryNameForComparison(aliasMatch);
+    });
+    
+    if (found) {
+      console.log('✅ [getCategoryDefaults] Match encontrado (via alias):', {
+        input: categoryName,
+        alias: aliasMatch,
+        default: found.categoryName
+      });
+      return found;
+    }
+  }
+  
+  // Estratégia 3: Busca parcial (contém)
+  found = CATEGORY_DEFAULTS.find(c => {
+    const normalizedDefault = normalizeCategoryNameForComparison(c.categoryName);
+    const lowerDefault = c.categoryName.toLowerCase().trim();
+    
+    // Verificar se o input contém palavras-chave do default ou vice-versa
+    const inputWords = normalizedInput.split(/\s+/);
+    const defaultWords = normalizedDefault.split(/\s+/);
+    
+    // Se pelo menos 2 palavras coincidem, considera match
+    const matchingWords = inputWords.filter(word => 
+      defaultWords.some(dWord => dWord.includes(word) || word.includes(dWord))
+    );
+    
+    return matchingWords.length >= Math.min(2, Math.min(inputWords.length, defaultWords.length));
+  });
+  
+  if (found) {
+    console.log('✅ [getCategoryDefaults] Match encontrado (parcial):', {
+      input: categoryName,
+      default: found.categoryName
+    });
+    return found;
+  }
+  
+  // Estratégia 4: Busca exata case-insensitive (com acentos)
+  found = CATEGORY_DEFAULTS.find(c => {
+    return c.categoryName.toLowerCase().trim() === lowerInput;
+  });
+  
+  if (found) {
+    console.log('✅ [getCategoryDefaults] Match encontrado (case-insensitive):', {
+      input: categoryName,
+      default: found.categoryName
+    });
+    return found;
+  }
+  
+  // Não encontrou
+  console.warn('⚠️ [getCategoryDefaults] Nenhum default encontrado para:', {
+    original: categoryName,
+    normalized: normalizedInput,
+    lower: lowerInput,
+    availableCategories: CATEGORY_DEFAULTS.map(c => ({
+      original: c.categoryName,
+      normalized: normalizeCategoryNameForComparison(c.categoryName),
+      lower: c.categoryName.toLowerCase().trim()
+    }))
+  });
+  
+  return undefined;
 }
 
 /**
