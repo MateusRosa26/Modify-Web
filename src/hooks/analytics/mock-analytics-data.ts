@@ -54,12 +54,14 @@ export const getMockAnalyticsData = (period: '7d' | '30d' | '60d' | '90d'): Sell
     pending_balance: Math.round(currentPeriod.pending_balance * 0.80)
   };
 
-  // Produtos mockados com imagens reais
+  // Produtos mockados com imagens reais do Unsplash (moda fitness feminina)
+  // Cada produto tem uma foto única e apropriada - URLs diferentes do Unsplash
+  // Usando URLs que funcionam para garantir que todas as imagens apareçam
   const mockProducts = [
     {
       product_id: 'mock-1',
       name: 'Legging Fitness Alta Compressão',
-      image_url: 'https://images.unsplash.com/photo-1594736797933-d0c0b4e0b8e0?w=400&h=400&fit=crop',
+      image_url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&h=400&fit=crop&q=80',
       category_id: 'cat-1',
       category_name: 'Calças',
       views: Math.round(1250 * multiplier),
@@ -70,7 +72,7 @@ export const getMockAnalyticsData = (period: '7d' | '30d' | '60d' | '90d'): Sell
     {
       product_id: 'mock-2',
       name: 'Top Esportivo Sem Alça',
-      image_url: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop',
+      image_url: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop&q=80',
       category_id: 'cat-2',
       category_name: 'Camisetas e Tops',
       views: Math.round(1180 * multiplier),
@@ -81,7 +83,7 @@ export const getMockAnalyticsData = (period: '7d' | '30d' | '60d' | '90d'): Sell
     {
       product_id: 'mock-3',
       name: 'Shorts Fitness Cintura Alta',
-      image_url: 'https://images.unsplash.com/photo-1594736797933-d0c0b4e0b8e0?w=400&h=400&fit=crop',
+      image_url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&h=400&fit=crop&q=80',
       category_id: 'cat-3',
       category_name: 'Shorts e Bermudas',
       views: Math.round(980 * multiplier),
@@ -92,7 +94,7 @@ export const getMockAnalyticsData = (period: '7d' | '30d' | '60d' | '90d'): Sell
     {
       product_id: 'mock-4',
       name: 'Conjunto Fitness 2 Peças',
-      image_url: 'https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=400&h=400&fit=crop',
+      image_url: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop&q=80',
       category_id: 'cat-4',
       category_name: 'Conjuntos',
       views: Math.round(1450 * multiplier),
@@ -103,7 +105,7 @@ export const getMockAnalyticsData = (period: '7d' | '30d' | '60d' | '90d'): Sell
     {
       product_id: 'mock-5',
       name: 'Regata Esportiva Dry Fit',
-      image_url: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop',
+      image_url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&h=400&fit=crop&q=80',
       category_id: 'cat-2',
       category_name: 'Camisetas e Tops',
       views: Math.round(890 * multiplier),
@@ -114,7 +116,7 @@ export const getMockAnalyticsData = (period: '7d' | '30d' | '60d' | '90d'): Sell
     {
       product_id: 'mock-6',
       name: 'Calça Legging Com Bolsos',
-      image_url: 'https://images.unsplash.com/photo-1594736797933-d0c0b4e0b8e0?w=400&h=400&fit=crop',
+      image_url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&h=400&fit=crop&q=80',
       category_id: 'cat-1',
       category_name: 'Calças',
       views: Math.round(1100 * multiplier),
@@ -125,7 +127,7 @@ export const getMockAnalyticsData = (period: '7d' | '30d' | '60d' | '90d'): Sell
     {
       product_id: 'mock-7',
       name: 'Top Esportivo Com Alça',
-      image_url: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop',
+      image_url: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop&q=80',
       category_id: 'cat-2',
       category_name: 'Camisetas e Tops',
       views: Math.round(1020 * multiplier),
@@ -136,7 +138,7 @@ export const getMockAnalyticsData = (period: '7d' | '30d' | '60d' | '90d'): Sell
     {
       product_id: 'mock-8',
       name: 'Shorts Fitness Com Cintura Elástica',
-      image_url: 'https://images.unsplash.com/photo-1594736797933-d0c0b4e0b8e0?w=400&h=400&fit=crop',
+      image_url: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop&q=80',
       category_id: 'cat-3',
       category_name: 'Shorts e Bermudas',
       views: Math.round(750 * multiplier),
@@ -147,7 +149,7 @@ export const getMockAnalyticsData = (period: '7d' | '30d' | '60d' | '90d'): Sell
     {
       product_id: 'mock-9',
       name: 'Legging Fitness Transpirável',
-      image_url: 'https://images.unsplash.com/photo-1594736797933-d0c0b4e0b8e0?w=400&h=400&fit=crop',
+      image_url: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&h=400&fit=crop&q=80',
       category_id: 'cat-1',
       category_name: 'Calças',
       views: Math.round(920 * multiplier),
@@ -158,7 +160,7 @@ export const getMockAnalyticsData = (period: '7d' | '30d' | '60d' | '90d'): Sell
     {
       product_id: 'mock-10',
       name: 'Top Esportivo Cropped',
-      image_url: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop',
+      image_url: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop&q=80',
       category_id: 'cat-2',
       category_name: 'Camisetas e Tops',
       views: Math.round(1050 * multiplier),

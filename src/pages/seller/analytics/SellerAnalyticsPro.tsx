@@ -23,6 +23,7 @@ import PraiaIcon from '@assets/Icons/Categorias/Praia.svg?url';
 import InfantilIcon from '@assets/Icons/Categorias/infantil.svg?url';
 import VestidosIcon from '@assets/Icons/Categorias/Vestidos.svg?url';
 import SaiasIcon from '@assets/Icons/Categorias/Saias.svg?url';
+import OutrasRoupasIcon from '@assets/Icons/Categorias/Outras roupas.svg?url';
 
 // Função para mapear o nome da categoria para o ícone SVG correspondente
 const getCategoryIcon = (categoryName: string): string => {
@@ -46,6 +47,7 @@ const getCategoryIcon = (categoryName: string): string => {
     'Infantil': InfantilIcon,
     'Vestidos': VestidosIcon,
     'Saias': SaiasIcon,
+    'Conjuntos': OutrasRoupasIcon,
   };
 
   // Tenta encontrar o mapeamento exato
@@ -61,8 +63,8 @@ const getCategoryIcon = (categoryName: string): string => {
     }
   }
 
-  // Fallback: retorna o primeiro ícone disponível ou um placeholder
-  return ModaPetIcon;
+  // Fallback: retorna ícone genérico para outras roupas
+  return OutrasRoupasIcon;
 };
 
 // Componente de Gráfico de Pizza para Segmentação
@@ -507,6 +509,12 @@ export const SellerAnalyticsPro: React.FC = () => {
         {/* 1. Visão Geral - KPIs Principais (SEMPRE 30 dias fixos - apenas header) */}
         <div className="analytics-section">
           <div className="overview-section">
+            <div className="section-header">
+              <div>
+                <h2>Mês Completo</h2>
+                <span>Dados referentes ao mês completo</span>
+              </div>
+            </div>
             <div className="metrics-grid">
               <div className="metric-card">
                 <div className="metric-header">
@@ -599,8 +607,10 @@ export const SellerAnalyticsPro: React.FC = () => {
         <div className="analytics-section">
           <div className="comparison-section">
             <div className="section-header">
-              <h2>Evolução do Período</h2>
-              <span>Análise comparativa</span>
+              <div>
+                <h2>Evolução do Período</h2>
+                <span>Análise comparativa dos últimos {selectedPeriod.replace('d', '')} dias</span>
+              </div>
             </div>
 
             <div className="evolution-grid">
@@ -1213,8 +1223,10 @@ export const SellerAnalyticsPro: React.FC = () => {
         <div className="analytics-section">
           <div className="category-section">
             <div className="section-header">
-              <h2>Análise por Categoria</h2>
-              <span>Performance</span>
+              <div>
+                <h2>Análise por Categoria</h2>
+                <span>Performance</span>
+              </div>
             </div>
 
             <div className="category-tabs">
@@ -1348,7 +1360,10 @@ export const SellerAnalyticsPro: React.FC = () => {
         <div className="analytics-section">
           <div className="products-section">
             <div className="section-header">
-              <h2>Produtos Mais Vendidos</h2>
+              <div>
+                <h2>Produtos Mais Vendidos</h2>
+                <span>Ranking de produtos</span>
+              </div>
             </div>
 
             {/* Barra de Filtros */}
@@ -1466,8 +1481,10 @@ export const SellerAnalyticsPro: React.FC = () => {
         <div className="analytics-section">
           <div className="peak-hours-section">
             <div className="section-header">
-              <h2>Horários de Pico</h2>
-              <span>Análise Temporal</span>
+              <div>
+                <h2>Horários de Pico</h2>
+                <span>Análise Temporal</span>
+              </div>
             </div>
 
             <div className="peak-tabs">
@@ -1625,7 +1642,10 @@ export const SellerAnalyticsPro: React.FC = () => {
         <div className="analytics-section">
           <div className="export-section">
             <div className="section-header">
-              <h2>Exportar Dados</h2>
+              <div>
+                <h2>Exportar Dados</h2>
+                <span>Baixar relatórios</span>
+              </div>
             </div>
 
             <div className="export-card">

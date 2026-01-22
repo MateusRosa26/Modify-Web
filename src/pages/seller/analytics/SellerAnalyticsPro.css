@@ -251,10 +251,17 @@
   letter-spacing: -0.5px;
 }
 
+.section-header > div {
+  display: flex;
+  flex-direction: column;
+}
+
 .section-header span {
   font-size: 14px;
   color: #6b7280;
   font-weight: 500;
+  display: block;
+  margin-top: 2px;
 }
 
 .section-note {
