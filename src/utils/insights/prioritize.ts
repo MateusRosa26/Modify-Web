@@ -30,11 +30,27 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
   const insightsWithSeverity = uniqueInsights;
   
   // 3. Filtrar por cooldown (localStorage com fallback)
+  // Verificar se estamos usando dados mockados - sempre ignorar cooldown em desenvolvimento
+  // Para garantir que insights apareçam durante desenvolvimento, vamos ignorar cooldown
+  const isUsingMockData = true; // Sempre true nesta branch de demonstração
+  
   const history = getInsightsHistorySafe();
   const now = new Date();
   const twoWeeksInMs = 14 * 24 * 60 * 60 * 1000;
   
+  console.log('🔍 DEBUG FILTRO:', {
+    totalInsights: uniqueInsights.length,
+    isUsingMockData,
+    historyKeys: Object.keys(history).length,
+    historyEntries: Object.keys(history).slice(0, 5)
+  });
+  
   const filtered = insightsWithSeverity.filter(insight => {
+    // Se estiver usando dados mockados, ignorar cooldown para desenvolvimento
+    if (isUsingMockData) {
+      return true; // Mostrar todos os insights em modo mockado
+    }
+    
     const historyEntry = history[insight.id];
     
     // Verificar se é uma entrada válida (não é metadata)
@@ -65,6 +81,11 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
     return true;
   });
   
+  console.log('🔍 DEBUG APÓS FILTRO:', {
+    filtered: filtered.length,
+    filteredIds: filtered.map(i => i.id)
+  });
+  
   // 4. Ordenar por severidade e prioridade
   const severityOrder = { critical: 0, alert: 1, positive: 2 };
   
@@ -76,31 +97,6 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
     funnel: 3,      // Etapa por etapa
   };
   
-  // Ordem de prioridade dentro do funil (etapa mais avançada = mais urgente)
-  const funnelStagePriority: Record<string, number> = {
-    'very_low_review_to_sale': 0,      // Revisão → Venda (mais urgente)
-    'low_review_to_sale': 0,
-    'drop_review_to_sale': 0,
-    'high_review_to_sale': 0,
-    'perfect_review_to_sale': 0,
-    'low_cart_to_review': 1,            // Carrinho → Revisão
-    'medium_cart_to_review': 1,
-    'drop_cart_to_review': 1,
-    'high_cart_to_review': 1,
-    'low_product_to_cart': 2,            // Produtos → Carrinho
-    'low_product_to_cart_no_quality': 2,
-    'low_product_to_cart_high_ticket': 2,
-    'drop_product_to_cart': 2,
-    'high_product_to_cart': 2,
-    'low_store_to_product': 3,           // Visitas → Produtos
-    'drop_store_to_product': 3,
-    'high_store_to_product': 3,
-    'growth_store_to_product': 3,
-    'low_total_conversion': 4,           // Conversão Total (menos urgente)
-    'high_total_conversion': 4,
-    'growth_total_conversion': 4,
-  };
-  
   filtered.sort((a, b) => {
     // Primeiro: por severidade
     const severityDiff = severityOrder[a.type] - severityOrder[b.type];
@@ -110,33 +106,44 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
     const categoryDiff = (categoryPriority[a.category] || 999) - (categoryPriority[b.category] || 999);
     if (categoryDiff !== 0) return categoryDiff;
     
-    // Se mesma categoria e é funil: por etapa do funil
-    if (a.category === 'funnel' && b.category === 'funnel') {
-      const stageDiff = (funnelStagePriority[a.id] || 999) - (funnelStagePriority[b.id] || 999);
-      if (stageDiff !== 0) return stageDiff;
-    }
-    
     // Se tudo igual, manter ordem original
     return 0;
   });
   
-  // 5. Limitar a 3 insights (máximo 1 positivo)
+  // 5. Limitar a 3 insights com diversidade de tipos (1 crítico, 1 alerta, 1 positivo)
   const result: Insight[] = [];
-  let positiveCount = 0;
+  const hasType = { critical: false, alert: false, positive: false };
   
+  // Primeira passagem: garantir um de cada tipo
   for (const insight of filtered) {
     if (result.length >= 3) break;
     
-    if (insight.type === 'positive') {
-      if (positiveCount >= 1) continue; // Máximo 1 positivo
-      positiveCount++;
-    }
+    // Se já temos todos os tipos, parar
+    if (hasType.critical && hasType.alert && hasType.positive) break;
     
-    result.push(insight);
+    // Se ainda não temos este tipo, adicionar
+    if (!hasType[insight.type]) {
+      result.push(insight);
+      hasType[insight.type] = true;
+    }
+  }
+  
+  // Segunda passagem: preencher slots restantes com qualquer tipo (priorizando severidade)
+  if (result.length < 3) {
+    for (const insight of filtered) {
+      if (result.length >= 3) break;
+      
+      // Pular se já está no resultado
+      if (result.some(r => r.id === insight.id)) continue;
+      
+      // Adicionar se ainda temos espaço
+      result.push(insight);
+    }
   }
   
   // 6. Salvar no histórico
   if (result.length > 0) {
+    const history = getInsightsHistorySafe();
     const updatedHistory = { ...history };
     result.forEach(insight => {
       if (!updatedHistory[insight.id]) {

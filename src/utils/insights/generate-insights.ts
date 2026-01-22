@@ -72,23 +72,38 @@ export async function generateInsights(
     const rates = calculateFunnelRates(analytics);
     
     // 3. Calcular taxas do período anterior (assíncrono - pode ser cacheado)
-    // OPTIMIZAÇÃO: Cachear resultado por período para evitar queries repetidas
-    // Se houver erro, usar zeros (não quebrar geração de insights)
+    // Verificar se estamos usando dados mockados (produtos com IDs mock-*)
+    const isUsingMockData = analytics.all_products?.some(p => p.product_id?.startsWith('mock-')) || false;
+    
     let previousRates: FunnelRates;
-    try {
-      previousRates = await calculatePreviousPeriodRates(
-        sellerId,
-        period
-      );
-    } catch (error) {
-      console.warn('Erro ao calcular período anterior, usando zeros:', error);
+    if (isUsingMockData) {
+      // Para dados mockados, simular período anterior com valores ligeiramente menores (15-20% menor)
+      const currentRates = calculateFunnelRates(analytics);
       previousRates = {
-        store_to_product: 0,
-        product_to_cart: 0,
-        cart_to_review: 0,
-        review_to_sale: 0,
-        total_conversion: 0,
+        store_to_product: Math.max(0.1, currentRates.store_to_product * 0.85), // 15% menor
+        product_to_cart: Math.max(1, currentRates.product_to_cart * 0.90), // 10% menor
+        cart_to_review: Math.max(1, currentRates.cart_to_review * 0.95), // 5% menor
+        review_to_sale: Math.max(1, currentRates.review_to_sale * 0.90), // 10% menor
+        total_conversion: Math.max(0.1, currentRates.total_conversion * 0.85), // 15% menor
       };
+    } else {
+      // OPTIMIZAÇÃO: Cachear resultado por período para evitar queries repetidas
+      // Se houver erro, usar zeros (não quebrar geração de insights)
+      try {
+        previousRates = await calculatePreviousPeriodRates(
+          sellerId,
+          period
+        );
+      } catch (error) {
+        console.warn('Erro ao calcular período anterior, usando zeros:', error);
+        previousRates = {
+          store_to_product: 0,
+          product_to_cart: 0,
+          cart_to_review: 0,
+          review_to_sale: 0,
+          total_conversion: 0,
+        };
+      }
     }
     
     // 4. Verificar dados de catálogo (assíncrono - pode ser cacheado)
@@ -124,11 +139,30 @@ export async function generateInsights(
       ...temporalInsights,
     ];
     
+    console.log('🔍 DEBUG INSIGHTS:', {
+      funnel: funnelInsights.length,
+      catalog: catalogInsights.length,
+      compound: compoundInsights.length,
+      temporal: temporalInsights.length,
+      total: allInsights.length,
+      insightIds: allInsights.map(i => i.id)
+    });
+    
     // 10. Remover duplicados
     const uniqueInsights = removeDuplicateInsights(allInsights);
+    console.log('🔍 DEBUG APÓS REMOVER DUPLICADOS:', {
+      unique: uniqueInsights.length,
+      insightIds: uniqueInsights.map(i => i.id)
+    });
     
     // 11. Filtrar e priorizar (usa localStorage)
-    return filterAndPrioritizeInsights(uniqueInsights);
+    const finalInsights = filterAndPrioritizeInsights(uniqueInsights);
+    console.log('🔍 DEBUG INSIGHTS FINAIS:', {
+      final: finalInsights.length,
+      insightIds: finalInsights.map(i => i.id)
+    });
+    
+    return finalInsights;
     
   } catch (error) {
     console.error('Erro ao gerar insights:', error);

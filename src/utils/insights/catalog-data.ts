@@ -12,6 +12,41 @@ export async function getCatalogData(
   analytics: SellerAnalyticsPro
 ): Promise<CatalogData | null> {
   try {
+    // Verificar se há produtos antes de fazer a query de inventory
+    const productIds = analytics.all_products?.map(p => p.product_id).filter(Boolean) || [];
+    
+    // Verificar se estamos usando dados mockados (IDs começam com "mock-")
+    const isUsingMockData = productIds.length > 0 && productIds.some(id => id.startsWith('mock-'));
+    
+    if (isUsingMockData) {
+      // Retornar dados mockados para catálogo
+      const totalProducts = analytics.all_products?.length || 0;
+      // Simular alguns produtos sem qualidade (20-30% dos produtos)
+      const productsWithoutQuality = Math.round(totalProducts * 0.25);
+      // Simular que o vendedor tem guia de medidas personalizado
+      const hasCustomSizeGuide = true;
+      // Todos os produtos são de moda feminina fitness
+      const hasClothingProducts = true;
+      // Simular alguns produtos com estoque baixo e alta visualização
+      const lowStockHighViews = analytics.all_products
+        ?.filter(p => p.views >= 1000)
+        .slice(0, 3)
+        .map(p => ({
+          product_id: p.product_id,
+          name: p.name,
+          views: p.views,
+          stock: Math.floor(Math.random() * 3) + 1, // Entre 1 e 3 unidades
+        })) || [];
+      
+      return {
+        totalProducts,
+        productsWithoutQuality,
+        hasCustomSizeGuide,
+        hasClothingProducts,
+        lowStockHighViews,
+      };
+    }
+    
     // Buscar seller_profile_id
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return null;
@@ -25,9 +60,6 @@ export async function getCatalogData(
     if (!sellerProfile) return null;
     
     const sellerProfileId = sellerProfile.id;
-    
-    // Verificar se há produtos antes de fazer a query de inventory
-    const productIds = analytics.all_products?.map(p => p.product_id).filter(Boolean) || [];
     
     // OPTIMIZAÇÃO: Executar queries em paralelo
     const [

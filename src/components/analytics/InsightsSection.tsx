@@ -6,8 +6,7 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 import type { Period } from '../../types/insights';
 import { generateInsights } from '@utils/insights/generate-insights';
-import { shouldGenerateNewInsights } from '@utils/insights/cycle';
-import { shouldCleanupHistory, cleanupInsightsHistory, saveLastGeneration, getLastGeneration, getCachedInsights, saveCachedInsights, clearCachedInsights } from '@utils/insights/localStorage';
+import { shouldCleanupHistory, cleanupInsightsHistory, clearCachedInsights } from '@utils/insights/localStorage';
 import './InsightsSection.css';
 
 interface InsightsSectionProps {
@@ -40,46 +39,19 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
         return [];
       }
       
-      // Verificar se há insights em cache
-      const cached = getCachedInsights(user.id, period);
-      
-      // Verificar se deve gerar novos insights (ciclo semanal - segunda 7h)
-      const shouldGenerate = shouldGenerateNewInsights();
-      
-      // Verificar se é primeira vez (não há cache nem última geração)
-      const isFirstTime = !cached && !getLastGeneration();
-      
-      // Se não é segunda 7h E há cache válido, usar cache
-      if (!shouldGenerate && cached && cached.length > 0) {
-        return cached;
-      }
-      
-      // Se é segunda 7h OU primeira vez OU não há cache, gerar novos insights
-      // Limpar cache antigo se for nova semana (segunda 7h)
-      if (shouldGenerate && cached) {
-        clearCachedInsights(user.id, period);
-      }
+      // SEMPRE gerar novos insights (ignorar restrição semanal e cache para desenvolvimento)
+      clearCachedInsights(user.id, period);
       
       // Gerar novos insights
       const generated = await generateInsights(analytics, period, user.id);
       
-      // Salvar no cache para reutilização durante a semana
-      if (generated.length > 0) {
-        saveCachedInsights(generated, user.id, period);
-        
-        // Marcar como gerado se for segunda 7h OU primeira vez
-        if (shouldGenerate || isFirstTime) {
-          saveLastGeneration();
-        }
-      }
-      
       return generated;
     },
     enabled: analytics.store_views >= 50 && !!user?.id, // Só executar se tiver dados suficientes e usuário autenticado
-    staleTime: 5 * 60 * 1000, // Cache de 5 minutos
-    gcTime: 10 * 60 * 1000, // Manter no cache por 10 minutos
+    staleTime: 0, // Sem cache - sempre regenerar
+    gcTime: 0, // Não manter no cache
     refetchOnWindowFocus: false, // Não refetch ao focar na janela
-    refetchOnMount: false, // NÃO refetch ao montar - usar cache/localStorage
+    refetchOnMount: true, // Refetch ao montar para pegar dados atualizados
   });
   
   // Memoizar para evitar re-renders desnecessários
