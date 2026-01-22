@@ -215,7 +215,22 @@ function convertFromEditorState(state: SizeTableEditorState): SizeData[] {
     }
   });
 
-  return state.rows.map(row => {
+  console.log('🔄 [convertFromEditorState] Iniciando conversão. Estado do editor:', {
+    columnsCount: state.columns.length,
+    rowsCount: state.rows.length,
+    columns: state.columns.map(c => ({ id: c.id, name: c.name })),
+    rows: state.rows.map(r => ({
+      name: r.name,
+      measurementsKeys: Object.keys(r.measurements),
+      measurements: r.measurements
+    }))
+  });
+
+  return state.rows.map((row, rowIndex) => {
+    console.log(`🔄 [convertFromEditorState] Processando linha ${rowIndex + 1}: "${row.name}"`, {
+      measurements: row.measurements
+    });
+    
     const sizeData: SizeData = {
       size: row.name,
       measurements: '',
@@ -228,29 +243,45 @@ function convertFromEditorState(state: SizeTableEditorState): SizeData[] {
       const value = row.measurements[column.id];
       if (!value) return;
       
-      const hasMin = value.min !== undefined;
-      const hasMax = value.max !== undefined;
+      // Tratar valores null/undefined corretamente
+      const hasMin = value.min !== undefined && value.min !== null;
+      const hasMax = value.max !== undefined && value.max !== null;
       
       if (!hasMin && !hasMax) return;
+      
+      // Log para debug
+      console.log(`🔄 [convertFromEditorState] Coluna "${column.name}" (${column.id}):`, {
+        value,
+        hasMin,
+        hasMax,
+        min: value.min,
+        max: value.max
+      });
 
       // Campos legado
       const field = columnNameToField[column.id];
       if (field === 'bust') {
-        sizeData.bust_min = value.min;
-        sizeData.bust_max = value.max;
+        sizeData.bust_min = hasMin ? value.min : undefined;
+        sizeData.bust_max = hasMax ? value.max : undefined;
       } else if (field === 'waist') {
-        sizeData.waist_min = value.min;
-        sizeData.waist_max = value.max;
+        sizeData.waist_min = hasMin ? value.min : undefined;
+        sizeData.waist_max = hasMax ? value.max : undefined;
       } else if (field === 'hips') {
-        sizeData.hips_min = value.min;
-        sizeData.hips_max = value.max;
+        sizeData.hips_min = hasMin ? value.min : undefined;
+        sizeData.hips_max = hasMax ? value.max : undefined;
       } else if (field === 'length') {
-        sizeData.length_min = value.min;
-        sizeData.length_max = value.max;
+        sizeData.length_min = hasMin ? value.min : undefined;
+        sizeData.length_max = hasMax ? value.max : undefined;
       } else if (field === 'sleeve') {
-        sizeData.sleeve_min = value.min;
-        sizeData.sleeve_max = value.max;
+        sizeData.sleeve_min = hasMin ? value.min : undefined;
+        sizeData.sleeve_max = hasMax ? value.max : undefined;
       }
+      
+      console.log(`🔄 [convertFromEditorState] Campo mapeado "${field}" para coluna "${column.name}":`, {
+        field,
+        min: hasMin ? value.min : undefined,
+        max: hasMax ? value.max : undefined
+      });
 
       // String de measurements
       if (hasMin && hasMax && value.min === value.max) {
@@ -265,6 +296,21 @@ function convertFromEditorState(state: SizeTableEditorState): SizeData[] {
     });
 
     sizeData.measurements = measurementsParts.join(', ');
+    
+    console.log(`🔄 [convertFromEditorState] SizeData final para linha "${row.name}":`, {
+      size: sizeData.size,
+      bust_min: sizeData.bust_min,
+      bust_max: sizeData.bust_max,
+      waist_min: sizeData.waist_min,
+      waist_max: sizeData.waist_max,
+      hips_min: sizeData.hips_min,
+      hips_max: sizeData.hips_max,
+      length_min: sizeData.length_min,
+      length_max: sizeData.length_max,
+      sleeve_min: sizeData.sleeve_min,
+      sleeve_max: sizeData.sleeve_max,
+      measurements: sizeData.measurements
+    });
 
     return sizeData;
   });
@@ -593,6 +639,11 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   }, [isOpen, templateTable, editingTableId]);
 
   const handleEditorStateChange = useCallback((newState: SizeTableEditorState) => {
+    console.log('🔄 [Modal] handleEditorStateChange chamado com novo estado:', {
+      rowsCount: newState.rows.length,
+      columnsCount: newState.columns.length,
+      state: JSON.stringify(newState, null, 2)
+    });
     setEditorState(newState);
   }, []);
 
@@ -642,6 +693,25 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       const validSizes = convertFromEditorState(editorState)
         .filter(s => s.size.trim().length > 0);
 
+      console.log('🔄 [Modal] Estado do editor antes da conversão:', JSON.stringify(editorState, null, 2));
+      console.log('🔄 [Modal] Tamanhos válidos após conversão:', JSON.stringify(validSizes, null, 2));
+      validSizes.forEach((size, index) => {
+        console.log(`🔄 [Modal] Tamanho ${index + 1} convertido:`, {
+          size: size.size,
+          bust_min: size.bust_min,
+          bust_max: size.bust_max,
+          waist_min: size.waist_min,
+          waist_max: size.waist_max,
+          hips_min: size.hips_min,
+          hips_max: size.hips_max,
+          length_min: size.length_min,
+          length_max: size.length_max,
+          sleeve_min: size.sleeve_min,
+          sleeve_max: size.sleeve_max,
+          measurements: size.measurements
+        });
+      });
+
       let result;
       
       if (editingTableId && editingTableType) {
@@ -664,6 +734,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
           sizesCount: tableData.sizes.length,
           gender: tableData.gender
         });
+        console.log('📦 [Modal] Array de sizes completo:', JSON.stringify(tableData.sizes, null, 2));
         
         if (editingTableType === 'subcategory') {
           result = await updateSubcategorySizeTable(editingTableId, {

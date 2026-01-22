@@ -674,6 +674,25 @@ export async function updateSubcategorySizeTable(
           if (value.length === 0) {
             throw new Error('A tabela deve ter pelo menos um tamanho');
           }
+          // Log detalhado dos dados de sizes antes de atualizar
+          console.log('📏 [subcategory] Dados de sizes recebidos:', JSON.stringify(value, null, 2));
+          console.log('📏 [subcategory] Quantidade de tamanhos:', value.length);
+          value.forEach((size, index) => {
+            console.log(`📏 [subcategory] Tamanho ${index + 1}:`, {
+              size: size.size,
+              bust_min: size.bust_min,
+              bust_max: size.bust_max,
+              waist_min: size.waist_min,
+              waist_max: size.waist_max,
+              hips_min: size.hips_min,
+              hips_max: size.hips_max,
+              length_min: size.length_min,
+              length_max: size.length_max,
+              sleeve_min: size.sleeve_min,
+              sleeve_max: size.sleeve_max,
+              measurements: size.measurements
+            });
+          });
           cleanUpdates[key] = value;
         }
         // Para outros campos, usar valor diretamente
@@ -734,6 +753,16 @@ export async function updateSubcategorySizeTable(
     }
 
     console.log('🔄 Executando UPDATE com dados:', cleanUpdates);
+    console.log('🔍 [subcategory] Campo sizes em cleanUpdates:', {
+      hasSizes: 'sizes' in cleanUpdates,
+      sizesValue: cleanUpdates.sizes,
+      sizesType: typeof cleanUpdates.sizes,
+      sizesIsArray: Array.isArray(cleanUpdates.sizes),
+      sizesLength: Array.isArray(cleanUpdates.sizes) ? cleanUpdates.sizes.length : 'N/A'
+    });
+    if ('sizes' in cleanUpdates && Array.isArray(cleanUpdates.sizes)) {
+      console.log('🔍 [subcategory] Conteúdo completo de sizes:', JSON.stringify(cleanUpdates.sizes, null, 2));
+    }
     console.log('🔍 Condições de UPDATE:', {
       tableId: id,
       hasCreatedBy: !!existingTable.created_by,
@@ -764,7 +793,25 @@ export async function updateSubcategorySizeTable(
       .select('*')
       .maybeSingle();
     
-    console.log('📊 Resultado do UPDATE:', { data: !!data, error: !!error, count });
+    console.log('📊 [subcategory] Resultado do UPDATE:', { data: !!data, error: !!error, count });
+    
+    // Log detalhado dos dados retornados após UPDATE
+    if (data) {
+      console.log('✅ [subcategory] Dados retornados após UPDATE:');
+      console.log('📏 [subcategory] Sizes após UPDATE:', JSON.stringify(data.sizes, null, 2));
+      if (data.sizes && Array.isArray(data.sizes)) {
+        data.sizes.forEach((size: any, index: number) => {
+          console.log(`📏 [subcategory] Tamanho ${index + 1} após UPDATE:`, {
+            size: size.size,
+            bust_min: size.bust_min,
+            bust_max: size.bust_max,
+            waist_min: size.waist_min,
+            waist_max: size.waist_max,
+            measurements: size.measurements
+          });
+        });
+      }
+    }
 
     if (error) {
       console.error('❌ Erro ao atualizar tabela de subcategoria:', error);
