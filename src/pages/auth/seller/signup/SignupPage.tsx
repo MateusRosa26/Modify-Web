@@ -1224,7 +1224,7 @@ export default function SellerSignUp() {
             disabled={isRegisterLoading}
             style={{
               position: 'absolute',
-              top: '20px',
+              top: '24px',
               left: '20px'
             }}
           >
