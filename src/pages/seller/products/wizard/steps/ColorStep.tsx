@@ -45,10 +45,12 @@ export const ColorStep: React.FC<StepProps> = ({
   // Sincronizar estado local quando dados do wizard mudarem (importante para edição)
   // Usar useRef para rastrear se já sincronizou para evitar loops
   const hasSyncedRef = useRef(false);
+  const isUserEditingRef = useRef(false);
   
   useEffect(() => {
     // Só sincronizar uma vez quando os dados forem carregados inicialmente
-    if (!hasSyncedRef.current) {
+    // Não sincronizar se o usuário já começou a editar (para permitir remoção de cores)
+    if (!hasSyncedRef.current && !isUserEditingRef.current) {
       if (data.selectedColors && Array.isArray(data.selectedColors) && data.selectedColors.length > 0) {
         console.log('🎨 ColorStep - Sincronizando cores selecionadas (inicial):', data.selectedColors);
         setSelectedColors(data.selectedColors);
@@ -63,8 +65,9 @@ export const ColorStep: React.FC<StepProps> = ({
   }, [data.selectedColors, data.colorMatrix]);
 
   // Inicializar matriz de cores quando tamanhos mudarem
+  // Só atualizar automaticamente se o usuário não estiver editando manualmente
   useEffect(() => {
-    if (data.selectedSizes && data.selectedSizes.length > 0 && selectedColors.length > 0) {
+    if (data.selectedSizes && data.selectedSizes.length > 0 && selectedColors.length > 0 && !isUserEditingRef.current) {
       const initialMatrix: {[sizeName: string]: string[]} = {};
       let needsUpdate = false;
       
@@ -115,6 +118,9 @@ export const ColorStep: React.FC<StepProps> = ({
   }, [data.selectedSizes, selectedColors, data.colorMatrix, onUpdate]);
 
   const handleColorToggle = (colorId: string) => {
+    // Marcar que o usuário está editando para evitar re-sincronização
+    isUserEditingRef.current = true;
+    
     const newSelectedColors = selectedColors.includes(colorId) 
       ? selectedColors.filter(id => id !== colorId)
       : [...selectedColors, colorId];
@@ -146,6 +152,9 @@ export const ColorStep: React.FC<StepProps> = ({
   };
 
   const handleSizeColorToggle = (sizeName: string, colorId: string) => {
+    // Marcar que o usuário está editando para evitar re-sincronização
+    isUserEditingRef.current = true;
+    
     // Permitir tanto adicionar quanto remover combinações
     const newColorMatrix = {
       ...colorMatrix,
@@ -385,6 +394,9 @@ export const ColorStep: React.FC<StepProps> = ({
       {/* Seleção de cores */}
       <div className="colors-selection">
         <h4>Cores disponíveis:</h4>
+        <p style={{ fontSize: '0.875rem', color: '#6b7280', marginTop: '0.5rem', marginBottom: '1rem' }}>
+          Clique nas cores para selecionar ou desselecionar. Cores selecionadas podem ser removidas clicando novamente.
+        </p>
         {deleteMode && (
           <div className="delete-mode-instruction">
             <p>🗑️ <strong>Modo exclusão ativo:</strong> Clique nas cores customizadas para deletá-las</p>
@@ -410,6 +422,8 @@ export const ColorStep: React.FC<StepProps> = ({
                   handleColorToggle(color.id);
                 }
               }}
+              style={{ cursor: deleteMode && color.isCustom ? 'pointer' : 'pointer' }}
+              title={selectedColors.includes(color.id) ? 'Clique para remover esta cor' : 'Clique para selecionar esta cor'}
             >
               {deleteMode && color.isCustom ? (
                 <div className="color-delete-indicator">

@@ -30,7 +30,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
 
   const handleFavoriteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     toggleFavorite(product.id, 'product', product);
+  };
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Se for clique com botão do meio ou Ctrl/Cmd, deixar o comportamento padrão (abrir em nova aba)
+    if (e.button === 1 || e.ctrlKey || e.metaKey) {
+      return;
+    }
+    // Para cliques normais, usar o onClick se fornecido
+    if (onClick) {
+      e.preventDefault();
+      onClick();
+    }
   };
 
   const hasDiscount = (product.sale_price && product.sale_price < product.price);
@@ -44,8 +57,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
     ? (product.images.find((img: any) => img.is_primary)?.image || product.images[0].image)
     : (product.image || null);
 
+  // Construir URL do produto
+  const productUrl = product.slug ? `/product/${product.slug}` : `/product/${product.id}`;
+
   return (
-    <div className="product-card-marketplace" onClick={onClick}>
+    <a 
+      href={productUrl}
+      className="product-card-marketplace"
+      onClick={handleLinkClick}
+      onMouseDown={(e) => {
+        // Permitir que o botão do meio funcione
+        if (e.button === 1) {
+          e.preventDefault();
+          window.open(productUrl, '_blank');
+        }
+      }}
+    >
       <div className="product-image-wrapper">
         {productThumbnail ? (
           <img
@@ -85,6 +112,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
           )}
         </div>
       </div>
-    </div>
+    </a>
   );
 };

@@ -266,6 +266,13 @@
   margin-bottom: 1.5rem;
 }
 
+.empty-state .btn-primary {
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  display: inline-flex;
+  margin: 0 auto;
+}
+
 .tables-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
