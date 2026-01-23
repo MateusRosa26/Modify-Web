@@ -200,7 +200,9 @@ section h2 {
 }
 
 .image-upload-container {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .avatar-preview,
@@ -250,25 +252,24 @@ section h2 {
 }
 
 .change-image-btn {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  padding: 8px 16px;
-  background: rgba(0, 0, 0, 0.75);
+  width: 100%;
+  max-width: 280px;
+  padding: 10px 16px;
+  background: #e6a57e;
   color: white;
   border: none;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
-  backdrop-filter: blur(4px);
+  align-self: flex-start;
 }
 
 .change-image-btn:hover {
-  background: rgba(0, 0, 0, 0.9);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  background: #d4946e;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* ============================================
@@ -925,10 +926,9 @@ section h2 {
   }
 
   .change-image-btn {
-    padding: 6px 12px;
-    font-size: 12px;
-    bottom: 8px;
-    right: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    max-width: 100%;
   }
 
   .input-with-counter input,

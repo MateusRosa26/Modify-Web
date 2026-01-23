@@ -11,6 +11,17 @@ import { uploadProductImages } from '@utils/product-image-upload';
 import { supabase } from '@lib/supabase';
 import { AlertModal } from '@components/common/AlertModal';
 import type { AlertType } from '@components/common/AlertModal';
+import { 
+  FiUser, 
+  FiFolder, 
+  FiFolderPlus, 
+  FiFileText, 
+  FiImage, 
+  FiRuler, 
+  FiPalette, 
+  FiPackage, 
+  FiStar 
+} from 'react-icons/fi';
 import { GenderStep } from './steps/GenderStep';
 import { CategoryStep } from './steps/CategoryStep';
 import { SubcategoryStep } from './steps/SubcategoryStep';
@@ -32,15 +43,15 @@ const queryClient = new QueryClient();
 // SECTIONS será definido dinamicamente baseado na existência de tabelas de medidas
 // As seções obrigatórias base são definidas aqui, mas "variations" será dinâmico
 const BASE_SECTIONS = [
-  { id: 'gender', label: 'Gênero', icon: '📋', required: true },
-  { id: 'category', label: 'Categoria', icon: '📁', required: true },
-  { id: 'subcategory', label: 'Subcategoria', icon: '📂', required: true },
-  { id: 'name-description', label: 'Nome e Descrição', icon: '📝', required: true },
-  { id: 'photos', label: 'Fotos', icon: '📸', required: true },
-  { id: 'dimensions', label: 'Peso e Dimensões', icon: '📏', required: true }, // Agora obrigatório
-  { id: 'variations', label: 'Variações', icon: '🎨', required: false }, // Será dinâmico baseado em hasTables
-  { id: 'stock', label: 'Estoque', icon: '📦', required: true }, // Agora obrigatório
-  { id: 'quality', label: 'Qualidade', icon: '✨', required: false },
+  { id: 'gender', label: 'Gênero', icon: FiUser, required: true },
+  { id: 'category', label: 'Categoria', icon: FiFolder, required: true },
+  { id: 'subcategory', label: 'Subcategoria', icon: FiFolderPlus, required: true },
+  { id: 'name-description', label: 'Nome e Descrição', icon: FiFileText, required: true },
+  { id: 'photos', label: 'Fotos', icon: FiImage, required: true },
+  { id: 'dimensions', label: 'Peso e Dimensões', icon: FiRuler, required: true }, // Agora obrigatório
+  { id: 'variations', label: 'Variações', icon: FiPalette, required: false }, // Será dinâmico baseado em hasTables
+  { id: 'stock', label: 'Estoque', icon: FiPackage, required: true }, // Agora obrigatório
+  { id: 'quality', label: 'Qualidade', icon: FiStar, required: false },
 ];
 
 export const ProductFormSinglePage: React.FC = () => {
@@ -951,13 +962,16 @@ export const ProductFormSinglePage: React.FC = () => {
                     const isCompleted = completedSections.has(section.id);
                     const isActive = activeSection === section.id;
                     
+                    const IconComponent = section.icon;
                     return (
                       <li key={section.id}>
                         <button
                           onClick={() => scrollToSection(section.id)}
                           className={`sidebar-nav-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`}
                         >
-                          <span className="nav-icon">{section.icon}</span>
+                          <span className="nav-icon">
+                            <IconComponent size={18} />
+                          </span>
                           <span className="nav-label">{section.label}</span>
                           {isCompleted && <span className="nav-check">✓</span>}
                           {section.required && <span className="nav-required">*</span>}

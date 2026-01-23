@@ -65,7 +65,7 @@ export const StoreSettings: React.FC = () => {
       console.log('✅ StoreSettings: Dados carregados no estado');
       console.log('✅ StoreSettings: brandName no estado:', newBrandName);
       console.log('✅ StoreSettings: bio no estado:', newBio.substring(0, 50));
-      console.log('✅ StoreSettings: avatarPreview no estado:', newAvatar ? 'existe' : 'null');
+      console.log('✅ StoreSettings: logoPreview no estado:', newAvatar ? 'existe' : 'null');
       console.log('✅ StoreSettings: coverPreview no estado:', newCover ? 'existe' : 'null');
     } else {
       console.log('⚠️ StoreSettings: sellerProfile ainda não carregado');
@@ -161,7 +161,7 @@ export const StoreSettings: React.FC = () => {
     }
   };
 
-  // Upload de avatar
+  // Upload de logo
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -238,19 +238,19 @@ export const StoreSettings: React.FC = () => {
         return;
       }
 
-      // Upload de avatar se houver novo arquivo
+      // Upload de logo se houver novo arquivo
       let avatarUrl = sellerProfile?.profile_image;
       if (avatarFile) {
         try {
-          console.log('📤 [STORE SETTINGS] Fazendo upload do avatar...');
+          console.log('📤 [STORE SETTINGS] Fazendo upload do logo...');
           avatarUrl = await uploadImageAsync({ file: avatarFile, type: 'profile_image' });
-          console.log('✅ [STORE SETTINGS] Avatar upload concluído, URL:', avatarUrl);
+          console.log('✅ [STORE SETTINGS] Logo upload concluído, URL:', avatarUrl);
           // Não precisamos chamar updateImageAsync aqui, vamos atualizar tudo junto no updateSellerProfileAsync
         } catch (error: any) {
-          console.error('❌ [STORE SETTINGS] Erro ao fazer upload do avatar:', error);
+          console.error('❌ [STORE SETTINGS] Erro ao fazer upload do logo:', error);
           setErrorModal({ 
             isOpen: true, 
-            message: `Erro ao fazer upload do avatar: ${error?.message || 'Erro desconhecido'}` 
+            message: `Erro ao fazer upload do logo: ${error?.message || 'Erro desconhecido'}` 
           });
           return;
         }
@@ -365,30 +365,30 @@ export const StoreSettings: React.FC = () => {
             <h2>Visual da Loja</h2>
             
             <div className="images-grid">
-              {/* Avatar da Loja */}
+              {/* Logo da Loja */}
               <div className="image-upload-group">
-                <label>Avatar da Loja</label>
+                <label>Logo da Loja</label>
                 <div className="image-upload-container">
                   <div className="avatar-preview">
                     {avatarPreview ? (
                       <img 
                         src={avatarPreview} 
-                        alt="Avatar da loja" 
+                        alt="Logo da loja" 
                         onError={() => {
-                          console.error('❌ Erro ao carregar avatar:', avatarPreview);
+                          console.error('❌ Erro ao carregar logo:', avatarPreview);
                           setAvatarPreview(null);
                         }}
                       />
                     ) : (
-                      <div className="placeholder">Sem avatar</div>
+                      <div className="placeholder">Sem logo</div>
                     )}
-                    <button
-                      className="change-image-btn"
-                      onClick={() => avatarInputRef.current?.click()}
-                    >
-                      {avatarPreview ? 'Editar' : 'Adicionar'}
-                    </button>
                   </div>
+                  <button
+                    className="change-image-btn"
+                    onClick={() => avatarInputRef.current?.click()}
+                  >
+                    {avatarPreview ? 'Editar Logo' : 'Adicionar Logo'}
+                  </button>
                   <input
                     ref={avatarInputRef}
                     type="file"
