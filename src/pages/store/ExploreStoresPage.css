@@ -1,6 +1,6 @@
 .explore-stores-page {
   min-height: 100vh;
-  background: #f8fafc;
+  background-color: #fafafa;
 }
 
 .explore-stores-main {
@@ -9,9 +9,12 @@
 }
 
 .explore-stores-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 32px 20px;
+  max-width: 100%;
+  margin-left: 4rem;
+  margin-right: 4rem;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 32px 0.5rem;
 }
 
 .explore-stores-header {
@@ -386,9 +389,39 @@
 }
 
 /* Responsive */
+@media (min-width: 1280px) {
+  .explore-stores-container {
+    max-width: 100%;
+    padding: 32px 0.625rem;
+    margin-left: 5rem;
+    margin-right: 5rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .explore-stores-container {
+    max-width: 100%;
+    padding: 32px 0.75rem;
+    margin-left: 6.5rem;
+    margin-right: 6.5rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .explore-stores-container {
+    max-width: 100%;
+    padding: 32px 1.5rem;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
 @media (max-width: 768px) {
   .explore-stores-container {
-    padding: 24px 16px;
+    max-width: 100%;
+    padding: 24px 1rem;
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .explore-stores-header h1 {
@@ -421,6 +454,13 @@
 }
 
 @media (max-width: 480px) {
+  .explore-stores-container {
+    max-width: 100%;
+    padding: 24px 0.75rem;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
   .explore-stores-header h1 {
     font-size: 22px;
   }
