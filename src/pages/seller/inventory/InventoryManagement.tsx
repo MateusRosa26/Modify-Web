@@ -39,7 +39,7 @@ export const InventoryManagement: React.FC = () => {
   const cancelEditRef = useRef(false);
 
   // Obter sellerId do vendedor logado
-  const { sellerProfile, isLoading: isLoadingProfile } = useSellerProfile();
+  const { sellerProfile } = useSellerProfile();
   const sellerId = sellerProfile?.id;
 
   // Log para debug
