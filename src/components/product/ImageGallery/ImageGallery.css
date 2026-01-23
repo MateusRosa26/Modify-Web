@@ -1,22 +1,29 @@
-.image-gallery {
+/* Container principal da galeria - thumbnails à esquerda, imagem principal à direita */
+/* Duplicando o seletor para aumentar especificidade (0,2,0) */
+.image-gallery.image-gallery {
   display: flex;
-  gap: 1.5rem;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0;
   align-items: flex-start;
-  margin-top: 0;
-  padding-top: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
 }
 
-.thumbnails {
+/* Coluna de thumbnails - esquerda */
+.image-gallery.image-gallery .thumbnails {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   width: 80px;
+  min-width: 80px;
+  max-width: 80px;
   flex-shrink: 0;
-  margin-top: 0;
-  padding-top: 0;
+  flex-grow: 0;
 }
 
-.thumbnail {
+.image-gallery.image-gallery .thumbnail {
   width: 80px;
   height: 106px;
   border: 1px solid #e5e5e5;
@@ -25,161 +32,384 @@
   transition: all 0.2s;
   border-radius: 4px;
   background: none;
-  border: 1px solid #e5e5e5;
   padding: 0;
 }
 
-.thumbnail.active {
+.image-gallery.image-gallery .thumbnail.active {
   border-color: #000;
   border-width: 2px;
 }
 
-.thumbnail img {
+.image-gallery.image-gallery .thumbnail img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
-.main-image-wrapper {
-  flex: 1;
+/* Wrapper da imagem principal - direita */
+.image-gallery.image-gallery .main-image-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 80px - 0.75rem);
   position: relative;
-  max-width: 100%;
+  padding-left: 0.75rem;
 }
 
-.main-image {
+.image-gallery.image-gallery .main-image {
   position: relative;
   cursor: pointer;
-}
-
-.main-image img {
   width: 100%;
-  height: auto;
+  aspect-ratio: 3/4; /* Proporção ideal para roupas (retrato) */
+  background-color: #f9f9f9; /* Fundo sutil caso a imagem não preencha todo o espaço */
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.image-gallery.image-gallery .main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* Garante que a imagem nunca será cortada */
+  object-position: center; /* Centraliza a imagem no container */
   display: block;
-  border-radius: 8px;
 }
 
-.discount-tag {
-  position: absolute;
-  top: 1rem;
-  right: 2rem;
-  background-color: #fefefe;
-  color: #e31b23;
-  border: none;
-  padding: 0.25rem 0.5rem;
-  font-weight: 700;
-  font-size: 0.875rem;
-  border-radius: 8px;
-}
-
-/* Fullscreen Modal */
+/* Fullscreen Modal - Melhorado */
 .fullscreen-modal {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.95);
+  background-color: rgba(0, 0, 0, 0.97);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: zoom-out;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .fullscreen-image-wrapper {
-  max-width: 90vw;
-  max-height: 90vh;
+  max-width: 600px;
+  max-height: 800px;
+  width: 90%;
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  cursor: zoom-in;
+  transition: all 0.3s ease;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.fullscreen-image-wrapper.zoomed {
+  cursor: move;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: visible;
+  background-color: transparent;
+  padding: 0;
 }
 
 .fullscreen-image {
   max-width: 100%;
-  max-height: 90vh;
+  max-height: 100%;
+  width: auto;
+  height: auto;
   object-fit: contain;
+  transition: transform 0.3s ease, opacity 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: imageZoomIn 0.3s ease;
 }
 
+@keyframes imageZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.fullscreen-image.zoomed {
+  max-width: none;
+  max-height: none;
+  cursor: move;
+}
+
+/* Botão Fechar - Melhorado */
 .fullscreen-close {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  top: 1.5rem;
+  right: 1.5rem;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.3);
   color: white;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 300;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
-  z-index: 10000;
+  transition: all 0.3s ease;
+  z-index: 10001;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .fullscreen-close:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: rotate(90deg) scale(1.1);
 }
 
+.fullscreen-close:active {
+  transform: rotate(90deg) scale(0.95);
+}
+
+/* Botões de Navegação - Melhorados */
 .fullscreen-nav {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.3);
   color: white;
-  width: 50px;
-  height: 50px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 2rem;
+  font-size: 2.5rem;
+  font-weight: 300;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
-  z-index: 10000;
+  transition: all 0.3s ease;
+  z-index: 10001;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .fullscreen-prev {
-  left: 1rem;
+  left: 2rem;
 }
 
 .fullscreen-next {
-  right: 1rem;
+  right: 2rem;
 }
 
 .fullscreen-nav:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-50%) scale(1.1);
 }
 
+.fullscreen-nav:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.fullscreen-nav:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.fullscreen-nav:disabled:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-50%) scale(1);
+}
+
+/* Indicador de Posição - Melhorado */
 .fullscreen-indicator {
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 0.75rem 1.5rem;
+  border-radius: 24px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  z-index: 10001;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Thumbnails do Modal */
+.fullscreen-thumbnails {
   position: absolute;
   bottom: 2rem;
   left: 50%;
   transform: translateX(-50%);
-  color: white;
-  background: rgba(0, 0, 0, 0.5);
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  font-size: 0.875rem;
+  display: flex;
+  gap: 0.75rem;
+  max-width: 90vw;
+  overflow-x: auto;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 16px;
+  z-index: 10001;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
 }
 
+.fullscreen-thumbnails::-webkit-scrollbar {
+  height: 6px;
+}
+
+.fullscreen-thumbnails::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fullscreen-thumbnails::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.fullscreen-thumbnails::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.fullscreen-thumbnail {
+  width: 60px;
+  height: 80px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.fullscreen-thumbnail:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-4px);
+}
+
+.fullscreen-thumbnail.active {
+  border-color: white;
+  transform: scale(1.05);
+}
+
+.fullscreen-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Zoom Hint */
+.zoom-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeInOut 2s ease;
+}
+
+@keyframes fadeInOut {
+  0%, 100% {
+    opacity: 0;
+  }
+  10%, 90% {
+    opacity: 1;
+  }
+}
+
+/* Mobile Adjustments */
 @media (max-width: 768px) {
-  .image-gallery {
+  .fullscreen-close {
+    top: 1rem;
+    right: 1rem;
+    width: 44px;
+    height: 44px;
+    font-size: 1.5rem;
+  }
+
+  .fullscreen-nav {
+    width: 48px;
+    height: 48px;
+    font-size: 2rem;
+  }
+
+  .fullscreen-prev {
+    left: 1rem;
+  }
+
+  .fullscreen-next {
+    right: 1rem;
+  }
+
+  .fullscreen-thumbnails {
+    bottom: 1rem;
+    padding: 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .fullscreen-thumbnail {
+    width: 50px;
+    height: 66px;
+  }
+
+  .fullscreen-indicator {
+    top: 1rem;
+    font-size: 0.8125rem;
+    padding: 0.5rem 1rem;
+  }
+}
+
+/* Mobile - thumbnails horizontais abaixo da imagem */
+@media (max-width: 768px) {
+  .image-gallery.image-gallery {
     flex-direction: column;
   }
 
-  .thumbnails {
+  .image-gallery.image-gallery .thumbnails {
     flex-direction: row;
     width: 100%;
     overflow-x: auto;
+    min-width: 100%;
   }
 
-  .thumbnail {
+  .image-gallery.image-gallery .thumbnail {
     flex-shrink: 0;
+  }
+
+  .image-gallery.image-gallery .main-image img {
+    max-width: 100%;
   }
 }

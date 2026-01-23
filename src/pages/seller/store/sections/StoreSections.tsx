@@ -444,78 +444,80 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
       <div className="product-name">
         {product.product?.name || 'Produto'}
       </div>
-      <div className="product-prices-editable">
-        <div className="price-edit-container">
-          <div className="price-input-group">
-            <label>De:</label>
-            <div className={`price-input-wrapper ${hasDiscountValue ? 'has-strikethrough' : ''}`}>
-              <span className="price-currency">R$</span>
-              <input
-                ref={priceInputRef}
-                type="text"
-                value={priceValue}
-                onChange={(e) => handlePriceChange(e.target.value, 'price')}
-                onBlur={() => handlePriceBlurWithFormat('price')}
-                onKeyDown={(e) => handlePriceKeyDown(e, 'price')}
-                className={`price-input ${hasDiscountValue ? 'price-input-strikethrough' : ''}`}
-                disabled={isSaving || isDragging}
-                placeholder="0,00"
-                title="Clique para editar o preço"
-              />
-            </div>
-          </div>
-          <div className="price-input-group">
-            <label>Por:</label>
-            <div className={`price-input-wrapper ${isDiscountEmpty ? 'has-empty-discount' : 'has-discount'}`}>
-              <span className="price-currency">R$</span>
-              <input
-                ref={salePriceInputRef}
-                type="text"
-                value={salePriceValue}
-                onChange={(e) => handlePriceChange(e.target.value, 'salePrice')}
-                onBlur={() => handlePriceBlurWithFormat('salePrice')}
-                onKeyDown={(e) => handlePriceKeyDown(e, 'salePrice')}
-                className={`price-input ${isDiscountEmpty ? 'price-input-empty-discount' : 'price-input-discount'} ${hasDiscountValue ? 'has-price-tag' : ''}`}
-                disabled={isSaving || isDragging}
-                placeholder="0,00"
-                title="Clique para editar o desconto"
-              />
-              {hasDiscountValue && (
-                <img 
-                  src={PriceTagIcon} 
-                  alt="Desconto" 
-                  className="price-tag-icon"
-                  title="Produto com desconto"
+      <div className="product-right-content">
+        <div className="product-prices-editable">
+          <div className="price-edit-container">
+            <div className="price-input-group">
+              <label>De:</label>
+              <div className={`price-input-wrapper ${hasDiscountValue ? 'has-strikethrough' : ''}`}>
+                <span className="price-currency">R$</span>
+                <input
+                  ref={priceInputRef}
+                  type="text"
+                  value={priceValue}
+                  onChange={(e) => handlePriceChange(e.target.value, 'price')}
+                  onBlur={() => handlePriceBlurWithFormat('price')}
+                  onKeyDown={(e) => handlePriceKeyDown(e, 'price')}
+                  className={`price-input ${hasDiscountValue ? 'price-input-strikethrough' : ''}`}
+                  disabled={isSaving || isDragging}
+                  placeholder="0,00"
+                  title="Clique para editar o preço"
                 />
-              )}
+              </div>
+            </div>
+            <div className="price-input-group">
+              <label>Por:</label>
+              <div className={`price-input-wrapper ${isDiscountEmpty ? 'has-empty-discount' : 'has-discount'}`}>
+                <span className="price-currency">R$</span>
+                <input
+                  ref={salePriceInputRef}
+                  type="text"
+                  value={salePriceValue}
+                  onChange={(e) => handlePriceChange(e.target.value, 'salePrice')}
+                  onBlur={() => handlePriceBlurWithFormat('salePrice')}
+                  onKeyDown={(e) => handlePriceKeyDown(e, 'salePrice')}
+                  className={`price-input ${isDiscountEmpty ? 'price-input-empty-discount' : 'price-input-discount'} ${hasDiscountValue ? 'has-price-tag' : ''}`}
+                  disabled={isSaving || isDragging}
+                  placeholder="0,00"
+                  title="Clique para editar o desconto"
+                />
+                {hasDiscountValue && (
+                  <img 
+                    src={PriceTagIcon} 
+                    alt="Desconto" 
+                    className="price-tag-icon"
+                    title="Produto com desconto"
+                  />
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div className="product-actions">
-        <button
-          className="btn-icon"
-          onClick={() => onToggleProductStatus?.(product.product_id, product.product?.status || 'ACTIVE', sectionId)}
-          title={isProductActive ? 'Ocultar produto' : 'Mostrar produto'}
-        >
-          {isProductActive ? <FiEye /> : <FiEyeOff />}
-        </button>
-        <button
-          className="btn-icon btn-delete-product"
-          onClick={() => onRemove(product.product_id)}
-          title="Remover produto da seção"
-        >
-          <img src={LixeiraIcon} alt="Remover" />
-        </button>
-        {sectionType !== 'AUTO' && (
+        <div className="product-actions">
           <button
             className="btn-icon"
-            onClick={() => onMove(product.product_id, product.product?.name || 'Produto')}
-            title="Mover para outra seção"
+            onClick={() => onToggleProductStatus?.(product.product_id, product.product?.status || 'ACTIVE', sectionId)}
+            title={isProductActive ? 'Desativar produto' : 'Ativar produto'}
           >
-            <FiMove />
+            {isProductActive ? <FiEye /> : <FiEyeOff />}
           </button>
-        )}
+          <button
+            className="btn-icon btn-delete-product"
+            onClick={() => onRemove(product.product_id)}
+            title="Remover produto da seção"
+          >
+            <img src={LixeiraIcon} alt="Remover" />
+          </button>
+          {sectionType !== 'AUTO' && (
+            <button
+              className="btn-icon"
+              onClick={() => onMove(product.product_id, product.product?.name || 'Produto')}
+              title="Mover para outra seção"
+            >
+              <FiMove />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -1932,9 +1934,8 @@ export const StoreSections: React.FC = () => {
 
   return (
     <div className="store-sections">
-      <div className="store-sections-container">
-        {/* Status Notification */}
-        {saveStatus.type && (
+      {/* Status Notification */}
+      {saveStatus.type && (
           <div className={`status-notification ${saveStatus.type}`}>
             <span>{saveStatus.message}</span>
             <button onClick={() => setSaveStatus({ type: null, message: '' })}>
@@ -2624,7 +2625,6 @@ export const StoreSections: React.FC = () => {
           </div>
         </div>
       )}
-      </div>
     </div>
   );
 };
