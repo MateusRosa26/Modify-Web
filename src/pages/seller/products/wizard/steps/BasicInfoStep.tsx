@@ -25,8 +25,8 @@ export const BasicInfoStep: React.FC<StepProps> = ({
     if (field === 'description' && value.length > 500) {
       return; // Não atualiza se exceder 500 caracteres
     }
-    if (field === 'cuidadosConservacao' && value.length > 200) {
-      return; // Não atualiza se exceder 200 caracteres
+    if (field === 'cuidadosConservacao' && value.length > 350) {
+      return; // Não atualiza se exceder 350 caracteres
     }
     onUpdate({ [field]: value });
   };
@@ -128,7 +128,7 @@ export const BasicInfoStep: React.FC<StepProps> = ({
         {/* Cuidados de Conservação */}
         <div className="form-group full-width">
           <label htmlFor="cuidadosConservacao" className="form-label">
-            Cuidados de conservação <span style={{ color: '#718096', fontSize: '14px', fontWeight: 'normal' }}>(máximo 200 caracteres)</span>
+            Cuidados de conservação <span style={{ color: '#718096', fontSize: '14px', fontWeight: 'normal' }}>(máximo 350 caracteres)</span>
           </label>
           <textarea
             id="cuidadosConservacao"
@@ -137,10 +137,10 @@ export const BasicInfoStep: React.FC<StepProps> = ({
             onChange={(e) => handleInputChange('cuidadosConservacao', e.target.value)}
             placeholder="Ex: Lavar à mão, não usar alvejante, passar ferro em temperatura baixa..."
             rows={2}
-            maxLength={200}
+            maxLength={350}
           />
           <div style={{ textAlign: 'right', fontSize: '12px', color: '#718096', marginTop: '4px' }}>
-            {(data.cuidadosConservacao || '').length}/200 caracteres
+            {(data.cuidadosConservacao || '').length}/350 caracteres
           </div>
         </div>
       </div>
