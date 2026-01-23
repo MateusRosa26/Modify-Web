@@ -178,13 +178,16 @@ export const ProductDetailsPage: React.FC = () => {
     );
   }
 
-  const hasDiscount = product.sale_price && product.sale_price < product.price;
-  const currentPrice = product.sale_price || product.price;
+  // Verificar se há desconto válido: sale_price deve existir, ser maior que 0 e menor que o preço
+  const hasDiscount = product.sale_price != null && 
+                      product.sale_price > 0 && 
+                      product.sale_price < product.price;
+  const currentPrice = hasDiscount ? product.sale_price : product.price;
   const discountPercentage = hasDiscount 
     ? Math.round(((product.price - product.sale_price!) / product.price) * 100) 
     : 0;
   const discountAmount = hasDiscount 
-    ? product.price - (product.sale_price || 0)
+    ? product.price - product.sale_price!
     : 0;
 
   // Group inventory by color to show swatches
@@ -380,7 +383,9 @@ export const ProductDetailsPage: React.FC = () => {
               <div className="product-title-row">
                 <h1 className="product-title">{product.name}</h1>
                 <div className="pricing-block">
-                  <span className="original-price">{formatCurrency(product.price)}</span>
+                  {hasDiscount && (
+                    <span className="original-price">{formatCurrency(product.price)}</span>
+                  )}
                   <span className="current-price">{formatCurrency(currentPrice)}</span>
                 </div>
               </div>

@@ -289,7 +289,12 @@ export function useProductCreation(): UseProductCreationReturn {
           // slug - Gerado automaticamente pelo sistema
           // is_featured - Lógica interna do sistema
           // track_inventory - Sempre true, padrão do banco
-          // sale_price - Sistema de promoções separado
+          // sale_price - Sistema de promoções separado (definir como null para novos produtos)
+          sale_price: null,
+          discount_type: null,
+          discount_value: null,
+          discount_valid_until: null,
+          discount_created_at: null,
           // tags - Tags são do vendedor, não do produto
           
           created_at: new Date().toISOString(),
@@ -390,6 +395,13 @@ export function useProductCreation(): UseProductCreationReturn {
           
           // Campos de configuração
           published_at: productData.publishDate?.toISOString(),
+          
+          // Campos de desconto - definir como null para novos produtos
+          sale_price: null,
+          discount_type: null,
+          discount_value: null,
+          discount_valid_until: null,
+          discount_created_at: null,
           
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
