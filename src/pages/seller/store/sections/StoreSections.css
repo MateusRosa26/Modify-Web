@@ -661,13 +661,19 @@
   font-size: 0.9375rem;
   font-weight: 600;
   color: #1a202c;
-  min-width: 200px;
-  max-width: 300px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  flex-shrink: 1;
-  flex-grow: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.product-item-inline .product-right-content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .product-item-inline .product-prices-editable {
@@ -675,8 +681,6 @@
   align-items: center;
   gap: 0.5rem;
   flex-shrink: 0;
-  margin-left: auto;
-  margin-right: 1rem;
 }
 
 .product-item-inline .product-price-original {
@@ -1353,12 +1357,8 @@
     flex-wrap: nowrap;
   }
 
-  .product-item-inline .product-prices-editable {
-    order: 0;
-    margin-top: 0;
-    width: auto;
-    margin-left: auto;
-    margin-right: 1rem;
+  .product-item-inline .product-right-content {
+    gap: 0.75rem;
   }
 
   .product-item-inline .price-edit-container {
@@ -2218,11 +2218,16 @@ button.btn-danger:not(.btn-icon):disabled {
     font-size: 0.875rem;
   }
 
-  .product-item-inline .product-prices-editable {
-    margin-left: 0;
-    margin-right: 0;
+  .product-item-inline .product-right-content {
+    flex-wrap: wrap;
     width: 100%;
     order: 3;
+    gap: 0.75rem;
+  }
+
+  .product-item-inline .product-prices-editable {
+    width: 100%;
+    order: 1;
   }
 
   .product-item-inline .price-edit-container {
@@ -2533,14 +2538,19 @@ button.btn-danger:not(.btn-icon):disabled {
     line-height: 1.4;
   }
 
-  .product-item-inline .product-prices-editable {
-    margin-left: 0;
-    margin-right: 0;
+  .product-item-inline .product-right-content {
+    flex-wrap: wrap;
     width: 100%;
     order: 3;
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid #f1f5f9;
+    gap: 0;
+  }
+
+  .product-item-inline .product-prices-editable {
+    width: 100%;
+    order: 1;
   }
 
   .product-item-inline .price-edit-container {
