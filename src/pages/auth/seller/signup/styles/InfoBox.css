@@ -2,104 +2,126 @@
    INFO BOXES
    ===================================================== */
 
-.info-box {
+.seller-signup-container .info-box {
   padding: 20px;
   border-radius: 12px;
   border: 1px solid;
+  text-align: left;
 }
 
-.info-primary {
+.seller-signup-container .info-primary {
   background: #f0f9ff;
   border-color: #93c5fd;
 }
 
-.info-success {
+.seller-signup-container .info-success {
   background: #f0fdf4;
   border-color: #86efac;
 }
 
-.info-warning {
+.seller-signup-container .info-warning {
   background: #fffbeb;
   border-color: #fcd34d;
 }
 
-.info-neutral {
+.seller-signup-container .info-neutral {
   background: #f9fafb;
   border-color: #e5e7eb;
 }
 
-.info-header {
+.seller-signup-container .info-header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 2px;
   margin-bottom: 12px;
 }
 
-.info-icon {
+.seller-signup-container .info-icon {
   font-size: 24px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.info-primary .info-icon {
+.seller-signup-container .info-icon svg {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+
+.seller-signup-container .info-primary .info-icon {
   color: #3b82f6;
 }
 
-.info-success .info-icon {
+.seller-signup-container .info-success .info-icon {
   color: #10b981;
 }
 
-.info-warning .info-icon {
+.seller-signup-container .info-warning .info-icon {
   color: #f59e0b;
 }
 
-.info-neutral .info-icon {
+.seller-signup-container .info-neutral .info-icon {
   color: #6b7280;
 }
 
-.info-title {
+.seller-signup-container .info-title {
   font-size: 18px;
   font-weight: 600;
   margin: 0;
+  padding: 0;
+  padding-left: 8px;
+  line-height: 1.2;
+  text-align: left;
 }
 
-.info-primary .info-title {
+.seller-signup-container .info-primary .info-title {
   color: #1e40af;
 }
 
-.info-success .info-title {
+.seller-signup-container .info-success .info-title {
   color: #059669;
 }
 
-.info-warning .info-title {
+.seller-signup-container .info-warning .info-title {
   color: #d97706;
 }
 
-.info-neutral .info-title {
+.seller-signup-container .info-neutral .info-title {
   color: #374151;
 }
 
-.info-text {
+.seller-signup-container .info-text {
   font-size: 14px;
   margin: 0 0 12px 0;
   line-height: 1.5;
 }
 
-.info-primary .info-text {
+.seller-signup-container .info-primary .info-text {
   color: #1e3a8a;
 }
 
-.info-success .info-text {
+.seller-signup-container .info-success .info-text {
   color: #065f46;
 }
 
-.info-warning .info-text {
+.seller-signup-container .info-warning .info-text {
   color: #92400e;
 }
 
-.info-neutral .info-text {
+.seller-signup-container .info-neutral .info-text {
   color: #4b5563;
 }
 
-.info-list {
+.seller-signup-container .info-list {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -108,16 +130,15 @@
   gap: 8px;
 }
 
-.info-list li {
+.seller-signup-container .info-list li {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 14px;
 }
 
-.check-icon {
+.seller-signup-container .check-icon {
   color: #10b981;
   font-size: 16px;
   flex-shrink: 0;
 }
-
