@@ -285,9 +285,8 @@ export const InventoryManagement: React.FC = () => {
 
   return (
     <div className="inventory-management">
-      <div className="inventory-container">
-        {/* Header */}
-        <div className="inventory-header">
+      {/* Header */}
+      <div className="inventory-header">
           <button 
             className="btn-back"
             onClick={() => navigate('/area-do-vendedor')}
@@ -538,7 +537,6 @@ export const InventoryManagement: React.FC = () => {
           </div>
         )}
         </div>
-      </div>
     </div>
   );
 };

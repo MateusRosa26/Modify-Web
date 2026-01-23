@@ -1932,9 +1932,8 @@ export const StoreSections: React.FC = () => {
 
   return (
     <div className="store-sections">
-      <div className="store-sections-container">
-        {/* Status Notification */}
-        {saveStatus.type && (
+      {/* Status Notification */}
+      {saveStatus.type && (
           <div className={`status-notification ${saveStatus.type}`}>
             <span>{saveStatus.message}</span>
             <button onClick={() => setSaveStatus({ type: null, message: '' })}>
@@ -2624,7 +2623,6 @@ export const StoreSections: React.FC = () => {
           </div>
         </div>
       )}
-      </div>
     </div>
   );
 };
