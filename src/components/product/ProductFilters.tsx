@@ -1,7 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 // import { useProductCategories } from '@hooks/product/use-product-categories'; // Not used currently
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { useDebounce } from '@hooks/utils/useDebounce';
+import { 
+  FILTER_SECTION_KEYS, 
+  FILTER_SECTION_ICONS, 
+  FILTER_ICONS 
+} from './ProductFilters.constants';
+import { useExpandedSections } from './ProductFilters.hooks';
 import './ProductFilters.css';
 
 export interface ProductFiltersData {
@@ -13,6 +20,7 @@ export interface ProductFiltersData {
   subcategoryIds?: string[];
   sizes?: string[];
   colors?: string[];
+  qualityLevels?: string[];
   // Filtros de seção
   section?: 'trending' | 'new' | 'promotions';
 }
@@ -30,6 +38,13 @@ interface Brand {
 export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange }) => {
   const [localFilters, setLocalFilters] = useState<ProductFiltersData>(filters);
   const [isCollapsed, setIsCollapsed] = useState(true); // Começa colapsado no mobile
+  const [brandSearch, setBrandSearch] = useState('');
+  
+  // Hook para gerenciar seções expandidas/colapsadas
+  const { toggleSection, isExpanded } = useExpandedSections();
+  
+  // Debounce da busca de marcas para otimizar performance
+  const debouncedBrandSearch = useDebounce(brandSearch, 300);
 
   // Buscar categorias - apenas categorias que têm produtos ativos e em estoque
   const { data: categories = [] } = useQuery({
@@ -175,6 +190,107 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       return (data || []).filter((b: Brand) => b.brand_name) as Brand[];
     },
     staleTime: 10 * 60 * 1000, // 10 minutos
+  });
+
+  // Filtrar marcas baseado na busca (com debounce)
+  const filteredBrands = useMemo(() => {
+    if (!debouncedBrandSearch.trim()) {
+      return brands;
+    }
+    
+    const searchLower = debouncedBrandSearch.toLowerCase().trim();
+    return brands.filter(brand => {
+      if (!brand?.brand_name) return false;
+      return brand.brand_name.toLowerCase().includes(searchLower);
+    });
+  }, [brands, debouncedBrandSearch]);
+
+  // Verificar se não há resultados na busca
+  const hasNoBrandResults = debouncedBrandSearch.trim() && filteredBrands.length === 0;
+
+  // Buscar níveis de qualidade disponíveis
+  const { data: qualityLevels = [], isLoading: isLoadingQuality } = useQuery({
+    queryKey: ['quality-levels'],
+    queryFn: async (): Promise<Array<{ id: string; name: string; display_name: string }>> => {
+      try {
+        console.log('🔍 Buscando níveis de qualidade...');
+        
+        // Tentar diferentes combinações de query para lidar com possíveis diferenças na estrutura da tabela
+        let data: any = null;
+        let error: any = null;
+
+        // Tentativa 1: Com is_active e order por name
+        let query = supabase
+          .from('quality_levels')
+          .select('*')
+          .eq('is_active', true)
+          .order('name', { ascending: true });
+        
+        const result1 = await query;
+        data = result1.data;
+        error = result1.error;
+
+        // Tentativa 2: Sem is_active, mas com order por name
+        if (error) {
+          console.log('⚠️ Tentativa 1 falhou, tentando sem filtro is_active...');
+          query = supabase
+            .from('quality_levels')
+            .select('*')
+            .order('name', { ascending: true });
+          
+          const result2 = await query;
+          data = result2.data;
+          error = result2.error;
+        }
+
+        // Tentativa 3: Sem order
+        if (error) {
+          console.log('⚠️ Tentativa 2 falhou, tentando sem order...');
+          query = supabase
+            .from('quality_levels')
+            .select('*');
+          
+          const result3 = await query;
+          data = result3.data;
+          error = result3.error;
+        }
+
+        // Tentativa 4: Apenas campos específicos, sem order
+        if (error) {
+          console.log('⚠️ Tentativa 3 falhou, tentando com campos específicos...');
+          query = supabase
+            .from('quality_levels')
+            .select('id, name, display_name');
+          
+          const result4 = await query;
+          data = result4.data;
+          error = result4.error;
+        }
+
+        if (error) {
+          console.error('❌ Erro ao buscar níveis de qualidade após todas as tentativas:', error);
+          return [];
+        }
+
+        if (!data || data.length === 0) {
+          console.log('⚠️ Nenhum nível de qualidade encontrado');
+          return [];
+        }
+
+        const levels = data.map((level: any) => ({
+          id: level.id,
+          name: level.name,
+          display_name: level.display_name || level.name,
+        }));
+
+        console.log(`✅ Níveis de qualidade encontrados: ${levels.length}`, levels);
+        return levels;
+      } catch (error) {
+        console.error('❌ Erro geral ao buscar níveis de qualidade:', error);
+        return [];
+      }
+    },
+    staleTime: 10 * 60 * 1000,
   });
 
   // Buscar tamanhos únicos dos produtos
@@ -478,21 +594,346 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     handleFilterChange('colors', newColors.length > 0 ? newColors : undefined);
   };
 
-  const handlePriceChange = (type: 'min' | 'max', value: string) => {
-    const numValue = value === '' ? undefined : Number(value);
+  const handleQualityLevelToggle = (qualityLevelId: string) => {
+    const currentLevels = localFilters.qualityLevels || [];
+    const newLevels = currentLevels.includes(qualityLevelId)
+      ? currentLevels.filter(id => id !== qualityLevelId)
+      : [...currentLevels, qualityLevelId];
+    handleFilterChange('qualityLevels', newLevels.length > 0 ? newLevels : undefined);
+  };
+
+  // Funções helper para formatação e parsing de moeda
+  const formatCurrencyInput = useCallback((value: number | undefined): string => {
+    if (value === undefined || value === null || isNaN(value)) return '';
+    // Formatar com 2 casas decimais e vírgula como separador decimal
+    return value.toFixed(2).replace('.', ',');
+  }, []);
+
+  const parseCurrencyInput = useCallback((value: string): number | undefined => {
+    if (!value || value.trim() === '') return undefined;
+    // Remover tudo exceto dígitos e vírgula, depois substituir vírgula por ponto
+    const cleaned = value.replace(/[^\d,]/g, '').replace(',', '.');
+    if (cleaned === '' || cleaned === '.') return undefined;
+    const parsed = parseFloat(cleaned);
+    return isNaN(parsed) ? undefined : parsed;
+  }, []);
+
+  // Validação de range de preço
+  const validatePriceRange = useCallback((min?: number, max?: number): boolean => {
+    if (min === undefined || max === undefined) return true;
+    if (min < 0 || max < 0) return false;
+    return min <= max;
+  }, []);
+
+  // Estado para erros de validação
+  const [priceErrors, setPriceErrors] = useState<{ min?: boolean; max?: boolean }>({});
+  
+  // Estados locais para valores dos inputs (permitir digitação livre)
+  const [minPriceInput, setMinPriceInput] = useState<string>('');
+  const [maxPriceInput, setMaxPriceInput] = useState<string>('');
+
+  // Sincronizar inputs locais com filtros quando mudarem externamente
+  useEffect(() => {
+    if (localFilters.minPrice !== undefined) {
+      setMinPriceInput(formatCurrencyInput(localFilters.minPrice));
+    } else {
+      setMinPriceInput('');
+    }
+  }, [localFilters.minPrice, formatCurrencyInput]);
+
+  useEffect(() => {
+    if (localFilters.maxPrice !== undefined) {
+      setMaxPriceInput(formatCurrencyInput(localFilters.maxPrice));
+    } else {
+      setMaxPriceInput('');
+    }
+  }, [localFilters.maxPrice, formatCurrencyInput]);
+
+  const handlePriceChange = useCallback((type: 'min' | 'max', value: string) => {
+    // Atualizar estado local imediatamente para permitir digitação
     if (type === 'min') {
+      setMinPriceInput(value);
+    } else {
+      setMaxPriceInput(value);
+    }
+
+    const numValue = parseCurrencyInput(value);
+    
+    // Se o valor estiver vazio, limpar o filtro
+    if (numValue === undefined) {
+      if (type === 'min') {
+        setPriceErrors(prev => ({ ...prev, min: false }));
+        handleFilterChange('minPrice', undefined);
+      } else {
+        setPriceErrors(prev => ({ ...prev, max: false }));
+        handleFilterChange('maxPrice', undefined);
+      }
+      return;
+    }
+    
+    // Validação básica
+    if (numValue < 0) {
+      setPriceErrors(prev => ({ ...prev, [type]: true }));
+      return;
+    }
+
+    // Validação de range
+    if (type === 'min') {
+      if (localFilters.maxPrice !== undefined && numValue > localFilters.maxPrice) {
+        setPriceErrors(prev => ({ ...prev, min: true }));
+        return;
+      }
+      setPriceErrors(prev => ({ ...prev, min: false }));
       handleFilterChange('minPrice', numValue);
     } else {
+      if (localFilters.minPrice !== undefined && numValue < localFilters.minPrice) {
+        setPriceErrors(prev => ({ ...prev, max: true }));
+        return;
+      }
+      setPriceErrors(prev => ({ ...prev, max: false }));
       handleFilterChange('maxPrice', numValue);
     }
-  };
+  }, [localFilters.minPrice, localFilters.maxPrice, parseCurrencyInput, handleFilterChange]);
 
   const clearFilters = () => {
     // Limpar TODOS os filtros, incluindo a seção
     const emptyFilters: ProductFiltersData = {};
     setLocalFilters(emptyFilters);
     onFiltersChange(emptyFilters);
+    // Limpar também os inputs de preço
+    setMinPriceInput('');
+    setMaxPriceInput('');
+    setPriceErrors({});
+    // Limpar busca de marcas
+    setBrandSearch('');
   };
+
+  // Função helper para obter label de um filtro
+  const getFilterLabel = useCallback((filterKey: string, filterValue: any): string => {
+    switch (filterKey) {
+      case 'section':
+        const sectionLabels: Record<string, string> = {
+          trending: 'Em Alta',
+          new: 'Novidades',
+          promotions: 'Promoções',
+        };
+        return sectionLabels[filterValue] || filterValue;
+      
+      case 'gender':
+        const genderLabels: Record<string, string> = {
+          FEMININO: 'Feminino',
+          MASCULINO: 'Masculino',
+          UNISEX: 'Unissex',
+        };
+        return genderLabels[filterValue] || filterValue;
+      
+      case 'minPrice':
+        return `Mín: R$ ${formatCurrencyInput(filterValue)}`;
+      
+      case 'maxPrice':
+        return `Máx: R$ ${formatCurrencyInput(filterValue)}`;
+      
+      case 'categoryIds':
+        if (Array.isArray(filterValue)) {
+          const categoryNames = filterValue
+            .map(id => categories.find(c => c.id === id)?.name)
+            .filter(Boolean);
+          return categoryNames.length > 0 ? categoryNames.join(', ') : '';
+        }
+        return '';
+      
+      case 'subcategoryIds':
+        if (Array.isArray(filterValue)) {
+          const subcategoryNames = filterValue
+            .map(id => subcategories.find(s => s.id === id)?.name)
+            .filter(Boolean);
+          return subcategoryNames.length > 0 ? subcategoryNames.join(', ') : '';
+        }
+        return '';
+      
+      case 'brandIds':
+        if (Array.isArray(filterValue)) {
+          const brandNames = filterValue
+            .map(id => brands.find(b => b.id === id)?.brand_name)
+            .filter(Boolean);
+          return brandNames.length > 0 ? brandNames.join(', ') : '';
+        }
+        return '';
+      
+      case 'sizes':
+        if (Array.isArray(filterValue)) {
+          return filterValue.join(', ');
+        }
+        return '';
+      
+      case 'colors':
+        if (Array.isArray(filterValue)) {
+          const colorNames = filterValue
+            .map(id => availableColors.find(c => c.id === id)?.name)
+            .filter(Boolean);
+          return colorNames.length > 0 ? colorNames.join(', ') : '';
+        }
+        return '';
+      
+      case 'qualityLevels':
+        if (Array.isArray(filterValue)) {
+          const qualityNames = filterValue
+            .map(id => qualityLevels.find(q => q.id === id)?.display_name || qualityLevels.find(q => q.id === id)?.name)
+            .filter(Boolean);
+          return qualityNames.length > 0 ? qualityNames.join(', ') : '';
+        }
+        return '';
+      
+      default:
+        return String(filterValue || '');
+    }
+  }, [categories, subcategories, brands, availableColors, qualityLevels, formatCurrencyInput]);
+
+  // Calcular chips ativos usando useMemo
+  const activeFilterChips = useMemo(() => {
+    const chips: Array<{ key: string; label: string; value: any; filterKey: keyof ProductFiltersData }> = [];
+    
+    if (localFilters.section) {
+      chips.push({
+        key: 'section',
+        label: getFilterLabel('section', localFilters.section),
+        value: localFilters.section,
+        filterKey: 'section',
+      });
+    }
+    
+    if (localFilters.gender) {
+      chips.push({
+        key: 'gender',
+        label: getFilterLabel('gender', localFilters.gender),
+        value: localFilters.gender,
+        filterKey: 'gender',
+      });
+    }
+    
+    if (localFilters.minPrice !== undefined) {
+      chips.push({
+        key: 'minPrice',
+        label: getFilterLabel('minPrice', localFilters.minPrice),
+        value: localFilters.minPrice,
+        filterKey: 'minPrice',
+      });
+    }
+    
+    if (localFilters.maxPrice !== undefined) {
+      chips.push({
+        key: 'maxPrice',
+        label: getFilterLabel('maxPrice', localFilters.maxPrice),
+        value: localFilters.maxPrice,
+        filterKey: 'maxPrice',
+      });
+    }
+    
+    if (localFilters.categoryIds && localFilters.categoryIds.length > 0) {
+      localFilters.categoryIds.forEach((id, index) => {
+        chips.push({
+          key: `category-${id}`,
+          label: getFilterLabel('categoryIds', [id]),
+          value: id,
+          filterKey: 'categoryIds',
+        });
+      });
+    }
+    
+    if (localFilters.subcategoryIds && localFilters.subcategoryIds.length > 0) {
+      localFilters.subcategoryIds.forEach((id, index) => {
+        chips.push({
+          key: `subcategory-${id}`,
+          label: getFilterLabel('subcategoryIds', [id]),
+          value: id,
+          filterKey: 'subcategoryIds',
+        });
+      });
+    }
+    
+    if (localFilters.brandIds && localFilters.brandIds.length > 0) {
+      localFilters.brandIds.forEach((id, index) => {
+        chips.push({
+          key: `brand-${id}`,
+          label: getFilterLabel('brandIds', [id]),
+          value: id,
+          filterKey: 'brandIds',
+        });
+      });
+    }
+    
+    if (localFilters.sizes && localFilters.sizes.length > 0) {
+      localFilters.sizes.forEach((size, index) => {
+        chips.push({
+          key: `size-${size}`,
+          label: size,
+          value: size,
+          filterKey: 'sizes',
+        });
+      });
+    }
+    
+    if (localFilters.colors && localFilters.colors.length > 0) {
+      localFilters.colors.forEach((colorId, index) => {
+        chips.push({
+          key: `color-${colorId}`,
+          label: getFilterLabel('colors', [colorId]),
+          value: colorId,
+          filterKey: 'colors',
+        });
+      });
+    }
+    
+    if (localFilters.qualityLevels && localFilters.qualityLevels.length > 0) {
+      localFilters.qualityLevels.forEach((qualityLevelId, index) => {
+        chips.push({
+          key: `quality-${qualityLevelId}`,
+          label: getFilterLabel('qualityLevels', [qualityLevelId]),
+          value: qualityLevelId,
+          filterKey: 'qualityLevels',
+        });
+      });
+    }
+    
+    return chips;
+  }, [localFilters, getFilterLabel]);
+
+  // Função para remover um filtro específico
+  const removeFilter = useCallback((filterKey: keyof ProductFiltersData, value?: any) => {
+    const newFilters = { ...localFilters };
+    
+    if (filterKey === 'section' || filterKey === 'gender' || filterKey === 'minPrice' || filterKey === 'maxPrice') {
+      delete newFilters[filterKey];
+      if (filterKey === 'minPrice') {
+        setMinPriceInput('');
+        setPriceErrors(prev => ({ ...prev, min: false }));
+      }
+      if (filterKey === 'maxPrice') {
+        setMaxPriceInput('');
+        setPriceErrors(prev => ({ ...prev, max: false }));
+      }
+    } else if (Array.isArray(newFilters[filterKey])) {
+      const currentArray = newFilters[filterKey] as any[];
+      if (value !== undefined) {
+        const filteredArray = currentArray.filter(item => item !== value);
+        if (filteredArray.length === 0) {
+          delete newFilters[filterKey];
+        } else {
+          (newFilters[filterKey] as any[]) = filteredArray;
+        }
+        
+        // Se remover categoria, limpar subcategorias também
+        if (filterKey === 'categoryIds') {
+          delete newFilters.subcategoryIds;
+        }
+      } else {
+        delete newFilters[filterKey];
+      }
+    }
+    
+    setLocalFilters(newFilters);
+    onFiltersChange(newFilters);
+  }, [localFilters, onFiltersChange]);
 
   const hasActiveFilters = 
     localFilters.section ||
@@ -503,18 +944,123 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     (localFilters.categoryIds && localFilters.categoryIds.length > 0) ||
     (localFilters.subcategoryIds && localFilters.subcategoryIds.length > 0) ||
     (localFilters.sizes && localFilters.sizes.length > 0) ||
-    (localFilters.colors && localFilters.colors.length > 0);
+    (localFilters.colors && localFilters.colors.length > 0) ||
+    (localFilters.qualityLevels && localFilters.qualityLevels.length > 0);
+
+  // Contar número de filtros ativos
+  const activeFiltersCount = useMemo(() => {
+    let count = 0;
+    if (localFilters.section) count++;
+    if (localFilters.gender) count++;
+    if (localFilters.brandIds && localFilters.brandIds.length > 0) count++;
+    if (localFilters.minPrice !== undefined) count++;
+    if (localFilters.maxPrice !== undefined) count++;
+    if (localFilters.categoryIds && localFilters.categoryIds.length > 0) count++;
+    if (localFilters.subcategoryIds && localFilters.subcategoryIds.length > 0) count++;
+    if (localFilters.sizes && localFilters.sizes.length > 0) count++;
+    if (localFilters.colors && localFilters.colors.length > 0) count++;
+    if (localFilters.qualityLevels && localFilters.qualityLevels.length > 0) count++;
+    return count;
+  }, [localFilters]);
+
+  // Função helper para renderizar ícone da seção
+  const renderSectionIcon = useCallback((sectionKey: string) => {
+    const IconComponent = FILTER_SECTION_ICONS[sectionKey as keyof typeof FILTER_SECTION_ICONS];
+    if (!IconComponent) return null;
+    return <IconComponent size={16} aria-hidden="true" />;
+  }, []);
+
+  // Função helper para agrupar itens por letra inicial
+  const groupByFirstLetter = useCallback(<T extends { name?: string; brand_name?: string }>(
+    items: T[],
+    getName: (item: T) => string
+  ): Record<string, T[]> => {
+    const grouped: Record<string, T[]> = {};
+    
+    items.forEach(item => {
+      const name = getName(item);
+      if (!name) return;
+      
+      const firstLetter = name.charAt(0).toUpperCase();
+      // Se não for letra, agrupar em "#"
+      const key = /[A-Za-z]/.test(firstLetter) ? firstLetter : '#';
+      
+      if (!grouped[key]) {
+        grouped[key] = [];
+      }
+      grouped[key].push(item);
+    });
+    
+    // Ordenar grupos alfabeticamente
+    return Object.keys(grouped)
+      .sort((a, b) => {
+        if (a === '#') return 1;
+        if (b === '#') return -1;
+        return a.localeCompare(b);
+      })
+      .reduce((acc, key) => {
+        acc[key] = grouped[key].sort((a, b) => 
+          getName(a).localeCompare(getName(b))
+        );
+        return acc;
+      }, {} as Record<string, T[]>);
+  }, []);
+
+  // Função helper para renderizar header de seção colapsável
+  const renderSectionHeader = useCallback((sectionKey: string, title: string) => {
+    const expanded = isExpanded(sectionKey);
+    const IconComponent = FILTER_SECTION_ICONS[sectionKey as keyof typeof FILTER_SECTION_ICONS];
+    return (
+      <div 
+        className="filter-section-header"
+        onClick={() => toggleSection(sectionKey)}
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        aria-label={`${expanded ? 'Colapsar' : 'Expandir'} seção ${title}`}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleSection(sectionKey);
+          }
+        }}
+      >
+        <h3 className="filter-title">
+          {IconComponent && <IconComponent size={16} aria-hidden="true" />}
+          {title}
+        </h3>
+        <button
+          className={`filter-section-toggle ${expanded ? 'expanded' : ''}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleSection(sectionKey);
+          }}
+          aria-label={`${expanded ? 'Colapsar' : 'Expandir'} ${title}`}
+          aria-expanded={expanded}
+        >
+          <FILTER_ICONS.CHEVRON_DOWN size={18} aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }, [isExpanded, toggleSection]);
 
   return (
     <div className="product-filters">
       <div className="filters-header">
         <h2 className="filters-title">
           Filtros
-          {hasActiveFilters && <span className="active-filters-badge"></span>}
+          {hasActiveFilters && activeFiltersCount > 0 && (
+            <span className="active-filters-badge">{activeFiltersCount}</span>
+          )}
         </h2>
         <div className="filters-header-actions">
           {hasActiveFilters && (
-            <button className="clear-filters" onClick={clearFilters}>
+            <button 
+              className="clear-filters" 
+              onClick={clearFilters}
+              aria-label="Limpar todos os filtros"
+            >
+              <FILTER_ICONS.CLEAR size={16} aria-hidden="true" />
               Limpar filtros
             </button>
           )}
@@ -531,6 +1077,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
               fill="none" 
               stroke="currentColor" 
               strokeWidth="2"
+              aria-hidden="true"
               style={{ 
                 transform: isCollapsed ? 'rotate(0deg)' : 'rotate(180deg)',
                 transition: 'transform 0.3s ease'
@@ -542,11 +1089,31 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         </div>
       </div>
 
+      {/* Chips de filtros ativos */}
+      {activeFilterChips.length > 0 && (
+        <div className="active-filters-chips">
+          {activeFilterChips.map((chip) => (
+            <div key={chip.key} className="filter-chip">
+              <span className="filter-chip-label">{chip.label}</span>
+              <button
+                className="filter-chip-remove"
+                onClick={() => removeFilter(chip.filterKey, chip.value)}
+                aria-label={`Remover filtro ${chip.label}`}
+                type="button"
+              >
+                <FILTER_ICONS.CLEAR size={14} aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className={`filters-content ${isCollapsed ? 'filters-collapsed' : ''}`}>
           {/* Filtro de Seção */}
           <div className="filter-section">
-            <h3 className="filter-title">Seção</h3>
-            <div className="filter-options">
+            {renderSectionHeader(FILTER_SECTION_KEYS.SECTION, 'Seção')}
+            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.SECTION) ? 'collapsed' : ''}`}>
+              <div className="filter-options">
               <label className="filter-option">
                 <input
                   type="radio"
@@ -583,13 +1150,15 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 />
                 <span>Promoções</span>
               </label>
+              </div>
             </div>
           </div>
 
           {/* Filtro de Gênero */}
           <div className="filter-section">
-            <h3 className="filter-title">Gênero</h3>
-            <div className="filter-options">
+            {renderSectionHeader(FILTER_SECTION_KEYS.GENDER, 'Gênero')}
+            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.GENDER) ? 'collapsed' : ''}`}>
+              <div className="filter-options">
               <label className="filter-option">
                 <input
                   type="radio"
@@ -626,59 +1195,95 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 />
                 <span>Masculino</span>
               </label>
+              </div>
             </div>
           </div>
 
           {/* Filtro de Preço */}
           <div className="filter-section">
-            <h3 className="filter-title">Preço</h3>
-            <div className="price-inputs">
-              <input
-                type="number"
-                placeholder="Mínimo"
-                value={localFilters.minPrice || ''}
-                onChange={(e) => handlePriceChange('min', e.target.value)}
-                min="0"
-                step="0.01"
-              />
-              <span>até</span>
-              <input
-                type="number"
-                placeholder="Máximo"
-                value={localFilters.maxPrice || ''}
-                onChange={(e) => handlePriceChange('max', e.target.value)}
-                min="0"
-                step="0.01"
-              />
+            {renderSectionHeader(FILTER_SECTION_KEYS.PRICE, 'Preço')}
+            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.PRICE) ? 'collapsed' : ''}`}>
+              <div className="price-inputs">
+                <div className="price-input-wrapper">
+                  <span className="price-input-prefix">R$</span>
+                  <input
+                    type="text"
+                    className={`price-input ${priceErrors.min ? 'price-input-error' : ''}`}
+                    placeholder="Mínimo"
+                    value={minPriceInput}
+                    onChange={(e) => handlePriceChange('min', e.target.value)}
+                    aria-label="Preço mínimo"
+                    aria-invalid={priceErrors.min}
+                  />
+                  {priceErrors.min && (
+                    <span className="price-input-error-message" role="alert">
+                      Valor inválido ou maior que o máximo
+                    </span>
+                  )}
+                </div>
+                <span className="price-input-separator">até</span>
+                <div className="price-input-wrapper">
+                  <span className="price-input-prefix">R$</span>
+                  <input
+                    type="text"
+                    className={`price-input ${priceErrors.max ? 'price-input-error' : ''}`}
+                    placeholder="Máximo"
+                    value={maxPriceInput}
+                    onChange={(e) => handlePriceChange('max', e.target.value)}
+                    aria-label="Preço máximo"
+                    aria-invalid={priceErrors.max}
+                  />
+                  {priceErrors.max && (
+                    <span className="price-input-error-message" role="alert">
+                      Valor inválido ou menor que o mínimo
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Filtro de Categoria */}
           <div className="filter-section">
-            <h3 className="filter-title">Categoria</h3>
-            <div className="filter-checkboxes">
+            {renderSectionHeader(FILTER_SECTION_KEYS.CATEGORY, 'Categoria')}
+            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.CATEGORY) ? 'collapsed' : ''}`}>
+              <div className="filter-checkboxes">
               {categories.length === 0 ? (
                 <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando categorias...</p>
-              ) : (
-                categories.map((category: any) => (
-                  <label key={category.id} className="filter-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={localFilters.categoryIds?.includes(category.id) || false}
-                      onChange={() => handleCategoryToggle(category.id)}
-                    />
-                    <span>{category.name}</span>
-                  </label>
-                ))
-              )}
+              ) : (() => {
+                const groupedCategories = groupByFirstLetter(categories, (c: any) => c.name || '');
+                const hasMultipleGroups = Object.keys(groupedCategories).length > 1;
+                
+                return Object.entries(groupedCategories).map(([letter, items]) => (
+                  <div key={letter} className="filter-group">
+                    {hasMultipleGroups && (
+                      <div className="filter-group-header" aria-label={`Categorias começando com ${letter}`}>
+                        {letter}
+                      </div>
+                    )}
+                    {items.map((category: any) => (
+                      <label key={category.id} className="filter-checkbox">
+                        <input
+                          type="checkbox"
+                          checked={localFilters.categoryIds?.includes(category.id) || false}
+                          onChange={() => handleCategoryToggle(category.id)}
+                        />
+                        <span>{category.name}</span>
+                      </label>
+                    ))}
+                  </div>
+                ));
+              })()}
+              </div>
             </div>
           </div>
 
           {/* Filtro de Subcategoria */}
           {localFilters.categoryIds && localFilters.categoryIds.length > 0 && subcategories.length > 0 && (
             <div className="filter-section">
-              <h3 className="filter-title">Subcategoria</h3>
-              <div className="filter-checkboxes">
+              {renderSectionHeader(FILTER_SECTION_KEYS.SUBCATEGORY, 'Subcategoria')}
+              <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.SUBCATEGORY) ? 'collapsed' : ''}`}>
+                <div className="filter-checkboxes">
                 {subcategories.map((subcategory: any) => (
                   <label key={subcategory.id} className="filter-checkbox">
                     <input
@@ -689,32 +1294,78 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                     <span>{subcategory.name}</span>
                   </label>
                 ))}
+                </div>
               </div>
             </div>
           )}
 
           {/* Filtro de Marca */}
           <div className="filter-section">
-            <h3 className="filter-title">Marca</h3>
-            <div className="filter-checkboxes filter-checkboxes-scrollable">
-              {brands.map((brand) => (
-                <label key={brand.id} className="filter-checkbox">
-                  <input
-                    type="checkbox"
-                    checked={localFilters.brandIds?.includes(brand.id) || false}
-                    onChange={() => handleBrandToggle(brand.id)}
-                  />
-                  <span>{brand.brand_name}</span>
-                </label>
-              ))}
+            {renderSectionHeader(FILTER_SECTION_KEYS.BRAND, 'Marca')}
+            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.BRAND) ? 'collapsed' : ''}`}>
+              {/* Input de busca de marcas */}
+              <div className="filter-search-wrapper">
+                <FILTER_ICONS.SEARCH className="filter-search-icon" size={16} aria-hidden="true" />
+                <input
+                  type="text"
+                  className="filter-search-input"
+                  placeholder="Buscar marca..."
+                  value={brandSearch}
+                  onChange={(e) => setBrandSearch(e.target.value)}
+                  aria-label="Buscar marca"
+                />
+                {brandSearch && (
+                  <button
+                    className="filter-search-clear"
+                    onClick={() => setBrandSearch('')}
+                    aria-label="Limpar busca"
+                    type="button"
+                  >
+                    <FILTER_ICONS.CLEAR size={14} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              
+              {/* Lista de marcas filtradas */}
+              <div className="filter-checkboxes filter-checkboxes-scrollable">
+                {hasNoBrandResults ? (
+                  <p className="filter-no-results">
+                    Nenhuma marca encontrada para "{debouncedBrandSearch}"
+                  </p>
+                ) : (() => {
+                  const groupedBrands = groupByFirstLetter(filteredBrands, (b) => b.brand_name || '');
+                  const hasMultipleGroups = Object.keys(groupedBrands).length > 1;
+                  
+                  return Object.entries(groupedBrands).map(([letter, items]) => (
+                    <div key={letter} className="filter-group">
+                      {hasMultipleGroups && (
+                        <div className="filter-group-header" aria-label={`Marcas começando com ${letter}`}>
+                          {letter}
+                        </div>
+                      )}
+                      {items.map((brand) => (
+                        <label key={brand.id} className="filter-checkbox">
+                          <input
+                            type="checkbox"
+                            checked={localFilters.brandIds?.includes(brand.id) || false}
+                            onChange={() => handleBrandToggle(brand.id)}
+                          />
+                          <span>{brand.brand_name}</span>
+                        </label>
+                      ))}
+                    </div>
+                  ));
+                })()}
+              </div>
             </div>
           </div>
 
           {/* Filtro de Tamanho */}
           {availableSizes.length > 0 && (
             <div className="filter-section">
-              <h3 className="filter-title">Tamanho</h3>
-              <div className="filter-checkboxes filter-sizes">
+              {renderSectionHeader(FILTER_SECTION_KEYS.SIZE, 'Tamanho')}
+              <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.SIZE) ? 'collapsed' : ''}`}>
+                <div className="filter-checkboxes filter-sizes">
                 {availableSizes.map((size) => (
                   <label key={size} className="filter-checkbox">
                     <input
@@ -725,6 +1376,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                     <span>{size}</span>
                   </label>
                 ))}
+                </div>
               </div>
             </div>
           )}
@@ -732,8 +1384,9 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           {/* Filtro de Cor */}
           {availableColors.length > 0 && (
             <div className="filter-section">
-              <h3 className="filter-title">Cor</h3>
-              <div className="filter-checkboxes filter-colors">
+              {renderSectionHeader(FILTER_SECTION_KEYS.COLOR, 'Cor')}
+              <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.COLOR) ? 'collapsed' : ''}`}>
+                <div className="filter-checkboxes filter-colors">
                 {availableColors.map((color) => (
                   <label key={color.id} className="filter-checkbox">
                     <input
@@ -744,9 +1397,35 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                     <span>{color.name}</span>
                   </label>
                 ))}
+                </div>
               </div>
             </div>
           )}
+
+          {/* Filtro de Qualidade */}
+          <div className="filter-section">
+            {renderSectionHeader(FILTER_SECTION_KEYS.QUALITY, 'Qualidade')}
+            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.QUALITY) ? 'collapsed' : ''}`}>
+              <div className="filter-checkboxes">
+                {isLoadingQuality ? (
+                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando níveis de qualidade...</p>
+                ) : qualityLevels.length === 0 ? (
+                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum nível de qualidade disponível</p>
+                ) : (
+                  qualityLevels.map((level) => (
+                    <label key={level.id} className="filter-checkbox">
+                      <input
+                        type="checkbox"
+                        checked={localFilters.qualityLevels?.includes(level.id) || false}
+                        onChange={() => handleQualityLevelToggle(level.id)}
+                      />
+                      <span>{level.display_name || level.name}</span>
+                    </label>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
       </div>
     </div>
   );
