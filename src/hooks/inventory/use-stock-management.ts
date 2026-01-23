@@ -86,15 +86,30 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
     setError(null);
 
     try {
-      // A política RLS "sellers_manage_own_inventory" já filtra automaticamente
-      // pelo auth.uid(), então não precisamos filtrar manualmente por seller_id
-      // A política verifica: EXISTS (SELECT 1 FROM products p JOIN seller_profiles sp 
-      // ON sp.id = p.seller_id WHERE p.id = product_inventory.product_id AND sp.user_id = auth.uid())
+      // Se sellerId foi fornecido, filtrar produtos por seller_id primeiro
+      let productIds: string[] = [];
       
-      // Query simplificada - buscar dados básicos primeiro
-      // A política RLS já filtra automaticamente pelo vendedor logado
-      // Usar query simples para evitar problemas com relacionamentos aninhados
-      const { data: inventoryData, error: fetchError } = await supabase
+      if (sellerId) {
+        // Buscar apenas produtos do vendedor específico
+        const { data: sellerProducts, error: productsError } = await supabase
+          .from('products')
+          .select('id')
+          .eq('seller_id', sellerId);
+        
+        if (productsError) throw productsError;
+        
+        productIds = sellerProducts?.map(p => p.id) || [];
+        
+        // Se não há produtos do vendedor, retornar array vazio
+        if (productIds.length === 0) {
+          setInventory([]);
+          setIsLoading(false);
+          return;
+        }
+      }
+      
+      // Query para buscar inventory - filtrar por produtos do vendedor se sellerId foi fornecido
+      let inventoryQuery = supabase
         .from('product_inventory')
         .select(`
           id,
@@ -112,15 +127,42 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
           updated_at
         `)
         .eq('is_active', true);
+      
+      // Se temos productIds do vendedor, filtrar por eles
+      if (sellerId && productIds.length > 0) {
+        inventoryQuery = inventoryQuery.in('product_id', productIds);
+      }
+      
+      const { data: inventoryData, error: fetchError } = await inventoryQuery;
 
       if (fetchError) throw fetchError;
 
       // Buscar nomes dos produtos, categorias e status separadamente
-      const productIds = [...new Set(inventoryData?.map(item => item.product_id) || [])];
-      const { data: productsData } = await supabase
+      const inventoryProductIds = [...new Set(inventoryData?.map(item => item.product_id) || [])];
+      
+      if (inventoryProductIds.length === 0) {
+        setInventory([]);
+        setIsLoading(false);
+        return;
+      }
+      
+      let productsQuery = supabase
         .from('products')
         .select('id, name, status, category:category_id(id, name)')
-        .in('id', productIds);
+        .in('id', inventoryProductIds);
+      
+      // Se sellerId foi fornecido, garantir que todos os produtos pertencem ao vendedor
+      if (sellerId) {
+        productsQuery = productsQuery.eq('seller_id', sellerId);
+      }
+      
+      const { data: productsData } = await productsQuery;
+      
+      // Filtrar inventoryData para incluir apenas produtos válidos retornados
+      const validProductIds = new Set(productsData?.map((p: any) => p.id) || []);
+      const filteredInventoryData = inventoryData?.filter((item: any) => 
+        validProductIds.has(item.product_id)
+      ) || [];
 
       // Criar mapas de produtos, categorias e status para lookup rápido
       const productsMap = new Map(productsData?.map(p => [p.id, p.name]) || []);
@@ -134,11 +176,10 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         productsData?.map(p => [p.id, p.status || 'DRAFT']) || []
       );
 
-      if (fetchError) throw fetchError;
-
       // Os dados já vêm com size_name e color_name diretamente da tabela
       // Não precisamos buscar relacionamentos, pois esses campos são armazenados diretamente
-      const mappedInventory: ProductInventoryItem[] = inventoryData?.map((item: any) => ({
+      // Usar filteredInventoryData que já foi filtrado por seller_id
+      const mappedInventory: ProductInventoryItem[] = filteredInventoryData?.map((item: any) => ({
         id: item.id,
         productId: item.product_id,
         productName: productsMap.get(item.product_id) || 'Produto',
@@ -452,10 +493,32 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
     try {
       // Buscar status e preços dos produtos
       const productIds = [...new Set(inventory.map(item => item.productId))];
-      const { data: productsData } = await supabase
+      
+      if (productIds.length === 0) {
+        return {
+          totalProducts: 0,
+          activeProducts: 0,
+          totalStock: 0,
+          stockValue: 0,
+          availableStock: 0,
+          reservedStock: 0,
+          lowStockItems: 0,
+          outOfStockItems: 0,
+          lastUpdated: new Date().toISOString()
+        };
+      }
+      
+      let productsQuery = supabase
         .from('products')
         .select('id, status, price, sale_price')
         .in('id', productIds);
+      
+      // Se sellerId foi fornecido, garantir que todos os produtos pertencem ao vendedor
+      if (sellerId) {
+        productsQuery = productsQuery.eq('seller_id', sellerId);
+      }
+      
+      const { data: productsData } = await productsQuery;
 
       // Criar mapa de produtos ativos (para disponível, estoque baixo e sem estoque)
       const activeProductIds = new Set(
@@ -479,11 +542,18 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         ]) || []
       );
 
+      // Garantir que apenas produtos retornados da query sejam considerados (já filtrados por sellerId)
+      const validProductIdsFromQuery = new Set(productsData?.map((p: any) => p.id) || []);
+      
       // Filtrar inventário apenas para produtos ativos (para métricas de disponibilidade)
-      const activeInventory = inventory.filter(item => activeProductIds.has(item.productId));
+      const activeInventory = inventory.filter(item => 
+        activeProductIds.has(item.productId) && validProductIdsFromQuery.has(item.productId)
+      );
 
       // Filtrar inventário para produtos válidos (para total de produtos e estoque total)
-      const validInventory = inventory.filter(item => validProductIds.has(item.productId));
+      const validInventory = inventory.filter(item => 
+        validProductIds.has(item.productId) && validProductIdsFromQuery.has(item.productId)
+      );
 
       // Calcular total de produtos e estoque total apenas com produtos válidos (ativos, inativos e esgotados)
       const totalProducts = new Set(validInventory.map(item => item.productId)).size;
@@ -532,7 +602,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         lastUpdated: new Date().toISOString()
       };
     }
-  }, [inventory]);
+  }, [inventory, sellerId]);
 
   // Obter itens com estoque baixo
   const getLowStockItems = useCallback(async (): Promise<ProductInventoryItem[]> => {

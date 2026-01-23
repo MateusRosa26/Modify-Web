@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStockManagement } from '@hooks/inventory/use-stock-management';
+import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { formatCurrency, toTitleCase } from '@utils/formatters';
 import { FiPackage, FiSearch, FiDownload, FiUpload, FiRefreshCw, FiArrowLeft } from 'react-icons/fi';
 import './InventoryManagement.css';
@@ -37,8 +38,11 @@ export const InventoryManagement: React.FC = () => {
   const [saveError, setSaveError] = useState<string | null>(null);
   const cancelEditRef = useRef(false);
 
-  // A política RLS já filtra automaticamente pelo auth.uid()
-  // Não precisamos passar sellerId, a política "sellers_manage_own_inventory" já faz isso
+  // Obter sellerId do vendedor logado
+  const { data: sellerProfile } = useSellerProfile();
+  const sellerId = sellerProfile?.id;
+
+  // Passar sellerId para filtrar apenas produtos do vendedor logado
   const {
     inventory,
     isLoading,
@@ -48,7 +52,7 @@ export const InventoryManagement: React.FC = () => {
     importStock,
     getStockReport,
     refreshInventory
-  } = useStockManagement();
+  } = useStockManagement(sellerId);
 
   // Carregar relatório ao montar
   useEffect(() => {

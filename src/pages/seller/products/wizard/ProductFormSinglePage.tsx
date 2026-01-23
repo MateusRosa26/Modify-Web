@@ -402,17 +402,24 @@ export const ProductFormSinglePage: React.FC = () => {
         colorMatrix: state.data.colorMatrix
       });
       
-      const inventoryItems = state.data.stockEntries?.map(entry => ({
-        sizeName: entry.sizeName,
-        colorId: entry.colorId,
-        colorName: entry.colorName,
-        // Determinar se é cor customizada verificando se colorId está em customColors
-        isCustomColor: !!(state.data.customColors && state.data.customColors.some(cc => cc.id === entry.colorId)),
-        sizeTableId: productData.sizeTableId,
-        subcategorySizeTableId: productData.subcategorySizeTableId,
-        quantity: entry.quantity,
-        isActive: true
-      })) || [];
+      const inventoryItems = state.data.stockEntries?.map(entry => {
+        // Garantir que quantity seja um número válido
+        const quantity = typeof entry.quantity === 'number' 
+          ? entry.quantity 
+          : (parseInt(String(entry.quantity || 0)) || 0);
+        
+        return {
+          sizeName: entry.sizeName,
+          colorId: entry.colorId,
+          colorName: entry.colorName,
+          // Determinar se é cor customizada verificando se colorId está em customColors
+          isCustomColor: !!(state.data.customColors && state.data.customColors.some(cc => cc.id === entry.colorId)),
+          sizeTableId: productData.sizeTableId,
+          subcategorySizeTableId: productData.subcategorySizeTableId,
+          quantity: quantity, // Garantir que seja número
+          isActive: true
+        };
+      }) || [];
 
       console.log('📦 Itens de estoque mapeados:', inventoryItems.length);
       console.log('📋 Detalhes do estoque:', inventoryItems);

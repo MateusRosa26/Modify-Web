@@ -729,16 +729,23 @@ export function useProductCreation(): UseProductCreationReturn {
       if (productError) throw productError;
 
       // Filtrar duplicatas antes de atualizar
+      // IMPORTANTE: Incluir size_name na chave para diferenciar múltiplos tamanhos (P, M, G, XG) da mesma cor
       const uniqueInventoryItems = inventoryItems.filter((item, index, self) => {
-        const sizeKey = item.sizeTableId || item.subcategorySizeTableId || item.sizeName?.trim().toLowerCase() || '';
-        const colorKey = item.colorId || item.colorName?.trim().toLowerCase() || '';
-        const key = `${sizeKey}|${colorKey}`;
+        const sizeTableId = item.sizeTableId || item.subcategorySizeTableId || 'null';
+        const colorId = item.colorId || 'null';
+        const sizeName = item.sizeName?.trim().toLowerCase() || '';
+        // Incluir size_name na chave para permitir múltiplos tamanhos da mesma tabela e cor
+        const key = `${sizeTableId}|${colorId}|${sizeName}`;
         return index === self.findIndex(i => {
-          const iSizeKey = i.sizeTableId || i.subcategorySizeTableId || i.sizeName?.trim().toLowerCase() || '';
-          const iColorKey = i.colorId || i.colorName?.trim().toLowerCase() || '';
-          return `${iSizeKey}|${iColorKey}` === key;
+          const iSizeTableId = i.sizeTableId || i.subcategorySizeTableId || 'null';
+          const iColorId = i.colorId || 'null';
+          const iSizeName = i.sizeName?.trim().toLowerCase() || '';
+          return `${iSizeTableId}|${iColorId}|${iSizeName}` === key;
         });
       });
+      
+      console.log('🔍 [UPDATE] Itens únicos após filtro:', uniqueInventoryItems.length, 'de', inventoryItems.length);
+      console.log('🔍 [UPDATE] Tamanhos únicos:', uniqueInventoryItems.map(i => `${i.sizeName}/${i.colorName}`).join(', '));
 
       // Buscar estoque existente para atualizar em vez de deletar tudo
       // Isso evita erro 409 quando há referências em cart_items, order_items, etc.
@@ -753,17 +760,26 @@ export function useProductCreation(): UseProductCreationReturn {
       }
 
       console.log('📦 [UPDATE] Estoque existente encontrado:', existingInventory?.length || 0, 'itens');
+      console.log('📦 [UPDATE] Detalhes do estoque existente:', existingInventory?.map((inv: any) => 
+        `${inv.size_name || 'N/A'}/${inv.color_name || 'N/A'} (id: ${inv.id})`
+      ).join(', '));
 
       // Criar um mapa dos itens existentes para facilitar a busca
+      // IMPORTANTE: Incluir size_name na chave para diferenciar múltiplos tamanhos (M, G, XG) da mesma cor
       const existingInventoryMap = new Map<string, any>();
       if (existingInventory) {
         existingInventory.forEach((inv: any) => {
-          const sizeKey = inv.size_table_id || inv.subcategory_size_table_id || inv.size_name?.trim().toLowerCase() || '';
-          const colorKey = inv.standard_color_id || inv.seller_custom_color_id || inv.color_name?.trim().toLowerCase() || '';
-          const key = `${sizeKey}|${colorKey}`;
+          const sizeTableId = inv.size_table_id || inv.subcategory_size_table_id || 'null';
+          const colorId = inv.standard_color_id || inv.seller_custom_color_id || 'null';
+          const sizeName = inv.size_name?.trim().toLowerCase() || '';
+          // Incluir size_name na chave para permitir múltiplos tamanhos da mesma tabela e cor
+          const key = `${inv.product_id}|${sizeTableId}|${colorId}|${sizeName}`;
+          console.log(`📦 [UPDATE] Adicionando ao mapa existente: ${inv.size_name} -> key: ${key}`);
           existingInventoryMap.set(key, inv);
         });
       }
+      
+      console.log('📦 [UPDATE] Tamanho do mapa de itens existentes:', existingInventoryMap.size);
 
       // Inserir novo estoque (se houver itens)
       if (uniqueInventoryItems.length > 0) {
@@ -812,14 +828,24 @@ export function useProductCreation(): UseProductCreationReturn {
         const existingIdsToKeep = new Set<string>();
 
         uniqueInventoryItems.forEach(item => {
-          const sizeKey = item.sizeTableId || item.subcategorySizeTableId || item.sizeName?.trim().toLowerCase() || '';
-          const colorKey = item.colorId || item.colorName?.trim().toLowerCase() || '';
-          const key = `${sizeKey}|${colorKey}`;
+          const sizeTableId = item.sizeTableId || item.subcategorySizeTableId || 'null';
+          const colorId = item.colorId || 'null';
+          const sizeName = item.sizeName?.trim().toLowerCase() || '';
+          // Incluir size_name na chave para permitir múltiplos tamanhos da mesma tabela e cor
+          const key = `${productId}|${sizeTableId}|${colorId}|${sizeName}`;
+          
+          console.log(`🔍 [UPDATE] Verificando item: ${item.sizeName}/${item.colorName}, key: ${key}`);
           
           const existingItem = existingInventoryMap.get(key);
           
           if (existingItem) {
+            console.log(`✅ [UPDATE] Item existente encontrado no mapa: ${existingItem.size_name} (id: ${existingItem.id})`);
             // Item existe, vamos atualizar (preservando reserved_quantity)
+            // Garantir que quantity seja um número válido
+            const quantity = typeof item.quantity === 'number' ? item.quantity : (parseInt(String(item.quantity || 0)) || 0);
+            
+            console.log(`🔄 [UPDATE] Item existente encontrado: ${item.sizeName}/${item.colorName}, quantidade: ${quantity} (original: ${item.quantity})`);
+            
             existingIdsToKeep.add(existingItem.id);
             itemsToUpdate.push({
               id: existingItem.id,
@@ -829,12 +855,17 @@ export function useProductCreation(): UseProductCreationReturn {
               standard_color_id: (item.colorId && standardColorIds.has(item.colorId)) ? item.colorId : null,
               seller_custom_color_id: (item.colorId && customColorIds.has(item.colorId)) ? item.colorId : null,
               color_name: item.colorName || null,
-              quantity: item.quantity,
+              quantity: quantity, // Garantir que seja número
               reserved_quantity: existingItem.reserved_quantity || 0, // Preservar reservas existentes
-              is_active: item.isActive
+              is_active: item.isActive !== false
             });
           } else {
             // Item novo, vamos criar
+            // Garantir que quantity seja um número válido
+            const quantity = typeof item.quantity === 'number' ? item.quantity : (parseInt(String(item.quantity || 0)) || 0);
+            
+            console.log(`➕ [UPDATE] Novo item: ${item.sizeName}/${item.colorName}, quantidade: ${quantity} (original: ${item.quantity})`);
+            
             itemsToCreate.push({
               product_id: productId,
               size_table_id: item.sizeTableId || null,
@@ -843,44 +874,192 @@ export function useProductCreation(): UseProductCreationReturn {
               standard_color_id: (item.colorId && standardColorIds.has(item.colorId)) ? item.colorId : null,
               seller_custom_color_id: (item.colorId && customColorIds.has(item.colorId)) ? item.colorId : null,
               color_name: item.colorName || null,
-              quantity: item.quantity,
+              quantity: quantity, // Garantir que seja número
               reserved_quantity: 0,
-              is_active: item.isActive
+              is_active: item.isActive !== false
             });
           }
         });
 
         console.log('📦 [UPDATE] Itens para atualizar:', itemsToUpdate.length);
         console.log('📦 [UPDATE] Itens para criar:', itemsToCreate.length);
+        console.log('📦 [UPDATE] Detalhes dos itens para criar:', itemsToCreate.map(i => `${i.size_name}/${i.color_name} (qty: ${i.quantity})`).join(', '));
+        console.log('📦 [UPDATE] Mapa de itens existentes:', Array.from(existingInventoryMap.keys()));
 
         // Atualizar itens existentes
         if (itemsToUpdate.length > 0) {
           console.log('🔄 [UPDATE] Atualizando', itemsToUpdate.length, 'itens existentes');
           for (const item of itemsToUpdate) {
             const { id, ...updateData } = item;
-            console.log(`🔄 [UPDATE] Atualizando item ${id}:`, updateData);
-            const { error: updateError } = await supabase
+            console.log(`🔄 [UPDATE] Atualizando item ${id}:`, {
+              ...updateData,
+              quantity: updateData.quantity,
+              quantityType: typeof updateData.quantity
+            });
+            
+            // Garantir que quantity seja um número antes de atualizar
+            const finalUpdateData = {
+              ...updateData,
+              quantity: typeof updateData.quantity === 'number' ? updateData.quantity : (parseInt(String(updateData.quantity || 0)) || 0)
+            };
+            
+            const { error: updateError, data: updateResult } = await supabase
               .from('product_inventory')
-              .update(updateData)
-              .eq('id', id);
+              .update(finalUpdateData)
+              .eq('id', id)
+              .select();
             
             if (updateError) {
               console.error(`❌ [UPDATE] Erro ao atualizar item ${id}:`, updateError);
               throw new Error(`Erro ao atualizar item de estoque ${id}: ${updateError.message}`);
             }
+            
+            console.log(`✅ [UPDATE] Item ${id} atualizado com sucesso:`, updateResult);
           }
         }
 
-        // Criar novos itens
+        // Criar novos itens - inserir item por item para tratar conflitos
         if (itemsToCreate.length > 0) {
           console.log('➕ [UPDATE] Criando', itemsToCreate.length, 'novos itens');
-          const { error: insertError } = await supabase
-            .from('product_inventory')
-            .insert(itemsToCreate);
-
-          if (insertError) {
-            console.error('❌ [UPDATE] Erro ao criar novos itens:', insertError);
-            throw new Error(`Erro ao criar novos itens de estoque: ${insertError.message}`);
+          console.log('➕ [UPDATE] Detalhes completos dos itens para criar:', JSON.stringify(itemsToCreate, null, 2));
+          const insertErrors: Array<{ item: typeof itemsToCreate[0], error: any }> = [];
+          
+          // Inserir cada item individualmente para tratar conflitos
+          for (const item of itemsToCreate) {
+            console.log(`➕ [UPDATE] Tentando inserir: ${item.size_name}/${item.color_name}, dados:`, {
+              product_id: item.product_id,
+              size_table_id: item.size_table_id,
+              subcategory_size_table_id: item.subcategory_size_table_id,
+              size_name: item.size_name,
+              standard_color_id: item.standard_color_id,
+              seller_custom_color_id: item.seller_custom_color_id,
+              quantity: item.quantity
+            });
+            
+            const { error: itemError } = await supabase
+              .from('product_inventory')
+              .insert(item);
+            
+            if (itemError) {
+              // Se for erro de constraint única, tentar fazer UPDATE ao invés de INSERT
+              if (itemError.code === '23505' || 
+                  itemError.message?.includes('duplicate key') ||
+                  itemError.message?.includes('unique constraint')) {
+                
+                console.log(`⚠️ [UPDATE] Conflito detectado ao inserir ${item.size_name}/${item.color_name}, tentando UPDATE...`);
+                
+                // Buscar o registro existente para fazer UPDATE
+                const sizeTableId = item.size_table_id || item.subcategory_size_table_id;
+                const colorId = item.standard_color_id || item.seller_custom_color_id;
+                
+                if (sizeTableId && colorId) {
+                  // Buscar TODOS os registros que correspondem à combinação (sem size_name)
+                  // porque a constraint não inclui size_name, então pode haver múltiplos registros
+                  let query = supabase
+                    .from('product_inventory')
+                    .select('id, size_name, reserved_quantity, quantity')
+                    .eq('product_id', item.product_id)
+                    .eq('is_active', true);
+                  
+                  if (item.size_table_id) {
+                    query = query.eq('size_table_id', item.size_table_id);
+                  } else if (item.subcategory_size_table_id) {
+                    query = query.eq('subcategory_size_table_id', item.subcategory_size_table_id);
+                  }
+                  
+                  if (item.standard_color_id) {
+                    query = query.eq('standard_color_id', item.standard_color_id);
+                  } else if (item.seller_custom_color_id) {
+                    query = query.eq('seller_custom_color_id', item.seller_custom_color_id);
+                  }
+                  
+                  const { data: existingRecords, error: findError } = await query;
+                  
+                  if (!findError && existingRecords && existingRecords.length > 0) {
+                    // Verificar se algum registro já tem o mesmo size_name
+                    const sameSizeRecord = existingRecords.find(
+                      (r: any) => r.size_name?.trim().toLowerCase() === item.size_name?.trim().toLowerCase()
+                    );
+                    
+                    if (sameSizeRecord) {
+                      // Já existe um registro com o mesmo size_name, fazer UPDATE
+                      const { error: updateError } = await supabase
+                        .from('product_inventory')
+                        .update({
+                          quantity: item.quantity,
+                          reserved_quantity: sameSizeRecord.reserved_quantity || 0, // Preservar reservas
+                          is_active: item.is_active
+                        })
+                        .eq('id', sameSizeRecord.id);
+                      
+                      if (updateError) {
+                        console.error(`❌ [UPDATE] Erro ao atualizar item existente ${sameSizeRecord.id}:`, updateError);
+                        insertErrors.push({ item, error: updateError });
+                      } else {
+                        console.log(`✅ [UPDATE] Item existente ${sameSizeRecord.id} atualizado: ${item.size_name}/${item.color_name} (qty: ${item.quantity})`);
+                      }
+                    } else {
+                      // Não existe registro com o mesmo size_name, mas a constraint não permite criar novo
+                      // Isso significa que a constraint do banco precisa incluir size_name
+                      console.error(`❌ [UPDATE] Tentativa de adicionar novo tamanho ${item.size_name} mas constraint não permite múltiplos tamanhos da mesma cor`);
+                      throw new Error(
+                        `Erro: Não é possível adicionar o tamanho "${item.size_name}" para a cor "${item.color_name}". ` +
+                        `A constraint única do banco de dados não permite múltiplos tamanhos (M, G, XG) da mesma cor ` +
+                        `quando usam a mesma tabela de tamanhos. ` +
+                        `A constraint do banco precisa ser alterada para incluir size_name. ` +
+                        `Já existe um registro com tamanho diferente para esta combinação.`
+                      );
+                    }
+                  } else {
+                    // Não encontrou registro existente, mas deu erro de constraint - situação estranha
+                    console.error(`❌ [UPDATE] Conflito de constraint mas não encontrou registro existente para ${item.size_name}/${item.color_name}`);
+                    insertErrors.push({ item, error: itemError });
+                  }
+                } else {
+                  insertErrors.push({ item, error: itemError });
+                }
+              } else {
+                // Outro tipo de erro
+                insertErrors.push({ item, error: itemError });
+              }
+            } else {
+              console.log(`✅ [UPDATE] Novo item criado: ${item.size_name}/${item.color_name} (qty: ${item.quantity})`);
+            }
+          }
+          
+          // Se houver erros que não foram tratados, lançar exceção
+          if (insertErrors.length > 0) {
+            const inventoryError = insertErrors[0].error;
+            console.error('❌ [UPDATE] Erro ao criar novos itens:', inventoryError);
+            console.error('📦 Item que causou erro:', insertErrors[0].item);
+            
+            // Detectar erro de UNIQUE constraint (PostgreSQL code 23505)
+            const isConflictError = inventoryError.code === '23505' || 
+                inventoryError.message?.includes('duplicate key') ||
+                inventoryError.message?.includes('unique constraint');
+            
+            if (isConflictError) {
+              throw new Error(
+                'Erro: Conflito ao inserir estoque. ' +
+                'A constraint única do banco de dados não permite múltiplos tamanhos (M, G, XG) da mesma cor ' +
+                'quando usam a mesma tabela de tamanhos. ' +
+                'O sistema tentou atualizar o registro existente, mas ainda assim ocorreu um erro. ' +
+                `Detalhes: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
+              );
+            }
+            
+            // Detectar erro de Foreign Key (PostgreSQL code 23503)
+            if (inventoryError.code === '23503' || inventoryError.message?.includes('foreign key')) {
+              throw new Error(
+                'Erro: Referência inválida detectada (cor ou tamanho não existe). ' +
+                `Detalhes: ${inventoryError.message}`
+              );
+            }
+            
+            // Outros erros
+            throw new Error(
+              `Erro ao criar novos itens de estoque: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
+            );
           }
         }
 

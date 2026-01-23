@@ -278,6 +278,11 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
           console.warn(`⚠️ Cor ${entry.colorId} não encontrada. Assumindo padrão (standard_colors).`);
         }
         
+        // Garantir que quantity seja um número válido
+        const quantity = typeof entry.quantity === 'number' 
+          ? entry.quantity 
+          : (parseInt(String(entry.quantity || 0)) || 0);
+        
         return {
           sizeName: entry.sizeName,  // String do nome do tamanho
           colorId: entry.colorId,     // UUID da cor
@@ -285,7 +290,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
           isCustomColor: isCustomColor, // Flag para diferenciar standard vs custom
           sizeTableId: productData.sizeTableId,
           subcategorySizeTableId: productData.subcategorySizeTableId,
-          quantity: entry.quantity,
+          quantity: quantity, // Garantir que seja número
           isActive: true
         };
       }) || [];
