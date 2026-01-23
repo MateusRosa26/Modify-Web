@@ -496,7 +496,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
         <button
           className="btn-icon"
           onClick={() => onToggleProductStatus?.(product.product_id, product.product?.status || 'ACTIVE', sectionId)}
-          title={isProductActive ? 'Desativar produto' : 'Ativar produto'}
+          title={isProductActive ? 'Ocultar produto' : 'Mostrar produto'}
         >
           {isProductActive ? <FiEye /> : <FiEyeOff />}
         </button>

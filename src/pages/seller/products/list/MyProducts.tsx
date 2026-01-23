@@ -1227,7 +1227,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
           disabled={isToggling}
           style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
         >
-          {product.status === 'ACTIVE' ? 'Desativar' : 'Ativar'}
+          {product.status === 'ACTIVE' ? 'Ocultar' : 'Mostrar'}
         </button>
 
         <button

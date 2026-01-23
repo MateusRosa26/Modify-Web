@@ -92,9 +92,9 @@ export const ProductActions: React.FC<ProductActionsProps> = ({
           className="btn-sm btn-outline"
           onClick={handleToggleStatus}
           disabled={isToggling}
-          title={product.status === 'ACTIVE' ? 'Desativar produto' : 'Ativar produto'}
+          title={product.status === 'ACTIVE' ? 'Ocultar produto' : 'Mostrar produto'}
         >
-          {isToggling ? '⏳' : product.status === 'ACTIVE' ? '⏸️ Desativar' : '▶️ Ativar'}
+          {isToggling ? '⏳' : product.status === 'ACTIVE' ? '⏸️ Ocultar' : '▶️ Mostrar'}
         </button>
       </div>
 
@@ -181,7 +181,7 @@ export const BulkProductActions: React.FC<BulkProductActionsProps> = ({
   };
 
   const handleToggleStatus = (newStatus: string) => {
-    const action = newStatus === 'ACTIVE' ? 'ativar' : 'desativar';
+    const action = newStatus === 'ACTIVE' ? 'mostrar' : 'ocultar';
     if (window.confirm(`${action} ${selectedProducts.length} produto(s)?`)) {
       onToggleStatus(selectedProducts, newStatus);
     }
@@ -234,7 +234,7 @@ export const BulkProductActions: React.FC<BulkProductActionsProps> = ({
           onClick={() => handleToggleStatus('ACTIVE')}
           disabled={isProcessing}
         >
-          ▶️ Ativar
+          ▶️ Mostrar
         </button>
 
         <button
@@ -242,7 +242,7 @@ export const BulkProductActions: React.FC<BulkProductActionsProps> = ({
           onClick={() => handleToggleStatus('INACTIVE')}
           disabled={isProcessing}
         >
-          ⏸️ Desativar
+          ⏸️ Ocultar
         </button>
 
         <button

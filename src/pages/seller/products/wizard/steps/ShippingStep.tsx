@@ -202,22 +202,12 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
             </div>
           </div>
 
-          {/* Cálculo de Volume */}
+          {/* Cálculo de Volume - apenas para exibição do volume */}
           {shippingData.packageLength > 0 && shippingData.packageWidth > 0 && shippingData.packageHeight > 0 && (
             <div className="volume-calculation">
               <div className="calculation-item">
                 <span className="label">Volume da Embalagem:</span>
                 <span className="value">{volume.toFixed(4)} m³</span>
-              </div>
-              <div className="calculation-item">
-                <span className="label">Peso Volumétrico (teórico):</span>
-                <span className="value">{volumetricWeight.toFixed(2)} kg</span>
-              </div>
-              <div className="calculation-info">
-                <small>
-                  💡 <strong>Peso Volumétrico:</strong> Cálculo teórico (não é peso real da embalagem). 
-                  Transportadoras cobram o maior valor entre peso real e peso volumétrico.
-                </small>
               </div>
             </div>
           )}
@@ -261,10 +251,6 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 <span className="value">{(shippingData.weight / 1000).toFixed(2)} kg</span>
               </div>
               <div className="summary-item">
-                <span className="label">Peso Volumétrico (teórico):</span>
-                <span className="value">{volumetricWeight.toFixed(2)} kg</span>
-              </div>
-              <div className="summary-item">
                 <span className="label">Peso para Cálculo de Frete:</span>
                 <span className="value">{Math.max(shippingData.weight / 1000, volumetricWeight).toFixed(2)} kg</span>
               </div>
@@ -273,16 +259,9 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
               <p><strong>Como funciona o cálculo de frete:</strong></p>
               <ul>
                 <li>• <strong>Peso do Produto:</strong> Peso real (produto + embalagem)</li>
-                <li>• <strong>Peso Volumétrico:</strong> Cálculo teórico baseado no volume ocupado</li>
-                <li>• <strong>Peso para Frete:</strong> Transportadora cobra o MAIOR valor entre os dois</li>
-                <li>• <strong>Objetivo:</strong> Evitar que produtos leves mas volumosos tenham frete muito barato</li>
+                <li>• <strong>Peso para Frete:</strong> O sistema calcula automaticamente considerando o peso real e o volume da embalagem</li>
+                <li>• <strong>Objetivo:</strong> Garantir que o frete seja calculado corretamente pela transportadora</li>
               </ul>
-              <div className="example-box">
-                <p><strong>Exemplo:</strong></p>
-                <p>Camiseta (200g) em caixa 30×20×10cm</p>
-                <p>Peso Real: 0.2kg | Peso Volumétrico: 1.0kg</p>
-                <p>Transportadora cobra: 1.0kg (o maior valor)</p>
-              </div>
             </div>
             <p className="disclaimer">
               * O frete será calculado pelo Melhor Envio no momento da compra.

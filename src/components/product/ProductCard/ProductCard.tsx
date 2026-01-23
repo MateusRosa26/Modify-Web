@@ -153,7 +153,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 onClick={onToggleStatus}
                 disabled={isToggling}
               >
-                {product.status === 'ACTIVE' ? 'Desativar' : 'Ativar'}
+                {product.status === 'ACTIVE' ? 'Ocultar' : 'Mostrar'}
               </button>
             )}
           </div>
@@ -246,7 +246,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 onClick={onToggleStatus}
                 disabled={isToggling}
               >
-                {product.status === 'ACTIVE' ? 'Desativar' : 'Ativar'}
+                {product.status === 'ACTIVE' ? 'Ocultar' : 'Mostrar'}
               </button>
             )}
 
@@ -357,7 +357,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               onClick={onToggleStatus}
               disabled={isToggling}
             >
-              {product.status === 'ACTIVE' ? 'Desativar' : 'Ativar'}
+              {product.status === 'ACTIVE' ? 'Ocultar' : 'Mostrar'}
             </button>
           )}
 
