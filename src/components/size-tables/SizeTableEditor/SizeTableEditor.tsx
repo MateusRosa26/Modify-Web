@@ -111,15 +111,46 @@ export function SizeTableEditor({
 
   // Ref para rastrear a última versão do initialState aplicada
   const lastAppliedInitialStateRef = useRef<string | null>(null);
+  const stateRef = useRef(state);
+  
+  // Atualizar ref quando state muda
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   // Sincronizar com initialState quando ele muda externamente (do componente pai)
   useEffect(() => {
     if (initialState && initialState.columns.length > 0 && initialState.rows.length > 0) {
-      // Criar uma "assinatura" simples do estado para comparação
-      const stateSignature = `${initialState.columns.length}-${initialState.rows.length}-${initialState.rows.map(r => r.name).join(',')}`;
+      // Criar uma "assinatura" mais completa do estado para comparação
+      // Inclui colunas, linhas e medidas para detectar todas as mudanças
+      const stateSignature = JSON.stringify({
+        columns: initialState.columns.map(c => ({ id: c.id, name: c.name })),
+        rows: initialState.rows.map(r => ({
+          id: r.id,
+          name: r.name,
+          measurements: r.measurements
+        }))
+      });
       
-      // Só aplicar se for diferente do último aplicado
-      if (stateSignature !== lastAppliedInitialStateRef.current) {
+      // Comparar também com o estado atual do editor para evitar sobrescrever edições do usuário
+      const currentStateSignature = JSON.stringify({
+        columns: stateRef.current.columns.map(c => ({ id: c.id, name: c.name })),
+        rows: stateRef.current.rows.map(r => ({
+          id: r.id,
+          name: r.name,
+          measurements: r.measurements
+        }))
+      });
+      
+      // Só aplicar se:
+      // 1. É diferente do último aplicado (evita re-aplicação desnecessária)
+      // 2. É diferente do estado atual (evita sobrescrever edições do usuário)
+      if (stateSignature !== lastAppliedInitialStateRef.current && stateSignature !== currentStateSignature) {
+        console.log('🔄 [SizeTableEditor] Sincronizando com novo initialState:', {
+          columnsCount: initialState.columns.length,
+          rowsCount: initialState.rows.length,
+          signature: stateSignature.substring(0, 100)
+        });
         lastAppliedInitialStateRef.current = stateSignature;
         actions.setState(initialState);
       }

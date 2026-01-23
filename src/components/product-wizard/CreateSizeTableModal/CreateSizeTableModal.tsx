@@ -590,6 +590,14 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   const prevCategoryName = useRef<string>('');
   const prevSubcategoryName = useRef<string | undefined>(undefined);
   const prevGender = useRef<Gender | null>(null);
+  const userHasEdited = useRef<boolean>(false); // Flag para rastrear se o usuário já editou
+  
+  // Resetar flag quando modal abre
+  useEffect(() => {
+    if (isOpen && !editingTableId && !templateTable) {
+      userHasEdited.current = false;
+    }
+  }, [isOpen, editingTableId, templateTable]);
   
   useEffect(() => {
     if (!isOpen || templateTable || editingTableId) return;
@@ -599,6 +607,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     const subcategoryChanged = selectedSubcategoryName !== prevSubcategoryName.current;
     const genderChanged = selectedGender !== prevGender.current;
     
+    // Se categoria/subcategoria/gênero mudaram, resetar flag de edição
     if (categoryChanged || subcategoryChanged || genderChanged) {
       console.log('🔄 [CreateSizeTableModal] Categoria/Subcategoria/Gênero mudaram:', {
         categoryName: selectedCategoryName,
@@ -614,14 +623,18 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       prevCategoryName.current = selectedCategoryName;
       prevSubcategoryName.current = selectedSubcategoryName;
       prevGender.current = selectedGender;
+      userHasEdited.current = false; // Resetar flag quando categoria muda
     }
     
-    // Comparar com estado anterior para evitar loops
-    const defaultStateStr = JSON.stringify(defaultEditorState);
-    const prevStateStr = JSON.stringify(prevDefaultEditorState.current);
+    // Só aplicar defaults se:
+    // 1. Tem defaults disponíveis
+    // 2. O estado padrão mudou (nova categoria/subcategoria/gênero)
+    // 3. O usuário NÃO editou ainda (para não sobrescrever edições)
+    const defaultStateStr = defaultEditorState ? JSON.stringify(defaultEditorState) : '';
+    const prevStateStr = prevDefaultEditorState.current ? JSON.stringify(prevDefaultEditorState.current) : '';
     
-    if (hasDefaults && defaultEditorState && defaultStateStr !== prevStateStr) {
-      console.log('✅ [CreateSizeTableModal] Aplicando defaults:', {
+    if (hasDefaults && defaultEditorState && defaultStateStr !== prevStateStr && !userHasEdited.current) {
+      console.log('✅ [CreateSizeTableModal] Aplicando defaults (usuário não editou ainda):', {
         categoryName: selectedCategoryName,
         subcategoryName: selectedSubcategoryName,
         gender: selectedGender,
@@ -637,7 +650,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         gender: selectedGender
       });
     }
-  }, [isOpen, templateTable, editingTableId, hasDefaults, defaultEditorState, selectedCategoryName, selectedSubcategoryName, selectedGender]);
+  }, [isOpen, templateTable, editingTableId, hasDefaults, selectedCategoryName, selectedSubcategoryName, selectedGender]); // Removido defaultEditorState das dependências para evitar loop
 
   // Inicializar valores quando modal abre (apenas uma vez quando abre)
   const hasInitialized = useRef(false);
@@ -709,6 +722,10 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       columnsCount: newState.columns.length,
       state: JSON.stringify(newState, null, 2)
     });
+    
+    // Marcar que o usuário editou (para evitar que defaults sobrescrevam edições)
+    userHasEdited.current = true;
+    
     setEditorState(newState);
   }, []);
 
