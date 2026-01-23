@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 0;
+  gap: 2px;
   margin-bottom: 12px;
 }
 
@@ -41,7 +41,6 @@
   font-size: 24px;
   flex-shrink: 0;
   margin: 0;
-  margin-right: 2px;
   padding: 0;
   width: 24px;
   height: 24px;
@@ -79,6 +78,7 @@
   font-weight: 600;
   margin: 0;
   padding: 0;
+  padding-left: 8px;
   line-height: 1.2;
   text-align: left;
 }
