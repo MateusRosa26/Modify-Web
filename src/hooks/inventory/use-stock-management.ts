@@ -86,30 +86,40 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
     setError(null);
 
     try {
-      // Se sellerId foi fornecido, filtrar produtos por seller_id primeiro
-      let productIds: string[] = [];
+      console.log('🔍 [STOCK] Carregando estoque para sellerId:', sellerId);
       
-      if (sellerId) {
-        // Buscar apenas produtos do vendedor específico
-        const { data: sellerProducts, error: productsError } = await supabase
-          .from('products')
-          .select('id')
-          .eq('seller_id', sellerId);
-        
-        if (productsError) throw productsError;
-        
-        productIds = sellerProducts?.map(p => p.id) || [];
-        
-        // Se não há produtos do vendedor, retornar array vazio
-        if (productIds.length === 0) {
-          setInventory([]);
-          setIsLoading(false);
-          return;
-        }
+      // Se sellerId não foi fornecido, retornar array vazio (segurança)
+      if (!sellerId) {
+        console.warn('⚠️ [STOCK] sellerId não fornecido, retornando estoque vazio');
+        setInventory([]);
+        setIsLoading(false);
+        return;
       }
       
-      // Query para buscar inventory - filtrar por produtos do vendedor se sellerId foi fornecido
-      let inventoryQuery = supabase
+      // Buscar apenas produtos do vendedor específico primeiro
+      const { data: sellerProducts, error: productsError } = await supabase
+        .from('products')
+        .select('id, seller_id')
+        .eq('seller_id', sellerId);
+      
+      if (productsError) {
+        console.error('❌ [STOCK] Erro ao buscar produtos do vendedor:', productsError);
+        throw productsError;
+      }
+      
+      const productIds = sellerProducts?.map(p => p.id) || [];
+      console.log(`✅ [STOCK] Encontrados ${productIds.length} produtos do vendedor ${sellerId}`);
+      
+      // Se não há produtos do vendedor, retornar array vazio
+      if (productIds.length === 0) {
+        console.log('ℹ️ [STOCK] Nenhum produto encontrado para o vendedor, retornando estoque vazio');
+        setInventory([]);
+        setIsLoading(false);
+        return;
+      }
+      
+      // Query para buscar inventory - APENAS produtos do vendedor
+      const { data: inventoryData, error: fetchError } = await supabase
         .from('product_inventory')
         .select(`
           id,
@@ -126,16 +136,15 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
           is_active,
           updated_at
         `)
-        .eq('is_active', true);
-      
-      // Se temos productIds do vendedor, filtrar por eles
-      if (sellerId && productIds.length > 0) {
-        inventoryQuery = inventoryQuery.in('product_id', productIds);
-      }
-      
-      const { data: inventoryData, error: fetchError } = await inventoryQuery;
+        .eq('is_active', true)
+        .in('product_id', productIds); // FILTRAR APENAS PRODUTOS DO VENDEDOR
 
-      if (fetchError) throw fetchError;
+      if (fetchError) {
+        console.error('❌ [STOCK] Erro ao buscar inventory:', fetchError);
+        throw fetchError;
+      }
+
+      console.log(`✅ [STOCK] Encontrados ${inventoryData?.length || 0} itens de inventory`);
 
       // Buscar nomes dos produtos, categorias e status separadamente
       const inventoryProductIds = [...new Set(inventoryData?.map(item => item.product_id) || [])];
@@ -146,23 +155,31 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         return;
       }
       
-      let productsQuery = supabase
+      // Buscar produtos - garantir que pertencem ao vendedor
+      const { data: productsData, error: productsQueryError } = await supabase
         .from('products')
-        .select('id, name, status, category:category_id(id, name)')
-        .in('id', inventoryProductIds);
+        .select('id, name, status, seller_id, category:category_id(id, name)')
+        .in('id', inventoryProductIds)
+        .eq('seller_id', sellerId); // FILTRO DUPLO DE SEGURANÇA
       
-      // Se sellerId foi fornecido, garantir que todos os produtos pertencem ao vendedor
-      if (sellerId) {
-        productsQuery = productsQuery.eq('seller_id', sellerId);
+      if (productsQueryError) {
+        console.error('❌ [STOCK] Erro ao buscar produtos:', productsQueryError);
+        throw productsQueryError;
       }
       
-      const { data: productsData } = await productsQuery;
+      console.log(`✅ [STOCK] Encontrados ${productsData?.length || 0} produtos válidos do vendedor`);
       
       // Filtrar inventoryData para incluir apenas produtos válidos retornados
       const validProductIds = new Set(productsData?.map((p: any) => p.id) || []);
-      const filteredInventoryData = inventoryData?.filter((item: any) => 
-        validProductIds.has(item.product_id)
-      ) || [];
+      const filteredInventoryData = inventoryData?.filter((item: any) => {
+        const isValid = validProductIds.has(item.product_id);
+        if (!isValid) {
+          console.warn(`⚠️ [STOCK] Removendo item de inventory com product_id ${item.product_id} que não pertence ao vendedor`);
+        }
+        return isValid;
+      }) || [];
+      
+      console.log(`✅ [STOCK] Inventory filtrado: ${filteredInventoryData.length} itens válidos`);
 
       // Criar mapas de produtos, categorias e status para lookup rápido
       const productsMap = new Map(productsData?.map(p => [p.id, p.name]) || []);
@@ -196,8 +213,38 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         lastUpdated: item.updated_at || new Date().toISOString()
       })) || [];
 
+      // VERIFICAÇÃO FINAL DE SEGURANÇA: garantir que todos os produtos pertencem ao vendedor
+      let finalInventory = mappedInventory;
+      
+      if (sellerId && mappedInventory.length > 0) {
+        const productIdsInInventory = [...new Set(mappedInventory.map(item => item.productId))];
+        console.log(`🔍 [STOCK] Verificando ${productIdsInInventory.length} produtos únicos no inventory final`);
+        
+        const { data: finalProductsCheck, error: checkError } = await supabase
+          .from('products')
+          .select('id, seller_id')
+          .in('id', productIdsInInventory)
+          .eq('seller_id', sellerId);
+        
+        if (checkError) {
+          console.error('❌ [STOCK] Erro na verificação final:', checkError);
+        } else {
+          const validProductIdsFinal = new Set(finalProductsCheck?.map((p: any) => p.id) || []);
+          const invalidProducts = productIdsInInventory.filter(id => !validProductIdsFinal.has(id));
+          
+          if (invalidProducts.length > 0) {
+            console.error(`❌ [STOCK] PROBLEMA DETECTADO: ${invalidProducts.length} produtos não pertencem ao vendedor ${sellerId}:`, invalidProducts);
+            // Remover produtos inválidos
+            finalInventory = mappedInventory.filter(item => validProductIdsFinal.has(item.productId));
+            console.log(`✅ [STOCK] Inventory corrigido: removidos ${mappedInventory.length - finalInventory.length} itens inválidos`);
+          } else {
+            console.log(`✅ [STOCK] Verificação final OK: todos os ${productIdsInInventory.length} produtos pertencem ao vendedor`);
+          }
+        }
+      }
+      
       // Ordenar por categoria, depois nome do produto, tamanho e cor para manter ordem consistente
-      mappedInventory.sort((a, b) => {
+      finalInventory.sort((a, b) => {
         // Primeiro ordenar por categoria (agrupar produtos da mesma categoria)
         const categoryCompare = a.categoryName.localeCompare(b.categoryName, 'pt-BR', { sensitivity: 'base' });
         if (categoryCompare !== 0) return categoryCompare;
@@ -214,7 +261,8 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         return a.colorName.localeCompare(b.colorName, 'pt-BR', { sensitivity: 'base' });
       });
 
-      setInventory(mappedInventory);
+      console.log(`✅ [STOCK] Inventory final definido: ${finalInventory.length} itens`);
+      setInventory(finalInventory);
 
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar estoque');
@@ -632,10 +680,16 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
     }
   }, [loadInventory]);
 
-  // Carregar estoque ao montar
+  // Carregar estoque ao montar - apenas se sellerId estiver disponível
   useEffect(() => {
-    loadInventory();
-  }, [loadInventory]);
+    if (sellerId) {
+      console.log('🔄 [STOCK] Carregando inventory para sellerId:', sellerId);
+      loadInventory();
+    } else {
+      console.warn('⚠️ [STOCK] sellerId não disponível, não carregando inventory');
+      setInventory([]);
+    }
+  }, [loadInventory, sellerId]);
 
   return {
     inventory,

@@ -39,8 +39,14 @@ export const InventoryManagement: React.FC = () => {
   const cancelEditRef = useRef(false);
 
   // Obter sellerId do vendedor logado
-  const { data: sellerProfile } = useSellerProfile();
+  const { sellerProfile, isLoading: isLoadingProfile } = useSellerProfile();
   const sellerId = sellerProfile?.id;
+
+  // Log para debug
+  useEffect(() => {
+    console.log('🔍 [INVENTORY PAGE] sellerProfile:', sellerProfile);
+    console.log('🔍 [INVENTORY PAGE] sellerId:', sellerId);
+  }, [sellerProfile, sellerId]);
 
   // Passar sellerId para filtrar apenas produtos do vendedor logado
   const {
@@ -53,6 +59,16 @@ export const InventoryManagement: React.FC = () => {
     getStockReport,
     refreshInventory
   } = useStockManagement(sellerId);
+
+  // Log para debug do inventory
+  useEffect(() => {
+    if (inventory.length > 0) {
+      console.log('📦 [INVENTORY PAGE] Inventory carregado:', inventory.length, 'itens');
+      // Verificar se há produtos de outros vendedores
+      const productIds = [...new Set(inventory.map(item => item.productId))];
+      console.log('📦 [INVENTORY PAGE] Product IDs no inventory:', productIds);
+    }
+  }, [inventory]);
 
   // Carregar relatório ao montar
   useEffect(() => {
