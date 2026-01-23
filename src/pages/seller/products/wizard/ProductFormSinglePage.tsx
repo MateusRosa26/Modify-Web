@@ -17,8 +17,8 @@ import {
   FiFolderPlus, 
   FiFileText, 
   FiImage, 
-  FiRuler, 
-  FiPalette, 
+  FiMaximize2, 
+  FiGrid, 
   FiPackage, 
   FiStar 
 } from 'react-icons/fi';
@@ -48,8 +48,8 @@ const BASE_SECTIONS = [
   { id: 'subcategory', label: 'Subcategoria', icon: FiFolderPlus, required: true },
   { id: 'name-description', label: 'Nome e Descrição', icon: FiFileText, required: true },
   { id: 'photos', label: 'Fotos', icon: FiImage, required: true },
-  { id: 'dimensions', label: 'Peso e Dimensões', icon: FiRuler, required: true }, // Agora obrigatório
-  { id: 'variations', label: 'Variações', icon: FiPalette, required: false }, // Será dinâmico baseado em hasTables
+  { id: 'dimensions', label: 'Peso e Dimensões', icon: FiMaximize2, required: true }, // Agora obrigatório
+  { id: 'variations', label: 'Variações', icon: FiGrid, required: false }, // Será dinâmico baseado em hasTables
   { id: 'stock', label: 'Estoque', icon: FiPackage, required: true }, // Agora obrigatório
   { id: 'quality', label: 'Qualidade', icon: FiStar, required: false },
 ];
