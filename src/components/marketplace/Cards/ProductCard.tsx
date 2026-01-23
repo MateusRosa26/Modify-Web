@@ -104,8 +104,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
         <div className="product-price">
           {hasDiscount ? (
             <>
-              <span className="price-original">{formatCurrency(product.price)}</span>
               <span className="price-current">{formatCurrency(currentPrice)}</span>
+              <span className="price-original">{formatCurrency(product.price)}</span>
             </>
           ) : (
             <span className="price-current">{formatCurrency(product.price)}</span>
