@@ -89,8 +89,10 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
     return (
       <div className="analytics-section">
         <div className="section-header">
-          <h2>Insights</h2>
-          <span>Recomendações Estratégicas</span>
+          <div>
+            <h2>Insights</h2>
+            <span>Recomendações Estratégicas</span>
+          </div>
         </div>
         <div className="insights-loading">
           <div className="loading-spinner-small"></div>
@@ -104,8 +106,10 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
     return (
       <div className="analytics-section">
         <div className="section-header">
-          <h2>Insights</h2>
-          <span>Recomendações Estratégicas</span>
+          <div>
+            <h2>Insights</h2>
+            <span>Recomendações Estratégicas</span>
+          </div>
         </div>
         <div className="insights-empty">
           <p>Não há insights disponíveis no momento.</p>
@@ -122,8 +126,10 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
   return (
     <div className="analytics-section">
       <div className="section-header">
-        <h2>Insights</h2>
-        <span>Recomendações Estratégicas</span>
+        <div>
+          <h2>Insights</h2>
+          <span>Recomendações Estratégicas</span>
+        </div>
       </div>
       <div className="insights-grid">
         {insights.map(insight => (

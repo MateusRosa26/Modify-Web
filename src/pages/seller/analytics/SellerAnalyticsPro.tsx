@@ -507,6 +507,12 @@ export const SellerAnalyticsPro: React.FC = () => {
         {/* 1. Visão Geral - KPIs Principais (SEMPRE 30 dias fixos - apenas header) */}
         <div className="analytics-section">
           <div className="overview-section">
+            <div className="section-header">
+              <div>
+                <h2>Visão Geral</h2>
+                <span>Últimos 30 dias</span>
+              </div>
+            </div>
             <div className="metrics-grid">
               <div className="metric-card">
                 <div className="metric-header">
@@ -599,8 +605,10 @@ export const SellerAnalyticsPro: React.FC = () => {
         <div className="analytics-section">
           <div className="comparison-section">
             <div className="section-header">
-              <h2>Evolução do Período</h2>
-              <span>Análise comparativa</span>
+              <div>
+                <h2>Evolução do Período</h2>
+                <span>Análise comparativa dos últimos {periodLabels[selectedPeriod]}</span>
+              </div>
             </div>
 
             <div className="evolution-grid">
@@ -946,6 +954,9 @@ export const SellerAnalyticsPro: React.FC = () => {
                 <h2>Funil de Vendas</h2>
                 <span>Jornada completa do cliente</span>
               </div>
+              <p className="section-note">
+                Dados dos últimos {periodLabels[selectedPeriod]}
+              </p>
             </div>
             
             <div className="advanced-metrics-grid">
@@ -1213,8 +1224,10 @@ export const SellerAnalyticsPro: React.FC = () => {
         <div className="analytics-section">
           <div className="category-section">
             <div className="section-header">
-              <h2>Análise por Categoria</h2>
-              <span>Performance</span>
+              <div>
+                <h2>Análise por Categoria</h2>
+                <span>Performance</span>
+              </div>
             </div>
 
             <div className="category-tabs">
@@ -1466,8 +1479,10 @@ export const SellerAnalyticsPro: React.FC = () => {
         <div className="analytics-section">
           <div className="peak-hours-section">
             <div className="section-header">
-              <h2>Horários de Pico</h2>
-              <span>Análise Temporal</span>
+              <div>
+                <h2>Horários de Pico</h2>
+                <span>Análise Temporal</span>
+              </div>
             </div>
 
             <div className="peak-tabs">
