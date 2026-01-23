@@ -22,6 +22,12 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
 }) => {
   const [selectedIndex, setSelectedIndex] = useState(initialImageIndex);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [isImageLoading, setIsImageLoading] = useState(false);
 
   // Ordenar imagens por order
   const sortedImages = React.useMemo(() => {
@@ -37,14 +43,77 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
 
   const selectedImage = sortedImages[selectedIndex] || sortedImages[0];
 
+  // Reset zoom quando trocar de imagem
+  useEffect(() => {
+    setIsZoomed(false);
+    setZoomLevel(1);
+    setImagePosition({ x: 0, y: 0 });
+    setIsImageLoading(true);
+  }, [selectedIndex]);
+
   // Navegação por setas (fullscreen)
-  const handlePrevious = useCallback(() => {
+  const handlePrevious = useCallback((e?: React.MouseEvent) => {
+    e?.stopPropagation();
     setSelectedIndex((prev) => (prev > 0 ? prev - 1 : sortedImages.length - 1));
   }, [sortedImages.length]);
 
-  const handleNext = useCallback(() => {
+  const handleNext = useCallback((e?: React.MouseEvent) => {
+    e?.stopPropagation();
     setSelectedIndex((prev) => (prev < sortedImages.length - 1 ? prev + 1 : 0));
   }, [sortedImages.length]);
+
+  // Toggle Zoom (clique simples)
+  const handleImageZoomClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isZoomed) {
+      setIsZoomed(false);
+      setZoomLevel(1);
+      setImagePosition({ x: 0, y: 0 });
+    } else {
+      setIsZoomed(true);
+      setZoomLevel(2);
+    }
+  }, [isZoomed]);
+
+  // Zoom com scroll
+  const handleWheel = useCallback((e: React.WheelEvent) => {
+    if (!isFullscreenOpen) return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const delta = e.deltaY * -0.0005; // Sensibilidade muito reduzida
+    const newZoom = Math.min(Math.max(1, zoomLevel + delta), 4);
+    
+    setZoomLevel(newZoom);
+    setIsZoomed(newZoom > 1);
+    
+    if (newZoom === 1) {
+      setImagePosition({ x: 0, y: 0 });
+    }
+  }, [zoomLevel, isFullscreenOpen]);
+
+  // Drag da imagem quando está com zoom
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    if (isZoomed) {
+      e.preventDefault();
+      setIsDragging(true);
+      setDragStart({ x: e.clientX - imagePosition.x, y: e.clientY - imagePosition.y });
+    }
+  }, [isZoomed, imagePosition]);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    if (isDragging && isZoomed) {
+      setImagePosition({
+        x: e.clientX - dragStart.x,
+        y: e.clientY - dragStart.y
+      });
+    }
+  }, [isDragging, isZoomed, dragStart]);
+
+  const handleMouseUp = useCallback(() => {
+    setIsDragging(false);
+  }, []);
 
   // Navegação por teclado (fullscreen)
   useEffect(() => {
@@ -64,14 +133,26 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isFullscreenOpen, handlePrevious, handleNext]);
 
+  // Prevenir scroll do body quando modal aberto
+  useEffect(() => {
+    if (isFullscreenOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isFullscreenOpen]);
+
   // Abrir fullscreen ao clicar na imagem principal
-  const handleImageClick = () => {
+  const handleMainImageClick = () => {
     setIsFullscreenOpen(true);
   };
 
   // Fechar fullscreen ao clicar no overlay
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) {
+    if (e.target === e.currentTarget && !isZoomed) {
       setIsFullscreenOpen(false);
     }
   };
@@ -106,7 +187,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         <div className="main-image-wrapper">
           <div
             className="main-image"
-            onClick={handleImageClick}
+            onClick={handleMainImageClick}
           >
             {selectedImage && (
               <img
@@ -136,6 +217,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             onClick={handlePrevious}
             aria-label="Imagem anterior"
             type="button"
+            disabled={sortedImages.length <= 1}
           >
             ‹
           </button>
@@ -145,21 +227,60 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             onClick={handleNext}
             aria-label="Próxima imagem"
             type="button"
+            disabled={sortedImages.length <= 1}
           >
             ›
           </button>
 
-          <div className="fullscreen-image-wrapper">
-            <img
-              src={selectedImage.image}
-              alt={selectedImage.alt_text || productName}
-              className="fullscreen-image"
-            />
-          </div>
-
           <div className="fullscreen-indicator">
             {selectedIndex + 1} / {sortedImages.length}
           </div>
+
+          <div 
+            className={`fullscreen-image-wrapper ${isZoomed ? 'zoomed' : ''}`}
+            onClick={handleImageZoomClick}
+            onWheel={handleWheel}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseUp}
+          >
+            <img
+              src={selectedImage.image}
+              alt={selectedImage.alt_text || productName}
+              className={`fullscreen-image ${isZoomed ? 'zoomed' : ''}`}
+              style={{
+                transform: `scale(${zoomLevel}) translate(${imagePosition.x / zoomLevel}px, ${imagePosition.y / zoomLevel}px)`,
+                cursor: isZoomed ? 'move' : 'zoom-in'
+              }}
+              onLoad={() => setIsImageLoading(false)}
+              draggable={false}
+            />
+          </div>
+
+          {/* Thumbnails na parte inferior */}
+          {sortedImages.length > 1 && (
+            <div className="fullscreen-thumbnails">
+              {sortedImages.map((img, index) => (
+                <button
+                  key={img.id}
+                  className={`fullscreen-thumbnail ${selectedIndex === index ? 'active' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedIndex(index);
+                  }}
+                  aria-label={`Ver imagem ${index + 1}`}
+                  type="button"
+                >
+                  <img 
+                    src={img.image} 
+                    alt={img.alt_text || `${productName} - ${index + 1}`}
+                    loading="lazy"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </>
