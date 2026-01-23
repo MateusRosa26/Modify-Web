@@ -28,6 +28,39 @@ export const SellerDashboard: React.FC = () => {
     error
   });
 
+  // Função para obter o badge do plano atual
+  const getCurrentPlanBadge = () => {
+    if (isLoadingSubscription || !subscriptionPlan) {
+      return null;
+    }
+
+    // Normalizar PREMIUM para PRO
+    const normalizedPlan = subscriptionPlan === 'PREMIUM' ? 'PRO' : subscriptionPlan;
+
+    switch (normalizedPlan) {
+      case 'FREE':
+        return (
+          <span className="subscription-badge subscription-badge-free">
+            Free
+          </span>
+        );
+      case 'PLUS':
+        return (
+          <span className="subscription-badge subscription-badge-plus">
+            Plus
+          </span>
+        );
+      case 'PRO':
+        return (
+          <span className="subscription-badge subscription-badge-pro">
+            Pro
+          </span>
+        );
+      default:
+        return null;
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="dashboard-loading">
@@ -53,14 +86,10 @@ export const SellerDashboard: React.FC = () => {
       <div className="dashboard-header-simple">
         <div className="dashboard-header-left">
           <h1>Dashboard</h1>
-          {!isLoadingSubscription && (
-            <span className={`subscription-badge subscription-badge-${subscriptionPlan?.toLowerCase() || 'free'}`}>
-              {subscriptionPlan === 'FREE' ? 'Plano Grátis' :
-               subscriptionPlan === 'PLUS' ? 'Plano Plus' :
-               subscriptionPlan === 'PRO' ? 'Plano Pro' :
-               subscriptionPlan === 'PREMIUM' ? 'Plano Premium' :
-               'Plano Grátis'}
-            </span>
+          {getCurrentPlanBadge() && (
+            <div className="subscription-badges-container">
+              {getCurrentPlanBadge()}
+            </div>
           )}
         </div>
         <button 

@@ -5,6 +5,7 @@ import { Footer } from '@components/layout/Footer';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
 import { StoreTagFilters, type StoreTagFiltersData } from '@components/store/StoreTagFilters';
 import { formatCurrency } from '@utils/formatters';
+import { AiOutlineStar } from 'react-icons/ai';
 import './ExploreStoresPage.css';
 
 export const ExploreStoresPage: React.FC = () => {
@@ -101,7 +102,9 @@ export const ExploreStoresPage: React.FC = () => {
                         <div className="store-title-group">
                           <h3 className="store-name">{store.brand_name || 'Loja'}</h3>
                           <div className="store-rating-row">
-                            <span className="rating-icon">⭐</span>
+                            <span className="rating-icon">
+                              <AiOutlineStar size={16} />
+                            </span>
                             <span className="rating-value">{store.average_rating.toFixed(1)}</span>
                             <span className="rating-count">({store.total_reviews})</span>
                             {store.category && (

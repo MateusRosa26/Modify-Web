@@ -8,7 +8,8 @@ import { supabase } from '@lib/supabase';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAuth } from '@hooks/auth';
-import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart, FiSearch } from 'react-icons/fi';
+import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart, FiSearch, FiHome, FiStar } from 'react-icons/fi';
+import { RiShirtLine } from 'react-icons/ri';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import './Header.css';
 
@@ -28,14 +29,14 @@ export const Header: React.FC = () => {
   const { data: categories = [] } = useProductCategories();
   const wishlistCount = wishlist.length;
 
-  // Buscar dados do usuário para exibir no dropdown
+  // Buscar dados do usuário para exibir no dropdown (incluindo user_type)
   const { data: userData } = useQuery({
     queryKey: ['user-profile-header', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
       const { data, error } = await supabase
         .from('users')
-        .select('first_name, last_name, username')
+        .select('first_name, last_name, username, user_type')
         .eq('id', user.id)
         .single();
       if (error) throw error;
@@ -43,6 +44,9 @@ export const Header: React.FC = () => {
     },
     enabled: !!user?.id,
   });
+
+  // Verificar se é vendedor
+  const isSeller = userData?.user_type === 'SELLER';
 
   // Formatar nome do usuário
   const userName = userData?.first_name && userData?.last_name
@@ -112,6 +116,37 @@ export const Header: React.FC = () => {
   // Handler para Guia
   const handleNavigateToGuide = () => {
     navigate(ROUTES.USER_GUIDE);
+    setIsProfileDropdownOpen(false);
+  };
+
+  // Handlers de navegação para vendedor
+  const handleNavigateToSellerDashboard = () => {
+    navigate(ROUTES.SELLER_DASHBOARD);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const handleNavigateToSellerOrders = () => {
+    navigate(ROUTES.SELLER_ORDERS);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const handleNavigateToSellerReviews = () => {
+    navigate('/seller/reviews');
+    setIsProfileDropdownOpen(false);
+  };
+
+  const handleNavigateToSellerProducts = () => {
+    navigate(ROUTES.SELLER_PRODUCTS);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const handleNavigateToSellerGuide = () => {
+    navigate(ROUTES.SELLER_GUIDE);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const handleNavigateToSellerSupport = () => {
+    navigate(ROUTES.SELLER_SUPPORT);
     setIsProfileDropdownOpen(false);
   };
 
@@ -300,26 +335,59 @@ export const Header: React.FC = () => {
                     <h3>Olá, {userName}</h3>
                   </div>
                   <div className="dropdown-menu">
-                    <button className="dropdown-item" onClick={handleNavigateToPersonalData}>
-                      <FiUser size={18} />
-                      <span>Meus dados</span>
-                    </button>
-                    <button className="dropdown-item" onClick={handleNavigateToOrders}>
-                      <FiShoppingBag size={18} />
-                      <span>Pedidos</span>
-                    </button>
-                    <button className="dropdown-item" onClick={handleNavigateToAddresses}>
-                      <FiMapPin size={18} />
-                      <span>Endereços</span>
-                    </button>
-                    <button className="dropdown-item" onClick={handleNavigateToGuide}>
-                      <FiBook size={18} />
-                      <span>Guia</span>
-                    </button>
-                    <button className="dropdown-item" onClick={handleNavigateToSupport}>
-                      <FiHelpCircle size={18} />
-                      <span>Ajuda</span>
-                    </button>
+                    {isSeller ? (
+                      // Opções para vendedor
+                      <>
+                        <button className="dropdown-item" onClick={handleNavigateToSellerDashboard}>
+                          <FiHome size={18} />
+                          <span>Dashboard</span>
+                        </button>
+                        <button className="dropdown-item" onClick={handleNavigateToSellerOrders}>
+                          <FiShoppingBag size={18} />
+                          <span>Pedidos</span>
+                        </button>
+                        <button className="dropdown-item" onClick={handleNavigateToSellerReviews}>
+                          <FiStar size={18} />
+                          <span>Avaliações</span>
+                        </button>
+                        <button className="dropdown-item" onClick={handleNavigateToSellerProducts}>
+                          <RiShirtLine size={18} />
+                          <span>Produtos</span>
+                        </button>
+                        <button className="dropdown-item" onClick={handleNavigateToSellerGuide}>
+                          <FiBook size={18} />
+                          <span>Guia</span>
+                        </button>
+                        <button className="dropdown-item" onClick={handleNavigateToSellerSupport}>
+                          <FiHelpCircle size={18} />
+                          <span>Suporte</span>
+                        </button>
+                      </>
+                    ) : (
+                      // Opções para usuário (cliente)
+                      <>
+                        <button className="dropdown-item" onClick={handleNavigateToPersonalData}>
+                          <FiUser size={18} />
+                          <span>Meus dados</span>
+                        </button>
+                        <button className="dropdown-item" onClick={handleNavigateToOrders}>
+                          <FiShoppingBag size={18} />
+                          <span>Pedidos</span>
+                        </button>
+                        <button className="dropdown-item" onClick={handleNavigateToAddresses}>
+                          <FiMapPin size={18} />
+                          <span>Endereços</span>
+                        </button>
+                        <button className="dropdown-item" onClick={handleNavigateToGuide}>
+                          <FiBook size={18} />
+                          <span>Guia</span>
+                        </button>
+                        <button className="dropdown-item" onClick={handleNavigateToSupport}>
+                          <FiHelpCircle size={18} />
+                          <span>Ajuda</span>
+                        </button>
+                      </>
+                    )}
                     <button className="dropdown-item dropdown-item-logout" onClick={handleLogout}>
                       <FiLogOut size={18} />
                       <span>Sair</span>

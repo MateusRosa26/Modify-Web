@@ -14,6 +14,7 @@ export interface StoreWithProducts {
   total_orders: number;
   completed_orders: number;
   category_key?: string;
+  style_tags?: string[] | null;
   category?: {
     key: string;
     label: string;
@@ -103,9 +104,10 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
         return [];
       }
 
-      // Buscar produtos para cada loja (máximo 4 produtos por loja)
+      // Buscar produtos e tags para cada loja
       const storesWithProducts = await Promise.all(
         storesData.map(async (store: any) => {
+          // Buscar produtos (máximo 4 produtos por loja)
           const { data: productsData, error: productsError } = await supabase
             .from('products')
             .select(`
@@ -127,6 +129,35 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
 
           if (productsError) {
             console.error(`Erro ao buscar produtos da loja ${store.id}:`, productsError);
+          }
+
+          // Buscar tags da loja (valores)
+          const { data: tagsData, error: tagsError } = await supabase
+            .from('seller_profile_tags')
+            .select('tag_value')
+            .eq('seller_profile_id', store.id);
+
+          if (tagsError) {
+            console.error(`Erro ao buscar tags da loja ${store.id}:`, tagsError);
+          }
+
+          // Buscar labels das tags
+          let style_tags: string[] = [];
+          if (tagsData && tagsData.length > 0) {
+            const tagValues = tagsData.map((tag: any) => tag.tag_value);
+            const { data: tagsLabelsData, error: tagsLabelsError } = await supabase
+              .from('seller_tags')
+              .select('label, value')
+              .in('value', tagValues);
+
+            if (tagsLabelsError) {
+              console.error(`Erro ao buscar labels das tags:`, tagsLabelsError);
+              // Fallback para os valores
+              style_tags = tagValues;
+            } else {
+              // Usar os labels em vez dos values
+              style_tags = (tagsLabelsData || []).map((tag: any) => tag.label);
+            }
           }
 
           // Processar imagens dos produtos
@@ -157,6 +188,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
             ...store,
             category,
             products,
+            style_tags,
           } as StoreWithProducts;
         })
       );

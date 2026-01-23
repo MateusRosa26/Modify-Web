@@ -1,6 +1,7 @@
 import React from 'react';
 import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart } from 'react-icons/fi';
+import { AiOutlineStar } from 'react-icons/ai';
 
 export interface StoreCardProps {
   store: {
@@ -12,6 +13,7 @@ export interface StoreCardProps {
     average_rating: number;
     total_reviews: number;
     is_verified: boolean;
+    style_tags?: string[] | null;
     // Fallbacks para dados salvos na wishlist (item_data)
     name?: string;
     avatar?: string;
@@ -60,12 +62,28 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
         {profileImage && (
           <img src={profileImage} alt={displayName} className="store-avatar" />
         )}
+        
+        {/* Avaliação movida para o topo direito */}
+        <div className="store-rating-top">
+          <span className="rating-stars">
+            <AiOutlineStar size={16} />
+            {rating.toFixed(1)}
+          </span>
+          <span className="rating-reviews">({reviews})</span>
+        </div>
+        
         <h3 className="store-name">{displayName}</h3>
         {store.bio && <p className="store-bio">{store.bio}</p>}
-        <div className="store-rating">
-          <span>⭐ {rating.toFixed(1)}</span>
-          <span>({reviews} avaliações)</span>
-        </div>
+        
+        {/* Tags de Estilo */}
+        {store.style_tags && store.style_tags.length > 0 && (
+          <div className="store-tags">
+            {store.style_tags.slice(0, 3).map((tag, index) => (
+              <span key={index} className="store-tag">{tag}</span>
+            ))}
+          </div>
+        )}
+        
         {store.is_verified && <span className="verified-badge">✓ Verificado</span>}
       </div>
     </div>
