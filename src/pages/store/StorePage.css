@@ -1,7 +1,7 @@
 /* Store Page Container */
 .store-page {
   min-height: 100vh;
-  background: #f9fafb;
+  background-color: #fafafa;
 }
 
 /* Loading States */
@@ -296,9 +296,12 @@
 }
 
 .container {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
+  max-width: 100%;
+  margin-left: 4rem;
+  margin-right: 4rem;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0 0.5rem;
 }
 
 .store-empty {
@@ -348,6 +351,33 @@
 }
 
 /* Responsive Design */
+@media (min-width: 1280px) {
+  .container {
+    max-width: 100%;
+    padding: 0 0.625rem;
+    margin-left: 5rem;
+    margin-right: 5rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .container {
+    max-width: 100%;
+    padding: 0 0.75rem;
+    margin-left: 6.5rem;
+    margin-right: 6.5rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .container {
+    max-width: 100%;
+    padding: 0 1.5rem;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
 @media (max-width: 768px) {
   .store-banner {
     height: 240px;
@@ -390,7 +420,10 @@
   }
 
   .container {
+    max-width: 100%;
     padding: 0 1rem;
+    margin-left: 0;
+    margin-right: 0;
   }
 
   .store-main {
@@ -417,6 +450,13 @@
 }
 
 @media (max-width: 480px) {
+  .container {
+    max-width: 100%;
+    padding: 0 0.75rem;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
   .store-banner {
     height: 200px;
   }

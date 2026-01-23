@@ -1,14 +1,25 @@
 .wishlist-page {
-  background: #f7fafc;
-  padding: 24px;
+  min-height: 100vh;
+  background-color: #fafafa;
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+  padding-right: 1rem;
+  overflow-x: hidden;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   box-sizing: border-box;
 }
 
 .wishlist-container {
-  max-width: 1200px;
+  max-width: calc(100% - 8rem - 1rem);
   width: 100%;
-  margin: 0 auto;
+  margin-left: 4rem;
+  margin-right: 4rem;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
   box-sizing: border-box;
 }
 
@@ -145,9 +156,70 @@
   }
 }
 
+/* Responsive */
+@media (min-width: 1280px) {
+  .wishlist-page {
+    padding-right: 1rem;
+  }
+
+  .wishlist-container {
+    max-width: calc(100% - 10rem - 1rem);
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+    margin-left: 5rem;
+    margin-right: 5rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .wishlist-page {
+    padding-right: 1rem;
+  }
+
+  .wishlist-container {
+    max-width: calc(100% - 13rem - 1rem);
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    margin-left: 6.5rem;
+    margin-right: 6.5rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .wishlist-page {
+    padding-right: 0;
+  }
+
+  .wishlist-container {
+    max-width: 100%;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
 @media (max-width: 768px) {
   .wishlist-page {
-    padding: 16px;
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+    padding-right: 0;
+  }
+
+  .wishlist-container {
+    max-width: 100%;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    margin-left: 0;
+    margin-right: 0;
   }
   
   .wishlist-header h1 {
@@ -162,6 +234,24 @@
   .products-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .wishlist-page {
+    padding-top: 0.75rem;
+    padding-bottom: 1.5rem;
+    padding-right: 0;
+  }
+
+  .wishlist-container {
+    max-width: 100%;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    margin-left: 0;
+    margin-right: 0;
   }
 }
 
