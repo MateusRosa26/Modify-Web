@@ -259,7 +259,7 @@
 }
 
 .price-original {
-  font-size: 0.85rem;
+  font-size: 1.1rem;
   color: #9ca3af;
   text-decoration: line-through;
   margin-left: 0.5rem;
@@ -269,6 +269,10 @@
   font-size: 1.1rem;
   font-weight: 700;
   color: #1a1a1a;
+}
+
+.price-current.price-discounted {
+  color: #ef4444;
 }
 
 /* Responsive */
