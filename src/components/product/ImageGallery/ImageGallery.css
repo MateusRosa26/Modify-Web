@@ -60,14 +60,18 @@
   position: relative;
   cursor: pointer;
   width: 100%;
+  aspect-ratio: 3/4; /* Proporção ideal para roupas (retrato) */
+  background-color: #f9f9f9; /* Fundo sutil caso a imagem não preencha todo o espaço */
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 .image-gallery.image-gallery .main-image img {
   width: 100%;
-  max-width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain; /* Garante que a imagem nunca será cortada */
+  object-position: center; /* Centraliza a imagem no container */
   display: block;
-  border-radius: 8px;
 }
 
 /* Fullscreen Modal */
