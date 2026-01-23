@@ -53,6 +53,7 @@
 .store-info {
   padding: 2.5rem 1rem 1rem 1rem;
   position: relative;
+  padding-top: 3rem;
 }
 
 .store-avatar {
@@ -88,23 +89,29 @@
   min-height: 2.625em;
 }
 
-.store-rating {
+.store-rating-top {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  color: #6b7280;
-  margin-top: 0.625rem;
-  margin-bottom: 0.75rem;
-  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  z-index: 10;
 }
 
-.store-rating .rating-stars {
+.store-rating-top .rating-stars {
   display: flex;
   align-items: center;
   gap: 0.25rem;
   font-weight: 700;
   color: #000;
+}
+
+.store-rating-top .rating-reviews {
+  color: #6b7280;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 .store-tags {
@@ -183,6 +190,16 @@
     font-size: 0.65rem;
     padding: 0.125rem 0.4rem;
   }
+
+  .store-rating-top {
+    top: 0.625rem;
+    right: 0.875rem;
+    font-size: 0.78rem;
+  }
+
+  .store-rating-top .rating-reviews {
+    font-size: 0.7rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -197,7 +214,7 @@
   }
 
   .store-info {
-    padding: 2rem 0.75rem 0.75rem 0.75rem;
+    padding: 2.5rem 0.75rem 0.75rem 0.75rem;
   }
 
   .store-avatar {
@@ -205,6 +222,16 @@
     height: 58px;
     top: -29px;
     left: 0.75rem;
+  }
+
+  .store-rating-top {
+    top: 0.5rem;
+    right: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .store-rating-top .rating-reviews {
+    font-size: 0.6875rem;
   }
 
   .store-name {

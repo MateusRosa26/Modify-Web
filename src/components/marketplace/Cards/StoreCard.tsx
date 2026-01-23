@@ -62,15 +62,18 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
         {profileImage && (
           <img src={profileImage} alt={displayName} className="store-avatar" />
         )}
-        <h3 className="store-name">{displayName}</h3>
-        {store.bio && <p className="store-bio">{store.bio}</p>}
-        <div className="store-rating">
+        
+        {/* Avaliação movida para o topo direito */}
+        <div className="store-rating-top">
           <span className="rating-stars">
             <AiOutlineStar size={16} />
             {rating.toFixed(1)}
           </span>
-          <span>({reviews} avaliações)</span>
+          <span className="rating-reviews">({reviews})</span>
         </div>
+        
+        <h3 className="store-name">{displayName}</h3>
+        {store.bio && <p className="store-bio">{store.bio}</p>}
         
         {/* Tags de Estilo */}
         {store.style_tags && store.style_tags.length > 0 && (
