@@ -113,31 +113,58 @@ export const useSellerProfile = () => {
   // Atualizar perfil do vendedor
   const updateSellerProfile = useMutation({
     mutationFn: async (updates: UpdateSellerProfileData) => {
-      console.log("🔄 Atualizando perfil do vendedor com:", updates);
+      console.log("🔄 [UPDATE PROFILE] Iniciando atualização do perfil com:", updates);
 
-      if (!user) throw new Error("Usuário não autenticado");
-      if (!sellerProfile) throw new Error("Perfil do vendedor não encontrado");
+      if (!user) {
+        console.error("❌ [UPDATE PROFILE] Usuário não autenticado");
+        throw new Error("Usuário não autenticado");
+      }
+
+      // Não precisamos verificar sellerProfile aqui, pois podemos atualizar mesmo se não estiver carregado
+      // A verificação será feita pelo banco de dados (se o registro existe)
+
+      // Preparar dados de atualização, removendo campos undefined
+      const updateData: any = {
+        updated_at: new Date().toISOString(),
+      };
+
+      if (updates.brand_name !== undefined) updateData.brand_name = updates.brand_name;
+      if (updates.bio !== undefined) updateData.bio = updates.bio;
+      if (updates.profile_image !== undefined) updateData.profile_image = updates.profile_image;
+      if (updates.cover_image !== undefined) updateData.cover_image = updates.cover_image;
+      if (updates.lead_time_days !== undefined) updateData.lead_time_days = updates.lead_time_days;
+      if (updates.specializations !== undefined) updateData.specializations = updates.specializations;
+
+      console.log("📝 [UPDATE PROFILE] Dados que serão enviados ao banco:", updateData);
 
       const { data, error } = await supabase
         .from("seller_profiles")
-        .update({
-          ...updates,
-          updated_at: new Date().toISOString(),
-        })
+        .update(updateData)
         .eq("user_id", user.id)
         .select()
         .single();
 
       if (error) {
-        console.log("❌ Erro ao atualizar perfil do vendedor:", error);
-        throw error;
+        console.error("❌ [UPDATE PROFILE] Erro ao atualizar perfil do vendedor:", {
+          error,
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        });
+        throw new Error(`Erro ao atualizar perfil: ${error.message}`);
       }
 
-      console.log("✅ Perfil do vendedor atualizado:", data);
+      console.log("✅ [UPDATE PROFILE] Perfil do vendedor atualizado com sucesso:", data);
       return data as SellerProfile;
     },
     onSuccess: (data) => {
+      console.log("✅ [UPDATE PROFILE] Cache atualizado");
       queryClient.setQueryData(["seller-profile", user?.id], data);
+      queryClient.invalidateQueries({ queryKey: ["seller-profile", user?.id] });
+    },
+    onError: (error) => {
+      console.error("❌ [UPDATE PROFILE] Erro na mutation:", error);
     },
   });
 
@@ -150,34 +177,84 @@ export const useSellerProfile = () => {
       file: File; 
       type: 'profile_image' | 'cover_image' 
     }) => {
-      console.log(`🔄 Fazendo upload de ${type}...`);
+      console.log(`🔄 [UPLOAD] Fazendo upload de ${type}...`, {
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type,
+        isFile: file instanceof File,
+        isBlob: file instanceof Blob
+      });
 
       if (!user) throw new Error("Usuário não autenticado");
 
-      // Gerar nome único para o arquivo
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}_${type}_${Date.now()}.${fileExt}`;
-      const filePath = `seller-profiles/${fileName}`;
-
-      // Upload para Supabase Storage
-      const { error: uploadError } = await supabase.storage
-        .from('images')
-        .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: false
-        });
-
-      if (uploadError) {
-        console.log("❌ Erro no upload:", uploadError);
-        throw uploadError;
+      // Garantir que temos um tipo MIME válido
+      let contentType = file.type;
+      if (!contentType || !contentType.startsWith('image/')) {
+        // Detectar tipo pela extensão
+        const fileExt = file.name.split('.').pop()?.toLowerCase();
+        contentType = fileExt === 'png' ? 'image/png' :
+                     fileExt === 'jpg' || fileExt === 'jpeg' ? 'image/jpeg' :
+                     fileExt === 'webp' ? 'image/webp' :
+                     fileExt === 'gif' ? 'image/gif' : 'image/jpeg';
+        console.log(`⚠️ [UPLOAD] Tipo detectado pela extensão (${fileExt}): ${contentType}`);
       }
 
-      // Obter URL pública
+      // Gerar nome único para o arquivo
+      // Estrutura: seller-profiles/{user_id}/{type}_{timestamp}.{ext}
+      // Isso permite que as políticas RLS funcionem corretamente
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${type}_${Date.now()}.${fileExt}`;
+      const filePath = `${user.id}/${fileName}`;
+
+      console.log(`📤 [UPLOAD] Fazendo upload para: ${filePath} com Content-Type: ${contentType}`);
+
+      // Usar o mesmo método que usamos para produtos: FETCH DIRETO
+      // Isso evita problemas de serialização do SDK
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        throw new Error('Sessão não encontrada');
+      }
+
+      // Converter File para Blob com tipo correto
+      const blob = new Blob([file], { type: contentType });
+      
+      // Bucket específico para imagens da loja (avatar e capa)
+      const bucketName = 'seller-profiles';
+      const projectUrl = import.meta.env.VITE_SUPABASE_URL;
+      const uploadUrl = `${projectUrl}/storage/v1/object/${bucketName}/${filePath}`;
+      
+      console.log(`📍 [UPLOAD] URL de upload:`, uploadUrl);
+      console.log(`🔐 [UPLOAD] Token:`, session.access_token.substring(0, 20) + '...');
+      
+      const response = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': contentType,
+          'x-upsert': 'true'
+        },
+        body: blob
+      });
+      
+      console.log(`📡 [UPLOAD] Response:`, response.status, response.statusText);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('❌ [UPLOAD] Erro no upload:', errorText);
+        throw new Error(
+          `Erro no upload de ${file.name}: ${response.status} - ${errorText}`
+        );
+      }
+      
+      const uploadData = await response.json();
+      console.log('✅ [UPLOAD] Upload OK:', uploadData.Key || filePath);
+
+      // Obter URL pública do bucket seller-profiles
       const { data: { publicUrl } } = supabase.storage
-        .from('images')
+        .from(bucketName)
         .getPublicUrl(filePath);
 
-      console.log(`✅ Upload de ${type} concluído:`, publicUrl);
+      console.log(`✅ [UPLOAD] URL pública gerada para ${type}:`, publicUrl);
       return publicUrl;
     },
   });

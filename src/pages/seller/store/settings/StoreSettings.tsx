@@ -236,10 +236,16 @@ export const StoreSettings: React.FC = () => {
       let avatarUrl = sellerProfile?.profile_image;
       if (avatarFile) {
         try {
+          console.log('📤 [STORE SETTINGS] Fazendo upload do avatar...');
           avatarUrl = await uploadImageAsync({ file: avatarFile, type: 'profile_image' });
-          await updateImageAsync({ imageUrl: avatarUrl, type: 'profile_image' });
-        } catch (error) {
-          setMessage({ type: 'error', text: 'Erro ao fazer upload do avatar' });
+          console.log('✅ [STORE SETTINGS] Avatar upload concluído, URL:', avatarUrl);
+          // Não precisamos chamar updateImageAsync aqui, vamos atualizar tudo junto no updateSellerProfileAsync
+        } catch (error: any) {
+          console.error('❌ [STORE SETTINGS] Erro ao fazer upload do avatar:', error);
+          setMessage({ 
+            type: 'error', 
+            text: `Erro ao fazer upload do avatar: ${error?.message || 'Erro desconhecido'}` 
+          });
           return;
         }
       }
@@ -248,31 +254,56 @@ export const StoreSettings: React.FC = () => {
       let coverUrl = sellerProfile?.cover_image;
       if (coverFile) {
         try {
+          console.log('📤 [STORE SETTINGS] Fazendo upload da capa...');
           coverUrl = await uploadImageAsync({ file: coverFile, type: 'cover_image' });
-          await updateImageAsync({ imageUrl: coverUrl, type: 'cover_image' });
-        } catch (error) {
-          setMessage({ type: 'error', text: 'Erro ao fazer upload da foto de capa' });
+          console.log('✅ [STORE SETTINGS] Capa upload concluído, URL:', coverUrl);
+          // Não precisamos chamar updateImageAsync aqui, vamos atualizar tudo junto no updateSellerProfileAsync
+        } catch (error: any) {
+          console.error('❌ [STORE SETTINGS] Erro ao fazer upload da capa:', error);
+          setMessage({ 
+            type: 'error', 
+            text: `Erro ao fazer upload da foto de capa: ${error?.message || 'Erro desconhecido'}` 
+          });
           return;
         }
       }
 
-      // Atualizar perfil
+      // Atualizar perfil com todos os dados de uma vez (incluindo imagens, nome e descrição)
       try {
-        await updateSellerProfileAsync({
+        const updateData: any = {
           brand_name: brandName.trim(),
           bio: bio.trim(),
-          profile_image: avatarUrl,
-          cover_image: coverUrl,
-        });
+        };
         
+        // Adicionar URLs das imagens apenas se foram atualizadas
+        if (avatarUrl) {
+          updateData.profile_image = avatarUrl;
+        }
+        if (coverUrl) {
+          updateData.cover_image = coverUrl;
+        }
+        
+        console.log('💾 [STORE SETTINGS] Salvando alterações do perfil:', updateData);
+        
+        await updateSellerProfileAsync(updateData);
+        
+        console.log('✅ [STORE SETTINGS] Perfil atualizado com sucesso!');
         setMessage({ type: 'success', text: 'Alterações salvas com sucesso!' });
         setAvatarFile(null);
         setCoverFile(null);
+        
+        // Forçar refetch do perfil para garantir que os dados estão atualizados
+        await refetchProfile();
+        
         setTimeout(() => {
           navigate('/area-do-vendedor');
         }, 1500);
-      } catch (error) {
-        setMessage({ type: 'error', text: 'Erro ao salvar alterações' });
+      } catch (error: any) {
+        console.error('❌ [STORE SETTINGS] Erro ao salvar alterações:', error);
+        setMessage({ 
+          type: 'error', 
+          text: `Erro ao salvar alterações: ${error?.message || 'Erro desconhecido'}` 
+        });
       }
     } catch (error) {
       console.error('Erro ao salvar:', error);
