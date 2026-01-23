@@ -451,6 +451,250 @@ export const ProductFormSinglePage: React.FC = () => {
 
       if (result.success && result.productId) {
         console.log(`✅ Produto ${editingProductId ? 'atualizado' : 'criado'} com sucesso! ID: ${result.productId}`);
+        
+        // Salvar dados de qualidade se existirem
+        if (state.data.qualitySelection && state.data.qualitySelection.fabricId) {
+          try {
+            console.log('⭐ Iniciando salvamento de qualidade...');
+
+            // Buscar quality_level_id pelo nome (finalQualityLevelName é o display_name, mas precisamos do name para buscar)
+            let qualityLevelId: string | null = null;
+            if (state.data.qualitySelection.finalQualityLevelName) {
+              // Mapear display_name para name
+              const nameMap: Record<string, string> = {
+                'Básico': 'basico',
+                'Qualidade': 'qualidade',
+                'Premium': 'premium',
+                'Alta Qualidade': 'alta_qualidade',
+                'Luxo': 'luxo'
+              };
+              
+              const levelName = nameMap[state.data.qualitySelection.finalQualityLevelName] || state.data.qualitySelection.finalQualityLevelName.toLowerCase();
+              
+              const { data: qualityLevel } = await supabase
+                .from('quality_levels')
+                .select('id')
+                .eq('name', levelName)
+                .eq('is_active', true)
+                .single();
+
+              if (qualityLevel) {
+                qualityLevelId = qualityLevel.id;
+              } else {
+                console.warn(`⚠️ Nível de qualidade "${levelName}" não encontrado`);
+              }
+            }
+
+            // Se não encontrou pelo nome, buscar o primeiro ativo como fallback
+            if (!qualityLevelId) {
+              const { data: defaultLevel } = await supabase
+                .from('quality_levels')
+                .select('id')
+                .eq('is_active', true)
+                .order('name', { ascending: true })
+                .limit(1)
+                .single();
+
+              if (defaultLevel) {
+                qualityLevelId = defaultLevel.id;
+                console.warn(`⚠️ Usando nível de qualidade padrão como fallback`);
+              }
+            }
+
+            if (!qualityLevelId) {
+              throw new Error('Não foi possível encontrar um nível de qualidade válido');
+            }
+
+            // Calcular pontos REAIS buscando do banco
+            // Cada finishing/performance/construction tem seu próprio valor de pontos
+            let finishingPoints = 0;
+            if (state.data.qualitySelection.finishingIds && state.data.qualitySelection.finishingIds.length > 0) {
+              const { data: finishingParams } = await supabase
+                .from('quality_finishing')
+                .select('points')
+                .in('id', state.data.qualitySelection.finishingIds)
+                .eq('is_active', true);
+              
+              if (finishingParams) {
+                finishingPoints = finishingParams.reduce((sum, p) => sum + (p.points || 0), 0);
+                finishingPoints = Math.min(finishingPoints, 2.0); // Máximo permitido
+              }
+            }
+
+            let performancePoints = 0;
+            if (state.data.qualitySelection.performanceIds && state.data.qualitySelection.performanceIds.length > 0) {
+              const { data: performanceParams } = await supabase
+                .from('quality_performance')
+                .select('points')
+                .in('id', state.data.qualitySelection.performanceIds)
+                .eq('is_active', true);
+              
+              if (performanceParams) {
+                performancePoints = performanceParams.reduce((sum, p) => sum + (p.points || 0), 0);
+                performancePoints = Math.min(performancePoints, 2.0); // Máximo permitido
+              }
+            }
+
+            let constructionPoints = 0;
+            if (state.data.qualitySelection.constructionIds && state.data.qualitySelection.constructionIds.length > 0) {
+              const { data: constructionParams } = await supabase
+                .from('quality_construction')
+                .select('points')
+                .in('id', state.data.qualitySelection.constructionIds)
+                .eq('is_active', true);
+              
+              if (constructionParams) {
+                constructionPoints = constructionParams.reduce((sum, p) => sum + (p.points || 0), 0);
+                constructionPoints = Math.min(constructionPoints, 3.0); // Máximo permitido
+              }
+            }
+
+            // Calcular grammage points baseado na regra da subcategoria
+            let grammagePoints = 0;
+            if (state.data.qualitySelection.grammageWeight && state.data.subcategoryId) {
+              const { data: grammageRule } = await supabase
+                .from('quality_grammage_rules')
+                .select('min_weight, points, weight_unit')
+                .eq('clothing_type', state.data.subcategoryId)
+                .eq('is_applicable', true)
+                .single();
+              
+              if (grammageRule && state.data.qualitySelection.grammageWeight >= grammageRule.min_weight) {
+                grammagePoints = grammageRule.points || 0;
+                grammagePoints = Math.min(grammagePoints, 1.0); // Máximo permitido
+              }
+            }
+
+            // Total dos pontos
+            const totalPoints = finishingPoints + performancePoints + constructionPoints + grammagePoints;
+            
+            console.log(`📊 Pontos calculados: finishing=${finishingPoints}, performance=${performancePoints}, construction=${constructionPoints}, grammage=${grammagePoints}, total=${totalPoints}`);
+
+            // Se estiver editando, deletar qualidade antiga antes de criar nova
+            if (editingProductId) {
+              // Buscar qualidade existente
+              const { data: existingQuality } = await supabase
+                .from('product_quality')
+                .select('id')
+                .eq('product_id', result.productId)
+                .single();
+
+              if (existingQuality) {
+                // Deletar relações
+                await supabase
+                  .from('product_quality_finishing')
+                  .delete()
+                  .eq('product_quality_id', existingQuality.id);
+                
+                await supabase
+                  .from('product_quality_performance')
+                  .delete()
+                  .eq('product_quality_id', existingQuality.id);
+                
+                await supabase
+                  .from('product_quality_construction')
+                  .delete()
+                  .eq('product_quality_id', existingQuality.id);
+
+                // Deletar registro principal
+                await supabase
+                  .from('product_quality')
+                  .delete()
+                  .eq('id', existingQuality.id);
+              }
+            }
+
+            // Criar registro principal de qualidade
+            const { data: productQuality, error: qualityError } = await supabase
+              .from('product_quality')
+              .insert({
+                product_id: result.productId,
+                quality_level_id: qualityLevelId,
+                fabric_id: state.data.qualitySelection.fabricId,
+                finishing_points: finishingPoints,
+                performance_points: performancePoints,
+                construction_points: constructionPoints,
+                grammage_points: grammagePoints,
+                grammage_weight: state.data.qualitySelection.grammageWeight || null,
+                grammage_unit: state.data.qualitySelection.grammageUnit || null,
+                total_points: totalPoints,
+                is_verified: false,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString()
+              })
+              .select()
+              .single();
+
+            if (qualityError) throw qualityError;
+
+            // Salvar relações de finishing
+            if (state.data.qualitySelection.finishingIds && state.data.qualitySelection.finishingIds.length > 0) {
+              const finishingData = state.data.qualitySelection.finishingIds.map(finishingId => ({
+                product_quality_id: productQuality.id,
+                finishing_id: finishingId,
+                created_at: new Date().toISOString()
+              }));
+
+              const { error: finishingError } = await supabase
+                .from('product_quality_finishing')
+                .insert(finishingData);
+
+              if (finishingError) {
+                console.error('❌ Erro ao salvar finishing:', finishingError);
+              } else {
+                console.log(`✅ ${finishingData.length} finishing salvo(s)`);
+              }
+            }
+
+            // Salvar relações de performance
+            if (state.data.qualitySelection.performanceIds && state.data.qualitySelection.performanceIds.length > 0) {
+              const performanceData = state.data.qualitySelection.performanceIds.map(performanceId => ({
+                product_quality_id: productQuality.id,
+                performance_id: performanceId,
+                created_at: new Date().toISOString()
+              }));
+
+              const { error: performanceError } = await supabase
+                .from('product_quality_performance')
+                .insert(performanceData);
+
+              if (performanceError) {
+                console.error('❌ Erro ao salvar performance:', performanceError);
+              } else {
+                console.log(`✅ ${performanceData.length} performance salvo(s)`);
+              }
+            }
+
+            // Salvar relações de construction
+            if (state.data.qualitySelection.constructionIds && state.data.qualitySelection.constructionIds.length > 0) {
+              const constructionData = state.data.qualitySelection.constructionIds.map(constructionId => ({
+                product_quality_id: productQuality.id,
+                construction_id: constructionId,
+                created_at: new Date().toISOString()
+              }));
+
+              const { error: constructionError } = await supabase
+                .from('product_quality_construction')
+                .insert(constructionData);
+
+              if (constructionError) {
+                console.error('❌ Erro ao salvar construction:', constructionError);
+              } else {
+                console.log(`✅ ${constructionData.length} construction salvo(s)`);
+              }
+            }
+
+            console.log('✅ Qualidade salva com sucesso');
+          } catch (qualityError: any) {
+            console.error('❌ Erro ao salvar qualidade:', qualityError);
+            // Não bloquear criação do produto se qualidade falhar
+            const errorMessage = editingProductId 
+              ? 'Produto atualizado, mas houve erro ao salvar informações de qualidade. Você pode adicionar depois editando o produto.'
+              : 'Produto criado, mas houve erro ao salvar informações de qualidade. Você pode adicionar depois editando o produto.';
+            setSaveError(errorMessage);
+          }
+        }
+        
         // Fazer upload das imagens
         if (state.data.productImages && state.data.productImages.length > 0) {
           try {
