@@ -1,22 +1,29 @@
-.image-gallery {
+/* Container principal da galeria - thumbnails à esquerda, imagem principal à direita */
+/* Duplicando o seletor para aumentar especificidade (0,2,0) */
+.image-gallery.image-gallery {
   display: flex;
-  gap: 1.5rem;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0;
   align-items: flex-start;
-  margin-top: 0;
-  padding-top: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
 }
 
-.thumbnails {
+/* Coluna de thumbnails - esquerda */
+.image-gallery.image-gallery .thumbnails {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   width: 80px;
+  min-width: 80px;
+  max-width: 80px;
   flex-shrink: 0;
-  margin-top: 0;
-  padding-top: 0;
+  flex-grow: 0;
 }
 
-.thumbnail {
+.image-gallery.image-gallery .thumbnail {
   width: 80px;
   height: 106px;
   border: 1px solid #e5e5e5;
@@ -25,49 +32,41 @@
   transition: all 0.2s;
   border-radius: 4px;
   background: none;
-  border: 1px solid #e5e5e5;
   padding: 0;
 }
 
-.thumbnail.active {
+.image-gallery.image-gallery .thumbnail.active {
   border-color: #000;
   border-width: 2px;
 }
 
-.thumbnail img {
+.image-gallery.image-gallery .thumbnail img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
-.main-image-wrapper {
-  flex: 1;
+/* Wrapper da imagem principal - direita */
+.image-gallery.image-gallery .main-image-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 80px - 1.5rem);
   position: relative;
-  max-width: 100%;
+  padding-left: 1.5rem;
 }
 
-.main-image {
+.image-gallery.image-gallery .main-image {
   position: relative;
   cursor: pointer;
+  width: 100%;
 }
 
-.main-image img {
+.image-gallery.image-gallery .main-image img {
   width: 100%;
+  max-width: 100%;
   height: auto;
   display: block;
-  border-radius: 8px;
-}
-
-.discount-tag {
-  position: absolute;
-  top: 1rem;
-  right: 2rem;
-  background-color: #fefefe;
-  color: #e31b23;
-  border: none;
-  padding: 0.25rem 0.5rem;
-  font-weight: 700;
-  font-size: 0.875rem;
   border-radius: 8px;
 }
 
@@ -168,18 +167,24 @@
   font-size: 0.875rem;
 }
 
+/* Mobile - thumbnails horizontais abaixo da imagem */
 @media (max-width: 768px) {
-  .image-gallery {
+  .image-gallery.image-gallery {
     flex-direction: column;
   }
 
-  .thumbnails {
+  .image-gallery.image-gallery .thumbnails {
     flex-direction: row;
     width: 100%;
     overflow-x: auto;
+    min-width: 100%;
   }
 
-  .thumbnail {
+  .image-gallery.image-gallery .thumbnail {
     flex-shrink: 0;
+  }
+
+  .image-gallery.image-gallery .main-image img {
+    max-width: 100%;
   }
 }

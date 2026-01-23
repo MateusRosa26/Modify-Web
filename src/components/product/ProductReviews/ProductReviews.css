@@ -151,17 +151,6 @@
   fill: #fbbf24;
 }
 
-.review-verified-badge {
-  display: inline-block;
-  padding: 0.25rem 0.5rem;
-  background-color: #f0fdf4;
-  color: #166534;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border-radius: 4px;
-  margin-bottom: 0.75rem;
-}
-
 .review-content {
   margin-top: 0.75rem;
   line-height: 1.6;

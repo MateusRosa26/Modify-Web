@@ -318,7 +318,6 @@ export const ProductDetailsPage: React.FC = () => {
             <ImageGallery
               images={product.images}
               productName={product.name}
-              discountPercentage={undefined}
               initialImageIndex={
                 product.images.findIndex(img => img.is_primary) >= 0
                   ? product.images.findIndex(img => img.is_primary)

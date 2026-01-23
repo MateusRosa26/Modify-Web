@@ -44,12 +44,6 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
           {renderStars(review.rating)}
         </div>
       </div>
-      
-      {review.is_verified_purchase && (
-        <div className="review-verified-badge">
-          ✓ Compra verificada
-        </div>
-      )}
 
       {review.content && (
         <div className="review-content">

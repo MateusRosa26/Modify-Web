@@ -12,14 +12,12 @@ export interface ProductImage {
 export interface ImageGalleryProps {
   images: ProductImage[];
   productName: string;
-  discountPercentage?: number;
   initialImageIndex?: number;
 }
 
 export const ImageGallery: React.FC<ImageGalleryProps> = ({
   images,
   productName,
-  discountPercentage,
   initialImageIndex = 0
 }) => {
   const [selectedIndex, setSelectedIndex] = useState(initialImageIndex);
@@ -118,10 +116,6 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               />
             )}
           </div>
-          
-          {discountPercentage && discountPercentage > 0 && (
-            <div className="discount-tag">-{discountPercentage}%</div>
-          )}
         </div>
       </div>
 
