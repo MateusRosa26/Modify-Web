@@ -254,8 +254,8 @@ export const ProductFormSinglePage: React.FC = () => {
     if (state.data.categoryId) completed.add('category');
     if (state.data.subcategoryId) completed.add('subcategory');
     if (state.data.name && state.data.description) completed.add('name-description');
-    // Fotos: verificar productImages com mínimo de 3 imagens
-    if (state.data.productImages && state.data.productImages.length >= 3) completed.add('photos');
+    // Fotos: verificar productImages com mínimo de 2 imagens
+    if (state.data.productImages && state.data.productImages.length >= 2) completed.add('photos');
     if (state.data.price && state.data.price > 0) completed.add('prices');
     // Peso e Dimensões: obrigatório
     if (state.data.weight && state.data.packageLength) completed.add('dimensions');
@@ -343,9 +343,9 @@ export const ProductFormSinglePage: React.FC = () => {
 
       // Validações mais rigorosas para publicação
       if (status === 'ACTIVE') {
-        // Validar imagens (mínimo 3) - obrigatório para publicação
-        if (!state.data.productImages || state.data.productImages.length < 3) {
-          setSaveError('É necessário pelo menos 3 imagens para publicar o produto.');
+        // Validar imagens (mínimo 2) - obrigatório para publicação
+        if (!state.data.productImages || state.data.productImages.length < 2) {
+          setSaveError('É necessário pelo menos 2 imagens para publicar o produto.');
           setIsSaving(false);
           return;
         }

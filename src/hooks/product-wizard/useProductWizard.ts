@@ -194,8 +194,8 @@ export function useProductWizard() {
         // Verificar se há estoque configurado
         return state.data.totalStock !== null && state.data.totalStock !== undefined && state.data.totalStock > 0;
       case 8: // Upload de Imagens
-        if (!state.data.productImages || state.data.productImages.length < 3) {
-          return false; // Mínimo de 3 imagens
+        if (!state.data.productImages || state.data.productImages.length < 2) {
+          return false; // Mínimo de 2 imagens
         }
         // Máximo fixo de 4 imagens
         return state.data.productImages.length <= 4;

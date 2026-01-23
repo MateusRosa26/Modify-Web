@@ -140,7 +140,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
         },
         {
           id: 'store-settings',
-          label: 'Configurações',
+          label: 'Minha Loja',
           icon: <FiSettings size={20} />,
           path: '/seller/store-settings'
         }

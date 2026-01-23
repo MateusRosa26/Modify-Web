@@ -173,7 +173,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
 
   // Calcular mínimo de imagens
   function calculateMinImages(): number {
-    return 3; // Mínimo obrigatório de 3 imagens
+    return 2; // Mínimo obrigatório de 2 imagens
   }
 
 

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { useSellerTags } from '@hooks/seller/use-seller-tags';
 import { FiArrowLeft } from 'react-icons/fi';
+import { AlertModal } from '@components/common/AlertModal/AlertModal';
+import type { AlertType } from '@components/common/AlertModal/AlertModal';
 import './StoreSettings.css';
 
 export const StoreSettings: React.FC = () => {
@@ -20,6 +22,10 @@ export const StoreSettings: React.FC = () => {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  
+  // Estados para modais
+  const [successModal, setSuccessModal] = useState<{ isOpen: boolean; message: string }>({ isOpen: false, message: '' });
+  const [errorModal, setErrorModal] = useState<{ isOpen: boolean; message: string }>({ isOpen: false, message: '' });
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -107,13 +113,13 @@ export const StoreSettings: React.FC = () => {
               console.error('❌ Erro ao remover tag:', error);
               // Reverter estado em caso de erro
               setSelectedTags(previousTags);
-              setMessage({ type: 'error', text: error.message || 'Erro ao remover tag' });
+              setErrorModal({ isOpen: true, message: error.message || 'Erro ao remover tag' });
             }
           });
         } catch (error: any) {
           console.error('❌ Erro ao remover tag:', error);
           setSelectedTags(previousTags);
-          setMessage({ type: 'error', text: error.message || 'Erro ao remover tag' });
+          setErrorModal({ isOpen: true, message: error.message || 'Erro ao remover tag' });
         }
       } else {
         // Adicionar tag (verificar limite)
@@ -140,18 +146,18 @@ export const StoreSettings: React.FC = () => {
               console.error('❌ Erro ao adicionar tag:', error);
               // Reverter estado em caso de erro
               setSelectedTags(previousTags);
-              setMessage({ type: 'error', text: error.message || 'Erro ao adicionar tag' });
+              setErrorModal({ isOpen: true, message: error.message || 'Erro ao adicionar tag' });
             }
           });
         } catch (error: any) {
           console.error('❌ Erro ao adicionar tag:', error);
           setSelectedTags(previousTags);
-          setMessage({ type: 'error', text: error.message || 'Erro ao adicionar tag' });
+          setErrorModal({ isOpen: true, message: error.message || 'Erro ao adicionar tag' });
         }
       }
     } catch (error: any) {
       console.error('❌ Erro no toggleTag:', error);
-      setMessage({ type: 'error', text: error.message || 'Erro ao gerenciar tag' });
+      setErrorModal({ isOpen: true, message: error.message || 'Erro ao gerenciar tag' });
     }
   };
 
@@ -162,13 +168,13 @@ export const StoreSettings: React.FC = () => {
 
     // Validar tipo de arquivo
     if (!file.type.startsWith('image/')) {
-      setMessage({ type: 'error', text: 'Por favor, selecione uma imagem' });
+      setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' });
       return;
     }
 
     // Validar tamanho (máximo 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      setMessage({ type: 'error', text: 'A imagem deve ter no máximo 5MB' });
+      setErrorModal({ isOpen: true, message: 'A imagem deve ter no máximo 5MB' });
       return;
     }
 
@@ -187,13 +193,13 @@ export const StoreSettings: React.FC = () => {
 
     // Validar tipo de arquivo
     if (!file.type.startsWith('image/')) {
-      setMessage({ type: 'error', text: 'Por favor, selecione uma imagem' });
+      setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' });
       return;
     }
 
     // Validar tamanho (máximo 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      setMessage({ type: 'error', text: 'A imagem deve ter no máximo 5MB' });
+      setErrorModal({ isOpen: true, message: 'A imagem deve ter no máximo 5MB' });
       return;
     }
 
@@ -212,23 +218,23 @@ export const StoreSettings: React.FC = () => {
 
       // Validar nome da loja
       if (!brandName.trim()) {
-        setMessage({ type: 'error', text: 'O nome da loja é obrigatório' });
+        setErrorModal({ isOpen: true, message: 'O nome da loja é obrigatório' });
         return;
       }
 
       if (brandName.length > 70) {
-        setMessage({ type: 'error', text: 'O nome da loja deve ter no máximo 70 caracteres' });
+        setErrorModal({ isOpen: true, message: 'O nome da loja deve ter no máximo 70 caracteres' });
         return;
       }
 
       // Validar descrição
       if (!bio.trim()) {
-        setMessage({ type: 'error', text: 'A descrição da loja é obrigatória' });
+        setErrorModal({ isOpen: true, message: 'A descrição da loja é obrigatória' });
         return;
       }
 
       if (bio.length > 500) {
-        setMessage({ type: 'error', text: 'A descrição deve ter no máximo 500 caracteres' });
+        setErrorModal({ isOpen: true, message: 'A descrição deve ter no máximo 500 caracteres' });
         return;
       }
 
@@ -242,9 +248,9 @@ export const StoreSettings: React.FC = () => {
           // Não precisamos chamar updateImageAsync aqui, vamos atualizar tudo junto no updateSellerProfileAsync
         } catch (error: any) {
           console.error('❌ [STORE SETTINGS] Erro ao fazer upload do avatar:', error);
-          setMessage({ 
-            type: 'error', 
-            text: `Erro ao fazer upload do avatar: ${error?.message || 'Erro desconhecido'}` 
+          setErrorModal({ 
+            isOpen: true, 
+            message: `Erro ao fazer upload do avatar: ${error?.message || 'Erro desconhecido'}` 
           });
           return;
         }
@@ -260,9 +266,9 @@ export const StoreSettings: React.FC = () => {
           // Não precisamos chamar updateImageAsync aqui, vamos atualizar tudo junto no updateSellerProfileAsync
         } catch (error: any) {
           console.error('❌ [STORE SETTINGS] Erro ao fazer upload da capa:', error);
-          setMessage({ 
-            type: 'error', 
-            text: `Erro ao fazer upload da foto de capa: ${error?.message || 'Erro desconhecido'}` 
+          setErrorModal({ 
+            isOpen: true, 
+            message: `Erro ao fazer upload da foto de capa: ${error?.message || 'Erro desconhecido'}` 
           });
           return;
         }
@@ -288,26 +294,24 @@ export const StoreSettings: React.FC = () => {
         await updateSellerProfileAsync(updateData);
         
         console.log('✅ [STORE SETTINGS] Perfil atualizado com sucesso!');
-        setMessage({ type: 'success', text: 'Alterações salvas com sucesso!' });
         setAvatarFile(null);
         setCoverFile(null);
         
         // Forçar refetch do perfil para garantir que os dados estão atualizados
         await refetchProfile();
         
-        setTimeout(() => {
-          navigate('/area-do-vendedor');
-        }, 1500);
+        // Mostrar modal de sucesso
+        setSuccessModal({ isOpen: true, message: 'Alterações salvas com sucesso!' });
       } catch (error: any) {
         console.error('❌ [STORE SETTINGS] Erro ao salvar alterações:', error);
-        setMessage({ 
-          type: 'error', 
-          text: `Erro ao salvar alterações: ${error?.message || 'Erro desconhecido'}` 
+        setErrorModal({ 
+          isOpen: true, 
+          message: `Erro ao salvar alterações: ${error?.message || 'Erro desconhecido'}` 
         });
       }
     } catch (error) {
       console.error('Erro ao salvar:', error);
-      setMessage({ type: 'error', text: 'Erro ao salvar alterações' });
+      setErrorModal({ isOpen: true, message: 'Erro ao salvar alterações. Tente novamente.' });
     }
   };
 
@@ -315,7 +319,7 @@ export const StoreSettings: React.FC = () => {
     return (
       <div className="store-settings-loading">
         <div className="loading-spinner"></div>
-        <p>Carregando configurações...</p>
+        <p>Carregando...</p>
       </div>
     );
   }
@@ -342,7 +346,7 @@ export const StoreSettings: React.FC = () => {
           </button>
           <div className="header-content">
             <div className="header-title-group">
-              <h1>Configurações da Loja</h1>
+              <h1>Minha Loja</h1>
             </div>
           </div>
         </div>
@@ -611,6 +615,31 @@ export const StoreSettings: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Modal de Sucesso */}
+      <AlertModal
+        isOpen={successModal.isOpen}
+        type="success"
+        title="Sucesso!"
+        message={successModal.message}
+        onClose={() => {
+          setSuccessModal({ isOpen: false, message: '' });
+          navigate('/area-do-vendedor');
+        }}
+        buttonText="OK"
+        autoClose={false}
+      />
+
+      {/* Modal de Erro */}
+      <AlertModal
+        isOpen={errorModal.isOpen}
+        type="error"
+        title="Erro"
+        message={errorModal.message}
+        onClose={() => setErrorModal({ isOpen: false, message: '' })}
+        buttonText="Fechar"
+        autoClose={false}
+      />
     </div>
   );
 };

@@ -176,9 +176,9 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
       
       console.log('✅ SellerId encontrado:', data.sellerId);
 
-      // Validar imagens antes de criar produto (mínimo 3)
-      if (!data.productImages || data.productImages.length < 3) {
-        setSubmitError('É necessário pelo menos 3 imagens para criar o produto.');
+      // Validar imagens antes de criar produto (mínimo 2)
+      if (!data.productImages || data.productImages.length < 2) {
+        setSubmitError('É necessário pelo menos 2 imagens para criar o produto.');
         setIsSubmitting(false);
         return;
       }

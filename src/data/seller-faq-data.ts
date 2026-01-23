@@ -49,7 +49,7 @@ export const SELLER_FAQ_DATA: SellerFAQCategory[] = [
       {
         id: 'photos-per-product',
         question: 'Quantas fotos por produto?',
-        answer: '3 fotos obrigatórias + 1 extra por cor adicional.',
+        answer: '2 fotos obrigatórias + 1 extra por cor adicional.',
       },
       {
         id: 'quality-system',
