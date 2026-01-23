@@ -7,7 +7,7 @@ import './StoreSettings.css';
 
 export const StoreSettings: React.FC = () => {
   const navigate = useNavigate();
-  const { sellerProfile, isLoading: isLoadingProfile, refetch: refetchProfile, updateSellerProfileAsync, isUpdating, uploadImageAsync, isUploading, updateImageAsync } = useSellerProfile();
+  const { sellerProfile, isLoading: isLoadingProfile, refetch: refetchProfile, updateSellerProfileAsync, isUpdating, uploadImageAsync, isUploading } = useSellerProfile();
   const { tags, sellerTags, isLoading: isLoadingTags, addTag, removeTag, refetchSellerTags } = useSellerTags();
 
   const [brandName, setBrandName] = useState('');
