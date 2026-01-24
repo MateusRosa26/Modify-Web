@@ -8,6 +8,7 @@ import { useWishlist } from '@contexts/WishlistContext';
 import { formatCurrency } from '@utils/formatters';
 import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
+import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
 import './ExploreStoresPage.css';
 
 export const ExploreStoresPage: React.FC = () => {
@@ -16,7 +17,9 @@ export const ExploreStoresPage: React.FC = () => {
   const { toggleFavorite, isFavorited } = useWishlist();
   const { stores, isLoading } = useExploreStores({ 
     limit: 50,
-    tagFilters: tagFilters.tags 
+    tagFilters: tagFilters.tags,
+    search: tagFilters.search,
+    sort: tagFilters.sort ?? 'recommended',
   });
 
   const handleStoreClick = (storeId: string) => {
@@ -44,12 +47,13 @@ export const ExploreStoresPage: React.FC = () => {
         <div className="explore-stores-container">
           <header className="explore-stores-header">
             <h1>Explorar Lojas</h1>
-            {stores.length > 0 && (
-              <p className="stores-count">{stores.length} lojas encontradas</p>
+            {!isLoading && stores.length > 0 && (
+              <p className="stores-count">
+                {stores.length} loja{stores.length !== 1 ? 's' : ''} encontrada{stores.length !== 1 ? 's' : ''}
+              </p>
             )}
           </header>
 
-          {/* Filtros de Tags */}
           <StoreTagFilters
             filters={tagFilters}
             onFiltersChange={setTagFilters}
@@ -62,7 +66,9 @@ export const ExploreStoresPage: React.FC = () => {
             </div>
           ) : stores.length === 0 ? (
             <div className="explore-stores-empty">
-              <div className="empty-icon">🏪</div>
+              <div className="empty-icon">
+                <HiOutlineBuildingStorefront size={48} aria-hidden="true" />
+              </div>
               <h2>Nenhuma loja encontrada</h2>
               <p>Não há lojas disponíveis no momento.</p>
             </div>
@@ -90,7 +96,7 @@ export const ExploreStoresPage: React.FC = () => {
                       />
                     ) : (
                       <div className="store-image-placeholder">
-                        <span>🏪</span>
+                        <HiOutlineBuildingStorefront size={56} aria-hidden="true" />
                       </div>
                     )}
                   </div>
@@ -107,7 +113,16 @@ export const ExploreStoresPage: React.FC = () => {
                           />
                         )}
                         <div className="store-title-group">
-                          <h3 className="store-name">{store.brand_name || 'Loja'}</h3>
+                          <div className="store-name-row">
+                            <h3 className="store-name">{store.brand_name || 'Loja'}</h3>
+                            {store.style_tags && store.style_tags.length > 0 && (
+                              <div className="store-style-tags">
+                                {store.style_tags.slice(0, 3).map((tag, index) => (
+                                  <span key={index} className="store-style-tag">{tag}</span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                           <div className="store-rating-row">
                             <span className="rating-icon">
                               <AiOutlineStar size={16} />

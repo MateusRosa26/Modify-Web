@@ -2,27 +2,32 @@ import { useState, useCallback, useEffect } from 'react';
 import { DEFAULT_EXPANDED_SECTIONS, LOCAL_STORAGE_EXPANDED_KEY } from './ProductFilters.constants';
 
 /**
+ * Função helper para carregar estado do localStorage
+ */
+const loadExpandedSectionsFromStorage = (): Set<string> => {
+  try {
+    const saved = localStorage.getItem(LOCAL_STORAGE_EXPANDED_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        return new Set(parsed);
+      }
+    }
+  } catch (error) {
+    console.error('Erro ao carregar seções expandidas do localStorage:', error);
+  }
+  return DEFAULT_EXPANDED_SECTIONS;
+};
+
+/**
  * Hook customizado para gerenciar seções expandidas/colapsadas
  * Inclui persistência no localStorage
  */
 export const useExpandedSections = (initialSections: Set<string> = DEFAULT_EXPANDED_SECTIONS) => {
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(initialSections);
-
-  // Carregar estado salvo do localStorage na inicialização
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(LOCAL_STORAGE_EXPANDED_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setExpandedSections(new Set(parsed));
-        }
-      }
-    } catch (error) {
-      console.error('Erro ao carregar seções expandidas do localStorage:', error);
-      // Em caso de erro, usar o estado inicial
-    }
-  }, []);
+  // Inicializar estado diretamente do localStorage usando função lazy
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(() => {
+    return loadExpandedSectionsFromStorage();
+  });
 
   // Salvar estado no localStorage quando mudar
   useEffect(() => {

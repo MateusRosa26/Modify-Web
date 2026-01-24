@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import type { StoreSortOption } from '@components/store/StoreTagFilters';
 
 export interface StoreWithProducts {
   id: string;
@@ -38,15 +39,19 @@ export interface StoreWithProducts {
 
 interface UseExploreStoresOptions {
   limit?: number;
-  tagFilters?: string[]; // Array de valores de tags para filtrar
+  tagFilters?: string[];
+  search?: string;
+  sort?: StoreSortOption;
 }
 
 export function useExploreStores(options: UseExploreStoresOptions = {}) {
-  const { limit = 50, tagFilters } = options;
+  const { limit = 50, tagFilters, search, sort = 'recommended' } = options;
   const normalizedTagFilters = tagFilters && tagFilters.length > 0 ? tagFilters.sort() : undefined;
+  const searchTrimmed = search?.trim();
+  const hasSearch = Boolean(searchTrimmed);
 
   const { data: stores = [], isLoading, error, refetch } = useQuery({
-    queryKey: ['explore-stores', limit, normalizedTagFilters],
+    queryKey: ['explore-stores', limit, normalizedTagFilters, searchTrimmed ?? null, sort],
     queryFn: async (): Promise<StoreWithProducts[]> => {
       let query = supabase
         .from('seller_profiles')
@@ -74,9 +79,8 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
         .eq('is_active', true)
         .eq('is_accepting_orders', true);
 
-      // Se houver filtros de tags, buscar apenas lojas que têm essas tags
+      // Filtro por tags
       if (normalizedTagFilters && normalizedTagFilters.length > 0) {
-        // Buscar IDs de lojas que têm pelo menos uma das tags selecionadas
         const { data: storesWithTags, error: tagsError } = await supabase
           .from('seller_profile_tags')
           .select('seller_profile_id')
@@ -88,15 +92,31 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
           const storeIds = [...new Set(storesWithTags.map((item: any) => item.seller_profile_id))];
           query = query.in('id', storeIds);
         } else {
-          // Se não há lojas com essas tags, retornar array vazio
           return [];
         }
       }
 
-      const { data: storesData, error: storesError } = await query
-        .order('average_rating', { ascending: false })
-        .order('total_orders', { ascending: false })
-        .limit(limit);
+      // Busca por nome (case-insensitive)
+      if (hasSearch) {
+        query = query.ilike('brand_name', `%${searchTrimmed}%`);
+      }
+
+      // Ordenação
+      if (sort === 'az') {
+        query = query
+          .order('brand_name', { ascending: true, nullsFirst: false })
+          .order('average_rating', { ascending: false });
+      } else if (sort === 'rating') {
+        query = query
+          .order('average_rating', { ascending: false })
+          .order('total_reviews', { ascending: false });
+      } else {
+        query = query
+          .order('average_rating', { ascending: false })
+          .order('total_orders', { ascending: false });
+      }
+
+      const { data: storesData, error: storesError } = await query.limit(limit);
 
       if (storesError) {
         throw new Error(`Erro ao buscar lojas: ${storesError.message}`);
@@ -109,7 +129,8 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
       // Buscar produtos e tags para cada loja
       const storesWithProducts = await Promise.all(
         storesData.map(async (store: any) => {
-          // Buscar produtos (máximo 4 produtos por loja)
+          // Buscar produtos ordenados pelos mais visualizados (views_count) em ordem decrescente
+          // Sem limite - produtos preenchem todo o espaço horizontal disponível
           const { data: productsData, error: productsError } = await supabase
             .from('products')
             .select(`
@@ -118,6 +139,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
               price,
               sale_price,
               slug,
+              views_count,
               product_images(
                 id,
                 image,
@@ -126,8 +148,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
             `)
             .eq('seller_id', store.id)
             .eq('status', 'ACTIVE')
-            .order('created_at', { ascending: false })
-            .limit(4);
+            .order('views_count', { ascending: false, nullsFirst: false });
 
           if (productsError) {
             console.error(`Erro ao buscar produtos da loja ${store.id}:`, productsError);
