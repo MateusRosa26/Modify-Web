@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { FiSearch } from 'react-icons/fi';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { FiSearch, FiChevronDown } from 'react-icons/fi';
 import { useStoreTagsFilter } from '@hooks/store/use-store-tags-filter';
 import { useDebounce } from '@hooks/utils/useDebounce';
 import './StoreTagFilters.css';
@@ -26,6 +26,8 @@ const SORT_OPTIONS: { value: StoreSortOption; label: string }[] = [
 export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFiltersChange }) => {
   const [localFilters, setLocalFilters] = useState<StoreTagFiltersData>(filters);
   const [searchInput, setSearchInput] = useState(filters.search ?? '');
+  const [estiloOpen, setEstiloOpen] = useState(false);
+  const estiloRef = useRef<HTMLDivElement>(null);
   const debouncedSearch = useDebounce(searchInput.trim(), 400);
   const { tags, isLoading } = useStoreTagsFilter();
 
@@ -40,6 +42,18 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
     onFiltersChange(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when debouncedSearch changes
   }, [debouncedSearch]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (estiloRef.current && !estiloRef.current.contains(e.target as Node)) {
+        setEstiloOpen(false);
+      }
+    };
+    if (estiloOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [estiloOpen]);
 
   const handleTagToggle = (tagValue: string) => {
     const currentTags = localFilters.tags || [];
@@ -63,6 +77,7 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
   const handleClearFilters = () => {
     setLocalFilters({});
     setSearchInput('');
+    setEstiloOpen(false);
     onFiltersChange({});
   };
 
@@ -71,8 +86,10 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
   const hasNonDefaultSort = localFilters.sort && localFilters.sort !== 'recommended';
   const hasActiveFilters = activeTagCount > 0 || hasSearch || !!hasNonDefaultSort;
 
+  const estiloLabel = activeTagCount > 0 ? `Estilos (${activeTagCount})` : 'Estilos';
+
   return (
-    <div className="store-filters">
+    <div className="store-filters store-filters-inline">
       <div className="store-filters-search-wrap">
         <span className="store-filters-search-icon" aria-hidden>
           <FiSearch size={18} />
@@ -87,61 +104,61 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
         />
       </div>
 
-      <div className="store-filters-row">
-        <div className="store-filters-sort">
-          <span className="store-filters-sort-label">Ordenar:</span>
-          <div className="store-filters-sort-pills">
-            {SORT_OPTIONS.map((opt) => {
-              const isSelected = (localFilters.sort ?? 'recommended') === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={`store-filters-sort-pill ${isSelected ? 'active' : ''}`}
-                  onClick={() => handleSortChange(opt.value)}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        {hasActiveFilters && (
-          <button type="button" className="store-filters-clear" onClick={handleClearFilters}>
-            Limpar filtros
-          </button>
-        )}
+      <div className="store-filters-right">
+      <div className="store-filters-sort">
+        {SORT_OPTIONS.map((opt) => {
+          const isSelected = (localFilters.sort ?? 'recommended') === opt.value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              className={`store-filters-sort-pill ${isSelected ? 'active' : ''}`}
+              onClick={() => handleSortChange(opt.value)}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
       </div>
 
       {!isLoading && tags.length > 0 && (
-        <div className="store-filters-tags-wrap">
-          <span className="store-filters-tags-label">Estilo:</span>
-          <div className="store-filters-tags">
-            {tags.map((tag) => {
-              const isSelected = localFilters.tags?.includes(tag.value) ?? false;
-              return (
-                <button
-                  key={tag.id}
-                  type="button"
-                  className={`store-filters-tag ${isSelected ? 'active' : ''}`}
-                  onClick={() => handleTagToggle(tag.value)}
-                  style={
-                    isSelected
-                      ? {
-                          backgroundColor: tag.background_color || '#e6a57e',
-                          color: tag.color || '#fff',
-                          borderColor: tag.background_color || '#e6a57e',
-                        }
-                      : { borderColor: tag.background_color || '#e2e8f0' }
-                  }
-                >
-                  {tag.label}
-                </button>
-              );
-            })}
-          </div>
+        <div className="store-filters-estilo-wrap" ref={estiloRef}>
+          <button
+            type="button"
+            className={`store-filters-estilo-trigger ${estiloOpen ? 'open' : ''} ${activeTagCount > 0 ? 'has-selection' : ''}`}
+            onClick={() => setEstiloOpen((v) => !v)}
+            aria-expanded={estiloOpen}
+            aria-haspopup="true"
+          >
+            <span>{estiloLabel}</span>
+            <FiChevronDown size={16} className="store-filters-estilo-chevron" />
+          </button>
+          {estiloOpen && (
+            <div className="store-filters-estilo-panel" role="group" aria-label="Filtrar por estilo">
+              {tags.map((tag) => {
+                const isSelected = localFilters.tags?.includes(tag.value) ?? false;
+                return (
+                  <label key={tag.id} className="store-filters-estilo-option">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => handleTagToggle(tag.value)}
+                    />
+                    <span>{tag.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
+
+      {hasActiveFilters && (
+        <button type="button" className="store-filters-clear" onClick={handleClearFilters}>
+          Limpar filtros
+        </button>
+      )}
+      </div>
     </div>
   );
 };
