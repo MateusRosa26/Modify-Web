@@ -31,16 +31,47 @@ export const StockStep: React.FC<StepProps> = ({
 
   // Inicializar entradas de estoque baseadas nos tamanhos e cores selecionados
   useEffect(() => {
+    // Garantir que selectedSizes e selectedColors sejam arrays
+    const selectedSizes = (() => {
+      const sizeData = data.selectedSizes;
+      if (!sizeData) return [];
+      if (Array.isArray(sizeData)) return sizeData;
+      if (typeof sizeData === 'string') {
+        try {
+          return JSON.parse(sizeData);
+        } catch (e) {
+          console.warn('Erro ao parsear selectedSizes:', e);
+          return [];
+        }
+      }
+      return [];
+    })();
+
+    const selectedColors = (() => {
+      const colorData = data.selectedColors;
+      if (!colorData) return [];
+      if (Array.isArray(colorData)) return colorData;
+      if (typeof colorData === 'string') {
+        try {
+          return JSON.parse(colorData);
+        } catch (e) {
+          console.warn('Erro ao parsear selectedColors:', e);
+          return [];
+        }
+      }
+      return [];
+    })();
+
     console.log('🔍 StockStep - Debug data:', {
-      selectedSizes: data.selectedSizes,
-      selectedColors: data.selectedColors,
+      selectedSizes,
+      selectedColors,
       colorMatrix: data.colorMatrix,
       hasColorsData: !!colorsData?.availableColors,
       existingStockEntries: data.stockEntries
     });
 
     // Verificar se há tamanhos e cores selecionados
-    if (!data.selectedSizes || data.selectedSizes.length === 0 || !data.selectedColors || data.selectedColors.length === 0 || !colorsData?.availableColors) {
+    if (!selectedSizes || selectedSizes.length === 0 || !selectedColors || selectedColors.length === 0 || !colorsData?.availableColors) {
       console.log('🔍 StockStep - Condições não atendidas para criar entradas');
       setStockEntries([]);
       return;
@@ -66,10 +97,10 @@ export const StockStep: React.FC<StepProps> = ({
     
     if (hasCompleteColorMatrix) {
       // Verificar se colorMatrix tem todas as combinações esperadas
-      const expectedCombinations = data.selectedSizes.length * data.selectedColors.length;
+      const expectedCombinations = selectedSizes.length * selectedColors.length;
       let actualCombinations = 0;
       
-      data.selectedSizes.forEach((sizeName: string) => {
+      selectedSizes.forEach((sizeName: string) => {
         const colorsForSize = data.colorMatrix[sizeName] || [];
         actualCombinations += colorsForSize.length;
       });
@@ -88,7 +119,7 @@ export const StockStep: React.FC<StepProps> = ({
     if (hasCompleteColorMatrix && isColorMatrixComplete) {
       console.log('🔍 StockStep - Usando colorMatrix existente (completo)');
       // Usar colorMatrix existente
-      data.selectedSizes.forEach((sizeName: string) => {
+      selectedSizes.forEach((sizeName: string) => {
         const colorsForSize = data.colorMatrix[sizeName] || [];
         console.log(`🔍 StockStep - Tamanho ${sizeName}: cores`, colorsForSize);
         colorsForSize.forEach((colorId: string) => {
@@ -118,24 +149,24 @@ export const StockStep: React.FC<StepProps> = ({
     } else {
       console.log('🔍 StockStep - Usando fallback: todas as cores para todos os tamanhos', {
         reason: hasCompleteColorMatrix ? 'colorMatrix incompleto' : 'colorMatrix não existe',
-        selectedSizesCount: data.selectedSizes?.length || 0,
-        selectedColorsCount: data.selectedColors?.length || 0
+        selectedSizesCount: selectedSizes?.length || 0,
+        selectedColorsCount: selectedColors?.length || 0
       });
       // Fallback: criar combinações de todas as cores para todos os tamanhos
       // Isso garante que todas as combinações sejam criadas, independente do colorMatrix
       // IMPORTANTE: Sempre usar este fallback para garantir que todas as combinações sejam criadas
-      if (!data.selectedSizes || data.selectedSizes.length === 0) {
+      if (!selectedSizes || selectedSizes.length === 0) {
         console.error('❌ StockStep - ERRO: selectedSizes está vazio no fallback!');
       }
-      if (!data.selectedColors || data.selectedColors.length === 0) {
+      if (!selectedColors || selectedColors.length === 0) {
         console.error('❌ StockStep - ERRO: selectedColors está vazio no fallback!');
       }
       if (!colorsData?.availableColors || colorsData.availableColors.length === 0) {
         console.error('❌ StockStep - ERRO: colorsData.availableColors está vazio no fallback!');
       }
       
-      data.selectedSizes.forEach((sizeName: string) => {
-        data.selectedColors.forEach((colorId: string) => {
+      selectedSizes.forEach((sizeName: string) => {
+        selectedColors.forEach((colorId: string) => {
           // Verificar se já existe esta combinação
           const key = `${sizeName.trim().toLowerCase()}|${colorId}`;
           const existingEntry = existingEntriesMap.get(key);
@@ -167,7 +198,7 @@ export const StockStep: React.FC<StepProps> = ({
       });
       
       console.log(`🔍 StockStep - Total de entradas criadas no fallback: ${entries.length}`);
-      console.log(`🔍 StockStep - Esperado: ${data.selectedSizes.length * data.selectedColors.length} combinações`);
+      console.log(`🔍 StockStep - Esperado: ${selectedSizes.length * selectedColors.length} combinações`);
     }
     
     // ✅ Filtrar duplicatas (sizeName + colorId)
@@ -190,8 +221,8 @@ export const StockStep: React.FC<StepProps> = ({
     if (uniqueEntries.length === 0) {
       console.error('❌ StockStep - ERRO: Nenhuma entrada foi criada!');
       console.error('❌ StockStep - Debug completo:', {
-        selectedSizes: data.selectedSizes,
-        selectedColors: data.selectedColors,
+        selectedSizes,
+        selectedColors,
         colorMatrix: data.colorMatrix,
         colorsDataAvailable: !!colorsData?.availableColors,
         colorsDataCount: colorsData?.availableColors?.length || 0,
@@ -236,8 +267,37 @@ export const StockStep: React.FC<StepProps> = ({
     );
   }
 
+  // Garantir que selectedSizes e selectedColors sejam arrays (mesma lógica do useEffect)
+  const selectedSizes = (() => {
+    const sizeData = data.selectedSizes;
+    if (!sizeData) return [];
+    if (Array.isArray(sizeData)) return sizeData;
+    if (typeof sizeData === 'string') {
+      try {
+        return JSON.parse(sizeData);
+      } catch (e) {
+        return [];
+      }
+    }
+    return [];
+  })();
+
+  const selectedColors = (() => {
+    const colorData = data.selectedColors;
+    if (!colorData) return [];
+    if (Array.isArray(colorData)) return colorData;
+    if (typeof colorData === 'string') {
+      try {
+        return JSON.parse(colorData);
+      } catch (e) {
+        return [];
+      }
+    }
+    return [];
+  })();
+
   // Se não há tamanhos ou cores selecionados
-  if (!data.selectedSizes || data.selectedSizes.length === 0 || !data.selectedColors || data.selectedColors.length === 0) {
+  if (!selectedSizes || selectedSizes.length === 0 || !selectedColors || selectedColors.length === 0) {
     return (
       <div className="stock-step">
         <div className="step-header">

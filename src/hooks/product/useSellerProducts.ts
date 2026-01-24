@@ -1097,12 +1097,40 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         subcategoryName: originalProduct.subcategory?.name || null,
         
         // Tamanhos
-        selectedSizes: originalProduct.size_data || [],
+        // size_data pode vir como JSON string ou array
+        selectedSizes: (() => {
+          const sizeData = originalProduct.size_data;
+          if (!sizeData) return [];
+          if (Array.isArray(sizeData)) return sizeData;
+          if (typeof sizeData === 'string') {
+            try {
+              return JSON.parse(sizeData);
+            } catch (e) {
+              console.warn('Erro ao parsear size_data na duplicação:', e);
+              return [];
+            }
+          }
+          return [];
+        })(),
         sizeTableId: originalProduct.size_chart_id,
         subcategorySizeTableId: originalProduct.subcategory_size_chart_id,
         
         // Cores
-        selectedColors: originalProduct.color_data || [],
+        // color_data pode vir como JSON string ou array
+        selectedColors: (() => {
+          const colorData = originalProduct.color_data;
+          if (!colorData) return [];
+          if (Array.isArray(colorData)) return colorData;
+          if (typeof colorData === 'string') {
+            try {
+              return JSON.parse(colorData);
+            } catch (e) {
+              console.warn('Erro ao parsear color_data na duplicação:', e);
+              return [];
+            }
+          }
+          return [];
+        })(),
         colorImages: originalProduct.color_images || [],
         colorVariants: originalProduct.color_variants || [],
         
