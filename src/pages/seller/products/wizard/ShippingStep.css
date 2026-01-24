@@ -99,6 +99,24 @@
   margin-bottom: 24px;
 }
 
+/* NOVO LAYOUT: 2 dimensões lado a lado, 1 embaixo */
+.dimensions-grid-new {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.dimensions-grid-new .input-group-full-width {
+  grid-column: 1 / -1; /* Ocupa todas as colunas */
+}
+
+.weight-input-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+}
+
 .input-group {
   display: flex;
   flex-direction: column;
@@ -402,6 +420,15 @@
   .dimensions-grid {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+  
+  .dimensions-grid-new {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .dimensions-grid-new .input-group-full-width {
+    grid-column: 1;
   }
   
   .package-types {

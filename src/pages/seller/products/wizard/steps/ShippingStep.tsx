@@ -138,15 +138,16 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
       </div>
 
       <div className="shipping-form">
-        {/* Dimensões do Pacote */}
+        {/* Card único com Dimensões e Peso */}
         <div className="form-section">
           <div className="section-title-with-icon">
             <img src={DimensoesIcon} alt="Dimensões" className="section-icon" />
-            <h3>Dimensões do Pacote <span className="required">*</span></h3>
+            <h3>Peso e Dimensões do Pacote <span className="required">*</span></h3>
           </div>
-          <p>Meça a caixa ou envelope que você vai usar (em cm)</p>
+          <p>Meça a caixa ou envelope que você vai usar (em cm) e informe o peso</p>
           
-          <div className="dimensions-grid">
+          {/* Dimensões: 2 lado a lado, 1 embaixo */}
+          <div className="dimensions-grid-new">
             <div className="input-group">
               <label htmlFor="package-length">Comprimento (cm)</label>
               <input
@@ -183,7 +184,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
               )}
             </div>
 
-            <div className="input-group">
+            <div className="input-group input-group-full-width">
               <label htmlFor="package-height">Altura (cm)</label>
               <input
                 id="package-height"
@@ -202,6 +203,28 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
             </div>
           </div>
 
+          {/* Peso do Produto */}
+          <div className="weight-input-section">
+            <div className="input-group">
+              <label htmlFor="weight">Peso (gramas) <span className="required">*</span></label>
+              <input
+                id="weight"
+                type="number"
+                value={shippingData.weight ?? ''}
+                onChange={(e) => handleInputChange('weight', parseFloat(e.target.value) || 0)}
+                min="0"
+                max="50000"
+                step="1"
+                className={localErrors.weight ? 'error' : ''}
+                placeholder="Ex: 500"
+              />
+              {localErrors.weight && (
+                <span className="error-message">{localErrors.weight}</span>
+              )}
+              <small>Máximo: 50kg (50.000g)</small>
+            </div>
+          </div>
+
           {/* Cálculo de Volume - apenas para exibição do volume */}
           {shippingData.packageLength > 0 && shippingData.packageWidth > 0 && shippingData.packageHeight > 0 && (
             <div className="volume-calculation">
@@ -211,34 +234,6 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
               </div>
             </div>
           )}
-        </div>
-
-        {/* Peso do Produto */}
-        <div className="form-section">
-          <div className="section-title-with-icon">
-            <img src={PesoIcon} alt="Peso" className="section-icon" />
-            <h3>Peso do Produto <span className="required">*</span></h3>
-          </div>
-          <p>Peso com embalagem</p>
-          
-          <div className="input-group">
-            <label htmlFor="weight">Peso (gramas)</label>
-            <input
-              id="weight"
-              type="number"
-              value={shippingData.weight ?? ''}
-              onChange={(e) => handleInputChange('weight', parseFloat(e.target.value) || 0)}
-              min="0"
-              max="50000"
-              step="1"
-              className={localErrors.weight ? 'error' : ''}
-              placeholder="Ex: 500"
-            />
-            {localErrors.weight && (
-              <span className="error-message">{localErrors.weight}</span>
-            )}
-            <small>Máximo: 50kg (50.000g)</small>
-          </div>
         </div>
 
         {/* Resumo de Cálculo */}
