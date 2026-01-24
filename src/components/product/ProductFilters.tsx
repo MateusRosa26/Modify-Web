@@ -1330,6 +1330,102 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       .replace(/\s+/g, ' '); // Normaliza espaços
   }, []);
 
+  // Ordem fixa dos níveis de qualidade
+  // Ordem desejada: Basico, qualidade, premium, alta qualidade, luxo
+  const qualityLevelOrder = [
+    'basico',           // Index 0
+    'qualidade',        // Index 1
+    'premium',          // Index 2
+    'alta_qualidade',   // Index 3 - depois do premium
+    'luxo'              // Index 4
+  ];
+
+  // Função helper para ordenar níveis de qualidade pela ordem fixa
+  const sortQualityLevelsByFixedOrder = useCallback((levels: any[]) => {
+    if (!levels || levels.length === 0) return levels;
+    
+    // Função auxiliar para normalizar e comparar (remove acentos, underscores, espaços, hífens)
+    const normalizeForComparison = (str: string) => {
+      return str
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '') // Remove acentos
+        .replace(/[_\s-]/g, '') // Remove underscores, espaços e hífens
+        .trim();
+    };
+    
+    const sorted = [...levels].sort((a, b) => {
+      // Usar o name (que vem do banco) para correspondência, pois é mais confiável
+      const aName = (a.name || '').toLowerCase().trim();
+      const bName = (b.name || '').toLowerCase().trim();
+      
+      // Buscar correspondência direta pelo name do banco
+      let indexA = -1;
+      let indexB = -1;
+      
+      // Mapear names do banco para índices da ordem
+      const nameToIndex: Record<string, number> = {
+        'basico': 0,
+        'qualidade': 1,
+        'premium': 2,
+        'alta_qualidade': 3,
+        'luxo': 4
+      };
+      
+      // Verificar correspondência exata primeiro
+      if (nameToIndex.hasOwnProperty(aName)) {
+        indexA = nameToIndex[aName];
+      } else {
+        // Se não encontrou exato, tentar normalizado
+        const aNameNormalized = normalizeForComparison(aName);
+        for (let i = 0; i < qualityLevelOrder.length; i++) {
+          const normalizedOrder = normalizeForComparison(qualityLevelOrder[i]);
+          if (aNameNormalized === normalizedOrder || 
+              aNameNormalized.includes(normalizedOrder) || 
+              normalizedOrder.includes(aNameNormalized)) {
+            indexA = i;
+            break;
+          }
+        }
+      }
+      
+      if (nameToIndex.hasOwnProperty(bName)) {
+        indexB = nameToIndex[bName];
+      } else {
+        // Se não encontrou exato, tentar normalizado
+        const bNameNormalized = normalizeForComparison(bName);
+        for (let i = 0; i < qualityLevelOrder.length; i++) {
+          const normalizedOrder = normalizeForComparison(qualityLevelOrder[i]);
+          if (bNameNormalized === normalizedOrder || 
+              bNameNormalized.includes(normalizedOrder) || 
+              normalizedOrder.includes(bNameNormalized)) {
+            indexB = i;
+            break;
+          }
+        }
+      }
+      
+      // Se ambas estão na ordem fixa, ordenar por índice
+      if (indexA !== -1 && indexB !== -1) {
+        return indexA - indexB;
+      }
+      // Se apenas A está na ordem fixa, A vem primeiro
+      if (indexA !== -1) return -1;
+      // Se apenas B está na ordem fixa, B vem primeiro
+      if (indexB !== -1) return 1;
+      // Se nenhuma está na ordem fixa, manter ordem original
+      return 0;
+    });
+    
+    // Debug temporário para verificar a ordenação
+    console.log('🔍 Ordenação de qualidade:', {
+      original: levels.map(l => ({ name: l.name, display_name: l.display_name })),
+      ordenado: sorted.map(l => ({ name: l.name, display_name: l.display_name }))
+    });
+    
+    return sorted;
+  }, []);
+
   // Função helper para ordenar categorias pela ordem fixa
   const sortCategoriesByFixedOrder = useCallback((categories: any[]) => {
     return [...categories].sort((a, b) => {
@@ -1766,7 +1862,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 ) : qualityLevels.length === 0 ? (
                   <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum nível de qualidade disponível</p>
                 ) : (
-                  qualityLevels.map((level) => (
+                  sortQualityLevelsByFixedOrder(qualityLevels).map((level) => (
                     <label key={level.id} className="filter-checkbox">
                       <input
                         type="checkbox"
