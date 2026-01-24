@@ -367,8 +367,15 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .gte('created_at', startDate.toISOString())
           .lte('created_at', endDate.toISOString());
         
-        if (storeViewEventsError && __DEV__) {
-          console.warn("⚠️ Erro ao buscar store_views de eventos brutos:", storeViewEventsError);
+        if (storeViewEventsError) {
+          // Tratar erro 401 silenciosamente
+          if (storeViewEventsError.code === 'PGRST301' || storeViewEventsError.message?.includes('401') || storeViewEventsError.status === 401) {
+            if (__DEV__) {
+              console.warn("⚠️ Erro 401 ao buscar store_views (não autorizado). Analytics não será carregado.");
+            }
+          } else if (__DEV__) {
+            console.warn("⚠️ Erro ao buscar store_views de eventos brutos:", storeViewEventsError);
+          }
         }
         aggregated.store_views = storeViewEvents?.length || 0;
 
@@ -381,8 +388,15 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .gte('created_at', startDate.toISOString())
           .lte('created_at', endDate.toISOString());
         
-        if (cartAddEventsRawError && __DEV__) {
-          console.warn("⚠️ Erro ao buscar cart_adds de eventos brutos:", cartAddEventsRawError);
+        if (cartAddEventsRawError) {
+          // Tratar erro 401 silenciosamente
+          if (cartAddEventsRawError.code === 'PGRST301' || cartAddEventsRawError.message?.includes('401') || cartAddEventsRawError.status === 401) {
+            if (__DEV__) {
+              console.warn("⚠️ Erro 401 ao buscar cart_adds (não autorizado). Analytics não será carregado.");
+            }
+          } else if (__DEV__) {
+            console.warn("⚠️ Erro ao buscar cart_adds de eventos brutos:", cartAddEventsRawError);
+          }
         }
         aggregated.cart_adds = cartAddEventsRaw?.length || 0;
 
@@ -453,7 +467,14 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
           .lte('created_at', endDate.toISOString());
 
         if (rawProductViewsError && __DEV__) {
-          console.warn("⚠️ Erro ao buscar product_views de analytics_events:", rawProductViewsError);
+          // Tratar erro 401 silenciosamente
+          if (rawProductViewsError.code === 'PGRST301' || rawProductViewsError.message?.includes('401') || rawProductViewsError.status === 401) {
+            if (__DEV__) {
+              console.warn("⚠️ Erro 401 ao buscar product_views (não autorizado). Analytics não será carregado.");
+            }
+          } else if (__DEV__) {
+            console.warn("⚠️ Erro ao buscar product_views de analytics_events:", rawProductViewsError);
+          }
         }
 
         const totalViewsFromRawEvents = rawProductViews?.length || 0;

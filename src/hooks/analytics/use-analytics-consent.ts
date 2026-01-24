@@ -144,9 +144,42 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
         };
         
         const result = await supabase.from('analytics_events').insert(anonymousEventData);
+        
+        // Tratar erro 401 silenciosamente (erro esperado quando RLS bloqueia inserção anônima)
+        if (result.error) {
+          const is401Error = result.error.code === 'PGRST301' || 
+                           result.error.message?.includes('401') || 
+                           result.error.status === 401 ||
+                           result.error.message?.includes('Unauthorized');
+          
+          if (is401Error) {
+            // Erro 401 é esperado quando políticas RLS bloqueiam inserção anônima
+            // Não logar como erro, apenas retornar null silenciosamente
+            return null;
+          }
+          
+          // Para outros erros, logar normalmente
+          if (import.meta.env.DEV) {
+            console.warn('⚠️ Erro ao inserir evento anônimo de analytics:', result.error);
+          }
+        }
+        
         return result;
-      } catch (error) {
+      } catch (error: any) {
+        // Tratar erro 401 no catch também
+        const is401Error = error?.code === 'PGRST301' || 
+                          error?.message?.includes('401') || 
+                          error?.status === 401 ||
+                          error?.message?.includes('Unauthorized');
+        
+        if (is401Error) {
+          // Erro 401 é esperado - não logar
+          return null;
+        }
+        
+      if (import.meta.env.DEV) {
         console.error('Erro ao rastrear evento anônimo:', error);
+      }
         return null;
       }
     }
@@ -163,7 +196,7 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
 
     try {
       // Verificar se usuário está autenticado
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
       
       if (user) {
         // Usuário logado - usar sistema de analytics existente
@@ -188,6 +221,26 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
           consent_timestamp: new Date().toISOString(),
           device_fingerprint: deviceFingerprint.fingerprint // Fingerprint completo
         });
+        
+        // Tratar erro 401 silenciosamente (erro esperado quando RLS bloqueia inserção anônima)
+        if (result.error) {
+          const is401Error = result.error.code === 'PGRST301' || 
+                           result.error.message?.includes('401') || 
+                           result.error.status === 401 ||
+                           result.error.message?.includes('Unauthorized');
+          
+          if (is401Error) {
+            // Erro 401 é esperado quando políticas RLS bloqueiam inserção anônima
+            // Não logar como erro, apenas retornar null silenciosamente
+            return null;
+          }
+          
+          // Para outros erros, logar normalmente
+          if (import.meta.env.DEV) {
+            console.warn('⚠️ Erro ao inserir evento de analytics:', result.error);
+          }
+        }
+        
         return result;
       } else {
         // Usuário REJEITOU consentimento - dados anônimos completos (fallback legal)
@@ -211,10 +264,43 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
         };
         
         const result = await supabase.from('analytics_events').insert(anonymousEventData);
+        
+        // Tratar erro 401 silenciosamente (erro esperado quando RLS bloqueia inserção anônima)
+        if (result.error) {
+          const is401Error = result.error.code === 'PGRST301' || 
+                           result.error.message?.includes('401') || 
+                           result.error.status === 401 ||
+                           result.error.message?.includes('Unauthorized');
+          
+          if (is401Error) {
+            // Erro 401 é esperado quando políticas RLS bloqueiam inserção anônima
+            // Não logar como erro, apenas retornar null silenciosamente
+            return null;
+          }
+          
+          // Para outros erros, logar normalmente
+          if (import.meta.env.DEV) {
+            console.warn('⚠️ Erro ao inserir evento anônimo de analytics:', result.error);
+          }
+        }
+        
         return result;
       }
-    } catch (error) {
-      console.error('Erro ao rastrear evento:', error);
+    } catch (error: any) {
+      // Tratar erro 401 silenciosamente
+      const is401Error = error?.code === 'PGRST301' || 
+                        error?.message?.includes('401') || 
+                        error?.status === 401 ||
+                        error?.message?.includes('Unauthorized');
+      
+      if (is401Error) {
+        // Erro 401 é esperado - não logar
+        return null;
+      }
+      
+      if (import.meta.env.DEV) {
+        console.error('Erro ao rastrear evento:', error);
+      }
       setError('Erro ao enviar dados de analytics');
       return null;
     }

@@ -107,8 +107,8 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
       // Buscar produtos e tags para cada loja
       const storesWithProducts = await Promise.all(
         storesData.map(async (store: any) => {
-          // Buscar produtos (máximo 4 produtos por loja)
-          // Ordenados pelos mais visualizados (views_count) em ordem decrescente
+          // Buscar produtos ordenados pelos mais visualizados (views_count) em ordem decrescente
+          // Sem limite - produtos preenchem todo o espaço horizontal disponível
           const { data: productsData, error: productsError } = await supabase
             .from('products')
             .select(`
@@ -126,8 +126,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
             `)
             .eq('seller_id', store.id)
             .eq('status', 'ACTIVE')
-            .order('views_count', { ascending: false, nullsFirst: false })
-            .limit(4);
+            .order('views_count', { ascending: false, nullsFirst: false });
 
           if (productsError) {
             console.error(`Erro ao buscar produtos da loja ${store.id}:`, productsError);

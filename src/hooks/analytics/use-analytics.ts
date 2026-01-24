@@ -13,8 +13,8 @@ const getCurrentFingerprint = async () => {
   };
 };
 
-// Definir __DEV__ se não estiver definido
-declare const __DEV__: boolean;
+// Definir __DEV__ baseado no ambiente
+const __DEV__ = import.meta.env.DEV;
 
 // Tipos de eventos de analytics
 export type AnalyticsEventType = 
@@ -285,6 +285,18 @@ export const useAnalytics = () => {
           .single();
 
         if (error) {
+          // Tratar erro 401 (não autorizado) silenciosamente
+          if (error.code === 'PGRST301' || error.message?.includes('401') || error.status === 401) {
+            if (__DEV__) {
+              console.warn("⚠️ Erro 401 ao inserir evento de analytics (não autorizado). Analytics não será rastreado.");
+            }
+            // Retornar sucesso falso mas não quebrar a aplicação
+            return {
+              success: false,
+              error: 'Não autorizado - analytics não rastreado'
+            };
+          }
+          
           if (__DEV__) {
             console.error("❌ Erro ao inserir evento de analytics:", error);
           }
