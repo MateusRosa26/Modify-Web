@@ -8,6 +8,7 @@ import { useWishlist } from '@contexts/WishlistContext';
 import { formatCurrency } from '@utils/formatters';
 import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
+import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
 import './ExploreStoresPage.css';
 
 export const ExploreStoresPage: React.FC = () => {
@@ -84,7 +85,7 @@ export const ExploreStoresPage: React.FC = () => {
                       />
                     ) : (
                       <div className="store-image-placeholder">
-                        <span>🏪</span>
+                        <HiOutlineBuildingStorefront size={56} aria-hidden="true" />
                       </div>
                     )}
                   </div>

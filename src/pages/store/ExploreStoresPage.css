@@ -143,6 +143,11 @@
   background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
 }
 
+.store-image-placeholder svg {
+  flex-shrink: 0;
+  color: #e6a57e; /* brand */
+}
+
 /* Store Content Section - Right */
 .store-content-section {
   flex: 1;
