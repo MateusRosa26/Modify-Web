@@ -1396,7 +1396,22 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           <div className="filter-section">
             {renderSectionHeader(FILTER_SECTION_KEYS.PRICE, 'Preço')}
             <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.PRICE) ? 'collapsed' : ''}`}>
-              <div className="price-inputs">
+              {/* Faixas de preço */}
+              <div className="filter-checkboxes">
+                {PRICE_RANGE_CONFIG.map((range) => (
+                  <label key={range.id} className="filter-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={localFilters.priceRanges?.includes(range.id) || false}
+                      onChange={() => handlePriceRangeToggle(range.id)}
+                    />
+                    <span>{range.label}</span>
+                  </label>
+                ))}
+              </div>
+              
+              {/* Inputs de preço */}
+              <div className="price-inputs" style={{ marginTop: '1rem' }}>
                 <div className="price-input-wrapper">
                   <span className="price-input-prefix">R$</span>
                   <input
@@ -1434,20 +1449,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                     </span>
                   )}
                 </div>
-              </div>
-              
-              {/* Faixas de preço */}
-              <div className="filter-checkboxes" style={{ marginTop: '1rem' }}>
-                {PRICE_RANGE_CONFIG.map((range) => (
-                  <label key={range.id} className="filter-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={localFilters.priceRanges?.includes(range.id) || false}
-                      onChange={() => handlePriceRangeToggle(range.id)}
-                    />
-                    <span>{range.label}</span>
-                  </label>
-                ))}
               </div>
             </div>
           </div>
