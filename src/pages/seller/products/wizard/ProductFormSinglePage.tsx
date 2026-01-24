@@ -47,9 +47,9 @@ const BASE_SECTIONS = [
   { id: 'category', label: 'Categoria', icon: FiFolder, required: true },
   { id: 'subcategory', label: 'Subcategoria', icon: FiFolderPlus, required: true },
   { id: 'name-description', label: 'Nome e Descrição', icon: FiFileText, required: true },
+  { id: 'variations', label: 'Variações', icon: FiGrid, required: false }, // Será dinâmico baseado em hasTables
   { id: 'photos', label: 'Fotos', icon: FiImage, required: true },
   { id: 'dimensions', label: 'Peso e Dimensões', icon: FiMaximize2, required: true }, // Agora obrigatório
-  { id: 'variations', label: 'Variações', icon: FiGrid, required: false }, // Será dinâmico baseado em hasTables
   { id: 'stock', label: 'Estoque', icon: FiPackage, required: true }, // Agora obrigatório
   { id: 'quality', label: 'Qualidade', icon: FiStar, required: false },
 ];
@@ -1058,6 +1058,38 @@ export const ProductFormSinglePage: React.FC = () => {
               </div>
             </section>
 
+            {/* Seção: Variações (Tamanhos e Cores) */}
+            <section 
+              id="variations"
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['variations'] = el; }}
+              className="form-section"
+            >
+              <div className="section-content">
+                <div className="variations-grid">
+                  <div className="variation-item">
+                    <SizeStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={() => {}}
+                      onPrevious={() => {}}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  </div>
+                  <div className="variation-item">
+                    <ColorStep
+                      data={state.data}
+                      onUpdate={updateData}
+                      onNext={() => {}}
+                      onPrevious={() => {}}
+                      errors={state.errors}
+                      isLoading={false}
+                    />
+                  </div>
+                </div>
+              </div>
+            </section>
+
             {/* Seção: Fotos */}
             <section 
               id="photos"
@@ -1091,38 +1123,6 @@ export const ProductFormSinglePage: React.FC = () => {
                   errors={state.errors}
                   isLoading={false}
                 />
-              </div>
-            </section>
-
-            {/* Seção: Variações (Tamanhos e Cores) */}
-            <section 
-              id="variations"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['variations'] = el; }}
-              className="form-section"
-            >
-              <div className="section-content">
-                <div className="variations-grid">
-                  <div className="variation-item">
-                    <SizeStep
-                      data={state.data}
-                      onUpdate={updateData}
-                      onNext={() => {}}
-                      onPrevious={() => {}}
-                      errors={state.errors}
-                      isLoading={false}
-                    />
-                  </div>
-                  <div className="variation-item">
-                    <ColorStep
-                      data={state.data}
-                      onUpdate={updateData}
-                      onNext={() => {}}
-                      onPrevious={() => {}}
-                      errors={state.errors}
-                      isLoading={false}
-                    />
-                  </div>
-                </div>
               </div>
             </section>
 
