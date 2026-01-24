@@ -187,7 +187,7 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
             break;
           
           case 'trending':
-            // Em Alta - ordenar por views_count primeiro, depois sales_count
+            // Recomendados - ordenar por views_count primeiro, depois sales_count
             finalQuery = finalQuery
               .order('views_count', { ascending: false, nullsFirst: false })
               .order('sales_count', { ascending: false, nullsFirst: false });

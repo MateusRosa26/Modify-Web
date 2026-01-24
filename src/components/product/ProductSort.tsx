@@ -11,7 +11,7 @@ interface ProductSortProps {
 const SORT_OPTIONS: Array<{ value: SortOrder; label: string; icon: React.ReactNode }> = [
   {
     value: 'trending',
-    label: 'Em Alta',
+    label: 'Recomendados',
     icon: <FiZap />,
   },
   {

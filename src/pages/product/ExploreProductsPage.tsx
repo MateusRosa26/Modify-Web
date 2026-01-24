@@ -9,7 +9,7 @@ import './ExploreProductsPage.css';
 
 // Mapeamento de ordenações para títulos
 const sortTitles: Record<string, string> = {
-  trending: 'Em Alta',
+  trending: 'Recomendados',
   newest: 'Novidades',
   discount_desc: 'Maiores descontos',
 };
