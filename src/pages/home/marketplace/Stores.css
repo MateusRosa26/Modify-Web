@@ -141,17 +141,6 @@
   border-color: #d1d5db;
 }
 
-.verified-badge {
-  display: inline-block;
-  background: #10b981;
-  color: white;
-  padding: 0.25rem 0.625rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  margin-top: 0.25rem;
-}
-
 /* Responsive */
 @media (max-width: 1024px) {
   .stores-grid {

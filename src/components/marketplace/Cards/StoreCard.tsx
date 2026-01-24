@@ -83,8 +83,6 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
             ))}
           </div>
         )}
-        
-        {store.is_verified && <span className="verified-badge">✓ Verificado</span>}
       </div>
     </div>
   );

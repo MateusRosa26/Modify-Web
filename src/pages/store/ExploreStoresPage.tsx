@@ -4,13 +4,16 @@ import { Header } from '@components/layout/Header/Header';
 import { Footer } from '@components/layout/Footer';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
 import { StoreTagFilters, type StoreTagFiltersData } from '@components/store/StoreTagFilters';
+import { useWishlist } from '@contexts/WishlistContext';
 import { formatCurrency } from '@utils/formatters';
 import { AiOutlineStar } from 'react-icons/ai';
+import { FiHeart } from 'react-icons/fi';
 import './ExploreStoresPage.css';
 
 export const ExploreStoresPage: React.FC = () => {
   const navigate = useNavigate();
   const [tagFilters, setTagFilters] = useState<StoreTagFiltersData>({});
+  const { toggleFavorite, isFavorited } = useWishlist();
   const { stores, isLoading } = useExploreStores({ 
     limit: 50,
     tagFilters: tagFilters.tags 
@@ -26,6 +29,11 @@ export const ExploreStoresPage: React.FC = () => {
     } else {
       navigate(`/product/${productId}`);
     }
+  };
+
+  const handleFavoriteStore = (e: React.MouseEvent, storeId: string, store: (typeof stores)[0]) => {
+    e.stopPropagation();
+    toggleFavorite(storeId, 'store', store);
   };
 
   return (
@@ -79,13 +87,6 @@ export const ExploreStoresPage: React.FC = () => {
                         <span>🏪</span>
                       </div>
                     )}
-                    {store.is_verified && (
-                      <div className="verified-badge-overlay">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                        </svg>
-                      </div>
-                    )}
                   </div>
 
                   {/* Store Content - Right Side */}
@@ -116,6 +117,14 @@ export const ExploreStoresPage: React.FC = () => {
                           </div>
                         </div>
                       </div>
+                      <button
+                        type="button"
+                        className={`store-favorite-button ${isFavorited(store.id) ? 'active' : ''}`}
+                        onClick={(e) => handleFavoriteStore(e, store.id, store)}
+                        aria-label={isFavorited(store.id) ? 'Remover dos favoritos' : 'Favoritar loja'}
+                      >
+                        <FiHeart size={20} fill={isFavorited(store.id) ? 'currentColor' : 'none'} />
+                      </button>
                     </div>
 
                     {store.bio && (

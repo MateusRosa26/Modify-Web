@@ -138,22 +138,6 @@
   font-weight: 700;
 }
 
-.verified-badge-header {
-  position: absolute;
-  bottom: 8px;
-  right: 8px;
-  width: 32px;
-  height: 32px;
-  background: #10b981;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  border: 3px solid white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-
 .store-info-header {
   flex: 1;
   min-width: 0;
@@ -474,14 +458,6 @@
 
   .store-logo-placeholder {
     font-size: 2rem;
-  }
-
-  .verified-badge-header {
-    width: 28px;
-    height: 28px;
-    bottom: 4px;
-    right: 4px;
-    border-width: 2px;
   }
 
   .store-name-header {

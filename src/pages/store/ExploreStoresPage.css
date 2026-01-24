@@ -143,27 +143,6 @@
   background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
 }
 
-.verified-badge-overlay {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 28px;
-  height: 28px;
-  background: #10b981;
-  color: white;
-  border-radius: 50%;
-  border: 2px solid white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-}
-
-.verified-badge-overlay svg {
-  width: 14px;
-  height: 14px;
-}
-
 /* Store Content Section - Right */
 .store-content-section {
   flex: 1;
@@ -176,12 +155,54 @@
 
 .store-header-info {
   margin-bottom: 4px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .store-title-row {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Botão favoritar loja (no cabeçalho do conteúdo) */
+.store-header-info .store-favorite-button {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #666;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
+
+.store-header-info .store-favorite-button:hover {
+  transform: scale(1.1);
+  background: #fff;
+  border-color: #cbd5e0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.store-header-info .store-favorite-button.active {
+  color: #e31b23;
+}
+
+.store-header-info .store-favorite-button svg {
+  transition: transform 0.2s ease;
+}
+
+.store-header-info .store-favorite-button:active svg {
+  transform: scale(0.8);
 }
 
 .store-avatar-small {
