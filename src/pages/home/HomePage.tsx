@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
-import { TestAuth } from '@pages/__tests__/auth/TestAuth';
+import { LoginModal } from '@components/auth/LoginModal';
 import { Footer } from '@components/layout/Footer';
 import bannerImage from '@assets/Loja de Roupas HD - MODIFY.png';
 import clothingInMovementImage from '@assets/Clothing in movement 2.png';
@@ -175,21 +175,11 @@ export const HomePage = () => {
         </nav>
       </header>
 
-      {/* Login Modal */}
-      {showLogin && (
-        <div className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
-          <div className="login-modal-content">
-            <button 
-              className="close-btn"
-              onClick={() => setShowLogin(false)}
-              aria-label="Fechar modal de login"
-            >
-              ×
-            </button>
-            <TestAuth />
-          </div>
-        </div>
-      )}
+      <LoginModal
+        isOpen={showLogin}
+        onClose={() => setShowLogin(false)}
+        onSuccess={() => setShowLogin(false)}
+      />
 
       {/* Hero Section */}
       <section className="hero" aria-labelledby="hero-title">

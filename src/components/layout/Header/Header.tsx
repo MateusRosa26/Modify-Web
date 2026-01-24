@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useProductCategories, useProductSubcategories } from '@hooks/product/use-product-categories';
 import { ROUTES } from '@constants/routes';
-import { LoginForm } from '@components/auth/LoginForm/LoginForm';
+import { LoginModal } from '@components/auth/LoginModal';
 import { supabase } from '@lib/supabase';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
@@ -20,12 +19,24 @@ export const Header: React.FC = () => {
   const { wishlist } = useWishlist();
   const { user } = useAuth();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [pendingRedirectAfterLogin, setPendingRedirectAfterLogin] = useState<string | null>(null);
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const leaveTimeoutRef = useRef<number | null>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const openLoginModal = (redirectTo?: string) => {
+    if (redirectTo) setPendingRedirectAfterLogin(redirectTo);
+    else setPendingRedirectAfterLogin(null);
+    setIsLoginModalOpen(true);
+  };
+
+  const closeLoginModal = () => {
+    setIsLoginModalOpen(false);
+    setPendingRedirectAfterLogin(null);
+  };
 
   const { data: categories = [] } = useProductCategories();
   const wishlistCount = wishlist.length;
@@ -168,8 +179,9 @@ export const Header: React.FC = () => {
     await new Promise(resolve => setTimeout(resolve, 500));
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
-      setIsLoginModalOpen(false);
-      // Não precisa recarregar a página, o hook useAuth vai atualizar automaticamente
+      const toRedirect = pendingRedirectAfterLogin;
+      closeLoginModal();
+      if (toRedirect) navigate(toRedirect);
     }
   };
 
@@ -270,14 +282,26 @@ export const Header: React.FC = () => {
             </button>
           )}
 
-          <Link 
-            to="/wishlist" 
-            className="wishlist-button"
-            aria-label="Ver favoritos"
-          >
-            <FiHeart size={24} />
-            {wishlistCount > 0 && <span className="wishlist-badge">{wishlistCount}</span>}
-          </Link>
+          {user ? (
+            <Link 
+              to="/wishlist" 
+              className="wishlist-button"
+              aria-label="Ver favoritos"
+            >
+              <FiHeart size={24} />
+              {wishlistCount > 0 && <span className="wishlist-badge">{wishlistCount}</span>}
+            </Link>
+          ) : (
+            <button 
+              type="button"
+              className="wishlist-button"
+              aria-label="Ver favoritos"
+              onClick={() => openLoginModal('/wishlist')}
+            >
+              <FiHeart size={24} />
+              {wishlistCount > 0 && <span className="wishlist-badge">{wishlistCount}</span>}
+            </button>
+          )}
 
           <button 
             className="cart-button"
@@ -298,19 +322,19 @@ export const Header: React.FC = () => {
                 className="auth-button"
                 onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
               >
-                SELL
+                Vender
               </button>
               <button 
                 className="auth-button"
                 onClick={() => navigate(ROUTES.USER_SIGNUP)}
               >
-                SIGN UP
+                Cadastrar
               </button>
               <button 
                 className="auth-button primary"
-                onClick={() => setIsLoginModalOpen(true)}
+                onClick={() => openLoginModal()}
               >
-                LOG IN
+                Entrar
               </button>
             </>
           ) : (
@@ -413,32 +437,11 @@ export const Header: React.FC = () => {
         ))}
       </nav>
 
-      {/* Login Modal - Portal em document.body para centralizar na viewport (evita containing block do header com backdrop-filter) */}
-      {isLoginModalOpen && createPortal(
-        <div 
-          className="login-modal-overlay"
-          onClick={() => setIsLoginModalOpen(false)}
-        >
-          <div 
-            className="login-modal-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="login-modal-header">
-              <h2>Login</h2>
-              <button 
-                onClick={() => setIsLoginModalOpen(false)}
-                className="modal-close-btn"
-              >
-                ×
-              </button>
-            </div>
-            <div className="login-modal-body">
-              <LoginForm onSuccess={handleLoginSuccess} />
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={closeLoginModal}
+        onSuccess={handleLoginSuccess}
+      />
     </header>
   );
 };

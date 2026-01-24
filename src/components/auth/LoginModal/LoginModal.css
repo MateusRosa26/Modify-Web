@@ -1,0 +1,130 @@
+/* LoginModal - Estilo conforme layout (Entrar, ou, Criar Conta, Cadastrar Vendedor) */
+.login-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 1rem;
+}
+
+.login-modal-content {
+  background: #fff;
+  border-radius: 12px;
+  max-width: 450px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.login-modal-header {
+  padding: 1.5rem 1.5rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.login-modal-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.login-modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #6b7280;
+  padding: 0;
+  margin: -0.25rem -0.25rem 0 0;
+  transition: color 0.2s;
+}
+
+.login-modal-close:hover {
+  color: #1a1a1a;
+}
+
+.login-modal-body {
+  padding: 1.5rem 1.5rem 1.75rem;
+}
+
+/* Ajustes do LoginForm dentro do modal (cor primária #E8AA7B) */
+.login-modal-body .login-form input:focus {
+  border-color: #e8aa7b;
+}
+
+.login-modal-body .login-button {
+  background: #e8aa7b;
+  margin-top: 1.5rem;
+}
+
+.login-modal-body .login-button:hover:not(:disabled) {
+  background: #d4956b;
+}
+
+/* Divisor "ou" */
+.login-modal-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.login-modal-divider::before,
+.login-modal-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.login-modal-divider span {
+  font-size: 0.875rem;
+  color: #6b7280;
+  text-transform: lowercase;
+}
+
+/* Botões secundário e outline */
+.login-modal-btn {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  text-align: center;
+}
+
+.login-modal-btn + .login-modal-btn {
+  margin-top: 0.75rem;
+}
+
+.login-modal-btn-secondary {
+  background: #f8f8f8;
+  border: none;
+  color: #374151;
+}
+
+.login-modal-btn-secondary:hover {
+  background: #eeeeee;
+}
+
+.login-modal-btn-outline {
+  background: transparent;
+  border: 2px solid #e8aa7b;
+  color: #e8aa7b;
+}
+
+.login-modal-btn-outline:hover {
+  background: rgba(232, 170, 123, 0.08);
+  border-color: #d4956b;
+  color: #d4956b;
+}
