@@ -45,17 +45,9 @@ export const FILTER_SECTION_ICONS = {
 
 /**
  * Seções que devem estar expandidas por padrão
+ * Por padrão, todas as seções começam recolhidas (colapsadas)
  */
-export const DEFAULT_EXPANDED_SECTIONS = new Set([
-  FILTER_SECTION_KEYS.GENDER,
-  FILTER_SECTION_KEYS.PRICE,
-  FILTER_SECTION_KEYS.CATEGORY,
-  FILTER_SECTION_KEYS.BRAND,
-  FILTER_SECTION_KEYS.SIZE,
-  FILTER_SECTION_KEYS.COLOR,
-  FILTER_SECTION_KEYS.QUALITY,
-  FILTER_SECTION_KEYS.MATERIAL,
-]);
+export const DEFAULT_EXPANDED_SECTIONS = new Set<string>([]);
 
 /**
  * Ícones auxiliares
