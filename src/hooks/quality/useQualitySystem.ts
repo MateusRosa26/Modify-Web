@@ -100,9 +100,24 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
     const wasNull = prevSelectionString === null || prevSelectionString === 'null';
     const transitioningFromNull = wasNull && hasValidData;
     
+    console.log('🔍 useQualitySystem - Sincronizando initialSelection:', {
+      isFirstTime,
+      hasValidData,
+      transitioningFromNull,
+      prevSelectionString: prevSelectionString?.substring(0, 50),
+      currentSelectionString: currentSelectionString?.substring(0, 50),
+      initialSelection: initialSelection ? {
+        fabricId: initialSelection.fabricId,
+        finishingIds: initialSelection.finishingIds?.length || 0,
+        performanceIds: initialSelection.performanceIds?.length || 0,
+        constructionIds: initialSelection.constructionIds?.length || 0,
+      } : null
+    });
+    
     // ✅ CORREÇÃO: Se está transitando de null para dados válidos, SEMPRE atualizar
     // Se não é a primeira vez E não está transitando E a string não mudou, não fazer nada
     if (!isFirstTime && !transitioningFromNull && prevSelectionString === currentSelectionString) {
+      console.log('⏭️ useQualitySystem - Pulando atualização (sem mudanças)');
       return;
     }
     

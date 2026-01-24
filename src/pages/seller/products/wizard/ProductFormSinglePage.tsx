@@ -204,14 +204,56 @@ export const ProductFormSinglePage: React.FC = () => {
       try {
         const data = JSON.parse(duplicationData);
         
+        console.log('🔵 ProductFormSinglePage - Dados de duplicação carregados:', {
+          hasQualitySelection: !!data.qualitySelection,
+          qualitySelection: data.qualitySelection,
+          fabricId: data.qualitySelection?.fabricId,
+          finishingIds: data.qualitySelection?.finishingIds?.length || 0,
+          performanceIds: data.qualitySelection?.performanceIds?.length || 0,
+          constructionIds: data.qualitySelection?.constructionIds?.length || 0,
+          grammageWeight: data.qualitySelection?.grammageWeight,
+          grammageUnit: data.qualitySelection?.grammageUnit
+        });
+        
         // Limpar localStorage após carregar
         localStorage.removeItem('product_duplication_data');
         
         // Preparar dados para o wizard (remover campos auxiliares)
+        // ✅ CORREÇÃO CRÍTICA: Preservar qualitySelection ANTES do spread para garantir que não seja perdido
+        const qualitySelection = data.qualitySelection;
         const { copyImages, originalImages, duplicationImages, ...wizardData } = data;
+        
+        // ✅ CORREÇÃO: Garantir que qualitySelection seja preservado explicitamente
+        // O spread pode não preservar corretamente em alguns casos
+        if (qualitySelection) {
+          wizardData.qualitySelection = qualitySelection;
+        }
+        
+        console.log('🔵 ProductFormSinglePage - Dados de duplicação ANTES de updateData:', {
+          hasQualitySelection: !!wizardData.qualitySelection,
+          qualitySelection: wizardData.qualitySelection,
+          fabricId: wizardData.qualitySelection?.fabricId,
+          finishingIds: wizardData.qualitySelection?.finishingIds?.length || 0,
+          performanceIds: wizardData.qualitySelection?.performanceIds?.length || 0,
+          constructionIds: wizardData.qualitySelection?.constructionIds?.length || 0,
+          grammageWeight: wizardData.qualitySelection?.grammageWeight,
+          grammageUnit: wizardData.qualitySelection?.grammageUnit
+        });
         
         // Preencher wizard com os dados duplicados
         updateData(wizardData);
+        
+        // ✅ CORREÇÃO: Garantir que qualitySelection seja atualizado explicitamente após updateData
+        // Isso resolve problemas de timing onde o QualityStep pode não detectar os dados
+        // Usar múltiplos requestAnimationFrame para garantir que o update aconteça após todos os renders
+        if (qualitySelection) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              updateData({ qualitySelection: qualitySelection });
+              console.log('🔵 ProductFormSinglePage - qualitySelection atualizado explicitamente após renders:', qualitySelection);
+            });
+          });
+        }
         
         // Se há imagens para copiar, passar diretamente para o wizard state
         if (copyImages && originalImages && originalImages.length > 0) {
