@@ -424,36 +424,43 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 80px;
-  height: 80px;
-  max-width: 80px;
-  max-height: 80px;
+  width: 76px !important;
+  height: 76px !important;
+  min-width: 76px !important;
+  min-height: 76px !important;
+  max-width: 76px !important;
+  max-height: 76px !important;
   border-radius: 50%;
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
   border: 2px solid #dee2e6;
   transition: all 0.3s ease;
   flex-shrink: 0;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .product-form-single-page .category-icon img {
-  width: 80px;
-  height: 80px;
-  max-width: 80px;
-  max-height: 80px;
-  object-fit: contain;
-  display: block;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  object-fit: contain !important;
+  display: block !important;
   filter: brightness(0);
-  flex-shrink: 0;
+  flex-shrink: 0 !important;
 }
 
 /* Ícone de Praia - um pouco maior para ficar proporcional */
 .product-form-single-page .category-icon img[alt*="Praia"],
 .product-form-single-page .category-icon img[alt*="praia"] {
-  width: 80px;
-  height: 80px;
-  max-width: 80px;
-  max-height: 80px;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
 }
 
 .product-form-single-page .category-option.selected .category-icon {
@@ -469,10 +476,12 @@
 
 /* Ícones de Subcategoria */
 .product-form-single-page .subcategory-icon {
-  width: 80px;
-  height: 80px;
-  max-width: 80px;
-  max-height: 80px;
+  width: 76px !important;
+  height: 76px !important;
+  min-width: 76px !important;
+  min-height: 76px !important;
+  max-width: 76px !important;
+  max-height: 76px !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -482,17 +491,20 @@
   flex-shrink: 0;
   transition: all 0.3s ease;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .product-form-single-page .subcategory-icon img {
-  width: 80px;
-  height: 80px;
-  max-width: 80px;
-  max-height: 80px;
-  object-fit: contain;
-  display: block;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  object-fit: contain !important;
+  display: block !important;
   filter: brightness(0);
-  flex-shrink: 0;
+  flex-shrink: 0 !important;
 }
 
 /* Ícones de Praia - Biquini Conjunto e Maiô - um pouco maiores */
@@ -504,20 +516,24 @@
 .product-form-single-page .subcategory-icon img[alt*="Bikini (conjunto)"],
 .product-form-single-page .subcategory-icon img[alt*="biquini (conjunto)"],
 .product-form-single-page .subcategory-icon img[alt*="Biquini (conjunto)"] {
-  width: 80px;
-  height: 80px;
-  max-width: 80px;
-  max-height: 80px;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
 }
 
 .product-form-single-page .subcategory-icon img[alt*="maio"],
 .product-form-single-page .subcategory-icon img[alt*="Maiô"],
 .product-form-single-page .subcategory-icon img[alt*="maio de praia"],
 .product-form-single-page .subcategory-icon img[alt*="Maio de praia"] {
-  width: 80px;
-  height: 80px;
-  max-width: 80px;
-  max-height: 80px;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
 }
 
 /* Estilos dos containers de opções */

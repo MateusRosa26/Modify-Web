@@ -246,7 +246,9 @@ export const StockStep: React.FC<StepProps> = ({
         </div>
         
         <div className="no-stock-message">
-          <div className="message-icon">📦</div>
+          <div className="message-icon">
+            <img src={ResumoEstoqueIcon} alt="Estoque" />
+          </div>
           <h4>Configure tamanhos e cores primeiro</h4>
           <p>Selecione tamanhos e cores nos passos anteriores para configurar o estoque.</p>
         </div>

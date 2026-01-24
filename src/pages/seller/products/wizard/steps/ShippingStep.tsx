@@ -6,6 +6,7 @@ import '../ShippingStep.css';
 import DimensoesIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
 import PesoIcon from '@assets/Icons/Cadastro de Produto/Peso do produto.svg?url';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
+import ACaminhoIcon from '@assets/Icons/Icones Principais/A caminho.svg?url';
 
 interface ShippingStepProps {
   data: WizardData;
@@ -244,7 +245,10 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
         {/* Resumo de Cálculo */}
         {shippingData.weight > 0 && shippingData.packageLength > 0 && shippingData.packageWidth > 0 && shippingData.packageHeight > 0 && (
           <div className="shipping-summary">
-            <h3>📊 Informações de Envio</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+              <img src={ACaminhoIcon} alt="Envio" style={{ width: '24px', height: '24px' }} />
+              <h3 style={{ margin: 0 }}>Informações de Envio</h3>
+            </div>
             <div className="summary-content">
               <div className="summary-item">
                 <span className="label">Peso do Produto:</span>
