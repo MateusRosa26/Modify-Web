@@ -1,7 +1,8 @@
 export { ProductCard } from './ProductCard';
 export { ProductActions, BulkProductActions } from './ProductActions';
 export { ProductFilters } from './ProductFilters';
-export type { ProductFiltersData } from './ProductFilters';
+export type { ProductFiltersData, SortOrder } from './ProductFilters';
+export { ProductSort } from './ProductSort';
 export { MaterialBadge } from './MaterialBadge';
 export type { MaterialBadgeProps } from './MaterialBadge';
 export { ProductReviews } from './ProductReviews';

@@ -12,6 +12,15 @@ import {
 import { useExpandedSections } from './ProductFilters.hooks';
 import './ProductFilters.css';
 
+export type SortOrder = 
+  | 'price_asc' 
+  | 'price_desc' 
+  | 'rating_desc' 
+  | 'sales_desc' 
+  | 'discount_desc' 
+  | 'newest' 
+  | 'trending';
+
 export interface ProductFiltersData {
   gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' | null;
   brandIds?: string[];
@@ -24,6 +33,7 @@ export interface ProductFiltersData {
   colors?: string[];
   qualityLevels?: string[];
   fabricIds?: string[];
+  sortOrder?: SortOrder; // Ordenação dos produtos
   // Filtros de seção
   section?: 'trending' | 'new' | 'promotions';
 }
@@ -914,14 +924,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   // Função helper para obter label de um filtro
   const getFilterLabel = useCallback((filterKey: string, filterValue: any): string => {
     switch (filterKey) {
-      case 'section':
-        const sectionLabels: Record<string, string> = {
-          trending: 'Em Alta',
-          new: 'Novidades',
-          promotions: 'Promoções',
-        };
-        return sectionLabels[filterValue] || filterValue;
-      
       case 'gender':
         const genderLabels: Record<string, string> = {
           FEMININO: 'Feminino',
@@ -1013,15 +1015,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   // Calcular chips ativos usando useMemo
   const activeFilterChips = useMemo(() => {
     const chips: Array<{ key: string; label: string; value: any; filterKey: keyof ProductFiltersData }> = [];
-    
-    if (localFilters.section) {
-      chips.push({
-        key: 'section',
-        label: getFilterLabel('section', localFilters.section),
-        value: localFilters.section,
-        filterKey: 'section',
-      });
-    }
     
     if (localFilters.gender) {
       chips.push({
@@ -1145,7 +1138,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   const removeFilter = useCallback((filterKey: keyof ProductFiltersData, value?: any) => {
     const newFilters = { ...localFilters };
     
-    if (filterKey === 'section' || filterKey === 'gender' || filterKey === 'minPrice' || filterKey === 'maxPrice') {
+    if (filterKey === 'gender' || filterKey === 'minPrice' || filterKey === 'maxPrice') {
       delete newFilters[filterKey];
       if (filterKey === 'minPrice') {
         setMinPriceInput('');
@@ -1179,7 +1172,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   }, [localFilters, onFiltersChange]);
 
   const hasActiveFilters = 
-    localFilters.section ||
     localFilters.gender ||
     (localFilters.brandIds && localFilters.brandIds.length > 0) ||
     localFilters.minPrice !== undefined ||
@@ -1195,7 +1187,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   // Contar número de filtros ativos
   const activeFiltersCount = useMemo(() => {
     let count = 0;
-    if (localFilters.section) count++;
     if (localFilters.gender) count++;
     if (localFilters.brandIds && localFilters.brandIds.length > 0) count++;
     if (localFilters.minPrice !== undefined) count++;
@@ -1356,51 +1347,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       )}
 
       <div className={`filters-content ${isCollapsed ? 'filters-collapsed' : ''}`}>
-          {/* Filtro de Seção */}
-          <div className="filter-section">
-            {renderSectionHeader(FILTER_SECTION_KEYS.SECTION, 'Seção')}
-            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.SECTION) ? 'collapsed' : ''}`}>
-              <div className="filter-options">
-              <label className="filter-option">
-                <input
-                  type="radio"
-                  name="section"
-                  checked={!localFilters.section}
-                  onChange={() => handleFilterChange('section', undefined)}
-                />
-                <span>Todas</span>
-              </label>
-              <label className="filter-option">
-                <input
-                  type="radio"
-                  name="section"
-                  checked={localFilters.section === 'trending'}
-                  onChange={() => handleFilterChange('section', 'trending')}
-                />
-                <span>Em Alta</span>
-              </label>
-              <label className="filter-option">
-                <input
-                  type="radio"
-                  name="section"
-                  checked={localFilters.section === 'new'}
-                  onChange={() => handleFilterChange('section', 'new')}
-                />
-                <span>Novidades</span>
-              </label>
-              <label className="filter-option">
-                <input
-                  type="radio"
-                  name="section"
-                  checked={localFilters.section === 'promotions'}
-                  onChange={() => handleFilterChange('section', 'promotions')}
-                />
-                <span>Promoções</span>
-              </label>
-              </div>
-            </div>
-          </div>
-
           {/* Filtro de Gênero */}
           <div className="filter-section">
             {renderSectionHeader(FILTER_SECTION_KEYS.GENDER, 'Gênero')}

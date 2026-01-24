@@ -3,38 +3,30 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Header } from '@components/layout/Header/Header';
 import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
-import { ProductFilters, type ProductFiltersData } from '@components/product';
+import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
 import { useProductsExplore } from '@hooks/product/use-products-explore';
 import './ExploreProductsPage.css';
 
-// Mapeamento de seções para títulos
-const sectionTitles: Record<string, string> = {
+// Mapeamento de ordenações para títulos
+const sortTitles: Record<string, string> = {
   trending: 'Em Alta',
-  new: 'Novidades',
-  promotions: 'Promoções',
+  newest: 'Novidades',
+  discount_desc: 'Maiores descontos',
 };
 
 export const ExploreProductsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   
-  // Detectar seção pela URL
-  const getSectionFromPath = (pathname: string): 'trending' | 'new' | 'promotions' | undefined => {
-    if (pathname.includes('/trending')) return 'trending';
-    if (pathname.includes('/new')) return 'new';
-    if (pathname.includes('/promotions')) return 'promotions';
-    return undefined;
-  };
-  
   // Ler query params da URL
   const getFiltersFromURL = (pathname: string, search: string): ProductFiltersData => {
     const searchParams = new URLSearchParams(search);
     const filters: ProductFiltersData = {};
     
-    // Seção do path
-    const sectionFromPath = getSectionFromPath(pathname);
-    if (sectionFromPath) {
-      filters.section = sectionFromPath;
+    // Ordenação da query string
+    const sortParam = searchParams.get('sort');
+    if (sortParam && ['trending', 'newest', 'discount_desc', 'price_asc', 'price_desc', 'rating_desc', 'sales_desc'].includes(sortParam)) {
+      filters.sortOrder = sortParam as SortOrder;
     }
     
     // Categoria da query string
@@ -51,13 +43,16 @@ export const ExploreProductsPage: React.FC = () => {
     
     return filters;
   };
-  
-  const section = getSectionFromPath(location.pathname);
   const isManualChange = useRef(false);
   
-  // Inicializar filtros com a seção da URL e query params
+  // Inicializar filtros com a URL e query params
   const [filters, setFilters] = useState<ProductFiltersData>(() => {
-    return getFiltersFromURL(location.pathname, location.search);
+    const urlFilters = getFiltersFromURL(location.pathname, location.search);
+    // Se não houver sortOrder, usar padrão
+    if (!urlFilters.sortOrder) {
+      urlFilters.sortOrder = 'trending';
+    }
+    return urlFilters;
   });
   
   const { products, isLoading, totalCount } = useProductsExplore({ filters });
@@ -94,6 +89,11 @@ export const ExploreProductsPage: React.FC = () => {
     // Construir URL com base nos filtros
     const searchParams = new URLSearchParams();
     
+    // Adicionar ordenação se houver
+    if (newFilters.sortOrder) {
+      searchParams.set('sort', newFilters.sortOrder);
+    }
+    
     // Adicionar categoria se houver
     if (newFilters.categoryIds && newFilters.categoryIds.length > 0) {
       searchParams.set('category', newFilters.categoryIds[0]);
@@ -104,19 +104,9 @@ export const ExploreProductsPage: React.FC = () => {
       searchParams.set('subcategory', newFilters.subcategoryIds[0]);
     }
     
-    // Determinar o path baseado na seção
-    let path = '/explore/products';
-    if (newFilters.section === 'trending') {
-      path = '/explore/products/trending';
-    } else if (newFilters.section === 'new') {
-      path = '/explore/products/new';
-    } else if (newFilters.section === 'promotions') {
-      path = '/explore/products/promotions';
-    }
-    
     // Navegar com query params
     const queryString = searchParams.toString();
-    navigate(`${path}${queryString ? `?${queryString}` : ''}`, { replace: true });
+    navigate(`/explore/products${queryString ? `?${queryString}` : ''}`, { replace: true });
     
     // Atualizar os filtros
     setFilters(newFilters);
@@ -129,7 +119,7 @@ export const ExploreProductsPage: React.FC = () => {
       <main className="explore-products-main">
         <div className="explore-products-container">
           <header className="explore-products-header">
-            <h1>{section && sectionTitles[section] ? sectionTitles[section] : 'Explorar Produtos'}</h1>
+            <h1>{filters.sortOrder && sortTitles[filters.sortOrder] ? sortTitles[filters.sortOrder] : 'Explorar Produtos'}</h1>
             {totalCount > 0 && (
               <p className="products-count">{totalCount} produtos encontrados</p>
             )}
@@ -143,6 +133,14 @@ export const ExploreProductsPage: React.FC = () => {
 
             {/* Área de Produtos */}
             <div className="products-content">
+              {/* Filtro de Ordenação */}
+              <ProductSort 
+                sortOrder={filters.sortOrder}
+                onSortChange={(sortOrder) => {
+                  handleFiltersChange({ ...filters, sortOrder });
+                }}
+              />
+
               {isLoading ? (
                 <div className="explore-products-loading">
                   <div className="loader"></div>

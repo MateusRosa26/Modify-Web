@@ -1,5 +1,4 @@
 import { 
-  FiGrid, 
   FiUsers, 
   FiDollarSign, 
   FiTag, 
@@ -18,7 +17,6 @@ import {
  * Usar essas constantes ao invés de magic strings
  */
 export const FILTER_SECTION_KEYS = {
-  SECTION: 'section',
   GENDER: 'gender',
   PRICE: 'price',
   CATEGORY: 'category',
@@ -34,7 +32,6 @@ export const FILTER_SECTION_KEYS = {
  * Mapeamento de ícones para cada seção de filtro
  */
 export const FILTER_SECTION_ICONS = {
-  [FILTER_SECTION_KEYS.SECTION]: FiGrid,
   [FILTER_SECTION_KEYS.GENDER]: FiUsers,
   [FILTER_SECTION_KEYS.PRICE]: FiDollarSign,
   [FILTER_SECTION_KEYS.CATEGORY]: FiTag,
@@ -50,7 +47,6 @@ export const FILTER_SECTION_ICONS = {
  * Seções que devem estar expandidas por padrão
  */
 export const DEFAULT_EXPANDED_SECTIONS = new Set([
-  FILTER_SECTION_KEYS.SECTION,
   FILTER_SECTION_KEYS.GENDER,
   FILTER_SECTION_KEYS.PRICE,
   FILTER_SECTION_KEYS.CATEGORY,

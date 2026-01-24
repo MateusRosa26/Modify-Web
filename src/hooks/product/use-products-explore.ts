@@ -92,23 +92,13 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         .eq('status', 'ACTIVE')
         .eq('is_in_stock', true);
 
-      // Aplicar filtros de seção primeiro (trending, new, promotions)
-      if (filters.section === 'trending') {
-        // Produtos em alta: ordenar por views_count e sales_count
-        // Não filtrar por trending_score pois pode não existir no banco
-        // Apenas ordenar por popularidade (views_count, sales_count)
-      } else if (filters.section === 'new') {
-        // Novidades: produtos criados nos últimos 30 dias, ordenados por data de criação
+      // Aplicar filtros baseados em sortOrder
+      // Se for "newest", filtrar produtos dos últimos 30 dias
+      if (filters.sortOrder === 'newest') {
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
         countQuery = countQuery.gte('created_at', thirtyDaysAgo.toISOString());
         productsQuery = productsQuery.gte('created_at', thirtyDaysAgo.toISOString());
-      } else if (filters.section === 'promotions') {
-        // Promoções: produtos com desconto
-        // Buscar produtos que têm sale_price não nulo OU discount_value > 0
-        // Filtrar no código os que realmente têm desconto (sale_price < price)
-        countQuery = countQuery.or('sale_price.not.is.null,discount_value.gt.0');
-        productsQuery = productsQuery.or('sale_price.not.is.null,discount_value.gt.0');
       }
 
       // Aplicar outros filtros
@@ -148,34 +138,70 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
       // Buscar produtos com paginação
       const offset = (page - 1) * limit;
       
-      // Definir ordenação baseada na seção
-      let orderBy = 'created_at';
-      let orderAscending = false;
-      
-      if (filters.section === 'trending') {
-        // Ordenar por views_count primeiro, depois sales_count
-        // Usar múltiplas ordenações
-        orderBy = 'views_count';
-        orderAscending = false;
-      } else if (filters.section === 'new') {
-        // Ordenar por data de criação (mais recentes primeiro)
-        orderBy = 'created_at';
-        orderAscending = false;
-      } else if (filters.section === 'promotions') {
-        // Ordenar por maior desconto primeiro (discount_value)
-        orderBy = 'discount_value';
-        orderAscending = false;
-      }
-      
-      // Para trending, aplicar múltiplas ordenações
+      // Definir ordenação baseada em sortOrder
       let finalQuery = productsQuery;
-      if (filters.section === 'trending') {
-        // Ordenar por views_count primeiro, depois sales_count
+      
+      // Usar sortOrder ou padrão 'trending'
+      const sortOrder = filters.sortOrder || 'trending';
+      
+      if (sortOrder) {
+        // Aplicar ordenação personalizada
+        switch (sortOrder) {
+          case 'price_asc':
+            // Preço: Menor para o maior
+            // Ordenar por price primeiro (a ordenação final será feita no código considerando sale_price)
+            finalQuery = finalQuery.order('price', { ascending: true, nullsFirst: false });
+            break;
+          
+          case 'price_desc':
+            // Preço: Maior para o menor
+            // Ordenar por price primeiro (a ordenação final será feita no código considerando sale_price)
+            finalQuery = finalQuery.order('price', { ascending: false, nullsFirst: false });
+            break;
+          
+          case 'newest':
+            // Novidades - ordenar por data de criação (mais recentes primeiro)
+            finalQuery = finalQuery.order('created_at', { ascending: false, nullsFirst: false });
+            break;
+          
+          case 'rating_desc':
+            // Mais bem avaliados - ordenar por rating (se existir) ou favorites_count
+            // Como não temos campo rating direto, usar favorites_count como proxy
+            finalQuery = finalQuery
+              .order('total_favorites_count', { ascending: false, nullsFirst: false })
+              .order('favorites_count', { ascending: false, nullsFirst: false });
+            break;
+          
+          case 'sales_desc':
+            // Mais vendidos - ordenar por sales_count, desempate por views_count
+            finalQuery = finalQuery
+              .order('sales_count', { ascending: false, nullsFirst: false })
+              .order('views_count', { ascending: false, nullsFirst: false });
+            break;
+          
+          case 'discount_desc':
+            // Maiores descontos - ordenar por discount_value, depois por diferença entre price e sale_price
+            finalQuery = finalQuery
+              .order('discount_value', { ascending: false, nullsFirst: true })
+              .order('price', { ascending: false, nullsFirst: false });
+            break;
+          
+          case 'trending':
+            // Em Alta - ordenar por views_count primeiro, depois sales_count
+            finalQuery = finalQuery
+              .order('views_count', { ascending: false, nullsFirst: false })
+              .order('sales_count', { ascending: false, nullsFirst: false });
+            break;
+          
+          default:
+            // Fallback: ordenar por created_at
+            finalQuery = finalQuery.order('created_at', { ascending: false, nullsFirst: false });
+        }
+      } else {
+        // Padrão: ordenar por trending (views_count e sales_count)
         finalQuery = finalQuery
           .order('views_count', { ascending: false, nullsFirst: false })
           .order('sales_count', { ascending: false, nullsFirst: false });
-      } else {
-        finalQuery = finalQuery.order(orderBy, { ascending: orderAscending, nullsFirst: false });
       }
       
       const { data: products, error: productsError } = await finalQuery
@@ -188,15 +214,76 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
       // Filtrar por tamanho e cor (filtros em arrays JSON)
       let filteredProducts = products || [];
 
-      // Filtrar promoções: apenas produtos que realmente têm desconto
-      if (filters.section === 'promotions') {
-        filteredProducts = filteredProducts.filter((product: any) => {
-          // Produto tem desconto se:
-          // 1. sale_price não é null E sale_price < price
-          // 2. OU discount_value > 0
-          const hasSalePrice = product.sale_price !== null && product.sale_price < product.price;
-          const hasDiscount = product.discount_value && product.discount_value > 0;
-          return hasSalePrice || hasDiscount;
+      // Aplicar ordenação adicional no código se necessário (para preço final e descontos)
+      // Isso é necessário porque o banco não calcula o preço final automaticamente
+      const currentSortOrder = filters.sortOrder || 'trending';
+      
+      if (currentSortOrder === 'price_asc' || currentSortOrder === 'price_desc') {
+        filteredProducts = filteredProducts.sort((a: any, b: any) => {
+          // Calcular preço final de cada produto (sale_price se existir e for menor, senão price)
+          const hasValidSalePriceA = a.sale_price !== null && 
+                                     a.sale_price !== undefined && 
+                                     !isNaN(a.sale_price) &&
+                                     a.sale_price < a.price;
+          const hasValidSalePriceB = b.sale_price !== null && 
+                                     b.sale_price !== undefined && 
+                                     !isNaN(b.sale_price) &&
+                                     b.sale_price < b.price;
+          
+          const priceA = hasValidSalePriceA ? a.sale_price : a.price;
+          const priceB = hasValidSalePriceB ? b.sale_price : b.price;
+          
+          if (currentSortOrder === 'price_asc') {
+            return priceA - priceB;
+          } else {
+            return priceB - priceA;
+          }
+        });
+      } else if (currentSortOrder === 'discount_desc') {
+        // Ordenar: primeiro produtos com desconto (maior desconto absoluto), depois produtos sem desconto (menor preço final)
+        filteredProducts = filteredProducts.sort((a: any, b: any) => {
+          // Verificar se produto tem desconto válido
+          const hasValidSalePriceA = a.sale_price !== null && 
+                                     a.sale_price !== undefined && 
+                                     !isNaN(a.sale_price) &&
+                                     a.sale_price < a.price;
+          const hasValidSalePriceB = b.sale_price !== null && 
+                                     b.sale_price !== undefined && 
+                                     !isNaN(b.sale_price) &&
+                                     b.sale_price < b.price;
+          
+          const hasDiscountA = hasValidSalePriceA || (a.discount_value && a.discount_value > 0);
+          const hasDiscountB = hasValidSalePriceB || (b.discount_value && b.discount_value > 0);
+          
+          // Calcular desconto absoluto
+          const discountA = hasValidSalePriceA 
+            ? a.price - a.sale_price
+            : (a.discount_value || 0);
+          const discountB = hasValidSalePriceB 
+            ? b.price - b.sale_price
+            : (b.discount_value || 0);
+          
+          // Calcular preço final
+          const finalPriceA = hasValidSalePriceA ? a.sale_price : a.price;
+          const finalPriceB = hasValidSalePriceB ? b.sale_price : b.price;
+          
+          // Se ambos têm desconto: ordenar por maior desconto absoluto
+          if (hasDiscountA && hasDiscountB) {
+            return discountB - discountA;
+          }
+          
+          // Se apenas A tem desconto: A vem primeiro
+          if (hasDiscountA && !hasDiscountB) {
+            return -1;
+          }
+          
+          // Se apenas B tem desconto: B vem primeiro
+          if (!hasDiscountA && hasDiscountB) {
+            return 1;
+          }
+          
+          // Se nenhum tem desconto: ordenar por menor preço final
+          return finalPriceA - finalPriceB;
         });
       }
 
@@ -329,26 +416,21 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         }) || [],
       }));
 
-      // Se houver filtros de tamanho/cor/qualidade/materiais/faixas de preço ou seção de promoções, recalcular o count
+      // Se houver filtros de tamanho/cor/qualidade/materiais/faixas de preço, recalcular o count
       let finalCount = count || 0;
-      if (filters.sizes || filters.colors || filters.qualityLevels || filters.fabricIds || filters.priceRanges || filters.section === 'promotions') {
+      if (filters.sizes || filters.colors || filters.qualityLevels || filters.fabricIds || filters.priceRanges) {
         // Buscar todos os produtos com os filtros aplicados (sem paginação) para contar
-        // Incluir campos necessários para filtros de promoções, qualidade, materiais e faixas de preço
+        // Incluir campos necessários para filtros de qualidade, materiais e faixas de preço
         const needsQualityFields = filters.qualityLevels || filters.fabricIds;
         const needsPriceFields = filters.priceRanges;
-        const selectFields = filters.section === 'promotions' 
-          ? needsQualityFields
+        const needsDiscountFields = filters.sortOrder === 'discount_desc';
+        const selectFields = needsQualityFields
+          ? needsPriceFields || needsDiscountFields
             ? 'id, size_data, color_data, price, sale_price, discount_value, quality:product_quality(id, quality_level_id, fabric_id)'
-            : needsPriceFields
-              ? 'id, size_data, color_data, price, sale_price, discount_value'
-              : 'id, size_data, color_data, price, sale_price, discount_value'
-          : needsQualityFields
-            ? needsPriceFields
-              ? 'id, size_data, color_data, price, sale_price, quality:product_quality(id, quality_level_id, fabric_id)'
-              : 'id, size_data, color_data, quality:product_quality(id, quality_level_id, fabric_id)'
-            : needsPriceFields
-              ? 'id, size_data, color_data, price, sale_price'
-              : 'id, size_data, color_data';
+            : 'id, size_data, color_data, quality:product_quality(id, quality_level_id, fabric_id)'
+          : needsPriceFields || needsDiscountFields
+            ? 'id, size_data, color_data, price, sale_price, discount_value'
+            : 'id, size_data, color_data';
         
         let countQueryWithFilters = supabase
           .from('products')
@@ -357,15 +439,11 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
           .eq('is_in_stock', true);
 
         // Aplicar os mesmos filtros da query principal
-        if (filters.section === 'trending') {
-          // Trending: não precisa filtrar, apenas ordenar
-        } else if (filters.section === 'new') {
+        // Se for "newest", filtrar produtos dos últimos 30 dias
+        if (filters.sortOrder === 'newest') {
           const thirtyDaysAgo = new Date();
           thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
           countQueryWithFilters = countQueryWithFilters.gte('created_at', thirtyDaysAgo.toISOString());
-        } else if (filters.section === 'promotions') {
-          // Promoções: produtos com desconto
-          countQueryWithFilters = countQueryWithFilters.or('sale_price.not.is.null,discount_value.gt.0');
         }
         
         if (filters.gender) {
@@ -391,15 +469,6 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         
         if (allProducts) {
           let countFiltered = allProducts;
-          
-          // Filtrar promoções: apenas produtos que realmente têm desconto
-          if (filters.section === 'promotions') {
-            countFiltered = countFiltered.filter((product: any) => {
-              const hasSalePrice = product.sale_price !== null && product.sale_price < product.price;
-              const hasDiscount = product.discount_value && product.discount_value > 0;
-              return hasSalePrice || hasDiscount;
-            });
-          }
 
           if (filters.sizes && filters.sizes.length > 0) {
             countFiltered = countFiltered.filter((product: any) => {

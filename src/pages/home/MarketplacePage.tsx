@@ -174,7 +174,7 @@ export const MarketplacePage = () => {
                   <h2 className="section-title">Em Alta</h2>
                   <button 
                     className="section-link"
-                    onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS_TRENDING)}
+                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`)}
                   >
                     Ver todos
                   </button>
@@ -194,7 +194,7 @@ export const MarketplacePage = () => {
                   <h2 className="section-title">Novidades</h2>
                   <button 
                     className="section-link"
-                    onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS_NEW)}
+                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=newest`)}
                   >
                     Ver todos
                   </button>
@@ -214,7 +214,7 @@ export const MarketplacePage = () => {
                   <h2 className="section-title">Promoções</h2>
                   <button 
                     className="section-link"
-                    onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS_PROMOTIONS)}
+                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`)}
                   >
                     Ver todos
                   </button>
