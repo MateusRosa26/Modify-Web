@@ -999,6 +999,21 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     setBrandSearch('');
   };
 
+  // Função helper para formatar nomes de cores (substituir "-" por " " e capitalizar primeira letra de cada palavra)
+  const formatColorName = useCallback((colorName: string): string => {
+    if (!colorName) return '';
+    // Substituir "-" por " "
+    const withSpaces = colorName.replace(/-/g, ' ');
+    // Capitalizar primeira letra de cada palavra
+    return withSpaces
+      .split(' ')
+      .map(word => {
+        if (!word) return '';
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      })
+      .join(' ');
+  }, []);
+
   // Função helper para obter label de um filtro
   const getFilterLabel = useCallback((filterKey: string, filterValue: any): string => {
     switch (filterKey) {
@@ -1061,7 +1076,10 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       case 'colors':
         if (Array.isArray(filterValue)) {
           const colorNames = filterValue
-            .map(id => availableColors.find(c => c.id === id)?.name)
+            .map(id => {
+              const color = availableColors.find(c => c.id === id);
+              return color ? formatColorName(color.name) : null;
+            })
             .filter(Boolean);
           return colorNames.length > 0 ? colorNames.join(', ') : '';
         }
@@ -1088,7 +1106,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       default:
         return String(filterValue || '');
     }
-  }, [categories, subcategories, brands, availableColors, qualityLevels, availableFabrics, formatCurrencyInput]);
+  }, [categories, subcategories, brands, availableColors, qualityLevels, availableFabrics, formatCurrencyInput, formatColorName]);
 
   // Calcular chips ativos usando useMemo
   const activeFilterChips = useMemo(() => {
@@ -1730,7 +1748,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                       checked={localFilters.colors?.includes(color.id) || false}
                       onChange={() => handleColorToggle(color.id)}
                     />
-                    <span>{color.name}</span>
+                    <span>{formatColorName(color.name)}</span>
                   </label>
                 ))}
                 </div>
