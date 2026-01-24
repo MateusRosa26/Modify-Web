@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useProductCategories, useProductSubcategories } from '@hooks/product/use-product-categories';
@@ -291,15 +292,14 @@ export const Header: React.FC = () => {
             {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
           </button>
 
-          <button 
-            className="auth-button"
-            onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
-          >
-            SELL
-          </button>
-          
           {!user ? (
             <>
+              <button 
+                className="auth-button"
+                onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
+              >
+                SELL
+              </button>
               <button 
                 className="auth-button"
                 onClick={() => navigate(ROUTES.USER_SIGNUP)}
@@ -413,8 +413,8 @@ export const Header: React.FC = () => {
         ))}
       </nav>
 
-      {/* Login Modal */}
-      {isLoginModalOpen && (
+      {/* Login Modal - Portal em document.body para centralizar na viewport (evita containing block do header com backdrop-filter) */}
+      {isLoginModalOpen && createPortal(
         <div 
           className="login-modal-overlay"
           onClick={() => setIsLoginModalOpen(false)}
@@ -436,7 +436,8 @@ export const Header: React.FC = () => {
               <LoginForm onSuccess={handleLoginSuccess} />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </header>
   );

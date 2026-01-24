@@ -61,7 +61,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  margin-top: 8px;
+  margin-top: 32px;
 }
 
 .login-button:hover:not(:disabled) {

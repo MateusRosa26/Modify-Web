@@ -221,6 +221,10 @@
   opacity: 0.7;
 }
 
+.marketplace-header .cart-button {
+  padding-right: 0.875rem;
+}
+
 .cart-badge,
 .wishlist-badge {
   position: absolute;
