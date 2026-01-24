@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { FiSearch } from 'react-icons/fi';
 import { useStoreTagsFilter } from '@hooks/store/use-store-tags-filter';
 import { useDebounce } from '@hooks/utils/useDebounce';
 import './StoreTagFilters.css';
@@ -23,24 +24,21 @@ const SORT_OPTIONS: { value: StoreSortOption; label: string }[] = [
 ];
 
 export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFiltersChange }) => {
-  const [isOpen, setIsOpen] = useState(false);
   const [localFilters, setLocalFilters] = useState<StoreTagFiltersData>(filters);
   const [searchInput, setSearchInput] = useState(filters.search ?? '');
   const debouncedSearch = useDebounce(searchInput.trim(), 400);
   const { tags, isLoading } = useStoreTagsFilter();
 
-  // Sincronizar filtros locais com props
   useEffect(() => {
     setLocalFilters(filters);
     setSearchInput(filters.search ?? '');
   }, [filters]);
 
-  // Enviar busca com debounce (localFilters em closure é proposital para preservar tags/sort)
   useEffect(() => {
     const next = { ...localFilters, search: debouncedSearch || undefined };
     setLocalFilters(next);
     onFiltersChange(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only run when debouncedSearch changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when debouncedSearch changes
   }, [debouncedSearch]);
 
   const handleTagToggle = (tagValue: string) => {
@@ -48,11 +46,7 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
     const newTags = currentTags.includes(tagValue)
       ? currentTags.filter(t => t !== tagValue)
       : [...currentTags, tagValue];
-
-    const newFilters = {
-      ...localFilters,
-      tags: newTags.length > 0 ? newTags : undefined,
-    };
+    const newFilters = { ...localFilters, tags: newTags.length > 0 ? newTags : undefined };
     setLocalFilters(newFilters);
     onFiltersChange(newFilters);
   };
@@ -67,72 +61,79 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
   );
 
   const handleClearFilters = () => {
-    const clearedFilters: StoreTagFiltersData = {};
-    setLocalFilters(clearedFilters);
+    setLocalFilters({});
     setSearchInput('');
-    onFiltersChange(clearedFilters);
+    onFiltersChange({});
   };
 
   const activeTagCount = localFilters.tags?.length ?? 0;
   const hasSearch = Boolean(localFilters.search?.trim());
   const hasNonDefaultSort = localFilters.sort && localFilters.sort !== 'recommended';
   const hasActiveFilters = activeTagCount > 0 || hasSearch || !!hasNonDefaultSort;
-  const activeFiltersCount = activeTagCount + (hasSearch ? 1 : 0) + (hasNonDefaultSort ? 1 : 0);
 
-  const renderFiltersContent = () => (
-    <>
-      <div className="filter-section">
-        <h3 className="filter-title">Busca por nome</h3>
+  return (
+    <div className="store-filters">
+      <div className="store-filters-search-wrap">
+        <span className="store-filters-search-icon" aria-hidden>
+          <FiSearch size={18} />
+        </span>
         <input
           type="search"
-          className="filter-search-input"
-          placeholder="Nome da loja..."
+          className="store-filters-search"
+          placeholder="Buscar loja por nome..."
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           aria-label="Buscar loja por nome"
         />
       </div>
 
-      <div className="filter-section">
-        <h3 className="filter-title">Ordenação</h3>
-        <div className="filter-sort-options">
-          {SORT_OPTIONS.map((opt) => {
-            const isSelected = (localFilters.sort ?? 'recommended') === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                className={`filter-sort-btn ${isSelected ? 'selected' : ''}`}
-                onClick={() => handleSortChange(opt.value)}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
+      <div className="store-filters-row">
+        <div className="store-filters-sort">
+          <span className="store-filters-sort-label">Ordenar:</span>
+          <div className="store-filters-sort-pills">
+            {SORT_OPTIONS.map((opt) => {
+              const isSelected = (localFilters.sort ?? 'recommended') === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={`store-filters-sort-pill ${isSelected ? 'active' : ''}`}
+                  onClick={() => handleSortChange(opt.value)}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
+        {hasActiveFilters && (
+          <button type="button" className="store-filters-clear" onClick={handleClearFilters}>
+            Limpar filtros
+          </button>
+        )}
       </div>
 
-      {isLoading ? (
-        <div className="filters-loading">
-          <p>Carregando tags...</p>
-        </div>
-      ) : tags.length > 0 ? (
-        <div className="filter-section">
-          <h3 className="filter-title">Tags</h3>
-          <div className="filter-tags-grid">
+      {!isLoading && tags.length > 0 && (
+        <div className="store-filters-tags-wrap">
+          <span className="store-filters-tags-label">Estilo:</span>
+          <div className="store-filters-tags">
             {tags.map((tag) => {
-              const isSelected = localFilters.tags?.includes(tag.value) || false;
+              const isSelected = localFilters.tags?.includes(tag.value) ?? false;
               return (
                 <button
                   key={tag.id}
                   type="button"
-                  className={`filter-tag ${isSelected ? 'selected' : ''}`}
+                  className={`store-filters-tag ${isSelected ? 'active' : ''}`}
                   onClick={() => handleTagToggle(tag.value)}
-                  style={{
-                    backgroundColor: isSelected ? (tag.background_color || '#e6a57e') : 'transparent',
-                    color: isSelected ? (tag.color || '#fff') : '#1a202c',
-                    borderColor: tag.background_color || '#e6a57e',
-                  }}
+                  style={
+                    isSelected
+                      ? {
+                          backgroundColor: tag.background_color || '#e6a57e',
+                          color: tag.color || '#fff',
+                          borderColor: tag.background_color || '#e6a57e',
+                        }
+                      : { borderColor: tag.background_color || '#e2e8f0' }
+                  }
                 >
                   {tag.label}
                 </button>
@@ -140,43 +141,7 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
             })}
           </div>
         </div>
-      ) : null}
-    </>
-  );
-
-  return (
-    <div className="store-tag-filters">
-      <div className="filters-header">
-        <button
-          type="button"
-          className={`filters-toggle ${isOpen ? 'open' : ''} ${hasActiveFilters ? 'has-filters' : ''}`}
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          <span>Filtros</span>
-          {hasActiveFilters && (
-            <span className="filters-count">{activeFiltersCount}</span>
-          )}
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            className={`filters-icon ${isOpen ? 'rotated' : ''}`}
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </button>
-        {hasActiveFilters && (
-          <button type="button" className="clear-filters-btn" onClick={handleClearFilters}>
-            Limpar filtros
-          </button>
-        )}
-      </div>
-
-      {isOpen && <div className="filters-content">{renderFiltersContent()}</div>}
+      )}
     </div>
   );
 };
-

@@ -47,12 +47,13 @@ export const ExploreStoresPage: React.FC = () => {
         <div className="explore-stores-container">
           <header className="explore-stores-header">
             <h1>Explorar Lojas</h1>
-            {stores.length > 0 && (
-              <p className="stores-count">{stores.length} lojas encontradas</p>
+            {!isLoading && stores.length > 0 && (
+              <p className="stores-count">
+                {stores.length} loja{stores.length !== 1 ? 's' : ''} encontrada{stores.length !== 1 ? 's' : ''}
+              </p>
             )}
           </header>
 
-          {/* Filtros de Tags */}
           <StoreTagFilters
             filters={tagFilters}
             onFiltersChange={setTagFilters}
@@ -65,7 +66,9 @@ export const ExploreStoresPage: React.FC = () => {
             </div>
           ) : stores.length === 0 ? (
             <div className="explore-stores-empty">
-              <div className="empty-icon">🏪</div>
+              <div className="empty-icon">
+                <HiOutlineBuildingStorefront size={48} aria-hidden="true" />
+              </div>
               <h2>Nenhuma loja encontrada</h2>
               <p>Não há lojas disponíveis no momento.</p>
             </div>

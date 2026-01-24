@@ -18,14 +18,18 @@
 }
 
 .explore-stores-header {
-  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 16px;
+  margin-bottom: 20px;
 }
 
 .explore-stores-header h1 {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
   color: #1a202c;
-  margin: 0 0 6px 0;
+  margin: 0;
   letter-spacing: -0.3px;
 }
 
@@ -69,9 +73,15 @@
 }
 
 .empty-icon {
-  font-size: 64px;
   margin-bottom: 16px;
-  opacity: 0.5;
+  opacity: 0.6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-icon svg {
+  color: #e6a57e;
 }
 
 .explore-stores-empty h2 {
@@ -91,7 +101,7 @@
 .stores-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 /* Store Card - Horizontal Layout (iFood style) */
@@ -99,7 +109,7 @@
   background: white;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   transition: all 0.2s ease;
   cursor: pointer;
   display: flex;
@@ -109,8 +119,8 @@
 }
 
 .store-card-horizontal:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   border-color: #cbd5e0;
 }
 
@@ -450,8 +460,16 @@
     margin-right: 0;
   }
 
+  .explore-stores-header {
+    margin-bottom: 16px;
+  }
+
   .explore-stores-header h1 {
-    font-size: 24px;
+    font-size: 22px;
+  }
+
+  .stores-count {
+    font-size: 13px;
   }
 
   .store-card-horizontal {
@@ -503,7 +521,11 @@
   }
 
   .explore-stores-header h1 {
-    font-size: 22px;
+    font-size: 20px;
+  }
+
+  .stores-count {
+    font-size: 13px;
   }
 
   .store-content-section {
