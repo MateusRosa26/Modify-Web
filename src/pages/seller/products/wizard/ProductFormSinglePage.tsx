@@ -1193,9 +1193,8 @@ export const ProductFormSinglePage: React.FC = () => {
               className="form-section"
             >
               <div className="section-content">
-                <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h2 style={{ margin: 0 }}>Qualidade do Produto</h2>
-                  {editingProductId && (
+                {editingProductId && (
+                  <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                     <button
                       onClick={() => setShowDiagnostics(!showDiagnostics)}
                       style={{
@@ -1211,8 +1210,8 @@ export const ProductFormSinglePage: React.FC = () => {
                     >
                       {showDiagnostics ? '❌ Fechar Diagnóstico' : '🔍 Abrir Diagnóstico'}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
                 
                 {showDiagnostics && editingProductId && (
                   <div style={{ 

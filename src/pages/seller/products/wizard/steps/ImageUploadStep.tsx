@@ -416,10 +416,12 @@ export const ImageUploadStep: React.FC<StepProps> = ({
           borderRadius: '8px'
         }}>
           <p style={{ fontSize: '0.875rem', color: '#166534', margin: 0 }}>
-            💡 <strong>Compressão automática:</strong> Imagens acima de 2MB são otimizadas mantendo 85% da qualidade.
+            <img src={DicaIcon} alt="Dica" style={{ width: '18px', height: '18px', verticalAlign: 'middle', marginRight: '0.5rem' }} />
+            <strong>Compressão automática:</strong> Imagens acima de 2MB são otimizadas mantendo 85% da qualidade.
           </p>
           <p style={{ fontSize: '0.75rem', color: '#16a34a', margin: '0.25rem 0 0 0' }}>
-            ✅ <strong>Limite: 50MB por arquivo</strong> (não é compartilhado entre as imagens)
+            <span style={{ color: '#059669', fontWeight: 600, fontSize: '16px', marginRight: '0.5rem' }}>✓</span>
+            <strong>Limite: 50MB por arquivo</strong> (não é compartilhado entre as imagens)
           </p>
         </div>
       </div>

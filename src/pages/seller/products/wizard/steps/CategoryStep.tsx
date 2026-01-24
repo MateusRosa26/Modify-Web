@@ -289,10 +289,18 @@ const CategoryStepComponent: React.FC<StepProps> = ({
               className={`category-option ${data.categoryId === category.id ? 'selected' : ''}`}
               onClick={() => handleCategorySelect(category.id, category.name)}
             >
-              <div className="category-icon">
+              <div className="category-icon" style={{ width: '76px', height: '76px', minWidth: '76px', minHeight: '76px' }}>
                 <img 
                   src={iconPath} 
                   alt={category.name}
+                  style={{ 
+                    width: category.name.toLowerCase().includes('praia') ? '42px' : '40px',
+                    height: category.name.toLowerCase().includes('praia') ? '42px' : '40px',
+                    minWidth: category.name.toLowerCase().includes('praia') ? '42px' : '40px',
+                    minHeight: category.name.toLowerCase().includes('praia') ? '42px' : '40px',
+                    maxWidth: category.name.toLowerCase().includes('praia') ? '42px' : '40px',
+                    maxHeight: category.name.toLowerCase().includes('praia') ? '42px' : '40px'
+                  }}
                   onError={(e) => {
                     // Fallback caso o ícone não seja encontrado
                     const target = e.target as HTMLImageElement;

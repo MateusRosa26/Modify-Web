@@ -404,27 +404,41 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
+  width: 76px !important;
+  height: 76px !important;
+  min-width: 76px !important;
+  min-height: 76px !important;
+  max-width: 76px !important;
+  max-height: 76px !important;
   border-radius: 50%;
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
   border: 2px solid #dee2e6;
   transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
 .category-icon img {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-  display: block;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  object-fit: contain !important;
+  display: block !important;
   filter: brightness(0);
+  flex-shrink: 0 !important;
 }
 
 /* Ícone de Praia - um pouco maior para ficar proporcional */
 .category-icon img[alt*="Praia"],
 .category-icon img[alt*="praia"] {
-  width: 30px;
-  height: 30px;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
 }
 
 .category-option.selected .category-icon {
@@ -895,8 +909,12 @@
 }
 
 .subcategory-icon {
-  width: 48px;
-  height: 48px;
+  width: 76px !important;
+  height: 76px !important;
+  min-width: 76px !important;
+  min-height: 76px !important;
+  max-width: 76px !important;
+  max-height: 76px !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -905,14 +923,20 @@
   font-size: 1.5rem;
   flex-shrink: 0;
   transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
 .subcategory-icon img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  display: block;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  object-fit: contain !important;
+  display: block !important;
   filter: brightness(0);
+  flex-shrink: 0 !important;
 }
 
 /* Ícones de Praia - Biquini Conjunto e Maiô - um pouco maiores */
@@ -924,16 +948,24 @@
 .subcategory-icon img[alt*="Bikini (conjunto)"],
 .subcategory-icon img[alt*="biquini (conjunto)"],
 .subcategory-icon img[alt*="Biquini (conjunto)"] {
-  width: 36px;
-  height: 36px;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
 }
 
 .subcategory-icon img[alt*="maio"],
 .subcategory-icon img[alt*="Maiô"],
 .subcategory-icon img[alt*="maio de praia"],
 .subcategory-icon img[alt*="Maio de praia"] {
-  width: 34px;
-  height: 34px;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  max-width: 42px !important;
+  max-height: 42px !important;
 }
 
 .subcategory-info {
@@ -2591,6 +2623,15 @@
 .no-stock-message .message-icon {
   font-size: 3rem;
   margin-bottom: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.no-stock-message .message-icon img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
 }
 
 .no-stock-message h4 {
@@ -2992,7 +3033,8 @@
 .quality-step-container .step-header {
   text-align: center !important;
   max-width: 900px;
-  margin: 0 auto 32px auto;
+  margin: 0 auto 16px auto;
+  margin-top: 0 !important;
   display: flex;
   flex-direction: column;
   align-items: center;
