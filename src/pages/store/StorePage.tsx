@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Header } from '@components/layout/Header/Header';
 import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
+import { StoreReviewsModal } from '@components/store/StoreReviewsModal';
 import { usePublicStore } from '@hooks/store/use-public-store';
 import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
@@ -15,6 +16,7 @@ export const StorePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
+  const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
   const { trackStoreView } = useAnalyticsUnified();
   const hasTrackedView = useRef(false);
 
@@ -145,7 +147,26 @@ export const StorePage: React.FC = () => {
                   <p className="store-bio-header">{store.bio}</p>
                 )}
                 <div className="store-meta">
-                  <div className="store-rating-header">
+                  <div 
+                    className="store-rating-header store-rating-clickable"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      console.log('Avaliações clicadas, abrindo modal...');
+                      setIsReviewsModalOpen(true);
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setIsReviewsModalOpen(true);
+                      }
+                    }}
+                    aria-label="Ver todas as avaliações"
+                    title="Clique para ver todas as avaliações"
+                  >
                     <FiStar className="star-icon" />
                     <span className="rating-value">{rating.toFixed(1)}</span>
                     <span className="rating-count">({reviews} avaliações)</span>
@@ -216,6 +237,13 @@ export const StorePage: React.FC = () => {
       </main>
 
       <Footer />
+
+      {/* Reviews Modal */}
+      <StoreReviewsModal
+        isOpen={isReviewsModalOpen}
+        onClose={() => setIsReviewsModalOpen(false)}
+        sellerId={store?.id || null}
+      />
     </div>
   );
 };
