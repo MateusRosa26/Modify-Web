@@ -1,6 +1,7 @@
 .product-sort {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding: 0.75rem 1rem;
