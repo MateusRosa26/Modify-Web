@@ -230,6 +230,40 @@ div.banner-carousel {
   outline: none;
 }
 
+/* Banner apenas com imagem - ajuste de posicionamento */
+.banner-item.banner-image-only {
+  background-position: 15% center; /* Desloca a imagem mais para a esquerda */
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Remover padding que estava causando desalinhamento */
+.banner-carousel.has-image-only {
+  padding-left: 0;
+}
+
+@media (min-width: 1280px) {
+  .banner-carousel.has-image-only {
+    padding-left: 0;
+  }
+
+  .banner-custom-ctas {
+    left: 7rem;
+    bottom: 5.5rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .banner-carousel.has-image-only {
+    padding-left: 0;
+  }
+
+  .banner-custom-ctas {
+    left: 8.5rem;
+    bottom: 6rem;
+  }
+}
+
 .banner-overlay {
   position: absolute;
   top: 0;
@@ -321,9 +355,15 @@ div.banner-carousel {
   bottom: 1.5rem;
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
   gap: 0.75rem;
   z-index: 3;
+  margin: 0;
+  padding: 0;
+  width: auto;
+  min-width: 0;
 }
 
 .banner-dot {
@@ -347,6 +387,108 @@ div.banner-carousel {
   background: white;
   opacity: 1;
   border-color: white;
+}
+
+/* CTAs Customizados para Banner Venda na Modify */
+.banner-custom-ctas {
+  position: absolute;
+  bottom: 4.5rem;
+  left: 6rem;
+  display: flex;
+  gap: 1rem;
+  z-index: 3;
+  align-items: center;
+}
+
+.banner-custom-cta {
+  padding: 0.875rem 2rem;
+  border-radius: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.banner-custom-cta.banner-cta-primary {
+  background: #2d4354;
+  color: white;
+  border: 1px solid #2d4354;
+}
+
+.banner-custom-cta.banner-cta-primary:hover {
+  background: #3a5569;
+  border-color: #3a5569;
+}
+
+.banner-custom-cta.banner-cta-secondary {
+  background: white;
+  color: #2d4354;
+  border: 1px solid #2d4354;
+}
+
+.banner-custom-cta.banner-cta-secondary:hover {
+  background: #f5f5f5;
+  border-color: #2d4354;
+}
+
+/* Conteúdo Customizado para Banner Peças Únicas */
+.banner-custom-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 3;
+  width: 100%;
+  max-width: 1200px;
+  padding: 0 2rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.banner-custom-line {
+  width: 100%;
+  max-width: 600px;
+  height: 2px;
+  background: white;
+  margin: 0 auto 2rem;
+}
+
+.banner-custom-title {
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: white;
+  margin: 0 0 3rem 0;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  font-style: italic;
+  text-align: center;
+}
+
+.banner-custom-title .title-line-1 {
+  display: block;
+}
+
+.banner-custom-title .title-line-2 {
+  display: block;
+  margin-top: 0.15rem;
+}
+
+.banner-custom-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 2rem;
+}
+
+.banner-custom-logo img {
+  max-width: 150px;
+  height: auto;
 }
 
 /* Responsive */
@@ -382,9 +524,36 @@ div.banner-carousel {
     padding: 0 1.5rem; /* Alinhar com o padding base da página em tablet */
     width: 100%; /* Sem margens, então width 100% */
   }
+
+  .banner-carousel.has-image-only {
+    padding-left: 0;
+  }
   
   .banner-content {
     padding: 0 1.5rem;
+  }
+
+  .banner-item.banner-image-only {
+    background-position: 10% center;
+  }
+
+  .banner-custom-ctas {
+    left: 3rem;
+    bottom: 2.5rem;
+  }
+
+  .banner-custom-title {
+    font-size: 2rem;
+  }
+
+  .banner-custom-line {
+    width: 100%;
+    max-width: 500px;
+    height: 1.5px;
+  }
+
+  .banner-custom-logo img {
+    max-width: 120px;
   }
 }
 
@@ -421,6 +590,43 @@ div.banner-carousel {
   .banner-cta {
     padding: 0.75rem 1.5rem;
     font-size: 0.7rem;
+  }
+
+  .banner-item.banner-image-only {
+    background-position: 5% center;
+  }
+
+  .banner-carousel.has-image-only {
+    padding-left: 0;
+  }
+
+  .banner-custom-ctas {
+    left: 2rem;
+    bottom: 2rem;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .banner-custom-cta {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.7rem;
+    width: 100%;
+    max-width: 200px;
+  }
+
+  .banner-custom-title {
+    font-size: 1.75rem;
+  }
+
+  .banner-custom-line {
+    width: 100%;
+    max-width: 400px;
+    height: 1.5px;
+    margin-bottom: 1.5rem;
+  }
+
+  .banner-custom-logo img {
+    max-width: 100px;
   }
 }
 
@@ -467,5 +673,42 @@ div.banner-carousel {
   .banner-cta {
     padding: 0.625rem 1.25rem;
     font-size: 0.65rem;
+  }
+
+  .banner-item.banner-image-only {
+    background-position: 0% center;
+  }
+
+  .banner-carousel.has-image-only {
+    padding-left: 0;
+  }
+
+  .banner-custom-ctas {
+    left: 1.5rem;
+    bottom: 1.5rem;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .banner-custom-cta {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.65rem;
+    width: 100%;
+    max-width: 180px;
+  }
+
+  .banner-custom-title {
+    font-size: 1.5rem;
+  }
+
+  .banner-custom-line {
+    width: 100%;
+    max-width: 300px;
+    height: 1.5px;
+    margin-bottom: 1rem;
+  }
+
+  .banner-custom-logo img {
+    max-width: 80px;
   }
 }

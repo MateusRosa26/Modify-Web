@@ -6,6 +6,9 @@ import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { ROUTES } from '@constants/routes';
+import bannerVendaModify from '@assets/Logos/Venda na Modify Banner.png';
+import bannerInstitucionalV2 from '@assets/Logos/Banner Institucional V2.png';
+import logoModifyBranco from '@assets/Logos/LOGO_MODIFAY_FINAL_BRANCO.png';
 import './MarketplacePage.css';
 import './marketplace/Banners.css';
 import './marketplace/Sections.css';
@@ -25,17 +28,21 @@ export const MarketplacePage = () => {
   const banners = [
     {
       id: 1,
-      image: 'https://picsum.photos/1920/600?random=1',
+      image: bannerVendaModify,
       title: 'Moda Sustentável',
       subtitle: 'Consciência e Estilo',
-      cta: 'Descobrir >'
+      cta: 'Descobrir >',
+      hideContent: true, // Esconde título, subtítulo e CTA padrão
+      customCTAs: true // Mostra CTAs customizados
     },
     {
       id: 2,
-      image: 'https://picsum.photos/1920/600?random=2',
+      image: bannerInstitucionalV2,
       title: 'Peças Únicas',
       subtitle: 'Feitas com propósito',
-      cta: 'Explorar >'
+      cta: 'Explorar >',
+      hideContent: true, // Esconde título, subtítulo e CTA padrão
+      customContent: true // Mostra conteúdo customizado
     },
     {
       id: 3,
@@ -139,19 +146,43 @@ export const MarketplacePage = () => {
           <>
             {/* Banners */}
             <section className="marketplace-banners">
-              <div className="banner-carousel">
+              <div className={`banner-carousel ${banners[currentBannerIndex]?.hideContent ? 'has-image-only' : ''}`}>
                 {banners.map((banner, index) => (
                   <div 
                     key={banner.id}
-                    className={`banner-item ${index === currentBannerIndex ? 'active' : ''}`}
+                    className={`banner-item ${index === currentBannerIndex ? 'active' : ''} ${banner.hideContent ? 'banner-image-only' : ''}`}
                     style={{ backgroundImage: `url(${banner.image})` }}
                   >
                     <div className="banner-overlay"></div>
-                    <div className="banner-content">
-                      <h2>{banner.title}</h2>
-                      <p>{banner.subtitle}</p>
-                      <button className="banner-cta">{banner.cta}</button>
-                    </div>
+                    {!banner.hideContent && (
+                      <div className="banner-content">
+                        <h2>{banner.title}</h2>
+                        <p>{banner.subtitle}</p>
+                        <button className="banner-cta">{banner.cta}</button>
+                      </div>
+                    )}
+                    {banner.customCTAs && (
+                      <div className="banner-custom-ctas">
+                        <button className="banner-custom-cta banner-cta-primary">
+                          QUERO VENDER
+                        </button>
+                        <button className="banner-custom-cta banner-cta-secondary">
+                          SAIBA MAIS
+                        </button>
+                      </div>
+                    )}
+                    {banner.customContent && (
+                      <div className="banner-custom-content">
+                        <div className="banner-custom-line"></div>
+                        <h2 className="banner-custom-title">
+                          <span className="title-line-1">Peças únicas, feitas</span>
+                          <span className="title-line-2">com propósito</span>
+                        </h2>
+                        <div className="banner-custom-logo">
+                          <img src={logoModifyBranco} alt="Modify" />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
                 <div className="banner-dots">
