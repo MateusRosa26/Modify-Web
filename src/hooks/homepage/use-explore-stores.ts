@@ -108,6 +108,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
       const storesWithProducts = await Promise.all(
         storesData.map(async (store: any) => {
           // Buscar produtos (máximo 4 produtos por loja)
+          // Ordenados pelos mais visualizados (views_count) em ordem decrescente
           const { data: productsData, error: productsError } = await supabase
             .from('products')
             .select(`
@@ -116,6 +117,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
               price,
               sale_price,
               slug,
+              views_count,
               product_images(
                 id,
                 image,
@@ -124,7 +126,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
             `)
             .eq('seller_id', store.id)
             .eq('status', 'ACTIVE')
-            .order('created_at', { ascending: false })
+            .order('views_count', { ascending: false, nullsFirst: false })
             .limit(4);
 
           if (productsError) {

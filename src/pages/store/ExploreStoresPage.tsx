@@ -101,7 +101,16 @@ export const ExploreStoresPage: React.FC = () => {
                           />
                         )}
                         <div className="store-title-group">
-                          <h3 className="store-name">{store.brand_name || 'Loja'}</h3>
+                          <div className="store-name-row">
+                            <h3 className="store-name">{store.brand_name || 'Loja'}</h3>
+                            {store.style_tags && store.style_tags.length > 0 && (
+                              <div className="store-style-tags">
+                                {store.style_tags.slice(0, 3).map((tag, index) => (
+                                  <span key={index} className="store-style-tag">{tag}</span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                           <div className="store-rating-row">
                             <span className="rating-icon">
                               <AiOutlineStar size={16} />
