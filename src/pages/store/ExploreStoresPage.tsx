@@ -17,7 +17,9 @@ export const ExploreStoresPage: React.FC = () => {
   const { toggleFavorite, isFavorited } = useWishlist();
   const { stores, isLoading } = useExploreStores({ 
     limit: 50,
-    tagFilters: tagFilters.tags 
+    tagFilters: tagFilters.tags,
+    search: tagFilters.search,
+    sort: tagFilters.sort ?? 'recommended',
   });
 
   const handleStoreClick = (storeId: string) => {
