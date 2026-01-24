@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 // import { useProductCategories } from '@hooks/product/use-product-categories'; // Not used currently
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
@@ -736,17 +736,52 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   // Funções helper para formatação e parsing de moeda
   const formatCurrencyInput = useCallback((value: number | undefined): string => {
     if (value === undefined || value === null || isNaN(value)) return '';
-    // Formatar com 2 casas decimais e vírgula como separador decimal
+    
+    // Se for número inteiro, retornar sem decimais
+    if (value % 1 === 0) {
+      return value.toString();
+    }
+    
+    // Se tiver decimais, formatar com vírgula (padrão brasileiro)
     return value.toFixed(2).replace('.', ',');
   }, []);
 
   const parseCurrencyInput = useCallback((value: string): number | undefined => {
     if (!value || value.trim() === '') return undefined;
-    // Remover tudo exceto dígitos e vírgula, depois substituir vírgula por ponto
-    const cleaned = value.replace(/[^\d,]/g, '').replace(',', '.');
+    
+    // Remover espaços
+    let cleaned = value.trim();
+    
+    // Verificar se o usuário digitou vírgula ou ponto (decimais)
+    const lastComma = cleaned.lastIndexOf(',');
+    const lastDot = cleaned.lastIndexOf('.');
+    const hasDecimalSeparator = lastComma !== -1 || lastDot !== -1;
+    
+    if (hasDecimalSeparator) {
+      // Usuário digitou decimais - processar
+      if (lastComma > lastDot) {
+        // Vírgula é o separador decimal (formato brasileiro)
+        const beforeComma = cleaned.substring(0, lastComma).replace(/[,.]/g, '');
+        const afterComma = cleaned.substring(lastComma + 1).replace(/[,.]/g, '');
+        cleaned = beforeComma + '.' + afterComma;
+      } else if (lastDot > lastComma) {
+        // Ponto é o separador decimal
+        const beforeDot = cleaned.substring(0, lastDot).replace(/[,.]/g, '');
+        const afterDot = cleaned.substring(lastDot + 1).replace(/[,.]/g, '');
+        cleaned = beforeDot + '.' + afterDot;
+      }
+    } else {
+      // Sem separador decimal, apenas números inteiros
+      cleaned = cleaned.replace(/[^\d]/g, '');
+    }
+    
     if (cleaned === '' || cleaned === '.') return undefined;
+    
     const parsed = parseFloat(cleaned);
-    return isNaN(parsed) ? undefined : parsed;
+    if (isNaN(parsed)) return undefined;
+    
+    // Retornar o valor (mantém decimais se o usuário digitou)
+    return parsed;
   }, []);
 
   // Validação de range de preço
@@ -764,24 +799,30 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   const [maxPriceInput, setMaxPriceInput] = useState<string>('');
 
   // Sincronizar inputs locais com filtros quando mudarem externamente
+  // Usar useRef para evitar loops infinitos quando o usuário está digitando
+  const isUserTyping = useRef({ min: false, max: false });
+  
   useEffect(() => {
-    if (localFilters.minPrice !== undefined) {
+    if (!isUserTyping.current.min && localFilters.minPrice !== undefined) {
       setMinPriceInput(formatCurrencyInput(localFilters.minPrice));
-    } else {
+    } else if (!isUserTyping.current.min && localFilters.minPrice === undefined) {
       setMinPriceInput('');
     }
   }, [localFilters.minPrice, formatCurrencyInput]);
 
   useEffect(() => {
-    if (localFilters.maxPrice !== undefined) {
+    if (!isUserTyping.current.max && localFilters.maxPrice !== undefined) {
       setMaxPriceInput(formatCurrencyInput(localFilters.maxPrice));
-    } else {
+    } else if (!isUserTyping.current.max && localFilters.maxPrice === undefined) {
       setMaxPriceInput('');
     }
   }, [localFilters.maxPrice, formatCurrencyInput]);
 
   const handlePriceChange = useCallback((type: 'min' | 'max', value: string) => {
-    // Atualizar estado local imediatamente para permitir digitação
+    // Marcar que o usuário está digitando
+    isUserTyping.current[type] = true;
+    
+    // Atualizar estado local imediatamente para permitir digitação livre
     if (type === 'min') {
       setMinPriceInput(value);
     } else {
@@ -799,12 +840,14 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         setPriceErrors(prev => ({ ...prev, max: false }));
         handleFilterChange('maxPrice', undefined);
       }
+      isUserTyping.current[type] = false;
       return;
     }
     
     // Validação básica
     if (numValue < 0) {
       setPriceErrors(prev => ({ ...prev, [type]: true }));
+      isUserTyping.current[type] = false;
       return;
     }
 
@@ -812,6 +855,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     if (type === 'min') {
       if (localFilters.maxPrice !== undefined && numValue > localFilters.maxPrice) {
         setPriceErrors(prev => ({ ...prev, min: true }));
+        isUserTyping.current[type] = false;
         return;
       }
       setPriceErrors(prev => ({ ...prev, min: false }));
@@ -819,12 +863,40 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     } else {
       if (localFilters.minPrice !== undefined && numValue < localFilters.minPrice) {
         setPriceErrors(prev => ({ ...prev, max: true }));
+        isUserTyping.current[type] = false;
         return;
       }
       setPriceErrors(prev => ({ ...prev, max: false }));
       handleFilterChange('maxPrice', numValue);
     }
+    
+    isUserTyping.current[type] = false;
   }, [localFilters.minPrice, localFilters.maxPrice, parseCurrencyInput, handleFilterChange]);
+
+  // Handler para quando o campo perde o foco - formatar o valor apenas se necessário
+  const handlePriceBlur = useCallback((type: 'min' | 'max') => {
+    isUserTyping.current[type] = false;
+    
+    if (type === 'min') {
+      const numValue = parseCurrencyInput(minPriceInput);
+      if (numValue !== undefined) {
+        // Só formatar se o valor tiver decimais ou se o input estiver vazio
+        // Se for inteiro e o usuário digitou inteiro, manter como está
+        const hasDecimals = minPriceInput.includes(',') || minPriceInput.includes('.');
+        if (hasDecimals || numValue % 1 !== 0) {
+          setMinPriceInput(formatCurrencyInput(numValue));
+        }
+      }
+    } else {
+      const numValue = parseCurrencyInput(maxPriceInput);
+      if (numValue !== undefined) {
+        const hasDecimals = maxPriceInput.includes(',') || maxPriceInput.includes('.');
+        if (hasDecimals || numValue % 1 !== 0) {
+          setMaxPriceInput(formatCurrencyInput(numValue));
+        }
+      }
+    }
+  }, [minPriceInput, maxPriceInput, parseCurrencyInput, formatCurrencyInput]);
 
   const clearFilters = () => {
     // Limpar TODOS os filtros, incluindo a seção
@@ -1387,6 +1459,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                     placeholder="Mínimo"
                     value={minPriceInput}
                     onChange={(e) => handlePriceChange('min', e.target.value)}
+                    onBlur={() => handlePriceBlur('min')}
                     aria-label="Preço mínimo"
                     aria-invalid={priceErrors.min}
                   />
@@ -1405,6 +1478,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                     placeholder="Máximo"
                     value={maxPriceInput}
                     onChange={(e) => handlePriceChange('max', e.target.value)}
+                    onBlur={() => handlePriceBlur('max')}
                     aria-label="Preço máximo"
                     aria-invalid={priceErrors.max}
                   />
