@@ -8,6 +8,7 @@ import { AppRoutes } from './routes'
 import { CartDrawer } from '@components/cart/CartDrawer/CartDrawer'
 import { ConnectionMonitor } from '@components/common/ConnectionMonitor/ConnectionMonitor'
 import { ConsentBanner } from '@components/common/ConsentBanner'
+import { ScrollToTop } from '@components/common/ScrollToTop'
 
 // Configurar QueryClient com retry e timeout adequados
 const queryClient = new QueryClient({
@@ -49,6 +50,7 @@ function App() {
         <AuthProvider>
           <WishlistProvider>
             <CartProvider>
+              <ScrollToTop />
               <ConnectionMonitor />
               <AppRoutes />
               <CartDrawer />
