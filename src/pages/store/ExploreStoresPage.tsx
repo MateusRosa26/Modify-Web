@@ -182,13 +182,6 @@ export const ExploreStoresPage: React.FC = () => {
                         })}
                       </div>
                     )}
-
-                    {/* Store Footer */}
-                    <div className="store-footer-info">
-                      <span className="store-orders-count">
-                        <strong>{store.completed_orders || 0}</strong> pedidos realizados
-                      </span>
-                    </div>
                   </div>
                 </div>
               ))}
