@@ -63,7 +63,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onSucce
             className="login-modal-btn login-modal-btn-secondary"
             onClick={handleCriarConta}
           >
-            Criar Conta de Usuário
+            Cadastrar como Usuário
           </button>
           <button
             type="button"

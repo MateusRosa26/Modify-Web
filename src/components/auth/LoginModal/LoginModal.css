@@ -107,24 +107,17 @@
   margin-top: 0.75rem;
 }
 
-.login-modal-btn-secondary {
-  background: #f8f8f8;
-  border: none;
-  color: #374151;
-}
-
-.login-modal-btn-secondary:hover {
-  background: #eeeeee;
-}
-
+/* Outline: fundo transparente, bordas cinzas (Tailwind gray-400 / gray-500) */
+.login-modal-btn-secondary,
 .login-modal-btn-outline {
   background: transparent;
-  border: 2px solid #e8aa7b;
-  color: #e8aa7b;
+  border: 2px solid #9ca3af;
+  color: #6b7280;
 }
 
+.login-modal-btn-secondary:hover,
 .login-modal-btn-outline:hover {
-  background: rgba(232, 170, 123, 0.08);
-  border-color: #d4956b;
-  color: #d4956b;
+  border-color: #6b7280;
+  color: #4b5563;
+  background: rgba(107, 114, 128, 0.08);
 }
