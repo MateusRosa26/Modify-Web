@@ -6,7 +6,8 @@ import { useDebounce } from '@hooks/utils/useDebounce';
 import { 
   FILTER_SECTION_KEYS, 
   FILTER_SECTION_ICONS, 
-  FILTER_ICONS 
+  FILTER_ICONS,
+  PRICE_RANGE_CONFIG
 } from './ProductFilters.constants';
 import { useExpandedSections } from './ProductFilters.hooks';
 import './ProductFilters.css';
@@ -16,11 +17,13 @@ export interface ProductFiltersData {
   brandIds?: string[];
   minPrice?: number;
   maxPrice?: number;
+  priceRanges?: string[]; // IDs das faixas de preço selecionadas
   categoryIds?: string[];
   subcategoryIds?: string[];
   sizes?: string[];
   colors?: string[];
   qualityLevels?: string[];
+  fabricIds?: string[];
   // Filtros de seção
   section?: 'trending' | 'new' | 'promotions';
 }
@@ -287,6 +290,118 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return levels;
       } catch (error) {
         console.error('❌ Erro geral ao buscar níveis de qualidade:', error);
+        return [];
+      }
+    },
+    staleTime: 10 * 60 * 1000,
+  });
+
+  // Buscar materiais (tecidos) disponíveis - apenas os que têm pelo menos 1 produto ativo
+  const { data: availableFabrics = [], isLoading: isLoadingFabrics } = useQuery({
+    queryKey: ['product-fabrics'],
+    queryFn: async (): Promise<Array<{ id: string; name: string; display_name: string }>> => {
+      try {
+        console.log('🔍 Buscando materiais com produtos ativos...');
+        
+        // Primeiro, buscar IDs de produtos ativos e em estoque
+        const { data: productsData, error: productsError } = await supabase
+          .from('products')
+          .select('id')
+          .eq('status', 'ACTIVE')
+          .eq('is_in_stock', true)
+          .limit(10000);
+
+        if (productsError) {
+          console.error('❌ Erro ao buscar produtos para materiais:', productsError);
+          return [];
+        }
+
+        const productIds = (productsData || []).map((p: any) => p.id);
+        console.log(`📦 Produtos ativos encontrados: ${productIds.length}`);
+
+        if (productIds.length === 0) {
+          console.log('⚠️ Nenhum produto ativo encontrado');
+          return [];
+        }
+
+        // Buscar fabric_id dos produtos que têm material cadastrado
+        let allFabricData: any[] = [];
+        const chunkSize = 1000;
+        
+        for (let i = 0; i < productIds.length; i += chunkSize) {
+          const productIdsChunk = productIds.slice(i, i + chunkSize);
+          
+          const { data: fabricData, error: fabricError } = await supabase
+            .from('product_quality')
+            .select('fabric_id')
+            .in('product_id', productIdsChunk)
+            .not('fabric_id', 'is', null);
+
+          if (fabricError) {
+            console.error('Erro ao buscar materiais:', fabricError);
+            continue;
+          }
+
+          if (fabricData && fabricData.length > 0) {
+            allFabricData = [...allFabricData, ...fabricData];
+          }
+        }
+
+        const fabricIds = [...new Set(
+          allFabricData
+            .map((f: any) => f.fabric_id)
+            .filter((id: any) => id !== null)
+        )];
+
+        console.log(`🎯 Materiais únicos encontrados: ${fabricIds.length}`);
+
+        if (fabricIds.length === 0) {
+          console.log('⚠️ Nenhum material encontrado para produtos ativos');
+          return [];
+        }
+
+        // Buscar informações completas dos materiais encontrados
+        const { data, error } = await supabase
+          .from('fabric_matrix')
+          .select('id, name, display_name')
+          .in('id', fabricIds)
+          .eq('is_active', true)
+          .order('name', { ascending: true });
+
+        if (error) {
+          // Tentar sem filtro is_active
+          console.log('⚠️ Tentando buscar materiais sem filtro is_active...');
+          const { data: dataWithoutFilter, error: errorWithoutFilter } = await supabase
+            .from('fabric_matrix')
+            .select('id, name, display_name')
+            .in('id', fabricIds)
+            .order('name', { ascending: true });
+
+          if (errorWithoutFilter) {
+            console.error('❌ Erro ao buscar materiais:', errorWithoutFilter);
+            return [];
+          }
+
+          const fabrics = (dataWithoutFilter || []).map((fabric: any) => ({
+            id: fabric.id,
+            name: fabric.name,
+            display_name: fabric.display_name || fabric.name,
+          }));
+
+          console.log(`✅ Materiais encontrados (sem filtro): ${fabrics.length}`, fabrics);
+          return fabrics;
+        }
+
+        const fabrics = (data || []).map((fabric: any) => ({
+          id: fabric.id,
+          name: fabric.name,
+          display_name: fabric.display_name || fabric.name,
+        }));
+
+        console.log(`✅ Materiais encontrados: ${fabrics.length}`, fabrics);
+        return fabrics;
+      } catch (error) {
+        console.error('❌ Erro geral ao buscar materiais:', error);
         return [];
       }
     },
@@ -602,6 +717,22 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     handleFilterChange('qualityLevels', newLevels.length > 0 ? newLevels : undefined);
   };
 
+  const handleFabricToggle = (fabricId: string) => {
+    const currentFabrics = localFilters.fabricIds || [];
+    const newFabrics = currentFabrics.includes(fabricId)
+      ? currentFabrics.filter(id => id !== fabricId)
+      : [...currentFabrics, fabricId];
+    handleFilterChange('fabricIds', newFabrics.length > 0 ? newFabrics : undefined);
+  };
+
+  const handlePriceRangeToggle = (rangeId: string) => {
+    const currentRanges = localFilters.priceRanges || [];
+    const newRanges = currentRanges.includes(rangeId)
+      ? currentRanges.filter(id => id !== rangeId)
+      : [...currentRanges, rangeId];
+    handleFilterChange('priceRanges', newRanges.length > 0 ? newRanges : undefined);
+  };
+
   // Funções helper para formatação e parsing de moeda
   const formatCurrencyInput = useCallback((value: number | undefined): string => {
     if (value === undefined || value === null || isNaN(value)) return '';
@@ -733,6 +864,15 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       case 'maxPrice':
         return `Máx: R$ ${formatCurrencyInput(filterValue)}`;
       
+      case 'priceRanges':
+        if (Array.isArray(filterValue)) {
+          const rangeLabels = filterValue
+            .map(id => PRICE_RANGE_CONFIG.find(r => r.id === id)?.label)
+            .filter(Boolean);
+          return rangeLabels.length > 0 ? rangeLabels.join(', ') : '';
+        }
+        return '';
+      
       case 'categoryIds':
         if (Array.isArray(filterValue)) {
           const categoryNames = filterValue
@@ -784,10 +924,19 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         }
         return '';
       
+      case 'fabricIds':
+        if (Array.isArray(filterValue)) {
+          const fabricNames = filterValue
+            .map(id => availableFabrics.find(f => f.id === id)?.display_name || availableFabrics.find(f => f.id === id)?.name)
+            .filter(Boolean);
+          return fabricNames.length > 0 ? fabricNames.join(', ') : '';
+        }
+        return '';
+      
       default:
         return String(filterValue || '');
     }
-  }, [categories, subcategories, brands, availableColors, qualityLevels, formatCurrencyInput]);
+  }, [categories, subcategories, brands, availableColors, qualityLevels, availableFabrics, formatCurrencyInput]);
 
   // Calcular chips ativos usando useMemo
   const activeFilterChips = useMemo(() => {
@@ -826,6 +975,17 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         label: getFilterLabel('maxPrice', localFilters.maxPrice),
         value: localFilters.maxPrice,
         filterKey: 'maxPrice',
+      });
+    }
+    
+    if (localFilters.priceRanges && localFilters.priceRanges.length > 0) {
+      localFilters.priceRanges.forEach((rangeId, index) => {
+        chips.push({
+          key: `price-range-${rangeId}`,
+          label: getFilterLabel('priceRanges', [rangeId]),
+          value: rangeId,
+          filterKey: 'priceRanges',
+        });
       });
     }
     
@@ -895,6 +1055,17 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       });
     }
     
+    if (localFilters.fabricIds && localFilters.fabricIds.length > 0) {
+      localFilters.fabricIds.forEach((fabricId, index) => {
+        chips.push({
+          key: `fabric-${fabricId}`,
+          label: getFilterLabel('fabricIds', [fabricId]),
+          value: fabricId,
+          filterKey: 'fabricIds',
+        });
+      });
+    }
+    
     return chips;
   }, [localFilters, getFilterLabel]);
 
@@ -912,7 +1083,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         setMaxPriceInput('');
         setPriceErrors(prev => ({ ...prev, max: false }));
       }
-    } else if (Array.isArray(newFilters[filterKey])) {
+    } else if (filterKey === 'priceRanges' || Array.isArray(newFilters[filterKey])) {
       const currentArray = newFilters[filterKey] as any[];
       if (value !== undefined) {
         const filteredArray = currentArray.filter(item => item !== value);
@@ -941,11 +1112,13 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     (localFilters.brandIds && localFilters.brandIds.length > 0) ||
     localFilters.minPrice !== undefined ||
     localFilters.maxPrice !== undefined ||
+    (localFilters.priceRanges && localFilters.priceRanges.length > 0) ||
     (localFilters.categoryIds && localFilters.categoryIds.length > 0) ||
     (localFilters.subcategoryIds && localFilters.subcategoryIds.length > 0) ||
     (localFilters.sizes && localFilters.sizes.length > 0) ||
     (localFilters.colors && localFilters.colors.length > 0) ||
-    (localFilters.qualityLevels && localFilters.qualityLevels.length > 0);
+    (localFilters.qualityLevels && localFilters.qualityLevels.length > 0) ||
+    (localFilters.fabricIds && localFilters.fabricIds.length > 0);
 
   // Contar número de filtros ativos
   const activeFiltersCount = useMemo(() => {
@@ -955,11 +1128,13 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     if (localFilters.brandIds && localFilters.brandIds.length > 0) count++;
     if (localFilters.minPrice !== undefined) count++;
     if (localFilters.maxPrice !== undefined) count++;
+    if (localFilters.priceRanges && localFilters.priceRanges.length > 0) count++;
     if (localFilters.categoryIds && localFilters.categoryIds.length > 0) count++;
     if (localFilters.subcategoryIds && localFilters.subcategoryIds.length > 0) count++;
     if (localFilters.sizes && localFilters.sizes.length > 0) count++;
     if (localFilters.colors && localFilters.colors.length > 0) count++;
     if (localFilters.qualityLevels && localFilters.qualityLevels.length > 0) count++;
+    if (localFilters.fabricIds && localFilters.fabricIds.length > 0) count++;
     return count;
   }, [localFilters]);
 
@@ -1240,6 +1415,20 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                   )}
                 </div>
               </div>
+              
+              {/* Faixas de preço */}
+              <div className="filter-checkboxes" style={{ marginTop: '1rem' }}>
+                {PRICE_RANGE_CONFIG.map((range) => (
+                  <label key={range.id} className="filter-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={localFilters.priceRanges?.includes(range.id) || false}
+                      onChange={() => handlePriceRangeToggle(range.id)}
+                    />
+                    <span>{range.label}</span>
+                  </label>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -1426,6 +1615,33 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
               </div>
             </div>
           </div>
+
+          {/* Filtro de Materiais */}
+          {availableFabrics.length > 0 && (
+            <div className="filter-section">
+              {renderSectionHeader(FILTER_SECTION_KEYS.MATERIAL, 'Material')}
+              <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.MATERIAL) ? 'collapsed' : ''}`}>
+                <div className="filter-checkboxes">
+                  {isLoadingFabrics ? (
+                    <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando materiais...</p>
+                  ) : availableFabrics.length === 0 ? (
+                    <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum material disponível</p>
+                  ) : (
+                    availableFabrics.map((fabric) => (
+                      <label key={fabric.id} className="filter-checkbox">
+                        <input
+                          type="checkbox"
+                          checked={localFilters.fabricIds?.includes(fabric.id) || false}
+                          onChange={() => handleFabricToggle(fabric.id)}
+                        />
+                        <span>{fabric.display_name || fabric.name}</span>
+                      </label>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
       </div>
     </div>
   );

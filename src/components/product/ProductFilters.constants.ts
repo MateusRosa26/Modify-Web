@@ -7,6 +7,7 @@ import {
   FiMaximize2, 
   FiDroplet,
   FiAward,
+  FiLayers,
   FiX,
   FiChevronDown,
   FiSearch
@@ -26,6 +27,7 @@ export const FILTER_SECTION_KEYS = {
   SIZE: 'size',
   COLOR: 'color',
   QUALITY: 'quality',
+  MATERIAL: 'material',
 } as const;
 
 /**
@@ -41,6 +43,7 @@ export const FILTER_SECTION_ICONS = {
   [FILTER_SECTION_KEYS.SIZE]: FiMaximize2,
   [FILTER_SECTION_KEYS.COLOR]: FiDroplet,
   [FILTER_SECTION_KEYS.QUALITY]: FiAward,
+  [FILTER_SECTION_KEYS.MATERIAL]: FiLayers,
 } as const;
 
 /**
@@ -55,6 +58,7 @@ export const DEFAULT_EXPANDED_SECTIONS = new Set([
   FILTER_SECTION_KEYS.SIZE,
   FILTER_SECTION_KEYS.COLOR,
   FILTER_SECTION_KEYS.QUALITY,
+  FILTER_SECTION_KEYS.MATERIAL,
 ]);
 
 /**
@@ -70,3 +74,50 @@ export const FILTER_ICONS = {
  * Chave do localStorage para salvar estado de seções expandidas
  */
 export const LOCAL_STORAGE_EXPANDED_KEY = 'filter-expanded-sections';
+
+/**
+ * Faixas de preço disponíveis para filtro
+ */
+export const PRICE_RANGES = {
+  UP_TO_99: 'up-to-99',
+  RANGE_100_199: '100-199',
+  RANGE_200_349: '200-349',
+  RANGE_350_599: '350-599',
+  ABOVE_600: 'above-600',
+} as const;
+
+/**
+ * Configuração das faixas de preço
+ */
+export const PRICE_RANGE_CONFIG = [
+  {
+    id: PRICE_RANGES.UP_TO_99,
+    label: 'Até R$ 99',
+    min: 0,
+    max: 99,
+  },
+  {
+    id: PRICE_RANGES.RANGE_100_199,
+    label: 'R$ 100 - R$ 199',
+    min: 100,
+    max: 199,
+  },
+  {
+    id: PRICE_RANGES.RANGE_200_349,
+    label: 'R$ 200 - R$ 349',
+    min: 200,
+    max: 349,
+  },
+  {
+    id: PRICE_RANGES.RANGE_350_599,
+    label: 'R$ 350 - R$ 599',
+    min: 350,
+    max: 599,
+  },
+  {
+    id: PRICE_RANGES.ABOVE_600,
+    label: 'Acima de R$ 600',
+    min: 600,
+    max: Infinity,
+  },
+] as const;

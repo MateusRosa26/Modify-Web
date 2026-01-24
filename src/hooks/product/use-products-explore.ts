@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import type { ProductFiltersData } from '@components/product';
+import { PRICE_RANGE_CONFIG } from '@components/product/ProductFilters.constants';
 
 export interface ExploreProduct {
   id: string;
@@ -71,6 +72,21 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
             id,
             brand_name,
             profile_image
+          ),
+          quality:product_quality(
+            id,
+            quality_level_id,
+            fabric_id,
+            quality_levels:quality_level_id(
+              id,
+              name,
+              display_name
+            ),
+            fabric_matrix:fabric_id(
+              id,
+              name,
+              display_name
+            )
           )
         `)
         .eq('status', 'ACTIVE')
@@ -234,6 +250,75 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         });
       }
 
+      // Filtrar por qualidade (qualityLevels)
+      if (filters.qualityLevels && filters.qualityLevels.length > 0) {
+        filteredProducts = filteredProducts.filter((product: any) => {
+          // Verificar se o produto tem dados de qualidade
+          // quality pode ser null, array vazio, ou array com objetos
+          if (!product.quality) {
+            return false;
+          }
+          
+          // Se for array, verificar se tem elementos
+          const qualityArray = Array.isArray(product.quality) ? product.quality : [product.quality];
+          if (qualityArray.length === 0) {
+            return false;
+          }
+          
+          // Verificar se algum nível de qualidade do produto está no filtro
+          return qualityArray.some((q: any) => 
+            q && q.quality_level_id && filters.qualityLevels!.includes(q.quality_level_id)
+          );
+        });
+      }
+
+      // Filtrar por materiais (fabricIds)
+      if (filters.fabricIds && filters.fabricIds.length > 0) {
+        filteredProducts = filteredProducts.filter((product: any) => {
+          // Verificar se o produto tem dados de qualidade
+          // quality pode ser null, array vazio, ou array com objetos
+          if (!product.quality) {
+            return false;
+          }
+          
+          // Se for array, verificar se tem elementos
+          const qualityArray = Array.isArray(product.quality) ? product.quality : [product.quality];
+          if (qualityArray.length === 0) {
+            return false;
+          }
+          
+          // Verificar se algum material do produto está no filtro
+          return qualityArray.some((q: any) => 
+            q && q.fabric_id && filters.fabricIds!.includes(q.fabric_id)
+          );
+        });
+      }
+
+      // Filtrar por faixas de preço (priceRanges)
+      if (filters.priceRanges && filters.priceRanges.length > 0) {
+        filteredProducts = filteredProducts.filter((product: any) => {
+          // Calcular preço final: usar sale_price se existir, for válido e for menor que price, senão usar price
+          const hasValidSalePrice = product.sale_price !== null && 
+                                    product.sale_price !== undefined && 
+                                    !isNaN(product.sale_price) &&
+                                    product.sale_price < product.price;
+          
+          const finalPrice = hasValidSalePrice ? product.sale_price : product.price;
+          
+          // Verificar se o preço final está em alguma das faixas selecionadas
+          return filters.priceRanges!.some((rangeId) => {
+            const range = PRICE_RANGE_CONFIG.find(r => r.id === rangeId);
+            if (!range) return false;
+            
+            // Verificar se o preço está dentro da faixa
+            if (range.max === Infinity) {
+              return finalPrice >= range.min;
+            }
+            return finalPrice >= range.min && finalPrice <= range.max;
+          });
+        });
+      }
+
       // Processar e ordenar imagens
       const processedProducts = filteredProducts.map((product: any) => ({
         ...product,
@@ -244,14 +329,26 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         }) || [],
       }));
 
-      // Se houver filtros de tamanho/cor ou seção de promoções, recalcular o count
+      // Se houver filtros de tamanho/cor/qualidade/materiais/faixas de preço ou seção de promoções, recalcular o count
       let finalCount = count || 0;
-      if (filters.sizes || filters.colors || filters.section === 'promotions') {
+      if (filters.sizes || filters.colors || filters.qualityLevels || filters.fabricIds || filters.priceRanges || filters.section === 'promotions') {
         // Buscar todos os produtos com os filtros aplicados (sem paginação) para contar
-        // Incluir campos necessários para filtros de promoções
+        // Incluir campos necessários para filtros de promoções, qualidade, materiais e faixas de preço
+        const needsQualityFields = filters.qualityLevels || filters.fabricIds;
+        const needsPriceFields = filters.priceRanges;
         const selectFields = filters.section === 'promotions' 
-          ? 'id, size_data, color_data, price, sale_price, discount_value'
-          : 'id, size_data, color_data';
+          ? needsQualityFields
+            ? 'id, size_data, color_data, price, sale_price, discount_value, quality:product_quality(id, quality_level_id, fabric_id)'
+            : needsPriceFields
+              ? 'id, size_data, color_data, price, sale_price, discount_value'
+              : 'id, size_data, color_data, price, sale_price, discount_value'
+          : needsQualityFields
+            ? needsPriceFields
+              ? 'id, size_data, color_data, price, sale_price, quality:product_quality(id, quality_level_id, fabric_id)'
+              : 'id, size_data, color_data, quality:product_quality(id, quality_level_id, fabric_id)'
+            : needsPriceFields
+              ? 'id, size_data, color_data, price, sale_price'
+              : 'id, size_data, color_data';
         
         let countQueryWithFilters = supabase
           .from('products')
@@ -350,6 +447,71 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
               }
               
               return false;
+            });
+          }
+
+          // Filtrar por qualidade (qualityLevels)
+          if (filters.qualityLevels && filters.qualityLevels.length > 0) {
+            countFiltered = countFiltered.filter((product: any) => {
+              // Verificar se o produto tem dados de qualidade
+              if (!product.quality) {
+                return false;
+              }
+              
+              // Se for array, verificar se tem elementos
+              const qualityArray = Array.isArray(product.quality) ? product.quality : [product.quality];
+              if (qualityArray.length === 0) {
+                return false;
+              }
+              
+              return qualityArray.some((q: any) => 
+                q && q.quality_level_id && filters.qualityLevels!.includes(q.quality_level_id)
+              );
+            });
+          }
+
+          // Filtrar por materiais (fabricIds)
+          if (filters.fabricIds && filters.fabricIds.length > 0) {
+            countFiltered = countFiltered.filter((product: any) => {
+              // Verificar se o produto tem dados de qualidade
+              if (!product.quality) {
+                return false;
+              }
+              
+              // Se for array, verificar se tem elementos
+              const qualityArray = Array.isArray(product.quality) ? product.quality : [product.quality];
+              if (qualityArray.length === 0) {
+                return false;
+              }
+              
+              return qualityArray.some((q: any) => 
+                q && q.fabric_id && filters.fabricIds!.includes(q.fabric_id)
+              );
+            });
+          }
+
+          // Filtrar por faixas de preço (priceRanges)
+          if (filters.priceRanges && filters.priceRanges.length > 0) {
+            countFiltered = countFiltered.filter((product: any) => {
+              // Calcular preço final: usar sale_price se existir, for válido e for menor que price, senão usar price
+              const hasValidSalePrice = product.sale_price !== null && 
+                                        product.sale_price !== undefined && 
+                                        !isNaN(product.sale_price) &&
+                                        product.sale_price < product.price;
+              
+              const finalPrice = hasValidSalePrice ? product.sale_price : product.price;
+              
+              // Verificar se o preço final está em alguma das faixas selecionadas
+              return filters.priceRanges!.some((rangeId) => {
+                const range = PRICE_RANGE_CONFIG.find(r => r.id === rangeId);
+                if (!range) return false;
+                
+                // Verificar se o preço está dentro da faixa
+                if (range.max === Infinity) {
+                  return finalPrice >= range.min;
+                }
+                return finalPrice >= range.min && finalPrice <= range.max;
+              });
             });
           }
 
