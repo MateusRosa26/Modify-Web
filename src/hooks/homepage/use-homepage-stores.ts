@@ -7,6 +7,7 @@ export interface HomepageStore {
   bio: string | null;
   profile_image: string | null;
   cover_image: string | null;
+  vertical_banner?: string | null;
   average_rating: number;
   total_reviews: number;
   is_verified: boolean;
@@ -42,6 +43,7 @@ export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
           bio,
           profile_image,
           cover_image,
+          vertical_banner,
           average_rating,
           total_reviews,
           is_verified,

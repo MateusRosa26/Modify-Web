@@ -10,6 +10,7 @@ export interface StoreCardProps {
     bio: string | null;
     profile_image: string | null;
     cover_image: string | null;
+    vertical_banner?: string | null;
     average_rating: number;
     total_reviews: number;
     is_verified: boolean;
@@ -35,6 +36,7 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
 
   // Lógica robusta para nomes e imagens (suporta estrutura do DB e estrutura simplificada da wishlist)
   const displayName = store.brand_name || store.name || 'Loja';
+  const verticalBanner = store.vertical_banner || null;
   const coverImage = store.cover_image || store.cover || null;
   const profileImage = store.profile_image || store.avatar || null;
   const rating = typeof store.average_rating === 'number' ? store.average_rating : (store.rating || 0);
@@ -43,7 +45,9 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
   return (
     <div className="store-card-marketplace" onClick={onClick}>
       <div className="store-image-wrapper">
-        {coverImage ? (
+        {verticalBanner ? (
+          <img src={verticalBanner} alt={displayName} className="store-vertical-banner" />
+        ) : coverImage ? (
           <img src={coverImage} alt={displayName} className="store-cover" />
         ) : (
           <div className="store-cover-placeholder">🏪</div>

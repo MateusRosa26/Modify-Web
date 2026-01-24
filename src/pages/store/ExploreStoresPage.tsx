@@ -76,7 +76,13 @@ export const ExploreStoresPage: React.FC = () => {
                 >
                   {/* Store Image - Left Side */}
                   <div className="store-image-section">
-                    {store.cover_image ? (
+                    {store.vertical_banner ? (
+                      <img 
+                        src={store.vertical_banner} 
+                        alt={store.brand_name || 'Loja'} 
+                        className="store-vertical-banner"
+                      />
+                    ) : store.cover_image ? (
                       <img 
                         src={store.cover_image} 
                         alt={store.brand_name || 'Loja'} 

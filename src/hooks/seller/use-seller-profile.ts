@@ -9,6 +9,7 @@ export interface SellerProfile {
   bio: string;
   profile_image?: string;
   cover_image?: string;
+  vertical_banner?: string;
   lead_time_days: number;
   specializations: string[];                                                          
   average_rating: number;
@@ -27,6 +28,7 @@ export interface UpdateSellerProfileData {
   bio?: string;
   profile_image?: string;
   cover_image?: string;
+  vertical_banner?: string;
   lead_time_days?: number;
   specializations?: string[];
 }
@@ -132,6 +134,7 @@ export const useSellerProfile = () => {
       if (updates.bio !== undefined) updateData.bio = updates.bio;
       if (updates.profile_image !== undefined) updateData.profile_image = updates.profile_image;
       if (updates.cover_image !== undefined) updateData.cover_image = updates.cover_image;
+      if (updates.vertical_banner !== undefined) updateData.vertical_banner = updates.vertical_banner;
       if (updates.lead_time_days !== undefined) updateData.lead_time_days = updates.lead_time_days;
       if (updates.specializations !== undefined) updateData.specializations = updates.specializations;
 
@@ -168,14 +171,14 @@ export const useSellerProfile = () => {
     },
   });
 
-  // Upload de imagem (avatar ou capa)
+  // Upload de imagem (avatar, capa ou banner vertical)
   const uploadImage = useMutation({
     mutationFn: async ({ 
       file, 
       type 
     }: { 
       file: File; 
-      type: 'profile_image' | 'cover_image' 
+      type: 'profile_image' | 'cover_image' | 'vertical_banner' 
     }) => {
       console.log(`🔄 [UPLOAD] Fazendo upload de ${type}...`, {
         fileName: file.name,
@@ -266,7 +269,7 @@ export const useSellerProfile = () => {
       type 
     }: { 
       imageUrl: string; 
-      type: 'profile_image' | 'cover_image' 
+      type: 'profile_image' | 'cover_image' | 'vertical_banner' 
     }) => {
       if (!user) throw new Error("Usuário não autenticado");
 

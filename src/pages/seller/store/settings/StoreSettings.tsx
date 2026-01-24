@@ -19,8 +19,10 @@ export const StoreSettings: React.FC = () => {
   const [searchTag, setSearchTag] = useState('');
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [verticalBannerPreview, setVerticalBannerPreview] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [verticalBannerFile, setVerticalBannerFile] = useState<File | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   
   // Estados para modais
@@ -29,6 +31,7 @@ export const StoreSettings: React.FC = () => {
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const verticalBannerInputRef = useRef<HTMLInputElement>(null);
 
   // Forçar refetch ao montar o componente
   useEffect(() => {
@@ -50,6 +53,7 @@ export const StoreSettings: React.FC = () => {
       const newBio = sellerProfile.bio || '';
       const newAvatar = sellerProfile.profile_image || null;
       const newCover = sellerProfile.cover_image || null;
+      const newVerticalBanner = sellerProfile.vertical_banner || null;
       
       setBrandName(newBrandName);
       setBio(newBio);
@@ -61,16 +65,20 @@ export const StoreSettings: React.FC = () => {
       if (!coverFile) {
         setCoverPreview(newCover);
       }
+      if (!verticalBannerFile) {
+        setVerticalBannerPreview(newVerticalBanner);
+      }
       
       console.log('✅ StoreSettings: Dados carregados no estado');
       console.log('✅ StoreSettings: brandName no estado:', newBrandName);
       console.log('✅ StoreSettings: bio no estado:', newBio.substring(0, 50));
       console.log('✅ StoreSettings: logoPreview no estado:', newAvatar ? 'existe' : 'null');
       console.log('✅ StoreSettings: coverPreview no estado:', newCover ? 'existe' : 'null');
+      console.log('✅ StoreSettings: verticalBannerPreview no estado:', newVerticalBanner ? 'existe' : 'null');
     } else {
       console.log('⚠️ StoreSettings: sellerProfile ainda não carregado');
     }
-  }, [sellerProfile, avatarFile, coverFile]);
+  }, [sellerProfile, avatarFile, coverFile, verticalBannerFile]);
 
   // Carregar tags selecionadas quando mudarem
   useEffect(() => {
@@ -211,6 +219,31 @@ export const StoreSettings: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
+  // Upload de banner vertical
+  const handleVerticalBannerChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validar tipo de arquivo
+    if (!file.type.startsWith('image/')) {
+      setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' });
+      return;
+    }
+
+    // Validar tamanho (máximo 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorModal({ isOpen: true, message: 'A imagem deve ter no máximo 5MB' });
+      return;
+    }
+
+    setVerticalBannerFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setVerticalBannerPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
   // Salvar todas as alterações
   const handleSave = async () => {
     try {
@@ -274,6 +307,28 @@ export const StoreSettings: React.FC = () => {
         }
       }
 
+      // Upload de banner vertical se houver novo arquivo ou se foi removido
+      let verticalBannerUrl = sellerProfile?.vertical_banner;
+      if (verticalBannerFile) {
+        // Verificar se é uma remoção (arquivo vazio usado como flag)
+        if (verticalBannerFile.size === 0 && verticalBannerFile.name === 'remove') {
+          verticalBannerUrl = null; // Remover banner
+        } else if (verticalBannerFile.size > 0) {
+          try {
+            console.log('📤 [STORE SETTINGS] Fazendo upload do banner vertical...');
+            verticalBannerUrl = await uploadImageAsync({ file: verticalBannerFile, type: 'vertical_banner' });
+            console.log('✅ [STORE SETTINGS] Banner vertical upload concluído, URL:', verticalBannerUrl);
+          } catch (error: any) {
+            console.error('❌ [STORE SETTINGS] Erro ao fazer upload do banner vertical:', error);
+            setErrorModal({ 
+              isOpen: true, 
+              message: `Erro ao fazer upload do banner vertical: ${error?.message || 'Erro desconhecido'}` 
+            });
+            return;
+          }
+        }
+      }
+
       // Atualizar perfil com todos os dados de uma vez (incluindo imagens, nome e descrição)
       try {
         const updateData: any = {
@@ -288,6 +343,9 @@ export const StoreSettings: React.FC = () => {
         if (coverUrl) {
           updateData.cover_image = coverUrl;
         }
+        if (verticalBannerUrl !== undefined) {
+          updateData.vertical_banner = verticalBannerUrl;
+        }
         
         console.log('💾 [STORE SETTINGS] Salvando alterações do perfil:', updateData);
         
@@ -296,6 +354,7 @@ export const StoreSettings: React.FC = () => {
         console.log('✅ [STORE SETTINGS] Perfil atualizado com sucesso!');
         setAvatarFile(null);
         setCoverFile(null);
+        setVerticalBannerFile(null);
         
         // Forçar refetch do perfil para garantir que os dados estão atualizados
         await refetchProfile();
@@ -416,18 +475,72 @@ export const StoreSettings: React.FC = () => {
                     ) : (
                       <div className="placeholder">Sem foto de capa</div>
                     )}
-                    <button
-                      className="change-image-btn"
-                      onClick={() => coverInputRef.current?.click()}
-                    >
-                      {coverPreview ? 'Editar' : 'Adicionar'}
-                    </button>
                   </div>
+                  <button
+                    className="change-image-btn"
+                    onClick={() => coverInputRef.current?.click()}
+                  >
+                    {coverPreview ? 'Editar Capa' : 'Adicionar Capa'}
+                  </button>
                   <input
                     ref={coverInputRef}
                     type="file"
                     accept="image/*"
                     onChange={handleCoverChange}
+                    style={{ display: 'none' }}
+                  />
+                </div>
+              </div>
+
+              {/* Banner Vertical (Opcional) */}
+              <div className="image-upload-group">
+                <label>Banner Vertical (Opcional)</label>
+                <p className="field-description">Este banner será exibido na página de explorar lojas</p>
+                <div className="image-upload-container">
+                  <div className="vertical-banner-preview">
+                    {verticalBannerPreview ? (
+                      <img 
+                        src={verticalBannerPreview} 
+                        alt="Banner vertical da loja" 
+                        onError={() => {
+                          console.error('❌ Erro ao carregar banner vertical:', verticalBannerPreview);
+                          setVerticalBannerPreview(null);
+                        }}
+                      />
+                    ) : (
+                      <div className="placeholder">Sem banner vertical</div>
+                    )}
+                  </div>
+                  <button
+                    className="change-image-btn"
+                    onClick={() => verticalBannerInputRef.current?.click()}
+                  >
+                    {verticalBannerPreview ? 'Editar Banner' : 'Adicionar Banner'}
+                  </button>
+                  {verticalBannerPreview && (
+                    <button
+                      className="remove-image-btn"
+                      onClick={() => {
+                        setVerticalBannerPreview(null);
+                        // Se havia um banner salvo, marcar para remover
+                        if (sellerProfile?.vertical_banner) {
+                          // Criar um arquivo vazio como flag de remoção
+                          const emptyFile = new File([], 'remove');
+                          setVerticalBannerFile(emptyFile);
+                        } else {
+                          // Se era apenas um preview de arquivo novo, apenas limpar
+                          setVerticalBannerFile(null);
+                        }
+                      }}
+                    >
+                      Remover
+                    </button>
+                  )}
+                  <input
+                    ref={verticalBannerInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleVerticalBannerChange}
                     style={{ display: 'none' }}
                   />
                 </div>
