@@ -418,6 +418,83 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     staleTime: 10 * 60 * 1000,
   });
 
+  // Função para ordenar tamanhos de forma inteligente
+  const sortSizes = useCallback((sizes: string[]): string[] => {
+    // Mapeamento de tamanhos de letras para ordem numérica
+    const letterSizeOrder: Record<string, number> = {
+      'PP': 1,
+      'P': 2,
+      'M': 3,
+      'G': 4,
+      'GG': 5,
+      'XG': 6,
+      'XXG': 7,
+      'XXXG': 8,
+    };
+
+    return [...sizes].sort((a, b) => {
+      const aUpper = a.toUpperCase().trim();
+      const bUpper = b.toUpperCase().trim();
+
+      // 1. Números puros (ex: 36, 37, 48)
+      const aIsPureNumber = /^\d+$/.test(aUpper);
+      const bIsPureNumber = /^\d+$/.test(bUpper);
+      
+      if (aIsPureNumber && bIsPureNumber) {
+        return parseInt(aUpper, 10) - parseInt(bUpper, 10);
+      }
+      if (aIsPureNumber) return -1; // Números puros vêm primeiro
+      if (bIsPureNumber) return 1;
+
+      // 2. Tamanhos de letras conhecidos (ex: PP, P, M, G, GG, XG)
+      const aLetterOrder = letterSizeOrder[aUpper];
+      const bLetterOrder = letterSizeOrder[bUpper];
+      
+      if (aLetterOrder !== undefined && bLetterOrder !== undefined) {
+        return aLetterOrder - bLetterOrder;
+      }
+      if (aLetterOrder !== undefined) return -1; // Letras conhecidas vêm depois dos números
+      if (bLetterOrder !== undefined) return 1;
+
+      // 3. Combinações de letra(s) + número (ex: N1, N2, N3, A1, B2)
+      const aMixedMatch = aUpper.match(/^([A-Z]+)(\d+)$/);
+      const bMixedMatch = bUpper.match(/^([A-Z]+)(\d+)$/);
+      
+      if (aMixedMatch && bMixedMatch) {
+        const [, aLetters, aNum] = aMixedMatch;
+        const [, bLetters, bNum] = bMixedMatch;
+        
+        // Primeiro comparar as letras
+        if (aLetters !== bLetters) {
+          return aLetters.localeCompare(bLetters);
+        }
+        // Se as letras são iguais, comparar os números
+        return parseInt(aNum, 10) - parseInt(bNum, 10);
+      }
+      if (aMixedMatch) return -1; // Mistos vêm depois das letras conhecidas
+      if (bMixedMatch) return 1;
+
+      // 4. Números com texto (ex: 36A, B48) - ordenar pelo número primeiro
+      const aNumberMatch = aUpper.match(/(\d+)/);
+      const bNumberMatch = bUpper.match(/(\d+)/);
+      
+      if (aNumberMatch && bNumberMatch) {
+        const aNum = parseInt(aNumberMatch[1], 10);
+        const bNum = parseInt(bNumberMatch[1], 10);
+        if (aNum !== bNum) {
+          return aNum - bNum;
+        }
+        // Se os números são iguais, ordenar alfabeticamente
+        return aUpper.localeCompare(bUpper);
+      }
+      if (aNumberMatch) return -1;
+      if (bNumberMatch) return 1;
+
+      // 5. Fallback: ordenação alfabética
+      return aUpper.localeCompare(bUpper);
+    });
+  }, []);
+
   // Buscar tamanhos únicos dos produtos
   const { data: availableSizes = [] } = useQuery({
     queryKey: ['product-sizes'],
@@ -443,7 +520,8 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         }
       });
 
-      return Array.from(sizesSet).sort();
+      const sizesArray = Array.from(sizesSet);
+      return sortSizes(sizesArray);
     },
     staleTime: 10 * 60 * 1000,
   });
@@ -1208,7 +1286,67 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     return <IconComponent size={16} aria-hidden="true" />;
   }, []);
 
-  // Função helper para agrupar itens por letra inicial
+  // Ordem fixa das categorias conforme especificação
+  const categoryOrder = [
+    'Camisetas e Tops',
+    'Blusas e Camisas',
+    'Calcas',
+    'Shorts e Bermudas',
+    'Saias',
+    'Vestidos',
+    'Praia',
+    'Casacos e Jaquetas',
+    'Macacoes',
+    'Calcados',
+    'Bolsas e Acessorios',
+    'Intima e Homewear'
+  ];
+
+  // Função helper para normalizar strings (remover acentos, espaços extras, etc)
+  const normalizeString = useCallback((str: string): string => {
+    return str
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '') // Remove acentos
+      .trim()
+      .replace(/\s+/g, ' '); // Normaliza espaços
+  }, []);
+
+  // Função helper para ordenar categorias pela ordem fixa
+  const sortCategoriesByFixedOrder = useCallback((categories: any[]) => {
+    return [...categories].sort((a, b) => {
+      const categoryNameA = normalizeString(a.name || '');
+      const categoryNameB = normalizeString(b.name || '');
+      
+      // Buscar correspondência exata primeiro
+      let indexA = categoryOrder.findIndex(orderName => {
+        const normalizedOrder = normalizeString(orderName);
+        return categoryNameA === normalizedOrder || 
+               categoryNameA.includes(normalizedOrder) || 
+               normalizedOrder.includes(categoryNameA);
+      });
+      
+      let indexB = categoryOrder.findIndex(orderName => {
+        const normalizedOrder = normalizeString(orderName);
+        return categoryNameB === normalizedOrder || 
+               categoryNameB.includes(normalizedOrder) || 
+               normalizedOrder.includes(categoryNameB);
+      });
+      
+      // Se ambas estão na ordem fixa, ordenar por índice
+      if (indexA !== -1 && indexB !== -1) {
+        return indexA - indexB;
+      }
+      // Se apenas A está na ordem fixa, A vem primeiro
+      if (indexA !== -1) return -1;
+      // Se apenas B está na ordem fixa, B vem primeiro
+      if (indexB !== -1) return 1;
+      // Se nenhuma está na ordem fixa, manter ordem original
+      return 0;
+    });
+  }, [normalizeString]);
+
+  // Função helper para agrupar itens por letra inicial (usada apenas para marcas)
   const groupByFirstLetter = useCallback(<T extends { name?: string; brand_name?: string }>(
     items: T[],
     getName: (item: T) => string
@@ -1460,30 +1598,18 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
               <div className="filter-checkboxes">
               {categories.length === 0 ? (
                 <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando categorias...</p>
-              ) : (() => {
-                const groupedCategories = groupByFirstLetter(categories, (c: any) => c.name || '');
-                const hasMultipleGroups = Object.keys(groupedCategories).length > 1;
-                
-                return Object.entries(groupedCategories).map(([letter, items]) => (
-                  <div key={letter} className="filter-group">
-                    {hasMultipleGroups && (
-                      <div className="filter-group-header" aria-label={`Categorias começando com ${letter}`}>
-                        {letter}
-                      </div>
-                    )}
-                    {items.map((category: any) => (
-                      <label key={category.id} className="filter-checkbox">
-                        <input
-                          type="checkbox"
-                          checked={localFilters.categoryIds?.includes(category.id) || false}
-                          onChange={() => handleCategoryToggle(category.id)}
-                        />
-                        <span>{category.name}</span>
-                      </label>
-                    ))}
-                  </div>
-                ));
-              })()}
+              ) : (
+                sortCategoriesByFixedOrder(categories).map((category: any) => (
+                  <label key={category.id} className="filter-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={localFilters.categoryIds?.includes(category.id) || false}
+                      onChange={() => handleCategoryToggle(category.id)}
+                    />
+                    <span>{category.name}</span>
+                  </label>
+                ))
+              )}
               </div>
             </div>
           </div>

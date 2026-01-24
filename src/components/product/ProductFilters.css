@@ -369,7 +369,7 @@
 
 .filter-option {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   cursor: pointer;
   font-size: 0.875rem;
@@ -377,6 +377,7 @@
   padding: 0.5rem;
   border-radius: 6px;
   transition: all 0.2s ease;
+  line-height: 1.5;
 }
 
 .filter-option input[type="radio"] {
@@ -385,6 +386,13 @@
   cursor: pointer;
   accent-color: #000;
   flex-shrink: 0;
+  margin-top: 0.125rem; /* Alinhamento visual com a primeira linha do texto */
+}
+
+.filter-option span {
+  flex: 1;
+  line-height: 1.5;
+  padding-top: 0.0625rem; /* Ajuste fino para alinhamento perfeito */
 }
 
 .filter-option:hover {
@@ -544,6 +552,20 @@
 
 .filter-group .filter-checkbox {
   margin-left: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.filter-group .filter-checkbox input[type="checkbox"] {
+  margin-top: 0.125rem;
+  flex-shrink: 0;
+}
+
+.filter-group .filter-checkbox span {
+  flex: 1;
+  line-height: 1.5;
+  padding-top: 0.0625rem;
 }
 
 /* Busca em listas de filtros */
@@ -627,7 +649,7 @@
 
 .filter-checkbox {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   cursor: pointer;
   font-size: 0.875rem;
@@ -635,6 +657,7 @@
   padding: 0.5rem;
   border-radius: 6px;
   transition: all 0.2s ease;
+  line-height: 1.5;
 }
 
 .filter-checkbox input[type="checkbox"] {
@@ -643,6 +666,13 @@
   cursor: pointer;
   accent-color: #000;
   flex-shrink: 0;
+  margin-top: 0.125rem; /* Alinhamento visual com a primeira linha do texto */
+}
+
+.filter-checkbox span {
+  flex: 1;
+  line-height: 1.5;
+  padding-top: 0.0625rem; /* Ajuste fino para alinhamento perfeito */
 }
 
 .filter-checkbox:hover {
@@ -824,6 +854,11 @@
     width: 20px;
     height: 20px;
     flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
+
+  .filter-option span {
+    padding-top: 0.0625rem;
   }
 
   .price-inputs {
@@ -879,6 +914,19 @@
     width: 20px;
     height: 20px;
     flex-shrink: 0;
+    margin-top: 0.125rem;
+  }
+
+  .filter-checkbox span {
+    padding-top: 0.0625rem;
+  }
+
+  .filter-group .filter-checkbox input[type="checkbox"] {
+    margin-top: 0.125rem;
+  }
+
+  .filter-group .filter-checkbox span {
+    padding-top: 0.0625rem;
   }
 
   .filter-sizes {
@@ -1040,6 +1088,14 @@
     font-size: 0.75rem;
   }
 
+  .filter-option input[type="radio"] {
+    margin-top: 0.125rem;
+  }
+
+  .filter-option span {
+    padding-top: 0.0625rem;
+  }
+
   .price-inputs {
     flex-direction: column;
     align-items: stretch;
@@ -1081,6 +1137,22 @@
 
   .filter-checkbox {
     font-size: 0.75rem;
+  }
+
+  .filter-checkbox input[type="checkbox"] {
+    margin-top: 0.125rem;
+  }
+
+  .filter-checkbox span {
+    padding-top: 0.0625rem;
+  }
+
+  .filter-group .filter-checkbox input[type="checkbox"] {
+    margin-top: 0.125rem;
+  }
+
+  .filter-group .filter-checkbox span {
+    padding-top: 0.0625rem;
   }
 
   .filter-sizes {
