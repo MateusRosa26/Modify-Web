@@ -10,7 +10,7 @@
 
 .explore-products-container {
   max-width: 100%;
-  margin-left: 4rem;
+  margin-left: 3rem;
   margin-right: 4rem;
   margin-top: 0;
   margin-bottom: 0;
@@ -33,7 +33,7 @@
 
 .explore-products-layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 320px 1fr;
   gap: 2rem;
   align-items: start;
 }
@@ -166,7 +166,7 @@
   .explore-products-container {
     max-width: 100%;
     padding: 0 0.625rem;
-    margin-left: 5rem;
+    margin-left: 4rem;
     margin-right: 5rem;
   }
 }
@@ -175,7 +175,7 @@
   .explore-products-container {
     max-width: 100%;
     padding: 0 0.75rem;
-    margin-left: 6.5rem;
+    margin-left: 5.5rem;
     margin-right: 6.5rem;
   }
 }
@@ -189,7 +189,7 @@
   }
 
   .explore-products-layout {
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: 280px 1fr;
     gap: 1.5rem;
   }
 
