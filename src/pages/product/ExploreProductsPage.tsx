@@ -119,7 +119,7 @@ export const ExploreProductsPage: React.FC = () => {
       <main className="explore-products-main">
         <div className="explore-products-container">
           <header className="explore-products-header">
-            <h1>{filters.sortOrder && sortTitles[filters.sortOrder] ? sortTitles[filters.sortOrder] : 'Explorar Produtos'}</h1>
+            <h1>VITRINE</h1>
             {totalCount > 0 && (
               <p className="products-count">{totalCount} produtos encontrados</p>
             )}

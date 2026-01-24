@@ -309,10 +309,8 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   // Buscar materiais (tecidos) disponíveis - apenas os que têm pelo menos 1 produto ativo
   const { data: availableFabrics = [], isLoading: isLoadingFabrics } = useQuery({
     queryKey: ['product-fabrics'],
-    queryFn: async (): Promise<Array<{ id: string; name: string; display_name: string }>> => {
+    queryFn: async (): Promise<Array<{ id: string; name: string; display_name: string; fabric_type: string | null }>> => {
       try {
-        console.log('🔍 Buscando materiais com produtos ativos...');
-        
         // Primeiro, buscar IDs de produtos ativos e em estoque
         const { data: productsData, error: productsError } = await supabase
           .from('products')
@@ -327,10 +325,8 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         }
 
         const productIds = (productsData || []).map((p: any) => p.id);
-        console.log(`📦 Produtos ativos encontrados: ${productIds.length}`);
 
         if (productIds.length === 0) {
-          console.log('⚠️ Nenhum produto ativo encontrado');
           return [];
         }
 
@@ -363,27 +359,23 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             .filter((id: any) => id !== null)
         )];
 
-        console.log(`🎯 Materiais únicos encontrados: ${fabricIds.length}`);
-
         if (fabricIds.length === 0) {
-          console.log('⚠️ Nenhum material encontrado para produtos ativos');
           return [];
         }
 
-        // Buscar informações completas dos materiais encontrados
+        // Buscar informações completas dos materiais encontrados (incluindo fabric_type)
         const { data, error } = await supabase
           .from('fabric_matrix')
-          .select('id, name, display_name')
+          .select('id, name, display_name, fabric_type')
           .in('id', fabricIds)
           .eq('is_active', true)
           .order('name', { ascending: true });
 
         if (error) {
           // Tentar sem filtro is_active
-          console.log('⚠️ Tentando buscar materiais sem filtro is_active...');
           const { data: dataWithoutFilter, error: errorWithoutFilter } = await supabase
             .from('fabric_matrix')
-            .select('id, name, display_name')
+            .select('id, name, display_name, fabric_type')
             .in('id', fabricIds)
             .order('name', { ascending: true });
 
@@ -396,9 +388,9 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             id: fabric.id,
             name: fabric.name,
             display_name: fabric.display_name || fabric.name,
+            fabric_type: fabric.fabric_type || null,
           }));
 
-          console.log(`✅ Materiais encontrados (sem filtro): ${fabrics.length}`, fabrics);
           return fabrics;
         }
 
@@ -406,9 +398,9 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           id: fabric.id,
           name: fabric.name,
           display_name: fabric.display_name || fabric.name,
+          fabric_type: fabric.fabric_type || null,
         }));
 
-        console.log(`✅ Materiais encontrados: ${fabrics.length}`, fabrics);
         return fabrics;
       } catch (error) {
         console.error('❌ Erro geral ao buscar materiais:', error);
@@ -814,11 +806,14 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   };
 
   const handlePriceRangeToggle = (rangeId: string) => {
-    const currentRanges = localFilters.priceRanges || [];
-    const newRanges = currentRanges.includes(rangeId)
-      ? currentRanges.filter(id => id !== rangeId)
-      : [...currentRanges, rangeId];
-    handleFilterChange('priceRanges', newRanges.length > 0 ? newRanges : undefined);
+    // Permitir apenas uma faixa de preço selecionada por vez
+    const currentRange = localFilters.priceRanges && localFilters.priceRanges.length > 0 
+      ? localFilters.priceRanges[0] 
+      : null;
+    
+    // Se clicar na mesma faixa, desmarcar. Caso contrário, selecionar a nova
+    const newRange = currentRange === rangeId ? undefined : [rangeId];
+    handleFilterChange('priceRanges', newRange);
   };
 
   // Funções helper para formatação e parsing de moeda
@@ -1013,6 +1008,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       })
       .join(' ');
   }, []);
+
 
   // Função helper para obter label de um filtro
   const getFilterLabel = useCallback((filterKey: string, filterValue: any): string => {
@@ -1330,6 +1326,345 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       .replace(/\s+/g, ' '); // Normaliza espaços
   }, []);
 
+  // Ordem fixa dos tipos de materiais (subseções)
+  const fabricTypeOrder = [
+    'Sintéticos',
+    'Celulose regenerada',
+    'Natural - Vegetal',
+    'Natural - Animal'
+  ];
+
+  // Ordem fixa dos materiais dentro de cada seção (conforme o guia)
+  const materialOrderBySection: Record<string, string[]> = {
+    'Sintéticos': [
+      'Poliéster',
+      'Couro sintético',
+      'Acrílico',
+      'Polipropileno',
+      'Poliamida',
+      'Poliamida 6.6'
+    ],
+    'Celulose regenerada': [
+      'Acetato',
+      'Viscose',
+      'Lyocell',
+      'Modal'
+    ],
+    'Natural - Vegetal': [
+      'Algodão Comum',
+      'Algodão Penteado',
+      'Cânhamo',
+      'Algodão Egípcio',
+      'Algodão Pima',
+      'Linho'
+    ],
+    'Natural - Animal': [
+      'Lã Comum',
+      'Lã Merino',
+      'Couro Legítimo',
+      'Cashmere',
+      'Vicuña',
+      'Seda'
+    ]
+  };
+
+  // Função para ordenar materiais dentro de uma seção específica
+  const sortMaterialsInSection = useCallback((fabrics: Array<{ id: string; name: string; display_name: string; fabric_type: string | null }>, sectionName: string): Array<{ id: string; name: string; display_name: string; fabric_type: string | null }> => {
+    const order = materialOrderBySection[sectionName];
+    if (!order || order.length === 0) {
+      // Se não houver ordem definida, ordenar alfabeticamente
+      return [...fabrics].sort((a, b) => {
+        const nameA = (a.display_name || a.name || '').toLowerCase();
+        const nameB = (b.display_name || b.name || '').toLowerCase();
+        return nameA.localeCompare(nameB);
+      });
+    }
+
+    // Criar um mapa de índice para ordenação rápida
+    const orderMap = new Map<string, number>();
+    order.forEach((materialName, index) => {
+      const normalizedName = normalizeString(materialName);
+      orderMap.set(normalizedName, index);
+    });
+
+    return [...fabrics].sort((a, b) => {
+      const nameA = a.display_name || a.name || '';
+      const nameB = b.display_name || b.name || '';
+      const normalizedA = normalizeString(nameA);
+      const normalizedB = normalizeString(nameB);
+
+      // Tentar encontrar correspondência exata primeiro
+      let indexA = orderMap.get(normalizedA);
+      let indexB = orderMap.get(normalizedB);
+
+      // Se não encontrou correspondência exata, tentar correspondência parcial
+      if (indexA === undefined) {
+        for (const [orderName, index] of orderMap.entries()) {
+          if (normalizedA.includes(orderName) || orderName.includes(normalizedA)) {
+            indexA = index;
+            break;
+          }
+        }
+      }
+
+      if (indexB === undefined) {
+        for (const [orderName, index] of orderMap.entries()) {
+          if (normalizedB.includes(orderName) || orderName.includes(normalizedB)) {
+            indexB = index;
+            break;
+          }
+        }
+      }
+
+      // Se ambos têm índice, ordenar por índice
+      if (indexA !== undefined && indexB !== undefined) {
+        return indexA - indexB;
+      }
+
+      // Se apenas A tem índice, A vem primeiro
+      if (indexA !== undefined) {
+        return -1;
+      }
+
+      // Se apenas B tem índice, B vem primeiro
+      if (indexB !== undefined) {
+        return 1;
+      }
+
+      // Se nenhum tem índice, ordenar alfabeticamente
+      return normalizedA.localeCompare(normalizedB);
+    });
+  }, [normalizeString]);
+
+  // Mapeamento direto dos valores do banco de dados para os nomes das subseções
+  const fabricTypeMapping: Record<string, string> = {
+    // Mapeamento direto (case-insensitive)
+    'synthetic': 'Sintéticos',
+    'sinteticos': 'Sintéticos',
+    'sintético': 'Sintéticos',
+    'sintéticos': 'Sintéticos',
+    'celulose': 'Celulose regenerada',
+    'celulose regenerada': 'Celulose regenerada',
+    'celulose_regenerada': 'Celulose regenerada',
+    'regenerated cellulose': 'Celulose regenerada',
+    'natural - vegetal': 'Natural - Vegetal',
+    'natural_vegetal': 'Natural - Vegetal',
+    'natural - animal': 'Natural - Animal',
+    'natural_animal': 'Natural - Animal',
+  };
+
+  // Palavras-chave para identificar materiais sintéticos
+  const syntheticKeywords = [
+    'poliéster', 'poliester', 'polyester',
+    'poliamida', 'polyamide', 'nylon',
+    'acrílico', 'acrilico', 'acrylic',
+    'polipropileno', 'polypropylene',
+    'couro sintético', 'couro sintetico', 'synthetic leather', 'faux leather',
+    'elastano', 'spandex', 'lycra'
+  ];
+
+  // Palavras-chave para identificar materiais de celulose regenerada
+  const celluloseKeywords = [
+    'viscose', 'rayon',
+    'modal',
+    'lyocell', 'tencel', 'lyocel',
+    'acetato', 'acetate',
+    'bambu', 'bamboo',
+    'celulose', 'cellulose', 'regenerated cellulose'
+  ];
+
+  // Palavras-chave para identificar materiais vegetais
+  const vegetalKeywords = [
+    'algodão', 'algodao', 'cotton',
+    'linho', 'linen',
+    'cânhamo', 'canhamo', 'hemp',
+    'pima', 'egípcio', 'egipcio', 'egipto', 'egyptian',
+    'penteado', 'combed'
+  ];
+
+  // Palavras-chave para identificar materiais animais
+  const animalKeywords = [
+    'lã', 'la', 'wool', 'merino',
+    'couro', 'leather',
+    'cashmere', 'caxemira',
+    'seda', 'silk',
+    'vicuña', 'vicuna', 'vicunha',
+    'camel', 'camelo',
+    'mohair', 'angora'
+  ];
+
+  // Função para determinar se um material sintético é "Sintéticos" ou "Celulose regenerada" baseado no nome
+  const determineSyntheticSubtype = useCallback((fabricName: string, fabricDisplayName: string): 'Sintéticos' | 'Celulose regenerada' | null => {
+    const name = (fabricDisplayName || fabricName || '').toLowerCase().trim();
+    const normalizedName = normalizeString(name);
+    
+    // Verificar palavras-chave de celulose regenerada primeiro (mais específico)
+    for (const keyword of celluloseKeywords) {
+      const normalizedKeyword = normalizeString(keyword);
+      const keywordLower = keyword.toLowerCase();
+      
+      // Verificar se a palavra-chave está no nome (case-insensitive)
+      if (normalizedName.includes(normalizedKeyword) || 
+          name.includes(keywordLower) ||
+          normalizedName === normalizedKeyword ||
+          name === keywordLower) {
+        return 'Celulose regenerada';
+      }
+    }
+    
+    // Verificar palavras-chave de materiais sintéticos
+    for (const keyword of syntheticKeywords) {
+      const normalizedKeyword = normalizeString(keyword);
+      const keywordLower = keyword.toLowerCase();
+      
+      if (normalizedName.includes(normalizedKeyword) || 
+          name.includes(keywordLower) ||
+          normalizedName === normalizedKeyword ||
+          name === keywordLower) {
+        return 'Sintéticos';
+      }
+    }
+    
+    // Se não encontrou nenhuma palavra-chave, retornar null (será tratado depois)
+    return null;
+  }, [normalizeString]);
+
+  // Função para determinar se um material natural é vegetal ou animal baseado no nome
+  const determineNaturalSubtype = useCallback((fabricName: string, fabricDisplayName: string): 'Natural - Vegetal' | 'Natural - Animal' | null => {
+    const name = (fabricDisplayName || fabricName || '').toLowerCase();
+    const normalizedName = normalizeString(name);
+    
+    // Verificar palavras-chave de materiais animais (prioridade maior)
+    for (const keyword of animalKeywords) {
+      const normalizedKeyword = normalizeString(keyword);
+      if (normalizedName.includes(normalizedKeyword) || name.includes(keyword.toLowerCase())) {
+        return 'Natural - Animal';
+      }
+    }
+    
+    // Verificar palavras-chave de materiais vegetais
+    for (const keyword of vegetalKeywords) {
+      const normalizedKeyword = normalizeString(keyword);
+      if (normalizedName.includes(normalizedKeyword) || name.includes(keyword.toLowerCase())) {
+        return 'Natural - Vegetal';
+      }
+    }
+    
+    // Se não encontrou nenhuma palavra-chave, retornar null (será tratado depois)
+    return null;
+  }, [normalizeString]);
+
+  // Função helper para agrupar materiais por tipo
+  const groupFabricsByType = useCallback((fabrics: Array<{ id: string; name: string; display_name: string; fabric_type: string | null }>) => {
+    const grouped: Record<string, Array<{ id: string; name: string; display_name: string; fabric_type: string | null }>> = {};
+    
+    fabrics.forEach(fabric => {
+      const fabricType = (fabric.fabric_type || '').trim();
+      
+      // Primeiro, tentar mapeamento direto (case-insensitive)
+      let matchedType: string | null = null;
+      const lowerType = fabricType.toLowerCase();
+      
+      // Verificar mapeamento direto
+      if (fabricTypeMapping[lowerType]) {
+        matchedType = fabricTypeMapping[lowerType];
+      } else {
+        // Tentar correspondência flexível com normalização
+        const normalizedType = normalizeString(fabricType);
+        
+        for (const [dbType, sectionName] of Object.entries(fabricTypeMapping)) {
+          const normalizedDbType = normalizeString(dbType);
+          if (normalizedType === normalizedDbType || 
+              normalizedType.includes(normalizedDbType) || 
+              normalizedDbType.includes(normalizedType)) {
+            matchedType = sectionName;
+            break;
+          }
+        }
+        
+        // Se ainda não encontrou, tentar correspondência com os nomes das subseções
+        if (!matchedType) {
+          for (const orderType of fabricTypeOrder) {
+            const normalizedOrderType = normalizeString(orderType);
+            if (normalizedType === normalizedOrderType || 
+                normalizedType.includes(normalizedOrderType) || 
+                normalizedOrderType.includes(normalizedType)) {
+              matchedType = orderType;
+              break;
+            }
+          }
+        }
+      }
+      
+      // PRIORIDADE 1: Verificar SEMPRE pelo nome do material para identificar celulose regenerada e sintéticos
+      // Isso deve acontecer ANTES de verificar se é natural, pois alguns materiais podem ter fabric_type="natural"
+      // mas na verdade são celulose regenerada (ex: Lyocell, Modal)
+      // IMPORTANTE: Esta verificação tem prioridade absoluta e sobrescreve qualquer tipo já mapeado
+      const syntheticSubtype = determineSyntheticSubtype(fabric.name, fabric.display_name);
+      
+      if (syntheticSubtype) {
+        // Se encontrou celulose regenerada ou sintético pelo nome, usar esse (tem prioridade absoluta)
+        matchedType = syntheticSubtype;
+      } else {
+        // Se não encontrou sintético/celulose, verificar se é natural
+        const lowerFabricType = fabricType.toLowerCase();
+        const normalizedFabricType = normalizeString(fabricType);
+        
+        // Se o fabric_type é "natural" ou similar, analisar o nome do material
+        if (lowerFabricType === 'natural' || 
+            normalizedFabricType.includes('natural') ||
+            (!matchedType && (lowerFabricType === '' || lowerFabricType === 'null'))) {
+          
+          const naturalSubtype = determineNaturalSubtype(fabric.name, fabric.display_name);
+          
+          if (naturalSubtype) {
+            matchedType = naturalSubtype;
+          } else if (!matchedType) {
+            // Se não conseguiu determinar e não tinha tipo mapeado, assumir Vegetal como padrão
+            matchedType = 'Natural - Vegetal';
+          }
+        }
+        
+        // Se ainda não encontrou tipo e o fabric_type é "synthetic" ou similar, tentar verificar sintéticos genéricos
+        if (!matchedType) {
+          const lowerFabricType = fabricType.toLowerCase();
+          const normalizedFabricType = normalizeString(fabricType);
+          
+          if (lowerFabricType === 'synthetic' || 
+              normalizedFabricType.includes('synthetic') ||
+              normalizedFabricType.includes('sintetico')) {
+            
+            const hasSyntheticKeyword = syntheticKeywords.some(keyword => {
+              const normalizedKeyword = normalizeString(keyword);
+              const name = (fabric.display_name || fabric.name || '').toLowerCase();
+              const normalizedName = normalizeString(name);
+              return normalizedName.includes(normalizedKeyword) || name.includes(keyword.toLowerCase());
+            });
+            
+            if (hasSyntheticKeyword) {
+              matchedType = 'Sintéticos';
+            }
+          }
+        }
+      }
+      
+      // Se não encontrou correspondência, usar o tipo original ou "Outros"
+      const typeKey = matchedType || fabricType || 'Outros';
+      
+      if (!grouped[typeKey]) {
+        grouped[typeKey] = [];
+      }
+      grouped[typeKey].push(fabric);
+    });
+    
+    // Ordenar os materiais dentro de cada grupo pela ordem fixa do guia
+    Object.keys(grouped).forEach(type => {
+      grouped[type] = sortMaterialsInSection(grouped[type], type);
+    });
+    
+    return grouped;
+  }, [normalizeString, determineNaturalSubtype, determineSyntheticSubtype, sortMaterialsInSection]);
+
   // Ordem fixa dos níveis de qualidade
   // Ordem desejada: Basico, qualidade, premium, alta qualidade, luxo
   const qualityLevelOrder = [
@@ -1415,12 +1750,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       if (indexB !== -1) return 1;
       // Se nenhuma está na ordem fixa, manter ordem original
       return 0;
-    });
-    
-    // Debug temporário para verificar a ordenação
-    console.log('🔍 Ordenação de qualidade:', {
-      original: levels.map(l => ({ name: l.name, display_name: l.display_name })),
-      ordenado: sorted.map(l => ({ name: l.name, display_name: l.display_name }))
     });
     
     return sorted;
@@ -1653,8 +1982,9 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 {PRICE_RANGE_CONFIG.map((range) => (
                   <label key={range.id} className="filter-checkbox">
                     <input
-                      type="checkbox"
-                      checked={localFilters.priceRanges?.includes(range.id) || false}
+                      type="radio"
+                      name="price-range"
+                      checked={(localFilters.priceRanges && localFilters.priceRanges.length > 0 && localFilters.priceRanges[0] === range.id) || false}
                       onChange={() => handlePriceRangeToggle(range.id)}
                     />
                     <span>{range.label}</span>
@@ -1882,24 +2212,41 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             <div className="filter-section">
               {renderSectionHeader(FILTER_SECTION_KEYS.MATERIAL, 'Material')}
               <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.MATERIAL) ? 'collapsed' : ''}`}>
-                <div className="filter-checkboxes">
-                  {isLoadingFabrics ? (
-                    <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando materiais...</p>
-                  ) : availableFabrics.length === 0 ? (
-                    <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum material disponível</p>
-                  ) : (
-                    availableFabrics.map((fabric) => (
-                      <label key={fabric.id} className="filter-checkbox">
-                        <input
-                          type="checkbox"
-                          checked={localFilters.fabricIds?.includes(fabric.id) || false}
-                          onChange={() => handleFabricToggle(fabric.id)}
-                        />
-                        <span>{fabric.display_name || fabric.name}</span>
-                      </label>
-                    ))
-                  )}
-                </div>
+                {isLoadingFabrics ? (
+                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando materiais...</p>
+                ) : availableFabrics.length === 0 ? (
+                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum material disponível</p>
+                ) : (() => {
+                  const groupedFabrics = groupFabricsByType(availableFabrics);
+                  
+                  // Renderizar apenas os tipos na ordem fixa (apenas os que têm materiais)
+                  return fabricTypeOrder.map(typeName => {
+                    const fabricsInType = groupedFabrics[typeName] || [];
+                    
+                    // Se não houver materiais neste tipo, não renderizar
+                    if (fabricsInType.length === 0) return null;
+                    
+                    return (
+                      <div key={typeName} className="filter-material-subsection">
+                        <div className="filter-material-subsection-header">
+                          {typeName}
+                        </div>
+                        <div className="filter-checkboxes">
+                          {fabricsInType.map((fabric) => (
+                            <label key={fabric.id} className="filter-checkbox">
+                              <input
+                                type="checkbox"
+                                checked={localFilters.fabricIds?.includes(fabric.id) || false}
+                                onChange={() => handleFabricToggle(fabric.id)}
+                              />
+                              <span>{fabric.display_name || fabric.name}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  }).filter(Boolean);
+                })()}
               </div>
             </div>
           )}
