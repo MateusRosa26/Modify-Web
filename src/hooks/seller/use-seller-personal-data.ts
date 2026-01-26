@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@lib/supabase";
 import { useAuthSupabase } from "@hooks/auth/use-auth-supabase";
+import { validateStrongPassword } from "@utils/validation";
 
 export interface SellerPersonalData {
   // Dados do usuário
@@ -267,6 +268,12 @@ export const useSellerPersonalData = () => {
         throw new Error("As senhas não coincidem");
       }
 
+      // Validar força da nova senha usando validateStrongPassword
+      const passwordValidation = validateStrongPassword(passwordData.newPassword);
+      if (!passwordValidation.isValid) {
+        throw new Error(passwordValidation.error || "Senha inválida");
+      }
+
       // Validar senha atual
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: user.email!,
@@ -277,7 +284,7 @@ export const useSellerPersonalData = () => {
         throw new Error("Senha atual incorreta");
       }
 
-      // Atualizar senha
+      // Atualizar senha (NÃO envia email - atualização direta)
       const { error: updateError } = await supabase.auth.updateUser({
         password: passwordData.newPassword,
       });

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
 import { useDeleteSellerAccount } from '@hooks/seller/use-delete-seller-account';
+import { validateStrongPassword } from '@utils/validation';
 import { FiEye, FiEyeOff, FiX, FiArrowLeft } from 'react-icons/fi';
 import './PersonalDataSettings.css';
 
@@ -260,31 +261,52 @@ export const PersonalDataSettings: React.FC = () => {
 
   // Alterar senha
   const handleChangePassword = async () => {
+    console.log('🔵 handleChangePassword chamado');
     try {
       setMessage(null);
 
       // Validações
       if (!currentPassword) {
+        console.log('❌ Senha atual vazia');
         setMessage({ type: 'error', text: 'A senha atual é obrigatória' });
         return;
       }
 
-      if (!newPassword || newPassword.length < 6) {
-        setMessage({ type: 'error', text: 'A nova senha deve ter no mínimo 6 caracteres' });
+      if (!newPassword) {
+        console.log('❌ Nova senha vazia');
+        setMessage({ type: 'error', text: 'A nova senha é obrigatória' });
+        return;
+      }
+
+      if (!confirmPassword) {
+        console.log('❌ Confirmação de senha vazia');
+        setMessage({ type: 'error', text: 'A confirmação de senha é obrigatória' });
         return;
       }
 
       if (newPassword !== confirmPassword) {
+        console.log('❌ Senhas não coincidem');
         setMessage({ type: 'error', text: 'As senhas não coincidem' });
         return;
       }
 
+      // Validar força da nova senha usando validateStrongPassword
+      console.log('🔍 Validando força da senha...');
+      const passwordValidation = validateStrongPassword(newPassword);
+      if (!passwordValidation.isValid) {
+        console.log('❌ Senha inválida:', passwordValidation.error);
+        setMessage({ type: 'error', text: passwordValidation.error || 'Senha inválida' });
+        return;
+      }
+
+      console.log('✅ Validações passaram, chamando changePasswordAsync...');
       await changePasswordAsync({
         currentPassword,
         newPassword,
         confirmPassword,
       });
 
+      console.log('✅ Senha alterada com sucesso!');
       setMessage({ type: 'success', text: 'Senha alterada com sucesso!' });
       
       // Limpar campos
@@ -296,7 +318,7 @@ export const PersonalDataSettings: React.FC = () => {
         setMessage(null);
       }, 2000);
     } catch (error: any) {
-      console.error('Erro ao alterar senha:', error);
+      console.error('❌ Erro ao alterar senha:', error);
       setMessage({ type: 'error', text: error.message || 'Erro ao alterar senha' });
     }
   };
@@ -755,8 +777,13 @@ export const PersonalDataSettings: React.FC = () => {
 
             <div className="section-actions">
               <button
+                type="button"
                 className="save-button"
-                onClick={handleChangePassword}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleChangePassword();
+                }}
                 disabled={isChangingPassword}
               >
                 {isChangingPassword ? 'Alterando...' : 'Alterar Senha'}

@@ -2,7 +2,21 @@
 
 ## Visão Geral
 
-Este documento explica como implementar o sistema completo de recuperação e alteração de senha usando **Resend via Edge Function** (já que os emails do Supabase não estão funcionando). A implementação gera tokens manualmente e envia emails através da Edge Function `send-email` que usa Resend.
+Este documento explica como implementar o sistema completo de recuperação e alteração de senha:
+
+### Dois Fluxos Diferentes:
+
+1. **Recuperação de Senha** (esqueci minha senha):
+   - ✅ **Envia email** com link de recuperação
+   - Usa **Resend via Edge Function** 
+   - Gera tokens manualmente e envia emails através da Edge Function `send-email`
+   - Requer Edge Functions e tabela `password_reset_tokens`
+
+2. **Alteração de Senha** (usuário logado):
+   - ❌ **NÃO envia email**
+   - Atualização direta via API do Supabase (`supabase.auth.updateUser`)
+   - Não requer Edge Functions ou tokens
+   - Usuário precisa estar autenticado
 
 ## Fluxo de Recuperação de Senha com Resend
 
@@ -11,8 +25,10 @@ Este documento explica como implementar o sistema completo de recuperação e al
 Como os emails do Supabase não estão funcionando, implementamos um sistema customizado que:
 1. Gera um token de recuperação manualmente
 2. Salva o token no banco de dados com expiração
-3. Envia o email via Resend através da Edge Function `send-email`
+3. Envia o email via Resend através da Edge Function `send-email` (✅ **verificada via MCP - existe e está ativa**)
 4. Processa o token quando o usuário clica no link
+
+**Nota**: A Edge Function `send-email` já existe e aceita `{ to, subject, html, text }`. As Edge Functions de password reset podem usar essa função existente ou enviar diretamente via Resend (como mostrado no código).
 
 #### Passo 1: Criar Página de Solicitação de Recuperação
 
@@ -106,7 +122,7 @@ Crie uma página onde o usuário define a nova senha após clicar no link do ema
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@lib/supabase';
-import { validatePasswordForSignup } from '@utils/validation';
+import { validateStrongPassword } from '@utils/validation';
 
 export const ResetPasswordPage: React.FC = () => {
   const [password, setPassword] = useState('');
@@ -160,7 +176,7 @@ export const ResetPasswordPage: React.FC = () => {
       return;
     }
 
-    const passwordValidation = validatePasswordForSignup(password);
+    const passwordValidation = validateStrongPassword(password);
     if (!passwordValidation.isValid) {
       setError(passwordValidation.error || 'Senha inválida');
       return;
@@ -319,7 +335,8 @@ serve(async (req) => {
     const appUrl = Deno.env.get('VITE_APP_URL') || 'https://app.modifybr.com';
     const resetUrl = `${appUrl}/reset-password?token=${token}`;
 
-    // Enviar email via Resend
+    // Opção 1: Enviar email diretamente via Resend (código abaixo)
+    // Opção 2: Usar a Edge Function send-email existente (ver nota abaixo)
     const { error: emailError } = await resend.emails.send({
       from: 'Modify <noreply@modifybr.com>',
       to: email,
@@ -399,6 +416,11 @@ serve(async (req) => {
         { status: 500, headers: { 'Content-Type': 'application/json' } }
       );
     }
+
+    // ALTERNATIVA: Usar a Edge Function send-email existente ao invés de Resend direto:
+    // const { data: emailData, error: emailError } = await supabaseAdmin.functions.invoke('send-email', {
+    //   body: { to: email, subject: 'Recuperação de Senha - Modify', html: emailHtml, text: emailText }
+    // });
 
     return new Response(
       JSON.stringify({ success: true, message: 'Email enviado com sucesso' }),
@@ -568,13 +590,22 @@ serve(async (req) => {
 
 ## Tabela no Banco de Dados
 
-Crie a tabela para armazenar os tokens de recuperação:
+**⚠️ IMPORTANTE - Verificado via MCP**: A tabela `password_reset_tokens` já existe no banco, mas **NÃO possui a coluna `user_id`**. A estrutura atual é:
+- `id` (UUID, PK)
+- `email` (TEXT)
+- `token` (TEXT, UNIQUE)
+- `expires_at` (TIMESTAMPTZ)
+- `used` (BOOLEAN)
+- `created_at` (TIMESTAMPTZ)
+
+**A coluna `user_id` é OBRIGATÓRIA** para as Edge Functions funcionarem corretamente. Execute o SQL abaixo para adicioná-la.
+
+### Verificar e Criar/Atualizar Tabela
 
 ```sql
--- Criar tabela para tokens de recuperação de senha
+-- Verificar se a tabela existe e criar se não existir
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT NOT NULL,
   token TEXT NOT NULL UNIQUE,
   expires_at TIMESTAMPTZ NOT NULL,
@@ -582,17 +613,32 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Criar índice para busca rápida por token
+-- Adicionar coluna user_id se não existir (IMPORTANTE para as Edge Functions)
+DO $$ 
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns 
+    WHERE table_name = 'password_reset_tokens' AND column_name = 'user_id'
+  ) THEN
+    ALTER TABLE password_reset_tokens 
+    ADD COLUMN user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE;
+  END IF;
+END $$;
+
+-- Criar índices para busca rápida
 CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_token ON password_reset_tokens(token);
 CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user_id ON password_reset_tokens(user_id);
-
--- Criar índice para limpeza de tokens expirados
 CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_expires_at ON password_reset_tokens(expires_at);
 
 -- RLS: Apenas o service role pode acessar
 ALTER TABLE password_reset_tokens ENABLE ROW LEVEL SECURITY;
 
 -- Política: Apenas service role pode ler/escrever
+-- ⚠️ NOTA: Verificado via MCP - existe uma política permissiva "Allow all operations" que permite tudo
+-- Remova essa política se existir para segurança:
+DROP POLICY IF EXISTS "Allow all operations on password_reset_tokens" ON password_reset_tokens;
+
+DROP POLICY IF EXISTS "Service role can manage password reset tokens" ON password_reset_tokens;
 CREATE POLICY "Service role can manage password reset tokens"
   ON password_reset_tokens
   FOR ALL
@@ -601,11 +647,11 @@ CREATE POLICY "Service role can manage password reset tokens"
 
 ## Atualizar Template de Email
 
-Atualize o template de recuperação de senha em `src/utils/email/templates.ts`:
+**Nota**: O template `passwordResetTemplate` já existe em `src/utils/email/templates.ts`, mas atualmente usa `code` ao invés de `resetUrl`. Atualize para usar link com token:
 
 ```typescript
 export function passwordResetTemplate(data: TemplateData): EmailTemplate {
-  const { resetUrl, email } = data;
+  const { resetUrl } = data; // Mudar de 'code' para 'resetUrl'
   
   return {
     subject: 'Recuperação de Senha - Modify',
@@ -685,6 +731,8 @@ Como estamos usando **Resend diretamente** através de Edge Functions, não prec
 
 ## Alteração de Senha (Usuário Logado)
 
+**Importante**: Esta seção é para quando o usuário **já está logado** e quer alterar sua senha. **NÃO envia email** - é uma atualização direta via API do Supabase.
+
 Para permitir que usuários logados alterem sua senha:
 
 ```typescript
@@ -692,7 +740,7 @@ Para permitir que usuários logados alterem sua senha:
 import React, { useState } from 'react';
 import { supabase } from '@lib/supabase';
 import { useAuth } from '@contexts/AuthContext';
-import { validatePasswordForSignup } from '@utils/validation';
+import { validateStrongPassword } from '@utils/validation';
 
 export const ChangePasswordForm: React.FC = () => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -719,7 +767,7 @@ export const ChangePasswordForm: React.FC = () => {
       return;
     }
 
-    const passwordValidation = validatePasswordForSignup(newPassword);
+    const passwordValidation = validateStrongPassword(newPassword);
     if (!passwordValidation.isValid) {
       setError(passwordValidation.error || 'Senha inválida');
       return;
@@ -746,7 +794,8 @@ export const ChangePasswordForm: React.FC = () => {
     setLoading(true);
 
     try {
-      // Atualizar a senha
+      // Atualizar a senha diretamente (NÃO envia email)
+      // O usuário já está autenticado, então não precisa de token ou email
       const { error: updateError } = await supabase.auth.updateUser({
         password: newPassword
       });
@@ -819,6 +868,8 @@ export const ChangePasswordForm: React.FC = () => {
 
 ### 1. Variáveis de Ambiente
 
+**Apenas para Edge Functions de Recuperação de Senha** (não necessário para alteração quando logado):
+
 Configure as seguintes variáveis de ambiente nas Edge Functions:
 
 - `RESEND_API_KEY`: Sua chave API do Resend
@@ -826,9 +877,11 @@ Configure as seguintes variáveis de ambiente nas Edge Functions:
 - `SUPABASE_SERVICE_ROLE_KEY`: Service role key do Supabase
 - `VITE_APP_URL`: URL da sua aplicação (ex: `https://app.modifybr.com`)
 
+**Nota**: A alteração de senha quando o usuário está logado não precisa dessas configurações, pois usa diretamente a API do Supabase.
+
 ### 2. Deploy das Edge Functions
 
-Deploy das três Edge Functions no Supabase:
+Deploy das três Edge Functions de **recuperação de senha** no Supabase (não necessário para alteração quando logado):
 
 ```bash
 # Deploy de cada função
@@ -837,19 +890,24 @@ supabase functions deploy validate-password-reset-token
 supabase functions deploy reset-password
 ```
 
-### 3. Criar Tabela no Banco
+### 3. Verificar/Criar Tabela no Banco
 
-Execute o SQL fornecido acima para criar a tabela `password_reset_tokens`.
+**⚠️ OBRIGATÓRIO**: Execute o SQL fornecido acima para adicionar a coluna `user_id` à tabela `password_reset_tokens`. 
+
+**Confirmado via MCP**: A tabela existe mas **NÃO possui a coluna `user_id`**, que é necessária para as Edge Functions funcionarem. Sem essa coluna, as Edge Functions falharão ao tentar inserir tokens.
 
 ## Atualização do AuthContext
 
-Como estamos usando Resend, podemos remover ou manter a função `resetPassword` do AuthContext (ela não será usada, mas não causa problemas). A função de atualização de senha quando logado ainda é útil:
+Como estamos usando Resend para recuperação de senha, podemos remover ou manter a função `resetPassword` do AuthContext (ela não será usada, mas não causa problemas).
+
+A função de atualização de senha quando logado é útil e **não envia email**:
 
 ```typescript
 // src/contexts/AuthContext.tsx
 // A função resetPassword pode ser removida ou mantida (não será usada)
 
 // Adicionar função para atualizar senha (quando usuário está logado)
+// IMPORTANTE: Esta função NÃO envia email - é uma atualização direta
 const updatePassword = async (newPassword: string) => {
   const { error } = await supabase.auth.updateUser({
     password: newPassword
@@ -864,8 +922,11 @@ Adicione um link para "Esqueci minha senha" no formulário de login:
 
 ```typescript
 // src/components/auth/LoginForm/LoginForm.tsx
-// Adicionar após o botão de submit:
+import { Link } from 'react-router-dom'; // Adicionar import se não existir
 
+// ... resto do código ...
+
+// Adicionar após o botão de submit:
 <div className="forgot-password-link">
   <Link to="/forgot-password">Esqueci minha senha</Link>
 </div>
@@ -972,31 +1033,31 @@ supabase status
 
 ### Componentes Necessários
 
-1. ✅ `ForgotPasswordPage` - Solicitar recuperação (chama Edge Function)
-2. ✅ `ResetPasswordPage` - Redefinir senha após clicar no link
-3. ✅ `ChangePasswordForm` - Alterar senha quando logado
-4. ✅ Link "Esqueci minha senha" no formulário de login
+1. ❌ `ForgotPasswordPage` - Solicitar recuperação (chama Edge Function) - **PRECISA SER CRIADO**
+2. ❌ `ResetPasswordPage` - Redefinir senha após clicar no link - **PRECISA SER CRIADO**
+3. ❌ `ChangePasswordForm` - Alterar senha quando logado - **PRECISA SER CRIADO**
+4. ❌ Link "Esqueci minha senha" no formulário de login - **PRECISA SER ADICIONADO**
 
 ### Edge Functions Necessárias
 
-1. ✅ `request-password-reset` - Gera token e envia email via Resend
-2. ✅ `validate-password-reset-token` - Valida token antes de permitir redefinição
-3. ✅ `reset-password` - Atualiza senha usando token válido
-4. ✅ `cleanup-password-reset-tokens` - Limpa tokens expirados (opcional, via cron)
+1. ❌ `request-password-reset` - Gera token e envia email via Resend - **PRECISA SER CRIADO**
+2. ❌ `validate-password-reset-token` - Valida token antes de permitir redefinição - **PRECISA SER CRIADO**
+3. ❌ `reset-password` - Atualiza senha usando token válido - **PRECISA SER CRIADO**
+4. ❌ `cleanup-password-reset-tokens` - Limpa tokens expirados (opcional, via cron) - **PRECISA SER CRIADO**
 
 ### Tabela no Banco
 
-1. ✅ `password_reset_tokens` - Armazena tokens de recuperação
+1. ⚠️ `password_reset_tokens` - Armazena tokens de recuperação - **EXISTE, mas FALTA coluna `user_id` (confirmado via MCP) - OBRIGATÓRIO executar SQL para adicionar**
 
 ### Configurações Necessárias
 
-1. ✅ Variáveis de ambiente nas Edge Functions (RESEND_API_KEY, etc.)
-2. ✅ Deploy das Edge Functions
-3. ✅ Criar tabela `password_reset_tokens` no banco
+1. ❌ Variáveis de ambiente nas Edge Functions (RESEND_API_KEY, etc.) - **PRECISA SER CONFIGURADO**
+2. ❌ Deploy das Edge Functions - **PRECISA SER FEITO**
+3. ⚠️ Verificar/atualizar tabela `password_reset_tokens` no banco - **PRECISA VERIFICAR E ADICIONAR `user_id` SE FALTAR**
 
 ### Funções do AuthContext
 
-1. ✅ `updatePassword(newPassword)` - Para alterar senha quando logado
+1. ✅ `updatePassword(newPassword)` - Para alterar senha quando logado (**NÃO envia email**)
 
 ## Referências
 
