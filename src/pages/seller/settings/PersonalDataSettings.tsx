@@ -53,6 +53,13 @@ export const PersonalDataSettings: React.FC = () => {
     new: false,
     confirm: false,
   });
+  
+  // Estados para erros de validação de senha
+  const [passwordErrors, setPasswordErrors] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
 
   // Estados de mensagens
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -259,43 +266,55 @@ export const PersonalDataSettings: React.FC = () => {
     }
   };
 
+  // Limpar erros quando o usuário começar a digitar
+  const clearPasswordError = (field: 'currentPassword' | 'newPassword' | 'confirmPassword') => {
+    setPasswordErrors(prev => ({ ...prev, [field]: '' }));
+  };
+
   // Alterar senha
   const handleChangePassword = async () => {
     console.log('🔵 handleChangePassword chamado');
     try {
       setMessage(null);
+      
+      // Limpar erros anteriores
+      setPasswordErrors({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+      });
 
-      // Validações
+      let hasErrors = false;
+
+      // Validações com mensagens específicas por campo
       if (!currentPassword) {
-        console.log('❌ Senha atual vazia');
-        setMessage({ type: 'error', text: 'A senha atual é obrigatória' });
-        return;
+        setPasswordErrors(prev => ({ ...prev, currentPassword: 'A senha atual é obrigatória' }));
+        hasErrors = true;
       }
 
       if (!newPassword) {
-        console.log('❌ Nova senha vazia');
-        setMessage({ type: 'error', text: 'A nova senha é obrigatória' });
-        return;
+        setPasswordErrors(prev => ({ ...prev, newPassword: 'A nova senha é obrigatória' }));
+        hasErrors = true;
+      } else {
+        // Validar força da nova senha usando validateStrongPassword
+        console.log('🔍 Validando força da senha...');
+        const passwordValidation = validateStrongPassword(newPassword);
+        if (!passwordValidation.isValid) {
+          console.log('❌ Senha inválida:', passwordValidation.error);
+          setPasswordErrors(prev => ({ ...prev, newPassword: passwordValidation.error || 'Senha inválida' }));
+          hasErrors = true;
+        }
       }
 
       if (!confirmPassword) {
-        console.log('❌ Confirmação de senha vazia');
-        setMessage({ type: 'error', text: 'A confirmação de senha é obrigatória' });
-        return;
+        setPasswordErrors(prev => ({ ...prev, confirmPassword: 'A confirmação de senha é obrigatória' }));
+        hasErrors = true;
+      } else if (newPassword && newPassword !== confirmPassword) {
+        setPasswordErrors(prev => ({ ...prev, confirmPassword: 'As senhas não coincidem' }));
+        hasErrors = true;
       }
 
-      if (newPassword !== confirmPassword) {
-        console.log('❌ Senhas não coincidem');
-        setMessage({ type: 'error', text: 'As senhas não coincidem' });
-        return;
-      }
-
-      // Validar força da nova senha usando validateStrongPassword
-      console.log('🔍 Validando força da senha...');
-      const passwordValidation = validateStrongPassword(newPassword);
-      if (!passwordValidation.isValid) {
-        console.log('❌ Senha inválida:', passwordValidation.error);
-        setMessage({ type: 'error', text: passwordValidation.error || 'Senha inválida' });
+      if (hasErrors) {
         return;
       }
 
@@ -309,17 +328,30 @@ export const PersonalDataSettings: React.FC = () => {
       console.log('✅ Senha alterada com sucesso!');
       setMessage({ type: 'success', text: 'Senha alterada com sucesso!' });
       
-      // Limpar campos
+      // Limpar campos e erros
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      setPasswordErrors({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+      });
       
       setTimeout(() => {
         setMessage(null);
       }, 2000);
     } catch (error: any) {
       console.error('❌ Erro ao alterar senha:', error);
-      setMessage({ type: 'error', text: error.message || 'Erro ao alterar senha' });
+      
+      // Definir erro específico baseado na mensagem
+      if (error.message?.includes('Senha atual incorreta') || error.message?.includes('incorreta')) {
+        setPasswordErrors(prev => ({ ...prev, currentPassword: 'Senha atual incorreta' }));
+      } else if (error.message?.includes('coincidem')) {
+        setPasswordErrors(prev => ({ ...prev, confirmPassword: 'As senhas não coincidem' }));
+      } else {
+        setMessage({ type: 'error', text: error.message || 'Erro ao alterar senha' });
+      }
     }
   };
 
@@ -715,8 +747,12 @@ export const PersonalDataSettings: React.FC = () => {
                   id="currentPassword"
                   type={showPasswords.current ? 'text' : 'password'}
                   value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  onChange={(e) => {
+                    setCurrentPassword(e.target.value);
+                    clearPasswordError('currentPassword');
+                  }}
                   placeholder="Digite sua senha atual"
+                  className={passwordErrors.currentPassword ? 'input-error' : ''}
                 />
                 <button
                   type="button"
@@ -727,6 +763,9 @@ export const PersonalDataSettings: React.FC = () => {
                   {showPasswords.current ? <FiEyeOff /> : <FiEye />}
                 </button>
               </div>
+              {passwordErrors.currentPassword && (
+                <span className="field-error">{passwordErrors.currentPassword}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -738,8 +777,23 @@ export const PersonalDataSettings: React.FC = () => {
                   id="newPassword"
                   type={showPasswords.new ? 'text' : 'password'}
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    clearPasswordError('newPassword');
+                    // Validar em tempo real se a senha é forte
+                    if (e.target.value) {
+                      const passwordValidation = validateStrongPassword(e.target.value);
+                      if (!passwordValidation.isValid) {
+                        setPasswordErrors(prev => ({ ...prev, newPassword: passwordValidation.error || 'Senha inválida' }));
+                      }
+                    }
+                    // Limpar erro de confirmação se as senhas coincidem agora
+                    if (confirmPassword && e.target.value === confirmPassword) {
+                      clearPasswordError('confirmPassword');
+                    }
+                  }}
                   placeholder="Digite sua nova senha"
+                  className={passwordErrors.newPassword ? 'input-error' : ''}
                 />
                 <button
                   type="button"
@@ -750,6 +804,9 @@ export const PersonalDataSettings: React.FC = () => {
                   {showPasswords.new ? <FiEyeOff /> : <FiEye />}
                 </button>
               </div>
+              {passwordErrors.newPassword && (
+                <span className="field-error">{passwordErrors.newPassword}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -761,8 +818,16 @@ export const PersonalDataSettings: React.FC = () => {
                   id="confirmPassword"
                   type={showPasswords.confirm ? 'text' : 'password'}
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    clearPasswordError('confirmPassword');
+                    // Validar em tempo real se as senhas coincidem
+                    if (e.target.value && newPassword && e.target.value !== newPassword) {
+                      setPasswordErrors(prev => ({ ...prev, confirmPassword: 'As senhas não coincidem' }));
+                    }
+                  }}
                   placeholder="Confirme sua nova senha"
+                  className={passwordErrors.confirmPassword ? 'input-error' : ''}
                 />
                 <button
                   type="button"
@@ -773,6 +838,9 @@ export const PersonalDataSettings: React.FC = () => {
                   {showPasswords.confirm ? <FiEyeOff /> : <FiEye />}
                 </button>
               </div>
+              {passwordErrors.confirmPassword && (
+                <span className="field-error">{passwordErrors.confirmPassword}</span>
+              )}
             </div>
 
             <div className="section-actions">

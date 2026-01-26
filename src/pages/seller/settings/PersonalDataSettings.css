@@ -284,6 +284,27 @@ section h2 {
   padding-right: 48px;
 }
 
+/* Estilos para erros de validação */
+.form-group input.input-error {
+  border-color: #dc2626;
+  border-width: 2px;
+  background-color: #fef2f2;
+}
+
+.form-group input.input-error:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.field-error {
+  display: block;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
 .toggle-password {
   position: absolute;
   right: 12px;
