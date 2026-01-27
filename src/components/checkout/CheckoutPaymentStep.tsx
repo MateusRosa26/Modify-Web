@@ -1,0 +1,250 @@
+import React, { useState } from 'react';
+import { useCart } from '@contexts/CartContext';
+import { useCheckoutContext } from '@contexts/CheckoutContext';
+import { useCreateOrder } from '@hooks/checkout/useCreateOrder';
+import { useCheckout } from '@hooks/checkout';
+import { supabase } from '@lib/supabase';
+import { formatCurrency } from '@utils/formatters';
+import './CheckoutPaymentStep.css';
+
+interface MPItem {
+  id?: string;
+  title: string;
+  description?: string;
+  picture_url?: string;
+  category_id?: string;
+  quantity: number;
+  unit_price: number;
+}
+
+export const CheckoutPaymentStep: React.FC = () => {
+  const { cartItems, totalPrice, clearCart } = useCart();
+  const { state } = useCheckoutContext();
+  const { previousStep } = useCheckout();
+  const { createOrder, isLoading, error } = useCreateOrder();
+  const [customerNotes, setCustomerNotes] = useState('');
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  // Função helper para buscar informações completas dos produtos para o MP
+  const formatItemsForMP = async (items: typeof cartItems): Promise<MPItem[]> => {
+    const productIds = [...new Set(items.map(item => item.productId))];
+    
+    // Buscar informações dos produtos
+    const { data: products, error: productsError } = await supabase
+      .from('products')
+      .select(`
+        id,
+        name,
+        description,
+        category_id,
+        images:product_images(
+          image,
+          is_primary
+        )
+      `)
+      .in('id', productIds);
+
+    if (productsError) {
+      console.error('❌ Erro ao buscar produtos:', productsError);
+    }
+
+    return items.map((item) => {
+      const product = products?.find(p => p.id === item.productId);
+      const primaryImage = product?.images?.find(img => img.is_primary) || product?.images?.[0];
+      // As imagens já vêm como URLs completas do banco
+      const imageUrl = primaryImage?.image || undefined;
+
+      return {
+        id: item.productId,
+        title: item.name,
+        description: product?.description || item.name,
+        picture_url: imageUrl,
+        category_id: product?.category_id || 'others',
+        quantity: item.quantity,
+        unit_price: item.price,
+      };
+    });
+  };
+
+  const handlePayment = async () => {
+    if (!state.selectedAddressId || !state.selectedShippingId) {
+      setPaymentError('Por favor, complete todas as informações no passo anterior.');
+      return;
+    }
+
+    setIsProcessingPayment(true);
+    setPaymentError(null);
+
+    try {
+      // 1. Criar pedido no banco
+      console.log('📦 Criando pedido...');
+      const order = await createOrder({
+        cartItems,
+        subtotal: totalPrice,
+        shippingAddressId: state.selectedAddressId,
+        shippingCost: state.shippingCost,
+        shippingOptionId: state.selectedShippingId,
+        couponCode: state.couponCode,
+        discountAmount: state.discountAmount,
+        customerNotes,
+      });
+
+      console.log('✅ Pedido criado:', order.id);
+
+      // 2. Formatar items para Mercado Pago
+      console.log('🛍️ Formatando items para Mercado Pago...');
+      const mpItems = await formatItemsForMP(cartItems);
+
+      // 3. Chamar edge function mp-create-preference
+      console.log('💳 Criando preference no Mercado Pago...');
+      const { data, error: mpError } = await supabase.functions.invoke(
+        'mp-create-preference',
+        {
+          body: {
+            order_id: order.id,
+            items: mpItems,
+            redirect_uri: `${window.location.origin}/orders/`,
+          },
+        }
+      );
+
+      if (mpError) {
+        console.error('❌ Erro ao criar preference:', mpError);
+        throw new Error(`Erro ao processar pagamento: ${mpError.message}`);
+      }
+
+      if (!data || !data.init_point) {
+        throw new Error('Resposta inválida do servidor de pagamento');
+      }
+
+      console.log('✅ Preference criada, redirecionando para checkout do MP...');
+
+      // 4. Limpar carrinho antes de redirecionar
+      clearCart();
+
+      // 5. Redirecionar para checkout do Mercado Pago
+      window.location.href = data.init_point;
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido ao processar pagamento';
+      setPaymentError(errorMessage);
+      console.error('❌ Erro ao processar pagamento:', err);
+      setIsProcessingPayment(false);
+    }
+  };
+
+  const subtotal = totalPrice;
+  const total = subtotal + state.shippingCost - state.discountAmount;
+
+  return (
+    <div className="checkout-payment-step">
+      <div className="payment-step-header">
+        <h2 className="step-title">Revisão Final e Pagamento</h2>
+        <p className="step-description">
+          Revise seus dados e finalize o pagamento
+        </p>
+      </div>
+
+      {/* Mensagem de erro */}
+      {(error || paymentError) && (
+        <div className="payment-error">
+          <p>❌ {error?.message || paymentError}</p>
+          <p className="error-hint">
+            Por favor, verifique os dados e tente novamente.
+          </p>
+        </div>
+      )}
+
+      {/* Resumo do pedido */}
+      <div className="payment-order-summary">
+        <h3 className="summary-section-title">Resumo do Pedido</h3>
+        <div className="summary-details">
+          <div className="summary-row">
+            <span>Subtotal ({cartItems.length} {cartItems.length === 1 ? 'item' : 'itens'})</span>
+            <span>{formatCurrency(subtotal)}</span>
+          </div>
+          
+          {state.shippingCost > 0 && (
+            <div className="summary-row">
+              <span>Frete</span>
+              <span>{formatCurrency(state.shippingCost)}</span>
+            </div>
+          )}
+
+          {state.discountAmount > 0 && (
+            <div className="summary-row discount">
+              <span>
+                Desconto {state.couponCode && `(${state.couponCode})`}
+              </span>
+              <span>-{formatCurrency(state.discountAmount)}</span>
+            </div>
+          )}
+
+          <div className="summary-divider"></div>
+
+          <div className="summary-total-row">
+            <span className="total-label">Total</span>
+            <span className="total-value">{formatCurrency(total)}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Campo de observações */}
+      <div className="payment-notes-section">
+        <label htmlFor="customer-notes" className="notes-label">
+          Observações (opcional)
+        </label>
+        <textarea
+          id="customer-notes"
+          className="notes-textarea"
+          value={customerNotes}
+          onChange={(e) => setCustomerNotes(e.target.value)}
+          placeholder="Alguma observação sobre seu pedido? (ex: horário de entrega, instruções especiais, etc.)"
+          rows={4}
+          maxLength={500}
+        />
+        <span className="notes-counter">
+          {customerNotes.length}/500 caracteres
+        </span>
+      </div>
+
+      {/* Botões de navegação */}
+      <div className="payment-navigation">
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={previousStep}
+          disabled={isLoading || isProcessingPayment}
+        >
+          Voltar
+        </button>
+        
+        <button
+          type="button"
+          className="btn-primary btn-payment"
+          onClick={handlePayment}
+          disabled={isLoading || isProcessingPayment || !state.selectedAddressId || !state.selectedShippingId}
+        >
+          {isLoading || isProcessingPayment ? (
+            <>
+              <span className="spinner"></span>
+              Processando...
+            </>
+          ) : (
+            <>
+              Finalizar Pagamento
+              <span className="payment-total">{formatCurrency(total)}</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Informações de segurança */}
+      <div className="payment-security-info">
+        <p className="security-text">
+          🔒 Seus dados estão protegidos. O pagamento será processado pelo Mercado Pago.
+        </p>
+      </div>
+    </div>
+  );
+};

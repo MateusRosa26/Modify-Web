@@ -6,7 +6,7 @@ import { CheckoutProvider } from '@contexts/CheckoutContext';
 import { useCheckout } from '@hooks/checkout';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { supabase } from '@lib/supabase';
-import { CheckoutStepIndicator, CheckoutReviewStep, CheckoutOrderSummary } from '@components/checkout';
+import { CheckoutStepIndicator, CheckoutReviewStep, CheckoutOrderSummary, CheckoutPaymentStep } from '@components/checkout';
 import { ROUTES } from '@constants/routes';
 import './CheckoutPage.css';
 
@@ -135,42 +135,7 @@ const CheckoutPageContent: React.FC = () => {
               <CheckoutReviewStep onContinue={nextStep} />
             )}
             {currentStep === 2 && (
-              <div className="checkout-step-content">
-                <h2>Pagamento</h2>
-                <p>Step 2 - Pagamento será implementado na próxima fase.</p>
-                {/* 
-                  TODO: Quando implementar o pagamento, adicionar tracking de 'sale':
-                  
-                  Quando o pagamento for confirmado (webhook ou callback):
-                  1. Criar pedido no banco (orders)
-                  2. Para cada item do pedido, trackear evento 'sale':
-                     
-                     const { trackSale } = useAnalyticsUnified();
-                     
-                     for (const item of orderItems) {
-                       await trackSale(
-                         orderId,           // ID do pedido criado
-                         item.total,        // Total do item (price * quantity)
-                         sellerId,          // user_id do seller
-                         {
-                           product_id: item.productId,
-                           quantity: item.quantity,
-                           user_id: userId
-                         }
-                       );
-                     }
-                  
-                  Ver: docs/RELATORIO_ALINHAMENTO_ANALYTICS.md
-                */}
-                <div className="checkout-navigation">
-                  <button 
-                    className="btn-secondary" 
-                    onClick={previousStep}
-                  >
-                    Voltar
-                  </button>
-                </div>
-              </div>
+              <CheckoutPaymentStep />
             )}
           </div>
 

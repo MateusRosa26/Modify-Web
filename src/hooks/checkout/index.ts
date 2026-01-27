@@ -5,4 +5,6 @@ export type { CheckoutState as CheckoutStateType } from './useCheckoutState';
 export { useStockValidation } from './useStockValidation';
 export { useShippingCalculation } from './useShippingCalculation';
 export type { ShippingOption } from './useShippingCalculation';
+export { useCreateOrder } from './useCreateOrder';
+export type { CreateOrderData, CreatedOrder } from './useCreateOrder';
 

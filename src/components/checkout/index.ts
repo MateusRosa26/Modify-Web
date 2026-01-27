@@ -5,4 +5,5 @@ export { CheckoutShippingSection } from './CheckoutShippingSection';
 export { CheckoutCouponSection } from './CheckoutCouponSection';
 export { CheckoutOrderSummary } from './CheckoutOrderSummary';
 export { CheckoutReviewStep } from './CheckoutReviewStep';
+export { CheckoutPaymentStep } from './CheckoutPaymentStep';
 
