@@ -25,6 +25,19 @@ import TecidoIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
 import GramaturaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
 import './ProductDetailsPage.css';
 
+/** Cores das badges de qualidade (mesmas do tailwind.config qualityBadge) */
+const QUALITY_BADGE_STYLES: Record<string, { bg: string; border: string; color: string; fontWeight: string }> = {
+  basico: { bg: '#9E9E9E', border: '#9E9E9E', color: '#171717', fontWeight: '900' },
+  qualidade: { bg: '#A3B18A', border: '#A3B18A', color: '#171717', fontWeight: '900' },
+  premium: { bg: '#C58F5C', border: '#C58F5C', color: '#171717', fontWeight: '900' },
+  alta_qualidade: { bg: '#112300', border: '#112300', color: '#FFFFFF', fontWeight: '700' },
+  'alta qualidade': { bg: '#112300', border: '#112300', color: '#FFFFFF', fontWeight: '700' },
+  luxo: { bg: '#0B1F3A', border: '#E5E4E2', color: '#FFFFFF', fontWeight: '700' },
+};
+
+/** Largura mínima da badge (tamanho da "Premium"); badges menores centralizam o texto */
+const QUALITY_BADGE_MIN_WIDTH = '5.5rem';
+
 // Função helper para verificar se uma subcategoria requer gramatura
 function subcategoryRequiresGrammage(subcategoryName: string | null | undefined): boolean {
   if (!subcategoryName) return false;
@@ -126,18 +139,18 @@ export const ProductDetailsPage: React.FC = () => {
           const userId = await convertSellerIdForAnalytics(product.seller_id);
 
           if (!userId) {
-            console.warn('⚠️ [ProductDetailsPage] Não foi possível converter seller_id para user_id:', product.seller_id);
             return;
           }
 
-          console.log('📊 [ProductDetailsPage] Tentando trackear product_view:', {
-            product_id: product.id,
-            seller_profile_id: product.seller_id,
-            user_id: userId,
-            product_name: product.name
-          });
+          if (__DEV__) {
+            console.log('📊 [ProductDetailsPage] Tentando trackear product_view:', {
+              product_id: product.id,
+              seller_profile_id: product.seller_id,
+              user_id: userId,
+              product_name: product.name
+            });
+          }
 
-          // trackProductView espera receber user_id (não seller_profile.id)
           await trackProductView(product.id, userId, {
             product_name: product.name,
             product_price: product.sale_price || product.price,
@@ -146,7 +159,9 @@ export const ProductDetailsPage: React.FC = () => {
           });
 
           hasTrackedView.current = true;
-          console.log('✅ [ProductDetailsPage] product_view trackeado com sucesso');
+          if (__DEV__) {
+            console.log('✅ [ProductDetailsPage] product_view trackeado com sucesso');
+          }
         } catch (error) {
           console.error('❌ [ProductDetailsPage] Erro ao trackear product_view:', error);
         }
@@ -353,27 +368,28 @@ export const ProductDetailsPage: React.FC = () => {
                 ) : null}
               </div>
               
-              {/* Quality Badge */}
+              {/* Quality Badge - nível do produto */}
               {product.quality?.quality_levels && (() => {
-                const levelName = product.quality.quality_levels.name?.toLowerCase();
-                let badgeClass = 'badge quality-badge';
-                
-                // Mapear o nome do nível para a classe CSS correspondente
-                if (levelName === 'basico') {
-                  badgeClass += ' quality-badge-basico';
-                } else if (levelName === 'qualidade') {
-                  badgeClass += ' quality-badge-qualidade';
-                } else if (levelName === 'premium') {
-                  badgeClass += ' quality-badge-premium';
-                } else if (levelName === 'alta_qualidade' || levelName === 'alta qualidade') {
-                  badgeClass += ' quality-badge-alta-qualidade';
-                } else if (levelName === 'luxo') {
-                  badgeClass += ' quality-badge-luxo';
-                }
-                
+                const levelName = (product.quality.quality_levels.name ?? '').toLowerCase().trim();
+                const styleKey = levelName === 'alta qualidade' ? 'alta qualidade' : levelName;
+                const s = QUALITY_BADGE_STYLES[styleKey] ?? QUALITY_BADGE_STYLES.basico;
+                const label = product.quality.quality_levels.display_name;
                 return (
-                  <span className={badgeClass} title={product.quality.quality_levels.description || undefined}>
-                    {product.quality.quality_levels.display_name}
+                  <span
+                    className="badge quality-badge"
+                    style={{
+                      backgroundColor: s.bg,
+                      borderColor: s.border,
+                      color: s.color,
+                      fontWeight: s.fontWeight as React.CSSProperties['fontWeight'],
+                      minWidth: QUALITY_BADGE_MIN_WIDTH,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    title={product.quality.quality_levels.description || undefined}
+                  >
+                    {label}
                   </span>
                 );
               })()}

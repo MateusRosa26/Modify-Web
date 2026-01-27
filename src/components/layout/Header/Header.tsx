@@ -319,13 +319,13 @@ export const Header: React.FC = () => {
           {!user ? (
             <>
               <button 
-                className="auth-button"
+                className="auth-button primary"
                 onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
               >
                 Vender
               </button>
               <button 
-                className="auth-button"
+                className="auth-button primary"
                 onClick={() => navigate(ROUTES.USER_SIGNUP)}
               >
                 Cadastrar

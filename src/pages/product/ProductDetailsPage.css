@@ -354,34 +354,33 @@
   background-color: #fff;
 }
 
-/* Quality Badge - Hierarquia visual: menor que Material Badge */
+/* Quality Badge - cores alinhadas ao tailwind.config (qualityBadge) */
 .quality-badge {
   font-size: 0.8125rem;
 }
 
-/* Quality Badge Variations */
 .quality-badge-basico {
   background-color: #9E9E9E;
   border-color: #9E9E9E;
-  color: #171717; /* neutral-900 */
-  font-weight: 900; /* font-black - mais negrito */
-  letter-spacing: 0.02em; /* Adiciona leve espaçamento para destacar */
+  color: #171717;
+  font-weight: 900;
+  letter-spacing: 0.02em;
 }
 
 .quality-badge-qualidade {
   background-color: #A3B18A;
   border-color: #A3B18A;
-  color: #171717; /* neutral-900 */
-  font-weight: 900; /* font-black - mais negrito */
-  letter-spacing: 0.02em; /* Adiciona leve espaçamento para destacar */
+  color: #171717;
+  font-weight: 900;
+  letter-spacing: 0.02em;
 }
 
 .quality-badge-premium {
   background-color: #C58F5C;
   border-color: #C58F5C;
-  color: #171717; /* neutral-900 */
-  font-weight: 900; /* font-black - mais negrito */
-  letter-spacing: 0.02em; /* Adiciona leve espaçamento para destacar */
+  color: #171717;
+  font-weight: 900;
+  letter-spacing: 0.02em;
 }
 
 .quality-badge-alta-qualidade {
