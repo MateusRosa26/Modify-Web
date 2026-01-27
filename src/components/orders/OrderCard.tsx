@@ -3,6 +3,7 @@ import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { formatCurrency } from '@utils/formatters';
 import { InvoiceUploadModal } from './InvoiceUploadModal';
 import { FiFileText } from 'react-icons/fi';
+import useMelhorEnvio from '@/hooks/shipment/useMelhorEnvio';
 
 interface OrderCardProps {
   order: SellerOrder;
@@ -11,7 +12,7 @@ interface OrderCardProps {
 }
 
 const getContextualAction = (status: string) => {
-  if (['PAYMENT_CONFIRMED', 'LABEL_GENERATED', 'LABEL_EXPIRED'].includes(status)) {
+  if (['PAYMENT_CONFIRMED', 'LABEL_GENERATED', 'LABEL_EXPIRED', 'READY_TO_SHIP'].includes(status)) {
     return { label: 'Gerar Etiqueta', isPlaceholder: true };
   }
   return null;
@@ -27,10 +28,21 @@ const getStatusClass = (status: string): string => {
 
 export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, statusLabels }) => {
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+  const [isLoadingLabel, setIsLoadingLabel] = useState(false);
   const contextualAction = getContextualAction(order.status);
+  const { downloadShippingLabelPDF } = useMelhorEnvio();
 
-  const handlePlaceholder = (actionName: string) => {
-    alert(`Funcionalidade "${actionName}" em breve`);
+  
+  const handleGenerateLabel = async () => {
+    setIsLoadingLabel(true);
+    try {
+      await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
+    } catch (error) {
+      console.error('Erro ao gerar etiqueta:', error);
+      alert('Erro ao gerar etiqueta de envio. Tente novamente.');
+    } finally {
+      setIsLoadingLabel(false);
+    }
   };
 
   const handleAttachInvoice = (e: React.MouseEvent) => {
@@ -89,11 +101,12 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
           Anexar NF-e
         </button>
         {contextualAction && (
-          <button 
+          <button
             className="btn-contextual btn-placeholder"
-            onClick={() => handlePlaceholder(contextualAction.label)}
+            onClick={handleGenerateLabel}
+            disabled={isLoadingLabel}
           >
-            {contextualAction.label}
+            {isLoadingLabel ? 'Baixando...' : contextualAction.label}
           </button>
         )}
         <button
