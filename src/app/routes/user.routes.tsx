@@ -4,6 +4,7 @@ import { AuthProtectedRoute } from '@components/routes/AuthProtectedRoute'
 import { UserLayout } from '@components/layout/UserLayout'
 import { UserOrders } from '@pages/user/orders/UserOrders'
 import { UserOrderDetail } from '@pages/user/orders/UserOrderDetail'
+import { UserOrderStatus } from '@pages/user/orders/UserOrderStatus'
 import { UserAddresses } from '@pages/user/addresses/UserAddresses'
 import { UserAddressForm } from '@pages/user/addresses/UserAddressForm'
 import { UserPersonalData } from '@pages/user/personal-data/UserPersonalData'
@@ -42,6 +43,14 @@ export const UserRoutes = () => {
             <UserLayout>
               <UserOrderDetail />
             </UserLayout>
+          </UserProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/user/orders/:id/status" 
+        element={
+          <UserProtectedRoute>
+            <UserOrderStatus />
           </UserProtectedRoute>
         } 
       />
@@ -171,6 +180,14 @@ export const userRoutes = (
           <UserLayout>
             <UserOrderDetail />
           </UserLayout>
+        </UserProtectedRoute>
+      } 
+    />
+    <Route 
+      path="/user/orders/:id/status" 
+      element={
+        <UserProtectedRoute>
+          <UserOrderStatus />
         </UserProtectedRoute>
       } 
     />

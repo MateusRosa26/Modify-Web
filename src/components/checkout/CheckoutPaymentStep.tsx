@@ -104,7 +104,7 @@ export const CheckoutPaymentStep: React.FC = () => {
           body: {
             order_id: order.id,
             items: mpItems,
-            redirect_uri: `${window.location.origin}/orders/`,
+            redirect_uri: `${window.location.origin}/user/orders`,
           },
         }
       );
