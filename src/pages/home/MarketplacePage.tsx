@@ -5,6 +5,7 @@ import { Header } from '@components/layout/Header/Header';
 import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
+import { MarketplaceNavigation } from '@components/marketplace/MarketplaceNavigation';
 import { ROUTES } from '@constants/routes';
 import bannerVendaModify from '@assets/Logos/Venda na Modify Banner.png';
 import bannerInstitucionalV2 from '@assets/Logos/Banner Institucional V2.png';
@@ -16,6 +17,7 @@ import './marketplace/Products.css';
 import './marketplace/Stores.css';
 import './marketplace/Explore.css';
 import './marketplace/SearchResults.css';
+import './marketplace/HeaderWrapper.css';
 
 export const MarketplacePage = () => {
   const navigate = useNavigate();
@@ -108,7 +110,10 @@ export const MarketplacePage = () => {
 
   return (
     <div className="marketplace-page">
-      <Header />
+      <div className="marketplace-header-wrapper">
+        <Header />
+        <MarketplaceNavigation />
+      </div>
 
       <main className="marketplace-main">
         {/* Resultados da busca */}

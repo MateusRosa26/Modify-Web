@@ -34,6 +34,18 @@ export const ExploreProductsPage: React.FC = () => {
       filters.subcategoryIds = [subcategoryId];
     }
     
+    // Marca(s) da query string
+    const brandIdsParam = searchParams.get('brandIds');
+    if (brandIdsParam) {
+      filters.brandIds = brandIdsParam.split(',').filter(Boolean);
+    }
+    
+    // Gênero da query string
+    const genderParam = searchParams.get('gender');
+    if (genderParam && ['FEMININO', 'MASCULINO', 'UNISEX'].includes(genderParam)) {
+      filters.gender = genderParam as 'FEMININO' | 'MASCULINO' | 'UNISEX';
+    }
+    
     return filters;
   };
   const isManualChange = useRef(false);
@@ -95,6 +107,16 @@ export const ExploreProductsPage: React.FC = () => {
     // Adicionar subcategoria se houver
     if (newFilters.subcategoryIds && newFilters.subcategoryIds.length > 0) {
       searchParams.set('subcategory', newFilters.subcategoryIds[0]);
+    }
+    
+    // Adicionar marca(s) se houver
+    if (newFilters.brandIds && newFilters.brandIds.length > 0) {
+      searchParams.set('brandIds', newFilters.brandIds.join(','));
+    }
+    
+    // Adicionar gênero se houver
+    if (newFilters.gender) {
+      searchParams.set('gender', newFilters.gender);
     }
     
     // Navegar com query params

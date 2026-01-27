@@ -19,6 +19,10 @@
   /* Garantir que não há margin ou padding que interfira no alinhamento */
   margin-left: 0;
   margin-right: 0;
+  /* Garantir que banners ficam abaixo do header */
+  isolation: isolate;
+  /* Garantir que não passa por cima do header */
+  transform: translateZ(0);
 }
 
 /* Forçar remoção de qualquer borda ou linha abaixo do banner - maior especificidade */
