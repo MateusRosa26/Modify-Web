@@ -90,6 +90,7 @@ export const ProductDetailsPage: React.FC = () => {
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  const reviewsSectionRef = useRef<HTMLDivElement>(null);
 
   // Helper function to capitalize first letter
   const capitalizeFirstLetter = (str: string): string => {
@@ -420,7 +421,16 @@ export const ProductDetailsPage: React.FC = () => {
             
             {product.seller?.average_rating && (
               <div className="product-meta">
-                <div className="rating">
+                <div 
+                  className="rating clickable-rating"
+                  onClick={() => {
+                    setExpandedSection('avaliacoes');
+                    setTimeout(() => {
+                      reviewsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                  }}
+                  style={{ cursor: 'pointer' }}
+                >
                   <span className="stars">
                     <AiOutlineStar size={16} />
                     {product.seller.average_rating.toFixed(1)}
@@ -662,7 +672,11 @@ export const ProductDetailsPage: React.FC = () => {
           </div>
 
           {/* Avaliações */}
-          <div className="accordion-section" onClick={() => setExpandedSection(expandedSection === 'avaliacoes' ? null : 'avaliacoes')}>
+          <div 
+            ref={reviewsSectionRef}
+            className="accordion-section" 
+            onClick={() => setExpandedSection(expandedSection === 'avaliacoes' ? null : 'avaliacoes')}
+          >
             <div className="accordion-header">
               <h3>Avaliações</h3>
               <span className="accordion-icon">{expandedSection === 'avaliacoes' ? '−' : '+'}</span>

@@ -185,6 +185,15 @@
   gap: 0.5rem;
 }
 
+.rating.clickable-rating {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.rating.clickable-rating:hover {
+  opacity: 0.7;
+}
+
 .stars {
   display: flex;
   align-items: center;
