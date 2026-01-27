@@ -182,7 +182,7 @@ export const ProductDetailsPage: React.FC = () => {
   const hasDiscount = product.sale_price != null && 
                       product.sale_price > 0 && 
                       product.sale_price < product.price;
-  const currentPrice = hasDiscount ? product.sale_price : product.price;
+  const currentPrice = (hasDiscount ? product.sale_price : product.price) ?? 0;
   const discountPercentage = hasDiscount 
     ? Math.round(((product.price - product.sale_price!) / product.price) * 100) 
     : 0;

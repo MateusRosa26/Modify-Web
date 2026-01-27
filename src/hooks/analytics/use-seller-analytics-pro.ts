@@ -369,7 +369,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         
         if (storeViewEventsError) {
           // Tratar erro 401 silenciosamente
-          if (storeViewEventsError.code === 'PGRST301' || storeViewEventsError.message?.includes('401') || storeViewEventsError.status === 401) {
+          if (storeViewEventsError.code === 'PGRST301' || storeViewEventsError.message?.includes('401')) {
             if (__DEV__) {
               console.warn("⚠️ Erro 401 ao buscar store_views (não autorizado). Analytics não será carregado.");
             }
@@ -390,7 +390,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         
         if (cartAddEventsRawError) {
           // Tratar erro 401 silenciosamente
-          if (cartAddEventsRawError.code === 'PGRST301' || cartAddEventsRawError.message?.includes('401') || cartAddEventsRawError.status === 401) {
+          if (cartAddEventsRawError.code === 'PGRST301' || cartAddEventsRawError.message?.includes('401')) {
             if (__DEV__) {
               console.warn("⚠️ Erro 401 ao buscar cart_adds (não autorizado). Analytics não será carregado.");
             }
@@ -468,7 +468,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         if (rawProductViewsError && __DEV__) {
           // Tratar erro 401 silenciosamente
-          if (rawProductViewsError.code === 'PGRST301' || rawProductViewsError.message?.includes('401') || rawProductViewsError.status === 401) {
+          if (rawProductViewsError.code === 'PGRST301' || rawProductViewsError.message?.includes('401')) {
             if (__DEV__) {
               console.warn("⚠️ Erro 401 ao buscar product_views (não autorizado). Analytics não será carregado.");
             }

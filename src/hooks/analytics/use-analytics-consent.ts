@@ -149,7 +149,6 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
         if (result.error) {
           const is401Error = result.error.code === 'PGRST301' || 
                            result.error.message?.includes('401') || 
-                           result.error.status === 401 ||
                            result.error.message?.includes('Unauthorized');
           
           if (is401Error) {
@@ -196,7 +195,7 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
 
     try {
       // Verificar se usuário está autenticado
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      const { data: { user } } = await supabase.auth.getUser();
       
       if (user) {
         // Usuário logado - usar sistema de analytics existente
@@ -226,7 +225,6 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
         if (result.error) {
           const is401Error = result.error.code === 'PGRST301' || 
                            result.error.message?.includes('401') || 
-                           result.error.status === 401 ||
                            result.error.message?.includes('Unauthorized');
           
           if (is401Error) {
@@ -269,7 +267,6 @@ export const useAnalyticsConsent = (): AnalyticsConsentState & AnalyticsConsentA
         if (result.error) {
           const is401Error = result.error.code === 'PGRST301' || 
                            result.error.message?.includes('401') || 
-                           result.error.status === 401 ||
                            result.error.message?.includes('Unauthorized');
           
           if (is401Error) {

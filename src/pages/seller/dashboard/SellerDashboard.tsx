@@ -34,8 +34,8 @@ export const SellerDashboard: React.FC = () => {
       return null;
     }
 
-    // Normalizar PREMIUM para PRO
-    const normalizedPlan = subscriptionPlan === 'PREMIUM' ? 'PRO' : subscriptionPlan;
+    // Normalizar PREMIUM para PRO (se necessário)
+    const normalizedPlan = subscriptionPlan;
 
     switch (normalizedPlan) {
       case 'FREE':

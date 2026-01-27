@@ -286,7 +286,7 @@ export const useAnalytics = () => {
 
         if (error) {
           // Tratar erro 401 (não autorizado) silenciosamente
-          if (error.code === 'PGRST301' || error.message?.includes('401') || error.status === 401) {
+          if (error.code === 'PGRST301' || error.message?.includes('401')) {
             if (__DEV__) {
               console.warn("⚠️ Erro 401 ao inserir evento de analytics (não autorizado). Analytics não será rastreado.");
             }

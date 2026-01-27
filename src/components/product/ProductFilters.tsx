@@ -867,13 +867,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     return parsed;
   }, []);
 
-  // Validação de range de preço
-  const validatePriceRange = useCallback((min?: number, max?: number): boolean => {
-    if (min === undefined || max === undefined) return true;
-    if (min < 0 || max < 0) return false;
-    return min <= max;
-  }, []);
-
   // Estado para erros de validação
   const [priceErrors, setPriceErrors] = useState<{ min?: boolean; max?: boolean }>({});
   
@@ -1136,7 +1129,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     }
     
     if (localFilters.priceRanges && localFilters.priceRanges.length > 0) {
-      localFilters.priceRanges.forEach((rangeId, index) => {
+      localFilters.priceRanges.forEach((rangeId) => {
         chips.push({
           key: `price-range-${rangeId}`,
           label: getFilterLabel('priceRanges', [rangeId]),
@@ -1147,7 +1140,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     }
     
     if (localFilters.categoryIds && localFilters.categoryIds.length > 0) {
-      localFilters.categoryIds.forEach((id, index) => {
+      localFilters.categoryIds.forEach((id) => {
         chips.push({
           key: `category-${id}`,
           label: getFilterLabel('categoryIds', [id]),
@@ -1158,7 +1151,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     }
     
     if (localFilters.subcategoryIds && localFilters.subcategoryIds.length > 0) {
-      localFilters.subcategoryIds.forEach((id, index) => {
+      localFilters.subcategoryIds.forEach((id) => {
         chips.push({
           key: `subcategory-${id}`,
           label: getFilterLabel('subcategoryIds', [id]),
@@ -1169,7 +1162,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     }
     
     if (localFilters.brandIds && localFilters.brandIds.length > 0) {
-      localFilters.brandIds.forEach((id, index) => {
+      localFilters.brandIds.forEach((id) => {
         chips.push({
           key: `brand-${id}`,
           label: getFilterLabel('brandIds', [id]),
@@ -1180,7 +1173,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     }
     
     if (localFilters.sizes && localFilters.sizes.length > 0) {
-      localFilters.sizes.forEach((size, index) => {
+      localFilters.sizes.forEach((size) => {
         chips.push({
           key: `size-${size}`,
           label: size,
@@ -1191,7 +1184,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     }
     
     if (localFilters.colors && localFilters.colors.length > 0) {
-      localFilters.colors.forEach((colorId, index) => {
+      localFilters.colors.forEach((colorId) => {
         chips.push({
           key: `color-${colorId}`,
           label: getFilterLabel('colors', [colorId]),
@@ -1202,7 +1195,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     }
     
     if (localFilters.qualityLevels && localFilters.qualityLevels.length > 0) {
-      localFilters.qualityLevels.forEach((qualityLevelId, index) => {
+      localFilters.qualityLevels.forEach((qualityLevelId) => {
         chips.push({
           key: `quality-${qualityLevelId}`,
           label: getFilterLabel('qualityLevels', [qualityLevelId]),
@@ -1213,7 +1206,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     }
     
     if (localFilters.fabricIds && localFilters.fabricIds.length > 0) {
-      localFilters.fabricIds.forEach((fabricId, index) => {
+      localFilters.fabricIds.forEach((fabricId) => {
         chips.push({
           key: `fabric-${fabricId}`,
           label: getFilterLabel('fabricIds', [fabricId]),

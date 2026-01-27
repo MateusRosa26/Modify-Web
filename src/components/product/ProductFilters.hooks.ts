@@ -23,7 +23,7 @@ const loadExpandedSectionsFromStorage = (): Set<string> => {
  * Hook customizado para gerenciar seções expandidas/colapsadas
  * Inclui persistência no localStorage
  */
-export const useExpandedSections = (initialSections: Set<string> = DEFAULT_EXPANDED_SECTIONS) => {
+export const useExpandedSections = () => {
   // Inicializar estado diretamente do localStorage usando função lazy
   const [expandedSections, setExpandedSections] = useState<Set<string>>(() => {
     return loadExpandedSectionsFromStorage();

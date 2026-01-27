@@ -27,7 +27,6 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
   const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [isImageLoading, setIsImageLoading] = useState(false);
 
   // Ordenar imagens por order
   const sortedImages = React.useMemo(() => {
@@ -48,7 +47,6 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
     setIsZoomed(false);
     setZoomLevel(1);
     setImagePosition({ x: 0, y: 0 });
-    setIsImageLoading(true);
   }, [selectedIndex]);
 
   // Navegação por setas (fullscreen)
@@ -253,7 +251,6 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                 transform: `scale(${zoomLevel}) translate(${imagePosition.x / zoomLevel}px, ${imagePosition.y / zoomLevel}px)`,
                 cursor: isZoomed ? 'move' : 'zoom-in'
               }}
-              onLoad={() => setIsImageLoading(false)}
               draggable={false}
             />
           </div>
