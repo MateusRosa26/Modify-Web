@@ -60,25 +60,25 @@ export const useShippingCalculation = ({
       // Buscar endereço de origem do vendedor
       const { data: sellerAddress, error: addressError } = await supabase
         .from('seller_addresses')
-        .select('postal_code, is_active, is_default')
+        .select('postal_code')
         .eq('seller_id', product.seller_id)
         .eq('is_active', true)
         .order('is_default', { ascending: false })
         .limit(1)
-        .maybeSingle();
+        .single();
 
       if (addressError) {
         console.error('❌ Erro ao buscar endereço do vendedor:', addressError);
         return null;
       }
 
-      if (!sellerAddress) {
-        console.warn('⚠️ Vendedor sem endereço cadastrado:', product.seller_id);
+      if (!sellerAddress?.postal_code) {
+        console.warn('⚠️ Vendedor sem CEP cadastrado:', product.seller_id);
         return null;
       }
 
       console.log('✅ Endereço de origem encontrado:', sellerAddress.postal_code);
-      return sellerAddress.postal_code || null;
+      return sellerAddress.postal_code;
     } catch (err) {
       console.error('❌ Erro ao buscar endereço de origem:', err);
       return null;
