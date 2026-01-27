@@ -96,6 +96,29 @@ export const CheckoutPaymentStep: React.FC = () => {
       console.log('🛍️ Formatando items para Mercado Pago...');
       const mpItems = await formatItemsForMP(cartItems);
 
+      // 2.1. Aplicar desconto proporcional nos items (se houver cupom)
+      const itemsWithDiscount = mpItems.map((item) => {
+        if (state.discountAmount > 0) {
+          // Calcular desconto proporcional baseado no preço do item
+          const itemTotal = item.unit_price * item.quantity;
+          const discountRatio = state.discountAmount / totalPrice;
+          const itemDiscount = itemTotal * discountRatio;
+          const discountedPrice = Math.max(0, item.unit_price - (itemDiscount / item.quantity));
+          
+          return {
+            ...item,
+            unit_price: Number(discountedPrice.toFixed(2))
+          };
+        }
+        return item;
+      });
+
+      console.log('💰 Items com desconto aplicado:', {
+        original_total: totalPrice,
+        discount: state.discountAmount,
+        items: itemsWithDiscount
+      });
+
       // 3. Chamar edge function mp-create-preference
       console.log('💳 Criando preference no Mercado Pago...');
       const { data, error: mpError } = await supabase.functions.invoke(
@@ -103,7 +126,7 @@ export const CheckoutPaymentStep: React.FC = () => {
         {
           body: {
             order_id: order.id,
-            items: mpItems,
+            items: itemsWithDiscount,
             redirect_uri: `${window.location.origin}/user/orders`,
           },
         }
