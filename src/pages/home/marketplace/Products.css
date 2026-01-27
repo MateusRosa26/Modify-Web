@@ -272,7 +272,7 @@
 }
 
 .price-current.price-discounted {
-  color: #ef4444;
+  color: #15803d; /* green-700 do Tailwind */
 }
 
 /* Responsive */

@@ -402,7 +402,7 @@ export const ProductDetailsPage: React.FC = () => {
                   {hasDiscount && (
                     <span className="original-price">{formatCurrency(product.price)}</span>
                   )}
-                  <span className="current-price">{formatCurrency(currentPrice)}</span>
+                  <span className={`current-price ${hasDiscount ? 'price-discounted' : ''}`}>{formatCurrency(currentPrice)}</span>
                 </div>
               </div>
               

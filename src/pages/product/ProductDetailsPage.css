@@ -293,6 +293,10 @@
   text-align: right;
 }
 
+.current-price.price-discounted {
+  color: #15803d; /* green-700 do Tailwind */
+}
+
 .discount-explanation {
   text-align: right;
   flex-shrink: 0;

@@ -31,7 +31,7 @@ export const StickyCTABar: React.FC<StickyCTABarProps> = React.memo(({
           {hasDiscount && originalPrice ? (
             <>
               <span className="sticky-cta-original-price">{formatCurrency(originalPrice)}</span>
-              <span className="sticky-cta-current-price">{formatCurrency(price)}</span>
+              <span className="sticky-cta-current-price price-discounted">{formatCurrency(price)}</span>
             </>
           ) : (
             <span className="sticky-cta-current-price">{formatCurrency(price)}</span>
