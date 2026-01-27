@@ -4,7 +4,6 @@ import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { useSellerTags } from '@hooks/seller/use-seller-tags';
 import { FiArrowLeft } from 'react-icons/fi';
 import { AlertModal } from '@components/common/AlertModal/AlertModal';
-import type { AlertType } from '@components/common/AlertModal/AlertModal';
 import './StoreSettings.css';
 
 export const StoreSettings: React.FC = () => {
@@ -312,7 +311,7 @@ export const StoreSettings: React.FC = () => {
       if (verticalBannerFile) {
         // Verificar se é uma remoção (arquivo vazio usado como flag)
         if (verticalBannerFile.size === 0 && verticalBannerFile.name === 'remove') {
-          verticalBannerUrl = null; // Remover banner
+          verticalBannerUrl = undefined; // Remover banner
         } else if (verticalBannerFile.size > 0) {
           try {
             console.log('📤 [STORE SETTINGS] Fazendo upload do banner vertical...');

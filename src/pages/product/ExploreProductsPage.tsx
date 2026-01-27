@@ -7,19 +7,12 @@ import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } 
 import { useProductsExplore } from '@hooks/product/use-products-explore';
 import './ExploreProductsPage.css';
 
-// Mapeamento de ordenações para títulos
-const sortTitles: Record<string, string> = {
-  trending: 'Recomendados',
-  newest: 'Novidades',
-  discount_desc: 'Maiores descontos',
-};
-
 export const ExploreProductsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   
   // Ler query params da URL
-  const getFiltersFromURL = (pathname: string, search: string): ProductFiltersData => {
+  const getFiltersFromURL = (search: string): ProductFiltersData => {
     const searchParams = new URLSearchParams(search);
     const filters: ProductFiltersData = {};
     
@@ -47,7 +40,7 @@ export const ExploreProductsPage: React.FC = () => {
   
   // Inicializar filtros com a URL e query params
   const [filters, setFilters] = useState<ProductFiltersData>(() => {
-    const urlFilters = getFiltersFromURL(location.pathname, location.search);
+    const urlFilters = getFiltersFromURL(location.search);
     // Se não houver sortOrder, usar padrão
     if (!urlFilters.sortOrder) {
       urlFilters.sortOrder = 'trending';
@@ -61,7 +54,7 @@ export const ExploreProductsPage: React.FC = () => {
   // Mas apenas se a mudança não veio do usuário (via filtros)
   useEffect(() => {
     if (!isManualChange.current) {
-      const urlFilters = getFiltersFromURL(location.pathname, location.search);
+      const urlFilters = getFiltersFromURL(location.search);
       setFilters(prevFilters => {
         // Mesclar filtros da URL com filtros existentes
         // Priorizar filtros da URL para categoryIds e subcategoryIds

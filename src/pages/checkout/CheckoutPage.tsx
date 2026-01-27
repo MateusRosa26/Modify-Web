@@ -14,7 +14,7 @@ const CheckoutPageContent: React.FC = () => {
   const { user, loading: authLoading } = useAuth();
   const { cartItems, totalPrice, totalItems } = useCart();
   const navigate = useNavigate();
-  const { currentStep, totalSteps, nextStep, previousStep } = useCheckout();
+  const { currentStep, totalSteps, nextStep } = useCheckout();
   const { trackEvent } = useAnalyticsUnified();
   const hasTrackedStart = useRef(false);
 

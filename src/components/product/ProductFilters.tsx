@@ -1293,13 +1293,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     return count;
   }, [localFilters]);
 
-  // Função helper para renderizar ícone da seção
-  const renderSectionIcon = useCallback((sectionKey: string) => {
-    const IconComponent = FILTER_SECTION_ICONS[sectionKey as keyof typeof FILTER_SECTION_ICONS];
-    if (!IconComponent) return null;
-    return <IconComponent size={16} aria-hidden="true" />;
-  }, []);
-
   // Ordem fixa das categorias conforme especificação
   const categoryOrder = [
     'Camisetas e Tops',

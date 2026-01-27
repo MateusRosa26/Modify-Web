@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { FiStar, FiX, FiCheckCircle } from 'react-icons/fi';
-import { useStoreReviews, type StoreReview } from '@hooks/store/use-store-reviews';
+import { useStoreReviews } from '@hooks/store/use-store-reviews';
 import './StoreReviewsModal.css';
 
 interface StoreReviewsModalProps {

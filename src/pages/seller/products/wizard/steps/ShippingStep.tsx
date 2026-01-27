@@ -4,7 +4,6 @@ import '../ShippingStep.css';
 
 // Import dos ícones
 import DimensoesIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
-import PesoIcon from '@assets/Icons/Cadastro de Produto/Peso do produto.svg?url';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
 import ACaminhoIcon from '@assets/Icons/Icones Principais/A caminho.svg?url';
 
