@@ -425,7 +425,7 @@ export const StoreSettings: React.FC = () => {
             <div className="images-grid">
               {/* Logo da Loja */}
               <div className="image-upload-group">
-                <label>Logo da Loja</label>
+                <label>Logo</label>
                 <div className="image-upload-container">
                   <div className="avatar-preview">
                     {avatarPreview ? (
@@ -459,7 +459,7 @@ export const StoreSettings: React.FC = () => {
 
               {/* Foto de Capa da Loja */}
               <div className="image-upload-group">
-                <label>Foto de Capa da Loja</label>
+                <label>Banner horizontal</label>
                 <div className="image-upload-container">
                   <div className="cover-preview">
                     {coverPreview ? (
@@ -493,7 +493,7 @@ export const StoreSettings: React.FC = () => {
 
               {/* Banner Vertical (Opcional) */}
               <div className="image-upload-group">
-                <label>Banner Vertical (Opcional)</label>
+                <label>Banner vertical</label>
                 <p className="field-description">Este banner será exibido na página de explorar lojas</p>
                 <div className="image-upload-container">
                   <div className="vertical-banner-preview">
@@ -516,25 +516,6 @@ export const StoreSettings: React.FC = () => {
                   >
                     {verticalBannerPreview ? 'Editar Banner' : 'Adicionar Banner'}
                   </button>
-                  {verticalBannerPreview && (
-                    <button
-                      className="remove-image-btn"
-                      onClick={() => {
-                        setVerticalBannerPreview(null);
-                        // Se havia um banner salvo, marcar para remover
-                        if (sellerProfile?.vertical_banner) {
-                          // Criar um arquivo vazio como flag de remoção
-                          const emptyFile = new File([], 'remove');
-                          setVerticalBannerFile(emptyFile);
-                        } else {
-                          // Se era apenas um preview de arquivo novo, apenas limpar
-                          setVerticalBannerFile(null);
-                        }
-                      }}
-                    >
-                      Remover
-                    </button>
-                  )}
                   <input
                     ref={verticalBannerInputRef}
                     type="file"
