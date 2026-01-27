@@ -39,27 +39,48 @@ export const useShippingCalculation = ({
     
     try {
       // Buscar produto para obter seller_id
-      const { data: product } = await supabase
+      const { data: product, error: productError } = await supabase
         .from('products')
         .select('seller_id')
         .eq('id', firstItem.productId)
         .single();
 
-      if (!product?.seller_id) return null;
+      if (productError) {
+        console.error('❌ Erro ao buscar produto:', productError);
+        return null;
+      }
+
+      if (!product?.seller_id) {
+        console.error('❌ Produto sem seller_id:', firstItem.productId);
+        return null;
+      }
+
+      console.log('🔍 Buscando endereço do vendedor:', product.seller_id);
 
       // Buscar endereço de origem do vendedor
-      const { data: sellerAddress } = await supabase
+      const { data: sellerAddress, error: addressError } = await supabase
         .from('seller_addresses')
-        .select('postal_code')
+        .select('postal_code, is_active, is_default')
         .eq('seller_id', product.seller_id)
         .eq('is_active', true)
         .order('is_default', { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
 
-      return sellerAddress?.postal_code || null;
+      if (addressError) {
+        console.error('❌ Erro ao buscar endereço do vendedor:', addressError);
+        return null;
+      }
+
+      if (!sellerAddress) {
+        console.warn('⚠️ Vendedor sem endereço cadastrado:', product.seller_id);
+        return null;
+      }
+
+      console.log('✅ Endereço de origem encontrado:', sellerAddress.postal_code);
+      return sellerAddress.postal_code || null;
     } catch (err) {
-      console.error('Erro ao buscar endereço de origem:', err);
+      console.error('❌ Erro ao buscar endereço de origem:', err);
       return null;
     }
   }, [cartItems]);
@@ -108,7 +129,8 @@ export const useShippingCalculation = ({
       // Obter endereço de origem
       const originPostalCode = await getSellerOriginAddress();
       if (!originPostalCode) {
-        throw new Error('Endereço de origem do vendedor não encontrado');
+        console.error('❌ Vendedor não possui endereço de origem cadastrado');
+        throw new Error('Vendedor não possui endereço de origem cadastrado. Por favor, entre em contato com o vendedor.');
       }
 
       // Calcular dimensões
