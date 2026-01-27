@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
@@ -9,12 +9,6 @@ import './MarketplaceNavigation.css';
 interface Brand {
   id: string;
   brand_name: string;
-}
-
-interface Category {
-  id: string;
-  name: string;
-  slug: string;
 }
 
 export const MarketplaceNavigation: React.FC = () => {
@@ -51,7 +45,7 @@ export const MarketplaceNavigation: React.FC = () => {
   const { data: categories = [] } = useProductCategories(selectedGender);
 
 
-  const handleDropdownEnter = (dropdown: string, ref: React.RefObject<HTMLDivElement>) => {
+  const handleDropdownEnter = (dropdown: string, ref: React.RefObject<HTMLDivElement | null>) => {
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
       setDropdownPosition({
