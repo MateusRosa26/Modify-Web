@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useProductDetails } from '@hooks/product';
+import { useProductDetails, useProductReviews } from '@hooks/product';
 import { useStickyCTA } from '@hooks/product/use-sticky-cta';
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
@@ -64,10 +64,27 @@ export const ProductDetailsPage: React.FC = () => {
   const { toggleFavorite, isFavorited } = useWishlist();
   const { trackProductView } = useAnalyticsUnified();
   const { data: product, isLoading: isLoadingProduct, error } = useProductDetails(id || '');
+  const { data: reviewsData } = useProductReviews(id || '');
   const hasTrackedView = useRef(false);
   const { shouldShow: shouldShowStickyCTA } = useStickyCTA(200);
   
   const favorited = product ? isFavorited(product.id) : false;
+  
+  // Calcular número real de avaliações do produto
+  const productReviewsCount = reviewsData?.summary?.totalReviews || 0;
+  
+  // Sempre mostrar a nota: média das avaliações do produto se houver, senão 0.0
+  const productAverageRating = 
+    (productReviewsCount > 0 && reviewsData?.summary?.averageRating) 
+      ? reviewsData.summary.averageRating 
+      : 0.0;
+  
+  // Função para formatar o texto de avaliações
+  const formatReviewsText = (count: number): string => {
+    if (count === 0) return '0 avaliações';
+    if (count === 1) return '1 avaliação';
+    return `${count} avaliações`;
+  };
 
   // Buscar nome da subcategoria para verificar se requer gramatura
   // Agora também usamos product.subcategories se disponível
@@ -419,26 +436,24 @@ export const ProductDetailsPage: React.FC = () => {
               </div>
             </div>
             
-            {product.seller?.average_rating && (
-              <div className="product-meta">
-                <div 
-                  className="rating clickable-rating"
-                  onClick={() => {
-                    setExpandedSection('avaliacoes');
-                    setTimeout(() => {
-                      reviewsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }, 100);
-                  }}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <span className="stars">
-                    <AiOutlineStar size={16} />
-                    {product.seller.average_rating.toFixed(1)}
-                  </span>
-                  <span className="reviews">({product.seller && 'total_reviews' in product.seller && typeof product.seller.total_reviews === 'number' ? product.seller.total_reviews : 0} avaliações)</span>
-                </div>
+            <div className="product-meta">
+              <div 
+                className="rating clickable-rating"
+                onClick={() => {
+                  setExpandedSection('avaliacoes');
+                  setTimeout(() => {
+                    reviewsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }, 100);
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                <span className="stars">
+                  <AiOutlineStar size={16} />
+                  {productAverageRating.toFixed(1)}
+                </span>
+                <span className="reviews">({formatReviewsText(productReviewsCount)})</span>
               </div>
-            )}
+            </div>
 
             {/* Colors */}
             {colors.length > 0 && (
