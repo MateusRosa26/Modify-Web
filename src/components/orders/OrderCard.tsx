@@ -3,7 +3,7 @@ import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { formatCurrency } from '@utils/formatters';
 import { InvoiceUploadModal } from './InvoiceUploadModal';
 import { FiFileText } from 'react-icons/fi';
-import useMelhorEnvio from '@/hooks/shipment/useMelhorEnvio';
+import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
 
 interface OrderCardProps {
   order: SellerOrder;
