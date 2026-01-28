@@ -65,6 +65,14 @@ export default {
           contrast: "#FFFFFF",
         },
 
+        // Button colors (for primary action buttons)
+        button: {
+          DEFAULT: "#2B2B2B", // Main button color
+          hover: "#1F1F1F",   // Hover state
+          light: "#2B2B2B",   // Light variant
+          dark: "#1F1F1F",    // Dark variant
+        },
+
         // Rating colors (star ratings)
         rating: {
           DEFAULT: "#F59E0B", // warning-500 - main star color

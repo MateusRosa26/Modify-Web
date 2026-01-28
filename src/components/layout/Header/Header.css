@@ -213,7 +213,7 @@
   position: relative;
   background: none;
   border: none;
-  color: #1a1a1a;
+  color: #2B2B2B;
   cursor: pointer;
   padding: 0.5rem;
   display: flex;
@@ -238,7 +238,7 @@
   position: absolute;
   top: -2px;
   right: -2px;
-  background: #000;
+  background: #2B2B2B;
   color: white;
   font-size: 0.625rem;
   font-weight: 700;
