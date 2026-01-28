@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import './ImageGallery.css';
 
 export interface ProductImage {
@@ -198,88 +199,89 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         </div>
       </div>
 
-      {/* Fullscreen Modal */}
-      {isFullscreenOpen && (
-        <div className="fullscreen-modal" onClick={handleOverlayClick}>
-          <button
-            className="fullscreen-close"
-            onClick={() => setIsFullscreenOpen(false)}
-            aria-label="Fechar visualização em tela cheia"
-            type="button"
-          >
-            ✕
-          </button>
-          
-          <button
-            className="fullscreen-nav fullscreen-prev"
-            onClick={handlePrevious}
-            aria-label="Imagem anterior"
-            type="button"
-            disabled={sortedImages.length <= 1}
-          >
-            ‹
-          </button>
-          
-          <button
-            className="fullscreen-nav fullscreen-next"
-            onClick={handleNext}
-            aria-label="Próxima imagem"
-            type="button"
-            disabled={sortedImages.length <= 1}
-          >
-            ›
-          </button>
+      {/* Fullscreen Modal - Portal no body para ficar acima de TUDO (header, nav, etc.) */}
+      {isFullscreenOpen &&
+        createPortal(
+          <div className="fullscreen-modal" onClick={handleOverlayClick} role="dialog" aria-modal="true" aria-label="Visualização em tela cheia da imagem">
+            <button
+              className="fullscreen-close"
+              onClick={() => setIsFullscreenOpen(false)}
+              aria-label="Fechar visualização em tela cheia"
+              type="button"
+            >
+              ✕
+            </button>
 
-          <div className="fullscreen-indicator">
-            {selectedIndex + 1} / {sortedImages.length}
-          </div>
+            <button
+              className="fullscreen-nav fullscreen-prev"
+              onClick={handlePrevious}
+              aria-label="Imagem anterior"
+              type="button"
+              disabled={sortedImages.length <= 1}
+            >
+              ‹
+            </button>
 
-          <div 
-            className={`fullscreen-image-wrapper ${isZoomed ? 'zoomed' : ''}`}
-            onClick={handleImageZoomClick}
-            onWheel={handleWheel}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseUp}
-          >
-            <img
-              src={selectedImage.image}
-              alt={selectedImage.alt_text || productName}
-              className={`fullscreen-image ${isZoomed ? 'zoomed' : ''}`}
-              style={{
-                transform: `scale(${zoomLevel}) translate(${imagePosition.x / zoomLevel}px, ${imagePosition.y / zoomLevel}px)`,
-                cursor: isZoomed ? 'move' : 'zoom-in'
-              }}
-              draggable={false}
-            />
-          </div>
+            <button
+              className="fullscreen-nav fullscreen-next"
+              onClick={handleNext}
+              aria-label="Próxima imagem"
+              type="button"
+              disabled={sortedImages.length <= 1}
+            >
+              ›
+            </button>
 
-          {/* Thumbnails na parte inferior */}
-          {sortedImages.length > 1 && (
-            <div className="fullscreen-thumbnails">
-              {sortedImages.map((img, index) => (
-                <button
-                  key={img.id}
-                  className={`fullscreen-thumbnail ${selectedIndex === index ? 'active' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedIndex(index);
-                  }}
-                  aria-label={`Ver imagem ${index + 1}`}
-                  type="button"
-                >
-                  <img 
-                    src={img.image} 
-                    alt={img.alt_text || `${productName} - ${index + 1}`}
-                    loading="lazy"
-                  />
-                </button>
-              ))}
+            <div className="fullscreen-indicator">
+              {selectedIndex + 1} / {sortedImages.length}
             </div>
-          )}
-        </div>
-      )}
+
+            <div
+              className={`fullscreen-image-wrapper ${isZoomed ? 'zoomed' : ''}`}
+              onClick={handleImageZoomClick}
+              onWheel={handleWheel}
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseUp={handleMouseUp}
+              onMouseLeave={handleMouseUp}
+            >
+              <img
+                src={selectedImage.image}
+                alt={selectedImage.alt_text || productName}
+                className={`fullscreen-image ${isZoomed ? 'zoomed' : ''}`}
+                style={{
+                  transform: `scale(${zoomLevel}) translate(${imagePosition.x / zoomLevel}px, ${imagePosition.y / zoomLevel}px)`,
+                  cursor: isZoomed ? 'move' : 'zoom-in'
+                }}
+                draggable={false}
+              />
+            </div>
+
+            {sortedImages.length > 1 && (
+              <div className="fullscreen-thumbnails">
+                {sortedImages.map((img, index) => (
+                  <button
+                    key={img.id}
+                    className={`fullscreen-thumbnail ${selectedIndex === index ? 'active' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedIndex(index);
+                    }}
+                    aria-label={`Ver imagem ${index + 1}`}
+                    type="button"
+                  >
+                    <img
+                      src={img.image}
+                      alt={img.alt_text || `${productName} - ${index + 1}`}
+                      loading="lazy"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>,
+          document.body
+        )}
     </>
   );
 };
