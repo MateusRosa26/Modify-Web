@@ -5,52 +5,82 @@
   box-sizing: border-box;
 }
 
+/* ============================================
+   VARIÁVEIS CSS - Sistema de Fontes
+   ============================================ */
+:root {
+  /* Fonte principal para textos corridos */
+  --font-family-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  
+  /* Fonte para títulos (mesma família, mas configurada separadamente) */
+  --font-family-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  
+  /* Fonte monospace para código e dados técnicos */
+  --font-family-mono: 'Courier New', 'Courier', monospace;
+  
+  /* Pesos de fonte */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  
+  /* Line heights */
+  --line-height-body: 1.6;
+  --line-height-heading: 1.2;
+  
+  /* Letter spacing para títulos */
+  --letter-spacing-h1: -0.03em;
+  --letter-spacing-h2: -0.02em;
+  --letter-spacing-h3-h6: -0.01em;
+}
+
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  line-height: 1.6;
+  font-family: var(--font-family-body);
+  line-height: var(--line-height-body);
   color: #343434;
   background: #ffffff;
   margin: 0;
   padding: 0;
   width: 100%;
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
   overflow-x: hidden;
 }
 
 /* Sistema de Fontes - Separação entre Títulos e Texto */
 /* Fonte para textos corridos e parágrafos */
 p, span, div, a, li, td, th, label, input, textarea, select, button {
-  font-family: inherit; /* Herda de body (Inter) */
+  font-family: inherit; /* Herda de body (Inter via variável) */
 }
 
 /* Fonte para títulos - mesma família mas com pesos diferentes */
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  font-weight: 600; /* Peso padrão para títulos */
-  line-height: 1.2;
-  letter-spacing: -0.02em; /* Leve ajuste de espaçamento para títulos */
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-semibold); /* Peso padrão para títulos */
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-h2); /* Valor padrão, sobrescrito abaixo */
 }
 
 /* Pesos específicos para diferentes níveis de título */
 h1 {
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-h1);
 }
 
 h2 {
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-h2);
 }
 
 h3, h4, h5, h6 {
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-h3-h6);
 }
 
 /* Fonte monospace para código e dados técnicos */
 code, pre, .monospace, .code {
-  font-family: 'Courier New', 'Courier', monospace;
-  font-weight: 400;
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-normal);
 }
 
 .app {

@@ -47,16 +47,35 @@ src/
 
 ## 🔧 Configuração Atual
 
-### App.css (Global)
+### App.css (Global) - Usando Variáveis CSS
 ```css
+:root {
+  --font-family-body: 'Inter', -apple-system, BlinkMacSystemFont, ...;
+  --font-family-heading: 'Inter', -apple-system, BlinkMacSystemFont, ...;
+  --font-family-mono: 'Courier New', 'Courier', monospace;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', ...;
+  font-family: var(--font-family-body);
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Inter', ...;
-  font-weight: 600; /* h1 usa 700 */
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-semibold); /* h1 usa bold */
 }
+```
+
+### index.html - Otimização de Performance
+```html
+<!-- Preconnect para melhor performance -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<!-- Preload da fonte para reduzir FOIT -->
+<link rel="preload" href="..." as="style" />
+<link href="..." rel="stylesheet" />
 ```
 
 ### Tailwind.config.js (Para uso futuro)
@@ -124,12 +143,26 @@ Se decidirem migrar para Tailwind no futuro:
 <code className="font-mono">código</code>
 ```
 
+## 📧 Fontes em Templates de Email
+
+Templates de email usam **Arial** em vez de Inter por questões de compatibilidade:
+- Clientes de email têm suporte limitado a fontes web
+- Arial tem excelente compatibilidade cross-client (Gmail, Outlook, Apple Mail, etc.)
+- Inter pode não renderizar corretamente em alguns clientes de email
+- **Não alterar** a fonte dos templates de email - Arial é a escolha correta
+
+**Arquivos afetados:**
+- `src/utils/email/templates.ts`
+- `src/utils/email/templates/support-ticket.ts`
+
 ## 📝 Notas Importantes
 
 1. **Inter está importada** mas antes estava sendo sobrescrita por `SF Pro Display` no body
-2. **Agora Inter é a fonte padrão** em todo o projeto
-3. **Componentes individuais** que definiam `font-family: 'Inter'` explicitamente podem usar `inherit` para manter consistência
+2. **Agora Inter é a fonte padrão** em todo o projeto web
+3. **Componentes individuais** padronizados para usar `inherit` e manter consistência
 4. **Separação clara** entre títulos e texto através de elementos semânticos HTML
+5. **Templates de email** mantêm Arial por compatibilidade (não alterar)
+6. **Exports de dados** mantêm Arial por compatibilidade (não alterar)
 
 ## 🐛 Problemas Resolvidos
 
@@ -137,3 +170,19 @@ Se decidirem migrar para Tailwind no futuro:
 - ✅ Separação clara entre fontes de título e texto
 - ✅ Sistema consistente e escalável
 - ✅ Configuração Tailwind pronta para uso futuro
+- ✅ Variáveis CSS implementadas para melhor manutenibilidade
+- ✅ Preload da fonte configurado para melhor performance
+- ✅ 20 componentes padronizados para usar `inherit`
+
+## 🚀 Melhorias Implementadas
+
+### Variáveis CSS
+- Sistema centralizado de fontes usando CSS Custom Properties
+- Facilita manutenção e evolução futura
+- Permite temas dinâmicos se necessário
+
+### Otimização de Performance
+- Preload da fonte Inter configurado
+- Preconnect para Google Fonts
+- Reduz FOIT (Flash of Invisible Text)
+- Melhora métricas Core Web Vitals
