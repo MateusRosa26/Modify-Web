@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { ensureAutoSectionsFromProductCategories } from './ensure-auto-sections';
 
 export interface PublicStoreSection {
   id: string;
@@ -20,7 +21,10 @@ export function usePublicStoreSections(sellerId: string | null) {
       if (!sellerId) return [];
 
       // Buscar seções visíveis (is_active = true significa visível)
-      const { data: sectionsData, error: sectionsError } = await supabase
+      let sectionsData: PublicStoreSection[] | null = null;
+      let sectionsError: Error | null = null;
+
+      const result = await supabase
         .from('seller_store_sections')
         .select('*')
         .eq('seller_id', sellerId)
@@ -28,8 +32,26 @@ export function usePublicStoreSections(sellerId: string | null) {
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false });
 
+      sectionsError = result.error as Error | null;
+      sectionsData = result.data as PublicStoreSection[] | null;
+
       if (sectionsError) {
         throw new Error(`Erro ao buscar seções: ${sectionsError.message}`);
+      }
+
+      // Se não há seções, criar automaticamente a partir das categorias dos produtos
+      if (!sectionsData || sectionsData.length === 0) {
+        await ensureAutoSectionsFromProductCategories(sellerId);
+        const retry = await supabase
+          .from('seller_store_sections')
+          .select('*')
+          .eq('seller_id', sellerId)
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: false });
+        if (!retry.error) {
+          sectionsData = retry.data as PublicStoreSection[];
+        }
       }
 
       if (!sectionsData) {
