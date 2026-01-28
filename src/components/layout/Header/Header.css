@@ -120,7 +120,7 @@
 
 .marketplace-header .search-button {
   padding: 0.625rem 1.5rem;
-  background: #000000;
+  background: #2B2B2B;
   color: white;
   border: none;
   cursor: pointer;
@@ -143,8 +143,8 @@
 }
 
 .marketplace-header .search-button:hover {
-  background: #333333;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+  background: #1F1F1F;
+  box-shadow: 0 4px 8px rgba(43, 43, 43, 0.25);
 }
 
 .marketplace-header .search-button:active {
@@ -176,12 +176,20 @@
 }
 
 .auth-button:hover {
-  background: #1a1a1a;
+  background: #2B2B2B;
   color: white;
+  border-color: #2B2B2B;
 }
 
 .auth-button.primary {
-  background: #1a1a1a;
+  background: #2B2B2B;
+  color: white;
+  border-color: #2B2B2B;
+}
+
+.auth-button.primary:hover {
+  background: #1F1F1F;
+  border-color: #1F1F1F;
   color: white;
 }
 
