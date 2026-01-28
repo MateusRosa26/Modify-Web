@@ -41,6 +41,8 @@ export interface ProductFiltersData {
 interface ProductFiltersProps {
   filters: ProductFiltersData;
   onFiltersChange: (filters: ProductFiltersData) => void;
+  /** Oculta o filtro de marca (ex.: na página da loja do vendedor) */
+  hideBrandFilter?: boolean;
 }
 
 interface Brand {
@@ -48,7 +50,7 @@ interface Brand {
   brand_name: string;
 }
 
-export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange }) => {
+export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange, hideBrandFilter = false }) => {
   const [localFilters, setLocalFilters] = useState<ProductFiltersData>(filters);
   const [isCollapsed, setIsCollapsed] = useState(true); // Começa colapsado no mobile
   const [brandSearch, setBrandSearch] = useState('');
@@ -1161,7 +1163,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       });
     }
     
-    if (localFilters.brandIds && localFilters.brandIds.length > 0) {
+    if (!hideBrandFilter && localFilters.brandIds && localFilters.brandIds.length > 0) {
       localFilters.brandIds.forEach((id) => {
         chips.push({
           key: `brand-${id}`,
@@ -1217,7 +1219,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     }
     
     return chips;
-  }, [localFilters, getFilterLabel]);
+  }, [localFilters, getFilterLabel, hideBrandFilter]);
 
   // Função para remover um filtro específico
   const removeFilter = useCallback((filterKey: keyof ProductFiltersData, value?: any) => {
@@ -1258,7 +1260,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
   const hasActiveFilters = 
     localFilters.gender ||
-    (localFilters.brandIds && localFilters.brandIds.length > 0) ||
+    (!hideBrandFilter && localFilters.brandIds && localFilters.brandIds.length > 0) ||
     localFilters.minPrice !== undefined ||
     localFilters.maxPrice !== undefined ||
     (localFilters.priceRanges && localFilters.priceRanges.length > 0) ||
@@ -1273,7 +1275,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   const activeFiltersCount = useMemo(() => {
     let count = 0;
     if (localFilters.gender) count++;
-    if (localFilters.brandIds && localFilters.brandIds.length > 0) count++;
+    if (!hideBrandFilter && localFilters.brandIds && localFilters.brandIds.length > 0) count++;
     if (localFilters.minPrice !== undefined) count++;
     if (localFilters.maxPrice !== undefined) count++;
     if (localFilters.priceRanges && localFilters.priceRanges.length > 0) count++;
@@ -1284,7 +1286,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     if (localFilters.qualityLevels && localFilters.qualityLevels.length > 0) count++;
     if (localFilters.fabricIds && localFilters.fabricIds.length > 0) count++;
     return count;
-  }, [localFilters]);
+  }, [localFilters, hideBrandFilter]);
 
   // Ordem fixa das categorias conforme especificação
   const categoryOrder = [
@@ -2065,66 +2067,68 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             </div>
           )}
 
-          {/* Filtro de Marca */}
-          <div className="filter-section">
-            {renderSectionHeader(FILTER_SECTION_KEYS.BRAND, 'Marca')}
-            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.BRAND) ? 'collapsed' : ''}`}>
-              {/* Input de busca de marcas */}
-              <div className="filter-search-wrapper">
-                <FILTER_ICONS.SEARCH className="filter-search-icon" size={16} aria-hidden="true" />
-                <input
-                  type="text"
-                  className="filter-search-input"
-                  placeholder="Buscar marca..."
-                  value={brandSearch}
-                  onChange={(e) => setBrandSearch(e.target.value)}
-                  aria-label="Buscar marca"
-                />
-                {brandSearch && (
-                  <button
-                    className="filter-search-clear"
-                    onClick={() => setBrandSearch('')}
-                    aria-label="Limpar busca"
-                    type="button"
-                  >
-                    <FILTER_ICONS.CLEAR size={14} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-              
-              {/* Lista de marcas filtradas */}
-              <div className="filter-checkboxes filter-checkboxes-scrollable">
-                {hasNoBrandResults ? (
-                  <p className="filter-no-results">
-                    Nenhuma marca encontrada para "{debouncedBrandSearch}"
-                  </p>
-                ) : (() => {
-                  const groupedBrands = groupByFirstLetter(filteredBrands, (b) => b.brand_name || '');
-                  const hasMultipleGroups = Object.keys(groupedBrands).length > 1;
-                  
-                  return Object.entries(groupedBrands).map(([letter, items]) => (
-                    <div key={letter} className="filter-group">
-                      {hasMultipleGroups && (
-                        <div className="filter-group-header" aria-label={`Marcas começando com ${letter}`}>
-                          {letter}
-                        </div>
-                      )}
-                      {items.map((brand) => (
-                        <label key={brand.id} className="filter-checkbox">
-                          <input
-                            type="checkbox"
-                            checked={localFilters.brandIds?.includes(brand.id) || false}
-                            onChange={() => handleBrandToggle(brand.id)}
-                          />
-                          <span>{brand.brand_name}</span>
-                        </label>
-                      ))}
-                    </div>
-                  ));
-                })()}
+          {/* Filtro de Marca (oculto na página da loja do vendedor) */}
+          {!hideBrandFilter && (
+            <div className="filter-section">
+              {renderSectionHeader(FILTER_SECTION_KEYS.BRAND, 'Marca')}
+              <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.BRAND) ? 'collapsed' : ''}`}>
+                {/* Input de busca de marcas */}
+                <div className="filter-search-wrapper">
+                  <FILTER_ICONS.SEARCH className="filter-search-icon" size={16} aria-hidden="true" />
+                  <input
+                    type="text"
+                    className="filter-search-input"
+                    placeholder="Buscar marca..."
+                    value={brandSearch}
+                    onChange={(e) => setBrandSearch(e.target.value)}
+                    aria-label="Buscar marca"
+                  />
+                  {brandSearch && (
+                    <button
+                      className="filter-search-clear"
+                      onClick={() => setBrandSearch('')}
+                      aria-label="Limpar busca"
+                      type="button"
+                    >
+                      <FILTER_ICONS.CLEAR size={14} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                
+                {/* Lista de marcas filtradas */}
+                <div className="filter-checkboxes filter-checkboxes-scrollable">
+                  {hasNoBrandResults ? (
+                    <p className="filter-no-results">
+                      Nenhuma marca encontrada para "{debouncedBrandSearch}"
+                    </p>
+                  ) : (() => {
+                    const groupedBrands = groupByFirstLetter(filteredBrands, (b) => b.brand_name || '');
+                    const hasMultipleGroups = Object.keys(groupedBrands).length > 1;
+                    
+                    return Object.entries(groupedBrands).map(([letter, items]) => (
+                      <div key={letter} className="filter-group">
+                        {hasMultipleGroups && (
+                          <div className="filter-group-header" aria-label={`Marcas começando com ${letter}`}>
+                            {letter}
+                          </div>
+                        )}
+                        {items.map((brand) => (
+                          <label key={brand.id} className="filter-checkbox">
+                            <input
+                              type="checkbox"
+                              checked={localFilters.brandIds?.includes(brand.id) || false}
+                              onChange={() => handleBrandToggle(brand.id)}
+                            />
+                            <span>{brand.brand_name}</span>
+                          </label>
+                        ))}
+                      </div>
+                    ));
+                  })()}
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Filtro de Tamanho */}
           {availableSizes.length > 0 && (

@@ -9,6 +9,9 @@ export interface PublicSectionProduct {
   slug: string | null;
   discount_type: string | null;
   discount_value: number | null;
+  category_id: string | null;
+  subcategory_id: string | null;
+  gender: 'FEMININO' | 'MASCULINO' | 'UNISEX' | null;
   images: Array<{
     id: string;
     image: string;
@@ -48,6 +51,9 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             slug,
             discount_type,
             discount_value,
+            category_id,
+            subcategory_id,
+            gender,
             status,
             product_images(
               id,
@@ -74,6 +80,9 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             slug: item.product.slug,
             discount_type: item.product.discount_type,
             discount_value: item.product.discount_value,
+            category_id: item.product.category_id ?? null,
+            subcategory_id: item.product.subcategory_id ?? null,
+            gender: item.product.gender ?? null,
             images: (item.product.product_images || []).sort((a: any, b: any) => {
               if (a.is_primary) return -1;
               if (b.is_primary) return 1;
@@ -119,6 +128,9 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             slug,
             discount_type,
             discount_value,
+            category_id,
+            subcategory_id,
+            gender,
             status,
             product_images(
               id,
@@ -159,6 +171,9 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
           slug: product.slug,
           discount_type: product.discount_type,
           discount_value: product.discount_value,
+          category_id: product.category_id ?? null,
+          subcategory_id: product.subcategory_id ?? null,
+          gender: product.gender ?? null,
           images: (product.product_images || []).sort((a: any, b: any) => {
             if (a.is_primary) return -1;
             if (b.is_primary) return 1;

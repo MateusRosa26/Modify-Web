@@ -1,7 +1,8 @@
 /* Store Page Container */
 .store-page {
   min-height: 100vh;
-  background-color: #fafafa;
+  /* Fundo levemente texturizado para destacar cards */
+  background: linear-gradient(180deg, #fafafa 0%, #f7f7f8 100%);
 }
 
 /* Loading States */
@@ -120,13 +121,15 @@
 .store-info-section.no-banner {
   margin-top: 0;
   border-radius: 0;
-  box-shadow: none;
-  border-bottom: 1px solid #e5e7eb;
+  /* Remove o "corte" com linha cinza e dá continuidade com sombra sutil */
+  box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
 }
 
 .store-info-content {
   display: flex;
-  align-items: flex-start;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
   gap: 1.5rem;
 }
 
@@ -136,9 +139,9 @@
 }
 
 .store-logo {
-  width: 100px;
-  height: 100px;
-  border-radius: 16px;
+  width: 170px;
+  height: 170px;
+  border-radius: 22px;
   object-fit: cover;
   border: 4px solid white;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
@@ -151,7 +154,7 @@
   justify-content: center;
   background: linear-gradient(135deg, #E6A57E 0%, #D4946B 100%);
   color: white;
-  font-size: 2.5rem;
+  font-size: 3.75rem;
   font-weight: 700;
 }
 
@@ -159,6 +162,10 @@
 .store-details {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 .store-name {
@@ -173,6 +180,7 @@
 .store-stats {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 1rem;
   flex-wrap: wrap;
   margin-bottom: 0.75rem;
@@ -232,6 +240,7 @@
 .store-style-badges {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
 }
@@ -256,6 +265,7 @@
   margin: 0;
   line-height: 1.5;
   max-width: 600px;
+  text-align: center;
 }
 
 /* ==========================================
@@ -263,9 +273,10 @@
    ========================================== */
 
 .store-search-section {
-  background: white;
-  border-bottom: 1px solid #e5e7eb;
-  padding: 1rem 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0.9rem 0;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -274,15 +285,17 @@
 .store-filters-row {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 1.5rem;
   flex-wrap: wrap;
 }
 
 .store-search-wrapper {
   position: relative;
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 200px;
-  max-width: 500px;
+  max-width: 420px;
+  width: 100%;
 }
 
 .store-sort-wrapper {
@@ -381,11 +394,53 @@
 }
 
 /* ==========================================
-   MAIN CONTENT
+   MAIN CONTENT (layout com sidebar de filtros)
    ========================================== */
 
 .store-main {
-  padding: 2.5rem 0 4rem;
+  padding: 2rem 0 4rem;
+}
+
+.store-products-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 2rem;
+  align-items: start;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 1rem 0 1.5rem;
+}
+
+.store-filters-sidebar {
+  position: sticky;
+  top: 2rem;
+  align-self: start;
+  overflow-x: hidden;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.store-filters-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.store-filters-sidebar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.store-filters-sidebar::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+.store-filters-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+.store-products-content {
+  min-width: 0;
 }
 
 .container {
@@ -408,37 +463,84 @@
 .store-sections {
   display: flex;
   flex-direction: column;
-  gap: 3rem;
+  /* Menos "dividido" entre seções */
+  gap: 1.25rem;
 }
 
-/* Seção sem card branco - layout limpo */
 .store-section {
-  /* Removido: background, border-radius, box-shadow, padding */
+  /* Experiência mais "seamless": sem card, sem bordas */
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+/* Remove highlight/outline no hover do container da seção (sobrescreve estilos globais de section:hover) */
+.store-page .store-section:hover,
+.store-page .store-section:focus,
+.store-page .store-section:focus-within {
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-color: transparent !important;
 }
 
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 1rem;
+  padding-bottom: 0;
+  border-bottom: none !important;
+  box-shadow: none !important;
 }
 
 .section-title {
   font-size: 1.125rem;
-  font-weight: 600;
-  color: #1a1a1a;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  color: #111827;
+  text-transform: none;
+  letter-spacing: 0;
   margin: 0;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+/* Garante que nenhum h2 dentro da seção tenha linha embaixo */
+.store-page .store-section .section-header,
+.store-page .store-section .section-title,
+.store-page .store-section .section-header h2,
+.store-page .store-section h2.section-title {
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+/* Alguns estilos globais podem injetar linhas via pseudo-elementos/HR.
+   Neutralizamos isso somente dentro da StorePage para manter o layout limpo. */
+.store-page .store-section hr,
+.store-page .store-section .divider,
+.store-page .store-section .section-divider {
+  display: none !important;
+  border: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+.store-page .store-section .section-header::before,
+.store-page .store-section .section-header::after,
+.store-page .store-section .section-title::before,
+.store-page .store-section .section-title::after {
+  content: none !important;
+  display: none !important;
 }
 
 /* Grid de Produtos */
 .section-products {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
+  /* Evita "buracos" gigantes quando há poucos produtos */
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
 }
 
 .section-loading {
@@ -459,9 +561,9 @@
   padding: 0.75rem 1.5rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #6b7280;
-  background: transparent;
-  border: 1px solid #e5e7eb;
+  color: #374151;
+  background: #f9fafb;
+  border: 1px solid rgba(229, 231, 235, 0.9);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
@@ -469,9 +571,9 @@
 }
 
 .section-expand-btn:hover {
-  color: #E6A57E;
-  border-color: #E6A57E;
-  background: rgba(230, 165, 126, 0.05);
+  color: #111827;
+  border-color: rgba(230, 165, 126, 0.6);
+  background: rgba(230, 165, 126, 0.10);
 }
 
 .section-expand-btn svg {
@@ -521,6 +623,12 @@
     padding: 0 1.5rem;
   }
 
+  .store-products-layout {
+    grid-template-columns: 280px 1fr;
+    gap: 1.5rem;
+    padding: 0 1rem;
+  }
+
   .store-hero-banner {
     height: 320px;
   }
@@ -531,8 +639,8 @@
   }
 
   .store-logo {
-    width: 90px;
-    height: 90px;
+    width: 140px;
+    height: 140px;
   }
 
   .store-name {
@@ -568,13 +676,13 @@
   }
 
   .store-logo {
-    width: 80px;
-    height: 80px;
+    width: 115px;
+    height: 115px;
     border-width: 3px;
   }
 
   .store-logo-placeholder {
-    font-size: 2rem;
+    font-size: 2.75rem;
   }
 
   .store-name {
@@ -623,6 +731,21 @@
     max-width: 100%;
   }
 
+  .store-products-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 0 1rem;
+  }
+
+  .store-filters-sidebar {
+    position: static;
+    order: 1;
+  }
+
+  .store-products-content {
+    order: 2;
+  }
+
   .store-main {
     padding: 2rem 0 3rem;
   }
@@ -667,12 +790,12 @@
   }
 
   .store-logo {
-    width: 72px;
-    height: 72px;
+    width: 96px;
+    height: 96px;
   }
 
   .store-logo-placeholder {
-    font-size: 1.75rem;
+    font-size: 2.25rem;
   }
 
   .store-details {
@@ -717,11 +840,8 @@
    PRODUCT CARD OVERRIDES
    ========================================== */
 
-.store-section .product-card-marketplace {
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
+/* Hover dos cards desativado nas seções da loja */
 .store-section .product-card-marketplace:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  transform: none;
+  box-shadow: none;
 }
