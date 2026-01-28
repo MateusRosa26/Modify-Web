@@ -6,6 +6,17 @@ export default {
   ],
   theme: {
     extend: {
+      // Sistema de Fontes - Configuração para uso futuro com Tailwind
+      fontFamily: {
+        // Fonte principal para textos corridos
+        'body': ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', 'sans-serif'],
+        // Fonte para títulos (mesma família, mas configurada separadamente)
+        'heading': ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', 'sans-serif'],
+        // Fonte monospace para código
+        'mono': ['Courier New', 'Courier', 'monospace'],
+        // Alias para compatibilidade
+        'sans': ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', 'sans-serif'],
+      },
       colors: {
         // Palette centralized for entire app: brand, text, backgrounds, CTAs, semantic states
         transparent: "transparent",

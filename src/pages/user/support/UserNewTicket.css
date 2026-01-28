@@ -2,7 +2,7 @@
 .user-new-ticket {
   background: #f7fafc;
   padding: 24px;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: inherit;
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
