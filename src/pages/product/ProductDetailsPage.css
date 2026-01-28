@@ -848,7 +848,7 @@
 .modal-content {
   background: #fff;
   width: 90%;
-  max-width: 600px;
+  max-width: 900px;
   max-height: 90vh;
   border-radius: 4px;
   display: flex;
@@ -895,24 +895,42 @@
 .table-responsive {
   overflow-x: auto;
   margin-bottom: 1.5rem;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  max-width: 100%;
 }
 
-.size-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 500px;
+/* Esconder scrollbar horizontal quando não necessário */
+.table-responsive::-webkit-scrollbar {
+  height: 8px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+  background: #555;
 }
 
 .size-table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 1rem;
+  table-layout: auto;
 }
 
 .size-table th, .size-table td {
-  padding: 1rem;
+  padding: 0.75rem 0.5rem;
   border: 1px solid #eee;
   text-align: center;
+  white-space: nowrap;
 }
 
 .size-table th {
@@ -922,11 +940,13 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #333;
+  min-width: 80px;
 }
 
 .size-table td {
   font-size: 0.875rem;
   color: #444;
+  min-width: 60px;
 }
 
 .size-table td.font-bold {
@@ -952,6 +972,53 @@
   text-align: center;
   color: #666;
   padding: 2rem;
+}
+
+/* Responsividade do Modal */
+@media (max-width: 768px) {
+  .modal-content {
+    width: 95%;
+    max-width: 100%;
+    margin: 1rem;
+  }
+
+  .modal-header {
+    padding: 1rem;
+  }
+
+  .modal-body {
+    padding: 1rem;
+  }
+
+  .size-table th, .size-table td {
+    padding: 0.5rem 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  .size-table th {
+    font-size: 0.6875rem;
+    min-width: 70px;
+  }
+
+  .size-table td {
+    min-width: 50px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .modal-content {
+    max-width: 800px;
+  }
+}
+
+@media (min-width: 1025px) {
+  .modal-content {
+    max-width: 1000px;
+  }
+
+  .size-table th, .size-table td {
+    padding: 1rem 0.75rem;
+  }
 }
 
 /* Loading state */
