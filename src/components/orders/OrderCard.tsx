@@ -12,8 +12,11 @@ interface OrderCardProps {
 }
 
 const getContextualAction = (status: string) => {
-  if (['PAYMENT_CONFIRMED', 'LABEL_GENERATED', 'LABEL_EXPIRED', 'READY_TO_SHIP'].includes(status)) {
+  if (['READY_TO_SHIP'].includes(status)) {
     return { label: 'Gerar Etiqueta', isPlaceholder: true };
+  }
+  if (['PAYMENT_CONFIRMED'].includes(status)) {
+    return { label: 'Comprar Etiqueta', isPlaceholder: true };
   }
   return null;
 };
@@ -32,7 +35,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   const contextualAction = getContextualAction(order.status);
   const { downloadShippingLabelPDF } = useMelhorEnvio();
 
-  
   const handleGenerateLabel = async () => {
     setIsLoadingLabel(true);
     try {

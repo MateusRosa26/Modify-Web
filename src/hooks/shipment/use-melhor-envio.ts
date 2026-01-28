@@ -1,5 +1,13 @@
 import { supabase } from "@/lib/supabase"
 
+interface PurchaseShippingLabelResponse {
+    me_order_id: string
+    me_label_id: string
+    shipment_ids: string[]
+    order_id: string
+    status: string
+}
+
 const useMelhorEnvio = () => {
 
     const getShippingLabelPDF = async (orderId: string): Promise<string> => {
@@ -39,10 +47,29 @@ const useMelhorEnvio = () => {
         }, 100)
     }
 
+    const purchaseShippingLabel = async (orderId: string): Promise<PurchaseShippingLabelResponse> => {
+        const { data, error } = await supabase.functions.invoke('me-shipping-purchase', {
+            body: {
+                order_id: orderId
+            }
+        })
+
+        if (error) {
+            throw new Error(`Erro ao comprar etiqueta: ${error.message}`)
+        }
+
+        if (!data?.success) {
+            throw new Error(data?.message || 'Erro ao processar compra da etiqueta')
+        }
+
+        return data.data
+    }
+
     return {
         getShippingLabelPDF,
-        downloadShippingLabelPDF
+        downloadShippingLabelPDF,
+        purchaseShippingLabel
     }
 }
 
-export default useMelhorEnvio
+    export default useMelhorEnvio
