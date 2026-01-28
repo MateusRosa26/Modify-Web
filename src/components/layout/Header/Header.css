@@ -19,10 +19,17 @@
   border-bottom: 1px solid #e5e5e5;
 }
 
-/* Ícone de lupa ao lado do wishlist (dentro do auth) */
+/* Busca: lupa que expande para a esquerda na mesma linha */
 .marketplace-search-toggle-wrap {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  transition: width 0.25s ease;
+}
+
+.marketplace-search-toggle-wrap--expanded {
+  width: 260px;
+  min-width: 260px;
 }
 
 .search-toggle-button {
@@ -45,16 +52,55 @@
   color: #000;
 }
 
-/* Barra de busca expandida (full width abaixo do top bar) */
-.marketplace-search-bar-expanded {
-  padding: 0.75rem 2rem 1rem;
-  border-bottom: 1px solid #e5e5e5;
-  background: #fafafa;
+/* Barra de busca inline (estilo underline, à esquerda da lupa) */
+.marketplace-search-inline {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 0.5rem;
+  background: transparent;
 }
 
-.marketplace-search-bar-expanded .marketplace-search {
-  max-width: 600px;
-  margin: 0 auto;
+.search-input-inline {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0;
+  padding-right: 0.25rem;
+  border: none;
+  border-bottom: 1px solid #343434;
+  border-radius: 0;
+  font-size: 0.875rem;
+  color: #1a1a1a;
+  background: transparent;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input-inline::placeholder {
+  color: #9ca3af;
+}
+
+.search-input-inline:focus {
+  border-bottom-color: #1a1a1a;
+}
+
+.search-submit-inline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #1a1a1a;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.2s;
+}
+
+.search-submit-inline:hover {
+  opacity: 0.7;
 }
 
 .marketplace-logo {
@@ -459,15 +505,11 @@
     max-width: 120px; /* Logo menor no mobile */
   }
 
-  .marketplace-search-bar-expanded {
-    padding: 0.75rem 1rem 1rem;
+  .marketplace-search-toggle-wrap--expanded {
+    width: 200px;
+    min-width: 200px;
   }
 
-  .marketplace-search-bar-expanded .marketplace-search {
-    max-width: 100%;
-    border-radius: 12px;
-  }
-  
   .marketplace-header .marketplace-auth {
     display: flex;
     justify-content: flex-end;
