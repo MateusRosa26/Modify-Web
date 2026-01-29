@@ -350,11 +350,39 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
 
       const userId = authData.user.id;
 
-      // 2. public.users é criado pelo trigger handle_new_auth_user (auth.users AFTER INSERT).
-      // Aguardar um pouco para o trigger executar antes de criar o endereço (FK user_id).
+      // 2. Enviar email de verificação ANTES de depender de public.users (igual ao vendedor: token + código + save no banco)
+      // Assim o email sempre é enviado, mesmo se update/insert em users ou endereço falhar depois.
+      const tokenData = `${userId}-${Date.now()}`;
+      const verificationToken = btoa(tokenData).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const fallbackCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+      const { error: saveCodeError } = await supabase.functions.invoke('save-email-confirmation', {
+        body: {
+          user_id: userId,
+          email: formData.email,
+          token: verificationToken,
+          verification_code: fallbackCode,
+        },
+      });
+      if (saveCodeError) {
+        console.warn('Aviso: código de verificação não salvo no banco.', saveCodeError);
+      }
+
+      const emailService = EmailService.getInstance();
+      const emailSent = await emailService.sendVerificationEmail(
+        formData.email,
+        verificationToken,
+        fallbackCode,
+        ROUTES.USER_VERIFY_EMAIL
+      );
+      if (!emailSent) {
+        console.warn('Aviso: email de verificação não enviado. Usuário pode solicitar reenvio na página de verificação.');
+      }
+      localStorage.setItem(USER_VERIFY_EMAIL_KEY, formData.email);
+
+      // 3. public.users: aguardar trigger (se existir) e depois atualizar ou criar linha
       await new Promise((resolve) => setTimeout(resolve, 300));
 
-      // 3. Atualizar perfil com campos opcionais (gender, instagram); ou criar linha se o trigger não existir (migração não aplicada)
       const { error: updateError } = await supabase
         .from('users')
         .update({
@@ -385,13 +413,15 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               is_active: true,
             },
           ]);
-          if (userError) throw userError;
+          if (userError) {
+            console.warn('Aviso: perfil em public.users não criado. Email de verificação já foi enviado.', userError);
+          }
         } else {
           console.warn('Aviso ao atualizar perfil (gender/instagram):', updateError);
         }
       }
 
-      // 4. Criar endereço
+      // 4. Criar endereço (requer public.users; se falhar, cadastro já teve sucesso e email já foi enviado)
       const { error: addressError } = await supabase.from('addresses').insert([
         {
           user_id: userId,
@@ -406,39 +436,8 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           is_active: true,
         },
       ]);
-
       if (addressError) {
         console.error('Erro ao criar endereço:', addressError);
-        // Não falhar o cadastro se o endereço não for criado
-      }
-
-      // 5. Enviar email de verificação (mesmo fluxo do vendedor: token + código)
-      try {
-        const tokenData = `${userId}-${Date.now()}`;
-        const verificationToken = btoa(tokenData).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-        const fallbackCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-        await supabase.functions.invoke('save-email-confirmation', {
-          body: {
-            user_id: userId,
-            email: formData.email,
-            token: verificationToken,
-            verification_code: fallbackCode,
-          },
-        });
-
-        const emailService = EmailService.getInstance();
-        await emailService.sendVerificationEmail(
-          formData.email,
-          verificationToken,
-          fallbackCode,
-          ROUTES.USER_VERIFY_EMAIL
-        );
-
-        localStorage.setItem(USER_VERIFY_EMAIL_KEY, formData.email);
-      } catch (emailErr) {
-        console.warn('Aviso: email de verificação não enviado. Usuário pode solicitar reenvio na página de verificação.', emailErr);
-        localStorage.setItem(USER_VERIFY_EMAIL_KEY, formData.email);
       }
 
       onSuccess?.();
