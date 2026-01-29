@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@hooks/auth';
 import { supabase } from '@lib/supabase';
+import { ROUTES } from '@constants/routes';
 
 interface UserProtectedRouteProps {
   children: React.ReactNode;
@@ -78,7 +79,7 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
   }
 
   if (needsEmailVerification) {
-    return <Navigate to="/user/verify-email" replace />;
+    return <Navigate to={ROUTES.USER_VERIFY_EMAIL} replace />;
   }
 
   return <>{children}</>;

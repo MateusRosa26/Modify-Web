@@ -4,6 +4,7 @@ import { LoginForm } from '@components/auth/LoginForm';
 import { SellerSignupForm } from '@components/auth/SellerSignupForm';
 import { supabase } from '@lib/supabase';
 import { hasValidPaymentCredentials } from '@utils/auth/check-payment-credentials';
+import { ROUTES } from '@constants/routes';
 
 export const LoginPage: React.FC = () => {
   const [isSignup, setIsSignup] = useState(false);
@@ -57,7 +58,7 @@ export const LoginPage: React.FC = () => {
       // Verificar se email está verificado
       if (!userData.is_email_verified) {
         console.log('⚠️ Email não verificado, redirecionando para verificação...');
-        navigate('/seller/verify-email');
+        navigate(ROUTES.SELLER_VERIFY_EMAIL, { replace: true });
         return;
       }
 
@@ -77,11 +78,11 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
-    // Se for usuário comprador (CLIENT), verificar se email está verificado
+    // Se for usuário comprador (CLIENT) ou tipo indefinido: exigir verificação de email
     if (userData?.user_type === 'CLIENT' || !userData?.user_type) {
       if (!userData?.is_email_verified) {
-        console.log('⚠️ Email não verificado, redirecionando para verificação...');
-        navigate('/user/verify-email', { replace: true });
+        console.log('⚠️ Email não verificado, redirecionando para página de verificação...');
+        navigate(ROUTES.USER_VERIFY_EMAIL, { replace: true });
         return;
       }
     }

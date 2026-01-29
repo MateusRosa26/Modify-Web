@@ -10,7 +10,7 @@ import {
 } from '@utils/validation';
 import { PasswordStrengthIndicator } from '@components/auth/PasswordStrengthIndicator/PasswordStrengthIndicator';
 import { ROUTES } from '@constants/routes';
-import { EmailService } from '@utils/email/EmailService';
+import { verificationTemplate } from '@utils/email/templates';
 import './UserSignupForm.css';
 
 const USER_VERIFY_EMAIL_KEY = 'user_verify_email';
@@ -323,116 +323,64 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
       const cleanPhone = formData.phone.replace(/\D/g, '');
       const cleanCEP = formData.cep.replace(/\D/g, '');
 
-      // 1. Criar usuário no Auth (igual ao vendedor)
-      const { data: authData, error: authError } = await supabase.auth.signUp({
+      // Token e código gerados no frontend; o backend só persiste se tudo der certo (atomicidade)
+      const verificationToken = btoa(`${Date.now()}-${Math.random()}`).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+      const verificationEmailContent = verificationTemplate({
         email: formData.email,
-        password: formData.password,
-        options: {
-          data: {
-            first_name: formData.firstName,
-            last_name: formData.lastName,
-            birth_date: formData.birthDate,
-            phone: cleanPhone,
-            cpf: cleanCPF,
+        token: verificationToken,
+        fallbackCode: verificationCode,
+        verifyPath: ROUTES.USER_VERIFY_EMAIL,
+      });
+
+      const { data, error } = await supabase.functions.invoke('signup-user', {
+        body: {
+          email: formData.email,
+          password: formData.password,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          birthDate: formData.birthDate,
+          phone: cleanPhone,
+          cpf: cleanCPF,
+          gender: formData.gender || null,
+          instagram_handle: formData.instagram?.trim() || null,
+          address: formData.address,
+          number: formData.number,
+          complement: formData.complement || null,
+          city: formData.city,
+          state: formData.state,
+          cep: cleanCEP,
+          verificationToken,
+          verificationCode,
+          verificationEmail: {
+            subject: verificationEmailContent.subject,
+            html: verificationEmailContent.html,
+            text: verificationEmailContent.text,
           },
         },
       });
 
-      if (authError) {
-        throw authError;
+      if (error) {
+        throw new Error(error.message || 'Erro ao criar conta. Tente novamente.');
       }
 
-      if (!authData.user) {
-        throw new Error('Usuário não foi criado');
+      if (!data?.success) {
+        throw new Error((data as { error?: string })?.error || 'Erro ao criar conta. Tente novamente.');
       }
 
-      const userId = authData.user.id;
-
-      // 2. Inserir em public.users logo após o auth (igual ao vendedor — save-email-confirmation depende disso)
-      const { error: userInsertError } = await supabase.from('users').insert([
-        {
-          id: userId,
-          email: formData.email,
-          username: formData.email,
-          first_name: formData.firstName,
-          last_name: formData.lastName,
-          user_type: 'CLIENT',
-          phone: cleanPhone,
-          cpf: cleanCPF,
-          birth_date: formData.birthDate,
-          gender: formData.gender || null,
-          instagram_handle: formData.instagram?.trim() || null,
-          is_verified: false,
-          is_email_verified: false,
-          is_active: true,
-        },
-      ]);
-
-      if (userInsertError) {
-        // 23505 = unique violation (ex.: trigger já criou o usuário) — atualizar campos opcionais e seguir
-        const isConflict = userInsertError.code === '23505';
-        if (isConflict) {
-          await supabase
-            .from('users')
-            .update({
-              gender: formData.gender || null,
-              instagram_handle: formData.instagram?.trim() || null,
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', userId);
-        } else {
-          throw userInsertError;
-        }
-      }
-
-      // 3. Criar endereço (igual ao vendedor — depois de public.users)
-      const { error: addressError } = await supabase.from('addresses').insert([
-        {
-          user_id: userId,
-          address_type: 'HOME',
-          street_address: `${formData.address}, ${formData.number}`,
-          address_line_2: formData.complement || null,
-          city: formData.city,
-          state: formData.state,
-          postal_code: cleanCEP,
-          country: 'Brasil',
-          is_default: true,
-          is_active: true,
-        },
-      ]);
-      if (addressError) {
-        throw new Error(`Erro ao salvar endereço: ${addressError.message}`);
-      }
-
-      // 4. Salvar código de verificação e enviar email (igual ao vendedor — depois de public.users e endereço)
-      const tokenData = `${userId}-${Date.now()}`;
-      const verificationToken = btoa(tokenData).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const fallbackCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-      const { error: saveCodeError } = await supabase.functions.invoke('save-email-confirmation', {
-        body: {
-          user_id: userId,
-          email: formData.email,
-          token: verificationToken,
-          verification_code: fallbackCode,
-        },
+      // Cadastro concluído com sucesso; fazer login para ter sessão e redirecionar para verificação
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: formData.email,
+        password: formData.password,
       });
-      if (saveCodeError) {
-        console.warn('Aviso: código de verificação não salvo no banco.', saveCodeError);
+
+      if (signInError) {
+        console.warn('Cadastro OK, mas login automático falhou:', signInError);
+        // Mesmo assim redireciona; usuário pode fazer login manual na página de verificação
       }
 
-      const emailService = EmailService.getInstance();
-      const emailSent = await emailService.sendVerificationEmail(
-        formData.email,
-        verificationToken,
-        fallbackCode,
-        ROUTES.USER_VERIFY_EMAIL
-      );
-      if (!emailSent) {
-        console.warn('Aviso: email de verificação não enviado. Usuário pode solicitar reenvio na página de verificação.');
-      }
       localStorage.setItem(USER_VERIFY_EMAIL_KEY, formData.email);
-
       onSuccess?.();
     } catch (error: any) {
       const errorMessage = error.message || 'Erro ao criar conta. Tente novamente.';
