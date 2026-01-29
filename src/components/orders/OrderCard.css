@@ -1,0 +1,265 @@
+/* OrderCard - estilos compartilhados (dashboard + página de pedidos) */
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.order-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.2s;
+}
+
+.order-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Header do Card */
+.order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.order-number {
+  font-weight: 700;
+  color: #1a202c;
+  font-size: 16px;
+}
+
+.order-date {
+  font-size: 14px;
+  color: #718096;
+}
+
+/* Body do Card */
+.order-card-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.order-info-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.order-info-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.order-info-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #718096;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  width: 100%;
+}
+
+.order-info-value {
+  font-size: 14px;
+  color: #4a5568;
+  font-weight: 500;
+  display: block;
+}
+
+.order-info-value.order-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a202c;
+  display: block;
+  width: 100%;
+  text-align: left;
+  align-self: flex-start;
+}
+
+.order-products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.order-product-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #4a5568;
+}
+
+.product-quantity {
+  font-weight: 600;
+  color: #1a202c;
+  min-width: 32px;
+}
+
+.product-name {
+  color: #4a5568;
+  flex: 1;
+}
+
+.order-status-wrapper {
+  display: flex;
+  align-items: flex-start;
+}
+
+.order-status {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Footer do Card */
+.order-card-footer {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.btn-attach-invoice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.btn-attach-invoice:hover {
+  background: #059669;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+}
+
+.btn-attach-invoice svg {
+  font-size: 16px;
+}
+
+.btn-view {
+  background: #e6a57e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-view:hover {
+  background: #d4946b;
+  transform: translateY(-1px);
+}
+
+.btn-contextual {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-contextual.btn-placeholder {
+  background: #f7fafc;
+  color: #4a5568;
+  border: 1px solid #e2e8f0;
+}
+
+.btn-contextual.btn-placeholder:hover {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+  color: #2d3748;
+}
+
+/* Status do pedido (badges) */
+.status-pending_payment {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-payment_confirmed {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-label_generated {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-label_expired {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status-shipped {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.status-completed {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-refunded {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.status-disputed {
+  background: #fce7f3;
+  color: #9f1239;
+}
+
+.status-in_production {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Responsivo: botões do footer em coluna em telas pequenas */
+@media (max-width: 640px) {
+  .order-card-footer .btn-attach-invoice,
+  .order-card-footer .btn-contextual,
+  .order-card-footer .btn-view {
+    width: 100%;
+  }
+}

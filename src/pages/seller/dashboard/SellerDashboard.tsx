@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '@hooks/analytics/use-seller-analytics-adapter';
 import { useSellerSubscription } from '@hooks/seller/use-seller-subscription';
-import { formatCurrency, formatPercentage, formatNumber, formatRelativeDate } from '@utils/formatters';
+import { type SellerOrder } from '@hooks/seller/use-seller-orders';
+import { OrderCard } from '@components/orders/OrderCard';
+import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import {
   FiPackage,
   FiShoppingCart,
@@ -20,6 +22,21 @@ import {
   FiHeart,
 } from 'react-icons/fi';
 import './SellerDashboard.css';
+
+const statusLabels: Record<string, string> = {
+  PENDING_PAYMENT: 'Aguardando Pagamento',
+  PAYMENT_CONFIRMED: 'Pagamento Confirmado',
+  READY_TO_SHIP: 'Pronto para envio',
+  IN_PRODUCTION: 'Em produção',
+  LABEL_GENERATED: 'Etiqueta Gerada',
+  LABEL_EXPIRED: 'Etiqueta Expirada',
+  SHIPPED: 'Postado',
+  DELIVERED: 'Concluído',
+  COMPLETED: 'Concluído',
+  CANCELLED: 'Cancelado',
+  REFUNDED: 'Reembolsado',
+  DISPUTED: 'Em Disputa',
+};
 
 type StatsPeriod = '7d' | '30d';
 
@@ -377,32 +394,13 @@ export const SellerDashboard: React.FC = () => {
           <div className="card-content">
             {recentOrders && recentOrders.length > 0 ? (
               <div className="orders-list">
-                {recentOrders.map(order => (
-                  <button
-                    type="button"
+                {recentOrders.map((order) => (
+                  <OrderCard
                     key={order.id}
-                    className="order-item order-item-clickable"
-                    onClick={() => navigate(`/seller/orders?orderId=${order.id}`)}
-                  >
-                    <div className="order-info">
-                      <span className="order-number">#{order.order_number}</span>
-                      <span className="order-customer">{(order as any).customer_name ?? 'Cliente'}</span>
-                      <span className="order-date">{formatRelativeDate((order as any).created_at)}</span>
-                    </div>
-                    <div className="order-details">
-                      <span className="order-value">{formatCurrency(order.total_amount)}</span>
-                      <span className={`order-status status-${order.status?.toLowerCase()}`}>
-                        {order.status === 'PENDING_PAYMENT' ? 'Aguardando pagamento' :
-                         order.status === 'PAYMENT_CONFIRMED' ? 'Pagamento confirmado' :
-                         order.status === 'READY_TO_SHIP' ? 'Pronto para envio' :
-                         order.status === 'IN_PRODUCTION' ? 'Em produção' :
-                         order.status === 'SHIPPED' ? 'Enviado' :
-                         order.status === 'DELIVERED' ? 'Entregue' :
-                         order.status === 'CANCELLED' ? 'Cancelado' :
-                         order.status}
-                      </span>
-                    </div>
-                  </button>
+                    order={order as SellerOrder}
+                    onViewDetails={(o) => navigate(`/seller/orders?orderId=${o.id}`)}
+                    statusLabels={statusLabels}
+                  />
                 ))}
               </div>
             ) : (

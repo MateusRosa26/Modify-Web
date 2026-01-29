@@ -4,6 +4,7 @@ import { formatCurrency } from '@utils/formatters';
 import { InvoiceUploadModal } from './InvoiceUploadModal';
 import { FiFileText } from 'react-icons/fi';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
+import './OrderCard.css';
 
 interface OrderCardProps {
   order: SellerOrder;

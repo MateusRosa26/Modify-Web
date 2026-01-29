@@ -138,7 +138,54 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     },
     enabled: !!sellerId
   });
-  
+
+  // Buscar os 5 pedidos mais recentes COM itens (para OrderCard no dashboard)
+  const { data: recentOrdersWithItems, isLoading: recentOrdersLoading, refetch: recentOrdersRefetch } = useQuery({
+    queryKey: ['recent-orders-with-items', sellerId],
+    queryFn: async () => {
+      if (!sellerId) return [];
+      const { data: ordersData, error } = await supabase
+        .from('orders')
+        .select(
+          `
+          id,
+          order_number,
+          total_amount,
+          status,
+          created_at,
+          user_id,
+          items:order_items(
+            id,
+            quantity,
+            product:products(id, name, slug, price, sale_price)
+          )
+        `
+        )
+        .eq('seller_id', sellerId)
+        .order('created_at', { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      const list = ordersData || [];
+      const userIds = [...new Set(list.map((o: any) => o.user_id).filter(Boolean))];
+      let nameByUserId: Record<string, string> = {};
+      if (userIds.length > 0) {
+        const { data: usersData } = await supabase
+          .from('users')
+          .select('id, first_name, last_name')
+          .in('id', userIds);
+        (usersData || []).forEach((u: any) => {
+          nameByUserId[u.id] = [u.first_name, u.last_name].filter(Boolean).join(' ').trim() || 'Cliente';
+        });
+      }
+      return list.map((o: any) => ({
+        ...o,
+        customer_name: (o.user_id && nameByUserId[o.user_id]) || 'Cliente',
+        items: o.items || [],
+      }));
+    },
+    enabled: !!sellerId
+  });
+
   // Estados para upgrade to seller
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [upgradeError, setUpgradeError] = useState<string | null>(null);
@@ -320,13 +367,14 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
       if (analyticsRefetch) analyticsRefetch();
       if (productsRefetch) productsRefetch();
       if (ordersRefetch) ordersRefetch();
+      if (recentOrdersRefetch) recentOrdersRefetch();
       
     } catch (error) {
       setUpgradeError(error instanceof Error ? error.message : 'Erro desconhecido');
     } finally {
       setIsUpgrading(false);
     }
-  }, [user, analyticsRefetch, productsRefetch, ordersRefetch]);
+  }, [user, analyticsRefetch, productsRefetch, ordersRefetch, recentOrdersRefetch]);
   
   // Totais que NÃO dependem do período (estado atual)
   const totalStock = useMemo(() => {
@@ -358,10 +406,10 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     totalFavorites
   }), [calculatedStats, products, orders, growthStats, totalStock, totalFavorites]);
   
-  // Otimizar recentOrders com useMemo
+  // Pedidos recentes com itens (para OrderCard no dashboard)
   const recentOrders = useMemo(() => 
-    orders?.slice(0, 5) || [], 
-    [orders]
+    recentOrdersWithItems || [], 
+    [recentOrdersWithItems]
   );
 
   // Métricas por produto no período (para Top 5 com insights)
@@ -416,7 +464,8 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     if (analyticsRefetch) analyticsRefetch();
     if (productsRefetch) productsRefetch();
     if (ordersRefetch) ordersRefetch();
-  }, [analyticsRefetch, productsRefetch, ordersRefetch]);
+    if (recentOrdersRefetch) recentOrdersRefetch();
+  }, [analyticsRefetch, productsRefetch, ordersRefetch, recentOrdersRefetch]);
 
   return { 
     // Dados principais
@@ -427,7 +476,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     top5Products, // Top 5 com insights (views, vendas, receita no período)
     
     // Estados de carregamento
-    isLoading: analyticsLoading || productsLoading || ordersLoading,
+    isLoading: analyticsLoading || productsLoading || ordersLoading || recentOrdersLoading,
     isLoadingStats: analyticsLoading,
     isLoadingOrders: ordersLoading, // Dados reais
     isLoadingProducts: productsLoading,
