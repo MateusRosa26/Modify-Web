@@ -227,7 +227,7 @@ export function useSellerOrders() {
               .from("addresses")
               .select("id, street_address, address_line_2, city, state, postal_code, country, recipient_name")
               .eq("id", order.billing_address_id)
-              .single();
+              .maybeSingle();
 
             if (!addressError && addressData) {
               shippingAddress = addressData;

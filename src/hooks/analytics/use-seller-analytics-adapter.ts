@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { useAuthSupabase } from "../auth/use-auth-supabase";
 
-// Interface do SellerStats (mantida do useSellerDashboard)
+// Interface do SellerStats (mantida do useSellerDashboard + métricas extras)
 export interface SellerStats {
   totalSales: number;
   totalOrders: number;
@@ -15,6 +15,12 @@ export interface SellerStats {
   monthlyGrowth: number;
   rating: number;
   responseTime: string;
+  // Métricas adicionais (período quando aplicável)
+  productViews: number;
+  storeViews: number;
+  cartAdds: number;
+  totalStock: number;
+  totalFavorites: number;
 }
 
 /**
@@ -98,18 +104,33 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     enabled: !!sellerId
   });
 
-  // Buscar pedidos
+  // Buscar pedidos e enriquecer com nome do cliente (users)
   const { data: orders, isLoading: ordersLoading, error: ordersError, refetch: ordersRefetch } = useQuery({
     queryKey: ['orders', sellerId],
     queryFn: async () => {
       if (!sellerId) return [];
-      const { data, error } = await supabase
+      const { data: ordersData, error } = await supabase
         .from('orders')
-        .select('*')
+        .select('id, order_number, total_amount, status, created_at, user_id')
         .eq('seller_id', sellerId)
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return data || [];
+      const list = ordersData || [];
+      const userIds = [...new Set(list.map((o: any) => o.user_id).filter(Boolean))];
+      let nameByUserId: Record<string, string> = {};
+      if (userIds.length > 0) {
+        const { data: usersData } = await supabase
+          .from('users')
+          .select('id, first_name, last_name')
+          .in('id', userIds);
+        (usersData || []).forEach((u: any) => {
+          nameByUserId[u.id] = [u.first_name, u.last_name].filter(Boolean).join(' ').trim() || 'Cliente';
+        });
+      }
+      return list.map((o: any) => ({
+        ...o,
+        customer_name: (o.user_id && nameByUserId[o.user_id]) || 'Cliente',
+      }));
     },
     enabled: !!sellerId
   });
@@ -118,40 +139,54 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [upgradeError, setUpgradeError] = useState<string | null>(null);
   
-  // Calcular estatísticas reais dos analytics
+  // Calcular estatísticas reais dos analytics (respeitando período 7d ou 30d)
   const calculatedStats = useMemo(() => {
     if (!analytics || analytics.length === 0) {
       return {
         totalSales: 0,
         totalOrders: 0,
         visits: 0,
+        productViews: 0,
+        storeViews: 0,
+        cartAdds: 0,
         conversion: 0,
         rating: 0
       };
     }
 
-    // Calcular totais dos últimos 30 dias
-    const last30Days = analytics.filter(day => {
+    const days = period === '7d' ? 7 : 30;
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - days);
+    cutoff.setHours(0, 0, 0, 0);
+
+    const periodDays = analytics.filter(day => {
       const dayDate = new Date(day.date);
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      return dayDate >= thirtyDaysAgo;
+      dayDate.setHours(0, 0, 0, 0);
+      return dayDate >= cutoff;
     });
 
-    const totalSales = last30Days.reduce((sum, day) => sum + (day.sales_revenue || 0), 0);
-    const totalOrders = last30Days.reduce((sum, day) => sum + (day.sales_count || 0), 0);
-    const visits = last30Days.reduce((sum, day) => sum + (day.product_views || 0) + (day.store_views || 0), 0);
+    const totalSales = periodDays.reduce((sum, day) => sum + (day.sales_revenue || 0), 0);
+    const totalOrders = periodDays.reduce((sum, day) => sum + (day.sales_count || 0), 0);
+    const productViews = periodDays.reduce((sum, day) => sum + (day.product_views || 0), 0);
+    const storeViews = periodDays.reduce((sum, day) => sum + (day.store_views || 0), 0);
+    const visits = productViews + storeViews;
+    const cartAdds = periodDays.reduce((sum, day) => sum + (day.cart_adds || 0), 0);
     const conversion = visits > 0 ? (totalOrders / visits) * 100 : 0;
-    const rating = last30Days.reduce((sum, day) => sum + (day.customer_rating || 0), 0) / last30Days.length || 0;
+    const rating = periodDays.length > 0
+      ? periodDays.reduce((sum, day) => sum + (day.customer_rating || 0), 0) / periodDays.length
+      : 0;
 
     return {
       totalSales,
       totalOrders,
       visits,
+      productViews,
+      storeViews,
+      cartAdds,
       conversion,
       rating
     };
-  }, [analytics]);
+  }, [analytics, period]);
 
   // Calcular monthlyGrowth (comparar com período anterior)
   const monthlyGrowth = useMemo(() => {
@@ -191,6 +226,20 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     }
   }, [user, analyticsRefetch, productsRefetch, ordersRefetch]);
   
+  // Totais que NÃO dependem do período (estado atual)
+  const totalStock = useMemo(() => {
+    if (!products?.length) return 0;
+    return products.reduce((sum, p) => {
+      const qty = (p as any).stock_quantity ?? (p as any).total_stock ?? 0;
+      return sum + (Number(qty) || 0);
+    }, 0);
+  }, [products]);
+
+  const totalFavorites = useMemo(() => {
+    if (!products?.length) return 0;
+    return products.reduce((sum, p) => sum + (Number((p as any).total_favorites_count) || 0), 0);
+  }, [products]);
+
   // Mapear SellerAnalytics para SellerStats (otimizado com useMemo)
   const stats: SellerStats = useMemo(() => ({
     totalSales: calculatedStats.totalSales,
@@ -200,16 +249,67 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     pendingOrders: orders?.filter(o => o.status === 'PENDING_PAYMENT' || o.status === 'IN_PRODUCTION').length || 0,
     visits: calculatedStats.visits,
     conversion: calculatedStats.conversion,
-    monthlyGrowth, // Calculado
+    monthlyGrowth,
     rating: calculatedStats.rating,
-    responseTime: "N/A" // Dados reais - não mock (não tem equivalente em analytics)
-  }), [calculatedStats, products, orders, monthlyGrowth]);
+    responseTime: "N/A",
+    productViews: calculatedStats.productViews,
+    storeViews: calculatedStats.storeViews,
+    cartAdds: calculatedStats.cartAdds,
+    totalStock,
+    totalFavorites
+  }), [calculatedStats, products, orders, monthlyGrowth, totalStock, totalFavorites]);
   
   // Otimizar recentOrders com useMemo
   const recentOrders = useMemo(() => 
     orders?.slice(0, 5) || [], 
     [orders]
   );
+
+  // Métricas por produto no período (para Top 5 com insights)
+  const { data: productMetrics } = useQuery({
+    queryKey: ['analytics-product-metrics', user?.id, period],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      const days = period === '7d' ? 7 : 30;
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - days);
+      const { data, error } = await supabase
+        .from('analytics_product_metrics')
+        .select('product_id, views, sales, revenue, date')
+        .eq('seller_id', user.id)
+        .gte('date', cutoff.toISOString().split('T')[0]);
+      if (error) return [];
+      return data || [];
+    },
+    enabled: !!user?.id
+  });
+
+  // Top 5 produtos com insights (views, vendas, receita no período)
+  const top5Products = useMemo(() => {
+    const list = products || [];
+    if (!list.length) return [];
+    const days = period === '7d' ? 7 : 30;
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - days);
+    const metricsByProduct: Record<string, { views: number; sales: number; revenue: number }> = {};
+    (productMetrics || []).forEach((m: any) => {
+      if (!m.product_id) return;
+      const d = new Date(m.date);
+      if (d < cutoff) return;
+      if (!metricsByProduct[m.product_id]) metricsByProduct[m.product_id] = { views: 0, sales: 0, revenue: 0 };
+      metricsByProduct[m.product_id].views += Number(m.views) || 0;
+      metricsByProduct[m.product_id].sales += Number(m.sales) || 0;
+      metricsByProduct[m.product_id].revenue += Number(m.revenue) || 0;
+    });
+    const withInsights = list.map((p: any) => ({
+      ...p,
+      _views: metricsByProduct[p.id]?.views ?? 0,
+      _sales: metricsByProduct[p.id]?.sales ?? 0,
+      _revenue: metricsByProduct[p.id]?.revenue ?? 0,
+    }));
+    withInsights.sort((a: any, b: any) => (b._revenue || 0) - (a._revenue || 0));
+    return withInsights.slice(0, 5);
+  }, [products, productMetrics, period]);
 
   // Otimizar refetch com useCallback
   const refetch = useCallback(() => {
@@ -223,6 +323,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     stats, 
     recentOrders, // Dados reais - últimos 5 pedidos (otimizado)
     products: products || [], // Dados reais dos produtos
+    top5Products, // Top 5 com insights (views, vendas, receita no período)
     
     // Estados de carregamento
     isLoading: analyticsLoading || productsLoading || ordersLoading,
