@@ -8,9 +8,14 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { supabase } from '@lib/supabase';
 import { uploadInvoiceFile, getOrderInvoices, deactivateInvoice } from '@utils/invoice-upload';
 
+export interface OrderInvoiceUploaded {
+  file_url: string;
+  file_name: string;
+}
+
 export interface UseOrderInvoiceOptions {
-  /** Chamado após o upload da NF-e ser concluído com sucesso (ex.: comprar etiqueta de envio). */
-  onUploadSuccess?: (orderId: string) => void | Promise<void>;
+  /** Chamado após o upload da NF-e ser concluído com sucesso (ex.: enviar email ao comprador, comprar etiqueta). */
+  onUploadSuccess?: (orderId: string, invoice?: OrderInvoiceUploaded) => void | Promise<void>;
 }
 
 export function useOrderInvoice(orderId: string, options?: UseOrderInvoiceOptions) {
@@ -68,12 +73,12 @@ export function useOrderInvoice(orderId: string, options?: UseOrderInvoiceOption
 
       return result.invoice!;
     },
-    onSuccess: () => {
+    onSuccess: (invoice) => {
       // Invalidar cache para atualizar a lista de NF-Es
       queryClient.invalidateQueries({ queryKey: ['order-invoices', orderId] });
       queryClient.invalidateQueries({ queryKey: ['seller-orders'] });
       setUploadProgress(0);
-      options?.onUploadSuccess?.(orderId);
+      options?.onUploadSuccess?.(orderId, invoice ? { file_url: invoice.file_url, file_name: invoice.file_name } : undefined);
     },
     onError: () => {
       setUploadProgress(0);

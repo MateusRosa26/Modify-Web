@@ -9,7 +9,11 @@ import {
   validateCEP,
 } from '@utils/validation';
 import { PasswordStrengthIndicator } from '@components/auth/PasswordStrengthIndicator/PasswordStrengthIndicator';
+import { ROUTES } from '@constants/routes';
+import { EmailService } from '@utils/email/EmailService';
 import './UserSignupForm.css';
+
+const USER_VERIFY_EMAIL_KEY = 'user_verify_email';
 
 interface UserSignupFormProps {
   onSuccess?: () => void;
@@ -315,7 +319,13 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
     setErrors({});
 
     try {
-      // 1. Criar usuário no Auth
+      const cleanCPF = formData.cpf.replace(/\D/g, '');
+      const cleanPhone = formData.phone.replace(/\D/g, '');
+      const cleanCEP = formData.cep.replace(/\D/g, '');
+
+      // 1. Criar usuário no Auth (com metadata para o trigger criar public.users)
+      // O trigger on_auth_user_created (auth.users) insere em public.users com esses dados,
+      // evitando falha por RLS/sessão quando confirmação de e-mail é exigida. Ver docs/FLUXO_CRIACAO_USUARIO_COMPRADOR.md
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
@@ -323,6 +333,9 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           data: {
             first_name: formData.firstName,
             last_name: formData.lastName,
+            birth_date: formData.birthDate,
+            phone: cleanPhone,
+            cpf: cleanCPF,
           },
         },
       });
@@ -337,37 +350,48 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
 
       const userId = authData.user.id;
 
-      // 2. Criar registro na tabela users
-      const cleanCPF = formData.cpf.replace(/\D/g, '');
-      const cleanPhone = formData.phone.replace(/\D/g, '');
-      const cleanCEP = formData.cep.replace(/\D/g, '');
+      // 2. public.users é criado pelo trigger handle_new_auth_user (auth.users AFTER INSERT).
+      // Aguardar um pouco para o trigger executar antes de criar o endereço (FK user_id).
+      await new Promise((resolve) => setTimeout(resolve, 300));
 
-      const { error: userError } = await supabase.from('users').insert([
-        {
-          id: userId,
-          email: formData.email,
-          username: formData.email,
-          first_name: formData.firstName,
-          last_name: formData.lastName,
-          user_type: 'CLIENT',
-          phone: cleanPhone,
-          cpf: cleanCPF,
-          birth_date: formData.birthDate,
+      // 3. Atualizar perfil com campos opcionais (gender, instagram); ou criar linha se o trigger não existir (migração não aplicada)
+      const { error: updateError } = await supabase
+        .from('users')
+        .update({
           gender: formData.gender || null,
           instagram_handle: formData.instagram?.trim() || null,
-          is_verified: false,
-          is_email_verified: false,
-          is_active: true,
-        },
-      ]);
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', userId);
 
-      if (userError) {
-        // Se falhar, o usuário ficará órfão no auth.users
-        // Isso será limpo posteriormente por processos de limpeza
-        throw userError;
+      if (updateError) {
+        const { data: existingUser } = await supabase.from('users').select('id').eq('id', userId).maybeSingle();
+        if (!existingUser) {
+          const { error: userError } = await supabase.from('users').insert([
+            {
+              id: userId,
+              email: formData.email,
+              username: formData.email,
+              first_name: formData.firstName,
+              last_name: formData.lastName,
+              user_type: 'CLIENT',
+              phone: cleanPhone,
+              cpf: cleanCPF,
+              birth_date: formData.birthDate,
+              gender: formData.gender || null,
+              instagram_handle: formData.instagram?.trim() || null,
+              is_verified: false,
+              is_email_verified: false,
+              is_active: true,
+            },
+          ]);
+          if (userError) throw userError;
+        } else {
+          console.warn('Aviso ao atualizar perfil (gender/instagram):', updateError);
+        }
       }
 
-      // 3. Criar endereço
+      // 4. Criar endereço
       const { error: addressError } = await supabase.from('addresses').insert([
         {
           user_id: userId,
@@ -386,6 +410,35 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
       if (addressError) {
         console.error('Erro ao criar endereço:', addressError);
         // Não falhar o cadastro se o endereço não for criado
+      }
+
+      // 5. Enviar email de verificação (mesmo fluxo do vendedor: token + código)
+      try {
+        const tokenData = `${userId}-${Date.now()}`;
+        const verificationToken = btoa(tokenData).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const fallbackCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+        await supabase.functions.invoke('save-email-confirmation', {
+          body: {
+            user_id: userId,
+            email: formData.email,
+            token: verificationToken,
+            verification_code: fallbackCode,
+          },
+        });
+
+        const emailService = EmailService.getInstance();
+        await emailService.sendVerificationEmail(
+          formData.email,
+          verificationToken,
+          fallbackCode,
+          ROUTES.USER_VERIFY_EMAIL
+        );
+
+        localStorage.setItem(USER_VERIFY_EMAIL_KEY, formData.email);
+      } catch (emailErr) {
+        console.warn('Aviso: email de verificação não enviado. Usuário pode solicitar reenvio na página de verificação.', emailErr);
+        localStorage.setItem(USER_VERIFY_EMAIL_KEY, formData.email);
       }
 
       onSuccess?.();

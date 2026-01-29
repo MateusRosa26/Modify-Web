@@ -34,8 +34,14 @@ export class EmailService {
 
   /**
    * Enviar email de verificação
+   * @param verifyPath - Caminho da página de verificação (ex: /seller/verify-email ou /user/verify-email). Default: /seller/verify-email
    */
-  async sendVerificationEmail(email: string, token: string, fallbackCode: string): Promise<boolean> {
+  async sendVerificationEmail(
+    email: string,
+    token: string,
+    fallbackCode: string,
+    verifyPath: string = '/seller/verify-email'
+  ): Promise<boolean> {
     try {
       const emailData: EmailData = {
         to: email,
@@ -43,7 +49,8 @@ export class EmailService {
         data: {
           email,
           token,
-          fallbackCode
+          fallbackCode,
+          verifyPath
         }
       };
 
@@ -92,6 +99,36 @@ export class EmailService {
       return await this.sendEmail(emailData);
     } catch (error) {
       console.error('Erro ao enviar email de boas-vindas:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Enviar NF-e do pedido para o comprador
+   */
+  async sendOrderInvoiceEmail(data: {
+    to: string;
+    orderNumber: string;
+    customerName?: string;
+    invoiceUrl: string;
+    invoiceFileName?: string;
+  }): Promise<boolean> {
+    try {
+      const emailData: EmailData = {
+        to: data.to,
+        template: 'order_invoice',
+        data: {
+          email: data.to,
+          orderNumber: data.orderNumber,
+          customerName: data.customerName,
+          invoiceUrl: data.invoiceUrl,
+          invoiceFileName: data.invoiceFileName
+        }
+      };
+
+      return await this.sendEmail(emailData);
+    } catch (error) {
+      console.error('Erro ao enviar NF-e por email ao comprador:', error);
       return false;
     }
   }

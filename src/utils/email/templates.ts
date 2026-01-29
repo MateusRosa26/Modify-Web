@@ -20,10 +20,14 @@ export interface TemplateData {
 
 /**
  * Template de verificação de email
+ * @param data.verifyPath - Caminho da página de verificação (ex: /seller/verify-email ou /user/verify-email)
  */
 export function verificationTemplate(data: TemplateData): EmailTemplate {
   const { token, fallbackCode } = data;
-  
+  const baseUrl = import.meta.env.VITE_APP_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://app.modifybr.com');
+  const verifyPath = data.verifyPath || '/seller/verify-email';
+  const verifyUrl = `${baseUrl}${verifyPath}?token=${token}`;
+
   return {
     subject: 'Verifique seu email - Modify',
     html: `
@@ -71,7 +75,7 @@ export function verificationTemplate(data: TemplateData): EmailTemplate {
             <p>Obrigado por se cadastrar no Modify. Para ativar sua conta, verifique seu email clicando no botão abaixo:</p>
             
             <div style="text-align: center;">
-              <a href="${import.meta.env.VITE_APP_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://app.modifybr.com')}/seller/verify-email?token=${token}" class="button">
+              <a href="${verifyUrl}" class="button">
                 Verificar Email
               </a>
             </div>
@@ -97,7 +101,7 @@ export function verificationTemplate(data: TemplateData): EmailTemplate {
       Olá!
       
       Obrigado por se cadastrar no Modify. Para ativar sua conta, acesse:
-      ${import.meta.env.VITE_APP_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://app.modifybr.com')}/seller/verify-email?token=${token}
+      ${verifyUrl}
       
       Ou use este código de verificação: ${fallbackCode}
       
@@ -274,10 +278,12 @@ export function welcomeTemplate(data: TemplateData): EmailTemplate {
  * Mapa de templates
  */
 import { supportTicketTemplate } from './templates/support-ticket';
+import { orderInvoiceTemplate } from './templates/order-invoice';
 
 export const templates = {
   verification: verificationTemplate,
   password_reset: passwordResetTemplate,
   welcome: welcomeTemplate,
-  support_ticket: supportTicketTemplate as (data: any) => EmailTemplate
+  support_ticket: supportTicketTemplate as (data: any) => EmailTemplate,
+  order_invoice: orderInvoiceTemplate as (data: any) => EmailTemplate
 };

@@ -4,6 +4,7 @@ import { formatCurrency } from '@utils/formatters';
 import { InvoiceUploadModal } from './InvoiceUploadModal';
 import { FiFileText } from 'react-icons/fi';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
+import EmailService from '@/utils/email/EmailService';
 
 interface OrderCardProps {
   order: SellerOrder;
@@ -35,7 +36,33 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   const contextualAction = getContextualAction(order.status);
   const { purchaseShippingLabel, downloadShippingLabelPDF } = useMelhorEnvio();
 
-  const handleUploadSuccess = async (orderId: string) => {
+  const handleUploadSuccess = async (
+    orderId: string,
+    invoice?: { file_url: string; file_name: string }
+  ) => {
+    const customerEmail = order.customer?.email;
+    const customerName = order.customer
+      ? [order.customer.first_name, order.customer.last_name].filter(Boolean).join(' ') || undefined
+      : undefined;
+
+    if (customerEmail && invoice?.file_url) {
+      try {
+        const emailService = EmailService.getInstance();
+        const emailSent = await emailService.sendOrderInvoiceEmail({
+          to: customerEmail,
+          orderNumber: order.order_number,
+          customerName: customerName || undefined,
+          invoiceUrl: invoice.file_url,
+          invoiceFileName: invoice.file_name
+        });
+        if (!emailSent) {
+          console.warn('NF-e enviada ao comprador por email falhou (NF-e foi anexada).');
+        }
+      } catch (error) {
+        console.error('Erro ao enviar NF-e por email ao comprador:', error);
+      }
+    }
+
     try {
       await purchaseShippingLabel(orderId);
       alert('Etiqueta comprada com sucesso. Use "Gerar Etiqueta" para baixar o PDF quando o pedido estiver pronto para envio.');

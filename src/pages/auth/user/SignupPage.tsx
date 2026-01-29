@@ -8,8 +8,8 @@ export const UserSignupPage: React.FC = () => {
   const navigate = useNavigate();
 
   const handleSignupSuccess = () => {
-    // Após cadastro bem-sucedido, redirecionar para home
-    navigate('/', { replace: true });
+    // Após cadastro, redirecionar para verificação de email (igual ao fluxo do vendedor)
+    navigate('/user/verify-email', { replace: true });
   };
 
   const handleError = (error: string) => {

@@ -8,8 +8,8 @@ interface InvoiceUploadModalProps {
   orderNumber: string;
   isOpen: boolean;
   onClose: () => void;
-  /** Chamado após o upload da NF-e ser concluído com sucesso (ex.: comprar etiqueta de envio). */
-  onUploadSuccess?: (orderId: string) => void | Promise<void>;
+  /** Chamado após o upload da NF-e ser concluído com sucesso (ex.: enviar email ao comprador, comprar etiqueta). */
+  onUploadSuccess?: (orderId: string, invoice?: { file_url: string; file_name: string }) => void | Promise<void>;
 }
 
 export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({

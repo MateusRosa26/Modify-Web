@@ -10,6 +10,7 @@ interface UserProtectedRouteProps {
 export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children }) => {
   const { user, loading } = useAuth();
   const [isUser, setIsUser] = useState<boolean | null>(null);
+  const [needsEmailVerification, setNeedsEmailVerification] = useState(false);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
       try {
         const { data: userData, error } = await supabase
           .from('users')
-          .select('user_type')
+          .select('user_type, is_email_verified')
           .eq('id', user.id)
           .single();
 
@@ -40,6 +41,10 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
 
         // Permitir acesso se não for SELLER (usuário comum ou outro tipo)
         setIsUser(userData?.user_type !== 'SELLER');
+        // Exigir email verificado para usuários compradores (CLIENT)
+        setNeedsEmailVerification(
+          userData?.user_type === 'CLIENT' && userData?.is_email_verified === false
+        );
       } catch (error) {
         console.error('❌ Erro ao verificar tipo de usuário:', error);
         setIsUser(false);
@@ -53,11 +58,11 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
 
   if (loading || checking) {
     return (
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        height: '100vh' 
+      <div style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '100vh'
       }}>
         <p>Carregando...</p>
       </div>
@@ -69,8 +74,11 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
   }
 
   if (!isUser) {
-    // Usuário é SELLER, redirecionar para dashboard do vendedor
     return <Navigate to="/area-do-vendedor" replace />;
+  }
+
+  if (needsEmailVerification) {
+    return <Navigate to="/user/verify-email" replace />;
   }
 
   return <>{children}</>;

@@ -15,6 +15,7 @@ export const ROUTES = {
   STORE: '/store/:id',
   PRICING: '/pricing',
   USER_SIGNUP: '/user/signup',
+  USER_VERIFY_EMAIL: '/user/verify-email',
   USER_LOGIN: '/login',
   
   // Rotas de autenticação do seller

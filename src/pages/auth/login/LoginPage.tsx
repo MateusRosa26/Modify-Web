@@ -77,8 +77,16 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
-    // Se não for vendedor (usuário CLIENT), permanecer na homepage
-    console.log('ℹ️ Usuário CLIENT, permanecendo na homepage...');
+    // Se for usuário comprador (CLIENT), verificar se email está verificado
+    if (userData?.user_type === 'CLIENT' || !userData?.user_type) {
+      if (!userData?.is_email_verified) {
+        console.log('⚠️ Email não verificado, redirecionando para verificação...');
+        navigate('/user/verify-email', { replace: true });
+        return;
+      }
+    }
+
+    console.log('ℹ️ Usuário autenticado, redirecionando...');
     navigate('/', { replace: true });
   };
 
