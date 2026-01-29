@@ -5,6 +5,7 @@
 
 import { useState, useCallback } from 'react';
 import { supabase } from '@lib/supabase';
+import { ensureAutoSectionsFromProductCategories } from '@hooks/store/ensure-auto-sections';
 
 interface ProductData {
   // Campos básicos
@@ -305,6 +306,11 @@ export function useProductCreation(): UseProductCreationReturn {
 
       if (createError) throw createError;
 
+      // Garantir seções automáticas na loja a partir das categorias dos produtos
+      if (productData.categoryId && productData.sellerId) {
+        await ensureAutoSectionsFromProductCategories(productData.sellerId).catch(() => {});
+      }
+
       return {
         success: true,
         productId: data.id
@@ -410,6 +416,11 @@ export function useProductCreation(): UseProductCreationReturn {
         .single();
 
       if (productError) throw productError;
+
+      // Garantir seções automáticas na loja a partir das categorias dos produtos
+      if (productData.categoryId && productData.sellerId) {
+        await ensureAutoSectionsFromProductCategories(productData.sellerId).catch(() => {});
+      }
 
       console.log('🔍 product-creation - Recebidos inventoryItems:', {
         count: inventoryItems.length,
@@ -739,6 +750,11 @@ export function useProductCreation(): UseProductCreationReturn {
         .eq('id', productId);
 
       if (productError) throw productError;
+
+      // Garantir seções automáticas na loja a partir das categorias dos produtos
+      if (productData.categoryId && productData.sellerId) {
+        await ensureAutoSectionsFromProductCategories(productData.sellerId).catch(() => {});
+      }
 
       // Filtrar duplicatas antes de atualizar
       // IMPORTANTE: Incluir size_name na chave para diferenciar múltiplos tamanhos (P, M, G, XG) da mesma cor

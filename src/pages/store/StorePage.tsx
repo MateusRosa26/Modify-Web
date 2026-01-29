@@ -1,10 +1,10 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback, memo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Header } from '@components/layout/Header/Header';
 import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreReviewsModal } from '@components/store/StoreReviewsModal';
-import { ProductSort, type SortOrder } from '@components/product';
+import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
 import { usePublicStore } from '@hooks/store/use-public-store';
 import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
@@ -16,11 +16,38 @@ import './StorePage.css';
 // Limite inicial de produtos por seção
 const INITIAL_PRODUCT_LIMIT = 8;
 
+// Ler filtros da URL (mesma lógica do Explorar Produtos)
+function getStoreFiltersFromURL(search: string): ProductFiltersData {
+  const searchParams = new URLSearchParams(search);
+  const filters: ProductFiltersData = {};
+  const sortParam = searchParams.get('sort');
+  if (sortParam && ['trending', 'newest', 'discount_desc', 'price_asc', 'price_desc', 'rating_desc', 'sales_desc'].includes(sortParam)) {
+    filters.sortOrder = sortParam as SortOrder;
+  }
+  const categoryId = searchParams.get('category');
+  if (categoryId) filters.categoryIds = [categoryId];
+  const subcategoryId = searchParams.get('subcategory');
+  if (subcategoryId) filters.subcategoryIds = [subcategoryId];
+  const brandIdsParam = searchParams.get('brandIds');
+  if (brandIdsParam) filters.brandIds = brandIdsParam.split(',').filter(Boolean);
+  const genderParam = searchParams.get('gender');
+  if (genderParam && ['FEMININO', 'MASCULINO', 'UNISEX'].includes(genderParam)) {
+    filters.gender = genderParam as 'FEMININO' | 'MASCULINO' | 'UNISEX';
+  }
+  return filters;
+}
+
 export const StorePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('trending');
+  const isManualFilterChange = useRef(false);
+  const [filters, setFilters] = useState<ProductFiltersData>(() => {
+    const urlFilters = getStoreFiltersFromURL(location.search);
+    if (!urlFilters.sortOrder) urlFilters.sortOrder = 'trending';
+    return urlFilters;
+  });
   const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const { trackStoreView } = useAnalyticsUnified();
@@ -28,6 +55,28 @@ export const StorePage: React.FC = () => {
 
   const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
+
+  // Sincronizar filtros com a URL quando a rota/search mudar (ex: voltar do navegador)
+  useEffect(() => {
+    if (!isManualFilterChange.current) {
+      const urlFilters = getStoreFiltersFromURL(location.search);
+      setFilters(prev => ({ ...prev, ...urlFilters, sortOrder: urlFilters.sortOrder ?? prev.sortOrder ?? 'trending' }));
+    }
+    isManualFilterChange.current = false;
+  }, [location.pathname, location.search]);
+
+  const handleFiltersChange = useCallback((newFilters: ProductFiltersData) => {
+    isManualFilterChange.current = true;
+    const searchParams = new URLSearchParams();
+    if (newFilters.sortOrder) searchParams.set('sort', newFilters.sortOrder);
+    if (newFilters.categoryIds?.length) searchParams.set('category', newFilters.categoryIds[0]);
+    if (newFilters.subcategoryIds?.length) searchParams.set('subcategory', newFilters.subcategoryIds[0]);
+    if (newFilters.brandIds?.length) searchParams.set('brandIds', newFilters.brandIds.join(','));
+    if (newFilters.gender) searchParams.set('gender', newFilters.gender);
+    const queryString = searchParams.toString();
+    navigate(`/store/${id}${queryString ? `?${queryString}` : ''}`, { replace: true });
+    setFilters(newFilters);
+  }, [id, navigate]);
 
   // Toggle expansão de seção (memoizado)
   const toggleSectionExpand = useCallback((sectionId: string) => {
@@ -189,68 +238,73 @@ export const StorePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Search Bar - Sticky */}
-      <section className="store-search-section">
-        <div className="container">
-          <div className="store-filters-row">
-            <div className="store-search-wrapper">
-              <FiSearch className="search-icon" />
-              <input
-                type="text"
-                className="store-search-input"
-                placeholder="Buscar produtos na loja..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              {searchQuery && (
-                <button 
-                  className="search-clear"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Limpar busca"
-                >
-                  ×
-                </button>
-              )}
-            </div>
-            <div className="store-sort-wrapper">
-              <ProductSort 
-                sortOrder={sortOrder}
-                onSortChange={setSortOrder}
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Product Sections */}
+      {/* Layout: Sidebar de Filtros + Conteúdo (busca, ordenação, seções) */}
       <main className="store-main">
-        <div className="container">
-          {isLoadingSections ? (
-            <div className="sections-loading">
-              <div className="loading-spinner"></div>
-              <p>Carregando seções...</p>
-            </div>
-          ) : sections.length === 0 ? (
-            <div className="store-empty">
-              <p>Nenhuma seção disponível no momento.</p>
-            </div>
-          ) : (
-            <div className="store-sections">
-              {sections.map((section) => (
-                <StoreSection
-                  key={section.id}
-                  section={section}
-                  sellerId={store.id}
-                  searchQuery={searchQuery}
-                  sortOrder={sortOrder}
-                  isExpanded={expandedSections.has(section.id)}
-                  onToggleExpand={() => toggleSectionExpand(section.id)}
-                  onProductClick={handleProductClick}
-                  initialLimit={INITIAL_PRODUCT_LIMIT}
-                />
-              ))}
-            </div>
-          )}
+        <div className="store-products-layout">
+          <aside className="store-filters-sidebar">
+            <ProductFilters filters={filters} onFiltersChange={handleFiltersChange} hideBrandFilter />
+          </aside>
+
+          <div className="store-products-content">
+            {/* Barra de busca e ordenação */}
+            <section className="store-search-section">
+              <div className="store-filters-row">
+                <div className="store-search-wrapper">
+                  <FiSearch className="search-icon" />
+                  <input
+                    type="text"
+                    className="store-search-input"
+                    placeholder="Buscar produtos na loja..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  {searchQuery && (
+                    <button 
+                      className="search-clear"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Limpar busca"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+                <div className="store-sort-wrapper">
+                  <ProductSort 
+                    sortOrder={filters.sortOrder ?? 'trending'}
+                    onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* Seções de produtos */}
+            {isLoadingSections ? (
+              <div className="sections-loading">
+                <div className="loading-spinner"></div>
+                <p>Carregando seções...</p>
+              </div>
+            ) : sections.length === 0 ? (
+              <div className="store-empty">
+                <p>Nenhuma seção disponível no momento.</p>
+              </div>
+            ) : (
+              <div className="store-sections">
+                {sections.map((section) => (
+                  <StoreSection
+                    key={section.id}
+                    section={section}
+                    sellerId={store.id}
+                    searchQuery={searchQuery}
+                    filters={filters}
+                    isExpanded={expandedSections.has(section.id)}
+                    onToggleExpand={() => toggleSectionExpand(section.id)}
+                    onProductClick={handleProductClick}
+                    initialLimit={INITIAL_PRODUCT_LIMIT}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </main>
 
@@ -274,7 +328,7 @@ interface StoreSectionProps {
   };
   sellerId: string;
   searchQuery: string;
-  sortOrder: SortOrder;
+  filters: ProductFiltersData;
   isExpanded: boolean;
   onToggleExpand: () => void;
   onProductClick: (product: { id: string; slug: string | null }) => void;
@@ -340,18 +394,37 @@ const StoreSection = memo<StoreSectionProps>(({
   section, 
   sellerId, 
   searchQuery,
-  sortOrder,
+  filters,
   isExpanded, 
   onToggleExpand, 
   onProductClick,
   initialLimit 
 }) => {
   const { products, isLoading } = usePublicSectionProducts(section.id, sellerId);
+  const sortOrder = filters.sortOrder ?? 'trending';
 
-  // Filtrar e ordenar produtos (memoizado)
+  // Filtrar e ordenar produtos (memoizado) — mesmos critérios do Explorar Produtos
   const filteredAndSortedProducts = useMemo(() => {
     let result = products;
-    
+
+    // Filtro por marca: na loja do vendedor, se brandIds estiver definido e a loja não estiver incluída, não mostrar produtos
+    if (filters.brandIds && filters.brandIds.length > 0 && !filters.brandIds.includes(sellerId)) {
+      return [];
+    }
+
+    // Filtro por categoria
+    if (filters.categoryIds && filters.categoryIds.length > 0) {
+      result = result.filter(p => p.category_id && filters.categoryIds!.includes(p.category_id));
+    }
+    // Filtro por subcategoria
+    if (filters.subcategoryIds && filters.subcategoryIds.length > 0) {
+      result = result.filter(p => p.subcategory_id && filters.subcategoryIds!.includes(p.subcategory_id));
+    }
+    // Filtro por gênero
+    if (filters.gender) {
+      result = result.filter(p => p.gender === filters.gender);
+    }
+
     // Filtrar pela busca
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
@@ -359,12 +432,12 @@ const StoreSection = memo<StoreSectionProps>(({
         product.name.toLowerCase().includes(query)
       );
     }
-    
+
     // Ordenar produtos
     result = sortProducts(result, sortOrder);
-    
+
     return result;
-  }, [products, searchQuery, sortOrder]);
+  }, [products, searchQuery, sortOrder, filters.brandIds, filters.categoryIds, filters.subcategoryIds, filters.gender, sellerId]);
 
   // Produtos a exibir (memoizado)
   const { displayedProducts, hasMore, hiddenCount } = useMemo(() => {

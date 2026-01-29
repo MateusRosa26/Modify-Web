@@ -37,6 +37,8 @@ export const ROUTES = {
   
   // Rotas protegidas do usuário
   USER_ORDERS: '/user/orders',
+  /** Callback após pagamento MP: base deve terminar com / para back_urls ficarem /user/orders/:id/status */
+  USER_ORDER_STATUS_CALLBACK_BASE: '/user/orders/',
   USER_ADDRESSES: '/user/addresses',
   USER_ADDRESS_NEW: '/user/addresses/new',
   USER_ADDRESS_EDIT: '/user/addresses/edit/:id',

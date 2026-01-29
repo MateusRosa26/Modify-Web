@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { ensureAutoSectionsFromProductCategories } from './ensure-auto-sections';
 
 export interface StoreSection {
   id: string;
@@ -76,9 +77,24 @@ export function useStoreSections() {
         throw new Error(`Erro ao buscar seções: ${sectionsError.message}`);
       }
 
+      // Se não há seções, criar automaticamente a partir das categorias dos produtos
+      let dataToUse = sectionsData;
+      if (!dataToUse || dataToUse.length === 0) {
+        await ensureAutoSectionsFromProductCategories(sellerId, user.id);
+        const retry = await supabase
+          .from('seller_store_sections')
+          .select('*')
+          .eq('seller_id', sellerId)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: false });
+        if (!retry.error && retry.data?.length) {
+          dataToUse = retry.data;
+        }
+      }
+
       // Processar contagem de produtos
       const sectionsWithCount = await Promise.all(
-        (sectionsData || []).map(async (section) => {
+        (dataToUse || []).map(async (section) => {
           let productCount = 0;
 
           if (section.section_type === 'AUTO') {

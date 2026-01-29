@@ -5,6 +5,7 @@ import { useCreateOrder } from '@hooks/checkout/useCreateOrder';
 import { useCheckout } from '@hooks/checkout';
 import { supabase } from '@lib/supabase';
 import { formatCurrency } from '@utils/formatters';
+import { ROUTES } from '@constants/routes';
 import './CheckoutPaymentStep.css';
 
 interface MPItem {
@@ -127,7 +128,8 @@ export const CheckoutPaymentStep: React.FC = () => {
           body: {
             order_id: order.id,
             items: itemsWithDiscount,
-            redirect_uri: `${window.location.origin}/user/orders`,
+            // Base com barra final: edge function monta back_urls como {base}{order_id}/status
+            redirect_uri: `${window.location.origin}${ROUTES.USER_ORDER_STATUS_CALLBACK_BASE}`,
           },
         }
       );

@@ -23,9 +23,12 @@ export const Header: React.FC = () => {
   const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const leaveTimeoutRef = useRef<number | null>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const openLoginModal = (redirectTo?: string) => {
     if (redirectTo) setPendingRedirectAfterLogin(redirectTo);
@@ -172,8 +175,35 @@ export const Header: React.FC = () => {
     if (searchQuery.trim()) {
       navigate(`/marketplace?search=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery('');
+      setIsSearchExpanded(false);
     }
   };
+
+  // Focar no input quando a busca expandir
+  useEffect(() => {
+    if (isSearchExpanded) {
+      searchInputRef.current?.focus();
+    }
+  }, [isSearchExpanded]);
+
+  // Fechar busca ao clicar fora ou tecla Escape
+  useEffect(() => {
+    if (!isSearchExpanded) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+        setIsSearchExpanded(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsSearchExpanded(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isSearchExpanded]);
 
   const handleLoginSuccess = async () => {
     await new Promise(resolve => setTimeout(resolve, 500));
@@ -256,22 +286,6 @@ export const Header: React.FC = () => {
           </Link>
         </h1>
 
-        {/* Campo de busca centralizado */}
-        <form className="marketplace-search" onSubmit={handleSearch}>
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Buscar produtos e lojas..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Campo de busca"
-          />
-          <button type="submit" className="search-button" aria-label="Buscar">
-            <FiSearch size={18} />
-            <span className="search-button-text">BUSCAR</span>
-          </button>
-        </form>
-
         <div className="marketplace-auth">
           {user && (
             <button 
@@ -281,6 +295,35 @@ export const Header: React.FC = () => {
               <FiBell size={24} />
             </button>
           )}
+
+          {/* Busca: lupa que expande para a esquerda na mesma linha (estilo underline) */}
+          <div ref={searchContainerRef} className={`marketplace-search-toggle-wrap ${isSearchExpanded ? 'marketplace-search-toggle-wrap--expanded' : ''}`}>
+            {!isSearchExpanded ? (
+              <button
+                type="button"
+                className="search-toggle-button"
+                onClick={() => setIsSearchExpanded(true)}
+                aria-label="Abrir busca"
+              >
+                <FiSearch size={24} />
+              </button>
+            ) : (
+              <form className="marketplace-search-inline" onSubmit={handleSearch}>
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  className="search-input-inline"
+                  placeholder="O que você está procurando?"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Campo de busca"
+                />
+                <button type="submit" className="search-submit-inline" aria-label="Buscar">
+                  <FiSearch size={20} />
+                </button>
+              </form>
+            )}
+          </div>
 
           {user ? (
             <Link 
