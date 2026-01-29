@@ -33,7 +33,17 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [isLoadingLabel, setIsLoadingLabel] = useState(false);
   const contextualAction = getContextualAction(order.status);
-  const { downloadShippingLabelPDF } = useMelhorEnvio();
+  const { purchaseShippingLabel, downloadShippingLabelPDF } = useMelhorEnvio();
+
+  const handleUploadSuccess = async (orderId: string) => {
+    try {
+      await purchaseShippingLabel(orderId);
+      alert('Etiqueta comprada com sucesso. Use "Gerar Etiqueta" para baixar o PDF quando o pedido estiver pronto para envio.');
+    } catch (error) {
+      console.error('Erro ao comprar etiqueta após NF-e:', error);
+      alert('NF-e enviada. Erro ao comprar etiqueta: ' + (error instanceof Error ? error.message : String(error)));
+    }
+  };
 
   const handleGenerateLabel = async () => {
     setIsLoadingLabel(true);
@@ -125,6 +135,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         orderNumber={order.order_number}
         isOpen={showInvoiceModal}
         onClose={() => setShowInvoiceModal(false)}
+        onUploadSuccess={handleUploadSuccess}
       />
     </div>
   );

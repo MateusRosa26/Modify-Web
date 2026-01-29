@@ -8,7 +8,12 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { supabase } from '@lib/supabase';
 import { uploadInvoiceFile, getOrderInvoices, deactivateInvoice } from '@utils/invoice-upload';
 
-export function useOrderInvoice(orderId: string) {
+export interface UseOrderInvoiceOptions {
+  /** Chamado após o upload da NF-e ser concluído com sucesso (ex.: comprar etiqueta de envio). */
+  onUploadSuccess?: (orderId: string) => void | Promise<void>;
+}
+
+export function useOrderInvoice(orderId: string, options?: UseOrderInvoiceOptions) {
   const { user } = useAuthSupabase();
   const queryClient = useQueryClient();
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -68,6 +73,7 @@ export function useOrderInvoice(orderId: string) {
       queryClient.invalidateQueries({ queryKey: ['order-invoices', orderId] });
       queryClient.invalidateQueries({ queryKey: ['seller-orders'] });
       setUploadProgress(0);
+      options?.onUploadSuccess?.(orderId);
     },
     onError: () => {
       setUploadProgress(0);
