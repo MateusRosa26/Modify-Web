@@ -323,9 +323,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
       const cleanPhone = formData.phone.replace(/\D/g, '');
       const cleanCEP = formData.cep.replace(/\D/g, '');
 
-      // 1. Criar usuário no Auth (com metadata para o trigger criar public.users)
-      // O trigger on_auth_user_created (auth.users) insere em public.users com esses dados,
-      // evitando falha por RLS/sessão quando confirmação de e-mail é exigida. Ver docs/FLUXO_CRIACAO_USUARIO_COMPRADOR.md
+      // 1. Criar usuário no Auth (igual ao vendedor)
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
@@ -350,8 +348,63 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
 
       const userId = authData.user.id;
 
-      // 2. Enviar email de verificação ANTES de depender de public.users (igual ao vendedor: token + código + save no banco)
-      // Assim o email sempre é enviado, mesmo se update/insert em users ou endereço falhar depois.
+      // 2. Inserir em public.users logo após o auth (igual ao vendedor — save-email-confirmation depende disso)
+      const { error: userInsertError } = await supabase.from('users').insert([
+        {
+          id: userId,
+          email: formData.email,
+          username: formData.email,
+          first_name: formData.firstName,
+          last_name: formData.lastName,
+          user_type: 'CLIENT',
+          phone: cleanPhone,
+          cpf: cleanCPF,
+          birth_date: formData.birthDate,
+          gender: formData.gender || null,
+          instagram_handle: formData.instagram?.trim() || null,
+          is_verified: false,
+          is_email_verified: false,
+          is_active: true,
+        },
+      ]);
+
+      if (userInsertError) {
+        // 23505 = unique violation (ex.: trigger já criou o usuário) — atualizar campos opcionais e seguir
+        const isConflict = userInsertError.code === '23505';
+        if (isConflict) {
+          await supabase
+            .from('users')
+            .update({
+              gender: formData.gender || null,
+              instagram_handle: formData.instagram?.trim() || null,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', userId);
+        } else {
+          throw userInsertError;
+        }
+      }
+
+      // 3. Criar endereço (igual ao vendedor — depois de public.users)
+      const { error: addressError } = await supabase.from('addresses').insert([
+        {
+          user_id: userId,
+          address_type: 'HOME',
+          street_address: `${formData.address}, ${formData.number}`,
+          address_line_2: formData.complement || null,
+          city: formData.city,
+          state: formData.state,
+          postal_code: cleanCEP,
+          country: 'Brasil',
+          is_default: true,
+          is_active: true,
+        },
+      ]);
+      if (addressError) {
+        throw new Error(`Erro ao salvar endereço: ${addressError.message}`);
+      }
+
+      // 4. Salvar código de verificação e enviar email (igual ao vendedor — depois de public.users e endereço)
       const tokenData = `${userId}-${Date.now()}`;
       const verificationToken = btoa(tokenData).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const fallbackCode = Math.floor(100000 + Math.random() * 900000).toString();
@@ -379,66 +432,6 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         console.warn('Aviso: email de verificação não enviado. Usuário pode solicitar reenvio na página de verificação.');
       }
       localStorage.setItem(USER_VERIFY_EMAIL_KEY, formData.email);
-
-      // 3. public.users: aguardar trigger (se existir) e depois atualizar ou criar linha
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
-      const { error: updateError } = await supabase
-        .from('users')
-        .update({
-          gender: formData.gender || null,
-          instagram_handle: formData.instagram?.trim() || null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', userId);
-
-      if (updateError) {
-        const { data: existingUser } = await supabase.from('users').select('id').eq('id', userId).maybeSingle();
-        if (!existingUser) {
-          const { error: userError } = await supabase.from('users').insert([
-            {
-              id: userId,
-              email: formData.email,
-              username: formData.email,
-              first_name: formData.firstName,
-              last_name: formData.lastName,
-              user_type: 'CLIENT',
-              phone: cleanPhone,
-              cpf: cleanCPF,
-              birth_date: formData.birthDate,
-              gender: formData.gender || null,
-              instagram_handle: formData.instagram?.trim() || null,
-              is_verified: false,
-              is_email_verified: false,
-              is_active: true,
-            },
-          ]);
-          if (userError) {
-            console.warn('Aviso: perfil em public.users não criado. Email de verificação já foi enviado.', userError);
-          }
-        } else {
-          console.warn('Aviso ao atualizar perfil (gender/instagram):', updateError);
-        }
-      }
-
-      // 4. Criar endereço (requer public.users; se falhar, cadastro já teve sucesso e email já foi enviado)
-      const { error: addressError } = await supabase.from('addresses').insert([
-        {
-          user_id: userId,
-          address_type: 'HOME',
-          street_address: `${formData.address}, ${formData.number}`,
-          address_line_2: formData.complement || null,
-          city: formData.city,
-          state: formData.state,
-          postal_code: cleanCEP,
-          country: 'Brasil',
-          is_default: true,
-          is_active: true,
-        },
-      ]);
-      if (addressError) {
-        console.error('Erro ao criar endereço:', addressError);
-      }
 
       onSuccess?.();
     } catch (error: any) {
