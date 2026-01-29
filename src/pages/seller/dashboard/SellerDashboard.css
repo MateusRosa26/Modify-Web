@@ -137,7 +137,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 8px;
+  padding: 2.5px 6px;
   border-radius: 10px;
   font-size: 9px;
   font-weight: 600;
@@ -148,6 +148,7 @@
   z-index: 1;
   min-width: 0;
   width: auto;
+  line-height: 1;
 }
 
 .subscription-badge > * {
@@ -1071,7 +1072,7 @@ button.product-item {
 
   .subscription-badge {
     font-size: 9px;
-    padding: 3px 8px;
+    padding: 2.5px 6px;
   }
 
   .btn-new-product {
@@ -1380,7 +1381,7 @@ button.product-item {
 
   .subscription-badge {
     font-size: 8px;
-    padding: 2px 6px;
+    padding: 2px 5px;
   }
 
   .btn-new-product {
