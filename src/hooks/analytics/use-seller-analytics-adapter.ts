@@ -13,6 +13,10 @@ export interface SellerStats {
   visits: number;
   conversion: number;
   monthlyGrowth: number;
+  /** Variação % de vendas em relação ao período anterior (ex.: 12 = +12%) */
+  salesGrowth: number;
+  /** Variação % de pedidos em relação ao período anterior */
+  ordersGrowth: number;
   rating: number;
   responseTime: string;
   // Métricas adicionais (período quando aplicável)
@@ -188,13 +192,111 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     };
   }, [analytics, period]);
 
-  // Calcular monthlyGrowth (comparar com período anterior)
-  const monthlyGrowth = useMemo(() => {
-    if (!analytics) return 0;
-    // Implementação real: buscar dados do período anterior
-    // Por enquanto, retorna 0 até implementar busca do período anterior
-    return 0; // Dados reais - não mock
-  }, [analytics]);
+  // Totais que NÃO dependem do período (para uso em periodComparison.favorites)
+  const totalFavorites = useMemo(() => {
+    if (!products?.length) return 0;
+    return products.reduce((sum, p) => sum + (Number((p as any).total_favorites_count) || 0), 0);
+  }, [products]);
+
+  // Comparativo de período (equivalente à página de insights): anterior vs atual
+  const periodComparison = useMemo(() => {
+    if (!analytics || analytics.length === 0) {
+      const empty = { salesRevenue: 0, salesCount: 0, avgTicket: 0, productViews: 0, storeViews: 0, conversion: 0, rating: 0, cartAdds: 0, favorites: totalFavorites };
+      return { previous: { ...empty }, current: { ...empty }, growthPct: { ...empty } };
+    }
+    const days = period === '7d' ? 7 : 30;
+    const now = new Date();
+    const cutoffCurrent = new Date(now);
+    cutoffCurrent.setDate(cutoffCurrent.getDate() - days);
+    cutoffCurrent.setHours(0, 0, 0, 0);
+    const cutoffPrevious = new Date(cutoffCurrent);
+    cutoffPrevious.setDate(cutoffPrevious.getDate() - days);
+
+    const inCurrent = (d: string) => {
+      const dayDate = new Date(d);
+      dayDate.setHours(0, 0, 0, 0);
+      return dayDate >= cutoffCurrent;
+    };
+    const inPrevious = (d: string) => {
+      const dayDate = new Date(d);
+      dayDate.setHours(0, 0, 0, 0);
+      return dayDate >= cutoffPrevious && dayDate < cutoffCurrent;
+    };
+
+    const currentDays = analytics.filter(day => inCurrent(day.date));
+    const previousDays = analytics.filter(day => inPrevious(day.date));
+
+    const currentSales = currentDays.reduce((sum, day) => sum + (day.sales_revenue || 0), 0);
+    const previousSales = previousDays.reduce((sum, day) => sum + (day.sales_revenue || 0), 0);
+    const currentOrders = currentDays.reduce((sum, day) => sum + (day.sales_count || 0), 0);
+    const previousOrders = previousDays.reduce((sum, day) => sum + (day.sales_count || 0), 0);
+    const currentProductViews = currentDays.reduce((sum, day) => sum + (day.product_views || 0), 0);
+    const previousProductViews = previousDays.reduce((sum, day) => sum + (day.product_views || 0), 0);
+    const currentStoreViews = currentDays.reduce((sum, day) => sum + (day.store_views || 0), 0);
+    const previousStoreViews = previousDays.reduce((sum, day) => sum + (day.store_views || 0), 0);
+    const currentVisits = currentProductViews + currentStoreViews;
+    const previousVisits = previousProductViews + previousStoreViews;
+    const currentConversion = currentVisits > 0 ? (currentOrders / currentVisits) * 100 : 0;
+    const previousConversion = previousVisits > 0 ? (previousOrders / previousVisits) * 100 : 0;
+    const currentRating = currentDays.length > 0
+      ? currentDays.reduce((sum, day) => sum + (day.customer_rating || 0), 0) / currentDays.length
+      : 0;
+    const previousRating = previousDays.length > 0
+      ? previousDays.reduce((sum, day) => sum + (day.customer_rating || 0), 0) / previousDays.length
+      : 0;
+    const currentTicket = currentOrders > 0 ? currentSales / currentOrders : 0;
+    const previousTicket = previousOrders > 0 ? previousSales / previousOrders : 0;
+    const currentCartAdds = currentDays.reduce((sum, day) => sum + (day.cart_adds || 0), 0);
+    const previousCartAdds = previousDays.reduce((sum, day) => sum + (day.cart_adds || 0), 0);
+    // Favoritos: não há métrica diária; usamos totalFavorites atual para ambos os períodos (crescimento 0%)
+    const currentFavorites = totalFavorites;
+    const previousFavorites = totalFavorites;
+
+    const pct = (curr: number, prev: number) => (prev > 0 ? ((curr - prev) / prev) * 100 : 0);
+    const ratingDiff = currentRating - previousRating;
+    const conversionDiff = previousConversion > 0 ? currentConversion - previousConversion : 0;
+
+    return {
+      previous: {
+        salesRevenue: previousSales,
+        salesCount: previousOrders,
+        avgTicket: previousTicket,
+        productViews: previousProductViews,
+        storeViews: previousStoreViews,
+        conversion: previousConversion,
+        rating: previousRating,
+        cartAdds: previousCartAdds,
+        favorites: previousFavorites,
+      },
+      current: {
+        salesRevenue: currentSales,
+        salesCount: currentOrders,
+        avgTicket: currentTicket,
+        productViews: currentProductViews,
+        storeViews: currentStoreViews,
+        conversion: currentConversion,
+        rating: currentRating,
+        cartAdds: currentCartAdds,
+        favorites: currentFavorites,
+      },
+      growthPct: {
+        salesRevenue: pct(currentSales, previousSales),
+        salesCount: pct(currentOrders, previousOrders),
+        avgTicket: pct(currentTicket, previousTicket),
+        productViews: pct(currentProductViews, previousProductViews),
+        storeViews: pct(currentStoreViews, previousStoreViews),
+        conversion: conversionDiff,
+        rating: ratingDiff,
+        cartAdds: pct(currentCartAdds, previousCartAdds),
+        favorites: pct(currentFavorites, previousFavorites),
+      },
+    };
+  }, [analytics, period, totalFavorites]);
+
+  const growthStats = useMemo(() => ({
+    salesGrowth: periodComparison.growthPct.salesRevenue,
+    ordersGrowth: periodComparison.growthPct.salesCount,
+  }), [periodComparison]);
   
   // Implementar upgrade to seller real
   const upgradeToSeller = useCallback(async () => {
@@ -235,21 +337,18 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     }, 0);
   }, [products]);
 
-  const totalFavorites = useMemo(() => {
-    if (!products?.length) return 0;
-    return products.reduce((sum, p) => sum + (Number((p as any).total_favorites_count) || 0), 0);
-  }, [products]);
-
   // Mapear SellerAnalytics para SellerStats (otimizado com useMemo)
   const stats: SellerStats = useMemo(() => ({
     totalSales: calculatedStats.totalSales,
     totalOrders: calculatedStats.totalOrders,
     averageTicket: calculatedStats.totalOrders > 0 ? calculatedStats.totalSales / calculatedStats.totalOrders : 0,
     activeProducts: products?.filter(p => p.status === 'ACTIVE').length || 0,
-    pendingOrders: orders?.filter(o => o.status === 'PENDING_PAYMENT' || o.status === 'IN_PRODUCTION').length || 0,
+    pendingOrders: orders?.filter(o => o.status === 'READY_TO_SHIP').length || 0,
     visits: calculatedStats.visits,
     conversion: calculatedStats.conversion,
-    monthlyGrowth,
+    monthlyGrowth: growthStats.salesGrowth,
+    salesGrowth: growthStats.salesGrowth,
+    ordersGrowth: growthStats.ordersGrowth,
     rating: calculatedStats.rating,
     responseTime: "N/A",
     productViews: calculatedStats.productViews,
@@ -257,7 +356,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     cartAdds: calculatedStats.cartAdds,
     totalStock,
     totalFavorites
-  }), [calculatedStats, products, orders, monthlyGrowth, totalStock, totalFavorites]);
+  }), [calculatedStats, products, orders, growthStats, totalStock, totalFavorites]);
   
   // Otimizar recentOrders com useMemo
   const recentOrders = useMemo(() => 
@@ -306,6 +405,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
       _views: metricsByProduct[p.id]?.views ?? 0,
       _sales: metricsByProduct[p.id]?.sales ?? 0,
       _revenue: metricsByProduct[p.id]?.revenue ?? 0,
+      stock_display: p.stock_quantity ?? p.total_stock ?? 0,
     }));
     withInsights.sort((a: any, b: any) => (b._revenue || 0) - (a._revenue || 0));
     return withInsights.slice(0, 5);
@@ -321,6 +421,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
   return { 
     // Dados principais
     stats, 
+    periodComparison, // Comparativo período anterior → atual (equivalente à página de insights)
     recentOrders, // Dados reais - últimos 5 pedidos (otimizado)
     products: products || [], // Dados reais dos produtos
     top5Products, // Top 5 com insights (views, vendas, receita no período)

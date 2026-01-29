@@ -87,10 +87,30 @@
   box-sizing: border-box;
 }
 
+.stats-section-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+.stats-section-inner .stats-section-period-label {
+  order: 1;
+  flex-shrink: 0;
+}
+.stats-section-inner .stats-grid {
+  order: 2;
+  flex-shrink: 0;
+}
+
 .stats-section:last-of-type {
   margin-bottom: 32px;
 }
 
+
+.dashboard-title-wrapper {
+  position: relative;
+  display: inline-block;
+}
 
 .dashboard-header-simple h1 {
   font-size: 32px;
@@ -99,30 +119,35 @@
   margin: 0;
 }
 
-/* Subscription Badges Container */
+/* Subscription Badges Container – acima à direita do título (ao lado, sem sobrepor) */
 .subscription-badges-container {
+  position: absolute;
+  top: -8px;
+  left: 100%;
+  margin-left: 10px;
+  right: auto;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
-/* Subscription Badge */
+/* Subscription Badge – menor, discreto */
 .subscription-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 22px;
-  border-radius: 20px;
-  font-size: 12.5px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 9px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
   white-space: nowrap;
   position: relative;
   z-index: 1;
-  min-width: 80px;
-  width: 80px;
+  min-width: 0;
+  width: auto;
 }
 
 .subscription-badge > * {
@@ -278,14 +303,14 @@
 .stat-card {
   background: white;
   border-radius: 12px;
-  padding: 12px;
+  padding: 4px 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border: 1px solid #e2e8f0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 2px;
   transition: all 0.2s;
   text-align: center;
   min-width: 0; /* permite encolher e se ajustar à célula do grid */
@@ -297,9 +322,9 @@
 }
 
 .stat-icon {
-  font-size: 24px;
-  width: 36px;
-  height: 36px;
+  font-size: 20px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -310,12 +335,12 @@
 }
 
 .stat-icon-image {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  min-height: 48px;
-  max-width: 48px;
-  max-height: 48px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  max-width: 40px;
+  max-height: 40px;
   object-fit: contain;
   background: transparent;
   mix-blend-mode: multiply;
@@ -323,8 +348,8 @@
 }
 
 .stat-icon-react {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   color: #e6a57e;
   flex-shrink: 0;
 }
@@ -339,33 +364,108 @@
 }
 
 .stat-content h3 {
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
   color: #718096;
-  margin: 0 0 4px 0;
+  margin: 0 0 2px 0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   text-align: center;
 }
 
-/* Valores devem ter EXATAMENTE a mesma cor dos títulos (h3) - Específico para SellerDashboard */
-.seller-dashboard .stat-card .stat-content .stat-value,
-.seller-dashboard .stat-card p.stat-value,
-.seller-dashboard .stat-content .stat-value,
-.seller-dashboard .stat-content p.stat-value,
-.seller-dashboard .stat-value {
-  font-size: 20px;
+.stat-trend {
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 2px;
+  display: inline-block;
+}
+.stat-trend--up {
+  color: #16a34a;
+}
+.stat-trend--down {
+  color: #dc2626;
+}
+
+/* Comparativo período anterior → atual (equivalente à página de insights) */
+.stats-section .stat-card .evolution-value {
+  font-size: 17px;
   font-weight: 700;
-  color: #718096 !important;
+  color: #2B2B2B; /* theme button DEFAULT */
+  margin: 0 0 4px 0;
+  line-height: 1.2;
+}
+.stats-section .stat-card .evolution-trend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.stats-section .stat-card .evolution-trend .stat-trend-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.stats-section .stat-card .evolution-trend.positive {
+  color: #10b981;
+}
+.stats-section .stat-card .evolution-trend.negative {
+  color: #ef4444;
+}
+.stats-section .stat-card .evolution-trend.neutral {
+  color: #737373;
+}
+.stats-section .stat-card .evolution-transition {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 10px;
+  padding-top: 6px;
+  border-top: 1px solid #f5f5f5;
+}
+.stats-section .stat-card .evolution-previous {
+  color: #a3a3a3;
+  font-weight: 500;
+}
+.stats-section .stat-card .evolution-arrow {
+  color: #d4d4d4;
+  font-size: 10px;
+}
+.stats-section .stat-card .evolution-current {
+  color: #525252;
+  font-weight: 600;
+}
+.stats-section-period-label {
+  display: block;
+  width: 100%;
+  font-size: 12px;
+  color: #a3a3a3;
+  margin: 0 0 12px 0;
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+/* Valores devem ter EXATAMENTE a mesma cor dos títulos (h3) - Específico para SellerDashboard */
+.seller-dashboard .stats-section .stat-card .stat-content .stat-value,
+.seller-dashboard .stats-section .stat-card p.stat-value,
+.seller-dashboard .stats-section .stat-content .stat-value,
+.seller-dashboard .stats-section .stat-content p.stat-value,
+.seller-dashboard .stats-section .stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2B2B2B; /* theme button DEFAULT - padronizado com evolution-value */
   margin: 0;
   text-align: center;
   line-height: 1.2;
 }
 
-/* Garantir que não haja herança de cor - Específico para SellerDashboard */
-.seller-dashboard .stat-card .stat-content h3 + p.stat-value,
-.seller-dashboard .stat-content h3 + .stat-value {
-  color: #718096 !important;
+.seller-dashboard .stats-section .stat-card .stat-content h3 + p.stat-value,
+.seller-dashboard .stats-section .stat-content h3 + .stat-value {
+  color: #2B2B2B; /* theme button DEFAULT */
 }
 
 /* Content Grid */
@@ -664,6 +764,20 @@ button.product-item {
   overflow: visible;
 }
 
+.product-item--low-stock {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+.product-item--low-stock:hover {
+  border-color: #f87171;
+  background: #fee2e2;
+}
+.product-stock-alert {
+  color: #dc2626;
+  font-weight: 600;
+  margin-left: 2px;
+}
+
 .product-stock {
   font-size: 13px;
   color: #718096;
@@ -956,8 +1070,8 @@ button.product-item {
   }
 
   .subscription-badge {
-    font-size: 11px;
-    padding: 5px 12px;
+    font-size: 9px;
+    padding: 3px 8px;
   }
 
   .btn-new-product {
@@ -979,25 +1093,25 @@ button.product-item {
   }
 
   .stat-card {
-    padding: 16px 12px;
+    padding: 4px 8px;
   }
 
   .stat-icon {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
   }
 
   .stat-icon-react {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
   }
 
   .stat-content h3 {
-    font-size: 11px;
+    font-size: 10px;
   }
 
-  .seller-dashboard .stat-value {
-    font-size: 18px;
+  .seller-dashboard .stats-section .stat-value {
+    font-size: 15px;
   }
   
   .dashboard-content {
@@ -1142,16 +1256,16 @@ button.product-item {
   }
 
   .stat-card {
-    padding: 14px;
+    padding: 4px 6px;
   }
 
   .stat-content h3 {
-    font-size: 10px;
+    font-size: 9px;
     margin-bottom: 2px;
   }
 
-  .seller-dashboard .stat-value {
-    font-size: 16px;
+  .seller-dashboard .stats-section .stat-value {
+    font-size: 14px;
   }
 
   .dashboard-content {
@@ -1265,8 +1379,8 @@ button.product-item {
   }
 
   .subscription-badge {
-    font-size: 10px;
-    padding: 4px 10px;
+    font-size: 8px;
+    padding: 2px 6px;
   }
 
   .btn-new-product {
@@ -1275,25 +1389,25 @@ button.product-item {
   }
 
   .stat-card {
-    padding: 12px;
+    padding: 4px 6px;
   }
 
   .stat-icon {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
   }
 
   .stat-icon-react {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
 
   .stat-content h3 {
-    font-size: 9px;
+    font-size: 8px;
   }
 
-  .seller-dashboard .stat-value {
-    font-size: 15px;
+  .seller-dashboard .stats-section .stat-value {
+    font-size: 13px;
   }
 
   .card-header {

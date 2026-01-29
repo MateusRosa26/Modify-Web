@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSellerOrders, type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { FiArrowLeft } from 'react-icons/fi';
 import { OrderCard } from '@components/orders/OrderCard';
@@ -10,6 +10,8 @@ const statusOptions = [
   { value: 'all', label: 'Todos os Pedidos' },
   { value: 'PENDING_PAYMENT', label: 'Aguardando Pagamento' },
   { value: 'PAYMENT_CONFIRMED', label: 'Pagamento Confirmado' },
+  { value: 'READY_TO_SHIP', label: 'Pronto para envio' },
+  { value: 'IN_PRODUCTION', label: 'Em produção' },
   { value: 'LABEL_GENERATED', label: 'Etiqueta Gerada' },
   { value: 'LABEL_EXPIRED', label: 'Etiqueta Expirada' },
   { value: 'SHIPPED', label: 'Postado' },
@@ -22,6 +24,8 @@ const statusOptions = [
 const statusLabels: Record<string, string> = {
   'PENDING_PAYMENT': 'Aguardando Pagamento',
   'PAYMENT_CONFIRMED': 'Pagamento Confirmado',
+  'READY_TO_SHIP': 'Pronto para envio',
+  'IN_PRODUCTION': 'Em produção',
   'LABEL_GENERATED': 'Etiqueta Gerada',
   'LABEL_EXPIRED': 'Etiqueta Expirada',
   'SHIPPED': 'Postado',
@@ -34,14 +38,36 @@ const statusLabels: Record<string, string> = {
 
 export const OrdersManagement: React.FC = () => {
   const navigate = useNavigate();
-  
+  const [searchParams] = useSearchParams();
+  const statusFromUrl = searchParams.get('status') || '';
+  const orderIdFromUrl = searchParams.get('orderId') || '';
+
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState(() =>
+    statusFromUrl && statusOptions.some(o => o.value === statusFromUrl) ? statusFromUrl : 'all'
+  );
   const [selectedOrder, setSelectedOrder] = useState<SellerOrder | null>(null);
   const [showOrderDetails, setShowOrderDetails] = useState(false);
 
   // Buscar pedidos usando hook
   const { orders, isLoading, error } = useSellerOrders();
+
+  // Aplicar status da URL na montagem (e quando URL mudar)
+  useEffect(() => {
+    if (statusFromUrl && statusOptions.some(o => o.value === statusFromUrl)) {
+      setStatusFilter(statusFromUrl);
+    }
+  }, [statusFromUrl]);
+
+  // Abrir detalhes do pedido quando orderId vem da URL (ex.: clique no dashboard)
+  useEffect(() => {
+    if (!orderIdFromUrl || !orders?.length) return;
+    const order = orders.find(o => String(o.id) === orderIdFromUrl);
+    if (order) {
+      setSelectedOrder(order);
+      setShowOrderDetails(true);
+    }
+  }, [orderIdFromUrl, orders]);
 
   // Filtrar e buscar pedidos
   const filteredOrders = useMemo(() => {

@@ -357,32 +357,37 @@ Atualizado após a implementação. Marque com [x] quando revisado e aprovado.
 | **2.1.3** Período das métricas + seletor | Dashboard: estado `period` ('7d' \| '30d'), botões "7 dias" / "30 dias", label "Últimos X dias" na 1ª seção de stats. Adapter: `calculatedStats` filtra por período. | Seletor só 7d e 30d (não 60d). |
 | **2.1.4** Segunda linha de estatísticas | Adapter: `productViews`, `storeViews`, `cartAdds`, `totalStock`, `totalFavorites`. Dashboard: 2 linhas (período + estado atual) com 8 + 4 cards. | Conforme combinação aprovada (Ticket médio, Avaliação média, Visitas na loja, Visualizações de produtos, Itens no carrinho, Estoque total, Favoritos, etc.). |
 | **2.2.0** Top 5 produtos com insights | Adapter: query `analytics_product_metrics` por período, agregação por `product_id`, merge com produtos, ordenação por receita, `top5Products`. Dashboard: card "Top 5 Produtos", insights (Visualizações, Vendas no período, Receita). | Fallback: se não houver métricas, mostra 5 produtos com valores 0. |
-| **2.2.1** Pedidos e produtos clicáveis | Dashboard: `order-item` e `product-item` são `<button>` com `onClick` → `navigate('/seller/orders')` e `navigate('/seller/products')`. | Não leva ao detalhe do pedido nem à edição do produto (só à listagem). |
+| **2.2.1** Pedidos e produtos clicáveis | Dashboard: pedido → `navigate('/seller/orders?orderId=...')` (OrdersManagement abre modal do pedido); produto → `navigate('/seller/products')`. | Pedido abre detalhe via URL; produto leva à listagem. |
 | **2.2.2** Data/hora nos pedidos | `formatRelativeDate` em `formatters.ts`. Dashboard: exibe `formatRelativeDate(order.created_at)` em cada pedido. | Formato relativo (há X min, há Xh, Ontem, dd MMM). |
-| **2.2.3** Atalho "Pedidos para enviar" | Dashboard: se `stats.pendingOrders > 0`, exibe botão "X pedido(s) aguardando envio →" para `/seller/orders`. | Sem filtro por status na URL (ex.: `?status=READY_TO_SHIP`). |
+| **2.2.3** Atalho "Pedidos para enviar" | Dashboard: botão "X pedido(s) aguardando envio →" para `/seller/orders?status=READY_TO_SHIP`. OrdersManagement: lê `?status=` e `?orderId=` da URL; filtro inicial e abertura do modal do pedido. | `pendingOrders` conta `READY_TO_SHIP`. |
 | **2.2.4** Empty states melhorados | Dashboard: blocos com ícone (FiPackage / FiShoppingBag), título, texto e botão CTA. CSS: `.empty-state-block`, `.empty-state-icon`, `.empty-state-title`, `.empty-state-text`, `.btn-empty-state`. | Pedidos: "Ver pedidos". Top 5: "Cadastrar primeiro produto". |
 | **Formatter** | `src/utils/formatters.ts`: `formatRelativeDate(dateIso)`. | Retorna "Agora", "há X min", "há Xh", "Ontem", "há X dias" ou "dd MMM". |
 | **Estoque no Top 5** | Dashboard: `product.stock_quantity ?? product.total_stock ?? 0`. | Consistência com fallback. |
 
-### 6.2 Não implementado (prioridade baixa ou opcional)
+### 6.2 Implementado (pendências do MD – prioridade baixa)
+
+| Item (seção do MD) | Onde foi feito |
+|--------------------|----------------|
+| **2.3.1** Indicador de tendência nas métricas | Adapter: `growthStats` (período atual vs anterior), `salesGrowth` e `ordersGrowth`. Dashboard: `stat-trend` (+X% / -X%) nos cards Total de Vendas e Total de Pedidos. |
+| **2.3.2** Alerta de estoque baixo na seção Top 5 | Dashboard: classe `product-item--low-stock` e texto "Estoque baixo" quando estoque &lt; 5 ou = 0. CSS: `.product-item--low-stock`, `.product-stock-alert`. |
+| **2.3.4** Campo de estoque no Top 5 | Adapter: `top5Products` com `stock_display` (stock_quantity ?? total_stock). Dashboard: usa `stock_display` e regra de estoque baixo. |
+| Atalho com filtro por status | Dashboard: navega para `/seller/orders?status=READY_TO_SHIP`. OrdersManagement: `useSearchParams` para `status` e `orderId`; filtro inicial e modal ao abrir com `?orderId=`. |
+| Clique no pedido com foco (orderId) | Dashboard: `navigate('/seller/orders?orderId=' + order.id). OrdersManagement: abre modal do pedido quando `?orderId=` está na URL. |
+
+### 6.3 Não implementado (opcional / não solicitado)
 
 | Item (seção do MD) | Observação |
 |--------------------|------------|
-| **2.3.1** Indicador de tendência nas métricas | `monthlyGrowth` no adapter continua 0; não há seta ou "+X%" nos cards. |
-| **2.3.2** Alerta de estoque baixo na seção Top 5 | Não há classe `product-item--low-stock` nem texto "Estoque baixo". |
-| **2.3.3** Link para Analytics avançado | Não há link "Ver analytics completo" / "Insights" no dashboard. |
-| **2.3.4** Verificação formal do schema de estoque | Uso de `stock_quantity ?? total_stock` sem checagem explícita no Supabase. |
-| Seletor de período 60d | Só 7d e 30d na UI. |
-| Clique no pedido com foco (orderId) | Navega só para `/seller/orders`, sem `?orderId=...`. |
-| Clique no produto para edição | Navega só para `/seller/products`, sem rota de edição. |
-| Atalho com filtro por status | Botão "pedidos para enviar" não usa `?status=READY_TO_SHIP`. |
+| **2.3.3** Link para Analytics avançado | Não adicionado (conforme solicitado). |
+| Seletor de período 60d | Não adicionado (conforme solicitado). |
+| Clique no produto para edição | Navega para `/seller/products` (listagem); não há rota de edição por id. |
+| Verificação formal do schema de estoque | Uso de `stock_quantity ?? total_stock` e `stock_display` no adapter; sem checagem explícita no Supabase. |
 
-### 6.3 Parcial ou a revisar
+### 6.4 Parcial ou a revisar
 
 | Item | Situação |
 |------|----------|
-| **2.2.1** Destino do clique | Pedido → lista de pedidos; produto → lista de produtos. MD sugeria detalhe/edição; atual atende “clicável” com destino à listagem. |
-| **2.2.3** Filtro no atalho | Atalho existe; falta passar filtro de status na URL se a página de pedidos suportar. |
+| **2.2.1** Destino do clique | Pedido → lista com ?orderId= e modal do pedido aberto; produto → listagem. |
 
 ---
 
