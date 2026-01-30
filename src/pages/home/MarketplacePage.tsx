@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
+import { useAuth } from '@hooks/auth';
 import { Header } from '@components/layout/Header/Header';
 import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
@@ -82,6 +85,25 @@ export const MarketplacePage = () => {
     limit: 20,
     enabled: searchQuery.trim().length > 0,
   });
+
+  // Verificar se o usuário está logado como vendedor (mesmo critério do SellerProtectedRoute)
+  const { user } = useAuth();
+  const { data: userType } = useQuery({
+    queryKey: ['user-type', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      const { data, error } = await supabase
+        .from('users')
+        .select('user_type')
+        .eq('id', user.id)
+        .single();
+      if (error) return null;
+      return data?.user_type ?? null;
+    },
+    enabled: !!user?.id,
+    staleTime: 5 * 60 * 1000,
+  });
+  const isSeller = userType === 'SELLER';
 
   const handleProductClick = (productId: string, slug?: string) => {
     if (slug) {
@@ -170,11 +192,19 @@ export const MarketplacePage = () => {
                         <button
                           type="button"
                           className="banner-custom-cta banner-cta-primary"
-                          onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
+                          onClick={() =>
+                            isSeller
+                              ? navigate('/seller/products/new')
+                              : navigate(ROUTES.SELLER_SIGNUP)
+                          }
                         >
                           QUERO VENDER
                         </button>
-                        <button className="banner-custom-cta banner-cta-secondary">
+                        <button
+                          type="button"
+                          className="banner-custom-cta banner-cta-secondary"
+                          onClick={() => navigate(ROUTES.SOBRE)}
+                        >
                           SAIBA MAIS
                         </button>
                       </div>
