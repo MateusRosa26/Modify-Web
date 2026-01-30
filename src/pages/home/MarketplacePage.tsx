@@ -15,7 +15,6 @@ import './marketplace/Banners.css';
 import './marketplace/Sections.css';
 import './marketplace/Products.css';
 import './marketplace/Stores.css';
-import './marketplace/Explore.css';
 import './marketplace/SearchResults.css';
 import './marketplace/HeaderWrapper.css';
 
@@ -168,7 +167,11 @@ export const MarketplacePage = () => {
                     )}
                     {banner.customCTAs && (
                       <div className="banner-custom-ctas">
-                        <button className="banner-custom-cta banner-cta-primary">
+                        <button
+                          type="button"
+                          className="banner-custom-cta banner-cta-primary"
+                          onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
+                        >
                           QUERO VENDER
                         </button>
                         <button className="banner-custom-cta banner-cta-secondary">
@@ -288,33 +291,6 @@ export const MarketplacePage = () => {
                     ))}
                   </div>
                 )}
-              </div>
-            </section>
-
-            {/* Explorar Produtos */}
-            <section className="marketplace-section">
-              <div className="container">
-                <div className="section-header">
-                  <h2 className="section-title">Explorar Produtos</h2>
-                  <button 
-                    className="section-link"
-                    onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
-                  >
-                    Ver todos
-                  </button>
-                </div>
-                <div className="explore-card">
-                  <div className="explore-content">
-                    <h3>Descubra produtos que combinam com você</h3>
-                    <p>Feito por quem ama o que faz</p>
-                    <button 
-                      className="explore-button"
-                      onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
-                    >
-                      Explorar
-                    </button>
-                  </div>
-                </div>
               </div>
             </section>
           </>

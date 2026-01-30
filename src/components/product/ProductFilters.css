@@ -8,39 +8,45 @@
 
 .filters-header {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   padding: 1.25rem 1.5rem;
   padding-left: 0;
   border-bottom: 1px solid #e5e5e5;
-  position: relative;
   min-height: 2.5rem;
+}
+
+/* Título centralizado quando não há filtros ativos */
+.filters-header.filters-header--title-centered {
+  position: relative;
+}
+
+.filters-header.filters-header--title-centered .filters-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .filters-header-actions {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-left: auto;
+  flex-shrink: 0;
 }
 
-/* Título centralizado no container (posicionamento absoluto) */
+/* Título à esquerda para não sobrepor as ações */
 .filters-title {
   font-size: 1.125rem;
   font-weight: 700;
   color: #1a1a1a;
   margin: 0;
   padding: 0;
-  text-align: center;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.5rem;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  pointer-events: none;
+  min-width: 0;
+  flex-shrink: 0;
 }
 
 .product-filters .filters-header .filters-title {

@@ -1853,7 +1853,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
   return (
     <div className="product-filters">
-      <div className="filters-header">
+      <div className={`filters-header ${!hasActiveFilters ? 'filters-header--title-centered' : ''}`}>
         <h2 className="filters-title">
           Filtros
           {hasActiveFilters && activeFiltersCount > 0 && (

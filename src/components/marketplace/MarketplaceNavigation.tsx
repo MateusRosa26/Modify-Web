@@ -120,8 +120,8 @@ export const MarketplaceNavigation: React.FC = () => {
     navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`);
   };
 
-  const handleMarcaClick = (brandId: string) => {
-    navigate(`/explore/products?brandIds=${brandId}`);
+  const handleMarcaClick = (storeId: string) => {
+    navigate(`/store/${storeId}`);
     setActiveDropdown(null);
   };
 
@@ -132,8 +132,7 @@ export const MarketplaceNavigation: React.FC = () => {
   };
 
   const handleCategoryClick = (categoryId: string) => {
-    const params = new URLSearchParams({ category: categoryId, gender: selectedGender });
-    navigate(`${ROUTES.EXPLORE_PRODUCTS}?${params.toString()}`);
+    navigate(`${ROUTES.EXPLORE_PRODUCTS}?category=${encodeURIComponent(categoryId)}`);
     setActiveDropdown(null);
   };
 

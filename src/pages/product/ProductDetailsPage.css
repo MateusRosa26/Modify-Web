@@ -370,6 +370,9 @@
 /* Quality Badge - cores alinhadas ao tailwind.config (qualityBadge) */
 .quality-badge {
   font-size: 0.8125rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  line-height: 1.2;
 }
 
 .quality-badge-basico {
