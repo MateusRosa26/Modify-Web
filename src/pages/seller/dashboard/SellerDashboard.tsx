@@ -21,7 +21,6 @@ import {
   FiBox,
   FiHeart,
   FiBarChart2,
-  FiDollarSign,
 } from 'react-icons/fi';
 import './SellerDashboard.css';
 
@@ -448,6 +447,8 @@ export const SellerDashboard: React.FC = () => {
                 {top5Products.map((product: any) => {
                   const images = product.images ?? [];
                   const mainImage = images.find((img: any) => img.is_primary) || images[0];
+                  const hasDiscount = product.sale_price != null && product.sale_price > 0 && product.sale_price < (product.price ?? 0);
+                  const displayPrice = hasDiscount ? product.sale_price : (product.price ?? 0);
                   const handleCardClick = () => navigate('/seller/products');
                   const handleKeyDown = (e: React.KeyboardEvent) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -491,7 +492,7 @@ export const SellerDashboard: React.FC = () => {
                             {formatNumber(product._sales ?? product.salesThisMonth ?? 0)} vendas
                           </span>
                           <span className="product-price-inline">
-                            {formatCurrency(product.price)}
+                            {formatCurrency(displayPrice)}
                           </span>
                           <span className="favorites-count">
                             <FiHeart size={14} />
@@ -500,14 +501,6 @@ export const SellerDashboard: React.FC = () => {
                           <span className="cart-additions-count">
                             <FiShoppingCart size={14} />
                             {product.cartAdditionsThisMonth ?? 0}
-                          </span>
-                          <span className={`status-badge status-${(product.status || '').toLowerCase()}`}>
-                            {product.status === 'ACTIVE' ? 'Ativo' :
-                             product.status === 'DISCONTINUED' ? 'Inativo' :
-                             product.status === 'DRAFT' ? 'Rascunho' :
-                             product.status === 'ARCHIVED' ? 'Arquivado' :
-                             product.status === 'SOLD_OUT' ? 'Esgotado' :
-                             product.status || '—'}
                           </span>
                           <span className={`stock-status ${product.stockStatus || 'in_stock'}`}>
                             {product.stockStatus === 'out_of_stock' ? 'Sem estoque' :
@@ -518,7 +511,6 @@ export const SellerDashboard: React.FC = () => {
                       </div>
                       <div className="product-price-badge-column">
                         <span className="revenue-count">
-                          <FiDollarSign size={14} />
                           {formatCurrency(product._revenue ?? 0)} vendido
                         </span>
                       </div>
