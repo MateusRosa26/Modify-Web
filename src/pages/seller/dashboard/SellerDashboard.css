@@ -389,6 +389,20 @@
   flex-shrink: 0;
 }
 
+/* Ícones maiores nos cards 10, 11 e 12 (Produtos Ativos, Estoque Total, Aguardando Envio) */
+.stats-grid .stat-card:nth-child(10) .stat-icon,
+.stats-grid .stat-card:nth-child(11) .stat-icon,
+.stats-grid .stat-card:nth-child(12) .stat-icon {
+  width: 44px;
+  height: 44px;
+}
+.stats-grid .stat-card:nth-child(10) .stat-icon-react,
+.stats-grid .stat-card:nth-child(11) .stat-icon-react,
+.stats-grid .stat-card:nth-child(12) .stat-icon-react {
+  width: 32px;
+  height: 32px;
+}
+
 .stat-content {
   display: flex;
   flex-direction: column;

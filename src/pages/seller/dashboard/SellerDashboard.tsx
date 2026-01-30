@@ -20,7 +20,9 @@ import {
   FiLayers,
   FiBox,
   FiHeart,
+  FiDollarSign,
 } from 'react-icons/fi';
+import { RiShirtLine } from 'react-icons/ri';
 import './SellerDashboard.css';
 
 const statusLabels: Record<string, string> = {
@@ -168,7 +170,7 @@ export const SellerDashboard: React.FC = () => {
           {/* Card 1: Receita total */}
           <div className="stat-card">
             <div className="stat-icon">
-              <FiShoppingCart className="stat-icon-react" />
+              <FiDollarSign className="stat-icon-react" />
             </div>
             <div className="stat-content">
               <h3>Receita total</h3>
@@ -187,7 +189,7 @@ export const SellerDashboard: React.FC = () => {
           {/* Card 2: Vendas */}
           <div className="stat-card">
             <div className="stat-icon">
-              <FiPackage className="stat-icon-react" />
+              <FiShoppingBag className="stat-icon-react" />
             </div>
             <div className="stat-content">
               <h3>Vendas</h3>
@@ -320,7 +322,7 @@ export const SellerDashboard: React.FC = () => {
           {/* Card 9: Itens no Carrinho */}
           <div className="stat-card">
             <div className="stat-icon">
-              <FiLayers className="stat-icon-react" />
+              <FiShoppingCart className="stat-icon-react" />
             </div>
             <div className="stat-content">
               <h3>Itens no Carrinho</h3>
@@ -339,7 +341,7 @@ export const SellerDashboard: React.FC = () => {
           {/* Card 10: Produtos Ativos */}
           <div className="stat-card">
             <div className="stat-icon">
-              <FiShoppingBag className="stat-icon-react" />
+              <RiShirtLine className="stat-icon-react" />
             </div>
             <div className="stat-content">
               <h3>Produtos Ativos</h3>
