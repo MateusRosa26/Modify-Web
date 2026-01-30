@@ -93,14 +93,17 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     enabled: !!user?.id
   });
 
-  // Buscar produtos
+  // Buscar produtos (com imagens para Top 5 / ProductCard)
   const { data: products, isLoading: productsLoading, error: productsError, refetch: productsRefetch } = useQuery({
     queryKey: ['products', sellerId],
     queryFn: async () => {
       if (!sellerId) return [];
       const { data, error } = await supabase
         .from('products')
-        .select('*')
+        .select(`
+          *,
+          images:product_images(id, image, alt_text, is_primary, order)
+        `)
         .eq('seller_id', sellerId);
       if (error) throw error;
       return data || [];
@@ -431,7 +434,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     enabled: !!user?.id
   });
 
-  // Top 5 produtos com insights (views, vendas, receita no período)
+  // Top 5 produtos com insights (views, vendas, receita) + campos para ProductCard (imagens, stockStatus, favoritos, cart)
   const top5Products = useMemo(() => {
     const list = products || [];
     if (!list.length) return [];
@@ -448,13 +451,26 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
       metricsByProduct[m.product_id].sales += Number(m.sales) || 0;
       metricsByProduct[m.product_id].revenue += Number(m.revenue) || 0;
     });
-    const withInsights = list.map((p: any) => ({
-      ...p,
-      _views: metricsByProduct[p.id]?.views ?? 0,
-      _sales: metricsByProduct[p.id]?.sales ?? 0,
-      _revenue: metricsByProduct[p.id]?.revenue ?? 0,
-      stock_display: p.stock_quantity ?? p.total_stock ?? 0,
-    }));
+    const withInsights = list.map((p: any) => {
+      const stockDisplay = p.stock_quantity ?? p.total_stock ?? 0;
+      const stockNum = Number(stockDisplay);
+      let stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock' = 'in_stock';
+      if (stockNum === 0 || p.is_in_stock === false) stockStatus = 'out_of_stock';
+      else if (stockNum < 5) stockStatus = 'low_stock';
+      return {
+        ...p,
+        images: p.images ?? p.product_images ?? [],
+        _views: metricsByProduct[p.id]?.views ?? 0,
+        _sales: metricsByProduct[p.id]?.sales ?? 0,
+        _revenue: metricsByProduct[p.id]?.revenue ?? 0,
+        stock_display: stockDisplay,
+        stockStatus,
+        totalFavorites: p.total_favorites_count ?? p.favorites_count ?? 0,
+        cartAdditionsThisMonth: 0,
+        viewsThisMonth: metricsByProduct[p.id]?.views ?? 0,
+        salesThisMonth: metricsByProduct[p.id]?.sales ?? 0,
+      };
+    });
     withInsights.sort((a: any, b: any) => (b._revenue || 0) - (a._revenue || 0));
     return withInsights.slice(0, 5);
   }, [products, productMetrics, period]);

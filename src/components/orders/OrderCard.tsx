@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
-import { formatCurrency } from '@utils/formatters';
+import { formatCurrency, formatRelativeDate } from '@utils/formatters';
 import { InvoiceUploadModal } from './InvoiceUploadModal';
 import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
 import { FiFileText } from 'react-icons/fi';
@@ -59,8 +59,14 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       {/* Header: Número do Pedido e Data */}
       <div className="order-card-header">
         <span className="order-number">Pedido #{order.order_number}</span>
-        <span className="order-date">
-          {new Date(order.created_at).toLocaleDateString('pt-BR')}
+        <span className="order-date" title={order.created_at ? new Date(order.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : undefined}>
+          {formatRelativeDate(order.created_at)}
+          {order.created_at && (
+            <span className="order-date-absolute">
+              {' · '}
+              {new Date(order.created_at).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+            </span>
+          )}
         </span>
       </div>
 

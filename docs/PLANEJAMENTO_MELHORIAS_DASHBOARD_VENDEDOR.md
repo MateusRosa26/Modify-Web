@@ -369,16 +369,16 @@ Atualizado após a implementação. Marque com [x] quando revisado e aprovado.
 | Item (seção do MD) | Onde foi feito |
 |--------------------|----------------|
 | **2.3.1** Indicador de tendência nas métricas | Adapter: `growthStats` (período atual vs anterior), `salesGrowth` e `ordersGrowth`. Dashboard: `stat-trend` (+X% / -X%) nos cards Total de Vendas e Total de Pedidos. |
-| **2.3.2** Alerta de estoque baixo na seção Top 5 | Dashboard: classe `product-item--low-stock` e texto "Estoque baixo" quando estoque &lt; 5 ou = 0. CSS: `.product-item--low-stock`, `.product-stock-alert`. |
+| **2.3.2** Alerta de estoque baixo na seção Top 5 | Dashboard: classes `product-card--low-stock` e `product-card--out-of-stock` nos cards do Top 5; texto "Estoque baixo" / "Sem estoque" no `stock-status`. CSS: borda esquerda e fundo suave (âmbar/vermelho). |
 | **2.3.4** Campo de estoque no Top 5 | Adapter: `top5Products` com `stock_display` (stock_quantity ?? total_stock). Dashboard: usa `stock_display` e regra de estoque baixo. |
 | Atalho com filtro por status | Dashboard: navega para `/seller/orders?status=READY_TO_SHIP`. OrdersManagement: `useSearchParams` para `status` e `orderId`; filtro inicial e modal ao abrir com `?orderId=`. |
 | Clique no pedido com foco (orderId) | Dashboard: `navigate('/seller/orders?orderId=' + order.id). OrdersManagement: abre modal do pedido quando `?orderId=` está na URL. |
+| **2.3.3** Link para Analytics avançado | Dashboard: botão "Insights" no header (ícone FiBarChart2) → `/seller/analytics-pro`. Estilo `.btn-insights`. |
 
 ### 6.3 Não implementado (opcional / não solicitado)
 
 | Item (seção do MD) | Observação |
 |--------------------|------------|
-| **2.3.3** Link para Analytics avançado | Não adicionado (conforme solicitado). |
 | Seletor de período 60d | Não adicionado (conforme solicitado). |
 | Clique no produto para edição | Navega para `/seller/products` (listagem); não há rota de edição por id. |
 | Verificação formal do schema de estoque | Uso de `stock_quantity ?? total_stock` e `stock_display` no adapter; sem checagem explícita no Supabase. |

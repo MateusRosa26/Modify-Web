@@ -20,6 +20,7 @@ import {
   FiLayers,
   FiBox,
   FiHeart,
+  FiBarChart2,
 } from 'react-icons/fi';
 import './SellerDashboard.css';
 
@@ -48,7 +49,6 @@ export const SellerDashboard: React.FC = () => {
     stats,
     periodComparison,
     recentOrders,
-    products,
     top5Products,
     isLoading,
     error,
@@ -143,6 +143,15 @@ export const SellerDashboard: React.FC = () => {
               30 dias
             </button>
           </div>
+          <button
+            type="button"
+            className="btn-link btn-insights"
+            onClick={() => navigate('/seller/analytics-pro')}
+            title="Ver analytics completo"
+          >
+            <FiBarChart2 size={18} />
+            Insights
+          </button>
           <button
             type="button"
             className="btn-new-product"
@@ -420,8 +429,8 @@ export const SellerDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Top 5 Produtos com insights */}
-        <div className="content-card">
+        {/* Top 5 Produtos com insights (layout ProductCard) */}
+        <div className="content-card dashboard-top5">
           <div className="card-header">
             <h3>Top 5 Produtos</h3>
             <button
@@ -434,41 +443,87 @@ export const SellerDashboard: React.FC = () => {
           </div>
           <div className="card-content">
             {top5Products && top5Products.length > 0 ? (
-              <div className="products-list">
+              <div className="products-list dashboard-top5-list">
                 {top5Products.map((product: any) => {
-                  const stock = product.stock_display ?? product.stock_quantity ?? product.total_stock ?? 0;
-                  const isLowStock = Number(stock) < 5 || Number(stock) === 0;
+                  const images = product.images ?? [];
+                  const mainImage = images.find((img: any) => img.is_primary) || images[0];
+                  const handleCardClick = () => navigate('/seller/products');
+                  const handleKeyDown = (e: React.KeyboardEvent) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleCardClick();
+                    }
+                  };
+                  const stockAlertClass = product.stockStatus === 'out_of_stock' ? 'product-card--out-of-stock' : product.stockStatus === 'low_stock' ? 'product-card--low-stock' : '';
                   return (
-                  <button
-                    type="button"
-                    key={product.id}
-                    className={`product-item product-item-clickable${isLowStock ? ' product-item--low-stock' : ''}`}
-                    onClick={() => navigate('/seller/products')}
-                  >
-                    <div className="product-info">
-                      <span className="product-name">{product.name}</span>
-                      <span className="product-price">{formatCurrency(product.price)}</span>
-                      <div className="product-insights">
-                        <span>Visualizações: {formatNumber(product._views ?? 0)}</span>
-                        <span>Vendas (período): {formatNumber(product._sales ?? 0)}</span>
-                        <span>Receita: {formatCurrency(product._revenue)}</span>
+                    <div
+                      key={product.id}
+                      className={`product-card${stockAlertClass ? ` ${stockAlertClass}` : ''}`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={handleCardClick}
+                      onKeyDown={handleKeyDown}
+                    >
+                      <div className="product-image-wrapper">
+                        <div className="product-image">
+                          {mainImage?.image ? (
+                            <img
+                              src={mainImage.image}
+                              alt={mainImage.alt_text || product.name}
+                            />
+                          ) : (
+                            <div className="no-image">
+                              <FiBox size={48} style={{ opacity: 0.3 }} />
+                            </div>
+                          )}
+                        </div>
+                        <div className="product-price-badge-column">
+                          <div className="product-pricing">
+                            <span className="regular-price">{formatCurrency(product.price)}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="product-info">
+                        <h4 className="product-name">{product.name}</h4>
+                        <div className="product-stats">
+                          <div className="product-stats-row-metrics-1">
+                            <span className="views-count">
+                              <FiEye size={16} />
+                              {formatNumber(product._views ?? product.viewsThisMonth ?? 0)} visualizações
+                            </span>
+                            <span className="sales-count">
+                              <FiShoppingBag size={16} />
+                              {formatNumber(product._sales ?? product.salesThisMonth ?? 0)} vendas
+                            </span>
+                          </div>
+                          <div className="product-stats-row-metrics-2">
+                            <span className="favorites-count">
+                              <FiHeart size={16} />
+                              {product.totalFavorites ?? 0} favoritos
+                            </span>
+                            <span className="cart-additions-count">
+                              <FiShoppingCart size={16} />
+                              {product.cartAdditionsThisMonth ?? 0} adições ao carrinho
+                            </span>
+                          </div>
+                          <div className="product-stats-row-status">
+                            <span className={`status-badge status-${(product.status || '').toLowerCase()}`}>
+                              {product.status === 'ACTIVE' ? 'Ativo' :
+                               product.status === 'DISCONTINUED' ? 'Inativo' :
+                               product.status === 'DRAFT' ? 'Rascunho' :
+                               product.status === 'ARCHIVED' ? 'Arquivado' :
+                               product.status === 'SOLD_OUT' ? 'Esgotado' :
+                               product.status || '—'}
+                            </span>
+                            <span className={`stock-status ${product.stockStatus || 'in_stock'}`}>
+                              {product.stockStatus === 'out_of_stock' ? 'Sem estoque' :
+                               product.stockStatus === 'low_stock' ? 'Estoque baixo' :
+                               'Em estoque'}
+                            </span>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    <div className="product-details">
-                      <span className="product-stock">
-                        Estoque: {stock}
-                        {isLowStock && <span className="product-stock-alert"> · Estoque baixo</span>}
-                      </span>
-                      <span className={`product-status status-${product.status?.toLowerCase()}`}>
-                        {product.status === 'ACTIVE' ? 'Ativo' :
-                         product.status === 'DISCONTINUED' ? 'Inativo' :
-                         product.status === 'DRAFT' ? 'Rascunho' :
-                         product.status === 'ARCHIVED' ? 'Arquivado' :
-                         product.status === 'SOLD_OUT' ? 'Esgotado' :
-                         product.status}
-                      </span>
-                    </div>
-                  </button>
                   );
                 })}
               </div>
