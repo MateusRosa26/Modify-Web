@@ -854,11 +854,23 @@
   justify-content: flex-end;
 }
 
-.dashboard-top5 .product-price-badge-column .regular-price {
+.dashboard-top5 .product-price-badge-column .revenue-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: 1rem;
   font-weight: 600;
   color: #1a1a1a;
   white-space: nowrap;
+}
+
+.dashboard-top5 .product-info .product-price-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #64748b;
+  font-weight: 500;
+  font-size: inherit;
 }
 
 @media (max-width: 640px) {
@@ -883,7 +895,7 @@
     font-size: 0.6875rem;
   }
 
-  .dashboard-top5 .product-price-badge-column .regular-price {
+  .dashboard-top5 .product-price-badge-column .revenue-count {
     font-size: 0.9375rem;
   }
 }

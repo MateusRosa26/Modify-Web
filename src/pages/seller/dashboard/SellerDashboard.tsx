@@ -21,6 +21,7 @@ import {
   FiBox,
   FiHeart,
   FiBarChart2,
+  FiDollarSign,
 } from 'react-icons/fi';
 import './SellerDashboard.css';
 
@@ -487,7 +488,10 @@ export const SellerDashboard: React.FC = () => {
                           </span>
                           <span className="sales-count">
                             <FiShoppingBag size={14} />
-                            {formatNumber(product._sales ?? product.salesThisMonth ?? 0)}
+                            {formatNumber(product._sales ?? product.salesThisMonth ?? 0)} vendas
+                          </span>
+                          <span className="product-price-inline">
+                            {formatCurrency(product.price)}
                           </span>
                           <span className="favorites-count">
                             <FiHeart size={14} />
@@ -513,7 +517,10 @@ export const SellerDashboard: React.FC = () => {
                         </div>
                       </div>
                       <div className="product-price-badge-column">
-                        <span className="regular-price">{formatCurrency(product.price)}</span>
+                        <span className="revenue-count">
+                          <FiDollarSign size={14} />
+                          {formatCurrency(product._revenue ?? 0)} vendido
+                        </span>
                       </div>
                     </div>
                   );
