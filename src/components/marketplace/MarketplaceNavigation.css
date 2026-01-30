@@ -57,6 +57,12 @@
   transform: scale(0.98);
 }
 
+.marketplace-nav-item.active {
+  color: #2563eb;
+  font-weight: 600;
+  background-color: #eff6ff;
+}
+
 .marketplace-nav-item-dropdown {
   position: relative;
   display: inline-block;
@@ -89,6 +95,8 @@
   visibility: visible;
   opacity: 1;
   display: block !important;
+  /* Faixa superior invisível que sobrepõe o botão para manter hover ao mover o mouse de baixo para cima */
+  padding-top: 10px;
 }
 
 /* Dropdown específico para marcas - mais largo e alto */
