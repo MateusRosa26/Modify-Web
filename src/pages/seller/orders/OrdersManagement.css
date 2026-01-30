@@ -199,9 +199,9 @@
 .modal-content {
   background: white;
   border-radius: 12px;
-  max-width: 600px;
-  width: 90%;
-  max-height: 80vh;
+  max-width: 720px;
+  width: 92%;
+  max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
 }
@@ -210,12 +210,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24px;
+  padding: 28px 28px;
   border-bottom: 1px solid #e2e8f0;
 }
 
 .modal-header h2 {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
   color: #1a202c;
   margin: 0;
@@ -243,7 +243,7 @@
 }
 
 .modal-body {
-  padding: 24px;
+  padding: 28px;
 }
 
 .order-detail-section {
