@@ -165,13 +165,13 @@ export const SellerDashboard: React.FC = () => {
         <div className="stats-section-inner">
           <p className="stats-section-period-label">Período anterior → Período atual</p>
           <div className="stats-grid stats-grid-two-rows">
-          {/* Card 1: Total de Vendas */}
+          {/* Card 1: Receita total */}
           <div className="stat-card">
             <div className="stat-icon">
               <FiShoppingCart className="stat-icon-react" />
             </div>
             <div className="stat-content">
-              <h3>Total de Vendas</h3>
+              <h3>Receita total</h3>
               <div className="evolution-value">{formatCurrency(stats?.totalSales)}</div>
               <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.salesRevenue >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.salesRevenue)}
@@ -184,13 +184,13 @@ export const SellerDashboard: React.FC = () => {
               </div>
             </div>
           </div>
-          {/* Card 2: Total de Pedidos */}
+          {/* Card 2: Vendas */}
           <div className="stat-card">
             <div className="stat-icon">
               <FiPackage className="stat-icon-react" />
             </div>
             <div className="stat-content">
-              <h3>Total de Pedidos</h3>
+              <h3>Vendas</h3>
               <div className="evolution-value">{formatNumber(stats?.totalOrders ?? 0)}</div>
               <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.salesCount >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.salesCount)}
@@ -241,13 +241,13 @@ export const SellerDashboard: React.FC = () => {
               </div>
             </div>
           </div>
-          {/* Card 5: Avaliação Média */}
+          {/* Card 5: Avaliação */}
           <div className="stat-card">
             <div className="stat-icon">
               <FiStar className="stat-icon-react" />
             </div>
             <div className="stat-content">
-              <h3>Avaliação Média</h3>
+              <h3>Avaliação</h3>
               <div className="evolution-value">{stats?.rating != null ? stats.rating.toFixed(1) : '—'}</div>
               <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.rating >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.rating)}
@@ -279,13 +279,13 @@ export const SellerDashboard: React.FC = () => {
               </div>
             </div>
           </div>
-          {/* Card 7: Visitas na Loja */}
+          {/* Card 7: Visitas à Loja */}
           <div className="stat-card">
             <div className="stat-icon">
               <FiHome className="stat-icon-react" />
             </div>
             <div className="stat-content">
-              <h3>Visitas na Loja</h3>
+              <h3>Visitas à Loja</h3>
               <div className="evolution-value">{formatNumber(stats?.storeViews ?? 0)}</div>
               <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.storeViews >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.storeViews)}
@@ -298,13 +298,13 @@ export const SellerDashboard: React.FC = () => {
               </div>
             </div>
           </div>
-          {/* Card 8: Visualizações */}
+          {/* Card 8: Visitas a produtos */}
           <div className="stat-card">
             <div className="stat-icon">
               <FiEye className="stat-icon-react" />
             </div>
             <div className="stat-content">
-              <h3>Visualizações</h3>
+              <h3>Visitas a produtos</h3>
               <div className="evolution-value">{formatNumber(stats?.productViews ?? 0)}</div>
               <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.productViews >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.productViews)}
