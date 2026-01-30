@@ -952,13 +952,6 @@ export const ProductFormSinglePage: React.FC = () => {
                 </div>
               )}
               <div className="form-header-actions">
-                <button 
-                  onClick={handleCancel}
-                  className="btn btn-secondary"
-                  disabled={isSaving}
-                >
-                  Cancelar
-                </button>
                 {!editingProductId && (
                   <button 
                     onClick={handleSaveDraft}
@@ -975,7 +968,7 @@ export const ProductFormSinglePage: React.FC = () => {
                 >
                   {isSaving 
                     ? (editingProductId ? 'Salvando alterações...' : 'Publicando...') 
-                    : (editingProductId ? '💾 Salvar Alterações' : '🚀 Publicar Produto')}
+                    : (editingProductId ? '💾 Salvar Alterações' : 'Publicar Produto')}
                 </button>
               </div>
             </div>
@@ -1239,36 +1232,38 @@ export const ProductFormSinglePage: React.FC = () => {
           </main>
         </div>
 
-        {/* Footer Fixo */}
-        <footer className="form-footer-fixed">
-          <div className="form-footer-content">
-            <button 
-              onClick={handleCancel}
-              className="btn btn-secondary"
-              disabled={isSaving}
-            >
-              Cancelar
-            </button>
-            {!editingProductId && (
+        {/* Footer Fixo - só aparece no step Qualidade (final do formulário) */}
+        {activeSection === 'quality' && (
+          <footer className="form-footer-fixed">
+            <div className="form-footer-content">
               <button 
-                onClick={handleSaveDraft}
+                onClick={handleCancel}
                 className="btn btn-secondary"
                 disabled={isSaving}
               >
-                {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
+                Cancelar
               </button>
-            )}
-            <button 
-              onClick={handlePublish}
-              className="btn btn-primary"
-              disabled={isSaving}
-            >
-              {isSaving 
-                ? (editingProductId ? 'Salvando alterações...' : 'Publicando...') 
-                : (editingProductId ? '💾 Salvar Alterações' : '🚀 Publicar Produto')}
-            </button>
-          </div>
-        </footer>
+              {!editingProductId && (
+                <button 
+                  onClick={handleSaveDraft}
+                  className="btn btn-secondary"
+                  disabled={isSaving}
+                >
+                  {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
+                </button>
+              )}
+              <button 
+                onClick={handlePublish}
+                className="btn btn-primary"
+                disabled={isSaving}
+              >
+                {isSaving 
+                  ? (editingProductId ? 'Salvando alterações...' : 'Publicando...') 
+                  : (editingProductId ? '💾 Salvar Alterações' : 'Publicar Produto')}
+              </button>
+            </div>
+          </footer>
+        )}
 
         {/* Modal de Alerta */}
         <AlertModal
