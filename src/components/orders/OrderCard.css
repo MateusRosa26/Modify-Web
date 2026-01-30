@@ -137,13 +137,40 @@
   text-transform: uppercase;
 }
 
-/* Footer do Card */
+/* Footer do Card: Valor total à esquerda, ações à direita */
 .order-card-footer {
   display: flex;
-  gap: 12px;
-  justify-content: flex-end;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
   padding-top: 12px;
   border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.order-footer-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.order-footer-total .order-info-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.order-footer-total .order-info-value.order-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a202c;
+}
+
+.order-footer-actions {
+  display: flex;
+  gap: 12px;
   flex-wrap: wrap;
 }
 

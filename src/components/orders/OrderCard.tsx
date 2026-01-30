@@ -88,10 +88,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
               )}
             </div>
           </div>
-          <div className="order-info-item">
-            <span className="order-info-label">Valor Total</span>
-            <span className="order-info-value order-value">{formatCurrency(order.total_amount)}</span>
-          </div>
         </div>
         <div className="order-status-wrapper">
           <span className={`order-status status-${getStatusClass(order.status || '')}`}>
@@ -100,8 +96,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         </div>
       </div>
 
-      {/* Footer: Ações */}
+      {/* Footer: Valor total (esquerda) + Ações (direita) */}
       <div className="order-card-footer">
+        <div className="order-footer-total">
+          <span className="order-info-label">Valor Total</span>
+          <span className="order-info-value order-value">{formatCurrency(order.total_amount)}</span>
+        </div>
+        <div className="order-footer-actions">
         <button
           onClick={handleAttachInvoice}
           className={`btn-attach-invoice${hasInvoiceAttached ? ' btn-attach-invoice-attached' : ''}`}
@@ -125,6 +126,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         >
           Ver Detalhes
         </button>
+        </div>
       </div>
 
       {/* Modal de Upload de NF-e */}
