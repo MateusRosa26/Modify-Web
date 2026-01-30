@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { formatCurrency } from '@utils/formatters';
 import { InvoiceUploadModal } from './InvoiceUploadModal';
+import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
 import { FiFileText } from 'react-icons/fi';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
 import './OrderCard.css';
@@ -32,6 +33,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   const [isLoadingLabel, setIsLoadingLabel] = useState(false);
   const contextualAction = getContextualAction(order.status);
   const { downloadShippingLabelPDF } = useMelhorEnvio();
+  const { invoices } = useOrderInvoice(order.id);
+  const hasInvoiceAttached = invoices && invoices.length >= 1;
 
   
   const handleGenerateLabel = async () => {
@@ -95,11 +98,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       <div className="order-card-footer">
         <button
           onClick={handleAttachInvoice}
-          className="btn-attach-invoice"
-          title="Anexar NF-e"
+          className={`btn-attach-invoice${hasInvoiceAttached ? ' btn-attach-invoice-attached' : ''}`}
+          title={hasInvoiceAttached ? 'NF-e Anexada' : 'Anexar NF-e'}
         >
           <FiFileText />
-          Anexar NF-e
+          {hasInvoiceAttached ? 'NF-e Anexada' : 'Anexar NF-e'}
         </button>
         {contextualAction && (
           <button
