@@ -277,26 +277,23 @@ export const useAnalytics = () => {
           device_fingerprint: deviceFingerprint.fingerprint
         };
 
-        // Inserir evento na tabela analytics_events
-        const { data, error } = await supabase
+        // Inserir evento na tabela analytics_events (sem .select() para evitar 403 na política SELECT ao retornar a linha)
+        const { error } = await supabase
           .from('analytics_events')
-          .insert(eventPayload)
-          .select('id')
-          .single();
+          .insert(eventPayload);
 
         if (error) {
-          // Tratar erro 401 (não autorizado) silenciosamente
-          if (error.code === 'PGRST301' || error.message?.includes('401')) {
+          // Tratar 401/403 (não autorizado / proibido por RLS) silenciosamente
+          const isAuthError = error.code === 'PGRST301' || error.message?.includes('401') || error.message?.includes('403') || error.message?.includes('Forbidden');
+          if (isAuthError) {
             if (__DEV__) {
-              console.warn("⚠️ Erro 401 ao inserir evento de analytics (não autorizado). Analytics não será rastreado.");
+              console.warn("⚠️ Erro ao inserir evento de analytics (RLS):", error.message);
             }
-            // Retornar sucesso falso mas não quebrar a aplicação
             return {
               success: false,
-              error: 'Não autorizado - analytics não rastreado'
+              error: 'Analytics não rastreado (permissão)'
             };
           }
-          
           if (__DEV__) {
             console.error("❌ Erro ao inserir evento de analytics:", error);
           }
@@ -304,7 +301,7 @@ export const useAnalytics = () => {
         }
 
         if (__DEV__) {
-          console.log("✅ Evento de analytics rastreado:", data.id);
+          console.log("✅ Evento de analytics rastreado");
         }
         
         // ✅ INVALIDAÇÃO AUTOMÁTICA: Invalidar cache de analytics quando novo evento é rastreado
@@ -321,7 +318,7 @@ export const useAnalytics = () => {
         
         return {
           success: true,
-          event_id: data.id
+          event_id: undefined
         };
 
       } catch (error) {

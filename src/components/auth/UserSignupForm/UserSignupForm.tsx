@@ -369,17 +369,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         throw new Error((data as { error?: string })?.error || 'Erro ao criar conta. Tente novamente.');
       }
 
-      // Cadastro concluído com sucesso; fazer login para ter sessão e redirecionar para verificação
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: formData.email,
-        password: formData.password,
-      });
-
-      if (signInError) {
-        console.warn('Cadastro OK, mas login automático falhou:', signInError);
-        // Mesmo assim redireciona; usuário pode fazer login manual na página de verificação
-      }
-
+      // Com "Confirm email" ativo, o Supabase não dá sessão até verificar — não tentar login aqui evita AuthApiError e 400
       localStorage.setItem(USER_VERIFY_EMAIL_KEY, formData.email);
       onSuccess?.();
     } catch (error: any) {
