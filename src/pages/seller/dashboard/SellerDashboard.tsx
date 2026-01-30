@@ -20,7 +20,6 @@ import {
   FiLayers,
   FiBox,
   FiHeart,
-  FiBarChart2,
 } from 'react-icons/fi';
 import './SellerDashboard.css';
 
@@ -150,15 +149,6 @@ export const SellerDashboard: React.FC = () => {
               60 dias
             </button>
           </div>
-          <button
-            type="button"
-            className="btn-link btn-insights"
-            onClick={() => navigate('/seller/analytics-pro')}
-            title="Ver analytics completo"
-          >
-            <FiBarChart2 size={18} />
-            Insights
-          </button>
           <button
             type="button"
             className="btn-new-product"
@@ -308,13 +298,13 @@ export const SellerDashboard: React.FC = () => {
               </div>
             </div>
           </div>
-          {/* Card 8: Visualizações de Produtos */}
+          {/* Card 8: Visualizações */}
           <div className="stat-card">
             <div className="stat-icon">
               <FiEye className="stat-icon-react" />
             </div>
             <div className="stat-content">
-              <h3>Visualizações de Produtos</h3>
+              <h3>Visualizações</h3>
               <div className="evolution-value">{formatNumber(stats?.productViews ?? 0)}</div>
               <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.productViews >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.productViews)}

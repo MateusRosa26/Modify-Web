@@ -69,19 +69,40 @@ export const OrdersManagement: React.FC = () => {
     }
   }, [orderIdFromUrl, orders]);
 
-  // Filtrar e buscar pedidos
+  // Filtrar e buscar pedidos (número do pedido, nome dos produtos, nome do cliente, ID)
   const filteredOrders = useMemo(() => {
     if (!orders) return [];
-    
+    const searchTermLower = searchTerm.trim().toLowerCase();
+    if (!searchTermLower) {
+      return orders.filter(order => {
+        const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
+        const isNotPendingPayment = order.status !== 'PENDING_PAYMENT';
+        return matchesStatus && isNotPendingPayment;
+      });
+    }
+
     return orders.filter(order => {
-      // Verificar se order_number existe antes de usar toLowerCase
-      const orderNumber = order.order_number?.toLowerCase() || '';
-      const searchTermLower = searchTerm.toLowerCase();
-      const matchesSearch = orderNumber.includes(searchTermLower);
       const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
       const isNotPendingPayment = order.status !== 'PENDING_PAYMENT';
-      
-      return matchesSearch && matchesStatus && isNotPendingPayment;
+      if (!matchesStatus || !isNotPendingPayment) return false;
+
+      const orderNumber = order.order_number?.toLowerCase() || '';
+      const orderId = String(order.id ?? '').toLowerCase();
+      const customerName = order.customer
+        ? `${(order.customer.first_name || '').toLowerCase()} ${(order.customer.last_name || '').toLowerCase()}`.trim()
+        : '';
+      const customerEmail = (order.customer?.email ?? '').toLowerCase();
+      const orderItems = order.items ?? (order as any).order_items ?? [];
+      const productNames = Array.isArray(orderItems)
+        ? orderItems.map((item: any) => (item.product?.name ?? '').toLowerCase()).filter(Boolean)
+        : [];
+
+      const matchesOrderNumber = orderNumber.includes(searchTermLower);
+      const matchesOrderId = orderId.includes(searchTermLower);
+      const matchesCustomer = customerName.includes(searchTermLower) || customerEmail.includes(searchTermLower);
+      const matchesProduct = productNames.some(name => name.includes(searchTermLower));
+
+      return matchesOrderNumber || matchesOrderId || matchesCustomer || matchesProduct;
     });
   }, [orders, searchTerm, statusFilter]);
 
@@ -135,7 +156,7 @@ export const OrdersManagement: React.FC = () => {
         <div className="search-box">
           <input
             type="text"
-            placeholder="Buscar por número do pedido..."
+            placeholder="Buscar por número, produto, cliente ou e-mail..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="search-input"
