@@ -473,55 +473,47 @@ export const SellerDashboard: React.FC = () => {
                             />
                           ) : (
                             <div className="no-image">
-                              <FiBox size={48} style={{ opacity: 0.3 }} />
+                              <FiBox size={32} style={{ opacity: 0.3 }} />
                             </div>
                           )}
-                        </div>
-                        <div className="product-price-badge-column">
-                          <div className="product-pricing">
-                            <span className="regular-price">{formatCurrency(product.price)}</span>
-                          </div>
                         </div>
                       </div>
                       <div className="product-info">
                         <h4 className="product-name">{product.name}</h4>
                         <div className="product-stats">
-                          <div className="product-stats-row-metrics-1">
-                            <span className="views-count">
-                              <FiEye size={16} />
-                              {formatNumber(product._views ?? product.viewsThisMonth ?? 0)} visualizações
-                            </span>
-                            <span className="sales-count">
-                              <FiShoppingBag size={16} />
-                              {formatNumber(product._sales ?? product.salesThisMonth ?? 0)} vendas
-                            </span>
-                          </div>
-                          <div className="product-stats-row-metrics-2">
-                            <span className="favorites-count">
-                              <FiHeart size={16} />
-                              {product.totalFavorites ?? 0} favoritos
-                            </span>
-                            <span className="cart-additions-count">
-                              <FiShoppingCart size={16} />
-                              {product.cartAdditionsThisMonth ?? 0} adições ao carrinho
-                            </span>
-                          </div>
-                          <div className="product-stats-row-status">
-                            <span className={`status-badge status-${(product.status || '').toLowerCase()}`}>
-                              {product.status === 'ACTIVE' ? 'Ativo' :
-                               product.status === 'DISCONTINUED' ? 'Inativo' :
-                               product.status === 'DRAFT' ? 'Rascunho' :
-                               product.status === 'ARCHIVED' ? 'Arquivado' :
-                               product.status === 'SOLD_OUT' ? 'Esgotado' :
-                               product.status || '—'}
-                            </span>
-                            <span className={`stock-status ${product.stockStatus || 'in_stock'}`}>
-                              {product.stockStatus === 'out_of_stock' ? 'Sem estoque' :
-                               product.stockStatus === 'low_stock' ? 'Estoque baixo' :
-                               'Em estoque'}
-                            </span>
-                          </div>
+                          <span className="views-count">
+                            <FiEye size={14} />
+                            {formatNumber(product._views ?? product.viewsThisMonth ?? 0)}
+                          </span>
+                          <span className="sales-count">
+                            <FiShoppingBag size={14} />
+                            {formatNumber(product._sales ?? product.salesThisMonth ?? 0)}
+                          </span>
+                          <span className="favorites-count">
+                            <FiHeart size={14} />
+                            {product.totalFavorites ?? 0}
+                          </span>
+                          <span className="cart-additions-count">
+                            <FiShoppingCart size={14} />
+                            {product.cartAdditionsThisMonth ?? 0}
+                          </span>
+                          <span className={`status-badge status-${(product.status || '').toLowerCase()}`}>
+                            {product.status === 'ACTIVE' ? 'Ativo' :
+                             product.status === 'DISCONTINUED' ? 'Inativo' :
+                             product.status === 'DRAFT' ? 'Rascunho' :
+                             product.status === 'ARCHIVED' ? 'Arquivado' :
+                             product.status === 'SOLD_OUT' ? 'Esgotado' :
+                             product.status || '—'}
+                          </span>
+                          <span className={`stock-status ${product.stockStatus || 'in_stock'}`}>
+                            {product.stockStatus === 'out_of_stock' ? 'Sem estoque' :
+                             product.stockStatus === 'low_stock' ? 'Estoque baixo' :
+                             'Em estoque'}
+                          </span>
                         </div>
+                      </div>
+                      <div className="product-price-badge-column">
+                        <span className="regular-price">{formatCurrency(product.price)}</span>
                       </div>
                     </div>
                   );

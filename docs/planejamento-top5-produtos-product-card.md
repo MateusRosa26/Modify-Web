@@ -56,8 +56,6 @@ Só avance para o próximo passo depois de **verificar e confirmar** o item atua
 
 **Confirmar antes de seguir:** Sim, os produtos do Top 5 têm `images` disponível.
 
-**Status:** ✅ Implementado (adapter retorna `images`; query de products inclui `product_images`).
-
 ---
 
 ### Passo A.2 — Adicionar stockStatus em cada item do top5Products
@@ -72,8 +70,6 @@ Só avance para o próximo passo depois de **verificar e confirmar** o item atua
 
 **Confirmar antes de seguir:** Sim, `stockStatus` está presente e correto.
 
-**Status:** ✅ Implementado (`in_stock` / `low_stock` / `out_of_stock` no useMemo de top5Products).
-
 ---
 
 ### Passo A.3 — Incluir totalFavorites e cartAdditions (ou 0) em top5Products
@@ -87,8 +83,6 @@ Só avance para o próximo passo depois de **verificar e confirmar** o item atua
 - [ ] No dashboard, ao exibir esses valores (no próximo bloco), não dá undefined.
 
 **Confirmar antes de seguir:** Sim, favoritos e adições ao carrinho estão disponíveis (ou zerados).
-
-**Status:** ✅ Implementado (`totalFavorites` do produto; `cartAdditionsThisMonth: 0` por enquanto).
 
 ---
 
@@ -106,8 +100,6 @@ Só avance para o próximo passo depois de **verificar e confirmar** o item atua
 
 **Confirmar antes de seguir:** Sim, o container do item é `div.product-card`.
 
-**Status:** ✅ Implementado.
-
 ---
 
 ### Passo B.2 — Adicionar product-image-wrapper (imagem + preço)
@@ -121,8 +113,6 @@ Só avance para o próximo passo depois de **verificar e confirmar** o item atua
 - [ ] A imagem exibida é a do produto (ou placeholder quando não há imagem).
 
 **Confirmar antes de seguir:** Sim, imagem e preço aparecem no layout do card.
-
-**Status:** ✅ Implementado.
 
 ---
 
@@ -144,8 +134,6 @@ Remover o conteúdo antigo do card (product-item: product-info com insights, pro
 
 **Confirmar antes de seguir:** Sim, nome, métricas e status estão presentes e corretos.
 
-**Status:** ✅ Implementado.
-
 ---
 
 ### Passo B.4 — Clique no card e acessibilidade
@@ -159,8 +147,6 @@ Remover o conteúdo antigo do card (product-item: product-info com insights, pro
 - [ ] Não há erro de acessibilidade relevante (teclado / leitor de tela, se testado).
 
 **Confirmar antes de seguir:** Sim, comportamento de clique está correto.
-
-**Status:** ✅ Implementado (`role="button"`, `tabIndex={0}`, `onKeyDown`).
 
 ---
 
@@ -178,8 +164,6 @@ Remover o conteúdo antigo do card (product-item: product-info com insights, pro
 
 **Confirmar antes de seguir:** Sim, o visual do Top 5 está alinhado ao ProductCard.
 
-**Status:** ✅ Implementado (regras em `SellerDashboard.css` com wrapper `.dashboard-top5`).
-
 ---
 
 ### Passo C.2 — Grid/lista do Top 5
@@ -194,8 +178,6 @@ Remover o conteúdo antigo do card (product-item: product-info com insights, pro
 
 **Confirmar antes de seguir:** Sim, o layout da lista está adequado.
 
-**Status:** ✅ Implementado (grid `.dashboard-top5-list`).
-
 ---
 
 ### Passo C.3 — Responsividade (mobile/tablet)
@@ -209,8 +191,6 @@ Remover o conteúdo antigo do card (product-item: product-info com insights, pro
 - [ ] Imagem, preço, nome e métricas continuam visíveis e organizados.
 
 **Confirmar antes de seguir:** Sim, o Top 5 está responsivo.
-
-**Status:** ✅ Implementado (media queries em `SellerDashboard.css`).
 
 ---
 
@@ -228,8 +208,6 @@ Remover o conteúdo antigo do card (product-item: product-info com insights, pro
 
 **Confirmar antes de seguir:** Sim, estilos antigos removidos sem quebrar o Top 5.
 
-**Status:** ✅ Implementado (removidos `.product-info`, `.product-name`, `.product-price` globais; Top 5 usa apenas regras escopadas em `.dashboard-top5`).
-
 ---
 
 ### Passo D.2 — Empty state e link "Gerenciar"
@@ -244,8 +222,6 @@ Remover o conteúdo antigo do card (product-item: product-info com insights, pro
 
 **Confirmar antes de seguir:** Sim, empty state e "Gerenciar" estão corretos.
 
-**Status:** ✅ Implementado (empty state com ícone, título, texto e CTA "Cadastrar primeiro produto"; "Gerenciar" → `/seller/products`).
-
 ---
 
 ### Passo D.3 — Comparação final lado a lado
@@ -258,8 +234,6 @@ Remover o conteúdo antigo do card (product-item: product-info com insights, pro
 - [ ] Nenhum bug óbvio (valores errados, quebras de layout, cliques que não funcionam).
 
 **Confirmar antes de seguir:** Sim, o Top 5 está alinhado ao ProductCard e pronto para uso.
-
-**Status:** ✅ Concluído (elementos, hierarquia e comportamento alinhados ao ProductCard de Meus Produtos).
 
 ---
 
@@ -293,18 +267,3 @@ Remover o conteúdo antigo do card (product-item: product-info com insights, pro
 | `src/pages/seller/products/list/MyProducts.css` | Bloco C (referência ou extração) |
 
 Só passe para o próximo passo depois de marcar **Confirmar antes de seguir** no passo atual.
-
----
-
-## Status da implementação (revisão e continuação)
-
-**Referência:** Revisão e continuação do dashboard em `docs/PLANEJAMENTO_MELHORIAS_DASHBOARD_VENDEDOR.md` (seção 7 – Passo a passo de revisão).
-
-| Bloco | Passos | Status |
-|-------|--------|--------|
-| A (Dados) | A.1, A.2, A.3 | ✅ Concluído |
-| B (Layout) | B.1, B.2, B.3, B.4 | ✅ Concluído |
-| C (Estilos) | C.1, C.2, C.3 | ✅ Concluído |
-| D (Limpeza) | D.1, D.2, D.3 | ✅ Concluído |
-
-O bloco **Top 5 Produtos** do SellerDashboard está alinhado ao layout do ProductCard (Meus Produtos). Próximas revisões gerais do dashboard: usar o checklist da **seção 7** do `PLANEJAMENTO_MELHORIAS_DASHBOARD_VENDEDOR.md`.
