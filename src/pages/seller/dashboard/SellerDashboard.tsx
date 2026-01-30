@@ -39,7 +39,7 @@ const statusLabels: Record<string, string> = {
   DISPUTED: 'Em Disputa',
 };
 
-type StatsPeriod = '7d' | '30d';
+type StatsPeriod = '7d' | '30d' | '60d';
 
 export const SellerDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -141,6 +141,13 @@ export const SellerDashboard: React.FC = () => {
               onClick={() => setPeriod('30d')}
             >
               30 dias
+            </button>
+            <button
+              type="button"
+              className={`period-btn ${period === '60d' ? 'active' : ''}`}
+              onClick={() => setPeriod('60d')}
+            >
+              60 dias
             </button>
           </div>
           <button

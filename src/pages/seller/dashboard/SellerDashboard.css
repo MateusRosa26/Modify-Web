@@ -334,7 +334,8 @@
 .stat-card {
   background: white;
   border-radius: 12px;
-  padding: 0;
+  margin: 0;
+  padding: 4px 0 0 0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border: 1px solid #e2e8f0;
   display: flex;
@@ -364,7 +365,8 @@
   background: transparent;
   border-radius: 8px;
   flex-shrink: 0;
-  margin: 0 auto;
+  margin: 0 auto 0 auto;
+  padding: 4px 0 0 0;
 }
 
 .stat-icon-image {
@@ -394,6 +396,8 @@
   justify-content: center;
   text-align: center;
   width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 .stat-content h3 {
@@ -401,6 +405,7 @@
   font-weight: 600;
   color: #718096;
   margin: 0 0 2px 0;
+  padding: 0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   text-align: center;
@@ -425,6 +430,7 @@
   font-weight: 700;
   color: #2B2B2B; /* theme button DEFAULT */
   margin: 0 0 4px 0;
+  padding: 0;
   line-height: 1.2;
 }
 .stats-section .stat-card .evolution-trend {
@@ -434,7 +440,8 @@
   gap: 4px;
   font-size: 11px;
   font-weight: 600;
-  margin-bottom: 4px;
+  margin: 0 0 4px 0;
+  padding: 0;
 }
 .stats-section .stat-card .evolution-trend .stat-trend-icon {
   width: 14px;
@@ -456,7 +463,8 @@
   justify-content: center;
   gap: 4px;
   font-size: 10px;
-  padding-top: 6px;
+  margin: 0;
+  padding: 4px 0 0 0;
   border-top: 1px solid #f5f5f5;
 }
 .stats-section .stat-card .evolution-previous {
@@ -1055,7 +1063,8 @@
   }
 
   .stat-card {
-    padding: 0;
+    margin: 0;
+    padding: 4px 0 0 0;
   }
 
   .stat-icon {
@@ -1137,7 +1146,8 @@
   }
 
   .stat-card {
-    padding: 0;
+    margin: 0;
+    padding: 4px 0 0 0;
   }
 
   .stat-content h3 {
@@ -1215,7 +1225,8 @@
   }
 
   .stat-card {
-    padding: 0;
+    margin: 0;
+    padding: 4px 0 0 0;
   }
 
   .stat-icon {

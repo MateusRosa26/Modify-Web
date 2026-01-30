@@ -208,7 +208,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
       };
     }
 
-    const days = period === '7d' ? 7 : 30;
+    const days = period === '7d' ? 7 : period === '60d' ? 60 : 30;
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - days);
     cutoff.setHours(0, 0, 0, 0);
@@ -254,7 +254,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
       const empty = { salesRevenue: 0, salesCount: 0, avgTicket: 0, productViews: 0, storeViews: 0, conversion: 0, rating: 0, cartAdds: 0, favorites: totalFavorites };
       return { previous: { ...empty }, current: { ...empty }, growthPct: { ...empty } };
     }
-    const days = period === '7d' ? 7 : 30;
+    const days = period === '7d' ? 7 : period === '60d' ? 60 : 30;
     const now = new Date();
     const cutoffCurrent = new Date(now);
     cutoffCurrent.setDate(cutoffCurrent.getDate() - days);
@@ -420,7 +420,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     queryKey: ['analytics-product-metrics', user?.id, period],
     queryFn: async () => {
       if (!user?.id) return [];
-      const days = period === '7d' ? 7 : 30;
+      const days = period === '7d' ? 7 : period === '60d' ? 60 : 30;
       const cutoff = new Date();
       cutoff.setDate(cutoff.getDate() - days);
       const { data, error } = await supabase
@@ -434,22 +434,66 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     enabled: !!user?.id
   });
 
-  // Top 5 produtos com insights (views, vendas, receita) + campos para ProductCard (imagens, stockStatus, favoritos, cart)
+  // Pedidos do período com itens (fonte confiável para vendas e receita por produto)
+  const { data: ordersInPeriodWithItems, refetch: ordersInPeriodRefetch } = useQuery({
+    queryKey: ['orders-in-period-items', sellerId, period],
+    queryFn: async () => {
+      if (!sellerId) return [];
+      const days = period === '7d' ? 7 : period === '60d' ? 60 : 30;
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - days);
+      cutoff.setHours(0, 0, 0, 0);
+      const { data, error } = await supabase
+        .from('orders')
+        .select(`
+          id,
+          created_at,
+          order_items(product_id, quantity, unit_price)
+        `)
+        .eq('seller_id', sellerId)
+        .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+        .gte('created_at', cutoff.toISOString());
+      if (error) {
+        console.error('[SellerDashboard] orders-in-period-items:', error.message, error);
+        return [];
+      }
+      return data || [];
+    },
+    enabled: !!sellerId
+  });
+
+  // Top 5 produtos com insights (views de analytics_product_metrics; vendas e receita de orders + order_items)
   const top5Products = useMemo(() => {
     const list = products || [];
     if (!list.length) return [];
-    const days = period === '7d' ? 7 : 30;
+    const days = period === '7d' ? 7 : period === '60d' ? 60 : 30;
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - days);
     const metricsByProduct: Record<string, { views: number; sales: number; revenue: number }> = {};
+    const key = (id: string | number) => String(id ?? '');
     (productMetrics || []).forEach((m: any) => {
-      if (!m.product_id) return;
+      const pid = key(m.product_id);
+      if (!pid) return;
       const d = new Date(m.date);
       if (d < cutoff) return;
-      if (!metricsByProduct[m.product_id]) metricsByProduct[m.product_id] = { views: 0, sales: 0, revenue: 0 };
-      metricsByProduct[m.product_id].views += Number(m.views) || 0;
-      metricsByProduct[m.product_id].sales += Number(m.sales) || 0;
-      metricsByProduct[m.product_id].revenue += Number(m.revenue) || 0;
+      if (!metricsByProduct[pid]) metricsByProduct[pid] = { views: 0, sales: 0, revenue: 0 };
+      metricsByProduct[pid].views += Number(m.views) || 0;
+      metricsByProduct[pid].sales += Number(m.sales) || 0;
+      metricsByProduct[pid].revenue += Number(m.revenue) || 0;
+    });
+    // Vendas e receita reais a partir de pedidos do período (fonte confiável)
+    (ordersInPeriodWithItems || []).forEach((order: any) => {
+      const items = order.order_items ?? order.items ?? [];
+      const itemList = Array.isArray(items) ? items : [items];
+      itemList.forEach((item: any) => {
+        const productId = key(item.product_id);
+        if (!productId) return;
+        if (!metricsByProduct[productId]) metricsByProduct[productId] = { views: 0, sales: 0, revenue: 0 };
+        const qty = Number(item.quantity) || 0;
+        const unitPrice = Number(item.unit_price) || 0;
+        metricsByProduct[productId].sales += qty;
+        metricsByProduct[productId].revenue += qty * unitPrice;
+      });
     });
     const withInsights = list.map((p: any) => {
       const stockDisplay = p.stock_quantity ?? p.total_stock ?? 0;
@@ -457,23 +501,27 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
       let stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock' = 'in_stock';
       if (stockNum === 0 || p.is_in_stock === false) stockStatus = 'out_of_stock';
       else if (stockNum < 5) stockStatus = 'low_stock';
+      const pid = key(p.id);
+      const views = metricsByProduct[pid]?.views ?? 0;
+      const sales = metricsByProduct[pid]?.sales ?? 0;
+      const revenue = metricsByProduct[pid]?.revenue ?? 0;
       return {
         ...p,
         images: p.images ?? p.product_images ?? [],
-        _views: metricsByProduct[p.id]?.views ?? 0,
-        _sales: metricsByProduct[p.id]?.sales ?? 0,
-        _revenue: metricsByProduct[p.id]?.revenue ?? 0,
+        _views: views,
+        _sales: sales,
+        _revenue: revenue,
         stock_display: stockDisplay,
         stockStatus,
         totalFavorites: p.total_favorites_count ?? p.favorites_count ?? 0,
         cartAdditionsThisMonth: 0,
-        viewsThisMonth: metricsByProduct[p.id]?.views ?? 0,
-        salesThisMonth: metricsByProduct[p.id]?.sales ?? 0,
+        viewsThisMonth: views,
+        salesThisMonth: sales,
       };
     });
     withInsights.sort((a: any, b: any) => (b._revenue || 0) - (a._revenue || 0));
     return withInsights.slice(0, 5);
-  }, [products, productMetrics, period]);
+  }, [products, productMetrics, ordersInPeriodWithItems, period]);
 
   // Otimizar refetch com useCallback
   const refetch = useCallback(() => {
@@ -481,7 +529,8 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     if (productsRefetch) productsRefetch();
     if (ordersRefetch) ordersRefetch();
     if (recentOrdersRefetch) recentOrdersRefetch();
-  }, [analyticsRefetch, productsRefetch, ordersRefetch, recentOrdersRefetch]);
+    if (ordersInPeriodRefetch) ordersInPeriodRefetch();
+  }, [analyticsRefetch, productsRefetch, ordersRefetch, recentOrdersRefetch, ordersInPeriodRefetch]);
 
   return { 
     // Dados principais
