@@ -239,8 +239,15 @@ export async function resolveColorIdsToHex(
   return ids.map((id) => byId[id] || { name: 'Cor', hexCode: '#808080' });
 }
 
+/** Normaliza color_data que pode vir como string[] ou { colors?: string[] } da API. */
+function normalizeColorData(colorData: string[] | { colors?: string[] } | null | undefined): string[] {
+  if (Array.isArray(colorData)) return colorData;
+  if (colorData && typeof colorData === 'object' && Array.isArray(colorData.colors)) return colorData.colors;
+  return [];
+}
+
 /** Resolve color_data de vários produtos para color_swatches (nome + hex) em batch. */
-export async function resolveProductsColorSwatches<T extends { color_data?: string[] | null; seller_id: string }>(
+export async function resolveProductsColorSwatches<T extends { color_data?: string[] | { colors?: string[] } | null; seller_id: string }>(
   products: T[]
 ): Promise<Array<Array<{ name: string; hexCode: string }>>> {
   const standard = await getStandardColors();
@@ -250,13 +257,13 @@ export async function resolveProductsColorSwatches<T extends { color_data?: stri
   });
   const sellerIds = [...new Set(products.map((p) => p.seller_id).filter(Boolean))] as string[];
   const customBySeller = await Promise.all(sellerIds.map((sid) => getSellerCustomColors(sid)));
-  sellerIds.forEach((sid, i) => {
+  sellerIds.forEach((_, i) => {
     (customBySeller[i] || []).forEach((c: CustomColor) => {
       byId[c.id] = { name: c.name, hexCode: normalizeHex(c.hex_code) };
     });
   });
   return products.map((p) => {
-    const ids = Array.isArray(p.color_data) ? p.color_data : [];
+    const ids = normalizeColorData(p.color_data);
     return ids.map((id) => byId[id] || { name: 'Cor', hexCode: '#808080' });
   });
 }

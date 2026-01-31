@@ -17,7 +17,6 @@ import {
   FiTag,
   FiStar,
   FiHome,
-  FiLayers,
   FiBox,
   FiHeart,
   FiDollarSign,
