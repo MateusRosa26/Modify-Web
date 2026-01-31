@@ -86,6 +86,10 @@
   box-shadow: none;
   background: transparent;
   transition: none;
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  border-radius: 0;
 }
 
 .store-hero-banner img {
@@ -93,6 +97,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+  border-radius: 0;
 }
 
 /* Remove efeito de hover do banner */
