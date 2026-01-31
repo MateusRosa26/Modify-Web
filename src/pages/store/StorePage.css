@@ -630,6 +630,29 @@
   color: #6b7280;
 }
 
+.store-no-results {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  margin-top: 1rem;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.store-no-results-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #334155;
+  margin: 0 0 0.5rem 0;
+}
+
+.store-no-results-message {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #475569;
+  margin: 0;
+}
+
 /* ==========================================
    STORE SECTIONS (LAYOUT LIMPO)
    ========================================== */

@@ -36,6 +36,22 @@ function getStoreFiltersFromURL(search: string): ProductFiltersData {
   if (genderParam && ['FEMININO', 'MASCULINO', 'UNISEX'].includes(genderParam)) {
     filters.gender = genderParam as 'FEMININO' | 'MASCULINO' | 'UNISEX';
   }
+  const priceRangeParam = searchParams.get('priceRange');
+  if (priceRangeParam && PRICE_RANGE_CONFIG.some(r => r.id === priceRangeParam)) {
+    filters.priceRanges = [priceRangeParam];
+  }
+  const minPriceParam = searchParams.get('minPrice');
+  if (minPriceParam) {
+    const n = Number(minPriceParam);
+    if (!Number.isNaN(n) && n >= 0) filters.minPrice = n;
+  }
+  const maxPriceParam = searchParams.get('maxPrice');
+  if (maxPriceParam) {
+    const n = Number(maxPriceParam);
+    if (!Number.isNaN(n) && n >= 0) filters.maxPrice = n;
+  }
+  const sizesParam = searchParams.get('sizes');
+  if (sizesParam) filters.sizes = sizesParam.split(',').map(s => s.trim()).filter(Boolean);
   return filters;
 }
 
@@ -53,6 +69,7 @@ export const StorePage: React.FC = () => {
   const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [bioExpanded, setBioExpanded] = useState(false);
+  const [sectionFilteredCounts, setSectionFilteredCounts] = useState<Record<string, number>>({});
   const { trackStoreView } = useAnalyticsUnified();
   const hasTrackedView = useRef(false);
 
@@ -76,6 +93,10 @@ export const StorePage: React.FC = () => {
     if (newFilters.subcategoryIds?.length) searchParams.set('subcategory', newFilters.subcategoryIds[0]);
     if (newFilters.brandIds?.length) searchParams.set('brandIds', newFilters.brandIds.join(','));
     if (newFilters.gender) searchParams.set('gender', newFilters.gender);
+    if (newFilters.priceRanges?.length) searchParams.set('priceRange', newFilters.priceRanges[0]);
+    if (newFilters.minPrice !== undefined) searchParams.set('minPrice', String(newFilters.minPrice));
+    if (newFilters.maxPrice !== undefined) searchParams.set('maxPrice', String(newFilters.maxPrice));
+    if (newFilters.sizes?.length) searchParams.set('sizes', newFilters.sizes.join(','));
     const queryString = searchParams.toString();
     navigate(`/store/${id}${queryString ? `?${queryString}` : ''}`, { replace: true });
     setFilters(newFilters);
@@ -94,6 +115,10 @@ export const StorePage: React.FC = () => {
     });
   }, []);
 
+  const handleSectionFilteredCount = useCallback((sectionId: string, count: number) => {
+    setSectionFilteredCounts(prev => ({ ...prev, [sectionId]: count }));
+  }, []);
+
   // Handler de clique no produto (memoizado)
   const handleProductClick = useCallback((product: { id: string; slug: string | null }) => {
     if (product.slug) {
@@ -102,6 +127,12 @@ export const StorePage: React.FC = () => {
       navigate(`/product/${product.id}`);
     }
   }, [navigate]);
+
+  // Reset contagem por seção quando a lista de seções mudar
+  const sectionIdsKey = sections.map(s => s.id).join(',');
+  useEffect(() => {
+    setSectionFilteredCounts({});
+  }, [sectionIdsKey]);
 
   // Trackear store_view quando loja carrega
   useEffect(() => {
@@ -305,6 +336,19 @@ export const StorePage: React.FC = () => {
               </div>
             ) : (
               <div className="store-sections">
+                {(() => {
+                  const totalFiltered = Object.values(sectionFilteredCounts).reduce((a, b) => a + b, 0);
+                  const hasAllReports = sections.length > 0 && Object.keys(sectionFilteredCounts).length === sections.length;
+                  if (hasAllReports && totalFiltered === 0) {
+                    return (
+                      <div className="store-no-results" role="status">
+                        <h2 className="store-no-results-title">Nenhum produto encontrado</h2>
+                        <p className="store-no-results-message">Troque os filtros para ver outros produtos</p>
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
                 {sections.map((section) => (
                   <StoreSection
                     key={section.id}
@@ -316,6 +360,7 @@ export const StorePage: React.FC = () => {
                     isExpanded={expandedSections.has(section.id)}
                     onToggleExpand={() => toggleSectionExpand(section.id)}
                     onProductClick={handleProductClick}
+                    onFilteredCount={handleSectionFilteredCount}
                     initialLimit={INITIAL_PRODUCT_LIMIT}
                   />
                 ))}
@@ -348,6 +393,7 @@ interface StoreSectionProps {
   isExpanded: boolean;
   onToggleExpand: () => void;
   onProductClick: (product: { id: string; slug: string | null }) => void;
+  onFilteredCount: (sectionId: string, count: number) => void;
   initialLimit: number;
 }
 
@@ -415,6 +461,7 @@ const StoreSection = memo<StoreSectionProps>(({
   isExpanded, 
   onToggleExpand, 
   onProductClick,
+  onFilteredCount,
   initialLimit 
 }) => {
   const { products, isLoading } = usePublicSectionProducts(section.id, sellerId);
@@ -495,6 +542,13 @@ const StoreSection = memo<StoreSectionProps>(({
       hiddenCount: filteredAndSortedProducts.length - initialLimit
     };
   }, [filteredAndSortedProducts, isExpanded, initialLimit]);
+
+  // Reportar quantidade de produtos filtrados para a página exibir mensagem quando nenhum resultado
+  useEffect(() => {
+    if (!isLoading) {
+      onFilteredCount(section.id, filteredAndSortedProducts.length);
+    }
+  }, [isLoading, section.id, filteredAndSortedProducts.length, onFilteredCount]);
 
   if (isLoading) {
     return (

@@ -17,6 +17,7 @@ export interface PublicSectionProduct {
   color_data?: string[] | { colors?: string[] } | null;
   /** Cores com hex (preenchido após resolver color_data). */
   color_swatches?: Array<{ name: string; hexCode: string }>;
+  created_at?: string | null;
   images: Array<{
     id: string;
     image: string;
@@ -62,6 +63,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             size_data,
             color_data,
             status,
+            created_at,
             product_images(
               id,
               image,
@@ -92,6 +94,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             gender: item.product.gender ?? null,
             size_data: Array.isArray(item.product.size_data) ? item.product.size_data : null,
             color_data: item.product.color_data ?? null,
+            created_at: item.product.created_at ?? null,
             images: (item.product.product_images || []).sort((a: any, b: any) => {
               if (a.is_primary) return -1;
               if (b.is_primary) return 1;
@@ -150,6 +153,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             size_data,
             color_data,
             status,
+            created_at,
             product_images(
               id,
               image,
@@ -194,6 +198,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
           gender: product.gender ?? null,
           size_data: Array.isArray(product.size_data) ? product.size_data : null,
           color_data: product.color_data ?? null,
+          created_at: product.created_at ?? null,
           images: (product.product_images || []).sort((a: any, b: any) => {
             if (a.is_primary) return -1;
             if (b.is_primary) return 1;
