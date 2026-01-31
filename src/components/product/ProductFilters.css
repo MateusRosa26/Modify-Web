@@ -194,7 +194,9 @@
   flex-direction: column;
   gap: 1.5rem;
   overflow-x: hidden;
+  overflow-y: visible;
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   transition: padding 0.3s ease, opacity 0.3s ease;
 }

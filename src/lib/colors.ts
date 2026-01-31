@@ -213,6 +213,54 @@ export function getColorHexByName(colorName: string): string {
   return '#808080'; // Fallback para cinza
 }
 
+function normalizeHex(hex: string | null | undefined): string {
+  if (!hex || typeof hex !== 'string') return '#808080';
+  const cleaned = hex.trim().replace(/^#/, '');
+  if (/^[0-9A-Fa-f]{6}$/.test(cleaned)) return `#${cleaned}`;
+  if (/^[0-9A-Fa-f]{3}$/.test(cleaned)) return `#${cleaned[0]}${cleaned[0]}${cleaned[1]}${cleaned[1]}${cleaned[2]}${cleaned[2]}`;
+  return '#808080';
+}
+
+/** Resolve uma lista de IDs de cor (standard ou custom) para nome + hex. */
+export async function resolveColorIdsToHex(
+  ids: string[],
+  sellerId?: string
+): Promise<Array<{ name: string; hexCode: string }>> {
+  if (!ids?.length) return [];
+  const standard = await getStandardColors();
+  const custom = sellerId ? await getSellerCustomColors(sellerId) : [];
+  const byId: Record<string, { name: string; hexCode: string }> = {};
+  standard.forEach((c) => {
+    byId[c.id] = { name: c.name, hexCode: normalizeHex(c.hex_code) };
+  });
+  custom.forEach((c) => {
+    byId[c.id] = { name: c.name, hexCode: normalizeHex(c.hex_code) };
+  });
+  return ids.map((id) => byId[id] || { name: 'Cor', hexCode: '#808080' });
+}
+
+/** Resolve color_data de vários produtos para color_swatches (nome + hex) em batch. */
+export async function resolveProductsColorSwatches<T extends { color_data?: string[] | null; seller_id: string }>(
+  products: T[]
+): Promise<Array<Array<{ name: string; hexCode: string }>>> {
+  const standard = await getStandardColors();
+  const byId: Record<string, { name: string; hexCode: string }> = {};
+  standard.forEach((c) => {
+    byId[c.id] = { name: c.name, hexCode: normalizeHex(c.hex_code) };
+  });
+  const sellerIds = [...new Set(products.map((p) => p.seller_id).filter(Boolean))] as string[];
+  const customBySeller = await Promise.all(sellerIds.map((sid) => getSellerCustomColors(sid)));
+  sellerIds.forEach((sid, i) => {
+    (customBySeller[i] || []).forEach((c: CustomColor) => {
+      byId[c.id] = { name: c.name, hexCode: normalizeHex(c.hex_code) };
+    });
+  });
+  return products.map((p) => {
+    const ids = Array.isArray(p.color_data) ? p.color_data : [];
+    return ids.map((id) => byId[id] || { name: 'Cor', hexCode: '#808080' });
+  });
+}
+
 // Função para mapear cores disponíveis para vendedor (padrão + customizadas)
 export async function getAvailableColorsForSeller(sellerId: string): Promise<ColorOption[]> {
   try {

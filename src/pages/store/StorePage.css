@@ -1,6 +1,7 @@
 /* Store Page Container */
 .store-page {
   min-height: 100vh;
+  overflow-x: hidden;
   /* Fundo levemente texturizado para destacar cards */
   background: linear-gradient(180deg, #fafafa 0%, #f7f7f8 100%);
 }
@@ -73,11 +74,22 @@
    HERO BANNER
    ========================================== */
 
+/* Banner em tela inteira, sem bordas: escapa do container com 100vw */
 .store-hero-banner {
-  width: 100%;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
   height: 400px;
   position: relative;
   overflow: hidden;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  transition: none;
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  border-radius: 0;
 }
 
 .store-hero-banner img {
@@ -85,18 +97,24 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+  border-radius: 0;
 }
 
-/* Gradiente sutil para legibilidade */
+/* Remove efeito de hover do banner */
+/* Remove efeito de hover do banner */
+.store-hero-banner:hover,
+.store-hero-banner:focus,
+.store-hero-banner:focus-within {
+  transform: none;
+  box-shadow: none;
+  outline: none;
+  background: transparent;
+}
+
+/* Overlay removido para não deixar sombra em cima do banner */
 .store-hero-banner::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 40%;
-  background: linear-gradient(to top, rgba(0,0,0,0.3), transparent);
-  pointer-events: none;
+  content: none;
+  display: none;
 }
 
 /* ==========================================
@@ -104,25 +122,75 @@
    ========================================== */
 
 .store-info-section {
-  background: white;
+  background: transparent;
   padding: 2rem 0 1.5rem;
+  border: none;
+  box-shadow: none;
 }
 
-/* Com banner: logo sobreposto */
+/* Com banner: card abaixo do banner, sem sobrepor */
 .store-info-section.with-banner {
-  margin-top: -60px;
+  margin-top: 0;
   position: relative;
   z-index: 1;
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  border-radius: 0;
+  box-shadow: none;
+  border: none;
+}
+
+/* Container da store-info-section: linha com detalhes à esquerda e filtros à direita */
+.store-info-section .container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.store-info-section .store-info-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+/* Barra de busca/ordenação à direita dos detalhes */
+.store-info-section .store-search-section {
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  position: static;
+  max-width: 100%;
+}
+
+.store-info-section .store-filters-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  gap: 1rem;
+}
+
+.store-info-section .store-search-wrapper {
+  flex: 1 1 auto;
+  min-width: 180px;
+  max-width: 420px;
+}
+
+.store-info-section .store-sort-wrapper {
+  flex: 0 0 auto;
+  min-width: 0;
 }
 
 /* Sem banner: layout normal */
 .store-info-section.no-banner {
   margin-top: 0;
   border-radius: 0;
-  /* Remove o "corte" com linha cinza e dá continuidade com sombra sutil */
-  box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
+  box-shadow: none;
+  border: none;
 }
 
 .store-info-content {
@@ -164,26 +232,40 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+/* Nome e avaliação na mesma linha: rating logo após o nome */
+.store-details-header {
+  display: flex;
   align-items: center;
-  text-align: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  width: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
 }
 
 .store-name {
   font-size: 1.75rem;
   font-weight: 700;
   color: #1a1a1a;
-  margin: 0 0 0.5rem 0;
+  margin: 0;
   line-height: 1.2;
+  flex-shrink: 0;
 }
 
-/* Stats Row */
+/* Stats Row (rating + pedidos) - logo após o nome */
 .store-stats {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 0.75rem;
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .store-rating {
@@ -240,32 +322,56 @@
 .store-style-badges {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
+  justify-content: flex-start;
+  gap: 0.375rem;
   margin-bottom: 0.75rem;
 }
 
-.store-style-badge {
-  display: inline-flex;
+/* Badges dentro do header: à direita do rating, mesma linha */
+.store-details-header .store-style-badges {
+  margin-bottom: 0;
+  flex-shrink: 0;
   align-items: center;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #E6A57E;
-  background: rgba(230, 165, 126, 0.1);
-  border: 1px solid rgba(230, 165, 126, 0.3);
-  border-radius: 16px;
-  white-space: nowrap;
 }
 
-/* Bio */
-.store-bio {
+/* Estética igual ao store-tag do StoreCard (marketplace) */
+.store-style-badge {
+  display: inline-block;
+  background: #f3f4f6;
+  color: #4b5563;
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  border: 1px solid #e5e7eb;
+  transition: all 0.2s;
+}
+
+.store-style-badge:hover {
+  background: #e5e7eb;
+  border-color: #d1d5db;
+}
+
+/* Bio - texto completo, sem truncar com reticências */
+.store-page .store-bio {
   font-size: 0.9375rem;
   color: #6b7280;
   margin: 0;
+  padding: 0;
   line-height: 1.5;
-  max-width: 600px;
-  text-align: center;
+  max-width: 800px;
+  min-height: 4.5em;
+  text-align: left;
+  text-indent: 0;
+  overflow: visible;
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  -webkit-box-orient: unset;
+  text-overflow: clip;
+  white-space: normal;
 }
 
 /* ==========================================
@@ -277,13 +383,24 @@
   border: none;
   box-shadow: none;
   padding: 0.9rem 0;
-  position: sticky;
-  top: 0;
+  position: static;
   z-index: 10;
+  transition: none;
+}
+
+/* Remove efeito de hover da seção de busca/filtros */
+.store-search-section:hover,
+.store-search-section:focus,
+.store-search-section:focus-within {
+  transform: none;
+  box-shadow: none;
+  outline: none;
+  background: transparent;
 }
 
 .store-filters-row {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 1.5rem;
@@ -300,6 +417,16 @@
 
 .store-sort-wrapper {
   flex-shrink: 0;
+}
+
+/* Busca e ordenação na mesma linha (store-info-section) */
+.store-info-section .store-search-section .product-sort-select-wrapper {
+  min-width: 180px;
+}
+
+.store-info-section .store-search-section .product-sort {
+  display: flex;
+  align-items: center;
 }
 
 /* Ajustes para ProductSort na página da loja */
@@ -403,7 +530,7 @@
 
 .store-products-layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: minmax(260px, 320px) 1fr;
   gap: 2rem;
   align-items: start;
   max-width: 100%;
@@ -416,9 +543,12 @@
   top: 2rem;
   align-self: start;
   overflow-x: hidden;
+  overflow-y: auto;
   width: 100%;
   min-width: 0;
+  max-height: calc(100vh - 2rem);
   box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
 }
 
 .store-filters-sidebar::-webkit-scrollbar {
@@ -624,9 +754,13 @@
   }
 
   .store-products-layout {
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: minmax(240px, 280px) 1fr;
     gap: 1.5rem;
     padding: 0 1rem;
+  }
+
+  .store-filters-sidebar {
+    max-height: calc(100vh - 1.5rem);
   }
 
   .store-hero-banner {
@@ -634,8 +768,8 @@
   }
 
   .store-info-section.with-banner {
-    margin-top: -50px;
-    border-radius: 20px 20px 0 0;
+    margin-top: 0;
+    border-radius: 0;
   }
 
   .store-logo {
@@ -666,9 +800,28 @@
     padding: 1.5rem 0 1rem;
   }
 
+  .store-info-section .container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+
+  .store-info-section .store-info-content {
+    justify-content: center;
+  }
+
+  .store-info-section .store-search-section {
+    margin-top: 0;
+  }
+
+  .store-info-section .store-filters-row {
+    justify-content: center;
+    width: 100%;
+  }
+
   .store-info-section.with-banner {
-    margin-top: -40px;
-    border-radius: 16px 16px 0 0;
+    margin-top: 0;
+    border-radius: 0;
   }
 
   .store-info-content {
@@ -701,7 +854,7 @@
     font-size: 0.8125rem;
   }
 
-  .store-bio {
+  .store-page .store-bio {
     font-size: 0.875rem;
   }
 
@@ -740,10 +893,25 @@
   .store-filters-sidebar {
     position: static;
     order: 1;
+    max-height: none;
+    width: 100%;
   }
 
   .store-products-content {
     order: 2;
+  }
+
+  /* Na loja, filtros em mobile: conteúdo expansível com altura máxima para não ocupar a tela toda */
+  .store-main .product-filters {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .store-main .filters-content:not(.filters-collapsed) {
+    max-height: min(70vh, 600px);
+    overflow-y: auto;
   }
 
   .store-main {
@@ -780,7 +948,7 @@
   }
 
   .store-info-section.with-banner {
-    margin-top: -30px;
+    margin-top: 0;
   }
 
   .store-info-content {
@@ -816,8 +984,8 @@
     justify-content: center;
   }
 
-  .store-bio {
-    text-align: center;
+  .store-page .store-bio {
+    text-align: left;
     max-width: 100%;
   }
 
@@ -844,4 +1012,68 @@
 .store-section .product-card-marketplace:hover {
   transform: none;
   box-shadow: none;
+}
+
+/* Preço próximo do nome (mesmo que Products.css) */
+.store-section .product-card-marketplace .product-info .product-price {
+  margin-top: -0.5rem;
+}
+
+/* Texto alinhado à esquerda com padding consistente */
+.store-section .product-card-marketplace .product-info {
+  padding-left: 6px;
+  text-align: left;
+}
+
+.store-section .product-card-marketplace .product-info .product-seller,
+.store-section .product-card-marketplace .product-info .product-name,
+.store-section .product-card-marketplace .product-info .product-price {
+  text-align: left;
+}
+
+/* Link do vendedor: redireciona para a loja */
+.store-section .product-seller-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.store-section .product-seller-link:hover,
+.store-section .product-card-marketplace .product-info a.product-seller-link:hover {
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+  border-bottom: 1px solid currentColor;
+  color: #374151;
+}
+
+/* Opções de cor nos cards (mesmo estilo do marketplace) */
+.store-section .product-color-options {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.125rem;
+  flex-wrap: wrap;
+}
+
+.store-section .product-color-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid #000;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: block;
+  background-color: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.store-section .product-color-swatch:hover {
+  opacity: 0.9;
+}
+
+.store-section .product-color-swatch.selected {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
 }

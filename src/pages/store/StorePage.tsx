@@ -5,6 +5,7 @@ import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreReviewsModal } from '@components/store/StoreReviewsModal';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
+import { PRICE_RANGE_CONFIG } from '@components/product/ProductFilters.constants';
 import { usePublicStore } from '@hooks/store/use-public-store';
 import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
@@ -164,7 +165,7 @@ export const StorePage: React.FC = () => {
   const rating = store.average_rating || 0;
   const reviews = store.total_reviews || 0;
   const hasBanner = !!store.cover_image;
-  const styleTags = (store as any).style_tags as string[] | undefined;
+  const styleTags = store.style_tags;
 
   return (
     <div className="store-page">
@@ -177,7 +178,7 @@ export const StorePage: React.FC = () => {
         </section>
       )}
 
-      {/* Store Info */}
+      {/* Store Info (inclui barra de busca e ordenação) */}
       <section className={`store-info-section ${hasBanner ? 'with-banner' : 'no-banner'}`}>
         <div className="container">
           <div className="store-info-content">
@@ -198,36 +199,35 @@ export const StorePage: React.FC = () => {
 
             {/* Details */}
             <div className="store-details">
-              <h1 className="store-name">{displayName}</h1>
-              
-              {/* Stats */}
-              <div className="store-stats">
-                <button 
-                  className="store-rating"
-                  onClick={() => setIsReviewsModalOpen(true)}
-                  aria-label="Ver todas as avaliações"
-                  title="Clique para ver todas as avaliações"
-                >
-                  <FiStar className="star-icon" />
-                  <span className="rating-value">{rating.toFixed(1)}</span>
-                  <span className="rating-count">({reviews})</span>
-                </button>
-                {(store.completed_orders || 0) > 0 && (
-                  <span className="store-orders">
-                    <FiShoppingBag />
-                    {store.completed_orders} pedidos
-                  </span>
+              <div className="store-details-header">
+                <h1 className="store-name">{displayName}</h1>
+                <div className="store-stats">
+                  <button 
+                    className="store-rating"
+                    onClick={() => setIsReviewsModalOpen(true)}
+                    aria-label="Ver todas as avaliações"
+                    title="Clique para ver todas as avaliações"
+                  >
+                    <FiStar className="star-icon" />
+                    <span className="rating-value">{rating.toFixed(1)}</span>
+                    <span className="rating-count">({reviews})</span>
+                  </button>
+                  {(store.completed_orders || 0) > 0 && (
+                    <span className="store-orders">
+                      <FiShoppingBag />
+                      {store.completed_orders} pedidos
+                    </span>
+                  )}
+                </div>
+                {/* Style Badges - à direita do rating */}
+                {styleTags && styleTags.length > 0 && (
+                  <div className="store-style-badges">
+                    {styleTags.map((tag, index) => (
+                      <span key={index} className="store-style-badge">{tag}</span>
+                    ))}
+                  </div>
                 )}
               </div>
-
-              {/* Style Badges */}
-              {styleTags && styleTags.length > 0 && (
-                <div className="store-style-badges">
-                  {styleTags.map((tag, index) => (
-                    <span key={index} className="store-style-badge">{tag}</span>
-                  ))}
-                </div>
-              )}
 
               {/* Bio */}
               {store.bio && (
@@ -235,10 +235,41 @@ export const StorePage: React.FC = () => {
               )}
             </div>
           </div>
+
+          {/* Barra de busca e ordenação (dentro da store-info-section) */}
+          <section className="store-search-section">
+            <div className="store-filters-row">
+              <div className="store-search-wrapper">
+                <FiSearch className="search-icon" />
+                <input
+                  type="text"
+                  className="store-search-input"
+                  placeholder="Buscar produtos na loja..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {searchQuery && (
+                  <button 
+                    className="search-clear"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Limpar busca"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+              <div className="store-sort-wrapper">
+                <ProductSort 
+                  sortOrder={filters.sortOrder ?? 'trending'}
+                  onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
+                />
+              </div>
+            </div>
+          </section>
         </div>
       </section>
 
-      {/* Layout: Sidebar de Filtros + Conteúdo (busca, ordenação, seções) */}
+      {/* Layout: Sidebar de Filtros + Conteúdo (seções de produtos) */}
       <main className="store-main">
         <div className="store-products-layout">
           <aside className="store-filters-sidebar">
@@ -246,37 +277,6 @@ export const StorePage: React.FC = () => {
           </aside>
 
           <div className="store-products-content">
-            {/* Barra de busca e ordenação */}
-            <section className="store-search-section">
-              <div className="store-filters-row">
-                <div className="store-search-wrapper">
-                  <FiSearch className="search-icon" />
-                  <input
-                    type="text"
-                    className="store-search-input"
-                    placeholder="Buscar produtos na loja..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                  {searchQuery && (
-                    <button 
-                      className="search-clear"
-                      onClick={() => setSearchQuery('')}
-                      aria-label="Limpar busca"
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-                <div className="store-sort-wrapper">
-                  <ProductSort 
-                    sortOrder={filters.sortOrder ?? 'trending'}
-                    onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
-                  />
-                </div>
-              </div>
-            </section>
-
             {/* Seções de produtos */}
             {isLoadingSections ? (
               <div className="sections-loading">
@@ -294,6 +294,7 @@ export const StorePage: React.FC = () => {
                     key={section.id}
                     section={section}
                     sellerId={store.id}
+                    brandName={store.brand_name}
                     searchQuery={searchQuery}
                     filters={filters}
                     isExpanded={expandedSections.has(section.id)}
@@ -327,6 +328,7 @@ interface StoreSectionProps {
     display_limit: number | null;
   };
   sellerId: string;
+  brandName?: string | null;
   searchQuery: string;
   filters: ProductFiltersData;
   isExpanded: boolean;
@@ -393,6 +395,7 @@ const sortProducts = (products: any[], sortOrder: SortOrder) => {
 const StoreSection = memo<StoreSectionProps>(({ 
   section, 
   sellerId, 
+  brandName,
   searchQuery,
   filters,
   isExpanded, 
@@ -403,7 +406,7 @@ const StoreSection = memo<StoreSectionProps>(({
   const { products, isLoading } = usePublicSectionProducts(section.id, sellerId);
   const sortOrder = filters.sortOrder ?? 'trending';
 
-  // Filtrar e ordenar produtos (memoizado) — mesmos critérios do Explorar Produtos
+  // Filtrar e ordenar produtos (memoizado) — mesmos critérios do Explorar Produtos + preço e tamanho
   const filteredAndSortedProducts = useMemo(() => {
     let result = products;
 
@@ -425,6 +428,34 @@ const StoreSection = memo<StoreSectionProps>(({
       result = result.filter(p => p.gender === filters.gender);
     }
 
+    // Filtro por faixa(s) de preço (priceRanges)
+    if (filters.priceRanges && filters.priceRanges.length > 0) {
+      const rangeId = filters.priceRanges[0];
+      const rangeConfig = PRICE_RANGE_CONFIG.find(r => r.id === rangeId);
+      if (rangeConfig) {
+        result = result.filter(p => {
+          const price = p.sale_price ?? p.price;
+          return price >= rangeConfig.min && price <= rangeConfig.max;
+        });
+      }
+    }
+    // Filtro por preço mínimo/máximo (inputs)
+    if (filters.minPrice !== undefined) {
+      result = result.filter(p => (p.sale_price ?? p.price) >= filters.minPrice!);
+    }
+    if (filters.maxPrice !== undefined) {
+      result = result.filter(p => (p.sale_price ?? p.price) <= filters.maxPrice!);
+    }
+
+    // Filtro por tamanho
+    if (filters.sizes && filters.sizes.length > 0) {
+      result = result.filter(p => {
+        const sizes = p.size_data;
+        if (!sizes || !Array.isArray(sizes)) return false;
+        return filters.sizes!.some(s => sizes.includes(s));
+      });
+    }
+
     // Filtrar pela busca
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
@@ -437,7 +468,7 @@ const StoreSection = memo<StoreSectionProps>(({
     result = sortProducts(result, sortOrder);
 
     return result;
-  }, [products, searchQuery, sortOrder, filters.brandIds, filters.categoryIds, filters.subcategoryIds, filters.gender, sellerId]);
+  }, [products, searchQuery, sortOrder, filters.brandIds, filters.categoryIds, filters.subcategoryIds, filters.gender, filters.priceRanges, filters.minPrice, filters.maxPrice, filters.sizes, sellerId]);
 
   // Produtos a exibir (memoizado)
   const { displayedProducts, hasMore, hiddenCount } = useMemo(() => {
@@ -486,15 +517,20 @@ const StoreSection = memo<StoreSectionProps>(({
               sale_price: product.sale_price,
               slug: product.slug || undefined,
               discount_value: product.discount_value,
+              color_data: product.color_data ?? undefined,
+              color_swatches: product.color_swatches,
               images: product.images.map(img => ({
                 image: img.image,
                 alt_text: img.alt_text || product.name,
               })),
+              seller_id: sellerId,
               seller: {
-                brand_name: null,
+                id: sellerId,
+                brand_name: brandName ?? null,
               },
             }}
             onClick={() => onProductClick({ id: product.id, slug: product.slug })}
+            hideSellerLink
           />
         ))}
       </div>

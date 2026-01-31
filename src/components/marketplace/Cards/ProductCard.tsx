@@ -1,7 +1,9 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@utils/formatters';
 import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart } from 'react-icons/fi';
+import { getColorHexByName } from '@lib/colors';
 
 export interface ProductCardProps {
   product: {
@@ -14,17 +16,26 @@ export interface ProductCardProps {
       alt_text?: string;
     }>;
     seller?: {
+      id?: string;
       brand_name: string | null;
     };
+    seller_id?: string;
     discount_value?: number | null;
     slug?: string;
+    /** Cores do produto: array de IDs ou objeto { colors: string[] } */
+    color_data?: string[] | { colors?: string[] } | null;
+    /** Cores já resolvidas com hex (prioridade sobre color_data). */
+    color_swatches?: Array<{ name: string; hexCode: string }>;
     // Fallbacks para dados salvos na wishlist (item_data)
     image?: string;
   };
   onClick?: () => void;
+  /** Esconde o link do vendedor (ex.: na página da loja do próprio vendedor) */
+  hideSellerLink?: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, hideSellerLink = false }) => {
+  const navigate = useNavigate();
   const { toggleFavorite, isFavorited } = useWishlist();
   const favorited = isFavorited(product.id);
 
@@ -59,6 +70,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
 
   // Construir URL do produto
   const productUrl = product.slug ? `/product/${product.slug}` : `/product/${product.id}`;
+
+  // ID do vendedor para link da loja (seller.id ou seller_id)
+  const sellerId = product.seller?.id ?? product.seller_id;
+
+  // Cores para exibir: preferir color_swatches (já com hex); senão color_data + getColorHexByName
+  const colorSwatches: Array<{ name: string; hexCode: string }> = (() => {
+    if (product.color_swatches?.length) return product.color_swatches;
+    const cd = product.color_data;
+    const names: string[] = !cd ? [] : Array.isArray(cd) ? cd : (cd?.colors && Array.isArray(cd.colors) ? cd.colors : []);
+    return names.map((name) => ({ name: String(name), hexCode: getColorHexByName(String(name)) }));
+  })();
 
   return (
     <a 
@@ -97,8 +119,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
         )}
       </div>
       <div className="product-info">
-        {product.seller?.brand_name && (
-          <p className="product-seller">{product.seller.brand_name}</p>
+        {!hideSellerLink && product.seller?.brand_name && (
+          sellerId ? (
+            <a
+              href={`/store/${sellerId}`}
+              className="product-seller product-seller-link"
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              {product.seller.brand_name}
+            </a>
+          ) : (
+            <p className="product-seller">{product.seller.brand_name}</p>
+          )
         )}
         <h3 className="product-name">{product.name}</h3>
         <div className="product-price">
@@ -111,6 +144,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
             <span className="price-current">{formatCurrency(product.price)}</span>
           )}
         </div>
+        {colorSwatches.length > 0 && (
+          <div className="product-color-options" aria-label="Opções de cor">
+            {colorSwatches.map((swatch, index) => {
+              const productUrlWithColor = `${productUrl}?color=${encodeURIComponent(swatch.name)}`;
+              return (
+                <button
+                  key={`${swatch.hexCode}-${index}`}
+                  type="button"
+                  className={`product-color-swatch ${index === 0 ? 'selected' : ''}`}
+                  style={{ backgroundColor: swatch.hexCode }}
+                  title={`Cor ${swatch.name} - ver produto`}
+                  aria-label={`Selecionar cor ${swatch.name}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    navigate(productUrlWithColor);
+                  }}
+                  onMouseDown={(e) => e.stopPropagation()}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
     </a>
   );

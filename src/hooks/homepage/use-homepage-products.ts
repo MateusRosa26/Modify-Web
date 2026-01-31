@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { resolveProductsColorSwatches } from '@lib/colors';
 
 export type HomepageProduct = {
   id: string;
@@ -16,6 +17,7 @@ export type HomepageProduct = {
   slug?: string;
   seller_id: string;
   category_id?: string;
+  color_data?: string[] | { colors?: string[] } | null;
   subcategory_id?: string;
   gender?: string;
   discount_type?: string | null;
@@ -38,6 +40,8 @@ export type HomepageProduct = {
     name: string;
     slug: string;
   };
+  /** Cores com hex (preenchido após resolver color_data). */
+  color_swatches?: Array<{ name: string; hexCode: string }>;
 };
 
 export type ProductSection = 'trending' | 'new' | 'promotions' | 'featured';
@@ -71,6 +75,7 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
           seller_id,
           category_id,
           subcategory_id,
+          color_data,
           gender,
           discount_type,
           discount_value,
@@ -192,6 +197,12 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
             return (a.order || 0) - (b.order || 0);
           });
         }
+      });
+
+      // Resolver color_data (IDs) para color_swatches (nome + hex)
+      const swatches = await resolveProductsColorSwatches(processedData);
+      processedData.forEach((product: any, i: number) => {
+        product.color_swatches = swatches[i]?.length ? swatches[i] : undefined;
       });
 
       return processedData;
