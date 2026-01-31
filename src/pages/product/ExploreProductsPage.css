@@ -38,22 +38,27 @@
   align-items: start;
 }
 
-/* Banner: mesmo tamanho que na homepage (500px / 400px / 350px) */
+/* Banner padronizado com StorePage: 400px altura, full width, sem padding/margin */
 .explore-products-banner {
-  width: 100%;
-  min-height: 500px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  height: 400px;
   position: relative;
   overflow: hidden;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
 }
 
 .explore-products-banner-img {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 100%;
   height: 100%;
   display: block;
   object-fit: cover;
+  object-position: center;
+  border-radius: 0;
 }
 
 /* Container dos filtros/produtos colado ao banner */
@@ -61,15 +66,21 @@
   margin-top: 0;
 }
 
+@media (max-width: 1024px) {
+  .explore-products-banner {
+    height: 320px;
+  }
+}
+
 @media (max-width: 768px) {
   .explore-products-banner {
-    min-height: 400px;
+    height: 240px;
   }
 }
 
 @media (max-width: 480px) {
   .explore-products-banner {
-    min-height: 350px;
+    height: 200px;
   }
 }
 
