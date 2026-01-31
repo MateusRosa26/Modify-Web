@@ -15,6 +15,9 @@ import './StorePage.css';
 // Limite inicial de produtos por seção
 const INITIAL_PRODUCT_LIMIT = 8;
 
+// Limite de caracteres da bio antes de mostrar "Ver mais"
+const BIO_TRUNCATE_LENGTH = 300;
+
 // Ler filtros da URL (mesma lógica do Explorar Produtos)
 function getStoreFiltersFromURL(search: string): ProductFiltersData {
   const searchParams = new URLSearchParams(search);
@@ -49,6 +52,7 @@ export const StorePage: React.FC = () => {
   });
   const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
+  const [bioExpanded, setBioExpanded] = useState(false);
   const { trackStoreView } = useAnalyticsUnified();
   const hasTrackedView = useRef(false);
 
@@ -225,7 +229,25 @@ export const StorePage: React.FC = () => {
 
               {/* Bio */}
               {store.bio && (
-                <p className="store-bio">{store.bio}</p>
+                <div className="store-bio-wrapper">
+                  <p
+                    className={`store-bio ${store.bio.length > BIO_TRUNCATE_LENGTH && !bioExpanded ? 'store-bio--collapsed' : ''}`}
+                  >
+                    {store.bio.length > BIO_TRUNCATE_LENGTH && !bioExpanded
+                      ? `${store.bio.slice(0, BIO_TRUNCATE_LENGTH).trim()}...`
+                      : store.bio}
+                  </p>
+                  {store.bio.length > BIO_TRUNCATE_LENGTH && (
+                    <button
+                      type="button"
+                      className="store-bio-expand-btn"
+                      onClick={() => setBioExpanded((prev) => !prev)}
+                      aria-expanded={bioExpanded}
+                    >
+                      {bioExpanded ? 'Ver menos' : 'Ver mais'}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           </div>

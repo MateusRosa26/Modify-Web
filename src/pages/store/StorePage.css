@@ -139,19 +139,20 @@
   border: none;
 }
 
-/* Container da store-info-section: linha com detalhes à esquerda e filtros à direita */
+/* Container: store-info-content e barra de filtros na mesma linha */
 .store-info-section .container {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .store-info-section .store-info-content {
   flex: 1 1 auto;
   min-width: 0;
+  flex-shrink: 1;
   justify-content: flex-start;
 }
 
@@ -355,7 +356,13 @@
   border-color: #d1d5db;
 }
 
-/* Bio - texto completo, sem truncar com reticências */
+/* Bio - wrapper para texto + "Ver mais" */
+.store-page .store-bio-wrapper {
+  margin: 0;
+  padding: 0;
+  max-width: 800px;
+}
+
 .store-page .store-bio {
   font-size: 0.9375rem;
   color: #6b7280;
@@ -363,16 +370,37 @@
   padding: 0;
   line-height: 1.5;
   max-width: 800px;
-  min-height: 4.5em;
+  min-height: 2.5em;
   text-align: left;
   text-indent: 0;
   overflow: visible;
   display: block;
-  -webkit-line-clamp: unset;
-  line-clamp: unset;
-  -webkit-box-orient: unset;
-  text-overflow: clip;
   white-space: normal;
+}
+
+.store-page .store-bio.store-bio--collapsed {
+  min-height: 2.5em;
+}
+
+/* Botão "Ver mais" / "Ver menos" na bio */
+.store-page .store-bio-expand-btn {
+  margin-top: 0.25rem;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #E6A57E;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  font-family: inherit;
+  transition: color 0.2s;
+}
+
+.store-page .store-bio-expand-btn:hover {
+  color: #D4946B;
+  text-decoration: underline;
 }
 
 /* ==========================================
