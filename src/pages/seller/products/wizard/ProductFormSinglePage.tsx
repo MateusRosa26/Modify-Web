@@ -47,7 +47,7 @@ const BASE_SECTIONS = [
   { id: 'category', label: 'Categoria', icon: FiFolder, required: true },
   { id: 'subcategory', label: 'Subcategoria', icon: FiFolderPlus, required: true },
   { id: 'name-description', label: 'Nome e Descrição', icon: FiFileText, required: true },
-  { id: 'variations', label: 'Variações', icon: FiGrid, required: false }, // Será dinâmico baseado em hasTables
+  { id: 'variations', label: 'Variações', icon: FiGrid, required: true }, // Obrigatório: pelo menos 1 cor
   { id: 'photos', label: 'Fotos', icon: FiImage, required: true },
   { id: 'dimensions', label: 'Peso e Dimensões', icon: FiMaximize2, required: true }, // Agora obrigatório
   { id: 'stock', label: 'Estoque', icon: FiPackage, required: true }, // Agora obrigatório
@@ -73,13 +73,7 @@ export const ProductFormSinglePage: React.FC = () => {
   
   const hasSizeTables = sizeTablesData?.hasTables || false;
   
-  // Criar SECTIONS dinamicamente baseado em hasSizeTables
-  const SECTIONS = BASE_SECTIONS.map(section => {
-    if (section.id === 'variations') {
-      return { ...section, required: hasSizeTables };
-    }
-    return section;
-  });
+  const SECTIONS = BASE_SECTIONS;
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -312,18 +306,11 @@ export const ProductFormSinglePage: React.FC = () => {
     if (state.data.price && state.data.price > 0) completed.add('prices');
     // Peso e Dimensões: obrigatório
     if (state.data.weight && state.data.packageLength) completed.add('dimensions');
-    // Variações: obrigatório apenas se houver tabela de medidas
-    if (hasSizeTables) {
-      if (state.data.selectedSizes && state.data.selectedSizes.length > 0 && 
-          state.data.selectedColors && state.data.selectedColors.length > 0) {
-        completed.add('variations');
-      }
-    } else {
-      // Se não há tabela de medidas, variações é opcional mas pode ser marcada como completa se preenchida
-      if (state.data.selectedSizes && state.data.selectedSizes.length > 0 && 
-          state.data.selectedColors && state.data.selectedColors.length > 0) {
-        completed.add('variations');
-      }
+    // Variações: obrigatório pelo menos 1 cor; se houver tabela de medidas, exige também pelo menos 1 tamanho
+    const hasAtLeastOneColor = state.data.selectedColors && state.data.selectedColors.length >= 1;
+    const hasAtLeastOneSize = state.data.selectedSizes && state.data.selectedSizes.length >= 1;
+    if (hasAtLeastOneColor && (!hasSizeTables || hasAtLeastOneSize)) {
+      completed.add('variations');
     }
     // Estoque: obrigatório - verificar stockEntries com pelo menos uma entrada com quantidade > 0
     if (state.data.stockEntries && state.data.stockEntries.length > 0) {
@@ -390,6 +377,13 @@ export const ProductFormSinglePage: React.FC = () => {
       // Validar campos obrigatórios básicos
       if (!state.data.name || !state.data.description || !state.data.price || !state.data.categoryId) {
         setSaveError('Por favor, preencha todos os campos obrigatórios: Nome, Descrição, Preço e Categoria.');
+        setIsSaving(false);
+        return;
+      }
+
+      // Variações: obrigatório pelo menos 1 cor
+      if (!state.data.selectedColors || state.data.selectedColors.length < 1) {
+        setSaveError('É obrigatório escolher pelo menos 1 cor na seção Variações.');
         setIsSaving(false);
         return;
       }
@@ -1008,8 +1002,11 @@ export const ProductFormSinglePage: React.FC = () => {
                             <IconComponent size={18} />
                           </span>
                           <span className="nav-label">{section.label}</span>
-                          {isCompleted && <span className="nav-check">✓</span>}
-                          {section.required && <span className="nav-required">*</span>}
+                          {isCompleted ? (
+                            <span className="nav-check">✓</span>
+                          ) : section.required ? (
+                            <span className="nav-required">*</span>
+                          ) : null}
                         </button>
                       </li>
                     );
