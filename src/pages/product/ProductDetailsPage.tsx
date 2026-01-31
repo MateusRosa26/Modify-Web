@@ -4,8 +4,6 @@ import { useProductDetails, useProductReviews } from '@hooks/product';
 import { useStickyCTA } from '@hooks/product/use-sticky-cta';
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { formatCurrency } from '@utils/formatters';
-import { Header } from '@components/layout/Header/Header';
-import { Footer } from '@components/layout/Footer';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
@@ -308,7 +306,6 @@ export const ProductDetailsPage: React.FC = () => {
 
   return (
     <div className="product-details-page">
-      <Header />
       <div className="container">
         {/* Breadcrumbs */}
         <nav className="breadcrumbs">
@@ -891,8 +888,6 @@ export const ProductDetailsPage: React.FC = () => {
           disabledMessage={!selectedSize ? 'Selecione um tamanho' : undefined}
         />
       )}
-
-      <Footer />
     </div>
   );
 };

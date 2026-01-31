@@ -1,7 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback, memo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { Header } from '@components/layout/Header/Header';
-import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreReviewsModal } from '@components/store/StoreReviewsModal';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
@@ -137,7 +135,6 @@ export const StorePage: React.FC = () => {
   if (isLoadingStore) {
     return (
       <div className="store-page">
-        <Header />
         <div className="store-loading">
           <div className="loading-spinner"></div>
           <p>Carregando loja...</p>
@@ -149,7 +146,6 @@ export const StorePage: React.FC = () => {
   if (!store || !store.is_active || !store.is_accepting_orders) {
     return (
       <div className="store-page">
-        <Header />
         <div className="store-error">
           <h2>Loja não encontrada</h2>
           <p>Esta loja não está disponível no momento.</p>
@@ -169,8 +165,6 @@ export const StorePage: React.FC = () => {
 
   return (
     <div className="store-page">
-      <Header />
-      
       {/* Hero Banner - Apenas se tiver imagem */}
       {hasBanner && (
         <section className="store-hero-banner">
@@ -308,8 +302,6 @@ export const StorePage: React.FC = () => {
           </div>
         </div>
       </main>
-
-      <Footer />
 
       {/* Reviews Modal */}
       <StoreReviewsModal

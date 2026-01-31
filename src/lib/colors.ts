@@ -239,25 +239,40 @@ export async function resolveColorIdsToHex(
   return ids.map((id) => byId[id] || { name: 'Cor', hexCode: '#808080' });
 }
 
+/** Normaliza color_data que pode vir como string[] ou { colors?: string[] } da API. */
+function normalizeColorData(colorData: string[] | { colors?: string[] } | null | undefined): string[] {
+  if (Array.isArray(colorData)) return colorData;
+  if (colorData && typeof colorData === 'object' && Array.isArray(colorData.colors)) return colorData.colors;
+  return [];
+}
+
 /** Resolve color_data de vários produtos para color_swatches (nome + hex) em batch. */
-export async function resolveProductsColorSwatches<T extends { color_data?: string[] | null; seller_id: string }>(
+export async function resolveProductsColorSwatches<T extends { color_data?: string[] | { colors?: string[] } | null; seller_id: string }>(
   products: T[]
 ): Promise<Array<Array<{ name: string; hexCode: string }>>> {
   const standard = await getStandardColors();
   const byId: Record<string, { name: string; hexCode: string }> = {};
-  standard.forEach((c) => {
-    byId[c.id] = { name: c.name, hexCode: normalizeHex(c.hex_code) };
-  });
+  const byName: Record<string, { name: string; hexCode: string }> = {};
+  const addColor = (c: { id: string; name: string; hex_code: string }) => {
+    const entry = { name: c.name, hexCode: normalizeHex(c.hex_code) };
+    byId[c.id] = entry;
+    byName[c.name.toLowerCase().trim()] = entry;
+  };
+  standard.forEach(addColor);
   const sellerIds = [...new Set(products.map((p) => p.seller_id).filter(Boolean))] as string[];
   const customBySeller = await Promise.all(sellerIds.map((sid) => getSellerCustomColors(sid)));
-  sellerIds.forEach((sid, i) => {
-    (customBySeller[i] || []).forEach((c: CustomColor) => {
-      byId[c.id] = { name: c.name, hexCode: normalizeHex(c.hex_code) };
-    });
+  sellerIds.forEach((_, i) => {
+    (customBySeller[i] || []).forEach((c: CustomColor) => addColor(c));
   });
   return products.map((p) => {
-    const ids = Array.isArray(p.color_data) ? p.color_data : [];
-    return ids.map((id) => byId[id] || { name: 'Cor', hexCode: '#808080' });
+    const ids = normalizeColorData(p.color_data);
+    return ids.map((id) => {
+      const resolved = byId[id] ?? (typeof id === 'string' ? byName[id.toLowerCase().trim()] : undefined);
+      if (resolved) return resolved;
+      // Fallback: tratar como nome de cor (ex: "Preto", "Branco")
+      const name = typeof id === 'string' ? id : 'Cor';
+      return { name, hexCode: getColorHexByName(name) };
+    });
   });
 }
 

@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Header } from '@components/layout/Header/Header';
-import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
 import { useProductsExplore } from '@hooks/product/use-products-explore';
@@ -130,8 +128,6 @@ export const ExploreProductsPage: React.FC = () => {
 
   return (
     <div className="explore-products-page">
-      <Header />
-      
       <main className="explore-products-main">
         <div className="explore-products-banner">
           <img
@@ -184,8 +180,6 @@ export const ExploreProductsPage: React.FC = () => {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 };
