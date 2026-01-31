@@ -60,6 +60,33 @@
   line-height: 1.4;
 }
 
+/* Banner: só a imagem, sem wrapper */
+.explore-products-banner-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  max-height: 180px;
+  vertical-align: top;
+}
+
+/* Container dos filtros/produtos colado ao banner */
+.explore-products-container--below-banner {
+  margin-top: 0;
+}
+
+@media (max-width: 768px) {
+  .explore-products-banner-img {
+    max-height: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .explore-products-banner-img {
+    max-height: 100px;
+  }
+}
+
 .explore-products-loading {
   display: flex;
   flex-direction: column;

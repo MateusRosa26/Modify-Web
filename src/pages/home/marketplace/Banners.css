@@ -130,14 +130,10 @@ section.marketplace-banners::after {
   position: relative;
   border-radius: 0;
   overflow: hidden;
-  /* Alinhar EXATAMENTE com os títulos das seções */
-  /* Títulos das seções começam em: margin-left: 4rem (do container) */
-  /* Banner precisa começar no mesmo ponto: margin-left: 4rem + padding: 0 */
-  margin-left: 4rem; /* Mesma margem lateral que .marketplace-page .container */
-  margin-right: 4rem; /* Mesma margem lateral que .marketplace-page .container */
+  margin: 0;
   margin-top: 0;
   margin-bottom: 0;
-  padding: 0; /* Zerar padding para alinhar com os títulos das seções */
+  padding: 0;
   min-height: 500px;
   z-index: 1;
   border: none;
@@ -149,8 +145,7 @@ section.marketplace-banners::after {
   outline: none;
   background: transparent;
   box-sizing: border-box;
-  /* Width calculado: 100% da viewport menos as margens laterais (8rem total) */
-  width: calc(100% - 8rem);
+  width: 100%;
 }
 
 /* Garantir que não há linha abaixo do carousel - maior especificidade */
@@ -495,38 +490,12 @@ div.banner-carousel {
   height: auto;
 }
 
-/* Responsive */
-@media (min-width: 1280px) {
-  .banner-carousel {
-    /* Alinhar EXATAMENTE com os títulos das seções em 1280px+ */
-    /* Títulos começam em: margin-left: 5rem */
-    margin-left: 5rem; /* Mesma margem lateral que .marketplace-page .container */
-    margin-right: 5rem; /* Mesma margem lateral que .marketplace-page .container */
-    padding: 0; /* Zerar padding para alinhar com os títulos */
-    width: calc(100% - 10rem); /* 5rem + 5rem = 10rem total de margens */
-  }
-}
-
-@media (min-width: 1920px) {
-  .banner-carousel {
-    /* Alinhar EXATAMENTE com os títulos das seções em 1920px+ */
-    /* Títulos começam em: margin-left: 6.5rem */
-    margin-left: 6.5rem; /* Mesma margem lateral que .marketplace-page .container */
-    margin-right: 6.5rem; /* Mesma margem lateral que .marketplace-page .container */
-    padding: 0; /* Zerar padding para alinhar com os títulos */
-    width: calc(100% - 13rem); /* 6.5rem + 6.5rem = 13rem total de margens */
-  }
-}
-
+/* Responsive - banner ponta a ponta em todas as larguras */
 @media (max-width: 1024px) {
   .banner-carousel {
-    /* Alinhar EXATAMENTE com os títulos das seções em tablet */
-    /* Container tem: margin-left: 0 + padding-left: 1.5rem (base), mas seções têm padding zerado */
-    /* Títulos começam em: 1.5rem (padding do container base da página) */
-    margin-left: 0; /* Mesma margem lateral que .marketplace-page .container (0 em tablet) */
-    margin-right: 0; /* Mesma margem lateral que .marketplace-page .container (0 em tablet) */
-    padding: 0 1.5rem; /* Alinhar com o padding base da página em tablet */
-    width: 100%; /* Sem margens, então width 100% */
+    margin: 0;
+    padding: 0;
+    width: 100%;
   }
 
   .banner-carousel.has-image-only {
@@ -569,13 +538,9 @@ div.banner-carousel {
 
   .banner-carousel {
     min-height: 400px;
-    /* Alinhar EXATAMENTE com os títulos das seções em mobile */
-    /* Container tem: margin-left: 0 + padding-left: 1rem (base), mas seções têm padding zerado */
-    /* Títulos começam em: 1rem (padding do container base da página) */
-    margin-left: 0; /* Mesma margem lateral que .marketplace-page .container (0 em mobile) */
-    margin-right: 0; /* Mesma margem lateral que .marketplace-page .container (0 em mobile) */
-    padding: 0 1rem; /* Alinhar com o padding base da página em mobile */
-    width: 100%; /* Sem margens, então width 100% */
+    margin: 0;
+    padding: 0;
+    width: 100%;
   }
 
   .banner-content {
@@ -642,13 +607,9 @@ div.banner-carousel {
 
   .banner-carousel {
     min-height: 350px;
-    /* Alinhar EXATAMENTE com os títulos das seções em mobile pequeno */
-    /* Container tem: margin-left: 0 + padding-left: 0.75rem (base), mas seções têm padding zerado */
-    /* Títulos começam em: 0.75rem (padding do container base da página) */
-    margin-left: 0; /* Mesma margem lateral que .marketplace-page .container (0 em mobile pequeno) */
-    margin-right: 0; /* Mesma margem lateral que .marketplace-page .container (0 em mobile pequeno) */
-    padding: 0 0.75rem; /* Alinhar com o padding base da página em mobile pequeno */
-    width: 100%; /* Sem margens, então width 100% */
+    margin: 0;
+    padding: 0;
+    width: 100%;
   }
 
   .banner-content {

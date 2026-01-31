@@ -5,6 +5,7 @@ import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
 import { useProductsExplore } from '@hooks/product/use-products-explore';
+import bannerVitrine from '@assets/Logos/Banner Institucional V2.png';
 import './ExploreProductsPage.css';
 
 export const ExploreProductsPage: React.FC = () => {
@@ -139,7 +140,15 @@ export const ExploreProductsPage: React.FC = () => {
               <p className="products-count">{totalCount} produtos encontrados</p>
             )}
           </header>
+        </div>
 
+        <img
+          src={bannerVitrine}
+          alt=""
+          className="explore-products-banner-img"
+        />
+
+        <div className="explore-products-container explore-products-container--below-banner">
           <div className="explore-products-layout">
             {/* Sidebar de Filtros */}
             <aside className="filters-sidebar">
