@@ -596,6 +596,7 @@
   flex-direction: column;
   /* Menos "dividido" entre seções */
   gap: 1.25rem;
+  padding-top: 0;
 }
 
 .store-section {
