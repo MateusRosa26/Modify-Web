@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { formatCurrency } from '@utils/formatters';
+import './OrderDetailsModal.css';
 
 interface OrderDetailsModalProps {
   order: SellerOrder;
@@ -52,9 +53,9 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
+    <div className="modal-overlay order-details-modal-overlay" onClick={onClose}>
+      <div className="modal-content order-details-modal-content" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header order-details-modal-header">
           <h2>Detalhes do Pedido #{order.order_number}</h2>
           <button
             className="modal-close"
@@ -64,7 +65,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
           </button>
         </div>
         
-        <div className="modal-body">
+        <div className="modal-body order-details-modal-body">
           <div className="order-detail-section">
             <h3>Informações do Pedido</h3>
             <div className="detail-grid">
@@ -170,23 +171,33 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
             <h3>Itens do Pedido</h3>
             <div className="order-items-list">
               {order.items && order.items.length > 0 ? (
-                order.items.map(item => (
-                  <div key={item.id} className="order-item-row">
-                    <div className="item-info">
-                      <span className="item-name">{item.product?.name || 'Produto não encontrado'}</span>
-                      {(item.selected_size || item.selected_color || item.selected_material) && (
-                        <span className="item-variations">
-                          {[item.selected_size, item.selected_color, item.selected_material]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
+                order.items.map(item => {
+                  const lineTotalWithoutDiscount = item.unit_price * item.quantity;
+                  const hasItemDiscount = lineTotalWithoutDiscount > item.total_price + 0.001;
+                  return (
+                    <div key={item.id} className="order-item-row">
+                      <div className="item-info">
+                        <span className="item-name">{item.product?.name || 'Produto não encontrado'}</span>
+                        {(item.selected_size || item.selected_color || item.selected_material) && (
+                          <span className="item-variations">
+                            {[item.selected_size, item.selected_color, item.selected_material]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        )}
+                      </div>
+                      <div className="item-quantity">{item.quantity}x</div>
+                      {hasItemDiscount ? (
+                        <>
+                          <div className="item-price">{formatCurrency(item.unit_price)}</div>
+                          <div className="item-subtotal">{formatCurrency(item.total_price)}</div>
+                        </>
+                      ) : (
+                        <div className="item-price-single">{formatCurrency(item.total_price)}</div>
                       )}
                     </div>
-                    <div className="item-quantity">{item.quantity}x</div>
-                    <div className="item-price">{formatCurrency(item.unit_price)}</div>
-                    <div className="item-subtotal">{formatCurrency(item.total_price)}</div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
                 <p className="empty-message">Nenhum item encontrado neste pedido.</p>
               )}

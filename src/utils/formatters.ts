@@ -84,3 +84,25 @@ export const toTitleCase = (str: string | undefined | null): string => {
     })
     .join(' ');
 };
+
+/**
+ * Formata data para exibição relativa (ex.: "há 2h", "ontem", "28 jan")
+ * @param dateIso - Data em ISO string ou Date
+ * @returns String formatada
+ */
+export const formatRelativeDate = (dateIso: string | Date | undefined | null): string => {
+  if (!dateIso) return '—';
+  const date = typeof dateIso === 'string' ? new Date(dateIso) : dateIso;
+  if (isNaN(date.getTime())) return '—';
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMin = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+  if (diffMin < 1) return 'Agora';
+  if (diffMin < 60) return `há ${diffMin} min`;
+  if (diffHours < 24) return `há ${diffHours}h`;
+  if (diffDays === 1) return 'Ontem';
+  if (diffDays < 7) return `há ${diffDays} dias`;
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(date);
+};
