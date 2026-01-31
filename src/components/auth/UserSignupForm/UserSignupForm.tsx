@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '@lib/supabase';
+import { safeCreateUserClient } from '@utils/auth/safe-signup-user';
+import type { UserSignupData } from '@utils/auth/safe-signup-user';
 import {
   validateEmail,
   validateStrongPassword,
@@ -9,8 +10,6 @@ import {
   validateCEP,
 } from '@utils/validation';
 import { PasswordStrengthIndicator } from '@components/auth/PasswordStrengthIndicator/PasswordStrengthIndicator';
-import { ROUTES } from '@constants/routes';
-import { verificationTemplate } from '@utils/email/templates';
 import './UserSignupForm.css';
 
 const USER_VERIFY_EMAIL_KEY = 'user_verify_email';
@@ -323,61 +322,37 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
       const cleanPhone = formData.phone.replace(/\D/g, '');
       const cleanCEP = formData.cep.replace(/\D/g, '');
 
-      // Cadastro atômico via Edge Function signup-user (já deployada): Auth + users + addresses + email_confirmations + envio de email
-      const verificationToken = btoa(`${Date.now()}-${Math.random()}`).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
-      const verificationEmailContent = verificationTemplate({
+      // Usar a nova função safeCreateUserClient que segue o fluxo do vendedor
+      const signupData: UserSignupData = {
         email: formData.email,
-        token: verificationToken,
-        fallbackCode: verificationCode,
-        verifyPath: ROUTES.USER_VERIFY_EMAIL,
-      });
+        password: formData.password,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        birthDate: formData.birthDate, // Já está em formato YYYY-MM-DD (input type="date")
+        phone: cleanPhone,
+        cpf: cleanCPF,
+        gender: formData.gender || null,
+        instagram_handle: formData.instagram?.trim() || null,
+        address: formData.address,
+        number: formData.number,
+        complement: formData.complement || null,
+        city: formData.city,
+        state: formData.state,
+        cep: cleanCEP,
+      };
 
-      const { data, error, response } = await supabase.functions.invoke('signup-user', {
-        body: {
-          email: formData.email,
-          password: formData.password,
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          birthDate: formData.birthDate,
-          phone: cleanPhone,
-          cpf: cleanCPF,
-          gender: formData.gender || null,
-          instagram_handle: formData.instagram?.trim() || null,
-          address: formData.address,
-          number: formData.number,
-          complement: formData.complement || null,
-          city: formData.city,
-          state: formData.state,
-          cep: cleanCEP,
-          verificationToken,
-          verificationCode,
-          verificationEmail: {
-            subject: verificationEmailContent.subject,
-            html: verificationEmailContent.html,
-            text: verificationEmailContent.text,
-          },
-        },
-      });
+      const result = await safeCreateUserClient(signupData);
 
-      // Quando a Edge Function retorna 400/500: data fica null e a mensagem útil está no body da Response
-      let backendError: string | null = data && typeof data === 'object' && 'error' in data ? String((data as { error: string }).error) : null;
-      if (!backendError && error && response && typeof response.json === 'function') {
-        try {
-          const body = (await response.json()) as { error?: string };
-          if (body?.error) backendError = String(body.error);
-        } catch {
-          // ignorar falha ao parsear body
-        }
-      }
-      if (error) {
-        throw new Error(backendError || error.message || 'Erro ao criar conta. Tente novamente.');
-      }
-      if (!data?.success) {
-        throw new Error(backendError || (data as { error?: string })?.error || 'Erro ao criar conta. Tente novamente.');
+      if (!result.success) {
+        setErrors({ general: result.error || 'Erro ao criar conta. Tente novamente.' });
+        onError?.(result.error || 'Erro ao criar conta. Tente novamente.');
+        return;
       }
 
+      // Salvar email para página de verificação
       localStorage.setItem(USER_VERIFY_EMAIL_KEY, formData.email);
+      
+      // Sucesso - redirecionar para verificação de email
       onSuccess?.();
     } catch (error: any) {
       const errorMessage = error.message || 'Erro ao criar conta. Tente novamente.';

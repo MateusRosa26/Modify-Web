@@ -10,10 +10,20 @@ const corsHeaders = {
 };
 
 async function rollback(supabase: ReturnType<typeof createClient>, userId: string) {
-  await supabase.from('email_confirmations').delete().eq('user_id', userId);
-  await supabase.from('addresses').delete().eq('user_id', userId);
-  await supabase.from('users').delete().eq('id', userId);
-  await supabase.auth.admin.deleteUser(userId);
+  const { error: delConfirm } = await supabase.from('email_confirmations').delete().eq('user_id', userId);
+  if (delConfirm) console.error('[signup-user] rollback: email_confirmations', delConfirm.message);
+  const { error: delAddr } = await supabase.from('addresses').delete().eq('user_id', userId);
+  if (delAddr) console.error('[signup-user] rollback: addresses', delAddr.message);
+  const { error: delUser } = await supabase.from('users').delete().eq('id', userId);
+  if (delUser) console.error('[signup-user] rollback: users', delUser.message);
+
+  let { error: authDel } = await supabase.auth.admin.deleteUser(userId);
+  if (authDel) {
+    console.error('[signup-user] rollback: auth.admin.deleteUser falhou:', authDel.message);
+    await new Promise((r) => setTimeout(r, 1000));
+    const retry = await supabase.auth.admin.deleteUser(userId);
+    if (retry.error) console.error('[signup-user] rollback: auth.admin.deleteUser retry falhou:', retry.error.message);
+  }
 }
 
 Deno.serve(async (req) => {
@@ -84,7 +94,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    // 1. Criar usuário no Auth (Admin)
+    // 1. Criar usuário no Auth (Admin) — fluxo atômico: se qualquer passo falhar, rollback desfaz tudo
     const { data: authData, error: authError } = await supabase.auth.admin.createUser({
       email,
       password,
@@ -99,15 +109,21 @@ Deno.serve(async (req) => {
     });
 
     if (authError) {
-      const msg = authError.message || 'Erro ao criar conta.';
-      if (msg.includes('already') || msg.includes('registered')) {
+      const rawMsg = authError.message || 'Erro ao criar conta.';
+      const msg = rawMsg.toLowerCase();
+      // Só mostrar "email já cadastrado" quando o Auth indicar claramente duplicata de usuário/email
+      const isDuplicateEmail =
+        (msg.includes('email') && (msg.includes('already') || msg.includes('registered'))) ||
+        (msg.includes('user') && msg.includes('already') && (msg.includes('registered') || msg.includes('exists')));
+      if (isDuplicateEmail) {
         return new Response(
           JSON.stringify({ success: false, error: 'Este email já está cadastrado. Faça login ou use outro email.' }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
+      console.error('[signup-user] Auth createUser error:', rawMsg, authError.status);
       return new Response(
-        JSON.stringify({ success: false, error: msg }),
+        JSON.stringify({ success: false, error: rawMsg }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
