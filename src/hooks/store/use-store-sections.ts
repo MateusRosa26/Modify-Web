@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
-import { ensureAutoSectionsFromProductCategories } from './ensure-auto-sections';
 
 export interface StoreSection {
   id: string;
@@ -77,24 +76,9 @@ export function useStoreSections() {
         throw new Error(`Erro ao buscar seções: ${sectionsError.message}`);
       }
 
-      // Se não há seções, criar automaticamente a partir das categorias dos produtos
-      let dataToUse = sectionsData;
-      if (!dataToUse || dataToUse.length === 0) {
-        await ensureAutoSectionsFromProductCategories(sellerId, user.id);
-        const retry = await supabase
-          .from('seller_store_sections')
-          .select('*')
-          .eq('seller_id', sellerId)
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: false });
-        if (!retry.error && retry.data?.length) {
-          dataToUse = retry.data;
-        }
-      }
-
       // Processar contagem de produtos
       const sectionsWithCount = await Promise.all(
-        (dataToUse || []).map(async (section) => {
+        (sectionsData || []).map(async (section) => {
           let productCount = 0;
 
           if (section.section_type === 'AUTO') {
@@ -173,10 +157,14 @@ export function useStoreSections() {
         throw new Error(`Erro ao criar seção: ${error.message}`);
       }
 
-      return { ...newSection, product_count: 0 } as StoreSection;
+      return { ...newSection, product_count: 0, seller_id: sellerId } as StoreSection;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['store-sections'] });
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: ['store-sections'] });
+      await queryClient.invalidateQueries({ 
+        queryKey: ['public-store-sections', data.seller_id],
+        exact: false 
+      });
     },
   });
 
@@ -209,66 +197,51 @@ export function useStoreSections() {
       let productCount = 0;
       const sectionType = updatedSection.section_type;
 
-      if (sectionType === 'AUTO') {
-        // Para seções automáticas, primeiro verificar se há ordenação manual
-        // (produtos já foram adicionados/reordenados manualmente)
-        const { count: manualCount } = await supabase
-          .from('seller_store_section_products')
-          .select('*', { count: 'exact', head: true })
-          .eq('section_id', id);
+      // SEMPRE verificar primeiro se há produtos na tabela de relacionamento
+      const { count: manualCount } = await supabase
+        .from('seller_store_section_products')
+        .select('*', { count: 'exact', head: true })
+        .eq('section_id', id);
 
-        if (manualCount && manualCount > 0) {
-          // Se houver produtos com ordenação manual, usar essa contagem
-          productCount = manualCount;
-        } else {
-          // Se não houver ordenação manual, contar produtos pela categoria
-          const sectionName = data.name || updatedSection.name;
-          const { data: categories, error: categoryError } = await supabase
-            .from('product_categories')
-            .select('id')
-            .eq('name', sectionName);
+      if (manualCount && manualCount > 0) {
+        // Se houver produtos na tabela de relacionamento, usar essa contagem
+        productCount = manualCount;
+      } else if (sectionType === 'AUTO') {
+        // Para seções AUTO sem produtos na tabela, contar produtos pela categoria
+        const sectionName = data.name || updatedSection.name;
+        const { data: categories, error: categoryError } = await supabase
+          .from('product_categories')
+          .select('id')
+          .eq('name', sectionName);
 
-          if (!categoryError && categories && categories.length > 0) {
-            const category = categories[0];
-            const { count } = await supabase
-              .from('products')
-              .select('*', { count: 'exact', head: true })
-              .eq('seller_id', sellerId)
-              .eq('category_id', category.id)
-              .eq('status', 'ACTIVE');
+        if (!categoryError && categories && categories.length > 0) {
+          const category = categories[0];
+          const { count } = await supabase
+            .from('products')
+            .select('*', { count: 'exact', head: true })
+            .eq('seller_id', sellerId)
+            .eq('category_id', category.id)
+            .eq('status', 'ACTIVE');
 
-            productCount = count || 0;
-          }
+          productCount = count || 0;
         }
-      } else {
-        // Para seções manuais, contar produtos na tabela de relacionamento
-        const { count } = await supabase
-          .from('seller_store_section_products')
-          .select('*', { count: 'exact', head: true })
-          .eq('section_id', id);
-
-        productCount = count || 0;
       }
 
       return { ...updatedSection, product_count: productCount } as StoreSection;
     },
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: ['store-sections'] });
-      // Invalidar também a query de produtos da seção para garantir que os produtos sejam recarregados
       await queryClient.invalidateQueries({ queryKey: ['section-products', data.id] });
-      // Se is_active foi alterado, forçar refetch imediato da loja pública usando o seller_id específico
-      if (data.is_active !== undefined) {
-        await queryClient.refetchQueries({ 
-          queryKey: ['public-store-sections', data.seller_id],
-          exact: false 
-        });
-      }
+      await queryClient.invalidateQueries({ 
+        queryKey: ['public-store-sections', data.seller_id],
+        exact: false 
+      });
     },
   });
 
   // Deletar seção
   const deleteSection = useMutation({
-    mutationFn: async (id: string): Promise<void> => {
+    mutationFn: async (id: string): Promise<{ seller_id: string }> => {
       if (!user) throw new Error('Usuário não autenticado');
 
       const sellerId = await getSellerId();
@@ -289,56 +262,22 @@ export function useStoreSections() {
         throw new Error('Esta seção não pertence a este vendedor');
       }
 
-      // Verificar se a seção está vazia
-      let productCount = 0;
-
-      if (section.section_type === 'AUTO') {
-        // Para seções automáticas, verificar se há registros na tabela de relacionamento
-        // (se foi reordenada manualmente) ou contar produtos da categoria
-        const { count: manualCount } = await supabase
-          .from('seller_store_section_products')
-          .select('*', { count: 'exact', head: true })
-          .eq('section_id', id);
-
-        if (manualCount && manualCount > 0) {
-          productCount = manualCount;
-        } else {
-          // Se não houver ordenação manual, contar produtos da categoria
-          const { data: category } = await supabase
-            .from('product_categories')
-            .select('id')
-            .eq('name', section.name)
-            .single();
-
-          if (category) {
-            const { count: categoryCount } = await supabase
-              .from('products')
-              .select('*', { count: 'exact', head: true })
-              .eq('seller_id', sellerId)
-              .eq('category_id', category.id)
-              .eq('status', 'ACTIVE');
-
-            productCount = categoryCount || 0;
-          }
-        }
-      } else {
-        // Para seções manuais, contar produtos na tabela de relacionamento
+      // Seções AUTO podem ser deletadas mesmo com produtos
+      // Seções MANUAL só podem ser deletadas se estiverem vazias
+      if (section.section_type !== 'AUTO') {
         const { count } = await supabase
           .from('seller_store_section_products')
           .select('*', { count: 'exact', head: true })
           .eq('section_id', id);
 
-        productCount = count || 0;
+        if (count && count > 0) {
+          throw new Error(
+            `Não é possível excluir esta seção pois ela contém ${count} ${count === 1 ? 'produto' : 'produtos'}. Remova todos os produtos antes de excluir a seção.`
+          );
+        }
       }
 
-      // Se houver produtos, bloquear exclusão
-      if (productCount > 0) {
-        throw new Error(
-          `Não é possível excluir esta seção pois ela contém ${productCount} ${productCount === 1 ? 'produto' : 'produtos'}. Remova todos os produtos antes de excluir a seção.`
-        );
-      }
-
-      // Se estiver vazia, deletar produtos da seção (se houver registros) e depois a seção
+      // Deletar produtos da seção (se houver registros)
       const { error: productsError } = await supabase
         .from('seller_store_section_products')
         .delete()
@@ -357,9 +296,15 @@ export function useStoreSections() {
       if (error) {
         throw new Error(`Erro ao deletar seção: ${error.message}`);
       }
+
+      return { seller_id: sellerId };
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['store-sections'] });
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: ['store-sections'] });
+      await queryClient.invalidateQueries({ 
+        queryKey: ['public-store-sections', data.seller_id],
+        exact: false 
+      });
     },
   });
 
@@ -391,7 +336,7 @@ export function useStoreSections() {
 
   // Atualizar ordem das seções
   const updateSectionsOrder = useMutation({
-    mutationFn: async (sectionIds: string[]): Promise<void> => {
+    mutationFn: async (sectionIds: string[]): Promise<{ seller_id: string }> => {
       if (!user) throw new Error('Usuário não autenticado');
 
       const sellerId = await getSellerId();
@@ -441,9 +386,15 @@ export function useStoreSections() {
       if (errors.length > 0) {
         throw new Error(`Erro ao atualizar ordem das seções: ${errors[0].error?.message}`);
       }
+
+      return { seller_id: sellerId };
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['store-sections'] });
+    onSuccess: async (data) => {
+      await queryClient.invalidateQueries({ queryKey: ['store-sections'] });
+      await queryClient.invalidateQueries({ 
+        queryKey: ['public-store-sections', data.seller_id],
+        exact: false 
+      });
     },
   });
 

@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import { ensureAutoSectionsFromProductCategories } from './ensure-auto-sections';
 
 export interface PublicStoreSection {
   id: string;
@@ -21,10 +20,7 @@ export function usePublicStoreSections(sellerId: string | null) {
       if (!sellerId) return [];
 
       // Buscar seções visíveis (is_active = true significa visível)
-      let sectionsData: PublicStoreSection[] | null = null;
-      let sectionsError: Error | null = null;
-
-      const result = await supabase
+      const { data: sectionsData, error: sectionsError } = await supabase
         .from('seller_store_sections')
         .select('*')
         .eq('seller_id', sellerId)
@@ -32,26 +28,8 @@ export function usePublicStoreSections(sellerId: string | null) {
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false });
 
-      sectionsError = result.error as Error | null;
-      sectionsData = result.data as PublicStoreSection[] | null;
-
       if (sectionsError) {
         throw new Error(`Erro ao buscar seções: ${sectionsError.message}`);
-      }
-
-      // Se não há seções, criar automaticamente a partir das categorias dos produtos
-      if (!sectionsData || sectionsData.length === 0) {
-        await ensureAutoSectionsFromProductCategories(sellerId);
-        const retry = await supabase
-          .from('seller_store_sections')
-          .select('*')
-          .eq('seller_id', sellerId)
-          .eq('is_active', true)
-          .order('sort_order', { ascending: true })
-          .order('created_at', { ascending: false });
-        if (!retry.error) {
-          sectionsData = retry.data as PublicStoreSection[];
-        }
       }
 
       if (!sectionsData) {
@@ -63,8 +41,19 @@ export function usePublicStoreSections(sellerId: string | null) {
         sectionsData.map(async (section) => {
           let productCount = 0;
 
-          if (section.section_type === 'AUTO') {
-            // Para seções automáticas, contar produtos pela categoria
+          // SEMPRE verificar primeiro se há produtos na tabela de relacionamento
+          // Isso funciona tanto para seções MANUAL quanto AUTO (quando reordenadas)
+          const { count: manualCount } = await supabase
+            .from('seller_store_section_products')
+            .select('*', { count: 'exact', head: true })
+            .eq('section_id', section.id);
+
+          if (manualCount && manualCount > 0) {
+            // Se houver produtos na tabela de relacionamento, usar essa contagem
+            productCount = manualCount;
+          } else if (section.section_type === 'AUTO') {
+            // Para seções AUTO sem produtos na tabela de relacionamento,
+            // contar produtos pela categoria
             const { data: categories } = await supabase
               .from('product_categories')
               .select('id')
@@ -81,14 +70,6 @@ export function usePublicStoreSections(sellerId: string | null) {
 
               productCount = count || 0;
             }
-          } else {
-            // Para seções manuais, contar produtos na tabela de relacionamento
-            const { count } = await supabase
-              .from('seller_store_section_products')
-              .select('*', { count: 'exact', head: true })
-              .eq('section_id', section.id);
-
-            productCount = count || 0;
           }
 
           return {
