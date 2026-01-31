@@ -61,7 +61,7 @@ export const ExploreProductsPage: React.FC = () => {
     return urlFilters;
   });
   
-  const { products, isLoading, totalCount } = useProductsExplore({ filters });
+  const { products, isLoading } = useProductsExplore({ filters });
 
   // Atualizar filtros quando a URL mudar (pathname ou search), preservando outros filtros
   // Mas apenas se a mudança não veio do usuário (via filtros)
@@ -133,20 +133,13 @@ export const ExploreProductsPage: React.FC = () => {
       <Header />
       
       <main className="explore-products-main">
-        <div className="explore-products-container">
-          <header className="explore-products-header">
-            <h1>VITRINE</h1>
-            {totalCount > 0 && (
-              <p className="products-count">{totalCount} produtos encontrados</p>
-            )}
-          </header>
+        <div className="explore-products-banner">
+          <img
+            src={bannerVitrine}
+            alt=""
+            className="explore-products-banner-img"
+          />
         </div>
-
-        <img
-          src={bannerVitrine}
-          alt=""
-          className="explore-products-banner-img"
-        />
 
         <div className="explore-products-container explore-products-container--below-banner">
           <div className="explore-products-layout">
