@@ -620,7 +620,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
+  margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: none !important;
   box-shadow: none !important;
@@ -637,13 +637,18 @@
   box-shadow: none !important;
 }
 
-/* Garante que nenhum h2 dentro da seção tenha linha embaixo */
+/* Garante que nenhum h2 dentro da seção tenha linha embaixo e espaçamento zerado no header */
 .store-page .store-section .section-header,
 .store-page .store-section .section-title,
 .store-page .store-section .section-header h2,
 .store-page .store-section h2.section-title {
   border-bottom: none !important;
   box-shadow: none !important;
+}
+
+.store-page .store-section .section-header {
+  margin-bottom: 0;
+  padding-bottom: 0;
 }
 
 /* Alguns estilos globais podem injetar linhas via pseudo-elementos/HR.
