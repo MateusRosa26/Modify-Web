@@ -1014,12 +1014,29 @@
   box-shadow: none;
 }
 
+/* Preço próximo do nome (mesmo que Products.css) */
+.store-section .product-card-marketplace .product-info .product-price {
+  margin-top: -0.5rem;
+}
+
+/* Texto alinhado à esquerda com padding consistente */
+.store-section .product-card-marketplace .product-info {
+  padding-left: 6px;
+  text-align: left;
+}
+
+.store-section .product-card-marketplace .product-info .product-seller,
+.store-section .product-card-marketplace .product-info .product-name,
+.store-section .product-card-marketplace .product-info .product-price {
+  text-align: left;
+}
+
 /* Opções de cor nos cards (mesmo estilo do marketplace) */
 .store-section .product-color-options {
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  margin-top: 0.375rem;
+  margin-top: 0.125rem;
   flex-wrap: wrap;
 }
 

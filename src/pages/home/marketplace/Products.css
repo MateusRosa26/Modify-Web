@@ -217,6 +217,18 @@
   gap: 0;
 }
 
+/* Texto alinhado à esquerda com padding consistente */
+.product-card-marketplace .product-info {
+  padding-left: 6px;
+  text-align: left;
+}
+
+.product-card-marketplace .product-info .product-seller,
+.product-card-marketplace .product-info .product-name,
+.product-card-marketplace .product-info .product-price {
+  text-align: left;
+}
+
 .product-name {
   font-size: 0.8125rem;
   font-weight: 600;
@@ -255,7 +267,12 @@
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
-  margin-top: 0.25rem;
+  margin-top: -0.25rem;
+}
+
+/* Preço próximo do nome (seletor específico do card do marketplace) */
+.product-card-marketplace .product-info .product-price {
+  margin-top: -0.5rem;
 }
 
 /* Opções de cor: círculos pequenos abaixo do preço */
@@ -265,6 +282,11 @@
   gap: 0.375rem;
   margin-top: 0.375rem;
   flex-wrap: wrap;
+}
+
+/* Opções de cor próximas do preço */
+.product-card-marketplace .product-info .product-color-options {
+  margin-top: 0.125rem;
 }
 
 .product-color-swatch {
@@ -340,8 +362,8 @@
     margin-bottom: -0.25rem;
   }
 
-  .product-price {
-    margin-top: 0.25rem;
+  .product-card-marketplace .product-info .product-price {
+    margin-top: -0.5rem;
   }
 
   .price-current {
@@ -396,8 +418,8 @@
     margin-bottom: -0.25rem;
   }
 
-  .product-price {
-    margin-top: 0.25rem;
+  .product-card-marketplace .product-info .product-price {
+    margin-top: -0.5rem;
   }
 
   .price-current {
