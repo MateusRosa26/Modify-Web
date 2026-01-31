@@ -177,7 +177,7 @@
 
 .product-form-single-page .progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(90deg, #7EBFE6 0%, #5BA8D1 100%);
   transition: width 0.3s ease;
 }
 
@@ -213,8 +213,8 @@
 }
 
 .product-form-single-page .sidebar-nav-item.active {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #E8F4FC;
+  color: #5BA8D1;
   font-weight: 600;
 }
 
@@ -1057,8 +1057,8 @@
 
 .product-form-single-page .form-input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #7EBFE6;
+  box-shadow: 0 0 0 3px rgba(126, 191, 230, 0.2);
 }
 
 .product-form-single-page .form-error {
@@ -1137,14 +1137,14 @@
 }
 
 .product-form-single-page .btn-primary {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #7EBFE6 0%, #5BA8D1 100%);
   color: white;
-  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 2px 4px rgba(126, 191, 230, 0.3);
 }
 
 .product-form-single-page .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
+  background: linear-gradient(135deg, #5BA8D1 0%, #4a96bd 100%);
+  box-shadow: 0 6px 12px rgba(126, 191, 230, 0.4);
   transform: translateY(-2px);
 }
 
@@ -1211,19 +1211,19 @@
    ===================================================== */
 
 .product-form-single-page .sidebar-nav-item:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid #7EBFE6;
   outline-offset: 2px;
 }
 
 .product-form-single-page .btn:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid #7EBFE6;
   outline-offset: 2px;
 }
 
 .product-form-single-page .form-input:focus,
 .product-form-single-page .form-textarea:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #7EBFE6;
+  box-shadow: 0 0 0 3px rgba(126, 191, 230, 0.2);
 }
 
 /* Scrollbar personalizada para sidebar */
