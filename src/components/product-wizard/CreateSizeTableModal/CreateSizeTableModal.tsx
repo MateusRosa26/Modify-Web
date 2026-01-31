@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { 
   createCategorySizeTable, 
@@ -12,6 +13,7 @@ import { SizeTableEditor, GenderConflictModal } from '../../size-tables';
 import type { SizeTableEditorState, MeasurementValue, Gender } from '../../../lib/size-tables/types';
 import { generateId } from '../../../lib/size-tables/utils/helpers';
 import { useSizeTableDefaults } from '../../../hooks/size-tables/useSizeTableDefaults';
+import './CreateSizeTableModal.css';
 
 // Tipo SizeData (mesma estrutura de src/lib/size-tables.ts)
 interface SizeData {
@@ -928,74 +930,30 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
 
   if (!isOpen) return null;
 
-  return (
-    <div className="modal-overlay" onClick={handleClose} style={{ 
-      position: 'fixed', 
-      top: 0, 
-      left: 0, 
-      right: 0, 
-      bottom: 0, 
-      backgroundColor: 'rgba(0, 0, 0, 0.5)', 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center', 
-      zIndex: 1000,
-      padding: '1rem'
-    }}>
-      <div 
-        className="modal-content" 
+  const modalContent = (
+    <div className="create-size-table-modal-overlay" onClick={handleClose}>
+      <div
+        className="create-size-table-modal-content"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          maxWidth: '1200px', 
-          width: '100%',
-          maxHeight: '90vh',
-          backgroundColor: '#fff',
-          borderRadius: '12px',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden'
-        }}
       >
         {/* Header */}
-        <div className="modal-header" style={{
-          padding: '1.5rem',
-          borderBottom: '1px solid #e5e7eb',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexShrink: 0
-        }}>
-          <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: '#1a1a1a' }}>
+        <div className="create-size-table-modal-header">
+          <h3>
             {editingTableId ? 'Editar Tabela de Tamanhos' : 'Criar Nova Tabela de Tamanhos'}
           </h3>
-          <button 
-            className="modal-close" 
+          <button
+            type="button"
+            className="create-size-table-modal-close"
             onClick={handleClose}
             disabled={isLoading}
             aria-label="Fechar modal"
-            style={{
-              background: 'none',
-              border: 'none',
-              fontSize: '1.5rem',
-              color: '#6b7280',
-              cursor: 'pointer',
-              padding: '0.25rem 0.5rem',
-              borderRadius: '6px'
-            }}
           >
             ×
           </button>
         </div>
 
         {/* Body */}
-        <div className="modal-body" style={{ 
-          maxHeight: 'calc(90vh - 120px)', 
-          overflowY: 'auto',
-          overflowX: 'hidden',
-          padding: '1.5rem',
-          boxSizing: 'border-box'
-        }}>
+        <div className="create-size-table-modal-body">
           {error && (
             <div className="error-message" style={{ 
               padding: '0.75rem', 
@@ -1248,6 +1206,8 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       />
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };
 
 export default CreateSizeTableModal;
