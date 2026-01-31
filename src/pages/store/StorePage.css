@@ -124,7 +124,7 @@
 
 .store-info-section {
   background: transparent;
-  padding: 2rem 0 1.5rem;
+  padding: 2rem 0 0;
   border: none;
   box-shadow: none;
 }
@@ -526,7 +526,22 @@
    ========================================== */
 
 .store-main {
-  padding: 2rem 0 4rem;
+  padding: 0 0 4rem;
+  margin-top: 0;
+}
+
+/* Força toda a cadeia main → seções sem espaço no topo (evita override de outros CSS) */
+.store-page .store-main,
+.store-page .store-main .store-products-layout,
+.store-page .store-main .store-products-content,
+.store-page .store-main .store-sections {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+.store-page .store-sections > .store-section:first-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
 }
 
 .store-products-layout {
@@ -596,7 +611,7 @@
   flex-direction: column;
   /* Menos "dividido" entre seções */
   gap: 1.25rem;
-  padding-top: 0;
+  padding-top: 0px; /* definido 0px (antes 32px) para alinhar conteúdo ao topo */
 }
 
 .store-section {
@@ -805,7 +820,7 @@
   }
 
   .store-info-section {
-    padding: 1.5rem 0 1rem;
+    padding: 1.5rem 0 0;
   }
 
   .store-info-section .container {
@@ -923,7 +938,7 @@
   }
 
   .store-main {
-    padding: 2rem 0 3rem;
+    padding: 0 0 3rem;
   }
 
   .store-sections {
