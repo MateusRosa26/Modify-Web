@@ -15,8 +15,10 @@ export interface ProductCardProps {
       alt_text?: string;
     }>;
     seller?: {
+      id?: string;
       brand_name: string | null;
     };
+    seller_id?: string;
     discount_value?: number | null;
     slug?: string;
     /** Cores do produto: array de IDs ou objeto { colors: string[] } */
@@ -65,6 +67,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
   // Construir URL do produto
   const productUrl = product.slug ? `/product/${product.slug}` : `/product/${product.id}`;
 
+  // ID do vendedor para link da loja (seller.id ou seller_id)
+  const sellerId = product.seller?.id ?? product.seller_id;
+
   // Cores para exibir: preferir color_swatches (já com hex); senão color_data + getColorHexByName
   const colorSwatches: Array<{ name: string; hexCode: string }> = (() => {
     if (product.color_swatches?.length) return product.color_swatches;
@@ -111,7 +116,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
       </div>
       <div className="product-info">
         {product.seller?.brand_name && (
-          <p className="product-seller">{product.seller.brand_name}</p>
+          sellerId ? (
+            <a
+              href={`/store/${sellerId}`}
+              className="product-seller product-seller-link"
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              {product.seller.brand_name}
+            </a>
+          ) : (
+            <p className="product-seller">{product.seller.brand_name}</p>
+          )
         )}
         <h3 className="product-name">{product.name}</h3>
         <div className="product-price">

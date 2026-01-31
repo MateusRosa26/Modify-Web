@@ -262,6 +262,21 @@
   margin-top: -0.125rem;
 }
 
+/* Link do vendedor: mesma aparência do texto, redireciona para a loja */
+.product-seller-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.product-seller-link:hover,
+.product-card-marketplace .product-info a.product-seller-link:hover {
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+  border-bottom: 1px solid currentColor;
+  color: #374151;
+}
+
 .product-price {
   display: flex;
   align-items: center;

@@ -294,6 +294,7 @@ export const StorePage: React.FC = () => {
                     key={section.id}
                     section={section}
                     sellerId={store.id}
+                    brandName={store.brand_name}
                     searchQuery={searchQuery}
                     filters={filters}
                     isExpanded={expandedSections.has(section.id)}
@@ -327,6 +328,7 @@ interface StoreSectionProps {
     display_limit: number | null;
   };
   sellerId: string;
+  brandName?: string | null;
   searchQuery: string;
   filters: ProductFiltersData;
   isExpanded: boolean;
@@ -393,6 +395,7 @@ const sortProducts = (products: any[], sortOrder: SortOrder) => {
 const StoreSection = memo<StoreSectionProps>(({ 
   section, 
   sellerId, 
+  brandName,
   searchQuery,
   filters,
   isExpanded, 
@@ -520,8 +523,10 @@ const StoreSection = memo<StoreSectionProps>(({
                 image: img.image,
                 alt_text: img.alt_text || product.name,
               })),
+              seller_id: sellerId,
               seller: {
-                brand_name: null,
+                id: sellerId,
+                brand_name: brandName ?? null,
               },
             }}
             onClick={() => onProductClick({ id: product.id, slug: product.slug })}

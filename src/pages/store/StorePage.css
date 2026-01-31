@@ -1031,6 +1031,21 @@
   text-align: left;
 }
 
+/* Link do vendedor: redireciona para a loja */
+.store-section .product-seller-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.store-section .product-seller-link:hover,
+.store-section .product-card-marketplace .product-info a.product-seller-link:hover {
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+  border-bottom: 1px solid currentColor;
+  color: #374151;
+}
+
 /* Opções de cor nos cards (mesmo estilo do marketplace) */
 .store-section .product-color-options {
   display: flex;
