@@ -68,15 +68,6 @@ export const ExploreStoresPage: React.FC = () => {
 
       <main className="explore-stores-main">
         <div className="explore-stores-container">
-          <header className="explore-stores-header">
-            <h1>Explorar Lojas</h1>
-            {!isLoading && stores.length > 0 && (
-              <p className="stores-count">
-                {stores.length} loja{stores.length !== 1 ? 's' : ''} encontrada{stores.length !== 1 ? 's' : ''}
-              </p>
-            )}
-          </header>
-
           <StoreTagFilters
             filters={tagFilters}
             onFiltersChange={setTagFilters}
