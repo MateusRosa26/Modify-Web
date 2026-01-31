@@ -530,18 +530,18 @@
   margin-top: 0;
 }
 
-/* Força toda a cadeia main → seções sem espaço no topo (evita override de outros CSS) */
+/* Cadeia main → seções sem espaço no topo (selectors específicos para prevalecer no cascade) */
 .store-page .store-main,
 .store-page .store-main .store-products-layout,
 .store-page .store-main .store-products-content,
 .store-page .store-main .store-sections {
-  padding-top: 0 !important;
-  margin-top: 0 !important;
+  padding-top: 0;
+  margin-top: 0;
 }
 
 .store-page .store-sections > .store-section:first-child {
-  margin-top: 0 !important;
-  padding-top: 0 !important;
+  margin-top: 0;
+  padding-top: 0;
 }
 
 .store-products-layout {
