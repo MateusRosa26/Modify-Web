@@ -2,6 +2,7 @@ import React from 'react';
 import { formatCurrency } from '@utils/formatters';
 import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart } from 'react-icons/fi';
+import { getColorHexByName } from '@lib/colors';
 
 export interface ProductCardProps {
   product: {
@@ -18,6 +19,10 @@ export interface ProductCardProps {
     };
     discount_value?: number | null;
     slug?: string;
+    /** Cores do produto: array de IDs ou objeto { colors: string[] } */
+    color_data?: string[] | { colors?: string[] } | null;
+    /** Cores já resolvidas com hex (prioridade sobre color_data). */
+    color_swatches?: Array<{ name: string; hexCode: string }>;
     // Fallbacks para dados salvos na wishlist (item_data)
     image?: string;
   };
@@ -59,6 +64,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
 
   // Construir URL do produto
   const productUrl = product.slug ? `/product/${product.slug}` : `/product/${product.id}`;
+
+  // Cores para exibir: preferir color_swatches (já com hex); senão color_data + getColorHexByName
+  const colorSwatches: Array<{ name: string; hexCode: string }> = (() => {
+    if (product.color_swatches?.length) return product.color_swatches;
+    const cd = product.color_data;
+    const names: string[] = !cd ? [] : Array.isArray(cd) ? cd : (cd?.colors && Array.isArray(cd.colors) ? cd.colors : []);
+    return names.map((name) => ({ name: String(name), hexCode: getColorHexByName(String(name)) }));
+  })();
 
   return (
     <a 
@@ -111,6 +124,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
             <span className="price-current">{formatCurrency(product.price)}</span>
           )}
         </div>
+        {colorSwatches.length > 0 && (
+          <div className="product-color-options" aria-label="Opções de cor">
+            {colorSwatches.map((swatch, index) => (
+              <span
+                key={`${swatch.hexCode}-${index}`}
+                className={`product-color-swatch ${index === 0 ? 'selected' : ''}`}
+                style={{ backgroundColor: swatch.hexCode }}
+                title={swatch.name}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </a>
   );

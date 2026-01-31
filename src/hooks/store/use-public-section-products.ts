@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { resolveProductsColorSwatches } from '@lib/colors';
 
 export interface PublicSectionProduct {
   id: string;
@@ -13,6 +14,9 @@ export interface PublicSectionProduct {
   subcategory_id: string | null;
   gender: 'FEMININO' | 'MASCULINO' | 'UNISEX' | null;
   size_data: string[] | null;
+  color_data?: string[] | { colors?: string[] } | null;
+  /** Cores com hex (preenchido após resolver color_data). */
+  color_swatches?: Array<{ name: string; hexCode: string }>;
   images: Array<{
     id: string;
     image: string;
@@ -56,6 +60,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             subcategory_id,
             gender,
             size_data,
+            color_data,
             status,
             product_images(
               id,
@@ -86,12 +91,20 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             subcategory_id: item.product.subcategory_id ?? null,
             gender: item.product.gender ?? null,
             size_data: Array.isArray(item.product.size_data) ? item.product.size_data : null,
+            color_data: item.product.color_data ?? null,
             images: (item.product.product_images || []).sort((a: any, b: any) => {
               if (a.is_primary) return -1;
               if (b.is_primary) return 1;
               return a.order - b.order;
             }),
           })) as PublicSectionProduct[];
+
+        // Resolver color_data (IDs) para color_swatches (nome + hex)
+        const withSellerId = validProducts.map((p) => ({ ...p, seller_id: sellerId }));
+        const swatches = await resolveProductsColorSwatches(withSellerId);
+        validProducts.forEach((p, i) => {
+          p.color_swatches = swatches[i]?.length ? swatches[i] : undefined;
+        });
 
         // Aplicar display_limit se existir
         const sectionData = await supabase
@@ -135,6 +148,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             subcategory_id,
             gender,
             size_data,
+            color_data,
             status,
             product_images(
               id,
@@ -167,7 +181,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
           throw new Error(`Erro ao buscar produtos: ${productsError.message}`);
         }
 
-        return (productsData || []).map((product) => ({
+        const mapped = (productsData || []).map((product) => ({
           id: product.id,
           name: product.name,
           price: product.price,
@@ -179,12 +193,22 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
           subcategory_id: product.subcategory_id ?? null,
           gender: product.gender ?? null,
           size_data: Array.isArray(product.size_data) ? product.size_data : null,
+          color_data: product.color_data ?? null,
           images: (product.product_images || []).sort((a: any, b: any) => {
             if (a.is_primary) return -1;
             if (b.is_primary) return 1;
             return a.order - b.order;
           }),
         })) as PublicSectionProduct[];
+
+        // Resolver color_data (IDs) para color_swatches (nome + hex)
+        const withSellerId = mapped.map((p) => ({ ...p, seller_id: sellerId }));
+        const swatches = await resolveProductsColorSwatches(withSellerId);
+        mapped.forEach((p, i) => {
+          p.color_swatches = swatches[i]?.length ? swatches[i] : undefined;
+        });
+
+        return mapped;
       }
 
       // Seção MANUAL sem produtos - retornar vazio

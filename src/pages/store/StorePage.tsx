@@ -514,6 +514,8 @@ const StoreSection = memo<StoreSectionProps>(({
               sale_price: product.sale_price,
               slug: product.slug || undefined,
               discount_value: product.discount_value,
+              color_data: product.color_data ?? undefined,
+              color_swatches: product.color_swatches,
               images: product.images.map(img => ({
                 image: img.image,
                 alt_text: img.alt_text || product.name,

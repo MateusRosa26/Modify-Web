@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { resolveProductsColorSwatches } from '@lib/colors';
 import type { HomepageProduct } from './use-homepage-products';
 
 interface UseProductSearchOptions {
@@ -38,6 +39,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
           seller_id,
           category_id,
           subcategory_id,
+          color_data,
           gender,
           discount_type,
           discount_value,
@@ -104,6 +106,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
             seller_id,
             category_id,
             subcategory_id,
+            color_data,
             gender,
             discount_type,
             discount_value,
@@ -141,7 +144,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
       }
 
       // Processar e formatar os dados - normalizar todos os produtos
-      return allProducts.map((product: any) => {
+      const processed = allProducts.map((product: any) => {
         // Normalizar category para product_categories
         let product_categories = product.product_categories;
         if (!product_categories && product.category) {
@@ -164,6 +167,14 @@ export function useProductSearch(options: UseProductSearchOptions) {
           product_categories,
         };
       }) as HomepageProduct[];
+
+      // Resolver color_data (IDs) para color_swatches (nome + hex)
+      const swatches = await resolveProductsColorSwatches(processed);
+      processed.forEach((product: any, i: number) => {
+        product.color_swatches = swatches[i]?.length ? swatches[i] : undefined;
+      });
+
+      return processed;
     },
     enabled: enabled && searchQuery.trim().length > 0,
     staleTime: 2 * 60 * 1000, // 2 minutos
