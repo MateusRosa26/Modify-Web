@@ -4,11 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
 import { useAuth } from '@hooks/auth';
-import { Header } from '@components/layout/Header/Header';
-import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
-import { MarketplaceNavigation } from '@components/marketplace/MarketplaceNavigation';
 import { ROUTES } from '@constants/routes';
 import bannerVendaModify from '@assets/Logos/Venda na Modify Banner.png';
 import bannerInstitucionalV2 from '@assets/Logos/Banner Institucional V2.png';
@@ -19,7 +16,6 @@ import './marketplace/Sections.css';
 import './marketplace/Products.css';
 import './marketplace/Stores.css';
 import './marketplace/SearchResults.css';
-import './marketplace/HeaderWrapper.css';
 
 export const MarketplacePage = () => {
   const navigate = useNavigate();
@@ -131,11 +127,6 @@ export const MarketplacePage = () => {
 
   return (
     <div className="marketplace-page">
-      <div className="marketplace-header-wrapper">
-        <Header />
-        <MarketplaceNavigation />
-      </div>
-
       <main className="marketplace-main">
         {/* Resultados da busca */}
         {showSearchResults && (
@@ -326,8 +317,6 @@ export const MarketplacePage = () => {
           </>
         )}
       </main>
-
-      <Footer />
     </div>
   );
 };

@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Header } from '@components/layout/Header/Header';
-import { Footer } from '@components/layout/Footer';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
 import { StoreTagFilters, type StoreTagFiltersData } from '@components/store/StoreTagFilters';
 import { useWishlist } from '@contexts/WishlistContext';
@@ -59,8 +57,6 @@ export const ExploreStoresPage: React.FC = () => {
 
   return (
     <div className="explore-stores-page">
-      <Header />
-      
       <main className="explore-stores-main">
         <div className="explore-stores-container">
           <header className="explore-stores-header">
@@ -228,8 +224,6 @@ export const ExploreStoresPage: React.FC = () => {
           )}
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 };
