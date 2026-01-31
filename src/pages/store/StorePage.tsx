@@ -199,26 +199,26 @@ export const StorePage: React.FC = () => {
 
             {/* Details */}
             <div className="store-details">
-              <h1 className="store-name">{displayName}</h1>
-              
-              {/* Stats */}
-              <div className="store-stats">
-                <button 
-                  className="store-rating"
-                  onClick={() => setIsReviewsModalOpen(true)}
-                  aria-label="Ver todas as avaliações"
-                  title="Clique para ver todas as avaliações"
-                >
-                  <FiStar className="star-icon" />
-                  <span className="rating-value">{rating.toFixed(1)}</span>
-                  <span className="rating-count">({reviews})</span>
-                </button>
-                {(store.completed_orders || 0) > 0 && (
-                  <span className="store-orders">
-                    <FiShoppingBag />
-                    {store.completed_orders} pedidos
-                  </span>
-                )}
+              <div className="store-details-header">
+                <h1 className="store-name">{displayName}</h1>
+                <div className="store-stats">
+                  <button 
+                    className="store-rating"
+                    onClick={() => setIsReviewsModalOpen(true)}
+                    aria-label="Ver todas as avaliações"
+                    title="Clique para ver todas as avaliações"
+                  >
+                    <FiStar className="star-icon" />
+                    <span className="rating-value">{rating.toFixed(1)}</span>
+                    <span className="rating-count">({reviews})</span>
+                  </button>
+                  {(store.completed_orders || 0) > 0 && (
+                    <span className="store-orders">
+                      <FiShoppingBag />
+                      {store.completed_orders} pedidos
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Style Badges */}

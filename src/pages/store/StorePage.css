@@ -160,9 +160,24 @@
 }
 
 .store-info-section .store-filters-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: flex-end;
-  width: auto;
+  width: 100%;
   gap: 1rem;
+}
+
+.store-info-section .store-search-wrapper {
+  flex: 1 1 auto;
+  min-width: 180px;
+  max-width: 420px;
+}
+
+.store-info-section .store-sort-wrapper {
+  flex: 0 0 auto;
+  min-width: 0;
 }
 
 /* Sem banner: layout normal */
@@ -212,26 +227,40 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+/* Nome e avaliação na mesma linha: rating logo após o nome */
+.store-details-header {
+  display: flex;
   align-items: center;
-  text-align: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  width: auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
 }
 
 .store-name {
   font-size: 1.75rem;
   font-weight: 700;
   color: #1a1a1a;
-  margin: 0 0 0.5rem 0;
+  margin: 0;
   line-height: 1.2;
+  flex-shrink: 0;
 }
 
-/* Stats Row */
+/* Stats Row (rating + pedidos) - logo após o nome */
 .store-stats {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 0.75rem;
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .store-rating {
@@ -288,7 +317,7 @@
 .store-style-badges {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.5rem;
   margin-bottom: 0.75rem;
 }
@@ -306,14 +335,24 @@
   white-space: nowrap;
 }
 
-/* Bio */
-.store-bio {
+/* Bio - texto completo, sem truncar com reticências */
+.store-page .store-bio {
   font-size: 0.9375rem;
   color: #6b7280;
   margin: 0;
+  padding: 0;
   line-height: 1.5;
-  max-width: 600px;
-  text-align: center;
+  max-width: 800px;
+  min-height: 4.5em;
+  text-align: left;
+  text-indent: 0;
+  overflow: visible;
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  -webkit-box-orient: unset;
+  text-overflow: clip;
+  white-space: normal;
 }
 
 /* ==========================================
@@ -342,6 +381,7 @@
 
 .store-filters-row {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 1.5rem;
@@ -358,6 +398,16 @@
 
 .store-sort-wrapper {
   flex-shrink: 0;
+}
+
+/* Busca e ordenação na mesma linha (store-info-section) */
+.store-info-section .store-search-section .product-sort-select-wrapper {
+  min-width: 180px;
+}
+
+.store-info-section .store-search-section .product-sort {
+  display: flex;
+  align-items: center;
 }
 
 /* Ajustes para ProductSort na página da loja */
@@ -785,7 +835,7 @@
     font-size: 0.8125rem;
   }
 
-  .store-bio {
+  .store-page .store-bio {
     font-size: 0.875rem;
   }
 
@@ -915,8 +965,8 @@
     justify-content: center;
   }
 
-  .store-bio {
-    text-align: center;
+  .store-page .store-bio {
+    text-align: left;
     max-width: 100%;
   }
 
