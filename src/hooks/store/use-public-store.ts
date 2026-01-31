@@ -15,6 +15,7 @@ export interface PublicStore {
   total_orders: number;
   completed_orders: number;
   category_key: string | null;
+  style_tags?: string[] | null;
   category?: {
     key: string;
     label: string;
@@ -64,12 +65,34 @@ export function usePublicStore(storeId: string | null) {
         return null;
       }
 
+      // Buscar tags de estilo da loja (seller_profile_tags + seller_tags para labels)
+      let style_tags: string[] = [];
+      const { data: tagsData, error: tagsError } = await supabase
+        .from('seller_profile_tags')
+        .select('tag_value')
+        .eq('seller_profile_id', data.id);
+
+      if (!tagsError && tagsData && tagsData.length > 0) {
+        const tagValues = tagsData.map((t: any) => t.tag_value);
+        const { data: tagsLabelsData, error: labelsError } = await supabase
+          .from('seller_tags')
+          .select('label, value')
+          .in('value', tagValues);
+
+        if (!labelsError && tagsLabelsData && tagsLabelsData.length > 0) {
+          style_tags = tagsLabelsData.map((t: any) => t.label);
+        } else {
+          style_tags = tagValues;
+        }
+      }
+
       // Transformar category de array para objeto único
       const storeData = {
         ...data,
         category: Array.isArray(data.category) && data.category.length > 0 
           ? data.category[0] 
-          : data.category || undefined
+          : data.category || undefined,
+        style_tags
       } as PublicStore;
 
       return storeData;

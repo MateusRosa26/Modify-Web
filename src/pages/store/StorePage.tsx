@@ -165,7 +165,7 @@ export const StorePage: React.FC = () => {
   const rating = store.average_rating || 0;
   const reviews = store.total_reviews || 0;
   const hasBanner = !!store.cover_image;
-  const styleTags = (store as any).style_tags as string[] | undefined;
+  const styleTags = store.style_tags;
 
   return (
     <div className="store-page">
@@ -219,16 +219,15 @@ export const StorePage: React.FC = () => {
                     </span>
                   )}
                 </div>
+                {/* Style Badges - à direita do rating */}
+                {styleTags && styleTags.length > 0 && (
+                  <div className="store-style-badges">
+                    {styleTags.map((tag, index) => (
+                      <span key={index} className="store-style-badge">{tag}</span>
+                    ))}
+                  </div>
+                )}
               </div>
-
-              {/* Style Badges */}
-              {styleTags && styleTags.length > 0 && (
-                <div className="store-style-badges">
-                  {styleTags.map((tag, index) => (
-                    <span key={index} className="store-style-badge">{tag}</span>
-                  ))}
-                </div>
-              )}
 
               {/* Bio */}
               {store.bio && (
