@@ -530,6 +530,7 @@ const StoreSection = memo<StoreSectionProps>(({
               },
             }}
             onClick={() => onProductClick({ id: product.id, slug: product.slug })}
+            hideSellerLink
           />
         ))}
       </div>

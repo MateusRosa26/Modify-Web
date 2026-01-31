@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@utils/formatters';
 import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart } from 'react-icons/fi';
@@ -29,9 +30,12 @@ export interface ProductCardProps {
     image?: string;
   };
   onClick?: () => void;
+  /** Esconde o link do vendedor (ex.: na página da loja do próprio vendedor) */
+  hideSellerLink?: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, hideSellerLink = false }) => {
+  const navigate = useNavigate();
   const { toggleFavorite, isFavorited } = useWishlist();
   const favorited = isFavorited(product.id);
 
@@ -115,7 +119,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
         )}
       </div>
       <div className="product-info">
-        {product.seller?.brand_name && (
+        {!hideSellerLink && product.seller?.brand_name && (
           sellerId ? (
             <a
               href={`/store/${sellerId}`}
@@ -142,14 +146,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) =>
         </div>
         {colorSwatches.length > 0 && (
           <div className="product-color-options" aria-label="Opções de cor">
-            {colorSwatches.map((swatch, index) => (
-              <span
-                key={`${swatch.hexCode}-${index}`}
-                className={`product-color-swatch ${index === 0 ? 'selected' : ''}`}
-                style={{ backgroundColor: swatch.hexCode }}
-                title={swatch.name}
-              />
-            ))}
+            {colorSwatches.map((swatch, index) => {
+              const productUrlWithColor = `${productUrl}?color=${encodeURIComponent(swatch.name)}`;
+              return (
+                <button
+                  key={`${swatch.hexCode}-${index}`}
+                  type="button"
+                  className={`product-color-swatch ${index === 0 ? 'selected' : ''}`}
+                  style={{ backgroundColor: swatch.hexCode }}
+                  title={`Cor ${swatch.name} - ver produto`}
+                  aria-label={`Selecionar cor ${swatch.name}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    navigate(productUrlWithColor);
+                  }}
+                  onMouseDown={(e) => e.stopPropagation()}
+                />
+              );
+            })}
           </div>
         )}
       </div>

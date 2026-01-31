@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useProductDetails, useProductReviews } from '@hooks/product';
 import { useStickyCTA } from '@hooks/product/use-sticky-cta';
 import { useProductSizeCharts } from '@hooks/size-tables';
@@ -60,6 +60,7 @@ function subcategoryRequiresGrammage(subcategoryName: string | null | undefined)
 export const ProductDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { addToCart } = useCart();
   const { toggleFavorite, isFavorited } = useWishlist();
   const { trackProductView } = useAnalyticsUnified();
@@ -135,13 +136,24 @@ export const ProductDetailsPage: React.FC = () => {
 
   useEffect(() => {
     if (product?.inventory && product.inventory.length > 0) {
-      // Set initial color and size if available
-      const firstAvailable = product.inventory[0];
-      if (firstAvailable.color_name) {
-        setSelectedColor(capitalizeFirstLetter(firstAvailable.color_name));
+      const colorFromUrl = searchParams.get('color');
+      const inventoryColorNames = product.inventory
+        .map((item: any) => item.color_name && capitalizeFirstLetter(item.color_name))
+        .filter(Boolean);
+      const normalizedUrlColor = colorFromUrl ? capitalizeFirstLetter(colorFromUrl.trim()) : null;
+      const match = normalizedUrlColor && inventoryColorNames.some(
+        (name: string) => name.toLowerCase() === normalizedUrlColor.toLowerCase()
+      );
+      if (match && normalizedUrlColor) {
+        setSelectedColor(normalizedUrlColor);
+      } else {
+        const firstAvailable = product.inventory[0];
+        if (firstAvailable.color_name) {
+          setSelectedColor(capitalizeFirstLetter(firstAvailable.color_name));
+        }
       }
     }
-  }, [product]);
+  }, [product, searchParams]);
 
   // Trackear product_view quando produto carrega
   useEffect(() => {
