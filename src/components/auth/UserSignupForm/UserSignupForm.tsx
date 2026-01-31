@@ -360,8 +360,17 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         },
       });
 
-      // Quando a Edge Function retorna 400/500, a mensagem útil vem em data.error
-      const backendError = data && typeof data === 'object' && 'error' in data ? String((data as { error: string }).error) : null;
+      // Quando a Edge Function retorna 400/500, o cliente Supabase seta error e data fica null;
+      // a mensagem útil está no body da Response em error.context
+      let backendError: string | null = data && typeof data === 'object' && 'error' in data ? String((data as { error: string }).error) : null;
+      if (!backendError && error && typeof (error as { context?: Response }).context?.json === 'function') {
+        try {
+          const body = await (error as { context: Response }).context.json() as { error?: string };
+          if (body?.error) backendError = String(body.error);
+        } catch {
+          // ignorar falha ao parsear body
+        }
+      }
       if (error) {
         throw new Error(backendError || error.message || 'Erro ao criar conta. Tente novamente.');
       }
