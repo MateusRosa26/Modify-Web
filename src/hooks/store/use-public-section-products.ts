@@ -12,6 +12,7 @@ export interface PublicSectionProduct {
   category_id: string | null;
   subcategory_id: string | null;
   gender: 'FEMININO' | 'MASCULINO' | 'UNISEX' | null;
+  size_data: string[] | null;
   images: Array<{
     id: string;
     image: string;
@@ -54,6 +55,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             category_id,
             subcategory_id,
             gender,
+            size_data,
             status,
             product_images(
               id,
@@ -83,6 +85,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             category_id: item.product.category_id ?? null,
             subcategory_id: item.product.subcategory_id ?? null,
             gender: item.product.gender ?? null,
+            size_data: Array.isArray(item.product.size_data) ? item.product.size_data : null,
             images: (item.product.product_images || []).sort((a: any, b: any) => {
               if (a.is_primary) return -1;
               if (b.is_primary) return 1;
@@ -131,6 +134,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             category_id,
             subcategory_id,
             gender,
+            size_data,
             status,
             product_images(
               id,
@@ -174,6 +178,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
           category_id: product.category_id ?? null,
           subcategory_id: product.subcategory_id ?? null,
           gender: product.gender ?? null,
+          size_data: Array.isArray(product.size_data) ? product.size_data : null,
           images: (product.product_images || []).sort((a: any, b: any) => {
             if (a.is_primary) return -1;
             if (b.is_primary) return 1;

@@ -1,6 +1,7 @@
 /* Store Page Container */
 .store-page {
   min-height: 100vh;
+  overflow-x: hidden;
   /* Fundo levemente texturizado para destacar cards */
   background: linear-gradient(180deg, #fafafa 0%, #f7f7f8 100%);
 }
@@ -73,11 +74,18 @@
    HERO BANNER
    ========================================== */
 
+/* Banner em tela inteira, sem bordas: escapa do container com 100vw */
 .store-hero-banner {
-  width: 100%;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
   height: 400px;
   position: relative;
   overflow: hidden;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  transition: none;
 }
 
 .store-hero-banner img {
@@ -87,16 +95,21 @@
   object-position: center;
 }
 
-/* Gradiente sutil para legibilidade */
+/* Remove efeito de hover do banner */
+/* Remove efeito de hover do banner */
+.store-hero-banner:hover,
+.store-hero-banner:focus,
+.store-hero-banner:focus-within {
+  transform: none;
+  box-shadow: none;
+  outline: none;
+  background: transparent;
+}
+
+/* Overlay removido para não deixar sombra em cima do banner */
 .store-hero-banner::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 40%;
-  background: linear-gradient(to top, rgba(0,0,0,0.3), transparent);
-  pointer-events: none;
+  content: none;
+  display: none;
 }
 
 /* ==========================================
@@ -104,25 +117,60 @@
    ========================================== */
 
 .store-info-section {
-  background: white;
+  background: transparent;
   padding: 2rem 0 1.5rem;
+  border: none;
+  box-shadow: none;
 }
 
-/* Com banner: logo sobreposto */
+/* Com banner: card abaixo do banner, sem sobrepor */
 .store-info-section.with-banner {
-  margin-top: -60px;
+  margin-top: 0;
   position: relative;
   z-index: 1;
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  border-radius: 0;
+  box-shadow: none;
+  border: none;
+}
+
+/* Container da store-info-section: linha com detalhes à esquerda e filtros à direita */
+.store-info-section .container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.store-info-section .store-info-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+/* Barra de busca/ordenação à direita dos detalhes */
+.store-info-section .store-search-section {
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  position: static;
+  max-width: 100%;
+}
+
+.store-info-section .store-filters-row {
+  justify-content: flex-end;
+  width: auto;
+  gap: 1rem;
 }
 
 /* Sem banner: layout normal */
 .store-info-section.no-banner {
   margin-top: 0;
   border-radius: 0;
-  /* Remove o "corte" com linha cinza e dá continuidade com sombra sutil */
-  box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
+  box-shadow: none;
+  border: none;
 }
 
 .store-info-content {
@@ -277,9 +325,19 @@
   border: none;
   box-shadow: none;
   padding: 0.9rem 0;
-  position: sticky;
-  top: 0;
+  position: static;
   z-index: 10;
+  transition: none;
+}
+
+/* Remove efeito de hover da seção de busca/filtros */
+.store-search-section:hover,
+.store-search-section:focus,
+.store-search-section:focus-within {
+  transform: none;
+  box-shadow: none;
+  outline: none;
+  background: transparent;
 }
 
 .store-filters-row {
@@ -403,7 +461,7 @@
 
 .store-products-layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: minmax(260px, 320px) 1fr;
   gap: 2rem;
   align-items: start;
   max-width: 100%;
@@ -416,9 +474,12 @@
   top: 2rem;
   align-self: start;
   overflow-x: hidden;
+  overflow-y: auto;
   width: 100%;
   min-width: 0;
+  max-height: calc(100vh - 2rem);
   box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
 }
 
 .store-filters-sidebar::-webkit-scrollbar {
@@ -624,9 +685,13 @@
   }
 
   .store-products-layout {
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: minmax(240px, 280px) 1fr;
     gap: 1.5rem;
     padding: 0 1rem;
+  }
+
+  .store-filters-sidebar {
+    max-height: calc(100vh - 1.5rem);
   }
 
   .store-hero-banner {
@@ -634,8 +699,8 @@
   }
 
   .store-info-section.with-banner {
-    margin-top: -50px;
-    border-radius: 20px 20px 0 0;
+    margin-top: 0;
+    border-radius: 0;
   }
 
   .store-logo {
@@ -666,9 +731,28 @@
     padding: 1.5rem 0 1rem;
   }
 
+  .store-info-section .container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+
+  .store-info-section .store-info-content {
+    justify-content: center;
+  }
+
+  .store-info-section .store-search-section {
+    margin-top: 0;
+  }
+
+  .store-info-section .store-filters-row {
+    justify-content: center;
+    width: 100%;
+  }
+
   .store-info-section.with-banner {
-    margin-top: -40px;
-    border-radius: 16px 16px 0 0;
+    margin-top: 0;
+    border-radius: 0;
   }
 
   .store-info-content {
@@ -740,10 +824,25 @@
   .store-filters-sidebar {
     position: static;
     order: 1;
+    max-height: none;
+    width: 100%;
   }
 
   .store-products-content {
     order: 2;
+  }
+
+  /* Na loja, filtros em mobile: conteúdo expansível com altura máxima para não ocupar a tela toda */
+  .store-main .product-filters {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .store-main .filters-content:not(.filters-collapsed) {
+    max-height: min(70vh, 600px);
+    overflow-y: auto;
   }
 
   .store-main {
@@ -780,7 +879,7 @@
   }
 
   .store-info-section.with-banner {
-    margin-top: -30px;
+    margin-top: 0;
   }
 
   .store-info-content {
