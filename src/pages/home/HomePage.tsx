@@ -98,18 +98,6 @@ export const HomePage = () => {
               {user ? 'MEU PERFIL' : 'ENTRAR'}
             </button>
           </nav>
-
-          {/* Mobile Menu Button */}
-          <button
-            className="mobile-menu-toggle"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Abrir menu de navegação"
-            aria-expanded={isMobileMenuOpen}
-          >
-            <span className={`hamburger-line ${isMobileMenuOpen ? 'active' : ''}`}></span>
-            <span className={`hamburger-line ${isMobileMenuOpen ? 'active' : ''}`}></span>
-            <span className={`hamburger-line ${isMobileMenuOpen ? 'active' : ''}`}></span>
-          </button>
         </div>
 
         {/* Mobile Navigation */}

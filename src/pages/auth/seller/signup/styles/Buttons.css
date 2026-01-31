@@ -2,12 +2,19 @@
    BOTÕES
    ===================================================== */
 
-.step-actions {
+/* Container dos botões - centraliza o conteúdo */
+.step-actions,
+.seller-signup-content .step-actions {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  align-items: center;
   gap: 16px;
   margin-bottom: 24px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
+
 
 .btn-primary,
 .btn-secondary {
@@ -27,8 +34,12 @@
 .btn-primary {
   background: #e6a57e;
   color: white;
-  flex: 1;
-  margin-left: auto;
+}
+
+/* Garantir que o botão primário seja centralizado dentro de step-actions */
+.seller-signup-content .step-actions .btn-primary {
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .btn-primary:hover:not(:disabled) {

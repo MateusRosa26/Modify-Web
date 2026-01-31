@@ -1219,14 +1219,9 @@ export default function SellerSignUp() {
         <div className="signup-header">
           <button
             type="button"
-            className="btn-secondary"
+            className="signup-header-back"
             onClick={() => navigate('/')}
             disabled={isRegisterLoading}
-            style={{
-              position: 'absolute',
-              top: '24px',
-              left: '20px'
-            }}
           >
             <FiChevronLeft /> Voltar
           </button>

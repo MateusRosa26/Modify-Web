@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Header } from '@components/layout/Header/Header';
 import { Footer } from '@components/layout/Footer';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
@@ -11,10 +11,28 @@ import { FiHeart } from 'react-icons/fi';
 import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
 import './ExploreStoresPage.css';
 
+function getInitialTagFiltersFromUrl(): StoreTagFiltersData {
+  if (typeof window === 'undefined') return {};
+  const tagsParam = new URLSearchParams(window.location.search).get('tags');
+  const tags = tagsParam ? tagsParam.split(',').map((t) => t.trim()).filter(Boolean) : [];
+  return tags.length > 0 ? { tags } : {};
+}
+
 export const ExploreStoresPage: React.FC = () => {
   const navigate = useNavigate();
-  const [tagFilters, setTagFilters] = useState<StoreTagFiltersData>({});
+  const [searchParams] = useSearchParams();
+  const [tagFilters, setTagFilters] = useState<StoreTagFiltersData>(getInitialTagFiltersFromUrl);
   const { toggleFavorite, isFavorited } = useWishlist();
+
+  // Sincronizar filtros com a URL quando ?tags= mudar (ex.: clique em Praia/Academia/Streetwear na nav)
+  useEffect(() => {
+    const tagsParam = searchParams.get('tags');
+    const tags = tagsParam ? tagsParam.split(',').map((t) => t.trim()).filter(Boolean) : [];
+    const nextTags = tags.length > 0 ? tags : undefined;
+    setTagFilters((prev) =>
+      JSON.stringify(prev.tags ?? []) === JSON.stringify(nextTags ?? []) ? prev : { ...prev, tags: nextTags }
+    );
+  }, [searchParams]);
   const { stores, isLoading } = useExploreStores({ 
     limit: 50,
     tagFilters: tagFilters.tags,

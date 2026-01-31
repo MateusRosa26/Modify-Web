@@ -17,15 +17,25 @@ export interface ProductCategory {
   updated_at: string;
 }
 
-export function useProductCategories(gender?: string | null) {
+export interface UseProductCategoriesOptions {
+  /** Se true, retorna apenas categorias que têm pelo menos 1 produto ativo cadastrado */
+  onlyWithProducts?: boolean;
+}
+
+export function useProductCategories(
+  gender?: string | null,
+  options: UseProductCategoriesOptions = {}
+) {
+  const { onlyWithProducts = false } = options;
+
   return useQuery({
-    queryKey: ['product-categories', gender],
+    queryKey: ['product-categories', gender, onlyWithProducts],
     queryFn: async () => {
       if (!gender) {
         console.warn('⚠️ useProductCategories - gender não está definido');
         return [];
       }
-      
+
       let query = supabase
         .from('product_categories')
         .select('*')
@@ -44,16 +54,36 @@ export function useProductCategories(gender?: string | null) {
         query = query.eq('gender', 'UNISEX');
       }
 
-      const { data, error } = await query;
+      const { data: categories, error } = await query;
 
       if (error) {
         console.error('Erro ao carregar categorias:', error);
         throw error;
       }
 
-      return data as ProductCategory[];
+      if (!onlyWithProducts || !categories || categories.length === 0) {
+        return (categories || []) as ProductCategory[];
+      }
+
+      // Buscar IDs de categorias que têm pelo menos 1 produto ativo
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select('category_id')
+        .eq('status', 'ACTIVE')
+        .not('category_id', 'is', null);
+
+      if (productsError) {
+        console.error('Erro ao buscar categorias com produtos:', productsError);
+        return (categories || []) as ProductCategory[];
+      }
+
+      const categoryIdsWithProducts = new Set(
+        (productsData || []).map((row: { category_id: string }) => row.category_id).filter(Boolean)
+      );
+
+      return (categories.filter((c) => categoryIdsWithProducts.has(c.id)) || []) as ProductCategory[];
     },
-    enabled: !!gender, // Só executar a query se o gender estiver definido
+    enabled: !!gender,
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
 }

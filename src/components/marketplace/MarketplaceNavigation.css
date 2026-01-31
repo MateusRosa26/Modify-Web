@@ -89,6 +89,8 @@
   visibility: visible;
   opacity: 1;
   display: block !important;
+  /* Faixa superior invisível que sobrepõe o botão para manter hover ao mover o mouse de baixo para cima */
+  padding-top: 10px;
 }
 
 /* Dropdown específico para marcas - mais largo e alto */

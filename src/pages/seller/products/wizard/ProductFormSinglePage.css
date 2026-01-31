@@ -37,10 +37,10 @@
   max-width: 100%;
   margin: 0 auto;
   padding: 20px 40px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  position: relative;
+  gap: 1rem;
   min-height: 60px;
 }
 
@@ -59,6 +59,7 @@
   z-index: 1;
   align-self: center;
   transform: translateY(2px);
+  justify-self: start;
 }
 
 .product-form-single-page .btn-back:hover {
@@ -67,9 +68,7 @@
 }
 
 .product-form-single-page .form-header-title {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  justify-self: center;
   font-size: 24px;
   font-weight: 600;
   color: #2d3748;
@@ -77,8 +76,9 @@
   padding: 0;
   white-space: nowrap;
   line-height: 1.2;
-  text-align: center;
-  z-index: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .product-form-single-page .form-header-right {
@@ -86,14 +86,29 @@
   align-items: center;
   gap: 16px;
   flex-shrink: 0;
-  z-index: 1;
+  justify-self: end;
 }
 
 .product-form-single-page .form-header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: center;
   flex-shrink: 0;
+  width: max-content;
+  min-width: 0;
+  justify-content: flex-end;
+}
+
+.product-form-single-page .form-header-actions .btn {
+  padding: 6px 12px;
+  font-size: 13px;
+  min-height: 32px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  width: auto;
+  min-width: max-content;
+  overflow: visible;
 }
 
 /* =====================================================
@@ -104,9 +119,9 @@
   max-width: 1400px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 320px 1fr;
   gap: 48px;
-  padding: 48px 40px;
+  padding: 24px 40px 48px;
 }
 
 /* =====================================================
@@ -122,7 +137,7 @@
   position: fixed;
   top: 100px;
   left: 300px;
-  width: 280px;
+  width: 320px;
   background: white;
   border-radius: 20px;
   padding: 32px 24px;
@@ -162,7 +177,7 @@
 
 .product-form-single-page .progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(90deg, #7EBFE6 0%, #5BA8D1 100%);
   transition: width 0.3s ease;
 }
 
@@ -198,8 +213,8 @@
 }
 
 .product-form-single-page .sidebar-nav-item.active {
-  background: #eff6ff;
-  color: #2563eb;
+  background: #E8F4FC;
+  color: #5BA8D1;
   font-weight: 600;
 }
 
@@ -1042,8 +1057,8 @@
 
 .product-form-single-page .form-input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #7EBFE6;
+  box-shadow: 0 0 0 3px rgba(126, 191, 230, 0.2);
 }
 
 .product-form-single-page .form-error {
@@ -1122,14 +1137,14 @@
 }
 
 .product-form-single-page .btn-primary {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #7EBFE6 0%, #5BA8D1 100%);
   color: white;
-  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 2px 4px rgba(126, 191, 230, 0.3);
 }
 
 .product-form-single-page .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
+  background: linear-gradient(135deg, #5BA8D1 0%, #4a96bd 100%);
+  box-shadow: 0 6px 12px rgba(126, 191, 230, 0.4);
   transform: translateY(-2px);
 }
 
@@ -1196,19 +1211,19 @@
    ===================================================== */
 
 .product-form-single-page .sidebar-nav-item:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid #7EBFE6;
   outline-offset: 2px;
 }
 
 .product-form-single-page .btn:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid #7EBFE6;
   outline-offset: 2px;
 }
 
 .product-form-single-page .form-input:focus,
 .product-form-single-page .form-textarea:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #7EBFE6;
+  box-shadow: 0 0 0 3px rgba(126, 191, 230, 0.2);
 }
 
 /* Scrollbar personalizada para sidebar */
@@ -1256,14 +1271,14 @@
   }
 
   .product-form-single-page .form-layout {
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: 300px 1fr;
     gap: 32px;
     padding: 32px 24px;
   }
 
   .product-form-single-page .sidebar-content {
     left: 244px;
-    width: 260px;
+    width: 300px;
   }
 
   .product-form-single-page .variations-grid {
@@ -1293,6 +1308,7 @@
   }
   
   .product-form-single-page .form-header-content {
+    display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
@@ -1301,11 +1317,10 @@
   }
 
   .product-form-single-page .form-header-title {
-    position: static;
-    transform: none;
-    left: auto;
     font-size: 20px;
     margin: 8px 0;
+    justify-self: unset;
+    text-align: center;
   }
 
   .product-form-single-page .btn-back,

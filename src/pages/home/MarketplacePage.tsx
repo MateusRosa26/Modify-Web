@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
+import { useAuth } from '@hooks/auth';
 import { Header } from '@components/layout/Header/Header';
 import { Footer } from '@components/layout/Footer';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
@@ -15,7 +18,6 @@ import './marketplace/Banners.css';
 import './marketplace/Sections.css';
 import './marketplace/Products.css';
 import './marketplace/Stores.css';
-import './marketplace/Explore.css';
 import './marketplace/SearchResults.css';
 import './marketplace/HeaderWrapper.css';
 
@@ -83,6 +85,25 @@ export const MarketplacePage = () => {
     limit: 20,
     enabled: searchQuery.trim().length > 0,
   });
+
+  // Verificar se o usuário está logado como vendedor (mesmo critério do SellerProtectedRoute)
+  const { user } = useAuth();
+  const { data: userType } = useQuery({
+    queryKey: ['user-type', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      const { data, error } = await supabase
+        .from('users')
+        .select('user_type')
+        .eq('id', user.id)
+        .single();
+      if (error) return null;
+      return data?.user_type ?? null;
+    },
+    enabled: !!user?.id,
+    staleTime: 5 * 60 * 1000,
+  });
+  const isSeller = userType === 'SELLER';
 
   const handleProductClick = (productId: string, slug?: string) => {
     if (slug) {
@@ -168,10 +189,22 @@ export const MarketplacePage = () => {
                     )}
                     {banner.customCTAs && (
                       <div className="banner-custom-ctas">
-                        <button className="banner-custom-cta banner-cta-primary">
+                        <button
+                          type="button"
+                          className="banner-custom-cta banner-cta-primary"
+                          onClick={() =>
+                            isSeller
+                              ? navigate('/seller/products/new')
+                              : navigate(ROUTES.SELLER_SIGNUP)
+                          }
+                        >
                           QUERO VENDER
                         </button>
-                        <button className="banner-custom-cta banner-cta-secondary">
+                        <button
+                          type="button"
+                          className="banner-custom-cta banner-cta-secondary"
+                          onClick={() => navigate(ROUTES.SOBRE)}
+                        >
                           SAIBA MAIS
                         </button>
                       </div>
@@ -288,33 +321,6 @@ export const MarketplacePage = () => {
                     ))}
                   </div>
                 )}
-              </div>
-            </section>
-
-            {/* Explorar Produtos */}
-            <section className="marketplace-section">
-              <div className="container">
-                <div className="section-header">
-                  <h2 className="section-title">Explorar Produtos</h2>
-                  <button 
-                    className="section-link"
-                    onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
-                  >
-                    Ver todos
-                  </button>
-                </div>
-                <div className="explore-card">
-                  <div className="explore-content">
-                    <h3>Descubra produtos que combinam com você</h3>
-                    <p>Feito por quem ama o que faz</p>
-                    <button 
-                      className="explore-button"
-                      onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
-                    >
-                      Explorar
-                    </button>
-                  </div>
-                </div>
               </div>
             </section>
           </>
