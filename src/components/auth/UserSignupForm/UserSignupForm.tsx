@@ -323,10 +323,9 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
       const cleanPhone = formData.phone.replace(/\D/g, '');
       const cleanCEP = formData.cep.replace(/\D/g, '');
 
-      // Token e código gerados no frontend; o backend só persiste se tudo der certo (atomicidade)
+      // Cadastro atômico via Edge Function signup-user (já deployada): Auth + users + addresses + email_confirmations + envio de email
       const verificationToken = btoa(`${Date.now()}-${Math.random()}`).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
-
       const verificationEmailContent = verificationTemplate({
         email: formData.email,
         token: verificationToken,
@@ -361,15 +360,15 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         },
       });
 
+      // Quando a Edge Function retorna 400/500, a mensagem útil vem em data.error
+      const backendError = data && typeof data === 'object' && 'error' in data ? String((data as { error: string }).error) : null;
       if (error) {
-        throw new Error(error.message || 'Erro ao criar conta. Tente novamente.');
+        throw new Error(backendError || error.message || 'Erro ao criar conta. Tente novamente.');
       }
-
       if (!data?.success) {
-        throw new Error((data as { error?: string })?.error || 'Erro ao criar conta. Tente novamente.');
+        throw new Error(backendError || (data as { error?: string })?.error || 'Erro ao criar conta. Tente novamente.');
       }
 
-      // Com "Confirm email" ativo, o Supabase não dá sessão até verificar — não tentar login aqui evita AuthApiError e 400
       localStorage.setItem(USER_VERIFY_EMAIL_KEY, formData.email);
       onSuccess?.();
     } catch (error: any) {
