@@ -596,6 +596,7 @@
   flex-direction: column;
   /* Menos "dividido" entre seções */
   gap: 1.25rem;
+  padding-top: 0;
 }
 
 .store-section {
@@ -726,8 +727,9 @@
     margin-right: 6.5rem;
   }
 
+  /* Banner padronizado: 400px (igual às demais páginas do marketplace) */
   .store-hero-banner {
-    height: 450px;
+    height: 400px;
   }
 
   .section-products {
