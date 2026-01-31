@@ -7,6 +7,7 @@ import { formatCurrency } from '@utils/formatters';
 import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
 import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
+import bannerVitrine from '@assets/Logos/Banner Institucional V2.png';
 import './ExploreStoresPage.css';
 
 function getInitialTagFiltersFromUrl(): StoreTagFiltersData {
@@ -57,6 +58,14 @@ export const ExploreStoresPage: React.FC = () => {
 
   return (
     <div className="explore-stores-page">
+      <div className="explore-stores-banner">
+        <img
+          src={bannerVitrine}
+          alt=""
+          className="explore-stores-banner-img"
+        />
+      </div>
+
       <main className="explore-stores-main">
         <div className="explore-stores-container">
           <header className="explore-stores-header">
