@@ -97,7 +97,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             gender: item.product.gender ?? null,
             size_data: Array.isArray(item.product.size_data) ? item.product.size_data : null,
             quality: (() => {
-              const pq = item.product.quality ?? item.product.product_quality;
+              const pq = item.product.quality;
               return Array.isArray(pq) ? pq : (pq ? [pq] : []);
             })(),
             color_data: item.product.color_data ?? null,
@@ -206,7 +206,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
           gender: product.gender ?? null,
           size_data: Array.isArray(product.size_data) ? product.size_data : null,
           quality: (() => {
-            const pq = product.quality ?? product.product_quality;
+            const pq = product.quality;
             return Array.isArray(pq) ? pq : (pq ? [pq] : []);
           })(),
           color_data: product.color_data ?? null,
