@@ -748,7 +748,7 @@
 
 .product-checkbox {
   position: absolute;
-  top: 1.25rem; /* Ajustado com o novo padding */
+  top: 1.5rem; /* Alinhado com o topo da coluna de preço (card padding 1rem + wrapper margin-top 0.5rem) */
   right: 1rem;
   z-index: 10; /* Garantir que fique acima de outros elementos */
 }
@@ -762,7 +762,7 @@
 /* Product Checkbox responsivo para mobile */
 @media (max-width: 640px) {
   .product-checkbox {
-    top: 0.875rem; /* Ajustado para o padding reduzido */
+    top: 1.125rem; /* Alinhado com preço: card padding 0.875rem + wrapper margin-top 0.25rem */
     right: 0.75rem;
   }
 
@@ -783,7 +783,7 @@
   max-width: 100%;
   box-sizing: border-box;
   padding-right: 2rem; /* Espaço para o checkbox */
-  margin-top: 0.5rem;
+  margin-top: 0.5rem; /* Mesmo valor que .product-checkbox top para alinhar preço e checkbox */
   min-height: 200px; /* Altura mínima para padronizar posição do nome do produto */
 }
 
