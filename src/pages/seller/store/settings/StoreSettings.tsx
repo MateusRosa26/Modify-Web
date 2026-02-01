@@ -6,6 +6,26 @@ import { FiArrowLeft } from 'react-icons/fi';
 import { AlertModal } from '@components/common/AlertModal/AlertModal';
 import './StoreSettings.css';
 
+/** Ordem de exibição dos estilos principais (Estilos principais) */
+const STYLE_TAG_DISPLAY_ORDER = [
+  'casual',
+  'praia',
+  'streetwear',
+  'minimalista',
+  'fitness',
+  'alfaiataria',
+  'festa',
+  'intima',
+  'boho',
+  'retro',
+  'homewear',
+  'luxo',
+  'sustentavel',
+  'dark',
+  'y2k',
+  'geek',
+];
+
 export const StoreSettings: React.FC = () => {
   const navigate = useNavigate();
   const { sellerProfile, isLoading: isLoadingProfile, refetch: refetchProfile, updateSellerProfileAsync, isUpdating, uploadImageAsync, isUploading } = useSellerProfile();
@@ -90,6 +110,15 @@ export const StoreSettings: React.FC = () => {
     tag.label.toLowerCase().includes(searchTag.toLowerCase()) ||
     tag.value.toLowerCase().includes(searchTag.toLowerCase())
   );
+
+  // Ordenar pela ordem dos estilos principais (Casual, Praia, Streetwear, ...)
+  const sortedFilteredTags = [...filteredTags].sort((a, b) => {
+    const indexA = STYLE_TAG_DISPLAY_ORDER.indexOf(a.value);
+    const indexB = STYLE_TAG_DISPLAY_ORDER.indexOf(b.value);
+    const orderA = indexA === -1 ? STYLE_TAG_DISPLAY_ORDER.length : indexA;
+    const orderB = indexB === -1 ? STYLE_TAG_DISPLAY_ORDER.length : indexB;
+    return orderA - orderB;
+  });
 
   // Verificar se tag está selecionada
   const isTagSelected = (tagValue: string) => selectedTags.includes(tagValue);
@@ -672,10 +701,10 @@ export const StoreSettings: React.FC = () => {
             <div className="tag-list">
               {isLoadingTags ? (
                 <p>Carregando tags...</p>
-              ) : filteredTags.length === 0 ? (
+              ) : sortedFilteredTags.length === 0 ? (
                 <p className="no-tags-found">Nenhuma tag encontrada</p>
               ) : (
-                filteredTags.map(tag => {
+                sortedFilteredTags.map(tag => {
                   const isSelected = isTagSelected(tag.value);
                   return (
                     <div

@@ -448,31 +448,29 @@ export const MyProducts: React.FC = () => {
         </div>
       )}
 
-      {/* Filters and Search */}
+      {/* Filters and Search - cada coluna: rótulo em cima, controle embaixo */}
       <div className="filters-section">
-        <div className="filters-row">
-          {/* Campo de Busca */}
-          <div className="filter-group search-filter-group">
-            <label>Buscar</label>
-            <div className="search-input-container">
-              <img 
-                src={LupaIcon} 
-                alt="" 
-                className="search-icon"
-              />
-              <input
-                type="text"
-                placeholder="Buscar produtos..."
-                value={searchTerm}
-                onChange={(e) => handleSearch(e.target.value)}
-                className="search-input"
-              />
+        <div className="filters-grid">
+          {/* Coluna 1: Buscar */}
+          <div className="filter-cell">
+            <div className="filter-group search-filter-group">
+              <div className="search-input-container">
+                <img src={LupaIcon} alt="" className="search-icon" />
+                <input
+                  type="text"
+                  placeholder="Buscar produtos..."
+                  value={searchTerm}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  className="search-input"
+                />
+              </div>
             </div>
           </div>
-          {/* Filtro Status */}
-          <div className="filter-group">
-            <label>Status</label>
-            <select
+          {/* Coluna 2: Status */}
+          <div className="filter-cell">
+            <label className="filter-label">Status</label>
+            <div className="filter-group">
+              <select
               value={filters.status || ''}
               onChange={(e) => handleFilterChange({ status: e.target.value as any })}
               onFocus={() => {
@@ -489,12 +487,13 @@ export const MyProducts: React.FC = () => {
               <option value="ARCHIVED">Arquivados</option>
               <option value="SOLD_OUT">Esgotados</option>
             </select>
+            </div>
           </div>
-
-          {/* Filtro Gênero */}
-          <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Gênero</label>
-            <button
+          {/* Coluna 3: Gênero */}
+          <div className="filter-cell">
+            <label className="filter-label">Gênero</label>
+            <div className="filter-group" style={{ position: 'relative' }}>
+              <button
               className="filter-select"
               onClick={(e) => {
                 e.stopPropagation();
@@ -522,12 +521,13 @@ export const MyProducts: React.FC = () => {
                 ))}
               </div>
             )}
+            </div>
           </div>
-
-          {/* Filtro Categoria */}
-          <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Categoria</label>
-            <button
+          {/* Coluna 4: Categoria */}
+          <div className="filter-cell">
+            <label className="filter-label">Categoria</label>
+            <div className="filter-group" style={{ position: 'relative' }}>
+              <button
               className="filter-select"
               onClick={(e) => {
                 e.stopPropagation();
@@ -555,12 +555,13 @@ export const MyProducts: React.FC = () => {
                 ))}
               </div>
             )}
+            </div>
           </div>
-
-          {/* Filtro Subcategoria */}
-          <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Subcategoria</label>
-            <button
+          {/* Coluna 5: Subcategoria */}
+          <div className="filter-cell">
+            <label className="filter-label">Subcategoria</label>
+            <div className="filter-group" style={{ position: 'relative' }}>
+              <button
               className="filter-select"
               onClick={(e) => {
                 e.stopPropagation();
@@ -626,12 +627,13 @@ export const MyProducts: React.FC = () => {
                 )}
               </div>
             )}
+            </div>
           </div>
-
-          {/* Filtro Ordenar por */}
-          <div className="filter-group">
-            <label>Ordenar por</label>
-            <select
+          {/* Coluna 6: Ordenar por */}
+          <div className="filter-cell">
+            <label className="filter-label">Ordenar por</label>
+            <div className="filter-group">
+              <select
               value={filters.sortBy || 'name'}
               onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
               onFocus={() => {
@@ -647,12 +649,13 @@ export const MyProducts: React.FC = () => {
               <option value="sales_count">Vendas</option>
               <option value="views_count">Visualizações</option>
             </select>
+            </div>
           </div>
-
-          {/* Filtro Ordem */}
-          <div className="filter-group">
-            <label>Ordem</label>
-            <select
+          {/* Coluna 7: Ordem */}
+          <div className="filter-cell">
+            <label className="filter-label">Ordem</label>
+            <div className="filter-group">
+              <select
               value={filters.sortOrder || 'desc'}
               onChange={(e) => handleFilterChange({ sortOrder: e.target.value as any })}
               onFocus={() => {
@@ -665,12 +668,13 @@ export const MyProducts: React.FC = () => {
               <option value="desc">Decrescente</option>
               <option value="asc">Crescente</option>
             </select>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Products Section with Integrated Actions */}
-      <div className="products-section">
+      <div className="products-section" style={{ paddingTop: 0 }}>
         <div className="products-header">
           <div className="products-header-left">
             <h3>Produtos ({filteredProducts.length})</h3>
@@ -1033,7 +1037,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
           <div className="product-pricing">
             {product.hasDiscount ? (
               <>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                <div className="product-pricing-discount">
                   <span className="sale-price">{formatCurrency(product.currentPrice)}</span>
                   <span className="original-price">{formatCurrency(product.originalPrice)}</span>
                 </div>
@@ -1075,53 +1079,18 @@ const ProductCard: React.FC<ProductCardProps> = ({
         <h4 className="product-name">{product.name}</h4>
         <p className="product-description">{product.description}</p>
 
-        {/* Badges de cores disponíveis */}
+        {/* Opções de cor: swatches em linha (igual ao marketplace) */}
         {productColors.length > 0 && (
-          <div className="product-colors">
-            <div className="product-colors-badges">
-              {productColors.map((color: any, index: number) => {
-                // Converter hex para rgba com opacidade alta (0.85)
-                const hexToRgba = (hex: string, alpha: number) => {
-                  const r = parseInt(hex.slice(1, 3), 16);
-                  const g = parseInt(hex.slice(3, 5), 16);
-                  const b = parseInt(hex.slice(5, 7), 16);
-                  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-                };
-                
-                // Calcular luminosidade para determinar cor do texto
-                const getLuminance = (hex: string) => {
-                  const r = parseInt(hex.slice(1, 3), 16) / 255;
-                  const g = parseInt(hex.slice(3, 5), 16) / 255;
-                  const b = parseInt(hex.slice(5, 7), 16) / 255;
-                  
-                  const [rLinear, gLinear, bLinear] = [r, g, b].map(val => {
-                    return val <= 0.03928 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
-                  });
-                  
-                  return 0.2126 * rLinear + 0.7152 * gLinear + 0.0722 * bLinear;
-                };
-                
-                const backgroundColor = hexToRgba(color.hex, 0.85);
-                const borderColor = color.hex;
-                const isLight = getLuminance(color.hex) > 0.5;
-                const textColor = isLight ? '#1a1a1a' : '#ffffff';
-                
-                return (
-                  <div
-                    key={`${color.name}-${index}`}
-                    className="color-badge"
-                    style={{ 
-                      backgroundColor: backgroundColor,
-                      borderColor: borderColor,
-                      color: textColor
-                    }}
-                    title={color.name}
-                  >
-                    <span className="color-badge-name">{color.name}</span>
-                  </div>
-                );
-              })}
-            </div>
+          <div className="product-color-options" aria-label="Opções de cor">
+            {productColors.map((color: any, index: number) => (
+              <span
+                key={`${color.name}-${index}`}
+                className={`product-color-swatch ${index === 0 ? 'selected' : ''}`}
+                style={{ backgroundColor: color.hex }}
+                title={color.name}
+                aria-label={`Cor ${color.name}`}
+              />
+            ))}
           </div>
         )}
 

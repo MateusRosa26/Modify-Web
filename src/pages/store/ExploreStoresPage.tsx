@@ -7,6 +7,7 @@ import { formatCurrency } from '@utils/formatters';
 import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
 import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
+import bannerVitrine from '@assets/Logos/Banner Institucional V2.png';
 import './ExploreStoresPage.css';
 
 function getInitialTagFiltersFromUrl(): StoreTagFiltersData {
@@ -22,7 +23,7 @@ export const ExploreStoresPage: React.FC = () => {
   const [tagFilters, setTagFilters] = useState<StoreTagFiltersData>(getInitialTagFiltersFromUrl);
   const { toggleFavorite, isFavorited } = useWishlist();
 
-  // Sincronizar filtros com a URL quando ?tags= mudar (ex.: clique em Praia/Academia/Streetwear na nav)
+  // Sincronizar filtros com a URL quando ?tags= mudar (ex.: clique em Fitness/Praia/Streetwear na nav)
   useEffect(() => {
     const tagsParam = searchParams.get('tags');
     const tags = tagsParam ? tagsParam.split(',').map((t) => t.trim()).filter(Boolean) : [];
@@ -57,17 +58,16 @@ export const ExploreStoresPage: React.FC = () => {
 
   return (
     <div className="explore-stores-page">
+      <div className="explore-stores-banner">
+        <img
+          src={bannerVitrine}
+          alt=""
+          className="explore-stores-banner-img"
+        />
+      </div>
+
       <main className="explore-stores-main">
         <div className="explore-stores-container">
-          <header className="explore-stores-header">
-            <h1>Explorar Lojas</h1>
-            {!isLoading && stores.length > 0 && (
-              <p className="stores-count">
-                {stores.length} loja{stores.length !== 1 ? 's' : ''} encontrada{stores.length !== 1 ? 's' : ''}
-              </p>
-            )}
-          </header>
-
           <StoreTagFilters
             filters={tagFilters}
             onFiltersChange={setTagFilters}
@@ -129,25 +129,25 @@ export const ExploreStoresPage: React.FC = () => {
                         <div className="store-title-group">
                           <div className="store-name-row">
                             <h3 className="store-name">{store.brand_name || 'Loja'}</h3>
+                            <div className="store-rating-row">
+                              <span className="rating-icon">
+                                <AiOutlineStar size={16} />
+                              </span>
+                              <span className="rating-value">{store.average_rating.toFixed(1)}</span>
+                              <span className="rating-count">({store.total_reviews})</span>
+                              {store.category && (
+                                <span className="store-category-dot">•</span>
+                              )}
+                              {store.category && (
+                                <span className="store-category-text">{store.category.label}</span>
+                              )}
+                            </div>
                             {store.style_tags && store.style_tags.length > 0 && (
                               <div className="store-style-tags">
                                 {store.style_tags.slice(0, 3).map((tag, index) => (
                                   <span key={index} className="store-style-tag">{tag}</span>
                                 ))}
                               </div>
-                            )}
-                          </div>
-                          <div className="store-rating-row">
-                            <span className="rating-icon">
-                              <AiOutlineStar size={16} />
-                            </span>
-                            <span className="rating-value">{store.average_rating.toFixed(1)}</span>
-                            <span className="rating-count">({store.total_reviews})</span>
-                            {store.category && (
-                              <span className="store-category-dot">•</span>
-                            )}
-                            {store.category && (
-                              <span className="store-category-text">{store.category.label}</span>
                             )}
                           </div>
                         </div>
@@ -202,14 +202,14 @@ export const ExploreStoresPage: React.FC = () => {
                                   {product.name}
                                 </p>
                                 <div className="product-preview-pricing">
+                                  <span className="product-new-price">
+                                    {formatCurrency(displayPrice)}
+                                  </span>
                                   {hasDiscount && (
                                     <span className="product-old-price">
                                       {formatCurrency(product.price)}
                                     </span>
                                   )}
-                                  <span className="product-new-price">
-                                    {formatCurrency(displayPrice)}
-                                  </span>
                                 </div>
                               </div>
                             </div>

@@ -124,23 +124,29 @@ const WishlistPage: React.FC = () => {
           <h1>Minha Lista de Desejos</h1>
           
           <div className="wishlist-toggle-container">
-              <div className="wishlist-toggle">
-                <button 
-                  className={`toggle-btn ${activeTab === 'product' ? 'active' : ''}`}
+              <div className="wishlist-toggle" role="tablist" aria-label="Ver produtos ou lojas">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'product'}
+                  aria-controls="wishlist-products-panel"
+                  id="wishlist-tab-product"
+                  className={`wishlist-toggle-btn ${activeTab === 'product' ? 'active' : ''}`}
                   onClick={() => setActiveTab('product')}
                 >
                   Produtos
                 </button>
-                <button 
-                  className={`toggle-btn ${activeTab === 'store' ? 'active' : ''}`}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'store'}
+                  aria-controls="wishlist-stores-panel"
+                  id="wishlist-tab-store"
+                  className={`wishlist-toggle-btn ${activeTab === 'store' ? 'active' : ''}`}
                   onClick={() => setActiveTab('store')}
                 >
                   Lojas
                 </button>
-                <div 
-                  className="toggle-slider" 
-                  style={{ transform: `translateX(${activeTab === 'product' ? '0' : '100%'})` }}
-                />
               </div>
             </div>
         </div>

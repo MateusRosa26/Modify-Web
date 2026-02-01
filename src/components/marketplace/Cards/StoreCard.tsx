@@ -35,20 +35,21 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
   };
 
   // Lógica robusta para nomes e imagens (suporta estrutura do DB e estrutura simplificada da wishlist)
+  // No grid do marketplace: priorizar banner horizontal (cover); vertical só como fallback
   const displayName = store.brand_name || store.name || 'Loja';
-  const verticalBanner = store.vertical_banner || null;
   const coverImage = store.cover_image || store.cover || null;
+  const verticalBanner = store.vertical_banner || null;
   const profileImage = store.profile_image || store.avatar || null;
   const rating = typeof store.average_rating === 'number' ? store.average_rating : (store.rating || 0);
   const reviews = typeof store.total_reviews === 'number' ? store.total_reviews : (store.reviewCount || 0);
 
+  const cardImage = coverImage || verticalBanner;
+
   return (
     <div className="store-card-marketplace" onClick={onClick}>
       <div className="store-image-wrapper">
-        {verticalBanner ? (
-          <img src={verticalBanner} alt={displayName} className="store-vertical-banner" />
-        ) : coverImage ? (
-          <img src={coverImage} alt={displayName} className="store-cover" />
+        {cardImage ? (
+          <img src={cardImage} alt={displayName} className="store-cover" />
         ) : (
           <div className="store-cover-placeholder">🏪</div>
         )}

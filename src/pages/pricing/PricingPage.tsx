@@ -169,29 +169,27 @@ export const PricingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Billing Toggle - Centralizado abaixo do header */}
+        {/* Billing Toggle - mesma estética do toggle da wishlist (pills, design system) */}
         <div className="billing-toggle-container">
-          <div className="billing-toggle">
-            <span 
-              className={!isYearly ? 'active' : ''}
+          <div className="billing-toggle" role="tablist" aria-label="Faturamento mensal ou anual">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isYearly}
+              className={`billing-toggle-btn ${!isYearly ? 'active' : ''}`}
               onClick={() => setIsYearly(false)}
             >
               Mensal
-            </span>
-            <label className="toggle-switch">
-              <input
-                type="checkbox"
-                checked={isYearly}
-                onChange={(e) => setIsYearly(e.target.checked)}
-              />
-              <span className="toggle-slider"></span>
-            </label>
-            <span 
-              className={isYearly ? 'active' : ''}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isYearly}
+              className={`billing-toggle-btn ${isYearly ? 'active' : ''}`}
               onClick={() => setIsYearly(true)}
             >
               Anual -33%
-            </span>
+            </button>
           </div>
         </div>
 

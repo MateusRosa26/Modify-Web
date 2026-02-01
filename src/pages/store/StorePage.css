@@ -124,7 +124,7 @@
 
 .store-info-section {
   background: transparent;
-  padding: 2rem 0 1.5rem;
+  padding: 2rem 0 0;
   border: none;
   box-shadow: none;
 }
@@ -139,19 +139,20 @@
   border: none;
 }
 
-/* Container da store-info-section: linha com detalhes à esquerda e filtros à direita */
+/* Container: store-info-content e barra de filtros na mesma linha */
 .store-info-section .container {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .store-info-section .store-info-content {
   flex: 1 1 auto;
   min-width: 0;
+  flex-shrink: 1;
   justify-content: flex-start;
 }
 
@@ -355,7 +356,13 @@
   border-color: #d1d5db;
 }
 
-/* Bio - texto completo, sem truncar com reticências */
+/* Bio - wrapper para texto + "Ver mais" */
+.store-page .store-bio-wrapper {
+  margin: 0;
+  padding: 0;
+  max-width: 800px;
+}
+
 .store-page .store-bio {
   font-size: 0.9375rem;
   color: #6b7280;
@@ -363,16 +370,37 @@
   padding: 0;
   line-height: 1.5;
   max-width: 800px;
-  min-height: 4.5em;
+  min-height: 2.5em;
   text-align: left;
   text-indent: 0;
   overflow: visible;
   display: block;
-  -webkit-line-clamp: unset;
-  line-clamp: unset;
-  -webkit-box-orient: unset;
-  text-overflow: clip;
   white-space: normal;
+}
+
+.store-page .store-bio.store-bio--collapsed {
+  min-height: 2.5em;
+}
+
+/* Botão "Ver mais" / "Ver menos" na bio */
+.store-page .store-bio-expand-btn {
+  margin-top: 0.25rem;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #E6A57E;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  font-family: inherit;
+  transition: color 0.2s;
+}
+
+.store-page .store-bio-expand-btn:hover {
+  color: #D4946B;
+  text-decoration: underline;
 }
 
 /* ==========================================
@@ -526,7 +554,22 @@
    ========================================== */
 
 .store-main {
-  padding: 2rem 0 4rem;
+  padding: 0 0 4rem;
+  margin-top: 0;
+}
+
+/* Cadeia main → seções sem espaço no topo (selectors específicos para prevalecer no cascade) */
+.store-page .store-main,
+.store-page .store-main .store-products-layout,
+.store-page .store-main .store-products-content,
+.store-page .store-main .store-sections {
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.store-page .store-sections > .store-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
 }
 
 .store-products-layout {
@@ -544,12 +587,11 @@
   top: 2rem;
   align-self: start;
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: visible;
   width: 100%;
   min-width: 0;
-  max-height: calc(100vh - 2rem);
+  max-height: none;
   box-sizing: border-box;
-  -webkit-overflow-scrolling: touch;
 }
 
 .store-filters-sidebar::-webkit-scrollbar {
@@ -587,6 +629,29 @@
   color: #6b7280;
 }
 
+.store-no-results {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  margin-top: 1rem;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.store-no-results-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #334155;
+  margin: 0 0 0.5rem 0;
+}
+
+.store-no-results-message {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #475569;
+  margin: 0;
+}
+
 /* ==========================================
    STORE SECTIONS (LAYOUT LIMPO)
    ========================================== */
@@ -596,7 +661,7 @@
   flex-direction: column;
   /* Menos "dividido" entre seções */
   gap: 1.25rem;
-  padding-top: 0;
+  padding-top: 0px; /* definido 0px (antes 32px) para alinhar conteúdo ao topo */
 }
 
 .store-section {
@@ -768,7 +833,7 @@
   }
 
   .store-filters-sidebar {
-    max-height: calc(100vh - 1.5rem);
+    max-height: none;
   }
 
   .store-hero-banner {
@@ -805,7 +870,7 @@
   }
 
   .store-info-section {
-    padding: 1.5rem 0 1rem;
+    padding: 1.5rem 0 0;
   }
 
   .store-info-section .container {
@@ -918,12 +983,12 @@
   }
 
   .store-main .filters-content:not(.filters-collapsed) {
-    max-height: min(70vh, 600px);
-    overflow-y: auto;
+    max-height: none;
+    overflow-y: visible;
   }
 
   .store-main {
-    padding: 2rem 0 3rem;
+    padding: 0 0 3rem;
   }
 
   .store-sections {
