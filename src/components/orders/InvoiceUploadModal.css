@@ -10,6 +10,7 @@
   justify-content: center;
   z-index: 1000;
   padding: 20px;
+  backface-visibility: hidden;
 }
 
 .invoice-modal-content {
@@ -22,6 +23,10 @@
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   overflow: hidden;
+  /* Evita piscar ao mover o mouse para fora: camada própria de composição */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  isolation: isolate;
 }
 
 .invoice-modal-header {
@@ -78,7 +83,7 @@
   border-radius: 8px;
   padding: 24px;
   text-align: center;
-  transition: border-color 0.2s, background-color 0.2s;
+  transition: border-color 0.12s ease-out, background-color 0.12s ease-out;
 }
 
 .invoice-upload-area:hover {
@@ -97,7 +102,7 @@
   gap: 12px;
   cursor: pointer;
   color: #6b7280;
-  transition: color 0.2s;
+  transition: color 0.12s ease-out;
 }
 
 .invoice-file-label:hover {
@@ -240,7 +245,7 @@
   background: #f9fafb;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition: background-color 0.12s ease-out, border-color 0.12s ease-out;
 }
 
 .invoice-item:hover {
