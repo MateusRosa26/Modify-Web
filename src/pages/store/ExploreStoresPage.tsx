@@ -129,25 +129,25 @@ export const ExploreStoresPage: React.FC = () => {
                         <div className="store-title-group">
                           <div className="store-name-row">
                             <h3 className="store-name">{store.brand_name || 'Loja'}</h3>
+                            <div className="store-rating-row">
+                              <span className="rating-icon">
+                                <AiOutlineStar size={16} />
+                              </span>
+                              <span className="rating-value">{store.average_rating.toFixed(1)}</span>
+                              <span className="rating-count">({store.total_reviews})</span>
+                              {store.category && (
+                                <span className="store-category-dot">•</span>
+                              )}
+                              {store.category && (
+                                <span className="store-category-text">{store.category.label}</span>
+                              )}
+                            </div>
                             {store.style_tags && store.style_tags.length > 0 && (
                               <div className="store-style-tags">
                                 {store.style_tags.slice(0, 3).map((tag, index) => (
                                   <span key={index} className="store-style-tag">{tag}</span>
                                 ))}
                               </div>
-                            )}
-                          </div>
-                          <div className="store-rating-row">
-                            <span className="rating-icon">
-                              <AiOutlineStar size={16} />
-                            </span>
-                            <span className="rating-value">{store.average_rating.toFixed(1)}</span>
-                            <span className="rating-count">({store.total_reviews})</span>
-                            {store.category && (
-                              <span className="store-category-dot">•</span>
-                            )}
-                            {store.category && (
-                              <span className="store-category-text">{store.category.label}</span>
                             )}
                           </div>
                         </div>
