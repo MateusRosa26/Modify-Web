@@ -674,7 +674,7 @@ export const MyProducts: React.FC = () => {
       </div>
 
       {/* Products Section with Integrated Actions */}
-      <div className="products-section">
+      <div className="products-section" style={{ paddingTop: 0 }}>
         <div className="products-header">
           <div className="products-header-left">
             <h3>Produtos ({filteredProducts.length})</h3>

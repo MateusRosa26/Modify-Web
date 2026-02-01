@@ -553,6 +553,11 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
+/* Garantir padding-top 0 apenas na página Meus Produtos (evita conflito com outras .products-section) */
+.my-products .products-section {
+  padding-top: 0;
+}
+
 /* Products Section responsivo */
 @media (max-width: 768px) {
   .products-section {
