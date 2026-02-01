@@ -510,8 +510,9 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   margin-left: auto;
+  min-width: 0;
 }
 
 /* Products Header Right responsivo */
@@ -533,7 +534,7 @@
 .products-header-right .selection-info {
   font-weight: 500;
   color: #e6a57e;
-  font-size: 0.875rem; /* Padronizado com botão Remover Desconto */
+  font-size: 0.875rem;
   padding: 0.375rem 0.625rem;
   background: #fef5f0;
   border-radius: 6px;
@@ -542,13 +543,15 @@
   display: flex;
   align-items: center;
   line-height: 1;
+  flex-shrink: 0;
 }
 
 .products-actions {
   display: flex;
   gap: 0.75rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
+  flex-shrink: 0;
 }
 
 /* Products Actions responsivo */
@@ -570,13 +573,6 @@
 @media (min-width: 640px) and (max-width: 1024px) {
   .products-actions {
     gap: 0.5rem;
-  }
-
-  .products-actions .btn-secondary,
-  .products-actions .btn-danger,
-  .products-actions .btn-outline {
-    flex: 1 1 auto;
-    min-width: 0;
   }
 }
 
@@ -1434,11 +1430,51 @@
   text-overflow: ellipsis;
 }
 
-/* Garantir que os botões na área de ações tenham o tamanho correto */
+/* Padronizar tamanho dos botões na área de ações; adaptam à resolução */
 .products-actions .btn-secondary,
 .products-actions .btn-danger,
 .products-actions .btn-outline {
-  font-size: 0.875rem; /* Padronizado - mesmo tamanho do Remover Desconto */
+  font-size: 0.875rem;
+  min-width: 140px;
+  height: 36px;
+  padding: 0 1rem;
+  flex: 1 1 auto;
+}
+
+@media (max-width: 1200px) {
+  .products-actions .btn-secondary,
+  .products-actions .btn-danger,
+  .products-actions .btn-outline {
+    font-size: 0.8125rem;
+    min-width: 110px;
+    height: 34px;
+    padding: 0 0.75rem;
+  }
+
+  .products-header-right .selection-info {
+    font-size: 0.8125rem;
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+@media (max-width: 992px) {
+  .products-actions .btn-secondary,
+  .products-actions .btn-danger,
+  .products-actions .btn-outline {
+    font-size: 0.75rem;
+    min-width: 90px;
+    height: 32px;
+    padding: 0 0.5rem;
+  }
+
+  .products-header-right {
+    gap: 0.5rem;
+  }
+
+  .products-header-right .selection-info {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.4rem;
+  }
 }
 
 .btn-primary {
