@@ -453,7 +453,6 @@ export const MyProducts: React.FC = () => {
         <div className="filters-grid">
           {/* Coluna 1: Buscar */}
           <div className="filter-cell">
-            <label className="filter-label">Buscar</label>
             <div className="filter-group search-filter-group">
               <div className="search-input-container">
                 <img src={LupaIcon} alt="" className="search-icon" />
