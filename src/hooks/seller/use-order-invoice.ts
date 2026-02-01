@@ -24,6 +24,7 @@ export function useOrderInvoice(orderId: string, options?: UseOrderInvoiceOption
   const [uploadProgress, setUploadProgress] = useState(0);
 
   // Buscar NF-Es do pedido
+  // refetchOnWindowFocus: false evita piscar ao mover o mouse para fora do modal (único modal com useQuery)
   const {
     data: invoices,
     isLoading,
@@ -36,6 +37,8 @@ export function useOrderInvoice(orderId: string, options?: UseOrderInvoiceOption
       return await getOrderInvoices(orderId);
     },
     enabled: !!orderId,
+    refetchOnWindowFocus: false,
+    staleTime: 60 * 1000, // 1 min – evita refetch desnecessário ao sair/voltar no modal
   });
 
   // Mutation para upload de NF-E
