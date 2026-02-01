@@ -448,31 +448,30 @@ export const MyProducts: React.FC = () => {
         </div>
       )}
 
-      {/* Filters and Search */}
+      {/* Filters and Search - cada coluna: rótulo em cima, controle embaixo */}
       <div className="filters-section">
-        <div className="filters-row">
-          {/* Campo de Busca */}
-          <div className="filter-group search-filter-group">
-            <label>Buscar</label>
-            <div className="search-input-container">
-              <img 
-                src={LupaIcon} 
-                alt="" 
-                className="search-icon"
-              />
-              <input
-                type="text"
-                placeholder="Buscar produtos..."
-                value={searchTerm}
-                onChange={(e) => handleSearch(e.target.value)}
-                className="search-input"
-              />
+        <div className="filters-grid">
+          {/* Coluna 1: Buscar */}
+          <div className="filter-cell">
+            <label className="filter-label">Buscar</label>
+            <div className="filter-group search-filter-group">
+              <div className="search-input-container">
+                <img src={LupaIcon} alt="" className="search-icon" />
+                <input
+                  type="text"
+                  placeholder="Buscar produtos..."
+                  value={searchTerm}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  className="search-input"
+                />
+              </div>
             </div>
           </div>
-          {/* Filtro Status */}
-          <div className="filter-group">
-            <label>Status</label>
-            <select
+          {/* Coluna 2: Status */}
+          <div className="filter-cell">
+            <label className="filter-label">Status</label>
+            <div className="filter-group">
+              <select
               value={filters.status || ''}
               onChange={(e) => handleFilterChange({ status: e.target.value as any })}
               onFocus={() => {
@@ -489,12 +488,13 @@ export const MyProducts: React.FC = () => {
               <option value="ARCHIVED">Arquivados</option>
               <option value="SOLD_OUT">Esgotados</option>
             </select>
+            </div>
           </div>
-
-          {/* Filtro Gênero */}
-          <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Gênero</label>
-            <button
+          {/* Coluna 3: Gênero */}
+          <div className="filter-cell">
+            <label className="filter-label">Gênero</label>
+            <div className="filter-group" style={{ position: 'relative' }}>
+              <button
               className="filter-select"
               onClick={(e) => {
                 e.stopPropagation();
@@ -522,12 +522,13 @@ export const MyProducts: React.FC = () => {
                 ))}
               </div>
             )}
+            </div>
           </div>
-
-          {/* Filtro Categoria */}
-          <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Categoria</label>
-            <button
+          {/* Coluna 4: Categoria */}
+          <div className="filter-cell">
+            <label className="filter-label">Categoria</label>
+            <div className="filter-group" style={{ position: 'relative' }}>
+              <button
               className="filter-select"
               onClick={(e) => {
                 e.stopPropagation();
@@ -555,12 +556,13 @@ export const MyProducts: React.FC = () => {
                 ))}
               </div>
             )}
+            </div>
           </div>
-
-          {/* Filtro Subcategoria */}
-          <div className="filter-group" style={{ position: 'relative' }}>
-            <label>Subcategoria</label>
-            <button
+          {/* Coluna 5: Subcategoria */}
+          <div className="filter-cell">
+            <label className="filter-label">Subcategoria</label>
+            <div className="filter-group" style={{ position: 'relative' }}>
+              <button
               className="filter-select"
               onClick={(e) => {
                 e.stopPropagation();
@@ -626,12 +628,13 @@ export const MyProducts: React.FC = () => {
                 )}
               </div>
             )}
+            </div>
           </div>
-
-          {/* Filtro Ordenar por */}
-          <div className="filter-group">
-            <label>Ordenar por</label>
-            <select
+          {/* Coluna 6: Ordenar por */}
+          <div className="filter-cell">
+            <label className="filter-label">Ordenar por</label>
+            <div className="filter-group">
+              <select
               value={filters.sortBy || 'name'}
               onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
               onFocus={() => {
@@ -647,12 +650,13 @@ export const MyProducts: React.FC = () => {
               <option value="sales_count">Vendas</option>
               <option value="views_count">Visualizações</option>
             </select>
+            </div>
           </div>
-
-          {/* Filtro Ordem */}
-          <div className="filter-group">
-            <label>Ordem</label>
-            <select
+          {/* Coluna 7: Ordem */}
+          <div className="filter-cell">
+            <label className="filter-label">Ordem</label>
+            <div className="filter-group">
+              <select
               value={filters.sortOrder || 'desc'}
               onChange={(e) => handleFilterChange({ sortOrder: e.target.value as any })}
               onFocus={() => {
@@ -665,6 +669,7 @@ export const MyProducts: React.FC = () => {
               <option value="desc">Decrescente</option>
               <option value="asc">Crescente</option>
             </select>
+            </div>
           </div>
         </div>
       </div>
