@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
-git import { FiX, FiUpload, FiFile, FiTrash2, FiDownload, FiEye } from 'react-icons/fi';
+import { FiX, FiUpload, FiFile, FiTrash2, FiDownload, FiEye } from 'react-icons/fi';
 import './InvoiceUploadModal.css';
 
 interface InvoiceUploadModalProps {
