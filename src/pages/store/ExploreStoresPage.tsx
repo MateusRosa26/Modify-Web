@@ -202,14 +202,14 @@ export const ExploreStoresPage: React.FC = () => {
                                   {product.name}
                                 </p>
                                 <div className="product-preview-pricing">
+                                  <span className="product-new-price">
+                                    {formatCurrency(displayPrice)}
+                                  </span>
                                   {hasDiscount && (
                                     <span className="product-old-price">
                                       {formatCurrency(product.price)}
                                     </span>
                                   )}
-                                  <span className="product-new-price">
-                                    {formatCurrency(displayPrice)}
-                                  </span>
                                 </div>
                               </div>
                             </div>
