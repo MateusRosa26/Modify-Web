@@ -44,6 +44,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
     orderId: string,
     invoice?: { file_url: string; file_name: string; file_path: string }
   ) => {
+    console.log('📦 handleUploadSuccess chamado:', {
+      orderId_param: orderId,
+      order_id_component: order.id,
+      order_number: order.order_number,
+      order_status: order.status
+    });
+
     const customerEmail = order.customer?.email;
     const customerName = order.customer
       ? [order.customer.first_name, order.customer.last_name].filter(Boolean).join(' ') || undefined
@@ -71,10 +78,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
     }
 
     try {
+      console.log('🏷️ Tentando comprar etiqueta para pedido:', orderId);
       await purchaseShippingLabel(orderId);
       alert('Etiqueta comprada com sucesso. Use "Gerar Etiqueta" para baixar o PDF quando o pedido estiver pronto para envio.');
     } catch (error) {
-      console.error('Erro ao comprar etiqueta após NF-e:', error);
+      console.error('❌ Erro ao comprar etiqueta após NF-e:', error);
       alert('NF-e enviada. Erro ao comprar etiqueta: ' + (error instanceof Error ? error.message : String(error)));
     }
   };
