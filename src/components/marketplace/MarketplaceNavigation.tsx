@@ -140,9 +140,9 @@ export const MarketplaceNavigation: React.FC = () => {
     navigate(`${ROUTES.EXPLORE_STORES}?tags=${encodeURIComponent(styleValue)}`);
   };
 
-  /** Ordem de exibição na nav: Academia, Praia, Streetwear */
+  /** Ordem de exibição na nav: Fitness, Praia, Streetwear */
   const styles = [
-    { name: 'Academia', value: 'academia' },
+    { name: 'Fitness', value: 'fitness' },
     { name: 'Praia', value: 'praia' },
     { name: 'Streetwear', value: 'streetwear' },
   ];

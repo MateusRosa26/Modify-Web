@@ -23,7 +23,7 @@ export const ExploreStoresPage: React.FC = () => {
   const [tagFilters, setTagFilters] = useState<StoreTagFiltersData>(getInitialTagFiltersFromUrl);
   const { toggleFavorite, isFavorited } = useWishlist();
 
-  // Sincronizar filtros com a URL quando ?tags= mudar (ex.: clique em Praia/Academia/Streetwear na nav)
+  // Sincronizar filtros com a URL quando ?tags= mudar (ex.: clique em Fitness/Praia/Streetwear na nav)
   useEffect(() => {
     const tagsParam = searchParams.get('tags');
     const tags = tagsParam ? tagsParam.split(',').map((t) => t.trim()).filter(Boolean) : [];
