@@ -52,6 +52,10 @@ function getStoreFiltersFromURL(search: string): ProductFiltersData {
   }
   const sizesParam = searchParams.get('sizes');
   if (sizesParam) filters.sizes = sizesParam.split(',').map(s => s.trim()).filter(Boolean);
+  const fabricIdsParam = searchParams.get('fabricIds');
+  if (fabricIdsParam) filters.fabricIds = fabricIdsParam.split(',').map(s => s.trim()).filter(Boolean);
+  const qualityLevelsParam = searchParams.get('qualityLevels');
+  if (qualityLevelsParam) filters.qualityLevels = qualityLevelsParam.split(',').map(s => s.trim()).filter(Boolean);
   return filters;
 }
 
@@ -97,6 +101,8 @@ export const StorePage: React.FC = () => {
     if (newFilters.minPrice !== undefined) searchParams.set('minPrice', String(newFilters.minPrice));
     if (newFilters.maxPrice !== undefined) searchParams.set('maxPrice', String(newFilters.maxPrice));
     if (newFilters.sizes?.length) searchParams.set('sizes', newFilters.sizes.join(','));
+    if (newFilters.fabricIds?.length) searchParams.set('fabricIds', newFilters.fabricIds.join(','));
+    if (newFilters.qualityLevels?.length) searchParams.set('qualityLevels', newFilters.qualityLevels.join(','));
     const queryString = searchParams.toString();
     navigate(`/store/${id}${queryString ? `?${queryString}` : ''}`, { replace: true });
     setFilters(newFilters);
@@ -476,13 +482,15 @@ const StoreSection = memo<StoreSectionProps>(({
       return [];
     }
 
-    // Filtro por categoria
+    // Filtro por categoria (comparação normalizada por tipo)
     if (filters.categoryIds && filters.categoryIds.length > 0) {
-      result = result.filter(p => p.category_id && filters.categoryIds!.includes(p.category_id));
+      const categoryIdsSet = new Set(filters.categoryIds.map(id => String(id)));
+      result = result.filter(p => p.category_id && categoryIdsSet.has(String(p.category_id)));
     }
-    // Filtro por subcategoria
+    // Filtro por subcategoria (comparação normalizada por tipo)
     if (filters.subcategoryIds && filters.subcategoryIds.length > 0) {
-      result = result.filter(p => p.subcategory_id && filters.subcategoryIds!.includes(p.subcategory_id));
+      const subcategoryIdsSet = new Set(filters.subcategoryIds.map(id => String(id)));
+      result = result.filter(p => p.subcategory_id && subcategoryIdsSet.has(String(p.subcategory_id)));
     }
     // Filtro por gênero
     if (filters.gender) {
@@ -517,6 +525,22 @@ const StoreSection = memo<StoreSectionProps>(({
       });
     }
 
+    // Filtro por material (fabric_id vem de product_quality; comparação normalizada)
+    if (filters.fabricIds && filters.fabricIds.length > 0) {
+      const fabricIdsSet = new Set(filters.fabricIds.map(id => String(id)));
+      result = result.filter(p =>
+        p.quality?.some((q: { fabric_id: string | null }) => q.fabric_id && fabricIdsSet.has(String(q.fabric_id)))
+      );
+    }
+
+    // Filtro por qualidade (quality_level_id vem de product_quality; comparação normalizada)
+    if (filters.qualityLevels && filters.qualityLevels.length > 0) {
+      const qualityLevelsSet = new Set(filters.qualityLevels.map(id => String(id)));
+      result = result.filter(p =>
+        p.quality?.some((q: { quality_level_id: string | null }) => q.quality_level_id && qualityLevelsSet.has(String(q.quality_level_id)))
+      );
+    }
+
     // Filtrar pela busca
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
@@ -529,7 +553,7 @@ const StoreSection = memo<StoreSectionProps>(({
     result = sortProducts(result, sortOrder);
 
     return result;
-  }, [products, searchQuery, sortOrder, filters.brandIds, filters.categoryIds, filters.subcategoryIds, filters.gender, filters.priceRanges, filters.minPrice, filters.maxPrice, filters.sizes, sellerId]);
+  }, [products, searchQuery, sortOrder, filters.brandIds, filters.categoryIds, filters.subcategoryIds, filters.gender, filters.priceRanges, filters.minPrice, filters.maxPrice, filters.sizes, filters.fabricIds, filters.qualityLevels, sellerId]);
 
   // Produtos a exibir (memoizado)
   const { displayedProducts, hasMore, hiddenCount } = useMemo(() => {

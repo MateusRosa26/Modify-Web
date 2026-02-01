@@ -14,6 +14,8 @@ export interface PublicSectionProduct {
   subcategory_id: string | null;
   gender: 'FEMININO' | 'MASCULINO' | 'UNISEX' | null;
   size_data: string[] | null;
+  /** Material e qualidade vêm de product_quality; usado para filtros material e qualidade */
+  quality?: Array<{ id: string; fabric_id: string | null; quality_level_id: string | null }>;
   color_data?: string[] | { colors?: string[] } | null;
   /** Cores com hex (preenchido após resolver color_data). */
   color_swatches?: Array<{ name: string; hexCode: string }>;
@@ -64,6 +66,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             color_data,
             status,
             created_at,
+            quality:product_quality(id, fabric_id, quality_level_id),
             product_images(
               id,
               image,
@@ -93,6 +96,10 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             subcategory_id: item.product.subcategory_id ?? null,
             gender: item.product.gender ?? null,
             size_data: Array.isArray(item.product.size_data) ? item.product.size_data : null,
+            quality: (() => {
+              const pq = item.product.quality ?? item.product.product_quality;
+              return Array.isArray(pq) ? pq : (pq ? [pq] : []);
+            })(),
             color_data: item.product.color_data ?? null,
             created_at: item.product.created_at ?? null,
             images: (item.product.product_images || []).sort((a: any, b: any) => {
@@ -154,6 +161,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             color_data,
             status,
             created_at,
+            quality:product_quality(id, fabric_id, quality_level_id),
             product_images(
               id,
               image,
@@ -197,6 +205,10 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
           subcategory_id: product.subcategory_id ?? null,
           gender: product.gender ?? null,
           size_data: Array.isArray(product.size_data) ? product.size_data : null,
+          quality: (() => {
+            const pq = product.quality ?? product.product_quality;
+            return Array.isArray(pq) ? pq : (pq ? [pq] : []);
+          })(),
           color_data: product.color_data ?? null,
           created_at: product.created_at ?? null,
           images: (product.product_images || []).sort((a: any, b: any) => {

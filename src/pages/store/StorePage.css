@@ -587,12 +587,11 @@
   top: 2rem;
   align-self: start;
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: visible;
   width: 100%;
   min-width: 0;
-  max-height: calc(100vh - 2rem);
+  max-height: none;
   box-sizing: border-box;
-  -webkit-overflow-scrolling: touch;
 }
 
 .store-filters-sidebar::-webkit-scrollbar {
@@ -834,7 +833,7 @@
   }
 
   .store-filters-sidebar {
-    max-height: calc(100vh - 1.5rem);
+    max-height: none;
   }
 
   .store-hero-banner {
@@ -984,8 +983,8 @@
   }
 
   .store-main .filters-content:not(.filters-collapsed) {
-    max-height: min(70vh, 600px);
-    overflow-y: auto;
+    max-height: none;
+    overflow-y: visible;
   }
 
   .store-main {
