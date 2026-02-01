@@ -1002,6 +1002,15 @@
   overflow: visible; /* Permitir que preço apareça completo */
 }
 
+/* Wrapper preço promocional: alinhar sale-price e original-price à esquerda */
+.product-pricing-discount {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: flex-start;
+  text-align: left;
+}
+
 .regular-price {
   font-size: 1.125rem; /* Meio termo */
   font-weight: 700;
