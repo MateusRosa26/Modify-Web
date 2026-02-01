@@ -11,6 +11,7 @@ import { uploadInvoiceFile, getOrderInvoices, deactivateInvoice } from '@utils/i
 export interface OrderInvoiceUploaded {
   file_url: string;
   file_name: string;
+  file_path: string;
 }
 
 export interface UseOrderInvoiceOptions {
@@ -81,7 +82,11 @@ export function useOrderInvoice(orderId: string, options?: UseOrderInvoiceOption
       queryClient.invalidateQueries({ queryKey: ['order-invoices', orderId] });
       queryClient.invalidateQueries({ queryKey: ['seller-orders'] });
       setUploadProgress(0);
-      options?.onUploadSuccess?.(orderId, invoice ? { file_url: invoice.file_url, file_name: invoice.file_name } : undefined);
+      options?.onUploadSuccess?.(orderId, invoice ? { 
+        file_url: invoice.file_url, 
+        file_name: invoice.file_name,
+        file_path: invoice.file_path
+      } : undefined);
     },
     onError: () => {
       setUploadProgress(0);

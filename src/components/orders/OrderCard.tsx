@@ -42,7 +42,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
 
   const handleUploadSuccess = async (
     orderId: string,
-    invoice?: { file_url: string; file_name: string }
+    invoice?: { file_url: string; file_name: string; file_path: string }
   ) => {
     const customerEmail = order.customer?.email;
     const customerName = order.customer
@@ -57,10 +57,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
           orderNumber: order.order_number,
           customerName: customerName || undefined,
           invoiceUrl: invoice.file_url,
-          invoiceFileName: invoice.file_name
+          invoiceFileName: invoice.file_name,
+          filePath: invoice.file_path
         });
         if (!emailSent) {
           console.warn('NF-e enviada ao comprador por email falhou (NF-e foi anexada).');
+        } else {
+          console.log('✅ Email com NF-e enviado com sucesso para:', customerEmail);
         }
       } catch (error) {
         console.error('Erro ao enviar NF-e por email ao comprador:', error);
