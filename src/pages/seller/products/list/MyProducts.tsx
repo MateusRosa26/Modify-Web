@@ -1079,53 +1079,18 @@ const ProductCard: React.FC<ProductCardProps> = ({
         <h4 className="product-name">{product.name}</h4>
         <p className="product-description">{product.description}</p>
 
-        {/* Badges de cores disponíveis */}
+        {/* Opções de cor: swatches em linha (igual ao marketplace) */}
         {productColors.length > 0 && (
-          <div className="product-colors">
-            <div className="product-colors-badges">
-              {productColors.map((color: any, index: number) => {
-                // Converter hex para rgba com opacidade alta (0.85)
-                const hexToRgba = (hex: string, alpha: number) => {
-                  const r = parseInt(hex.slice(1, 3), 16);
-                  const g = parseInt(hex.slice(3, 5), 16);
-                  const b = parseInt(hex.slice(5, 7), 16);
-                  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-                };
-                
-                // Calcular luminosidade para determinar cor do texto
-                const getLuminance = (hex: string) => {
-                  const r = parseInt(hex.slice(1, 3), 16) / 255;
-                  const g = parseInt(hex.slice(3, 5), 16) / 255;
-                  const b = parseInt(hex.slice(5, 7), 16) / 255;
-                  
-                  const [rLinear, gLinear, bLinear] = [r, g, b].map(val => {
-                    return val <= 0.03928 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
-                  });
-                  
-                  return 0.2126 * rLinear + 0.7152 * gLinear + 0.0722 * bLinear;
-                };
-                
-                const backgroundColor = hexToRgba(color.hex, 0.85);
-                const borderColor = color.hex;
-                const isLight = getLuminance(color.hex) > 0.5;
-                const textColor = isLight ? '#1a1a1a' : '#ffffff';
-                
-                return (
-                  <div
-                    key={`${color.name}-${index}`}
-                    className="color-badge"
-                    style={{ 
-                      backgroundColor: backgroundColor,
-                      borderColor: borderColor,
-                      color: textColor
-                    }}
-                    title={color.name}
-                  >
-                    <span className="color-badge-name">{color.name}</span>
-                  </div>
-                );
-              })}
-            </div>
+          <div className="product-color-options" aria-label="Opções de cor">
+            {productColors.map((color: any, index: number) => (
+              <span
+                key={`${color.name}-${index}`}
+                className={`product-color-swatch ${index === 0 ? 'selected' : ''}`}
+                style={{ backgroundColor: color.hex }}
+                title={color.name}
+                aria-label={`Cor ${color.name}`}
+              />
+            ))}
           </div>
         )}
 
