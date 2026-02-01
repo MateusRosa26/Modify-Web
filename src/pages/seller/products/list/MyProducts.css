@@ -890,7 +890,7 @@
 
 /* FIX 1: Reduzir espaçamentos para diminuir altura do card */
 .product-info {
-  margin-bottom: 0.75rem; /* Reduzido */
+  margin-bottom: 0.375rem;
   flex: 1; /* Permite que o conteúdo cresça */
   min-height: 0; /* Permitir que encolha se necessário */
   overflow: visible; /* Mudado para visible para não cortar conteúdo */
@@ -900,7 +900,7 @@
 /* Product Info responsivo para mobile */
 @media (max-width: 640px) {
   .product-info {
-    margin-bottom: 0.5rem; /* Reduzido ainda mais em mobile */
+    margin-bottom: 0.25rem;
     overflow: visible; /* Garantir que nada seja cortado */
   }
 }
@@ -937,7 +937,7 @@
 .product-description {
   font-size: 0.875rem;
   color: #6b7280;
-  margin: 0 0 0.75rem 0;
+  margin: 0 0 0.5rem 0;
   line-height: 1.5;
   /* Limite de 2 linhas com reticências */
   display: -webkit-box;
@@ -1431,7 +1431,7 @@
   display: flex;
   gap: 0.5rem; /* Reduzido para melhor aproveitamento */
   flex-wrap: wrap;
-  padding-top: 0.75rem; /* Reduzido */
+  padding-top: 0.375rem;
   border-top: 1px solid #f3f4f6;
   margin-top: auto; /* Empurra os botões para o final do card */
   width: 100%;
@@ -1444,8 +1444,8 @@
   .product-actions {
     flex-direction: column;
     gap: 0.375rem; /* Gap reduzido */
-    padding-top: 0.5rem; /* Padding reduzido */
-    margin-top: 0.5rem; /* Margem superior para separar do conteúdo */
+    padding-top: 0.375rem;
+    margin-top: 0.25rem;
   }
 
   .product-actions .btn-sm {
