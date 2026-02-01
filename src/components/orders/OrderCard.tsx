@@ -33,6 +33,14 @@ const getStatusClass = (status: string): string => {
 };
 
 export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, statusLabels }) => {
+  // DEBUG: Verificar se order.id existe
+  console.log('🔍 OrderCard renderizado:', {
+    order_id: order.id,
+    order_number: order.order_number,
+    has_id: !!order.id,
+    id_type: typeof order.id
+  });
+
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [isLoadingLabel, setIsLoadingLabel] = useState(false);
   const contextualAction = getContextualAction(order.status);

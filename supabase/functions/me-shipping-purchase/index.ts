@@ -1,4 +1,4 @@
-﻿// Edge Function: Compra de etiqueta de envio do Melhor Envio
+// Edge Function: Compra de etiqueta de envio do Melhor Envio
 // Insere frete no carrinho e realiza checkout apÃ³s pagamento aprovado
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -231,14 +231,22 @@ Deno.serve(async (req) => {
     const body = await req.json()
     const { order_id } = body
 
-    console.log('Request body:', { order_id })
+    console.log('📥 Request body COMPLETO:', JSON.stringify(body, null, 2))
+    console.log('🔍 order_id extraído:', { order_id, tipo: typeof order_id, vazio: !order_id })
 
     // 8. Validar campo obrigatÃ³rio
     if (!order_id) {
+      console.error('❌ ERRO: order_id está vazio/undefined!')
+      console.error('Body recebido:', JSON.stringify(body))
       return new Response(
         JSON.stringify({
           error: 'Missing required field',
-          message: 'order_id is required'
+          message: 'order_id is required',
+          debug: {
+            body_received: body,
+            order_id_value: order_id,
+            order_id_type: typeof order_id
+          }
         }),
         {
           status: 400,
