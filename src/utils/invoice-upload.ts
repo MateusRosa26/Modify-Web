@@ -97,19 +97,27 @@ export async function uploadInvoiceFile(
     const fileName = generateSecureFileName(orderId, file.name, timestamp);
     const storagePath = `seller/${sellerId}/orders/${orderId}/${fileName}`;
 
-    // 3. Upload para Supabase Storage
+    // 3. Upload para Supabase Storage (contentType garante que o link abra como PDF no email)
     const { error: uploadError } = await supabase.storage
       .from('order-invoices')
       .upload(storagePath, file, {
         cacheControl: '3600',
         upsert: false, // Não sobrescrever se já existir
+        contentType: 'application/pdf',
       });
 
     if (uploadError) {
       console.error('Erro no upload da NF-E:', uploadError);
+      const isBucketMissing =
+        uploadError.message?.toLowerCase().includes('bucket') ||
+        uploadError.message?.toLowerCase().includes('not found') ||
+        uploadError.message === 'Bucket not found';
+      const userMessage = isBucketMissing
+        ? `Bucket "order-invoices" não encontrado. Crie o bucket no Supabase Dashboard: Storage → New bucket → Nome: order-invoices (privado, 10MB, application/pdf).`
+        : `Erro ao fazer upload do arquivo: ${uploadError.message}`;
       return {
         success: false,
-        error: `Erro ao fazer upload do arquivo: ${uploadError.message}`,
+        error: userMessage,
       };
     }
 
