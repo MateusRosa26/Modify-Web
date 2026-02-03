@@ -598,126 +598,48 @@ export const SubcategoryStep: React.FC<StepProps> = ({
   };
 
   // Função para ordenar subcategorias de "Calçados"
-  // ORDEM CALÇADOS: TENIS, SAPATO SOCIAL, SAPATENIS, MOCASSIM, SCARPIN, SANDALIA SALTO, SANDALIA RASTEIRA, BOTA, CHINELO, PAPETE, OUTRO
+  // ORDEM: tênis, sapato social, sapatênis, mocassim, scarpin, sandália rasteira, sandália salto, bota, papete, chinelo, outro
   const sortCalcados = (subcategories: any[]) => {
     console.log('🔍 sortCalcados - Subcategorias recebidas:', subcategories.map(s => s.name));
     
-    // Mapa de ordem customizada para calçados (nomes normalizados)
     const ORDER_MAP: { [key: string]: number } = {
-      // 1. TENIS
       'tenis': 1,
       'tênis': 1,
-      // 2. SAPATO SOCIAL
       'sapato social': 2,
-      // 3. SAPATENIS
       'sapatenis': 3,
       'sapatênis': 3,
-      // 4. MOCASSIM
       'mocassim': 4,
       'mocasém': 4,
-      // 5. SCARPIN
       'scarpin': 5,
-      // 6. SANDALIA SALTO
-      'sandalia salto': 6,
-      'sandália salto': 6,
-      'salto alto': 6,
-      'sandalia alto': 6,
-      'sandália alto': 6,
-      // 7. SANDALIA RASTEIRA
-      'sandalia rasteira': 7,
-      'sandália rasteira': 7,
-      // 8. BOTA
+      'sandalia rasteira': 6,
+      'sandália rasteira': 6,
+      'sandalia salto': 7,
+      'sandália salto': 7,
+      'salto alto': 7,
+      'sandalia alto': 7,
+      'sandália alto': 7,
       'bota': 8,
-      // 9. CHINELO
-      'chinelo': 9,
-      // 10. PAPETE
-      'papete': 10,
+      'papete': 9,
+      'chinelo': 10,
+      'outro': 11,
     };
     
-    // Função auxiliar para obter a ordem de uma subcategoria
     const getOrder = (name: string): number => {
       const normalized = normalizeName(name);
-      console.log(`🔍 getOrder - Nome original: "${name}", Normalizado: "${normalized}"`);
-      
-      // Verificar no mapa primeiro (match exato)
-      if (ORDER_MAP[normalized]) {
-        console.log(`  → Retornando ordem ${ORDER_MAP[normalized]} (match exato)`);
-        return ORDER_MAP[normalized];
-      }
-      
-      // Verificar match parcial (mais flexível)
-      // 1. TENIS (verificar antes de sapatenis para evitar conflito)
-      if ((normalized.includes('tenis') || normalized.includes('tênis')) && !normalized.includes('sapatenis') && !normalized.includes('sapatênis')) {
-        console.log(`  → Retornando ordem 1 (Tenis)`);
-        return 1;
-      }
-      
-      // 2. SAPATO SOCIAL (deve ter ambas as palavras e não ser sapatenis)
-      if (normalized.includes('sapato') && normalized.includes('social') && !normalized.includes('sapatenis') && !normalized.includes('sapatênis')) {
-        console.log(`  → Retornando ordem 2 (Sapato Social)`);
-        return 2;
-      }
-      
-      // 3. SAPATENIS (verificar depois de tenis e sapato social)
-      if (normalized.includes('sapatenis') || normalized.includes('sapatênis')) {
-        console.log(`  → Retornando ordem 3 (Sapatenis)`);
-        return 3;
-      }
-      
-      // 4. MOCASSIM
-      if (normalized.includes('mocassim') || normalized.includes('mocasém')) {
-        console.log(`  → Retornando ordem 4 (Mocassim)`);
-        return 4;
-      }
-      
-      // 5. SCARPIN
-      if (normalized.includes('scarpin')) {
-        console.log(`  → Retornando ordem 5 (Scarpin)`);
-        return 5;
-      }
-      
-      // 6. SANDALIA SALTO (verificar antes de rasteira para garantir ordem correta)
-      // Verificar se tem "sandalia" e ("salto" ou "alto") mas não "rasteira"
-      if ((normalized.includes('sandalia') || normalized.includes('sandália')) && 
-          (normalized.includes('salto') || normalized.includes('alto')) && 
-          !normalized.includes('rasteira')) {
-        console.log(`  → Retornando ordem 6 (Sandalia Salto)`);
-        return 6;
-      }
-      
-      // Também verificar apenas "salto alto" sem "sandalia" (caso o nome seja só "Salto Alto")
-      if (normalized.includes('salto') && normalized.includes('alto') && !normalized.includes('rasteira')) {
-        console.log(`  → Retornando ordem 6 (Salto Alto)`);
-        return 6;
-      }
-      
-      // 7. SANDALIA RASTEIRA (verificar depois de salto)
-      if ((normalized.includes('sandalia') || normalized.includes('sandália')) && normalized.includes('rasteira')) {
-        console.log(`  → Retornando ordem 7 (Sandalia Rasteira)`);
-        return 7;
-      }
-      
-      // 8. BOTA
-      if (normalized.includes('bota')) {
-        console.log(`  → Retornando ordem 8 (Bota)`);
-        return 8;
-      }
-      
-      // 9. CHINELO
-      if (normalized.includes('chinelo')) {
-        console.log(`  → Retornando ordem 9 (Chinelo)`);
-        return 9;
-      }
-      
-      // 10. PAPETE
-      if (normalized.includes('papete')) {
-        console.log(`  → Retornando ordem 10 (Papete)`);
-        return 10;
-      }
-      
-      // 11. OUTRO (padrão para qualquer outra)
-      console.log(`  → Retornando ordem 11 (Outro/Default)`);
-      return 11;
+      if (ORDER_MAP[normalized]) return ORDER_MAP[normalized];
+      if ((normalized.includes('tenis') || normalized.includes('tênis')) && !normalized.includes('sapatenis') && !normalized.includes('sapatênis')) return 1;
+      if (normalized.includes('sapato') && normalized.includes('social') && !normalized.includes('sapatenis') && !normalized.includes('sapatênis')) return 2;
+      if (normalized.includes('sapatenis') || normalized.includes('sapatênis')) return 3;
+      if (normalized.includes('mocassim') || normalized.includes('mocasém')) return 4;
+      if (normalized.includes('scarpin')) return 5;
+      if ((normalized.includes('sandalia') || normalized.includes('sandália')) && normalized.includes('rasteira')) return 6;
+      if ((normalized.includes('sandalia') || normalized.includes('sandália')) && (normalized.includes('salto') || normalized.includes('alto')) && !normalized.includes('rasteira')) return 7;
+      if (normalized.includes('salto') && normalized.includes('alto') && !normalized.includes('rasteira')) return 7;
+      if (normalized.includes('bota')) return 8;
+      if (normalized.includes('papete')) return 9;
+      if (normalized.includes('chinelo')) return 10;
+      if (normalized.includes('outro')) return 11;
+      return 999;
     };
 
     // Criar array com ordem para debug
@@ -879,6 +801,9 @@ export const SubcategoryStep: React.FC<StepProps> = ({
       sortedSubcategories = sortCamisetasETops(subcategories);
     } else if (isBlusasECamisas) {
       sortedSubcategories = sortBlusasECamisas(subcategories);
+    } else if (isCalcados) {
+      /* Calçados antes de Calças: "calcados" contém "calca", senão isCalcas daria match errado */
+      sortedSubcategories = sortCalcados(subcategories);
     } else if (isCalcas) {
       sortedSubcategories = sortCalcas(subcategories);
     } else if (isShortsEBermudas) {
@@ -889,21 +814,6 @@ export const SubcategoryStep: React.FC<StepProps> = ({
       sortedSubcategories = sortCasacosEJaquetas(subcategories);
     } else if (isMacacoes) {
       sortedSubcategories = sortMacacoes(subcategories);
-    } else if (isCalcados) {
-      console.log('🔍 [DEBUG] ✅ DETECTOU CALÇADOS! Chamando sortCalcados para categoria:', data.categoryName);
-      console.log('🔍 [DEBUG] Categoria normalizada:', normalizedCategoryName);
-      console.log('🔍 [DEBUG] Subcategorias ANTES da ordenação:', subcategories.map((s, i) => `${i + 1}. ${s.name}`));
-      sortedSubcategories = sortCalcados(subcategories);
-      console.log('🔍 [DEBUG] Subcategorias DEPOIS da ordenação:', sortedSubcategories.map((s, i) => `${i + 1}. ${s.name}`));
-      console.log('🔍 [DEBUG] Ordem esperada: 1.TENIS, 2.SAPATO SOCIAL, 3.SAPATENIS, 4.MOCASSIM, 5.SCARPIN, 6.SANDALIA SALTO, 7.SANDALIA RASTEIRA, 8.BOTA, 9.CHINELO, 10.PAPETE, 11.OUTRO');
-      
-      // Verificar se a ordenação foi aplicada corretamente
-      const expectedOrder = ['Tenis', 'Sapato Social', 'Sapatenis', 'Mocassim', 'Scarpin', 'Sandalia Salto', 'Sandalia Rasteira', 'Bota', 'Chinelo', 'Papete'];
-      const firstNames = sortedSubcategories.slice(0, 10).map(s => normalizeName(s.name));
-      console.log('🔍 [DEBUG] Verificação de ordem:', {
-        primeiros10: firstNames,
-        esperado: expectedOrder.map(n => normalizeName(n))
-      });
     } else if (isBolsasEAcessorios) {
       sortedSubcategories = sortBolsasEAcessorios(subcategories);
     } else if (isIntimaEHomewear) {
