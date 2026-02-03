@@ -487,12 +487,12 @@
 }
 
 .product-form-single-page .category-icon img {
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  min-height: 40px !important;
-  max-width: 40px !important;
-  max-height: 40px !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
   object-fit: contain !important;
   display: block !important;
   filter: brightness(0);
@@ -502,12 +502,12 @@
 /* Ícone de Praia - um pouco maior para ficar proporcional */
 .product-form-single-page .category-icon img[alt*="Praia"],
 .product-form-single-page .category-icon img[alt*="praia"] {
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px !important;
-  min-height: 42px !important;
-  max-width: 42px !important;
-  max-height: 42px !important;
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+  min-height: 50px !important;
+  max-width: 50px !important;
+  max-height: 50px !important;
 }
 
 .product-form-single-page .category-option.selected .category-icon {
@@ -580,6 +580,17 @@
   min-height: 42px !important;
   max-width: 42px !important;
   max-height: 42px !important;
+}
+
+/* Ícone Segunda Pele - um pouco maior */
+.product-form-single-page .subcategory-icon img[alt*="Segunda Pele"],
+.product-form-single-page .subcategory-icon img[alt*="segunda pele"] {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
 }
 
 /* Estilos dos containers de opções */

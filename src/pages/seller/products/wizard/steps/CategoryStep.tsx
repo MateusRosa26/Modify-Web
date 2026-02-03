@@ -294,12 +294,12 @@ const CategoryStepComponent: React.FC<StepProps> = ({
                   src={iconPath} 
                   alt={category.name}
                   style={{ 
-                    width: category.name.toLowerCase().includes('praia') ? '42px' : '40px',
-                    height: category.name.toLowerCase().includes('praia') ? '42px' : '40px',
-                    minWidth: category.name.toLowerCase().includes('praia') ? '42px' : '40px',
-                    minHeight: category.name.toLowerCase().includes('praia') ? '42px' : '40px',
-                    maxWidth: category.name.toLowerCase().includes('praia') ? '42px' : '40px',
-                    maxHeight: category.name.toLowerCase().includes('praia') ? '42px' : '40px'
+                    width: category.name.toLowerCase().includes('praia') ? '50px' : '48px',
+                    height: category.name.toLowerCase().includes('praia') ? '50px' : '48px',
+                    minWidth: category.name.toLowerCase().includes('praia') ? '50px' : '48px',
+                    minHeight: category.name.toLowerCase().includes('praia') ? '50px' : '48px',
+                    maxWidth: category.name.toLowerCase().includes('praia') ? '50px' : '48px',
+                    maxHeight: category.name.toLowerCase().includes('praia') ? '50px' : '48px'
                   }}
                   onError={(e) => {
                     // Fallback caso o ícone não seja encontrado

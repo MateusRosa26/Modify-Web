@@ -939,12 +939,12 @@ export const SubcategoryStep: React.FC<StepProps> = ({
                   src={iconPath} 
                   alt={subcategory.name}
                   style={{ 
-                    width: (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px',
-                    height: (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px',
-                    minWidth: (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px',
-                    minHeight: (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px',
-                    maxWidth: (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px',
-                    maxHeight: (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px'
+                    width: subcategory.name.toLowerCase().includes('segunda pele') ? '48px' : (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px',
+                    height: subcategory.name.toLowerCase().includes('segunda pele') ? '48px' : (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px',
+                    minWidth: subcategory.name.toLowerCase().includes('segunda pele') ? '48px' : (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px',
+                    minHeight: subcategory.name.toLowerCase().includes('segunda pele') ? '48px' : (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px',
+                    maxWidth: subcategory.name.toLowerCase().includes('segunda pele') ? '48px' : (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px',
+                    maxHeight: subcategory.name.toLowerCase().includes('segunda pele') ? '48px' : (subcategory.name.toLowerCase().includes('bikini') || subcategory.name.toLowerCase().includes('biquini') || subcategory.name.toLowerCase().includes('maio') || subcategory.name.toLowerCase().includes('maiô')) ? '42px' : '40px'
                   }}
                   onError={(e) => {
                     // Fallback caso o ícone não seja encontrado
