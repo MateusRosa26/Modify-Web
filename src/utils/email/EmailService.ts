@@ -3,12 +3,6 @@
  * Serviço de envio de emails sem dependências externas
  */
 
-export interface EmailAttachment {
-  filename: string;
-  content: string; // Base64
-  contentType?: string;
-}
-
 export interface EmailData {
   to: string;
   template: string;
@@ -18,7 +12,6 @@ export interface EmailData {
     fallbackCode?: string;
     [key: string]: any;
   };
-  attachments?: EmailAttachment[];
 }
 
 export interface EmailTemplate {
@@ -135,98 +128,44 @@ export class EmailService {
   }
 
   /**
-   * Enviar email com NF-e anexada
+   * Enviar email de nova venda para vendedor
+   * Nota: Este método é para uso manual. O sistema automático usa a Edge Function.
    */
-  async sendOrderInvoiceEmail(invoiceData: {
-    to: string;
+  async sendSellerNewSaleEmail(saleData: {
+    sellerEmail: string;
     orderNumber: string;
+    sellerName?: string;
     customerName?: string;
-    invoiceUrl: string;
-    invoiceFileName?: string;
-    filePath?: string;
+    totalAmount: number;
+    subtotal: number;
+    shippingCost?: number;
+    discountAmount?: number;
+    orderDate: string;
+    paymentMethod: string;
+    paymentStatus: string;
+    items?: Array<{
+      productName: string;
+      quantity: number;
+      price: number;
+    }>;
+    customerNotes?: string;
+    orderUrl?: string;
   }): Promise<boolean> {
     try {
-      console.log('📧 [EmailService] Preparando envio de NF-e:', {
-        to: invoiceData.to,
-        orderNumber: invoiceData.orderNumber,
-        fileName: invoiceData.invoiceFileName,
-        hasFilePath: !!invoiceData.filePath
-      });
-
-      // Preparar dados do template
       const emailData: EmailData = {
-        to: invoiceData.to,
-        template: 'order_invoice',
+        to: saleData.sellerEmail,
+        template: 'seller_new_sale',
         data: {
-          email: invoiceData.to,
-          orderNumber: invoiceData.orderNumber,
-          customerName: invoiceData.customerName,
-          invoiceUrl: invoiceData.invoiceUrl,
-          invoiceFileName: invoiceData.invoiceFileName
+          email: saleData.sellerEmail, // Email obrigatório
+          ...saleData
         }
       };
-
-      // Se temos o caminho do arquivo, baixar e anexar
-      if (invoiceData.filePath) {
-        console.log('📎 [EmailService] Baixando PDF para anexar:', invoiceData.filePath);
-        
-        try {
-          const { supabase } = await import('../../lib/supabase');
-          
-          // Baixar o arquivo do Storage
-          const { data: fileData, error: downloadError } = await supabase
-            .storage
-            .from('order-invoices')
-            .download(invoiceData.filePath);
-
-          if (downloadError) {
-            console.error('❌ [EmailService] Erro ao baixar PDF:', downloadError);
-            console.warn('⚠️ [EmailService] Enviando email sem anexo (com link apenas)');
-          } else if (fileData) {
-            // Converter Blob para Base64
-            const base64 = await this.blobToBase64(fileData);
-            
-            emailData.attachments = [{
-              filename: invoiceData.invoiceFileName || 'nota-fiscal.pdf',
-              content: base64,
-              contentType: 'application/pdf'
-            }];
-            
-            console.log('✅ [EmailService] PDF anexado com sucesso:', {
-              filename: invoiceData.invoiceFileName,
-              sizeKB: Math.round(fileData.size / 1024)
-            });
-          }
-        } catch (attachError) {
-          console.error('❌ [EmailService] Erro ao processar anexo:', attachError);
-          console.warn('⚠️ [EmailService] Continuando com envio sem anexo');
-        }
-      } else {
-        console.warn('⚠️ [EmailService] filePath não fornecido, enviando apenas link');
-      }
 
       return await this.sendEmail(emailData);
     } catch (error) {
-      console.error('❌ [EmailService] Erro ao enviar email de NF-e:', error);
+      console.error('Erro ao enviar email de nova venda:', error);
       return false;
     }
-  }
-
-  /**
-   * Converte Blob para Base64
-   */
-  private async blobToBase64(blob: Blob): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64 = reader.result as string;
-        // Remove o prefixo "data:application/pdf;base64,"
-        const base64Content = base64.split(',')[1];
-        resolve(base64Content);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
   }
 
   /**
@@ -238,8 +177,7 @@ export class EmailService {
       console.log('📧 [EmailService] Iniciando envio de email:', {
         to: emailData.to,
         template: emailData.template,
-        hasData: !!emailData.data,
-        hasAttachments: !!emailData.attachments
+        hasData: !!emailData.data
       });
 
       // Importar templates
@@ -270,23 +208,14 @@ export class EmailService {
       // Usar o cliente Supabase existente
       const { supabase } = await import('../../lib/supabase');
 
-      // Preparar payload
-      const payload: any = {
-        to: emailData.to,
-        subject: emailContent.subject,
-        html: emailContent.html,
-        text: emailContent.text,
-      };
-
-      // Adicionar anexos se existirem
-      if (emailData.attachments && emailData.attachments.length > 0) {
-        payload.attachments = emailData.attachments;
-        console.log('📎 [EmailService] Incluindo anexos:', emailData.attachments.length);
-      }
-
-      console.log('📧 [EmailService] Invocando Edge Function send-email...');
+      console.log('📧 [EmailService] Invocando Edge Function send-email com conteúdo processado...');
       const { data, error } = await supabase.functions.invoke('send-email', {
-        body: payload
+        body: {
+          to: emailData.to,
+          subject: emailContent.subject,
+          html: emailContent.html,
+          text: emailContent.text,
+        }
       });
 
       if (error) {
