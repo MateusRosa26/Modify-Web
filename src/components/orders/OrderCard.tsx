@@ -6,7 +6,7 @@ import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
 import { FiFileText } from 'react-icons/fi';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
 import './OrderCard.css';
-import EmailService from '@/utils/email/EmailService';
+import { EmailService } from '@/utils/email';
 
 interface OrderCardProps {
   order: SellerOrder;
