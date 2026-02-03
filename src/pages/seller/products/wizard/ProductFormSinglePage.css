@@ -940,6 +940,25 @@
   margin: 0;
 }
 
+/* Resumo do Estoque - uma linha, sem card */
+.product-form-single-page .section-content .stock-step .stock-summary-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  font-size: 15px;
+  color: #718096;
+}
+
+.product-form-single-page .section-content .stock-step .stock-summary-inline .stock-summary-text {
+  color: #718096;
+}
+
+.product-form-single-page .section-content .stock-step .stock-summary-inline .stock-summary-dot {
+  color: #cbd5e0;
+  font-weight: 600;
+}
+
 /* =====================================================
    EXCLUSIVITY STEP - Completamente Isolado
    ===================================================== */

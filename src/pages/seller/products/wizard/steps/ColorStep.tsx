@@ -454,7 +454,7 @@ export const ColorStep: React.FC<StepProps> = ({
       {/* Matriz tamanho x cor */}
       {selectedColors.length > 0 && data.selectedSizes && data.selectedSizes.length > 0 && (
         <div className="color-matrix">
-          <h4>Configure o estoque por combinação de tamanho e cor</h4>
+          <h4>Configure por combinação de tamanho e cor</h4>
           <p className="matrix-description">
             Marque as combinações conforme desejar.
           </p>
