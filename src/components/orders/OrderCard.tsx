@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { formatCurrency, formatRelativeDate } from '@utils/formatters';
 import { InvoiceUploadModal } from './InvoiceUploadModal';
@@ -13,16 +14,6 @@ interface OrderCardProps {
   onViewDetails: (order: SellerOrder) => void;
   statusLabels: Record<string, string>;
 }
-
-const getContextualAction = (status: string) => {
-  if (['READY_TO_SHIP'].includes(status)) {
-    return { label: 'Gerar Etiqueta', isPlaceholder: true };
-  }
-  if (['PAYMENT_CONFIRMED'].includes(status)) {
-    return { label: 'Comprar Etiqueta', isPlaceholder: true };
-  }
-  return null;
-};
 
 // Mapear status para classes CSS equivalentes
 const getStatusClass = (status: string): string => {
@@ -41,9 +32,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
     id_type: typeof order.id
   });
 
+  const queryClient = useQueryClient();
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [isLoadingLabel, setIsLoadingLabel] = useState(false);
-  const contextualAction = getContextualAction(order.status);
+  const hasLabelPurchased = order.has_label_purchased === true;
   const { purchaseShippingLabel, downloadShippingLabelPDF } = useMelhorEnvio();
   const { invoices } = useOrderInvoice(order.id);
   const hasInvoiceAttached = invoices && invoices.length >= 1;
@@ -88,7 +80,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
     try {
       console.log('🏷️ Tentando comprar etiqueta para pedido:', orderId);
       await purchaseShippingLabel(orderId);
-      alert('Etiqueta comprada com sucesso. Use "Gerar Etiqueta" para baixar o PDF quando o pedido estiver pronto para envio.');
+      queryClient.invalidateQueries({ queryKey: ['seller-orders'] });
+      alert('Etiqueta comprada com sucesso. Use "Gerar Etiqueta" para baixar o PDF.');
     } catch (error) {
       console.error('❌ Erro ao comprar etiqueta após NF-e:', error);
       alert('NF-e enviada. Erro ao comprar etiqueta: ' + (error instanceof Error ? error.message : String(error)));
@@ -169,13 +162,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
           <FiFileText />
           {hasInvoiceAttached ? 'NF-e Anexada' : 'Anexar NF-e'}
         </button>
-        {contextualAction && (
+        {hasLabelPurchased && (
           <button
             className="btn-contextual btn-placeholder"
             onClick={handleGenerateLabel}
             disabled={isLoadingLabel}
           >
-            {isLoadingLabel ? 'Baixando...' : contextualAction.label}
+            {isLoadingLabel ? 'Baixando...' : 'Gerar Etiqueta'}
           </button>
         )}
         <button

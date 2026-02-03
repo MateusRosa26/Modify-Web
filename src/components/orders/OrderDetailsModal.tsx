@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { formatCurrency } from '@utils/formatters';
+import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
 import './OrderDetailsModal.css';
 
 interface OrderDetailsModalProps {
@@ -13,13 +14,14 @@ interface OrderDetailsModalProps {
 
 type OrderAction = 'generateLabel' | 'attachInvoice' | 'cancel' | 'support';
 
-const getAvailableActions = (status: string): OrderAction[] => {
+const getAvailableActions = (order: SellerOrder): OrderAction[] => {
   const actions: OrderAction[] = ['attachInvoice', 'support'];
-  
-  if (['PAYMENT_CONFIRMED', 'LABEL_GENERATED', 'LABEL_EXPIRED'].includes(status)) {
-    actions.push('generateLabel', 'cancel');
+  if (order.has_label_purchased) {
+    actions.push('generateLabel');
   }
-  
+  if (['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP'].includes(order.status)) {
+    actions.push('cancel');
+  }
   return actions;
 };
 
@@ -31,13 +33,15 @@ const getStatusClass = (status: string): string => {
   return statusMap[status] || status.toLowerCase();
 };
 
-export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({ 
-  order, 
-  isOpen, 
+export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
+  order,
+  isOpen,
   onClose,
   statusLabels
 }) => {
   const navigate = useNavigate();
+  const [isLoadingLabel, setIsLoadingLabel] = useState(false);
+  const { downloadShippingLabelPDF } = useMelhorEnvio();
 
   const handleSupport = () => {
     navigate('/seller/support', { state: { orderId: order.id } });
@@ -48,7 +52,19 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
     alert(`Funcionalidade "${actionName}" em breve`);
   };
 
-  const availableActions = getAvailableActions(order.status);
+  const handleGenerateLabel = async () => {
+    setIsLoadingLabel(true);
+    try {
+      await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
+    } catch (error) {
+      console.error('Erro ao gerar etiqueta:', error);
+      alert('Erro ao gerar etiqueta de envio. Tente novamente.');
+    } finally {
+      setIsLoadingLabel(false);
+    }
+  };
+
+  const availableActions = getAvailableActions(order);
 
   if (!isOpen) return null;
 
@@ -244,11 +260,12 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
             <h3>Ações Disponíveis</h3>
             <div className="actions-buttons">
               {availableActions.includes('generateLabel') && (
-                <button 
+                <button
                   className="btn-action btn-placeholder"
-                  onClick={() => handlePlaceholder('Gerar Etiqueta')}
+                  onClick={handleGenerateLabel}
+                  disabled={isLoadingLabel}
                 >
-                  Gerar Etiqueta
+                  {isLoadingLabel ? 'Baixando...' : 'Gerar Etiqueta'}
                 </button>
               )}
               {availableActions.includes('attachInvoice') && (
