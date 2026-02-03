@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useProductColors } from '@hooks/product/use-product-colors';
+import { sortSizesAscending } from '@utils/sortSizes';
 
 interface StepProps {
   data: any;
@@ -22,6 +23,22 @@ export const ColorStep: React.FC<StepProps> = ({
   const [newColorName, setNewColorName] = useState('');
   const [newColorHex, setNewColorHex] = useState('#000000');
   const [deleteMode, setDeleteMode] = useState(false);
+  const matrixContainerRef = useRef<HTMLDivElement>(null);
+
+  // Quebra de página por resolução: mobile 2, tablet 4, desktop ≥5 cores por tabela
+  const getColumnsPerPage = (width: number): number => {
+    if (width < 768) return 2;   // mobile
+    if (width < 1024) return 4;  // tablet
+    return 5;                    // desktop (pelo menos 5 cores antes da quebra)
+  };
+  const [columnsPerPage, setColumnsPerPage] = useState(() => getColumnsPerPage(typeof window !== 'undefined' ? window.innerWidth : 1024));
+
+  useEffect(() => {
+    const update = () => setColumnsPerPage(getColumnsPerPage(window.innerWidth));
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
 
   /** Formata nome da cor: hífens → espaço; overrides específicos */
   const formatColorDisplayName = (name: string | undefined): string => {
@@ -451,42 +468,72 @@ export const ColorStep: React.FC<StepProps> = ({
         </div>
       </div>
 
-      {/* Matriz tamanho x cor */}
+      {/* Matriz tamanho x cor – quebra em várias tabelas quando muitas cores */}
       {selectedColors.length > 0 && data.selectedSizes && data.selectedSizes.length > 0 && (
-        <div className="color-matrix">
+        <div className="color-matrix" ref={matrixContainerRef}>
           <h4>Configure por combinação de tamanho e cor</h4>
           <p className="matrix-description">
             Marque as combinações conforme desejar.
           </p>
-          <div className="matrix-table">
-            <div className="matrix-header">
-              <div className="size-column">Tamanho</div>
-              {selectedColors.map(colorId => {
-                const color = availableColors.find(c => c.id === colorId);
-                return color ? (
-                  <div key={colorId} className="color-column">
-                    <div className="color-preview" style={{ backgroundColor: color.hexCode }}></div>
-                    <span className="color-name">{formatColorDisplayName(color.displayName)}</span>
+          {(() => {
+            const SIZE_COL = 120;
+            const COLOR_COL = 100;
+            const COLOR_COL_SINGLE = 200;
+            const chunks: string[][] = [];
+            for (let i = 0; i < selectedColors.length; i += columnsPerPage) {
+              chunks.push(selectedColors.slice(i, i + columnsPerPage));
+            }
+            return chunks.map((colorChunk, chunkIndex) => {
+              const colorColWidth = colorChunk.length === 1 ? COLOR_COL_SINGLE : COLOR_COL;
+              const tableWidth = SIZE_COL + colorChunk.length * colorColWidth;
+              return (
+                <div
+                  key={chunkIndex}
+                  className="matrix-table-wrapper"
+                  style={{
+                    '--color-columns': colorChunk.length,
+                    '--color-column-width': `${colorColWidth}px`
+                  } as React.CSSProperties}
+                >
+                  <div
+                    className="matrix-table"
+                    style={{
+                      width: tableWidth,
+                      minWidth: tableWidth,
+                      maxWidth: tableWidth
+                    }}
+                  >
+                    <div className="matrix-header">
+                      <div className="size-column">Tamanho</div>
+                      {colorChunk.map(colorId => {
+                        const color = availableColors.find(c => c.id === colorId);
+                        return color ? (
+                          <div key={colorId} className="color-column">
+                            <div className="color-preview" style={{ backgroundColor: color.hexCode }}></div>
+                            <span className="color-name">{formatColorDisplayName(color.displayName)}</span>
+                          </div>
+                        ) : null;
+                      })}
+                    </div>
+                    {sortSizesAscending(data.selectedSizes).map((size: string) => (
+                      <div key={size} className="matrix-row">
+                        <div className="size-column">{size}</div>
+                        {colorChunk.map(colorId => (
+                          <div key={colorId} className="color-column">
+                            <input
+                              type="checkbox"
+                              checked={colorMatrix[size]?.includes(colorId) || false}
+                              onChange={() => handleSizeColorToggle(size, colorId)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ))}
                   </div>
-                ) : null;
-              })}
-            </div>
-            
-            {data.selectedSizes.map((size: string) => (
-              <div key={size} className="matrix-row">
-                <div className="size-column">{size}</div>
-                {selectedColors.map(colorId => (
-                  <div key={colorId} className="color-column">
-                    <input
-                      type="checkbox"
-                      checked={colorMatrix[size]?.includes(colorId) || false}
-                      onChange={() => handleSizeColorToggle(size, colorId)}
-                    />
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
+                </div>
+              );
+            });
+          })()}
         </div>
       )}
 

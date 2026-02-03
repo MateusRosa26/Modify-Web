@@ -1707,6 +1707,17 @@
   line-height: 1.4;
 }
 
+/* Wrapper centraliza a tabela e usa variáveis --color-columns e --color-column-width */
+.matrix-table-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+.matrix-table-wrapper:last-child {
+  margin-bottom: 0;
+}
+
 .matrix-table {
   background: white;
   border-radius: 8px;
@@ -1725,6 +1736,14 @@
   display: grid;
   grid-template-columns: 120px repeat(auto-fit, minmax(120px, 1fr));
   border-bottom: 1px solid #e5e7eb;
+}
+
+/* Dentro do wrapper: colunas fixas pelas variáveis (1 cor = 200px, várias = 100px cada) */
+.matrix-table-wrapper .matrix-header {
+  grid-template-columns: 120px repeat(var(--color-columns), var(--color-column-width));
+}
+.matrix-table-wrapper .matrix-row {
+  grid-template-columns: 120px repeat(var(--color-columns), var(--color-column-width));
 }
 
 .matrix-row:last-child {

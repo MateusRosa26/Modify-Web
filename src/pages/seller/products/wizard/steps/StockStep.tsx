@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useProductColors } from '@hooks/product/use-product-colors';
+import { compareSizes } from '@utils/sortSizes';
 import ResumoEstoqueIcon from '@assets/Icons/Cadastro de Produto/Resumo do estoque.svg?url';
 
 interface StepProps {
@@ -357,32 +358,9 @@ export const StockStep: React.FC<StepProps> = ({
             <div className="stock-groups">
               {sortedColors.map((colorGroup) => {
                 // Ordenar tamanhos dentro de cada cor (do menor para o maior)
-                const sortedEntries = colorGroup.entries.sort((a, b) => {
-                  // Mapear tamanhos comuns para valores numéricos para ordenação correta
-                  const sizeOrder: Record<string, number> = {
-                    'PP': 0, 'P': 1, 'M': 2, 'G': 3, 'GG': 4, 'XG': 5, 'XXG': 6,
-                    'XS': 0, 'S': 1, 'L': 3, 'XL': 4, 'XXL': 5, 'XXXL': 6,
-                    '36': 36, '38': 38, '40': 40, '42': 42, '44': 44, '46': 46, '48': 48, '50': 50, '52': 52
-                  };
-                  
-                  // Tentar encontrar no mapeamento primeiro
-                  const aOrder = sizeOrder[a.sizeName.toUpperCase()];
-                  const bOrder = sizeOrder[b.sizeName.toUpperCase()];
-                  
-                  if (aOrder !== undefined && bOrder !== undefined) {
-                    return aOrder - bOrder; // Ordem crescente (menor para maior)
-                  }
-                  
-                  // Se não estiver no mapeamento, tentar como número
-                  const aNum = parseInt(a.sizeName);
-                  const bNum = parseInt(b.sizeName);
-                  if (!isNaN(aNum) && !isNaN(bNum)) {
-                    return aNum - bNum; // Ordem crescente (menor para maior)
-                  }
-                  
-                  // Fallback: ordenação alfabética
-                  return a.sizeName.localeCompare(b.sizeName);
-                });
+                const sortedEntries = [...colorGroup.entries].sort((a, b) =>
+                  compareSizes(a.sizeName, b.sizeName)
+                );
 
                 return (
                   <div key={colorGroup.colorId} className="stock-color-group">
