@@ -19,8 +19,8 @@ export const BasicInfoStep: React.FC<StepProps> = ({
 }) => {
   const handleInputChange = (field: string, value: any) => {
     // Limitar caracteres conforme o campo
-    if (field === 'name' && value.length > 70) {
-      return; // Não atualiza se exceder 70 caracteres
+    if (field === 'name' && value.length > 50) {
+      return; // Não atualiza se exceder 50 caracteres
     }
     if (field === 'description' && value.length > 500) {
       return; // Não atualiza se exceder 500 caracteres
@@ -62,7 +62,7 @@ export const BasicInfoStep: React.FC<StepProps> = ({
         {/* Nome do Produto */}
         <div className="form-group full-width">
           <label htmlFor="name" className="form-label">
-            Nome do produto * <span style={{ color: '#718096', fontSize: '14px', fontWeight: 'normal' }}>(máximo 70 caracteres)</span>
+            Nome do produto * <span style={{ color: '#718096', fontSize: '14px', fontWeight: 'normal' }}>(máximo 50 caracteres)</span>
           </label>
           <input
             type="text"
@@ -71,11 +71,11 @@ export const BasicInfoStep: React.FC<StepProps> = ({
             value={data.name || ''}
             onChange={(e) => handleInputChange('name', e.target.value)}
             placeholder="Ex: Vestido Floral de Verão"
-            maxLength={70}
+            maxLength={50}
             required
           />
           <div style={{ textAlign: 'right', fontSize: '12px', color: '#718096', marginTop: '4px' }}>
-            {(data.name || '').length}/70 caracteres
+            {(data.name || '').length}/50 caracteres {(data.name || '').trim().length > 0 && (data.name || '').trim().length < 3 && <span style={{ color: '#e53e3e' }}>(mín. 3)</span>}
           </div>
           {errors.name && (
             <div className="form-error">{errors.name.join(', ')}</div>
@@ -98,7 +98,7 @@ export const BasicInfoStep: React.FC<StepProps> = ({
             required
           />
           <div style={{ textAlign: 'right', fontSize: '12px', color: '#718096', marginTop: '4px' }}>
-            {(data.description || '').length}/500 caracteres
+            {(data.description || '').length}/500 caracteres {(data.description || '').trim().length > 0 && (data.description || '').trim().length < 10 && <span style={{ color: '#e53e3e' }}>(mín. 10)</span>}
           </div>
           {errors.description && (
             <div className="form-error">{errors.description.join(', ')}</div>

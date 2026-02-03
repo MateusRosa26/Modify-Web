@@ -48,9 +48,9 @@ const BASE_SECTIONS = [
   { id: 'subcategory', label: 'Subcategoria', icon: FiFolderPlus, required: true },
   { id: 'name-description', label: 'Nome e Descrição', icon: FiFileText, required: true },
   { id: 'variations', label: 'Variações', icon: FiGrid, required: true }, // Obrigatório: pelo menos 1 cor
+  { id: 'stock', label: 'Estoque', icon: FiPackage, required: true }, // Agora obrigatório
   { id: 'photos', label: 'Fotos', icon: FiImage, required: true },
   { id: 'dimensions', label: 'Peso e Dimensões', icon: FiMaximize2, required: true }, // Agora obrigatório
-  { id: 'stock', label: 'Estoque', icon: FiPackage, required: true }, // Agora obrigatório
   { id: 'quality', label: 'Qualidade', icon: FiStar, required: false },
 ];
 
@@ -1122,6 +1122,24 @@ export const ProductFormSinglePage: React.FC = () => {
               </div>
             </section>
 
+            {/* Seção: Estoque */}
+            <section 
+              id="stock"
+              ref={(el: HTMLDivElement | null) => { sectionRefs.current['stock'] = el; }}
+              className="form-section"
+            >
+              <div className="section-content">
+                <StockStep
+                  data={state.data}
+                  onUpdate={updateData}
+                  onNext={() => {}}
+                  onPrevious={() => {}}
+                  errors={state.errors}
+                  isLoading={false}
+                />
+              </div>
+            </section>
+
             {/* Seção: Fotos */}
             <section 
               id="photos"
@@ -1148,24 +1166,6 @@ export const ProductFormSinglePage: React.FC = () => {
             >
               <div className="section-content">
                 <ShippingStep
-                  data={state.data}
-                  onUpdate={updateData}
-                  onNext={() => {}}
-                  onPrevious={() => {}}
-                  errors={state.errors}
-                  isLoading={false}
-                />
-              </div>
-            </section>
-
-            {/* Seção: Estoque */}
-            <section 
-              id="stock"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['stock'] = el; }}
-              className="form-section"
-            >
-              <div className="section-content">
-                <StockStep
                   data={state.data}
                   onUpdate={updateData}
                   onNext={() => {}}

@@ -23,6 +23,15 @@ export const ColorStep: React.FC<StepProps> = ({
   const [newColorHex, setNewColorHex] = useState('#000000');
   const [deleteMode, setDeleteMode] = useState(false);
 
+  /** Formata nome da cor: hífens → espaço; overrides específicos */
+  const formatColorDisplayName = (name: string | undefined): string => {
+    const withSpaces = (name || '').replace(/-/g, ' ');
+    if (withSpaces === 'Rosa choque fucsia') return 'Rosa choque';
+    if (withSpaces === 'Azul turquesa vivo') return 'Azul turquesa';
+    if (withSpaces === 'Verde limao neon') return 'Verde neon';
+    return withSpaces;
+  };
+
   // Hook para gerenciar cores (usando sellerId do wizard)
   const {
     colorsData,
@@ -300,7 +309,7 @@ export const ColorStep: React.FC<StepProps> = ({
     <div className="color-step">
       <div className="step-header">
         <h3>Cores</h3>
-        <p>Selecione as cores disponíveis para cada tamanho</p>
+        <p>Selecione as cores disponíveis para este produto</p>
       </div>
 
       {/* Criação e gerenciamento de cores customizadas */}
@@ -435,7 +444,7 @@ export const ColorStep: React.FC<StepProps> = ({
                 </div>
               )}
               <div className="color-preview" style={{ backgroundColor: color.hexCode }}></div>
-              <span className="color-name">{color.displayName}</span>
+              <span className="color-name">{formatColorDisplayName(color.displayName)}</span>
               {color.isCustom && <span className="color-badge">Custom</span>}
             </div>
           ))}
@@ -445,10 +454,9 @@ export const ColorStep: React.FC<StepProps> = ({
       {/* Matriz tamanho x cor */}
       {selectedColors.length > 0 && data.selectedSizes && data.selectedSizes.length > 0 && (
         <div className="color-matrix">
-          <h4>Configurar combinações de tamanho e cor:</h4>
+          <h4>Configure o estoque por combinação de tamanho e cor</h4>
           <p className="matrix-description">
-            Por padrão, todas as cores estão disponíveis para todos os tamanhos. 
-            Marque/desmarque as combinações conforme desejar.
+            Marque as combinações conforme desejar.
           </p>
           <div className="matrix-table">
             <div className="matrix-header">
@@ -458,7 +466,7 @@ export const ColorStep: React.FC<StepProps> = ({
                 return color ? (
                   <div key={colorId} className="color-column">
                     <div className="color-preview" style={{ backgroundColor: color.hexCode }}></div>
-                    <span className="color-name">{color.displayName}</span>
+                    <span className="color-name">{formatColorDisplayName(color.displayName)}</span>
                   </div>
                 ) : null;
               })}

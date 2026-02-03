@@ -806,6 +806,14 @@
   margin: 0 0 12px 0;
 }
 
+.product-form-single-page .section-content .basic-info-step .step-header p:not(.step-description) {
+  margin-bottom: 2px;
+}
+
+.product-form-single-page .section-content .basic-info-step .step-header .step-description {
+  margin-top: 2px;
+}
+
 .product-form-single-page .section-content .basic-info-step .step-header .step-subtitle {
   text-align: center;
   font-size: 15px;
@@ -817,6 +825,11 @@
   max-width: 900px;
   width: 100%;
   margin: 0 auto;
+  gap: 12px;
+}
+
+.product-form-single-page .section-content .basic-info-step .form-group {
+  margin-bottom: 0;
 }
 
 /* =====================================================
