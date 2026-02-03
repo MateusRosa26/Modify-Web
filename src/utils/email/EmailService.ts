@@ -169,6 +169,37 @@ export class EmailService {
   }
 
   /**
+   * Enviar email de nota fiscal para cliente
+   */
+  async sendOrderInvoiceEmail(invoiceData: {
+    to: string;
+    orderNumber: string;
+    customerName?: string;
+    invoiceUrl: string;
+    invoiceFileName?: string;
+    filePath?: string;
+  }): Promise<boolean> {
+    try {
+      const emailData: EmailData = {
+        to: invoiceData.to,
+        template: 'order_invoice',
+        data: {
+          email: invoiceData.to, // Email obrigatório
+          orderNumber: invoiceData.orderNumber,
+          customerName: invoiceData.customerName,
+          invoiceUrl: invoiceData.invoiceUrl,
+          invoiceFileName: invoiceData.invoiceFileName
+        }
+      };
+
+      return await this.sendEmail(emailData);
+    } catch (error) {
+      console.error('Erro ao enviar email de nota fiscal:', error);
+      return false;
+    }
+  }
+
+  /**
    * Enviar email genérico
    * Processa o template localmente e envia HTML pronto para a Edge Function
    */

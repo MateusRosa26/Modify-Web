@@ -275,11 +275,13 @@ export function welcomeTemplate(data: TemplateData): EmailTemplate {
  */
 import { supportTicketTemplate } from './templates/support-ticket';
 import { sellerNewSaleTemplate } from './templates/seller-new-sale';
+import { orderInvoiceTemplate } from './templates/order-invoice';
 
 export const templates = {
   verification: verificationTemplate,
   password_reset: passwordResetTemplate,
   welcome: welcomeTemplate,
   support_ticket: supportTicketTemplate as (data: any) => EmailTemplate,
-  seller_new_sale: sellerNewSaleTemplate as (data: any) => EmailTemplate
+  seller_new_sale: sellerNewSaleTemplate as (data: any) => EmailTemplate,
+  order_invoice: orderInvoiceTemplate as (data: any) => EmailTemplate
 };
