@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { WizardData } from '@/types/product/product-wizard.types';
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
 import type { ProductQualitySelection, QualityParameter } from '@/types/product/quality-system.types';
+import { groupFabricsByType, getFabricTypeCategory, FABRIC_TYPE_ORDER } from '@utils/fabric-type-mapping';
 import '../QualityStep.css';
 
 // Import dos ícones
@@ -10,7 +11,9 @@ import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
 import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
 import ConfeccaoIcon from '@assets/Icons/Qualidade/thread and needle.svg?url';
 import BalancaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
-import TecidoNaturalIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
+import TecidoNaturalVegetalIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
+import TecidoNaturalAnimalIcon from '@assets/Icons/Qualidade/tecido natural animal.svg?url';
+import CeluloseRegeneradaIcon from '@assets/Icons/Qualidade/Celulose regenerada.svg?url';
 import MaterialSinteticoIcon from '@assets/Icons/Qualidade/Material Sintetico.svg?url';
 
 interface QualityStepProps {
@@ -284,6 +287,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
 
   const renderFabricDropdown = () => {
     const fabrics = showAll.fabrics ? qualitySystemData?.fabrics || [] : qualitySystemData?.categoryFabricShortlist || [];
+    const groupedFabrics = groupFabricsByType(
+      fabrics.map(f => ({ ...f, fabric_type: f.fabric_type || null }))
+    );
     
     return (
       <div className="quality-section">
@@ -294,11 +300,11 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
         <p>Escolha o tecido principal do seu produto.</p>
         
         <div className="fabric-dropdown-container">
-          <div className="dropdown-header">
-            <label htmlFor="fabric-select">Tecido:</label>
+          <div className="fabric-dropdown-header">
+            <h4>{showAll.fabrics ? 'Todos os Tecidos' : 'Sugestões para sua categoria'}</h4>
             <button
               type="button"
-              className="btn btn-outline btn-sm"
+              className="btn btn-primary btn-sm"
               onClick={() => setShowAll(prev => ({ ...prev, fabrics: !prev.fabrics }))}
             >
               {showAll.fabrics ? 'Ver Sugestões' : 'Ver Todos'}
@@ -307,36 +313,72 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
           
           <select
             id="fabric-select"
+            aria-label="Selecione um tecido"
             value={selection.fabricId || ''}
             onChange={(e) => handleFabricSelect(e.target.value)}
             className="fabric-select"
           >
             <option value="">Selecione um tecido</option>
-            {fabrics.map(fabric => (
-              <option key={fabric.id} value={fabric.id}>
-                {fabric.display_name} ({fabric.fabric_type === 'natural' ? 'Natural' : 'Sintético'})
-              </option>
-            ))}
+            {FABRIC_TYPE_ORDER.map(type => {
+              const typeFabrics = groupedFabrics[type] || [];
+              if (typeFabrics.length === 0) return null;
+              return (
+                <optgroup key={type} label={type}>
+                  {typeFabrics.map(fabric => (
+                    <option key={fabric.id} value={fabric.id}>
+                      {fabric.display_name}
+                    </option>
+                  ))}
+                </optgroup>
+              );
+            })}
           </select>
           
           {currentFabric && (
-            <div className="fabric-info">
-              <p><strong>Descrição:</strong> {currentFabric.description}</p>
-              <p className="fabric-type">
-                <strong>Tipo:</strong> 
-                {currentFabric.fabric_type === 'natural' ? (
-                  <>
-                    <img src={TecidoNaturalIcon} alt="Natural" className="fabric-type-icon" />
-                    Natural
-                  </>
-                ) : (
-                  <>
-                    <img src={MaterialSinteticoIcon} alt="Sintético" className="fabric-type-icon" />
-                    Sintético
-                  </>
-                )}
-              </p>
-              {currentFabric.has_grammage && <p><strong>Gramatura:</strong> Disponível</p>}
+            <div className="fabric-info fabric-info--unified">
+              <div className="fabric-info__item">
+                <span className="fabric-info__label">Descrição</span>
+                <span className="fabric-info__value">{currentFabric.description}</span>
+              </div>
+              <div className="fabric-info__item">
+                <span className="fabric-info__label">Tipo</span>
+                <span className="fabric-info__value fabric-type">
+                  {(() => {
+                    const fabricCategory = getFabricTypeCategory({
+                      id: currentFabric.id,
+                      name: currentFabric.name,
+                      display_name: currentFabric.display_name,
+                      fabric_type: currentFabric.fabric_type,
+                    });
+                    const iconMap = {
+                      'Sintéticos': MaterialSinteticoIcon,
+                      'Celulose Regenerada': CeluloseRegeneradaIcon,
+                      'Natural - Vegetal': TecidoNaturalVegetalIcon,
+                      'Natural - Animal': TecidoNaturalAnimalIcon,
+                    };
+                    const iconSrc = iconMap[fabricCategory] || MaterialSinteticoIcon;
+                    const isCelulose = fabricCategory === 'Celulose Regenerada';
+                    return (
+                      <>
+                        <span className={isCelulose ? 'fabric-type-icon-wrap fabric-type-icon-wrap--celulose' : undefined}>
+                          <img
+                            src={iconSrc}
+                            alt={fabricCategory}
+                            className={`fabric-type-icon${isCelulose ? ' fabric-type-icon--celulose' : ''}`}
+                          />
+                        </span>
+                        {fabricCategory}
+                      </>
+                    );
+                  })()}
+                </span>
+              </div>
+              {currentFabric.has_grammage && (
+                <div className="fabric-info__item">
+                  <span className="fabric-info__label">Gramatura</span>
+                  <span className="fabric-info__value">Disponível</span>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -394,7 +436,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             {shortlist.length > 0 && allOptions.length > shortlist.length && (
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
+                className="btn btn-primary btn-sm"
                 onClick={() => setShowAll(prev => ({ ...prev, [type]: !prev[type] }))}
               >
                 {showAll[type] ? 'Ver Sugestões' : 'Ver Todos'}
@@ -524,26 +566,28 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     const hasGrammage = selection.grammageWeight && selection.grammageUnit;
 
     return (
-      <div className="quality-summary">
-        <h4>Resumo da Qualidade</h4>
-        <div className="summary-list">
-          <div className="summary-item">
-            <strong>Tecido:</strong> {selectedFabric ? selectedFabric.display_name : 'Não selecionado'}
-          </div>
-          <div className="summary-item">
-            <strong>Acabamentos:</strong> {finishingCount > 0 ? `${finishingCount} selecionado${finishingCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}
-          </div>
-          <div className="summary-item">
-            <strong>Performance:</strong> {performanceCount > 0 ? `${performanceCount} selecionado${performanceCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}
-          </div>
-          <div className="summary-item">
-            <strong>Confeção:</strong> {constructionCount > 0 ? `${constructionCount} selecionado${constructionCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}
-          </div>
-          <div className="summary-item">
-            <strong>Peso:</strong> {hasGrammage ? `${selection.grammageWeight} ${selection.grammageUnit}` : 'Não selecionado'}
-          </div>
+      <div className="quality-summary quality-summary--unified">
+        <div className="quality-summary__item">
+          <span className="quality-summary__label">Tecido</span>
+          <span className="quality-summary__value">{selectedFabric ? selectedFabric.display_name : 'Não selecionado'}</span>
         </div>
-        <p className="summary-disclaimer">
+        <div className="quality-summary__item">
+          <span className="quality-summary__label">Acabamentos</span>
+          <span className="quality-summary__value">{finishingCount > 0 ? `${finishingCount} selecionado${finishingCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}</span>
+        </div>
+        <div className="quality-summary__item">
+          <span className="quality-summary__label">Performance</span>
+          <span className="quality-summary__value">{performanceCount > 0 ? `${performanceCount} selecionado${performanceCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}</span>
+        </div>
+        <div className="quality-summary__item">
+          <span className="quality-summary__label">Confeção</span>
+          <span className="quality-summary__value">{constructionCount > 0 ? `${constructionCount} selecionado${constructionCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}</span>
+        </div>
+        <div className="quality-summary__item">
+          <span className="quality-summary__label">Peso</span>
+          <span className="quality-summary__value">{hasGrammage ? `${selection.grammageWeight} ${selection.grammageUnit}` : 'Não selecionado'}</span>
+        </div>
+        <p className="quality-summary__disclaimer">
           Todos os campos são opcionais. Em caso de dúvidas, consulte o seu fabricante. Os dados poderão ser editados posteriormente.
         </p>
       </div>

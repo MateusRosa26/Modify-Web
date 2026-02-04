@@ -252,17 +252,19 @@
   line-height: 1.4;
 }
 
+/* Estética unificada do card de dicas (mesmo padrão do ImageUploadStep) */
 .step-tip {
   display: flex;
   align-items: flex-start;
-  background: #f7fafc;
-  border-radius: 8px;
-  padding: 16px;
-  margin-top: 24px;
-  gap: 12px;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 1px solid #7dd3fc;
+  border-radius: 12px;
 }
 
-.tip-icon {
+.step-tip .tip-icon {
   font-size: 20px;
   margin: 0;
   margin-top: 2px;
@@ -272,21 +274,56 @@
   flex-shrink: 0;
 }
 
-.tip-icon img {
-  width: 20px;
-  height: 20px;
+.step-tip .tip-icon img {
+  width: 24px;
+  height: 24px;
   object-fit: contain;
-  filter: brightness(0);
+  opacity: 0.9;
 }
 
-.tip-content {
-  color: #4a5568;
-  font-size: 14px;
-  line-height: 1.5;
+.step-tip .tip-content {
+  color: #1f2937;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: left;
 }
 
-.tip-content strong {
-  color: #2d3748;
+.step-tip .tip-content strong {
+  display: block;
+  font-size: 0.875rem;
+  color: #0284c7;
+  margin-bottom: 0.5rem;
+}
+
+.step-tip .tip-content p strong {
+  display: inline;
+  margin-bottom: 0;
+}
+
+.step-tip .tip-list,
+.step-tip .tip-content ul,
+.step-tip .tip-content ol {
+  margin: 0.5rem 0 0 0;
+  padding-left: 1.5rem;
+  font-size: 0.8125rem;
+  color: #1f2937;
+  line-height: 1.7;
+}
+
+.step-tip .tip-content ol.tip-list {
+  list-style-type: decimal;
+}
+
+.step-tip .tip-list li,
+.step-tip .tip-content ul li,
+.step-tip .tip-content ol li {
+  margin-bottom: 0.25rem;
+}
+
+.step-tip .tip-list li:last-child,
+.step-tip .tip-content ul li:last-child,
+.step-tip .tip-content ol li:last-child {
+  margin-bottom: 0;
 }
 
 /* =====================================================
@@ -1707,6 +1744,17 @@
   line-height: 1.4;
 }
 
+/* Wrapper centraliza a tabela e usa variáveis --color-columns e --color-column-width */
+.matrix-table-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+.matrix-table-wrapper:last-child {
+  margin-bottom: 0;
+}
+
 .matrix-table {
   background: white;
   border-radius: 8px;
@@ -1725,6 +1773,14 @@
   display: grid;
   grid-template-columns: 120px repeat(auto-fit, minmax(120px, 1fr));
   border-bottom: 1px solid #e5e7eb;
+}
+
+/* Dentro do wrapper: colunas fixas pelas variáveis (1 cor = 200px, várias = 100px cada) */
+.matrix-table-wrapper .matrix-header {
+  grid-template-columns: 120px repeat(var(--color-columns), var(--color-column-width));
+}
+.matrix-table-wrapper .matrix-row {
+  grid-template-columns: 120px repeat(var(--color-columns), var(--color-column-width));
 }
 
 .matrix-row:last-child {
@@ -2108,10 +2164,6 @@
   margin-top: 8px !important;
   line-height: 1.5;
   font-weight: 400 !important;
-}
-
-.image-upload-step .step-tip {
-  margin-top: 40px;
 }
 
 .upload-area {

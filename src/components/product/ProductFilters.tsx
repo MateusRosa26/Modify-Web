@@ -10,6 +10,7 @@ import {
   PRICE_RANGE_CONFIG
 } from './ProductFilters.constants';
 import { useExpandedSections } from './ProductFilters.hooks';
+import { sortSizesAscending } from '@utils/sortSizes';
 import './ProductFilters.css';
 
 export type SortOrder = 
@@ -412,83 +413,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     staleTime: 10 * 60 * 1000,
   });
 
-  // Função para ordenar tamanhos de forma inteligente
-  const sortSizes = useCallback((sizes: string[]): string[] => {
-    // Mapeamento de tamanhos de letras para ordem numérica
-    const letterSizeOrder: Record<string, number> = {
-      'PP': 1,
-      'P': 2,
-      'M': 3,
-      'G': 4,
-      'GG': 5,
-      'XG': 6,
-      'XXG': 7,
-      'XXXG': 8,
-    };
-
-    return [...sizes].sort((a, b) => {
-      const aUpper = a.toUpperCase().trim();
-      const bUpper = b.toUpperCase().trim();
-
-      // 1. Números puros (ex: 36, 37, 48)
-      const aIsPureNumber = /^\d+$/.test(aUpper);
-      const bIsPureNumber = /^\d+$/.test(bUpper);
-      
-      if (aIsPureNumber && bIsPureNumber) {
-        return parseInt(aUpper, 10) - parseInt(bUpper, 10);
-      }
-      if (aIsPureNumber) return -1; // Números puros vêm primeiro
-      if (bIsPureNumber) return 1;
-
-      // 2. Tamanhos de letras conhecidos (ex: PP, P, M, G, GG, XG)
-      const aLetterOrder = letterSizeOrder[aUpper];
-      const bLetterOrder = letterSizeOrder[bUpper];
-      
-      if (aLetterOrder !== undefined && bLetterOrder !== undefined) {
-        return aLetterOrder - bLetterOrder;
-      }
-      if (aLetterOrder !== undefined) return -1; // Letras conhecidas vêm depois dos números
-      if (bLetterOrder !== undefined) return 1;
-
-      // 3. Combinações de letra(s) + número (ex: N1, N2, N3, A1, B2)
-      const aMixedMatch = aUpper.match(/^([A-Z]+)(\d+)$/);
-      const bMixedMatch = bUpper.match(/^([A-Z]+)(\d+)$/);
-      
-      if (aMixedMatch && bMixedMatch) {
-        const [, aLetters, aNum] = aMixedMatch;
-        const [, bLetters, bNum] = bMixedMatch;
-        
-        // Primeiro comparar as letras
-        if (aLetters !== bLetters) {
-          return aLetters.localeCompare(bLetters);
-        }
-        // Se as letras são iguais, comparar os números
-        return parseInt(aNum, 10) - parseInt(bNum, 10);
-      }
-      if (aMixedMatch) return -1; // Mistos vêm depois das letras conhecidas
-      if (bMixedMatch) return 1;
-
-      // 4. Números com texto (ex: 36A, B48) - ordenar pelo número primeiro
-      const aNumberMatch = aUpper.match(/(\d+)/);
-      const bNumberMatch = bUpper.match(/(\d+)/);
-      
-      if (aNumberMatch && bNumberMatch) {
-        const aNum = parseInt(aNumberMatch[1], 10);
-        const bNum = parseInt(bNumberMatch[1], 10);
-        if (aNum !== bNum) {
-          return aNum - bNum;
-        }
-        // Se os números são iguais, ordenar alfabeticamente
-        return aUpper.localeCompare(bUpper);
-      }
-      if (aNumberMatch) return -1;
-      if (bNumberMatch) return 1;
-
-      // 5. Fallback: ordenação alfabética
-      return aUpper.localeCompare(bUpper);
-    });
-  }, []);
-
   // Buscar tamanhos únicos dos produtos
   const { data: availableSizes = [] } = useQuery({
     queryKey: ['product-sizes'],
@@ -515,7 +439,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       });
 
       const sizesArray = Array.from(sizesSet);
-      return sortSizes(sizesArray);
+      return sortSizesAscending(sizesArray);
     },
     staleTime: 10 * 60 * 1000,
   });
