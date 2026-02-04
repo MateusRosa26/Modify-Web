@@ -399,54 +399,35 @@ export const ImageUploadStep: React.FC<StepProps> = ({
 
   return (
     <div className="image-upload-step">
+      {/* Cabeçalho */}
       <div className="step-header">
         <h3>Fotos do Produto</h3>
-        <p>Selecione suas melhores imagens</p>
-        <p className="step-description">
-          Escolha uma como foto de capa
-        </p>
-        <p className="step-description" style={{ marginTop: '8px' }}>
-          Mínimo: {calculateMinImages()} fotos, Máximo: {calculateMaxImages()} fotos
-        </p>
-        <div style={{ 
-          marginTop: '0.75rem',
-          padding: '0.75rem 1rem',
-          background: '#f0fdf4',
-          border: '1px solid #86efac',
-          borderRadius: '8px'
-        }}>
-          <p style={{ fontSize: '0.875rem', color: '#166534', margin: 0 }}>
-            <img src={DicaIcon} alt="Dica" style={{ width: '18px', height: '18px', verticalAlign: 'middle', marginRight: '0.5rem' }} />
-            <strong>Compressão automática:</strong> Imagens acima de 2MB são otimizadas mantendo 85% da qualidade.
-          </p>
-          <p style={{ fontSize: '0.75rem', color: '#16a34a', margin: '0.25rem 0 0 0' }}>
-            <span style={{ color: '#059669', fontWeight: 600, fontSize: '16px', marginRight: '0.5rem' }}>✓</span>
-            <strong>Limite: 50MB por arquivo</strong> (não é compartilhado entre as imagens)
-          </p>
+        <p className="step-subtitle">Selecione suas melhores imagens para destacar seu produto</p>
+      </div>
+
+      {/* Card único com requisitos e dicas */}
+      <div className="info-card-unified">
+        <div className="info-card-unified__item">
+          <span className="info-card-unified__label">Quantidade</span>
+          <span className="info-card-unified__value">
+            Mín. {calculateMinImages()} • Máx. {calculateMaxImages()} fotos
+          </span>
+        </div>
+        <div className="info-card-unified__item">
+          <span className="info-card-unified__label">Foto de capa</span>
+          <span className="info-card-unified__value">Escolha uma imagem como principal</span>
+        </div>
+        <div className="info-card-unified__item">
+          <span className="info-card-unified__label">Limite por arquivo</span>
+          <span className="info-card-unified__value">50MB por imagem</span>
         </div>
       </div>
 
       {/* Indicador de Compressão */}
       {isCompressing && (
-        <div style={{
-          padding: '1rem',
-          background: '#f0f9ff',
-          border: '1px solid #0ea5e9',
-          borderRadius: '8px',
-          marginBottom: '1rem',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.75rem'
-        }}>
-          <div style={{
-            width: '24px',
-            height: '24px',
-            border: '3px solid #0ea5e9',
-            borderTopColor: 'transparent',
-            borderRadius: '50%',
-            animation: 'spin 1s linear infinite'
-          }}></div>
-          <span style={{ color: '#0369a1', fontWeight: 500 }}>
+        <div className="compression-indicator">
+          <div className="compression-indicator__spinner" />
+          <span className="compression-indicator__text">
             {compressionProgress || 'Otimizando imagens...'}
           </span>
         </div>
@@ -483,41 +464,11 @@ export const ImageUploadStep: React.FC<StepProps> = ({
       {/* Galeria de Imagens */}
       {uploadedImages.length > 0 && (
         <div className="image-gallery">
-          {/* Indicador de Imagens - Linha separada */}
-          <div className="images-indicator">
-            <div className="indicator-content">
-              <div className="indicator-left">
-                <h4 className="indicator-title">
-                  Imagens Adicionadas ({uploadedImages.length}/{calculateMaxImages()})
-                </h4>
-                <p className="indicator-subtitle">
-                  {uploadedImages.reduce((total, img) => total + (img.file?.size || 0), 0) > 0 && (
-                    <>
-                      Tamanho total: {formatFileSize(uploadedImages.reduce((total, img) => total + (img.file?.size || 0), 0))}
-                      {' '}• Limite: 50MB por imagem
-                    </>
-                  )}
-                </p>
-              </div>
-              <div className="indicator-right">
-                {uploadedImages.filter(img => (img.file?.size || 0) > 2 * 1024 * 1024).length > 0 && (
-                  <span className="optimized-badge">
-                    ✨ {uploadedImages.filter(img => (img.file?.size || 0) > 2 * 1024 * 1024).length} imagem(ns) otimizada(s)
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-          
-          {/* Grid de Imagens - Linha separada abaixo do indicador */}
           <div className="gallery-grid">
             {uploadedImages.map((image, index) => (
               <div key={image.id} className="image-item">
                 <div className="image-preview">
                   <img src={image.preview} alt={`Produto ${index + 1}`} />
-                  {image.isMain && (
-                    <div className="main-badge">Principal</div>
-                  )}
                 </div>
                 <div className="image-actions">
                   <button
@@ -551,18 +502,18 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         </div>
       )}
 
-      {/* Dica */}
+      {/* Dicas visuais */}
       <div className="step-tip">
         <div className="tip-icon">
           <img src={DicaIcon} alt="Dica" />
         </div>
         <div className="tip-content">
-          <strong>Dica: Sobre suas imagens</strong>
-          <ul style={{ marginTop: '8px', marginBottom: '0', paddingLeft: '20px' }}>
-            <li>Você pode adicionar uma imagem extra para cada variação de cor</li>
+          <strong>Dicas para fotos que vendem</strong>
+          <ul className="tip-list">
+            <li>Adicione uma imagem extra para cada variação de cor</li>
             <li>Use luz natural ou ambiente bem iluminado</li>
             <li>Mostre detalhes, texturas e acabamentos</li>
-            <li>Fotos nítidas vendem mais (Mínimo 600x800px)</li>
+            <li>Fotos nítidas vendem mais (mín. 600×800px)</li>
           </ul>
         </div>
       </div>
