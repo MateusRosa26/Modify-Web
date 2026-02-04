@@ -294,11 +294,11 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
         <p>Escolha o tecido principal do seu produto.</p>
         
         <div className="fabric-dropdown-container">
-          <div className="dropdown-header">
-            <label htmlFor="fabric-select">Tecido:</label>
+          <div className="fabric-dropdown-header">
+            <h4>Tecido</h4>
             <button
               type="button"
-              className="btn btn-outline btn-sm"
+              className="btn btn-primary btn-sm"
               onClick={() => setShowAll(prev => ({ ...prev, fabrics: !prev.fabrics }))}
             >
               {showAll.fabrics ? 'Ver Sugestões' : 'Ver Todos'}
@@ -307,6 +307,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
           
           <select
             id="fabric-select"
+            aria-label="Selecione um tecido"
             value={selection.fabricId || ''}
             onChange={(e) => handleFabricSelect(e.target.value)}
             className="fabric-select"
@@ -394,7 +395,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             {shortlist.length > 0 && allOptions.length > shortlist.length && (
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
+                className="btn btn-primary btn-sm"
                 onClick={() => setShowAll(prev => ({ ...prev, [type]: !prev[type] }))}
               >
                 {showAll[type] ? 'Ver Sugestões' : 'Ver Todos'}

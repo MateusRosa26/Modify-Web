@@ -86,41 +86,67 @@
   line-height: 1.5;
 }
 
-/* FABRIC DROPDOWN */
+/* FABRIC DROPDOWN - Padronizado com parameter-checkboxes */
 .fabric-dropdown-container {
-  max-width: 600px;
-  margin: 0 auto;
+  width: 100%;
 }
 
-.dropdown-header {
+.fabric-dropdown-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
+  gap: 1rem;
 }
 
-.dropdown-header label {
-  font-weight: 600;
+.fabric-dropdown-header h4 {
   color: #2d3748;
-  font-size: 16px;
   margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.fabric-dropdown-header .btn.btn-primary,
+.checkbox-header .btn.btn-primary {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  width: 150px;
+  min-width: 150px;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #7EBFE6 0%, #5BA8D1 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(126, 191, 230, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.fabric-dropdown-header .btn.btn-primary:hover:not(:disabled),
+.checkbox-header .btn.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #5BA8D1 0%, #4a96bd 100%);
+  box-shadow: 0 6px 12px rgba(126, 191, 230, 0.4);
+  transform: translateY(-2px);
 }
 
 .fabric-select {
   width: 100%;
-  padding: 12px 16px;
+  padding: 16px 48px 16px 16px;
   border: 2px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 16px;
+  font-weight: 500;
+  color: #2d3748;
   background: white;
   cursor: pointer;
   transition: all 0.3s ease;
   appearance: none;
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
-  background-position: right 12px center;
+  background-position: right 16px center;
   background-repeat: no-repeat;
   background-size: 16px 16px;
-  padding-right: 40px;
 }
 
 .fabric-select:focus {
@@ -149,6 +175,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
+  gap: 1rem;
 }
 
 .checkbox-header h4 {
@@ -156,7 +183,9 @@
   margin: 0;
   font-size: 18px;
   font-weight: 600;
+  flex-shrink: 0;
 }
+
 
 .checkbox-grid {
   display: grid;
