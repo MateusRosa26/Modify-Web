@@ -1035,13 +1035,28 @@
    SHIPPING STEP - Completamente Isolado
    ===================================================== */
 
+/* Seção dimensões - largura maior para form-section e step-tip */
+.product-form-single-page section#dimensions .section-content {
+  max-width: 1100px;
+}
+
 .product-form-single-page .section-content .shipping-step {
   width: 100%;
-  max-width: 1000px;
+  max-width: 1100px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
+}
+
+.product-form-single-page .section-content .shipping-step .shipping-form {
+  width: 100%;
+}
+
+.product-form-single-page .section-content .shipping-step .shipping-form .form-section,
+.product-form-single-page .section-content .shipping-step .step-tip {
+  width: 100%;
+  max-width: 100%;
 }
 
 .product-form-single-page .section-content .shipping-step .step-header {

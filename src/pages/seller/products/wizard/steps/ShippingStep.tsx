@@ -139,15 +139,17 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
 
       <div className="shipping-form">
         {/* Card único com Dimensões e Peso */}
-        <div className="form-section">
-          <div className="section-title-with-icon">
-            <img src={DimensoesIcon} alt="Dimensões" className="section-icon" />
-            <h3>Peso e Dimensões do Pacote <span className="required">*</span></h3>
+        <div className="form-section form-section--dimensions">
+          <div className="form-section__header">
+            <img src={DimensoesIcon} alt="Dimensões" className="form-section__icon" />
+            <div className="form-section__header-text">
+              <h3>Peso e Dimensões do Pacote <span className="required">*</span></h3>
+              <p>Meça a caixa ou envelope que você vai usar (em cm) e informe o peso</p>
+            </div>
           </div>
-          <p>Meça a caixa ou envelope que você vai usar (em cm) e informe o peso</p>
           
-          {/* Dimensões: 2 lado a lado, 1 embaixo */}
-          <div className="dimensions-grid-new">
+          {/* Grid: 4 campos lado a lado */}
+          <div className="dimensions-form-grid">
             <div className="input-group">
               <label htmlFor="package-length">Comprimento (cm)</label>
               <input
@@ -184,7 +186,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
               )}
             </div>
 
-            <div className="input-group input-group-full-width">
+            <div className="input-group">
               <label htmlFor="package-height">Altura (cm)</label>
               <input
                 id="package-height"
@@ -201,10 +203,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 <span className="error-message">{localErrors.packageHeight}</span>
               )}
             </div>
-          </div>
 
-          {/* Peso do Produto */}
-          <div className="weight-input-section">
             <div className="input-group">
               <label htmlFor="weight">Peso (gramas) <span className="required">*</span></label>
               <input
@@ -221,17 +220,14 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
               {localErrors.weight && (
                 <span className="error-message">{localErrors.weight}</span>
               )}
-              <small>Máximo: 50kg (50.000g)</small>
             </div>
           </div>
 
-          {/* Cálculo de Volume - apenas para exibição do volume */}
+          {/* Cálculo de Volume - exibido quando preenchido */}
           {shippingData.packageLength > 0 && shippingData.packageWidth > 0 && shippingData.packageHeight > 0 && (
             <div className="volume-calculation">
-              <div className="calculation-item">
-                <span className="label">Volume da Embalagem:</span>
-                <span className="value">{volume.toFixed(4)} m³</span>
-              </div>
+              <span className="volume-calculation__label">Volume da embalagem:</span>
+              <span className="volume-calculation__value">{volume.toFixed(4)} m³</span>
             </div>
           )}
         </div>
@@ -275,11 +271,11 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
         </div>
         <div className="tip-content">
           <strong>Dica: Como medir corretamente</strong>
-          <ul className="tip-list">
+          <ol className="tip-list">
             <li>Embale o produto como se fosse enviar</li>
             <li>Meça o comprimento, largura e altura da embalagem</li>
             <li>Pese tudo junto (produto+embalagem)</li>
-          </ul>
+          </ol>
           <p style={{ marginTop: '0.5rem', marginBottom: 0 }}>
             <strong>Exemplo para camiseta:</strong> 25cm x 18cm x 2cm, peso 0,250kg
           </p>

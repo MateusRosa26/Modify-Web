@@ -510,7 +510,6 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         <div className="tip-content">
           <strong>Dicas para fotos que vendem</strong>
           <ul className="tip-list">
-            <li>Adicione uma imagem extra para cada variação de cor</li>
             <li>Use luz natural ou ambiente bem iluminado</li>
             <li>Mostre detalhes, texturas e acabamentos</li>
             <li>Fotos nítidas vendem mais (mín. 600×800px)</li>

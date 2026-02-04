@@ -301,21 +301,28 @@
 }
 
 .step-tip .tip-list,
-.step-tip .tip-content ul {
+.step-tip .tip-content ul,
+.step-tip .tip-content ol {
   margin: 0.5rem 0 0 0;
-  padding-left: 1.25rem;
+  padding-left: 1.5rem;
   font-size: 0.8125rem;
   color: #1f2937;
   line-height: 1.7;
 }
 
+.step-tip .tip-content ol.tip-list {
+  list-style-type: decimal;
+}
+
 .step-tip .tip-list li,
-.step-tip .tip-content ul li {
+.step-tip .tip-content ul li,
+.step-tip .tip-content ol li {
   margin-bottom: 0.25rem;
 }
 
 .step-tip .tip-list li:last-child,
-.step-tip .tip-content ul li:last-child {
+.step-tip .tip-content ul li:last-child,
+.step-tip .tip-content ol li:last-child {
   margin-bottom: 0;
 }
 
