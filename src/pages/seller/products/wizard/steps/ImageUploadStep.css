@@ -367,47 +367,4 @@
   font-weight: 500;
 }
 
-/* ========== Dicas ========== */
-.step-tip {
-  margin-top: 1.5rem;
-  padding: 1.25rem 1.5rem;
-  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-  border: 1px solid var(--color-primary-border);
-  border-radius: 12px;
-  display: flex;
-  gap: 1rem;
-  align-items: flex-start;
-}
-
-.step-tip .tip-icon {
-  flex-shrink: 0;
-}
-
-.step-tip .tip-icon img {
-  width: 24px;
-  height: 24px;
-  opacity: 0.9;
-}
-
-.step-tip .tip-content strong {
-  display: block;
-  font-size: 0.875rem;
-  color: var(--color-info);
-  margin-bottom: 0.5rem;
-}
-
-.tip-list {
-  margin: 0;
-  padding-left: 1.25rem;
-  font-size: 0.8125rem;
-  color: var(--color-text);
-  line-height: 1.7;
-}
-
-.tip-list li {
-  margin-bottom: 0.25rem;
-}
-
-.tip-list li:last-child {
-  margin-bottom: 0;
-}
+/* step-tip usa estética global definida em ProductWizard.css */

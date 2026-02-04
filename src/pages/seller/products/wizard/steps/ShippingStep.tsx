@@ -275,12 +275,12 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
         </div>
         <div className="tip-content">
           <strong>Dica: Como medir corretamente</strong>
-          <ul style={{ marginTop: '8px', marginBottom: '8px', paddingLeft: '20px' }}>
+          <ul className="tip-list">
             <li>Embale o produto como se fosse enviar</li>
             <li>Meça o comprimento, largura e altura da embalagem</li>
             <li>Pese tudo junto (produto+embalagem)</li>
           </ul>
-          <p style={{ marginTop: '8px', marginBottom: '0' }}>
+          <p style={{ marginTop: '0.5rem', marginBottom: 0 }}>
             <strong>Exemplo para camiseta:</strong> 25cm x 18cm x 2cm, peso 0,250kg
           </p>
         </div>
