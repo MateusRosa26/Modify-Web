@@ -152,7 +152,7 @@
 .fabric-select {
   width: 100%;
   padding: 16px 48px 16px 16px;
-  border: 2px solid #e2e8f0;
+  border: 2px solid #0ea5e9;
   border-radius: 12px;
   font-size: 16px;
   font-weight: 500;
@@ -169,8 +169,8 @@
 
 .fabric-select:focus {
   outline: none;
-  border-color: #e6a57e;
-  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
 }
 
 /* fabric-info - Estética igual a info-card-unified */
