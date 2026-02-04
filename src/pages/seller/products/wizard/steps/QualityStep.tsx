@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { WizardData } from '@/types/product/product-wizard.types';
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
 import type { ProductQualitySelection, QualityParameter } from '@/types/product/quality-system.types';
+import { groupFabricsByType, getFabricTypeCategory, FABRIC_TYPE_ORDER } from '@utils/fabric-type-mapping';
 import '../QualityStep.css';
 
 // Import dos ícones
@@ -10,7 +11,9 @@ import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
 import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
 import ConfeccaoIcon from '@assets/Icons/Qualidade/thread and needle.svg?url';
 import BalancaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
-import TecidoNaturalIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
+import TecidoNaturalVegetalIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
+import TecidoNaturalAnimalIcon from '@assets/Icons/Qualidade/tecido natural animal.svg?url';
+import CeluloseRegeneradaIcon from '@assets/Icons/Qualidade/Celulose regenerada.svg?url';
 import MaterialSinteticoIcon from '@assets/Icons/Qualidade/Material Sintetico.svg?url';
 
 interface QualityStepProps {
@@ -284,6 +287,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
 
   const renderFabricDropdown = () => {
     const fabrics = showAll.fabrics ? qualitySystemData?.fabrics || [] : qualitySystemData?.categoryFabricShortlist || [];
+    const groupedFabrics = groupFabricsByType(
+      fabrics.map(f => ({ ...f, fabric_type: f.fabric_type || null }))
+    );
     
     return (
       <div className="quality-section">
@@ -313,11 +319,19 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             className="fabric-select"
           >
             <option value="">Selecione um tecido</option>
-            {fabrics.map(fabric => (
-              <option key={fabric.id} value={fabric.id}>
-                {fabric.display_name} ({fabric.fabric_type === 'natural' ? 'Natural' : 'Sintético'})
-              </option>
-            ))}
+            {FABRIC_TYPE_ORDER.map(type => {
+              const typeFabrics = groupedFabrics[type] || [];
+              if (typeFabrics.length === 0) return null;
+              return (
+                <optgroup key={type} label={type}>
+                  {typeFabrics.map(fabric => (
+                    <option key={fabric.id} value={fabric.id}>
+                      {fabric.display_name}
+                    </option>
+                  ))}
+                </optgroup>
+              );
+            })}
           </select>
           
           {currentFabric && (
@@ -329,17 +343,34 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
               <div className="fabric-info__item">
                 <span className="fabric-info__label">Tipo</span>
                 <span className="fabric-info__value fabric-type">
-                  {currentFabric.fabric_type === 'natural' ? (
-                    <>
-                      <img src={TecidoNaturalIcon} alt="Natural" className="fabric-type-icon" />
-                      Natural
-                    </>
-                  ) : (
-                    <>
-                      <img src={MaterialSinteticoIcon} alt="Sintético" className="fabric-type-icon" />
-                      Sintético
-                    </>
-                  )}
+                  {(() => {
+                    const fabricCategory = getFabricTypeCategory({
+                      id: currentFabric.id,
+                      name: currentFabric.name,
+                      display_name: currentFabric.display_name,
+                      fabric_type: currentFabric.fabric_type,
+                    });
+                    const iconMap = {
+                      'Sintéticos': MaterialSinteticoIcon,
+                      'Celulose Regenerada': CeluloseRegeneradaIcon,
+                      'Natural - Vegetal': TecidoNaturalVegetalIcon,
+                      'Natural - Animal': TecidoNaturalAnimalIcon,
+                    };
+                    const iconSrc = iconMap[fabricCategory] || MaterialSinteticoIcon;
+                    const isCelulose = fabricCategory === 'Celulose Regenerada';
+                    return (
+                      <>
+                        <span className={isCelulose ? 'fabric-type-icon-wrap fabric-type-icon-wrap--celulose' : undefined}>
+                          <img
+                            src={iconSrc}
+                            alt={fabricCategory}
+                            className={`fabric-type-icon${isCelulose ? ' fabric-type-icon--celulose' : ''}`}
+                          />
+                        </span>
+                        {fabricCategory}
+                      </>
+                    );
+                  })()}
                 </span>
               </div>
               {currentFabric.has_grammage && (

@@ -73,10 +73,28 @@
 }
 
 .fabric-type-icon {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
   filter: brightness(0);
+}
+
+.fabric-type-icon--celulose {
+  width: 42px;
+  height: 42px;
+  transform: scale(1);
+  transform-origin: center;
+}
+
+/* Container menor para o ícone Celulose: recorta com overflow hidden, ícone mantém 42px */
+.fabric-type-icon-wrap--celulose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .quality-section p {
