@@ -4,7 +4,7 @@
  */
 
 // URL base do site (usar variável de ambiente)
-export const BASE_URL = import.meta.env.VITE_APP_URL || 'https://modify.com.br';
+export const BASE_URL = import.meta.env.VITE_APP_URL || 'https://www.modifybr.com.br';
 
 // Meta tags padrão (fallback)
 export const DEFAULT_SEO = {

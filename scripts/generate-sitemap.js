@@ -16,7 +16,7 @@ const __dirname = path.dirname(__filename);
 // Configuração Supabase (usar variáveis de ambiente)
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://ubbihsxoyvkprmtaqile.supabase.co';
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViYmloc3hveXZrcHJtdGFxaWxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMzOTMzNTcsImV4cCI6MjA2ODk2OTM1N30.4_A_O953f8tOV5kpYA4DWjru44sfJZi9RIwHNlYL1DM';
-const BASE_URL = 'https://modify.com.br';
+const BASE_URL = 'https://www.modifybr.com.br';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 

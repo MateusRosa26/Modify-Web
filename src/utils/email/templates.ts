@@ -233,7 +233,7 @@ export function welcomeTemplate(data: TemplateData): EmailTemplate {
             </ul>
             
             <div style="text-align: center;">
-              <a href="https://modify.com.br" class="button">
+              <a href="https://www.modifybr.com.br" class="button">
                 Começar a Usar
               </a>
             </div>
@@ -261,7 +261,7 @@ export function welcomeTemplate(data: TemplateData): EmailTemplate {
       - Criar sua loja
       - Conectar-se com outros usuários
       
-      Acesse: https://modify.com.br
+      Acesse: https://www.modifybr.com.br
       
       Se você tiver alguma dúvida, nossa equipe está aqui para ajudar!
       

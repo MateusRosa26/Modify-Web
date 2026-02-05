@@ -8,5 +8,5 @@ Disallow: /api/
 Disallow: /dashboard/
 
 # Sitemap location
-Sitemap: https://modify.com.br/sitemap.xml
+Sitemap: https://www.modifybr.com.br/sitemap.xml
 

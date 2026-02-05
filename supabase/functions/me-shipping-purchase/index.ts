@@ -983,7 +983,7 @@ Deno.serve(async (req) => {
       from: {
         name: sellerProfile.brand_name || 'Modify Marketplace',
         phone: (sellerPhone || '').replace(/\D/g, '') || '11999999999', // ObrigatÃ³rio - apenas nÃºmeros
-        email: sellerEmail || 'contato@modify.com.br', // ObrigatÃ³rio
+        email: sellerEmail || 'contato@modifybr.com.br', // Obrigatório
         document: sellerCPF || '', // CPF (obrigatÃ³rio para pessoa fÃ­sica)
         // SÃ³ enviar company_document se CNPJ for vÃ¡lido (com dÃ­gitos verificadores)
         // Se nÃ£o for vÃ¡lido, enviar null (pessoa fÃ­sica)
@@ -1001,7 +1001,7 @@ Deno.serve(async (req) => {
       to: {
         name: destinationAddress.recipient_name || `${customerData.first_name || ''} ${customerData.last_name || ''}`.trim() || 'DestinatÃ¡rio',
         phone: phoneDestino, // Telefone do cliente (validado acima, apenas nÃºmeros)
-        email: customerData.email || 'cliente@modify.com.br', // Email do cliente
+        email: customerData.email || 'cliente@modifybr.com.br', // Email do cliente
         document: cpfDestino, // CPF do usuÃ¡rio (validado acima, apenas nÃºmeros)
         company_document: null, // EndereÃ§os de usuÃ¡rios geralmente nÃ£o tÃªm CNPJ
         state_register: null,
