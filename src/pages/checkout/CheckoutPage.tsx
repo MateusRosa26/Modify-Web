@@ -4,6 +4,8 @@ import { useAuth } from '@hooks/auth';
 import { useCart } from '@contexts/CartContext';
 import { CheckoutProvider } from '@contexts/CheckoutContext';
 import { useCheckout } from '@hooks/checkout';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet } from '@components/seo';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { supabase } from '@lib/supabase';
 import { CheckoutStepIndicator, CheckoutReviewStep, CheckoutOrderSummary, CheckoutPaymentStep } from '@components/checkout';
@@ -17,6 +19,12 @@ const CheckoutPageContent: React.FC = () => {
   const { currentStep, totalSteps, nextStep } = useCheckout();
   const { trackEvent } = useAnalyticsUnified();
   const hasTrackedStart = useRef(false);
+
+  const seoData = usePageSEO({
+    title: 'Finalizar Compra',
+    description: 'Finalize sua compra no Modify.',
+    noIndex: true,
+  });
 
   // Redirecionar se não estiver autenticado
   useEffect(() => {
@@ -108,6 +116,7 @@ const CheckoutPageContent: React.FC = () => {
 
   return (
     <div className="checkout-page">
+      <PageHelmet seoData={seoData} />
       <div className="checkout-container">
         <div className="checkout-header">
           <button 

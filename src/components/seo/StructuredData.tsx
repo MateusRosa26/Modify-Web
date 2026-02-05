@@ -149,6 +149,7 @@ export const createWebSiteSchema = (
 
 /**
  * Helper para criar schema de Product
+ * priceValidUntil: recomendado pelo Google para ofertas; padrão 12 meses à frente
  */
 export const createProductSchema = (
   name: string,
@@ -161,36 +162,45 @@ export const createProductSchema = (
   availability: 'InStock' | 'OutOfStock' | 'PreOrder' = 'InStock',
   rating?: { value: number; count: number },
   sku?: string,
-  category?: string
-): ProductSchema => ({
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name,
-  description,
-  image: Array.isArray(image) ? image : [image],
-  brand: {
-    '@type': 'Brand',
-    name: brandName,
-  },
-  offers: {
-    '@type': 'Offer',
-    url,
-    priceCurrency,
-    price,
-    availability: `https://schema.org/${availability}`,
-  },
-  ...(rating && rating.count > 0 && {
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: rating.value,
-      reviewCount: rating.count,
-      bestRating: 5,
-      worstRating: 1,
+  category?: string,
+  priceValidUntil?: string
+): ProductSchema => {
+  const validUntil = priceValidUntil ?? (() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() + 1);
+    return d.toISOString().split('T')[0];
+  })();
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name,
+    description,
+    image: Array.isArray(image) ? image : [image],
+    brand: {
+      '@type': 'Brand',
+      name: brandName,
     },
-  }),
-  ...(sku && { sku }),
-  ...(category && { category }),
-});
+    offers: {
+      '@type': 'Offer',
+      url,
+      priceCurrency,
+      price,
+      availability: `https://schema.org/${availability}`,
+      priceValidUntil: validUntil,
+    },
+    ...(rating && rating.count > 0 && {
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: rating.value,
+        reviewCount: rating.count,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    }),
+    ...(sku && { sku }),
+    ...(category && { category }),
+  };
+};
 
 /**
  * Helper para criar schema de LocalBusiness (para lojas)
