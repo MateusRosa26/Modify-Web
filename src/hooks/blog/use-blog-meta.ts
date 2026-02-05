@@ -4,7 +4,7 @@
  */
 
 import { useEffect } from 'react';
-import { BlogPostMetadata } from '@types/blog';
+import type { BlogPostMetadata } from '@types/blog';
 
 const SITE_URL = 'https://modify.com.br';
 const DEFAULT_TITLE = 'Modify - Marketplace de Moda Independente Brasileira';
@@ -127,6 +127,14 @@ export function useBlogPostMeta(post: BlogPostMetadata | undefined) {
     }
     if (post.author) {
       setMetaTag('og:article:author', post.author, true);
+    }
+    if (post.category) {
+      setMetaTag('article:section', post.category, true);
+    }
+    if (post.tags && post.tags.length > 0) {
+      post.tags.forEach(tag => {
+        setMetaTag('article:tag', tag, true);
+      });
     }
 
     // Twitter Cards

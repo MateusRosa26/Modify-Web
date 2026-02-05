@@ -20,6 +20,17 @@ export const BlogListPage: React.FC = () => {
     name: 'Blog Modify',
     description: 'Blog sobre moda independente, sustentabilidade e tendências',
     url: 'https://modify.com.br/blog',
+    blogPost: blogIndex?.posts.map(post => ({
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: post.description,
+      url: `https://modify.com.br/blog/${post.slug}`,
+      datePublished: post.date,
+      author: {
+        '@type': 'Person',
+        name: post.author,
+      },
+    })) || [],
     publisher: {
       '@type': 'Organization',
       name: 'Modify',

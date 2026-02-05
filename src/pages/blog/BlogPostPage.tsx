@@ -33,6 +33,10 @@ export const BlogPostPage: React.FC = () => {
     '@type': 'Article',
     headline: post.title,
     description: post.description,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `https://modify.com.br/blog/${post.slug}`,
+    },
     author: {
       '@type': 'Person',
       name: post.author,
@@ -40,6 +44,8 @@ export const BlogPostPage: React.FC = () => {
     datePublished: post.date,
     dateModified: post.updated || post.date,
     image: post.image ? `https://modify.com.br${post.image}` : 'https://modify.com.br/og-image.jpg',
+    articleSection: post.category || 'Geral',
+    keywords: post.tags?.join(', ') || '',
     publisher: {
       '@type': 'Organization',
       name: 'Modify',
@@ -124,13 +130,13 @@ export const BlogPostPage: React.FC = () => {
         <section className="marketplace-section blog-post-section">
           <div className="container">
             {/* Breadcrumbs */}
-            <div className="breadcrumbs">
+            <nav aria-label="Breadcrumb" className="breadcrumbs">
               <Link to={ROUTES.HOME}>Home</Link>
               <span className="separator">/</span>
               <Link to={ROUTES.BLOG}>Blog</Link>
               <span className="separator">/</span>
               <span className="current">{post.title}</span>
-            </div>
+            </nav>
 
             {/* Artigo */}
             <article className="blog-content">
@@ -139,15 +145,25 @@ export const BlogPostPage: React.FC = () => {
               )}
               <h1 className="blog-title">{post.title}</h1>
               <div className="blog-meta">
-                <span className="blog-date">{formatDate(post.date)}</span>
+                <time dateTime={post.date} className="blog-date">
+                  {formatDate(post.date)}
+                </time>
                 <span className="blog-author">Por {post.author}</span>
                 {post.updated && post.updated !== post.date && (
-                  <span className="blog-updated">Atualizado em {formatDate(post.updated)}</span>
+                  <time dateTime={post.updated} className="blog-updated">
+                    Atualizado em {formatDate(post.updated)}
+                  </time>
                 )}
               </div>
               {post.image && (
                 <div className="blog-featured-image">
-                  <img src={post.image} alt={post.title} />
+                  <img 
+                    src={post.image} 
+                    alt={post.title}
+                    width="1200"
+                    height="630"
+                    loading="lazy"
+                  />
                 </div>
               )}
               <div

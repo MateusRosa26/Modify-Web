@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BlogPostMetadata } from '@types/blog';
+import type { BlogPostMetadata } from '@types/blog';
 import { ROUTES } from '@constants/routes';
 import './BlogCard.css';
 
@@ -34,6 +34,8 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
           <img 
             src={post.image} 
             alt={post.title}
+            width="400"
+            height="300"
             loading="lazy"
           />
         </div>
@@ -45,7 +47,9 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
         <h3 className="blog-card-title">{post.title}</h3>
         <p className="blog-card-description">{post.description}</p>
         <div className="blog-card-footer">
-          <span className="blog-card-date">{formatDate(post.date)}</span>
+          <time dateTime={post.date} className="blog-card-date">
+            {formatDate(post.date)}
+          </time>
           {post.featured && (
             <span className="blog-card-featured">Destaque</span>
           )}

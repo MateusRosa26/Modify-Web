@@ -5,7 +5,7 @@
  * REQUISITO: npm install gray-matter
  */
 
-import { BlogPost } from '@types/blog';
+import type { BlogPost } from '@types/blog';
 import { loadGrayMatter } from './blog-dependencies';
 
 // Cache simples em memória para evitar re-parse

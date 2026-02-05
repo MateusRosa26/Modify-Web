@@ -17,3 +17,5 @@ export * from './common';
 // Order types
 export * from './order';
 
+// Blog types
+export * from './blog';
