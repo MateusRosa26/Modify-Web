@@ -3,12 +3,23 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
 import { useProductsExplore } from '@hooks/product/use-products-explore';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet } from '@components/seo';
+import { KEYWORDS_BY_PAGE } from '@config/seo';
 import bannerVitrine from '@assets/Logos/Banner Institucional V2.png';
 import './ExploreProductsPage.css';
 
 export const ExploreProductsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  
+  // SEO Meta Tags
+  const seoData = usePageSEO({
+    title: 'Explorar Roupas e Moda Independente | Marketplace Modify',
+    description: 'Explore roupas de marcas independentes brasileiras. Filtros por categoria, estilo, preço e qualidade. Compre moda autoral com transparência total.',
+    keywords: KEYWORDS_BY_PAGE.explore,
+    canonical: '/explore/products',
+  });
   
   // Ler query params da URL
   const getFiltersFromURL = (search: string): ProductFiltersData => {
@@ -127,9 +138,16 @@ export const ExploreProductsPage: React.FC = () => {
   };
 
   return (
-    <div className="explore-products-page">
-      <main className="explore-products-main">
-        <div className="explore-products-banner">
+    <>
+      <PageHelmet seoData={seoData} />
+      <div className="explore-products-page">
+        <main className="explore-products-main">
+          {/* H1 visualmente oculto para SEO */}
+          <h1 style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
+            Explorar Roupas e Moda Independente Brasileira
+          </h1>
+          
+          <div className="explore-products-banner">
           <img
             src={bannerVitrine}
             alt=""
@@ -181,6 +199,7 @@ export const ExploreProductsPage: React.FC = () => {
         </div>
       </main>
     </div>
+    </>
   );
 };
 

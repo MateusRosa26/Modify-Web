@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LoginForm } from '@components/auth/LoginForm';
 import { SellerSignupForm } from '@components/auth/SellerSignupForm';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet } from '@components/seo';
 import { supabase } from '@lib/supabase';
 import { hasValidPaymentCredentials } from '@utils/auth/check-payment-credentials';
 import { ROUTES } from '@constants/routes';
@@ -9,6 +11,14 @@ import { ROUTES } from '@constants/routes';
 export const LoginPage: React.FC = () => {
   const [isSignup, setIsSignup] = useState(false);
   const navigate = useNavigate();
+  
+  // SEO Meta Tags
+  const seoData = usePageSEO({
+    title: 'Login | Modify Marketplace',
+    description: 'Acesse sua conta no marketplace Modify. Compre roupas de marcas independentes ou gerencie sua loja.',
+    canonical: '/login',
+    noIndex: true, // Páginas de login não precisam ser indexadas
+  });
 
   const handleLoginSuccess = async () => {
     console.log('🔐 handleLoginSuccess: Iniciando verificação pós-login...');
@@ -101,9 +111,11 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="login-page">
-      <div className="auth-container">
-        <div className="auth-header">
+    <>
+      <PageHelmet seoData={seoData} />
+      <div className="login-page">
+        <div className="auth-container">
+          <div className="auth-header">
           <h1>MODIFY</h1>
           <p>Marketplace de Moda Único</p>
         </div>
@@ -174,5 +186,6 @@ export const LoginPage: React.FC = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };

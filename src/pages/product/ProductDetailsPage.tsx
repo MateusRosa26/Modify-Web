@@ -3,6 +3,9 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useProductDetails, useProductReviews } from '@hooks/product';
 import { useStickyCTA } from '@hooks/product/use-sticky-cta';
 import { useProductSizeCharts } from '@hooks/size-tables';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet, StructuredData, createProductSchema } from '@components/seo';
+import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { formatCurrency } from '@utils/formatters';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
@@ -69,6 +72,25 @@ export const ProductDetailsPage: React.FC = () => {
   
   const favorited = product ? isFavorited(product.id) : false;
   
+  // SEO Meta Tags (dinâmico baseado no produto)
+  const productName = product?.name || 'Produto';
+  const brandName = product?.seller?.brand_name || 'Marca';
+  const price = product?.sale_price || product?.price;
+  const priceFormatted = price ? formatCurrency(price) : '';
+  const productImage = product?.images?.find((img: any) => img.is_primary)?.image || product?.images?.[0]?.image;
+  const productDescription = product?.description 
+    ? `${product.description.substring(0, 150)}...` 
+    : `Compre ${productName} de ${brandName} na Modify. ${priceFormatted}. Guia de medidas e transparência total. Frete para todo Brasil.`;
+  
+  const seoData = usePageSEO({
+    title: `${productName} - ${brandName} | Comprar na Modify`,
+    description: productDescription,
+    keywords: KEYWORDS_BY_PAGE.product,
+    canonical: `/product/${id}`,
+    image: productImage,
+    type: 'product',
+  });
+  
   // Calcular número real de avaliações do produto
   const productReviewsCount = reviewsData?.summary?.totalReviews || 0;
   
@@ -77,6 +99,21 @@ export const ProductDetailsPage: React.FC = () => {
     (productReviewsCount > 0 && reviewsData?.summary?.averageRating) 
       ? reviewsData.summary.averageRating 
       : 0.0;
+  
+  // JSON-LD Schema para Rich Results (Product)
+  const productSchema = product ? createProductSchema(
+    product.name,
+    product.description || productDescription,
+    product.images?.map((img: any) => img.image) || [],
+    brandName,
+    price || 0,
+    'BRL',
+    `${BASE_URL}/product/${id}`,
+    (product.inventory && product.inventory.some((inv: any) => inv.available_quantity > 0)) ? 'InStock' : 'OutOfStock',
+    productReviewsCount > 0 ? { value: productAverageRating, count: productReviewsCount } : undefined,
+    product.id,
+    product.categories?.name || product.category_id
+  ) : null;
   
   // Função para formatar o texto de avaliações
   const formatReviewsText = (count: number): string => {
@@ -305,10 +342,13 @@ export const ProductDetailsPage: React.FC = () => {
   };
 
   return (
-    <div className="product-details-page">
-      <div className="container">
-        {/* Breadcrumbs */}
-        <nav className="breadcrumbs">
+    <>
+      <PageHelmet seoData={seoData} />
+      {productSchema && <StructuredData data={productSchema} />}
+      <div className="product-details-page">
+        <div className="container">
+          {/* Breadcrumbs */}
+          <nav className="breadcrumbs">
           <a 
             href="/" 
             onClick={(e) => {
@@ -889,6 +929,7 @@ export const ProductDetailsPage: React.FC = () => {
         />
       )}
     </div>
+    </>
   );
 };
 

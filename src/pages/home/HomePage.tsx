@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet } from '@components/seo';
+import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { LoginModal } from '@components/auth/LoginModal';
 import { Footer } from '@components/layout/Footer';
 import bannerImage from '@assets/Loja de Roupas HD - MODIFY.png';
@@ -16,6 +19,14 @@ export const HomePage = () => {
   const [showSellerTermsModal, setShowSellerTermsModal] = useState(false);
   const [userTermsContent, setUserTermsContent] = useState<string>('');
   const [sellerTermsContent, setSellerTermsContent] = useState<string>('');
+  
+  // SEO Meta Tags
+  const seoData = usePageSEO({
+    title: 'Sobre a Modify | Marketplace de Moda Independente Brasileira',
+    description: 'Modify conecta clientes a marcas de moda independente. Transparência em materiais, guias de medidas e qualidade verificada. Para quem compra e vende moda com propósito.',
+    keywords: KEYWORDS_BY_PAGE.about,
+    canonical: '/sobre',
+  });
 
   // Carregar termos de uso ao montar o componente
   useEffect(() => {
@@ -50,9 +61,11 @@ export const HomePage = () => {
   };
 
   return (
-    <div className="app">
-      {/* Header */}
-      <header className="header" role="banner">
+    <>
+      <PageHelmet seoData={seoData} />
+      <div className="app">
+        {/* Header */}
+        <header className="header" role="banner">
         <div className="container">
           <div className="nav-brand">
             <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -933,6 +946,7 @@ export const HomePage = () => {
       {/* Footer */}
       <Footer />
     </div>
+    </>
   );
 };
 

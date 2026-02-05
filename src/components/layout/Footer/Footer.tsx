@@ -66,6 +66,14 @@ export const Footer: React.FC = () => {
                 <h5>Empresa</h5>
                 <a href={ROUTES.SOBRE} aria-label="Sobre a Modify">Sobre Nós</a>
                 <a href={ROUTES.SELLER_SIGNUP} aria-label="Trabalhe conosco na Modify - Criar conta de vendedor">Trabalhe Conosco</a>
+                <a href={ROUTES.PRICING} aria-label="Planos para vender roupas online">Planos</a>
+              </div>
+              
+              <div className="footer-column">
+                <h5>Explorar</h5>
+                <a href="/explore/products" aria-label="Explorar produtos">Produtos</a>
+                <a href="/explore/stores" aria-label="Explorar lojas e marcas">Lojas</a>
+                <a href="/" aria-label="Voltar ao marketplace">Marketplace</a>
               </div>
               
               <div className="footer-column">

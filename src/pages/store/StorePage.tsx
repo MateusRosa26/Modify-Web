@@ -8,6 +8,9 @@ import { usePublicStore } from '@hooks/store/use-public-store';
 import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet, StructuredData, createLocalBusinessSchema } from '@components/seo';
+import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { supabase } from '@lib/supabase';
 import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import './StorePage.css';
@@ -79,6 +82,30 @@ export const StorePage: React.FC = () => {
 
   const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
+  
+  // SEO Meta Tags (dinâmico baseado na loja)
+  const brandName = store?.brand_name || 'Loja';
+  const storeDescription = store?.bio 
+    ? `${store.bio.substring(0, 150)}...`
+    : `Conheça ${brandName} no marketplace Modify. Moda independente brasileira com transparência em materiais e qualidade.`;
+  const storeImage = store?.cover_image || store?.profile_image;
+  
+  const seoData = usePageSEO({
+    title: `${brandName} | Comprar Roupas na Modify`,
+    description: storeDescription,
+    keywords: KEYWORDS_BY_PAGE.store,
+    canonical: `/store/${id}`,
+    image: storeImage,
+  });
+  
+  // JSON-LD Schema para Rich Results (LocalBusiness/Store)
+  const storeSchema = store ? createLocalBusinessSchema(
+    store.brand_name,
+    `${BASE_URL}/store/${id}`,
+    storeImage,
+    store.bio || storeDescription,
+    (store.average_rating && store.total_reviews) ? { value: store.average_rating, count: store.total_reviews } : undefined
+  ) : null;
 
   // Sincronizar filtros com a URL quando a rota/search mudar (ex: voltar do navegador)
   useEffect(() => {
@@ -205,11 +232,14 @@ export const StorePage: React.FC = () => {
   const styleTags = store.style_tags;
 
   return (
-    <div className="store-page">
-      {/* Hero Banner - Apenas se tiver imagem */}
-      {hasBanner && (
-        <section className="store-hero-banner">
-          <img src={store.cover_image!} alt={displayName} />
+    <>
+      <PageHelmet seoData={seoData} />
+      {storeSchema && <StructuredData data={storeSchema} />}
+      <div className="store-page">
+        {/* Hero Banner - Apenas se tiver imagem */}
+        {hasBanner && (
+          <section className="store-hero-banner">
+            <img src={store.cover_image!} alt={displayName} />
         </section>
       )}
 
@@ -383,6 +413,7 @@ export const StorePage: React.FC = () => {
         sellerId={store?.id || null}
       />
     </div>
+    </>
   );
 };
 

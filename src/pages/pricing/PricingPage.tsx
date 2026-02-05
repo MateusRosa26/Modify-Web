@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSubscriptionPlans } from '@hooks/subscription/use-subscription-plans';
 import { useProfile } from '@hooks/profile/use-profile';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet } from '@components/seo';
+import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { ROUTES } from '@constants/routes';
 import { FiArrowLeft } from 'react-icons/fi';
 import './PricingPage.css';
@@ -11,6 +14,14 @@ export const PricingPage: React.FC = () => {
   const { data: plans = [], isLoading, error } = useSubscriptionPlans();
   const { profile } = useProfile();
   const [isYearly, setIsYearly] = useState(false);
+  
+  // SEO Meta Tags
+  const seoData = usePageSEO({
+    title: 'Planos para Vender Roupas Online | Marketplace Modify',
+    description: 'Venda sua moda na Modify. Planos flexíveis para marcas independentes. Alternativa NuvemShop e Shopify com foco em moda. Sem taxa de setup, comissão justa.',
+    keywords: KEYWORDS_BY_PAGE.pricing,
+    canonical: '/pricing',
+  });
 
   const handleGetStarted = (planSlug: string) => {
     // Redirecionar para signup do seller com o plano selecionado
@@ -151,11 +162,13 @@ export const PricingPage: React.FC = () => {
   });
 
   return (
-    <div className="seller-pricing-page">
-      <div className="pricing-page-container">
-        {/* Page Header */}
-        <div className="pricing-page-header">
-          <button 
+    <>
+      <PageHelmet seoData={seoData} />
+      <div className="seller-pricing-page">
+        <div className="pricing-page-container">
+          {/* Page Header */}
+          <div className="pricing-page-header">
+            <button 
             className="btn-back"
             onClick={handleBack}
           >
@@ -163,7 +176,7 @@ export const PricingPage: React.FC = () => {
           </button>
           <div className="header-content">
             <div className="header-title-group">
-              <h1>Planos</h1>
+              <h1>Planos para Vender Roupas Online</h1>
               <p>Escolha o plano ideal para sua loja e comece a vender hoje mesmo</p>
             </div>
           </div>
@@ -324,6 +337,7 @@ export const PricingPage: React.FC = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

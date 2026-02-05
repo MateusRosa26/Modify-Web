@@ -2,10 +2,19 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiChevronLeft } from 'react-icons/fi';
 import { UserSignupForm } from '@components/auth/UserSignupForm/UserSignupForm';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet } from '@components/seo';
 import './SignupPage.css';
 
 export const UserSignupPage: React.FC = () => {
   const navigate = useNavigate();
+  
+  // SEO Meta Tags
+  const seoData = usePageSEO({
+    title: 'Criar Conta | Comprar na Modify',
+    description: 'Crie sua conta grátis na Modify. Acesse roupas de marcas independentes brasileiras, salve favoritos e compre com segurança.',
+    canonical: '/user/signup',
+  });
 
   const handleSignupSuccess = () => {
     // Após cadastro, redirecionar para verificação de email (igual ao fluxo do vendedor)
@@ -18,9 +27,11 @@ export const UserSignupPage: React.FC = () => {
   };
 
   return (
-    <div className="signup-page">
-      <div className="auth-container">
-        <div className="auth-header">
+    <>
+      <PageHelmet seoData={seoData} />
+      <div className="signup-page">
+        <div className="auth-container">
+          <div className="auth-header">
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -61,6 +72,7 @@ export const UserSignupPage: React.FC = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 
