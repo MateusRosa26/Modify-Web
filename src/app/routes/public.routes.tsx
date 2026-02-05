@@ -1,4 +1,5 @@
 import { Route } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import { HomePage } from '@pages/home/HomePage'
 import { MarketplacePage } from '@pages/home/MarketplacePage'
 import { ProductDetailsPage } from '@pages/product/ProductDetailsPage'
@@ -9,6 +10,18 @@ import { UserSignupPage } from '@pages/auth/user/SignupPage'
 import { UserVerifyEmailPage } from '@pages/auth/user/VerifyEmailPage'
 import { LoginPage } from '@pages/auth/login/LoginPage'
 import { MarketplaceLayout } from '@components/layout/MarketplaceLayout'
+import { BlogErrorBoundary } from '@components/blog/BlogErrorBoundary'
+
+// Lazy load das páginas do blog
+// Nota: Requer dependências instaladas: npm install gray-matter marked dompurify
+const BlogListPage = lazy(() => 
+  import('@pages/blog/BlogListPage')
+    .then(module => ({ default: module.BlogListPage }))
+)
+const BlogPostPage = lazy(() => 
+  import('@pages/blog/BlogPostPage')
+    .then(module => ({ default: module.BlogPostPage }))
+)
 
 /**
  * Rotas públicas - acessíveis sem autenticação
@@ -62,6 +75,27 @@ export const publicRoutes = (
       <Route path="/explore/products/promotions" element={<ExploreProductsPage />} />
       <Route path="/explore/stores" element={<ExploreStoresPage />} />
       <Route path="/store/:id" element={<StorePage />} />
+      {/* Blog Routes */}
+      <Route 
+        path="/blog" 
+        element={
+          <BlogErrorBoundary>
+            <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>}>
+              <BlogListPage />
+            </Suspense>
+          </BlogErrorBoundary>
+        } 
+      />
+      <Route 
+        path="/blog/:slug" 
+        element={
+          <BlogErrorBoundary>
+            <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>}>
+              <BlogPostPage />
+            </Suspense>
+          </BlogErrorBoundary>
+        } 
+      />
     </Route>
     
     {/* Rotas sem MarketplaceLayout */}

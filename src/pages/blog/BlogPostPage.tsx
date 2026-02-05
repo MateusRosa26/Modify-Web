@@ -1,0 +1,175 @@
+/**
+ * Página de post individual do blog
+ * Segue estrutura visual do MarketplaceLayout
+ */
+
+import React from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { useBlogPost, useRelatedPosts } from '@hooks/blog/use-blog-posts';
+import { useBlogPostMeta } from '@hooks/blog/use-blog-meta';
+import { BlogCard } from '@components/blog/BlogCard';
+import { ROUTES } from '@constants/routes';
+import './BlogPostPage.css';
+
+export const BlogPostPage: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const { data: post, isLoading, error } = useBlogPost(slug || '');
+  const { data: relatedPosts } = useRelatedPosts(slug || '', post?.category, 3);
+  
+  useBlogPostMeta(post);
+
+  const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('pt-BR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  };
+
+  // Structured Data JSON-LD para Article
+  const structuredData = post ? {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.description,
+    author: {
+      '@type': 'Person',
+      name: post.author,
+    },
+    datePublished: post.date,
+    dateModified: post.updated || post.date,
+    image: post.image ? `https://modify.com.br${post.image}` : 'https://modify.com.br/og-image.jpg',
+    publisher: {
+      '@type': 'Organization',
+      name: 'Modify',
+      url: 'https://modify.com.br',
+    },
+  } : null;
+
+  // Breadcrumb Structured Data
+  const breadcrumbData = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://modify.com.br/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: 'https://modify.com.br/blog',
+      },
+      ...(post ? [{
+        '@type': 'ListItem',
+        position: 3,
+        name: post.title,
+        item: `https://modify.com.br/blog/${post.slug}`,
+      }] : []),
+    ],
+  };
+
+  if (isLoading) {
+    return (
+      <div className="blog-page">
+        <main className="blog-main">
+          <section className="marketplace-section blog-post-section">
+            <div className="container">
+              <div className="loading-state">
+                <p>Carregando post...</p>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  if (error || !post) {
+    return (
+      <div className="blog-page">
+        <main className="blog-main">
+          <section className="marketplace-section blog-post-section">
+            <div className="container">
+              <div className="empty-state">
+                <p>Post não encontrado ou erro ao carregar.</p>
+                <Link to={ROUTES.BLOG} className="back-link">
+                  Voltar para o blog
+                </Link>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="blog-page">
+      {structuredData && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
+      )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
+      />
+      <main className="blog-main">
+        <section className="marketplace-section blog-post-section">
+          <div className="container">
+            {/* Breadcrumbs */}
+            <div className="breadcrumbs">
+              <Link to={ROUTES.HOME}>Home</Link>
+              <span className="separator">/</span>
+              <Link to={ROUTES.BLOG}>Blog</Link>
+              <span className="separator">/</span>
+              <span className="current">{post.title}</span>
+            </div>
+
+            {/* Artigo */}
+            <article className="blog-content">
+              {post.category && (
+                <span className="blog-category">{post.category}</span>
+              )}
+              <h1 className="blog-title">{post.title}</h1>
+              <div className="blog-meta">
+                <span className="blog-date">{formatDate(post.date)}</span>
+                <span className="blog-author">Por {post.author}</span>
+                {post.updated && post.updated !== post.date && (
+                  <span className="blog-updated">Atualizado em {formatDate(post.updated)}</span>
+                )}
+              </div>
+              {post.image && (
+                <div className="blog-featured-image">
+                  <img src={post.image} alt={post.title} />
+                </div>
+              )}
+              <div
+                className="blog-body"
+                dangerouslySetInnerHTML={{ __html: post.content }}
+              />
+            </article>
+
+            {/* Posts Relacionados */}
+            {relatedPosts && relatedPosts.length > 0 && (
+              <section className="related-posts">
+                <h2 className="related-posts-title">Posts Relacionados</h2>
+                <div className="blog-grid">
+                  {relatedPosts.map((relatedPost) => (
+                    <BlogCard key={relatedPost.slug} post={relatedPost} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+};

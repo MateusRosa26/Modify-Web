@@ -1,0 +1,16 @@
+{
+  "posts": [
+    {
+      "slug": "exemplo-post",
+      "title": "Exemplo de Post do Blog",
+      "description": "Este é um post de exemplo para demonstrar a estrutura do blog da Modify. Aprenda sobre moda independente e sustentabilidade.",
+      "author": "Modify",
+      "date": "2025-02-05",
+      "category": "Moda",
+      "tags": ["moda", "sustentabilidade", "exemplo"],
+      "image": "/blog/images/exemplo-post.jpg",
+      "featured": true
+    }
+  ],
+  "lastUpdated": "2025-02-05"
+}

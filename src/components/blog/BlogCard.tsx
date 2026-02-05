@@ -1,0 +1,56 @@
+/**
+ * Componente de card para preview de post do blog
+ * Segue padrão visual similar ao ProductCard
+ */
+
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { BlogPostMetadata } from '@types/blog';
+import { ROUTES } from '@constants/routes';
+import './BlogCard.css';
+
+interface BlogCardProps {
+  post: BlogPostMetadata;
+}
+
+export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
+  const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('pt-BR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  };
+
+  return (
+    <Link 
+      to={`${ROUTES.BLOG}/${post.slug}`}
+      className="blog-card"
+      aria-label={`Ler post: ${post.title}`}
+    >
+      {post.image && (
+        <div className="blog-card-image">
+          <img 
+            src={post.image} 
+            alt={post.title}
+            loading="lazy"
+          />
+        </div>
+      )}
+      <div className="blog-card-content">
+        {post.category && (
+          <span className="blog-card-category">{post.category}</span>
+        )}
+        <h3 className="blog-card-title">{post.title}</h3>
+        <p className="blog-card-description">{post.description}</p>
+        <div className="blog-card-footer">
+          <span className="blog-card-date">{formatDate(post.date)}</span>
+          {post.featured && (
+            <span className="blog-card-featured">Destaque</span>
+          )}
+        </div>
+      </div>
+    </Link>
+  );
+};

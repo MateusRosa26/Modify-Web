@@ -270,11 +270,18 @@
 }
 
 .product-seller-link:hover,
-.product-card-marketplace .product-info a.product-seller-link:hover {
+.product-card-marketplace .product-info a.product-seller-link:hover,
+.product-card-marketplace .product-info span.product-seller-link:hover {
   text-decoration: underline !important;
   text-underline-offset: 2px;
   border-bottom: 1px solid currentColor;
   color: #374151;
+  cursor: pointer;
+}
+
+.product-card-marketplace .product-info span.product-seller-link {
+  cursor: pointer;
+  color: inherit;
 }
 
 .product-price {
