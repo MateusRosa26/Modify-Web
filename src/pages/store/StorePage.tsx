@@ -95,14 +95,14 @@ export const StorePage: React.FC = () => {
     description: storeDescription,
     keywords: KEYWORDS_BY_PAGE.store,
     canonical: `/store/${id}`,
-    image: storeImage,
+    image: storeImage != null ? storeImage : undefined,
   });
   
   // JSON-LD Schema para Rich Results (LocalBusiness/Store)
   const storeSchema = store ? createLocalBusinessSchema(
-    store.brand_name,
+    store.brand_name ?? 'Loja',
     `${BASE_URL}/store/${id}`,
-    storeImage,
+    storeImage != null ? storeImage : undefined,
     store.bio || storeDescription,
     (store.average_rating && store.total_reviews) ? { value: store.average_rating, count: store.total_reviews } : undefined
   ) : null;

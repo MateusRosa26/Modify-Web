@@ -112,7 +112,7 @@ export const ProductDetailsPage: React.FC = () => {
     (product.inventory && product.inventory.some((inv: any) => inv.available_quantity > 0)) ? 'InStock' : 'OutOfStock',
     productReviewsCount > 0 ? { value: productAverageRating, count: productReviewsCount } : undefined,
     product.id,
-    product.categories?.name || product.category_id
+    (product.categories?.name ?? product.category_id) ?? undefined
   ) : null;
   
   // Função para formatar o texto de avaliações
