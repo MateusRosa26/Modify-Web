@@ -1,15 +1,18 @@
 /**
  * Utilitário para converter Markdown para HTML
  * Usa marked para conversão e DOMPurify para sanitização
- * 
- * REQUISITOS: 
- * - npm install marked
- * - npm install dompurify
- * - npm install --save-dev @types/dompurify
  */
 
-import { loadMarked, loadDOMPurify } from './blog-dependencies';
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 
+// Configurar marked
+marked.setOptions({
+  breaks: true,
+  gfm: true,
+  headerIds: true,
+  mangle: false,
+});
 
 /**
  * Converte markdown para HTML sanitizado
@@ -17,19 +20,10 @@ import { loadMarked, loadDOMPurify } from './blog-dependencies';
  * @returns HTML sanitizado e seguro
  */
 export async function markdownToHtml(markdown: string): Promise<string> {
-  // Carregar marked dinamicamente
-  const marked = await loadMarked();
+  const html = await marked.parse(markdown);
 
-  // Converter markdown para HTML
-  const parseFn = marked.parse || marked;
-  const html = parseFn(markdown) as string;
-
-  // Sanitizar HTML para prevenir XSS
-  // DOMPurify funciona no browser, então precisamos verificar se estamos no browser
+  // Sanitizar HTML para prevenir XSS (DOMPurify só existe no browser)
   if (typeof window !== 'undefined') {
-    // Carregar DOMPurify dinamicamente
-    const DOMPurify = await loadDOMPurify();
-    
     return DOMPurify.sanitize(html, {
       ALLOWED_TAGS: [
         'p', 'br', 'strong', 'em', 'u', 's',
@@ -45,7 +39,5 @@ export async function markdownToHtml(markdown: string): Promise<string> {
     });
   }
 
-  // Em ambiente não-browser (SSR), retornar HTML sem sanitização
-  // Em produção, isso não deve acontecer, mas é uma fallback segura
   return html;
 }

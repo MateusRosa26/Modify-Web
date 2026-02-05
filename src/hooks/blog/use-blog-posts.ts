@@ -15,28 +15,48 @@ const BLOG_POSTS_BASE_URL = '/blog/posts/';
  * Busca o índice de posts do blog
  */
 async function fetchBlogIndex(): Promise<BlogIndex> {
+  console.log('[Blog] Buscando índice:', BLOG_INDEX_URL);
   const response = await fetch(BLOG_INDEX_URL);
+  console.log('[Blog] Resposta índice:', { ok: response.ok, status: response.status, statusText: response.statusText });
+  
   if (!response.ok) {
-    throw new Error(`Erro ao buscar índice do blog: ${response.statusText}`);
+    const errorMsg = `Erro ao buscar índice do blog: ${response.statusText} (${response.status})`;
+    console.error('[Blog] Erro no índice:', errorMsg);
+    throw new Error(errorMsg);
   }
-  return response.json();
+  
+  const data = await response.json();
+  console.log('[Blog] Índice carregado:', { postsCount: data.posts?.length || 0, lastUpdated: data.lastUpdated });
+  return data;
 }
 
 /**
  * Busca um post individual por slug
  */
 async function fetchBlogPost(slug: string): Promise<BlogPost> {
-  const response = await fetch(`${BLOG_POSTS_BASE_URL}${slug}.md`);
+  const url = `${BLOG_POSTS_BASE_URL}${slug}.md`;
+  console.log('[Blog] Buscando post:', url);
+  
+  const response = await fetch(url);
+  console.log('[Blog] Resposta fetch:', { ok: response.ok, status: response.status, statusText: response.statusText });
+  
   if (!response.ok) {
-    throw new Error(`Erro ao buscar post "${slug}": ${response.statusText}`);
+    const errorMsg = `Erro ao buscar post "${slug}": ${response.statusText} (${response.status})`;
+    console.error('[Blog] Erro no fetch:', errorMsg);
+    throw new Error(errorMsg);
   }
+  
   const markdown = await response.text();
+  console.log('[Blog] Markdown recebido, tamanho:', markdown.length, 'caracteres');
   
   // Tentar fazer parse, mas capturar erro se dependências não estiverem instaladas
   let parsed;
   try {
+    console.log('[Blog] Iniciando parse do markdown...');
     parsed = await parseBlogPost(markdown, slug);
+    console.log('[Blog] Parse concluído:', { slug: parsed.slug, title: parsed.title });
   } catch (error: any) {
+    console.error('[Blog] Erro no parse:', error);
     if (error.message?.includes('não está instalado')) {
       throw error; // Re-lançar erro de dependência faltando
     }
@@ -46,8 +66,11 @@ async function fetchBlogPost(slug: string): Promise<BlogPost> {
   // Converter markdown para HTML
   let htmlContent;
   try {
+    console.log('[Blog] Convertendo markdown para HTML...');
     htmlContent = await markdownToHtml(parsed.content);
+    console.log('[Blog] HTML gerado, tamanho:', htmlContent.length, 'caracteres');
   } catch (error: any) {
+    console.error('[Blog] Erro na conversão para HTML:', error);
     if (error.message?.includes('não está instalado')) {
       throw error; // Re-lançar erro de dependência faltando
     }

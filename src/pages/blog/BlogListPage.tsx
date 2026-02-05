@@ -13,6 +13,14 @@ export const BlogListPage: React.FC = () => {
   const { data: blogIndex, isLoading, error } = useBlogPosts();
   useBlogListMeta();
 
+  // Debug logs
+  React.useEffect(() => {
+    console.log('[BlogListPage] Estado:', { isLoading, hasError: !!error, hasData: !!blogIndex, postsCount: blogIndex?.posts?.length || 0 });
+    if (error) {
+      console.error('[BlogListPage] Erro:', error);
+    }
+  }, [isLoading, error, blogIndex]);
+
   // Structured Data JSON-LD para Blog/CollectionPage
   const structuredData = {
     '@context': 'https://schema.org',

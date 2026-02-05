@@ -96,6 +96,14 @@ export const BlogPostPage: React.FC = () => {
   }
 
   if (error || !post) {
+    // Log do erro para debug
+    if (error) {
+      console.error('[BlogPostPage] Erro ao carregar post:', error);
+    }
+    if (!post && !isLoading) {
+      console.warn('[BlogPostPage] Post não encontrado. Slug:', slug, 'Error:', error);
+    }
+    
     return (
       <div className="blog-page">
         <main className="blog-main">
@@ -103,6 +111,11 @@ export const BlogPostPage: React.FC = () => {
             <div className="container">
               <div className="empty-state">
                 <p>Post não encontrado ou erro ao carregar.</p>
+                {error && (
+                  <p style={{ fontSize: '0.9rem', color: '#999', marginTop: '0.5rem' }}>
+                    Erro: {error instanceof Error ? error.message : String(error)}
+                  </p>
+                )}
                 <Link to={ROUTES.BLOG} className="back-link">
                   Voltar para o blog
                 </Link>
