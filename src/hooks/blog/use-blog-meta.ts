@@ -102,7 +102,10 @@ export function useBlogPostMeta(post: BlogPostMetadata | undefined) {
     const title = `${post.title} | Modify Blog`;
     const description = post.description;
     const url = `${SITE_URL}/blog/${post.slug}`;
-    const image = post.image ? `${SITE_URL}${post.image}` : `${SITE_URL}/og-image.jpg`;
+    const image = post.image ? `${SITE_URL}${encodeURI(post.image)}` : `${SITE_URL}/og-image.jpg`;
+    const imageAlt = post.imageAlt ?? `Imagem de destaque: ${post.title}`;
+    const OG_IMAGE_WIDTH = 1200;
+    const OG_IMAGE_HEIGHT = 630;
 
     // Title
     document.title = title;
@@ -119,6 +122,9 @@ export function useBlogPostMeta(post: BlogPostMetadata | undefined) {
     setMetaTag('og:title', post.title, true);
     setMetaTag('og:description', description, true);
     setMetaTag('og:image', image, true);
+    setMetaTag('og:image:width', String(OG_IMAGE_WIDTH), true);
+    setMetaTag('og:image:height', String(OG_IMAGE_HEIGHT), true);
+    setMetaTag('og:image:alt', imageAlt, true);
     if (post.date) {
       setMetaTag('og:article:published_time', post.date, true);
     }
@@ -143,6 +149,7 @@ export function useBlogPostMeta(post: BlogPostMetadata | undefined) {
     setMetaTag('twitter:title', post.title, true);
     setMetaTag('twitter:description', description, true);
     setMetaTag('twitter:image', image, true);
+    setMetaTag('twitter:image:alt', imageAlt, true);
 
     // Canonical
     setLinkTag('canonical', url);

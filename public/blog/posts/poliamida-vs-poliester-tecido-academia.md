@@ -6,6 +6,8 @@ author: "Modify"
 date: "2026-02-05"
 category: "Moda Fitness"
 tags: ["poliamida poliéster","tecido academia","roupa treino","moda fitness"]
+image: "/blog/imagens/poliamida vs poliester tecido academia.png"
+imageAlt: "Poliamida vs poliéster: comparação dos melhores tecidos para roupa de academia e treino."
 ---
 
 ## Poliamida vs Poliéster: Qual o Melhor Tecido para Academia

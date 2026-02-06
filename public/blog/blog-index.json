@@ -8,7 +8,9 @@
       "date": "2026-02-05",
       "category": "Moda Praia",
       "tags": ["como escolher biquíni", "biquíni tipo de corpo", "biquíni quadril largo", "biquíni busto grande", "moda praia"],
-      "featured": true
+      "featured": true,
+      "image": "/blog/imagens/como escolher biquini para seu tipo de corpo.png",
+      "imageAlt": "Guia visual para escolher biquíni ideal para cada tipo de corpo: triangular, retângulo, ampulheta, oval e triângulo invertido."
     },
     {
       "slug": "poliamida-elastano-tecido-moda-praia",
@@ -17,7 +19,9 @@
       "author": "Modify",
       "date": "2026-02-05",
       "category": "Moda Praia",
-      "tags": ["poliamida elastano", "tecido biquíni", "moda praia", "composição biquíni"]
+      "tags": ["poliamida elastano", "tecido biquíni", "moda praia", "composição biquíni"],
+      "image": "/blog/imagens/poliamida elastano tecido moda praia.png",
+      "imageAlt": "Composição de tecido poliamida com elastano para biquíni e moda praia: durabilidade e elasticidade."
     },
     {
       "slug": "como-lavar-cuidar-biquini-durar-mais",
@@ -26,7 +30,9 @@
       "author": "Modify",
       "date": "2026-02-05",
       "category": "Moda Praia",
-      "tags": ["como lavar biquíni", "cuidados biquíni", "conservar biquíni", "moda praia"]
+      "tags": ["como lavar biquíni", "cuidados biquíni", "conservar biquíni", "moda praia"],
+      "image": "/blog/imagens/como lavar cuidar biquini durar mais.png",
+      "imageAlt": "Dicas de como lavar e cuidar do biquíni para conservar e durar mais temporadas."
     },
     {
       "slug": "biquini-cortininha-tomara-que-caia-ou-com-bojo",
@@ -35,7 +41,9 @@
       "author": "Modify",
       "date": "2026-02-05",
       "category": "Moda Praia",
-      "tags": ["biquíni cortininha", "biquíni bojo", "biquíni tomara que caia", "tipos de biquíni"]
+      "tags": ["biquíni cortininha", "biquíni bojo", "biquíni tomara que caia", "tipos de biquíni"],
+      "image": "/blog/imagens/biquini cortininha tomara que caia ou com bojo.png",
+      "imageAlt": "Diferenças entre biquíni cortininha, tomara que caia e com bojo: qual escolher para seu busto."
     },
     {
       "slug": "poliamida-vs-poliester-tecido-academia",
@@ -44,7 +52,9 @@
       "author": "Modify",
       "date": "2026-02-05",
       "category": "Moda Fitness",
-      "tags": ["poliamida poliéster", "tecido academia", "roupa treino", "moda fitness"]
+      "tags": ["poliamida poliéster", "tecido academia", "roupa treino", "moda fitness"],
+      "image": "/blog/imagens/poliamida vs poliester tecido academia.png",
+      "imageAlt": "Poliamida vs poliéster: comparação dos melhores tecidos para roupa de academia e treino."
     },
     {
       "slug": "como-escolher-legging-nao-marca-nao-transparece",
@@ -53,7 +63,9 @@
       "author": "Modify",
       "date": "2026-02-05",
       "category": "Moda Fitness",
-      "tags": ["legging não transparece", "legging academia", "legging gramatura", "moda fitness"]
+      "tags": ["legging não transparece", "legging academia", "legging gramatura", "moda fitness"],
+      "image": "/blog/imagens/Como escolher leggin de academia.png",
+      "imageAlt": "Como escolher legging de academia que não marca e não transparece: gramatura, tecido e modelagem."
     },
     {
       "slug": "roupa-academia-tecnologia-antiodor-funciona",
@@ -62,7 +74,9 @@
       "author": "Modify",
       "date": "2026-02-05",
       "category": "Moda Fitness",
-      "tags": ["tecnologia antiodor", "roupa academia", "roupa treino", "moda fitness"]
+      "tags": ["tecnologia antiodor", "roupa academia", "roupa treino", "moda fitness"],
+      "image": "/blog/imagens/roupa de academia com tecnologia antiodor.png",
+      "imageAlt": "Roupa de academia com tecnologia antiodor: como funciona e se vale a pena."
     },
     {
       "slug": "top-esportivo-como-escolher-suporte-certo",
@@ -71,7 +85,9 @@
       "author": "Modify",
       "date": "2026-02-05",
       "category": "Moda Fitness",
-      "tags": ["top esportivo", "suporte top", "top academia", "moda fitness"]
+      "tags": ["top esportivo", "suporte top", "top academia", "moda fitness"],
+      "image": "/blog/imagens/top esportivo como escolher o suporte certo.png",
+      "imageAlt": "Top esportivo: como escolher o suporte certo para cada treino e tipo de busto."
     },
     {
       "slug": "tags-qualidade-modify-basico-premium-luxo",
@@ -90,6 +106,51 @@
       "date": "2026-02-05",
       "category": "Geral",
       "tags": ["qualidade roupa", "tecidos", "guia tecidos", "como escolher roupa"]
+    },
+    {
+      "slug": "como-comprar-roupa-online-com-seguranca",
+      "title": "Como Comprar Roupa Online com Segurança e Acertar no Tamanho",
+      "description": "Aprenda a comprar roupa online sem erro. Dicas para acertar no tamanho, avaliar qualidade pelo site e evitar frustrações nas compras pela internet.",
+      "author": "Modify",
+      "date": "2026-02-05",
+      "category": "Geral",
+      "tags": ["como comprar roupa online", "comprar roupa pela internet", "acertar tamanho roupa online", "dicas comprar roupa online"]
+    },
+    {
+      "slug": "marcas-de-roupa-brasileiras-por-que-comprar-moda-nacional",
+      "title": "Marcas de Roupa Brasileiras: Por Que Comprar Moda Nacional Vale a Pena",
+      "description": "Descubra por que comprar de marcas brasileiras de roupa faz diferença. Qualidade, originalidade, economia e impacto positivo na moda nacional.",
+      "author": "Modify",
+      "date": "2026-02-05",
+      "category": "Geral",
+      "tags": ["marcas de roupa brasileiras", "moda brasileira", "comprar roupa brasileira", "marcas independentes Brasil", "moda nacional"]
+    },
+    {
+      "slug": "moda-autoral-como-encontrar-pecas-exclusivas",
+      "title": "O Que é Moda Autoral e Como Encontrar Peças Exclusivas no Brasil",
+      "description": "Entenda o que é moda autoral, como ela se diferencia do fast fashion e onde encontrar marcas brasileiras com design exclusivo e peças únicas.",
+      "author": "Modify",
+      "date": "2026-02-05",
+      "category": "Geral",
+      "tags": ["moda autoral", "roupa exclusiva", "design brasileiro", "peças únicas", "moda independente", "slow fashion Brasil"]
+    },
+    {
+      "slug": "guia-tamanhos-como-saber-tamanho-roupa-certo",
+      "title": "Guia de Tamanhos: Como Saber Seu Tamanho de Roupa Certo para Comprar Online",
+      "description": "Aprenda a descobrir seu tamanho de roupa certo para comprar online. Como tirar medidas, usar tabelas de tamanho e evitar erros nas compras pela internet.",
+      "author": "Modify",
+      "date": "2026-02-05",
+      "category": "Geral",
+      "tags": ["como saber meu tamanho de roupa", "tabela de medidas roupa", "guia de tamanhos", "tamanho P M G", "acertar tamanho roupa online"]
+    },
+    {
+      "slug": "fast-fashion-vs-slow-fashion-onde-comprar-roupas",
+      "title": "Fast Fashion vs Slow Fashion: Como Escolher Onde Comprar Suas Roupas",
+      "description": "Entenda a diferença entre fast fashion e slow fashion. Descubra qual modelo faz sentido para você e como equilibrar preço, qualidade e impacto nas suas compras.",
+      "author": "Modify",
+      "date": "2026-02-05",
+      "category": "Geral",
+      "tags": ["fast fashion vs slow fashion", "moda sustentável", "consumo consciente moda", "roupa de qualidade", "moda ética Brasil"]
     }
   ],
   "lastUpdated": "2026-02-05"

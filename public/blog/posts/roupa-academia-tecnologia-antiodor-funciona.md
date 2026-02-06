@@ -6,6 +6,8 @@ author: "Modify"
 date: "2026-02-05"
 category: "Moda Fitness"
 tags: ["tecnologia antiodor","roupa academia","roupa treino","moda fitness"]
+image: "/blog/imagens/roupa de academia com tecnologia antiodor.png"
+imageAlt: "Roupa de academia com tecnologia antiodor: como funciona e se vale a pena."
 ---
 
 ## Roupa de Academia com Tecnologia Antiodor: Funciona Mesmo?

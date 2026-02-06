@@ -13,6 +13,11 @@ interface BlogCardProps {
   post: BlogPostMetadata;
 }
 
+/** Alt text otimizado para SEO: descritivo e com contexto do artigo */
+function getImageAlt(post: BlogPostMetadata): string {
+  return post.imageAlt ?? `Imagem de destaque: ${post.title}`;
+}
+
 export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
@@ -32,11 +37,12 @@ export const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
       {post.image && (
         <div className="blog-card-image">
           <img 
-            src={post.image} 
-            alt={post.title}
+            src={encodeURI(post.image)} 
+            alt={getImageAlt(post)}
             width="400"
             height="300"
             loading="lazy"
+            decoding="async"
           />
         </div>
       )}

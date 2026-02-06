@@ -12,6 +12,8 @@ export interface BlogPostMetadata {
   category?: string;
   tags?: string[];
   image?: string;
+  /** Alt text para SEO e acessibilidade; se omitido, usa título do post */
+  imageAlt?: string;
   featured?: boolean;
 }
 

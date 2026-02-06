@@ -6,6 +6,8 @@ author: "Modify"
 date: "2026-02-05"
 category: "Moda Praia"
 tags: ["como lavar biquíni","cuidados biquíni","conservar biquíni","moda praia"]
+image: "/blog/imagens/como lavar cuidar biquini durar mais.png"
+imageAlt: "Dicas de como lavar e cuidar do biquíni para conservar e durar mais temporadas."
 ---
 
 ## Como Lavar e Cuidar do Biquíni para Durar Mais Temporadas

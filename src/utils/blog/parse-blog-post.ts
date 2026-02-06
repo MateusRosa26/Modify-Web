@@ -42,6 +42,7 @@ export async function parseBlogPost(markdownContent: string, slug: string): Prom
     category: data.category,
     tags: Array.isArray(data.tags) ? (data.tags as string[]) : [],
     image: data.image,
+    imageAlt: data.imageAlt,
     featured: data.featured === true,
     content: content.trim(), // Markdown puro (será convertido para HTML depois)
   };

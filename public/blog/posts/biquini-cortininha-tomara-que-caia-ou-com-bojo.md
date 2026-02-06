@@ -6,6 +6,8 @@ author: "Modify"
 date: "2026-02-05"
 category: "Moda Praia"
 tags: ["biquíni cortininha","biquíni bojo","biquíni tomara que caia","tipos de biquíni"]
+image: "/blog/imagens/biquini cortininha tomara que caia ou com bojo.png"
+imageAlt: "Diferenças entre biquíni cortininha, tomara que caia e com bojo: qual escolher para seu busto."
 ---
 
 ## Biquíni Cortininha, Tomara Que Caia ou com Bojo: Qual Escolher?

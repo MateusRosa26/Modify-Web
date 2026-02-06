@@ -43,7 +43,14 @@ export const BlogPostPage: React.FC = () => {
     },
     datePublished: post.date,
     dateModified: post.updated || post.date,
-    image: post.image ? `https://modify.com.br${post.image}` : 'https://modify.com.br/og-image.jpg',
+    image: post.image
+      ? {
+          '@type': 'ImageObject' as const,
+          url: `https://modify.com.br${encodeURI(post.image)}`,
+          width: 1200,
+          height: 630,
+        }
+      : 'https://modify.com.br/og-image.jpg',
     articleSection: post.category || 'Geral',
     keywords: post.tags?.join(', ') || '',
     publisher: {
@@ -171,11 +178,13 @@ export const BlogPostPage: React.FC = () => {
               {post.image && (
                 <div className="blog-featured-image">
                   <img 
-                    src={post.image} 
-                    alt={post.title}
-                    width="1200"
-                    height="630"
-                    loading="lazy"
+                    src={encodeURI(post.image)} 
+                    alt={post.imageAlt ?? `Imagem de destaque: ${post.title}`}
+                    width={1200}
+                    height={630}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                   />
                 </div>
               )}
