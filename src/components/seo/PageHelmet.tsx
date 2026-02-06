@@ -38,6 +38,12 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData }) => {
       <meta property="og:title" content={ogTags['og:title']} />
       <meta property="og:description" content={ogTags['og:description']} />
       <meta property="og:image" content={ogTags['og:image']} />
+      {ogTags['og:image'] && (
+        <>
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+        </>
+      )}
       {ogTags['og:url'] && <meta property="og:url" content={ogTags['og:url']} />}
       <meta property="og:site_name" content={ogTags['og:site_name']} />
       

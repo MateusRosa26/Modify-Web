@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useProductDetails, useProductReviews } from '@hooks/product';
 import { useStickyCTA } from '@hooks/product/use-sticky-cta';
 import { useProductSizeCharts } from '@hooks/size-tables';
@@ -364,6 +365,11 @@ export const ProductDetailsPage: React.FC = () => {
       <PageHelmet seoData={seoData} />
       {(productSchema || breadcrumbSchema) && (
         <StructuredData data={[productSchema, breadcrumbSchema].filter(Boolean)} />
+      )}
+      {productImage && (
+        <Helmet>
+          <link rel="preload" as="image" href={toAbsoluteUrl(productImage)} />
+        </Helmet>
       )}
       <div className="product-details-page">
         <div className="container">

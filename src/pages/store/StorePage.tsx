@@ -9,7 +9,7 @@ import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
-import { PageHelmet, StructuredData, createLocalBusinessSchema } from '@components/seo';
+import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { supabase } from '@lib/supabase';
 import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp } from 'react-icons/fi';
@@ -106,6 +106,16 @@ export const StorePage: React.FC = () => {
     store.bio || storeDescription,
     (store.average_rating && store.total_reviews) ? { value: store.average_rating, count: store.total_reviews } : undefined
   ) : null;
+
+  // JSON-LD BreadcrumbList (apenas schema; sem breadcrumb visual na tela)
+  const storeBreadcrumbItems = store
+    ? [
+        { name: 'Início', url: `${BASE_URL}/` },
+        { name: 'Explorar Lojas', url: `${BASE_URL}/explore/stores` },
+        { name: store.brand_name ?? 'Loja' },
+      ]
+    : [];
+  const storeBreadcrumbSchema = storeBreadcrumbItems.length > 0 ? createBreadcrumbSchema(storeBreadcrumbItems) : null;
 
   // Sincronizar filtros com a URL quando a rota/search mudar (ex: voltar do navegador)
   useEffect(() => {
@@ -234,7 +244,9 @@ export const StorePage: React.FC = () => {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      {storeSchema && <StructuredData data={storeSchema} />}
+      {(storeSchema || storeBreadcrumbSchema) && (
+        <StructuredData data={[storeSchema, storeBreadcrumbSchema].filter(Boolean)} />
+      )}
       <div className="store-page">
         {/* Hero Banner - Apenas se tiver imagem */}
         {hasBanner && (

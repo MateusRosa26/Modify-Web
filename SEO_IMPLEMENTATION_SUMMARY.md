@@ -305,6 +305,7 @@
 ## 🚀 Deployment Checklist
 
 Before going live:
+- [ ] **Use `npm run build` for production builds** – This script runs `generate-sitemap` before `vite build`, so the sitemap is regenerated with current products and stores on every deploy. If your CI/CD runs only `vite build`, add a step to run `npm run generate-sitemap` before the build so the sitemap does not go stale.
 - [ ] Replace placeholder OG image
 - [ ] Verify all environment variables are set in production
 - [ ] Test sitemap generation in production environment
