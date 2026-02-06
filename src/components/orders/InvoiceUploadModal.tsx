@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
 import { FiX, FiUpload, FiFile, FiTrash2, FiDownload, FiEye } from 'react-icons/fi';
 import './InvoiceUploadModal.css';
@@ -9,7 +10,7 @@ interface InvoiceUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   /** Chamado após o upload da NF-e ser concluído com sucesso (ex.: enviar email ao comprador, comprar etiqueta). */
-  onUploadSuccess?: (orderId: string, invoice?: { file_url: string; file_name: string }) => void | Promise<void>;
+  onUploadSuccess?: (orderId: string, invoice?: { file_url: string; file_name: string; file_path: string }) => void | Promise<void>;
 }
 
 export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
@@ -39,31 +40,23 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-
     setFileError(null);
-
-    // Validações básicas
     if (file.type !== 'application/pdf') {
       setFileError('Apenas arquivos PDF são permitidos.');
       return;
     }
-
     if (file.size > 10 * 1024 * 1024) {
       setFileError('O arquivo é muito grande. Tamanho máximo: 10MB.');
       return;
     }
-
     setSelectedFile(file);
   };
 
   const handleUpload = () => {
     if (!selectedFile) return;
-
     uploadInvoice(selectedFile);
     setSelectedFile(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const handleRemove = (invoiceId: string) => {
@@ -88,7 +81,7 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
     return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
   };
 
-  return (
+  const modalNode = (
     <div className="invoice-modal-overlay" onClick={onClose}>
       <div className="invoice-modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="invoice-modal-header">
@@ -237,5 +230,7 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
       </div>
     </div>
   );
+
+  return createPortal(modalNode, document.body);
 };
 

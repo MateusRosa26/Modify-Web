@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useProductDetails, useProductReviews } from '@hooks/product';
 import { useStickyCTA } from '@hooks/product/use-sticky-cta';
 import { useProductSizeCharts } from '@hooks/size-tables';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet, StructuredData, createProductSchema, createBreadcrumbSchema } from '@components/seo';
+import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { formatCurrency } from '@utils/formatters';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
@@ -69,6 +73,25 @@ export const ProductDetailsPage: React.FC = () => {
   
   const favorited = product ? isFavorited(product.id) : false;
   
+  // SEO Meta Tags (dinâmico baseado no produto)
+  const productName = product?.name || 'Produto';
+  const brandName = product?.seller?.brand_name || 'Marca';
+  const price = product?.sale_price || product?.price;
+  const priceFormatted = price ? formatCurrency(price) : '';
+  const productImage = product?.images?.find((img: any) => img.is_primary)?.image || product?.images?.[0]?.image;
+  const productDescription = product?.description 
+    ? `${product.description.substring(0, 150)}...` 
+    : `Compre ${productName} de ${brandName} na Modify. ${priceFormatted}. Guia de medidas e transparência total. Frete para todo Brasil.`;
+  
+  const seoData = usePageSEO({
+    title: `${productName} - ${brandName} | Comprar na Modify`,
+    description: productDescription,
+    keywords: KEYWORDS_BY_PAGE.product,
+    canonical: `/product/${id}`,
+    image: productImage,
+    type: 'product',
+  });
+  
   // Calcular número real de avaliações do produto
   const productReviewsCount = reviewsData?.summary?.totalReviews || 0;
   
@@ -77,6 +100,39 @@ export const ProductDetailsPage: React.FC = () => {
     (productReviewsCount > 0 && reviewsData?.summary?.averageRating) 
       ? reviewsData.summary.averageRating 
       : 0.0;
+  
+  // Garantir URLs absolutas nas imagens do schema (Google exige para rich results)
+  const toAbsoluteUrl = (url: string) => {
+    if (!url) return url;
+    return url.startsWith('http://') || url.startsWith('https://') ? url : `${BASE_URL}${url.startsWith('/') ? url : '/' + url}`;
+  };
+  const productImageUrls = product?.images?.length
+    ? product.images.map((img: any) => toAbsoluteUrl(img.image)).filter(Boolean)
+    : [];
+
+  // JSON-LD Schema para Rich Results (Product)
+  const productSchema = product ? createProductSchema(
+    product.name,
+    product.description || productDescription,
+    productImageUrls.length ? productImageUrls : (productImage ? [toAbsoluteUrl(productImage)] : []),
+    brandName,
+    price || 0,
+    'BRL',
+    `${BASE_URL}/product/${id}`,
+    (product.inventory && product.inventory.some((inv: any) => inv.available_quantity > 0)) ? 'InStock' : 'OutOfStock',
+    productReviewsCount > 0 ? { value: productAverageRating, count: productReviewsCount } : undefined,
+    product.id,
+    (product.categories?.name ?? product.category_id) ?? undefined
+  ) : null;
+
+  // JSON-LD BreadcrumbList (mesma trilha do nav visual; melhora rich results)
+  const breadcrumbItems = product ? [
+    { name: 'Início', url: BASE_URL + '/' },
+    ...(product.categories ? [{ name: product.categories.name, url: `${BASE_URL}/explore/products?category=${product.categories.id}` }] : []),
+    ...(product.subcategories ? [{ name: product.subcategories.name, url: `${BASE_URL}/explore/products?${[product.categories?.id && `category=${product.categories.id}`, product.subcategories?.id && `subcategory=${product.subcategories.id}`].filter(Boolean).join('&')}` }] : []),
+    { name: product.name },
+  ] : [];
+  const breadcrumbSchema = breadcrumbItems.length > 0 ? createBreadcrumbSchema(breadcrumbItems) : null;
   
   // Função para formatar o texto de avaliações
   const formatReviewsText = (count: number): string => {
@@ -305,10 +361,20 @@ export const ProductDetailsPage: React.FC = () => {
   };
 
   return (
-    <div className="product-details-page">
-      <div className="container">
-        {/* Breadcrumbs */}
-        <nav className="breadcrumbs">
+    <>
+      <PageHelmet seoData={seoData} />
+      {(productSchema || breadcrumbSchema) && (
+        <StructuredData data={[productSchema, breadcrumbSchema].filter(Boolean)} />
+      )}
+      {productImage && (
+        <Helmet>
+          <link rel="preload" as="image" href={toAbsoluteUrl(productImage)} />
+        </Helmet>
+      )}
+      <div className="product-details-page">
+        <div className="container">
+          {/* Breadcrumbs */}
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
           <a 
             href="/" 
             onClick={(e) => {
@@ -354,7 +420,7 @@ export const ProductDetailsPage: React.FC = () => {
               <span className="separator">›</span>
             </>
           )}
-          <span className="current">{product.name}</span>
+          <span className="current" aria-current="page">{product.name}</span>
         </nav>
 
         <div className="product-main">
@@ -889,6 +955,7 @@ export const ProductDetailsPage: React.FC = () => {
         />
       )}
     </div>
+    </>
   );
 };
 

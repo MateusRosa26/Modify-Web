@@ -48,21 +48,38 @@ const useMelhorEnvio = () => {
     }
 
     const purchaseShippingLabel = async (orderId: string): Promise<PurchaseShippingLabelResponse> => {
+        // Debug: Verificar se orderId está sendo passado corretamente
+        console.log('🚀 purchaseShippingLabel chamado com:', { orderId, tipo: typeof orderId });
+        
+        if (!orderId) {
+            console.error('❌ orderId está vazio ou undefined!');
+            throw new Error('Order ID é obrigatório para comprar etiqueta');
+        }
+
+        const payload = {
+            order_id: orderId
+        };
+        
+        console.log('📤 Enviando para me-shipping-purchase:', payload);
+
         const { data, error } = await supabase.functions.invoke('me-shipping-purchase', {
-            body: {
-                order_id: orderId
-            }
-        })
+            body: payload
+        });
+
+        console.log('📥 Resposta recebida:', { data, error });
 
         if (error) {
-            throw new Error(`Erro ao comprar etiqueta: ${error.message}`)
+            console.error('❌ Erro na chamada:', error);
+            throw new Error(`Erro ao comprar etiqueta: ${error.message}`);
         }
 
         if (!data?.success) {
-            throw new Error(data?.message || 'Erro ao processar compra da etiqueta')
+            console.error('❌ Erro no processamento:', data);
+            throw new Error(data?.message || 'Erro ao processar compra da etiqueta');
         }
 
-        return data.data
+        console.log('✅ Etiqueta comprada com sucesso:', data.data);
+        return data.data;
     }
 
     return {

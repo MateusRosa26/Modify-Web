@@ -1,6 +1,7 @@
 import { BrowserRouter } from 'react-router-dom'
 import './App.css'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { HelmetProvider } from 'react-helmet-async'
 import { AuthProvider } from '@contexts/AuthContext'
 import { CartProvider } from '@contexts/CartContext'
 import { WishlistProvider } from '@contexts/WishlistContext'
@@ -9,6 +10,7 @@ import { CartDrawer } from '@components/cart/CartDrawer/CartDrawer'
 import { ConnectionMonitor } from '@components/common/ConnectionMonitor/ConnectionMonitor'
 import { ConsentBanner } from '@components/common/ConsentBanner'
 import { ScrollToTop } from '@components/common/ScrollToTop'
+import { GlobalSchemas } from '@components/seo'
 
 // Configurar QueryClient com retry e timeout adequados
 const queryClient = new QueryClient({
@@ -45,21 +47,24 @@ const queryClient = new QueryClient({
 
 function App() {
   return (
-    <BrowserRouter>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <WishlistProvider>
-            <CartProvider>
-              <ScrollToTop />
-              <ConnectionMonitor />
-              <AppRoutes />
-              <CartDrawer />
-              <ConsentBanner />
-            </CartProvider>
-          </WishlistProvider>
-        </AuthProvider>
-      </QueryClientProvider>
-    </BrowserRouter>
+    <HelmetProvider>
+      <GlobalSchemas />
+      <BrowserRouter>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <WishlistProvider>
+              <CartProvider>
+                <ScrollToTop />
+                <ConnectionMonitor />
+                <AppRoutes />
+                <CartDrawer />
+                <ConsentBanner />
+              </CartProvider>
+            </WishlistProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      </BrowserRouter>
+    </HelmetProvider>
   )
 }
 

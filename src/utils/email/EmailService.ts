@@ -34,14 +34,8 @@ export class EmailService {
 
   /**
    * Enviar email de verificação
-   * @param verifyPath - Caminho da página de verificação (ex: /seller/verify-email ou /user/verify-email). Default: /seller/verify-email
    */
-  async sendVerificationEmail(
-    email: string,
-    token: string,
-    fallbackCode: string,
-    verifyPath: string = '/seller/verify-email'
-  ): Promise<boolean> {
+  async sendVerificationEmail(email: string, token: string, fallbackCode: string): Promise<boolean> {
     try {
       const emailData: EmailData = {
         to: email,
@@ -49,8 +43,7 @@ export class EmailService {
         data: {
           email,
           token,
-          fallbackCode,
-          verifyPath
+          fallbackCode
         }
       };
 
@@ -104,36 +97,6 @@ export class EmailService {
   }
 
   /**
-   * Enviar NF-e do pedido para o comprador
-   */
-  async sendOrderInvoiceEmail(data: {
-    to: string;
-    orderNumber: string;
-    customerName?: string;
-    invoiceUrl: string;
-    invoiceFileName?: string;
-  }): Promise<boolean> {
-    try {
-      const emailData: EmailData = {
-        to: data.to,
-        template: 'order_invoice',
-        data: {
-          email: data.to,
-          orderNumber: data.orderNumber,
-          customerName: data.customerName,
-          invoiceUrl: data.invoiceUrl,
-          invoiceFileName: data.invoiceFileName
-        }
-      };
-
-      return await this.sendEmail(emailData);
-    } catch (error) {
-      console.error('Erro ao enviar NF-e por email ao comprador:', error);
-      return false;
-    }
-  }
-
-  /**
    * Enviar email de ticket de suporte
    */
   async sendSupportTicketEmail(ticketData: {
@@ -160,6 +123,78 @@ export class EmailService {
       return await this.sendEmail(emailData);
     } catch (error) {
       console.error('Erro ao enviar email de ticket:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Enviar email de nova venda para vendedor
+   * Nota: Este método é para uso manual. O sistema automático usa a Edge Function.
+   */
+  async sendSellerNewSaleEmail(saleData: {
+    sellerEmail: string;
+    orderNumber: string;
+    sellerName?: string;
+    customerName?: string;
+    totalAmount: number;
+    subtotal: number;
+    shippingCost?: number;
+    discountAmount?: number;
+    orderDate: string;
+    paymentMethod: string;
+    paymentStatus: string;
+    items?: Array<{
+      productName: string;
+      quantity: number;
+      price: number;
+    }>;
+    customerNotes?: string;
+    orderUrl?: string;
+  }): Promise<boolean> {
+    try {
+      const emailData: EmailData = {
+        to: saleData.sellerEmail,
+        template: 'seller_new_sale',
+        data: {
+          email: saleData.sellerEmail, // Email obrigatório
+          ...saleData
+        }
+      };
+
+      return await this.sendEmail(emailData);
+    } catch (error) {
+      console.error('Erro ao enviar email de nova venda:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Enviar email de nota fiscal para cliente
+   */
+  async sendOrderInvoiceEmail(invoiceData: {
+    to: string;
+    orderNumber: string;
+    customerName?: string;
+    invoiceUrl: string;
+    invoiceFileName?: string;
+    filePath?: string;
+  }): Promise<boolean> {
+    try {
+      const emailData: EmailData = {
+        to: invoiceData.to,
+        template: 'order_invoice',
+        data: {
+          email: invoiceData.to, // Email obrigatório
+          orderNumber: invoiceData.orderNumber,
+          customerName: invoiceData.customerName,
+          invoiceUrl: invoiceData.invoiceUrl,
+          invoiceFileName: invoiceData.invoiceFileName
+        }
+      };
+
+      return await this.sendEmail(emailData);
+    } catch (error) {
+      console.error('Erro ao enviar email de nota fiscal:', error);
       return false;
     }
   }

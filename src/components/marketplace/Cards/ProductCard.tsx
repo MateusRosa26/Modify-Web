@@ -101,6 +101,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, hide
             src={productThumbnail}
             alt={product.name}
             className="product-image"
+            loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className="product-image-placeholder">📦</div>

@@ -4,6 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
 import { useAuth } from '@hooks/auth';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet, StructuredData, createOrganizationSchema, createWebSiteSchema } from '@components/seo';
+import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { ROUTES } from '@constants/routes';
@@ -18,6 +21,29 @@ import './marketplace/Stores.css';
 import './marketplace/SearchResults.css';
 
 export const MarketplacePage = () => {
+  // SEO Meta Tags
+  const seoData = usePageSEO({
+    title: 'Modify | Comprar Roupas Online de Marcas Independentes Brasileiras',
+    description: 'Marketplace de moda independente com transparência total. Compre roupas de qualidade de marcas autorais brasileiras. Guias de medidas, materiais verificados e frete transparente.',
+    keywords: KEYWORDS_BY_PAGE.home,
+    canonical: '/',
+  });
+  
+  // JSON-LD Schemas para Home (Organization + WebSite com SearchAction)
+  const organizationSchema = createOrganizationSchema(
+    'Modify',
+    BASE_URL,
+    `${BASE_URL}/og-image.jpg`,
+    // Adicionar redes sociais quando disponíveis:
+    // ['https://instagram.com/modify', 'https://facebook.com/modify']
+  );
+  
+  const websiteSchema = createWebSiteSchema(
+    'Modify',
+    BASE_URL,
+    'Marketplace de moda independente brasileira. Compre e venda roupas de marcas autorais com transparência total.',
+    `${BASE_URL}/?search={search_term_string}` // URL de busca para Sitelinks Search Box
+  );
   const navigate = useNavigate();
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
@@ -126,8 +152,16 @@ export const MarketplacePage = () => {
   const displayProducts = showSearchResults ? searchResults : [];
 
   return (
-    <div className="marketplace-page">
+    <>
+      <PageHelmet seoData={seoData} />
+      <StructuredData data={[organizationSchema, websiteSchema]} />
+      <div className="marketplace-page">
       <main className="marketplace-main">
+        {/* H1 visualmente oculto para SEO */}
+        <h1 style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
+          Marketplace de Moda Independente - Comprar Roupas Online de Marcas Brasileiras
+        </h1>
+        
         {/* Resultados da busca */}
         {showSearchResults && (
           <section className="marketplace-section search-results-section">
@@ -318,6 +352,7 @@ export const MarketplacePage = () => {
         )}
       </main>
     </div>
+    </>
   );
 };
 

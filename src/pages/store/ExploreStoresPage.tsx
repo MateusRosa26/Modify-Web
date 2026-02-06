@@ -3,6 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
 import { StoreTagFilters, type StoreTagFiltersData } from '@components/store/StoreTagFilters';
 import { useWishlist } from '@contexts/WishlistContext';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet } from '@components/seo';
+import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { formatCurrency } from '@utils/formatters';
 import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
@@ -22,6 +25,14 @@ export const ExploreStoresPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const [tagFilters, setTagFilters] = useState<StoreTagFiltersData>(getInitialTagFiltersFromUrl);
   const { toggleFavorite, isFavorited } = useWishlist();
+  
+  // SEO Meta Tags
+  const seoData = usePageSEO({
+    title: 'Lojas e Marcas de Roupa Independentes | Modify',
+    description: 'Descubra marcas de moda autoral brasileira. Lojas verificadas com transparência em materiais e processos. Encontre seu próximo estilo favorito.',
+    keywords: KEYWORDS_BY_PAGE.explore,
+    canonical: '/explore/stores',
+  });
 
   // Sincronizar filtros com a URL quando ?tags= mudar (ex.: clique em Fitness/Praia/Streetwear na nav)
   useEffect(() => {
@@ -57,9 +68,11 @@ export const ExploreStoresPage: React.FC = () => {
   };
 
   return (
-    <div className="explore-stores-page">
-      <div className="explore-stores-banner">
-        <img
+    <>
+      <PageHelmet seoData={seoData} />
+      <div className="explore-stores-page">
+        <div className="explore-stores-banner">
+          <img
           src={bannerVitrine}
           alt=""
           className="explore-stores-banner-img"
@@ -67,6 +80,11 @@ export const ExploreStoresPage: React.FC = () => {
       </div>
 
       <main className="explore-stores-main">
+        {/* H1 visualmente oculto para SEO */}
+        <h1 style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
+          Lojas e Marcas de Roupa Independentes Brasileiras
+        </h1>
+        
         <div className="explore-stores-container">
           <StoreTagFilters
             filters={tagFilters}
@@ -225,6 +243,7 @@ export const ExploreStoresPage: React.FC = () => {
         </div>
       </main>
     </div>
+    </>
   );
 };
 

@@ -7,6 +7,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@lib/supabase";
+import { usePageSEO } from "@hooks/seo";
+import { PageHelmet } from "@components/seo";
+import { KEYWORDS_BY_PAGE } from "@config/seo";
 import { 
   FiEye, 
   FiEyeOff, 
@@ -124,6 +127,14 @@ export default function SellerSignUp() {
   const { validateForm } = useValidation();
   const { getMPOAuthURL } = useMPOAuth();
   const { alert, showAlert, closeAlert } = useAlert();
+  
+  // SEO Meta Tags
+  const seoData = usePageSEO({
+    title: 'Abrir Loja de Roupas Online Grátis | Vender na Modify',
+    description: 'Cadastre sua marca de moda no marketplace Modify. Alcance clientes que buscam moda independente. Transparência, ferramentas completas e suporte dedicado.',
+    keywords: KEYWORDS_BY_PAGE.pricing,
+    canonical: '/seller/signup',
+  });
   
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
@@ -1213,7 +1224,9 @@ export default function SellerSignUp() {
   );
 
   return (
-    <div className="seller-signup-container">
+    <>
+      <PageHelmet seoData={seoData} />
+      <div className="seller-signup-container">
       <div className="seller-signup-content">
         {/* Header */}
         <div className="signup-header">
@@ -1589,6 +1602,7 @@ export default function SellerSignUp() {
         autoClose={false}
       />
     </div>
+    </>
   );
 }
 
