@@ -170,10 +170,19 @@ export const ColorStep: React.FC<StepProps> = ({
     
     setColorMatrix(newColorMatrix);
     
-    // Atualizar dados automaticamente
+    // Manter colorVariants em sync com selectedColors para o save persistir corretamente
+    const availableColorsList = colorsData?.availableColors || [];
+    const newColorVariants = newSelectedColors
+      .map((id) => {
+        const c = availableColorsList.find((co: { id: string }) => co.id === id);
+        return c ? { name: c.name, hex: c.hexCode, image: null } : null;
+      })
+      .filter(Boolean) as Array<{ name: string; hex: string; image: null }>;
+    
     onUpdate({
       selectedColors: newSelectedColors,
-      colorMatrix: newColorMatrix
+      colorMatrix: newColorMatrix,
+      colorVariants: newColorVariants
     });
   };
 
@@ -230,15 +239,24 @@ export const ColorStep: React.FC<StepProps> = ({
 
     try {
       await deleteCustomColor(colorId);
-      // Remover da seleção se estiver selecionada
-      setSelectedColors(prev => prev.filter(id => id !== colorId));
-      // Remover da matriz de cores
-      setColorMatrix(prev => {
-        const newMatrix = { ...prev };
-        Object.keys(newMatrix).forEach(size => {
-          newMatrix[size] = newMatrix[size].filter(id => id !== colorId);
-        });
-        return newMatrix;
+      const newSelectedColors = selectedColors.filter(id => id !== colorId);
+      const newColorMatrix = { ...colorMatrix };
+      Object.keys(newColorMatrix).forEach(size => {
+        newColorMatrix[size] = newColorMatrix[size].filter(id => id !== colorId);
+      });
+      setSelectedColors(newSelectedColors);
+      setColorMatrix(newColorMatrix);
+      const availableColorsList = colorsData?.availableColors || [];
+      const newColorVariants = newSelectedColors
+        .map((id) => {
+          const c = availableColorsList.find((co: { id: string }) => co.id === id);
+          return c ? { name: c.name, hex: c.hexCode, image: null } : null;
+        })
+        .filter(Boolean) as Array<{ name: string; hex: string; image: null }>;
+      onUpdate({
+        selectedColors: newSelectedColors,
+        colorMatrix: newColorMatrix,
+        colorVariants: newColorVariants
       });
     } catch (error) {
       console.error('Erro ao deletar cor:', error);

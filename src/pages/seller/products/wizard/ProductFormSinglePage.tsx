@@ -118,78 +118,57 @@ export const ProductFormSinglePage: React.FC = () => {
         }
         
         // Preparar dados para o wizard (remover campos auxiliares)
-        const { editingProductId, originalImages, duplicationImages, ...wizardData } = data;
-        
-        // Preencher wizard com os dados do produto
-        updateData(wizardData);
-        
-        // ✅ CORREÇÃO: Se há imagens, passar diretamente para o wizard state como duplicationImages
-        // Isso permite que o ImageUploadStep carregue as imagens automaticamente
+        const { editingProductId: _id, originalImages, duplicationImages: _dup, ...wizardData } = data;
+
+        // Montar imagens do produto para edição (se houver)
+        let formattedImages: Array<{ url: string; isPrimary: boolean; order: number; imageType: string }> = [];
         if (originalImages && originalImages.length > 0) {
-          const formattedImages = originalImages
+          formattedImages = originalImages
             .filter((img: any) => {
-              // Filtrar apenas imagens com URL válida
               const url = img.image || img.image_url;
               return url && typeof url === 'string' && url.trim() !== '';
             })
             .map((img: any) => {
-              // Usar image ou image_url, priorizando image
               const url = img.image || img.image_url;
               return {
-                url: url,
+                url,
                 isPrimary: img.is_primary || false,
                 order: img.order || 0,
                 imageType: img.image_type || 'GALLERY'
               };
             })
-            // ✅ CORREÇÃO: Ordenar imagens - principal primeiro, depois por order
             .sort((a: any, b: any) => {
-              // Primeiro: imagens principais primeiro
               if (a.isPrimary && !b.isPrimary) return -1;
               if (!a.isPrimary && b.isPrimary) return 1;
-              // Segundo: ordenar por order
               return (a.order || 0) - (b.order || 0);
             });
-          
-          // ✅ CORREÇÃO: Garantir que apenas a primeira imagem seja marcada como principal
-          // Mesmo que o banco tenha múltiplas imagens marcadas como principal
           if (formattedImages.length > 0) {
-            // Contar quantas estão marcadas como principal
             const primaryCount = formattedImages.filter((img: any) => img.isPrimary).length;
             if (primaryCount > 1) {
-              console.warn(`⚠️ Encontradas ${primaryCount} imagens marcadas como principal. Corrigindo para apenas 1.`);
-              // Manter apenas a primeira como principal
               formattedImages.forEach((img: any, index: number) => {
                 img.isPrimary = index === 0;
               });
             } else if (primaryCount === 0) {
-              // Se nenhuma estiver marcada como principal, marcar a primeira
               formattedImages[0].isPrimary = true;
             }
-          }
-          
-          if (formattedImages.length > 0) {
-            // Passar imagens diretamente para o wizard state
-            updateData({ duplicationImages: formattedImages });
-            
-            // Também salvar no localStorage como backup (caso o ImageUploadStep precise)
             localStorage.setItem('product_duplication_images', JSON.stringify(formattedImages));
-            
-            console.log('✅ Imagens de edição carregadas:', {
-              total: originalImages.length,
-              validas: formattedImages.length,
-              imagens: formattedImages.map((img: any) => img.url)
-            });
-          } else {
-            console.warn('⚠️ Nenhuma imagem válida encontrada para edição');
           }
-        } else {
-          console.warn('⚠️ Nenhuma imagem encontrada no produto para edição');
         }
+
+        // Uma única atualização com todos os dados do produto + imagens, no próximo tick,
+        // para não ser sobrescrita por outros useEffects (ex.: sellerId no useProductWizard)
+        const payloadToApply = formattedImages.length > 0
+          ? { ...wizardData, duplicationImages: formattedImages }
+          : wizardData;
+
+        const timer = setTimeout(() => {
+          updateData(payloadToApply);
+        }, 0);
+        return () => clearTimeout(timer);
       } catch (error) {
         console.error('Erro ao carregar dados de edição:', error);
       }
-      return; // Não processar duplicação se já processou edição
+      return;
     }
     
     // Verificar dados de duplicação
@@ -429,7 +408,7 @@ export const ProductFormSinglePage: React.FC = () => {
         gender: state.data.gender ?? undefined,
         cuidadosConservacao: state.data.cuidadosConservacao,
         selectedSizes: state.data.selectedSizes,
-        selectedColors: state.data.selectedColors,
+        selectedColors: Array.isArray(state.data.selectedColors) ? state.data.selectedColors : [],
         sizeTableId: state.data.selectedSizeTableType === 'category' ? state.data.selectedSizeTable : undefined,
         subcategorySizeTableId: state.data.selectedSizeTableType === 'subcategory' ? state.data.selectedSizeTable : undefined,
         // Usar ?? para preservar valores 0 (não usar || que trata 0 como falsy)
@@ -438,8 +417,8 @@ export const ProductFormSinglePage: React.FC = () => {
         packageWidth: state.data.packageWidth ?? state.data.shippingData?.packageWidth ?? undefined,
         packageHeight: state.data.packageHeight ?? state.data.shippingData?.packageHeight ?? undefined,
         status: status,
-        colorImages: state.data.colorImages ?? [],
-        colorVariants: state.data.colorVariants ?? [],
+        colorImages: Array.isArray(state.data.colorImages) ? state.data.colorImages : [],
+        colorVariants: Array.isArray(state.data.colorVariants) ? state.data.colorVariants : [],
       };
 
       // Mapear estoque
