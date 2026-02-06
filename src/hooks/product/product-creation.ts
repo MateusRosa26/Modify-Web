@@ -706,50 +706,48 @@ export function useProductCreation(): UseProductCreationReturn {
         }
       }
 
-      // Atualizar produto
-      const { error: productError } = await supabase
+      // Atualizar produto: remover undefined do payload para não sobrescrever colunas com null
+      const rawUpdate: Record<string, unknown> = {
+        name: productData.name,
+        description: productData.description,
+        price: productData.price,
+        category_id: productData.categoryId,
+        subcategory_id: productData.subcategoryId,
+        status: productData.status || (productData.isActive ? 'ACTIVE' : 'DRAFT'),
+        total_stock: inventoryItems.reduce((sum, item) => sum + item.quantity, 0),
+        is_in_stock: inventoryItems.some(item => item.quantity > 0 && item.isActive),
+        gender: productData.gender,
+        cuidados_conservacao: productData.cuidadosConservacao,
+        size_data: productData.selectedSizes,
+        size_chart_id: productData.sizeTableId,
+        subcategory_size_chart_id: productData.subcategorySizeTableId,
+        color_data: productData.selectedColors,
+        color_images: productData.colorImages,
+        color_variants: productData.colorVariants,
+        weight: productData.weight,
+        package_length: productData.packageLength,
+        package_width: productData.packageWidth,
+        package_height: productData.packageHeight,
+        published_at: productData.publishDate?.toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      const updatePayload = Object.fromEntries(
+        Object.entries(rawUpdate).filter(([, v]) => v !== undefined)
+      ) as Record<string, unknown>;
+
+      const { data: updatedRows, error: productError } = await supabase
         .from('products')
-        .update({
-          // Campos básicos
-          name: productData.name,
-          description: productData.description,
-          price: productData.price,
-          category_id: productData.categoryId,
-          subcategory_id: productData.subcategoryId,
-          status: productData.status || (productData.isActive ? 'ACTIVE' : 'DRAFT'),
-          total_stock: inventoryItems.reduce((sum, item) => sum + item.quantity, 0),
-          is_in_stock: inventoryItems.some(item => item.quantity > 0 && item.isActive),
-          
-          // Campos de gênero
-          gender: productData.gender,
-          
-          // Campos de produto
-          cuidados_conservacao: productData.cuidadosConservacao,
-          
-          // Campos de tamanhos
-          size_data: productData.selectedSizes,
-          size_chart_id: productData.sizeTableId,
-          subcategory_size_chart_id: productData.subcategorySizeTableId,
-          
-          // Campos de cores
-          color_data: productData.selectedColors,
-          color_images: productData.colorImages,
-          color_variants: productData.colorVariants,
-          
-          // Campos de envio
-          weight: productData.weight,
-          package_length: productData.packageLength,
-          package_width: productData.packageWidth,
-          package_height: productData.packageHeight,
-          
-          // Campos de configuração
-          published_at: productData.publishDate?.toISOString(),
-          
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', productId);
+        .update(updatePayload)
+        .eq('id', productId)
+        .select('id');
 
       if (productError) throw productError;
+
+      if (!updatedRows || updatedRows.length === 0) {
+        throw new Error(
+          'Não foi possível atualizar o produto. Verifique se você tem permissão ou se o produto ainda existe.'
+        );
+      }
 
       // Garantir seções automáticas na loja a partir das categorias dos produtos
       if (productData.categoryId && productData.sellerId) {

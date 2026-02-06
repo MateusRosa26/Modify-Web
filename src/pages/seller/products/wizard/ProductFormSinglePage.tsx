@@ -438,6 +438,8 @@ export const ProductFormSinglePage: React.FC = () => {
         packageWidth: state.data.packageWidth ?? state.data.shippingData?.packageWidth ?? undefined,
         packageHeight: state.data.packageHeight ?? state.data.shippingData?.packageHeight ?? undefined,
         status: status,
+        colorImages: state.data.colorImages ?? [],
+        colorVariants: state.data.colorVariants ?? [],
       };
 
       // Mapear estoque
@@ -881,13 +883,20 @@ export const ProductFormSinglePage: React.FC = () => {
       console.error('Erro ao salvar produto:', error);
       const errorMessage = error.message || 'Erro inesperado ao salvar produto. Por favor, tente novamente.';
       setSaveError(errorMessage);
-      
-      // Mostrar modal de erro
+
+      const isUpdateNoRows =
+        errorMessage.includes('Não foi possível atualizar o produto') &&
+        (errorMessage.includes('permissão') || errorMessage.includes('ainda existe'));
+      const modalTitle = isUpdateNoRows ? 'Atualização não permitida' : 'Erro inesperado';
+      const modalMessage = isUpdateNoRows
+        ? 'Não foi possível atualizar o produto. Verifique se você tem permissão para editar este item ou se ele ainda existe. Recarregue a lista de produtos e tente editar novamente.'
+        : errorMessage;
+
       setAlertModal({
         isOpen: true,
         type: 'error',
-        title: 'Erro inesperado',
-        message: errorMessage,
+        title: modalTitle,
+        message: modalMessage,
       });
     } finally {
       setIsSaving(false);
