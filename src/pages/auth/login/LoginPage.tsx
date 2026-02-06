@@ -63,6 +63,12 @@ export const LoginPage: React.FC = () => {
       mp_connected: userData?.mp_connected
     });
 
+    // Verificar se é admin (ADMIN) – redirecionar para painel admin
+    if (userData?.user_type === 'ADMIN') {
+      navigate(ROUTES.ADMIN_DASHBOARD, { replace: true });
+      return;
+    }
+
     // Verificar se é vendedor (SELLER)
     if (userData?.user_type === 'SELLER') {
       // Verificar se email está verificado
