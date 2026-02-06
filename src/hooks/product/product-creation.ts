@@ -794,22 +794,23 @@ export function useProductCreation(): UseProductCreationReturn {
         `${inv.size_name || 'N/A'}/${inv.color_name || 'N/A'} (id: ${inv.id})`
       ).join(', '));
 
-      // Criar um mapa dos itens existentes para facilitar a busca
-      // IMPORTANTE: Incluir size_name na chave para diferenciar múltiplos tamanhos (M, G, XG) da mesma cor
+      // Mapa por chave completa (product_id|sizeTable|color|size_name) e por chave curta (product_id|color|size_name)
+      // para achar existentes mesmo quando size_table_id vem diferente do payload (evita 409 e UPDATE com qty errada)
       const existingInventoryMap = new Map<string, any>();
+      const existingBySizeColor = new Map<string, any>(); // key: productId|colorId|sizeName
       if (existingInventory) {
         existingInventory.forEach((inv: any) => {
           const sizeTableId = inv.size_table_id || inv.subcategory_size_table_id || 'null';
           const colorId = inv.standard_color_id || inv.seller_custom_color_id || 'null';
-          const sizeName = inv.size_name?.trim().toLowerCase() || '';
-          // Incluir size_name na chave para permitir múltiplos tamanhos da mesma tabela e cor
+          const sizeName = (inv.size_name ?? '').toString().trim().toLowerCase();
           const key = `${inv.product_id}|${sizeTableId}|${colorId}|${sizeName}`;
-          console.log(`📦 [UPDATE] Adicionando ao mapa existente: ${inv.size_name} -> key: ${key}`);
           existingInventoryMap.set(key, inv);
+          const shortKey = `${inv.product_id}|${colorId}|${sizeName}`;
+          if (!existingBySizeColor.has(shortKey)) existingBySizeColor.set(shortKey, inv);
         });
       }
       
-      console.log('📦 [UPDATE] Tamanho do mapa de itens existentes:', existingInventoryMap.size);
+      console.log('📦 [UPDATE] Itens existentes no mapa:', existingInventoryMap.size);
 
       // Inserir novo estoque (se houver itens)
       if (uniqueInventoryItems.length > 0) {
@@ -860,22 +861,16 @@ export function useProductCreation(): UseProductCreationReturn {
         uniqueInventoryItems.forEach(item => {
           const sizeTableId = item.sizeTableId || item.subcategorySizeTableId || 'null';
           const colorId = item.colorId || 'null';
-          const sizeName = item.sizeName?.trim().toLowerCase() || '';
-          // Incluir size_name na chave para permitir múltiplos tamanhos da mesma tabela e cor
+          const sizeName = (item.sizeName ?? '').toString().trim().toLowerCase() || '';
           const key = `${productId}|${sizeTableId}|${colorId}|${sizeName}`;
+          const shortKey = `${productId}|${colorId}|${sizeName}`;
           
-          console.log(`🔍 [UPDATE] Verificando item: ${item.sizeName}/${item.colorName}, key: ${key}`);
+          let existingItem = existingInventoryMap.get(key);
+          if (!existingItem) existingItem = existingBySizeColor.get(shortKey);
           
-          const existingItem = existingInventoryMap.get(key);
+          const quantity = typeof item.quantity === 'number' ? item.quantity : (parseInt(String(item.quantity || 0)) || 0);
           
           if (existingItem) {
-            console.log(`✅ [UPDATE] Item existente encontrado no mapa: ${existingItem.size_name} (id: ${existingItem.id})`);
-            // Item existe, vamos atualizar (preservando reserved_quantity)
-            // Garantir que quantity seja um número válido
-            const quantity = typeof item.quantity === 'number' ? item.quantity : (parseInt(String(item.quantity || 0)) || 0);
-            
-            console.log(`🔄 [UPDATE] Item existente encontrado: ${item.sizeName}/${item.colorName}, quantidade: ${quantity} (original: ${item.quantity})`);
-            
             existingIdsToKeep.add(existingItem.id);
             itemsToUpdate.push({
               id: existingItem.id,
@@ -885,17 +880,11 @@ export function useProductCreation(): UseProductCreationReturn {
               standard_color_id: (item.colorId && standardColorIds.has(item.colorId)) ? item.colorId : null,
               seller_custom_color_id: (item.colorId && customColorIds.has(item.colorId)) ? item.colorId : null,
               color_name: item.colorName || null,
-              quantity: quantity, // Garantir que seja número
-              reserved_quantity: existingItem.reserved_quantity || 0, // Preservar reservas existentes
+              quantity: quantity,
+              reserved_quantity: existingItem.reserved_quantity || 0,
               is_active: item.isActive !== false
             });
           } else {
-            // Item novo, vamos criar
-            // Garantir que quantity seja um número válido
-            const quantity = typeof item.quantity === 'number' ? item.quantity : (parseInt(String(item.quantity || 0)) || 0);
-            
-            console.log(`➕ [UPDATE] Novo item: ${item.sizeName}/${item.colorName}, quantidade: ${quantity} (original: ${item.quantity})`);
-            
             itemsToCreate.push({
               product_id: productId,
               size_table_id: item.sizeTableId || null,
@@ -904,7 +893,7 @@ export function useProductCreation(): UseProductCreationReturn {
               standard_color_id: (item.colorId && standardColorIds.has(item.colorId)) ? item.colorId : null,
               seller_custom_color_id: (item.colorId && customColorIds.has(item.colorId)) ? item.colorId : null,
               color_name: item.colorName || null,
-              quantity: quantity, // Garantir que seja número
+              quantity: quantity,
               reserved_quantity: 0,
               is_active: item.isActive !== false
             });
@@ -948,148 +937,25 @@ export function useProductCreation(): UseProductCreationReturn {
           }
         }
 
-        // Criar novos itens - inserir item por item para tratar conflitos
+        // Criar apenas itens realmente novos (não existem no mapa; evita 409 e UPDATE com qty errada)
         if (itemsToCreate.length > 0) {
           console.log('➕ [UPDATE] Criando', itemsToCreate.length, 'novos itens');
-          console.log('➕ [UPDATE] Detalhes completos dos itens para criar:', JSON.stringify(itemsToCreate, null, 2));
-          const insertErrors: Array<{ item: typeof itemsToCreate[0], error: any }> = [];
-          
-          // Inserir cada item individualmente para tratar conflitos
           for (const item of itemsToCreate) {
-            console.log(`➕ [UPDATE] Tentando inserir: ${item.size_name}/${item.color_name}, dados:`, {
-              product_id: item.product_id,
-              size_table_id: item.size_table_id,
-              subcategory_size_table_id: item.subcategory_size_table_id,
-              size_name: item.size_name,
-              standard_color_id: item.standard_color_id,
-              seller_custom_color_id: item.seller_custom_color_id,
-              quantity: item.quantity
-            });
-            
             const { error: itemError } = await supabase
               .from('product_inventory')
               .insert(item);
-            
+
             if (itemError) {
-              // Se for erro de constraint única, tentar fazer UPDATE ao invés de INSERT
-              if (itemError.code === '23505' || 
-                  itemError.message?.includes('duplicate key') ||
-                  itemError.message?.includes('unique constraint')) {
-                
-                console.log(`⚠️ [UPDATE] Conflito detectado ao inserir ${item.size_name}/${item.color_name}, tentando UPDATE...`);
-                
-                // Buscar o registro existente para fazer UPDATE
-                const sizeTableId = item.size_table_id || item.subcategory_size_table_id;
-                const colorId = item.standard_color_id || item.seller_custom_color_id;
-                
-                if (sizeTableId && colorId) {
-                  // Buscar TODOS os registros que correspondem à combinação (sem size_name)
-                  // porque a constraint não inclui size_name, então pode haver múltiplos registros
-                  let query = supabase
-                    .from('product_inventory')
-                    .select('id, size_name, reserved_quantity, quantity')
-                    .eq('product_id', item.product_id)
-                    .eq('is_active', true);
-                  
-                  if (item.size_table_id) {
-                    query = query.eq('size_table_id', item.size_table_id);
-                  } else if (item.subcategory_size_table_id) {
-                    query = query.eq('subcategory_size_table_id', item.subcategory_size_table_id);
-                  }
-                  
-                  if (item.standard_color_id) {
-                    query = query.eq('standard_color_id', item.standard_color_id);
-                  } else if (item.seller_custom_color_id) {
-                    query = query.eq('seller_custom_color_id', item.seller_custom_color_id);
-                  }
-                  
-                  const { data: existingRecords, error: findError } = await query;
-                  
-                  if (!findError && existingRecords && existingRecords.length > 0) {
-                    // Verificar se algum registro já tem o mesmo size_name
-                    const sameSizeRecord = existingRecords.find(
-                      (r: any) => r.size_name?.trim().toLowerCase() === item.size_name?.trim().toLowerCase()
-                    );
-                    
-                    if (sameSizeRecord) {
-                      // Já existe um registro com o mesmo size_name, fazer UPDATE
-                      const { error: updateError } = await supabase
-                        .from('product_inventory')
-                        .update({
-                          quantity: item.quantity,
-                          reserved_quantity: sameSizeRecord.reserved_quantity || 0, // Preservar reservas
-                          is_active: item.is_active
-                        })
-                        .eq('id', sameSizeRecord.id);
-                      
-                      if (updateError) {
-                        console.error(`❌ [UPDATE] Erro ao atualizar item existente ${sameSizeRecord.id}:`, updateError);
-                        insertErrors.push({ item, error: updateError });
-                      } else {
-                        console.log(`✅ [UPDATE] Item existente ${sameSizeRecord.id} atualizado: ${item.size_name}/${item.color_name} (qty: ${item.quantity})`);
-                      }
-                    } else {
-                      // Não existe registro com o mesmo size_name, mas a constraint não permite criar novo
-                      // Isso significa que a constraint do banco precisa incluir size_name
-                      console.error(`❌ [UPDATE] Tentativa de adicionar novo tamanho ${item.size_name} mas constraint não permite múltiplos tamanhos da mesma cor`);
-                      throw new Error(
-                        `Erro: Não é possível adicionar o tamanho "${item.size_name}" para a cor "${item.color_name}". ` +
-                        `A constraint única do banco de dados não permite múltiplos tamanhos (M, G, XG) da mesma cor ` +
-                        `quando usam a mesma tabela de tamanhos. ` +
-                        `A constraint do banco precisa ser alterada para incluir size_name. ` +
-                        `Já existe um registro com tamanho diferente para esta combinação.`
-                      );
-                    }
-                  } else {
-                    // Não encontrou registro existente, mas deu erro de constraint - situação estranha
-                    console.error(`❌ [UPDATE] Conflito de constraint mas não encontrou registro existente para ${item.size_name}/${item.color_name}`);
-                    insertErrors.push({ item, error: itemError });
-                  }
-                } else {
-                  insertErrors.push({ item, error: itemError });
-                }
-              } else {
-                // Outro tipo de erro
-                insertErrors.push({ item, error: itemError });
+              if (itemError.code === '23505' || itemError.message?.includes('duplicate key') || itemError.message?.includes('unique constraint')) {
+                throw new Error(
+                  `Conflito ao criar "${item.size_name}/${item.color_name}". Esse item já existe no estoque. Recarregue a página de edição e salve novamente.`
+                );
               }
-            } else {
-              console.log(`✅ [UPDATE] Novo item criado: ${item.size_name}/${item.color_name} (qty: ${item.quantity})`);
+              if (itemError.code === '23503' || itemError.message?.includes('foreign key')) {
+                throw new Error(`Referência inválida (cor ou tamanho): ${itemError.message}`);
+              }
+              throw new Error(`Erro ao criar item de estoque: ${itemError.message || itemError.hint || 'Erro desconhecido'}`);
             }
-          }
-          
-          // Se houver erros que não foram tratados, lançar exceção
-          if (insertErrors.length > 0) {
-            const inventoryError = insertErrors[0].error;
-            console.error('❌ [UPDATE] Erro ao criar novos itens:', inventoryError);
-            console.error('📦 Item que causou erro:', insertErrors[0].item);
-            
-            // Detectar erro de UNIQUE constraint (PostgreSQL code 23505)
-            const isConflictError = inventoryError.code === '23505' || 
-                inventoryError.message?.includes('duplicate key') ||
-                inventoryError.message?.includes('unique constraint');
-            
-            if (isConflictError) {
-              throw new Error(
-                'Erro: Conflito ao inserir estoque. ' +
-                'A constraint única do banco de dados não permite múltiplos tamanhos (M, G, XG) da mesma cor ' +
-                'quando usam a mesma tabela de tamanhos. ' +
-                'O sistema tentou atualizar o registro existente, mas ainda assim ocorreu um erro. ' +
-                `Detalhes: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
-              );
-            }
-            
-            // Detectar erro de Foreign Key (PostgreSQL code 23503)
-            if (inventoryError.code === '23503' || inventoryError.message?.includes('foreign key')) {
-              throw new Error(
-                'Erro: Referência inválida detectada (cor ou tamanho não existe). ' +
-                `Detalhes: ${inventoryError.message}`
-              );
-            }
-            
-            // Outros erros
-            throw new Error(
-              `Erro ao criar novos itens de estoque: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
-            );
           }
         }
 
