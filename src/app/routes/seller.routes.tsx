@@ -65,6 +65,16 @@ export const SellerRoutes = () => {
         } 
       />
       <Route 
+        path="/seller/products/edit/:productId" 
+        element={
+          <SellerProtectedRoute>
+            <SellerLayout>
+              <ProductFormSinglePage />
+            </SellerLayout>
+          </SellerProtectedRoute>
+        } 
+      />
+      <Route 
         path="/seller/reviews" 
         element={
           <SellerProtectedRoute>
@@ -213,6 +223,16 @@ export const sellerRoutes = (
     />
       <Route 
         path="/seller/products/new" 
+        element={
+          <SellerProtectedRoute>
+            <SellerLayout>
+              <ProductFormSinglePage />
+            </SellerLayout>
+          </SellerProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/seller/products/edit/:productId" 
         element={
           <SellerProtectedRoute>
             <SellerLayout>

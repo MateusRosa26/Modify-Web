@@ -4,6 +4,7 @@
 // =====================================================
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useProductWizard } from '@hooks/product-wizard/useProductWizard';
 import { useProductCreation } from '@hooks/product/product-creation';
@@ -78,6 +79,12 @@ export const ProductFormSinglePage: React.FC = () => {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const { productId: productIdFromUrl } = useParams<{ productId?: string }>();
+
+  // Manter modo edição quando a URL é /seller/products/edit/:productId (ex.: após refresh)
+  useEffect(() => {
+    if (productIdFromUrl) setEditingProductId(productIdFromUrl);
+  }, [productIdFromUrl]);
   
   // Estado do modal de alerta
   const [alertModal, setAlertModal] = useState<{

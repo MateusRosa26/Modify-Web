@@ -224,9 +224,8 @@ export const MyProducts: React.FC = () => {
       const result = await prepareProductForEdit({ productId });
       console.log('🔵 MyProducts: prepareProductForEdit retornou:', result);
       
-      // Redirecionar para página de criação/edição
-      console.log('🔵 MyProducts: Navegando para /seller/products/new');
-      navigate('/seller/products/new');
+      // Redirecionar para página de edição (URL com ID mantém modo edição mesmo após refresh)
+      navigate(`/seller/products/edit/${productId}`);
     } catch (error) {
       console.error('❌ MyProducts: Erro ao preparar produto para edição:', error);
       alert('Erro ao carregar produto para edição. Tente novamente.');
