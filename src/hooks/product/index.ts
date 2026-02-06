@@ -40,8 +40,9 @@ export {
   type PublicSellerProduct 
 } from './public-seller-products';
 
-// PASSO 4 - Funcionalidades de criação e qualidade
-export { useProductCreation } from './product-creation';
+// PASSO 4 - Funcionalidades de criação, edição e qualidade
+export { useProductCreation, type ProductData, type InventoryItem, type CreateProductResult, validateProductData, validateInventoryItems } from './product-creation';
+export { useProductUpdate } from './product-update';
 export { 
   useProductQuality, 
   type ProductQuality, 
