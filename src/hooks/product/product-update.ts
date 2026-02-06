@@ -95,7 +95,7 @@ export function useProductUpdate() {
 
       const { data: existingInventory, error: fetchInventoryError } = await supabase
         .from('product_inventory')
-        .select('id, size_table_id, subcategory_size_table_id, size_name, standard_color_id, seller_custom_color_id, color_name, reserved_quantity')
+        .select('id, product_id, size_table_id, subcategory_size_table_id, size_name, standard_color_id, seller_custom_color_id, color_name, reserved_quantity')
         .eq('product_id', productId);
 
       if (fetchInventoryError) throw fetchInventoryError;
@@ -189,6 +189,30 @@ export function useProductUpdate() {
           const { error: itemError } = await supabase.from('product_inventory').insert(item);
           if (itemError) {
             if (itemError.code === '23505' || itemError.message?.includes('duplicate key') || itemError.message?.includes('unique constraint')) {
+              // Fallback: registro já existe (mapa não achou). Buscar e atualizar em vez de falhar.
+              let q = supabase
+                .from('product_inventory')
+                .select('id, reserved_quantity')
+                .eq('product_id', productId)
+                .ilike('size_name', (item.size_name ?? '').toString().trim());
+              if (item.standard_color_id) q = q.eq('standard_color_id', item.standard_color_id);
+              else if (item.seller_custom_color_id) q = q.eq('seller_custom_color_id', item.seller_custom_color_id);
+              const { data: found, error: findErr } = await q.limit(1).maybeSingle();
+              if (!findErr && found) {
+                const { error: updErr } = await supabase
+                  .from('product_inventory')
+                  .update({
+                    quantity: typeof item.quantity === 'number' ? item.quantity : (parseInt(String(item.quantity || 0)) || 0),
+                    reserved_quantity: found.reserved_quantity ?? 0,
+                    is_active: item.is_active !== false,
+                    color_name: item.color_name ?? null,
+                    updated_at: new Date().toISOString()
+                  })
+                  .eq('id', found.id);
+                if (updErr) throw new Error(`Erro ao atualizar "${item.size_name}/${item.color_name}": ${updErr.message}`);
+                existingIdsToKeep.add(found.id);
+                continue;
+              }
               throw new Error(`Conflito ao criar "${item.size_name}/${item.color_name}". Recarregue a página de edição e salve novamente.`);
             }
             if (itemError.code === '23503' || itemError.message?.includes('foreign key')) {
