@@ -80,9 +80,12 @@
   outline-offset: 2px;
 }
 
-/* Stats section: ocupa melhor o espaço horizontal (estende até a área do padding) */
+/* Stats section: variáveis responsivas, flexbox para centralizar conteúdo */
 .stats-section {
-  margin-bottom: 24px;
+  --stats-cols: 6;
+  --stats-gap: 1.25rem;
+  --stats-max-width: 95%;
+  margin-bottom: 1.5rem;
   margin-left: -32px;
   margin-right: -32px;
   width: calc(100% + 64px);
@@ -95,12 +98,14 @@
 .stats-section-inner {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   width: 100%;
 }
 .stats-section-inner .stats-section-period-label {
   order: 1;
   flex-shrink: 0;
+  width: 100%;
+  max-width: var(--stats-max-width);
 }
 .stats-section-inner .stats-grid {
   order: 2;
@@ -316,19 +321,16 @@
   outline-offset: 2px;
 }
 
-/* Stats Grid - 6 cards por linha; colunas flexíveis (minmax) para se ajustar à resolução */
+/* Stats Grid: 6 colunas / 2 fileiras no desktop, centralizado via flexbox no pai */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(100px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(var(--stats-cols), minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  gap: var(--stats-gap);
   margin-bottom: 0;
   width: 100%;
+  max-width: var(--stats-max-width);
   min-width: 0;
-}
-
-.stats-grid-period,
-.stats-grid-current {
-  grid-template-columns: repeat(6, minmax(100px, 1fr));
 }
 
 .stat-card {
@@ -345,7 +347,7 @@
   gap: 2px;
   transition: all 0.2s;
   text-align: center;
-  min-width: 0; /* permite encolher e se ajustar à célula do grid */
+  min-width: 0; /* permite encolher no flex layout */
   min-height: 160px;
   height: 160px;
 }
@@ -496,9 +498,9 @@
 .stats-section-period-label {
   display: block;
   width: 100%;
-  font-size: 12px;
+  margin-bottom: var(--stats-gap, 1.25rem);
+  font-size: 0.75rem;
   color: #a3a3a3;
-  margin: 0 0 12px 0;
   padding: 0;
   font-weight: 400;
   text-align: left;
@@ -971,14 +973,14 @@
 
 /* Responsive */
 
-/* Tablet Landscape (1024px - 1200px) - mantém 6 cards por linha, colunas flexíveis */
+/* Tablet landscape: mantém 6 colunas, gap um pouco menor */
 @media (max-width: 1200px) {
-  .stats-grid {
-    grid-template-columns: repeat(6, minmax(90px, 1fr));
+  .stats-section {
+    --stats-gap: 1rem;
   }
 }
 
-/* Tablet (768px - 1024px) */
+/* Tablet (768px - 1024px): 2 colunas, uso total da largura */
 @media (max-width: 1024px) {
   .seller-dashboard {
     padding: 24px;
@@ -990,11 +992,13 @@
     width: calc(100% + 48px);
     padding-left: 20px;
     padding-right: 20px;
+    --stats-cols: 2;
+    --stats-gap: 1.25rem;
+    --stats-max-width: 100%;
   }
 
   .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    grid-template-rows: unset;
   }
 
   .dashboard-content {
@@ -1004,7 +1008,6 @@
   .card-content {
     padding: 24px;
   }
-
 }
 
 /* Mobile Landscape / Small Tablet (640px - 768px) */
@@ -1020,6 +1023,14 @@
     width: calc(100% + 32px);
     padding-left: 16px;
     padding-right: 16px;
+    --stats-cols: 2;
+    --stats-gap: 1rem;
+    --stats-max-width: 100%;
+  }
+
+  .stats-grid {
+    grid-template-rows: unset;
+    margin-bottom: 1.5rem;
   }
   
   .dashboard-header-simple {
@@ -1068,12 +1079,6 @@
   .btn-new-product svg {
     width: 18px;
     height: 18px;
-  }
-  
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-    margin-bottom: 24px;
   }
 
   .stat-card {
@@ -1129,7 +1134,7 @@
   }
 }
 
-/* Mobile Portrait (< 640px) */
+/* Mobile Portrait (< 640px): 1 coluna */
 @media (max-width: 640px) {
   .seller-dashboard {
     padding: 12px;
@@ -1142,6 +1147,14 @@
     width: calc(100% + 24px);
     padding-left: 12px;
     padding-right: 12px;
+    --stats-cols: 1;
+    --stats-gap: 0.75rem;
+    --stats-max-width: 100%;
+  }
+
+  .stats-grid {
+    grid-template-rows: unset;
+    margin-bottom: 1.25rem;
   }
 
   .dashboard-header-simple {
@@ -1151,12 +1164,6 @@
 
   .dashboard-header-simple h1 {
     font-size: 22px;
-  }
-
-  .stats-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-bottom: 20px;
   }
 
   .stat-card {
@@ -1222,6 +1229,7 @@
     width: calc(100% + 20px);
     padding-left: 10px;
     padding-right: 10px;
+    --stats-gap: 0.5rem;
   }
 
   .dashboard-header-simple h1 {
