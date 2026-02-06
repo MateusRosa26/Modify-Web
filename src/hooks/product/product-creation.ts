@@ -707,9 +707,10 @@ export function useProductCreation(): UseProductCreationReturn {
       }
 
       // Atualizar produto: remover undefined do payload para não sobrescrever colunas com null.
-      // Em edição, color_data e color_variants devem SEMPRE ser enviados (como arrays) para persistir remoção de cores.
+      // color_data/color_images/color_variants SEMPRE enviados na edição para refletir cores atuais (evita 3 cores em listagens).
       const colorData = Array.isArray(productData.selectedColors) ? productData.selectedColors : [];
       const colorVariants = Array.isArray(productData.colorVariants) ? productData.colorVariants : [];
+      const colorImages = productData.colorImages ?? [];
       const rawUpdate: Record<string, unknown> = {
         name: productData.name,
         description: productData.description,
@@ -725,7 +726,7 @@ export function useProductCreation(): UseProductCreationReturn {
         size_chart_id: productData.sizeTableId,
         subcategory_size_chart_id: productData.subcategorySizeTableId,
         color_data: colorData,
-        color_images: productData.colorImages,
+        color_images: colorImages,
         color_variants: colorVariants,
         weight: productData.weight,
         package_length: productData.packageLength,

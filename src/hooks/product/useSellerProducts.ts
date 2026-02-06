@@ -828,22 +828,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         selectedSizeTable: originalProduct.size_chart_id || originalProduct.subcategory_size_chart_id || undefined,
         selectedSizeTableType: originalProduct.subcategory_size_chart_id ? 'subcategory' : (originalProduct.size_chart_id ? 'category' : undefined),
         
-        // Cores
-        // color_data pode vir como JSON string ou array
-        selectedColors: (() => {
-          const colorData = originalProduct.color_data;
-          if (!colorData) return [];
-          if (Array.isArray(colorData)) return colorData;
-          if (typeof colorData === 'string') {
-            try {
-              return JSON.parse(colorData);
-            } catch (e) {
-              console.warn('Erro ao parsear color_data:', e);
-              return [];
-            }
-          }
-          return [];
-        })(),
+        // Cores: serão definidas pelo inventory ativo abaixo (fonte única de verdade)
+        selectedColors: [],
         colorImages: originalProduct.color_images || [],
         colorVariants: originalProduct.color_variants || [],
         
@@ -992,26 +978,32 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         wizardData.inventory = mappedInventory;
         wizardData.stockEntries = mappedInventory; // DUPLICAR para stockEntries que é o esperado
 
-        // Extrair tamanhos únicos do inventory se size_data estiver vazio
+        // Tamanhos: do inventory ativo (já filtrado)
         if ((!wizardData.selectedSizes || wizardData.selectedSizes.length === 0) && originalProduct.inventory.length > 0) {
           const uniqueSizes = [...new Set(originalProduct.inventory
             .map((inv: any) => inv.size_name)
             .filter((size: any) => size && size.trim() !== '')
           )];
-          if (uniqueSizes.length > 0) {
-            wizardData.selectedSizes = uniqueSizes;
-          }
+          if (uniqueSizes.length > 0) wizardData.selectedSizes = uniqueSizes;
         }
 
-        // Extrair cores únicas do inventory se color_data estiver vazio
-        // IMPORTANTE: Usar IDs das cores, não os nomes
-        if ((!wizardData.selectedColors || wizardData.selectedColors.length === 0) && originalProduct.inventory.length > 0) {
-          const uniqueColors = [...new Set(originalProduct.inventory
-            .map((inv: any) => inv.standard_color_id || inv.seller_custom_color_id)
-            .filter((color: any) => color && (typeof color === 'string' ? color.trim() !== '' : true))
-          )];
-          if (uniqueColors.length > 0) {
-            wizardData.selectedColors = uniqueColors;
+        // Cores: SEMPRE do inventory ativo (fonte única — evita color_data desatualizado)
+        const uniqueColors = [...new Set(originalProduct.inventory
+          .map((inv: any) => inv.standard_color_id || inv.seller_custom_color_id)
+          .filter((color: any) => color && (typeof color === 'string' ? color.trim() !== '' : true))
+        )];
+        if (uniqueColors.length > 0) wizardData.selectedColors = uniqueColors;
+      }
+
+      // Fallback: se não tinha inventory, usar color_data
+      if ((!wizardData.selectedColors || wizardData.selectedColors.length === 0) && originalProduct.color_data) {
+        const colorData = originalProduct.color_data;
+        if (Array.isArray(colorData)) wizardData.selectedColors = colorData;
+        else if (typeof colorData === 'string') {
+          try {
+            wizardData.selectedColors = JSON.parse(colorData) || [];
+          } catch (e) {
+            wizardData.selectedColors = [];
           }
         }
       }
@@ -1263,20 +1255,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         
         // Cores
         // color_data pode vir como JSON string ou array
-        selectedColors: (() => {
-          const colorData = originalProduct.color_data;
-          if (!colorData) return [];
-          if (Array.isArray(colorData)) return colorData;
-          if (typeof colorData === 'string') {
-            try {
-              return JSON.parse(colorData);
-            } catch (e) {
-              console.warn('Erro ao parsear color_data na duplicação:', e);
-              return [];
-            }
-          }
-          return [];
-        })(),
+        // Cores: serão definidas pelo inventory ativo abaixo (mesma lógica da edição)
+        selectedColors: [],
         colorImages: originalProduct.color_images || [],
         colorVariants: originalProduct.color_variants || [],
         
@@ -1426,26 +1406,32 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         wizardData.inventory = mappedInventory;
         wizardData.stockEntries = mappedInventory; // DUPLICAR para stockEntries que é o esperado
 
-        // Extrair tamanhos únicos do inventory se size_data estiver vazio
+        // Tamanhos: do inventory ativo
         if ((!wizardData.selectedSizes || wizardData.selectedSizes.length === 0) && originalProduct.inventory.length > 0) {
           const uniqueSizes = [...new Set(originalProduct.inventory
             .map((inv: any) => inv.size_name)
             .filter((size: any) => size && size.trim() !== '')
           )];
-          if (uniqueSizes.length > 0) {
-            wizardData.selectedSizes = uniqueSizes;
-          }
+          if (uniqueSizes.length > 0) wizardData.selectedSizes = uniqueSizes;
         }
 
-        // Extrair cores únicas do inventory se color_data estiver vazio
-        // IMPORTANTE: Usar IDs das cores, não os nomes
-        if ((!wizardData.selectedColors || wizardData.selectedColors.length === 0) && originalProduct.inventory.length > 0) {
-          const uniqueColors = [...new Set(originalProduct.inventory
-            .map((inv: any) => inv.standard_color_id || inv.seller_custom_color_id)
-            .filter((color: any) => color && (typeof color === 'string' ? color.trim() !== '' : true))
-          )];
-          if (uniqueColors.length > 0) {
-            wizardData.selectedColors = uniqueColors;
+        // Cores: SEMPRE do inventory ativo (mesma lógica da edição)
+        const uniqueColors = [...new Set(originalProduct.inventory
+          .map((inv: any) => inv.standard_color_id || inv.seller_custom_color_id)
+          .filter((color: any) => color && (typeof color === 'string' ? color.trim() !== '' : true))
+        )];
+        if (uniqueColors.length > 0) wizardData.selectedColors = uniqueColors;
+      }
+
+      // Fallback: se não tinha inventory, usar color_data
+      if ((!wizardData.selectedColors || wizardData.selectedColors.length === 0) && originalProduct.color_data) {
+        const colorData = originalProduct.color_data;
+        if (Array.isArray(colorData)) wizardData.selectedColors = colorData;
+        else if (typeof colorData === 'string') {
+          try {
+            wizardData.selectedColors = JSON.parse(colorData) || [];
+          } catch (e) {
+            wizardData.selectedColors = [];
           }
         }
       }
