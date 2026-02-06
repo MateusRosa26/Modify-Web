@@ -17,6 +17,8 @@ export const ROUTES = {
   USER_SIGNUP: '/user/signup',
   USER_VERIFY_EMAIL: '/user/verify-email',
   USER_LOGIN: '/login',
+  BLOG: '/blog',
+  BLOG_POST: '/blog/:slug',
   
   // Rotas de autenticação do seller
   SELLER_SIGNUP: '/seller/signup',
@@ -50,4 +52,3 @@ export const ROUTES = {
   USER_GUIDE: '/user/guide',
   CHECKOUT: '/checkout',
 } as const;
-

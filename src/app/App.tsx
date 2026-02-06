@@ -17,6 +17,14 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: (failureCount, error: any) => {
+        // Log de erros para debug
+        console.error('[React Query] Erro na query:', {
+          failureCount,
+          error: error?.message || String(error),
+          status: error?.status,
+          stack: error?.stack,
+        });
+        
         // Não tentar novamente para erros 4xx (client errors)
         if (error?.status >= 400 && error?.status < 500) {
           return false;
@@ -30,6 +38,9 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
       refetchOnMount: true,
+      onError: (error: any) => {
+        console.error('[React Query] onError callback:', error);
+      },
     },
     mutations: {
       retry: (failureCount, error: any) => {

@@ -57,6 +57,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, hide
     }
   };
 
+  const handleSellerClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    if (sellerId) {
+      navigate(`/store/${sellerId}`);
+    }
+  };
+
   const hasDiscount = (product.sale_price && product.sale_price < product.price);
   const currentPrice = product.sale_price || product.price;
   const discountPercentage = hasDiscount
@@ -123,14 +131,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, hide
       <div className="product-info">
         {!hideSellerLink && product.seller?.brand_name && (
           sellerId ? (
-            <a
-              href={`/store/${sellerId}`}
+            <span
               className="product-seller product-seller-link"
-              onClick={(e) => e.stopPropagation()}
+              onClick={handleSellerClick}
               onMouseDown={(e) => e.stopPropagation()}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleSellerClick(e as any);
+                }
+              }}
             >
               {product.seller.brand_name}
-            </a>
+            </span>
           ) : (
             <p className="product-seller">{product.seller.brand_name}</p>
           )

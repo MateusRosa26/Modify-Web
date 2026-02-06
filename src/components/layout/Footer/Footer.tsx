@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { ROUTES } from '@constants/routes';
 
 export const Footer: React.FC = () => {
@@ -65,6 +66,7 @@ export const Footer: React.FC = () => {
               <div className="footer-column">
                 <h5>Empresa</h5>
                 <a href={ROUTES.SOBRE} aria-label="Sobre a Modify">Sobre Nós</a>
+                <Link to={ROUTES.BLOG} aria-label="Blog da Modify">Blog</Link>
                 <a href={ROUTES.SELLER_SIGNUP} aria-label="Trabalhe conosco na Modify - Criar conta de vendedor">Trabalhe Conosco</a>
                 <a href={ROUTES.PRICING} aria-label="Planos para vender roupas online">Planos</a>
               </div>
