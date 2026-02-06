@@ -131,6 +131,11 @@ export function useProductDetails(idOrSlug: string) {
         return null;
       }
 
+      // Só retornar inventory ativo (cores/estoque removidos ficam is_active: false)
+      if (data && Array.isArray((data as any).inventory)) {
+        (data as any).inventory = (data as any).inventory.filter((inv: any) => inv.is_active !== false);
+      }
+
       // Debug: verificar se subcategoria está sendo retornada
       if (data) {
         const dataAny = data as any;

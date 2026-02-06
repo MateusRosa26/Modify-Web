@@ -1092,35 +1092,23 @@ export function useProductCreation(): UseProductCreationReturn {
           }
         }
 
-        // Deletar apenas itens que não estão mais na lista E não têm reservas/pedidos
-        // Verificar quais itens podem ser deletados com segurança
+        // Itens obsoletos (cor removida): marcar como inativos em vez de deletar.
+        // Assim evita FK (cart_items, order_items) e o fluxo fica único e simples.
         if (existingInventory && existingInventory.length > 0) {
-          const itemsToDelete = existingInventory.filter((inv: any) => {
-            // Não deletar se está na lista de manter
-            if (existingIdsToKeep.has(inv.id)) return false;
-            
-            // Não deletar se tem reservas (reserved_quantity > 0)
-            if (inv.reserved_quantity > 0) {
-              console.log(`⚠️ [UPDATE] Mantendo item ${inv.id} pois tem ${inv.reserved_quantity} reservas`);
-              return false;
-            }
-            
-            return true;
-          });
+          const idsToDeactivate = existingInventory
+            .filter((inv: any) => !existingIdsToKeep.has(inv.id))
+            .map((inv: any) => inv.id);
 
-          if (itemsToDelete.length > 0) {
-            const idsToDelete = itemsToDelete.map((inv: any) => inv.id);
-            console.log('🗑️ [UPDATE] Deletando itens obsoletos:', idsToDelete.length);
-            
-            // Tentar deletar, mas não falhar se houver constraint (pode ter referências em outras tabelas)
-            const { error: deleteError } = await supabase
+          if (idsToDeactivate.length > 0) {
+            console.log('🔒 [UPDATE] Desativando itens da cor removida:', idsToDeactivate.length);
+            const { error: deactivateError } = await supabase
               .from('product_inventory')
-              .delete()
-              .in('id', idsToDelete);
-            
-            if (deleteError) {
-              // Log do erro mas não falhar - pode haver referências em cart_items, order_items, etc.
-              console.warn('⚠️ [UPDATE] Não foi possível deletar alguns itens (podem ter referências):', deleteError.message);
+              .update({ is_active: false })
+              .in('id', idsToDeactivate);
+
+            if (deactivateError) {
+              console.error('❌ [UPDATE] Erro ao desativar itens obsoletos:', deactivateError);
+              throw new Error(`Erro ao remover cor do estoque: ${deactivateError.message}`);
             }
           }
         }

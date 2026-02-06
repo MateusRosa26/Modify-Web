@@ -339,7 +339,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         let stockStatus: 'in_stock' | 'low_stock' | 'out_of_stock' = 'in_stock';
         const isUniquePiece = product.exclusivity_type === 'unique_piece';
         
-        const inventory = product.inventory || [];
+        // Só considerar inventory ativo (cores removidas ficam is_active: false)
+        const inventory = (product.inventory || []).filter((item: any) => item.is_active !== false);
         
         // Se não há inventory ou produto está sem estoque, usar lógica baseada em stock_quantity
         if (product.stock_quantity === 0 || !product.is_in_stock) {
@@ -351,8 +352,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             stockStatus = 'low_stock';
           }
         } else {
-          // Produto com variações - verificar cada variação individualmente
-          const activeInventory = inventory.filter((item: any) => item.is_active);
+          // Produto com variações - inventory já está filtrado por is_active acima
+          const activeInventory = inventory;
           
           // Se todas as variações estão sem estoque
           if (activeInventory.length === 0 || 
@@ -389,11 +390,13 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           ? qualityLevels[0]?.name || null
           : qualityLevels?.name || null;
 
-        // Garantir que inventory tenha a propriedade quantity
-        const inventoryWithQuantity = product.inventory?.map((item: any) => ({
-          ...item,
-          quantity: item.quantity ?? item.available_quantity ?? 0
-        })) || [];
+        // Garantir que inventory tenha a propriedade quantity (apenas itens ativos)
+        const inventoryWithQuantity = (product.inventory || [])
+          .filter((item: any) => item.is_active !== false)
+          .map((item: any) => ({
+            ...item,
+            quantity: item.quantity ?? item.available_quantity ?? 0
+          }));
 
         // Garantir que quality seja um objeto único ou null
         let qualityDataFinal: any = Array.isArray(product.quality) 
@@ -684,6 +687,11 @@ export function useSellerProducts(filters: ProductFilters = {}) {
 
       if (!originalProduct) {
         throw new Error('Produto não encontrado ou você não tem permissão para editá-lo');
+      }
+
+      // Só usar inventory ativo (cores removidas ficam is_active: false)
+      if (Array.isArray(originalProduct.inventory)) {
+        originalProduct.inventory = originalProduct.inventory.filter((inv: any) => inv.is_active !== false);
       }
 
       // ✅ CORREÇÃO CRÍTICA: Sempre buscar quality separadamente com queries individuais
@@ -1118,6 +1126,11 @@ export function useSellerProducts(filters: ProductFilters = {}) {
 
       if (fetchError || !originalProduct) {
         throw new Error('Produto não encontrado');
+      }
+
+      // Só usar inventory ativo (cores removidas ficam is_active: false)
+      if (Array.isArray(originalProduct.inventory)) {
+        originalProduct.inventory = originalProduct.inventory.filter((inv: any) => inv.is_active !== false);
       }
 
       // ✅ CORREÇÃO: Sempre buscar quality separadamente com queries individuais (mesma lógica da edição)

@@ -178,11 +178,19 @@ export const ColorStep: React.FC<StepProps> = ({
         return c ? { name: c.name, hex: c.hexCode, image: null } : null;
       })
       .filter(Boolean) as Array<{ name: string; hex: string; image: null }>;
-    
+
+    // Remover do estoque (stockEntries) as linhas da cor que foi desmarcada, para o save
+    // apagar no banco e a cor não aparecer em outros mapeamentos
+    const isRemovingColor = !newSelectedColors.includes(colorId);
+    const newStockEntries = isRemovingColor && Array.isArray(data.stockEntries)
+      ? data.stockEntries.filter((e: any) => e.colorId !== colorId)
+      : data.stockEntries;
+
     onUpdate({
       selectedColors: newSelectedColors,
       colorMatrix: newColorMatrix,
-      colorVariants: newColorVariants
+      colorVariants: newColorVariants,
+      ...(isRemovingColor && newStockEntries !== undefined && { stockEntries: newStockEntries })
     });
   };
 
@@ -253,10 +261,14 @@ export const ColorStep: React.FC<StepProps> = ({
           return c ? { name: c.name, hex: c.hexCode, image: null } : null;
         })
         .filter(Boolean) as Array<{ name: string; hex: string; image: null }>;
+      const newStockEntries = Array.isArray(data.stockEntries)
+        ? data.stockEntries.filter((e: any) => e.colorId !== colorId)
+        : data.stockEntries;
       onUpdate({
         selectedColors: newSelectedColors,
         colorMatrix: newColorMatrix,
-        colorVariants: newColorVariants
+        colorVariants: newColorVariants,
+        ...(newStockEntries !== undefined && { stockEntries: newStockEntries })
       });
     } catch (error) {
       console.error('Erro ao deletar cor:', error);
