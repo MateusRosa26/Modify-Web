@@ -57,10 +57,10 @@ export const StoreReviewsModal: React.FC<StoreReviewsModalProps> = ({
   };
 
   return (
-    <div className="store-reviews-modal-overlay" onClick={onClose}>
+    <div className="store-reviews-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
         className="store-reviews-modal-content"
-        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="store-reviews-modal-header">

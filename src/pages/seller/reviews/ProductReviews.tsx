@@ -313,8 +313,8 @@ export const ProductReviews: React.FC = () => {
 
       {/* Modal de Detalhes da Avaliação */}
       {showReviewDetails && selectedReview && (
-        <div className="modal-overlay" onClick={() => setShowReviewDetails(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowReviewDetails(false); }}>
+          <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>Detalhes da Avaliação</h2>
               <button

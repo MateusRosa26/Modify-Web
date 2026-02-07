@@ -33,14 +33,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onSucce
   return createPortal(
     <div
       className="login-modal-overlay"
-      onClick={onClose}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="login-modal-title"
     >
       <div
         className="login-modal-content"
-        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="login-modal-header">
           <h2 id="login-modal-title">Entrar</h2>

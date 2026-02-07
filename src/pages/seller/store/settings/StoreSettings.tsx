@@ -656,8 +656,8 @@ export const StoreSettings: React.FC = () => {
 
       {/* Modal de Seleção de Tags */}
       {showTagSelector && (
-        <div className="tag-selector-modal" onClick={() => setShowTagSelector(false)}>
-          <div className="tag-selector-content" onClick={(e) => e.stopPropagation()}>
+        <div className="tag-selector-modal" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowTagSelector(false); }}>
+          <div className="tag-selector-content" onMouseDown={(e) => e.stopPropagation()}>
             <div className="tag-selector-header">
               <button className="cancel-btn" onClick={() => setShowTagSelector(false)}>
                 Cancelar

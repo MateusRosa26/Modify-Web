@@ -1239,8 +1239,8 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
         <div className="modal-header">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             Duplicar Produto
@@ -1336,8 +1336,8 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <img src={PriceTagIcon} alt="" style={{ width: '20px', height: '20px' }} />
@@ -1450,8 +1450,8 @@ const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
   isDeleting
 }) => {
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '450px' }}>
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()} style={{ maxWidth: '450px' }}>
         <div className="modal-header">
           <h3>Confirmar Exclusão</h3>
           <button className="modal-close" onClick={onClose}>

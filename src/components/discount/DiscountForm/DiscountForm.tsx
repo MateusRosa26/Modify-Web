@@ -94,8 +94,8 @@ export const DiscountForm: React.FC<DiscountFormProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) handleCancel(); }}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3>Aplicar Desconto</h3>
           <button className="modal-close" onClick={handleCancel}>×</button>

@@ -831,11 +831,11 @@ export const SizeTablesManagement: React.FC = () => {
       {tableToDelete && (
         <div 
           className="modal-overlay"
-          onClick={cancelDeleteTable}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) cancelDeleteTable(); }}
         >
           <div 
             className="modal-content"
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{ maxWidth: '450px' }}
           >
             <div className="modal-header">
@@ -886,11 +886,11 @@ export const SizeTablesManagement: React.FC = () => {
       {errorModal.show && (
         <div 
           className="modal-overlay"
-          onClick={() => setErrorModal({ show: false, message: '' })}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setErrorModal({ show: false, message: '' }); }}
         >
           <div 
             className="modal-content modal-warning"
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{ maxWidth: '500px' }}
           >
             <div className="modal-header">

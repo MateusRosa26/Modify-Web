@@ -388,7 +388,7 @@ export function SizeTableEditor({
       {showClearModal && (
         <div 
           className="modal-overlay"
-          onClick={cancelClearAll}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) cancelClearAll(); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -405,7 +405,7 @@ export function SizeTableEditor({
         >
           <div 
             className="modal-content"
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               background: '#fff',
               borderRadius: '12px',
@@ -553,7 +553,7 @@ export function SizeTableEditor({
       {showResetModal && (
         <div 
           className="modal-overlay"
-          onClick={cancelResetDefaults}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) cancelResetDefaults(); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -570,7 +570,7 @@ export function SizeTableEditor({
         >
           <div 
             className="modal-content"
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               background: '#fff',
               borderRadius: '12px',

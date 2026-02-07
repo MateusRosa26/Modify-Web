@@ -2077,15 +2077,14 @@ export const StoreSections: React.FC = () => {
       {selectedSection && selectedSectionData && (
         <div 
           className="section-detail-modal"
-          onClick={(e) => {
-            // Fechar modal ao clicar no overlay (fora do conteúdo)
+          onMouseDown={(e) => {
             if (e.target === e.currentTarget) {
               setSelectedSection(null);
               setEditingSection(null);
             }
           }}
         >
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2>{selectedSectionData.name}</h2>
               <button 

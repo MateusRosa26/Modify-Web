@@ -841,8 +841,8 @@ export const ProductDetailsPage: React.FC = () => {
 
       {/* Size Table Modal */}
       {isSizeModalOpen && primarySizeTable && (
-        <div className="modal-overlay" onClick={() => setIsSizeModalOpen(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsSizeModalOpen(false); }}>
+          <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div className="modal-title-group">
                 <h2>Tabela de Medidas</h2>
@@ -1005,12 +1005,12 @@ export const ProductDetailsPage: React.FC = () => {
       {showCareGuideModal && CARE_GUIDE_TOPIC && (
         <div
           className="modal-overlay"
-          onClick={() => setShowCareGuideModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowCareGuideModal(false); }}
           role="dialog"
           aria-modal="true"
           aria-labelledby="care-guide-modal-title"
         >
-          <div className="modal-content care-guide-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-content care-guide-modal" onMouseDown={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2 id="care-guide-modal-title">{CARE_GUIDE_TOPIC.title}</h2>
               <button

@@ -874,8 +874,8 @@ export const PersonalDataSettings: React.FC = () => {
 
       {/* Modal de confirmação */}
       {showDeleteModal && (
-        <div className="delete-modal-overlay" onClick={() => setShowDeleteModal(false)}>
-          <div className="delete-modal-content" onClick={(e) => e.stopPropagation()}>
+        <div className="delete-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowDeleteModal(false); }}>
+          <div className="delete-modal-content" onMouseDown={(e) => e.stopPropagation()}>
             <div className="delete-modal-header">
               <h2>Confirmar Exclusão de Conta</h2>
               <button

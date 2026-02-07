@@ -212,7 +212,7 @@ export const Footer: React.FC = () => {
       {showUserTermsModal && (
         <div 
           className="modal-overlay" 
-          onClick={() => setShowUserTermsModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowUserTermsModal(false); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -229,7 +229,7 @@ export const Footer: React.FC = () => {
         >
           <div 
             className="modal-content" 
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
               borderRadius: '12px',
@@ -329,7 +329,7 @@ export const Footer: React.FC = () => {
       {showSellerTermsModal && (
         <div 
           className="modal-overlay" 
-          onClick={() => setShowSellerTermsModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowSellerTermsModal(false); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -346,7 +346,7 @@ export const Footer: React.FC = () => {
         >
           <div 
             className="modal-content" 
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
               borderRadius: '12px',
@@ -446,7 +446,7 @@ export const Footer: React.FC = () => {
       {showPrivacyModal && (
         <div 
           className="modal-overlay" 
-          onClick={() => setShowPrivacyModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowPrivacyModal(false); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -463,7 +463,7 @@ export const Footer: React.FC = () => {
         >
           <div 
             className="modal-content" 
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
               borderRadius: '12px',
