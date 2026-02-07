@@ -3,7 +3,7 @@
  * Extrai frontmatter e retorna objeto tipado (parser em JS puro, compatível com browser)
  */
 
-import type { BlogPost } from '@types/blog';
+import type { BlogPost } from '@/types/blog';
 import { parseFrontmatter } from './parse-frontmatter';
 
 // Cache simples em memória para evitar re-parse
@@ -31,18 +31,18 @@ export async function parseBlogPost(markdownContent: string, slug: string): Prom
   const dateStr = String(data.date ?? '').slice(0, 10);
   const updatedStr = data.updated != null ? String(data.updated).slice(0, 10) : undefined;
 
-  // Construir objeto BlogPost
+  // Construir objeto BlogPost (campos do frontmatter são unknown, convertemos para string)
   const blogPost: BlogPost = {
-    slug: data.slug,
-    title: data.title,
-    description: data.description,
-    author: data.author,
+    slug: String(data.slug),
+    title: String(data.title),
+    description: String(data.description),
+    author: String(data.author),
     date: dateStr,
     updated: updatedStr,
-    category: data.category,
+    category: data.category != null ? String(data.category) : undefined,
     tags: Array.isArray(data.tags) ? (data.tags as string[]) : [],
-    image: data.image,
-    imageAlt: data.imageAlt,
+    image: data.image != null ? String(data.image) : undefined,
+    imageAlt: data.imageAlt != null ? String(data.imageAlt) : undefined,
     featured: data.featured === true,
     content: content.trim(), // Markdown puro (será convertido para HTML depois)
   };

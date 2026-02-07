@@ -6,12 +6,10 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 
-// Configurar marked
+// Configurar marked (v15+: headerIds/mangle removidos da API)
 marked.setOptions({
   breaks: true,
   gfm: true,
-  headerIds: true,
-  mangle: false,
 });
 
 /**

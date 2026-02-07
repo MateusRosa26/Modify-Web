@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import type { BlogPostMetadata } from '@types/blog';
+import type { BlogPostMetadata } from '@/types/blog';
 import { ROUTES } from '@constants/routes';
 import './BlogCard.css';
 
