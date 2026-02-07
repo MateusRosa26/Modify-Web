@@ -72,13 +72,6 @@ export const Footer: React.FC = () => {
               </div>
               
               <div className="footer-column">
-                <h5>Explorar</h5>
-                <a href="/explore/products" aria-label="Explorar produtos">Produtos</a>
-                <a href="/explore/stores" aria-label="Explorar lojas e marcas">Lojas</a>
-                <a href="/" aria-label="Voltar ao marketplace">Marketplace</a>
-              </div>
-              
-              <div className="footer-column">
                 <h5>Suporte</h5>
                 <a href="#differentials" aria-label="Perguntas frequentes">FAQ</a>
                 <a href="#" aria-label="Entre em contato conosco">Contato</a>
@@ -190,6 +183,14 @@ export const Footer: React.FC = () => {
                     <a href="https://wa.me/5521936182394" target="_blank" rel="noopener noreferrer" style={{ color: '#e6a57e', textDecoration: 'none', display: 'inline-block', whiteSpace: 'nowrap' }}>(21) 93618-2394</a>
                   </div>
                 </div>
+              </div>
+
+              {/* Coluna Explorar: movida para o final do nav e oculta (mantida no DOM para acessibilidade/SEO se necessário) */}
+              <div className="footer-column footer-column--hidden" aria-hidden="true">
+                <h5>Explorar</h5>
+                <a href="/explore/products" aria-label="Explorar produtos">Produtos</a>
+                <a href="/explore/stores" aria-label="Explorar lojas e marcas">Lojas</a>
+                <a href="/" aria-label="Voltar ao marketplace">Marketplace</a>
               </div>
             </nav>
           </div>
