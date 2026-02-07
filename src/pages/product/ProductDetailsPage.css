@@ -790,6 +790,12 @@
   margin: 0;
 }
 
+/* Termos com tooltip na seção Especificações */
+.quality-card-content .spec-term--with-tooltip {
+  border-bottom: 1px dotted currentColor;
+  cursor: help;
+}
+
 .cuidados-box {
   background: #f9f9f9;
   padding: 1.5rem;

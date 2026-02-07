@@ -25,6 +25,8 @@ import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
 import ConfeccaoIcon from '@assets/Icons/Qualidade/thread and needle.svg?url';
 import TecidoIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
 import GramaturaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
+import { Tooltip } from '@components/common/Tooltip';
+import { getSpecTooltip } from '@/data/spec-tooltips';
 import './ProductDetailsPage.css';
 
 /** Cores das badges de qualidade (mesmas do tailwind.config qualityBadge) */
@@ -39,6 +41,35 @@ const QUALITY_BADGE_STYLES: Record<string, { bg: string; border: string; color: 
 
 /** Largura mínima da badge (tamanho da "Premium"); badges menores centralizam o texto */
 const QUALITY_BADGE_MIN_WIDTH = '5.5rem';
+
+/** Renderiza texto de especificação (Acabamento, Performance, etc.) com tooltips nos termos conhecidos */
+function renderSpecContent(text: string): React.ReactNode {
+  const fallback = text || 'Não informado';
+  const trimmed = String(text || '').trim();
+  if (!trimmed || trimmed === 'Não informado') return fallback;
+  const terms = trimmed.split(',').map(t => t.trim()).filter(Boolean);
+  if (terms.length === 0) return fallback;
+  return (
+    <>
+      {terms.map((term, i) => {
+        const tooltipText = getSpecTooltip(term);
+        const content = <span className={tooltipText ? 'spec-term spec-term--with-tooltip' : undefined}>{term}</span>;
+        return (
+          <React.Fragment key={i}>
+            {i > 0 && ', '}
+            {tooltipText ? (
+              <Tooltip content={tooltipText} placement="top">
+                {content}
+              </Tooltip>
+            ) : (
+              content
+            )}
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+}
 
 // Função helper para verificar se uma subcategoria requer gramatura
 function subcategoryRequiresGrammage(subcategoryName: string | null | undefined): boolean {
@@ -676,9 +707,11 @@ export const ProductDetailsPage: React.FC = () => {
                         <h4>Acabamento</h4>
                       </div>
                       <p className="quality-card-content">
-                        {Array.isArray(product.quality.finishing) && product.quality.finishing.length > 0
-                          ? product.quality.finishing.map(f => f?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
-                          : 'Não informado'}
+                        {renderSpecContent(
+                          Array.isArray(product.quality.finishing) && product.quality.finishing.length > 0
+                            ? product.quality.finishing.map(f => f?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                            : 'Não informado'
+                        )}
                       </p>
                     </div>
 
@@ -690,9 +723,11 @@ export const ProductDetailsPage: React.FC = () => {
                         <h4>Performance</h4>
                       </div>
                       <p className="quality-card-content">
-                        {Array.isArray(product.quality.performance) && product.quality.performance.length > 0
-                          ? product.quality.performance.map(p => p?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
-                          : 'Não informado'}
+                        {renderSpecContent(
+                          Array.isArray(product.quality.performance) && product.quality.performance.length > 0
+                            ? product.quality.performance.map(p => p?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                            : 'Não informado'
+                        )}
                       </p>
                     </div>
 
@@ -704,9 +739,11 @@ export const ProductDetailsPage: React.FC = () => {
                         <h4>Confecção</h4>
                       </div>
                       <p className="quality-card-content">
-                        {Array.isArray(product.quality.construction) && product.quality.construction.length > 0
-                          ? product.quality.construction.map(c => c?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
-                          : 'Não informado'}
+                        {renderSpecContent(
+                          Array.isArray(product.quality.construction) && product.quality.construction.length > 0
+                            ? product.quality.construction.map(c => c?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                            : 'Não informado'
+                        )}
                       </p>
                     </div>
 
@@ -718,7 +755,9 @@ export const ProductDetailsPage: React.FC = () => {
                         <h4>Tecido</h4>
                       </div>
                       <p className="quality-card-content">
-                        {product.quality.fabric_matrix?.display_name || product.quality.fabric_matrix?.name || 'Não informado'}
+                        {renderSpecContent(
+                          product.quality.fabric_matrix?.display_name || product.quality.fabric_matrix?.name || 'Não informado'
+                        )}
                       </p>
                     </div>
 
