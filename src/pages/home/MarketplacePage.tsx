@@ -248,6 +248,22 @@ export const MarketplacePage = () => {
                     )}
                   </div>
                 ))}
+                <button
+                  type="button"
+                  className="banner-arrow banner-arrow-left"
+                  onClick={() => setCurrentBannerIndex((prev) => (prev - 1 + banners.length) % banners.length)}
+                  aria-label="Banner anterior"
+                >
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button
+                  type="button"
+                  className="banner-arrow banner-arrow-right"
+                  onClick={() => setCurrentBannerIndex((prev) => (prev + 1) % banners.length)}
+                  aria-label="Próximo banner"
+                >
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
                 <div className="banner-dots">
                   {banners.map((_, index) => (
                     <button
