@@ -378,14 +378,15 @@ export const SellerSupportTickets: React.FC = () => {
                       <FiEye size={16} />
                       Ver Detalhes
                     </button>
-                    <button
-                      className="btn-resolved"
-                      onClick={() => handleMarkResolved(ticket.id)}
-                      disabled={ticket.status === 'resolved' || ticket.status === 'closed'}
-                    >
-                      <FiCheck size={16} />
-                      Resolvido
-                    </button>
+                    {ticket.status !== 'resolved' && ticket.status !== 'closed' && (
+                      <button
+                        className="btn-resolved"
+                        onClick={() => handleMarkResolved(ticket.id)}
+                      >
+                        <FiCheck size={16} />
+                        Resolvido
+                      </button>
+                    )}
                     <button
                       className="btn-delete"
                       onClick={() => handleDelete(ticket.id)}

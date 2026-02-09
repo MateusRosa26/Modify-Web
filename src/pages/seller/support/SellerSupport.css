@@ -56,6 +56,36 @@
   color: #171717;
 }
 
+/* Botão Voltar no header (detalhe do ticket) */
+.support-header .back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #F5F5F5;
+  border: 1px solid #E5E5E5;
+  padding: 6px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #404040;
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  justify-self: flex-start;
+  align-self: center;
+  line-height: 1.4;
+  margin: 0;
+  min-height: 32px;
+  box-sizing: border-box;
+}
+
+.support-header .back-button:hover {
+  background: #E5E5E5;
+  border-color: #D4D4D4;
+  transform: translateX(-2px);
+  color: #171717;
+}
+
 .header-content {
   display: flex;
   align-items: center;
@@ -652,8 +682,10 @@
 }
 
 .message {
+  display: flex;
+  flex-direction: column;
   margin-bottom: 16px;
-  padding: 16px;
+  padding: 18px 20px;
   border-radius: 12px;
   border: 2px solid #e2e8f0;
 }
@@ -674,24 +706,32 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
 .message-header strong {
   font-size: 14px;
   font-weight: 600;
   color: #2d3748;
+  flex-shrink: 0;
 }
 
 .message-header span {
   font-size: 12px;
   color: #718096;
+  flex-shrink: 0;
 }
 
 .message-content {
   color: #4a5568;
   line-height: 1.6;
   white-space: pre-wrap;
+}
+
+.user-message .message-content {
+  text-align: center;
+  padding-left: 0px;
 }
 
 .no-messages {
