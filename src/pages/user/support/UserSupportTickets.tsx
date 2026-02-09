@@ -299,24 +299,12 @@ export const UserSupportTickets: React.FC = () => {
           </div>
         </div>
 
-        {/* Statistics Cards */}
+        {/* Statistics Cards - padronizado com suporte do vendedor */}
         <div className="stats-grid">
-          <div className="stat-card stat-active">
-            <div className="stat-value">{stats.active}</div>
-            <div className="stat-label">Ativos</div>
-          </div>
-          <div className="stat-card stat-resolved">
-            <div className="stat-value">{stats.resolved}</div>
-            <div className="stat-label">Resolvidos</div>
-          </div>
-          <div className="stat-card stat-cancelled">
-            <div className="stat-value">{stats.cancelled}</div>
-            <div className="stat-label">Fechados</div>
-          </div>
-          <div className="stat-card stat-total">
-            <div className="stat-value">{stats.total}</div>
-            <div className="stat-label">Total</div>
-          </div>
+          <div className="stat-card">Ativos: {stats.active}</div>
+          <div className="stat-card">Resolvidos: {stats.resolved}</div>
+          <div className="stat-card">Fechados: {stats.cancelled}</div>
+          <div className="stat-card">Total: {stats.total}</div>
         </div>
 
         {/* Filters + Search (como Seller) */}

@@ -97,27 +97,7 @@
   text-align: center;
   min-height: 0;
   height: auto;
-  transition: all 0.2s;
-}
-
-.user-support-tickets .stats-grid .stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-}
-
-.user-support-tickets .stat-value {
-  font-size: clamp(24px, 2.5vw, 36px);
-  font-weight: 700;
-  margin-bottom: 4px;
-  color: #171717;
-}
-
-.user-support-tickets .stat-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #737373;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 /* Filters Section - layout como Seller (busca à esquerda, filtros à direita) */
@@ -743,17 +723,14 @@
     font-size: 24px;
   }
 
-  .stats-grid {
+  .user-support-tickets .stats-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 10px;
   }
 
-  .stat-card {
-    padding: 16px;
-  }
-
-  .stat-value {
-    font-size: 28px;
+  .user-support-tickets .stats-grid .stat-card {
+    padding: 8px 12px;
+    font-size: 13px;
   }
 
   .filters-section {
@@ -831,7 +808,7 @@
     font-size: 20px;
   }
 
-  .stats-grid {
+  .user-support-tickets .stats-grid {
     grid-template-columns: 1fr;
   }
 
