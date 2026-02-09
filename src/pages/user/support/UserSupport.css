@@ -27,14 +27,22 @@
 }
 
 
-/* Search Section */
+/* Search Section - alinhado à esquerda */
 .user-support .search-section {
   margin-bottom: 32px;
+  margin-left: 0;
+  margin-right: auto;
+  width: 100%;
+  max-width: 100%;
 }
 
 .user-support .search-input-wrapper {
   position: relative;
   margin-bottom: 0;
+  margin-left: 0;
+  margin-right: auto;
+  width: 100%;
+  max-width: 75%;
 }
 
 .user-support .search-input-wrapper .search-icon {
@@ -49,6 +57,9 @@
 
 .user-support .search-input-wrapper .search-input {
   width: 100%;
+  max-width: 75%;
+  margin-left: 0;
+  margin-right: 0;
   padding: 14px 16px 14px 48px;
   border: 2px solid #E5E5E5;
   border-radius: 12px;
@@ -58,6 +69,7 @@
   font-weight: 500;
   transition: all 0.2s;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  text-align: left;
 }
 
 .user-support .search-input-wrapper .search-input::placeholder {
