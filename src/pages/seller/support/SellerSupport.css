@@ -188,12 +188,22 @@
   background-color: #ffffff;
 }
 
-/* Classe específica para sobrescrever qualquer outro CSS - borda sempre neutra e alinhamento à esquerda */
+/* Classe específica - alinhamento à esquerda; borda neutra no estado normal/focus */
 .seller-support-search-input,
-.seller-support-search-input:hover,
 .seller-support-search-input:focus {
   border-color: #e2e8f0 !important;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  text-align: left !important;
+}
+
+/* Hover: cor brand (Tailwind-style) */
+.seller-support-search-input:hover {
+  border-color: #E6A57E !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 0 0 3px rgba(230, 165, 126, 0.2) !important;
   width: 100% !important;
   max-width: 100% !important;
   margin-left: 0 !important;
