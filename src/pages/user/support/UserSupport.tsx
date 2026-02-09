@@ -137,6 +137,7 @@ export const UserSupport: React.FC = () => {
   if (selectedTicket && ticket) {
     return (
       <div className="user-support">
+        <div className="user-support-container">
         <div className="ticket-detail-view">
           <div className="ticket-detail-header">
             <button className="back-button" onClick={() => setSelectedTicket(null)}>
@@ -241,104 +242,108 @@ export const UserSupport: React.FC = () => {
             </div>
           </div>
         </div>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="user-support">
-      <h1>Suporte</h1>
-      <p className="support-subtitle">
-        Encontre respostas rápidas ou entre em contato conosco
-      </p>
+      <div className="user-support-container">
+        <h1>Central de Ajuda</h1>
 
-      {/* Search Bar */}
-      <div className="search-section">
-        <div className="search-bar">
-          <FiSearch size={20} className="search-icon" />
-          <input
-            type="text"
-            placeholder="Como posso te ajudar hoje?"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
-          />
-        </div>
-      </div>
-
-      {/* FAQ Section */}
-      <FAQSection
-        faqData={availableFAQCategories as FAQCategory[]}
-        searchQuery={searchQuery}
-        showDeadlines={false}
-        getCategoryIcon={(iconName: string) => {
-          const emojiMap: Record<string, string> = {
-            'person': '👤',
-            'bag': '🛍️',
-            'card': '💳',
-            'return': '↩️',
-            'bug': '🐛',
-          };
-          return <span style={{ fontSize: '20px' }}>{emojiMap[iconName] || '❓'}</span>;
-        }}
-      />
-
-      {/* My Tickets Section */}
-      <div className="tickets-section">
-        <div className="section-header-row">
-          <h2 className="section-title">Meus Tickets</h2>
-          {tickets.length > 0 && (
-            <button
-              className="btn-view-all"
-              onClick={() => navigate('/user/support/tickets')}
-            >
-              <FiList size={16} />
-              Ver Todos
-            </button>
-          )}
-        </div>
-
-        {/* Status Filters */}
-        <div className="status-filters">
-          <button
-            className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('all')}
-          >
-            Todos
-          </button>
-          <button
-            className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('open')}
-          >
-            Abertos
-          </button>
-          <button
-            className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('in_progress')}
-          >
-            Em Andamento
-          </button>
-          <button
-            className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('resolved')}
-          >
-            Resolvidos
-          </button>
-          <button
-            className={`filter-btn ${statusFilter === 'closed' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('closed')}
-          >
-            Fechados
-          </button>
-        </div>
-
-        {ticketsLoading ? (
-          <div className="loading-state">
-            <div className="loading-spinner"></div>
-            <p>Carregando tickets...</p>
+        {/* Search Bar */}
+        <div className="search-section">
+          <div className="search-input-wrapper">
+            <FiSearch size={20} className="search-icon" />
+            <input
+              type="text"
+              placeholder="Como posso te ajudar hoje?"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+            />
           </div>
-        ) : recentTickets.length > 0 ? (
-          <div className="tickets-list">
+        </div>
+
+        {/* FAQ Section */}
+        <FAQSection
+          faqData={availableFAQCategories as FAQCategory[]}
+          searchQuery={searchQuery}
+          showDeadlines={false}
+          getCategoryIcon={(iconName: string) => {
+            const emojiMap: Record<string, string> = {
+              'person': '👤',
+              'bag': '🛍️',
+              'card': '💳',
+              'return': '↩️',
+              'bug': '🐛',
+            };
+            return <span style={{ fontSize: '20px' }}>{emojiMap[iconName] || '❓'}</span>;
+          }}
+        />
+
+        {/* My Tickets Section */}
+        <div className="tickets-section">
+          <h2 className="section-title">Meus Tickets</h2>
+
+          {/* Status Filters */}
+          <div className="status-filters">
+            <button
+              className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('all')}
+            >
+              Todos
+            </button>
+            <button
+              className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('open')}
+            >
+              Abertos
+            </button>
+            <button
+              className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('in_progress')}
+            >
+              Em Andamento
+            </button>
+            <button
+              className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('resolved')}
+            >
+              Resolvidos
+            </button>
+            <button
+              className={`filter-btn ${statusFilter === 'closed' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('closed')}
+            >
+              Fechados
+            </button>
+            {tickets.length > 0 && (
+              <button
+                className="btn-view-all"
+                onClick={() => navigate('/user/support/tickets')}
+              >
+                <FiList size={16} />
+                Ver Todos
+              </button>
+            )}
+            <button
+              className="btn-new-ticket"
+              onClick={() => navigate('/user/support/new')}
+            >
+              <FiPlus size={16} />
+              Criar Novo Ticket
+            </button>
+          </div>
+
+            {ticketsLoading ? (
+            <div className="loading-state">
+              <div className="loading-spinner"></div>
+              <p>Carregando tickets...</p>
+            </div>
+          ) : recentTickets.length > 0 ? (
+            <div className="tickets-list">
             {recentTickets.map((ticket) => (
               <div 
                 key={ticket.id} 
@@ -370,30 +375,22 @@ export const UserSupport: React.FC = () => {
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="empty-state">
-            <p>Você ainda não possui tickets de suporte.</p>
-            <button
-              className="btn-primary"
-              onClick={() => navigate('/user/support/new')}
-            >
-              <FiPlus size={20} />
-              Criar Novo Ticket
-            </button>
-          </div>
-        )}
+              ))}
+            </div>
+          ) : (
+              <div className="empty-state">
+              <p>Você ainda não possui tickets de suporte.</p>
+              <button
+                className="btn-primary"
+                onClick={() => navigate('/user/support/new')}
+              >
+                <FiPlus size={20} />
+                Criar Novo Ticket
+              </button>
+            </div>
+          )}
+        </div>
       </div>
-
-      {/* Create Ticket Button */}
-      <button
-        className="fab"
-        onClick={() => navigate('/user/support/new')}
-        title="Criar novo ticket"
-      >
-        <FiPlus size={24} />
-      </button>
     </div>
   );
 };

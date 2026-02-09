@@ -285,14 +285,14 @@ export const SellerSupport: React.FC = () => {
         </div>
 
         <div className="support-search">
-          <div className="search-input-wrapper">
+          <div className="search-input-wrapper seller-support-search">
             <FiSearch className="search-icon" />
             <input
               type="text"
               placeholder="Como posso te ajudar hoje?"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input"
+              className="search-input seller-support-search-input"
             />
           </div>
         </div>
@@ -397,14 +397,7 @@ export const SellerSupport: React.FC = () => {
         </div>
       ) : (
         <>
-          <div className="tickets-header">
-            <div className="tickets-header-left">
-              <h2>Meus Tickets de Suporte</h2>
-            </div>
-            <button className="btn-new-ticket" onClick={() => setShowNewTicket(true)}>
-              <FiPlus /> Criar Novo Ticket
-            </button>
-          </div>
+          <h2 className="tickets-section-title">Meus Tickets</h2>
 
           <div className="status-filters">
             <div className="status-filters-left">
@@ -442,6 +435,10 @@ export const SellerSupport: React.FC = () => {
                 Ver Todos
               </button>
             )}
+            <button className="btn-new-ticket" onClick={() => setShowNewTicket(true)}>
+              <FiPlus size={16} />
+              Criar Novo Ticket
+            </button>
           </div>
 
           {ticketsLoading ? (

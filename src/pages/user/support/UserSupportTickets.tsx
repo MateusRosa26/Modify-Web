@@ -319,24 +319,20 @@ export const UserSupportTickets: React.FC = () => {
           </div>
         </div>
 
-        {/* Search Bar */}
-        <div className="search-section">
-          <div className="search-bar">
-            <FiSearch size={20} className="search-icon" />
+        {/* Filters + Search (como Seller) */}
+        <div className="filters-section">
+          <div className="search-input-wrapper">
+            <FiSearch size={14} className="search-icon" />
             <input
               type="text"
-              placeholder="Buscar por assunto, descrição ou número do ticket"
+              placeholder="Buscar por assunto, descrição ou número..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input"
             />
           </div>
-        </div>
-
-        {/* Filter Tabs */}
-        <div className="filters-section">
           <div className="filter-group">
-            <label className="filter-label">Status:</label>
+            <span className="filter-label">Status:</span>
             <div className="filter-tabs">
               <button
                 className={`filter-tab ${statusFilter === 'all' ? 'active' : ''}`}

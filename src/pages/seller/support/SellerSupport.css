@@ -11,7 +11,7 @@
 .seller-support-container {
   width: 100%;
   max-width: 100%;
-  margin: 0 auto;
+  margin: 0;
   padding: 32px;
   box-sizing: border-box;
 }
@@ -124,11 +124,31 @@
 
 .support-search {
   margin-bottom: 32px;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  align-self: flex-start;
+}
+
+/* Wrapper do campo de busca - alinhado à esquerda */
+.seller-support .support-search .search-input-wrapper,
+.seller-support .support-search .search-input-wrapper.seller-support-search {
+  position: relative;
+  margin-bottom: 16px;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 .search-input-wrapper {
   position: relative;
   margin-bottom: 16px;
+  margin-left: 0;
+  margin-right: auto;
+  width: 100%;
+  max-width: 100%;
 }
 
 .search-icon {
@@ -152,6 +172,7 @@
   font-weight: 500;
   transition: all 0.2s;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  text-align: left;
 }
 
 .search-input::placeholder {
@@ -159,17 +180,25 @@
   font-weight: 400;
 }
 
-.search-input:hover {
-  border-color: #E6A57E;
-  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.1);
-}
-
 .search-input:focus {
   outline: none;
-  border-color: #E6A57E;
+  border-color: #e2e8f0;
   border-width: 2px;
-  box-shadow: 0 0 0 4px rgba(230, 165, 126, 0.15), 0 4px 12px rgba(230, 165, 126, 0.3);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   background-color: #ffffff;
+}
+
+/* Classe específica para sobrescrever qualquer outro CSS - borda sempre neutra e alinhamento à esquerda */
+.seller-support-search-input,
+.seller-support-search-input:hover,
+.seller-support-search-input:focus {
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  text-align: left !important;
 }
 
 .filter-btn {
@@ -195,19 +224,11 @@
   color: white;
 }
 
-.tickets-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  gap: 16px;
-}
-
-.tickets-header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+.tickets-section-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 20px 0;
 }
 
 .status-filters {
@@ -225,11 +246,20 @@
   flex-wrap: wrap;
 }
 
-.tickets-header h2 {
-  font-size: 24px;
-  font-weight: 700;
-  color: #1a202c;
-  margin: 0;
+.status-filters .btn-view-all {
+  margin-left: auto;
+}
+
+.status-filters .btn-new-ticket {
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.2);
+}
+
+.status-filters .btn-new-ticket:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
 }
 
 .btn-view-all {
@@ -817,11 +847,6 @@
     font-size: 18px;
   }
 
-  .tickets-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
 
   .ticket-card-header {
     flex-direction: column;
