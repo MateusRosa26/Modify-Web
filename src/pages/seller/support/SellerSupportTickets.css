@@ -543,78 +543,96 @@
   100% { transform: rotate(360deg); }
 }
 
-/* Ticket Detail View */
-.ticket-detail-card {
+/* Ticket Detail View - mesmo layout do UserSupportTickets */
+.seller-support-tickets .ticket-detail-card {
   background: #FFFFFF;
   border-radius: 16px;
-  padding: 32px;
-  border: 2px solid #E5E5E5;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  padding: 24px;
+  border: 1px solid #E5E5E5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   margin-bottom: 24px;
 }
 
-.ticket-detail-header {
+.seller-support-tickets .ticket-detail-card .ticket-detail-top-row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 24px;
-  flex-wrap: wrap;
-  gap: 16px;
+  gap: 16px 24px;
+  padding: 16px 20px;
+  background: #FAFAFA;
+  border-radius: 12px;
+  margin-bottom: 20px;
 }
 
-.ticket-detail-info {
-  flex: 1;
-}
-
-.ticket-badges {
+.seller-support-tickets .ticket-detail-card .ticket-detail-meta {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  align-items: center;
+  gap: 8px 24px;
 }
 
-.ticket-dates-info {
+.seller-support-tickets .ticket-detail-card .ticket-detail-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seller-support-tickets .ticket-detail-card .ticket-detail-label {
+  font-size: 12px;
+  font-weight: 600;
   color: #737373;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.seller-support-tickets .ticket-detail-card .ticket-detail-value {
   font-size: 14px;
+  color: #404040;
+  font-weight: 500;
 }
 
-.ticket-dates-info p {
-  margin: 4px 0;
-}
-
-.ticket-detail-actions {
+.seller-support-tickets .ticket-detail-card .ticket-detail-actions {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+  align-items: center;
+  flex-shrink: 0;
 }
 
-.ticket-description-section,
-.ticket-resolution-section {
+.seller-support-tickets .ticket-detail-card .ticket-description-section,
+.seller-support-tickets .ticket-detail-card .ticket-resolution-section {
   margin-bottom: 24px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid #E5E5E5;
 }
 
-.ticket-description-section:last-child,
-.ticket-resolution-section:last-child {
-  border-bottom: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
+.seller-support-tickets .ticket-detail-card .ticket-resolution-section {
+  padding-top: 20px;
+  border-top: 1px solid #E5E5E5;
 }
 
-.ticket-description-section h3,
-.ticket-resolution-section h3 {
-  font-size: 16px;
+.seller-support-tickets .ticket-detail-card .ticket-detail-section-title {
+  font-size: 14px;
   font-weight: 600;
-  color: #404040;
-  margin: 0 0 12px 0;
+  color: #737373;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 0 0 10px 0;
 }
 
-.ticket-description-section p,
-.ticket-resolution-section p {
-  color: #404040;
-  line-height: 1.6;
+.seller-support-tickets .ticket-detail-card .ticket-description-content,
+.seller-support-tickets .ticket-detail-card .ticket-resolution-content {
+  padding: 16px 20px;
+  background: #F0F9FF;
+  border-radius: 12px;
+  border-left: 4px solid #5BA8D1;
+}
+
+.seller-support-tickets .ticket-detail-card .ticket-description-content p,
+.seller-support-tickets .ticket-detail-card .ticket-resolution-content p {
   margin: 0;
+  font-size: 15px;
+  color: #404040;
+  line-height: 1.7;
 }
 
 /* Messages Section */
@@ -832,15 +850,17 @@
     justify-content: center;
   }
 
-  .ticket-detail-header {
+  .seller-support-tickets .ticket-detail-card .ticket-detail-top-row {
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .ticket-detail-actions {
+  .seller-support-tickets .ticket-detail-card .ticket-detail-actions {
     width: 100%;
+    justify-content: stretch;
   }
 
-  .ticket-detail-actions button {
+  .seller-support-tickets .ticket-detail-card .ticket-detail-actions button {
     flex: 1;
     justify-content: center;
   }
