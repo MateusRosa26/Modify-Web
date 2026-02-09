@@ -143,12 +143,12 @@ export const ProductReviews: React.FC = () => {
       {/* Estatísticas */}
       <div className="reviews-stats-section">
         <div className="stat-card">
-          <div className="stat-value">{stats.total}</div>
-          <div className="stat-label">Total de Avaliações</div>
-        </div>
-        <div className="stat-card">
           <div className="stat-value">{stats.average.toFixed(1)}</div>
           <div className="stat-label">Avaliação Média</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-value">{stats.total}</div>
+          <div className="stat-label">Total de Avaliações</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">{stats.distribution[5]}</div>
