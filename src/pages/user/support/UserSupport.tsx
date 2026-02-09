@@ -12,7 +12,7 @@ import {
 import { FAQ_DATA } from '@/data/faq-data';
 import { FAQSection, type FAQCategory } from '@components/support/FAQSection';
 import { formatSupportDate } from '@utils/date/format-support-date';
-import { FiPlus, FiSearch, FiList, FiArrowLeft, FiCheck, FiTrash2, FiSend } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiList, FiArrowLeft, FiCheck, FiTrash2, FiSend, FiShoppingBag, FiCreditCard, FiRotateCcw, FiHelpCircle, FiPackage } from 'react-icons/fi';
 import './UserSupport.css';
 
 export const UserSupport: React.FC = () => {
@@ -44,15 +44,6 @@ export const UserSupport: React.FC = () => {
 
   // Tickets recentes (últimos 2) - apenas para exibição inicial
   const recentTickets = filteredTickets.slice(0, 2);
-
-  // Filtrar categorias FAQ baseado nas categorias disponíveis
-  const availableFAQCategories = FAQ_DATA.filter(faqCat => 
-    categories.some(cat => 
-      cat.name.toLowerCase().includes(faqCat.name.toLowerCase()) ||
-      faqCat.name.toLowerCase().includes(cat.name.toLowerCase())
-    )
-  );
-
 
   // Traduzir status
   const getStatusLabel = (status: string) => {
@@ -268,18 +259,25 @@ export const UserSupport: React.FC = () => {
 
         {/* FAQ Section */}
         <FAQSection
-          faqData={availableFAQCategories as FAQCategory[]}
+          faqData={FAQ_DATA as FAQCategory[]}
           searchQuery={searchQuery}
-          showDeadlines={false}
+          showDeadlines={true}
+          deadlinesData={[
+            { action: 'Devolução por arrependimento', deadline: '7 dias após receber' },
+            { action: 'Defeito', deadline: '90 dias após receber' },
+            { action: 'Postagem da etiqueta reversa', deadline: '7 dias após emissão' },
+            { action: 'Reporte de avaria', deadline: '48h (recomendado)' },
+            { action: 'Postagem pelo vendedor', deadline: 'até 7 dias corridos' },
+          ]}
           getCategoryIcon={(iconName: string) => {
-            const emojiMap: Record<string, string> = {
-              'person': '👤',
-              'bag': '🛍️',
-              'card': '💳',
-              'return': '↩️',
-              'bug': '🐛',
+            const iconMap: Record<string, React.ReactNode> = {
+              'bag': <FiShoppingBag size={24} />,
+              'card': <FiCreditCard size={24} />,
+              'return': <FiRotateCcw size={24} />,
+              'package': <FiPackage size={24} />,
+              'help-circle': <FiHelpCircle size={24} />,
             };
-            return <span style={{ fontSize: '20px' }}>{emojiMap[iconName] || '❓'}</span>;
+            return iconMap[iconName] || <FiHelpCircle size={24} />;
           }}
         />
 
