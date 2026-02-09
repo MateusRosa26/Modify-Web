@@ -259,8 +259,8 @@ export function useMarkTicketResolved() {
       const { data, error } = await supabase
         .from('support_tickets')
         .update({ 
-          status: 'closed',
-          closed_at: new Date().toISOString()
+          status: 'resolved',
+          resolved_at: new Date().toISOString()
         })
         .eq('id', ticketId)
         .select()

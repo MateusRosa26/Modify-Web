@@ -45,14 +45,15 @@ export const SellerSupportTickets: React.FC = () => {
     const active = tickets.filter(t => 
       t.status === 'open' || t.status === 'in_progress' || t.status === 'waiting_user'
     ).length;
-    const resolved = tickets.filter(t => t.status === 'resolved' || t.status === 'closed').length;
+    const resolved = tickets.filter(t => t.status === 'resolved').length;
     const cancelled = tickets.filter(t => t.status === 'closed').length;
+    const total = tickets.length;
     
     return {
       active,
       resolved,
       cancelled,
-      total: tickets.length,
+      total,
     };
   }, [tickets]);
 
@@ -286,22 +287,10 @@ export const SellerSupportTickets: React.FC = () => {
 
         {/* Statistics Cards */}
         <div className="stats-grid">
-          <div className="stat-card stat-active">
-            <div className="stat-value">{stats.active}</div>
-            <div className="stat-label">Ativos</div>
-          </div>
-          <div className="stat-card stat-resolved">
-            <div className="stat-value">{stats.resolved}</div>
-            <div className="stat-label">Resolvidos</div>
-          </div>
-          <div className="stat-card stat-cancelled">
-            <div className="stat-value">{stats.cancelled}</div>
-            <div className="stat-label">Cancelados</div>
-          </div>
-          <div className="stat-card stat-total">
-            <div className="stat-value">{stats.total}</div>
-            <div className="stat-label">Total</div>
-          </div>
+          <div className="stat-card">Ativos: {stats.active}</div>
+          <div className="stat-card">Resolvidos: {stats.resolved}</div>
+          <div className="stat-card">Cancelados: {stats.cancelled}</div>
+          <div className="stat-card">Total: {stats.total}</div>
         </div>
 
         {/* Search Bar */}
