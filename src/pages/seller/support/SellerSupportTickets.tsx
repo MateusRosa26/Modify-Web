@@ -8,7 +8,7 @@ import {
   useSupportMessages,
   useCreateSupportMessage
 } from '@hooks/support/use-support-tickets';
-import { FiArrowLeft, FiPlus, FiSearch, FiCheck, FiTrash2, FiSend, FiEye } from 'react-icons/fi';
+import { FiArrowLeft, FiPlus, FiSearch, FiCheck, FiTrash2, FiSend, FiEye, FiMessageCircle } from 'react-icons/fi';
 import './SellerSupportTickets.css';
 
 export const SellerSupportTickets: React.FC = () => {
@@ -401,14 +401,20 @@ export const SellerSupportTickets: React.FC = () => {
           </div>
         ) : (
           <div className="empty-state">
-            <p>Nenhum ticket encontrado.</p>
-            <button
-              className="btn-primary"
-              onClick={() => navigate('/seller/support')}
-            >
-              <FiPlus size={20} />
-              Criar Novo Ticket
-            </button>
+            <div className="empty-state-content">
+              <div className="empty-state-icon" aria-hidden>
+                <FiMessageCircle size={48} />
+              </div>
+              <p className="empty-state-message">Nenhum ticket encontrado.</p>
+              <p className="empty-state-hint">Crie um ticket para obter suporte.</p>
+              <button
+                className="btn-primary empty-state-cta"
+                onClick={() => navigate('/seller/support')}
+              >
+                <FiPlus size={20} />
+                Criar Novo Ticket
+              </button>
+            </div>
           </div>
         )}
       </div>

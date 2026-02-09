@@ -404,17 +404,67 @@
 
 /* Empty State */
 .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 60px 20px;
+  padding: clamp(40px, 8%, 64px) clamp(24px, 5%, 40px);
   background: #FFFFFF;
-  border-radius: 16px;
+  border-radius: 20px;
   border: 2px dashed #E5E5E5;
+  min-height: 280px;
+  max-width: 420px;
+  margin: 0 auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.empty-state p {
+.empty-state-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #FFF5EF;
+  color: #E6A57E;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.empty-state-icon svg {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px !important;
+  height: 48px !important;
+}
+
+.empty-state-message {
   font-size: 18px;
+  font-weight: 600;
+  color: #404040;
+  margin: 0;
+}
+
+.empty-state-hint {
+  font-size: 14px;
   color: #737373;
-  margin: 0 0 24px 0;
+  margin: 0 0 8px 0;
 }
 
 .btn-primary {
@@ -431,6 +481,10 @@
   cursor: pointer;
   transition: all 0.2s;
   box-shadow: 0 4px 12px rgba(230, 165, 126, 0.3);
+}
+
+.empty-state-cta {
+  margin-top: 8px;
 }
 
 .btn-primary:hover {
