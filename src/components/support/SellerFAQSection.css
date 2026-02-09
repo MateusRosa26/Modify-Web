@@ -89,7 +89,7 @@
 }
 
 .faq-category:hover {
-  border-color: #E6A57E;
+  border-color: transparent;
   box-shadow: 0 2px 8px rgba(230, 165, 126, 0.1);
 }
 
