@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { resolveProductsColorSwatches } from '@lib/colors';
 import type { ProductFiltersData } from '@components/product';
 import { PRICE_RANGE_CONFIG } from '@components/product/ProductFilters.constants';
 
@@ -10,6 +11,9 @@ export interface ExploreProduct {
   sale_price?: number | null;
   slug?: string;
   discount_value?: number | null;
+  color_data?: string[] | { colors?: string[] } | null;
+  /** Cores resolvidas (nome + hex) para exibição no card. */
+  color_swatches?: Array<{ name: string; hexCode: string }>;
   images?: Array<{
     id: string;
     image: string;
@@ -416,6 +420,17 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         }) || [],
       }));
 
+      // Resolver color_data (IDs) para color_swatches (nome + hex) para exibir as cores no card
+      const withSellerId = processedProducts.map((p: any) => ({
+        ...p,
+        seller_id: p.seller_id ?? '',
+      }));
+      const swatches = await resolveProductsColorSwatches(withSellerId);
+      const productsWithSwatches = processedProducts.map((p: any, i: number) => ({
+        ...p,
+        color_swatches: swatches[i]?.length ? swatches[i] : undefined,
+      }));
+
       // Se houver filtros de tamanho/cor/qualidade/materiais/faixas de preço, recalcular o count
       let finalCount = count || 0;
       if (filters.sizes || filters.colors || filters.qualityLevels || filters.fabricIds || filters.priceRanges) {
@@ -589,7 +604,7 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
       }
 
       return {
-        products: processedProducts as ExploreProduct[],
+        products: productsWithSwatches as ExploreProduct[],
         totalCount: finalCount,
       };
     },
