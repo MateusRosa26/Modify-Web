@@ -13,7 +13,7 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 32px;
+  padding: clamp(12px, 2.5%, 32px);
   box-sizing: border-box;
 }
 
@@ -21,9 +21,9 @@
 .tickets-header {
   display: flex;
   align-items: flex-start;
-  gap: 24px;
-  margin-bottom: 32px;
-  padding: 28px 36px;
+  gap: clamp(12px, 2%, 24px);
+  margin-bottom: clamp(20px, 2.5%, 32px);
+  padding: clamp(20px, 2.5%, 28px) clamp(24px, 3%, 36px);
   background: #FFFFFF; /* background.surface */
   border-radius: 20px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
@@ -63,7 +63,7 @@
 }
 
 .tickets-title {
-  font-size: 32px;
+  font-size: clamp(22px, 2.8vw, 32px);
   font-weight: 700;
   color: #171717; /* text.primary */
   margin: 0;
@@ -72,7 +72,7 @@
 }
 
 .tickets-subtitle {
-  font-size: 16px;
+  font-size: clamp(14px, 1.4vw, 16px);
   color: #737373; /* text.muted */
   margin: 0;
 }
@@ -80,15 +80,15 @@
 /* Statistics Grid - cards simples, uma linha, sem bordas coloridas */
 .seller-support-tickets .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 15%), 1fr));
+  gap: clamp(8px, 1%, 16px);
+  margin-bottom: clamp(16px, 2%, 24px);
 }
 
 .seller-support-tickets .stats-grid .stat-card {
   background: #FFFFFF;
   border-radius: 8px;
-  padding: 10px 16px;
+  padding: clamp(8px, 0.8%, 12px) clamp(12px, 1.2%, 16px);
   border: 1px solid #E5E5E5;
   font-size: 14px;
   font-weight: 500;
@@ -98,116 +98,127 @@
   height: auto;
 }
 
-/* Search Section */
-.search-section {
-  margin-bottom: 24px;
-}
-
-.search-bar {
-  position: relative;
+/* Filters Section - busca à esquerda, filtros à direita (seletores específicos para sobrescrever UserSupportTickets.css) */
+.seller-support-tickets .filters-section {
   display: flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.5%, 16px);
+  margin-bottom: clamp(16px, 2%, 24px);
+  padding: clamp(8px, 1%, 12px) clamp(12px, 1.5%, 16px);
+  padding-left: 12px;
   background: #FFFFFF;
-  border: 2px solid #E5E5E5;
-  border-radius: 12px;
-  padding: 14px 16px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-  transition: all 0.2s;
+  border-radius: 8px;
+  border: 1px solid #E5E5E5;
 }
 
-.search-bar:hover {
-  border-color: #E6A57E;
-  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.1);
+.seller-support-tickets .filters-section .search-input-wrapper {
+  flex: 0 1 70%;
+  width: 70%;
+  min-width: 90px;
+  max-width: none;
 }
 
-.search-bar:focus-within {
-  border-color: #E6A57E;
-  box-shadow: 0 0 0 4px rgba(230, 165, 126, 0.15), 0 4px 12px rgba(230, 165, 126, 0.3);
+.seller-support-tickets .filters-section .filter-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  width: auto;
+  flex: 0 0 auto;
+  margin-left: 0;
 }
 
-.search-icon {
-  color: #737373;
-  margin-right: 12px;
+.seller-support-tickets .filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #404040;
   flex-shrink: 0;
 }
 
-.search-input {
-  flex: 1;
-  border: none;
-  outline: none;
-  font-size: 16px;
-  color: #171717;
-  background: transparent;
-  font-weight: 500;
-}
-
-.search-input::placeholder {
-  color: #737373;
-  font-weight: 400;
-}
-
-/* Filters Section */
-.filters-section {
+.seller-support-tickets .filter-tabs {
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-  margin-bottom: 24px;
-  padding: 20px;
-  background: #FFFFFF;
-  border-radius: 16px;
-  border: 2px solid #E5E5E5;
-}
-
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.filter-label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #404040;
-}
-
-.filter-tabs {
-  display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  overflow-x: auto;
-  padding-bottom: 8px;
+  text-align: right;
 }
 
-.filter-tab {
-  padding: 10px 20px;
+.seller-support-tickets .filter-tab {
+  padding: 5px 10px;
   background: #FFFFFF;
-  border: 2px solid #E5E5E5;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 14px;
+  border: 1px solid #E5E5E5;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 12px;
   color: #404040;
   cursor: pointer;
   transition: all 0.2s;
   white-space: nowrap;
+  text-align: right;
 }
 
-.filter-tab:hover {
+.seller-support-tickets .filter-tab:hover {
   background: #FAFAFA;
   border-color: #D4D4D4;
 }
 
-.filter-tab.active {
+.seller-support-tickets .filter-tab.active {
   background: #E6A57E;
   color: #FFFFFF;
   border-color: #E6A57E;
+}
+
+/* Search - ícone e input diretos na filters-section */
+.seller-support-tickets .filters-section .search-input-wrapper {
+  position: relative;
+  flex: 0 1 70%;
+  width: 70%;
+  min-width: 90px;
+  max-width: none;
+}
+
+.seller-support-tickets .filters-section .search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #737373;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.seller-support-tickets .filters-section .search-input {
+  border: 1px solid #E5E5E5;
+  border-radius: 6px;
+  padding: clamp(5px, 0.5%, 8px) clamp(8px, 1%, 12px);
+  padding-left: 36px;
+  outline: none;
+  font-size: clamp(11px, 1.1vw, 13px);
+  color: #171717;
+  background: #F9F9F9;
+  font-weight: 500;
+  width: 100%;
+}
+
+.seller-support-tickets .filters-section .search-input:focus {
+  border-color: #E6A57E;
+  background: #FFFFFF;
+}
+
+.seller-support-tickets .filters-section .search-input::placeholder {
+  color: #737373;
 }
 
 /* Tickets List */
 .tickets-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-bottom: 32px;
+  gap: clamp(12px, 1.5%, 20px);
+  margin-bottom: clamp(20px, 2.5%, 32px);
 }
 
 .ticket-card {
@@ -685,17 +696,34 @@
     font-size: 13px;
   }
 
-  .filters-section {
-    padding: 16px;
+  .seller-support-tickets .filters-section {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    justify-content: flex-start;
   }
 
-  .filter-tabs {
+  .seller-support-tickets .filters-section .search-input-wrapper {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .seller-support-tickets .filters-section .filter-group {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+
+  .seller-support-tickets .filter-tabs {
     gap: 6px;
+    flex-wrap: wrap;
   }
 
-  .filter-tab {
-    padding: 8px 16px;
-    font-size: 13px;
+  .seller-support-tickets .filter-tab {
+    padding: 4px 8px;
+    font-size: 11px;
   }
 
   .ticket-footer {
@@ -753,6 +781,42 @@
 
   .ticket-card {
     padding: 16px;
+  }
+
+  .seller-support-tickets .filters-section {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .seller-support-tickets .filters-section .search-input-wrapper {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .seller-support-tickets .filters-section .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-right: 0;
+  }
+
+  .seller-support-tickets .filters-section .search-input {
+    padding-left: 36px;
+  }
+
+  .seller-support-tickets .filters-section .filter-group {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .seller-support-tickets .filter-tabs {
+    width: 100%;
+    justify-content: flex-start;
   }
 }
 

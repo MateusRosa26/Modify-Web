@@ -176,7 +176,6 @@
 .tickets-header-left {
   display: flex;
   align-items: center;
-  align-self: center;
   gap: 16px;
   flex-wrap: wrap;
 }
@@ -324,7 +323,8 @@
   flex-wrap: wrap;
 }
 
-.category-tag {
+.category-tag,
+.priority-tag {
   display: inline-block;
   padding: 4px 12px;
   border-radius: 12px;
@@ -506,6 +506,7 @@
   flex-wrap: wrap;
 }
 
+.priority-badge,
 .category-badge {
   display: inline-block;
   padding: 6px 12px;
