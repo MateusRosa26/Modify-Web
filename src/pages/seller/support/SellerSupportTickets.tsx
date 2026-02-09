@@ -411,8 +411,10 @@ export const SellerSupportTickets: React.FC = () => {
                 className="btn-primary empty-state-cta"
                 onClick={() => navigate('/seller/support')}
               >
-                <FiPlus size={20} />
-                Criar Novo Ticket
+                <span className="btn-primary-icon" aria-hidden>
+                  <FiPlus size={20} />
+                </span>
+                <span className="btn-primary-text">Criar Novo Ticket</span>
               </button>
             </div>
           </div>

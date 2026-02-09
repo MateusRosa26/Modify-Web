@@ -470,6 +470,7 @@
 .btn-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   background: #E6A57E;
   color: #FFFFFF;
@@ -481,6 +482,31 @@
   cursor: pointer;
   transition: all 0.2s;
   box-shadow: 0 4px 12px rgba(230, 165, 126, 0.3);
+  line-height: 1.25;
+}
+
+.btn-primary-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.btn-primary-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0 !important;
+  padding: 0;
+}
+
+.btn-primary-text {
+  display: inline-block;
+  line-height: inherit;
+  vertical-align: middle;
 }
 
 .empty-state-cta {
