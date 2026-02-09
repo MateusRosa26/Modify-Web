@@ -182,9 +182,17 @@
 
 .status-filters {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 24px;
+}
+
+.status-filters-left {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .tickets-header h2 {

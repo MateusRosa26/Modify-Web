@@ -423,15 +423,6 @@ export const SellerSupport: React.FC = () => {
           <div className="tickets-header">
             <div className="tickets-header-left">
               <h2>Meus Tickets de Suporte</h2>
-              {tickets.length > 0 && (
-                <button 
-                  className="btn-view-all"
-                  onClick={() => navigate('/seller/support/tickets')}
-                >
-                  <FiList size={16} />
-                  Ver Todos
-                </button>
-              )}
             </div>
             <button className="btn-new-ticket" onClick={() => setShowNewTicket(true)}>
               <FiPlus /> Criar Novo Ticket
@@ -439,30 +430,41 @@ export const SellerSupport: React.FC = () => {
           </div>
 
           <div className="status-filters">
-            <button 
-              className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('all')}
-            >
-              Todos
-            </button>
-            <button 
-              className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('open')}
-            >
-              Abertos
-            </button>
-            <button 
-              className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('in_progress')}
-            >
-              Em Andamento
-            </button>
-            <button 
-              className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('resolved')}
-            >
-              Resolvidos
-            </button>
+            <div className="status-filters-left">
+              <button 
+                className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
+                onClick={() => setStatusFilter('all')}
+              >
+                Todos
+              </button>
+              <button 
+                className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
+                onClick={() => setStatusFilter('open')}
+              >
+                Abertos
+              </button>
+              <button 
+                className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
+                onClick={() => setStatusFilter('in_progress')}
+              >
+                Em Andamento
+              </button>
+              <button 
+                className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
+                onClick={() => setStatusFilter('resolved')}
+              >
+                Resolvidos
+              </button>
+            </div>
+            {tickets.length > 0 && (
+              <button 
+                className="btn-view-all"
+                onClick={() => navigate('/seller/support/tickets')}
+              >
+                <FiList size={16} />
+                Ver Todos
+              </button>
+            )}
           </div>
 
           {ticketsLoading ? (
