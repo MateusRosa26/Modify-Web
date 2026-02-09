@@ -132,22 +132,6 @@ export const UserSupportTickets: React.FC = () => {
     return statusClassMap[status] || 'status-default';
   };
 
-  // Traduzir prioridade
-  const getPriorityLabel = (priority: string) => {
-    const priorityMap: Record<string, string> = {
-      'low': 'Baixa',
-      'medium': 'Média',
-      'high': 'Alta',
-      'urgent': 'Urgente',
-    };
-    return priorityMap[priority] || priority;
-  };
-
-  // Obter classe CSS da prioridade
-  const getPriorityClass = (priority: string) => {
-    return `priority-${priority}`;
-  };
-
   // Se um ticket está selecionado, mostrar detalhes
   if (selectedTicket) {
     if (!ticket) {
@@ -189,11 +173,6 @@ export const UserSupportTickets: React.FC = () => {
                   <span className={`ticket-status ${getStatusClass(ticket.status)}`}>
                     {getStatusLabel(ticket.status)}
                   </span>
-                  {ticket.priority && (
-                    <span className={`ticket-priority ${getPriorityClass(ticket.priority)}`}>
-                      {getPriorityLabel(ticket.priority)}
-                    </span>
-                  )}
                   {ticket.category && (
                     <span className="ticket-category">
                       {ticket.category.name}
@@ -417,11 +396,6 @@ export const UserSupportTickets: React.FC = () => {
                 <div className="ticket-footer">
                   <div className="ticket-meta">
                     <span className="ticket-date">{formatDate(ticket.created_at)}</span>
-                    {ticket.priority && (
-                      <span className={`ticket-priority ${getPriorityClass(ticket.priority)}`}>
-                        {getPriorityLabel(ticket.priority)}
-                      </span>
-                    )}
                     {ticket.category && (
                       <span className="ticket-category">
                         {ticket.category.name}

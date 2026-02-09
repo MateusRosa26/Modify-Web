@@ -354,33 +354,6 @@
   color: #718096;
 }
 
-.ticket-priority {
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.priority-low {
-  background: #d1fae5;
-  color: #065f46;
-}
-
-.priority-medium {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.priority-high {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.priority-urgent {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
 /* Empty State */
 .empty-state {
   text-align: center;
@@ -573,7 +546,6 @@
 }
 
 .status-badge,
-.priority-badge,
 .category-badge {
   display: inline-block;
   padding: 6px 12px;

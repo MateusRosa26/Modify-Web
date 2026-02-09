@@ -20,7 +20,6 @@ export const SellerSupportTickets: React.FC = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'in_progress' | 'waiting_user' | 'resolved' | 'closed'>('all');
-  const [priorityFilter, setPriorityFilter] = useState<'all' | 'low' | 'medium' | 'high' | 'urgent'>('all');
   const [selectedTicket, setSelectedTicket] = useState<string | null>(null);
   const [newMessage, setNewMessage] = useState('');
 
@@ -36,11 +35,10 @@ export const SellerSupportTickets: React.FC = () => {
         ticket.description.toLowerCase().includes(searchQuery.toLowerCase());
       
       const matchesStatus = statusFilter === 'all' || ticket.status === statusFilter;
-      const matchesPriority = priorityFilter === 'all' || ticket.priority === priorityFilter;
       
-      return matchesSearch && matchesStatus && matchesPriority;
+      return matchesSearch && matchesStatus;
     });
-  }, [tickets, searchQuery, statusFilter, priorityFilter]);
+  }, [tickets, searchQuery, statusFilter]);
 
   // Estatísticas
   const stats = useMemo(() => {
@@ -134,22 +132,6 @@ export const SellerSupportTickets: React.FC = () => {
     return statusClassMap[status] || 'status-default';
   };
 
-  // Traduzir prioridade
-  const getPriorityLabel = (priority: string) => {
-    const priorityMap: Record<string, string> = {
-      'low': 'Baixa',
-      'medium': 'Média',
-      'high': 'Alta',
-      'urgent': 'Urgente',
-    };
-    return priorityMap[priority] || priority;
-  };
-
-  // Obter classe CSS da prioridade
-  const getPriorityClass = (priority: string) => {
-    return `priority-${priority}`;
-  };
-
   // Se um ticket está selecionado, mostrar detalhes
   if (selectedTicket && ticket) {
     return (
@@ -177,9 +159,6 @@ export const SellerSupportTickets: React.FC = () => {
                 <div className="ticket-badges">
                   <span className={`ticket-status ${getStatusClass(ticket.status)}`}>
                     {getStatusLabel(ticket.status)}
-                  </span>
-                  <span className={`ticket-priority ${getPriorityClass(ticket.priority)}`}>
-                    {getPriorityLabel(ticket.priority)}
                   </span>
                   {ticket.category && (
                     <span className="ticket-category">
@@ -383,41 +362,6 @@ export const SellerSupportTickets: React.FC = () => {
             </div>
           </div>
 
-          <div className="filter-group">
-            <label className="filter-label">Prioridade:</label>
-            <div className="filter-tabs">
-              <button
-                className={`filter-tab ${priorityFilter === 'all' ? 'active' : ''}`}
-                onClick={() => setPriorityFilter('all')}
-              >
-                Todas
-              </button>
-              <button
-                className={`filter-tab ${priorityFilter === 'low' ? 'active' : ''}`}
-                onClick={() => setPriorityFilter('low')}
-              >
-                Baixa
-              </button>
-              <button
-                className={`filter-tab ${priorityFilter === 'medium' ? 'active' : ''}`}
-                onClick={() => setPriorityFilter('medium')}
-              >
-                Média
-              </button>
-              <button
-                className={`filter-tab ${priorityFilter === 'high' ? 'active' : ''}`}
-                onClick={() => setPriorityFilter('high')}
-              >
-                Alta
-              </button>
-              <button
-                className={`filter-tab ${priorityFilter === 'urgent' ? 'active' : ''}`}
-                onClick={() => setPriorityFilter('urgent')}
-              >
-                Urgente
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Tickets List */}
@@ -438,11 +382,6 @@ export const SellerSupportTickets: React.FC = () => {
                 <div className="ticket-footer">
                   <div className="ticket-meta">
                     <span className="ticket-date">{formatDate(ticket.created_at)}</span>
-                    {ticket.priority && (
-                      <span className={`ticket-priority ${getPriorityClass(ticket.priority)}`}>
-                        {getPriorityLabel(ticket.priority)}
-                      </span>
-                    )}
                     {ticket.category && (
                       <span className="ticket-category">
                         {ticket.category.name}

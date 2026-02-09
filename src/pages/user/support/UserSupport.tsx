@@ -78,17 +78,6 @@ export const UserSupport: React.FC = () => {
     return statusClassMap[status] || 'status-default';
   };
 
-  // Traduzir prioridade
-  const getPriorityLabel = (priority: string) => {
-    const priorityMap: Record<string, string> = {
-      'low': 'Prioridade Baixa',
-      'medium': 'Prioridade Média',
-      'high': 'Prioridade Alta',
-      'urgent': 'Prioridade Urgente',
-    };
-    return priorityMap[priority] || priority;
-  };
-
   // Obter cor do status (para badges)
   const getStatusColor = (status: string) => {
     const colorMap: Record<string, string> = {
@@ -99,17 +88,6 @@ export const UserSupport: React.FC = () => {
       'closed': '#6B7280',
     };
     return colorMap[status] || '#6B7280';
-  };
-
-  // Obter cor da prioridade (para badges)
-  const getPriorityColor = (priority: string) => {
-    const colorMap: Record<string, string> = {
-      'low': '#10B981',
-      'medium': '#F59E0B',
-      'high': '#EF4444',
-      'urgent': '#DC2626',
-    };
-    return colorMap[priority] || '#6B7280';
   };
 
   // Handlers
@@ -177,9 +155,6 @@ export const UserSupport: React.FC = () => {
                   <div className="ticket-meta">
                     <span className="status-badge" style={{ backgroundColor: getStatusColor(ticket.status) }}>
                       {getStatusLabel(ticket.status)}
-                    </span>
-                    <span className="priority-badge" style={{ backgroundColor: getPriorityColor(ticket.priority) }}>
-                      {getPriorityLabel(ticket.priority)}
                     </span>
                     {ticket.category && (
                       <span className="category-badge" style={{ backgroundColor: ticket.category.color || '#E6A57E' }}>
@@ -389,11 +364,6 @@ export const UserSupport: React.FC = () => {
                         style={{ backgroundColor: ticket.category.color || '#E6A57E' }}
                       >
                         {ticket.category.name}
-                      </span>
-                    )}
-                    {ticket.priority && (
-                      <span className={`ticket-priority priority-${ticket.priority}`}>
-                        {getPriorityLabel(ticket.priority)}
                       </span>
                     )}
                     <span className="ticket-date">{formatSupportDate(ticket.created_at)}</span>

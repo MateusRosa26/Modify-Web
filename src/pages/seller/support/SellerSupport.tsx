@@ -145,26 +145,6 @@ export const SellerSupport: React.FC = () => {
     }
   };
 
-  const getPriorityColor = (priority: 'low' | 'medium' | 'high' | 'urgent') => {
-    switch (priority) {
-      case 'low': return '#6B7280';
-      case 'medium': return '#F59E0B';
-      case 'high': return '#EF4444';
-      case 'urgent': return '#DC2626';
-      default: return '#6B7280';
-    }
-  };
-
-  const getPriorityLabel = (priority: 'low' | 'medium' | 'high' | 'urgent') => {
-    switch (priority) {
-      case 'low': return 'Baixa';
-      case 'medium': return 'Média';
-      case 'high': return 'Alta';
-      case 'urgent': return 'Urgente';
-      default: return priority;
-    }
-  };
-
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('pt-BR', {
@@ -197,9 +177,6 @@ export const SellerSupport: React.FC = () => {
                 <div className="ticket-meta">
                   <span className="status-badge" style={{ backgroundColor: getStatusColor(ticket.status) }}>
                     {getStatusLabel(ticket.status)}
-                  </span>
-                  <span className="priority-badge" style={{ backgroundColor: getPriorityColor(ticket.priority) }}>
-                    {getPriorityLabel(ticket.priority)}
                   </span>
                   {ticket.category && (
                     <span className="category-badge" style={{ backgroundColor: ticket.category.color || '#E6A57E' }}>
@@ -501,9 +478,6 @@ export const SellerSupport: React.FC = () => {
                           {ticket.category.name}
                         </span>
                       )}
-                      <span className="priority-tag" style={{ backgroundColor: getPriorityColor(ticket.priority) }}>
-                        {getPriorityLabel(ticket.priority)}
-                      </span>
                     </div>
                     <span className="ticket-date">{formatDate(ticket.created_at)}</span>
                   </div>

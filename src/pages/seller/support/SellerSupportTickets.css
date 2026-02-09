@@ -370,33 +370,6 @@
   color: #737373;
 }
 
-.ticket-priority {
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.priority-low {
-  background: #D1FAE5;
-  color: #047857;
-}
-
-.priority-medium {
-  background: #FEF3C7;
-  color: #B45309;
-}
-
-.priority-high {
-  background: #FEE2E2;
-  color: #B91C1C;
-}
-
-.priority-urgent {
-  background: #FECACA;
-  color: #991B1B;
-}
-
 .ticket-category {
   padding: 4px 12px;
   border-radius: 12px;
