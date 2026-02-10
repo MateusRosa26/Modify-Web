@@ -545,9 +545,13 @@ const StoreSection = memo<StoreSectionProps>(({
       const subcategoryIdsSet = new Set(filters.subcategoryIds.map(id => String(id)));
       result = result.filter(p => p.subcategory_id && subcategoryIdsSet.has(String(p.subcategory_id)));
     }
-    // Filtro por gênero
+    // Filtro por gênero (Unissex aparece em Fem e Masc)
     if (filters.gender) {
-      result = result.filter(p => p.gender === filters.gender);
+      if (filters.gender === 'UNISEX') {
+        result = result.filter(p => p.gender === 'UNISEX');
+      } else {
+        result = result.filter(p => p.gender === filters.gender || p.gender === 'UNISEX');
+      }
     }
 
     // Filtro por faixa(s) de preço (priceRanges)

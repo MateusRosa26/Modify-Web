@@ -1735,9 +1735,15 @@ export const StoreSections: React.FC = () => {
         query = query.in('subcategory_id', selectedSubcategories);
       }
 
-      // Filtro por gênero
+      // Filtro por gênero (Unissex aparece em Fem e Masc)
       if (genderFilter) {
-        query = query.eq('gender', genderFilter);
+        if (genderFilter === 'FEMININO') {
+          query = query.or('gender.eq.FEMININO,gender.eq.UNISEX');
+        } else if (genderFilter === 'MASCULINO') {
+          query = query.or('gender.eq.MASCULINO,gender.eq.UNISEX');
+        } else {
+          query = query.eq('gender', 'UNISEX');
+        }
       }
 
       // Filtro por busca de nome (no servidor para melhor performance)
