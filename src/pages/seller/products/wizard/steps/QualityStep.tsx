@@ -150,7 +150,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     validateGrammageSelection,
   } = useQualitySystem({
     categoryId: data.categoryId,
-    subcategoryId: data.subcategoryId,
+    subcategoryName: data.subcategoryName,
     initialSelection: effectiveQualitySelection,
   });
   

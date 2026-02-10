@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { WizardData } from '@/types/product/product-wizard.types';
 import { useProductCreation } from '@hooks/product/product-creation';
 import { uploadProductImages } from '@utils/product-image-upload';
+import { mapSubcategoryNameToClothingType } from '@utils/grammage-clothing-type';
 import { supabase } from '@lib/supabase';
 import { useProductColors } from '@hooks/product/use-product-colors';
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
@@ -458,13 +459,14 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
               }
             }
 
-            // Calcular grammage points baseado na regra da subcategoria
+            // Calcular grammage points baseado na regra da subcategoria (clothing_type no banco é slug, ex.: camiseta)
             let grammagePoints = 0;
-            if (data.qualitySelection.grammageWeight && data.subcategoryId) {
+            const grammageSlug = mapSubcategoryNameToClothingType(data.subcategoryName ?? null);
+            if (data.qualitySelection.grammageWeight && grammageSlug) {
               const { data: grammageRule } = await supabase
                 .from('quality_grammage_rules')
                 .select('min_weight, points, weight_unit')
-                .eq('clothing_type', data.subcategoryId)
+                .eq('clothing_type', grammageSlug)
                 .eq('is_applicable', true)
                 .single();
               

@@ -28,6 +28,7 @@ import GramaturaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
 import { Tooltip } from '@components/common/Tooltip';
 import { getSpecTooltip } from '@/data/spec-tooltips';
 import { USER_GUIDE_DATA } from '@/data/user-guide-data';
+import { mapSubcategoryNameToClothingType } from '@/utils/grammage-clothing-type';
 import './ProductDetailsPage.css';
 
 const CARE_GUIDE_TOPIC = USER_GUIDE_DATA.find(t => t.id === 'guia-cuidados');
@@ -74,23 +75,9 @@ function renderSpecContent(text: string): React.ReactNode {
   );
 }
 
-// Função helper para verificar se uma subcategoria requer gramatura
+/** Verifica se a subcategoria tem regra de gramatura (mesma fonte de verdade do wizard: quality_grammage_rules por slug). */
 function subcategoryRequiresGrammage(subcategoryName: string | null | undefined): boolean {
-  if (!subcategoryName) return false;
-  const name = subcategoryName.toLowerCase().trim();
-  
-  // Subcategorias que requerem gramatura:
-  // - camiseta
-  // - manga longa
-  // - moletom (casaco ou calça)
-  // - jeans (calça)
-  return (
-    name === 'camiseta' || name.includes('camiseta') ||
-    name === 'manga longa' || name.includes('manga longa') ||
-    name.includes('moletom') ||
-    (name.includes('jeans') && (name.includes('calça') || name.includes('calca'))) ||
-    name.includes('lã') || name.includes('merino') || name.includes('la_merino')
-  );
+  return mapSubcategoryNameToClothingType(subcategoryName) !== null;
 }
 
 export const ProductDetailsPage: React.FC = () => {

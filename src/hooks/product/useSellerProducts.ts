@@ -1352,7 +1352,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
               .filter((id: any) => id);
           }
           
-          // ✅ CRIAR qualitySelection EXATAMENTE COMO NA EDIÇÃO
+          const displayName = quality.quality_levels?.display_name || quality.quality_levels?.name || null;
+          // ✅ CRIAR qualitySelection EXATAMENTE COMO NA EDIÇÃO (incluir finalQualityLevelName para evitar fallback Alta Qualidade no submit)
           wizardData.qualitySelection = {
             fabricId: fabricId,
             finishingIds: finishingIds,
@@ -1360,6 +1361,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             constructionIds: constructionIds,
             grammageWeight: grammageWeight || undefined,
             grammageUnit: grammageUnit as 'GSM' | 'OZ' | undefined,
+            finalQualityLevelName: displayName ?? undefined,
           };
           
           // Manter campos individuais para compatibilidade

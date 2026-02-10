@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
+import { mapSubcategoryNameToClothingType } from '@/utils/grammage-clothing-type';
 import type {
   QualitySystemData,
   ProductQualitySelection,
@@ -13,11 +14,11 @@ import type {
 
 interface UseQualitySystemProps {
   categoryId: string | null;
-  subcategoryId: string | null;
+  subcategoryName?: string | null;
   initialSelection?: ProductQualitySelection | null;
 }
 
-export function useQualitySystem({ categoryId, subcategoryId, initialSelection }: UseQualitySystemProps) {
+export function useQualitySystem({ categoryId, subcategoryName, initialSelection }: UseQualitySystemProps) {
   // Inicializar com initialSelection se disponível, caso contrário usar objeto vazio
   const getInitialSelection = (): ProductQualitySelection => {
     if (initialSelection && typeof initialSelection === 'object') {
@@ -368,10 +369,14 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
     }
   }, [allData]);
 
-  const getGrammageRuleBySubcategory = useCallback((subcategoryId: string | null) => {
-    if (!subcategoryId || !allData) return null;
-    return allData.grammageRules.find(rule => rule.clothing_type === subcategoryId);
-  }, [allData, subcategoryId]);
+  /** Resolve grammage rule by subcategory name (maps to clothing_type slug used in DB). */
+  const getGrammageRuleBySubcategory = useCallback((subcategoryNameArg?: string | null) => {
+    const name = subcategoryNameArg ?? subcategoryName ?? null;
+    if (!name || !allData) return null;
+    const slug = mapSubcategoryNameToClothingType(name);
+    if (!slug) return null;
+    return allData.grammageRules.find(rule => rule.clothing_type === slug) ?? null;
+  }, [allData, subcategoryName]);
 
   const calculateQualityPoints = useCallback((): QualityCalculation | null => {
     if (!allData || !selection.fabricId) return null;
@@ -401,7 +406,7 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
     constructionPoints = Math.min(constructionPoints, 3.0);
 
     let grammagePoints = 0;
-    const grammageRule = getGrammageRuleBySubcategory(subcategoryId);
+    const grammageRule = getGrammageRuleBySubcategory(subcategoryName);
     if (grammageRule && selection.grammageWeight !== null && selection.grammageWeight !== undefined) {
       if (selection.grammageWeight >= grammageRule.min_weight) {
         grammagePoints = grammageRule.points;
@@ -427,7 +432,7 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
       totalPoints,
       finalLevelName,
     };
-  }, [allData, selection, getFabricById, getQualityLevelById, getQualityParameterById, getGrammageRuleBySubcategory, subcategoryId]);
+  }, [allData, selection, getFabricById, getQualityLevelById, getQualityParameterById, getGrammageRuleBySubcategory, subcategoryName]);
 
   // ✅ CORREÇÃO: Remover loop infinito - não incluir calculateQualityPoints nas dependências
   // Recalcular apenas quando as seleções mudarem, não quando a função mudar
@@ -496,7 +501,7 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
   }, [getQualityParameterById]);
 
   const validateGrammageSelection = useCallback((weight: number | null, unit: 'GSM' | 'OZ' | null): { isValid: boolean; error?: string } => {
-    const rule = getGrammageRuleBySubcategory(subcategoryId);
+    const rule = getGrammageRuleBySubcategory(subcategoryName);
     if (rule && rule.is_applicable && weight !== null && unit !== null) {
       if (weight < rule.min_weight || unit !== rule.weight_unit) {
         return {
@@ -506,7 +511,7 @@ export function useQualitySystem({ categoryId, subcategoryId, initialSelection }
       }
     }
     return { isValid: true };
-  }, [getGrammageRuleBySubcategory, subcategoryId]);
+  }, [getGrammageRuleBySubcategory, subcategoryName]);
 
   const isLoading = isLoadingQualityData || isLoadingShortlists;
 
