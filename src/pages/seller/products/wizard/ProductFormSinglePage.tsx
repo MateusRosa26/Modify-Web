@@ -95,7 +95,10 @@ export const ProductFormSinglePage: React.FC = () => {
     type: AlertType;
     title: string;
     message: string;
+    buttonText?: string;
     onAction?: () => void;
+    secondaryButtonText?: string;
+    onSecondaryAction?: () => void;
   }>({
     isOpen: false,
     type: 'info',
@@ -384,7 +387,7 @@ export const ProductFormSinglePage: React.FC = () => {
         return;
       }
 
-      // Validações mais rigorosas para publicação
+      // Validações apenas para publicação (produto visível para consumidores)
       if (status === 'ACTIVE') {
         // Validar imagens (mínimo 2) - obrigatório para publicação
         if (!state.data.productImages || state.data.productImages.length < 2) {
@@ -393,20 +396,28 @@ export const ProductFormSinglePage: React.FC = () => {
           return;
         }
 
-        // Validações adicionais apenas se requireFullValidation for true
+        // Estoque obrigatório só para publicar; rascunho pode ser salvo sem estoque
         if (requireFullValidation) {
-          // Validar que há estoque se necessário
-          if (!state.data.stockEntries || state.data.stockEntries.length === 0) {
-            setSaveError('É necessário adicionar pelo menos um item de estoque para publicar o produto.');
+          const noStockEntries = !state.data.stockEntries || state.data.stockEntries.length === 0;
+          const hasStock = !noStockEntries && state.data.stockEntries.some(entry => entry.quantity > 0);
+          if (noStockEntries || !hasStock) {
             setIsSaving(false);
-            return;
-          }
-
-          // Validar que há estoque disponível
-          const hasStock = state.data.stockEntries.some(entry => entry.quantity > 0);
-          if (!hasStock) {
-            setSaveError('É necessário ter pelo menos um item com estoque disponível para publicar o produto.');
-            setIsSaving(false);
+            setAlertModal({
+              isOpen: true,
+              type: 'warning',
+              title: 'Produto sem estoque',
+              message: 'Para publicar (deixar visível para clientes), é necessário ter pelo menos um item com quantidade em estoque. Você pode salvar como rascunho e publicar depois, ou corrigir o estoque agora.',
+              buttonText: 'Corrigir estoque',
+              onAction: () => {
+                setAlertModal(prev => ({ ...prev, isOpen: false }));
+                sectionRefs.current['stock']?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              },
+              secondaryButtonText: 'Salvar como rascunho',
+              onSecondaryAction: () => {
+                setAlertModal(prev => ({ ...prev, isOpen: false }));
+                saveProduct('DRAFT', false);
+              },
+            });
             return;
           }
         }
@@ -1276,9 +1287,11 @@ export const ProductFormSinglePage: React.FC = () => {
           type={alertModal.type}
           title={alertModal.title}
           message={alertModal.message}
-          buttonText={alertModal.type === 'success' ? 'Ver Produtos' : 'Tentar Novamente'}
+          buttonText={alertModal.buttonText ?? (alertModal.type === 'success' ? 'Ver Produtos' : 'Tentar Novamente')}
           onClose={() => setAlertModal(prev => ({ ...prev, isOpen: false }))}
           onAction={alertModal.onAction}
+          secondaryButtonText={alertModal.secondaryButtonText}
+          onSecondaryAction={alertModal.onSecondaryAction}
         />
       </div>
     </QueryClientProvider>

@@ -14,6 +14,8 @@ export interface AlertModalProps {
   autoCloseDelay?: number; // em milissegundos
   buttonText?: string; // Texto customizado para o botão (padrão: "OK")
   onAction?: () => void; // Callback customizado ao clicar no botão (se não fornecido, usa onClose)
+  secondaryButtonText?: string; // Botão secundário (ex.: "Salvar como rascunho")
+  onSecondaryAction?: () => void; // Callback do botão secundário
 }
 
 export const AlertModal: React.FC<AlertModalProps> = ({
@@ -26,6 +28,8 @@ export const AlertModal: React.FC<AlertModalProps> = ({
   autoCloseDelay = 3000,
   buttonText = 'OK',
   onAction,
+  secondaryButtonText,
+  onSecondaryAction,
 }) => {
   useEffect(() => {
     if (isOpen && autoClose) {
@@ -97,18 +101,49 @@ export const AlertModal: React.FC<AlertModalProps> = ({
           <p className="alert-modal-message">{message}</p>
         </div>
         
-        <button 
-          className="alert-modal-button"
-          onClick={() => {
-            if (onAction) {
-              onAction();
-            } else {
-              onClose();
-            }
-          }}
-        >
-          {buttonText}
-        </button>
+        <div className="alert-modal-buttons">
+          {secondaryButtonText && onSecondaryAction ? (
+            <>
+              <button
+                type="button"
+                className="alert-modal-button alert-modal-button-secondary"
+                onClick={() => {
+                  onClose();
+                  onSecondaryAction();
+                }}
+              >
+                {secondaryButtonText}
+              </button>
+              <button
+                type="button"
+                className="alert-modal-button"
+                onClick={() => {
+                  if (onAction) {
+                    onAction();
+                  } else {
+                    onClose();
+                  }
+                }}
+              >
+                {buttonText}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="alert-modal-button"
+              onClick={() => {
+                if (onAction) {
+                  onAction();
+                } else {
+                  onClose();
+                }
+              }}
+            >
+              {buttonText}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
