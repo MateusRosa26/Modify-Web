@@ -54,7 +54,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
   const { colorsData } = useProductColors(data.sellerId || undefined);
   const { getFabricById, getQualityParameterById } = useQualitySystem({
     categoryId: data.categoryId,
-    subcategoryId: data.subcategoryId,
+    subcategoryName: data.subcategoryName,
     initialSelection: data.qualitySelection || null,
   });
   const [publishAction, setPublishAction] = useState<'draft' | 'publish' | 'schedule'>('draft');

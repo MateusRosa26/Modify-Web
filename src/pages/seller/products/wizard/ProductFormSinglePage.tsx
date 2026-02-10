@@ -398,8 +398,9 @@ export const ProductFormSinglePage: React.FC = () => {
 
         // Estoque obrigatório só para publicar; rascunho pode ser salvo sem estoque
         if (requireFullValidation) {
-          const noStockEntries = !state.data.stockEntries || state.data.stockEntries.length === 0;
-          const hasStock = !noStockEntries && state.data.stockEntries.some(entry => entry.quantity > 0);
+          const entries = state.data.stockEntries;
+          const noStockEntries = !entries || entries.length === 0;
+          const hasStock = !noStockEntries && entries.some(entry => entry.quantity > 0);
           if (noStockEntries || !hasStock) {
             setIsSaving(false);
             setAlertModal({
