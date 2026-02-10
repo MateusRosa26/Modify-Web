@@ -1,3 +1,4 @@
+/* Overlay e drawer acima do header (header usa z-index 10000) */
 .cart-drawer-overlay {
   position: fixed;
   top: 0;
@@ -5,12 +6,14 @@
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 2000;
+  z-index: 10002;
   display: flex;
   justify-content: flex-end;
 }
 
 .cart-drawer {
+  position: relative;
+  z-index: 10003;
   background: white;
   width: 100%;
   max-width: 400px;
