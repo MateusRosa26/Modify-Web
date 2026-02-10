@@ -8,6 +8,7 @@ import { useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useProductWizard } from '@hooks/product-wizard/useProductWizard';
 import { useProductCreation } from '@hooks/product/product-creation';
+import { useSellerProducts } from '@hooks/product/useSellerProducts';
 import { uploadProductImages } from '@utils/product-image-upload';
 import { supabase } from '@lib/supabase';
 import { AlertModal } from '@components/common/AlertModal';
@@ -63,7 +64,8 @@ export const ProductFormSinglePage: React.FC = () => {
   } = useProductWizard();
 
   const { createProductWithInventory, updateProductWithInventory } = useProductCreation();
-  
+  const { prepareProductForEdit } = useSellerProducts({ status: 'ACTIVE', sortBy: 'name', sortOrder: 'desc' });
+
   // Verificar se há tabelas de medidas para determinar se "Variações" é obrigatório
   const { data: sizeTablesData } = useProductSizeTables(
     state.data.subcategoryId || null,
@@ -104,30 +106,17 @@ export const ProductFormSinglePage: React.FC = () => {
   const [completedSections, setCompletedSections] = useState<Set<string>>(new Set());
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [showDiagnostics, setShowDiagnostics] = useState(false);
+  const appliedEditProductIdRef = useRef<string | null>(null);
 
-
-  // Carregar dados de duplicação ou edição do localStorage se existirem
+  // Carregar dados de duplicação ou edição do localStorage (ou buscar da API se veio pela URL sem dados)
   useEffect(() => {
-    // Verificar primeiro se há dados de edição
-    const editData = localStorage.getItem('product_edit_data');
-    
-    if (editData) {
+    function applyEditDataFromString(editData: string) {
       try {
         const data = JSON.parse(editData);
-        
-        // Limpar localStorage após carregar
-        localStorage.removeItem('product_edit_data');
-        
-        // Extrair ID do produto sendo editado
         const productId = data.editingProductId;
-        if (productId) {
-          setEditingProductId(productId);
-        }
-        
-        // Preparar dados para o wizard (remover campos auxiliares)
-        const { editingProductId: _id, originalImages, duplicationImages: _dup, ...wizardData } = data;
+        if (productId) setEditingProductId(productId);
 
-        // Montar imagens do produto para edição (se houver)
+        const { editingProductId: _id, originalImages, ...rest } = data;
         let formattedImages: Array<{ url: string; isPrimary: boolean; order: number; imageType: string }> = [];
         if (originalImages && originalImages.length > 0) {
           formattedImages = originalImages
@@ -135,15 +124,12 @@ export const ProductFormSinglePage: React.FC = () => {
               const url = img.image || img.image_url;
               return url && typeof url === 'string' && url.trim() !== '';
             })
-            .map((img: any) => {
-              const url = img.image || img.image_url;
-              return {
-                url,
-                isPrimary: img.is_primary || false,
-                order: img.order || 0,
-                imageType: img.image_type || 'GALLERY'
-              };
-            })
+            .map((img: any) => ({
+              url: img.image || img.image_url,
+              isPrimary: img.is_primary || false,
+              order: img.order || 0,
+              imageType: img.image_type || 'GALLERY'
+            }))
             .sort((a: any, b: any) => {
               if (a.isPrimary && !b.isPrimary) return -1;
               if (!a.isPrimary && b.isPrimary) return 1;
@@ -151,33 +137,56 @@ export const ProductFormSinglePage: React.FC = () => {
             });
           if (formattedImages.length > 0) {
             const primaryCount = formattedImages.filter((img: any) => img.isPrimary).length;
-            if (primaryCount > 1) {
-              formattedImages.forEach((img: any, index: number) => {
-                img.isPrimary = index === 0;
-              });
-            } else if (primaryCount === 0) {
-              formattedImages[0].isPrimary = true;
-            }
+            if (primaryCount > 1) formattedImages.forEach((img: any, i: number) => { img.isPrimary = i === 0; });
+            else if (primaryCount === 0) formattedImages[0].isPrimary = true;
             localStorage.setItem('product_duplication_images', JSON.stringify(formattedImages));
           }
         }
 
-        // Uma única atualização com todos os dados do produto + imagens, no próximo tick,
-        // para não ser sobrescrita por outros useEffects (ex.: sellerId no useProductWizard)
-        const payloadToApply = formattedImages.length > 0
-          ? { ...wizardData, duplicationImages: formattedImages }
-          : wizardData;
+        // Payload completo: todos os campos de rest (name, description, gender, categoryId, stockEntries, qualitySelection, etc.) + imagens
+        const payloadToApply = {
+          ...rest,
+          ...(formattedImages.length > 0 && { duplicationImages: formattedImages }),
+        };
 
-        const timer = setTimeout(() => {
+        // Aplicar após um pequeno delay para rodar depois do efeito de sellerId do useProductWizard
+        const t = setTimeout(() => {
           updateData(payloadToApply);
-        }, 0);
-        return () => clearTimeout(timer);
+        }, 80);
+        return () => clearTimeout(t);
+      } catch (err) {
+        console.error('Erro ao carregar dados de edição:', err);
+      }
+    }
+
+    let editData = localStorage.getItem('product_edit_data');
+
+    // Fallback: URL tem productId mas não há dados no localStorage (refresh) – buscar da API
+    if (!editData && productIdFromUrl) {
+      prepareProductForEdit({ productId: productIdFromUrl })
+        .then(() => {
+          const raw = localStorage.getItem('product_edit_data');
+          if (raw) applyEditDataFromString(raw);
+        })
+        .catch((err) => console.error('Erro ao carregar produto para edição:', err));
+      return;
+    }
+
+    if (editData) {
+      try {
+        const data = JSON.parse(editData);
+        const productId = data.editingProductId;
+        if (!productId) return;
+        // Evitar aplicar 2x no mesmo mount (ex.: React Strict Mode); ref reseta em remount
+        if (appliedEditProductIdRef.current === productId) return;
+        appliedEditProductIdRef.current = productId;
+        return applyEditDataFromString(editData);
       } catch (error) {
         console.error('Erro ao carregar dados de edição:', error);
       }
       return;
     }
-    
+
     // Verificar dados de duplicação
     const duplicationData = localStorage.getItem('product_duplication_data');
     if (duplicationData) {
@@ -823,6 +832,8 @@ export const ProductFormSinglePage: React.FC = () => {
         }
 
         setSaveSuccess(true);
+        localStorage.removeItem('product_edit_data');
+        localStorage.removeItem('product_edit_data_applied');
         const successTitle = editingProductId
           ? (status === 'ACTIVE' 
               ? 'Alterações salvas!'

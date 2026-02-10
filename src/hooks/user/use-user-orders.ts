@@ -41,8 +41,20 @@ export interface UserOrder {
   seller_notes: string | null;
   created_at: string;
   updated_at: string;
+  billing_address_id: string | null;
   // Relacionamentos
   items: OrderItem[];
+  // Endereço de entrega
+  shipping_address?: {
+    id: string;
+    street_address: string;
+    address_line_2: string | null;
+    city: string;
+    state: string;
+    postal_code: string;
+    country: string;
+    recipient_name: string | null;
+  } | null;
   seller?: {
     id: string;
     brand_name?: string | null;
@@ -124,6 +136,7 @@ export function useUserOrders() {
           order_date,
           customer_notes,
           seller_notes,
+          billing_address_id,
           created_at,
           updated_at,
           seller:seller_profiles(
@@ -171,7 +184,62 @@ export function useUserOrders() {
         throw new Error("Erro ao buscar pedidos");
       }
 
-      return (ordersData as any) || [];
+      // Enriquecer pedidos com endereço de entrega
+      const enrichedOrders = await Promise.all(
+        (ordersData || []).map(async (order: any) => {
+          let shippingAddress = null;
+
+          if (order.billing_address_id) {
+            const { data: addressData, error: addressError } = await supabase
+              .from("addresses")
+              .select("id, street_address, address_line_2, city, state, postal_code, country, recipient_name")
+              .eq("id", order.billing_address_id)
+              .maybeSingle();
+
+            if (!addressError && addressData) {
+              shippingAddress = addressData;
+            }
+          }
+
+          if (!shippingAddress && order.user_id) {
+            const { data: defaultAddress, error: defaultAddressError } = await supabase
+              .from("addresses")
+              .select("id, street_address, address_line_2, city, state, postal_code, country, recipient_name")
+              .eq("user_id", order.user_id)
+              .eq("is_default", true)
+              .eq("is_active", true)
+              .maybeSingle();
+
+            if (!defaultAddressError && defaultAddress) {
+              shippingAddress = defaultAddress;
+            }
+          }
+
+          // Último fallback: qualquer endereço ativo do usuário (ex.: pedidos antigos sem billing_address_id)
+          if (!shippingAddress && order.user_id) {
+            const { data: anyAddress, error: anyError } = await supabase
+              .from("addresses")
+              .select("id, street_address, address_line_2, city, state, postal_code, country, recipient_name")
+              .eq("user_id", order.user_id)
+              .eq("is_active", true)
+              .order("is_default", { ascending: false })
+              .order("created_at", { ascending: false })
+              .limit(1)
+              .maybeSingle();
+
+            if (!anyError && anyAddress) {
+              shippingAddress = anyAddress;
+            }
+          }
+
+          return {
+            ...order,
+            shipping_address: shippingAddress,
+          };
+        })
+      );
+
+      return enrichedOrders;
     },
     enabled: !!user?.id,
   });

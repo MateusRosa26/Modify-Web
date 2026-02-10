@@ -1,3 +1,4 @@
+/* Overlay e drawer acima do header (header usa z-index 10000) */
 .cart-drawer-overlay {
   position: fixed;
   top: 0;
@@ -5,12 +6,14 @@
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 2000;
+  z-index: 10002;
   display: flex;
   justify-content: flex-end;
 }
 
 .cart-drawer {
+  position: relative;
+  z-index: 10003;
   background: white;
   width: 100%;
   max-width: 400px;
@@ -173,6 +176,30 @@
 .quantity-controls button:disabled {
   color: #ccc;
   cursor: not-allowed;
+}
+
+.quantity-controls .quantity-input {
+  width: 2.5rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  border: none;
+  background: transparent;
+  padding: 0.25rem 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.quantity-controls .quantity-input::-webkit-outer-spin-button,
+.quantity-controls .quantity-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.quantity-controls .quantity-input:focus {
+  outline: none;
+  color: #1a1a1a;
 }
 
 .item-price {

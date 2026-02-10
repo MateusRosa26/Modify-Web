@@ -5,8 +5,10 @@
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding: 0.75rem 1rem;
-  background-color: #fff;
-  border: 1px solid #e5e5e5;
+  padding-right: 0;
+  padding-bottom: 12px;
+  background-color: transparent;
+  border: none;
   border-radius: 8px;
 }
 

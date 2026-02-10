@@ -2,7 +2,7 @@ import React from 'react';
 import { useParams } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
-import { FiPackage, FiCreditCard } from 'react-icons/fi';
+import { FiPackage, FiCreditCard, FiMapPin } from 'react-icons/fi';
 import './UserOrderDetail.css';
 
 export const UserOrderDetail: React.FC = () => {
@@ -220,6 +220,50 @@ export const UserOrderDetail: React.FC = () => {
             <span>{formatCurrency(order.total_amount)}</span>
           </div>
         </div>
+      </div>
+
+      {/* Endereço de Entrega - sempre exibir a seção */}
+      <div className="detail-section">
+        <h3 className="section-title">
+          <FiMapPin size={20} />
+          Endereço de Entrega
+        </h3>
+        {order.shipping_address ? (
+          <div className="address-card">
+            {order.shipping_address.recipient_name && (
+              <div className="address-info-item">
+                <label>Destinatário:</label>
+                <span>{order.shipping_address.recipient_name}</span>
+              </div>
+            )}
+            <div className="address-info-item">
+              <label>Endereço:</label>
+              <span>
+                {order.shipping_address.street_address}
+                {order.shipping_address.address_line_2 && `, ${order.shipping_address.address_line_2}`}
+              </span>
+            </div>
+            <div className="address-info-item">
+              <label>Cidade/Estado:</label>
+              <span>{order.shipping_address.city} - {order.shipping_address.state}</span>
+            </div>
+            <div className="address-info-item">
+              <label>CEP:</label>
+              <span>{order.shipping_address.postal_code}</span>
+            </div>
+            {order.shipping_address.country && (
+              <div className="address-info-item">
+                <label>País:</label>
+                <span>{order.shipping_address.country}</span>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="address-card address-empty">
+            <p className="address-empty-message">Endereço não registrado para este pedido.</p>
+            <p className="address-empty-hint">Pedidos antigos ou feitos antes do cadastro de endereço podem não exibir o endereço de entrega.</p>
+          </div>
+        )}
       </div>
 
       {/* Payment Info */}
