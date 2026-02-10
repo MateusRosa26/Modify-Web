@@ -8,6 +8,7 @@ export interface StoreSection {
   name: string;
   slug: string;
   section_type: 'AUTO' | 'MANUAL' | 'FILTER';
+  category_id?: string | null;
   is_active: boolean;
   sort_order: number;
   display_limit: number | null;
@@ -82,23 +83,30 @@ export function useStoreSections() {
           let productCount = 0;
 
           if (section.section_type === 'AUTO') {
-            // Para seções automáticas, contar produtos pela categoria
-            // O nome da seção corresponde ao nome da categoria
-            const { data: categories } = await supabase
-              .from('product_categories')
-              .select('id')
-              .eq('name', section.name);
-
-            if (categories && categories.length > 0) {
-              const category = categories[0];
+            // Para seções automáticas: usar category_id quando existir (estável ao renomear); senão fallback por nome
+            const categoryId = section.category_id;
+            if (categoryId) {
               const { count } = await supabase
                 .from('products')
                 .select('*', { count: 'exact', head: true })
                 .eq('seller_id', sellerId)
-                .eq('category_id', category.id)
+                .eq('category_id', categoryId)
                 .eq('status', 'ACTIVE');
-
               productCount = count || 0;
+            } else {
+              const { data: categories } = await supabase
+                .from('product_categories')
+                .select('id')
+                .eq('name', section.name);
+              if (categories && categories.length > 0) {
+                const { count } = await supabase
+                  .from('products')
+                  .select('*', { count: 'exact', head: true })
+                  .eq('seller_id', sellerId)
+                  .eq('category_id', categories[0].id)
+                  .eq('status', 'ACTIVE');
+                productCount = count || 0;
+              }
             }
           } else {
             // Para seções manuais, contar produtos na tabela de relacionamento
@@ -207,23 +215,31 @@ export function useStoreSections() {
         // Se houver produtos na tabela de relacionamento, usar essa contagem
         productCount = manualCount;
       } else if (sectionType === 'AUTO') {
-        // Para seções AUTO sem produtos na tabela, contar produtos pela categoria
-        const sectionName = data.name || updatedSection.name;
-        const { data: categories, error: categoryError } = await supabase
-          .from('product_categories')
-          .select('id')
-          .eq('name', sectionName);
-
-        if (!categoryError && categories && categories.length > 0) {
-          const category = categories[0];
+        // Para seções AUTO sem produtos na tabela: usar category_id quando existir; senão fallback por nome
+        const categoryId = updatedSection.category_id;
+        if (categoryId) {
           const { count } = await supabase
             .from('products')
             .select('*', { count: 'exact', head: true })
             .eq('seller_id', sellerId)
-            .eq('category_id', category.id)
+            .eq('category_id', categoryId)
             .eq('status', 'ACTIVE');
-
           productCount = count || 0;
+        } else {
+          const sectionName = data.name || updatedSection.name;
+          const { data: categories, error: categoryError } = await supabase
+            .from('product_categories')
+            .select('id')
+            .eq('name', sectionName);
+          if (!categoryError && categories && categories.length > 0) {
+            const { count } = await supabase
+              .from('products')
+              .select('*', { count: 'exact', head: true })
+              .eq('seller_id', sellerId)
+              .eq('category_id', categories[0].id)
+              .eq('status', 'ACTIVE');
+            productCount = count || 0;
+          }
         }
       }
 

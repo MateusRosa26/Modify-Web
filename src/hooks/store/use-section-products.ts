@@ -33,7 +33,7 @@ export function useSectionProducts(sectionId: string | null) {
       // Buscar informações da seção
       const { data: section, error: sectionError } = await supabase
         .from('seller_store_sections')
-        .select('section_type, name, seller_id')
+        .select('section_type, name, seller_id, category_id')
         .eq('id', sectionId)
         .single();
 
@@ -79,23 +79,17 @@ export function useSectionProducts(sectionId: string | null) {
       }
 
       // Se não houver produtos na tabela de relacionamento e for seção AUTO,
-      // buscar produtos pela categoria (comportamento padrão de seções automáticas)
+      // buscar produtos pela categoria (category_id quando existir; senão fallback por nome)
       if (section.section_type === 'AUTO') {
-        const { data: categories, error: categoryError } = await supabase
-          .from('product_categories')
-          .select('id')
-          .eq('name', section.name);
-
-        if (categoryError) {
-          return [];
+        let categoryId: string | null = section.category_id ?? null;
+        if (!categoryId) {
+          const { data: categories, error: categoryError } = await supabase
+            .from('product_categories')
+            .select('id')
+            .eq('name', section.name);
+          if (categoryError || !categories || categories.length === 0) return [];
+          categoryId = categories[0].id;
         }
-
-        if (!categories || categories.length === 0) {
-          // Não há categoria com esse nome, retornar vazio
-          return [];
-        }
-
-        const category = categories[0]; // Pegar a primeira categoria encontrada
 
         // Buscar produtos da categoria
         const { data: productsData, error: productsError } = await supabase
@@ -113,7 +107,7 @@ export function useSectionProducts(sectionId: string | null) {
             )
           `)
           .eq('seller_id', section.seller_id)
-          .eq('category_id', category.id)
+          .eq('category_id', categoryId)
           .eq('status', 'ACTIVE')
           .order('created_at', { ascending: false });
 
@@ -226,7 +220,7 @@ export function useSectionProducts(sectionId: string | null) {
       // Buscar informações da seção para verificar se é AUTO ou MANUAL
       const { data: section, error: sectionError } = await supabase
         .from('seller_store_sections')
-        .select('section_type, name, seller_id')
+        .select('section_type, name, seller_id, category_id')
         .eq('id', sectionId)
         .single();
 

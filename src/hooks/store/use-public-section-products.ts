@@ -38,7 +38,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
       // Buscar informações da seção
       const { data: section, error: sectionError } = await supabase
         .from('seller_store_sections')
-        .select('section_type, name, seller_id')
+        .select('section_type, name, seller_id, category_id')
         .eq('id', sectionId)
         .single();
 
@@ -131,18 +131,17 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
         return validProducts;
       }
 
-      // Se não houver produtos na tabela e for seção AUTO, buscar pela categoria
+      // Se não houver produtos na tabela e for seção AUTO, buscar pela categoria (category_id ou fallback por nome)
       if (section.section_type === 'AUTO') {
-        const { data: categories } = await supabase
-          .from('product_categories')
-          .select('id')
-          .eq('name', section.name);
-
-        if (!categories || categories.length === 0) {
-          return [];
+        let categoryId: string | null = section.category_id ?? null;
+        if (!categoryId) {
+          const { data: categories } = await supabase
+            .from('product_categories')
+            .select('id')
+            .eq('name', section.name);
+          if (!categories || categories.length === 0) return [];
+          categoryId = categories[0].id;
         }
-
-        const category = categories[0];
 
         let query = supabase
           .from('products')
@@ -171,7 +170,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             )
           `)
           .eq('seller_id', sellerId)
-          .eq('category_id', category.id)
+          .eq('category_id', categoryId)
           .eq('status', 'ACTIVE')
           .order('created_at', { ascending: false });
 

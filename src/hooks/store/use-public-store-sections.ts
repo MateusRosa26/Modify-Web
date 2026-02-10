@@ -7,6 +7,7 @@ export interface PublicStoreSection {
   name: string;
   slug: string;
   section_type: 'AUTO' | 'MANUAL' | 'FILTER';
+  category_id?: string | null;
   is_active: boolean;
   sort_order: number;
   display_limit: number | null;
@@ -52,23 +53,30 @@ export function usePublicStoreSections(sellerId: string | null) {
             // Se houver produtos na tabela de relacionamento, usar essa contagem
             productCount = manualCount;
           } else if (section.section_type === 'AUTO') {
-            // Para seções AUTO sem produtos na tabela de relacionamento,
-            // contar produtos pela categoria
-            const { data: categories } = await supabase
-              .from('product_categories')
-              .select('id')
-              .eq('name', section.name);
-
-            if (categories && categories.length > 0) {
-              const category = categories[0];
+            // Para seções AUTO: usar category_id quando existir; senão fallback por nome da categoria
+            const categoryId = section.category_id;
+            if (categoryId) {
               const { count } = await supabase
                 .from('products')
                 .select('*', { count: 'exact', head: true })
                 .eq('seller_id', sellerId)
-                .eq('category_id', category.id)
+                .eq('category_id', categoryId)
                 .eq('status', 'ACTIVE');
-
               productCount = count || 0;
+            } else {
+              const { data: categories } = await supabase
+                .from('product_categories')
+                .select('id')
+                .eq('name', section.name);
+              if (categories && categories.length > 0) {
+                const { count } = await supabase
+                  .from('products')
+                  .select('*', { count: 'exact', head: true })
+                  .eq('seller_id', sellerId)
+                  .eq('category_id', categories[0].id)
+                  .eq('status', 'ACTIVE');
+                productCount = count || 0;
+              }
             }
           }
 

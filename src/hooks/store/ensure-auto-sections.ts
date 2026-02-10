@@ -33,19 +33,20 @@ export async function ensureAutoSectionsFromProductCategories(
 
   if (catError || !categories?.length) return;
 
-  const categoryNames = categories.map((c) => c.name).filter(Boolean);
-  if (categoryNames.length === 0) return;
-
-  // 3) Seções já existentes para este vendedor (evitar duplicar)
+  // 3) Seções já existentes para este vendedor (evitar duplicar por nome ou por category_id)
   const { data: existingSections } = await supabase
     .from('seller_store_sections')
-    .select('name')
+    .select('name, category_id')
     .eq('seller_id', sellerId);
   const existingNames = new Set((existingSections || []).map((s) => s.name));
+  const existingCategoryIds = new Set(
+    (existingSections || []).map((s) => s.category_id).filter(Boolean) as string[]
+  );
 
-  const toInsert = categoryNames
-    .filter((name) => !existingNames.has(name))
-    .map((name, index) => {
+  const toInsert = categories
+    .filter((c) => c.name && !existingNames.has(c.name) && !existingCategoryIds.has(c.id))
+    .map((c, index) => {
+      const name = c.name!;
       const slug = name
         .toLowerCase()
         .normalize('NFD')
@@ -57,6 +58,7 @@ export async function ensureAutoSectionsFromProductCategories(
         name,
         slug: slug || `categoria-${index}`,
         section_type: 'AUTO' as const,
+        category_id: c.id,
         is_active: true,
         sort_order: index,
         display_limit: null,
