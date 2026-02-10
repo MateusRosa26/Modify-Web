@@ -40,7 +40,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           <Link
             to={ROUTES.ADMIN_DASHBOARD}
             className="admin-sidebar-link"
-            end
           >
             <FiHome size={20} />
             <span>Dashboard</span>

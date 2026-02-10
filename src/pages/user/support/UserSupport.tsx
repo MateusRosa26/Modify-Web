@@ -23,7 +23,7 @@ export const UserSupport: React.FC = () => {
   const [newMessage, setNewMessage] = useState('');
 
   const { data: tickets = [], isLoading: ticketsLoading } = useSupportTickets();
-  const { data: categories = [] } = useUserSupportCategories();
+  const { data: _categories = [] } = useUserSupportCategories();
   const { data: ticket } = useSupportTicket(selectedTicket || '');
   const { data: messages = [], isLoading: messagesLoading } = useSupportMessages(selectedTicket || '');
   

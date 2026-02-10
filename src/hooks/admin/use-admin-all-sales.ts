@@ -77,7 +77,7 @@ export function useAdminAllSales() {
         .order('created_at', { ascending: false });
 
       if (ordersError) throw ordersError;
-      const orders = (ordersData ?? []) as (AdminOrder & { items?: AdminOrderItem[] })[];
+      const orders = (ordersData ?? []) as unknown as (AdminOrder & { items?: AdminOrderItem[] })[];
 
       const enriched: AdminOrder[] = await Promise.all(
         orders.map(async (order) => {
