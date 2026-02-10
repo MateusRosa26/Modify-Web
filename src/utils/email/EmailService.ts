@@ -103,7 +103,6 @@ export class EmailService {
     ticketNumber: string;
     subject: string;
     category: string;
-    priority: string;
     userName: string;
     userEmail: string;
     userType: string;

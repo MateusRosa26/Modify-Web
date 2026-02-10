@@ -790,6 +790,12 @@
   margin: 0;
 }
 
+/* Termos com tooltip na seção Especificações */
+.quality-card-content .spec-term--with-tooltip {
+  border-bottom: 1px dotted currentColor;
+  cursor: help;
+}
+
 .cuidados-box {
   background: #f9f9f9;
   padding: 1.5rem;
@@ -1059,5 +1065,178 @@
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+/* Link que abre o modal do Guia de Cuidados (quando não há cuidados cadastrados) */
+.care-guide-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #e6a57e;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.care-guide-link:hover {
+  color: #d4946e;
+}
+
+/* Modal: Guia rápido de cuidados — largura maior e responsivo (sobrescreve .modal-content) */
+.modal-content.care-guide-modal {
+  width: min(880px, 92vw);
+  max-width: min(880px, 92vw);
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  margin: 1rem;
+  box-sizing: border-box;
+}
+
+.modal-content.care-guide-modal .modal-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-content.care-guide-modal .modal-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.care-guide-modal-body {
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 768px) {
+  .modal-content.care-guide-modal {
+    width: calc(100vw - 2rem);
+    max-width: calc(100vw - 2rem);
+    margin: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-content.care-guide-modal {
+    width: calc(100vw - 1.5rem);
+    max-width: calc(100vw - 1.5rem);
+    margin: 0.75rem;
+  }
+
+  .modal-content.care-guide-modal .modal-header,
+  .care-guide-modal-body {
+    padding: 1rem 1.25rem;
+  }
+
+  .modal-content.care-guide-modal .modal-header h2 {
+    font-size: 1.125rem;
+  }
+
+  .care-guide-section-title {
+    font-size: 0.9375rem;
+  }
+
+  .care-guide-list,
+  .care-guide-para,
+  .care-guide-tip {
+    font-size: 0.875rem;
+  }
+
+  .modal-content.care-guide-modal .modal-footer {
+    padding: 0.75rem 1.25rem;
+  }
+
+  .modal-content.care-guide-modal .btn-primary {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+}
+
+.care-guide-section {
+  margin-bottom: 1.25rem;
+}
+
+.care-guide-section:last-of-type {
+  margin-bottom: 0;
+}
+
+.care-guide-section-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.care-guide-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
+.care-guide-list li {
+  margin-bottom: 0.35rem;
+}
+
+.care-guide-para {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #4b5563;
+}
+
+.care-guide-tip {
+  margin: 1rem 0 0 0;
+  padding: 0.75rem 1rem;
+  background: #fef3e2;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #92400e;
+}
+
+.modal-content.care-guide-modal .modal-footer.care-guide-modal-footer,
+.care-guide-modal-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e5e7eb;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center;
+}
+
+.care-guide-modal .btn-primary {
+  background-color: #e6a57e;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.care-guide-modal .btn-primary:hover {
+  background-color: #d4946e;
+}
+
+.modal-content.care-guide-modal .modal-footer.care-guide-modal-footer button.btn-primary.care-guide-modal-close-btn:hover {
+  background-color: #c47a52;
+}
+
+/* Botão Fechar: ocupa 80% da largura do rodapé e fica centralizado */
+.care-guide-modal-footer .care-guide-modal-close-btn,
+.modal-content.care-guide-modal .care-guide-modal-close-btn {
+  width: 80%;
+  max-width: 80%;
+  flex: 0 0 auto;
+  margin: 0 auto;
 }
 

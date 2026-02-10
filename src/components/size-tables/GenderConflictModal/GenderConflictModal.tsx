@@ -78,10 +78,10 @@ export const GenderConflictModal: React.FC<GenderConflictModalProps> = ({
   };
 
   return (
-    <div className="gender-conflict-overlay" onClick={onClose}>
+    <div className="gender-conflict-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div 
         className="gender-conflict-content"
-        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
       >
         <button 
           className="gender-conflict-close"

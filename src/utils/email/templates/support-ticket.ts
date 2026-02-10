@@ -6,7 +6,6 @@ export interface SupportTicketEmailData {
   ticketNumber: string;
   subject: string;
   category: string;
-  priority: string;
   userName: string;
   userEmail: string;
   userType: string;
@@ -76,7 +75,6 @@ export function supportTicketTemplate(data: SupportTicketEmailData): SupportTick
               <div class="ticket-number">Ticket #${data.ticketNumber}</div>
               <p><strong>Assunto:</strong> ${data.subject}</p>
               <p><strong>Categoria:</strong> ${data.category}</p>
-              <p><strong>Prioridade:</strong> ${data.priority}</p>
               <p><strong>Data:</strong> ${new Date().toLocaleString('pt-BR')}</p>
             </div>
             
@@ -115,7 +113,6 @@ export function supportTicketTemplate(data: SupportTicketEmailData): SupportTick
       Ticket #${data.ticketNumber}
       Assunto: ${data.subject}
       Categoria: ${data.category}
-      Prioridade: ${data.priority}
       
       Informações do Usuário:
       Nome: ${data.userName}

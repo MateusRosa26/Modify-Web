@@ -4,7 +4,7 @@
  */
 
 import { useQuery } from '@tanstack/react-query';
-import type { BlogPost, BlogPostMetadata, BlogIndex } from '@types/blog';
+import type { BlogPost, BlogIndex } from '@/types/blog';
 import { parseBlogPost } from '@utils/blog/parse-blog-post';
 import { markdownToHtml } from '@utils/blog/markdown-to-html';
 

@@ -584,7 +584,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
       {showTermsModal && (
         <div 
           className="modal-overlay" 
-          onClick={() => setShowTermsModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowTermsModal(false); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -601,7 +601,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
         >
           <div 
             className="modal-content" 
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
               borderRadius: '12px',
@@ -700,7 +700,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
       {showPrivacyModal && (
         <div 
           className="modal-overlay" 
-          onClick={() => setShowPrivacyModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowPrivacyModal(false); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -717,7 +717,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
         >
           <div 
             className="modal-content" 
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
               borderRadius: '12px',

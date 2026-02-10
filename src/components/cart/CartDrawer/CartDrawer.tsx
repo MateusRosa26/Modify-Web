@@ -37,8 +37,8 @@ export const CartDrawer: React.FC = () => {
   if (!isCartOpen) return null;
 
   return (
-    <div className="cart-drawer-overlay" onClick={() => setIsCartOpen(false)}>
-      <div className="cart-drawer" onClick={(e) => e.stopPropagation()}>
+    <div className="cart-drawer-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsCartOpen(false); }}>
+      <div className="cart-drawer" onMouseDown={(e) => e.stopPropagation()}>
         <div className="cart-header">
           <h2>Seu Carrinho ({totalItems})</h2>
           <button className="close-btn" onClick={() => setIsCartOpen(false)}>×</button>

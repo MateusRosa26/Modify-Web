@@ -38,9 +38,6 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
       refetchOnMount: true,
-      onError: (error: any) => {
-        console.error('[React Query] onError callback:', error);
-      },
     },
     mutations: {
       retry: (failureCount, error: any) => {

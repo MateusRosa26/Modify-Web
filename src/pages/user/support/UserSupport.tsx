@@ -12,7 +12,7 @@ import {
 import { FAQ_DATA } from '@/data/faq-data';
 import { FAQSection, type FAQCategory } from '@components/support/FAQSection';
 import { formatSupportDate } from '@utils/date/format-support-date';
-import { FiPlus, FiSearch, FiList, FiArrowLeft, FiCheck, FiTrash2, FiSend } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiList, FiArrowLeft, FiCheck, FiTrash2, FiSend, FiShoppingBag, FiCreditCard, FiRotateCcw, FiHelpCircle, FiPackage } from 'react-icons/fi';
 import './UserSupport.css';
 
 export const UserSupport: React.FC = () => {
@@ -45,15 +45,6 @@ export const UserSupport: React.FC = () => {
   // Tickets recentes (últimos 2) - apenas para exibição inicial
   const recentTickets = filteredTickets.slice(0, 2);
 
-  // Filtrar categorias FAQ baseado nas categorias disponíveis
-  const availableFAQCategories = FAQ_DATA.filter(faqCat => 
-    categories.some(cat => 
-      cat.name.toLowerCase().includes(faqCat.name.toLowerCase()) ||
-      faqCat.name.toLowerCase().includes(cat.name.toLowerCase())
-    )
-  );
-
-
   // Traduzir status
   const getStatusLabel = (status: string) => {
     const statusMap: Record<string, string> = {
@@ -78,17 +69,6 @@ export const UserSupport: React.FC = () => {
     return statusClassMap[status] || 'status-default';
   };
 
-  // Traduzir prioridade
-  const getPriorityLabel = (priority: string) => {
-    const priorityMap: Record<string, string> = {
-      'low': 'Prioridade Baixa',
-      'medium': 'Prioridade Média',
-      'high': 'Prioridade Alta',
-      'urgent': 'Prioridade Urgente',
-    };
-    return priorityMap[priority] || priority;
-  };
-
   // Obter cor do status (para badges)
   const getStatusColor = (status: string) => {
     const colorMap: Record<string, string> = {
@@ -99,17 +79,6 @@ export const UserSupport: React.FC = () => {
       'closed': '#6B7280',
     };
     return colorMap[status] || '#6B7280';
-  };
-
-  // Obter cor da prioridade (para badges)
-  const getPriorityColor = (priority: string) => {
-    const colorMap: Record<string, string> = {
-      'low': '#10B981',
-      'medium': '#F59E0B',
-      'high': '#EF4444',
-      'urgent': '#DC2626',
-    };
-    return colorMap[priority] || '#6B7280';
   };
 
   // Handlers
@@ -159,6 +128,7 @@ export const UserSupport: React.FC = () => {
   if (selectedTicket && ticket) {
     return (
       <div className="user-support">
+        <div className="user-support-container">
         <div className="ticket-detail-view">
           <div className="ticket-detail-header">
             <button className="back-button" onClick={() => setSelectedTicket(null)}>
@@ -177,9 +147,6 @@ export const UserSupport: React.FC = () => {
                   <div className="ticket-meta">
                     <span className="status-badge" style={{ backgroundColor: getStatusColor(ticket.status) }}>
                       {getStatusLabel(ticket.status)}
-                    </span>
-                    <span className="priority-badge" style={{ backgroundColor: getPriorityColor(ticket.priority) }}>
-                      {getPriorityLabel(ticket.priority)}
                     </span>
                     {ticket.category && (
                       <span className="category-badge" style={{ backgroundColor: ticket.category.color || '#E6A57E' }}>
@@ -266,104 +233,115 @@ export const UserSupport: React.FC = () => {
             </div>
           </div>
         </div>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="user-support">
-      <h1>Suporte</h1>
-      <p className="support-subtitle">
-        Encontre respostas rápidas ou entre em contato conosco
-      </p>
+      <div className="user-support-container">
+        <h1>Central de Ajuda</h1>
 
-      {/* Search Bar */}
-      <div className="search-section">
-        <div className="search-bar">
-          <FiSearch size={20} className="search-icon" />
-          <input
-            type="text"
-            placeholder="Como posso te ajudar hoje?"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
-          />
-        </div>
-      </div>
-
-      {/* FAQ Section */}
-      <FAQSection
-        faqData={availableFAQCategories as FAQCategory[]}
-        searchQuery={searchQuery}
-        showDeadlines={false}
-        getCategoryIcon={(iconName: string) => {
-          const emojiMap: Record<string, string> = {
-            'person': '👤',
-            'bag': '🛍️',
-            'card': '💳',
-            'return': '↩️',
-            'bug': '🐛',
-          };
-          return <span style={{ fontSize: '20px' }}>{emojiMap[iconName] || '❓'}</span>;
-        }}
-      />
-
-      {/* My Tickets Section */}
-      <div className="tickets-section">
-        <div className="section-header-row">
-          <h2 className="section-title">Meus Tickets</h2>
-          {tickets.length > 0 && (
-            <button
-              className="btn-view-all"
-              onClick={() => navigate('/user/support/tickets')}
-            >
-              <FiList size={16} />
-              Ver Todos
-            </button>
-          )}
-        </div>
-
-        {/* Status Filters */}
-        <div className="status-filters">
-          <button
-            className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('all')}
-          >
-            Todos
-          </button>
-          <button
-            className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('open')}
-          >
-            Abertos
-          </button>
-          <button
-            className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('in_progress')}
-          >
-            Em Andamento
-          </button>
-          <button
-            className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('resolved')}
-          >
-            Resolvidos
-          </button>
-          <button
-            className={`filter-btn ${statusFilter === 'closed' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('closed')}
-          >
-            Fechados
-          </button>
-        </div>
-
-        {ticketsLoading ? (
-          <div className="loading-state">
-            <div className="loading-spinner"></div>
-            <p>Carregando tickets...</p>
+        {/* Search Bar */}
+        <div className="search-section">
+          <div className="search-input-wrapper">
+            <FiSearch size={20} className="search-icon" />
+            <input
+              type="text"
+              placeholder="Como posso te ajudar hoje?"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+            />
           </div>
-        ) : recentTickets.length > 0 ? (
-          <div className="tickets-list">
+        </div>
+
+        {/* FAQ Section */}
+        <FAQSection
+          faqData={FAQ_DATA as FAQCategory[]}
+          searchQuery={searchQuery}
+          showDeadlines={true}
+          deadlinesData={[
+            { action: 'Devolução por arrependimento', deadline: '7 dias após receber' },
+            { action: 'Defeito', deadline: '90 dias após receber' },
+            { action: 'Postagem da etiqueta reversa', deadline: '7 dias após emissão' },
+            { action: 'Reporte de avaria', deadline: '48h (recomendado)' },
+            { action: 'Postagem pelo vendedor', deadline: 'até 7 dias corridos' },
+          ]}
+          getCategoryIcon={(iconName: string) => {
+            const iconMap: Record<string, React.ReactNode> = {
+              'bag': <FiShoppingBag size={24} />,
+              'card': <FiCreditCard size={24} />,
+              'return': <FiRotateCcw size={24} />,
+              'package': <FiPackage size={24} />,
+              'help-circle': <FiHelpCircle size={24} />,
+            };
+            return iconMap[iconName] || <FiHelpCircle size={24} />;
+          }}
+        />
+
+        {/* My Tickets Section */}
+        <div className="tickets-section">
+          <h2 className="section-title">Meus Tickets</h2>
+
+          {/* Status Filters */}
+          <div className="status-filters">
+            <button
+              className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('all')}
+            >
+              Todos
+            </button>
+            <button
+              className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('open')}
+            >
+              Abertos
+            </button>
+            <button
+              className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('in_progress')}
+            >
+              Em Andamento
+            </button>
+            <button
+              className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('resolved')}
+            >
+              Resolvidos
+            </button>
+            <button
+              className={`filter-btn ${statusFilter === 'closed' ? 'active' : ''}`}
+              onClick={() => setStatusFilter('closed')}
+            >
+              Fechados
+            </button>
+            {tickets.length > 0 && (
+              <button
+                className="btn-view-all"
+                onClick={() => navigate('/user/support/tickets')}
+              >
+                <FiList size={16} />
+                Ver Todos
+              </button>
+            )}
+            <button
+              className="btn-new-ticket"
+              onClick={() => navigate('/user/support/new')}
+            >
+              <FiPlus size={16} />
+              Criar Novo Ticket
+            </button>
+          </div>
+
+            {ticketsLoading ? (
+            <div className="loading-state">
+              <div className="loading-spinner"></div>
+              <p>Carregando tickets...</p>
+            </div>
+          ) : recentTickets.length > 0 ? (
+            <div className="tickets-list">
             {recentTickets.map((ticket) => (
               <div 
                 key={ticket.id} 
@@ -391,39 +369,26 @@ export const UserSupport: React.FC = () => {
                         {ticket.category.name}
                       </span>
                     )}
-                    {ticket.priority && (
-                      <span className={`ticket-priority priority-${ticket.priority}`}>
-                        {getPriorityLabel(ticket.priority)}
-                      </span>
-                    )}
                     <span className="ticket-date">{formatSupportDate(ticket.created_at)}</span>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="empty-state">
-            <p>Você ainda não possui tickets de suporte.</p>
-            <button
-              className="btn-primary"
-              onClick={() => navigate('/user/support/new')}
-            >
-              <FiPlus size={20} />
-              Criar Novo Ticket
-            </button>
-          </div>
-        )}
+              ))}
+            </div>
+          ) : (
+              <div className="empty-state">
+              <p>Você ainda não possui tickets de suporte.</p>
+              <button
+                className="btn-primary"
+                onClick={() => navigate('/user/support/new')}
+              >
+                <FiPlus size={20} />
+                Criar Novo Ticket
+              </button>
+            </div>
+          )}
+        </div>
       </div>
-
-      {/* Create Ticket Button */}
-      <button
-        className="fab"
-        onClick={() => navigate('/user/support/new')}
-        title="Criar novo ticket"
-      >
-        <FiPlus size={24} />
-      </button>
     </div>
   );
 };

@@ -931,10 +931,10 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   if (!isOpen) return null;
 
   const modalContent = (
-    <div className="create-size-table-modal-overlay" onClick={handleClose}>
+    <div className="create-size-table-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) handleClose(); }}>
       <div
         className="create-size-table-modal-content"
-        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="create-size-table-modal-header">

@@ -25,7 +25,12 @@ import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
 import ConfeccaoIcon from '@assets/Icons/Qualidade/thread and needle.svg?url';
 import TecidoIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
 import GramaturaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
+import { Tooltip } from '@components/common/Tooltip';
+import { getSpecTooltip } from '@/data/spec-tooltips';
+import { USER_GUIDE_DATA } from '@/data/user-guide-data';
 import './ProductDetailsPage.css';
+
+const CARE_GUIDE_TOPIC = USER_GUIDE_DATA.find(t => t.id === 'guia-cuidados');
 
 /** Cores das badges de qualidade (mesmas do tailwind.config qualityBadge) */
 const QUALITY_BADGE_STYLES: Record<string, { bg: string; border: string; color: string; fontWeight: string }> = {
@@ -39,6 +44,35 @@ const QUALITY_BADGE_STYLES: Record<string, { bg: string; border: string; color: 
 
 /** Largura mínima da badge (tamanho da "Premium"); badges menores centralizam o texto */
 const QUALITY_BADGE_MIN_WIDTH = '5.5rem';
+
+/** Renderiza texto de especificação (Acabamento, Performance, etc.) com tooltips nos termos conhecidos */
+function renderSpecContent(text: string): React.ReactNode {
+  const fallback = text || 'Não informado';
+  const trimmed = String(text || '').trim();
+  if (!trimmed || trimmed === 'Não informado') return fallback;
+  const terms = trimmed.split(',').map(t => t.trim()).filter(Boolean);
+  if (terms.length === 0) return fallback;
+  return (
+    <>
+      {terms.map((term, i) => {
+        const tooltipText = getSpecTooltip(term);
+        const content = <span className={tooltipText ? 'spec-term spec-term--with-tooltip' : undefined}>{term}</span>;
+        return (
+          <React.Fragment key={i}>
+            {i > 0 && ', '}
+            {tooltipText ? (
+              <Tooltip content={tooltipText} placement="top">
+                {content}
+              </Tooltip>
+            ) : (
+              content
+            )}
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+}
 
 // Função helper para verificar se uma subcategoria requer gramatura
 function subcategoryRequiresGrammage(subcategoryName: string | null | undefined): boolean {
@@ -161,6 +195,7 @@ export const ProductDetailsPage: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
+  const [showCareGuideModal, setShowCareGuideModal] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const reviewsSectionRef = useRef<HTMLDivElement>(null);
 
@@ -676,9 +711,11 @@ export const ProductDetailsPage: React.FC = () => {
                         <h4>Acabamento</h4>
                       </div>
                       <p className="quality-card-content">
-                        {Array.isArray(product.quality.finishing) && product.quality.finishing.length > 0
-                          ? product.quality.finishing.map(f => f?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
-                          : 'Não informado'}
+                        {renderSpecContent(
+                          Array.isArray(product.quality.finishing) && product.quality.finishing.length > 0
+                            ? product.quality.finishing.map(f => f?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                            : 'Não informado'
+                        )}
                       </p>
                     </div>
 
@@ -690,9 +727,11 @@ export const ProductDetailsPage: React.FC = () => {
                         <h4>Performance</h4>
                       </div>
                       <p className="quality-card-content">
-                        {Array.isArray(product.quality.performance) && product.quality.performance.length > 0
-                          ? product.quality.performance.map(p => p?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
-                          : 'Não informado'}
+                        {renderSpecContent(
+                          Array.isArray(product.quality.performance) && product.quality.performance.length > 0
+                            ? product.quality.performance.map(p => p?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                            : 'Não informado'
+                        )}
                       </p>
                     </div>
 
@@ -704,9 +743,11 @@ export const ProductDetailsPage: React.FC = () => {
                         <h4>Confecção</h4>
                       </div>
                       <p className="quality-card-content">
-                        {Array.isArray(product.quality.construction) && product.quality.construction.length > 0
-                          ? product.quality.construction.map(c => c?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
-                          : 'Não informado'}
+                        {renderSpecContent(
+                          Array.isArray(product.quality.construction) && product.quality.construction.length > 0
+                            ? product.quality.construction.map(c => c?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
+                            : 'Não informado'
+                        )}
                       </p>
                     </div>
 
@@ -718,7 +759,9 @@ export const ProductDetailsPage: React.FC = () => {
                         <h4>Tecido</h4>
                       </div>
                       <p className="quality-card-content">
-                        {product.quality.fabric_matrix?.display_name || product.quality.fabric_matrix?.name || 'Não informado'}
+                        {renderSpecContent(
+                          product.quality.fabric_matrix?.display_name || product.quality.fabric_matrix?.name || 'Não informado'
+                        )}
                       </p>
                     </div>
 
@@ -753,9 +796,23 @@ export const ProductDetailsPage: React.FC = () => {
               <span className="accordion-icon">{expandedSection === 'cuidados' ? '−' : '+'}</span>
             </div>
             {expandedSection === 'cuidados' && (
-              <div className="accordion-content">
+              <div className="accordion-content" onClick={(e) => e.stopPropagation()}>
                 <div className="description">
-                  {product.cuidados_conservacao || 'Confira a etiqueta do produto para instruções específicas de cuidados. Para dicas adicionais, visite o nosso guia do usuário.'}
+                  {product.cuidados_conservacao ? (
+                    product.cuidados_conservacao
+                  ) : (
+                    <>
+                      Consulte a etiqueta do produto para instruções específicas.{' '}
+                      <button
+                        type="button"
+                        className="care-guide-link"
+                        onClick={() => setShowCareGuideModal(true)}
+                        aria-label="Abrir guia rápido de cuidados"
+                      >
+                        Clique aqui para ver nosso guia rápido de cuidados
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             )}
@@ -784,8 +841,8 @@ export const ProductDetailsPage: React.FC = () => {
 
       {/* Size Table Modal */}
       {isSizeModalOpen && primarySizeTable && (
-        <div className="modal-overlay" onClick={() => setIsSizeModalOpen(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsSizeModalOpen(false); }}>
+          <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div className="modal-title-group">
                 <h2>Tabela de Medidas</h2>
@@ -939,6 +996,66 @@ export const ProductDetailsPage: React.FC = () => {
                   <p>{primarySizeTable.description}</p>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Guia rápido de cuidados (quando o produto não tem cuidados cadastrados) */}
+      {showCareGuideModal && CARE_GUIDE_TOPIC && (
+        <div
+          className="modal-overlay"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowCareGuideModal(false); }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="care-guide-modal-title"
+        >
+          <div className="modal-content care-guide-modal" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 id="care-guide-modal-title">{CARE_GUIDE_TOPIC.title}</h2>
+              <button
+                type="button"
+                className="close-btn"
+                onClick={() => setShowCareGuideModal(false)}
+                aria-label="Fechar"
+              >
+                ×
+              </button>
+            </div>
+            <div className="modal-body care-guide-modal-body">
+              {CARE_GUIDE_TOPIC.sections.map((section) => (
+                <section key={section.id} className="care-guide-section">
+                  <h3 className="care-guide-section-title">{section.title}</h3>
+                  {section.content ? (
+                    section.content.includes('|') ? (
+                      <ul className="care-guide-list">
+                        {section.content.split('|').map((item, i) => (
+                          <li key={i}>{item.trim()}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="care-guide-para">{section.content}</p>
+                    )
+                  ) : null}
+                </section>
+              ))}
+              {CARE_GUIDE_TOPIC.tip && (
+                <p className="care-guide-tip">
+                  <strong>Dica:</strong> {CARE_GUIDE_TOPIC.tip}
+                </p>
+              )}
+            </div>
+            <div
+              className="modal-footer care-guide-modal-footer"
+              style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+            >
+              <button
+                type="button"
+                className="btn-primary care-guide-modal-close-btn"
+                onClick={() => setShowCareGuideModal(false)}
+              >
+                Fechar
+              </button>
             </div>
           </div>
         </div>

@@ -11,7 +11,7 @@
 .seller-support-container {
   width: 100%;
   max-width: 100%;
-  margin: 0 auto;
+  margin: 0;
   padding: 32px;
   box-sizing: border-box;
 }
@@ -56,6 +56,36 @@
   color: #171717;
 }
 
+/* Botão Voltar no header (detalhe do ticket) */
+.support-header .back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #F5F5F5;
+  border: 1px solid #E5E5E5;
+  padding: 6px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #404040;
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  justify-self: flex-start;
+  align-self: center;
+  line-height: 1.4;
+  margin: 0;
+  min-height: 32px;
+  box-sizing: border-box;
+}
+
+.support-header .back-button:hover {
+  background: #E5E5E5;
+  border-color: #D4D4D4;
+  transform: translateX(-2px);
+  color: #171717;
+}
+
 .header-content {
   display: flex;
   align-items: center;
@@ -94,11 +124,31 @@
 
 .support-search {
   margin-bottom: 32px;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  align-self: flex-start;
+}
+
+/* Wrapper do campo de busca - alinhado à esquerda */
+.seller-support .support-search .search-input-wrapper,
+.seller-support .support-search .search-input-wrapper.seller-support-search {
+  position: relative;
+  margin-bottom: 16px;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 .search-input-wrapper {
   position: relative;
   margin-bottom: 16px;
+  margin-left: 0;
+  margin-right: auto;
+  width: 100%;
+  max-width: 100%;
 }
 
 .search-icon {
@@ -122,6 +172,7 @@
   font-weight: 500;
   transition: all 0.2s;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  text-align: left;
 }
 
 .search-input::placeholder {
@@ -129,17 +180,35 @@
   font-weight: 400;
 }
 
-.search-input:hover {
-  border-color: #E6A57E;
-  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.1);
-}
-
 .search-input:focus {
   outline: none;
-  border-color: #E6A57E;
+  border-color: #e2e8f0;
   border-width: 2px;
-  box-shadow: 0 0 0 4px rgba(230, 165, 126, 0.15), 0 4px 12px rgba(230, 165, 126, 0.3);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
   background-color: #ffffff;
+}
+
+/* Classe específica - alinhamento à esquerda; borda neutra no estado normal/focus */
+.seller-support-search-input,
+.seller-support-search-input:focus {
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  text-align: left !important;
+}
+
+/* Hover: cor brand (Tailwind-style) */
+.seller-support-search-input:hover {
+  border-color: #E6A57E !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 0 0 3px rgba(230, 165, 126, 0.2) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  text-align: left !important;
 }
 
 .filter-btn {
@@ -165,33 +234,42 @@
   color: white;
 }
 
-.tickets-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  gap: 16px;
-}
-
-.tickets-header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+.tickets-section-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 20px 0;
 }
 
 .status-filters {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 24px;
 }
 
-.tickets-header h2 {
-  font-size: 24px;
-  font-weight: 700;
-  color: #1a202c;
-  margin: 0;
+.status-filters-left {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.status-filters .btn-view-all {
+  margin-left: auto;
+}
+
+.status-filters .btn-new-ticket {
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.2);
+}
+
+.status-filters .btn-new-ticket:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
 }
 
 .btn-view-all {
@@ -404,6 +482,7 @@
 
 .btn-cancel {
   padding: 12px 24px;
+  min-width: 120px;
   background: white;
   border: 2px solid #e2e8f0;
   border-radius: 12px;
@@ -644,8 +723,10 @@
 }
 
 .message {
+  display: flex;
+  flex-direction: column;
   margin-bottom: 16px;
-  padding: 16px;
+  padding: 18px 20px;
   border-radius: 12px;
   border: 2px solid #e2e8f0;
 }
@@ -666,24 +747,32 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
 .message-header strong {
   font-size: 14px;
   font-weight: 600;
   color: #2d3748;
+  flex-shrink: 0;
 }
 
 .message-header span {
   font-size: 12px;
   color: #718096;
+  flex-shrink: 0;
 }
 
 .message-content {
   color: #4a5568;
   line-height: 1.6;
   white-space: pre-wrap;
+}
+
+.user-message .message-content {
+  text-align: center;
+  padding-left: 0px;
 }
 
 .no-messages {
@@ -768,11 +857,6 @@
     font-size: 18px;
   }
 
-  .tickets-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
 
   .ticket-card-header {
     flex-direction: column;

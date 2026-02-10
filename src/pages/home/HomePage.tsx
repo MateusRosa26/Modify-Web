@@ -713,7 +713,7 @@ export const HomePage = () => {
       {showUserTermsModal && (
         <div 
           className="modal-overlay" 
-          onClick={() => setShowUserTermsModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowUserTermsModal(false); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -730,7 +730,7 @@ export const HomePage = () => {
         >
           <div 
             className="modal-content" 
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
               borderRadius: '12px',
@@ -830,7 +830,7 @@ export const HomePage = () => {
       {showSellerTermsModal && (
         <div 
           className="modal-overlay" 
-          onClick={() => setShowSellerTermsModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowSellerTermsModal(false); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -847,7 +847,7 @@ export const HomePage = () => {
         >
           <div 
             className="modal-content" 
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
               borderRadius: '12px',

@@ -145,26 +145,6 @@ export const SellerSupport: React.FC = () => {
     }
   };
 
-  const getPriorityColor = (priority: 'low' | 'medium' | 'high' | 'urgent') => {
-    switch (priority) {
-      case 'low': return '#6B7280';
-      case 'medium': return '#F59E0B';
-      case 'high': return '#EF4444';
-      case 'urgent': return '#DC2626';
-      default: return '#6B7280';
-    }
-  };
-
-  const getPriorityLabel = (priority: 'low' | 'medium' | 'high' | 'urgent') => {
-    switch (priority) {
-      case 'low': return 'Baixa';
-      case 'medium': return 'Média';
-      case 'high': return 'Alta';
-      case 'urgent': return 'Urgente';
-      default: return priority;
-    }
-  };
-
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('pt-BR', {
@@ -197,9 +177,6 @@ export const SellerSupport: React.FC = () => {
                 <div className="ticket-meta">
                   <span className="status-badge" style={{ backgroundColor: getStatusColor(ticket.status) }}>
                     {getStatusLabel(ticket.status)}
-                  </span>
-                  <span className="priority-badge" style={{ backgroundColor: getPriorityColor(ticket.priority) }}>
-                    {getPriorityLabel(ticket.priority)}
                   </span>
                   {ticket.category && (
                     <span className="category-badge" style={{ backgroundColor: ticket.category.color || '#E6A57E' }}>
@@ -308,14 +285,14 @@ export const SellerSupport: React.FC = () => {
         </div>
 
         <div className="support-search">
-          <div className="search-input-wrapper">
+          <div className="search-input-wrapper seller-support-search">
             <FiSearch className="search-icon" />
             <input
               type="text"
               placeholder="Como posso te ajudar hoje?"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input"
+              className="search-input seller-support-search-input"
             />
           </div>
         </div>
@@ -420,48 +397,47 @@ export const SellerSupport: React.FC = () => {
         </div>
       ) : (
         <>
-          <div className="tickets-header">
-            <div className="tickets-header-left">
-              <h2>Meus Tickets de Suporte</h2>
-              {tickets.length > 0 && (
-                <button 
-                  className="btn-view-all"
-                  onClick={() => navigate('/seller/support/tickets')}
-                >
-                  <FiList size={16} />
-                  Ver Todos
-                </button>
-              )}
-            </div>
-            <button className="btn-new-ticket" onClick={() => setShowNewTicket(true)}>
-              <FiPlus /> Criar Novo Ticket
-            </button>
-          </div>
+          <h2 className="tickets-section-title">Meus Tickets</h2>
 
           <div className="status-filters">
-            <button 
-              className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('all')}
-            >
-              Todos
-            </button>
-            <button 
-              className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('open')}
-            >
-              Abertos
-            </button>
-            <button 
-              className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('in_progress')}
-            >
-              Em Andamento
-            </button>
-            <button 
-              className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
-              onClick={() => setStatusFilter('resolved')}
-            >
-              Resolvidos
+            <div className="status-filters-left">
+              <button 
+                className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
+                onClick={() => setStatusFilter('all')}
+              >
+                Todos
+              </button>
+              <button 
+                className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
+                onClick={() => setStatusFilter('open')}
+              >
+                Abertos
+              </button>
+              <button 
+                className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
+                onClick={() => setStatusFilter('in_progress')}
+              >
+                Em Andamento
+              </button>
+              <button 
+                className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
+                onClick={() => setStatusFilter('resolved')}
+              >
+                Resolvidos
+              </button>
+            </div>
+            {tickets.length > 0 && (
+              <button 
+                className="btn-view-all"
+                onClick={() => navigate('/seller/support/tickets')}
+              >
+                <FiList size={16} />
+                Ver Todos
+              </button>
+            )}
+            <button className="btn-new-ticket" onClick={() => setShowNewTicket(true)}>
+              <FiPlus size={16} />
+              Criar Novo Ticket
             </button>
           </div>
 
@@ -499,9 +475,6 @@ export const SellerSupport: React.FC = () => {
                           {ticket.category.name}
                         </span>
                       )}
-                      <span className="priority-tag" style={{ backgroundColor: getPriorityColor(ticket.priority) }}>
-                        {getPriorityLabel(ticket.priority)}
-                      </span>
                     </div>
                     <span className="ticket-date">{formatDate(ticket.created_at)}</span>
                   </div>

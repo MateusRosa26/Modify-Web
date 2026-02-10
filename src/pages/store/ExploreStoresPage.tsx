@@ -11,6 +11,8 @@ import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
 import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
 import bannerVitrine from '@assets/Logos/Banner Institucional V2.png';
+import { Tooltip } from '@components/common/Tooltip';
+import { getStyleTooltip } from '@/data/style-tooltips';
 import './ExploreStoresPage.css';
 
 function getInitialTagFiltersFromUrl(): StoreTagFiltersData {
@@ -162,9 +164,17 @@ export const ExploreStoresPage: React.FC = () => {
                             </div>
                             {store.style_tags && store.style_tags.length > 0 && (
                               <div className="store-style-tags">
-                                {store.style_tags.slice(0, 3).map((tag, index) => (
-                                  <span key={index} className="store-style-tag">{tag}</span>
-                                ))}
+                                {store.style_tags.slice(0, 3).map((tag, index) => {
+                                  const tooltipText = getStyleTooltip(tag);
+                                  const tagEl = <span className="store-style-tag">{tag}</span>;
+                                  return tooltipText ? (
+                                    <Tooltip key={index} content={tooltipText} placement="top">
+                                      {tagEl}
+                                    </Tooltip>
+                                  ) : (
+                                    <span key={index}>{tagEl}</span>
+                                  );
+                                })}
                               </div>
                             )}
                           </div>

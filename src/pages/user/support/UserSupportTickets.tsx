@@ -132,22 +132,6 @@ export const UserSupportTickets: React.FC = () => {
     return statusClassMap[status] || 'status-default';
   };
 
-  // Traduzir prioridade
-  const getPriorityLabel = (priority: string) => {
-    const priorityMap: Record<string, string> = {
-      'low': 'Baixa',
-      'medium': 'Média',
-      'high': 'Alta',
-      'urgent': 'Urgente',
-    };
-    return priorityMap[priority] || priority;
-  };
-
-  // Obter classe CSS da prioridade
-  const getPriorityClass = (priority: string) => {
-    return `priority-${priority}`;
-  };
-
   // Se um ticket está selecionado, mostrar detalhes
   if (selectedTicket) {
     if (!ticket) {
@@ -183,62 +167,71 @@ export const UserSupportTickets: React.FC = () => {
 
           {/* Ticket Details */}
           <div className="ticket-detail-card">
-            <div className="ticket-detail-header">
-              <div className="ticket-detail-info">
-                <div className="ticket-badges">
+            <div className="ticket-detail-top-row">
+              <div className="ticket-detail-meta">
+                <div className="ticket-detail-meta-row">
+                  <span className="ticket-detail-label">Status</span>
                   <span className={`ticket-status ${getStatusClass(ticket.status)}`}>
                     {getStatusLabel(ticket.status)}
                   </span>
-                  {ticket.priority && (
-                    <span className={`ticket-priority ${getPriorityClass(ticket.priority)}`}>
-                      {getPriorityLabel(ticket.priority)}
-                    </span>
-                  )}
-                  {ticket.category && (
-                    <span className="ticket-category">
-                      {ticket.category.name}
-                    </span>
-                  )}
                 </div>
-                <div className="ticket-dates-info">
-                  <p><strong>Criado em:</strong> {formatDate(ticket.created_at)}</p>
-                  {ticket.resolved_at && (
-                    <p><strong>Resolvido em:</strong> {formatDate(ticket.resolved_at)}</p>
-                  )}
-                  {ticket.closed_at && (
-                    <p><strong>Fechado em:</strong> {formatDate(ticket.closed_at)}</p>
-                  )}
-                </div>
-              </div>
-              <div className="ticket-detail-actions">
-                {ticket.status !== 'resolved' && ticket.status !== 'closed' && (
-                  <button
-                    className="btn-resolved"
-                    onClick={() => handleMarkResolved(ticket.id)}
-                  >
-                    <FiCheck size={16} />
-                    Marcar como Resolvido
-                  </button>
+                {ticket.category && (
+                  <div className="ticket-detail-meta-row">
+                    <span className="ticket-detail-label">Categoria</span>
+                    <span className="ticket-category">{ticket.category.name}</span>
+                  </div>
                 )}
+                <div className="ticket-detail-meta-row">
+                  <span className="ticket-detail-label">Criado em</span>
+                  <span className="ticket-detail-value">{formatDate(ticket.created_at)}</span>
+                </div>
+                {ticket.resolved_at && (
+                  <div className="ticket-detail-meta-row">
+                    <span className="ticket-detail-label">Resolvido em</span>
+                    <span className="ticket-detail-value">{formatDate(ticket.resolved_at)}</span>
+                  </div>
+                )}
+                {ticket.closed_at && (
+                  <div className="ticket-detail-meta-row">
+                    <span className="ticket-detail-label">Fechado em</span>
+                    <span className="ticket-detail-value">{formatDate(ticket.closed_at)}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="ticket-detail-actions">
+              {ticket.status !== 'resolved' && ticket.status !== 'closed' && (
                 <button
-                  className="btn-delete"
-                  onClick={() => handleDelete(ticket.id)}
+                  className="btn-resolved"
+                  onClick={() => handleMarkResolved(ticket.id)}
                 >
-                  <FiTrash2 size={16} />
-                  Deletar
+                  <FiCheck size={16} />
+                  Marcar como Resolvido
                 </button>
+              )}
+              <button
+                className="btn-delete"
+                onClick={() => handleDelete(ticket.id)}
+              >
+                <FiTrash2 size={16} />
+                Deletar
+              </button>
               </div>
             </div>
 
             <div className="ticket-description-section">
-              <h3>Descrição</h3>
-              <p>{ticket.description}</p>
+              <h3 className="ticket-detail-section-title">Descrição</h3>
+              <div className="ticket-description-content">
+                <p>{ticket.description}</p>
+              </div>
             </div>
 
             {ticket.resolution && (
               <div className="ticket-resolution-section">
-                <h3>Resolução</h3>
-                <p>{ticket.resolution}</p>
+                <h3 className="ticket-detail-section-title">Resolução</h3>
+                <div className="ticket-resolution-content">
+                  <p>{ticket.resolution}</p>
+                </div>
               </div>
             )}
           </div>
@@ -320,44 +313,28 @@ export const UserSupportTickets: React.FC = () => {
           </div>
         </div>
 
-        {/* Statistics Cards */}
+        {/* Statistics Cards - padronizado com suporte do vendedor */}
         <div className="stats-grid">
-          <div className="stat-card stat-active">
-            <div className="stat-value">{stats.active}</div>
-            <div className="stat-label">Ativos</div>
-          </div>
-          <div className="stat-card stat-resolved">
-            <div className="stat-value">{stats.resolved}</div>
-            <div className="stat-label">Resolvidos</div>
-          </div>
-          <div className="stat-card stat-cancelled">
-            <div className="stat-value">{stats.cancelled}</div>
-            <div className="stat-label">Fechados</div>
-          </div>
-          <div className="stat-card stat-total">
-            <div className="stat-value">{stats.total}</div>
-            <div className="stat-label">Total</div>
-          </div>
+          <div className="stat-card">Ativos: {stats.active}</div>
+          <div className="stat-card">Resolvidos: {stats.resolved}</div>
+          <div className="stat-card">Fechados: {stats.cancelled}</div>
+          <div className="stat-card">Total: {stats.total}</div>
         </div>
 
-        {/* Search Bar */}
-        <div className="search-section">
-          <div className="search-bar">
-            <FiSearch size={20} className="search-icon" />
+        {/* Filters + Search (como Seller) */}
+        <div className="filters-section">
+          <div className="search-input-wrapper">
+            <FiSearch size={14} className="search-icon" />
             <input
               type="text"
-              placeholder="Buscar por assunto, descrição ou número do ticket"
+              placeholder="Buscar por assunto, descrição ou número..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input"
             />
           </div>
-        </div>
-
-        {/* Filter Tabs */}
-        <div className="filters-section">
           <div className="filter-group">
-            <label className="filter-label">Status:</label>
+            <span className="filter-label">Status:</span>
             <div className="filter-tabs">
               <button
                 className={`filter-tab ${statusFilter === 'all' ? 'active' : ''}`}
@@ -417,11 +394,6 @@ export const UserSupportTickets: React.FC = () => {
                 <div className="ticket-footer">
                   <div className="ticket-meta">
                     <span className="ticket-date">{formatDate(ticket.created_at)}</span>
-                    {ticket.priority && (
-                      <span className={`ticket-priority ${getPriorityClass(ticket.priority)}`}>
-                        {getPriorityLabel(ticket.priority)}
-                      </span>
-                    )}
                     {ticket.category && (
                       <span className="ticket-category">
                         {ticket.category.name}

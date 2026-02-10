@@ -82,8 +82,8 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
   };
 
   const modalNode = (
-    <div className="invoice-modal-overlay" onClick={onClose}>
-      <div className="invoice-modal-content" onClick={(e) => e.stopPropagation()}>
+    <div className="invoice-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="invoice-modal-content" onMouseDown={(e) => e.stopPropagation()}>
         <div className="invoice-modal-header">
           <h2>Anexar NF-e - Pedido #{orderNumber}</h2>
           <button className="invoice-modal-close" onClick={onClose}>

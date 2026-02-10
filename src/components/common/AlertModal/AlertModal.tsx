@@ -75,10 +75,10 @@ export const AlertModal: React.FC<AlertModalProps> = ({
   };
 
   return (
-    <div className="alert-modal-overlay" onClick={onClose}>
+    <div className="alert-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div 
         className={`alert-modal-content alert-modal-${type}`}
-        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
       >
         <button 
           className="alert-modal-close"

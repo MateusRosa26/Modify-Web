@@ -23,7 +23,6 @@ export interface SupportTicket {
   subject: string;
   description: string;
   status: 'open' | 'in_progress' | 'waiting_user' | 'resolved' | 'closed';
-  priority: 'low' | 'medium' | 'high' | 'urgent';
   order_id?: string;
   assigned_to?: string;
   resolution?: string;
@@ -53,7 +52,6 @@ export interface CreateTicketData {
   subject: string;
   description: string;
   order_id?: string;
-  priority?: 'low' | 'medium' | 'high' | 'urgent';
 }
 
 export interface CreateMessageData {
@@ -233,7 +231,6 @@ export function useCreateSupportTicket() {
           ticketNumber: data.ticket_number || data.id.slice(-8),
           subject: ticketData.subject,
           category: categoryName,
-          priority: ticketData.priority || 'medium',
           userName: user.email || 'Usuário',
           userEmail: user.email || '',
           userType: userType,
@@ -262,8 +259,8 @@ export function useMarkTicketResolved() {
       const { data, error } = await supabase
         .from('support_tickets')
         .update({ 
-          status: 'closed',
-          closed_at: new Date().toISOString()
+          status: 'resolved',
+          resolved_at: new Date().toISOString()
         })
         .eq('id', ticketId)
         .select()

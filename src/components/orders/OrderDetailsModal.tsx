@@ -69,8 +69,8 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay order-details-modal-overlay" onClick={onClose}>
-      <div className="modal-content order-details-modal-content" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-overlay order-details-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-content order-details-modal-content" onMouseDown={(e) => e.stopPropagation()}>
         <div className="modal-header order-details-modal-header">
           <h2>Detalhes do Pedido #{order.order_number}</h2>
           <button

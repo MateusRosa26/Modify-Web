@@ -72,13 +72,6 @@ export const Footer: React.FC = () => {
               </div>
               
               <div className="footer-column">
-                <h5>Explorar</h5>
-                <a href="/explore/products" aria-label="Explorar produtos">Produtos</a>
-                <a href="/explore/stores" aria-label="Explorar lojas e marcas">Lojas</a>
-                <a href="/" aria-label="Voltar ao marketplace">Marketplace</a>
-              </div>
-              
-              <div className="footer-column">
                 <h5>Suporte</h5>
                 <a href="#differentials" aria-label="Perguntas frequentes">FAQ</a>
                 <a href="#" aria-label="Entre em contato conosco">Contato</a>
@@ -191,6 +184,14 @@ export const Footer: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Coluna Explorar: movida para o final do nav e oculta (mantida no DOM para acessibilidade/SEO se necessário) */}
+              <div className="footer-column footer-column--hidden" aria-hidden="true">
+                <h5>Explorar</h5>
+                <a href="/explore/products" aria-label="Explorar produtos">Produtos</a>
+                <a href="/explore/stores" aria-label="Explorar lojas e marcas">Lojas</a>
+                <a href="/" aria-label="Voltar ao marketplace">Marketplace</a>
+              </div>
             </nav>
           </div>
           
@@ -211,7 +212,7 @@ export const Footer: React.FC = () => {
       {showUserTermsModal && (
         <div 
           className="modal-overlay" 
-          onClick={() => setShowUserTermsModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowUserTermsModal(false); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -228,7 +229,7 @@ export const Footer: React.FC = () => {
         >
           <div 
             className="modal-content" 
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
               borderRadius: '12px',
@@ -328,7 +329,7 @@ export const Footer: React.FC = () => {
       {showSellerTermsModal && (
         <div 
           className="modal-overlay" 
-          onClick={() => setShowSellerTermsModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowSellerTermsModal(false); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -345,7 +346,7 @@ export const Footer: React.FC = () => {
         >
           <div 
             className="modal-content" 
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
               borderRadius: '12px',
@@ -445,7 +446,7 @@ export const Footer: React.FC = () => {
       {showPrivacyModal && (
         <div 
           className="modal-overlay" 
-          onClick={() => setShowPrivacyModal(false)}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setShowPrivacyModal(false); }}
           style={{
             position: 'fixed',
             top: 0,
@@ -462,7 +463,7 @@ export const Footer: React.FC = () => {
         >
           <div 
             className="modal-content" 
-            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
               borderRadius: '12px',
