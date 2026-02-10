@@ -2016,9 +2016,19 @@ export const StoreSections: React.FC = () => {
 
         {sections.length === 0 ? (
           <div className="empty-state">
-            <p>Você ainda não tem seções criadas.</p>
-            <button className="btn-primary" onClick={() => setShowCreateForm(true)}>
-              <FiPlus /> Criar Primeira Seção
+            <div className="empty-state-icon" aria-hidden>
+              <FiPlus />
+            </div>
+            <h3 className="empty-state-title">Nenhuma seção criada</h3>
+            <p className="empty-state-description">
+              Organize seus produtos em seções para exibir na sua loja. Crie a primeira seção para começar.
+            </p>
+            <button
+              type="button"
+              className="btn-primary empty-state-cta"
+              onClick={() => setShowCreateForm(true)}
+            >
+              <FiPlus aria-hidden /> Criar primeira seção
             </button>
           </div>
         ) : (
