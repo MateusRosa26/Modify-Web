@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@contexts/CartContext';
 import { useAuth } from '@hooks/auth';
@@ -18,6 +18,28 @@ export const CartDrawer: React.FC = () => {
   } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
+  const [editingQuantityValue, setEditingQuantityValue] = useState<string>('');
+
+  const handleQuantityFocus = (itemId: string, currentQty: number) => {
+    setEditingQuantityId(itemId);
+    setEditingQuantityValue(String(currentQty));
+  };
+
+  const handleQuantityBlur = (itemId: string) => {
+    if (editingQuantityId !== itemId) return;
+    const num = parseInt(editingQuantityValue, 10);
+    const qty = Number.isNaN(num) || num < 1 ? 1 : Math.min(num, 999);
+    updateQuantity(itemId, qty);
+    setEditingQuantityId(null);
+  };
+
+  const handleQuantityKeyDown = (e: React.KeyboardEvent, itemId: string) => {
+    if (e.key === 'Enter') {
+      (e.target as HTMLInputElement).blur();
+    }
+  };
 
   const handleCheckout = () => {
     if (!user) {
@@ -84,7 +106,22 @@ export const CartDrawer: React.FC = () => {
                         >
                           -
                         </button>
-                        <span>{item.quantity}</span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={999}
+                          className="quantity-input"
+                          value={editingQuantityId === item.id ? editingQuantityValue : item.quantity}
+                          onChange={(e) => {
+                            if (editingQuantityId === item.id) {
+                              setEditingQuantityValue(e.target.value);
+                            }
+                          }}
+                          onFocus={() => handleQuantityFocus(item.id, item.quantity)}
+                          onBlur={() => handleQuantityBlur(item.id)}
+                          onKeyDown={(e) => handleQuantityKeyDown(e, item.id)}
+                          aria-label={`Quantidade: ${item.quantity}`}
+                        />
                         <button 
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         >

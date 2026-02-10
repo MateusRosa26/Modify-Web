@@ -920,6 +920,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
               .filter((id: any) => id);
           }
           
+          const displayName = quality.quality_levels?.display_name || quality.quality_levels?.name || null;
           // ✅ CRIAR qualitySelection EXATAMENTE COMO NO DIAGNÓSTICO
           wizardData.qualitySelection = {
             fabricId: fabricId,
@@ -928,6 +929,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             constructionIds: constructionIds,
             grammageWeight: grammageWeight || undefined,
             grammageUnit: grammageUnit as 'GSM' | 'OZ' | undefined,
+            finalQualityLevelName: displayName ?? undefined,
           };
           
           // Manter campos individuais para compatibilidade

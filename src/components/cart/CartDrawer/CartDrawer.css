@@ -178,6 +178,30 @@
   cursor: not-allowed;
 }
 
+.quantity-controls .quantity-input {
+  width: 2.5rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  border: none;
+  background: transparent;
+  padding: 0.25rem 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.quantity-controls .quantity-input::-webkit-outer-spin-button,
+.quantity-controls .quantity-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.quantity-controls .quantity-input:focus {
+  outline: none;
+  color: #1a1a1a;
+}
+
 .item-price {
   font-weight: 700;
   font-size: 0.9375rem;
