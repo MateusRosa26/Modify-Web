@@ -12,6 +12,7 @@ import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { ROUTES } from '@constants/routes';
 import bannerVendaModify from '@assets/Logos/Venda na Modify Banner.png';
 import bannerInstitucionalV2 from '@assets/Logos/Banner Institucional V2.png';
+import bannerExplorarLojas from '@assets/Logos/Banner Explorar Lojas.png';
 import logoModifyBranco from '@assets/Logos/LOGO_MODIFAY_FINAL_BRANCO.png';
 import './MarketplacePage.css';
 import './marketplace/Banners.css';
@@ -72,10 +73,12 @@ export const MarketplacePage = () => {
     },
     {
       id: 3,
-      image: 'https://picsum.photos/1920/600?random=3',
-      title: 'Marcas Brasileiras',
-      subtitle: 'Autenticidade e qualidade',
-      cta: 'Conhecer >'
+      image: bannerExplorarLojas,
+      title: 'Explorar Lojas',
+      subtitle: 'Descubra marcas únicas',
+      cta: 'Explorar >',
+      hideContent: true, // Esconde título, subtítulo e CTA padrão
+      customCTAs: true // Mostra CTAs customizados
     }
   ];
 
@@ -201,7 +204,7 @@ export const MarketplacePage = () => {
                 {banners.map((banner, index) => (
                   <div 
                     key={banner.id}
-                    className={`banner-item ${index === currentBannerIndex ? 'active' : ''} ${banner.hideContent ? 'banner-image-only' : ''}`}
+                    className={`banner-item ${index === currentBannerIndex ? 'active' : ''} ${banner.hideContent ? 'banner-image-only' : ''} ${banner.id === 3 ? 'banner-explorar-lojas' : ''}`}
                     style={{ backgroundImage: `url(${banner.image})` }}
                   >
                     <div className="banner-overlay"></div>
@@ -214,24 +217,36 @@ export const MarketplacePage = () => {
                     )}
                     {banner.customCTAs && (
                       <div className="banner-custom-ctas">
-                        <button
-                          type="button"
-                          className="banner-custom-cta banner-cta-primary"
-                          onClick={() =>
-                            isSeller
-                              ? navigate('/seller/products/new')
-                              : navigate(ROUTES.SELLER_SIGNUP)
-                          }
-                        >
-                          QUERO VENDER
-                        </button>
-                        <button
-                          type="button"
-                          className="banner-custom-cta banner-cta-secondary"
-                          onClick={() => navigate(ROUTES.SOBRE)}
-                        >
-                          SAIBA MAIS
-                        </button>
+                        {banner.id === 1 ? (
+                          <>
+                            <button
+                              type="button"
+                              className="banner-custom-cta banner-cta-primary"
+                              onClick={() =>
+                                isSeller
+                                  ? navigate('/seller/products/new')
+                                  : navigate(ROUTES.SELLER_SIGNUP)
+                              }
+                            >
+                              QUERO VENDER
+                            </button>
+                            <button
+                              type="button"
+                              className="banner-custom-cta banner-cta-secondary"
+                              onClick={() => navigate(ROUTES.SOBRE)}
+                            >
+                              SAIBA MAIS
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="banner-custom-cta banner-cta-primary banner-cta-explorar-lojas"
+                            onClick={() => navigate(ROUTES.EXPLORE_STORES)}
+                          >
+                            EXPLORAR LOJAS
+                          </button>
+                        )}
                       </div>
                     )}
                     {banner.customContent && (

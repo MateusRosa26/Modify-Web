@@ -433,6 +433,91 @@ div.banner-carousel {
   border-color: #2d4354;
 }
 
+/* Botão específico para banner Explorar Lojas */
+.banner-custom-cta.banner-cta-explorar-lojas {
+  background: #6e543e;
+  color: white;
+  border: 1px solid #6e543e;
+}
+
+.banner-custom-cta.banner-cta-explorar-lojas:hover {
+  background: #5a4532;
+  border-color: #5a4532;
+}
+
+/* Ajuste de posicionamento da imagem para dar mais espaço à esquerda do título */
+.banner-item.banner-explorar-lojas {
+  background-position: 10% center; /* Desloca a imagem mais para a esquerda, afastando o título da borda */
+  padding-left: 6rem; /* Adiciona mais espaço à esquerda */
+}
+
+@media (min-width: 1280px) {
+  .banner-item.banner-explorar-lojas {
+    background-position: 8% center;
+    padding-left: 8rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .banner-item.banner-explorar-lojas {
+    background-position: 5% center;
+    padding-left: 10rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .banner-item.banner-explorar-lojas {
+    padding-left: 2.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .banner-item.banner-explorar-lojas {
+    padding-left: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .banner-item.banner-explorar-lojas {
+    padding-left: 1.5rem;
+  }
+}
+
+/* Ajuste de posição para banner Explorar Lojas - desce mais o botão */
+.banner-item.banner-explorar-lojas .banner-custom-ctas {
+  bottom: 1.5rem;
+}
+
+@media (min-width: 1280px) {
+  .banner-item.banner-explorar-lojas .banner-custom-ctas {
+    bottom: 2rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .banner-item.banner-explorar-lojas .banner-custom-ctas {
+    bottom: 2.5rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .banner-item.banner-explorar-lojas .banner-custom-ctas {
+    bottom: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .banner-item.banner-explorar-lojas .banner-custom-ctas {
+    bottom: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .banner-item.banner-explorar-lojas .banner-custom-ctas {
+    bottom: 0.5rem;
+  }
+}
+
 /* Conteúdo Customizado para Banner Peças Únicas */
 .banner-custom-content {
   position: absolute;
