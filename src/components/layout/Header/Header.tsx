@@ -60,8 +60,9 @@ export const Header: React.FC = () => {
     enabled: !!user?.id,
   });
 
-  // Verificar se é vendedor
+  // Verificar se é vendedor ou admin
   const isSeller = userData?.user_type === 'SELLER';
+  const isAdmin = userData?.user_type === 'ADMIN';
 
   // Formatar nome do usuário
   const userName = userData?.first_name && userData?.last_name
@@ -131,6 +132,12 @@ export const Header: React.FC = () => {
   // Handler para Guia
   const handleNavigateToGuide = () => {
     navigate(ROUTES.USER_GUIDE);
+    setIsProfileDropdownOpen(false);
+  };
+
+  // Handler de navegação para admin
+  const handleNavigateToAdminDashboard = () => {
+    navigate(ROUTES.ADMIN_DASHBOARD);
     setIsProfileDropdownOpen(false);
   };
 
@@ -402,7 +409,15 @@ export const Header: React.FC = () => {
                     <h3>Olá, {userName}</h3>
                   </div>
                   <div className="dropdown-menu">
-                    {isSeller ? (
+                    {isAdmin ? (
+                      // Opções para administrador
+                      <>
+                        <button className="dropdown-item" onClick={handleNavigateToAdminDashboard}>
+                          <FiHome size={18} />
+                          <span>Painel admin</span>
+                        </button>
+                      </>
+                    ) : isSeller ? (
                       // Opções para vendedor
                       <>
                         <button className="dropdown-item" onClick={handleNavigateToSellerDashboard}>

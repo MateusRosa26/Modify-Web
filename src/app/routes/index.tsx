@@ -3,6 +3,7 @@ import { publicRoutes } from './public.routes'
 import { authRoutes } from './auth.routes'
 import { sellerRoutes } from './seller.routes'
 import { userRoutes } from './user.routes'
+import { adminRoutes } from './admin.routes'
 
 /**
  * Rotas principais da aplicação
@@ -13,6 +14,7 @@ export const AppRoutes = () => {
     <Routes>
       {publicRoutes}
       {authRoutes}
+      {adminRoutes}
       {sellerRoutes}
       {userRoutes}
     </Routes>

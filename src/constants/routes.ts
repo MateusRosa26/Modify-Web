@@ -51,4 +51,8 @@ export const ROUTES = {
   USER_SUPPORT_NEW: '/user/support/new',
   USER_GUIDE: '/user/guide',
   CHECKOUT: '/checkout',
+
+  // Rotas protegidas do admin
+  ADMIN_DASHBOARD: '/admin',
+  ADMIN_SALES: '/admin/sales',
 } as const;

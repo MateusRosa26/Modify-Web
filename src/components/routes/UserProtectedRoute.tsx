@@ -10,18 +10,15 @@ interface UserProtectedRouteProps {
 
 export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children }) => {
   const { user, loading } = useAuth();
-  const [isUser, setIsUser] = useState<boolean | null>(null);
+  const [userType, setUserType] = useState<string | null>(null);
   const [needsEmailVerification, setNeedsEmailVerification] = useState(false);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     const checkUserType = async () => {
-      if (loading) {
-        return;
-      }
-
+      if (loading) return;
       if (!user) {
-        setIsUser(false);
+        setUserType(null);
         setChecking(false);
         return;
       }
@@ -35,20 +32,18 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
 
         if (error) {
           console.error('❌ Erro ao verificar tipo de usuário:', error);
-          setIsUser(false);
+          setUserType(null);
           setChecking(false);
           return;
         }
 
-        // Permitir acesso se não for SELLER (usuário comum ou outro tipo)
-        setIsUser(userData?.user_type !== 'SELLER');
-        // Exigir email verificado para usuários compradores (CLIENT)
+        setUserType(userData?.user_type ?? null);
         setNeedsEmailVerification(
           userData?.user_type === 'CLIENT' && userData?.is_email_verified === false
         );
       } catch (error) {
         console.error('❌ Erro ao verificar tipo de usuário:', error);
-        setIsUser(false);
+        setUserType(null);
       } finally {
         setChecking(false);
       }
@@ -56,6 +51,8 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
 
     checkUserType();
   }, [user, loading]);
+
+  const isUser = userType === 'CLIENT';
 
   if (loading || checking) {
     return (
@@ -75,7 +72,9 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
   }
 
   if (!isUser) {
-    return <Navigate to="/area-do-vendedor" replace />;
+    if (userType === 'ADMIN') return <Navigate to={ROUTES.ADMIN_DASHBOARD} replace />;
+    if (userType === 'SELLER') return <Navigate to={ROUTES.SELLER_DASHBOARD} replace />;
+    return <Navigate to={ROUTES.HOME} replace />;
   }
 
   if (needsEmailVerification) {
