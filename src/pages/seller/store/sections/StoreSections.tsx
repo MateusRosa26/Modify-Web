@@ -1082,16 +1082,8 @@ export const StoreSections: React.FC = () => {
               setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
               
               try {
-                // Deletar a seção
+                // Deletar a seção (os vínculos são removidos pelo hook; os produtos continuam ativos e ficam "sem seção")
                 await deleteSection(id);
-                
-                // Inativar produtos que ficaram sem seção
-                if (productsWithoutOtherSections.length > 0) {
-                  await supabase
-                    .from('products')
-                    .update({ status: 'DRAFT', updated_at: new Date().toISOString() })
-                    .in('id', productsWithoutOtherSections);
-                }
 
                 // Limpar estados
                 if (selectedSection === id) {
@@ -1353,11 +1345,7 @@ export const StoreSections: React.FC = () => {
           return;
         }
 
-        // Desativar produtos que estão sendo removidos da última seção
-        await supabase
-          .from('products')
-          .update({ status: 'DRAFT', updated_at: new Date().toISOString() })
-          .in('id', productsToRemoveFromLastSection);
+        // Produtos removidos da seção continuam ativos e ficam "sem seção"
       }
 
       // Remover produtos desmarcados
@@ -1454,7 +1442,7 @@ export const StoreSections: React.FC = () => {
               setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
               
               try {
-                // Remover produto da seção
+                // Remover produto da seção (produto continua ativo e fica "sem seção")
                 const { error } = await supabase
                   .from('seller_store_section_products')
                   .delete()
@@ -1464,12 +1452,6 @@ export const StoreSections: React.FC = () => {
                 if (error) {
                   throw new Error(`Erro ao remover produto: ${error.message}`);
                 }
-
-                // Inativar produto que ficou sem seção
-                await supabase
-                  .from('products')
-                  .update({ status: 'DRAFT', updated_at: new Date().toISOString() })
-                  .eq('id', productId);
 
                 // Atualizar lista de produtos disponíveis
                 if (sellerId) {
@@ -1485,7 +1467,7 @@ export const StoreSections: React.FC = () => {
 
                 setSaveStatus({ 
                   type: 'success', 
-                  message: 'Produto removido e inativado com sucesso!' 
+                  message: 'Produto removido da seção. Ele continua ativo e pode ser adicionado a outra seção.' 
                 });
                 setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
               } catch (error: any) {
@@ -2533,7 +2515,7 @@ export const StoreSections: React.FC = () => {
         <div className="confirm-remove-modal">
           <div className="modal-content modal-content-small">
             <div className="modal-header">
-              <h2>Produto ficará inativo</h2>
+              <h2>Produto(s) ficarão sem seção</h2>
               <button 
                 className="btn-close" 
                 onClick={() => {
@@ -2548,7 +2530,7 @@ export const StoreSections: React.FC = () => {
             <div className="modal-body">
               <div className="confirm-message">
                 <p className="confirm-main-text">
-                  O produto abaixo ficará sem seção e será automaticamente inativado. Você pode reativá-lo a qualquer momento adicionando-o a uma seção.
+                  O(s) produto(s) abaixo será(ão) removido(s) da seção e ficará(ão) como &quot;sem seção&quot;. Eles continuam ativos e podem ser adicionados a outra seção a qualquer momento.
                 </p>
                 <div className="product-list-simple">
                   {confirmModal.products.map((productName, index) => (

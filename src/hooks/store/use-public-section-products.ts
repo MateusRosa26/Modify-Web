@@ -38,7 +38,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
       // Buscar informações da seção
       const { data: section, error: sectionError } = await supabase
         .from('seller_store_sections')
-        .select('section_type, name, seller_id')
+        .select('section_type, name, seller_id, category_id')
         .eq('id', sectionId)
         .single();
 
@@ -116,6 +116,74 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
           p.color_swatches = swatches[i]?.length ? swatches[i] : undefined;
         });
 
+        // Seção AUTO com vínculos manuais: acrescentar fallback (produtos da categoria sem seção)
+        if (section.section_type === 'AUTO') {
+          const manualIds = new Set(validProducts.map((p) => p.id));
+          let categoryId: string | null = section.category_id ?? null;
+          if (!categoryId) {
+            const { data: categories } = await supabase.from('product_categories').select('id').eq('name', section.name);
+            categoryId = categories?.[0]?.id ?? null;
+          }
+          if (categoryId) {
+            const { data: sectionRows } = await supabase
+              .from('seller_store_sections')
+              .select('id')
+              .eq('seller_id', sellerId);
+            const sectionIds = (sectionRows || []).map((r: { id: string }) => r.id);
+            let productIdsInSections: string[] = [];
+            if (sectionIds.length > 0) {
+              const { data: linkRows } = await supabase
+                .from('seller_store_section_products')
+                .select('product_id')
+                .in('section_id', sectionIds);
+              productIdsInSections = [...new Set((linkRows || []).map((r: { product_id: string }) => r.product_id).filter(Boolean))];
+            }
+            let fallbackQuery = supabase
+              .from('products')
+              .select(`
+                id, name, price, sale_price, slug, discount_type, discount_value,
+                category_id, subcategory_id, gender, size_data, color_data, status, created_at,
+                quality:product_quality(id, fabric_id, quality_level_id),
+                product_images(id, image, alt_text, is_primary, order)
+              `)
+              .eq('seller_id', sellerId)
+              .eq('category_id', categoryId)
+              .eq('status', 'ACTIVE')
+              .order('created_at', { ascending: false });
+            if (productIdsInSections.length > 0) {
+              const excluded = productIdsInSections.map((id) => `"${id}"`).join(',');
+              fallbackQuery = fallbackQuery.not('id', 'in', `(${excluded})`);
+            }
+            const { data: fallbackData } = await fallbackQuery;
+            const fallbackOnly = (fallbackData || []).filter((p) => !manualIds.has(p.id));
+            const fallbackMapped = fallbackOnly.map((product: any) => ({
+              id: product.id,
+              name: product.name,
+              price: product.price,
+              sale_price: product.sale_price,
+              slug: product.slug,
+              discount_type: product.discount_type,
+              discount_value: product.discount_value,
+              category_id: product.category_id ?? null,
+              subcategory_id: product.subcategory_id ?? null,
+              gender: product.gender ?? null,
+              size_data: Array.isArray(product.size_data) ? product.size_data : null,
+              quality: Array.isArray(product.quality) ? product.quality : (product.quality ? [product.quality] : []),
+              color_data: product.color_data ?? null,
+              created_at: product.created_at ?? null,
+              images: (product.product_images || []).sort((a: any, b: any) =>
+                (a.is_primary ? -1 : b.is_primary ? 1 : a.order - b.order),
+              ),
+            })) as PublicSectionProduct[];
+            const withSellerIdFallback = fallbackMapped.map((p) => ({ ...p, seller_id: sellerId }));
+            const swatchesFallback = await resolveProductsColorSwatches(withSellerIdFallback);
+            fallbackMapped.forEach((p, i) => {
+              p.color_swatches = swatchesFallback[i]?.length ? swatchesFallback[i] : undefined;
+            });
+            validProducts.push(...fallbackMapped);
+          }
+        }
+
         // Aplicar display_limit se existir
         const sectionData = await supabase
           .from('seller_store_sections')
@@ -131,18 +199,31 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
         return validProducts;
       }
 
-      // Se não houver produtos na tabela e for seção AUTO, buscar pela categoria
+      // Seção AUTO sem vínculos = fallback: apenas produtos ativos dessa categoria que NÃO estão em nenhuma seção
       if (section.section_type === 'AUTO') {
-        const { data: categories } = await supabase
-          .from('product_categories')
-          .select('id')
-          .eq('name', section.name);
-
-        if (!categories || categories.length === 0) {
+        let categoryId: string | null = section.category_id ?? null;
+        if (!categoryId) {
+          const { data: categories } = await supabase.from('product_categories').select('id').eq('name', section.name);
+          categoryId = categories?.[0]?.id ?? null;
+        }
+        if (!categoryId) {
           return [];
         }
 
-        const category = categories[0];
+        // Produtos que já estão em alguma seção do vendedor (não entram no fallback)
+        const { data: sectionRows } = await supabase
+          .from('seller_store_sections')
+          .select('id')
+          .eq('seller_id', sellerId);
+        const sectionIds = (sectionRows || []).map((r: { id: string }) => r.id);
+        let productIdsInSections: string[] = [];
+        if (sectionIds.length > 0) {
+          const { data: linkRows } = await supabase
+            .from('seller_store_section_products')
+            .select('product_id')
+            .in('section_id', sectionIds);
+          productIdsInSections = [...new Set((linkRows || []).map((r: { product_id: string }) => r.product_id).filter(Boolean))];
+        }
 
         let query = supabase
           .from('products')
@@ -171,9 +252,14 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             )
           `)
           .eq('seller_id', sellerId)
-          .eq('category_id', category.id)
+          .eq('category_id', categoryId)
           .eq('status', 'ACTIVE')
           .order('created_at', { ascending: false });
+
+        if (productIdsInSections.length > 0) {
+          const excluded = productIdsInSections.map((id) => `"${id}"`).join(',');
+          query = query.not('id', 'in', `(${excluded})`);
+        }
 
         // Aplicar display_limit se existir
         const sectionData = await supabase

@@ -8,6 +8,7 @@ export interface StoreSection {
   name: string;
   slug: string;
   section_type: 'AUTO' | 'MANUAL' | 'FILTER';
+  category_id?: string | null;
   is_active: boolean;
   sort_order: number;
   display_limit: number | null;
@@ -82,22 +83,17 @@ export function useStoreSections() {
           let productCount = 0;
 
           if (section.section_type === 'AUTO') {
-            // Para seções automáticas, contar produtos pela categoria
-            // O nome da seção corresponde ao nome da categoria
-            const { data: categories } = await supabase
-              .from('product_categories')
-              .select('id')
-              .eq('name', section.name);
-
-            if (categories && categories.length > 0) {
-              const category = categories[0];
+            const categoryId = section.category_id ?? (await (async () => {
+              const { data: categories } = await supabase.from('product_categories').select('id').eq('name', section.name);
+              return categories?.[0]?.id ?? null;
+            })());
+            if (categoryId) {
               const { count } = await supabase
                 .from('products')
                 .select('*', { count: 'exact', head: true })
                 .eq('seller_id', sellerId)
-                .eq('category_id', category.id)
+                .eq('category_id', categoryId)
                 .eq('status', 'ACTIVE');
-
               productCount = count || 0;
             }
           } else {
@@ -117,7 +113,24 @@ export function useStoreSections() {
         })
       );
 
-      return sectionsWithCount as StoreSection[];
+      // Nome atual da categoria para seções AUTO com category_id (exibir nome após renomeação)
+      const categoryIdsToResolve = [...new Set(
+        (sectionsWithCount || [])
+          .filter((s) => s.section_type === 'AUTO' && s.category_id)
+          .map((s) => s.category_id as string)
+      )];
+      const categoryNamesById: Record<string, string> = {};
+      if (categoryIdsToResolve.length > 0) {
+        const { data: catList } = await supabase.from('product_categories').select('id, name').in('id', categoryIdsToResolve);
+        (catList || []).forEach((c: { id: string; name: string }) => { categoryNamesById[c.id] = c.name; });
+      }
+      const withResolvedNames = sectionsWithCount.map((section) =>
+        section.section_type === 'AUTO' && section.category_id && categoryNamesById[section.category_id]
+          ? { ...section, name: categoryNamesById[section.category_id] }
+          : section
+      );
+
+      return withResolvedNames as StoreSection[];
     },
     enabled: !!user,
   });
@@ -207,22 +220,18 @@ export function useStoreSections() {
         // Se houver produtos na tabela de relacionamento, usar essa contagem
         productCount = manualCount;
       } else if (sectionType === 'AUTO') {
-        // Para seções AUTO sem produtos na tabela, contar produtos pela categoria
-        const sectionName = data.name || updatedSection.name;
-        const { data: categories, error: categoryError } = await supabase
-          .from('product_categories')
-          .select('id')
-          .eq('name', sectionName);
-
-        if (!categoryError && categories && categories.length > 0) {
-          const category = categories[0];
+        const categoryId = updatedSection.category_id ?? (await (async () => {
+          const sectionName = data.name || updatedSection.name;
+          const { data: categories } = await supabase.from('product_categories').select('id').eq('name', sectionName);
+          return categories?.[0]?.id ?? null;
+        })());
+        if (categoryId) {
           const { count } = await supabase
             .from('products')
             .select('*', { count: 'exact', head: true })
             .eq('seller_id', sellerId)
-            .eq('category_id', category.id)
+            .eq('category_id', categoryId)
             .eq('status', 'ACTIVE');
-
           productCount = count || 0;
         }
       }
@@ -262,21 +271,7 @@ export function useStoreSections() {
         throw new Error('Esta seção não pertence a este vendedor');
       }
 
-      // Seções AUTO podem ser deletadas mesmo com produtos
-      // Seções MANUAL só podem ser deletadas se estiverem vazias
-      if (section.section_type !== 'AUTO') {
-        const { count } = await supabase
-          .from('seller_store_section_products')
-          .select('*', { count: 'exact', head: true })
-          .eq('section_id', id);
-
-        if (count && count > 0) {
-          throw new Error(
-            `Não é possível excluir esta seção pois ela contém ${count} ${count === 1 ? 'produto' : 'produtos'}. Remova todos os produtos antes de excluir a seção.`
-          );
-        }
-      }
-
+      // Remover vínculos dos produtos com esta seção (produtos continuam ativos, ficam "sem seção")
       // Deletar produtos da seção (se houver registros)
       const { error: productsError } = await supabase
         .from('seller_store_section_products')
