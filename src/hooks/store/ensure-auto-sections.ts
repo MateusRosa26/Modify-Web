@@ -33,30 +33,34 @@ export async function ensureAutoSectionsFromProductCategories(
 
   if (catError || !categories?.length) return;
 
-  const categoryNames = categories.map((c) => c.name).filter(Boolean);
-  if (categoryNames.length === 0) return;
-
-  // 3) Seções já existentes para este vendedor (evitar duplicar)
+  // 3) Seções AUTO já existentes para este vendedor (evitar duplicar por category_id)
   const { data: existingSections } = await supabase
     .from('seller_store_sections')
-    .select('name')
+    .select('name, category_id, section_type')
     .eq('seller_id', sellerId);
-  const existingNames = new Set((existingSections || []).map((s) => s.name));
+  const existingCategoryIds = new Set(
+    (existingSections || [])
+      .filter((s: { section_type?: string; category_id?: string | null }) => s.section_type === 'AUTO' && s.category_id)
+      .map((s: { category_id: string }) => s.category_id)
+  );
+  const existingNames = new Set((existingSections || []).map((s: { name: string }) => s.name));
 
-  const toInsert = categoryNames
-    .filter((name) => !existingNames.has(name))
-    .map((name, index) => {
+  const toInsert = categories
+    .filter((c) => !existingCategoryIds.has(c.id) && !existingNames.has(c.name))
+    .map((c, index) => {
+      const name = c.name || '';
       const slug = name
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
+        .replace(/^-+|-+$/g, '') || `categoria-${index}`;
       return {
         seller_id: sellerId,
         name,
-        slug: slug || `categoria-${index}`,
+        slug,
         section_type: 'AUTO' as const,
+        category_id: c.id,
         is_active: true,
         sort_order: index,
         display_limit: null,
