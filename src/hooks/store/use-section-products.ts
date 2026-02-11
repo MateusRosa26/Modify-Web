@@ -78,20 +78,15 @@ export function useSectionProducts(sectionId: string | null) {
         return validProducts;
       }
 
-      // Se não houver produtos na tabela de relacionamento e for seção AUTO,
-      // buscar produtos pela categoria (category_id quando existir; senão fallback por nome)
+      // Se não houver produtos na tabela e for seção AUTO: buscar pela categoria (category_id ou fallback por nome)
       if (section.section_type === 'AUTO') {
         let categoryId: string | null = section.category_id ?? null;
         if (!categoryId) {
-          const { data: categories, error: categoryError } = await supabase
-            .from('product_categories')
-            .select('id')
-            .eq('name', section.name);
-          if (categoryError || !categories || categories.length === 0) return [];
-          categoryId = categories[0].id;
+          const { data: categories } = await supabase.from('product_categories').select('id').eq('name', section.name);
+          categoryId = categories?.[0]?.id ?? null;
         }
+        if (!categoryId) return [];
 
-        // Buscar produtos da categoria
         const { data: productsData, error: productsError } = await supabase
           .from('products')
           .select(`

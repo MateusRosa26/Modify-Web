@@ -33,30 +33,32 @@ export async function ensureAutoSectionsFromProductCategories(
 
   if (catError || !categories?.length) return;
 
-  // 3) Seções já existentes para este vendedor (evitar duplicar por nome ou por category_id)
+  // 3) Seções já existentes (evitar duplicar por nome ou por category_id em seções AUTO)
   const { data: existingSections } = await supabase
     .from('seller_store_sections')
-    .select('name, category_id')
+    .select('name, category_id, section_type')
     .eq('seller_id', sellerId);
   const existingNames = new Set((existingSections || []).map((s) => s.name));
   const existingCategoryIds = new Set(
-    (existingSections || []).map((s) => s.category_id).filter(Boolean) as string[]
+    (existingSections || [])
+      .filter((s) => s.section_type === 'AUTO' && s.category_id)
+      .map((s) => s.category_id as string)
   );
 
   const toInsert = categories
     .filter((c) => c.name && !existingNames.has(c.name) && !existingCategoryIds.has(c.id))
     .map((c, index) => {
       const name = c.name!;
-      const slug = name
+      const slug = (name
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
+        .replace(/^-+|-+$/g, '')) || `categoria-${index}`;
       return {
         seller_id: sellerId,
         name,
-        slug: slug || `categoria-${index}`,
+        slug,
         section_type: 'AUTO' as const,
         category_id: c.id,
         is_active: true,
