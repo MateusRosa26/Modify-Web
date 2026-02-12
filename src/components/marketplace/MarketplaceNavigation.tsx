@@ -92,9 +92,10 @@ export const MarketplaceNavigation: React.FC = () => {
     cancelCloseTimeout();
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
+      // Coordenadas do viewport para position: fixed — assim o dropdown fica colado ao header ao rolar
       setDropdownPosition({
-        top: rect.bottom + window.scrollY - DROPDOWN_OVERLAP_PX,
-        left: rect.left + window.scrollX,
+        top: rect.bottom - DROPDOWN_OVERLAP_PX,
+        left: rect.left,
       });
     }
     setActiveDropdown(dropdown);
