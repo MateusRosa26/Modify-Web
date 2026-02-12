@@ -6,6 +6,8 @@ import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { LoginModal } from '@components/auth/LoginModal';
 import { Footer } from '@components/layout/Footer';
+import { supabase } from '@lib/supabase';
+import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-login';
 import bannerImage from '@assets/Loja de Roupas HD - MODIFY.png';
 import clothingInMovementImage from '@assets/Clothing in movement 2.png';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
@@ -179,7 +181,15 @@ export const HomePage = () => {
       <LoginModal
         isOpen={showLogin}
         onClose={() => setShowLogin(false)}
-        onSuccess={() => setShowLogin(false)}
+        onSuccess={async () => {
+          await new Promise(r => setTimeout(r, 500));
+          const { data: { user } } = await supabase.auth.getUser();
+          setShowLogin(false);
+          if (user) {
+            const redirected = await redirectSellerOrAdminAfterLogin(user.id, navigate);
+            if (redirected) return;
+          }
+        }}
       />
 
       {/* Hero Section */}

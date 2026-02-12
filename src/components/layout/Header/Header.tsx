@@ -5,6 +5,7 @@ import { useProductCategories, useProductSubcategories } from '@hooks/product/us
 import { ROUTES } from '@constants/routes';
 import { LoginModal } from '@components/auth/LoginModal';
 import { supabase } from '@lib/supabase';
+import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-login';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAuth } from '@hooks/auth';
@@ -215,11 +216,14 @@ export const Header: React.FC = () => {
   const handleLoginSuccess = async () => {
     await new Promise(resolve => setTimeout(resolve, 500));
     const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      const toRedirect = pendingRedirectAfterLogin;
+    if (!user) {
       closeLoginModal();
-      if (toRedirect) navigate(toRedirect);
+      return;
     }
+    const redirected = await redirectSellerOrAdminAfterLogin(user.id, navigate);
+    closeLoginModal();
+    if (redirected) return;
+    if (pendingRedirectAfterLogin) navigate(pendingRedirectAfterLogin);
   };
 
   const handleCategoryEnter = useCallback((categoryId: string) => {
