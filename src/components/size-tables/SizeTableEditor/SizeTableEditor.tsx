@@ -118,11 +118,21 @@ export function SizeTableEditor({
     stateRef.current = state;
   }, [state]);
 
-  // Sincronizar com initialState quando ele muda externamente (do componente pai)
+  // Sincronizar com initialState só quando o pai envia dados que ainda não temos (template, edição).
+  // Não sobrescrever quando só mudou conteúdo ou quando nós estamos à frente — evita digitar 2x.
   useEffect(() => {
     if (initialState && initialState.columns.length > 0 && initialState.rows.length > 0) {
-      // Criar uma "assinatura" mais completa do estado para comparação
-      // Inclui colunas, linhas e medidas para detectar todas as mudanças
+      const current = stateRef.current;
+      const currentRowIds = new Set(current.rows.map(r => r.id));
+      const currentColIds = new Set(current.columns.map(c => c.id));
+      const initialRowIds = new Set(initialState.rows.map(r => r.id));
+      const initialColIds = new Set(initialState.columns.map(c => c.id));
+
+      const parentHasRowsWeDontHave = [...initialRowIds].some(id => !currentRowIds.has(id));
+      const parentHasColsWeDontHave = [...initialColIds].some(id => !currentColIds.has(id));
+      const weHaveRowsParentDoesnt = [...currentRowIds].some(id => !initialRowIds.has(id));
+      const weHaveColsParentDoesnt = [...currentColIds].some(id => !initialColIds.has(id));
+
       const stateSignature = JSON.stringify({
         columns: initialState.columns.map(c => ({ id: c.id, name: c.name })),
         rows: initialState.rows.map(r => ({
@@ -131,26 +141,17 @@ export function SizeTableEditor({
           measurements: r.measurements
         }))
       });
-      
-      // Comparar também com o estado atual do editor para evitar sobrescrever edições do usuário
-      const currentStateSignature = JSON.stringify({
-        columns: stateRef.current.columns.map(c => ({ id: c.id, name: c.name })),
-        rows: stateRef.current.rows.map(r => ({
-          id: r.id,
-          name: r.name,
-          measurements: r.measurements
-        }))
-      });
-      
-      // Só aplicar se:
-      // 1. É diferente do último aplicado (evita re-aplicação desnecessária)
-      // 2. É diferente do estado atual (evita sobrescrever edições do usuário)
-      if (stateSignature !== lastAppliedInitialStateRef.current && stateSignature !== currentStateSignature) {
-        console.log('🔄 [SizeTableEditor] Sincronizando com novo initialState:', {
-          columnsCount: initialState.columns.length,
-          rowsCount: initialState.rows.length,
-          signature: stateSignature.substring(0, 100)
-        });
+      const alreadyApplied = stateSignature === lastAppliedInitialStateRef.current;
+
+      const isEmpty = current.rows.length === 0 && current.columns.length === 0;
+      const parentSentNewData = parentHasRowsWeDontHave || parentHasColsWeDontHave;
+      const weAreAhead = weHaveRowsParentDoesnt || weHaveColsParentDoesnt;
+
+      const shouldApply =
+        !alreadyApplied &&
+        (isEmpty || (parentSentNewData && !weAreAhead));
+
+      if (shouldApply) {
         lastAppliedInitialStateRef.current = stateSignature;
         actions.setState(initialState);
       }

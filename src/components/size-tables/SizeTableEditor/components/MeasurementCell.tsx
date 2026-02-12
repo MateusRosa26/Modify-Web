@@ -3,7 +3,7 @@
 // Célula com inputs Min/Max para uma medida
 // =====================================================
 
-import { useCallback, memo } from 'react';
+import { useCallback, memo, useRef, useEffect } from 'react';
 import type { MeasurementValue } from '../../../../lib/size-tables/types';
 import { parseMeasurementInput } from '../../../../lib/size-tables/utils/helpers';
 import styles from '../SizeTableEditor.module.css';
@@ -33,28 +33,30 @@ export const MeasurementCell = memo(function MeasurementCell({
   disabled = false,
   tabIndex,
 }: MeasurementCellProps) {
-  
+  const valueRef = useRef(value);
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
+
   const handleMinChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
     const parsed = parseMeasurementInput(inputValue);
-    
     if (onMinChange) {
       onMinChange(parsed);
     } else {
-      onChange({ ...value, min: parsed });
+      onChange({ ...valueRef.current, min: parsed });
     }
-  }, [value, onChange, onMinChange]);
+  }, [onChange, onMinChange]);
 
   const handleMaxChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
     const parsed = parseMeasurementInput(inputValue);
-    
     if (onMaxChange) {
       onMaxChange(parsed);
     } else {
-      onChange({ ...value, max: parsed });
+      onChange({ ...valueRef.current, max: parsed });
     }
-  }, [value, onChange, onMaxChange]);
+  }, [onChange, onMaxChange]);
 
   return (
     <div className={styles.measurementCell}>

@@ -159,17 +159,9 @@ export function useSizeTableEditor(options: UseSizeTableEditorOptions = {}) {
   );
 
   // Notificar mudanças no estado para o callback onChange
-  // Usar uma ref para evitar chamadas desnecessárias
   const prevStateRef = useRef<SizeTableEditorState>(state);
   useEffect(() => {
-    // Só chamar onChange se o estado realmente mudou
     if (options.onChange && JSON.stringify(prevStateRef.current) !== JSON.stringify(state)) {
-      console.log('🔄 [useSizeTableEditor] Estado mudou, chamando onChange:', {
-        prevStateSignature: JSON.stringify(prevStateRef.current).substring(0, 100),
-        newStateSignature: JSON.stringify(state).substring(0, 100),
-        rowsCount: state.rows.length,
-        columnsCount: state.columns.length
-      });
       prevStateRef.current = state;
       options.onChange(state);
     }
@@ -302,7 +294,7 @@ export function useSizeTableEditor(options: UseSizeTableEditorOptions = {}) {
   return {
     // Estado
     state,
-    
+
     // Actions
     actions: {
       setState,

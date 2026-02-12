@@ -176,7 +176,7 @@ export const PricingPage: React.FC = () => {
           </button>
           <div className="header-content">
             <div className="header-title-group">
-              <h1>Planos para Vender Roupas Online</h1>
+              <h1>Planos</h1>
               <p>Escolha o plano ideal para sua loja e comece a vender hoje mesmo</p>
             </div>
           </div>
