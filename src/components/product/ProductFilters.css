@@ -194,7 +194,8 @@
   flex-direction: column;
   gap: 1.5rem;
   overflow-x: hidden;
-  overflow-y: visible;
+  overflow-y: auto;
+  max-height: calc(100vh - 180px);
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
