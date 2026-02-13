@@ -92,10 +92,13 @@ export const MarketplaceNavigation: React.FC = () => {
     cancelCloseTimeout();
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
-      setDropdownPosition({
-        top: rect.bottom + window.scrollY - DROPDOWN_OVERLAP_PX,
-        left: rect.left + window.scrollX,
-      });
+      const headerWrapper = ref.current.closest('.marketplace-header-wrapper');
+      const headerBottom = headerWrapper
+        ? (headerWrapper as HTMLElement).getBoundingClientRect().bottom
+        : rect.bottom - DROPDOWN_OVERLAP_PX;
+      // -1px sobrepõe a borda da nav para integração visual sem divisão
+      const top = headerWrapper ? headerBottom - 1 : headerBottom;
+      setDropdownPosition({ top, left: rect.left });
     }
     setActiveDropdown(dropdown);
   };
