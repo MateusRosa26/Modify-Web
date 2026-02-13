@@ -37,9 +37,19 @@
 .input-with-button {
   display: flex;
   gap: 8px;
+  align-items: stretch;
 }
 
 .input-with-button .form-input {
   flex: 1;
+}
+
+/* Botão na mesma altura do input (ex.: CEP + Buscar) */
+.input-with-button .btn-secondary {
+  height: 48px;
+  min-height: 48px;
+  padding-top: 0;
+  padding-bottom: 0;
+  box-sizing: border-box;
 }
 

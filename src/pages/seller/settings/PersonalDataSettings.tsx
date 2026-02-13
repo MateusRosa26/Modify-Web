@@ -98,9 +98,9 @@ export const PersonalDataSettings: React.FC = () => {
     refetch();
   }, []);
 
-  // Formatar CEP
+  // Formatar CEP (aceita colar com ou sem hífen; normaliza para só dígitos, máx 8)
   const formatCEP = (value: string) => {
-    const numbers = value.replace(/\D/g, '');
+    const numbers = value.replace(/\D/g, '').substring(0, 8);
     if (numbers.length <= 5) return numbers;
     return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
   };
@@ -539,7 +539,7 @@ export const PersonalDataSettings: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="cpf">CPF do Responsável Legal</label>
+                <label htmlFor="cpf">CPF do Responsável</label>
                 <input
                   id="cpf"
                   type="text"
@@ -635,6 +635,15 @@ export const PersonalDataSettings: React.FC = () => {
                 type="text"
                 value={cep}
                 onChange={handleCEPChange}
+                onPaste={(e) => {
+                  const pasted = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').substring(0, 8);
+                  const formatted = pasted.length <= 5 ? pasted : `${pasted.slice(0, 5)}-${pasted.slice(5, 8)}`;
+                  e.preventDefault();
+                  setCep(formatted);
+                  if (pasted.length === 8) {
+                    setTimeout(() => fetchCEP(formatted), 300);
+                  }
+                }}
                 onBlur={handleCEPBlur}
                 placeholder="00000-000"
                 maxLength={9}

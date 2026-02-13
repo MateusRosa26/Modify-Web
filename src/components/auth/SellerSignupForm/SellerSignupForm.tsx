@@ -141,7 +141,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
 
       // Validar CPF do responsável legal
       if (!formData.cpfResponsavel) {
-        newErrors.cpfResponsavel = 'CPF do responsável legal é obrigatório';
+        newErrors.cpfResponsavel = 'CPF do Responsável é obrigatório';
       } else {
         const cpfResponsavelValidation = validateCPF(formData.cpfResponsavel);
         if (!cpfResponsavelValidation.isValid) {
@@ -203,7 +203,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
       // Preparar dados no formato SignupData para safeCreateUser
       // IMPORTANTE: O CPF do responsável legal é obrigatório
       if (!formData.cpfResponsavel || formData.cpfResponsavel.trim() === '') {
-        setErrors({ cpfResponsavel: "CPF do responsável legal é obrigatório" });
+        setErrors({ cpfResponsavel: "CPF do Responsável é obrigatório" });
         return;
       }
 
@@ -418,7 +418,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
           </div>
 
           <div className="form-group">
-            <label htmlFor="cpfResponsavel">CPF do Responsável Legal</label>
+            <label htmlFor="cpfResponsavel">CPF do Responsável</label>
             <input
               type="text"
               id="cpfResponsavel"
@@ -451,6 +451,12 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
               id="cep"
               value={formData.cep || ''}
               onChange={(e) => handleInputChange('cep', e.target.value)}
+              onPaste={(e) => {
+                const pasted = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').substring(0, 8);
+                const formatted = pasted.length <= 5 ? pasted : `${pasted.slice(0, 5)}-${pasted.slice(5, 8)}`;
+                e.preventDefault();
+                handleInputChange('cep', formatted);
+              }}
               className={errors.cep ? 'error' : ''}
               placeholder="00000-000"
             />

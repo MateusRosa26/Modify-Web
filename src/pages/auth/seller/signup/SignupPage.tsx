@@ -289,15 +289,13 @@ export default function SellerSignUp() {
     } else if (field === 'phone') {
       processedValue = applyPhoneMask(value);
     } else if (field === 'cep') {
-      // Máscara de CEP (limitar a 8 dígitos)
+      // Normalizar CEP: aceita colar com ou sem hífen/espaços; só dígitos, máx 8
       const numbers = value.replace(/\D/g, '').substring(0, 8);
       if (numbers.length <= 5) {
         processedValue = numbers;
       } else {
-        processedValue = numbers.replace(/(\d{5})(\d)/, '$1-$2');
+        processedValue = `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
       }
-      
-      // Verificar se CEP tem 8 dígitos para buscar automaticamente
       if (numbers.length === 8) {
         shouldFetchCEP = true;
       }
@@ -566,8 +564,8 @@ export default function SellerSignUp() {
       // Preparar dados no formato SignupData (sempre Pessoa Jurídica)
       // IMPORTANTE: O CPF do responsável legal é obrigatório e deve ser enviado no campo cpf
       if (!formData.cpfResponsavel || formData.cpfResponsavel.trim() === '') {
-        showNotification("Erro", "CPF do responsável legal é obrigatório", 'error');
-        setErrors({ cpfResponsavel: "CPF do responsável legal é obrigatório" });
+        showNotification("Erro", "CPF do Responsável é obrigatório", 'error');
+        setErrors({ cpfResponsavel: "CPF do Responsável é obrigatório" });
         setIsRegisterLoading(false);
         return;
       }
@@ -920,10 +918,10 @@ export default function SellerSignUp() {
         {errors.cnpj && <span className="error-message">{errors.cnpj}</span>}
       </div>
 
-      {/* CPF do Responsável Legal */}
+      {/* CPF do Responsável */}
       <div className="form-group">
         <label className="form-label">
-          CPF do Responsável Legal <span className="required">*</span>
+          CPF do Responsável <span className="required">*</span>
         </label>
         <input
           type="text"
@@ -1011,6 +1009,12 @@ export default function SellerSignUp() {
             placeholder="00000-000"
             value={formData.cep}
             onChange={(e) => handleInputChange('cep', e.target.value)}
+            onPaste={(e) => {
+              const pasted = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').substring(0, 8);
+              const formatted = pasted.length <= 5 ? pasted : `${pasted.slice(0, 5)}-${pasted.slice(5, 8)}`;
+              e.preventDefault();
+              handleInputChange('cep', formatted);
+            }}
             maxLength={9}
             disabled={isLoadingCEP}
           />

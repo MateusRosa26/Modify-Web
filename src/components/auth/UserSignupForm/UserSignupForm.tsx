@@ -96,9 +96,9 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
       });
   }, []);
 
-  // Formatar CEP
+  // Formatar CEP (aceita colar com ou sem hífen; normaliza para só dígitos, máx 8)
   const formatCEP = (value: string) => {
-    const numbers = value.replace(/\D/g, '');
+    const numbers = value.replace(/\D/g, '').substring(0, 8);
     if (numbers.length <= 5) return numbers;
     return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
   };
@@ -531,6 +531,12 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
             id="cep"
             value={formData.cep}
             onChange={(e) => handleInputChange('cep', e.target.value)}
+            onPaste={(e) => {
+              const pasted = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').substring(0, 8);
+              const formatted = pasted.length <= 5 ? pasted : `${pasted.slice(0, 5)}-${pasted.slice(5, 8)}`;
+              e.preventDefault();
+              handleInputChange('cep', formatted);
+            }}
             className={errors.cep ? 'error' : ''}
             placeholder="00000-000"
             maxLength={9}
