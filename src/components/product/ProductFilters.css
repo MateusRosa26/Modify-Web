@@ -351,6 +351,13 @@
   pointer-events: none;
 }
 
+.filter-subcategory-placeholder {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
 .filter-title {
   font-size: 0.875rem;
   font-weight: 600;

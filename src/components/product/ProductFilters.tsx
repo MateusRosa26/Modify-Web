@@ -1970,26 +1970,30 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             </div>
           </div>
 
-          {/* Filtro de Subcategoria */}
-          {localFilters.categoryIds && localFilters.categoryIds.length > 0 && subcategories.length > 0 && (
-            <div className="filter-section">
-              {renderSectionHeader(FILTER_SECTION_KEYS.SUBCATEGORY, 'Subcategoria')}
-              <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.SUBCATEGORY) ? 'collapsed' : ''}`}>
+          {/* Filtro de Subcategoria — sempre visível; mensagem quando nenhuma categoria selecionada */}
+          <div className="filter-section">
+            {renderSectionHeader(FILTER_SECTION_KEYS.SUBCATEGORY, 'Subcategoria')}
+            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.SUBCATEGORY) ? 'collapsed' : ''}`}>
+              {!localFilters.categoryIds || localFilters.categoryIds.length === 0 ? (
+                <p className="filter-subcategory-placeholder">Selecione uma categoria primeiro</p>
+              ) : subcategories.length > 0 ? (
                 <div className="filter-checkboxes">
-                {subcategories.map((subcategory: any) => (
-                  <label key={subcategory.id} className="filter-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={localFilters.subcategoryIds?.includes(subcategory.id) || false}
-                      onChange={() => handleSubcategoryToggle(subcategory.id)}
-                    />
-                    <span>{subcategory.name}</span>
-                  </label>
-                ))}
+                  {subcategories.map((subcategory: any) => (
+                    <label key={subcategory.id} className="filter-checkbox">
+                      <input
+                        type="checkbox"
+                        checked={localFilters.subcategoryIds?.includes(subcategory.id) || false}
+                        onChange={() => handleSubcategoryToggle(subcategory.id)}
+                      />
+                      <span>{subcategory.name}</span>
+                    </label>
+                  ))}
                 </div>
-              </div>
+              ) : (
+                <p className="filter-subcategory-placeholder">Nenhuma subcategoria encontrada para a(s) categoria(s) selecionada(s).</p>
+              )}
             </div>
-          )}
+          </div>
 
           {/* Filtro de Marca (oculto na página da loja do vendedor) */}
           {!hideBrandFilter && (
