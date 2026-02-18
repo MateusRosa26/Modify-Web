@@ -111,13 +111,15 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       <div className="order-card-header">
         <span className="order-number">Pedido #{order.order_number}</span>
         <span className="order-date" title={order.created_at ? new Date(order.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : undefined}>
-          {formatRelativeDate(order.created_at)}
-          {order.created_at && (
-            <span className="order-date-absolute">
-              {' · '}
-              {new Date(order.created_at).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
-            </span>
-          )}
+          {order.created_at ? (() => {
+            const relative = formatRelativeDate(order.created_at);
+            const date = new Date(order.created_at);
+            const timeStr = date.toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const isRecent = /^(Agora|Ontem|há )/.test(relative);
+            if (isRecent) return <>{relative} · {timeStr}</>;
+            const full = date.toLocaleString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+            return full.replace(/\./g, '').replace(/,\s*/, ' - ');
+          })() : '—'}
         </span>
       </div>
 
