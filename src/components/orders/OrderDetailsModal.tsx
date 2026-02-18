@@ -215,6 +215,13 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
             </div>
           </div>
 
+          {order.customer_notes && (
+            <div className="order-detail-section order-detail-card">
+              <h3>Observações do Cliente</h3>
+              <p className="order-detail-notes">{order.customer_notes}</p>
+            </div>
+          )}
+
           <div className="order-detail-section order-detail-card">
             <h3>Resumo Financeiro</h3>
             <div className="financial-summary">
@@ -236,20 +243,6 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               </div>
             </div>
           </div>
-
-          {order.customer_notes && (
-            <div className="order-detail-section order-detail-card">
-              <h3>Observações do Cliente</h3>
-              <p className="order-detail-notes">{order.customer_notes}</p>
-            </div>
-          )}
-
-          {order.seller_notes && (
-            <div className="order-detail-section order-detail-card">
-              <h3>Observações do Vendedor</h3>
-              <p className="order-detail-notes">{order.seller_notes}</p>
-            </div>
-          )}
 
           <div className="modal-actions">
             <h3>Ações Disponíveis</h3>

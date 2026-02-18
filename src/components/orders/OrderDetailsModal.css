@@ -22,12 +22,16 @@
   width: 100%;
   max-width: 1080px;
   max-height: 90vh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
 }
 
+/* Header fixo: não rola com o conteúdo; scroll fica só no body */
 .order-details-modal-header {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -44,11 +48,35 @@
   margin: 0;
 }
 
+/* Área rolável: só o body tem scroll; header permanece visível */
 .order-details-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   padding: 24px 28px 32px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  /* Scrollbar discreta e responsiva */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+}
+
+.order-details-modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+
+.order-details-modal-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.order-details-modal-body::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+}
+
+.order-details-modal-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.4);
 }
 
 /* Bloco duplo: Informações do Pedido + Cliente lado a lado */
