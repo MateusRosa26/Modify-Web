@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSellerOrders, type SellerOrder } from '@hooks/seller/use-seller-orders';
-import { FiArrowLeft } from 'react-icons/fi';
+import { FiArrowLeft, FiSearch } from 'react-icons/fi';
 import { OrderCard } from '@components/orders/OrderCard';
 import { OrderDetailsModal } from '@components/orders/OrderDetailsModal';
 import './OrdersManagement.css';
@@ -154,6 +154,7 @@ export const OrdersManagement: React.FC = () => {
       {/* Filtros e Busca */}
       <div className="orders-filters">
         <div className="search-box">
+          <FiSearch className="search-icon" aria-hidden />
           <input
             type="text"
             placeholder="Buscar por número, produto, cliente ou e-mail..."
