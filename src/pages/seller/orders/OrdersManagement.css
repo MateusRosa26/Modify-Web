@@ -78,6 +78,14 @@
   line-height: 1.2;
 }
 
+.orders-header-subtitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #737373;
+  line-height: 1.4;
+}
+
 .orders-stats {
   display: flex;
   gap: 12px;
@@ -607,6 +615,11 @@
   }
   
   .header-content h1 {
+    text-align: left;
+  }
+  
+  .header-title-group {
+    align-items: flex-start;
     text-align: left;
   }
   

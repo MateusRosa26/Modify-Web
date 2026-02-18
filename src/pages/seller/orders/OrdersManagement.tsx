@@ -186,6 +186,7 @@ export const OrdersManagement: React.FC = () => {
         <div className="header-content">
           <div className="header-title-group">
             <h1>Gerenciamento de Pedidos</h1>
+            <p className="orders-header-subtitle">Anexe a NF-e do pedido para liberar a etiqueta de envio</p>
           </div>
         </div>
         <div className="orders-stats">
