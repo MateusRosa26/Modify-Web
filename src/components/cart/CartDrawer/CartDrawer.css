@@ -174,21 +174,31 @@
 .quantity-controls {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   border: 1px solid #eee;
   border-radius: 4px;
-  padding: 0.25rem 0.5rem;
+  padding: 0.35rem 0.6rem;
   min-width: 0;
   flex-shrink: 1;
+  box-sizing: border-box;
 }
 
 .quantity-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 24px;
+  width: 24px;
+  height: 24px;
   background: none;
   border: none;
   cursor: pointer;
   font-size: 1.125rem;
+  line-height: 1;
   color: #1a1a1a;
-  width: 20px;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .quantity-controls button:disabled {
@@ -319,6 +329,23 @@
     font-size: 0.875rem;
   }
 
+  .quantity-controls {
+    padding: 0.3rem 0.5rem;
+    gap: 0.4rem;
+  }
+
+  .quantity-controls button {
+    min-width: 22px;
+    width: 22px;
+    height: 22px;
+    font-size: 1rem;
+  }
+
+  .quantity-controls .quantity-input {
+    width: 2.25rem;
+    font-size: 0.875rem;
+  }
+
   .cart-footer {
     padding: 1rem;
   }
@@ -342,13 +369,20 @@
   }
 
   .quantity-controls {
-    padding: 0.2rem 0.4rem;
-    gap: 0.5rem;
+    padding: 0.25rem 0.4rem;
+    gap: 0.35rem;
+  }
+
+  .quantity-controls button {
+    min-width: 20px;
+    width: 20px;
+    height: 20px;
+    font-size: 0.9375rem;
   }
 
   .quantity-controls .quantity-input {
     width: 2rem;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
 }
 
