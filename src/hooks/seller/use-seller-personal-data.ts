@@ -98,21 +98,23 @@ export const useSellerPersonalData = () => {
         throw userError;
       }
 
-      // Buscar dados do seller_profile
+      // Buscar dados do seller_profile (maybeSingle para não falhar se não existir)
       const { data: sellerProfile } = await supabase
         .from("seller_profiles")
         .select("instagram_handle, cep, endereco_completo, cnpj, brand_name, inscricao_estadual_municipal")
         .eq("user_id", user.id)
-        .single();
+        .maybeSingle();
 
-      // Buscar endereço padrão
+      // Buscar endereço padrão: ordenar por mais recente e limitar 1 para evitar erro quando houver múltiplos defaults
       const { data: addressData } = await supabase
         .from("addresses")
         .select("*")
         .eq("user_id", user.id)
         .eq("is_default", true)
         .eq("is_active", true)
-        .maybeSingle(); // Usar maybeSingle() ao invés de single() para evitar erro 406 quando não há resultado
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
       const combinedData: SellerPersonalData = {
         id: userData.id,
@@ -147,7 +149,8 @@ export const useSellerPersonalData = () => {
     },
     enabled: !!user,
     retry: false,
-    staleTime: 5 * 60 * 1000, // 5 minutos
+    staleTime: 0, // sempre refetch ao voltar na página para mostrar endereço atualizado
+    refetchOnMount: "always",
   });
 
   // Atualizar dados pessoais
@@ -201,26 +204,30 @@ export const useSellerPersonalData = () => {
       }
 
       // Atualizar ou criar endereço (usa maybeSingle para não dar erro quando ainda não existe endereço)
+      const postalCode = (updates.postal_code ?? "").toString().replace(/\D/g, "").trim();
       const hasAddressFields =
         (updates.street_address ?? "").trim() !== "" ||
         (updates.city ?? "").trim() !== "" ||
         (updates.state ?? "").trim() !== "" ||
-        (updates.postal_code ?? "").trim() !== "";
+        postalCode !== "";
       if (hasAddressFields) {
+        // Garantir que só exista um endereço default: buscar o atual (se houver)
         const { data: existingAddress } = await supabase
           .from("addresses")
           .select("id")
           .eq("user_id", user.id)
           .eq("is_default", true)
+          .order("updated_at", { ascending: false })
+          .limit(1)
           .maybeSingle();
 
-        const addressData: Record<string, unknown> = {
+        const addressPayload: Record<string, unknown> = {
           user_id: user.id,
           street_address: (updates.street_address ?? "").trim() || "",
           address_line_2: (updates.address_line_2 ?? "").trim() || null,
           city: (updates.city ?? "").trim() || "",
           state: (updates.state ?? "").trim().toUpperCase() || "",
-          postal_code: (updates.postal_code ?? "").replace(/\D/g, "") || "",
+          postal_code: postalCode || "",
           recipient_name: (updates.recipient_name ?? "").trim() || null,
           is_default: true,
           is_active: true,
@@ -230,22 +237,32 @@ export const useSellerPersonalData = () => {
         if (existingAddress?.id) {
           const { error: addressError } = await supabase
             .from("addresses")
-            .update(addressData)
+            .update(addressPayload)
             .eq("id", existingAddress.id);
 
           if (addressError) {
-            console.log("❌ Erro ao atualizar endereço:", addressError);
+            console.error("❌ Erro ao atualizar endereço:", addressError);
             throw addressError;
           }
         } else {
-          addressData.created_at = new Date().toISOString();
-          addressData.country = "Brasil";
+          // Antes de inserir, tirar default de outros endereços do usuário (evitar múltiplos defaults)
+          await supabase
+            .from("addresses")
+            .update({ is_default: false, updated_at: new Date().toISOString() })
+            .eq("user_id", user.id);
+
+          const insertPayload = {
+            ...addressPayload,
+            address_type: "HOME",
+            country: "Brasil",
+            created_at: new Date().toISOString(),
+          };
           const { error: addressError } = await supabase
             .from("addresses")
-            .insert(addressData);
+            .insert(insertPayload);
 
           if (addressError) {
-            console.log("❌ Erro ao criar endereço:", addressError);
+            console.error("❌ Erro ao criar endereço:", addressError);
             throw addressError;
           }
         }
