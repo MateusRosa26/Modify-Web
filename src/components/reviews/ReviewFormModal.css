@@ -113,6 +113,30 @@
   color: #f59e0b;
 }
 
+.review-form-stars-readonly .review-form-star {
+  cursor: default;
+  pointer-events: none;
+}
+
+.review-form-field-computed {
+  padding-top: 0.5rem;
+  border-top: 1px solid #e5e7eb;
+  margin-top: 0.25rem;
+}
+
+.review-form-computed-hint {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin: 0 0 0.5rem 0;
+}
+
+.review-form-computed-value {
+  margin-left: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #374151;
+}
+
 .review-form-textarea {
   width: 100%;
   padding: 12px 14px;

@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
+import { useOrderReviewsStatus } from '@hooks/user/use-order-reviews-status';
 import { formatCurrency } from '@utils/formatters';
 import { FiEye, FiChevronLeft, FiChevronRight, FiHelpCircle, FiStar } from 'react-icons/fi';
-import { OrderReviewItemsModal } from '@components/reviews/OrderReviewItemsModal';
+import { ReviewFormModal } from '@components/reviews/ReviewFormModal';
 import './UserOrders.css';
 
 const ITEMS_PER_PAGE = 5;
@@ -14,6 +15,19 @@ export const UserOrders: React.FC = () => {
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [reviewModalOrderId, setReviewModalOrderId] = useState<string | null>(null);
+  const { isReviewed, isLoading: isLoadingReviewStatus } = useOrderReviewsStatus(reviewModalOrderId);
+
+  const orderForReview = reviewModalOrderId ? orders.find((o) => o.id === reviewModalOrderId) : null;
+  const firstUnreviewedItem = useMemo(() => {
+    if (!orderForReview?.items?.length) return null;
+    const seen = new Set<string>();
+    const uniqueByProduct = orderForReview.items.filter((item) => {
+      if (seen.has(item.product_id)) return false;
+      seen.add(item.product_id);
+      return true;
+    });
+    return uniqueByProduct.find((item) => !isReviewed(item.product_id)) ?? null;
+  }, [orderForReview?.items, isReviewed]);
 
   // Formatar número do pedido
   const formatOrderNumber = (orderNumber: string | null, orderId: string) => {
@@ -280,20 +294,36 @@ export const UserOrders: React.FC = () => {
         </div>
       )}
 
-      {reviewModalOrderId && (() => {
-        const order = orders.find((o) => o.id === reviewModalOrderId);
-        if (!order?.items?.length) return null;
-        return (
-          <OrderReviewItemsModal
-            isOpen={!!reviewModalOrderId}
-            onClose={() => setReviewModalOrderId(null)}
-            orderId={order.id}
-            orderNumber={order.order_number}
-            sellerId={order.seller_id}
-            items={order.items}
-          />
-        );
-      })()}
+      {reviewModalOrderId && orderForReview && !isLoadingReviewStatus && firstUnreviewedItem && (
+        <ReviewFormModal
+          isOpen
+          onClose={() => setReviewModalOrderId(null)}
+          onSuccess={() => setReviewModalOrderId(null)}
+          orderId={orderForReview.id}
+          productId={firstUnreviewedItem.product_id}
+          sellerId={orderForReview.seller_id}
+          productName={firstUnreviewedItem.product?.name || 'Produto'}
+        />
+      )}
+      {reviewModalOrderId && orderForReview && !isLoadingReviewStatus && !firstUnreviewedItem && (
+        <div
+          className="review-form-modal-overlay"
+          role="dialog"
+          aria-live="polite"
+          onMouseDown={(e) => e.target === e.currentTarget && setReviewModalOrderId(null)}
+        >
+          <div className="review-form-modal-content" style={{ maxWidth: '360px' }} onMouseDown={(e) => e.stopPropagation()}>
+            <p style={{ margin: 0, padding: '24px', textAlign: 'center' }}>
+              Você já avaliou todos os itens deste pedido.
+            </p>
+            <div style={{ padding: '0 24px 24px', display: 'flex', justifyContent: 'center' }}>
+              <button type="button" className="review-form-btn review-form-btn-primary" onClick={() => setReviewModalOrderId(null)}>
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

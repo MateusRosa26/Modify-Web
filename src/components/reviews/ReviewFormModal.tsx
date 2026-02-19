@@ -23,7 +23,6 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
   sellerId,
   productName,
 }) => {
-  const [rating, setRating] = useState(0);
   const [qualityRating, setQualityRating] = useState<number | null>(null);
   const [fitRating, setFitRating] = useState<number | null>(null);
   const [satisfactionRating, setSatisfactionRating] = useState<number | null>(null);
@@ -37,9 +36,15 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
     entityId: productId,
   });
 
+  const values = [qualityRating, fitRating, satisfactionRating].filter((n): n is number => n != null);
+  const averageRating = values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+  const computedRating = Math.min(5, Math.max(1, Math.round(averageRating * 10) / 10));
+  const ratingForSubmit = Math.min(5, Math.max(1, Math.round(averageRating)));
+  const canSubmit = values.length > 0;
+
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
-    if (rating < 1 || rating > 5) return;
+    if (!canSubmit || ratingForSubmit < 1 || ratingForSubmit > 5) return;
 
     let finalImageUrl: string | null = null;
     if (imageFile) {
@@ -59,7 +64,7 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
         orderId,
         productId,
         sellerId,
-        rating,
+        rating: ratingForSubmit,
         content: content.trim() || '',
         quality_rating: qualityRating ?? undefined,
         fit_rating: fitRating ?? undefined,
@@ -71,23 +76,26 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
     } catch (err) {
       console.error('Erro ao enviar avaliação:', err);
     }
-  }, [rating, content, qualityRating, fitRating, satisfactionRating, imageFile, orderId, productId, sellerId, uploadImage, submitReview, onSuccess, onClose]);
+  }, [canSubmit, ratingForSubmit, content, qualityRating, fitRating, satisfactionRating, imageFile, orderId, productId, sellerId, uploadImage, submitReview, onSuccess, onClose]);
 
-  const renderStars = (value: number, setValue: (n: number) => void, size = 24) => (
-    <div className="review-form-stars">
+  const renderStars = (value: number, setValue: ((n: number) => void) | null, size = 24) => (
+    <div className={`review-form-stars ${setValue ? '' : 'review-form-stars-readonly'}`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           type="button"
           className={`review-form-star ${n <= value ? 'filled' : ''}`}
-          onClick={() => setValue(n)}
-          aria-label={`${n} estrela${n > 1 ? 's' : ''}`}
+          onClick={setValue ? () => setValue(n) : undefined}
+          disabled={!setValue}
+          aria-label={setValue ? `${n} estrela${n > 1 ? 's' : ''}` : undefined}
         >
           <FiStar size={size} />
         </button>
       ))}
     </div>
   );
+
+  const renderStarsReadOnly = (value: number, size = 24) => renderStars(value, null, size);
 
   if (!isOpen) return null;
 
@@ -106,21 +114,25 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
 
         <form onSubmit={handleSubmit} className="review-form-modal-body">
           <div className="review-form-field">
-            <label>Sua nota geral <span className="required">*</span></label>
-            {renderStars(rating, setRating)}
-          </div>
-
-          <div className="review-form-field">
-            <label>Qualidade (opcional)</label>
+            <label>Qualidade</label>
             {renderStars(qualityRating ?? 0, (n) => setQualityRating(n === qualityRating ? null : n), 20)}
           </div>
           <div className="review-form-field">
-            <label>Caimento (opcional)</label>
+            <label>Caimento</label>
             {renderStars(fitRating ?? 0, (n) => setFitRating(n === fitRating ? null : n), 20)}
           </div>
           <div className="review-form-field">
-            <label>Satisfação (opcional)</label>
+            <label>Satisfação</label>
             {renderStars(satisfactionRating ?? 0, (n) => setSatisfactionRating(n === satisfactionRating ? null : n), 20)}
+          </div>
+
+          <div className="review-form-field review-form-field-computed">
+            <label>Sua nota geral</label>
+            <p className="review-form-computed-hint">Média dos critérios acima (não editável)</p>
+            {renderStarsReadOnly(values.length > 0 ? ratingForSubmit : 0, 20)}
+            {values.length > 0 && (
+              <span className="review-form-computed-value">{computedRating.toFixed(1)}</span>
+            )}
           </div>
 
           <div className="review-form-field">
@@ -158,7 +170,7 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
             <button
               type="submit"
               className="review-form-btn review-form-btn-primary"
-              disabled={rating < 1 || rating > 5 || submitReview.isPending || isUploadingImage}
+              disabled={!canSubmit || submitReview.isPending || isUploadingImage}
             >
               {submitReview.isPending ? 'Enviando...' : 'Enviar avaliação'}
             </button>
