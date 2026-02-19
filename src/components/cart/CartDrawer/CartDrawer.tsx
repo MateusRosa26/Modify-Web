@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@contexts/CartContext';
 import { useAuth } from '@hooks/auth';
@@ -55,6 +55,16 @@ export const CartDrawer: React.FC = () => {
     navigate(ROUTES.CHECKOUT);
     setIsCartOpen(false);
   };
+
+  useEffect(() => {
+    if (isCartOpen) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  }, [isCartOpen]);
 
   if (!isCartOpen) return null;
 
