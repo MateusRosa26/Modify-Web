@@ -8,7 +8,35 @@ interface PurchaseShippingLabelResponse {
     status: string
 }
 
+
+
+
 const useMelhorEnvio = () => {
+
+
+
+
+    /** Itens do carrinho com product_id e quantity para cotação usar peso e dimensões cadastrados do produto. */
+    const getShippingQuotes = async (
+        cep: string,
+        items: { product_id: string; quantity: number }[]
+    ) => {
+        const productIds = items.flatMap((i) => Array(i.quantity).fill(i.product_id));
+        const { data, error } = await supabase.functions.invoke('me-shipping-quote', {
+            body: {
+                cep_destination: cep.replace(/\D/g, ''),
+                product_ids: productIds,
+                items,
+            },
+        });
+
+        if (error) {
+            console.error('getShippingQuotes error:', error);
+            return { success: false, data: error.message };
+        }
+
+        return { success: true, data: data ?? null };
+    }
 
     const getShippingLabelPDF = async (orderId: string): Promise<string> => {
         const { data, error } = await supabase.functions.invoke('me-shipping-label-pdf', {
@@ -85,7 +113,8 @@ const useMelhorEnvio = () => {
     return {
         getShippingLabelPDF,
         downloadShippingLabelPDF,
-        purchaseShippingLabel
+        purchaseShippingLabel,
+        getShippingQuotes
     }
 }
 

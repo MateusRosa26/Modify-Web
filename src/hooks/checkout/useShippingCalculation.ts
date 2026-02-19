@@ -1,13 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@lib/supabase';
 import { useCart } from '@contexts/CartContext';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
-import {
-  calculateShippingQuotes,
-  formatQuotesForCheckout,
-  type MelhorEnvioQuoteRequest,
-} from '@utils/shipping/melhor-envio-api';
-
+import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
 export interface ShippingOption {
   id: string;
   name: string;
@@ -20,206 +14,124 @@ interface UseShippingCalculationProps {
   selectedAddressId: string | null;
 }
 
+/** Formato da opção retornada pela Edge Function me-shipping-quote (cheapest / fastest) */
+interface MeQuoteOption {
+  id: number;
+  name: string;
+  company: string;
+  price: number;
+  delivery_time: number;
+  service_id?: number;
+}
+
+/** Converte resposta da Edge Function { cheapest, fastest } em ShippingOption[] */
+function mapMeQuoteToShippingOptions(data: unknown): ShippingOption[] {
+  if (!data || typeof data !== 'object') return [];
+  const d = data as { cheapest?: MeQuoteOption; fastest?: MeQuoteOption };
+  const options: ShippingOption[] = [];
+  if (d.cheapest) {
+    options.push({
+      id: String(d.cheapest.id ?? d.cheapest.service_id),
+      name: d.cheapest.name ?? 'Entrega econômica',
+      price: Number(d.cheapest.price ?? 0),
+      estimatedDays: Number(d.cheapest.delivery_time ?? 0),
+      company: typeof d.cheapest.company === 'string' ? d.cheapest.company : (d.cheapest.company as { name?: string })?.name ?? '',
+    });
+  }
+  if (d.fastest && d.fastest.id !== d.cheapest?.id) {
+    options.push({
+      id: String(d.fastest.id ?? d.fastest.service_id),
+      name: d.fastest.name ?? 'Entrega rápida',
+      price: Number(d.fastest.price ?? 0),
+      estimatedDays: Number(d.fastest.delivery_time ?? 0),
+      company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as { name?: string })?.name ?? '',
+    });
+  }
+  return options;
+}
+
 export const useShippingCalculation = ({
   selectedAddressId,
 }: UseShippingCalculationProps) => {
   const { cartItems } = useCart();
   const { addresses } = useUserAddresses();
+  const { getShippingQuotes } = useMelhorEnvio();
   const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Buscar endereço de origem do vendedor
-  const getSellerOriginAddress = useCallback(async (): Promise<string | null> => {
-    if (cartItems.length === 0) return null;
-
-    // Pegar o primeiro item para identificar o vendedor
-    // TODO: Assumir que todos os itens são do mesmo vendedor (validação necessária)
-    const firstItem = cartItems[0];
-    
-    try {
-      // Buscar produto para obter seller_id
-      const { data: product, error: productError } = await supabase
-        .from('products')
-        .select('seller_id')
-        .eq('id', firstItem.productId)
-        .single();
-
-      if (productError) {
-        console.error('❌ Erro ao buscar produto:', productError);
-        return null;
-      }
-
-      if (!product?.seller_id) {
-        console.error('❌ Produto sem seller_id:', firstItem.productId);
-        return null;
-      }
-
-      console.log('🔍 Buscando endereço do vendedor:', product.seller_id);
-
-      // Buscar endereço de origem do vendedor
-      const { data: sellerAddress, error: addressError } = await supabase
-        .from('seller_addresses')
-        .select('postal_code')
-        .eq('seller_id', product.seller_id)
-        .eq('is_active', true)
-        .order('is_default', { ascending: false })
-        .limit(1)
-        .single();
-
-      if (addressError) {
-        console.error('❌ Erro ao buscar endereço do vendedor:', addressError);
-        return null;
-      }
-
-      if (!sellerAddress?.postal_code) {
-        console.warn('⚠️ Vendedor sem CEP cadastrado:', product.seller_id);
-        return null;
-      }
-
-      console.log('✅ Endereço de origem encontrado:', sellerAddress.postal_code);
-      return sellerAddress.postal_code;
-    } catch (err) {
-      console.error('❌ Erro ao buscar endereço de origem:', err);
-      return null;
-    }
-  }, [cartItems]);
-
-  // Calcular dimensões e peso dos produtos
-  const calculatePackageDimensions = useCallback(() => {
-    // Valores padrão se não houver dimensões cadastradas
-    const defaultDimensions = {
-      width: 20, // cm
-      height: 10, // cm
-      length: 30, // cm
-      weight: 0.5, // kg
-    };
-
-    // TODO: Buscar dimensões reais dos produtos do banco
-    // Por enquanto, usar valores padrão multiplicados pela quantidade
-    const totalWeight = cartItems.reduce((sum, item) => {
-      return sum + (defaultDimensions.weight * item.quantity);
-    }, 0);
-
-    return {
-      width: defaultDimensions.width,
-      height: defaultDimensions.height,
-      length: defaultDimensions.length,
-      weight: Math.max(totalWeight, 0.1), // Mínimo 100g
-    };
-  }, [cartItems]);
-
-  // Calcular cotações de frete
   const calculateQuotes = useCallback(async () => {
     if (!selectedAddressId) {
       setShippingOptions([]);
       return;
     }
 
-    const destinationAddress = addresses.find(a => a.id === selectedAddressId);
+    const destinationAddress = addresses.find((a) => a.id === selectedAddressId);
     if (!destinationAddress) {
       setError('Endereço de destino não encontrado');
+      setShippingOptions([]);
       return;
     }
+
+    if (cartItems.length === 0) {
+      setShippingOptions([]);
+      setError(null);
+      return;
+    }
+
+    const cep = destinationAddress.postal_code.replace(/\D/g, '');
+    if (cep.length !== 8) {
+      setError('CEP do endereço inválido.');
+      setShippingOptions([]);
+      return;
+    }
+
+    const items = cartItems.map((item) => ({
+      product_id: item.productId,
+      quantity: item.quantity,
+    }));
 
     setIsLoading(true);
     setError(null);
 
     try {
-      // Obter endereço de origem
-      const originPostalCode = await getSellerOriginAddress();
-      if (!originPostalCode) {
-        console.error('❌ Vendedor não possui endereço de origem cadastrado');
-        throw new Error('Vendedor não possui endereço de origem cadastrado. Por favor, entre em contato com o vendedor.');
-      }
+      const result = await getShippingQuotes(cep, items);
 
-      // Calcular dimensões
-      const dimensions = calculatePackageDimensions();
-
-      // Buscar token do Melhor Envio do vendedor
-      // TODO: Implementar busca do token do vendedor
-      // Por enquanto, usar token de ambiente ou config
-      const melhorEnvioToken = import.meta.env.VITE_MELHOR_ENVIO_TOKEN || '';
-      
-      if (!melhorEnvioToken) {
-        // Fallback: retornar opções simuladas
-        console.warn('Token do Melhor Envio não configurado. Usando valores simulados.');
-        const mockOptions: ShippingOption[] = [
-          {
-            id: 'standard',
-            name: 'Entrega Padrão',
-            price: 15.90,
-            estimatedDays: 7,
-            company: 'Transportadora',
-          },
-          {
-            id: 'express',
-            name: 'Entrega Expressa',
-            price: 29.90,
-            estimatedDays: 3,
-            company: 'Transportadora',
-          },
-        ];
-        setShippingOptions(mockOptions);
-        setIsLoading(false);
+      if (!result.success) {
+        const message =
+          typeof result.data === 'string'
+            ? result.data
+            : 'Não foi possível obter as cotações de frete. Tente novamente.';
+        setError(message);
+        setShippingOptions([]);
         return;
       }
 
-      // Preparar requisição para Melhor Envio
-      const request: MelhorEnvioQuoteRequest = {
-        from: {
-          postal_code: originPostalCode.replace(/\D/g, ''), // Remove formatação
-        },
-        to: {
-          postal_code: destinationAddress.postal_code.replace(/\D/g, ''),
-        },
-        products: [
-          {
-            id: 'package-1',
-            width: dimensions.width,
-            height: dimensions.height,
-            length: dimensions.length,
-            weight: dimensions.weight,
-            quantity: 1,
-          },
-        ],
-      };
+      const options = mapMeQuoteToShippingOptions(result.data);
+      if (options.length === 0) {
+        setError('Nenhuma opção de frete disponível para este endereço.');
+        setShippingOptions([]);
+        return;
+      }
 
-      // Chamar API do Melhor Envio
-      const quotes = await calculateShippingQuotes(request, {
-        token: melhorEnvioToken,
-        environment: import.meta.env.VITE_MELHOR_ENVIO_ENV === 'sandbox' ? 'sandbox' : 'production',
-      });
-
-      // Formatar cotações
-      const formattedQuotes = formatQuotesForCheckout(quotes);
-      setShippingOptions(formattedQuotes);
+      setShippingOptions(options);
     } catch (err) {
-      console.error('Erro ao calcular frete:', err);
-      setError(err instanceof Error ? err.message : 'Erro ao calcular frete');
-      
-      // Fallback: opções simuladas em caso de erro
-      const mockOptions: ShippingOption[] = [
-        {
-          id: 'standard',
-          name: 'Entrega Padrão',
-          price: 15.90,
-          estimatedDays: 7,
-          company: 'Transportadora',
-        },
-      ];
-      setShippingOptions(mockOptions);
+      console.error('Erro ao calcular frete (Melhor Envio):', err);
+      setError(
+        err instanceof Error ? err.message : 'Erro ao calcular frete. Tente novamente.'
+      );
+      setShippingOptions([]);
     } finally {
       setIsLoading(false);
     }
-  }, [selectedAddressId, addresses, getSellerOriginAddress, calculatePackageDimensions]);
+  }, [selectedAddressId, addresses, cartItems, getShippingQuotes]);
 
-  // Recalcular quando endereço mudar
   useEffect(() => {
     if (selectedAddressId && addresses.length > 0) {
       calculateQuotes();
     } else {
       setShippingOptions([]);
+      setError(null);
     }
   }, [selectedAddressId, addresses, calculateQuotes]);
 
