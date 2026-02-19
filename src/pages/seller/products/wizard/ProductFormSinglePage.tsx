@@ -4,7 +4,7 @@
 // =====================================================
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useProductWizard } from '@hooks/product-wizard/useProductWizard';
 import { useProductCreation } from '@hooks/product/product-creation';
@@ -82,7 +82,11 @@ export const ProductFormSinglePage: React.FC = () => {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
-  const { productId: productIdFromUrl } = useParams<{ productId?: string }>();
+  const { productId: productIdFromParams } = useParams<{ productId?: string }>();
+  const location = useLocation();
+  // Detectar rota de edição pelo pathname (mais confiável que params no primeiro render)
+  const isEditRoute = location.pathname.startsWith('/seller/products/edit/');
+  const productIdFromUrl = productIdFromParams ?? (isEditRoute ? location.pathname.split('/seller/products/edit/')[1]?.split('/')[0]?.trim() ?? null : null);
 
   // Manter modo edição quando a URL é /seller/products/edit/:productId (ex.: após refresh)
   useEffect(() => {
@@ -163,92 +167,23 @@ export const ProductFormSinglePage: React.FC = () => {
       }
     }
 
-    let editData = localStorage.getItem('product_edit_data');
-
-    // Fallback: URL tem productId mas não há dados no localStorage (refresh) – buscar da API
-    if (!editData && productIdFromUrl) {
-      prepareProductForEdit({ productId: productIdFromUrl })
-        .then(() => {
-          const raw = localStorage.getItem('product_edit_data');
-          if (raw) applyEditDataFromString(raw);
-        })
-        .catch((err) => console.error('Erro ao carregar produto para edição:', err));
-      return;
-    }
-
-    if (editData) {
-      try {
-        const data = JSON.parse(editData);
-        const productId = data.editingProductId;
-        if (!productId) return;
-        // Evitar aplicar 2x no mesmo mount (ex.: React Strict Mode); ref reseta em remount
-        if (appliedEditProductIdRef.current === productId) return;
-        appliedEditProductIdRef.current = productId;
-        return applyEditDataFromString(editData);
-      } catch (error) {
-        console.error('Erro ao carregar dados de edição:', error);
-      }
-      return;
-    }
-
-    // Verificar dados de duplicação
-    const duplicationData = localStorage.getItem('product_duplication_data');
-    if (duplicationData) {
+    function applyDuplicationData(duplicationData: string) {
       try {
         const data = JSON.parse(duplicationData);
-        
-        console.log('🔵 ProductFormSinglePage - Dados de duplicação carregados:', {
-          hasQualitySelection: !!data.qualitySelection,
-          qualitySelection: data.qualitySelection,
-          fabricId: data.qualitySelection?.fabricId,
-          finishingIds: data.qualitySelection?.finishingIds?.length || 0,
-          performanceIds: data.qualitySelection?.performanceIds?.length || 0,
-          constructionIds: data.qualitySelection?.constructionIds?.length || 0,
-          grammageWeight: data.qualitySelection?.grammageWeight,
-          grammageUnit: data.qualitySelection?.grammageUnit
-        });
-        
-        // Limpar localStorage após carregar
         localStorage.removeItem('product_duplication_data');
-        
-        // Preparar dados para o wizard (remover campos auxiliares)
-        // ✅ CORREÇÃO CRÍTICA: Preservar qualitySelection ANTES do spread para garantir que não seja perdido
         const qualitySelection = data.qualitySelection;
         const { copyImages, originalImages, duplicationImages, ...wizardData } = data;
-        
-        // ✅ CORREÇÃO: Garantir que qualitySelection seja preservado explicitamente
-        // O spread pode não preservar corretamente em alguns casos
         if (qualitySelection) {
           wizardData.qualitySelection = qualitySelection;
         }
-        
-        console.log('🔵 ProductFormSinglePage - Dados de duplicação ANTES de updateData:', {
-          hasQualitySelection: !!wizardData.qualitySelection,
-          qualitySelection: wizardData.qualitySelection,
-          fabricId: wizardData.qualitySelection?.fabricId,
-          finishingIds: wizardData.qualitySelection?.finishingIds?.length || 0,
-          performanceIds: wizardData.qualitySelection?.performanceIds?.length || 0,
-          constructionIds: wizardData.qualitySelection?.constructionIds?.length || 0,
-          grammageWeight: wizardData.qualitySelection?.grammageWeight,
-          grammageUnit: wizardData.qualitySelection?.grammageUnit
-        });
-        
-        // Preencher wizard com os dados duplicados
         updateData(wizardData);
-        
-        // ✅ CORREÇÃO: Garantir que qualitySelection seja atualizado explicitamente após updateData
-        // Isso resolve problemas de timing onde o QualityStep pode não detectar os dados
-        // Usar múltiplos requestAnimationFrame para garantir que o update aconteça após todos os renders
         if (qualitySelection) {
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               updateData({ qualitySelection: qualitySelection });
-              console.log('🔵 ProductFormSinglePage - qualitySelection atualizado explicitamente após renders:', qualitySelection);
             });
           });
         }
-        
-        // Se há imagens para copiar, passar diretamente para o wizard state
         if (copyImages && originalImages && originalImages.length > 0) {
           const formattedImages = originalImages.map((img: any) => ({
             url: img.image || img.image_url,
@@ -256,18 +191,37 @@ export const ProductFormSinglePage: React.FC = () => {
             order: img.order || 0,
             imageType: img.image_type
           }));
-          
-          // Passar imagens diretamente para o wizard state
           updateData({ duplicationImages: formattedImages });
-          
-          // Também salvar no localStorage como backup
           localStorage.setItem('product_duplication_images', JSON.stringify(formattedImages));
         }
       } catch (error) {
         console.error('Erro ao carregar dados de duplicação:', error);
       }
     }
-  }, []); // Executar apenas uma vez ao montar
+
+    // Rota de CRIAÇÃO (/seller/products/new): nunca aplicar product_edit_data; formulário vazio ou só duplicação
+    if (!isEditRoute || !productIdFromUrl) {
+      resetWizard();
+      appliedEditProductIdRef.current = null;
+      const duplicationData = localStorage.getItem('product_duplication_data');
+      if (duplicationData) {
+        applyDuplicationData(duplicationData);
+      }
+      return;
+    }
+
+    // Rota de EDIÇÃO: sempre buscar dados da API ao montar (garante formulário preenchido mesmo após refresh ou navegação)
+    appliedEditProductIdRef.current = null;
+    prepareProductForEdit({ productId: productIdFromUrl })
+      .then(() => {
+        const raw = localStorage.getItem('product_edit_data');
+        if (raw) {
+          appliedEditProductIdRef.current = productIdFromUrl;
+          applyEditDataFromString(raw);
+        }
+      })
+      .catch((err) => console.error('Erro ao carregar produto para edição:', err));
+  }, [isEditRoute, productIdFromUrl]); // Reexecutar quando mudar a rota ou o productId
 
   // ✅ CORREÇÃO: Carregar imagens do localStorage se ainda não foram carregadas
   // Isso garante que mesmo se o useEffect acima não tiver executado, as imagens serão carregadas
