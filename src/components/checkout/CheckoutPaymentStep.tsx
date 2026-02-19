@@ -19,7 +19,7 @@ interface MPItem {
 }
 
 export const CheckoutPaymentStep: React.FC = () => {
-  const { cartItems, totalPrice, clearCart } = useCart();
+  const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice, removeFromCart, setCheckoutScope } = useCart();
   const { state } = useCheckoutContext();
   const { previousStep } = useCheckout();
   const { createOrder, isLoading, error } = useCreateOrder();
@@ -145,8 +145,9 @@ export const CheckoutPaymentStep: React.FC = () => {
 
       console.log('✅ Preference criada, redirecionando para checkout do MP...');
 
-      // 4. Limpar carrinho antes de redirecionar
-      clearCart();
+      // 4. Remover apenas os itens deste checkout do carrinho e limpar escopo
+      cartItems.forEach((item) => removeFromCart(item.id));
+      setCheckoutScope(null);
 
       // 5. Redirecionar para checkout do Mercado Pago
       window.location.href = data.init_point;

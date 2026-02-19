@@ -33,15 +33,15 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Hook de analytics unificado
   const { trackEvent } = useAnalyticsUnified();
-  // Hook de carrinho para calcular valores
-  const { totalPrice, totalItems, cartItems } = useCart();
+  // Hook de carrinho: usar itens do checkout (uma loja por vez)
+  const { checkoutTotalPrice: totalPrice, checkoutTotalItems: totalItems, checkoutItems } = useCart();
 
-  // Função helper para buscar seller_id do primeiro item do carrinho
+  // Função helper para buscar seller_id do primeiro item do checkout
   const getSellerIdFromCart = useCallback(async (): Promise<string | null> => {
-    if (!cartItems || cartItems.length === 0) return null;
+    if (!checkoutItems || checkoutItems.length === 0) return null;
 
     try {
-      const firstItem = cartItems[0];
+      const firstItem = checkoutItems[0];
       const { data: product, error } = await supabase
         .from('products')
         .select('seller_id')
@@ -70,7 +70,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       console.warn('⚠️ Erro ao buscar seller_id do carrinho:', error);
       return null;
     }
-  }, [cartItems]);
+  }, [checkoutItems]);
 
   const setAddress = useCallback(async (addressId: string) => {
     setState(prev => ({

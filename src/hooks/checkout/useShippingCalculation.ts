@@ -63,7 +63,7 @@ function mapMeQuoteToShippingOptions(data: unknown): ShippingOption[] {
 export const useShippingCalculation = ({
   selectedAddressId,
 }: UseShippingCalculationProps) => {
-  const { cartItems } = useCart();
+  const { checkoutItems: cartItems } = useCart();
   const { addresses } = useUserAddresses();
   const { getShippingQuotes } = useMelhorEnvio();
   const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([]);

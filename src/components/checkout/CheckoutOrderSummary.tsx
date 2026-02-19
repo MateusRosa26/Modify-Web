@@ -6,7 +6,7 @@ import './CheckoutOrderSummary.css';
 
 export const CheckoutOrderSummary: React.FC = () => {
   const { state } = useCheckoutContext();
-  const { cartItems, totalPrice } = useCart();
+  const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice } = useCart();
 
   const subtotal = totalPrice;
   const total = subtotal + state.shippingCost - state.discountAmount;

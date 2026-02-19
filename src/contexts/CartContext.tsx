@@ -23,8 +23,13 @@ interface CartContextType {
   removeFromCart: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
+  setCheckoutScope: (itemIds: string[] | null) => void;
+  /** Itens considerados no checkout: quando há escopo (uma loja), só esses; senão todo o carrinho. */
+  checkoutItems: CartItem[];
   totalItems: number;
   totalPrice: number;
+  checkoutTotalItems: number;
+  checkoutTotalPrice: number;
   isCartOpen: boolean;
   setIsCartOpen: (isOpen: boolean) => void;
 }
@@ -52,6 +57,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Inicializar estado diretamente do localStorage
   const [cartItems, setCartItems] = useState<CartItem[]>(() => loadCartFromStorage());
   const [isCartOpen, setIsCartOpen] = useState(false);
+  /** IDs dos itens que estão no fluxo de checkout (uma loja por vez). null = todo o carrinho. */
+  const [checkoutScope, setCheckoutScopeState] = useState<string[] | null>(null);
   
   // Hook de analytics unificado
   // IMPORTANTE: Hook deve ser sempre chamado (regra dos hooks do React)
@@ -289,10 +296,22 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearCart = useCallback(() => {
     setCartItems([]);
+    setCheckoutScopeState(null);
+  }, []);
+
+  const setCheckoutScope = useCallback((itemIds: string[] | null) => {
+    setCheckoutScopeState(itemIds);
   }, []);
 
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+  const checkoutItems =
+    checkoutScope === null
+      ? cartItems
+      : cartItems.filter((item) => checkoutScope.includes(item.id));
+  const checkoutTotalItems = checkoutItems.reduce((sum, item) => sum + item.quantity, 0);
+  const checkoutTotalPrice = checkoutItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
     <CartContext.Provider value={{
@@ -301,8 +320,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       removeFromCart,
       updateQuantity,
       clearCart,
+      setCheckoutScope,
+      checkoutItems,
       totalItems,
       totalPrice,
+      checkoutTotalItems,
+      checkoutTotalPrice,
       isCartOpen,
       setIsCartOpen
     }}>

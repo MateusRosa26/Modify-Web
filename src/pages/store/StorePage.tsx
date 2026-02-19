@@ -76,6 +76,7 @@ export const StorePage: React.FC = () => {
     return urlFilters;
   });
   const [isReviewsModalOpen, setIsReviewsModalOpen] = useState(false);
+  const [isFiltersSheetOpen, setIsFiltersSheetOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [bioExpanded, setBioExpanded] = useState(false);
   const [sectionFilteredCounts, setSectionFilteredCounts] = useState<Record<string, number>>({});
@@ -146,6 +147,24 @@ export const StorePage: React.FC = () => {
     navigate(`/store/${id}${queryString ? `?${queryString}` : ''}`, { replace: true });
     setFilters(newFilters);
   }, [id, navigate]);
+
+  const activeStoreFiltersCount = useMemo(() => {
+    let count = 0;
+    if (filters.gender) count++;
+    if (filters.minPrice !== undefined) count++;
+    if (filters.maxPrice !== undefined) count++;
+    if (filters.priceRanges && filters.priceRanges.length > 0) count++;
+    if (filters.categoryIds && filters.categoryIds.length > 0) count++;
+    if (filters.subcategoryIds && filters.subcategoryIds.length > 0) count++;
+    if (filters.sizes && filters.sizes.length > 0) count++;
+    if (filters.qualityLevels && filters.qualityLevels.length > 0) count++;
+    if (filters.fabricIds && filters.fabricIds.length > 0) count++;
+    return count;
+  }, [filters]);
+
+  const clearStoreFilters = useCallback(() => {
+    handleFiltersChange({ sortOrder: filters.sortOrder });
+  }, [filters.sortOrder, handleFiltersChange]);
 
   // Toggle expansão de seção (memoizado)
   const toggleSectionExpand = useCallback((sectionId: string) => {
@@ -382,6 +401,26 @@ export const StorePage: React.FC = () => {
           </aside>
 
           <div className="store-products-content">
+            {/* Botão de filtros — visível apenas em mobile */}
+            <div className="store-products-bar">
+              <button
+                type="button"
+                className={`store-filters-trigger${activeStoreFiltersCount > 0 ? ' has-active' : ''}`}
+                onClick={() => setIsFiltersSheetOpen(true)}
+                aria-label="Abrir filtros"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <line x1="4" y1="6" x2="20" y2="6" />
+                  <line x1="8" y1="12" x2="20" y2="12" />
+                  <line x1="12" y1="18" x2="20" y2="18" />
+                </svg>
+                Filtros
+                {activeStoreFiltersCount > 0 && (
+                  <span className="store-filters-trigger-badge">{activeStoreFiltersCount}</span>
+                )}
+              </button>
+            </div>
+
             {/* Seções de produtos */}
             {isLoadingSections ? (
               <div className="sections-loading">
@@ -427,6 +466,63 @@ export const StorePage: React.FC = () => {
           </div>
         </div>
       </main>
+
+      {/* Bottom Sheet de Filtros — mobile only */}
+      {isFiltersSheetOpen && (
+        <>
+          <div
+            className="store-filters-overlay"
+            onClick={() => setIsFiltersSheetOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            className="store-filters-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filtros da loja"
+          >
+            <div className="store-filters-sheet-handle" aria-hidden="true" />
+            <div className="store-filters-sheet-header">
+              <div className="store-filters-sheet-title">
+                Filtros
+                {activeStoreFiltersCount > 0 && (
+                  <span className="store-filters-sheet-badge">{activeStoreFiltersCount}</span>
+                )}
+              </div>
+              <div className="store-filters-sheet-actions">
+                {activeStoreFiltersCount > 0 && (
+                  <button
+                    type="button"
+                    className="store-filters-sheet-clear"
+                    onClick={clearStoreFilters}
+                  >
+                    Limpar
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="store-filters-sheet-close"
+                  onClick={() => setIsFiltersSheetOpen(false)}
+                  aria-label="Fechar filtros"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div className="store-filters-sheet-body">
+              <ProductFilters
+                filters={filters}
+                onFiltersChange={handleFiltersChange}
+                hideBrandFilter
+                variant="sheet"
+              />
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Reviews Modal */}
       <StoreReviewsModal

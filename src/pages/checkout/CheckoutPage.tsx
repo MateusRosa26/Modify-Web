@@ -12,9 +12,20 @@ import { CheckoutStepIndicator, CheckoutReviewStep, CheckoutOrderSummary, Checko
 import { ROUTES } from '@constants/routes';
 import './CheckoutPage.css';
 
+function getSellerGroupsCount(cartItems: { sellerName: string }[]): number {
+  const names = new Set(cartItems.map((i) => i.sellerName || 'Loja'));
+  return names.size;
+}
+
 const CheckoutPageContent: React.FC = () => {
   const { user, loading: authLoading } = useAuth();
-  const { cartItems, totalPrice, totalItems } = useCart();
+  const {
+    cartItems,
+    checkoutItems,
+    checkoutTotalPrice: totalPrice,
+    checkoutTotalItems: totalItems,
+    setCheckoutScope,
+  } = useCart();
   const navigate = useNavigate();
   const { currentStep, totalSteps, nextStep } = useCheckout();
   const { trackEvent } = useAnalyticsUnified();
@@ -36,43 +47,46 @@ const CheckoutPageContent: React.FC = () => {
     }
   }, [user, authLoading, navigate]);
 
-  // Redirecionar se carrinho estiver vazio
+  // Carrinho vazio ou múltiplas lojas sem escopo: redirecionar
   useEffect(() => {
-    if (cartItems.length === 0 && !authLoading) {
+    if (authLoading) return;
+    if (cartItems.length === 0) {
       navigate(ROUTES.HOME, { replace: true });
+      return;
     }
-  }, [cartItems.length, authLoading, navigate]);
+    const sellerCount = getSellerGroupsCount(cartItems);
+    if (sellerCount > 1 && checkoutItems.length === cartItems.length) {
+      navigate(ROUTES.HOME, { replace: true, state: { message: 'Escolha no carrinho de qual loja deseja finalizar a compra.' } });
+    }
+  }, [authLoading, cartItems, checkoutItems.length, navigate]);
 
-  // Trackear checkout_start quando página é carregada
+  // Trackear checkout_start quando página é carregada (com itens do checkout)
   useEffect(() => {
-    if (!authLoading && user && cartItems.length > 0 && !hasTrackedStart.current) {
+    if (!authLoading && user && checkoutItems.length > 0 && !hasTrackedStart.current) {
       const trackCheckoutStart = async () => {
         try {
-          // Buscar seller_id do primeiro item do carrinho
           let sellerId: string | null = null;
-          if (cartItems.length > 0) {
-            try {
-              const firstItem = cartItems[0];
-              const { data: product, error } = await supabase
-                .from('products')
-                .select('seller_id')
-                .eq('id', firstItem.productId)
+          const firstItem = checkoutItems[0];
+          try {
+            const { data: product, error } = await supabase
+              .from('products')
+              .select('seller_id')
+              .eq('id', firstItem.productId)
+              .single();
+
+            if (!error && product?.seller_id) {
+              const { data: sellerProfile, error: sellerError } = await supabase
+                .from('seller_profiles')
+                .select('user_id')
+                .eq('id', product.seller_id)
                 .single();
 
-              if (!error && product?.seller_id) {
-                const { data: sellerProfile, error: sellerError } = await supabase
-                  .from('seller_profiles')
-                  .select('user_id')
-                  .eq('id', product.seller_id)
-                  .single();
-
-                if (!sellerError && sellerProfile) {
-                  sellerId = sellerProfile.user_id;
-                }
+              if (!sellerError && sellerProfile) {
+                sellerId = sellerProfile.user_id;
               }
-            } catch (error) {
-              console.warn('⚠️ Erro ao buscar seller_id para checkout_start:', error);
             }
+          } catch (error) {
+            console.warn('⚠️ Erro ao buscar seller_id para checkout_start:', error);
           }
 
           trackEvent({
@@ -92,7 +106,7 @@ const CheckoutPageContent: React.FC = () => {
 
       trackCheckoutStart();
     }
-  }, [authLoading, user, cartItems, totalPrice, totalItems, trackEvent]);
+  }, [authLoading, user, checkoutItems, totalPrice, totalItems, trackEvent]);
 
   if (authLoading) {
     return (
@@ -106,11 +120,12 @@ const CheckoutPageContent: React.FC = () => {
     return null; // Será redirecionado pelo useEffect
   }
 
-  if (cartItems.length === 0) {
+  if (checkoutItems.length === 0) {
     return null; // Será redirecionado pelo useEffect
   }
 
   const handleCancel = () => {
+    setCheckoutScope(null);
     navigate(ROUTES.HOME);
   };
 

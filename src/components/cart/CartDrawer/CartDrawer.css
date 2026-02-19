@@ -87,7 +87,84 @@
 .cart-items-list {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
+}
+
+.cart-drawer-seller-section {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 0.75rem;
+  background: #fafafa;
+}
+
+.cart-drawer-seller-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #eee;
+}
+
+.cart-drawer-seller-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.cart-drawer-seller-subtotal {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.cart-drawer-seller-section .cart-item {
+  margin-bottom: 0;
+}
+
+.cart-drawer-seller-section .cart-item:last-of-type {
+  margin-bottom: 0.75rem;
+}
+
+/* Evitar que o preço do produto seja cortado dentro do card por loja */
+.cart-drawer-seller-section .item-details {
+  overflow: visible;
+  min-width: 0;
+}
+
+.cart-drawer-seller-section .item-footer {
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cart-drawer-seller-section .item-price {
+  width: 100%;
+  flex: 1 1 100%;
+  margin-top: 0.15rem;
+}
+
+.btn-checkout-seller {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-checkout-seller:hover {
+  background: #333;
+}
+
+.cart-drawer-multi-note {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  color: #666;
+  line-height: 1.35;
 }
 
 .cart-item {

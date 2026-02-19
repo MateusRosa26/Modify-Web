@@ -5,7 +5,7 @@ import { useStockValidation } from '@hooks/checkout/useStockValidation';
 import './CheckoutOrderReview.css';
 
 export const CheckoutOrderReview: React.FC = () => {
-  const { cartItems, updateQuantity, removeFromCart } = useCart();
+  const { checkoutItems: cartItems, updateQuantity, removeFromCart } = useCart();
   const { validationResult, isValidating } = useStockValidation(cartItems);
 
   const handleQuantityChange = (itemId: string, newQuantity: number) => {

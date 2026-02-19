@@ -1,11 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@contexts/CartContext';
+import type { CartItem } from '@contexts/CartContext';
 import { useAuth } from '@hooks/auth';
 import { formatCurrency } from '@utils/formatters';
 import { ROUTES } from '@constants/routes';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
 import './CartDrawer.css';
+
+function groupCartBySeller(items: CartItem[]): { sellerName: string; items: CartItem[] }[] {
+  const map = new Map<string, CartItem[]>();
+  for (const item of items) {
+    const name = item.sellerName || 'Loja';
+    if (!map.has(name)) map.set(name, []);
+    map.get(name)!.push(item);
+  }
+  return Array.from(map.entries()).map(([sellerName, items]) => ({ sellerName, items }));
+}
 
 export const CartDrawer: React.FC = () => {
   const { 
@@ -14,11 +25,14 @@ export const CartDrawer: React.FC = () => {
     setIsCartOpen, 
     removeFromCart, 
     updateQuantity, 
+    setCheckoutScope,
     totalPrice, 
     totalItems 
   } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  const sellerGroups = useMemo(() => groupCartBySeller(cartItems), [cartItems]);
 
   const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
   const [editingQuantityValue, setEditingQuantityValue] = useState<string>('');
@@ -51,17 +65,13 @@ export const CartDrawer: React.FC = () => {
     }
   };
 
-  const handleCheckout = () => {
+  const handleCheckoutSeller = (itemIds: string[]) => {
     if (!user) {
-      // Redirecionar para login se não estiver autenticado
-      navigate(ROUTES.USER_LOGIN, { 
-        state: { from: ROUTES.CHECKOUT } 
-      });
+      navigate(ROUTES.USER_LOGIN, { state: { from: ROUTES.CHECKOUT } });
       setIsCartOpen(false);
       return;
     }
-
-    // Redirecionar para checkout se estiver autenticado
+    setCheckoutScope(itemIds);
     navigate(ROUTES.CHECKOUT);
     setIsCartOpen(false);
   };
@@ -147,69 +157,88 @@ export const CartDrawer: React.FC = () => {
             </div>
           ) : (
             <div className="cart-items-list">
-              {cartItems.map((item) => (
-                <div key={item.id} className="cart-item">
-                  <div className="item-image">
-                    <img src={item.image} alt={item.name} />
-                  </div>
-                  <div className="item-details">
-                    <div className="item-header">
-                      <h3 className="item-name">{item.name}</h3>
-                      <button 
-                        className="remove-btn" 
-                        onClick={() => removeFromCart(item.id)}
-                        aria-label="Remover item"
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                        </svg>
-                      </button>
+              {sellerGroups.map(({ sellerName, items }) => {
+                const sectionTotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+                const itemIds = items.map((i) => i.id);
+                return (
+                  <div key={sellerName} className="cart-drawer-seller-section">
+                    <div className="cart-drawer-seller-header">
+                      <span className="cart-drawer-seller-name">{sellerName}</span>
+                      <span className="cart-drawer-seller-subtotal">{formatCurrency(sectionTotal)}</span>
                     </div>
-                    <p className="item-variant">
-                      {item.color.name} / {item.size}
-                    </p>
-                    <p className="item-seller">Loja: {item.sellerName}</p>
-                    <div className="item-footer">
-                      <div className="quantity-controls">
-                        <button
-                          type="button"
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                          disabled={item.quantity <= 1}
-                          aria-label="Diminuir quantidade"
-                        >
-                          -
-                        </button>
-                        <input
-                          type="number"
-                          min={1}
-                          max={999}
-                          className="quantity-input"
-                          value={editingQuantityId === item.id ? editingQuantityValue : item.quantity}
-                          onChange={(e) => {
-                            if (editingQuantityId === item.id) {
-                              setEditingQuantityValue(e.target.value);
-                            }
-                          }}
-                          onFocus={() => handleQuantityFocus(item.id, item.quantity)}
-                          onBlur={() => handleQuantityBlur(item.id)}
-                          onKeyDown={(e) => handleQuantityKeyDown(e, item.id)}
-                          aria-label={`Quantidade: ${item.quantity}`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                          aria-label="Aumentar quantidade"
-                        >
-                          +
-                        </button>
+                    {items.map((item) => (
+                      <div key={item.id} className="cart-item">
+                        <div className="item-image">
+                          <img src={item.image} alt={item.name} />
+                        </div>
+                        <div className="item-details">
+                          <div className="item-header">
+                            <h3 className="item-name">{item.name}</h3>
+                            <button 
+                              className="remove-btn" 
+                              onClick={() => removeFromCart(item.id)}
+                              aria-label="Remover item"
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                              </svg>
+                            </button>
+                          </div>
+                          <p className="item-variant">
+                            {item.color.name} / {item.size}
+                          </p>
+                          <div className="item-footer">
+                            <div className="quantity-controls">
+                              <button
+                                type="button"
+                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                disabled={item.quantity <= 1}
+                                aria-label="Diminuir quantidade"
+                              >
+                                -
+                              </button>
+                              <input
+                                type="number"
+                                min={1}
+                                max={999}
+                                className="quantity-input"
+                                value={editingQuantityId === item.id ? editingQuantityValue : item.quantity}
+                                onChange={(e) => {
+                                  if (editingQuantityId === item.id) {
+                                    setEditingQuantityValue(e.target.value);
+                                  }
+                                }}
+                                onFocus={() => handleQuantityFocus(item.id, item.quantity)}
+                                onBlur={() => handleQuantityBlur(item.id)}
+                                onKeyDown={(e) => handleQuantityKeyDown(e, item.id)}
+                                aria-label={`Quantidade: ${item.quantity}`}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                aria-label="Aumentar quantidade"
+                              >
+                                +
+                              </button>
+                            </div>
+                            <span className="item-price">
+                              {formatCurrency(item.price * item.quantity)}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <span className="item-price">
-                        {formatCurrency(item.price * item.quantity)}
-                      </span>
-                    </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="btn-checkout-seller"
+                      onClick={() => handleCheckoutSeller(itemIds)}
+                      aria-label={`Comprar itens de ${sellerName}`}
+                    >
+                      Comprar desta loja
+                    </button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -256,16 +285,13 @@ export const CartDrawer: React.FC = () => {
                 </div>
               )}
             </div>
+            <p className="cart-drawer-multi-note">
+              Cada loja é finalizada separadamente. Use o botão &quot;Comprar desta loja&quot; na seção desejada.
+            </p>
             <div className="total-row">
-              <span>Subtotal</span>
+              <span>Subtotal (todos os itens)</span>
               <span className="total-amount">{formatCurrency(totalPrice)}</span>
             </div>
-            <button 
-              className="btn-checkout"
-              onClick={handleCheckout}
-            >
-              FINALIZAR COMPRA
-            </button>
           </div>
         )}
       </div>

@@ -24,7 +24,7 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
     removeCoupon,
     isStep1Valid,
   } = useCheckoutContext();
-  const { cartItems, totalPrice, totalItems } = useCart();
+  const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice, checkoutTotalItems: totalItems } = useCart();
   const { trackOrderReview } = useAnalyticsUnified();
   const hasTrackedReview = useRef(false);
 
