@@ -117,7 +117,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding-right: 6px; /* evita corte do preço na borda */
 }
 
 .item-header {
@@ -164,22 +163,23 @@
 
 .item-footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   margin-top: auto;
-  gap: 0.5rem;
+  gap: 0.15rem;
   min-width: 0;
 }
 
 .quantity-controls {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  border: 1px solid #eee;
-  border-radius: 4px;
-  padding: 0.35rem 0.6rem;
+  flex-wrap: nowrap;
+  gap: 0.1rem;
+  border: 1px solid #e5e5e5;
+  border-radius: 3px;
+  padding: 0.1rem 0.12rem;
   min-width: 0;
-  flex-shrink: 1;
+  flex-shrink: 0;
   box-sizing: border-box;
 }
 
@@ -188,13 +188,13 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  min-width: 24px;
-  width: 24px;
-  height: 24px;
+  min-width: 16px;
+  width: 16px;
+  height: 16px;
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 1.125rem;
+  font-size: 0.8125rem;
   line-height: 1;
   color: #1a1a1a;
   padding: 0;
@@ -207,14 +207,14 @@
 }
 
 .quantity-controls .quantity-input {
-  width: 2.5rem;
+  width: 1.5rem;
   text-align: center;
-  font-size: 0.9375rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   color: #1a1a1a;
   border: none;
   background: transparent;
-  padding: 0.25rem 0;
+  padding: 0.05rem 0;
   -moz-appearance: textfield;
   appearance: textfield;
 }
@@ -330,20 +330,20 @@
   }
 
   .quantity-controls {
-    padding: 0.3rem 0.5rem;
-    gap: 0.4rem;
+    padding: 0.1rem 0.12rem;
+    gap: 0.1rem;
   }
 
   .quantity-controls button {
-    min-width: 22px;
-    width: 22px;
-    height: 22px;
-    font-size: 1rem;
+    min-width: 16px;
+    width: 16px;
+    height: 16px;
+    font-size: 0.8125rem;
   }
 
   .quantity-controls .quantity-input {
-    width: 2.25rem;
-    font-size: 0.875rem;
+    width: 1.5rem;
+    font-size: 0.6875rem;
   }
 
   .cart-footer {
@@ -369,20 +369,20 @@
   }
 
   .quantity-controls {
-    padding: 0.25rem 0.4rem;
-    gap: 0.35rem;
+    padding: 0.08rem 0.1rem;
+    gap: 0.08rem;
   }
 
   .quantity-controls button {
-    min-width: 20px;
-    width: 20px;
-    height: 20px;
-    font-size: 0.9375rem;
+    min-width: 14px;
+    width: 14px;
+    height: 14px;
+    font-size: 0.75rem;
   }
 
   .quantity-controls .quantity-input {
-    width: 2rem;
-    font-size: 0.8125rem;
+    width: 1.35rem;
+    font-size: 0.625rem;
   }
 }
 

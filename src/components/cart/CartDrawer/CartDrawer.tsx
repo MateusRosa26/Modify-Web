@@ -110,9 +110,11 @@ export const CartDrawer: React.FC = () => {
                     <p className="item-seller">Loja: {item.sellerName}</p>
                     <div className="item-footer">
                       <div className="quantity-controls">
-                        <button 
+                        <button
+                          type="button"
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
                           disabled={item.quantity <= 1}
+                          aria-label="Diminuir quantidade"
                         >
                           -
                         </button>
@@ -132,8 +134,10 @@ export const CartDrawer: React.FC = () => {
                           onKeyDown={(e) => handleQuantityKeyDown(e, item.id)}
                           aria-label={`Quantidade: ${item.quantity}`}
                         />
-                        <button 
+                        <button
+                          type="button"
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          aria-label="Aumentar quantidade"
                         >
                           +
                         </button>
