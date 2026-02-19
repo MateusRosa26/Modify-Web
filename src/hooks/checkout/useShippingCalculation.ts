@@ -2,7 +2,7 @@
  * Cotação de frete no checkout via Edge Function me-shipping-quote (Melhor Envio).
  * O token do Melhor Envio fica apenas no servidor; não há token nem fallback simulado no front.
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useCart } from '@contexts/CartContext';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
@@ -157,14 +157,26 @@ export const useShippingCalculation = ({
     }
   }, [selectedAddressId, addresses, cartItems, getShippingQuotes]);
 
+  const calculateQuotesRef = useRef(calculateQuotes);
+  calculateQuotesRef.current = calculateQuotes;
+
+  /** Chave estável: só recalcular quando endereço ou itens do carrinho mudarem (evita loop por referências novas de addresses/cartItems). */
+  const requestKey = useMemo(
+    () =>
+      selectedAddressId && addresses.length > 0
+        ? `${selectedAddressId}-${addresses.find((a) => a.id === selectedAddressId)?.postal_code ?? ''}-${cartItems.map((i) => `${i.productId}:${i.quantity}`).sort().join(',')}`
+        : '',
+    [selectedAddressId, addresses, cartItems]
+  );
+
   useEffect(() => {
-    if (selectedAddressId && addresses.length > 0) {
-      calculateQuotes();
+    if (requestKey) {
+      calculateQuotesRef.current();
     } else {
       setShippingOptions([]);
       setError(null);
     }
-  }, [selectedAddressId, addresses, calculateQuotes]);
+  }, [requestKey]);
 
   return {
     shippingOptions,

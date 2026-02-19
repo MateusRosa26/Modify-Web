@@ -1,3 +1,4 @@
+import { useCallback } from "react"
 import { supabase } from "@/lib/supabase"
 
 interface PurchaseShippingLabelResponse {
@@ -17,7 +18,7 @@ const useMelhorEnvio = () => {
 
 
     /** Itens do carrinho com product_id e quantity para cotação usar peso e dimensões cadastrados do produto. */
-    const getShippingQuotes = async (
+    const getShippingQuotes = useCallback(async (
         cep: string,
         items: { product_id: string; quantity: number }[]
     ) => {
@@ -36,7 +37,7 @@ const useMelhorEnvio = () => {
         }
 
         return { success: true, data: data ?? null };
-    }
+    }, [])
 
     const getShippingLabelPDF = async (orderId: string): Promise<string> => {
         const { data, error } = await supabase.functions.invoke('me-shipping-label-pdf', {
