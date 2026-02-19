@@ -10,3 +10,11 @@
   will-change: transform;
   isolation: isolate;
 }
+
+/* Responsividade: evitar overflow horizontal só em telas menores (desktop intocado) */
+@media (max-width: 1024px) {
+  .marketplace-header-wrapper {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+}

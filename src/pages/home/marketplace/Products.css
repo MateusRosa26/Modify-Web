@@ -477,3 +477,47 @@
   }
 }
 
+/* 320px — mobile muito pequeno (só em max-width, desktop intocado) */
+@media (max-width: 320px) {
+  .products-scroll {
+    grid-auto-columns: calc((100% - (0.25rem * 1)) / 2);
+    gap: 0.25rem;
+  }
+
+  .products-grid {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .product-name {
+    font-size: 0.6875rem;
+    max-height: 2.2em;
+  }
+
+  .product-seller {
+    font-size: 0.6875rem;
+  }
+
+  .price-current {
+    font-size: 0.9rem;
+  }
+
+  .carousel-arrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .carousel-arrow svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .carousel-arrow-left {
+    left: 0.25rem;
+  }
+
+  .carousel-arrow-right {
+    right: 0.25rem;
+  }
+}
+

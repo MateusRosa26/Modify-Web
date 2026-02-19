@@ -257,3 +257,38 @@
   }
 }
 
+@media (max-width: 320px) {
+  .stores-grid {
+    gap: 1rem;
+  }
+
+  .store-cover,
+  .store-cover-placeholder {
+    height: 120px;
+  }
+
+  .store-info {
+    padding: 2rem 0.5rem 0.5rem 0.5rem;
+  }
+
+  .store-avatar {
+    width: 52px;
+    height: 52px;
+    top: -26px;
+    left: 0.5rem;
+  }
+
+  .store-name {
+    font-size: 0.9rem;
+    margin-top: 1rem;
+  }
+
+  .store-bio {
+    font-size: 0.7rem;
+  }
+
+  .store-tag {
+    font-size: 0.6rem;
+  }
+}
+

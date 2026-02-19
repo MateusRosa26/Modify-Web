@@ -19,10 +19,30 @@
   font-weight: 600;
 }
 
-/* Responsive */
+/* Responsive — só max-width, desktop intocado */
 @media (max-width: 768px) {
   .search-results-title {
     font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-results-section {
+    margin-bottom: 2rem;
+  }
+
+  .search-results-header {
+    margin-bottom: 1rem;
+  }
+
+  .search-results-title {
+    font-size: 1.1rem;
+  }
+}
+
+@media (max-width: 320px) {
+  .search-results-title {
+    font-size: 1rem;
   }
 }
 

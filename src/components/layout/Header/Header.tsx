@@ -9,7 +9,7 @@ import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-logi
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import { useAuth } from '@hooks/auth';
-import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart, FiSearch, FiHome, FiStar } from 'react-icons/fi';
+import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart, FiSearch, FiHome, FiStar, FiMenu } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import './Header.css';
@@ -25,6 +25,7 @@ export const Header: React.FC = () => {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const leaveTimeoutRef = useRef<number | null>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -370,121 +371,226 @@ export const Header: React.FC = () => {
             {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
           </button>
 
-          {!user ? (
-            <>
-              <button 
-                className="auth-button primary"
-                onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
-              >
-                Vender
-              </button>
-              <button 
-                className="auth-button primary"
-                onClick={() => navigate(ROUTES.USER_SIGNUP)}
-              >
-                Cadastrar
-              </button>
-              <button 
-                className="auth-button primary"
-                onClick={() => openLoginModal()}
-              >
-                Entrar
-              </button>
-            </>
-          ) : (
-            <div style={{ position: 'relative' }}>
-              <button 
-                ref={profileButtonRef}
-                className="auth-button profile-button"
-                onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
-                aria-label="Abrir menu do perfil"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                PERFIL
-              </button>
+          {/* Desktop: botões Vender / Cadastrar / Entrar ou Perfil (ocultos no mobile) */}
+          <div className="marketplace-auth--desktop">
+            {!user ? (
+              <>
+                <button 
+                  className="auth-button primary"
+                  onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
+                >
+                  Vender
+                </button>
+                <button 
+                  className="auth-button primary"
+                  onClick={() => navigate(ROUTES.USER_SIGNUP)}
+                >
+                  Cadastrar
+                </button>
+                <button 
+                  className="auth-button primary"
+                  onClick={() => openLoginModal()}
+                >
+                  Entrar
+                </button>
+              </>
+            ) : (
+              <div style={{ position: 'relative' }}>
+                <button 
+                  ref={profileButtonRef}
+                  className="auth-button profile-button"
+                  onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+                  aria-label="Abrir menu do perfil"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  PERFIL
+                </button>
 
-              {/* Profile Dropdown */}
-              {user && isProfileDropdownOpen && (
-                <div className="profile-dropdown" ref={dropdownRef}>
-                  <div className="dropdown-header">
-                    <h3>Olá, {userName}</h3>
+                {/* Profile Dropdown */}
+                {user && isProfileDropdownOpen && (
+                  <div className="profile-dropdown" ref={dropdownRef}>
+                    <div className="dropdown-header">
+                      <h3>Olá, {userName}</h3>
+                    </div>
+                    <div className="dropdown-menu">
+                      {isAdmin ? (
+                        <>
+                          <button className="dropdown-item" onClick={handleNavigateToAdminDashboard}>
+                            <FiHome size={18} />
+                            <span>Painel admin</span>
+                          </button>
+                        </>
+                      ) : isSeller ? (
+                        <>
+                          <button className="dropdown-item" onClick={handleNavigateToSellerDashboard}>
+                            <FiHome size={18} />
+                            <span>Dashboard</span>
+                          </button>
+                          <button className="dropdown-item" onClick={handleNavigateToSellerOrders}>
+                            <FiShoppingBag size={18} />
+                            <span>Pedidos</span>
+                          </button>
+                          <button className="dropdown-item" onClick={handleNavigateToSellerReviews}>
+                            <FiStar size={18} />
+                            <span>Avaliações</span>
+                          </button>
+                          <button className="dropdown-item" onClick={handleNavigateToSellerProducts}>
+                            <RiShirtLine size={18} />
+                            <span>Produtos</span>
+                          </button>
+                          <button className="dropdown-item" onClick={handleNavigateToSellerGuide}>
+                            <FiBook size={18} />
+                            <span>Guia</span>
+                          </button>
+                          <button className="dropdown-item" onClick={handleNavigateToSellerSupport}>
+                            <FiHelpCircle size={18} />
+                            <span>Suporte</span>
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button className="dropdown-item" onClick={handleNavigateToPersonalData}>
+                            <FiUser size={18} />
+                            <span>Meus dados</span>
+                          </button>
+                          <button className="dropdown-item" onClick={handleNavigateToOrders}>
+                            <FiShoppingBag size={18} />
+                            <span>Pedidos</span>
+                          </button>
+                          <button className="dropdown-item" onClick={handleNavigateToAddresses}>
+                            <FiMapPin size={18} />
+                            <span>Endereços</span>
+                          </button>
+                          <button className="dropdown-item" onClick={handleNavigateToGuide}>
+                            <FiBook size={18} />
+                            <span>Guia</span>
+                          </button>
+                          <button className="dropdown-item" onClick={handleNavigateToSupport}>
+                            <FiHelpCircle size={18} />
+                            <span>Ajuda</span>
+                          </button>
+                        </>
+                      )}
+                      <button className="dropdown-item dropdown-item-logout" onClick={handleLogout}>
+                        <FiLogOut size={18} />
+                        <span>Sair</span>
+                      </button>
+                    </div>
                   </div>
-                  <div className="dropdown-menu">
-                    {isAdmin ? (
-                      // Opções para administrador
-                      <>
-                        <button className="dropdown-item" onClick={handleNavigateToAdminDashboard}>
-                          <FiHome size={18} />
-                          <span>Painel admin</span>
-                        </button>
-                      </>
-                    ) : isSeller ? (
-                      // Opções para vendedor
-                      <>
-                        <button className="dropdown-item" onClick={handleNavigateToSellerDashboard}>
-                          <FiHome size={18} />
-                          <span>Dashboard</span>
-                        </button>
-                        <button className="dropdown-item" onClick={handleNavigateToSellerOrders}>
-                          <FiShoppingBag size={18} />
-                          <span>Pedidos</span>
-                        </button>
-                        <button className="dropdown-item" onClick={handleNavigateToSellerReviews}>
-                          <FiStar size={18} />
-                          <span>Avaliações</span>
-                        </button>
-                        <button className="dropdown-item" onClick={handleNavigateToSellerProducts}>
-                          <RiShirtLine size={18} />
-                          <span>Produtos</span>
-                        </button>
-                        <button className="dropdown-item" onClick={handleNavigateToSellerGuide}>
-                          <FiBook size={18} />
-                          <span>Guia</span>
-                        </button>
-                        <button className="dropdown-item" onClick={handleNavigateToSellerSupport}>
-                          <FiHelpCircle size={18} />
-                          <span>Suporte</span>
-                        </button>
-                      </>
-                    ) : (
-                      // Opções para usuário (cliente)
-                      <>
-                        <button className="dropdown-item" onClick={handleNavigateToPersonalData}>
-                          <FiUser size={18} />
-                          <span>Meus dados</span>
-                        </button>
-                        <button className="dropdown-item" onClick={handleNavigateToOrders}>
-                          <FiShoppingBag size={18} />
-                          <span>Pedidos</span>
-                        </button>
-                        <button className="dropdown-item" onClick={handleNavigateToAddresses}>
-                          <FiMapPin size={18} />
-                          <span>Endereços</span>
-                        </button>
-                        <button className="dropdown-item" onClick={handleNavigateToGuide}>
-                          <FiBook size={18} />
-                          <span>Guia</span>
-                        </button>
-                        <button className="dropdown-item" onClick={handleNavigateToSupport}>
-                          <FiHelpCircle size={18} />
-                          <span>Ajuda</span>
-                        </button>
-                      </>
-                    )}
-                    <button className="dropdown-item dropdown-item-logout" onClick={handleLogout}>
-                      <FiLogOut size={18} />
-                      <span>Sair</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Mobile: menu hambúrguer (visível só em telas pequenas) */}
+          <button
+            type="button"
+            className="header-hamburger"
+            onClick={() => setIsMobileMenuOpen(true)}
+            aria-label="Abrir menu"
+          >
+            <FiMenu size={24} />
+          </button>
         </div>
       </div>
+
+      {/* Drawer mobile (overlay + painel) */}
+      {isMobileMenuOpen && (
+        <>
+          <div
+            className="header-drawer-overlay"
+            onClick={() => setIsMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="header-drawer" role="dialog" aria-label="Menu">
+            <div className="header-drawer-header">
+              <span className="header-drawer-title">Menu</span>
+              <button
+                type="button"
+                className="header-drawer-close"
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Fechar menu"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div className="header-drawer-body">
+              {!user ? (
+                <>
+                  <button
+                    className="header-drawer-item primary"
+                    onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELLER_SIGNUP); }}
+                  >
+                    Vender
+                  </button>
+                  <button
+                    className="header-drawer-item primary"
+                    onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.USER_SIGNUP); }}
+                  >
+                    Cadastrar
+                  </button>
+                  <button
+                    className="header-drawer-item primary"
+                    onClick={() => { setIsMobileMenuOpen(false); openLoginModal(); }}
+                  >
+                    Entrar
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="header-drawer-user">Olá, {userName}</div>
+                  {isAdmin && (
+                    <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToAdminDashboard(); }}>
+                      <FiHome size={20} /> Painel admin
+                    </button>
+                  )}
+                  {isSeller && (
+                    <>
+                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerDashboard(); }}>
+                        <FiHome size={20} /> Dashboard
+                      </button>
+                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerOrders(); }}>
+                        <FiShoppingBag size={20} /> Pedidos
+                      </button>
+                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerProducts(); }}>
+                        <RiShirtLine size={20} /> Produtos
+                      </button>
+                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerGuide(); }}>
+                        <FiBook size={20} /> Guia
+                      </button>
+                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerSupport(); }}>
+                        <FiHelpCircle size={20} /> Suporte
+                      </button>
+                    </>
+                  )}
+                  {!isAdmin && !isSeller && (
+                    <>
+                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToPersonalData(); }}>
+                        <FiUser size={20} /> Meus dados
+                      </button>
+                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToOrders(); }}>
+                        <FiShoppingBag size={20} /> Pedidos
+                      </button>
+                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToGuide(); }}>
+                        <FiBook size={20} /> Guia
+                      </button>
+                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSupport(); }}>
+                        <FiHelpCircle size={20} /> Ajuda
+                      </button>
+                    </>
+                  )}
+                  <button className="header-drawer-item logout" onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}>
+                    <FiLogOut size={20} /> Sair
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Navigation Bar */}
       <nav className="marketplace-nav">

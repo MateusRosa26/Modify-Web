@@ -218,8 +218,13 @@ div.marketplace-page header::after {
   color: #6b7280;
 }
 
-/* Responsive */
+/* Responsive — só max-width: layout desktop permanece intocado */
 @media (max-width: 1024px) {
+  .marketplace-page,
+  .marketplace-main {
+    overflow-x: clip; /* Evita scroll horizontal no tablet */
+  }
+
   .marketplace-page .container {
     max-width: 100%;
     padding: 0 1.5rem; /* Padding adequado para tablet */
@@ -242,6 +247,11 @@ div.marketplace-page header::after {
 }
 
 @media (max-width: 768px) {
+  .marketplace-page,
+  .marketplace-main {
+    overflow-x: clip;
+  }
+
   .marketplace-page .container {
     padding: 0 1rem; /* Padding adequado para mobile */
     margin-left: 0; /* Remover margem lateral em mobile */
@@ -272,6 +282,11 @@ div.marketplace-page header::after {
 }
 
 @media (max-width: 480px) {
+  .marketplace-page,
+  .marketplace-main {
+    overflow-x: clip;
+  }
+
   .marketplace-page .container {
     padding: 0 0.75rem; /* Padding menor para telas muito pequenas */
     margin-left: 0;
@@ -299,5 +314,29 @@ div.marketplace-page header::after {
   .empty-state {
     padding: 2rem 0.75rem;
     font-size: 0.95rem;
+  }
+}
+
+/* Mobile muito pequeno (320px) — só responsividade, desktop intocado */
+@media (max-width: 320px) {
+  .marketplace-page,
+  .marketplace-main {
+    overflow-x: clip;
+  }
+
+  .marketplace-page .container {
+    padding: 0 0.5rem;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .marketplace-main {
+    padding: 0.5rem 0;
+  }
+
+  .loading-state,
+  .empty-state {
+    padding: 1.5rem 0.5rem;
+    font-size: 0.9rem;
   }
 }
