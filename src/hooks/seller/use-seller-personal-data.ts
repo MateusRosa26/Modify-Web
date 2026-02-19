@@ -200,30 +200,34 @@ export const useSellerPersonalData = () => {
         }
       }
 
-      // Atualizar ou criar endereço
-      if (updates.street_address || updates.city || updates.state || updates.postal_code) {
+      // Atualizar ou criar endereço (usa maybeSingle para não dar erro quando ainda não existe endereço)
+      const hasAddressFields =
+        (updates.street_address ?? "").trim() !== "" ||
+        (updates.city ?? "").trim() !== "" ||
+        (updates.state ?? "").trim() !== "" ||
+        (updates.postal_code ?? "").trim() !== "";
+      if (hasAddressFields) {
         const { data: existingAddress } = await supabase
           .from("addresses")
           .select("id")
           .eq("user_id", user.id)
           .eq("is_default", true)
-          .single();
+          .maybeSingle();
 
-        const addressData: any = {
+        const addressData: Record<string, unknown> = {
           user_id: user.id,
-          street_address: updates.street_address || "",
-          address_line_2: updates.address_line_2 || null,
-          city: updates.city || "",
-          state: updates.state || "",
-          postal_code: updates.postal_code || "",
-          recipient_name: updates.recipient_name || null,
+          street_address: (updates.street_address ?? "").trim() || "",
+          address_line_2: (updates.address_line_2 ?? "").trim() || null,
+          city: (updates.city ?? "").trim() || "",
+          state: (updates.state ?? "").trim().toUpperCase() || "",
+          postal_code: (updates.postal_code ?? "").replace(/\D/g, "") || "",
+          recipient_name: (updates.recipient_name ?? "").trim() || null,
           is_default: true,
           is_active: true,
           updated_at: new Date().toISOString(),
         };
 
-        if (existingAddress) {
-          // Atualizar endereço existente
+        if (existingAddress?.id) {
           const { error: addressError } = await supabase
             .from("addresses")
             .update(addressData)
@@ -234,8 +238,8 @@ export const useSellerPersonalData = () => {
             throw addressError;
           }
         } else {
-          // Criar novo endereço
           addressData.created_at = new Date().toISOString();
+          addressData.country = "Brasil";
           const { error: addressError } = await supabase
             .from("addresses")
             .insert(addressData);

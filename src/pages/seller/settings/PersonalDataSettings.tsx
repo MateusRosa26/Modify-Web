@@ -80,15 +80,25 @@ export const PersonalDataSettings: React.FC = () => {
       setBrandName(personalData.brand_name || '');
       setStateRegistration(personalData.inscricao_estadual_municipal || '');
 
-      // Carregar endereço
+      // Carregar endereço (formato salvo: street_address pode ser "Rua X, 123")
       if (personalData.address) {
-        setCep(personalData.address.postal_code || '');
-        setStreet(personalData.address.street_address || '');
+        const postal = personalData.address.postal_code || '';
+        setCep(postal.length === 8 ? `${postal.slice(0, 5)}-${postal.slice(5)}` : postal);
+        const fullStreet = personalData.address.street_address || '';
+        const lastComma = fullStreet.lastIndexOf(', ');
+        if (lastComma > 0) {
+          setStreet(fullStreet.slice(0, lastComma).trim());
+          setNumber(fullStreet.slice(lastComma + 2).trim());
+        } else {
+          setStreet(fullStreet);
+          setNumber('');
+        }
         setComplement(personalData.address.address_line_2 || '');
         setCity(personalData.address.city || '');
         setState(personalData.address.state || '');
       } else if (personalData.cep) {
-        setCep(personalData.cep);
+        const cepVal = personalData.cep.replace(/\D/g, '');
+        setCep(cepVal.length === 8 ? `${cepVal.slice(0, 5)}-${cepVal.slice(5)}` : personalData.cep);
       }
     }
   }, [personalData]);
