@@ -235,11 +235,10 @@ export const PersonalDataSettings: React.FC = () => {
     }
   };
 
-  // Salvar dados pessoais (página Meus dados da área do vendedor)
-  const handleSavePersonalData = async () => {
+  // Salvar apenas a seção "Dados Pessoais" (nome, sobrenome, telefone)
+  const handleSaveDadosPessoais = async () => {
     try {
       setMessage(null);
-
       if (!firstName.trim()) {
         setMessage({ type: 'error', text: 'O nome é obrigatório' });
         return;
@@ -248,28 +247,11 @@ export const PersonalDataSettings: React.FC = () => {
         setMessage({ type: 'error', text: 'O telefone é obrigatório' });
         return;
       }
-
-      let streetAddress = street.trim();
-      if (number.trim()) {
-        streetAddress = `${street.trim()}, ${number.trim()}`;
-      }
-
-      const payload = {
+      await updatePersonalDataAsync({
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         phone: phone.replace(/\D/g, ''),
-        instagram_handle: instagram.trim().startsWith('@') ? instagram.trim().slice(1) : instagram.trim() || undefined,
-        brand_name: brandName.trim() || undefined,
-        inscricao_estadual_municipal: stateRegistration.trim() || undefined,
-        cep: cep.replace(/\D/g, '') || undefined,
-        street_address: streetAddress || undefined,
-        address_line_2: complement.trim() || undefined,
-        city: city.trim() || undefined,
-        state: state.trim().toUpperCase() || undefined,
-        postal_code: cep.replace(/\D/g, '') || undefined,
-      };
-
-      await updatePersonalDataAsync(payload);
+      });
       setMessage({ type: 'success', text: 'Dados pessoais salvos com sucesso!' });
       await refetch();
       setTimeout(() => setMessage(null), 4000);
@@ -278,6 +260,69 @@ export const PersonalDataSettings: React.FC = () => {
         err instanceof Error
           ? err.message
           : (err as { message?: string })?.message ?? 'Erro ao salvar dados pessoais';
+      setMessage({ type: 'error', text: msg });
+    }
+  };
+
+  // Salvar apenas a seção "Dados da Empresa" (nome fantasia, inscrição estadual, Instagram)
+  const handleSaveDadosEmpresa = async () => {
+    try {
+      setMessage(null);
+      await updatePersonalDataAsync({
+        brand_name: brandName.trim() || undefined,
+        inscricao_estadual_municipal: stateRegistration.trim() || undefined,
+        instagram_handle: instagram.trim().startsWith('@') ? instagram.trim().slice(1) : instagram.trim() || undefined,
+      });
+      setMessage({ type: 'success', text: 'Dados da empresa salvos com sucesso!' });
+      await refetch();
+      setTimeout(() => setMessage(null), 4000);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : (err as { message?: string })?.message ?? 'Erro ao salvar dados da empresa';
+      setMessage({ type: 'error', text: msg });
+    }
+  };
+
+  // Salvar apenas a seção "Endereço"
+  const handleSaveEndereco = async () => {
+    try {
+      setMessage(null);
+      const postalCode = cep.replace(/\D/g, '').trim();
+      if (!postalCode || postalCode.length !== 8) {
+        setMessage({ type: 'error', text: 'Informe um CEP válido (8 dígitos)' });
+        return;
+      }
+      if (!street.trim()) {
+        setMessage({ type: 'error', text: 'A rua é obrigatória' });
+        return;
+      }
+      if (!city.trim()) {
+        setMessage({ type: 'error', text: 'A cidade é obrigatória' });
+        return;
+      }
+      if (!state.trim() || state.trim().length !== 2) {
+        setMessage({ type: 'error', text: 'Informe a UF (2 letras)' });
+        return;
+      }
+      const streetAddress = number.trim() ? `${street.trim()}, ${number.trim()}` : street.trim();
+      await updatePersonalDataAsync({
+        cep: postalCode,
+        postal_code: postalCode,
+        street_address: streetAddress,
+        address_line_2: complement.trim() || undefined,
+        city: city.trim(),
+        state: state.trim().toUpperCase(),
+      });
+      setMessage({ type: 'success', text: 'Endereço salvo com sucesso!' });
+      await refetch();
+      setTimeout(() => setMessage(null), 4000);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : (err as { message?: string })?.message ?? 'Erro ao salvar endereço';
       setMessage({ type: 'error', text: msg });
     }
   };
@@ -512,11 +557,11 @@ export const PersonalDataSettings: React.FC = () => {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  handleSavePersonalData();
+                  handleSaveDadosPessoais();
                 }}
                 disabled={isUpdating}
               >
-                {isUpdating ? 'Salvando...' : 'Salvar'}
+                {isUpdating ? 'Salvando...' : 'Salvar esta seção'}
               </button>
             </div>
           </section>
@@ -644,11 +689,11 @@ export const PersonalDataSettings: React.FC = () => {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  handleSavePersonalData();
+                  handleSaveDadosEmpresa();
                 }}
                 disabled={isUpdating}
               >
-                {isUpdating ? 'Salvando...' : 'Salvar'}
+                {isUpdating ? 'Salvando...' : 'Salvar esta seção'}
               </button>
             </div>
           </section>
@@ -771,11 +816,11 @@ export const PersonalDataSettings: React.FC = () => {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  handleSavePersonalData();
+                  handleSaveEndereco();
                 }}
                 disabled={isUpdating}
               >
-                {isUpdating ? 'Salvando...' : 'Salvar'}
+                {isUpdating ? 'Salvando...' : 'Salvar esta seção'}
               </button>
             </div>
           </section>
