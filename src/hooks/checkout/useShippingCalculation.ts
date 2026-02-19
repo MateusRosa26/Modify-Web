@@ -32,6 +32,21 @@ interface MeQuoteOption {
 const MAX_QUOTE_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 1500;
 
+/** Erros 4xx (ex.: 404 Not Found) não melhoram com retry; só retentamos em 5xx ou falha de rede. */
+function isRetryableError(
+  message: string | undefined,
+  status: number | undefined
+): boolean {
+  if (status != null && status >= 400 && status < 500) return false;
+  if (!message || typeof message !== 'string') return true;
+  const lower = message.toLowerCase();
+  if (lower.includes('404') || lower.includes('not found')) return false;
+  if (lower.includes('400') || lower.includes('missing') || lower.includes('invalid')) return false;
+  if (lower.includes('401') || lower.includes('unauthorized')) return false;
+  if (lower.includes('403') || lower.includes('forbidden')) return false;
+  return true;
+}
+
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Converte resposta da Edge Function { cheapest, fastest } em ShippingOption[] */
@@ -118,7 +133,9 @@ export const useShippingCalculation = ({
               typeof result.data === 'string'
                 ? result.data
                 : lastError;
-            if (attempt >= MAX_QUOTE_ATTEMPTS) {
+            const status = 'status' in result ? (result as { status?: number }).status : undefined;
+            const retryable = isRetryableError(typeof result.data === 'string' ? result.data : undefined, status);
+            if (!retryable || attempt >= MAX_QUOTE_ATTEMPTS) {
               setError(lastError);
               setShippingOptions([]);
               return;
@@ -144,7 +161,8 @@ export const useShippingCalculation = ({
         } catch (err) {
           console.error(`Erro ao calcular frete (Melhor Envio), tentativa ${attempt}/${MAX_QUOTE_ATTEMPTS}:`, err);
           lastError = err instanceof Error ? err.message : lastError;
-          if (attempt >= MAX_QUOTE_ATTEMPTS) {
+          const retryable = isRetryableError(err instanceof Error ? err.message : undefined, undefined);
+          if (!retryable || attempt >= MAX_QUOTE_ATTEMPTS) {
             setError(lastError);
             setShippingOptions([]);
             return;

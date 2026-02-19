@@ -17,7 +17,12 @@ const useMelhorEnvio = () => {
 
 
 
-    /** Itens do carrinho com product_id e quantity para cotação usar peso e dimensões cadastrados do produto. */
+    /**
+     * Cotação de frete via Edge Function me-shipping-quote (Melhor Envio).
+     * Itens: product_id + quantity; a função busca peso/dimensões no banco.
+     * Para funcionar para visitantes (detalhe do produto / carrinho), a Edge Function
+     * deve estar com verify_jwt: false no Supabase (Dashboard > Edge Functions > me-shipping-quote).
+     */
     const getShippingQuotes = useCallback(async (
         cep: string,
         items: { product_id: string; quantity: number }[]
@@ -32,8 +37,23 @@ const useMelhorEnvio = () => {
         });
 
         if (error) {
-            console.error('getShippingQuotes error:', error);
-            return { success: false, data: error.message };
+            // Preferir mensagem da Edge Function (ex.: "Products missing required shipping data", "Seller address not found")
+            const backendMessage =
+                data &&
+                typeof data === 'object' &&
+                data !== null &&
+                'message' in data &&
+                typeof (data as { message?: string }).message === 'string'
+                    ? (data as { message: string }).message
+                    : null;
+            const message = backendMessage || error.message;
+            const status = typeof (error as { context?: { status?: number }; status?: number }).context?.status === 'number'
+                ? (error as { context: { status: number } }).context.status
+                : typeof (error as { status?: number }).status === 'number'
+                    ? (error as { status: number }).status
+                    : undefined;
+            console.error('getShippingQuotes error:', error, backendMessage ? { backendMessage } : null, status != null ? { status } : null);
+            return { success: false, data: message, status };
         }
 
         // Edge Function retorna body { success: true, data: { cheapest, fastest } }; unwrap para o consumidor
