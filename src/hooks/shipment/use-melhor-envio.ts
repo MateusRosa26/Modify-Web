@@ -36,7 +36,9 @@ const useMelhorEnvio = () => {
             return { success: false, data: error.message };
         }
 
-        return { success: true, data: data ?? null };
+        // Edge Function retorna body { success: true, data: { cheapest, fastest } }; unwrap para o consumidor
+        const payload = data && typeof data === 'object' && 'data' in data ? (data as { data: unknown }).data : data;
+        return { success: true, data: payload ?? null };
     }, [])
 
     const getShippingLabelPDF = async (orderId: string): Promise<string> => {
