@@ -26,7 +26,10 @@ export const Header: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [mobileSheetCategory, setMobileSheetCategory] = useState<{ id: string; name: string; slug: string; gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' } | null>(null);
+  const [isNavAtEnd, setIsNavAtEnd] = useState(true);
   const leaveTimeoutRef = useRef<number | null>(null);
+  const navRef = useRef<HTMLElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -246,6 +249,22 @@ export const Header: React.FC = () => {
       if (leaveTimeoutRef.current) {
         clearTimeout(leaveTimeoutRef.current);
       }
+    };
+  }, []);
+
+  // Detectar se a navegação chegou ao fim (ocultar indicador de gradiente)
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const checkEnd = () => {
+      setIsNavAtEnd(nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4);
+    };
+    checkEnd();
+    nav.addEventListener('scroll', checkEnd);
+    window.addEventListener('resize', checkEnd);
+    return () => {
+      nav.removeEventListener('scroll', checkEnd);
+      window.removeEventListener('resize', checkEnd);
     };
   }, []);
 
@@ -593,17 +612,27 @@ export const Header: React.FC = () => {
       )}
 
       {/* Navigation Bar */}
-      <nav className="marketplace-nav">
-        {categories.slice(0, 7).map((category) => (
-          <CategoryNavItem
-            key={category.id}
-            category={category}
-            isHovered={hoveredCategoryId === category.id}
-            onMouseEnter={() => handleCategoryEnter(category.id)}
-            onMouseLeave={handleCategoryLeave}
-          />
-        ))}
-      </nav>
+      <div className={`marketplace-nav-wrapper${isNavAtEnd ? ' nav-at-end' : ''}`}>
+        <nav className="marketplace-nav" ref={navRef}>
+          {categories.slice(0, 7).map((category) => (
+            <CategoryNavItem
+              key={category.id}
+              category={category}
+              isHovered={hoveredCategoryId === category.id}
+              onMouseEnter={() => handleCategoryEnter(category.id)}
+              onMouseLeave={handleCategoryLeave}
+              onMobileOpen={setMobileSheetCategory}
+            />
+          ))}
+        </nav>
+      </div>
+
+      {mobileSheetCategory && (
+        <MobileCategorySheet
+          category={mobileSheetCategory}
+          onClose={() => setMobileSheetCategory(null)}
+        />
+      )}
 
       <LoginModal
         isOpen={isLoginModalOpen}
@@ -624,13 +653,15 @@ interface CategoryNavItemProps {
   isHovered: boolean;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
+  onMobileOpen: (category: { id: string; name: string; slug: string; gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' }) => void;
 }
 
-const CategoryNavItem: React.FC<CategoryNavItemProps> = ({ 
-  category, 
-  isHovered, 
-  onMouseEnter, 
-  onMouseLeave 
+const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
+  category,
+  isHovered,
+  onMouseEnter,
+  onMouseLeave,
+  onMobileOpen,
 }) => {
   const { data: subcategories = [] } = useProductSubcategories(isHovered ? category.id : undefined);
   const navItemRef = useRef<HTMLDivElement>(null);
@@ -683,6 +714,12 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
       <Link
         to={`/category/${category.slug}`}
         className="nav-item"
+        onClick={(e) => {
+          if (window.matchMedia('(pointer: coarse)').matches) {
+            e.preventDefault();
+            onMobileOpen(category);
+          }
+        }}
       >
         {category.name.toUpperCase()}
         {hasSubcategories && (
@@ -739,3 +776,102 @@ const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
   );
 };
 
+interface MobileCategorySheetProps {
+  category: {
+    id: string;
+    name: string;
+    slug: string;
+    gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
+  };
+  onClose: () => void;
+}
+
+const MobileCategorySheet: React.FC<MobileCategorySheetProps> = ({ category, onClose }) => {
+  const { data: subcategories = [] } = useProductSubcategories(category.id);
+
+  const subcategoriesByGender = {
+    FEMININO: subcategories.filter((sub: any) => {
+      const subGender = sub.gender || category.gender;
+      return subGender === 'FEMININO' || subGender === 'UNISEX';
+    }),
+    MASCULINO: subcategories.filter((sub: any) => {
+      const subGender = sub.gender || category.gender;
+      return subGender === 'MASCULINO' || subGender === 'UNISEX';
+    }),
+  };
+
+  return (
+    <>
+      <div
+        className="mobile-cat-overlay"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div
+        className="mobile-cat-sheet"
+        role="dialog"
+        aria-label={`Subcategorias de ${category.name}`}
+      >
+        <div className="mobile-cat-sheet-handle" />
+        <div className="mobile-cat-sheet-header">
+          <span className="mobile-cat-sheet-title">{category.name}</span>
+          <button
+            type="button"
+            className="mobile-cat-sheet-close"
+            onClick={onClose}
+            aria-label="Fechar"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div className="mobile-cat-sheet-body">
+          <Link
+            to={`/category/${category.slug}`}
+            className="mobile-cat-sheet-all"
+            onClick={onClose}
+          >
+            Ver todos em {category.name}
+          </Link>
+          {subcategoriesByGender.FEMININO.length > 0 && (
+            <div className="mobile-cat-sheet-section">
+              <h4 className="mobile-cat-sheet-section-title">Feminino</h4>
+              <ul className="mobile-cat-sheet-list">
+                {subcategoriesByGender.FEMININO.map((sub: any) => (
+                  <li key={sub.id}>
+                    <Link
+                      to={`/category/${category.slug}/${sub.slug}`}
+                      className="mobile-cat-sheet-link"
+                      onClick={onClose}
+                    >
+                      {sub.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {subcategoriesByGender.MASCULINO.length > 0 && (
+            <div className="mobile-cat-sheet-section">
+              <h4 className="mobile-cat-sheet-section-title">Masculino</h4>
+              <ul className="mobile-cat-sheet-list">
+                {subcategoriesByGender.MASCULINO.map((sub: any) => (
+                  <li key={sub.id}>
+                    <Link
+                      to={`/category/${category.slug}/${sub.slug}`}
+                      className="mobile-cat-sheet-link"
+                      onClick={onClose}
+                    >
+                      {sub.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+};

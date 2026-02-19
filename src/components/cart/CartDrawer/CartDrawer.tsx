@@ -4,6 +4,7 @@ import { useCart } from '@contexts/CartContext';
 import { useAuth } from '@hooks/auth';
 import { formatCurrency } from '@utils/formatters';
 import { ROUTES } from '@constants/routes';
+import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
 import './CartDrawer.css';
 
 export const CartDrawer: React.FC = () => {
@@ -21,6 +22,15 @@ export const CartDrawer: React.FC = () => {
 
   const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
   const [editingQuantityValue, setEditingQuantityValue] = useState<string>('');
+
+  const [shippingCep, setShippingCep] = useState('');
+  const [shippingLoading, setShippingLoading] = useState(false);
+  const [shippingError, setShippingError] = useState<string | null>(null);
+  const [shippingResult, setShippingResult] = useState<{
+    cheapest: { name: string; price: number; delivery_time: number; company?: string };
+    fastest?: { name: string; price: number; delivery_time: number; company?: string };
+  } | null>(null);
+  const { getShippingQuotes } = useMelhorEnvio();
 
   const handleQuantityFocus = (itemId: string, currentQty: number) => {
     setEditingQuantityId(itemId);
@@ -54,6 +64,57 @@ export const CartDrawer: React.FC = () => {
     // Redirecionar para checkout se estiver autenticado
     navigate(ROUTES.CHECKOUT);
     setIsCartOpen(false);
+  };
+
+  const handleCalculateShipping = async () => {
+    const cepDigits = shippingCep.replace(/\D/g, '');
+    if (cepDigits.length !== 8) {
+      setShippingError('Digite um CEP válido (8 dígitos).');
+      setShippingResult(null);
+      return;
+    }
+    setShippingError(null);
+    setShippingLoading(true);
+    setShippingResult(null);
+    try {
+      const items = cartItems.map((item) => ({
+        product_id: item.productId,
+        quantity: item.quantity,
+      }));
+      const result = await getShippingQuotes(cepDigits, items);
+      if (!result.success) {
+        setShippingError(typeof result.data === 'string' ? result.data : 'Não foi possível calcular o frete. Tente novamente.');
+        return;
+      }
+      const d = result.data as {
+        cheapest?: { name: string; price: number; delivery_time: number; company?: string };
+        fastest?: { name: string; price: number; delivery_time: number; company?: string };
+      } | null;
+      if (d?.cheapest) {
+        const cheapest = {
+          name: d.cheapest.name ?? 'Entrega econômica',
+          price: Number(d.cheapest.price ?? 0),
+          delivery_time: Number(d.cheapest.delivery_time ?? 0),
+          company: typeof d.cheapest.company === 'string' ? d.cheapest.company : (d.cheapest.company as { name?: string })?.name,
+        };
+        const fastestData = d.fastest && (
+          Number(d.fastest.price ?? 0) !== cheapest.price ||
+          Number(d.fastest.delivery_time ?? 0) !== cheapest.delivery_time
+        ) ? {
+          name: d.fastest.name ?? 'Entrega rápida',
+          price: Number(d.fastest.price ?? 0),
+          delivery_time: Number(d.fastest.delivery_time ?? 0),
+          company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as { name?: string })?.name,
+        } : undefined;
+        setShippingResult({ cheapest, fastest: fastestData });
+      } else {
+        setShippingError('Nenhuma opção de frete disponível para este CEP.');
+      }
+    } catch (err) {
+      setShippingError(err instanceof Error ? err.message : 'Erro ao calcular frete.');
+    } finally {
+      setShippingLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -155,6 +216,46 @@ export const CartDrawer: React.FC = () => {
 
         {cartItems.length > 0 && (
           <div className="cart-footer">
+            <div className="cart-drawer-shipping">
+              <label className="cart-drawer-shipping-label">Calcular frete</label>
+              <div className="cart-drawer-shipping-row">
+                <input
+                  type="text"
+                  className="cart-drawer-shipping-cep"
+                  placeholder="00000-000"
+                  value={shippingCep.length === 8 ? shippingCep.replace(/(\d{5})(\d{3})/, '$1-$2') : shippingCep}
+                  onChange={(e) => setShippingCep(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                  onKeyDown={(e) => e.key === 'Enter' && handleCalculateShipping()}
+                  maxLength={9}
+                  aria-label="CEP para cálculo de frete"
+                />
+                <button
+                  type="button"
+                  className="cart-drawer-shipping-btn"
+                  onClick={handleCalculateShipping}
+                  disabled={shippingLoading}
+                  aria-label="Calcular frete"
+                >
+                  {shippingLoading ? '...' : 'Calcular'}
+                </button>
+              </div>
+              <span className="cart-drawer-shipping-hint">Digite seu CEP e clique em Calcular.</span>
+              {shippingError && (
+                <p className="cart-drawer-shipping-error" role="alert">{shippingError}</p>
+              )}
+              {shippingResult && (
+                <div className="cart-drawer-shipping-result">
+                  <p className="cart-drawer-shipping-line">
+                    <strong>Econômico:</strong> {formatCurrency(shippingResult.cheapest.price)} — até {shippingResult.cheapest.delivery_time} {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                  </p>
+                  {shippingResult.fastest && (
+                    <p className="cart-drawer-shipping-line">
+                      <strong>Rápido:</strong> {formatCurrency(shippingResult.fastest.price)} — até {shippingResult.fastest.delivery_time} {shippingResult.fastest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
             <div className="total-row">
               <span>Subtotal</span>
               <span className="total-amount">{formatCurrency(totalPrice)}</span>

@@ -354,6 +354,26 @@
 }
 
 /* Navigation */
+.marketplace-nav-wrapper {
+  position: relative;
+}
+
+.marketplace-nav-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 3rem;
+  background: linear-gradient(to left, white 0%, transparent 100%);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.marketplace-nav-wrapper.nav-at-end::after {
+  opacity: 0;
+}
+
 .marketplace-nav {
   display: flex;
   align-items: center;
@@ -765,4 +785,135 @@
   .nav-item {
     font-size: 0.65rem;
   }
+}
+
+/* ============================================================
+   Mobile Category Sheet (bottom sheet — touch devices)
+   z-index: overlay 10004, sheet 10005 (acima do drawer 10003)
+   ============================================================ */
+.mobile-cat-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 10004;
+  animation: headerDrawerFadeIn 0.2s ease;
+}
+
+.mobile-cat-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12);
+  z-index: 10005;
+  max-height: 75dvh;
+  display: flex;
+  flex-direction: column;
+  animation: mobileCatSheetSlideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@keyframes mobileCatSheetSlideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.mobile-cat-sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: #d1d5db;
+  border-radius: 2px;
+  margin: 0.75rem auto 0 auto;
+  flex-shrink: 0;
+}
+
+.mobile-cat-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem 0.5rem 1.25rem;
+  flex-shrink: 0;
+}
+
+.mobile-cat-sheet-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.mobile-cat-sheet-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: #f3f4f6;
+  color: #374151;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.mobile-cat-sheet-body {
+  overflow-y: auto;
+  padding: 0.5rem 1.25rem 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-cat-sheet-all {
+  display: block;
+  padding: 0.875rem 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  text-decoration: none;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 1rem;
+}
+
+.mobile-cat-sheet-all:hover {
+  color: #e6a57e;
+}
+
+.mobile-cat-sheet-section {
+  margin-bottom: 1rem;
+}
+
+.mobile-cat-sheet-section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #9ca3af;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-cat-sheet-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-cat-sheet-link {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 0;
+  font-size: 0.9375rem;
+  color: #374151;
+  text-decoration: none;
+  border-bottom: 1px solid #f3f4f6;
+  min-height: 44px;
+}
+
+.mobile-cat-sheet-link:hover {
+  color: #1a1a1a;
 }

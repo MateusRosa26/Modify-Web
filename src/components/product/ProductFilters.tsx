@@ -44,6 +44,8 @@ interface ProductFiltersProps {
   onFiltersChange: (filters: ProductFiltersData) => void;
   /** Oculta o filtro de marca (ex.: na página da loja do vendedor) */
   hideBrandFilter?: boolean;
+  /** 'sheet' = começa expandido e oculta o cabeçalho interno (para uso em bottom sheet) */
+  variant?: 'sheet';
 }
 
 interface Brand {
@@ -51,9 +53,9 @@ interface Brand {
   brand_name: string;
 }
 
-export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange, hideBrandFilter = false }) => {
+export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange, hideBrandFilter = false, variant }) => {
   const [localFilters, setLocalFilters] = useState<ProductFiltersData>(filters);
-  const [isCollapsed, setIsCollapsed] = useState(true); // Começa colapsado no mobile
+  const [isCollapsed, setIsCollapsed] = useState(variant !== 'sheet'); // sheet = sempre expandido
   const [brandSearch, setBrandSearch] = useState('');
   
   // Hook para gerenciar seções expandidas/colapsadas
@@ -1777,7 +1779,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
   return (
     <div className="product-filters">
-      <div className={`filters-header ${!hasActiveFilters ? 'filters-header--title-centered' : ''}`}>
+      {variant !== 'sheet' && <div className={`filters-header ${!hasActiveFilters ? 'filters-header--title-centered' : ''}`}>
         <h2 className="filters-title">
           Filtros
           {hasActiveFilters && activeFiltersCount > 0 && (
@@ -1818,7 +1820,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             </svg>
           </button>
         </div>
-      </div>
+      </div>}
 
       {/* Chips de filtros ativos */}
       {activeFilterChips.length > 0 && (

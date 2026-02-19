@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
@@ -71,6 +71,28 @@ export const ExploreProductsPage: React.FC = () => {
   });
   
   const { products, isLoading } = useProductsExplore({ filters });
+
+  const [isFiltersSheetOpen, setIsFiltersSheetOpen] = useState(false);
+
+  const activeFiltersCount = useMemo(() => {
+    let count = 0;
+    if (filters.gender) count++;
+    if (filters.brandIds && filters.brandIds.length > 0) count++;
+    if (filters.minPrice !== undefined) count++;
+    if (filters.maxPrice !== undefined) count++;
+    if (filters.priceRanges && filters.priceRanges.length > 0) count++;
+    if (filters.categoryIds && filters.categoryIds.length > 0) count++;
+    if (filters.subcategoryIds && filters.subcategoryIds.length > 0) count++;
+    if (filters.sizes && filters.sizes.length > 0) count++;
+    if (filters.colors && filters.colors.length > 0) count++;
+    if (filters.qualityLevels && filters.qualityLevels.length > 0) count++;
+    if (filters.fabricIds && filters.fabricIds.length > 0) count++;
+    return count;
+  }, [filters]);
+
+  const clearAllFilters = () => {
+    handleFiltersChange({ sortOrder: filters.sortOrder });
+  };
 
   // Atualizar filtros quando a URL mudar (pathname ou search), preservando outros filtros
   // Mas apenas se a mudança não veio do usuário (via filtros)
@@ -164,13 +186,31 @@ export const ExploreProductsPage: React.FC = () => {
 
             {/* Área de Produtos */}
             <div className="products-content">
-              {/* Filtro de Ordenação */}
-              <ProductSort 
-                sortOrder={filters.sortOrder}
-                onSortChange={(sortOrder) => {
-                  handleFiltersChange({ ...filters, sortOrder });
-                }}
-              />
+              {/* Barra de controles: botão de filtros (mobile) + ordenação */}
+              <div className="products-controls-bar">
+                <button
+                  type="button"
+                  className={`filters-trigger-btn${activeFiltersCount > 0 ? ' has-active' : ''}`}
+                  onClick={() => setIsFiltersSheetOpen(true)}
+                  aria-label="Abrir filtros"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <line x1="4" y1="6" x2="20" y2="6" />
+                    <line x1="8" y1="12" x2="20" y2="12" />
+                    <line x1="12" y1="18" x2="20" y2="18" />
+                  </svg>
+                  Filtros
+                  {activeFiltersCount > 0 && (
+                    <span className="filters-trigger-badge">{activeFiltersCount}</span>
+                  )}
+                </button>
+                <ProductSort
+                  sortOrder={filters.sortOrder}
+                  onSortChange={(sortOrder) => {
+                    handleFiltersChange({ ...filters, sortOrder });
+                  }}
+                />
+              </div>
 
               {isLoading ? (
                 <div className="explore-products-loading">
@@ -197,6 +237,62 @@ export const ExploreProductsPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Bottom Sheet de Filtros — mobile only */}
+        {isFiltersSheetOpen && (
+          <>
+            <div
+              className="explore-filters-overlay"
+              onClick={() => setIsFiltersSheetOpen(false)}
+              aria-hidden="true"
+            />
+            <div
+              className="explore-filters-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Filtros de produtos"
+            >
+              <div className="explore-filters-sheet-handle" aria-hidden="true" />
+              <div className="explore-filters-sheet-header">
+                <div className="explore-filters-sheet-title">
+                  Filtros
+                  {activeFiltersCount > 0 && (
+                    <span className="explore-filters-sheet-badge">{activeFiltersCount}</span>
+                  )}
+                </div>
+                <div className="explore-filters-sheet-actions">
+                  {activeFiltersCount > 0 && (
+                    <button
+                      type="button"
+                      className="explore-filters-sheet-clear"
+                      onClick={clearAllFilters}
+                    >
+                      Limpar
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="explore-filters-sheet-close"
+                    onClick={() => setIsFiltersSheetOpen(false)}
+                    aria-label="Fechar filtros"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div className="explore-filters-sheet-body">
+                <ProductFilters
+                  filters={filters}
+                  onFiltersChange={handleFiltersChange}
+                  variant="sheet"
+                />
+              </div>
+            </div>
+          </>
+        )}
       </main>
     </div>
     </>

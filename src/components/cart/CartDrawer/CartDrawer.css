@@ -246,6 +246,96 @@
   background: #fcfcfc;
 }
 
+/* Calcular frete no drawer */
+.cart-drawer-shipping {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #eee;
+}
+
+.cart-drawer-shipping-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 0.4rem;
+}
+
+.cart-drawer-shipping-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.cart-drawer-shipping-cep {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.875rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.cart-drawer-shipping-cep:focus {
+  border-color: #000;
+}
+
+.cart-drawer-shipping-cep::placeholder {
+  color: #999;
+}
+
+.cart-drawer-shipping-btn {
+  flex-shrink: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.cart-drawer-shipping-btn:hover:not(:disabled) {
+  background: #333;
+}
+
+.cart-drawer-shipping-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.cart-drawer-shipping-hint {
+  display: block;
+  font-size: 0.6875rem;
+  color: #666;
+  margin-top: 0.25rem;
+}
+
+.cart-drawer-shipping-error {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+  color: #c00;
+}
+
+.cart-drawer-shipping-result {
+  margin-top: 0.5rem;
+}
+
+.cart-drawer-shipping-line {
+  margin: 0.2rem 0;
+  font-size: 0.8125rem;
+  color: #1a1a1a;
+}
+
+.cart-drawer-shipping-line strong {
+  margin-right: 0.2rem;
+}
+
 .total-row {
   display: flex;
   justify-content: space-between;
