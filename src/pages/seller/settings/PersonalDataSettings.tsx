@@ -266,13 +266,11 @@ export const PersonalDataSettings: React.FC = () => {
       });
 
       setMessage({ type: 'success', text: 'Dados pessoais salvos com sucesso!' });
-      setTimeout(() => {
-        refetch();
-        setMessage(null);
-      }, 2000);
+      await refetch();
+      setTimeout(() => setMessage(null), 4000);
     } catch (error: any) {
       console.error('Erro ao salvar dados pessoais:', error);
-      setMessage({ type: 'error', text: error.message || 'Erro ao salvar dados pessoais' });
+      setMessage({ type: 'error', text: error?.message || 'Erro ao salvar dados pessoais' });
     }
   };
 
@@ -495,8 +493,13 @@ export const PersonalDataSettings: React.FC = () => {
 
             <div className="section-actions">
               <button
+                type="button"
                 className="save-button"
-                onClick={handleSavePersonalData}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleSavePersonalData();
+                }}
                 disabled={isUpdating}
               >
                 {isUpdating ? 'Salvando...' : 'Salvar'}
@@ -622,8 +625,13 @@ export const PersonalDataSettings: React.FC = () => {
 
             <div className="section-actions">
               <button
+                type="button"
                 className="save-button"
-                onClick={handleSavePersonalData}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleSavePersonalData();
+                }}
                 disabled={isUpdating}
               >
                 {isUpdating ? 'Salvando...' : 'Salvar'}
@@ -744,8 +752,13 @@ export const PersonalDataSettings: React.FC = () => {
 
             <div className="section-actions">
               <button
+                type="button"
                 className="save-button"
-                onClick={handleSavePersonalData}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleSavePersonalData();
+                }}
                 disabled={isUpdating}
               >
                 {isUpdating ? 'Salvando...' : 'Salvar'}
