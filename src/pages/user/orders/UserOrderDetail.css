@@ -127,6 +127,69 @@
   gap: 16px;
 }
 
+/* Avaliar itens */
+.detail-section-review .review-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-item-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.review-item-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.review-item-name {
+  flex: 1;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #1a1a1a;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-item-badge {
+  font-size: 0.8125rem;
+  color: #059669;
+  flex-shrink: 0;
+}
+
+.review-item-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #e6a57e;
+  background: transparent;
+  border: 1px solid #e6a57e;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.review-item-btn:hover {
+  background: #e6a57e;
+  color: #fff;
+}
+
 .item-card {
   display: flex;
   gap: 16px;

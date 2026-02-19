@@ -2,7 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { formatCurrency } from '@utils/formatters';
-import { FiEye, FiChevronLeft, FiChevronRight, FiHelpCircle } from 'react-icons/fi';
+import { FiEye, FiChevronLeft, FiChevronRight, FiHelpCircle, FiStar } from 'react-icons/fi';
+import { OrderReviewItemsModal } from '@components/reviews/OrderReviewItemsModal';
 import './UserOrders.css';
 
 const ITEMS_PER_PAGE = 5;
@@ -12,6 +13,7 @@ export const UserOrders: React.FC = () => {
   const { orders, isLoading, error } = useUserOrders();
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [reviewModalOrderId, setReviewModalOrderId] = useState<string | null>(null);
 
   // Formatar número do pedido
   const formatOrderNumber = (orderNumber: string | null, orderId: string) => {
@@ -203,13 +205,25 @@ export const UserOrders: React.FC = () => {
                   ))}
                 </div>
 
-                <button 
-                  className="btn-view-details"
-                  onClick={() => navigate(`/user/orders/${order.id}`)}
-                >
-                  <FiEye size={16} />
-                  Ver Detalhes
-                </button>
+                <div className="order-card-actions">
+                  <button
+                    className="btn-view-details"
+                    onClick={() => navigate(`/user/orders/${order.id}`)}
+                  >
+                    <FiEye size={16} />
+                    Ver Detalhes
+                  </button>
+                  {(order.status === 'DELIVERED' || order.status === 'COMPLETED') && (
+                    <button
+                      type="button"
+                      className="btn-review-order"
+                      onClick={() => setReviewModalOrderId(order.id)}
+                    >
+                      <FiStar size={16} />
+                      Avaliar
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}
@@ -265,6 +279,21 @@ export const UserOrders: React.FC = () => {
           <p>Nenhum pedido encontrado.</p>
         </div>
       )}
+
+      {reviewModalOrderId && (() => {
+        const order = orders.find((o) => o.id === reviewModalOrderId);
+        if (!order?.items?.length) return null;
+        return (
+          <OrderReviewItemsModal
+            isOpen={!!reviewModalOrderId}
+            onClose={() => setReviewModalOrderId(null)}
+            orderId={order.id}
+            orderNumber={order.order_number}
+            sellerId={order.seller_id}
+            items={order.items}
+          />
+        );
+      })()}
     </div>
   );
 };

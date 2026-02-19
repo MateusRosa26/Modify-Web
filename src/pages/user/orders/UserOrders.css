@@ -221,6 +221,13 @@
   color: #ffffff;
 }
 
+.order-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
 .btn-view-details {
   display: flex;
   align-items: center;
@@ -243,6 +250,32 @@
 
 .btn-view-details:active {
   background: #d4946b;
+  color: #ffffff;
+}
+
+.btn-review-order {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid #e6a57e;
+  color: #e6a57e;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-review-order:hover {
+  color: #ffffff;
+  background: #e6a57e;
+}
+
+.btn-review-order:active {
+  background: #d4946b;
+  border-color: #d4946b;
   color: #ffffff;
 }
 

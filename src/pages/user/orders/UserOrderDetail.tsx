@@ -1,16 +1,31 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { useUserOrders } from '@hooks/user/use-user-orders';
+import { useUserOrders, type OrderItem } from '@hooks/user/use-user-orders';
+import { useOrderReviewsStatus } from '@hooks/user/use-order-reviews-status';
 import { formatCurrency } from '@utils/formatters';
-import { FiPackage, FiCreditCard, FiMapPin } from 'react-icons/fi';
+import { FiPackage, FiCreditCard, FiMapPin, FiStar } from 'react-icons/fi';
+import { ReviewFormModal } from '@components/reviews/ReviewFormModal';
 import './UserOrderDetail.css';
 
 export const UserOrderDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { orders, isLoading, error } = useUserOrders();
+  const [itemToReview, setItemToReview] = useState<OrderItem | null>(null);
 
   // Encontrar o pedido específico
   const order = orders.find(o => o.id === id);
+  const canReview = order && (order.status === 'DELIVERED' || order.status === 'COMPLETED');
+  const { isReviewed } = useOrderReviewsStatus(canReview ? order.id : null);
+
+  const uniqueItemsByProduct = useMemo(() => {
+    if (!order?.items?.length) return [];
+    const seen = new Set<string>();
+    return order.items.filter((item) => {
+      if (seen.has(item.product_id)) return false;
+      seen.add(item.product_id);
+      return true;
+    });
+  }, [order?.items]);
 
   // Formatar data
   const formatDate = (dateString: string) => {
@@ -186,6 +201,43 @@ export const UserOrderDetail: React.FC = () => {
         </div>
       </div>
 
+      {/* Avaliar itens - apenas para pedidos entregues/concluídos */}
+      {canReview && uniqueItemsByProduct.length > 0 && (
+        <div className="detail-section detail-section-review">
+          <h3 className="section-title">
+            <FiStar size={20} />
+            Avaliar itens
+          </h3>
+          <div className="review-items-list">
+            {uniqueItemsByProduct.map((item) => {
+              const productImage = item.product?.images?.find((img: any) => img.is_primary)?.image
+                || item.product?.images?.[0]?.image;
+              const productName = item.product?.name || 'Produto';
+              const reviewed = isReviewed(item.product_id);
+              return (
+                <div key={item.product_id} className="review-item-row">
+                  {productImage && (
+                    <img src={productImage} alt={productName} className="review-item-thumb" />
+                  )}
+                  <span className="review-item-name">{productName}</span>
+                  {reviewed ? (
+                    <span className="review-item-badge">Você já avaliou</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="review-item-btn"
+                      onClick={() => setItemToReview(item)}
+                    >
+                      <FiStar size={14} /> Avaliar este produto
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Order Summary */}
       <div className="detail-section">
         <h3 className="section-title">
@@ -312,6 +364,18 @@ export const UserOrderDetail: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {itemToReview && order && (
+        <ReviewFormModal
+          isOpen={!!itemToReview}
+          onClose={() => setItemToReview(null)}
+          onSuccess={() => setItemToReview(null)}
+          orderId={order.id}
+          productId={itemToReview.product_id}
+          sellerId={order.seller_id}
+          productName={itemToReview.product?.name || 'Produto'}
+        />
       )}
 
       {/* Notes */}

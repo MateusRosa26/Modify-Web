@@ -1,0 +1,170 @@
+import React, { useState, useCallback } from 'react';
+import { FiStar, FiX } from 'react-icons/fi';
+import { useSubmitProductReview } from '@hooks/user/use-submit-product-review';
+import { useImageUpload } from '@hooks/utils/use-image-upload';
+import './ReviewFormModal.css';
+
+export interface ReviewFormModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSuccess?: () => void;
+  orderId: string;
+  productId: string;
+  sellerId: string;
+  productName: string;
+}
+
+export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
+  isOpen,
+  onClose,
+  onSuccess,
+  orderId,
+  productId,
+  sellerId,
+  productName,
+}) => {
+  const [rating, setRating] = useState(0);
+  const [qualityRating, setQualityRating] = useState<number | null>(null);
+  const [fitRating, setFitRating] = useState<number | null>(null);
+  const [satisfactionRating, setSatisfactionRating] = useState<number | null>(null);
+  const [content, setContent] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+
+  const submitReview = useSubmitProductReview();
+  const { uploadImage, isUploading: isUploadingImage } = useImageUpload({
+    userType: 'user',
+    area: 'review',
+    entityId: productId,
+  });
+
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (rating < 1 || rating > 5) return;
+
+    let finalImageUrl: string | null = null;
+    if (imageFile) {
+      try {
+        const result = await uploadImage(imageFile);
+        if (result?.success && result?.image?.webpUrl) {
+          finalImageUrl = result.image.webpUrl;
+        }
+      } catch (err) {
+        console.error('Erro ao enviar imagem:', err);
+        return;
+      }
+    }
+
+    try {
+      await submitReview.mutateAsync({
+        orderId,
+        productId,
+        sellerId,
+        rating,
+        content: content.trim() || '',
+        quality_rating: qualityRating ?? undefined,
+        fit_rating: fitRating ?? undefined,
+        satisfaction_rating: satisfactionRating ?? undefined,
+        review_image: finalImageUrl ?? undefined,
+      });
+      onSuccess?.();
+      onClose();
+    } catch (err) {
+      console.error('Erro ao enviar avaliação:', err);
+    }
+  }, [rating, content, qualityRating, fitRating, satisfactionRating, imageFile, orderId, productId, sellerId, uploadImage, submitReview, onSuccess, onClose]);
+
+  const renderStars = (value: number, setValue: (n: number) => void, size = 24) => (
+    <div className="review-form-stars">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          className={`review-form-star ${n <= value ? 'filled' : ''}`}
+          onClick={() => setValue(n)}
+          aria-label={`${n} estrela${n > 1 ? 's' : ''}`}
+        >
+          <FiStar size={size} />
+        </button>
+      ))}
+    </div>
+  );
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="review-form-modal-overlay"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="review-form-modal-content" onMouseDown={(e) => e.stopPropagation()}>
+        <div className="review-form-modal-header">
+          <h2 className="review-form-modal-title">Avaliar {productName}</h2>
+          <button type="button" className="review-form-modal-close" onClick={onClose} aria-label="Fechar">
+            <FiX size={24} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="review-form-modal-body">
+          <div className="review-form-field">
+            <label>Sua nota geral <span className="required">*</span></label>
+            {renderStars(rating, setRating)}
+          </div>
+
+          <div className="review-form-field">
+            <label>Qualidade (opcional)</label>
+            {renderStars(qualityRating ?? 0, (n) => setQualityRating(n === qualityRating ? null : n), 20)}
+          </div>
+          <div className="review-form-field">
+            <label>Caimento (opcional)</label>
+            {renderStars(fitRating ?? 0, (n) => setFitRating(n === fitRating ? null : n), 20)}
+          </div>
+          <div className="review-form-field">
+            <label>Satisfação (opcional)</label>
+            {renderStars(satisfactionRating ?? 0, (n) => setSatisfactionRating(n === satisfactionRating ? null : n), 20)}
+          </div>
+
+          <div className="review-form-field">
+            <label>Comentário (opcional)</label>
+            <textarea
+              className="review-form-textarea"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Conte sua experiência com o produto..."
+              rows={4}
+            />
+          </div>
+
+          <div className="review-form-field">
+            <label>Foto (opcional)</label>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+              className="review-form-file"
+            />
+            {isUploadingImage && <p className="review-form-uploading">Enviando imagem...</p>}
+          </div>
+
+          {submitReview.isError && (
+            <p className="review-form-error">
+              Não foi possível enviar a avaliação. Tente novamente.
+            </p>
+          )}
+
+          <div className="review-form-actions">
+            <button type="button" className="review-form-btn review-form-btn-secondary" onClick={onClose}>
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="review-form-btn review-form-btn-primary"
+              disabled={rating < 1 || rating > 5 || submitReview.isPending || isUploadingImage}
+            >
+              {submitReview.isPending ? 'Enviando...' : 'Enviar avaliação'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
