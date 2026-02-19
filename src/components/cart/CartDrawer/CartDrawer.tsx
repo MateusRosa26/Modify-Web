@@ -105,7 +105,7 @@ export const CartDrawer: React.FC = () => {
           name: d.cheapest.name ?? 'Entrega econômica',
           price: Number(d.cheapest.price ?? 0),
           delivery_time: Number(d.cheapest.delivery_time ?? 0),
-          company: typeof d.cheapest.company === 'string' ? d.cheapest.company : (d.cheapest.company as { name?: string })?.name,
+          company: typeof d.cheapest.company === 'string' ? d.cheapest.company : (d.cheapest.company as unknown as { name?: string })?.name,
         };
         const fastestData = d.fastest && (
           Number(d.fastest.price ?? 0) !== cheapest.price ||
@@ -114,7 +114,7 @@ export const CartDrawer: React.FC = () => {
           name: d.fastest.name ?? 'Entrega rápida',
           price: Number(d.fastest.price ?? 0),
           delivery_time: Number(d.fastest.delivery_time ?? 0),
-          company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as { name?: string })?.name,
+          company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as unknown as { name?: string })?.name,
         } : undefined;
         setShippingResult({ cheapest, fastest: fastestData });
       } else {
