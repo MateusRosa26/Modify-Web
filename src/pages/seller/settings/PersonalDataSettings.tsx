@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
 import { useDeleteSellerAccount } from '@hooks/seller/use-delete-seller-account';
@@ -8,6 +8,7 @@ import './PersonalDataSettings.css';
 
 export const PersonalDataSettings: React.FC = () => {
   const navigate = useNavigate();
+  const messageRef = useRef<HTMLDivElement>(null);
   const { 
     personalData, 
     isLoading, 
@@ -63,6 +64,13 @@ export const PersonalDataSettings: React.FC = () => {
 
   // Estados de mensagens
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Manter mensagem visível: scroll para o feedback quando houver mensagem
+  useEffect(() => {
+    if (message && messageRef.current) {
+      messageRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [message]);
 
   // Carregar dados quando disponíveis
   useEffect(() => {
@@ -227,30 +235,26 @@ export const PersonalDataSettings: React.FC = () => {
     }
   };
 
-  // Salvar dados pessoais
+  // Salvar dados pessoais (página Meus dados da área do vendedor)
   const handleSavePersonalData = async () => {
     try {
       setMessage(null);
 
-      // Validações
       if (!firstName.trim()) {
         setMessage({ type: 'error', text: 'O nome é obrigatório' });
         return;
       }
-
       if (!phone.trim()) {
         setMessage({ type: 'error', text: 'O telefone é obrigatório' });
         return;
       }
 
-      // Preparar dados de endereço
-      // Se tiver número, incluir na rua; se não, usar apenas a rua
       let streetAddress = street.trim();
       if (number.trim()) {
         streetAddress = `${street.trim()}, ${number.trim()}`;
       }
 
-      await updatePersonalDataAsync({
+      const payload = {
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         phone: phone.replace(/\D/g, ''),
@@ -263,14 +267,18 @@ export const PersonalDataSettings: React.FC = () => {
         city: city.trim() || undefined,
         state: state.trim().toUpperCase() || undefined,
         postal_code: cep.replace(/\D/g, '') || undefined,
-      });
+      };
 
+      await updatePersonalDataAsync(payload);
       setMessage({ type: 'success', text: 'Dados pessoais salvos com sucesso!' });
       await refetch();
       setTimeout(() => setMessage(null), 4000);
-    } catch (error: any) {
-      console.error('Erro ao salvar dados pessoais:', error);
-      setMessage({ type: 'error', text: error?.message || 'Erro ao salvar dados pessoais' });
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : (err as { message?: string })?.message ?? 'Erro ao salvar dados pessoais';
+      setMessage({ type: 'error', text: msg });
     }
   };
 
@@ -410,9 +418,15 @@ export const PersonalDataSettings: React.FC = () => {
           </div>
         </div>
 
-        {/* Mensagem de feedback */}
+        {/* Mensagem de feedback (sempre visível quando há sucesso/erro) */}
         {message && (
-          <div className={`message ${message.type}`}>
+          <div
+            ref={messageRef}
+            id="personal-data-feedback"
+            role="alert"
+            className={`message ${message.type}`}
+            aria-live="polite"
+          >
             {message.text}
           </div>
         )}
