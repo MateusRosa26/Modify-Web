@@ -17,7 +17,10 @@
       "Bash(timeout:*)",
       "Bash(/home/mateus/.nvm/versions/node/v22.22.0/bin/microsoft-todo-mcp-server:*)",
       "Bash(mcp-server-supabase:*)",
-      "Bash(node -e:*)"
+      "Bash(node -e:*)",
+      "mcp__microsoft-todo__get-task-lists",
+      "mcp__microsoft-todo__get-tasks",
+      "Bash(npm run lint:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

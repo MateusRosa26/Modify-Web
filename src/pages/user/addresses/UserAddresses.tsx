@@ -76,21 +76,10 @@ export const UserAddresses: React.FC = () => {
       {addresses.length > 0 ? (
         <div className="addresses-list">
           {sortedAddresses.map((address) => (
-            <div 
-              key={address.id} 
+            <div
+              key={address.id}
               className="address-card"
             >
-              {address.is_default ? (
-                <span className="default-badge">Endereço Padrão</span>
-              ) : (
-                <button
-                  className="btn-set-default-badge"
-                  onClick={() => handleSetDefault(address.id)}
-                  title="Tornar Padrão"
-                >
-                  Tornar Padrão
-                </button>
-              )}
               <div className="address-header">
                 <div className="address-label-section">
                   <FiMapPin size={20} className="address-icon" />
@@ -98,21 +87,34 @@ export const UserAddresses: React.FC = () => {
                     <h3 className="address-label">{address.label || 'Endereço'}</h3>
                   </div>
                 </div>
-                <div className="address-actions">
-                  <button
-                    className="btn-icon"
-                    onClick={() => navigate(`/user/addresses/edit/${address.id}`)}
-                    title="Editar"
-                  >
-                    <FiEdit2 size={18} />
-                  </button>
-                  <button
-                    className="btn-icon btn-icon-danger"
-                    onClick={() => handleDelete(address.id)}
-                    title="Excluir"
-                  >
-                    <FiTrash2 size={18} />
-                  </button>
+                <div className="address-header-right">
+                  {address.is_default ? (
+                    <span className="default-badge">Endereço Padrão</span>
+                  ) : (
+                    <button
+                      className="btn-set-default-badge"
+                      onClick={() => handleSetDefault(address.id)}
+                      title="Tornar Padrão"
+                    >
+                      Tornar Padrão
+                    </button>
+                  )}
+                  <div className="address-actions">
+                    <button
+                      className="btn-icon"
+                      onClick={() => navigate(`/user/addresses/edit/${address.id}`)}
+                      title="Editar"
+                    >
+                      <FiEdit2 size={18} />
+                    </button>
+                    <button
+                      className="btn-icon btn-icon-danger"
+                      onClick={() => handleDelete(address.id)}
+                      title="Excluir"
+                    >
+                      <FiTrash2 size={18} />
+                    </button>
+                  </div>
                 </div>
               </div>
 

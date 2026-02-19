@@ -51,3 +51,12 @@ Custom brand palette centered on `#e6a57e` (peach/orange), extended with neutral
 
 ### Language
 UI is in Brazilian Portuguese (pt-BR). All user-facing strings, labels, and SEO metadata should be in Portuguese.
+
+## General Rules (Always Apply)
+
+- **Database**: NEVER write, modify, or delete Supabase data without explicit user confirmation in chat. Read-only by default.
+- **Code quality**: Alert the user when a suggestion introduces security vulnerabilities, technical debt, or violates best practices. Explain why and propose an alternative.
+- **Files**: Prefer editing existing files over creating new ones. Never create files unless strictly necessary.
+- **Style**: Keep code DRY, use clear naming conventions, no hardcoded values that should be configurable.
+- **Language**: All user-facing strings, labels, error messages, and SEO metadata must be in pt-BR.
+- **Complexity**: For complex or multi-file tasks, use the `agente-claude-bradok` subagent which applies the full development workflow (planning, testing, debt tracking).
