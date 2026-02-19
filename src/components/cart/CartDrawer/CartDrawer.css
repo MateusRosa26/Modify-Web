@@ -399,8 +399,28 @@
   color: #c00;
 }
 
-.cart-drawer-shipping-result {
+.cart-drawer-shipping-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   margin-top: 0.5rem;
+}
+
+.cart-drawer-shipping-result {
+  margin-top: 0;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.cart-drawer-shipping-result:last-child {
+  border-bottom: none;
+}
+
+.cart-drawer-shipping-seller {
+  margin: 0 0 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #333;
 }
 
 .cart-drawer-shipping-line {

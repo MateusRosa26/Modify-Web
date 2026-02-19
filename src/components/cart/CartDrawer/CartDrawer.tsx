@@ -40,10 +40,10 @@ export const CartDrawer: React.FC = () => {
   const [shippingCep, setShippingCep] = useState('');
   const [shippingLoading, setShippingLoading] = useState(false);
   const [shippingError, setShippingError] = useState<string | null>(null);
-  const [shippingResult, setShippingResult] = useState<{
-    cheapest: { name: string; price: number; delivery_time: number; company?: string };
-    fastest?: { name: string; price: number; delivery_time: number; company?: string };
-  } | null>(null);
+  /** Resultado por loja: a API do Melhor Envio exige um vendedor por cotação, então calculamos por grupo de seller. */
+  const [shippingResultBySeller, setShippingResultBySeller] = useState<
+    { sellerName: string; cheapest: { name: string; price: number; delivery_time: number; company?: string }; fastest?: { name: string; price: number; delivery_time: number; company?: string } }[]
+  >([]);
   const { getShippingQuotes } = useMelhorEnvio();
 
   const handleQuantityFocus = (itemId: string, currentQty: number) => {
@@ -80,27 +80,36 @@ export const CartDrawer: React.FC = () => {
     const cepDigits = shippingCep.replace(/\D/g, '');
     if (cepDigits.length !== 8) {
       setShippingError('Digite um CEP válido (8 dígitos).');
-      setShippingResult(null);
+      setShippingResultBySeller([]);
       return;
     }
     setShippingError(null);
     setShippingLoading(true);
-    setShippingResult(null);
+    setShippingResultBySeller([]);
     try {
-      const items = cartItems.map((item) => ({
-        product_id: item.productId,
-        quantity: item.quantity,
-      }));
-      const result = await getShippingQuotes(cepDigits, items);
-      if (!result.success) {
-        setShippingError(typeof result.data === 'string' ? result.data : 'Não foi possível calcular o frete. Tente novamente.');
-        return;
-      }
-      const d = result.data as {
-        cheapest?: { name: string; price: number; delivery_time: number; company?: string };
-        fastest?: { name: string; price: number; delivery_time: number; company?: string };
-      } | null;
-      if (d?.cheapest) {
+      // A API do Melhor Envio exige que todos os produtos sejam do mesmo vendedor. Calculamos uma cotação por loja.
+      const results: typeof shippingResultBySeller = [];
+      for (const { sellerName, items } of sellerGroups) {
+        const itemsForQuote = items.map((item) => ({
+          product_id: item.productId,
+          quantity: item.quantity,
+        }));
+        const result = await getShippingQuotes(cepDigits, itemsForQuote);
+        if (!result.success) {
+          const msg = typeof result.data === 'string' ? result.data : 'Não foi possível calcular o frete. Tente novamente.';
+          setShippingError(`${sellerName}: ${msg}`);
+          setShippingResultBySeller([]);
+          return;
+        }
+        const d = result.data as {
+          cheapest?: { name: string; price: number; delivery_time: number; company?: string };
+          fastest?: { name: string; price: number; delivery_time: number; company?: string };
+        } | null;
+        if (!d?.cheapest) {
+          setShippingError(`${sellerName}: Nenhuma opção de frete disponível para este CEP.`);
+          setShippingResultBySeller([]);
+          return;
+        }
         const cheapest = {
           name: d.cheapest.name ?? 'Entrega econômica',
           price: Number(d.cheapest.price ?? 0),
@@ -116,10 +125,9 @@ export const CartDrawer: React.FC = () => {
           delivery_time: Number(d.fastest.delivery_time ?? 0),
           company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as unknown as { name?: string })?.name,
         } : undefined;
-        setShippingResult({ cheapest, fastest: fastestData });
-      } else {
-        setShippingError('Nenhuma opção de frete disponível para este CEP.');
+        results.push({ sellerName, cheapest, fastest: fastestData });
       }
+      setShippingResultBySeller(results);
     } catch (err) {
       setShippingError(err instanceof Error ? err.message : 'Erro ao calcular frete.');
     } finally {
@@ -272,16 +280,21 @@ export const CartDrawer: React.FC = () => {
               {shippingError && (
                 <p className="cart-drawer-shipping-error" role="alert">{shippingError}</p>
               )}
-              {shippingResult && (
-                <div className="cart-drawer-shipping-result">
-                  <p className="cart-drawer-shipping-line">
-                    <strong>Econômico:</strong> {formatCurrency(shippingResult.cheapest.price)} — até {shippingResult.cheapest.delivery_time} {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
-                  </p>
-                  {shippingResult.fastest && (
-                    <p className="cart-drawer-shipping-line">
-                      <strong>Rápido:</strong> {formatCurrency(shippingResult.fastest.price)} — até {shippingResult.fastest.delivery_time} {shippingResult.fastest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
-                    </p>
-                  )}
+              {shippingResultBySeller.length > 0 && (
+                <div className="cart-drawer-shipping-results">
+                  {shippingResultBySeller.map(({ sellerName, cheapest, fastest }) => (
+                    <div key={sellerName} className="cart-drawer-shipping-result">
+                      <p className="cart-drawer-shipping-seller">{sellerName}</p>
+                      <p className="cart-drawer-shipping-line">
+                        <strong>Econômico:</strong> {formatCurrency(cheapest.price)} — até {cheapest.delivery_time} {cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                      </p>
+                      {fastest && (
+                        <p className="cart-drawer-shipping-line">
+                          <strong>Rápido:</strong> {formatCurrency(fastest.price)} — até {fastest.delivery_time} {fastest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                        </p>
+                      )}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
