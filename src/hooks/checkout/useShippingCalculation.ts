@@ -1,7 +1,12 @@
+/**
+ * Cotação de frete no checkout via Edge Function me-shipping-quote (Melhor Envio).
+ * O token do Melhor Envio fica apenas no servidor; não há token nem fallback simulado no front.
+ */
 import { useState, useEffect, useCallback } from 'react';
 import { useCart } from '@contexts/CartContext';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
+
 export interface ShippingOption {
   id: string;
   name: string;
@@ -23,6 +28,11 @@ interface MeQuoteOption {
   delivery_time: number;
   service_id?: number;
 }
+
+const MAX_QUOTE_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 1500;
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Converte resposta da Edge Function { cheapest, fastest } em ShippingOption[] */
 function mapMeQuoteToShippingOptions(data: unknown): ShippingOption[] {
@@ -94,33 +104,54 @@ export const useShippingCalculation = ({
     setIsLoading(true);
     setError(null);
 
+    let lastError: string = 'Não foi possível obter as cotações de frete. Tente novamente.';
+    let attempt = 0;
+
     try {
-      const result = await getShippingQuotes(cep, items);
+      while (attempt < MAX_QUOTE_ATTEMPTS) {
+        attempt += 1;
+        try {
+          const result = await getShippingQuotes(cep, items);
 
-      if (!result.success) {
-        const message =
-          typeof result.data === 'string'
-            ? result.data
-            : 'Não foi possível obter as cotações de frete. Tente novamente.';
-        setError(message);
-        setShippingOptions([]);
-        return;
+          if (!result.success) {
+            lastError =
+              typeof result.data === 'string'
+                ? result.data
+                : lastError;
+            if (attempt >= MAX_QUOTE_ATTEMPTS) {
+              setError(lastError);
+              setShippingOptions([]);
+              return;
+            }
+            await delay(RETRY_DELAY_MS);
+            continue;
+          }
+
+          const options = mapMeQuoteToShippingOptions(result.data);
+          if (options.length === 0) {
+            lastError = 'Nenhuma opção de frete disponível para este endereço.';
+            if (attempt >= MAX_QUOTE_ATTEMPTS) {
+              setError(lastError);
+              setShippingOptions([]);
+              return;
+            }
+            await delay(RETRY_DELAY_MS);
+            continue;
+          }
+
+          setShippingOptions(options);
+          return;
+        } catch (err) {
+          console.error(`Erro ao calcular frete (Melhor Envio), tentativa ${attempt}/${MAX_QUOTE_ATTEMPTS}:`, err);
+          lastError = err instanceof Error ? err.message : lastError;
+          if (attempt >= MAX_QUOTE_ATTEMPTS) {
+            setError(lastError);
+            setShippingOptions([]);
+            return;
+          }
+          await delay(RETRY_DELAY_MS);
+        }
       }
-
-      const options = mapMeQuoteToShippingOptions(result.data);
-      if (options.length === 0) {
-        setError('Nenhuma opção de frete disponível para este endereço.');
-        setShippingOptions([]);
-        return;
-      }
-
-      setShippingOptions(options);
-    } catch (err) {
-      console.error('Erro ao calcular frete (Melhor Envio):', err);
-      setError(
-        err instanceof Error ? err.message : 'Erro ao calcular frete. Tente novamente.'
-      );
-      setShippingOptions([]);
     } finally {
       setIsLoading(false);
     }
