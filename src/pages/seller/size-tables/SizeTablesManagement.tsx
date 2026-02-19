@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerSizeTables, type UnifiedSizeTable } from '@hooks/size-tables/useSellerSizeTables';
 import { useQuery } from '@tanstack/react-query';
@@ -491,6 +491,42 @@ export const SizeTablesManagement: React.FC = () => {
     return filtered;
   }, [tables, searchTerm, filterCategory, filterSubcategory, filterGender, filterActive]);
 
+  // Refs para medir overflow da lista de tamanhos em cada card (mostrar "+N" só quando não couber)
+  const sizeListRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [overflowedSizeListIds, setOverflowedSizeListIds] = useState<Record<string, boolean>>({});
+
+  useLayoutEffect(() => {
+    const refs = sizeListRefs.current;
+    const ids = new Set(filteredTables.map(t => t.id));
+    const observers: ResizeObserver[] = [];
+
+    const checkOverflow = (el: HTMLDivElement, id: string) => {
+      const overflowed = el.scrollWidth > el.clientWidth;
+      setOverflowedSizeListIds(prev => (prev[id] === overflowed ? prev : { ...prev, [id]: overflowed }));
+    };
+
+    ids.forEach(id => {
+      const el = refs[id];
+      if (!el) return;
+      checkOverflow(el, id);
+      const ro = new ResizeObserver(() => checkOverflow(el, id));
+      ro.observe(el);
+      observers.push(ro);
+    });
+
+    // Limpar estado de overflow para tabelas que saíram da lista
+    setOverflowedSizeListIds(prev => {
+      const next = { ...prev };
+      let changed = false;
+      Object.keys(next).forEach(k => {
+        if (!ids.has(k)) { delete next[k]; changed = true; }
+      });
+      return changed ? next : prev;
+    });
+
+    return () => observers.forEach(ro => ro.disconnect());
+  }, [filteredTables]);
+
   // Subcategorias já vêm filtradas pela query (apenas da categoria selecionada e com produtos)
   const filteredSubcategories = subcategories;
 
@@ -605,24 +641,24 @@ export const SizeTablesManagement: React.FC = () => {
       {/* Estatísticas */}
       <div className="stats-section">
         <div className="stat-card">
-          <div className="stat-value">{stats.total}</div>
           <div className="stat-label">Total de Tabelas</div>
+          <div className="stat-value">{stats.total}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{stats.inUse}</div>
           <div className="stat-label">Tabelas em Uso</div>
+          <div className="stat-value">{stats.inUse}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{stats.notInUse}</div>
           <div className="stat-label">Tabelas não Utilizadas</div>
+          <div className="stat-value">{stats.notInUse}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{stats.totalProductsUsingTables}</div>
           <div className="stat-label">Produtos usando Tabelas</div>
+          <div className="stat-value">{stats.totalProductsUsingTables}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{stats.productsWithoutCustomTables}</div>
           <div className="stat-label">Produtos sem Tabela Personalizada</div>
+          <div className="stat-value">{stats.productsWithoutCustomTables}</div>
         </div>
       </div>
 
@@ -785,13 +821,16 @@ export const SizeTablesManagement: React.FC = () => {
                       <span>Tamanhos:</span>
                       <span className="sizes-count">{table.sizes.length}</span>
                     </div>
-                    <div className="sizes-list">
+                    <div
+                      className="sizes-list"
+                      ref={el => { sizeListRefs.current[table.id] = el; }}
+                    >
                       {table.sizes.slice(0, 5).map((size, idx) => (
                         <span key={idx} className="size-tag">
                           {size.size || `Tamanho ${idx + 1}`}
                         </span>
                       ))}
-                      {table.sizes.length > 5 && (
+                      {table.sizes.length > 5 && overflowedSizeListIds[table.id] && (
                         <span className="size-tag-more">+{table.sizes.length - 5}</span>
                       )}
                     </div>

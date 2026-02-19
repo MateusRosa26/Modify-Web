@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { formatCurrency } from '@utils/formatters';
+import { formatCPF } from '@utils/validation';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
 import './OrderDetailsModal.css';
 
@@ -70,7 +71,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
 
   return (
     <div className="modal-overlay order-details-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal-content order-details-modal-content" onMouseDown={(e) => e.stopPropagation()}>
+      <div className="order-details-modal-content" onMouseDown={(e) => e.stopPropagation()}>
         <div className="modal-header order-details-modal-header">
           <h2>Detalhes do Pedido #{order.order_number}</h2>
           <button
@@ -82,108 +83,102 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
         </div>
         
         <div className="modal-body order-details-modal-body">
-          <div className="order-detail-section">
-            <h3>Informações do Pedido</h3>
-            <div className="detail-grid">
-              <div className="detail-item">
-                <label>Status:</label>
-                <span className={`status-badge status-${getStatusClass(order.status || '')}`}>
-                  {statusLabels[order.status] || order.status}
-                </span>
-              </div>
-              <div className="detail-item">
-                <label>Valor Total:</label>
-                <span>{formatCurrency(order.total_amount)}</span>
-              </div>
-              <div className="detail-item">
-                <label>Data do Pedido:</label>
-                <span>
-                  {new Date(order.order_date || order.created_at).toLocaleString('pt-BR', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })}
-                </span>
-              </div>
-              <div className="detail-item">
-                <label>Última Atualização:</label>
-                <span>
-                  {new Date(order.updated_at).toLocaleString('pt-BR', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })}
-                </span>
+          {/* Bloco: Informações do Pedido */}
+          <div className="order-details-bloco-duplo order-details-bloco-single">
+            <div className="order-detail-section order-detail-card">
+              <h3>Informações do Pedido</h3>
+              <div className="detail-grid order-details-info-grid">
+                <div className="detail-item">
+                  <label>Status</label>
+                  <span className={`status-badge status-${getStatusClass(order.status || '')}`}>
+                    {statusLabels[order.status] || order.status}
+                  </span>
+                </div>
+                <div className="detail-item">
+                  <label>Valor total</label>
+                  <span>{formatCurrency(order.total_amount)}</span>
+                </div>
+                <div className="detail-item">
+                  <label>Data do pedido</label>
+                  <span>
+                    {new Date(order.order_date || order.created_at).toLocaleString('pt-BR', {
+                      day: '2-digit',
+                      month: '2-digit',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </span>
+                </div>
+                <div className="detail-item">
+                  <label>Última atualização</label>
+                  <span>
+                    {new Date(order.updated_at).toLocaleString('pt-BR', {
+                      day: '2-digit',
+                      month: '2-digit',
+                      year: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Informações do Cliente */}
-          {order.customer && (
-            <div className="order-detail-section">
-              <h3>Informações do Cliente</h3>
-              <div className="detail-grid">
+          {/* Cliente e Endereço de Entrega: 3 colunas (Nome/CPF | CEP/Endereço | País/Cidade) */}
+          <div className="order-detail-section order-detail-card order-details-cliente-endereco">
+            <h3>Informações do Cliente</h3>
+            <div className="order-details-cliente-endereco-grid">
+              <div className="order-details-col order-details-col-cliente">
                 <div className="detail-item">
-                  <label>Nome:</label>
-                  <span>{order.customer.first_name} {order.customer.last_name}</span>
+                  <label>Nome</label>
+                  <span>{order.customer ? `${order.customer.first_name} ${order.customer.last_name}` : 'Não informado'}</span>
                 </div>
                 <div className="detail-item">
-                  <label>Email:</label>
-                  <span>{order.customer.email || 'Não informado'}</span>
-                </div>
-                <div className="detail-item">
-                  <label>CPF:</label>
-                  <span>{order.customer.cpf || 'Não informado'}</span>
-                </div>
-                <div className="detail-item">
-                  <label>Telefone:</label>
-                  <span>{order.customer.phone || 'Não informado'}</span>
+                  <label>CPF</label>
+                  <span>{order.customer?.cpf ? formatCPF(order.customer.cpf) : 'Não informado'}</span>
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* Endereço de Entrega */}
-          {order.shipping_address && (
-            <div className="order-detail-section">
-              <h3>Endereço de Entrega</h3>
-              <div className="address-info">
-                {order.shipping_address.recipient_name && (
-                  <div className="detail-item">
-                    <label>Destinatário:</label>
-                    <span>{order.shipping_address.recipient_name}</span>
-                  </div>
+              <div className="order-details-col order-details-col-endereco">
+                {order.shipping_address ? (
+                  <>
+                    <div className="detail-item">
+                      <label>CEP</label>
+                      <span>{order.shipping_address.postal_code}</span>
+                    </div>
+                    <div className="detail-item">
+                      <label>Endereço</label>
+                      <span>
+                        {order.shipping_address.street_address}
+                        {order.shipping_address.address_line_2 && `, ${order.shipping_address.address_line_2}`}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <p className="empty-message">Endereço não informado.</p>
                 )}
-                <div className="detail-item">
-                  <label>Endereço:</label>
-                  <span>
-                    {order.shipping_address.street_address}
-                    {order.shipping_address.address_line_2 && `, ${order.shipping_address.address_line_2}`}
-                  </span>
-                </div>
-                <div className="detail-item">
-                  <label>Cidade/Estado:</label>
-                  <span>{order.shipping_address.city} - {order.shipping_address.state}</span>
-                </div>
-                <div className="detail-item">
-                  <label>CEP:</label>
-                  <span>{order.shipping_address.postal_code}</span>
-                </div>
-                {order.shipping_address.country && (
-                  <div className="detail-item">
-                    <label>País:</label>
-                    <span>{order.shipping_address.country}</span>
-                  </div>
+              </div>
+              <div className="order-details-col order-details-col-localidade">
+                {order.shipping_address ? (
+                  <>
+                    <div className="detail-item">
+                      <label>País</label>
+                      <span>{order.shipping_address.country || 'Não informado'}</span>
+                    </div>
+                    <div className="detail-item">
+                      <label>Cidade/Estado</label>
+                      <span>{order.shipping_address.city} - {order.shipping_address.state}</span>
+                    </div>
+                  </>
+                ) : (
+                  <p className="empty-message">—</p>
                 )}
               </div>
             </div>
-          )}
+          </div>
 
-          <div className="order-detail-section">
+          <div className="order-detail-section order-detail-card">
             <h3>Itens do Pedido</h3>
             <div className="order-items-list">
               {order.items && order.items.length > 0 ? (
@@ -220,7 +215,14 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
             </div>
           </div>
 
-          <div className="order-detail-section">
+          {order.customer_notes && (
+            <div className="order-detail-section order-detail-card">
+              <h3>Observações do Cliente</h3>
+              <p className="order-detail-notes">{order.customer_notes}</p>
+            </div>
+          )}
+
+          <div className="order-detail-section order-detail-card">
             <h3>Resumo Financeiro</h3>
             <div className="financial-summary">
               <div className="summary-row">
@@ -241,20 +243,6 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               </div>
             </div>
           </div>
-
-          {order.customer_notes && (
-            <div className="order-detail-section">
-              <h3>Observações do Cliente</h3>
-              <p>{order.customer_notes}</p>
-            </div>
-          )}
-
-          {order.seller_notes && (
-            <div className="order-detail-section">
-              <h3>Observações do Vendedor</h3>
-              <p>{order.seller_notes}</p>
-            </div>
-          )}
 
           <div className="modal-actions">
             <h3>Ações Disponíveis</h3>

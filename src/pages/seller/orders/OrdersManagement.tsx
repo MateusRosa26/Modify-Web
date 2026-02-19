@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSellerOrders, type SellerOrder } from '@hooks/seller/use-seller-orders';
-import { FiArrowLeft } from 'react-icons/fi';
+import { FiArrowLeft, FiSearch } from 'react-icons/fi';
 import { OrderCard } from '@components/orders/OrderCard';
 import { OrderDetailsModal } from '@components/orders/OrderDetailsModal';
 import './OrdersManagement.css';
@@ -43,6 +43,38 @@ export const OrdersManagement: React.FC = () => {
   const orderIdFromUrl = searchParams.get('orderId') || '';
 
   const [searchTerm, setSearchTerm] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [datePreset, setDatePreset] = useState('all');
+  const toYMD = (d: Date) => d.toISOString().slice(0, 10);
+  const datePresetOptions = [
+    { value: 'all', label: 'Todos os períodos' },
+    { value: '7', label: 'Últimos 7 dias' },
+    { value: '30', label: 'Últimos 30 dias' },
+    { value: 'month', label: 'Este mês' },
+    { value: 'lastMonth', label: 'Mês anterior' }
+  ];
+  const handleDatePresetChange = (value: string) => {
+    setDatePreset(value);
+    if (value === 'all') {
+      setDateFrom('');
+      setDateTo('');
+      return;
+    }
+    const today = new Date();
+    const to = new Date(today);
+    const from = new Date(today);
+    if (value === '7') from.setDate(from.getDate() - 6);
+    else if (value === '30') from.setDate(from.getDate() - 29);
+    else if (value === 'month') from.setDate(1);
+    else if (value === 'lastMonth') {
+      from.setMonth(from.getMonth() - 1);
+      from.setDate(1);
+      to.setDate(0);
+    }
+    setDateFrom(toYMD(from));
+    setDateTo(toYMD(to));
+  };
   const [statusFilter, setStatusFilter] = useState(() =>
     statusFromUrl && statusOptions.some(o => o.value === statusFromUrl) ? statusFromUrl : 'all'
   );
@@ -69,23 +101,36 @@ export const OrdersManagement: React.FC = () => {
     }
   }, [orderIdFromUrl, orders]);
 
-  // Filtrar e buscar pedidos (número do pedido, nome dos produtos, nome do cliente, ID)
+  const orderMatchesDateRange = (order: SellerOrder): boolean => {
+    if (!dateFrom && !dateTo) return true;
+    const orderDate = new Date(order.order_date || order.created_at || 0);
+    orderDate.setHours(0, 0, 0, 0);
+    const orderTime = orderDate.getTime();
+    if (dateFrom) {
+      const from = new Date(dateFrom + 'T00:00:00').getTime();
+      if (orderTime < from) return false;
+    }
+    if (dateTo) {
+      const to = new Date(dateTo + 'T23:59:59.999').getTime();
+      if (orderTime > to) return false;
+    }
+    return true;
+  };
+
   const filteredOrders = useMemo(() => {
     if (!orders) return [];
     const searchTermLower = searchTerm.trim().toLowerCase();
-    if (!searchTermLower) {
-      return orders.filter(order => {
-        const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
-        const isNotPendingPayment = order.status !== 'PENDING_PAYMENT';
-        return matchesStatus && isNotPendingPayment;
-      });
-    }
-
-    return orders.filter(order => {
+    const byStatusAndDate = (order: SellerOrder) => {
       const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
       const isNotPendingPayment = order.status !== 'PENDING_PAYMENT';
-      if (!matchesStatus || !isNotPendingPayment) return false;
-
+      const matchesDate = orderMatchesDateRange(order);
+      return matchesStatus && isNotPendingPayment && matchesDate;
+    };
+    if (!searchTermLower) {
+      return orders.filter(byStatusAndDate);
+    }
+    return orders.filter(order => {
+      if (!byStatusAndDate(order)) return false;
       const orderNumber = order.order_number?.toLowerCase() || '';
       const orderId = String(order.id ?? '').toLowerCase();
       const customerName = order.customer
@@ -96,15 +141,13 @@ export const OrdersManagement: React.FC = () => {
       const productNames = Array.isArray(orderItems)
         ? orderItems.map((item: any) => (item.product?.name ?? '').toLowerCase()).filter(Boolean)
         : [];
-
       const matchesOrderNumber = orderNumber.includes(searchTermLower);
       const matchesOrderId = orderId.includes(searchTermLower);
       const matchesCustomer = customerName.includes(searchTermLower) || customerEmail.includes(searchTermLower);
       const matchesProduct = productNames.some(name => name.includes(searchTermLower));
-
       return matchesOrderNumber || matchesOrderId || matchesCustomer || matchesProduct;
     });
-  }, [orders, searchTerm, statusFilter]);
+  }, [orders, searchTerm, statusFilter, dateFrom, dateTo]);
 
   // Função para abrir detalhes do pedido
   const handleViewDetails = (order: SellerOrder) => {
@@ -143,6 +186,7 @@ export const OrdersManagement: React.FC = () => {
         <div className="header-content">
           <div className="header-title-group">
             <h1>Gerenciamento de Pedidos</h1>
+            <p className="orders-header-subtitle">Anexe a NF-e do pedido para liberar a etiqueta de envio</p>
           </div>
         </div>
         <div className="orders-stats">
@@ -154,6 +198,7 @@ export const OrdersManagement: React.FC = () => {
       {/* Filtros e Busca */}
       <div className="orders-filters">
         <div className="search-box">
+          <FiSearch className="search-icon" aria-hidden />
           <input
             type="text"
             placeholder="Buscar por número, produto, cliente ou e-mail..."
@@ -162,7 +207,41 @@ export const OrdersManagement: React.FC = () => {
             className="search-input"
           />
         </div>
-        
+
+        <div className="date-filter">
+          <div className="date-range">
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="date-input"
+              aria-label="Data inicial"
+              title="Data inicial"
+            />
+            <span className="date-filter-sep">até</span>
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              className="date-input"
+              aria-label="Data final"
+              title="Data final"
+            />
+          </div>
+          <div className="date-presets">
+            <select
+              value={datePreset}
+              onChange={(e) => handleDatePresetChange(e.target.value)}
+              className="date-preset-select"
+              aria-label="Período predefinido"
+            >
+              {datePresetOptions.map(opt => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         <div className="status-filter">
           <select
             value={statusFilter}

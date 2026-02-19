@@ -107,21 +107,26 @@
 
 .order-product-item {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: baseline;
+  gap: 0;
   font-size: 14px;
   color: #4a5568;
+  line-height: 1.4;
 }
 
 .product-quantity {
   font-weight: 600;
   color: #1a202c;
-  min-width: 32px;
+  min-width: 20px;
+  line-height: 1.4;
+  flex-shrink: 0;
 }
 
 .product-name {
   color: #4a5568;
   flex: 1;
+  line-height: 1.4;
+  min-width: 0;
 }
 
 .order-status-wrapper {

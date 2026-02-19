@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerDashboardReviews, type SellerDashboardReview } from '@hooks/seller/use-seller-dashboard-reviews';
-import { FiStar, FiSearch, FiFilter, FiChevronRight, FiArrowLeft } from 'react-icons/fi';
+import { FiStar, FiSearch, FiChevronRight, FiArrowLeft } from 'react-icons/fi';
 import './ProductReviews.css';
 
 const ratingOptions = [
@@ -20,8 +20,41 @@ export const ProductReviews: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [ratingFilter, setRatingFilter] = useState('all');
   const [productFilter, setProductFilter] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [datePreset, setDatePreset] = useState('all');
   const [selectedReview, setSelectedReview] = useState<SellerDashboardReview | null>(null);
   const [showReviewDetails, setShowReviewDetails] = useState(false);
+
+  const toYMD = (d: Date) => d.toISOString().slice(0, 10);
+  const datePresetOptions = [
+    { value: 'all', label: 'Todos os períodos' },
+    { value: '7', label: 'Últimos 7 dias' },
+    { value: '30', label: 'Últimos 30 dias' },
+    { value: 'month', label: 'Este mês' },
+    { value: 'lastMonth', label: 'Mês anterior' }
+  ];
+  const handleDatePresetChange = (value: string) => {
+    setDatePreset(value);
+    if (value === 'all') {
+      setDateFrom('');
+      setDateTo('');
+      return;
+    }
+    const today = new Date();
+    const to = new Date(today);
+    const from = new Date(today);
+    if (value === '7') from.setDate(from.getDate() - 6);
+    else if (value === '30') from.setDate(from.getDate() - 29);
+    else if (value === 'month') from.setDate(1);
+    else if (value === 'lastMonth') {
+      from.setMonth(from.getMonth() - 1);
+      from.setDate(1);
+      to.setDate(0);
+    }
+    setDateFrom(toYMD(from));
+    setDateTo(toYMD(to));
+  };
 
   // Obter lista única de produtos para o filtro
   const uniqueProducts = useMemo(() => {
@@ -61,6 +94,23 @@ export const ProductReviews: React.FC = () => {
     return { total, average, distribution };
   }, [reviews]);
 
+  // Filtrar por intervalo de datas (created_at da avaliação)
+  const reviewMatchesDateRange = (review: SellerDashboardReview): boolean => {
+    if (!dateFrom && !dateTo) return true;
+    const reviewDate = new Date(review.created_at || 0);
+    reviewDate.setHours(0, 0, 0, 0);
+    const reviewTime = reviewDate.getTime();
+    if (dateFrom) {
+      const from = new Date(dateFrom + 'T00:00:00').getTime();
+      if (reviewTime < from) return false;
+    }
+    if (dateTo) {
+      const to = new Date(dateTo + 'T23:59:59.999').getTime();
+      if (reviewTime > to) return false;
+    }
+    return true;
+  };
+
   // Filtrar avaliações
   const filteredReviews = useMemo(() => {
     if (!reviews) return [];
@@ -73,10 +123,11 @@ export const ProductReviews: React.FC = () => {
       
       const matchesRating = ratingFilter === 'all' || review.rating.toString() === ratingFilter;
       const matchesProduct = productFilter === 'all' || review.product_id === productFilter;
+      const matchesDate = reviewMatchesDateRange(review);
       
-      return matchesSearch && matchesRating && matchesProduct;
+      return matchesSearch && matchesRating && matchesProduct && matchesDate;
     });
-  }, [reviews, searchTerm, ratingFilter, productFilter]);
+  }, [reviews, searchTerm, ratingFilter, productFilter, dateFrom, dateTo]);
 
   // Função para renderizar estrelas
   const renderStars = (rating: number) => {
@@ -143,28 +194,28 @@ export const ProductReviews: React.FC = () => {
       {/* Estatísticas */}
       <div className="reviews-stats-section">
         <div className="stat-card">
-          <div className="stat-value">{stats.average.toFixed(1)}</div>
           <div className="stat-label">Avaliação Média</div>
+          <div className="stat-value">{stats.average.toFixed(1)}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{stats.total}</div>
           <div className="stat-label">Total de Avaliações</div>
+          <div className="stat-value">{stats.total}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{stats.distribution[5]}</div>
           <div className="stat-label">5 Estrelas</div>
+          <div className="stat-value">{stats.distribution[5]}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{stats.distribution[4]}</div>
           <div className="stat-label">4 Estrelas</div>
+          <div className="stat-value">{stats.distribution[4]}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{stats.distribution[3]}</div>
           <div className="stat-label">3 Estrelas</div>
+          <div className="stat-value">{stats.distribution[3]}</div>
         </div>
         <div className="stat-card">
-          <div className="stat-value">{stats.distribution[2] + stats.distribution[1]}</div>
           <div className="stat-label">1-2 Estrelas</div>
+          <div className="stat-value">{stats.distribution[2] + stats.distribution[1]}</div>
         </div>
       </div>
 
@@ -180,9 +231,42 @@ export const ProductReviews: React.FC = () => {
             className="search-input"
           />
         </div>
+
+        <div className="date-filter">
+          <div className="date-range">
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+              className="date-input"
+              aria-label="Data inicial"
+              title="Data inicial"
+            />
+            <span className="date-filter-sep">até</span>
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+              className="date-input"
+              aria-label="Data final"
+              title="Data final"
+            />
+          </div>
+          <div className="date-presets">
+            <select
+              value={datePreset}
+              onChange={(e) => handleDatePresetChange(e.target.value)}
+              className="date-preset-select"
+              aria-label="Período predefinido"
+            >
+              {datePresetOptions.map(opt => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
         
         <div className="filter-group">
-          <FiFilter className="filter-icon" />
           <select
             value={ratingFilter}
             onChange={(e) => setRatingFilter(e.target.value)}
