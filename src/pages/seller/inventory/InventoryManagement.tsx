@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStockManagement } from '@hooks/inventory/use-stock-management';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { formatCurrency, toTitleCase } from '@utils/formatters';
-import { FiPackage, FiSearch, FiDownload, FiUpload, FiRefreshCw, FiArrowLeft } from 'react-icons/fi';
+import { FiPackage, FiSearch, FiDownload, FiRefreshCw, FiArrowLeft } from 'react-icons/fi';
 import './InventoryManagement.css';
 
 interface ProductInventoryItem {
@@ -55,7 +55,6 @@ export const InventoryManagement: React.FC = () => {
     error,
     updateStock,
     exportStock,
-    importStock,
     getStockReport,
     refreshInventory
   } = useStockManagement(sellerId);
@@ -245,25 +244,6 @@ export const InventoryManagement: React.FC = () => {
     }
   };
 
-  // Importar CSV
-  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const csv = e.target?.result as string;
-      try {
-        await importStock(csv);
-        alert('Estoque importado com sucesso!');
-        await refreshInventory();
-      } catch (error) {
-        console.error('Erro ao importar:', error);
-        alert('Erro ao importar estoque. Verifique o formato do arquivo.');
-      }
-    };
-    reader.readAsText(file);
-  };
 
   if (isLoading) {
     return (
@@ -309,15 +289,6 @@ export const InventoryManagement: React.FC = () => {
             <button onClick={handleExport} className="btn-icon" title="Exportar CSV">
               <FiDownload />
             </button>
-            <label className="btn-icon" title="Importar CSV">
-              <FiUpload />
-              <input
-                type="file"
-                accept=".csv"
-                onChange={handleImport}
-                style={{ display: 'none' }}
-              />
-            </label>
           </div>
         </div>
 

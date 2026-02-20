@@ -5,7 +5,6 @@ import { supabase } from '@lib/supabase';
 import { useSellerProducts } from '@hooks/product/useSellerProducts';
 import type { ProductFilters } from '@hooks/product/useSellerProducts';
 import { useDiscounts } from '@hooks/discounts/useDiscounts';
-import { useProductCategories } from '@hooks/product/use-product-categories';
 import { formatCurrency, formatPercentage } from '@utils/formatters';
 import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart, FiX } from 'react-icons/fi';
 import { getColorHexByName } from '@lib/colors';
@@ -50,6 +49,7 @@ export const MyProducts: React.FC = () => {
   const [productToDuplicate, setProductToDuplicate] = useState<any>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [productToDelete, setProductToDelete] = useState<string | null>(null);
+  const [shippingErrorProductId, setShippingErrorProductId] = useState<string | null>(null);
 
   const {
     products = [],
@@ -75,7 +75,19 @@ export const MyProducts: React.FC = () => {
   } = useDiscounts();
 
   // Buscar categorias do banco
-  const { data: allCategories = [] } = useProductCategories();
+  const { data: allCategories = [] } = useQuery({
+    queryKey: ['product-categories-all'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('product_categories')
+        .select('id, name, slug, gender')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+      if (error) throw error;
+      return data || [];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
 
   // Buscar subcategorias de múltiplas categorias
   const { data: allSubcategories = [] } = useQuery({
@@ -190,8 +202,34 @@ export const MyProducts: React.FC = () => {
   };
 
   const handleToggleStatus = async (productId: string, currentStatus: string) => {
+    // Só alternar entre ACTIVE e INACTIVE (DISCONTINUED no banco). Nunca publicar DRAFT/ARCHIVED/SOLD_OUT.
+    if (currentStatus !== 'ACTIVE' && currentStatus !== 'INACTIVE' && currentStatus !== 'DISCONTINUED') {
+      return;
+    }
     try {
       const newStatus = currentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+
+      if (newStatus === 'ACTIVE') {
+        const { data: prod } = await supabase
+          .from('products')
+          .select('weight, package_length, package_width, package_height')
+          .eq('id', productId)
+          .single();
+
+        const hasShipping =
+          prod &&
+          prod.weight > 0 &&
+          prod.package_length > 0 &&
+          prod.package_width > 0 &&
+          prod.package_height > 0;
+
+        if (!hasShipping) {
+          setShippingErrorProductId(productId);
+          return;
+        }
+      }
+
+      setShippingErrorProductId(null);
       await toggleProductStatus({ productId, status: newStatus });
     } catch (error) {
       console.error('Erro ao alterar status:', error);
@@ -248,6 +286,7 @@ export const MyProducts: React.FC = () => {
   const handleRemoveDiscount = async (productIds: string[]) => {
     try {
       await removeDiscount(productIds);
+      setSelectedProducts([]);
     } catch (error) {
       console.error('Erro ao remover desconto:', error);
     }
@@ -762,6 +801,9 @@ export const MyProducts: React.FC = () => {
                 isToggling={isToggling}
                 isDeleting={isDeleting}
                 isPreparingEdit={isPreparingEdit}
+                shippingError={shippingErrorProductId === product.id
+                  ? 'Preencha as dimensões e peso do pacote antes de publicar.'
+                  : undefined}
               />
             ))}
           </div>
@@ -772,6 +814,11 @@ export const MyProducts: React.FC = () => {
       {showDiscountModal && (
         <DiscountModal
           selectedProducts={selectedProducts}
+          minProductPrice={Math.min(
+            ...filteredProducts
+              .filter(p => selectedProducts.includes(p.id))
+              .map(p => p.price)
+          )}
           onApply={handleApplyDiscount}
           onClose={() => setShowDiscountModal(false)}
           isApplying={isApplyingDiscount}
@@ -834,6 +881,7 @@ interface ProductCardProps {
   isToggling: boolean;
   isDeleting: boolean;
   isPreparingEdit: boolean;
+  shippingError?: string;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({
@@ -847,7 +895,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
   onRemoveDiscount,
   isToggling,
   isDeleting,
-  isPreparingEdit
+  isPreparingEdit,
+  shippingError
 }) => {
   // Função helper para processar cores do produto
   const getProductColors = () => {
@@ -1189,14 +1238,16 @@ const ProductCard: React.FC<ProductCardProps> = ({
         >
           Duplicar
         </button>
-        <button
-          className="btn-sm btn-outline"
-          onClick={onToggleStatus}
-          disabled={isToggling}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
-        >
-          {product.status === 'ACTIVE' ? 'Ocultar' : 'Mostrar'}
-        </button>
+        {(product.status === 'ACTIVE' || product.status === 'INACTIVE' || product.status === 'DISCONTINUED') && (
+          <button
+            className="btn-sm btn-outline"
+            onClick={onToggleStatus}
+            disabled={isToggling}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+          >
+            {product.status === 'ACTIVE' ? 'Ocultar' : 'Mostrar'}
+          </button>
+        )}
 
         <button
           className="btn-sm btn-danger"
@@ -1206,6 +1257,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
           Deletar
         </button>
       </div>
+      {shippingError && (
+        <p style={{ color: '#e53e3e', fontSize: '0.75rem', marginTop: '0.5rem', padding: '0 0.25rem' }}>
+          ⚠️ {shippingError}
+        </p>
+      )}
     </div>
   );
 };
@@ -1307,6 +1363,7 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
 // Componente DiscountModal
 interface DiscountModalProps {
   selectedProducts: string[];
+  minProductPrice?: number;
   onApply: (data: any) => void;
   onClose: () => void;
   isApplying: boolean;
@@ -1314,6 +1371,7 @@ interface DiscountModalProps {
 
 const DiscountModal: React.FC<DiscountModalProps> = ({
   selectedProducts,
+  minProductPrice,
   onApply,
   onClose,
   isApplying
@@ -1322,14 +1380,24 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
   const [discountValue, setDiscountValue] = useState('');
   const [validUntil, setValidUntil] = useState('');
 
+  const numericValue = parseFloat(discountValue);
+  const fixedAmountError =
+    discountType === 'fixed_amount' &&
+    discountValue !== '' &&
+    minProductPrice !== undefined &&
+    isFinite(minProductPrice) &&
+    numericValue >= minProductPrice
+      ? `O desconto (R$ ${numericValue.toFixed(2)}) não pode ser igual ou maior que o menor preço selecionado (R$ ${minProductPrice.toFixed(2)})`
+      : null;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!discountValue) return;
+
+    if (!discountValue || fixedAmountError) return;
 
     onApply({
       type: discountType,
-      value: parseFloat(discountValue),
+      value: numericValue,
       validUntil: validUntil || undefined,
       products: selectedProducts
     });
@@ -1398,6 +1466,11 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
                 />
                 <span className="input-suffix">{discountType === 'percentage' ? '%' : 'R$'}</span>
               </div>
+              {fixedAmountError && (
+                <p style={{ color: '#e53e3e', fontSize: '0.8rem', marginTop: '0.25rem' }}>
+                  {fixedAmountError}
+                </p>
+              )}
             </div>
 
             <div className="form-group">
@@ -1425,7 +1498,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               <button
                 type="submit"
                 className="btn-primary modal-btn-submit"
-                disabled={isApplying || !discountValue}
+                disabled={isApplying || !discountValue || !!fixedAmountError}
               >
                 {isApplying ? 'Aplicando...' : 'Aplicar Desconto'}
               </button>

@@ -508,15 +508,6 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
           >
             <img src={LixeiraIcon} alt="Remover" />
           </button>
-          {sectionType !== 'AUTO' && (
-            <button
-              className="btn-icon"
-              onClick={() => onMove(product.product_id, product.product?.name || 'Produto')}
-              title="Mover para outra seção"
-            >
-              <FiMove />
-            </button>
-          )}
         </div>
       </div>
     </div>
@@ -1412,16 +1403,76 @@ export const StoreSections: React.FC = () => {
 
   const handleRemoveProduct = async (sectionId: string, productId: string) => {
     try {
-      // Buscar nome do produto
-      const { data: product } = await supabase
-        .from('products')
-        .select('name')
-        .eq('id', productId)
-        .single();
+      // Buscar nome do produto e tipo da seção
+      const [{ data: product }, { data: sectionInfo }] = await Promise.all([
+        supabase.from('products').select('name').eq('id', productId).single(),
+        supabase.from('seller_store_sections').select('section_type, seller_id, category_id, name').eq('id', sectionId).single(),
+      ]);
 
       const productName = product?.name || 'Produto';
 
-      // Verificar se o produto está em outras seções
+      // Para seções AUTO: materializar os demais produtos antes de "remover"
+      if (sectionInfo?.section_type === 'AUTO') {
+        // Buscar category_id (pode estar no campo ou pesquisando por nome)
+        let categoryId: string | null = sectionInfo.category_id ?? null;
+        if (!categoryId) {
+          const { data: cats } = await supabase.from('product_categories').select('id').eq('name', sectionInfo.name);
+          categoryId = cats?.[0]?.id ?? null;
+        }
+
+        if (!categoryId) {
+          throw new Error('Não foi possível identificar a categoria desta seção automática.');
+        }
+
+        // Buscar todos os produtos da seção automática (exceto o que está sendo removido)
+        const { data: autoProducts } = await supabase
+          .from('products')
+          .select('id')
+          .eq('seller_id', sectionInfo.seller_id)
+          .eq('category_id', categoryId)
+          .eq('status', 'ACTIVE')
+          .neq('id', productId);
+
+        // Verificar quais já têm registro manual
+        const { data: existingRecords } = await supabase
+          .from('seller_store_section_products')
+          .select('product_id')
+          .eq('section_id', sectionId);
+
+        const existingIds = new Set((existingRecords || []).map((r: any) => r.product_id));
+
+        // Inserir os que ainda não têm registro (materializar a seção AUTO)
+        const toInsert = (autoProducts || [])
+          .filter((p: any) => !existingIds.has(p.id))
+          .map((p: any, idx: number) => ({ section_id: sectionId, product_id: p.id, sort_order: idx }));
+
+        if (toInsert.length > 0) {
+          const { error: insertError } = await supabase.from('seller_store_section_products').insert(toInsert);
+          if (insertError) throw new Error(`Erro ao materializar seção: ${insertError.message}`);
+        }
+
+        // Deletar o produto removido (caso já exista na tabela)
+        await supabase
+          .from('seller_store_section_products')
+          .delete()
+          .eq('section_id', sectionId)
+          .eq('product_id', productId);
+
+        // Atualizar cache
+        if (sellerId) {
+          const updated = await getAvailableProducts(sellerId);
+          setAvailableProducts(updated);
+        }
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['section-products'] }),
+          queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
+        ]);
+        setSaveStatus({ type: 'success', message: 'Produto removido da seção automática.' });
+        setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
+        return;
+      }
+
+      // Verificar se o produto está em outras seções (para seções MANUAL)
       const { data: otherSections, error: otherSectionsError } = await supabase
         .from('seller_store_section_products')
         .select('section_id')
@@ -1440,7 +1491,7 @@ export const StoreSections: React.FC = () => {
             products: [productName],
             onConfirm: async () => {
               setConfirmModal({ show: false, products: [], onConfirm: null, onCancel: null });
-              
+
               try {
                 // Remover produto da seção (produto continua ativo e fica "sem seção")
                 const { error } = await supabase
@@ -1465,19 +1516,19 @@ export const StoreSections: React.FC = () => {
                   queryClient.invalidateQueries({ queryKey: ['store-sections'] }),
                 ]);
 
-                setSaveStatus({ 
-                  type: 'success', 
-                  message: 'Produto removido da seção. Ele continua ativo e pode ser adicionado a outra seção.' 
+                setSaveStatus({
+                  type: 'success',
+                  message: 'Produto removido da seção. Ele continua ativo e pode ser adicionado a outra seção.'
                 });
                 setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
               } catch (error: any) {
-                setSaveStatus({ 
-                  type: 'error', 
-                  message: `Erro ao remover produto: ${error.message}` 
+                setSaveStatus({
+                  type: 'error',
+                  message: `Erro ao remover produto: ${error.message}`
                 });
                 setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
               }
-              
+
               resolve(true);
             },
             onCancel: () => {

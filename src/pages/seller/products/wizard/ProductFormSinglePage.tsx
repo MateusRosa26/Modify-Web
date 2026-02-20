@@ -256,7 +256,6 @@ export const ProductFormSinglePage: React.FC = () => {
     if (state.data.name && state.data.description) completed.add('name-description');
     // Fotos: verificar productImages com mínimo de 2 imagens
     if (state.data.productImages && state.data.productImages.length >= 2) completed.add('photos');
-    if (state.data.price && state.data.price > 0) completed.add('prices');
     // Peso e Dimensões: obrigatório
     if (state.data.weight && state.data.packageLength) completed.add('dimensions');
     // Variações: obrigatório pelo menos 1 cor; se houver tabela de medidas, exige também pelo menos 1 tamanho
@@ -347,6 +346,33 @@ export const ProductFormSinglePage: React.FC = () => {
         if (!state.data.productImages || state.data.productImages.length < 2) {
           setSaveError('É necessário pelo menos 2 imagens para publicar o produto.');
           setIsSaving(false);
+          return;
+        }
+
+        // Validar informações de envio - obrigatório para publicação
+        const weight = state.data.weight ?? state.data.shippingData?.weight;
+        const packageLength = state.data.packageLength ?? state.data.shippingData?.packageLength;
+        const packageWidth = state.data.packageWidth ?? state.data.shippingData?.packageWidth;
+        const packageHeight = state.data.packageHeight ?? state.data.shippingData?.packageHeight;
+
+        if (!weight || weight <= 0 || !packageLength || packageLength <= 0 || !packageWidth || packageWidth <= 0 || !packageHeight || packageHeight <= 0) {
+          setIsSaving(false);
+          setAlertModal({
+            isOpen: true,
+            type: 'warning',
+            title: 'Informações de envio incompletas',
+            message: 'Para publicar o produto, preencha o peso e as dimensões do pacote (comprimento, largura e altura). Essas informações são necessárias para calcular o frete.',
+            buttonText: 'Preencher dimensões',
+            onAction: () => {
+              setAlertModal(prev => ({ ...prev, isOpen: false }));
+              sectionRefs.current['dimensions']?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            },
+            secondaryButtonText: 'Salvar como rascunho',
+            onSecondaryAction: () => {
+              setAlertModal(prev => ({ ...prev, isOpen: false }));
+              saveProduct('DRAFT', false);
+            },
+          });
           return;
         }
 

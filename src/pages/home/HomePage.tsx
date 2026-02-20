@@ -649,18 +649,18 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {/* Call to Action Section */}
+      {/* Em breve Section */}
       <section id="cta" className="cta-section">
         <div className="container">
           <div className="cta-content">
-            <div className="cta-badge">FAÇA PARTE DA COMUNIDADE MODIFY</div>
-            
-            <h2 className="cta-title">Pronto Para Uma Nova Experiência?</h2>
-            
+            <div className="cta-badge">EM BREVE</div>
+
+            <h2 className="cta-title">App Modify — Em Breve</h2>
+
             <p className="cta-description">
-              Baixe o app Modify e descubra moda que combina com você.
+              O app Modify está chegando. Fique de olho para ser um dos primeiros a descobrir moda que combina com você.
             </p>
-            
+
             <div className="cta-qr-container">
               <div className="qr-code-wrapper">
                 <svg viewBox="0 0 120 120" className="qr-code" aria-hidden="true">
@@ -710,7 +710,7 @@ export const HomePage = () => {
                   <rect x="88" y="58" width="4" height="4" fill="#2c3e50"/>
                   <rect x="96" y="66" width="4" height="4" fill="#2c3e50"/>
                   </svg>
-                <p className="qr-text">Escaneie para baixar</p>
+                <p className="qr-text">Em breve disponível</p>
               </div>
             </div>
             
