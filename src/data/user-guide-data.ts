@@ -281,7 +281,7 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'informacoes-suporte',
         title: 'Informações de suporte',
-        content: 'Se precisar de ajuda, fale com a gente:\nPelo próprio pedido (Ajuda → Abrir ticket).|Ou por e-mail: contato@modifybr.com (seg-sex, 10h-18h).|SLA: Tickets e e-mails normalmente são respondidos em até 2 dias úteis.'
+        content: 'Se precisar de ajuda, fale com a gente:\nPelo próprio pedido (Ajuda → Abrir ticket).|WhatsApp: [(21) 93618-2394](https://wa.me/5521936182394) (seg-sex, 10h-18h).|Ou por e-mail: contato@modifybr.com (seg-sex, 10h-18h).|SLA: Tickets e e-mails normalmente são respondidos em até 2 dias úteis.'
       }
     ]
   }

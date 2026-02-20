@@ -193,7 +193,8 @@ export const validateStrongPassword = (password: string): ValidationResult => {
     return { isValid: false, error: "Senha deve conter pelo menos um número" };
   }
 
-  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+  // eslint-disable-next-line no-useless-escape -- \[ e \] necessários para match literal de [ e ]
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]/.test(password)) {
     return {
       isValid: false,
       error: "Senha deve conter pelo menos um símbolo (!@#$%^&*...)",

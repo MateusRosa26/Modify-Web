@@ -422,24 +422,35 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
   const formatTextWithLinks = (text: string) => {
     const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/g;
     const phoneRegex = /(\(?\d{2}\)?\s?\d{4,5}-?\d{4})/g;
-    
+    const markdownLinkRegex = /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g;
+
     const parts: (string | React.ReactElement)[] = [];
     let lastIndex = 0;
     let match;
-    
-    const allMatches: Array<{ index: number; length: number; type: 'email' | 'phone'; value: string }> = [];
-    
+
+    const allMatches: Array<{ index: number; length: number; type: 'email' | 'phone' | 'url'; value: string; label?: string }> = [];
+
     while ((match = emailRegex.exec(text)) !== null) {
       allMatches.push({ index: match.index, length: match[0].length, type: 'email', value: match[0] });
     }
-    
+
     while ((match = phoneRegex.exec(text)) !== null) {
       allMatches.push({ index: match.index, length: match[0].length, type: 'phone', value: match[0] });
     }
-    
+
+    while ((match = markdownLinkRegex.exec(text)) !== null) {
+      allMatches.push({ index: match.index, length: match[0].length, type: 'url', value: match[2], label: match[1] });
+    }
+
     allMatches.sort((a, b) => a.index - b.index);
-    
-    allMatches.forEach((matchInfo, matchIdx) => {
+
+    // Links markdown têm prioridade: remove email/phone que caiam dentro deles
+    const filteredMatches = allMatches.filter((m, i) =>
+      m.type === 'url' ||
+      !allMatches.some((other) => other.type === 'url' && other.index <= m.index && other.index + other.length >= m.index + m.length)
+    );
+
+    filteredMatches.forEach((matchInfo, matchIdx) => {
       if (matchInfo.index > lastIndex) {
         const segment = text.substring(lastIndex, matchInfo.index);
         // Aplica highlight no segmento de texto
@@ -450,11 +461,17 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
           parts.push(segment);
         }
       }
-      
+
       if (matchInfo.type === 'email') {
         parts.push(
           <a key={matchInfo.index} href={`mailto:${matchInfo.value}`} className="guide-link">
             {matchInfo.value}
+          </a>
+        );
+      } else if (matchInfo.type === 'url') {
+        parts.push(
+          <a key={matchInfo.index} href={matchInfo.value} target="_blank" rel="noopener noreferrer" className="guide-link">
+            {matchInfo.label ?? matchInfo.value}
           </a>
         );
       } else {
@@ -464,7 +481,7 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
           </a>
         );
       }
-      
+
       lastIndex = matchInfo.index + matchInfo.length;
     });
     

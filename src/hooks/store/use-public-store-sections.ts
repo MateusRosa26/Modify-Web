@@ -38,7 +38,9 @@ export function usePublicStoreSections(sellerId: string | null) {
       if (!sellerId) return [];
 
       // Garantir seções AUTO por categoria (fallback: produtos sem seção aparecem por categoria)
-      await ensureAutoSectionsFromProductCategories(sellerId).catch(() => {});
+      await ensureAutoSectionsFromProductCategories(sellerId).catch((err) => {
+        console.error('[ensureAutoSections] Falha ao criar seções automáticas:', err);
+      });
 
       // Buscar seções visíveis (is_active = true significa visível)
       const { data: sectionsData, error: sectionsError } = await supabase

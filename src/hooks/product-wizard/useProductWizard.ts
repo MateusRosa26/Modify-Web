@@ -199,14 +199,15 @@ export function useProductWizard() {
         }
         // Máximo fixo de 4 imagens
         return state.data.productImages.length <= 4;
-      case 9: // Informações de Envio
+      case 9: { // Informações de Envio
         // Validar apenas campos obrigatórios: dimensões e peso
         if (!state.data.shippingData) return false;
         const { weight, packageLength, packageWidth, packageHeight } = state.data.shippingData;
-        return weight > 0 && 
-               packageLength > 0 && 
-               packageWidth > 0 && 
+        return weight > 0 &&
+               packageLength > 0 &&
+               packageWidth > 0 &&
                packageHeight > 0;
+      }
       case 10: // Sistema de Qualidade
         // Sistema opcional - sempre válido
         return true;

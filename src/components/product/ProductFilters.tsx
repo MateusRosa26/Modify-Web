@@ -934,13 +934,14 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   // Função helper para obter label de um filtro
   const getFilterLabel = useCallback((filterKey: string, filterValue: any): string => {
     switch (filterKey) {
-      case 'gender':
+      case 'gender': {
         const genderLabels: Record<string, string> = {
           FEMININO: 'Feminino',
           MASCULINO: 'Masculino',
           UNISEX: 'Unissex',
         };
         return genderLabels[filterValue] || filterValue;
+      }
       
       case 'minPrice':
         return `Mín: R$ ${formatCurrencyInput(filterValue)}`;
@@ -1622,7 +1623,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       };
       
       // Verificar correspondência exata primeiro
-      if (nameToIndex.hasOwnProperty(aName)) {
+      if (Object.hasOwn(nameToIndex, aName)) {
         indexA = nameToIndex[aName];
       } else {
         // Se não encontrou exato, tentar normalizado
@@ -1638,7 +1639,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         }
       }
       
-      if (nameToIndex.hasOwnProperty(bName)) {
+      if (Object.hasOwn(nameToIndex, bName)) {
         indexB = nameToIndex[bName];
       } else {
         // Se não encontrou exato, tentar normalizado

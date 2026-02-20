@@ -139,21 +139,24 @@ export const InventoryManagement: React.FC = () => {
             comparison = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
           }
           break;
-        case 'quantity':
+        case 'quantity': {
           const totalQuantityA = a.items.reduce((sum, item) => sum + item.quantity, 0);
           const totalQuantityB = b.items.reduce((sum, item) => sum + item.quantity, 0);
           comparison = totalQuantityA - totalQuantityB;
           break;
-        case 'availableQuantity':
+        }
+        case 'availableQuantity': {
           const totalAvailableA = a.items.reduce((sum, item) => sum + item.availableQuantity, 0);
           const totalAvailableB = b.items.reduce((sum, item) => sum + item.availableQuantity, 0);
           comparison = totalAvailableA - totalAvailableB;
           break;
-        case 'lastUpdated':
+        }
+        case 'lastUpdated': {
           const lastUpdatedA = Math.max(...a.items.map(item => new Date(item.lastUpdated).getTime()));
           const lastUpdatedB = Math.max(...b.items.map(item => new Date(item.lastUpdated).getTime()));
           comparison = lastUpdatedA - lastUpdatedB;
           break;
+        }
         default:
           comparison = a.productName.localeCompare(b.productName, 'pt-BR', { sensitivity: 'base' });
       }

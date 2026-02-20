@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { useOrderReviewsStatus } from '@hooks/user/use-order-reviews-status';
 import { formatCurrency } from '@utils/formatters';
-import { FiEye, FiChevronLeft, FiChevronRight, FiHelpCircle, FiStar } from 'react-icons/fi';
+import { FiEye, FiChevronLeft, FiChevronRight, FiHelpCircle, FiStar, FiMapPin } from 'react-icons/fi';
 import { ReviewFormModal } from '@components/reviews/ReviewFormModal';
 import './UserOrders.css';
 
@@ -218,6 +218,16 @@ export const UserOrders: React.FC = () => {
                     </div>
                   ))}
                 </div>
+
+                {order.shipping_address && (
+                  <div className="order-shipping-address">
+                    <FiMapPin size={13} className="order-shipping-icon" />
+                    <span>
+                      {order.shipping_address.street_address}, {order.shipping_address.city} — {order.shipping_address.state}
+                      {order.shipping_address.postal_code ? `, ${order.shipping_address.postal_code}` : ''}
+                    </span>
+                  </div>
+                )}
 
                 <div className="order-card-actions">
                   <button

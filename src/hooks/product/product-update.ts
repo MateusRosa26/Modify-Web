@@ -77,7 +77,9 @@ export function useProductUpdate() {
       }
 
       if (productData.categoryId && productData.sellerId) {
-        await ensureAutoSectionsFromProductCategories(productData.sellerId).catch(() => {});
+        await ensureAutoSectionsFromProductCategories(productData.sellerId).catch((err) => {
+          console.error('[ensureAutoSections] Falha ao criar seções automáticas:', err);
+        });
       }
 
       const uniqueInventoryItems = inventoryItems.filter((item, index, self) => {

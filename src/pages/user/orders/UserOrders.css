@@ -221,6 +221,26 @@
   color: #ffffff;
 }
 
+.order-shipping-address {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 4px 0;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 4px;
+}
+
+.order-shipping-icon {
+  color: #a0aec0;
+  flex-shrink: 0;
+}
+
+.order-shipping-address span {
+  font-size: 13px;
+  color: #718096;
+  line-height: 1.4;
+}
+
 .order-card-actions {
   display: flex;
   flex-wrap: wrap;

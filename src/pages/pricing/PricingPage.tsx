@@ -56,7 +56,7 @@ export const PricingPage: React.FC = () => {
   // PREMIUM é normalizado para PRO (são tratados como a mesma coisa)
   const normalizePlanName = (name: string): string => {
     let normalized = name.toLowerCase()
-      .replace(/[\/\s]/g, '') // Remove barras e espaços
+      .replace(/[/\s]/g, '') // Remove barras e espaços
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, ''); // Remove acentos
     

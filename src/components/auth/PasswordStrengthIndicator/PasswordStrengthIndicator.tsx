@@ -28,7 +28,8 @@ const requirements: PasswordRequirement[] = [
   },
   {
     label: 'Pelo menos um caractere especial (!@#$%^&*...)',
-    test: (pwd) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd),
+    // eslint-disable-next-line no-useless-escape -- \[ e \] necessários para match literal de [ e ]
+    test: (pwd) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]/.test(pwd),
   },
 ];
 

@@ -113,7 +113,9 @@ export function useProductCreation(): UseProductCreationReturn {
 
       // Garantir seções automáticas na loja a partir das categorias dos produtos
       if (productData.categoryId && productData.sellerId) {
-        await ensureAutoSectionsFromProductCategories(productData.sellerId).catch(() => {});
+        await ensureAutoSectionsFromProductCategories(productData.sellerId).catch((err) => {
+          console.error('[ensureAutoSections] Falha ao criar seções automáticas:', err);
+        });
       }
 
       return {
@@ -224,7 +226,9 @@ export function useProductCreation(): UseProductCreationReturn {
 
       // Garantir seções automáticas na loja a partir das categorias dos produtos
       if (productData.categoryId && productData.sellerId) {
-        await ensureAutoSectionsFromProductCategories(productData.sellerId).catch(() => {});
+        await ensureAutoSectionsFromProductCategories(productData.sellerId).catch((err) => {
+          console.error('[ensureAutoSections] Falha ao criar seções automáticas:', err);
+        });
       }
 
       console.log('🔍 product-creation - Recebidos inventoryItems:', {

@@ -258,16 +258,6 @@ export const StockStep: React.FC<StepProps> = ({
     });
   };
 
-
-  if (false) { // Removed isLoading parameter
-    return (
-      <div className="stock-step loading-spinner">
-        <div className="spinner"></div>
-        <p>Carregando configuração de estoque...</p>
-      </div>
-    );
-  }
-
   // Garantir que selectedSizes e selectedColors sejam arrays (mesma lógica do useEffect)
   const selectedSizes = (() => {
     const sizeData = data.selectedSizes;
