@@ -1067,7 +1067,22 @@ Deno.serve(async (req) => {
       body: JSON.stringify(cartPayload)
     })
 
-    const cartData = await cartResponse.json()
+    const cartRawText = await cartResponse.text()
+    let cartData: any
+    try {
+      cartData = JSON.parse(cartRawText)
+    } catch {
+      console.error('❌ Resposta não-JSON do carrinho ME:', cartRawText.substring(0, 500))
+      return new Response(
+        JSON.stringify({
+          error: 'ME cart invalid response',
+          message: 'Melhor Envio retornou resposta inválida (não-JSON)',
+          details: cartRawText.substring(0, 300),
+          status: cartResponse.status
+        }),
+        { status: 502, headers: getCorsHeaders(origin) }
+      )
+    }
 
     console.log('Resposta do carrinho:', {
       status: cartResponse.status,
@@ -1147,7 +1162,22 @@ Deno.serve(async (req) => {
       body: JSON.stringify(checkoutPayload)
     })
 
-    const checkoutData = await checkoutResponse.json()
+    const checkoutRawText = await checkoutResponse.text()
+    let checkoutData: any
+    try {
+      checkoutData = JSON.parse(checkoutRawText)
+    } catch {
+      console.error('❌ Resposta não-JSON do checkout ME:', checkoutRawText.substring(0, 500))
+      return new Response(
+        JSON.stringify({
+          error: 'ME checkout invalid response',
+          message: 'Melhor Envio retornou resposta inválida no checkout (não-JSON)',
+          details: checkoutRawText.substring(0, 300),
+          status: checkoutResponse.status
+        }),
+        { status: 502, headers: getCorsHeaders(origin) }
+      )
+    }
 
     console.log('Resposta do checkout:', {
       status: checkoutResponse.status,

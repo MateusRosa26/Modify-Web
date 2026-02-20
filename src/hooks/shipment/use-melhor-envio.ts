@@ -106,8 +106,17 @@ const useMelhorEnvio = () => {
         console.log('📥 Resposta recebida:', { data, error });
 
         if (error) {
+            // Extrair mensagem real do corpo da resposta (erro 4xx/5xx da Edge Function)
+            let detail = error.message;
+            try {
+                const body = await (error as any).context?.json?.();
+                if (body?.details) detail = body.details;
+                else if (body?.message) detail = body.message;
+                else if (body?.error) detail = `${body.error}: ${body.message || ''}`;
+                console.error('❌ Detalhe do erro da Edge Function:', body);
+            } catch { /* corpo não é JSON, usar mensagem padrão */ }
             console.error('❌ Erro na chamada:', error);
-            throw new Error(`Erro ao comprar etiqueta: ${error.message}`);
+            throw new Error(`Erro ao comprar etiqueta: ${detail}`);
         }
 
         if (!data?.success) {
