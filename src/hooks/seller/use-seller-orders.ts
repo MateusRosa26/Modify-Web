@@ -256,7 +256,7 @@ export function useSellerOrders() {
           const shipments = order.order_shipments || [];
           const has_label_purchased = shipments.some(
             (s: { status: string; me_label_id: string | null }) =>
-              s.status === "POSTED" || s.me_label_id != null
+              s.status === "PURCHASED" || s.status === "POSTED" || s.me_label_id != null
           );
 
           return {
