@@ -349,7 +349,12 @@ export const Header: React.FC = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label="Campo de busca"
                 />
-                <button type="submit" className="search-submit-inline" aria-label="Buscar">
+                <button
+                  type="button"
+                  className="search-submit-inline"
+                  onClick={() => setIsSearchExpanded(false)}
+                  aria-label="Fechar busca"
+                >
                   <FiSearch size={20} />
                 </button>
               </form>
