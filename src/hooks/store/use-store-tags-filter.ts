@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 
 export interface SellerTag {
   id: string;
@@ -17,23 +18,9 @@ export function useStoreTagsFilter() {
   const { data: tags = [], isLoading, error } = useQuery({
     queryKey: ['store-tags-filter'],
     queryFn: async (): Promise<SellerTag[]> => {
-      // Primeiro, buscar todas as lojas ativas
-      const { data: activeStores, error: storesError } = await supabase
-        .from('seller_profiles')
-        .select('id')
-        .eq('is_active', true)
-        .eq('is_accepting_orders', true);
-
-      if (storesError) {
-        console.error('Erro ao buscar lojas ativas:', storesError);
-        throw new Error(`Erro ao buscar lojas: ${storesError.message}`);
-      }
-
-      if (!activeStores || activeStores.length === 0) {
-        return [];
-      }
-
-      const storeIds = activeStores.map(store => store.id);
+      // Apenas lojas que têm pelo menos um produto ativo e em estoque
+      const storeIds = await getSellerIdsWithActiveProducts();
+      if (storeIds.length === 0) return [];
 
       // Buscar tags dessas lojas
       const { data: tagsWithStores, error: tagsError } = await supabase

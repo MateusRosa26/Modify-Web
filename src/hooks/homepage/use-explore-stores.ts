@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import type { StoreSortOption } from '@components/store/StoreTagFilters';
+import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 
 export interface StoreWithProducts {
   id: string;
@@ -53,6 +54,9 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
   const { data: stores = [], isLoading, error, refetch } = useQuery({
     queryKey: ['explore-stores', limit, normalizedTagFilters, searchTrimmed ?? null, sort],
     queryFn: async (): Promise<StoreWithProducts[]> => {
+      const sellerIdsWithProducts = await getSellerIdsWithActiveProducts();
+      if (sellerIdsWithProducts.length === 0) return [];
+
       let query = supabase
         .from('seller_profiles')
         .select(`
@@ -77,7 +81,8 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
           )
         `)
         .eq('is_active', true)
-        .eq('is_accepting_orders', true);
+        .eq('is_accepting_orders', true)
+        .in('id', sellerIdsWithProducts);
 
       // Filtro por tags
       if (normalizedTagFilters && normalizedTagFilters.length > 0) {
@@ -89,7 +94,9 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
         if (tagsError) {
           console.error('Erro ao buscar lojas com tags:', tagsError);
         } else if (storesWithTags && storesWithTags.length > 0) {
-          const storeIds = [...new Set(storesWithTags.map((item: any) => item.seller_profile_id))];
+          const storeIdsFromTags = [...new Set(storesWithTags.map((item: any) => item.seller_profile_id))];
+          const storeIds = storeIdsFromTags.filter((id) => sellerIdsWithProducts.includes(id));
+          if (storeIds.length === 0) return [];
           query = query.in('id', storeIds);
         } else {
           return [];

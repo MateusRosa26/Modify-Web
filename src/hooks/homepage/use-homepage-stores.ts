@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 
 export interface HomepageStore {
   id: string;
@@ -38,6 +39,9 @@ export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
     queryKey: ['homepage-stores', limit, featured],
     enabled,
     queryFn: async (): Promise<HomepageStore[]> => {
+      const sellerIdsWithProducts = await getSellerIdsWithActiveProducts();
+      if (sellerIdsWithProducts.length === 0) return [];
+
       let query = supabase
         .from('seller_profiles')
         .select(`
@@ -62,7 +66,8 @@ export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
           )
         `)
         .eq('is_active', true)
-        .eq('is_accepting_orders', true);
+        .eq('is_accepting_orders', true)
+        .in('id', sellerIdsWithProducts);
 
       // Se featured, ordenar por avaliação e número de pedidos
       if (featured) {
