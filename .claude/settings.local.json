@@ -31,7 +31,8 @@
       "Bash(head:*)",
       "mcp__supabase__deploy_edge_function",
       "mcp__supabase__execute_sql",
-      "Bash(git checkout:*)"
+      "Bash(git checkout:*)",
+      "WebFetch(domain:docs.melhorenvio.com.br)"
     ]
   },
   "enableAllProjectMcpServers": true,
