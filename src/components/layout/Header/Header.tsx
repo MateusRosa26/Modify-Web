@@ -7,7 +7,7 @@ import { LoginModal } from '@components/auth/LoginModal';
 import { supabase } from '@lib/supabase';
 import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-login';
 import { useCart } from '@contexts/CartContext';
-import { useWishlist } from '@contexts/WishlistContext';
+import { useWishlistActiveCount } from '@hooks/user/use-wishlist-active-count';
 import { useAuth } from '@hooks/auth';
 import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart, FiSearch, FiHome, FiStar, FiMenu } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
@@ -17,7 +17,7 @@ import './Header.css';
 export const Header: React.FC = () => {
   const navigate = useNavigate();
   const { totalItems, setIsCartOpen } = useCart();
-  const { wishlist } = useWishlist();
+  const wishlistCount = useWishlistActiveCount();
   const { user } = useAuth();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [pendingRedirectAfterLogin, setPendingRedirectAfterLogin] = useState<string | null>(null);
@@ -47,7 +47,6 @@ export const Header: React.FC = () => {
   };
 
   const { data: categories = [] } = useProductCategories();
-  const wishlistCount = wishlist.length;
 
   // Buscar dados do usuário para exibir no dropdown (incluindo user_type)
   const { data: userData } = useQuery({
