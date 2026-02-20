@@ -89,6 +89,38 @@ export async function getSellerCustomColors(sellerId: string): Promise<CustomCol
   }
 }
 
+/** Busca cores customizadas de vários vendedores em uma única query (evita N+1). */
+async function getSellerCustomColorsBatch(sellerIds: string[]): Promise<CustomColor[]> {
+  try {
+    const ids = [...new Set(sellerIds.filter(Boolean))];
+    if (ids.length === 0) return [];
+
+    const { data, error } = await supabase
+      .from('seller_custom_colors')
+      .select('*')
+      .in('seller_id', ids)
+      .eq('is_active', true)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      if (error.code === '409' || error.code === 'PGRST301' || error.message?.includes('permission') || error.message?.includes('policy')) {
+        console.warn('Aviso ao buscar cores customizadas (batch):', error.message);
+        return [];
+      }
+      console.error('Erro ao buscar cores customizadas (batch):', error);
+      throw error;
+    }
+    return data || [];
+  } catch (error: any) {
+    if (error?.code === '409' || error?.code === 'PGRST301' || error?.message?.includes('permission') || error?.message?.includes('policy')) {
+      console.warn('Aviso ao buscar cores customizadas (batch):', error.message);
+      return [];
+    }
+    console.error('Erro ao buscar cores customizadas (batch):', error);
+    return [];
+  }
+}
+
 // Função para buscar cores de um produto específico
 export async function getProductColors(productId: string): Promise<ColorOption[]> {
   try {
@@ -260,10 +292,8 @@ export async function resolveProductsColorSwatches<T extends { color_data?: stri
   };
   standard.forEach(addColor);
   const sellerIds = [...new Set(products.map((p) => p.seller_id).filter(Boolean))] as string[];
-  const customBySeller = await Promise.all(sellerIds.map((sid) => getSellerCustomColors(sid)));
-  sellerIds.forEach((_, i) => {
-    (customBySeller[i] || []).forEach((c: CustomColor) => addColor(c));
-  });
+  const customColors = await getSellerCustomColorsBatch(sellerIds);
+  customColors.forEach((c: CustomColor) => addColor(c));
   return products.map((p) => {
     const ids = normalizeColorData(p.color_data);
     return ids.map((id) => {
