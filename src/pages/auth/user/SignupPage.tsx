@@ -35,12 +35,7 @@ export const UserSignupPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="btn-secondary"
-            style={{
-              position: 'absolute',
-              top: '20px',
-              left: '20px'
-            }}
+            className="signup-header-back"
           >
             <FiChevronLeft /> Voltar
           </button>

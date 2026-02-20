@@ -25,31 +25,39 @@
   min-height: 100px;
 }
 
-/* Botão de voltar - padronizado com cadastro de vendedor */
-.btn-secondary {
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: 1px solid #e2e8f0;
-  background: white;
-  color: #4a5568;
-  display: flex;
+/* Botão Voltar - mesmo layout do cadastro de vendedor (discreto, canto superior esquerdo) */
+.signup-page .signup-header-back {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #718096;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.btn-secondary:hover:not(:disabled) {
-  background: #f7fafc;
-  border-color: #cbd5e0;
+.signup-page .signup-header-back:hover:not(:disabled) {
+  color: #2d3748;
+  background-color: #f7fafc;
 }
 
-.btn-secondary:disabled {
+.signup-page .signup-header-back:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.signup-page .signup-header-back svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
 }
 
 .signup-page .auth-header h1 {
