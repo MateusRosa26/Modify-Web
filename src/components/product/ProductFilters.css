@@ -557,10 +557,6 @@
   padding: 0.75rem 0.5rem 0.5rem;
   margin-top: 0.5rem;
   border-bottom: 1px solid #e5e5e5;
-  position: sticky;
-  top: 0;
-  background: #fff;
-  z-index: 1;
 }
 
 .filter-group:first-child .filter-group-header {
