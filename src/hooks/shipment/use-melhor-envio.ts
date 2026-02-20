@@ -110,9 +110,10 @@ const useMelhorEnvio = () => {
             let detail = error.message;
             try {
                 const body = await (error as any).context?.json?.();
-                if (body?.details) detail = body.details;
-                else if (body?.message) detail = body.message;
-                else if (body?.error) detail = `${body.error}: ${body.message || ''}`;
+                if (typeof body?.message === 'string') detail = body.message;
+                else if (typeof body?.details === 'string') detail = body.details;
+                else if (typeof body?.error === 'string') detail = body.error;
+                else if (body?.message || body?.details || body?.error) detail = JSON.stringify(body?.message || body?.details || body?.error);
                 console.error('❌ Detalhe do erro da Edge Function:', body);
             } catch { /* corpo não é JSON, usar mensagem padrão */ }
             console.error('❌ Erro na chamada:', error);
