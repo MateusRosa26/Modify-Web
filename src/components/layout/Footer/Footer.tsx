@@ -223,7 +223,7 @@ export const Footer: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            zIndex: 1000,
+            zIndex: 10010,
             padding: '1rem'
           }}
         >
@@ -340,7 +340,7 @@ export const Footer: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            zIndex: 1000,
+            zIndex: 10010,
             padding: '1rem'
           }}
         >
@@ -457,7 +457,7 @@ export const Footer: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            zIndex: 1000,
+            zIndex: 10010,
             padding: '1rem'
           }}
         >
