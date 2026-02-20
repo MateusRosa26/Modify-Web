@@ -259,10 +259,10 @@ interface SortableProductItemProps {
 
 const SortableProductItem: React.FC<SortableProductItemProps> = ({
   product,
-  sectionType,
+  sectionType: _sectionType,
   sectionId,
   onRemove,
-  onMove,
+  onMove: _onMove,
   onToggleProductStatus,
   onUpdatePrice,
 }) => {
