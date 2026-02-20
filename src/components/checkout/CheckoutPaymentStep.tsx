@@ -130,6 +130,7 @@ export const CheckoutPaymentStep: React.FC = () => {
             items: itemsWithDiscount,
             // Base com barra final: edge function monta back_urls como {base}{order_id}/status
             redirect_uri: `${window.location.origin}${ROUTES.USER_ORDER_STATUS_CALLBACK_BASE}`,
+            shipping_amount: state.shippingCost,
           },
         }
       );
