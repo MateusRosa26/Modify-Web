@@ -27,13 +27,16 @@ export interface HomepageStore {
 interface UseHomepageStoresOptions {
   limit?: number;
   featured?: boolean;
+  /** Se false, a query não é executada (útil para carregamento sob demanda). */
+  enabled?: boolean;
 }
 
 export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
-  const { limit = 20, featured = false } = options;
+  const { limit = 20, featured = false, enabled = true } = options;
 
   const { data: stores = [], isLoading, error, refetch } = useQuery({
     queryKey: ['homepage-stores', limit, featured],
+    enabled,
     queryFn: async (): Promise<HomepageStore[]> => {
       let query = supabase
         .from('seller_profiles')

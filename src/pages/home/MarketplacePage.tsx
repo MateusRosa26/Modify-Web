@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
@@ -11,8 +11,6 @@ import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { ROUTES } from '@constants/routes';
 import bannerVendaModify from '@assets/Logos/Venda na Modify Banner.png';
-import bannerInstitucionalV2 from '@assets/Logos/Banner Institucional V2.png';
-import bannerExplorarLojas from '@assets/Logos/Banner Explorar Lojas.png';
 import logoModifyBranco from '@assets/Logos/LOGO_MODIFAY_FINAL_BRANCO.png';
 import './MarketplacePage.css';
 import './marketplace/Banners.css';
@@ -50,36 +48,58 @@ export const MarketplacePage = () => {
   const searchParams = new URLSearchParams(location.search);
   const searchQuery = searchParams.get('search') || '';
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
+  const [shouldLoadBelowFold, setShouldLoadBelowFold] = useState(false);
+  const belowFoldSentinelRef = useRef<HTMLDivElement>(null);
+  const [banner2Src, setBanner2Src] = useState<string | null>(null);
+  const [banner3Src, setBanner3Src] = useState<string | null>(null);
 
-  // Banners com imagens do Picsum
+  // Imagens do 2º e 3º banner carregadas sob demanda (reduz bundle inicial e melhora LCP)
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      import('@assets/Logos/Banner Institucional V2.png').then((m) => m.default),
+      import('@assets/Logos/Banner Explorar Lojas.png').then((m) => m.default),
+    ]).then(([url2, url3]) => {
+      if (!cancelled) {
+        setBanner2Src(url2);
+        setBanner3Src(url3);
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  const getBannerImage = (bannerId: number): string | null => {
+    if (bannerId === 1) return bannerVendaModify;
+    if (bannerId === 2) return banner2Src;
+    if (bannerId === 3) return banner3Src;
+    return null;
+  };
+
   const banners = [
     {
       id: 1,
-      image: bannerVendaModify,
       title: 'Moda Sustentável',
       subtitle: 'Consciência e Estilo',
       cta: 'Descobrir >',
-      hideContent: true, // Esconde título, subtítulo e CTA padrão
-      customCTAs: true // Mostra CTAs customizados
+      hideContent: true,
+      customCTAs: true,
     },
     {
       id: 2,
-      image: bannerInstitucionalV2,
       title: 'Peças Únicas',
       subtitle: 'Feitas com propósito',
       cta: 'Explorar >',
-      hideContent: true, // Esconde título, subtítulo e CTA padrão
-      customContent: true // Mostra conteúdo customizado
+      hideContent: true,
+      customContent: true,
     },
     {
       id: 3,
-      image: bannerExplorarLojas,
       title: 'Explorar Lojas',
       subtitle: 'Descubra marcas únicas',
       cta: 'Explorar >',
-      hideContent: true, // Esconde título, subtítulo e CTA padrão
-      customCTAs: true // Mostra CTAs customizados
-    }
+      hideContent: true,
+      customCTAs: true,
+    },
   ];
 
   // Buscar produtos por seção
@@ -91,17 +111,20 @@ export const MarketplacePage = () => {
   const { products: newProducts, isLoading: isLoadingNew } = useHomepageProducts({
     section: 'new',
     limit: 10,
+    enabled: shouldLoadBelowFold,
   });
 
   const { products: promotionProducts, isLoading: isLoadingPromotions } = useHomepageProducts({
     section: 'promotions',
     limit: 10,
+    enabled: shouldLoadBelowFold,
   });
 
-  // Buscar lojas
+  // Buscar lojas (carregado sob demanda ao rolar até a seção)
   const { stores, isLoading: isLoadingStores } = useHomepageStores({
     limit: 10,
     featured: true,
+    enabled: shouldLoadBelowFold,
   });
 
   // Busca de produtos
@@ -146,10 +169,25 @@ export const MarketplacePage = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentBannerIndex((prev) => (prev + 1) % banners.length);
-    }, 5000); // Troca a cada 5 segundos
-
+    }, 5000);
     return () => clearInterval(interval);
   }, [banners.length]);
+
+  // Carregar seções below-the-fold quando o usuário rolar até perto delas (Intersection Observer)
+  useEffect(() => {
+    const sentinel = belowFoldSentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (entry?.isIntersecting) setShouldLoadBelowFold(true);
+      },
+      { rootMargin: '300px', threshold: 0 }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
 
   const showSearchResults = searchQuery.trim().length > 0;
   const displayProducts = showSearchResults ? searchResults : [];
@@ -201,11 +239,15 @@ export const MarketplacePage = () => {
             {/* Banners */}
             <section className="marketplace-banners">
               <div className={`banner-carousel ${banners[currentBannerIndex]?.hideContent ? 'has-image-only' : ''}`}>
-                {banners.map((banner, index) => (
+                {banners.map((banner, index) => {
+                  const imageSrc = getBannerImage(banner.id);
+                  return (
                   <div 
                     key={banner.id}
                     className={`banner-item ${index === currentBannerIndex ? 'active' : ''} ${banner.hideContent ? 'banner-image-only' : ''} ${banner.id === 3 ? 'banner-explorar-lojas' : ''}`}
-                    style={{ backgroundImage: `url(${banner.image})` }}
+                    style={{
+                      ...(imageSrc ? { backgroundImage: `url(${imageSrc})` } : { backgroundColor: 'var(--color-neutral-100, #f0eeeb)' }),
+                    }}
                   >
                     <div className="banner-overlay"></div>
                     {!banner.hideContent && (
@@ -262,7 +304,8 @@ export const MarketplacePage = () => {
                       </div>
                     )}
                   </div>
-                ))}
+                  );
+                })}
                 <button
                   type="button"
                   className="banner-arrow banner-arrow-left"
@@ -312,7 +355,10 @@ export const MarketplacePage = () => {
               </div>
             </section>
 
-            {/* Novidades */}
+            {/* Sentinel: ao entrar na viewport, dispara carregamento de Novidades, Promoções e Lojas */}
+            <div ref={belowFoldSentinelRef} aria-hidden="true" style={{ height: 0, overflow: 'hidden' }} />
+
+            {/* Novidades (carregado ao rolar até a seção) */}
             <section className="marketplace-section products-section">
               <div className="container">
                 <div className="section-header">
@@ -324,7 +370,9 @@ export const MarketplacePage = () => {
                     Ver todos
                   </button>
                 </div>
-                {isLoadingNew ? (
+                {!shouldLoadBelowFold ? (
+                  <div className="loading-state">Carregando...</div>
+                ) : isLoadingNew ? (
                   <div className="loading-state">Carregando...</div>
                 ) : (
                   <ProductsCarousel products={newProducts} onProductClick={handleProductClick} />
@@ -332,7 +380,7 @@ export const MarketplacePage = () => {
               </div>
             </section>
 
-            {/* Promoções */}
+            {/* Promoções (carregado ao rolar até a seção) */}
             <section className="marketplace-section products-section">
               <div className="container">
                 <div className="section-header">
@@ -344,7 +392,9 @@ export const MarketplacePage = () => {
                     Ver todos
                   </button>
                 </div>
-                {isLoadingPromotions ? (
+                {!shouldLoadBelowFold ? (
+                  <div className="loading-state">Carregando...</div>
+                ) : isLoadingPromotions ? (
                   <div className="loading-state">Carregando...</div>
                 ) : (
                   <ProductsCarousel products={promotionProducts} onProductClick={handleProductClick} />
@@ -352,7 +402,7 @@ export const MarketplacePage = () => {
               </div>
             </section>
 
-            {/* Explorar Lojas */}
+            {/* Explorar Lojas (carregado ao rolar até a seção) */}
             <section className="marketplace-section">
               <div className="container">
                 <div className="section-header">
@@ -364,7 +414,9 @@ export const MarketplacePage = () => {
                     Ver todos
                   </button>
                 </div>
-                {isLoadingStores ? (
+                {!shouldLoadBelowFold ? (
+                  <div className="loading-state">Carregando...</div>
+                ) : isLoadingStores ? (
                   <div className="loading-state">Carregando...</div>
                 ) : (
                   <div className="stores-grid">

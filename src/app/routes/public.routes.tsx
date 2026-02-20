@@ -2,25 +2,34 @@ import { Route } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import { HomePage } from '@pages/home/HomePage'
 import { MarketplacePage } from '@pages/home/MarketplacePage'
-import { ProductDetailsPage } from '@pages/product/ProductDetailsPage'
-import { ExploreProductsPage } from '@pages/product/ExploreProductsPage'
-import { ExploreStoresPage } from '@pages/store/ExploreStoresPage'
-import { StorePage } from '@pages/store/StorePage'
 import { UserSignupPage } from '@pages/auth/user/SignupPage'
 import { UserVerifyEmailPage } from '@pages/auth/user/VerifyEmailPage'
 import { LoginPage } from '@pages/auth/login/LoginPage'
 import { MarketplaceLayout } from '@components/layout/MarketplaceLayout'
 import { BlogErrorBoundary } from '@components/blog/BlogErrorBoundary'
 
-// Lazy load das páginas do blog
-// Nota: Requer dependências instaladas: npm install gray-matter marked dompurify
-const BlogListPage = lazy(() => 
-  import('@pages/blog/BlogListPage')
-    .then(module => ({ default: module.BlogListPage }))
+const PageFallback = () => <div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>
+
+// Lazy load das páginas do marketplace (reduz bundle inicial)
+const ProductDetailsPage = lazy(() =>
+  import('@pages/product/ProductDetailsPage').then(m => ({ default: m.ProductDetailsPage }))
 )
-const BlogPostPage = lazy(() => 
-  import('@pages/blog/BlogPostPage')
-    .then(module => ({ default: module.BlogPostPage }))
+const ExploreProductsPage = lazy(() =>
+  import('@pages/product/ExploreProductsPage').then(m => ({ default: m.ExploreProductsPage }))
+)
+const ExploreStoresPage = lazy(() =>
+  import('@pages/store/ExploreStoresPage').then(m => ({ default: m.ExploreStoresPage }))
+)
+const StorePage = lazy(() =>
+  import('@pages/store/StorePage').then(m => ({ default: m.StorePage }))
+)
+
+// Lazy load das páginas do blog
+const BlogListPage = lazy(() =>
+  import('@pages/blog/BlogListPage').then(m => ({ default: m.BlogListPage }))
+)
+const BlogPostPage = lazy(() =>
+  import('@pages/blog/BlogPostPage').then(m => ({ default: m.BlogPostPage }))
 )
 
 /**
@@ -39,19 +48,19 @@ export const PublicRoutes = () => {
       <Route path="/marketplace" element={<MarketplacePage />} />
       
       {/* Product Details */}
-      <Route path="/product/:id" element={<ProductDetailsPage />} />
+      <Route path="/product/:id" element={<Suspense fallback={<PageFallback />}><ProductDetailsPage /></Suspense>} />
 
       {/* Explore Products */}
-      <Route path="/explore/products" element={<ExploreProductsPage />} />
-      <Route path="/explore/products/trending" element={<ExploreProductsPage />} />
-      <Route path="/explore/products/new" element={<ExploreProductsPage />} />
-      <Route path="/explore/products/promotions" element={<ExploreProductsPage />} />
+      <Route path="/explore/products" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
+      <Route path="/explore/products/trending" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
+      <Route path="/explore/products/new" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
+      <Route path="/explore/products/promotions" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
 
       {/* Explore Stores */}
-      <Route path="/explore/stores" element={<ExploreStoresPage />} />
+      <Route path="/explore/stores" element={<Suspense fallback={<PageFallback />}><ExploreStoresPage /></Suspense>} />
 
       {/* Store Page */}
-      <Route path="/store/:id" element={<StorePage />} />
+      <Route path="/store/:id" element={<Suspense fallback={<PageFallback />}><StorePage /></Suspense>} />
       
       {/* User Routes */}
       <Route path="/user/signup" element={<UserSignupPage />} />
@@ -68,34 +77,15 @@ export const publicRoutes = (
     <Route element={<MarketplaceLayout />}>
       <Route path="/" element={<MarketplacePage />} />
       <Route path="/marketplace" element={<MarketplacePage />} />
-      <Route path="/product/:id" element={<ProductDetailsPage />} />
-      <Route path="/explore/products" element={<ExploreProductsPage />} />
-      <Route path="/explore/products/trending" element={<ExploreProductsPage />} />
-      <Route path="/explore/products/new" element={<ExploreProductsPage />} />
-      <Route path="/explore/products/promotions" element={<ExploreProductsPage />} />
-      <Route path="/explore/stores" element={<ExploreStoresPage />} />
-      <Route path="/store/:id" element={<StorePage />} />
-      {/* Blog Routes */}
-      <Route 
-        path="/blog" 
-        element={
-          <BlogErrorBoundary>
-            <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>}>
-              <BlogListPage />
-            </Suspense>
-          </BlogErrorBoundary>
-        } 
-      />
-      <Route 
-        path="/blog/:slug" 
-        element={
-          <BlogErrorBoundary>
-            <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>}>
-              <BlogPostPage />
-            </Suspense>
-          </BlogErrorBoundary>
-        } 
-      />
+      <Route path="/product/:id" element={<Suspense fallback={<PageFallback />}><ProductDetailsPage /></Suspense>} />
+      <Route path="/explore/products" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
+      <Route path="/explore/products/trending" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
+      <Route path="/explore/products/new" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
+      <Route path="/explore/products/promotions" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
+      <Route path="/explore/stores" element={<Suspense fallback={<PageFallback />}><ExploreStoresPage /></Suspense>} />
+      <Route path="/store/:id" element={<Suspense fallback={<PageFallback />}><StorePage /></Suspense>} />
+      <Route path="/blog" element={<BlogErrorBoundary><Suspense fallback={<PageFallback />}><BlogListPage /></Suspense></BlogErrorBoundary>} />
+      <Route path="/blog/:slug" element={<BlogErrorBoundary><Suspense fallback={<PageFallback />}><BlogPostPage /></Suspense></BlogErrorBoundary>} />
     </Route>
     
     {/* Rotas sem MarketplaceLayout */}

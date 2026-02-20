@@ -49,13 +49,16 @@ export type ProductSection = 'trending' | 'new' | 'promotions' | 'featured';
 interface UseHomepageProductsOptions {
   section: ProductSection;
   limit?: number;
+  /** Se false, a query não é executada (útil para carregamento sob demanda). */
+  enabled?: boolean;
 }
 
 export function useHomepageProducts(options: UseHomepageProductsOptions) {
-  const { section, limit = 20 } = options;
+  const { section, limit = 20, enabled = true } = options;
 
   const { data: products = [], isLoading, error, refetch } = useQuery({
     queryKey: ['homepage-products', section, limit],
+    enabled,
     queryFn: async (): Promise<HomepageProduct[]> => {
       let query = supabase
         .from('products')
