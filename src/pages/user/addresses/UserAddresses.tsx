@@ -1,22 +1,32 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
+import { AlertModal } from '@components/common/AlertModal';
 import { FiPlus, FiEdit2, FiTrash2, FiMapPin } from 'react-icons/fi';
 import './UserAddresses.css';
 
 export const UserAddresses: React.FC = () => {
   const navigate = useNavigate();
   const { addresses, isLoading, deleteAddress, setDefaultAddress } = useUserAddresses();
+  const [addressToDeleteId, setAddressToDeleteId] = useState<string | null>(null);
 
-  const handleDelete = async (addressId: string) => {
-    if (window.confirm('Tem certeza que deseja excluir este endereço?')) {
-      try {
-        await deleteAddress.mutateAsync(addressId);
-      } catch (error) {
-        console.error('Erro ao deletar endereço:', error);
-        alert('Erro ao deletar endereço. Tente novamente.');
-      }
+  const handleRequestDelete = (addressId: string) => {
+    setAddressToDeleteId(addressId);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!addressToDeleteId) return;
+    setAddressToDeleteId(null);
+    try {
+      await deleteAddress.mutateAsync(addressToDeleteId);
+    } catch (error) {
+      console.error('Erro ao deletar endereço:', error);
+      alert('Erro ao deletar endereço. Tente novamente.');
     }
+  };
+
+  const handleCancelDelete = () => {
+    setAddressToDeleteId(null);
   };
 
   const handleSetDefault = async (addressId: string) => {
@@ -109,7 +119,7 @@ export const UserAddresses: React.FC = () => {
                     </button>
                     <button
                       className="btn-icon btn-icon-danger"
-                      onClick={() => handleDelete(address.id)}
+                      onClick={() => handleRequestDelete(address.id)}
                       title="Excluir"
                     >
                       <FiTrash2 size={18} />
@@ -152,6 +162,19 @@ export const UserAddresses: React.FC = () => {
           <FiPlus size={24} />
         </button>
       )}
+
+      {/* Modal de confirmação de exclusão de endereço */}
+      <AlertModal
+        isOpen={addressToDeleteId !== null}
+        type="warning"
+        title="Excluir endereço?"
+        message="Tem certeza que deseja excluir este endereço? Esta ação não pode ser desfeita."
+        onClose={handleCancelDelete}
+        buttonText="Excluir"
+        onAction={handleConfirmDelete}
+        secondaryButtonText="Cancelar"
+        onSecondaryAction={handleCancelDelete}
+      />
     </div>
   );
 };
