@@ -148,24 +148,8 @@ const CategoryStepComponent: React.FC<StepProps> = ({
   onUpdate,
   errors
 }) => {
-  console.log('🔍 CategoryStep - data.gender:', data.gender);
-  
-  // Verificar se o gênero está definido antes de fazer a query
-  if (!data.gender) {
-    return (
-      <div className="category-step">
-        <div className="step-header">
-          <h3>Categoria</h3>
-          <p>Por favor, selecione um gênero primeiro</p>
-        </div>
-        <div className="error-message">
-          <p>Nenhum gênero foi selecionado. Por favor, volte e selecione um gênero.</p>
-        </div>
-      </div>
-    );
-  }
-
-  const { data: categories, isLoading: categoriesLoading, error: categoriesError } = useProductCategories(data.gender);
+  // Hooks devem ser chamados sempre no topo (antes de qualquer return) - Regras do React
+  const { data: categories, isLoading: categoriesLoading, error: categoriesError } = useProductCategories(data.gender ?? '');
 
   const handleCategorySelect = React.useCallback((categoryId: string, categoryName: string) => {
     try {
@@ -201,6 +185,21 @@ const CategoryStepComponent: React.FC<StepProps> = ({
       // Não propagar o erro, apenas logar para evitar quebrar a aplicação
     }
   }, [onUpdate, data.gender, data.categoryId]);
+
+  // Exibir mensagem quando gênero não foi selecionado (após hooks, conforme regras do React)
+  if (!data.gender) {
+    return (
+      <div className="category-step">
+        <div className="step-header">
+          <h3>Categoria</h3>
+          <p>Por favor, selecione um gênero primeiro</p>
+        </div>
+        <div className="error-message">
+          <p>Nenhum gênero foi selecionado. Por favor, volte e selecione um gênero.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (categoriesLoading) {
     return (

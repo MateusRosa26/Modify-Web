@@ -59,7 +59,7 @@ export const CartDrawer: React.FC = () => {
     setEditingQuantityId(null);
   };
 
-  const handleQuantityKeyDown = (e: React.KeyboardEvent, _itemId: string) => {
+  const handleQuantityKeyDown = (e: React.KeyboardEvent, _: string) => {
     if (e.key === 'Enter') {
       (e.target as HTMLInputElement).blur();
     }

@@ -82,50 +82,55 @@ export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
         return [];
       }
 
-      // Buscar tags para cada loja
-      const storesWithTags = await Promise.all(
-        data.map(async (store: any) => {
-          // Buscar tags da loja (valores)
-          const { data: tagsData, error: tagsError } = await supabase
-            .from('seller_profile_tags')
-            .select('tag_value')
-            .eq('seller_profile_id', store.id);
+      const storeIds = data.map((s: any) => s.id);
 
-          if (tagsError) {
-            console.error(`Erro ao buscar tags da loja ${store.id}:`, tagsError);
-          }
+      // Uma query: todas as tags de todas as lojas (evita N+1)
+      const { data: allTagsData, error: tagsError } = await supabase
+        .from('seller_profile_tags')
+        .select('seller_profile_id, tag_value')
+        .in('seller_profile_id', storeIds);
 
-          // Buscar labels das tags
-          let style_tags: string[] = [];
-          if (tagsData && tagsData.length > 0) {
-            const tagValues = tagsData.map((tag: any) => tag.tag_value);
-            const { data: tagsLabelsData, error: tagsLabelsError } = await supabase
-              .from('seller_tags')
-              .select('label, value')
-              .in('value', tagValues);
+      if (tagsError) {
+        console.error('Erro ao buscar tags das lojas:', tagsError);
+      }
 
-            if (tagsLabelsError) {
-              console.error(`Erro ao buscar labels das tags:`, tagsLabelsError);
-              // Fallback para os valores
-              style_tags = tagValues;
-            } else {
-              // Usar os labels em vez dos values
-              style_tags = (tagsLabelsData || []).map((tag: any) => tag.label);
-            }
-          }
+      const tagsByStoreId = new Map<string, string[]>();
+      for (const row of allTagsData || []) {
+        const id = (row as any).seller_profile_id;
+        const value = (row as any).tag_value;
+        if (!tagsByStoreId.has(id)) tagsByStoreId.set(id, []);
+        tagsByStoreId.get(id)!.push(value);
+      }
 
-          // Transformar category de array para objeto único
-          const category = Array.isArray(store.category) && store.category.length > 0 
-            ? store.category[0] 
-            : store.category || undefined;
+      const allTagValues = [...new Set((allTagsData || []).map((r: any) => r.tag_value).filter(Boolean))];
+      const valueToLabel: Record<string, string> = {};
+      if (allTagValues.length > 0) {
+        const { data: tagsLabelsData, error: tagsLabelsError } = await supabase
+          .from('seller_tags')
+          .select('label, value')
+          .in('value', allTagValues);
 
-          return {
-            ...store,
-            category,
-            style_tags,
-          };
-        })
-      );
+        if (tagsLabelsError) {
+          console.error('Erro ao buscar labels das tags:', tagsLabelsError);
+        } else {
+          (tagsLabelsData || []).forEach((t: any) => {
+            valueToLabel[t.value] = t.label;
+          });
+        }
+      }
+
+      const storesWithTags = data.map((store: any) => {
+        const tagValues = tagsByStoreId.get(store.id) || [];
+        const style_tags = tagValues.map((v) => valueToLabel[v] ?? v);
+        const category = Array.isArray(store.category) && store.category.length > 0
+          ? store.category[0]
+          : store.category || undefined;
+        return {
+          ...store,
+          category,
+          style_tags,
+        };
+      });
 
       return storesWithTags as HomepageStore[];
     },

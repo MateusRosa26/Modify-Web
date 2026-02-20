@@ -1,6 +1,21 @@
 # Correções e Melhorias – Modify-Web
 
-Documento gerado a partir da varredura de análise do projeto (sem modificações no código). Objetivo: centralizar erros, bugs e hipóteses de correção para priorização.
+Documento gerado a partir da varredura de análise do projeto. Objetivo: centralizar erros, bugs e hipóteses de correção para priorização.
+
+---
+
+## 0. Correções já realizadas
+
+| Item | Arquivo(s) | Status |
+|------|------------|--------|
+| Código morto `if (false)` | StockStep.tsx | ✅ Corrigido |
+| Escapes desnecessários em regex (`no-useless-escape`) | PasswordStrengthIndicator, PricingPage, validation.ts | ✅ Corrigido |
+| `hasOwnProperty` → `Object.hasOwn` | ProductFilters.tsx | ✅ Corrigido |
+| Declarações em `case` (`no-case-declarations`) | ProductFilters, useProductWizard, InventoryManagement | ✅ Corrigido |
+| `.catch(() => {})` → log de erro | use-public-store-sections, product-creation, product-update | ✅ Corrigido |
+| ESLint `--fix` (prefer-const, etc.) | Vários arquivos | ✅ Aplicado |
+| Hooks condicionais (CategoryStep) | CategoryStep.tsx | ✅ Corrigido |
+| `no-unused-vars` (parâmetros/catch) | LoginForm, UserSignupForm, CartDrawer, use-analytics-consent | ✅ Corrigido (parcial) |
 
 ---
 
@@ -18,18 +33,15 @@ Conclusão: a base compila e tipa; há muitos pontos de estilo/regras ESLint e a
 
 ## 2. Bugs e Riscos Críticos
 
-### 2.1 Hooks chamados condicionalmente (CategoryStep.tsx)
+### 2.1 Hooks chamados condicionalmente (CategoryStep.tsx) — ✅ CORRIGIDO
 
-**Arquivo:** `src/pages/seller/products/wizard/steps/CategoryStep.tsx` (linhas ~168–170).
+**Arquivo:** `src/pages/seller/products/wizard/steps/CategoryStep.tsx`.
 
 **Problema:**  
-Existe um `return` antecipado quando `!data.gender` (linhas ~150–165). **Depois** desse `return` são chamados `useProductCategories(data.gender)` e `React.useCallback(...)`. Isso viola as regras dos Hooks (sempre na mesma ordem e no top level).
+Hooks eram chamados depois de um `return` condicional, violando as regras do React.
 
-**Hipótese:**  
-Em fluxos onde o usuário volta do passo de categoria para o de gênero e altera o gênero, a ordem ou quantidade de chamadas de hooks pode mudar entre renders, levando a crash (“Rendered more/fewer hooks than expected”) ou estado incorreto.
-
-**Sugestão de correção:**  
-Mover todas as chamadas de hooks para o início do componente, antes de qualquer `return`. Para `useProductCategories`, chamar sempre (ex.: com `data.gender ?? null` ou valor default) e no JSX apenas decidir se mostra “selecione um gênero” ou o conteúdo do step.
+**Correção aplicada:**  
+`useProductCategories` e `useCallback` foram movidos para o topo do componente; o early return `if (!data.gender)` permanece após os hooks.
 
 ---
 
@@ -63,65 +75,44 @@ Substituir por `import('gray-matter')`, `import('marked')`, `import('dompurify')
 
 ---
 
-### 2.4 Condição constante e código morto (StockStep.tsx)
+### 2.4 Condição constante e código morto (StockStep.tsx) — ✅ CORRIGIDO
 
-**Arquivo:** `src/pages/seller/products/wizard/steps/StockStep.tsx` (linhas 262–269).
+**Arquivo:** `src/pages/seller/products/wizard/steps/StockStep.tsx`.
 
 **Problema:**  
-`if (false) { ... return (... loading ...) }` — bloco inacessível (ESLint: `no-constant-condition`).
+Bloco `if (false) { ... }` inacessível.
 
-**Hipótese:**  
-Código morto deixado após remoção do parâmetro `isLoading`. Não é bug de lógica direto, mas confunde leitura e pode esconder que o loading em algum momento deveria ser tratado ali.
-
-**Sugestão de correção:**  
-Remover o bloco `if (false) { ... }` ou, se o loading for necessário, reintroduzir a condição de forma real (ex.: com um estado `isLoading`).
+**Correção aplicada:**  
+Bloco removido.
 
 ---
 
 ## 3. Erros que Podem Indicar Bugs em Tempo de Execução
 
-### 3.1 Declarações lexicais em `case` (switch)
+### 3.1 Declarações lexicais em `case` (switch) — ✅ CORRIGIDO
 
-**Arquivos:** `ProductFilters.tsx` (linha 938), `useProductWizard.ts` (linha 205), `InventoryManagement.tsx` (linhas 143–154).
+**Arquivos:** ProductFilters.tsx, useProductWizard.ts, InventoryManagement.tsx.
 
-**Problema:**  
-Uso de `const`/`let` diretamente no bloco de um `case` sem envolver em `{}` (ESLint: `no-case-declarations`).
-
-**Hipótese:**  
-Em modo estrito pode causar erro de “lexical declaration in case block”; em outros casos, escopo incorreto e reutilização acidental de variáveis entre cases.
-
-**Sugestão de correção:**  
-Envolver o corpo de cada `case` em um bloco `{ ... }` e declarar `const`/`let` dentro dele.
+**Correção aplicada:**  
+Corpo dos `case` com declarações lexicais envolvido em `{ ... }`.
 
 ---
 
-### 3.2 Uso de `obj.hasOwnProperty`
+### 3.2 Uso de `obj.hasOwnProperty` — ✅ CORRIGIDO
 
-**Arquivo:** `src/components/product/ProductFilters.tsx` (linhas 1625, 1641).
+**Arquivo:** `src/components/product/ProductFilters.tsx`.
 
-**Problema:**  
-Chamada direta a `nameToIndex.hasOwnProperty(...)` (ESLint: `no-prototype-builtins`).
-
-**Hipótese:**  
-Se `nameToIndex` tiver uma propriedade `hasOwnProperty` sobrescrita ou vier de objeto não confiável, o comportamento pode ser inesperado.
-
-**Sugestão de correção:**  
-Usar `Object.prototype.hasOwnProperty.call(nameToIndex, aName)` ou `Object.hasOwn(nameToIndex, aName)` (quando suportado).
+**Correção aplicada:**  
+Substituído por `Object.hasOwn(nameToIndex, aName)` e `Object.hasOwn(nameToIndex, bName)`.
 
 ---
 
-### 3.3 Promessas com `.catch(() => {})`
+### 3.3 Promessas com `.catch(() => {})` — ✅ CORRIGIDO
 
-**Arquivos:** `use-public-store-sections.ts`, `product-creation.ts`, `product-update.ts`.
+**Arquivos:** use-public-store-sections.ts, product-creation.ts, product-update.ts.
 
-**Problema:**  
-`ensureAutoSectionsFromProductCategories(...).catch(() => {})` — erro ignorado silenciosamente.
-
-**Hipótese:**  
-Falhas ao criar/atualizar seções automáticas não são logadas nem tratadas; o usuário pode achar que tudo correu bem quando não correu.
-
-**Sugestão de correção:**  
-Pelo menos registrar o erro (ex.: `console.error` ou sistema de logging) e, se fizer sentido, mostrar feedback ao usuário ou retry.
+**Correção aplicada:**  
+`catch` passou a registrar o erro com `console.error('[ensureAutoSections] ...', err)`.
 
 ---
 
@@ -158,4 +149,4 @@ Pelo menos registrar o erro (ex.: `console.error` ou sistema de logging) e, se f
 
 ## 6. Observação
 
-Nenhum arquivo do projeto foi modificado nesta análise. Este documento serve como referência para planejamento e implementação das correções e melhorias.
+Este documento foi atualizado conforme as correções foram aplicadas. Itens marcados com ✅ CORRIGIDO já foram implementados; os demais permanecem como referência para próximas melhorias.

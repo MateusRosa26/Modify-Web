@@ -156,7 +156,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         delete newErrors.cep;
         return newErrors;
       });
-    } catch (error) {
+    } catch (_error) {
       setErrors((prev) => ({ ...prev, cep: 'Erro ao buscar CEP. Tente novamente.' }));
       setLastFetchedCEP('');
     } finally {

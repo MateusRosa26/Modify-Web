@@ -52,7 +52,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
       } else {
         onSuccess?.();
       }
-    } catch (error) {
+    } catch (_error) {
       const errorMessage = 'Erro inesperado. Tente novamente.';
       setErrors({ general: errorMessage });
       onError?.(errorMessage);
