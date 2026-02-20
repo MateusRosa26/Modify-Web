@@ -152,6 +152,109 @@
 
 ---
 
+---
+
+## Tarefa 11 — Botão inativar nas Seções manda produto para Rascunho em vez de Inativo
+
+**Arquivo alterado:** `src/pages/seller/store/sections/StoreSections.tsx`
+
+**Como testar:**
+1. Faça login como vendedor
+2. Acesse **Painel do Vendedor → Loja → Seções**
+3. Expanda qualquer seção com produtos **Ativos**
+4. Clique no ícone de olho (👁) de um produto para inativá-lo
+5. ✅ O produto deve mudar para **Inativo** (status `DISCONTINUED`) — não deve ir para Rascunho
+6. ✅ O produto deve continuar aparecendo na seção (com indicação visual de inativo)
+7. Clique novamente no ícone para reativar
+8. ✅ O produto volta ao status **Ativo**
+
+---
+
+## Tarefa 12 — Seções padrão (AUTO) não permitem alterar o nome
+
+**Arquivos alterados:** `src/hooks/store/use-store-sections.ts`
+
+**Como testar:**
+1. Faça login como vendedor
+2. Acesse **Painel do Vendedor → Loja → Seções**
+3. Localize uma **seção automática** (ex: "Camisetas e Tops")
+4. Clique no **nome da seção** para editá-lo
+5. Altere o nome (ex: para "Minhas Camisetas")
+6. Pressione Enter ou clique fora do campo
+7. ✅ O nome deve ser salvo e exibido corretamente
+8. Atualize a página
+9. ✅ O novo nome deve persistir após recarregar
+
+---
+
+## Tarefa 13 — Salvar produto como Rascunho ao editar rascunho existente
+
+**Arquivo alterado:** `src/pages/seller/products/wizard/ProductFormSinglePage.tsx`
+
+**Como testar:**
+
+### Cenário A — Criar novo produto como Rascunho:
+1. Faça login como vendedor
+2. Acesse **Painel do Vendedor → Produtos → Novo Produto**
+3. Preencha o mínimo (nome, descrição, preço, categoria, ao menos 1 cor)
+4. Clique em **"Salvar Rascunho"** (botão secundário no header)
+5. ✅ Produto deve ser salvo como Rascunho e redirecionar para a lista de produtos
+
+### Cenário B — Editar um produto Rascunho:
+1. Acesse **Painel do Vendedor → Produtos → Rascunho**
+2. Clique em **"Editar"** em um produto rascunho
+3. ✅ Deve aparecer botão **"Salvar Rascunho"** E botão **"Publicar Produto"**
+4. Faça alterações e clique em **"Salvar Rascunho"**
+5. ✅ O produto deve continuar como Rascunho com as alterações salvas
+6. Clique em **"Publicar Produto"**
+7. ✅ O produto deve ser publicado (status Ativo)
+
+### Cenário C — Editar produto Ativo:
+1. Acesse um produto Ativo e clique em **"Editar"**
+2. ✅ Deve aparecer **apenas** o botão **"💾 Salvar Alterações"** (sem "Salvar Rascunho")
+3. Faça alterações e salve
+4. ✅ O produto continua Ativo com as alterações
+
+---
+
+## Tarefa 14 — Modal de confirmação sempre redireciona para lista de produtos
+
+**Arquivo alterado:** `src/pages/seller/products/wizard/ProductFormSinglePage.tsx`
+
+**Como testar:**
+1. Faça login como vendedor e crie/edite qualquer produto
+2. Ao salvar com sucesso, o modal de confirmação aparece
+3. **Teste botão principal:** Clique em **"Ver Produtos"**
+4. ✅ Deve redirecionar para `/seller/products`
+5. **Teste botão X (fechar):** Salve novamente e clique no **X** do modal
+6. ✅ Deve redirecionar para `/seller/products` (não apenas fechar o modal)
+
+---
+
+## Tarefa 15 — Duplicar produto cria novo produto em vez de editar o original
+
+**Arquivo alterado:** `src/pages/seller/products/wizard/ProductFormSinglePage.tsx`
+
+**Como testar:**
+1. Faça login como vendedor
+2. Acesse **Painel do Vendedor → Produtos**
+3. Clique em **"Duplicar"** em qualquer produto
+4. No modal, insira um novo nome e clique em **"Duplicar Produto"**
+5. ✅ O wizard de criação de produto deve abrir com os dados do produto original
+6. ✅ O nome deve ser o novo nome inserido no modal
+7. ✅ As dimensões, categoria, cores e tamanhos devem estar preenchidos
+8. Clique em **"Publicar Produto"** (ou "Salvar Rascunho")
+9. ✅ Um **NOVO produto** deve ser criado — o produto original permanece intacto
+10. Verifique na lista que agora existem 2 produtos (original + cópia)
+
+**Cenário de regressão (editar antes de duplicar):**
+1. Clique em "Editar" em um produto qualquer
+2. Sem salvar, volte para a lista de produtos
+3. Clique em "Duplicar" em outro produto
+4. ✅ O wizard deve abrir com os dados do produto DUPLICADO (não do editado anteriormente)
+
+---
+
 ## Observações Gerais
 
 - Todas as alterações foram validadas com `npx tsc --noEmit` sem erros
