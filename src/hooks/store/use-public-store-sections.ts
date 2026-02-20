@@ -136,19 +136,8 @@ export function usePublicStoreSections(sellerId: string | null) {
 
       const filtered = sectionsWithCount.filter((s) => (s.product_count || 0) > 0);
 
-      // Nome atual da categoria para seções AUTO com category_id (exibir nome após renomeação)
-      const categoryIdsToResolve = [...new Set(filtered.filter((s) => s.section_type === 'AUTO' && s.category_id).map((s) => s.category_id as string))];
-      const categoryNamesById: Record<string, string> = {};
-      if (categoryIdsToResolve.length > 0) {
-        const { data: catList } = await supabase.from('product_categories').select('id, name').in('id', categoryIdsToResolve);
-        (catList || []).forEach((c: { id: string; name: string }) => { categoryNamesById[c.id] = c.name; });
-      }
-
-      return filtered.map((section) =>
-        section.section_type === 'AUTO' && section.category_id && categoryNamesById[section.category_id]
-          ? { ...section, name: categoryNamesById[section.category_id] }
-          : section
-      );
+      // Retorna o nome salvo na tabela seller_store_sections (nome customizado pelo vendedor)
+      return filtered;
     },
     enabled: !!sellerId,
     staleTime: 5 * 60 * 1000, // 5 minutos

@@ -170,30 +170,36 @@ export const ProductFormSinglePage: React.FC = () => {
     function applyDuplicationData(duplicationData: string) {
       try {
         const data = JSON.parse(duplicationData);
-        localStorage.removeItem('product_duplication_data');
         const qualitySelection = data.qualitySelection;
         const { copyImages, originalImages, duplicationImages, ...wizardData } = data;
         if (qualitySelection) {
           wizardData.qualitySelection = qualitySelection;
         }
-        updateData(wizardData);
-        if (qualitySelection) {
-          requestAnimationFrame(() => {
+        // Usar setTimeout com cleanup para evitar problema do StrictMode (double-invoke):
+        // O StrictMode executa o effect duas vezes — sem timeout+cleanup, o removeItem
+        // na 1ª execução apaga o dado antes da 2ª execução encontrá-lo.
+        const t = setTimeout(() => {
+          localStorage.removeItem('product_duplication_data');
+          updateData(wizardData);
+          if (qualitySelection) {
             requestAnimationFrame(() => {
-              updateData({ qualitySelection: qualitySelection });
+              requestAnimationFrame(() => {
+                updateData({ qualitySelection: qualitySelection });
+              });
             });
-          });
-        }
-        if (copyImages && originalImages && originalImages.length > 0) {
-          const formattedImages = originalImages.map((img: any) => ({
-            url: img.image || img.image_url,
-            isPrimary: img.is_primary || false,
-            order: img.order || 0,
-            imageType: img.image_type
-          }));
-          updateData({ duplicationImages: formattedImages });
-          localStorage.setItem('product_duplication_images', JSON.stringify(formattedImages));
-        }
+          }
+          if (copyImages && originalImages && originalImages.length > 0) {
+            const formattedImages = originalImages.map((img: any) => ({
+              url: img.image || img.image_url,
+              isPrimary: img.is_primary || false,
+              order: img.order || 0,
+              imageType: img.image_type
+            }));
+            updateData({ duplicationImages: formattedImages });
+            localStorage.setItem('product_duplication_images', JSON.stringify(formattedImages));
+          }
+        }, 80);
+        return () => clearTimeout(t);
       } catch (error) {
         console.error('Erro ao carregar dados de duplicação:', error);
       }
@@ -202,10 +208,16 @@ export const ProductFormSinglePage: React.FC = () => {
     // Rota de CRIAÇÃO (/seller/products/new): nunca aplicar product_edit_data; formulário vazio ou só duplicação
     if (!isEditRoute || !productIdFromUrl) {
       resetWizard();
+      // Garantir que editingProductId seja nulo mesmo se o componente foi reutilizado
+      // (ex: navegação de /edit/:id → /new sem remount)
+      setEditingProductId(null);
       appliedEditProductIdRef.current = null;
+      // Remover dados de edição estale que possam ter ficado de sessão anterior
+      localStorage.removeItem('product_edit_data');
+      localStorage.removeItem('product_edit_data_applied');
       const duplicationData = localStorage.getItem('product_duplication_data');
       if (duplicationData) {
-        applyDuplicationData(duplicationData);
+        return applyDuplicationData(duplicationData);
       }
       return;
     }
@@ -902,12 +914,16 @@ export const ProductFormSinglePage: React.FC = () => {
   // Handler para publicar produto (criação) ou salvar alterações (edição)
   const handlePublish = async () => {
     if (editingProductId) {
-      // Na edição, manter o status atual do produto
-      // Buscar o status atual do produto
       const currentStatus = state.data.status || 'DRAFT';
-      await saveProduct(currentStatus as 'DRAFT' | 'ACTIVE', false);
+      if (currentStatus === 'DRAFT') {
+        // Editar rascunho → promove para ACTIVE (publicar)
+        await saveProduct('ACTIVE', true);
+      } else {
+        // Editar produto ativo → salva mantendo ACTIVE
+        await saveProduct('ACTIVE', false);
+      }
     } else {
-      // Na criação, publicar como ACTIVE
+      // Criação → publicar como ACTIVE
       await saveProduct('ACTIVE', true);
     }
   };
@@ -946,8 +962,8 @@ export const ProductFormSinglePage: React.FC = () => {
                 </div>
               )}
               <div className="form-header-actions">
-                {!editingProductId && (
-                  <button 
+                {(!editingProductId || state.data.status === 'DRAFT') && (
+                  <button
                     onClick={handleSaveDraft}
                     className="btn btn-secondary"
                     disabled={isSaving}
@@ -955,14 +971,14 @@ export const ProductFormSinglePage: React.FC = () => {
                     {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
                   </button>
                 )}
-                <button 
+                <button
                   onClick={handlePublish}
                   className="btn btn-primary"
                   disabled={isSaving}
                 >
-                  {isSaving 
-                    ? (editingProductId ? 'Salvando alterações...' : 'Publicando...') 
-                    : (editingProductId ? '💾 Salvar Alterações' : 'Publicar Produto')}
+                  {isSaving
+                    ? (editingProductId && state.data.status !== 'DRAFT' ? 'Salvando alterações...' : 'Publicando...')
+                    : (editingProductId && state.data.status !== 'DRAFT' ? '💾 Salvar Alterações' : 'Publicar Produto')}
                 </button>
               </div>
             </div>
@@ -1240,8 +1256,8 @@ export const ProductFormSinglePage: React.FC = () => {
               >
                 Cancelar
               </button>
-              {!editingProductId && (
-                <button 
+              {(!editingProductId || state.data.status === 'DRAFT') && (
+                <button
                   onClick={handleSaveDraft}
                   className="btn btn-secondary"
                   disabled={isSaving}
@@ -1249,14 +1265,14 @@ export const ProductFormSinglePage: React.FC = () => {
                   {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
                 </button>
               )}
-              <button 
+              <button
                 onClick={handlePublish}
                 className="btn btn-primary"
                 disabled={isSaving}
               >
-                {isSaving 
-                  ? (editingProductId ? 'Salvando alterações...' : 'Publicando...') 
-                  : (editingProductId ? '💾 Salvar Alterações' : 'Publicar Produto')}
+                {isSaving
+                  ? (editingProductId && state.data.status !== 'DRAFT' ? 'Salvando alterações...' : 'Publicando...')
+                  : (editingProductId && state.data.status !== 'DRAFT' ? '💾 Salvar Alterações' : 'Publicar Produto')}
               </button>
             </div>
           </footer>
@@ -1269,7 +1285,13 @@ export const ProductFormSinglePage: React.FC = () => {
           title={alertModal.title}
           message={alertModal.message}
           buttonText={alertModal.buttonText ?? (alertModal.type === 'success' ? 'Ver Produtos' : 'Tentar Novamente')}
-          onClose={() => setAlertModal(prev => ({ ...prev, isOpen: false }))}
+          onClose={() => {
+            setAlertModal(prev => ({ ...prev, isOpen: false }));
+            // Após salvar com sucesso, sempre redirecionar para a lista de produtos
+            if (saveSuccess) {
+              window.location.href = '/seller/products';
+            }
+          }}
           onAction={alertModal.onAction}
           secondaryButtonText={alertModal.secondaryButtonText}
           onSecondaryAction={alertModal.onSecondaryAction}

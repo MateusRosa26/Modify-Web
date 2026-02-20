@@ -55,7 +55,8 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
   });
   
   const [showAll, setShowAll] = useState({
-    fabrics: false,
+    // Expandir automaticamente quando há tecido pré-selecionado (edição/duplicação)
+    fabrics: initialSelection?.fabricId != null,
     finishing: false,
     performance: false,
     construction: false,

@@ -128,24 +128,7 @@ export function useStoreSections() {
         })
       );
 
-      // Nome atual da categoria para seções AUTO com category_id (exibir nome após renomeação)
-      const categoryIdsToResolve = [...new Set(
-        (sectionsWithCount || [])
-          .filter((s) => s.section_type === 'AUTO' && s.category_id)
-          .map((s) => s.category_id as string)
-      )];
-      const categoryNamesById: Record<string, string> = {};
-      if (categoryIdsToResolve.length > 0) {
-        const { data: catList } = await supabase.from('product_categories').select('id, name').in('id', categoryIdsToResolve);
-        (catList || []).forEach((c: { id: string; name: string }) => { categoryNamesById[c.id] = c.name; });
-      }
-      const withResolvedNames = sectionsWithCount.map((section) =>
-        section.section_type === 'AUTO' && section.category_id && categoryNamesById[section.category_id]
-          ? { ...section, name: categoryNamesById[section.category_id] }
-          : section
-      );
-
-      return withResolvedNames as StoreSection[];
+      return sectionsWithCount as StoreSection[];
     },
     enabled: !!user,
   });

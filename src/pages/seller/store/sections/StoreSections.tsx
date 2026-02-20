@@ -1595,10 +1595,10 @@ export const StoreSections: React.FC = () => {
 
   const handleToggleProductStatus = async (productId: string, currentStatus: string, sectionId?: string) => {
     try {
-      const newStatus = currentStatus === 'ACTIVE' ? 'DRAFT' : 'ACTIVE';
-      
+      const newStatus = currentStatus === 'ACTIVE' ? 'DISCONTINUED' : 'ACTIVE';
+
       // Se o produto está sendo desativado e temos o sectionId, verificar se precisa ser adicionado à tabela
-      if (newStatus === 'DRAFT' && sectionId) {
+      if (newStatus === 'DISCONTINUED' && sectionId) {
         const section = sections.find(s => s.id === sectionId);
         
         // Se a seção é AUTO, verificar se o produto está na tabela de relacionamento

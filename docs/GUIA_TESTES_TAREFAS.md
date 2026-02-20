@@ -231,7 +231,7 @@
 
 ---
 
-## Tarefa 15 — Duplicar produto cria novo produto em vez de editar o original
+## Tarefa 15 — Duplicar produto cria novo produto em vez de editar o original  --> nao ta vindo com as informações preenchidas.
 
 **Arquivo alterado:** `src/pages/seller/products/wizard/ProductFormSinglePage.tsx`
 
@@ -260,3 +260,4 @@
 - Todas as alterações foram validadas com `npx tsc --noEmit` sem erros
 - Nenhuma alteração de banco de dados foi realizada
 - Para os testes de Tarefa 9, o comportamento esperado pode variar se houver políticas RLS que bloqueiem a inserção na tabela `seller_store_section_products` — nesse caso verificar os logs do Supabase
+- Para os testes de Tarefa 12 (renomear seção AUTO), verificar se há permissão RLS de UPDATE na tabela `seller_store_sections` para a coluna `name`
