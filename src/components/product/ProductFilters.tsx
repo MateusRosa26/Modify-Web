@@ -1677,14 +1677,14 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       const categoryNameB = normalizeString(b.name || '');
       
       // Buscar correspondência exata primeiro
-      let indexA = categoryOrder.findIndex(orderName => {
+      const indexA = categoryOrder.findIndex(orderName => {
         const normalizedOrder = normalizeString(orderName);
         return categoryNameA === normalizedOrder || 
                categoryNameA.includes(normalizedOrder) || 
                normalizedOrder.includes(categoryNameA);
       });
       
-      let indexB = categoryOrder.findIndex(orderName => {
+      const indexB = categoryOrder.findIndex(orderName => {
         const normalizedOrder = normalizeString(orderName);
         return categoryNameB === normalizedOrder || 
                categoryNameB.includes(normalizedOrder) || 

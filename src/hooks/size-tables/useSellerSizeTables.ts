@@ -105,7 +105,7 @@ export function useSellerSizeTables() {
         .filter((id: string | undefined): id is string => !!id) || [];
       
       const uniqueCategoryIds = [...new Set(categoryIds)];
-      let categoriesMap: Record<string, { id: string; name: string }> = {};
+      const categoriesMap: Record<string, { id: string; name: string }> = {};
       
       if (uniqueCategoryIds.length > 0) {
         const { data: categories } = await supabase

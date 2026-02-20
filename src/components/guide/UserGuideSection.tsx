@@ -445,7 +445,7 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
     allMatches.sort((a, b) => a.index - b.index);
 
     // Links markdown têm prioridade: remove email/phone que caiam dentro deles
-    const filteredMatches = allMatches.filter((m, i) =>
+    const filteredMatches = allMatches.filter((m) =>
       m.type === 'url' ||
       !allMatches.some((other) => other.type === 'url' && other.index <= m.index && other.index + other.length >= m.index + m.length)
     );

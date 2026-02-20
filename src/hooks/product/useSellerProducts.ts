@@ -201,8 +201,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         .map((p: any) => p?.id)
         .filter((id: any): id is string => id !== undefined && id !== null);
       
-      let viewsThisMonth: Record<string, number> = {};
-      let cartAdditionsCount: Record<string, number> = {};
+      const viewsThisMonth: Record<string, number> = {};
+      const cartAdditionsCount: Record<string, number> = {};
       
       if (productIds.length > 0) {
         try {

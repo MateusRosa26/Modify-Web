@@ -348,7 +348,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
         // 3. orders (para sales_count, sales_revenue - fonte mais confiável)
         
         // Inicializar agregado
-        let aggregated = {
+        const aggregated = {
           product_views: 0,
           store_views: 0,
           cart_adds: 0,
@@ -1593,7 +1593,7 @@ export const useSellerAnalyticsPro = (period: '7d' | '30d' | '60d' | '90d' = '30
 
         
         // ===== BUSCAR DADOS DO PERÍODO ANTERIOR DIRETAMENTE DAS FONTES =====
-        let previousAggregated = {
+        const previousAggregated = {
           product_views: 0,
           store_views: 0,
           sales_count: 0,

@@ -8,7 +8,7 @@ export function useProductDetails(idOrSlug: string) {
     queryFn: async (): Promise<ProductBase | null> => {
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
       
-      let selectFields = `
+      const selectFields = `
         *,
         seller_id,
         categories:category_id(

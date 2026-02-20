@@ -124,7 +124,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
       if (error) throw error;
       const list = ordersData || [];
       const userIds = [...new Set(list.map((o: any) => o.user_id).filter(Boolean))];
-      let nameByUserId: Record<string, string> = {};
+      const nameByUserId: Record<string, string> = {};
       if (userIds.length > 0) {
         const { data: usersData } = await supabase
           .from('users')
@@ -170,7 +170,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
       if (error) throw error;
       const list = ordersData || [];
       const userIds = [...new Set(list.map((o: any) => o.user_id).filter(Boolean))];
-      let nameByUserId: Record<string, string> = {};
+      const nameByUserId: Record<string, string> = {};
       if (userIds.length > 0) {
         const { data: usersData } = await supabase
           .from('users')

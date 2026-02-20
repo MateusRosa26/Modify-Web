@@ -220,7 +220,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         setCompressionProgress(`Processando imagem ${i + 1} de ${fileArray.length}...`);
 
         let processedFile = file;
-        let originalSize = file.size;
+        const originalSize = file.size;
         
         // Comprimir se necessário (> 2MB)
         if (needsCompression(file, 2)) {

@@ -244,7 +244,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
       }).map(e => e.colorId) || [];
       
       // Se houver cores não encontradas, verificar diretamente no banco
-      let customColorIds = new Set<string>();
+      const customColorIds = new Set<string>();
       if (missingColorIds.length > 0 && data.sellerId) {
         try {
           // Verificar se são cores customizadas do vendedor

@@ -52,7 +52,7 @@ function isValidCNPJDocument(cnpj: string): boolean {
     weight = weight === 9 ? 2 : weight + 1;
   }
   let remainder = sum % 11;
-  let digit1 = remainder < 2 ? 0 : 11 - remainder;
+  const digit1 = remainder < 2 ? 0 : 11 - remainder;
   
   if (parseInt(cnpj[12]) !== digit1) {
     return false;
@@ -65,7 +65,7 @@ function isValidCNPJDocument(cnpj: string): boolean {
     weight = weight === 9 ? 2 : weight + 1;
   }
   remainder = sum % 11;
-  let digit2 = remainder < 2 ? 0 : 11 - remainder;
+  const digit2 = remainder < 2 ? 0 : 11 - remainder;
   
   if (parseInt(cnpj[13]) !== digit2) {
     return false;

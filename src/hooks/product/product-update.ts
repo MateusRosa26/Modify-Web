@@ -140,7 +140,7 @@ export function useProductUpdate() {
           const sizeName = (item.sizeName ?? '').toString().trim().toLowerCase() || '';
           const key = `${productId}|${sizeTableId}|${colorId}|${sizeName}`;
           const shortKey = `${productId}|${colorId}|${sizeName}`;
-          let existingItem = existingInventoryMap.get(key) ?? existingBySizeColor.get(shortKey);
+          const existingItem = existingInventoryMap.get(key) ?? existingBySizeColor.get(shortKey);
           const quantity = typeof item.quantity === 'number' ? item.quantity : (parseInt(String(item.quantity || 0)) || 0);
 
           if (existingItem) {
