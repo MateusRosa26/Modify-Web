@@ -75,6 +75,12 @@ export const SizeStep: React.FC<StepProps> = ({
     if (data.selectedSizeTable) {
       const tableExists = allTables.some(t => t.id === data.selectedSizeTable);
       
+      // #region agent log
+      if (!tableExists && data.selectedSizeTable) {
+        fetch('http://127.0.0.1:7242/ingest/8a830ccd-16aa-4250-baee-f00dba27f4d4',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'SizeStep.tsx:useEffect',message:'Table not in allTables - RESET',data:{selectedSizeTable:data.selectedSizeTable,allTableIds:allTables.map(t=>t.id),tableExists},timestamp:Date.now(),hypothesisId:'H2'})}).catch(()=>{});
+      }
+      // #endregion
+      
       if (tableExists) {
         // Tabela ainda existe, usar ela
         setSelectedTable(data.selectedSizeTable);
@@ -131,6 +137,10 @@ export const SizeStep: React.FC<StepProps> = ({
   const handleTableChange = (tableId: string) => {
     if (!sizeTablesData) return; // Proteção: não executar se dados não carregaram
     
+    const allTables = [...sizeTablesData.subcategoryTables, ...sizeTablesData.categoryTables];
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/8a830ccd-16aa-4250-baee-f00dba27f4d4',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'SizeStep.tsx:handleTableChange',message:'handleTableChange called',data:{tableId,tableInList:allTables.some(t=>t.id===tableId),allTableIds:allTables.map(t=>t.id)},timestamp:Date.now(),hypothesisId:'H3'})}).catch(()=>{});
+    // #endregion
     const isSubcategory = sizeTablesData.subcategoryTables.some(t => t.id === tableId);
     const tableType = isSubcategory ? 'subcategory' : 'category';
     setSelectedTable(tableId);
@@ -329,6 +339,9 @@ export const SizeStep: React.FC<StepProps> = ({
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
           onTableCreated={(tableId) => {
+            // #region agent log
+            fetch('http://127.0.0.1:7242/ingest/8a830ccd-16aa-4250-baee-f00dba27f4d4',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'SizeStep.tsx:onTableCreated',message:'onTableCreated received',data:{tableId,productSubcategoryId:data.subcategoryId,productCategoryId:data.categoryId,allTableIds:(sizeTablesData?[...(sizeTablesData.subcategoryTables||[]),...(sizeTablesData.categoryTables||[])]:[]).map(t=>t.id)},timestamp:Date.now(),hypothesisId:'H2,H3'})}).catch(()=>{});
+            // #endregion
             setShowCreateModal(false);
             handleTableChange(tableId); // Já atualiza tudo
           }}

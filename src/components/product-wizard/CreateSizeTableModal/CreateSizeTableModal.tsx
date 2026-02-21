@@ -859,18 +859,24 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         }
       }
 
-      // Invalidar queries
-      if (selectedSubcategoryId) {
-        queryClient.invalidateQueries({ 
-          queryKey: ['product-size-tables', selectedSubcategoryId, selectedCategoryId, selectedGender, sellerId] 
-        });
-      } else {
-        queryClient.invalidateQueries({ 
-          queryKey: ['product-size-tables', null, selectedCategoryId, selectedGender, sellerId] 
-        });
+      // Invalidar e aguardar refetch antes de onTableCreated - ao criar tabela de categoria
+      // (selectedSubcategoryId=null) o SizeStep usa subcategoryId do produto, então invalidar ambas as keys
+      const modalKey = selectedSubcategoryId
+        ? ['product-size-tables', selectedSubcategoryId, selectedCategoryId, selectedGender, sellerId]
+        : ['product-size-tables', null, selectedCategoryId, selectedGender, sellerId];
+      const productKey = subcategoryId
+        ? ['product-size-tables', subcategoryId, categoryId, selectedGender, sellerId]
+        : ['product-size-tables', null, categoryId, selectedGender, sellerId];
+      queryClient.invalidateQueries({ queryKey: modalKey });
+      if (JSON.stringify(modalKey) !== JSON.stringify(productKey)) {
+        queryClient.invalidateQueries({ queryKey: productKey });
       }
+      await queryClient.refetchQueries({ queryKey: ['product-size-tables'] });
       queryClient.invalidateQueries({ queryKey: ['seller-size-tables'] });
 
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/8a830ccd-16aa-4250-baee-f00dba27f4d4',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'CreateSizeTableModal.tsx:onTableCreated',message:'Calling onTableCreated',data:{tableId:result.id,tableType:editingTableType||selectedTableType},timestamp:Date.now(),hypothesisId:'H5'})}).catch(()=>{});
+      // #endregion
       onTableCreated(result.id, editingTableType || selectedTableType);
 
       // Reset form
