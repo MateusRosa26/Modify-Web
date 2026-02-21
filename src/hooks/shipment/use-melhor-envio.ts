@@ -28,7 +28,6 @@ const useMelhorEnvio = () => {
         items: { product_id: string; quantity: number }[]
     ) => {
         const productIds = items.flatMap((i) => Array(i.quantity).fill(i.product_id));
-        console.log('[ME-QUOTE] Chamada: enviando', items.length, 'itens, product_ids:', productIds.length, items);
         const { data, error } = await supabase.functions.invoke('me-shipping-quote', {
             body: {
                 cep_destination: cep.replace(/\D/g, ''),
@@ -57,10 +56,6 @@ const useMelhorEnvio = () => {
             return { success: false, data: message, status };
         }
 
-        // Edge Function retorna body { success: true, data: { cheapest, fastest }, _debug? }; unwrap para o consumidor
-        const debug = data && typeof data === 'object' && '_debug' in data ? (data as { _debug?: unknown })._debug : null;
-        const debugMsg = debug != null ? JSON.stringify(debug) : '(_debug ausente)';
-        console.log('[ME-QUOTE] Cotação OK. Itens enviados ao backend:', debugMsg);
         const payload = data && typeof data === 'object' && 'data' in data ? (data as { data: unknown }).data : data;
         return { success: true, data: payload ?? null };
     }, [])
@@ -73,11 +68,13 @@ const useMelhorEnvio = () => {
         })
 
         if (error) {
+            console.error('[ME-LABEL] Erro da invocação:', error)
             throw new Error(`Erro ao gerar etiqueta: ${error.message}`)
         }
 
         // Caso específico: etiqueta não encontrada via API — retorna mensagem sem lançar erro
         if (!data?.success && data?.error === 'label_url_not_found') {
+            console.warn('[ME-LABEL] label_url_not_found. Debug do backend:', data?.debug)
             return { url: null, message: data.message || 'Não foi possível obter a etiqueta via API.' }
         }
 
@@ -85,6 +82,7 @@ const useMelhorEnvio = () => {
             throw new Error(data?.message || 'URL da etiqueta não retornada pelo Melhor Envio')
         }
 
+        console.log('[ME-LABEL] URL da etiqueta:', data.data.print_url, '| Fonte:', data?.debug?.found_in)
         return { url: data.data.print_url as string, message: null }
     }
 

@@ -46,6 +46,7 @@ Em seguida, faça o deploy da função.
 - Quando `items` não vem, usa a contagem de `product_ids` (comportamento compatível com o anterior).
 - A validação “todos os produtos encontrados” usa IDs únicos (permite `product_ids` com repetições).
 
-- Uso de **Cotação por Produtos** com `quantity` por produto (não `packages`); validação por IDs únicos e body com `items` ou fallback por `product_ids`.
+- **Cotação por Volumes** (doc: parâmetro `volumes`; OpenAPI: `heigth`, `lenght`, `insurance_value`). Um volume por unidade (2 produtos = 2 volumes). Se a API retornar 400 por falta de `products`, reenvio com `products` + `volumes`.
+- **Resposta**: preço total = soma dos `custom_price`/`price` de cada item em `service.packages[]` (doc: "somar price de todos os pacotes").
 
-Rollback = desfazer e voltar a enviar um item por produto com `quantity: 1` fixo.
+Rollback = voltar a enviar só `products` e usar `service.price` direto (sem somar pacotes).

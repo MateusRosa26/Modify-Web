@@ -37,10 +37,6 @@ Deno.serve(async (req)=>{
   }
 
   try {
-    console.log('='.repeat(80));
-    console.log('📦 ME Shipping Quote iniciado');
-    console.log('Timestamp:', new Date().toISOString());
-    console.log('='.repeat(80));
     // 1. Validar método HTTP
     if (req.method !== 'POST') {
       return new Response(JSON.stringify({
@@ -74,10 +70,6 @@ Deno.serve(async (req)=>{
     const rawBody = await req.json();
     const body = rawBody && typeof rawBody.body === 'object' ? rawBody.body : rawBody;
     const { product_ids, cep_destination, items: bodyItems } = body || {};
-    // Diagnóstico: ver no Supabase Edge Function Logs
-    console.log('[ME-QUOTE] body keys:', body ? Object.keys(body) : 'null');
-    console.log('[ME-QUOTE] product_ids length:', product_ids?.length ?? 0, 'items length:', bodyItems?.length ?? 'missing');
-    console.log('[ME-QUOTE] body.items:', JSON.stringify(bodyItems ?? null));
     // 6. Validar campos obrigatórios
     if (!product_ids || !Array.isArray(product_ids) || product_ids.length === 0 || !cep_destination) {
       return new Response(JSON.stringify({
@@ -101,7 +93,6 @@ Deno.serve(async (req)=>{
       });
     }
     // 7. Buscar produtos do banco de dados
-    console.log('📦 Buscando produtos do banco de dados...');
     const { data: products, error: productsError } = await supabaseAdmin
       .from('products')
       .select('id, name, price, package_width, package_height, package_length, weight, seller_id')
@@ -118,8 +109,6 @@ Deno.serve(async (req)=>{
       });
     }
 
-    console.log('products:', products)
-    
     if (!products || products.length === 0) {
       return new Response(JSON.stringify({
         error: 'Products not found',
@@ -287,54 +276,62 @@ Deno.serve(async (req)=>{
         quantityByProductId.set(sid, (quantityByProductId.get(sid) ?? 0) + 1);
       }
     }
-    console.log('[ME-QUOTE] quantityByProductId:', JSON.stringify(Object.fromEntries(quantityByProductId)));
 
-    // 11. Cotação por Produtos: um objeto por produto com quantity (formato que já fazia o frete variar)
-    // Peso/dimensões unitários; a API do ME considera quantity no cálculo
-    console.log('📦 Montando payload (products com quantity)...');
-    const productsPayload = products.map((product) => {
+    // 11. Cotação por VOLUMES (doc: parâmetro "volumes"; OpenAPI: heigth, lenght, insurance_value).
+    // 1 produto = 1 volume; 2 produtos = 2 volumes. Preço total = soma dos preços por pacote na resposta.
+    const volumesPayload: { width: number; heigth: number; lenght: number; weight: number; insurance_value: number }[] = [];
+    for (const product of products) {
       const weightInKg = Number(product.weight) / 1000;
       const productIdStr = String(product.id);
       const quantity = Math.max(1, quantityByProductId.get(productIdStr) ?? 1);
-      return {
-        id: productIdStr,
+      const vol = {
         width: Number(product.package_width),
-        height: Number(product.package_height),
-        length: Number(product.package_length),
+        heigth: Number(product.package_height),
+        lenght: Number(product.package_length),
         weight: weightInKg,
         insurance_value: 0,
-        quantity,
       };
-    });
-    const totalWeightKg = productsPayload.reduce((s, p) => s + p.weight * p.quantity, 0);
-    console.log('[ME-QUOTE] productsPayload:', productsPayload.length, 'produtos, totalWeightKg:', totalWeightKg);
+      for (let i = 0; i < quantity; i++) volumesPayload.push(vol);
+    }
 
-    const payload = {
+    const headers = {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`,
+      'User-Agent': 'Modify (contato@modifybr.com.br)'
+    };
+    let payload: Record<string, unknown> = {
       from: { postal_code: cepOrigin },
       to: { postal_code: cepClean },
-      products: productsPayload,
-      options: {
-        receipt: false,
-        own_hand: false
-      }
+      volumes: volumesPayload,
+      options: { receipt: false, own_hand: false }
     };
-    console.log('📤 Chamando API do Melhor Envio (Cotação por Produtos)...');
-    console.log('Payload:', JSON.stringify(payload, null, 2));
-    // 12. Chamar API do Melhor Envio
-    const meResponse = await fetch(calculateUrl, {
-      method: 'POST',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${accessToken}`
-      },
-      body: JSON.stringify(payload)
-    });
-    const meData = await meResponse.json();
-    console.log('Resposta do Melhor Envio:', {
-      status: meResponse.status,
-      data: meData
-    });
+    let meResponse = await fetch(calculateUrl, { method: 'POST', headers, body: JSON.stringify(payload) });
+    let meData = await meResponse.json();
+    if (!meResponse.ok && meResponse.status === 400 && (meData?.message?.includes('product') || meData?.error?.includes('product'))) {
+      const productsPayload = products.map((p) => {
+        const weightInKg = Number(p.weight) / 1000;
+        const qty = Math.max(1, quantityByProductId.get(String(p.id)) ?? 1);
+        return {
+          id: String(p.id),
+          width: Number(p.package_width),
+          height: Number(p.package_height),
+          length: Number(p.package_length),
+          weight: weightInKg,
+          insurance_value: 0,
+          quantity: qty
+        };
+      });
+      payload = {
+        from: { postal_code: cepOrigin },
+        to: { postal_code: cepClean },
+        products: productsPayload,
+        volumes: volumesPayload,
+        options: { receipt: false, own_hand: false }
+      };
+      meResponse = await fetch(calculateUrl, { method: 'POST', headers, body: JSON.stringify(payload) });
+      meData = await meResponse.json();
+    }
     if (!meResponse.ok) {
       console.error('❌ Erro na API do Melhor Envio:', meData);
       return new Response(JSON.stringify({
@@ -357,9 +354,19 @@ Deno.serve(async (req)=>{
         headers: getCorsHeaders(origin),
       });
     }
-    // 14. Filtrar serviços (filtro por raio ≤10 km fica para pós-MVP)
-    const filteredServices = meData;
-    if (filteredServices.length === 0) {
+    // 14. Preço total por serviço = soma dos preços de cada pacote em service.packages[] (doc: "somar price de todos os pacotes")
+    const withTotalPrice = meData.map((svc: Record<string, unknown>) => {
+      const pkgs = svc.packages as Array<{ custom_price?: string; price?: string }> | undefined;
+      let total = 0;
+      if (Array.isArray(pkgs) && pkgs.length > 0) {
+        total = pkgs.reduce((sum, p) => sum + (parseFloat(String(p?.custom_price ?? p?.price ?? 0)) || 0), 0);
+      }
+      if (total <= 0) total = parseFloat(String(svc.custom_price ?? svc.price ?? 0)) || 0;
+      return { ...svc, _totalPrice: total };
+    });
+    // Excluir serviços com preço 0 (ex.: econômico que não aceita o envio multi‑pacote e retorna 0)
+    const validServices = withTotalPrice.filter((s) => (Number(s._totalPrice) || 0) > 0);
+    if (validServices.length === 0) {
       return new Response(JSON.stringify({
         error: 'No services available in radius',
         message: 'No shipping services found within 10 km of seller address'
@@ -368,65 +375,43 @@ Deno.serve(async (req)=>{
         headers: getCorsHeaders(origin),
       });
     }
-    // 15. Reduzir a 2 opções: mais barata e mais rápida
-    console.log('🔍 Selecionando 2 opções (mais barata e mais rápida)...');
-    console.log('Serviços filtrados:', filteredServices)
-    // Ordenar por preço (custom_price se disponível, senão price)
-    const sortedByPrice = [
-      ...filteredServices
-    ].sort((a, b)=>{
-      const priceA = a.custom_price || a.price || Infinity;
-      const priceB = b.custom_price || b.price || Infinity;
-      return priceA - priceB;
-    });
-    // Ordenar por prazo (custom_delivery_time se disponível, senão delivery_time)
-    const sortedByTime = [
-      ...filteredServices
-    ].sort((a, b)=>{
-      const timeA = a.custom_delivery_time || a.delivery_time || Infinity;
-      const timeB = b.custom_delivery_time || b.delivery_time || Infinity;
-      return timeA - timeB;
-    });
+    // 15. Mais barata e mais rápida apenas entre serviços com preço válido
+    const sortedByPrice = [...validServices].sort((a, b) => (a._totalPrice as number) - (b._totalPrice as number));
+    const sortedByTime = [...validServices].sort((a, b) => (Number(a.custom_delivery_time ?? a.delivery_time) ?? Infinity) - (Number(b.custom_delivery_time ?? b.delivery_time) ?? Infinity));
     const cheapest = sortedByPrice[0];
     const fastest = sortedByTime[0];
-    // Se a mais barata e mais rápida forem a mesma, pegar a segunda mais rápida
+    const fmt = (n: unknown) => (typeof n === 'number' && !Number.isNaN(n)) ? n.toFixed(2) : String(n ?? '0');
     const result = {
       cheapest: {
         id: cheapest.id,
         name: cheapest.name,
-        company: cheapest.company?.name || cheapest.company,
-        price: cheapest.custom_price || cheapest.price,
-        delivery_time: cheapest.custom_delivery_time || cheapest.delivery_time,
+        company: (cheapest.company as { name?: string })?.name ?? cheapest.company,
+        price: fmt(cheapest._totalPrice),
+        delivery_time: cheapest.custom_delivery_time ?? cheapest.delivery_time,
         service_id: cheapest.id
       },
-      fastest: cheapest.id === fastest.id && sortedByTime.length > 1 ? {
-        id: sortedByTime[1].id,
-        name: sortedByTime[1].name,
-        company: sortedByTime[1].company?.name || sortedByTime[1].company,
-        price: sortedByTime[1].custom_price || sortedByTime[1].price,
-        delivery_time: sortedByTime[1].custom_delivery_time || sortedByTime[1].delivery_time,
-        service_id: sortedByTime[1].id
-      } : {
+      fastest: cheapest.id === fastest.id && sortedByTime.length > 1 ? (() => {
+        const s = sortedByTime[1];
+        return {
+          id: s.id,
+          name: s.name,
+          company: (s.company as { name?: string })?.name ?? s.company,
+          price: fmt(s._totalPrice),
+          delivery_time: s.custom_delivery_time ?? s.delivery_time,
+          service_id: s.id
+        };
+      })() : {
         id: fastest.id,
         name: fastest.name,
-        company: fastest.company?.name || fastest.company,
-        price: fastest.custom_price || fastest.price,
-        delivery_time: fastest.custom_delivery_time || fastest.delivery_time,
+        company: (fastest.company as { name?: string })?.name ?? fastest.company,
+        price: fmt(fastest._totalPrice),
+        delivery_time: fastest.custom_delivery_time ?? fastest.delivery_time,
         service_id: fastest.id
       }
-    };
-    console.log('✅ Cotação concluída:', result);
-    // _debug: inspecionar no Network (Response) se 1 vs 2 produtos está chegando e sendo enviado ao ME
-    const _debug = {
-      requestProductIdsCount: product_ids?.length ?? 0,
-      productsSentCount: productsPayload.length,
-      totalWeightKg: Math.round(totalWeightKg * 1000) / 1000,
-      quantities: productsPayload.map((p) => p.quantity),
     };
     return new Response(JSON.stringify({
       success: true,
       data: result,
-      _debug,
     }), {
       status: 200,
       headers: getCorsHeaders(origin),
