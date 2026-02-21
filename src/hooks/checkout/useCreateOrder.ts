@@ -189,58 +189,58 @@ export const useCreateOrder = () => {
           }
 
           if (!originPostalCode) {
-            console.warn('⚠️ CEP de origem do vendedor não encontrado, order_shipments não criado');
-          } else {
-            // Buscar dimensões e peso dos produtos
-            const productIds = [...new Set(data.cartItems.map((i) => i.productId))];
-            const { data: products } = await supabase
-              .from('products')
-              .select('id, weight, package_width, package_height, package_length')
-              .in('id', productIds);
+            console.warn('⚠️ CEP de origem do vendedor não encontrado. order_shipments será criado sem CEP de origem.');
+          }
 
-            let totalWeight = 0;
-            let maxWidth = 10;
-            let maxHeight = 10;
-            let maxLength = 10;
+          // Buscar dimensões e peso dos produtos
+          const productIds = [...new Set(data.cartItems.map((i) => i.productId))];
+          const { data: products } = await supabase
+            .from('products')
+            .select('id, weight, package_width, package_height, package_length')
+            .in('id', productIds);
 
-            if (products && products.length > 0) {
-              for (const item of data.cartItems) {
-                const product = products.find((p) => p.id === item.productId);
-                if (product) {
-                  const rawWeight = Number(product.weight) || 100;
-                  const weightKg = rawWeight > 1000
-                    ? rawWeight * item.quantity
-                    : (rawWeight / 1000) * item.quantity;
-                  totalWeight += weightKg;
-                  maxWidth = Math.max(maxWidth, Number(product.package_width) || 10);
-                  maxHeight = Math.max(maxHeight, Number(product.package_height) || 10);
-                  maxLength = Math.max(maxLength, Number(product.package_length) || 10);
-                }
+          let totalWeight = 0;
+          let maxWidth = 10;
+          let maxHeight = 10;
+          let maxLength = 10;
+
+          if (products && products.length > 0) {
+            for (const item of data.cartItems) {
+              const product = products.find((p) => p.id === item.productId);
+              if (product) {
+                const rawWeight = Number(product.weight) || 100;
+                const weightKg = rawWeight > 1000
+                  ? rawWeight * item.quantity
+                  : (rawWeight / 1000) * item.quantity;
+                totalWeight += weightKg;
+                maxWidth = Math.max(maxWidth, Number(product.package_width) || 10);
+                maxHeight = Math.max(maxHeight, Number(product.package_height) || 10);
+                maxLength = Math.max(maxLength, Number(product.package_length) || 10);
               }
             }
+          }
 
-            const weightKg = Math.max(0.01, Math.min(1000, Math.round(totalWeight * 100) / 100)) || 0.5;
+          const weightKg = Math.max(0.01, Math.min(1000, Math.round(totalWeight * 100) / 100)) || 0.5;
 
-            const { error: shipmentError } = await supabase
-              .from('order_shipments')
-              .insert({
-                order_id: order.id,
-                me_service_id: data.shippingOptionId,
-                destination_address_id: data.shippingAddressId,
-                origin_postal_code: originPostalCode,
-                weight_kg: weightKg,
-                height_cm: maxHeight,
-                width_cm: maxWidth,
-                length_cm: maxLength,
-                shipping_cost: data.shippingCost,
-                status: 'QUOTED',
-              });
+          const { error: shipmentError } = await supabase
+            .from('order_shipments')
+            .insert({
+              order_id: order.id,
+              me_service_id: data.shippingOptionId,
+              destination_address_id: data.shippingAddressId,
+              origin_postal_code: originPostalCode || null,
+              weight_kg: weightKg,
+              height_cm: maxHeight,
+              width_cm: maxWidth,
+              length_cm: maxLength,
+              shipping_cost: data.shippingCost,
+              status: 'QUOTED',
+            });
 
-            if (shipmentError) {
-              console.warn('⚠️ Erro ao criar order_shipments:', shipmentError);
-            } else {
-              console.log('✅ Registro de envio criado com me_service_id:', data.shippingOptionId);
-            }
+          if (shipmentError) {
+            console.warn('⚠️ Erro ao criar order_shipments:', shipmentError);
+          } else {
+            console.log('✅ Registro de envio criado com me_service_id:', data.shippingOptionId);
           }
         } catch (shipmentErr) {
           console.warn('⚠️ Erro inesperado ao criar order_shipments:', shipmentErr);
