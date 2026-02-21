@@ -1117,12 +1117,15 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Tabela Padrão Feminino"
               disabled={isLoading}
+              dir="ltr"
+              autoComplete="off"
               style={{
                 width: '100%',
                 padding: '0.75rem',
                 border: '1px solid #d1d5db',
                 borderRadius: '6px',
-                fontSize: '1rem'
+                fontSize: '1rem',
+                direction: 'ltr'
               }}
             />
           </div>
