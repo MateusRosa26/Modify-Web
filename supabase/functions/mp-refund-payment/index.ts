@@ -308,14 +308,25 @@ Deno.serve(async (req) => {
     );
 
     if (!mpRefundResponse.ok) {
-      const errorData = await mpRefundResponse.json();
+      const errorData = (await mpRefundResponse.json()) as Record<string, unknown> & { message?: string; cause?: Array<{ description?: string }> };
       console.error("Mercado Pago refund error:", {
         status: mpRefundResponse.status,
         error: errorData,
       });
+      const mpMessage =
+        typeof errorData?.message === "string"
+          ? errorData.message
+          : Array.isArray(errorData?.cause) && errorData.cause[0]?.description
+            ? String(errorData.cause[0].description)
+            : errorData?.error != null
+              ? String(errorData.error)
+              : null;
+      const errorMessage = mpMessage
+        ? `Falha ao estornar no Mercado Pago: ${mpMessage}`
+        : "Falha ao estornar no Mercado Pago. Verifique o pagamento no painel do MP.";
       return jsonResponse(
         {
-          error: "Failed to create refund in Mercado Pago",
+          error: errorMessage,
           details: errorData,
           mp_status: mpRefundResponse.status,
         },
