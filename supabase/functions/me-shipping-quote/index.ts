@@ -70,14 +70,14 @@ Deno.serve(async (req)=>{
     const calculateUrl = `${baseUrl}/api/v2/me/shipment/calculate`;
     // 4. Criar cliente Supabase com SERVICE ROLE
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
-    // 5. Processar body da requisição
-    const body = await req.json();
-    const { product_ids, cep_destination } = body;
-    console.log('Request body:', {
-      cep_destination,
-      product_ids_count: product_ids?.length || 0,
-      product_ids
-    });
+    // 5. Processar body da requisição (alguns clientes enviam { body: { ... } })
+    const rawBody = await req.json();
+    const body = rawBody && typeof rawBody.body === 'object' ? rawBody.body : rawBody;
+    const { product_ids, cep_destination, items: bodyItems } = body || {};
+    // Diagnóstico: ver no Supabase Edge Function Logs
+    console.log('[ME-QUOTE] body keys:', body ? Object.keys(body) : 'null');
+    console.log('[ME-QUOTE] product_ids length:', product_ids?.length ?? 0, 'items length:', bodyItems?.length ?? 'missing');
+    console.log('[ME-QUOTE] body.items:', JSON.stringify(bodyItems ?? null));
     // 6. Validar campos obrigatórios
     if (!product_ids || !Array.isArray(product_ids) || product_ids.length === 0 || !cep_destination) {
       return new Response(JSON.stringify({
@@ -129,11 +129,13 @@ Deno.serve(async (req)=>{
         headers: getCorsHeaders(origin),
       });
     }
-    
+
+    // IDs únicos (product_ids pode ter repetições quando quantity > 1)
+    const uniqueProductIds = [...new Set(product_ids)];
     // Verificar se todos os produtos foram encontrados
-    if (products.length !== product_ids.length) {
+    if (products.length !== uniqueProductIds.length) {
       const foundIds = products.map(p => p.id);
-      const missingIds = product_ids.filter(id => !foundIds.includes(id));
+      const missingIds = uniqueProductIds.filter((id) => !foundIds.includes(id));
       return new Response(JSON.stringify({
         error: 'Some products not found',
         message: `Products not found: ${missingIds.join(', ')}`
@@ -269,45 +271,54 @@ Deno.serve(async (req)=>{
     }
     const accessToken = tokens[0].access_token;
     
-    // 10. Montar payload para API do Melhor Envio usando dados do banco
-    console.log('📦 Montando payload com dados dos produtos...');
-    
-    // Converter produtos para formato da API do Melhor Envio
-    // Peso está em gramas no banco, precisa converter para kg
-    // Dimensões já estão em centímetros no banco (correto)
-    const productsPayload = products.map(product => {
-      // Converter peso de gramas para kg
+    // 10. Montar mapa de quantidade por product_id (chaves normalizadas em string para evitar UUID vs string)
+    // Prioridade: body.items (product_id + quantity); fallback: contar ocorrências em product_ids
+    const quantityByProductId = new Map<string, number>();
+    if (Array.isArray(bodyItems) && bodyItems.length > 0) {
+      for (const it of bodyItems) {
+        const id = it?.product_id != null ? String(it.product_id) : '';
+        const qty = typeof it?.quantity === 'number' && it.quantity >= 1 ? Math.floor(it.quantity) : 1;
+        if (id) quantityByProductId.set(id, (quantityByProductId.get(id) ?? 0) + qty);
+      }
+    }
+    if (quantityByProductId.size === 0) {
+      for (const id of product_ids) {
+        const sid = String(id);
+        quantityByProductId.set(sid, (quantityByProductId.get(sid) ?? 0) + 1);
+      }
+    }
+    console.log('[ME-QUOTE] quantityByProductId:', JSON.stringify(Object.fromEntries(quantityByProductId)));
+
+    // 11. Cotação por Produtos: um objeto por produto com quantity (formato que já fazia o frete variar)
+    // Peso/dimensões unitários; a API do ME considera quantity no cálculo
+    console.log('📦 Montando payload (products com quantity)...');
+    const productsPayload = products.map((product) => {
       const weightInKg = Number(product.weight) / 1000;
-      
-      // Arredondar insurance_value para 2 casas decimais (requisito da API)
-      const insuranceValue = Number(product.price || 0);
-      const insuranceValueRounded = Math.round(insuranceValue * 100) / 100;
-      
+      const productIdStr = String(product.id);
+      const quantity = Math.max(1, quantityByProductId.get(productIdStr) ?? 1);
       return {
-        id: product.id,
-        width: Number(product.package_width), // em cm
-        height: Number(product.package_height), // em cm
-        length: Number(product.package_length), // em cm
-        weight: weightInKg, // em kg (convertido de gramas)
-        insurance_value: 0, // insuranceValueRounded, // em BRL, 2 casas decimais
-        quantity: 1 // Quantidade padrão: 1 (pode ser ajustado no futuro)
+        id: productIdStr,
+        width: Number(product.package_width),
+        height: Number(product.package_height),
+        length: Number(product.package_length),
+        weight: weightInKg,
+        insurance_value: 0,
+        quantity,
       };
     });
-    
+    const totalWeightKg = productsPayload.reduce((s, p) => s + p.weight * p.quantity, 0);
+    console.log('[ME-QUOTE] productsPayload:', productsPayload.length, 'produtos, totalWeightKg:', totalWeightKg);
+
     const payload = {
-      from: {
-        postal_code: cepOrigin
-      },
-      to: {
-        postal_code: cepClean
-      },
+      from: { postal_code: cepOrigin },
+      to: { postal_code: cepClean },
       products: productsPayload,
       options: {
         receipt: false,
         own_hand: false
       }
     };
-    console.log('📤 Chamando API do Melhor Envio...');
+    console.log('📤 Chamando API do Melhor Envio (Cotação por Produtos)...');
     console.log('Payload:', JSON.stringify(payload, null, 2));
     // 12. Chamar API do Melhor Envio
     const meResponse = await fetch(calculateUrl, {
@@ -405,9 +416,17 @@ Deno.serve(async (req)=>{
       }
     };
     console.log('✅ Cotação concluída:', result);
+    // _debug: inspecionar no Network (Response) se 1 vs 2 produtos está chegando e sendo enviado ao ME
+    const _debug = {
+      requestProductIdsCount: product_ids?.length ?? 0,
+      productsSentCount: productsPayload.length,
+      totalWeightKg: Math.round(totalWeightKg * 1000) / 1000,
+      quantities: productsPayload.map((p) => p.quantity),
+    };
     return new Response(JSON.stringify({
       success: true,
-      data: result
+      data: result,
+      _debug,
     }), {
       status: 200,
       headers: getCorsHeaders(origin),

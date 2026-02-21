@@ -79,9 +79,9 @@ const useMelhorEnvio = () => {
         return data.data.print_url as string
     }
 
-    const downloadShippingLabelPDF = async (orderId: string, _fileName?: string): Promise<void> => {
+    const downloadShippingLabelPDF = async (orderId: string, _fileName?: string): Promise<string> => {
         const printUrl = await getShippingLabelPDF(orderId)
-        window.open(printUrl, '_blank', 'noopener,noreferrer')
+        return printUrl
     }
 
     const purchaseShippingLabel = async (orderId: string): Promise<PurchaseShippingLabelResponse> => {
