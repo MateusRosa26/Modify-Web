@@ -42,7 +42,7 @@ export const CartDrawer: React.FC = () => {
   const [shippingError, setShippingError] = useState<string | null>(null);
   /** Resultado por loja: a API do Melhor Envio exige um vendedor por cotação, então calculamos por grupo de seller. */
   const [shippingResultBySeller, setShippingResultBySeller] = useState<
-    { sellerName: string; cheapest: { name: string; price: number; delivery_time: number; company?: string }; fastest?: { name: string; price: number; delivery_time: number; company?: string } }[]
+    { sellerName: string; cheapest: { name: string; price: number; delivery_time: number; company?: string }; fastest?: { name: string; price: number; delivery_time: number; company?: string }; best_cost_benefit?: { name: string; price: number; delivery_time: number; company?: string } }[]
   >([]);
   const { getShippingQuotes } = useMelhorEnvio();
 
@@ -104,6 +104,7 @@ export const CartDrawer: React.FC = () => {
         const d = result.data as {
           cheapest?: { name: string; price: number; delivery_time: number; company?: string };
           fastest?: { name: string; price: number; delivery_time: number; company?: string };
+          best_cost_benefit?: { name: string; price: number; delivery_time: number; company?: string };
         } | null;
         if (!d?.cheapest) {
           setShippingError(`${sellerName}: Nenhuma opção de frete disponível para este CEP.`);
@@ -125,7 +126,16 @@ export const CartDrawer: React.FC = () => {
           delivery_time: Number(d.fastest.delivery_time ?? 0),
           company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as unknown as { name?: string })?.name,
         } : undefined;
-        results.push({ sellerName, cheapest, fastest: fastestData });
+        const bestCostBenefitData = d.best_cost_benefit && (
+          (Number(d.best_cost_benefit.price ?? 0) !== cheapest.price || Number(d.best_cost_benefit.delivery_time ?? 0) !== cheapest.delivery_time) &&
+          (!fastestData || Number(d.best_cost_benefit.price ?? 0) !== fastestData.price || Number(d.best_cost_benefit.delivery_time ?? 0) !== fastestData.delivery_time)
+        ) ? {
+          name: d.best_cost_benefit.name ?? 'Melhor custo-benefício',
+          price: Number(d.best_cost_benefit.price ?? 0),
+          delivery_time: Number(d.best_cost_benefit.delivery_time ?? 0),
+          company: typeof d.best_cost_benefit.company === 'string' ? d.best_cost_benefit.company : (d.best_cost_benefit.company as unknown as { name?: string })?.name,
+        } : undefined;
+        results.push({ sellerName, cheapest, fastest: fastestData, best_cost_benefit: bestCostBenefitData });
       }
       setShippingResultBySeller(results);
     } catch (err) {
@@ -282,7 +292,7 @@ export const CartDrawer: React.FC = () => {
               )}
               {shippingResultBySeller.length > 0 && (
                 <div className="cart-drawer-shipping-results">
-                  {shippingResultBySeller.map(({ sellerName, cheapest, fastest }) => (
+                  {shippingResultBySeller.map(({ sellerName, cheapest, fastest, best_cost_benefit }) => (
                     <div key={sellerName} className="cart-drawer-shipping-result">
                       <p className="cart-drawer-shipping-seller">{sellerName}</p>
                       <p className="cart-drawer-shipping-line">
@@ -291,6 +301,11 @@ export const CartDrawer: React.FC = () => {
                       {fastest && (
                         <p className="cart-drawer-shipping-line">
                           <strong>Rápido:</strong> {formatCurrency(fastest.price)} — até {fastest.delivery_time} {fastest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                        </p>
+                      )}
+                      {best_cost_benefit && (
+                        <p className="cart-drawer-shipping-line">
+                          <strong>Custo-benefício:</strong> {formatCurrency(best_cost_benefit.price)} — até {best_cost_benefit.delivery_time} {best_cost_benefit.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
                         </p>
                       )}
                     </div>
