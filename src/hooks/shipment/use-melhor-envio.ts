@@ -56,7 +56,10 @@ const useMelhorEnvio = () => {
             return { success: false, data: message, status };
         }
 
-        // Edge Function retorna body { success: true, data: { cheapest, fastest } }; unwrap para o consumidor
+        // Edge Function retorna body { success: true, data: { cheapest, fastest }, _debug? }; unwrap para o consumidor
+        if (data && typeof data === 'object' && '_debug' in data) {
+            console.log('[ME-QUOTE] cotação resposta _debug:', (data as { _debug?: unknown })._debug);
+        }
         const payload = data && typeof data === 'object' && 'data' in data ? (data as { data: unknown }).data : data;
         return { success: true, data: payload ?? null };
     }, [])
