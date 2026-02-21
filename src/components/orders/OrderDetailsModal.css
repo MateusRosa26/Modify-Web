@@ -435,3 +435,16 @@
   background: #d4946b;
   transform: translateY(-1px);
 }
+
+.label-modal-error-msg {
+  font-size: 15px;
+  color: #c53030;
+  font-weight: 500;
+  margin: 0;
+}
+
+.label-modal-hint {
+  font-size: 14px;
+  color: #718096;
+  margin: 0;
+}

@@ -36,6 +36,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [isLoadingLabel, setIsLoadingLabel] = useState(false);
   const [labelUrl, setLabelUrl] = useState<string | null>(null);
+  const [labelModalOpen, setLabelModalOpen] = useState(false);
+  const [labelErrorMessage, setLabelErrorMessage] = useState<string | null>(null);
   const hasLabelPurchased = order.has_label_purchased === true;
   const { purchaseShippingLabel, downloadShippingLabelPDF } = useMelhorEnvio();
   const { invoices } = useOrderInvoice(order.id);
@@ -91,12 +93,17 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
 
   const handleGenerateLabel = async () => {
     setIsLoadingLabel(true);
+    setLabelUrl(null);
+    setLabelErrorMessage(null);
     try {
-      const url = await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
-      setLabelUrl(url);
+      const result = await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
+      setLabelUrl(result.url);
+      setLabelErrorMessage(result.message);
+      setLabelModalOpen(true);
     } catch (error) {
       console.error('Erro ao gerar etiqueta:', error);
-      alert('Erro ao gerar etiqueta de envio. Tente novamente.');
+      setLabelErrorMessage(error instanceof Error ? error.message : 'Erro ao gerar etiqueta de envio.');
+      setLabelModalOpen(true);
     } finally {
       setIsLoadingLabel(false);
     }
@@ -194,33 +201,39 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       />
 
       {/* Modal de Etiqueta de Envio */}
-      {labelUrl && (
+      {labelModalOpen && (
         <div
           className="label-modal-overlay"
-          onMouseDown={(e) => { if (e.target === e.currentTarget) setLabelUrl(null); }}
+          onMouseDown={(e) => { if (e.target === e.currentTarget) { setLabelModalOpen(false); setLabelUrl(null); setLabelErrorMessage(null); } }}
         >
           <div className="label-modal-content" onMouseDown={(e) => e.stopPropagation()}>
             <div className="label-modal-header">
               <h3>Etiqueta de Envio — Pedido #{order.order_number}</h3>
-              <button className="label-modal-close" onClick={() => setLabelUrl(null)}>×</button>
+              <button className="label-modal-close" onClick={() => { setLabelModalOpen(false); setLabelUrl(null); setLabelErrorMessage(null); }}>×</button>
             </div>
             <div className="label-modal-body">
-              {labelUrl.includes('.supabase.') || labelUrl.includes('supabase.co') ? (
-                <iframe
-                  src={labelUrl}
-                  className="label-modal-iframe"
-                  title="Etiqueta de Envio"
-                />
+              {labelUrl && (labelUrl.includes('.supabase.') || labelUrl.includes('supabase.co')) ? (
+                <iframe src={labelUrl} className="label-modal-iframe" title="Etiqueta de Envio" />
+              ) : labelUrl ? (
+                <div className="label-modal-external">
+                  <p>Sua etiqueta está disponível no Melhor Envio.</p>
+                  <a href={labelUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                    Abrir Etiqueta
+                  </a>
+                </div>
               ) : (
                 <div className="label-modal-external">
-                  <p>Sua etiqueta foi gerada no Melhor Envio.</p>
+                  <p className="label-modal-error-msg">
+                    {labelErrorMessage || 'Não foi possível obter a etiqueta automaticamente.'}
+                  </p>
+                  <p className="label-modal-hint">Acesse o painel do Melhor Envio para baixar a etiqueta manualmente.</p>
                   <a
-                    href={labelUrl}
+                    href="https://melhorenvio.com.br/remessas"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-label-open"
                   >
-                    Abrir Etiqueta
+                    Abrir Melhor Envio
                   </a>
                 </div>
               )}

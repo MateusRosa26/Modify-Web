@@ -28,6 +28,7 @@ const useMelhorEnvio = () => {
         items: { product_id: string; quantity: number }[]
     ) => {
         const productIds = items.flatMap((i) => Array(i.quantity).fill(i.product_id));
+        console.log('[ME-QUOTE] Chamada: enviando', items.length, 'itens, product_ids:', productIds.length, items);
         const { data, error } = await supabase.functions.invoke('me-shipping-quote', {
             body: {
                 cep_destination: cep.replace(/\D/g, ''),
@@ -58,12 +59,13 @@ const useMelhorEnvio = () => {
 
         // Edge Function retorna body { success: true, data: { cheapest, fastest }, _debug? }; unwrap para o consumidor
         const debug = data && typeof data === 'object' && '_debug' in data ? (data as { _debug?: unknown })._debug : null;
-        console.log('[ME-QUOTE] Cotação OK. Itens enviados ao backend:', debug ?? '(_debug não veio — faça deploy da Edge Function)');
+        const debugMsg = debug != null ? JSON.stringify(debug) : '(_debug ausente)';
+        console.log('[ME-QUOTE] Cotação OK. Itens enviados ao backend:', debugMsg);
         const payload = data && typeof data === 'object' && 'data' in data ? (data as { data: unknown }).data : data;
         return { success: true, data: payload ?? null };
     }, [])
 
-    const getShippingLabelPDF = async (orderId: string): Promise<string> => {
+    const getShippingLabelPDF = async (orderId: string): Promise<{ url: string | null; message: string | null }> => {
         const { data, error } = await supabase.functions.invoke('me-shipping-label', {
             body: {
                 order_id: orderId
@@ -74,16 +76,20 @@ const useMelhorEnvio = () => {
             throw new Error(`Erro ao gerar etiqueta: ${error.message}`)
         }
 
+        // Caso específico: etiqueta não encontrada via API — retorna mensagem sem lançar erro
+        if (!data?.success && data?.error === 'label_url_not_found') {
+            return { url: null, message: data.message || 'Não foi possível obter a etiqueta via API.' }
+        }
+
         if (!data?.success || !data?.data?.print_url) {
             throw new Error(data?.message || 'URL da etiqueta não retornada pelo Melhor Envio')
         }
 
-        return data.data.print_url as string
+        return { url: data.data.print_url as string, message: null }
     }
 
-    const downloadShippingLabelPDF = async (orderId: string, _fileName?: string): Promise<string> => {
-        const printUrl = await getShippingLabelPDF(orderId)
-        return printUrl
+    const downloadShippingLabelPDF = async (orderId: string, _fileName?: string): Promise<{ url: string | null; message: string | null }> => {
+        return await getShippingLabelPDF(orderId)
     }
 
     const purchaseShippingLabel = async (orderId: string): Promise<PurchaseShippingLabelResponse> => {
