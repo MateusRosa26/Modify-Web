@@ -57,9 +57,8 @@ const useMelhorEnvio = () => {
         }
 
         // Edge Function retorna body { success: true, data: { cheapest, fastest }, _debug? }; unwrap para o consumidor
-        if (data && typeof data === 'object' && '_debug' in data) {
-            console.log('[ME-QUOTE] cotação resposta _debug:', (data as { _debug?: unknown })._debug);
-        }
+        const debug = data && typeof data === 'object' && '_debug' in data ? (data as { _debug?: unknown })._debug : null;
+        console.log('[ME-QUOTE] Cotação OK. Itens enviados ao backend:', debug ?? '(_debug não veio — faça deploy da Edge Function)');
         const payload = data && typeof data === 'object' && 'data' in data ? (data as { data: unknown }).data : data;
         return { success: true, data: payload ?? null };
     }, [])
