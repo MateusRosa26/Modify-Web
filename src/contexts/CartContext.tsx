@@ -303,6 +303,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCheckoutScopeState(itemIds);
   }, []);
 
+  // Quando o carrinho ganha mais itens do mesmo vendedor que o escopo atual, incluir no checkout (cotação com todos os itens da loja)
+  useEffect(() => {
+    if (checkoutScope === null || checkoutScope.length === 0 || cartItems.length === 0) return;
+    const itemsInScope = cartItems.filter((item) => checkoutScope.includes(item.id));
+    if (itemsInScope.length === 0) return;
+    const sellerNamesInScope = new Set(itemsInScope.map((i) => i.sellerName));
+    const allIdsFromSameSellers = cartItems
+      .filter((i) => sellerNamesInScope.has(i.sellerName))
+      .map((i) => i.id);
+    if (allIdsFromSameSellers.length > checkoutScope.length) {
+      setCheckoutScopeState(allIdsFromSameSellers);
+    }
+  }, [cartItems, checkoutScope]);
+
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
