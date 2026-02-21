@@ -30,6 +30,7 @@ export interface AdminOrder {
   order_date: string | null;
   created_at: string;
   updated_at: string;
+  mp_payment_id: string | null;
   items?: AdminOrderItem[];
   buyer?: { id: string; first_name: string; last_name: string; email: string } | null;
   seller_store?: { brand_name: string } | null;
@@ -62,6 +63,7 @@ export function useAdminAllSales() {
           order_date,
           created_at,
           updated_at,
+          mp_payment_id,
           items:order_items(
             id,
             order_id,

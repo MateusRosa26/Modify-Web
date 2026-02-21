@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { useAdminAllSales } from '@hooks/admin/use-admin-all-sales';
 import type { AdminOrder } from '@hooks/admin/use-admin-all-sales';
+import { supabase } from '@lib/supabase';
+import { AlertModal } from '@components/common/AlertModal';
 import './AdminSalesPage.css';
 
 const STATUS_LABELS: Record<string, string> = {
@@ -42,9 +44,65 @@ function formatMoney(value: number) {
   }).format(Number(value));
 }
 
+/** Pedido já está reembolsado (não pode estornar). */
+function isAlreadyRefunded(order: AdminOrder): boolean {
+  return order.status === 'REFUNDED' || order.payment_status === 'REFUNDED';
+}
+
+/** Mostra o botão Estornar para pedidos pagos que ainda não foram reembolsados. */
+function canShowRefundButton(order: AdminOrder): boolean {
+  if (isAlreadyRefunded(order)) return false;
+  return order.payment_status === 'PAID' || order.payment_status === 'PARTIALLY_REFUNDED';
+}
+
+/** Backend só processa estorno se tiver pagamento MP. */
+function canRefundOrder(order: AdminOrder): boolean {
+  return !!order.mp_payment_id && canShowRefundButton(order);
+}
+
 export const AdminSalesPage: React.FC = () => {
   const { orders, isLoading, error, refetch } = useAdminAllSales();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [refundingId, setRefundingId] = useState<string | null>(null);
+  const [refundError, setRefundError] = useState<string | null>(null);
+  const [refundConfirmOrder, setRefundConfirmOrder] = useState<AdminOrder | null>(null);
+
+  const handleRefund = useCallback(
+    async (order: AdminOrder) => {
+      if (!canShowRefundButton(order)) return;
+      setRefundConfirmOrder(null);
+      setRefundError(null);
+      setRefundingId(order.id);
+      try {
+        const { data, error: fnError } = await supabase.functions.invoke('mp-refund-payment', {
+          body: { order_id: order.id },
+        });
+        if (fnError) throw fnError;
+        const result = data as { error?: string; success?: boolean };
+        if (result?.error) throw new Error(result.error);
+        await refetch();
+      } catch (e) {
+        const message = e instanceof Error ? e.message : String(e);
+        setRefundError(message);
+      } finally {
+        setRefundingId(null);
+      }
+    },
+    [refetch]
+  );
+
+  const openRefundConfirm = useCallback((order: AdminOrder) => {
+    if (!canShowRefundButton(order)) return;
+    setRefundError(null);
+    setRefundConfirmOrder(order);
+  }, []);
+
+  const confirmRefund = useCallback(() => {
+    if (refundConfirmOrder) {
+      handleRefund(refundConfirmOrder);
+      setRefundConfirmOrder(null);
+    }
+  }, [refundConfirmOrder, handleRefund]);
 
   if (isLoading) {
     return (
@@ -93,6 +151,15 @@ export const AdminSalesPage: React.FC = () => {
         </div>
       </div>
 
+      {refundError && (
+        <div className="admin-sales-refund-error" role="alert">
+          {refundError}
+          <button type="button" className="admin-sales-refund-error-dismiss" onClick={() => setRefundError(null)}>
+            Fechar
+          </button>
+        </div>
+      )}
+
       <div className="admin-sales-table-wrap">
         <table className="admin-sales-table">
           <thead>
@@ -104,7 +171,7 @@ export const AdminSalesPage: React.FC = () => {
               <th>Total</th>
               <th>Status</th>
               <th>Pagamento</th>
-              <th></th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -144,14 +211,27 @@ export const AdminSalesPage: React.FC = () => {
                         </span>
                       </td>
                       <td>
-                        <button
-                          type="button"
-                          className="admin-sales-toggle"
-                          onClick={() => setExpandedId(isExpanded ? null : order.id)}
-                          aria-expanded={isExpanded}
-                        >
-                          {isExpanded ? 'Ocultar' : 'Itens'}
-                        </button>
+                        <div className="admin-sales-actions">
+                          <button
+                            type="button"
+                            className="admin-sales-toggle"
+                            onClick={() => setExpandedId(isExpanded ? null : order.id)}
+                            aria-expanded={isExpanded}
+                          >
+                            {isExpanded ? 'Ocultar' : 'Itens'}
+                          </button>
+                          {canShowRefundButton(order) && (
+                            <button
+                              type="button"
+                              className="admin-sales-refund"
+                              onClick={() => openRefundConfirm(order)}
+                              disabled={refundingId === order.id}
+                              title="Estornar pagamento via Mercado Pago"
+                            >
+                              {refundingId === order.id ? 'Estornando…' : 'Estornar'}
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                     {isExpanded && order.items && order.items.length > 0 && (
@@ -190,6 +270,22 @@ export const AdminSalesPage: React.FC = () => {
           </tbody>
         </table>
       </div>
+
+      <AlertModal
+        isOpen={!!refundConfirmOrder}
+        type="warning"
+        title="Confirmar estorno"
+        message={
+          refundConfirmOrder
+            ? `Deseja estornar o pedido ${refundConfirmOrder.order_number ?? refundConfirmOrder.id}? O valor de ${formatMoney(Number(refundConfirmOrder.total_amount))} será reembolsado ao comprador via Mercado Pago. Esta ação não pode ser desfeita.`
+            : ''
+        }
+        onClose={() => setRefundConfirmOrder(null)}
+        buttonText="Continuar com estorno"
+        onAction={confirmRefund}
+        secondaryButtonText="Cancelar"
+        onSecondaryAction={() => {}}
+      />
     </div>
   );
 };
