@@ -72,9 +72,16 @@ export const AdminSalesPage: React.FC = () => {
         const { data, error: fnError } = await supabase.functions.invoke('mp-refund-payment', {
           body: { order_id: order.id },
         });
-        if (fnError) throw fnError;
-        const result = data as { error?: string; success?: boolean };
-        if (result?.error) throw new Error(result.error);
+        const result = data as { error?: string; success?: boolean } | undefined;
+        // Mostrar mensagem do corpo da resposta (ex.: 400 com { error: "..." })
+        if (result?.error) {
+          setRefundError(result.error);
+          return;
+        }
+        if (fnError) {
+          setRefundError(fnError.message || String(fnError));
+          return;
+        }
         await refetch();
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e);
