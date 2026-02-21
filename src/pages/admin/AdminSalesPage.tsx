@@ -69,17 +69,23 @@ export const AdminSalesPage: React.FC = () => {
       setRefundError(null);
       setRefundingId(order.id);
       try {
-        const { data, error: fnError } = await supabase.functions.invoke('mp-refund-payment', {
-          body: { order_id: order.id },
-        });
-        const result = data as { error?: string; success?: boolean } | undefined;
-        // Mostrar mensagem do corpo da resposta (ex.: 400 com { error: "..." })
-        if (result?.error) {
-          setRefundError(result.error);
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.access_token) {
+          setRefundError('Sessão expirada. Faça login novamente.');
           return;
         }
-        if (fnError) {
-          setRefundError(fnError.message || String(fnError));
+        const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/mp-refund-payment`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ order_id: order.id }),
+        });
+        const body = await res.json().catch(() => ({})) as { error?: string };
+        if (!res.ok) {
+          setRefundError(body?.error ?? res.statusText ?? `Erro ${res.status}`);
           return;
         }
         await refetch();
