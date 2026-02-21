@@ -55,11 +55,6 @@ function canShowRefundButton(order: AdminOrder): boolean {
   return order.payment_status === 'PAID' || order.payment_status === 'PARTIALLY_REFUNDED';
 }
 
-/** Backend só processa estorno se tiver pagamento MP. */
-function canRefundOrder(order: AdminOrder): boolean {
-  return !!order.mp_payment_id && canShowRefundButton(order);
-}
-
 export const AdminSalesPage: React.FC = () => {
   const { orders, isLoading, error, refetch } = useAdminAllSales();
   const [expandedId, setExpandedId] = useState<string | null>(null);
