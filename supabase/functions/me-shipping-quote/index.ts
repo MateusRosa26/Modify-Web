@@ -357,9 +357,9 @@ Deno.serve(async (req)=>{
         headers: getCorsHeaders(origin),
       });
     }
-    // 15. Reduzir a 3 opções: mais barata, mais rápida e melhor custo-benefício
-    console.log('🔍 Selecionando 3 opções (mais barata, mais rápida, melhor custo-benefício)...');
-    console.log('Serviços filtrados:', filteredServices);
+    // 15. Reduzir a 2 opções: mais barata e mais rápida
+    console.log('🔍 Selecionando 2 opções (mais barata e mais rápida)...');
+    console.log('Serviços filtrados:', filteredServices)
     // Ordenar por preço (custom_price se disponível, senão price)
     const sortedByPrice = [
       ...filteredServices
@@ -376,38 +376,33 @@ Deno.serve(async (req)=>{
       const timeB = b.custom_delivery_time || b.delivery_time || Infinity;
       return timeA - timeB;
     });
-    // Ordenar por custo-benefício: menor (preço * prazo) = melhor
-    const sortedByCostBenefit = [...filteredServices].sort((a, b) => {
-      const priceA = a.custom_price ?? a.price ?? Infinity;
-      const timeA = a.custom_delivery_time ?? a.delivery_time ?? Infinity;
-      const priceB = b.custom_price ?? b.price ?? Infinity;
-      const timeB = b.custom_delivery_time ?? b.delivery_time ?? Infinity;
-      const scoreA = priceA * timeA;
-      const scoreB = priceB * timeB;
-      return scoreA - scoreB;
-    });
-
     const cheapest = sortedByPrice[0];
-    const fastest = cheapest.id === sortedByTime[0].id && sortedByTime.length > 1
-      ? sortedByTime[1]
-      : sortedByTime[0];
-    const chosenIds = new Set([cheapest.id, fastest.id]);
-    const bestCostBenefitRaw = sortedByCostBenefit.find((s) => !chosenIds.has(s.id))
-      ?? sortedByCostBenefit[0];
-
-    const toOption = (s) => ({
-      id: s.id,
-      name: s.name,
-      company: s.company?.name || s.company,
-      price: s.custom_price ?? s.price,
-      delivery_time: s.custom_delivery_time ?? s.delivery_time,
-      service_id: s.id
-    });
-
+    const fastest = sortedByTime[0];
+    // Se a mais barata e mais rápida forem a mesma, pegar a segunda mais rápida
     const result = {
-      cheapest: toOption(cheapest),
-      fastest: toOption(fastest),
-      best_cost_benefit: toOption(bestCostBenefitRaw)
+      cheapest: {
+        id: cheapest.id,
+        name: cheapest.name,
+        company: cheapest.company?.name || cheapest.company,
+        price: cheapest.custom_price || cheapest.price,
+        delivery_time: cheapest.custom_delivery_time || cheapest.delivery_time,
+        service_id: cheapest.id
+      },
+      fastest: cheapest.id === fastest.id && sortedByTime.length > 1 ? {
+        id: sortedByTime[1].id,
+        name: sortedByTime[1].name,
+        company: sortedByTime[1].company?.name || sortedByTime[1].company,
+        price: sortedByTime[1].custom_price || sortedByTime[1].price,
+        delivery_time: sortedByTime[1].custom_delivery_time || sortedByTime[1].delivery_time,
+        service_id: sortedByTime[1].id
+      } : {
+        id: fastest.id,
+        name: fastest.name,
+        company: fastest.company?.name || fastest.company,
+        price: fastest.custom_price || fastest.price,
+        delivery_time: fastest.custom_delivery_time || fastest.delivery_time,
+        service_id: fastest.id
+      }
     };
     console.log('✅ Cotação concluída:', result);
     return new Response(JSON.stringify({

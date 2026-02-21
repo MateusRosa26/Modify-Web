@@ -194,7 +194,6 @@ export const ProductDetailsPage: React.FC = () => {
   const [shippingResult, setShippingResult] = useState<{
     cheapest: { name: string; price: number; delivery_time: number; company?: string };
     fastest?: { name: string; price: number; delivery_time: number; company?: string };
-    best_cost_benefit?: { name: string; price: number; delivery_time: number; company?: string };
   } | null>(null);
   const { getShippingQuotes } = useMelhorEnvio();
 
@@ -409,7 +408,6 @@ export const ProductDetailsPage: React.FC = () => {
       const d = result.data as {
         cheapest?: { name: string; price: number; delivery_time: number; company?: string };
         fastest?: { name: string; price: number; delivery_time: number; company?: string };
-        best_cost_benefit?: { name: string; price: number; delivery_time: number; company?: string };
       } | null;
       if (d?.cheapest) {
         const cheapest = {
@@ -427,16 +425,7 @@ export const ProductDetailsPage: React.FC = () => {
           delivery_time: Number(d.fastest.delivery_time ?? 0),
           company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as unknown as { name?: string })?.name,
         } : undefined;
-        const bestCostBenefitData = d.best_cost_benefit && (
-          (Number(d.best_cost_benefit.price ?? 0) !== cheapest.price || Number(d.best_cost_benefit.delivery_time ?? 0) !== cheapest.delivery_time) &&
-          (!fastestData || Number(d.best_cost_benefit.price ?? 0) !== fastestData.price || Number(d.best_cost_benefit.delivery_time ?? 0) !== fastestData.delivery_time)
-        ) ? {
-          name: d.best_cost_benefit.name ?? 'Melhor custo-benefício',
-          price: Number(d.best_cost_benefit.price ?? 0),
-          delivery_time: Number(d.best_cost_benefit.delivery_time ?? 0),
-          company: typeof d.best_cost_benefit.company === 'string' ? d.best_cost_benefit.company : (d.best_cost_benefit.company as unknown as { name?: string })?.name,
-        } : undefined;
-        setShippingResult({ cheapest, fastest: fastestData, best_cost_benefit: bestCostBenefitData });
+        setShippingResult({ cheapest, fastest: fastestData });
       } else {
         setShippingError('Nenhuma opção de frete disponível para este CEP.');
       }
@@ -708,12 +697,6 @@ export const ProductDetailsPage: React.FC = () => {
                     <p className="shipping-result-item">
                       <strong>Rápido:</strong> {formatCurrency(shippingResult.fastest.price)} — até {shippingResult.fastest.delivery_time} {shippingResult.fastest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
                       {shippingResult.fastest.name && ` (${shippingResult.fastest.name})`}
-                    </p>
-                  )}
-                  {shippingResult.best_cost_benefit && (
-                    <p className="shipping-result-item">
-                      <strong>Custo-benefício:</strong> {formatCurrency(shippingResult.best_cost_benefit.price)} — até {shippingResult.best_cost_benefit.delivery_time} {shippingResult.best_cost_benefit.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
-                      {shippingResult.best_cost_benefit.name && ` (${shippingResult.best_cost_benefit.name})`}
                     </p>
                   )}
                 </div>

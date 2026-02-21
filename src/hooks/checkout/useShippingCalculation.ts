@@ -19,7 +19,7 @@ interface UseShippingCalculationProps {
   selectedAddressId: string | null;
 }
 
-/** Formato da opção retornada pela Edge Function me-shipping-quote (cheapest / fastest / best_cost_benefit) */
+/** Formato da opção retornada pela Edge Function me-shipping-quote (cheapest / fastest) */
 interface MeQuoteOption {
   id: number;
   name: string;
@@ -49,34 +49,29 @@ function isRetryableError(
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function toShippingOption(opt: MeQuoteOption, fallbackName: string): ShippingOption {
-  return {
-    id: String(opt.id ?? opt.service_id),
-    name: opt.name ?? fallbackName,
-    price: Number(opt.price ?? 0),
-    estimatedDays: Number(opt.delivery_time ?? 0),
-    company: typeof opt.company === 'string' ? opt.company : (opt.company as { name?: string })?.name ?? '',
-  };
-}
-
-/** Converte resposta da Edge Function { cheapest, fastest, best_cost_benefit } em ShippingOption[] (sem duplicar por id). */
+/** Converte resposta da Edge Function { cheapest, fastest } em ShippingOption[] */
 function mapMeQuoteToShippingOptions(data: unknown): ShippingOption[] {
   if (!data || typeof data !== 'object') return [];
-  const d = data as { cheapest?: MeQuoteOption; fastest?: MeQuoteOption; best_cost_benefit?: MeQuoteOption };
+  const d = data as { cheapest?: MeQuoteOption; fastest?: MeQuoteOption };
   const options: ShippingOption[] = [];
-  const seenIds = new Set<string>();
-
-  const addIfNew = (opt: MeQuoteOption | undefined, fallbackName: string) => {
-    if (!opt) return;
-    const id = String(opt.id ?? opt.service_id);
-    if (seenIds.has(id)) return;
-    seenIds.add(id);
-    options.push(toShippingOption(opt, fallbackName));
-  };
-
-  addIfNew(d.cheapest, 'Entrega econômica');
-  addIfNew(d.fastest, 'Entrega rápida');
-  addIfNew(d.best_cost_benefit, 'Melhor custo-benefício');
+  if (d.cheapest) {
+    options.push({
+      id: String(d.cheapest.id ?? d.cheapest.service_id),
+      name: d.cheapest.name ?? 'Entrega econômica',
+      price: Number(d.cheapest.price ?? 0),
+      estimatedDays: Number(d.cheapest.delivery_time ?? 0),
+      company: typeof d.cheapest.company === 'string' ? d.cheapest.company : (d.cheapest.company as { name?: string })?.name ?? '',
+    });
+  }
+  if (d.fastest && d.fastest.id !== d.cheapest?.id) {
+    options.push({
+      id: String(d.fastest.id ?? d.fastest.service_id),
+      name: d.fastest.name ?? 'Entrega rápida',
+      price: Number(d.fastest.price ?? 0),
+      estimatedDays: Number(d.fastest.delivery_time ?? 0),
+      company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as { name?: string })?.name ?? '',
+    });
+  }
   return options;
 }
 
