@@ -266,6 +266,71 @@ export const useSellerPersonalData = () => {
             throw addressError;
           }
         }
+
+        // Espelhar endereço em seller_addresses para cotação de frete e checkout (me-shipping-quote usa só essa tabela)
+        const { data: sellerProfile } = await supabase
+          .from("seller_profiles")
+          .select("id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (sellerProfile?.id) {
+          const streetAddress = (updates.street_address ?? "").trim() || "";
+          const city = (updates.city ?? "").trim() || "";
+          const state = (updates.state ?? "").trim().toUpperCase() || "";
+          const sellerAddressRow = {
+            seller_id: sellerProfile.id,
+            address_type: "WAREHOUSE" as const,
+            street_address: streetAddress,
+            address_line_2: (updates.address_line_2 ?? "").trim() || null,
+            city,
+            state,
+            postal_code: postalCode || "",
+            country: "Brasil",
+            recipient_name: (updates.recipient_name ?? "").trim() || null,
+            is_default: true,
+            is_active: true,
+            updated_at: new Date().toISOString(),
+          };
+
+          const { data: existingSellerAddr } = await supabase
+            .from("seller_addresses")
+            .select("id")
+            .eq("seller_id", sellerProfile.id)
+            .eq("is_default", true)
+            .order("updated_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (existingSellerAddr?.id) {
+            const { error: sellerAddrError } = await supabase
+              .from("seller_addresses")
+              .update(sellerAddressRow)
+              .eq("id", existingSellerAddr.id);
+            if (sellerAddrError) {
+              console.error("❌ Erro ao atualizar seller_addresses:", sellerAddrError);
+              throw sellerAddrError;
+            }
+          } else {
+            await supabase
+              .from("seller_addresses")
+              .update({ is_default: false, updated_at: new Date().toISOString() })
+              .eq("seller_id", sellerProfile.id);
+
+            const { error: sellerAddrError } = await supabase
+              .from("seller_addresses")
+              .insert([
+                {
+                  ...sellerAddressRow,
+                  created_at: new Date().toISOString(),
+                },
+              ]);
+            if (sellerAddrError) {
+              console.error("❌ Erro ao criar seller_addresses:", sellerAddrError);
+              throw sellerAddrError;
+            }
+          }
+        }
       }
 
       console.log("✅ Dados pessoais atualizados com sucesso");

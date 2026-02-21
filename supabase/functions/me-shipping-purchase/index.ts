@@ -1227,10 +1227,46 @@ Deno.serve(async (req) => {
     const meOrderId = purchaseData.id || purchaseData.order_id || shipmentIds[0]
     const labelId = purchaseData.protocol || purchaseData.label_id || purchaseData.id
 
-    console.log('âœ… Checkout realizado com sucesso:', {
+    console.log('✅ Checkout realizado com sucesso:', {
       me_order_id: meOrderId,
       me_label_id: labelId
     })
+
+    // 20.5. Gerar etiqueta e capturar URL do print.document (apenas na 1ª vez)
+    console.log('🏷️ Chamando /generate para capturar URL da etiqueta...')
+    let meLabelUrl: string | null = null
+    try {
+      const genResp = await fetch(`${baseUrl}/api/v2/me/shipment/generate`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`,
+          'User-Agent': 'Modify/1.0 (contato@modifybr.com.br)'
+        },
+        body: JSON.stringify({ orders: [meOrderId] })
+      })
+      const genText = await genResp.text()
+      let genData: Record<string, unknown> | null = null
+      try { genData = JSON.parse(genText) } catch { genData = null }
+      console.log('🏷️ Resposta do generate:', { status: genResp.status, data: JSON.stringify(genData).substring(0, 600) })
+
+      if (genData) {
+        // A resposta tem a chave sendo o UUID do pedido
+        const orderKey = meOrderId.toString()
+        const orderEntry = (genData[orderKey] ?? (Array.isArray(genData) ? genData[0] : null)) as Record<string, unknown> | null
+        const printObj = orderEntry?.print as Record<string, unknown> | undefined
+        const docUrl = printObj?.document
+        if (docUrl && typeof docUrl === 'string') {
+          meLabelUrl = docUrl
+          console.log('✅ URL da etiqueta capturada do generate:', docUrl)
+        } else {
+          console.warn('⚠️ generate não retornou print.document. Entry:', JSON.stringify(orderEntry).substring(0, 300))
+        }
+      }
+    } catch (e) {
+      console.error('⚠️ Erro ao chamar /generate (não crítico):', String(e))
+    }
 
     // 21. Persistir dados em order_shipments
     console.log('ðŸ’¾ Salvando dados do envio...')
@@ -1251,6 +1287,7 @@ Deno.serve(async (req) => {
           me_service_id: service_id,
           me_order_id: meOrderId.toString(),
           me_label_id: labelId?.toString() || null,
+          me_label_url: meLabelUrl,
           status: 'PURCHASED',
           updated_at: new Date().toISOString()
         })
@@ -1283,6 +1320,7 @@ Deno.serve(async (req) => {
           me_service_id: service_id,
           me_order_id: meOrderId.toString(),
           me_label_id: labelId?.toString() || null,
+          me_label_url: meLabelUrl,
           status: 'PURCHASED'
         })
         .select()
