@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { formatCurrency } from '@utils/formatters';
+import { getColorDisplayName } from '@lib/colors';
 import { formatCPF } from '@utils/validation';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
 import './OrderDetailsModal.css';
@@ -203,7 +204,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                         <span className="item-name">{item.product?.name || 'Produto não encontrado'}</span>
                         {(item.selected_size || item.selected_color || item.selected_material) && (
                           <span className="item-variations">
-                            {[item.selected_size, item.selected_color, item.selected_material]
+                            {[item.selected_size, item.selected_color ? getColorDisplayName(item.selected_color) : null, item.selected_material]
                               .filter(Boolean)
                               .join(' · ')}
                           </span>

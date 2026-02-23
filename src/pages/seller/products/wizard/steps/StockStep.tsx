@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useProductColors } from '@hooks/product/use-product-colors';
+import { getColorDisplayName } from '@lib/colors';
 import { compareSizes } from '@utils/sortSizes';
 import ResumoEstoqueIcon from '@assets/Icons/Cadastro de Produto/Resumo do estoque.svg?url';
 
@@ -359,7 +360,7 @@ export const StockStep: React.FC<StepProps> = ({
                         className="color-group-preview" 
                         style={{ backgroundColor: colorGroup.colorHex }}
                       ></div>
-                      <h5 className="color-group-name">{colorGroup.colorName}</h5>
+                      <h5 className="color-group-name">{getColorDisplayName(colorGroup.colorName)}</h5>
                     </div>
                     <div className="stock-grid">
                       {sortedEntries.map((entry) => {

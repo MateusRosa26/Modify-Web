@@ -11,6 +11,7 @@ import {
 } from './ProductFilters.constants';
 import { useExpandedSections } from './ProductFilters.hooks';
 import { sortSizesAscending } from '@utils/sortSizes';
+import { getColorDisplayName } from '@lib/colors';
 import './ProductFilters.css';
 
 export type SortOrder = 
@@ -915,13 +916,11 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     setBrandSearch('');
   };
 
-  // Função helper para formatar nomes de cores (substituir "-" por " " e capitalizar primeira letra de cada palavra)
+  // Função helper para formatar nomes de cores (overrides como Mostarda→Amarelo + capitalizar)
   const formatColorName = useCallback((colorName: string): string => {
     if (!colorName) return '';
-    // Substituir "-" por " "
-    const withSpaces = colorName.replace(/-/g, ' ');
-    // Capitalizar primeira letra de cada palavra
-    return withSpaces
+    const displayName = getColorDisplayName(colorName);
+    return displayName
       .split(' ')
       .map(word => {
         if (!word) return '';

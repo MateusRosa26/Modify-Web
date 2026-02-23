@@ -30,6 +30,7 @@ import { Tooltip } from '@components/common/Tooltip';
 import { getSpecTooltip } from '@/data/spec-tooltips';
 import { USER_GUIDE_DATA } from '@/data/user-guide-data';
 import { mapSubcategoryNameToClothingType } from '@/utils/grammage-clothing-type';
+import { getColorDisplayName } from '@lib/colors';
 import './ProductDetailsPage.css';
 
 const CARE_GUIDE_TOPIC = USER_GUIDE_DATA.find(t => t.id === 'guia-cuidados');
@@ -615,7 +616,7 @@ export const ProductDetailsPage: React.FC = () => {
             {/* Colors */}
             {colors.length > 0 && (
               <div className="selection-group">
-                <label><strong>{selectedColor}</strong></label>
+                <label><strong>{getColorDisplayName(selectedColor)}</strong></label>
                 <div className="swatches">
                   {colors.map((color) => (
                     <button
@@ -623,7 +624,7 @@ export const ProductDetailsPage: React.FC = () => {
                       className={`swatch ${selectedColor === color.name ? 'active' : ''}`}
                       style={{ backgroundColor: color.hex }}
                       onClick={() => setSelectedColor(color.name)}
-                      title={color.name}
+                      title={getColorDisplayName(color.name)}
                     />
                   ))}
                 </div>

@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useUserOrders, type OrderItem } from '@hooks/user/use-user-orders';
 import { useOrderReviewsStatus } from '@hooks/user/use-order-reviews-status';
 import { formatCurrency } from '@utils/formatters';
+import { getColorDisplayName } from '@lib/colors';
 import { FiPackage, FiCreditCard, FiMapPin, FiStar } from 'react-icons/fi';
 import { ReviewFormModal } from '@components/reviews/ReviewFormModal';
 import './UserOrderDetail.css';
@@ -179,7 +180,7 @@ export const UserOrderDetail: React.FC = () => {
                         <span className="spec-badge">Tamanho: {item.selected_size}</span>
                       )}
                       {item.selected_color && (
-                        <span className="spec-badge">Cor: {item.selected_color}</span>
+                        <span className="spec-badge">Cor: {getColorDisplayName(item.selected_color)}</span>
                       )}
                     </div>
                     <div className="item-pricing">
