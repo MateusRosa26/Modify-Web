@@ -136,8 +136,32 @@ export const CheckoutPaymentStep: React.FC = () => {
       );
 
       if (mpError) {
-        console.error('❌ Erro ao criar preference:', mpError);
-        throw new Error(`Erro ao processar pagamento: ${mpError.message}`);
+        // #region agent log
+        let edgeBody: unknown = null;
+        try {
+          const errWithContext = mpError as { context?: Response };
+          if (errWithContext?.context && typeof errWithContext.context.json === 'function') {
+            edgeBody = await errWithContext.context.json();
+          }
+        } catch (_) {}
+        fetch('http://127.0.0.1:7463/ingest/7ee3ebe9-ce9e-49ef-947c-34f586b8b281', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': '5a9d7c' },
+          body: JSON.stringify({
+            sessionId: '5a9d7c',
+            location: 'CheckoutPaymentStep.tsx:mpError',
+            message: 'mp-create-preference failed',
+            data: { order_id: order.id, mpMessage: mpError.message, edgeBody },
+            timestamp: Date.now(),
+            hypothesisId: 'H1',
+          }),
+        }).catch(() => {});
+        // #endregion
+        console.error('❌ Erro ao criar preference:', mpError, edgeBody);
+        const detail = edgeBody && typeof edgeBody === 'object' && 'error' in edgeBody
+          ? String((edgeBody as { error?: unknown }).error)
+          : mpError.message;
+        throw new Error(`Erro ao processar pagamento: ${detail}`);
       }
 
       if (!data || !data.init_point) {
