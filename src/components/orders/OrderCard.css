@@ -343,12 +343,46 @@
   height: 90vh;
 }
 
-.label-modal-embed {
+.label-modal-embed-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.label-modal-iframe {
   width: 100%;
   flex: 1;
   border: none;
   display: block;
   min-height: 0;
+}
+
+.label-modal-embed-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 10px 16px;
+  border-top: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.btn-label-download {
+  display: inline-block;
+  background: #f7fafc;
+  color: #4a5568;
+  border: 1px solid #cbd5e0;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.btn-label-download:hover {
+  background: #edf2f7;
 }
 
 .label-modal-header {

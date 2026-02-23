@@ -1,7 +1,7 @@
-// Edge Function: Gerar etiqueta de envio do Melhor Envio (v32)
-// v32: tenta URL com access_token embutido (GET com auth na query string)
-//      detecta plain URL string como resposta, expande campos JSON (link, path, href...)
-//      suporta etiqueta como imagem (image/png), logging completo sem truncar
+// Edge Function: Gerar etiqueta de envio do Melhor Envio (v33)
+// v33: faz upload do PDF para Supabase Storage (bucket Etiquetas-ME) e retorna URL pública.
+//      Segunda chamada para o mesmo pedido retorna imediatamente via cache (me_label_storage_url).
+//      Fallbacks v32 mantidos: base64 e print_url caso upload falhe.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -77,12 +77,12 @@ async function tryFetchBinary(
     result.contentType = resp.headers.get('content-type') ?? '';
 
     const logUrl = url.includes('access_token') ? url.substring(0, 80) + '...(token omitido)' : url.split('?')[0];
-    console.log(`[v32] GET ${logUrl} → status=${resp.status} ct=${result.contentType}`);
+    console.log(`[v33] GET ${logUrl} → status=${resp.status} ct=${result.contentType}`);
 
     if (!resp.ok) {
       const bodyText = await resp.text();
-      result.debugBody = bodyText; // logging completo
-      console.warn(`[v32] Resposta não-OK (${resp.status}):`, bodyText.substring(0, 600));
+      result.debugBody = bodyText;
+      console.warn(`[v33] Resposta não-OK (${resp.status}):`, bodyText.substring(0, 600));
       return result;
     }
 
@@ -91,7 +91,7 @@ async function tryFetchBinary(
     // Caso 1: PDF binário direto
     if (ct.includes('application/pdf') || ct.includes('octet-stream')) {
       const buffer = await resp.arrayBuffer();
-      console.log(`[v32] PDF binário! Tamanho: ${buffer.byteLength} bytes`);
+      console.log(`[v33] PDF binário! Tamanho: ${buffer.byteLength} bytes`);
       result.base64 = arrayBufferToBase64(buffer);
       result.mimeType = 'application/pdf';
       return result;
@@ -100,7 +100,7 @@ async function tryFetchBinary(
     // Caso 2: Imagem (etiqueta pode ser PNG/JPEG)
     if (ct.includes('image/png') || ct.includes('image/jpeg') || ct.includes('image/jpg')) {
       const buffer = await resp.arrayBuffer();
-      console.log(`[v32] Imagem (${ct})! Tamanho: ${buffer.byteLength} bytes`);
+      console.log(`[v33] Imagem (${ct})! Tamanho: ${buffer.byteLength} bytes`);
       result.base64 = arrayBufferToBase64(buffer);
       result.mimeType = ct.split(';')[0].trim();
       return result;
@@ -109,12 +109,12 @@ async function tryFetchBinary(
     // Caso 3: Texto (JSON ou plain URL)
     const bodyText = await resp.text();
     result.debugBody = bodyText;
-    console.log(`[v32] Resposta texto (${ct}):`, bodyText.substring(0, 800));
+    console.log(`[v33] Resposta texto (${ct}):`, bodyText.substring(0, 800));
 
     // Caso 3a: plain URL string
     const trimmed = bodyText.trim();
     if (trimmed.startsWith('http')) {
-      console.log(`[v32] Detectada URL plana: ${trimmed.substring(0, 100)}`);
+      console.log(`[v33] Detectada URL plana: ${trimmed.substring(0, 100)}`);
       const r2 = await tryFetchBinary(trimmed, { 'Accept': 'application/pdf, image/*, */*' });
       if (r2.base64) return r2;
       result.debugBody += ` | plain-url-fetch: ${r2.status} ${r2.contentType}`;
@@ -127,16 +127,58 @@ async function tryFetchBinary(
 
     const pdfUrl = extractUrlFromJson(bodyJson);
     if (pdfUrl) {
-      console.log(`[v32] URL extraída do JSON: ${pdfUrl.substring(0, 120)}`);
+      console.log(`[v33] URL extraída do JSON: ${pdfUrl.substring(0, 120)}`);
       const r3 = await tryFetchBinary(pdfUrl, { 'Accept': 'application/pdf, image/*, */*' });
       if (r3.base64) return r3;
       result.debugBody += ` | json-url-fetch: ${r3.status} ${r3.contentType} | ${r3.debugBody.substring(0, 200)}`;
     }
   } catch (err) {
     result.debugBody = String(err);
-    console.warn(`[v32] Erro no fetch:`, err);
+    console.warn(`[v33] Erro no fetch:`, err);
   }
   return result;
+}
+
+/**
+ * Faz upload do binário para o bucket Etiquetas-ME e retorna a URL pública.
+ * Usa upsert:true para sobrescrever versões antigas do mesmo pedido.
+ */
+async function uploadToStorage(
+  supabase: ReturnType<typeof createClient>,
+  orderId: string,
+  base64: string,
+  mimeType: string
+): Promise<string | null> {
+  try {
+    const ext = mimeType.includes('image') ? 'png' : 'pdf';
+    const path = `orders/${orderId}/label.${ext}`;
+
+    // Decodificar base64 para Uint8Array
+    const binaryStr = atob(base64);
+    const byteArray = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) {
+      byteArray[i] = binaryStr.charCodeAt(i);
+    }
+
+    const { error: uploadErr } = await supabase.storage
+      .from('Etiquetas-ME')
+      .upload(path, byteArray, { contentType: mimeType, upsert: true });
+
+    if (uploadErr) {
+      console.warn('[v33] Erro no upload para Storage:', uploadErr.message);
+      return null;
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from('Etiquetas-ME')
+      .getPublicUrl(path);
+
+    console.log('[v33] Upload para Storage bem-sucedido:', publicUrl);
+    return publicUrl;
+  } catch (err) {
+    console.warn('[v33] Exceção no upload para Storage:', String(err));
+    return null;
+  }
 }
 
 Deno.serve(async (req) => {
@@ -153,7 +195,7 @@ Deno.serve(async (req) => {
       ? 'https://melhorenvio.com.br'
       : 'https://sandbox.melhorenvio.com.br';
 
-    console.log(`[v32] Ambiente: ${env} | baseUrl: ${baseUrl}`);
+    console.log(`[v33] Ambiente: ${env} | baseUrl: ${baseUrl}`);
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
@@ -167,7 +209,7 @@ Deno.serve(async (req) => {
 
     const { data: shipmentData, error: shipmentError } = await supabase
       .from('order_shipments')
-      .select('me_order_id, me_label_url, me_label_id, status')
+      .select('me_order_id, me_label_url, me_label_id, status, me_label_storage_url')
       .eq('order_id', order_id)
       .single();
 
@@ -178,13 +220,22 @@ Deno.serve(async (req) => {
       );
     }
 
+    // ─── Cache hit: já temos a etiqueta no Storage ──────────────────────────
+    if (shipmentData.me_label_storage_url) {
+      console.log('[v33] Cache hit — retornando URL do Storage:', shipmentData.me_label_storage_url);
+      return Response.json({
+        success: true,
+        data: { storage_url: shipmentData.me_label_storage_url, source: 'storage_cache' }
+      }, { headers: corsHeaders });
+    }
+
     const meOrderId = shipmentData.me_order_id;
     const cachedUrl = shipmentData.me_label_url;
 
     // Extrair short code do cachedUrl: https://melhorenvio.com.br/imprimir/FikqeG5NSAA2 → FikqeG5NSAA2
     const shortCode = cachedUrl ? cachedUrl.split('/imprimir/').pop()?.split('?')[0] ?? null : null;
 
-    console.log(`[v32] meOrderId=${meOrderId} | shortCode=${shortCode} | cachedUrl=${cachedUrl?.substring(0, 80)}`);
+    console.log(`[v33] meOrderId=${meOrderId} | shortCode=${shortCode} | cachedUrl=${cachedUrl?.substring(0, 80)}`);
 
     // ─── Token ────────────────────────────────────────────────────────────────
     const { data: tokens, error: tokenError } = await supabase
@@ -192,7 +243,7 @@ Deno.serve(async (req) => {
 
     if (tokenError || !tokens?.length || !tokens[0]?.access_token) {
       if (cachedUrl) {
-        console.warn('[v32] Token ausente — retornando URL cached como fallback');
+        console.warn('[v33] Token ausente — retornando URL cached como fallback');
         return new Response(
           JSON.stringify({ success: true, data: { print_url: cachedUrl, source: 'cache_no_token' } }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -214,6 +265,28 @@ Deno.serve(async (req) => {
 
     const debugResults: Array<{ id: string; status: number | null; ct: string | null; body: string }> = [];
 
+    // ─── Helper: upload + retorno ─────────────────────────────────────────────
+    const uploadAndReturn = async (fetchResult: TryFetchResult, source: string) => {
+      const storageUrl = await uploadToStorage(supabase, order_id, fetchResult.base64!, fetchResult.mimeType || 'application/pdf');
+      if (storageUrl) {
+        // Salvar no banco para cache em próximas chamadas
+        await supabase.from('order_shipments')
+          .update({ me_label_storage_url: storageUrl, updated_at: new Date().toISOString() })
+          .eq('order_id', order_id);
+        return Response.json({
+          success: true,
+          data: { storage_url: storageUrl, source: `storage_upload_${source}` }
+        }, { headers: corsHeaders });
+      }
+      // Upload falhou: fallback para base64 (comportamento v32)
+      console.warn('[v33] Upload falhou — fallback para base64');
+      await cacheNewPrintUrl(supabase, baseUrl, meHeaders, meOrderId, order_id, cachedUrl);
+      return Response.json({
+        success: true,
+        data: { pdf_base64: fetchResult.base64, mime_type: fetchResult.mimeType || 'application/pdf', print_url: cachedUrl || null, source }
+      }, { headers: corsHeaders });
+    };
+
     // ─── Passo 1: /generate ──────────────────────────────────────────────────
     try {
       const genResp = await fetch(`${baseUrl}/api/v2/me/shipment/generate`, {
@@ -222,96 +295,81 @@ Deno.serve(async (req) => {
         body: JSON.stringify({ orders: [meOrderId] }),
       });
       const genText = await genResp.text();
-      console.log(`[v32] /generate → status=${genResp.status} body=${genText.substring(0, 300)}`);
+      console.log(`[v33] /generate → status=${genResp.status} body=${genText.substring(0, 300)}`);
 
       try {
         const genJson = JSON.parse(genText);
         const freshUrl = extractUrlFromJson(genJson);
         if (freshUrl && freshUrl !== cachedUrl) {
-          console.log(`[v32] /generate nova URL: ${freshUrl.substring(0, 80)}`);
+          console.log(`[v33] /generate nova URL: ${freshUrl.substring(0, 80)}`);
           await supabase.from('order_shipments')
             .update({ me_label_url: freshUrl, updated_at: new Date().toISOString() })
             .eq('order_id', order_id);
         }
       } catch { /* ignorar */ }
     } catch (e) {
-      console.warn('[v32] /generate erro:', String(e));
+      console.warn('[v33] /generate erro:', String(e));
     }
 
     // ─── Passo 2: GET /imprimir/pdf/{meOrderId} com auth header ──────────────
-    console.log(`[v32] Passo 2: /imprimir/pdf/${meOrderId}`);
+    console.log(`[v33] Passo 2: /imprimir/pdf/${meOrderId}`);
     const r1 = await tryFetchBinary(`${baseUrl}/api/v2/me/imprimir/pdf/${meOrderId}`, meHeaders);
     debugResults.push({ id: 'imprimir_pdf_uuid', status: r1.status, ct: r1.contentType, body: r1.debugBody.substring(0, 500) });
 
     if (r1.base64) {
-      await cacheNewPrintUrl(supabase, baseUrl, meHeaders, meOrderId, order_id, cachedUrl);
-      return Response.json({
-        success: true,
-        data: { pdf_base64: r1.base64, mime_type: r1.mimeType || 'application/pdf', print_url: cachedUrl || null, source: 'imprimir_pdf_uuid' }
-      }, { headers: corsHeaders });
+      return await uploadAndReturn(r1, 'imprimir_pdf_uuid');
     }
 
-    // ─── Passo 2.5: GET com access_token na query string (sem Authorization header) ──
-    // Esse padrão foi encontrado em pedidos antigos no banco de dados e pode retornar o PDF diretamente.
+    // ─── Passo 2.5: GET com access_token na query string ──────────────────────
     try {
-      console.log('[v32] Passo 2.5: URL com token embutido na query string...');
+      console.log('[v33] Passo 2.5: URL com token embutido na query string...');
       const tokenUrl = `${baseUrl}/api/v2/me/shipment/print?orders[]=${encodeURIComponent(meOrderId)}&access_token=${encodeURIComponent(accessToken)}`;
       const rt = await tryFetchBinary(tokenUrl, { 'Accept': 'application/pdf, image/*, application/json, */*' });
       debugResults.push({ id: 'token_embedded_url', status: rt.status, ct: rt.contentType, body: rt.debugBody.substring(0, 500) });
 
       if (rt.base64) {
-        return Response.json({
-          success: true,
-          data: { pdf_base64: rt.base64, mime_type: rt.mimeType || 'application/pdf', print_url: cachedUrl || null, source: 'token_embedded_url' }
-        }, { headers: corsHeaders });
+        return await uploadAndReturn(rt, 'token_embedded_url');
       }
     } catch (e) {
-      console.warn('[v32] Passo 2.5 erro:', String(e));
+      console.warn('[v33] Passo 2.5 erro:', String(e));
     }
 
     // ─── Passo 3: GET /imprimir/pdf/{shortCode} ───────────────────────────────
     if (shortCode && shortCode !== meOrderId) {
-      console.log(`[v32] Passo 3: /imprimir/pdf/${shortCode}`);
+      console.log(`[v33] Passo 3: /imprimir/pdf/${shortCode}`);
       const r2 = await tryFetchBinary(`${baseUrl}/api/v2/me/imprimir/pdf/${shortCode}`, meHeaders);
       debugResults.push({ id: 'imprimir_pdf_shortcode', status: r2.status, ct: r2.contentType, body: r2.debugBody.substring(0, 500) });
 
       if (r2.base64) {
-        return Response.json({
-          success: true,
-          data: { pdf_base64: r2.base64, mime_type: r2.mimeType || 'application/pdf', print_url: cachedUrl || null, source: 'imprimir_pdf_shortcode' }
-        }, { headers: corsHeaders });
+        return await uploadAndReturn(r2, 'imprimir_pdf_shortcode');
       }
     }
 
     // ─── Passo 3.5: Tentar cachedUrl diretamente com Accept: pdf ──────────────
     if (cachedUrl) {
-      console.log(`[v32] Passo 3.5: cachedUrl com Accept:pdf`);
+      console.log(`[v33] Passo 3.5: cachedUrl com Accept:pdf`);
       const rPub = await tryFetchBinary(cachedUrl, { 'Accept': 'application/pdf, image/*, */*' });
       debugResults.push({ id: 'cached_url_pdf', status: rPub.status, ct: rPub.contentType, body: rPub.debugBody.substring(0, 500) });
 
       if (rPub.base64) {
-        return Response.json({
-          success: true,
-          data: { pdf_base64: rPub.base64, mime_type: rPub.mimeType || 'application/pdf', print_url: cachedUrl, source: 'cached_url_pdf' }
-        }, { headers: corsHeaders });
+        return await uploadAndReturn(rPub, 'cached_url_pdf');
       }
     }
 
     // ─── Passo 4: POST /shipment/print sem mode ────────────────────────────────
     try {
-      console.log('[v32] Passo 4: /shipment/print sem mode...');
+      console.log('[v33] Passo 4: /shipment/print sem mode...');
       const printPrivResp = await fetch(`${baseUrl}/api/v2/me/shipment/print`, {
         method: 'POST',
         headers: meHeaders,
         body: JSON.stringify({ orders: [meOrderId] }),
       });
       const printPrivText = await printPrivResp.text();
-      console.log(`[v32] /print (sem mode) → status=${printPrivResp.status} body=${printPrivText.substring(0, 400)}`);
+      console.log(`[v33] /print (sem mode) → status=${printPrivResp.status} body=${printPrivText.substring(0, 400)}`);
 
       let printPrivJson: unknown = null;
       try { printPrivJson = JSON.parse(printPrivText); } catch { /* não é JSON */ }
 
-      // Detectar URL (JSON ou plain string)
       const privateUrl = extractUrlFromJson(printPrivJson)
         || (printPrivText.trim().startsWith('http') ? printPrivText.trim() : null);
 
@@ -320,20 +378,17 @@ Deno.serve(async (req) => {
         debugResults.push({ id: 'print_no_mode_url', status: privR.status, ct: privR.contentType, body: privR.debugBody.substring(0, 400) });
 
         if (privR.base64) {
-          return Response.json({
-            success: true,
-            data: { pdf_base64: privR.base64, mime_type: privR.mimeType || 'application/pdf', print_url: cachedUrl || privateUrl, source: 'print_no_mode' }
-          }, { headers: corsHeaders });
+          return await uploadAndReturn(privR, 'print_no_mode');
         }
       }
 
       debugResults.push({ id: 'print_no_mode', status: printPrivResp.status, ct: printPrivResp.headers.get('content-type'), body: printPrivText.substring(0, 400) });
     } catch (e) {
-      console.warn('[v32] Passo 4 erro:', String(e));
+      console.warn('[v33] Passo 4 erro:', String(e));
     }
 
     // ─── Passo 5: POST /shipment/print mode:public → fallback URL ─────────────
-    console.warn('[v32] Todos os métodos PDF falharam — fallback /print mode:public');
+    console.warn('[v33] Todos os métodos PDF falharam — fallback /print mode:public');
     const printPublicResp = await fetch(`${baseUrl}/api/v2/me/shipment/print`, {
       method: 'POST',
       headers: meHeaders,
@@ -342,7 +397,7 @@ Deno.serve(async (req) => {
     const printPublicText = await printPublicResp.text();
     let printPublicJson: unknown = null;
     try { printPublicJson = JSON.parse(printPublicText); } catch { /* não é JSON */ }
-    console.log(`[v32] /print mode:public → status=${printPublicResp.status} body=${printPublicText.substring(0, 300)}`);
+    console.log(`[v33] /print mode:public → status=${printPublicResp.status} body=${printPublicText.substring(0, 300)}`);
 
     const publicUrl = extractUrlFromJson(printPublicJson)
       || (printPublicText.trim().startsWith('http') ? printPublicText.trim() : null);
@@ -373,7 +428,7 @@ Deno.serve(async (req) => {
     }, { headers: corsHeaders });
 
   } catch (e) {
-    console.error('[v32] ERRO:', e);
+    console.error('[v33] ERRO:', e);
     return new Response(
       JSON.stringify({ success: false, message: String(e) }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
@@ -406,7 +461,7 @@ async function cacheNewPrintUrl(
       await supabase.from('order_shipments')
         .update({ me_label_url: printUrl, updated_at: new Date().toISOString() })
         .eq('order_id', orderId);
-      console.log('[v32] URL pública salva no cache:', printUrl);
+      console.log('[v33] URL pública salva no cache:', printUrl);
     }
   } catch { /* ignorar falha no cache */ }
 }

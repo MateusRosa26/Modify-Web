@@ -45,6 +45,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   const navigate = useNavigate();
   const [isLoadingLabel, setIsLoadingLabel] = useState(false);
   const [labelUrl, setLabelUrl] = useState<string | null>(null);
+  const [labelIsEmbeddable, setLabelIsEmbeddable] = useState(false);
   const [labelModalOpen, setLabelModalOpen] = useState(false);
   const [labelErrorMessage, setLabelErrorMessage] = useState<string | null>(null);
   const [labelGeneratedLocally, setLabelGeneratedLocally] = useState(false);
@@ -63,26 +64,30 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   const handleCloseLabelModal = useCallback(() => {
     setLabelModalOpen(false);
     setLabelUrl(null);
+    setLabelIsEmbeddable(false);
     setLabelErrorMessage(null);
   }, []);
 
   const handleGenerateLabel = async () => {
     setIsLoadingLabel(true);
     setLabelUrl(null);
+    setLabelIsEmbeddable(false);
     setLabelErrorMessage(null);
     try {
       const result = await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
       if (result.url) {
         setLabelGeneratedLocally(true);
-        // Sempre abre em nova aba — blob URL ou print URL do Melhor Envio
-        window.open(result.url, '_blank', 'noopener,noreferrer');
-        if (result.isBlobUrl) {
-          // Revoga após 60s para liberar memória (a aba já carregou o conteúdo)
+        setLabelUrl(result.url);
+        if (result.isEmbeddable) {
+          // storage_url do Supabase: mostra no iframe do modal, sem nova aba
+          setLabelIsEmbeddable(true);
+        } else if (result.isBlobUrl) {
+          // blob URL: abre nova aba e revoga após 60s
+          window.open(result.url, '_blank', 'noopener,noreferrer');
           setTimeout(() => URL.revokeObjectURL(result.url!), 60_000);
-          // Não armazena no estado — fallback no modal vai para o painel do ME
         } else {
-          // print_url: armazena para exibir como botão de fallback no modal
-          setLabelUrl(result.url);
+          // print_url externo: abre nova aba, mantém URL para fallback no modal
+          window.open(result.url, '_blank', 'noopener,noreferrer');
         }
       } else {
         setLabelErrorMessage(result.message || 'Não foi possível obter a etiqueta.');
@@ -325,7 +330,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
       onMouseDown={(e) => { if (e.target === e.currentTarget) handleCloseLabelModal(); }}
     >
       <div
-        className="label-modal-content"
+        className={`label-modal-content${labelIsEmbeddable ? ' label-modal-has-pdf' : ''}`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="label-modal-header">
@@ -333,7 +338,23 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
           <button className="label-modal-close" onClick={handleCloseLabelModal}>×</button>
         </div>
         <div className="label-modal-body">
-          {labelUrl ? (
+          {labelUrl && labelIsEmbeddable ? (
+            <div className="label-modal-embed-container">
+              <iframe
+                src={labelUrl}
+                title={`Etiqueta de Envio — Pedido #${order.order_number}`}
+                className="label-modal-iframe"
+              />
+              <div className="label-modal-embed-actions">
+                <a href={labelUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                  Abrir em nova aba
+                </a>
+                <a href={labelUrl} download className="btn-label-download">
+                  Baixar PDF
+                </a>
+              </div>
+            </div>
+          ) : labelUrl ? (
             <div className="label-modal-external">
               <p className="label-modal-hint">A etiqueta foi aberta em uma nova aba. Se o popup foi bloqueado, clique no botão abaixo.</p>
               <a href={labelUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
