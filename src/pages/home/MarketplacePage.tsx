@@ -10,7 +10,7 @@ import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { ROUTES } from '@constants/routes';
-import bannerVendaModify from '@assets/Logos/Venda na Modify Banner.png';
+import bannerVendaModify from '@assets/Logos/Venda na Modify_VF.png';
 import logoModifyBranco from '@assets/Logos/LOGO_MODIFAY_FINAL_BRANCO.png';
 import './MarketplacePage.css';
 import './marketplace/Banners.css';
