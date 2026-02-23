@@ -1,0 +1,14 @@
+{
+    "mcpServers": {
+      "supabase": {
+        "command": "mcp-server-supabase",
+        "args": [
+          "--access-token",
+          "sbp_f30981240de8f3ef75b597512fb37ac8bd81038b"
+        ]
+      },
+      "microsoft-todo": {
+        "command": "microsoft-todo-mcp-server"
+      }
+    }
+}
