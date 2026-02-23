@@ -9,6 +9,7 @@ import { FiFileText } from 'react-icons/fi';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
 import './OrderCard.css';
 import { EmailService } from '@/utils/email';
+import { AlertModal } from '@components/common/AlertModal';
 
 interface OrderCardProps {
   order: SellerOrder;
@@ -43,9 +44,15 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   const hasLabelPurchased = order.has_label_purchased === true;
   const [labelGeneratedLocally, setLabelGeneratedLocally] = useState(false);
   const hasLabelGenerated = order.has_label_generated === true || labelGeneratedLocally;
+  const [noInvoiceWarning, setNoInvoiceWarning] = useState(false);
+  const shippableStatuses = ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED'];
+  const needsLabel = !hasLabelPurchased && shippableStatuses.includes(order.status || '');
   const { purchaseShippingLabel, downloadShippingLabelPDF } = useMelhorEnvio();
   const { invoices } = useOrderInvoice(order.id);
   const hasInvoiceAttached = invoices && invoices.length >= 1;
+  const [purchaseAlert, setPurchaseAlert] = useState<{ isOpen: boolean; type: 'success' | 'error'; title: string; message: string }>({
+    isOpen: false, type: 'success', title: '', message: ''
+  });
 
   const handleUploadSuccess = async (
     orderId: string,
@@ -88,10 +95,20 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       console.log('🏷️ Tentando comprar etiqueta para pedido:', orderId);
       await purchaseShippingLabel(orderId);
       queryClient.invalidateQueries({ queryKey: ['seller-orders'] });
-      alert('Etiqueta comprada com sucesso. Use "Gerar Etiqueta" para baixar o PDF.');
+      setPurchaseAlert({
+        isOpen: true,
+        type: 'success',
+        title: 'Etiqueta comprada com sucesso!',
+        message: 'Use o botão "Gerar Etiqueta" para baixar o PDF da etiqueta de envio.'
+      });
     } catch (error) {
       console.error('❌ Erro ao comprar etiqueta após NF-e:', error);
-      alert('NF-e enviada. Erro ao comprar etiqueta: ' + (error instanceof Error ? error.message : String(error)));
+      setPurchaseAlert({
+        isOpen: true,
+        type: 'error',
+        title: 'NF-e enviada — erro na etiqueta',
+        message: 'A NF-e foi anexada, mas houve um erro ao comprar a etiqueta: ' + (error instanceof Error ? error.message : String(error))
+      });
     }
   };
 
@@ -209,6 +226,19 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
             {isLoadingLabel ? 'Carregando...' : hasLabelGenerated ? 'Mostrar Etiqueta' : 'Gerar Etiqueta'}
           </button>
         )}
+        {needsLabel && (
+          <button
+            className="btn-contextual btn-placeholder"
+            onClick={() => {
+              if (!hasInvoiceAttached) {
+                setNoInvoiceWarning(true);
+              }
+            }}
+            title="Etiqueta ainda não comprada"
+          >
+            Gerar Etiqueta
+          </button>
+        )}
         <button
           onClick={() => onViewDetails(order)}
           className="btn-view"
@@ -217,6 +247,33 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         </button>
         </div>
       </div>
+
+      {/* Modal de aviso: etiqueta sem NF-e */}
+      <AlertModal
+        isOpen={noInvoiceWarning}
+        type="warning"
+        title="NF-e necessária para gerar etiqueta"
+        message="Para comprar e gerar a etiqueta de envio, você precisa primeiro anexar a Nota Fiscal Eletrônica (NF-e) do pedido. Clique em 'Anexar NF-e' para começar."
+        onClose={() => setNoInvoiceWarning(false)}
+        buttonText="Entendi"
+        onAction={() => {
+          setNoInvoiceWarning(false);
+          setShowInvoiceModal(true);
+        }}
+        secondaryButtonText="Fechar"
+        onSecondaryAction={() => setNoInvoiceWarning(false)}
+      />
+
+      {/* Modal de resultado da compra de etiqueta */}
+      <AlertModal
+        isOpen={purchaseAlert.isOpen}
+        type={purchaseAlert.type}
+        title={purchaseAlert.title}
+        message={purchaseAlert.message}
+        onClose={() => setPurchaseAlert(prev => ({ ...prev, isOpen: false }))}
+        autoClose={purchaseAlert.type === 'success'}
+        autoCloseDelay={4000}
+      />
 
       {/* Modal de Upload de NF-e */}
       <InvoiceUploadModal

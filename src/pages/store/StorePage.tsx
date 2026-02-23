@@ -429,7 +429,14 @@ export const StorePage: React.FC = () => {
               </div>
             ) : sections.length === 0 ? (
               <div className="store-empty">
-                <p>Nenhuma seção disponível no momento.</p>
+                <div className="store-empty-icon" aria-hidden>🛍️</div>
+                <h2 className="store-empty-title">Esta loja ainda está sendo preparada</h2>
+                <p className="store-empty-description">
+                  O vendedor ainda não adicionou produtos. Volte em breve ou explore outras lojas da Modify.
+                </p>
+                <a href="/explore/stores" className="store-empty-link">
+                  Explorar outras lojas →
+                </a>
               </div>
             ) : (
               <div className="store-sections">
@@ -607,20 +614,21 @@ const sortProducts = (products: any[], sortOrder: SortOrder) => {
 };
 
 // Componente memoizado para evitar re-renders desnecessários
-const StoreSection = memo<StoreSectionProps>(({ 
-  section, 
-  sellerId, 
+const StoreSection = memo<StoreSectionProps>(({
+  section,
+  sellerId,
   brandName,
   searchQuery,
   filters,
-  isExpanded, 
-  onToggleExpand, 
+  isExpanded,
+  onToggleExpand,
   onProductClick,
   onFilteredCount,
-  initialLimit 
+  initialLimit
 }) => {
   const { products, isLoading } = usePublicSectionProducts(section.id, sellerId);
   const sortOrder = filters.sortOrder ?? 'trending';
+  const [visibleCount, setVisibleCount] = useState(initialLimit);
 
   // Filtrar e ordenar produtos (memoizado) — mesmos critérios do Explorar Produtos + preço e tamanho
   const filteredAndSortedProducts = useMemo(() => {
@@ -709,16 +717,18 @@ const StoreSection = memo<StoreSectionProps>(({
   }, [products, searchQuery, sortOrder, filters.brandIds, filters.categoryIds, filters.subcategoryIds, filters.gender, filters.priceRanges, filters.minPrice, filters.maxPrice, filters.sizes, filters.fabricIds, filters.qualityLevels, sellerId]);
 
   // Produtos a exibir (memoizado)
-  const { displayedProducts, hasMore, hiddenCount } = useMemo(() => {
-    const displayed = isExpanded 
-      ? filteredAndSortedProducts 
-      : filteredAndSortedProducts.slice(0, initialLimit);
+  const { displayedProducts, hasMore, allShown, nextBatchCount } = useMemo(() => {
+    const total = filteredAndSortedProducts.length;
+    const displayed = filteredAndSortedProducts.slice(0, visibleCount);
+    const remaining = total - visibleCount;
+    const nextBatch = Math.min(remaining, initialLimit);
     return {
       displayedProducts: displayed,
-      hasMore: filteredAndSortedProducts.length > initialLimit,
-      hiddenCount: filteredAndSortedProducts.length - initialLimit
+      hasMore: total > initialLimit,
+      allShown: visibleCount >= total,
+      nextBatchCount: nextBatch,
     };
-  }, [filteredAndSortedProducts, isExpanded, initialLimit]);
+  }, [filteredAndSortedProducts, visibleCount, initialLimit]);
 
   // Reportar quantidade de produtos filtrados para a página exibir mensagem quando nenhum resultado
   useEffect(() => {
@@ -781,23 +791,34 @@ const StoreSection = memo<StoreSectionProps>(({
       </div>
 
       {hasMore && (
-        <button 
-          className="section-expand-btn"
-          onClick={onToggleExpand}
-          aria-expanded={isExpanded}
-        >
-          {isExpanded ? (
-            <>
+        <div className="section-expand-actions">
+          {!allShown && (
+            <button
+              className="section-expand-btn"
+              onClick={() => {
+                setVisibleCount(prev => prev + initialLimit);
+                if (!isExpanded) onToggleExpand();
+              }}
+              aria-label={`Carregar mais ${nextBatchCount} produtos`}
+            >
+              <FiChevronDown size={18} />
+              Ver mais {nextBatchCount} produto{nextBatchCount !== 1 ? 's' : ''}
+            </button>
+          )}
+          {visibleCount > initialLimit && (
+            <button
+              className="section-expand-btn section-collapse-btn"
+              onClick={() => {
+                setVisibleCount(initialLimit);
+                if (isExpanded) onToggleExpand();
+              }}
+              aria-label="Recolher produtos"
+            >
               <FiChevronUp size={18} />
               Ver menos
-            </>
-          ) : (
-            <>
-              <FiChevronDown size={18} />
-              Ver mais ({hiddenCount})
-            </>
+            </button>
           )}
-        </button>
+        </div>
       )}
     </section>
   );

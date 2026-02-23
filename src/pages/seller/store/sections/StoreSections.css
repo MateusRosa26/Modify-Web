@@ -515,6 +515,37 @@
   color: #d8946a;
 }
 
+.section-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.section-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: 99px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.section-type-badge.badge-auto {
+  background: #eff6ff;
+  color: #3b82f6;
+  border: 1px solid #bfdbfe;
+}
+
+.section-type-badge.badge-custom {
+  background: #fdf4ff;
+  color: #a855f7;
+  border: 1px solid #e9d5ff;
+}
+
 .section-row-header .section-title-input {
   font-size: 1.125rem;
   font-weight: 600;

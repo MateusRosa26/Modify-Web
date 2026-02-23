@@ -1038,14 +1038,16 @@ export function useSellerProducts(filters: ProductFilters = {}) {
   });
 
   const prepareProductDuplication = useMutation({
-    mutationFn: async ({ 
-      productId, 
-      newName, 
-      copyImages 
-    }: { 
-      productId: string; 
-      newName: string; 
+    mutationFn: async ({
+      productId,
+      newName,
+      copyImages,
+      newPrice,
+    }: {
+      productId: string;
+      newName: string;
       copyImages: boolean;
+      newPrice?: number;
     }) => {
       if (!user) {
         throw new Error('Usuário não autenticado');
@@ -1225,7 +1227,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         // Informações básicas
         name: newName,
         description: originalProduct.description || '',
-        price: originalProduct.price || 0,
+        price: newPrice !== undefined ? newPrice : (originalProduct.price || 0),
         cuidadosConservacao: originalProduct.cuidados_conservacao || '',
         tipoEstampa: originalProduct.tipo_estampa || '',
         

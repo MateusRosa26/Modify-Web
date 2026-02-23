@@ -625,8 +625,42 @@
 
 .store-empty {
   text-align: center;
-  padding: 4rem 1rem;
-  color: #6b7280;
+  padding: 4rem 1.5rem;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.store-empty-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.store-empty-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 0.75rem;
+}
+
+.store-empty-description {
+  font-size: 0.9375rem;
+  color: #718096;
+  line-height: 1.6;
+  margin: 0 0 1.5rem;
+}
+
+.store-empty-link {
+  display: inline-block;
+  color: #e6a57e;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.store-empty-link:hover {
+  color: #d8946a;
+  text-decoration: underline;
 }
 
 .store-no-results {

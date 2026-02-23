@@ -829,12 +829,13 @@ export const MyProducts: React.FC = () => {
       {showDuplicateModal && productToDuplicate && (
         <DuplicateProductModal
           product={productToDuplicate}
-          onDuplicate={async (newName, copyImages) => {
+          onDuplicate={async (newName, copyImages, newPrice) => {
             try {
               await prepareProductDuplication({
                 productId: productToDuplicate.id,
                 newName,
-                copyImages
+                copyImages,
+                newPrice,
               });
               setShowDuplicateModal(false);
               setProductToDuplicate(null);
@@ -1269,7 +1270,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
 // Componente DuplicateProductModal
 interface DuplicateProductModalProps {
   product: any;
-  onDuplicate: (newName: string, copyImages: boolean) => Promise<void>;
+  onDuplicate: (newName: string, copyImages: boolean, newPrice: number) => Promise<void>;
   onClose: () => void;
   isDuplicating: boolean;
 }
@@ -1281,17 +1282,28 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
   isDuplicating
 }) => {
   const [newName, setNewName] = useState(product.name || '');
+  const [newPrice, setNewPrice] = useState<string>(
+    product.price != null ? String(Number(product.price).toFixed(2)).replace('.', ',') : ''
+  );
   const [copyImages, setCopyImages] = useState(true);
+  const [priceError, setPriceError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!newName.trim()) {
       alert('Por favor, informe um nome para o produto duplicado.');
       return;
     }
 
-    await onDuplicate(newName.trim(), copyImages);
+    const parsedPrice = parseFloat(newPrice.replace(',', '.'));
+    if (isNaN(parsedPrice) || parsedPrice <= 0) {
+      setPriceError('Informe um preço válido maior que zero.');
+      return;
+    }
+    setPriceError('');
+
+    await onDuplicate(newName.trim(), copyImages, parsedPrice);
   };
 
   return (
@@ -1319,6 +1331,25 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
                 disabled={isDuplicating}
                 style={{ width: '100%', padding: '0.5rem', fontSize: '14px' }}
               />
+            </div>
+
+            <div className="form-group">
+              <label>Preço (R$):</label>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={newPrice}
+                onChange={(e) => {
+                  const v = e.target.value.replace(/[^\d,]/g, '');
+                  setNewPrice(v);
+                  setPriceError('');
+                }}
+                placeholder="Ex: 99,90"
+                required
+                disabled={isDuplicating}
+                style={{ width: '100%', padding: '0.5rem', fontSize: '14px', borderColor: priceError ? '#e53e3e' : undefined }}
+              />
+              {priceError && <p style={{ fontSize: '12px', color: '#e53e3e', marginTop: '0.25rem' }}>{priceError}</p>}
             </div>
 
             <div className="form-group checkbox-form-group">

@@ -1286,9 +1286,9 @@ export const ProductFormSinglePage: React.FC = () => {
           message={alertModal.message}
           buttonText={alertModal.buttonText ?? (alertModal.type === 'success' ? 'Ver Produtos' : 'Tentar Novamente')}
           onClose={() => {
+            const wasSuccess = alertModal.type === 'success';
             setAlertModal(prev => ({ ...prev, isOpen: false }));
-            // Após salvar com sucesso, sempre redirecionar para a lista de produtos
-            if (saveSuccess) {
+            if (wasSuccess) {
               window.location.href = '/seller/products';
             }
           }}

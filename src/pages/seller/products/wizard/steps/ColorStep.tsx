@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useProductColors } from '@hooks/product/use-product-colors';
 import { getColorDisplayName } from '@lib/colors';
 import { sortSizesAscending } from '@utils/sortSizes';
+import { supabase } from '@lib/supabase';
 
 interface StepProps {
   data: any;
@@ -24,6 +25,7 @@ export const ColorStep: React.FC<StepProps> = ({
   const [newColorName, setNewColorName] = useState('');
   const [newColorHex, setNewColorHex] = useState('#000000');
   const [deleteMode, setDeleteMode] = useState(false);
+  const [colorInUseModal, setColorInUseModal] = useState<{ show: boolean; colorName: string }>({ show: false, colorName: '' });
   const matrixContainerRef = useRef<HTMLDivElement>(null);
 
   // Quebra de página por resolução: mobile 2, tablet 4, desktop ≥5 cores por tabela
@@ -238,6 +240,24 @@ export const ColorStep: React.FC<StepProps> = ({
     if (!deleteMode) return;
 
     try {
+      // Verificar se a cor está sendo usada em algum produto
+      const { count, error: checkError } = await supabase
+        .from('product_inventory')
+        .select('*', { count: 'exact', head: true })
+        .eq('seller_custom_color_id', colorId);
+
+      if (checkError) {
+        console.error('Erro ao verificar uso da cor:', checkError);
+      }
+
+      if (count && count > 0) {
+        // Buscar o nome da cor para exibir no modal
+        const availableColorsList = colorsData?.availableColors || [];
+        const color = availableColorsList.find((c: any) => c.id === colorId);
+        setColorInUseModal({ show: true, colorName: color?.name || 'esta cor' });
+        return;
+      }
+
       await deleteCustomColor(colorId);
       const newSelectedColors = selectedColors.filter(id => id !== colorId);
       const newColorMatrix = { ...colorMatrix };
@@ -563,6 +583,46 @@ export const ColorStep: React.FC<StepProps> = ({
       {selectedColors.length === 0 && (
         <div className="validation-message">
           <p>Selecione pelo menos uma cor para continuar</p>
+        </div>
+      )}
+
+      {/* Modal: cor custom em uso */}
+      {colorInUseModal.show && (
+        <div
+          className="alert-modal-overlay"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) setColorInUseModal({ show: false, colorName: '' }); }}
+        >
+          <div className="alert-modal-content alert-modal-warning" onMouseDown={(e) => e.stopPropagation()}>
+            <button
+              className="alert-modal-close"
+              onClick={() => setColorInUseModal({ show: false, colorName: '' })}
+              aria-label="Fechar"
+              type="button"
+            >
+              ✕
+            </button>
+            <div className="alert-modal-icon-wrapper">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#f59e0b' }}>
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </div>
+            <div className="alert-modal-text">
+              <h3 className="alert-modal-title">Cor em uso</h3>
+              <p className="alert-modal-message">
+                A cor <strong>"{colorInUseModal.colorName}"</strong> está sendo utilizada em produtos do seu inventário e não pode ser excluída.
+                Para removê-la, primeiro edite os produtos que a utilizam e troque a cor.
+              </p>
+            </div>
+            <div className="alert-modal-buttons">
+              <button
+                type="button"
+                className="alert-modal-button"
+                onClick={() => setColorInUseModal({ show: false, colorName: '' })}
+              >
+                Entendido
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

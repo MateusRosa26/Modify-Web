@@ -665,13 +665,21 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
               className="section-title-input"
             />
           ) : (
-            <h3
-              onClick={() => onStartEditingTitle?.(section.id)}
-              className="section-title-editable"
-              title="Clique para editar"
-            >
-              {section.name}
-            </h3>
+            <div className="section-title-wrapper">
+              <h3
+                onClick={() => onStartEditingTitle?.(section.id)}
+                className="section-title-editable"
+                title="Clique para editar"
+              >
+                {section.name}
+              </h3>
+              <span
+                className={`section-type-badge ${section.section_type === 'AUTO' ? 'badge-auto' : 'badge-custom'}`}
+                title={section.section_type === 'AUTO' ? 'Seção gerada automaticamente por categoria' : 'Seção criada manualmente'}
+              >
+                {section.section_type === 'AUTO' ? 'Padrão' : 'Custom'}
+              </span>
+            </div>
           )}
         </div>
         <div className="section-actions">
@@ -1341,11 +1349,15 @@ export const StoreSections: React.FC = () => {
 
       // Remover produtos desmarcados
       if (productsToRemove.length > 0) {
-        await supabase
+        const { error: removeError } = await supabase
           .from('seller_store_section_products')
           .delete()
           .eq('section_id', sectionToAddProducts)
           .in('product_id', productsToRemove);
+
+        if (removeError) {
+          throw new Error(`Erro ao remover produtos da seção: ${removeError.message}`);
+        }
       }
 
       // Adicionar produtos selecionados
@@ -1367,7 +1379,11 @@ export const StoreSections: React.FC = () => {
           sort_order: baseSortOrder + index,
         }));
 
-        await supabase.from('seller_store_section_products').insert(newProducts);
+        const { error: insertError } = await supabase.from('seller_store_section_products').insert(newProducts);
+
+        if (insertError) {
+          throw new Error(`Erro ao adicionar produtos à seção: ${insertError.message}`);
+        }
       }
 
       // Atualizar dados
