@@ -76,33 +76,41 @@
 - **Cor do texto:** `text-indigo-700`
 - **Cor de fundo:** `bg-indigo-50 border-indigo-200`
 
-### 12. Luxo
+### 12. Loungewear
+- **Value:** `loungewear`
+- **Label:** Loungewear - Roupas versáteis que transitam entre casa e saídas casuais
+- **Descrição (tooltip):** Roupas versáteis que transitam naturalmente entre o estar em casa e as saídas casuais. Tecidos macios, caimentos relaxados e estilo sem esforço para o seu dia a dia.
+- **Cor do texto:** `text-rose-700`
+- **Cor de fundo:** `bg-rose-50 border-rose-200`
+- **Status:** ✅ Nova tag criada
+
+### 13. Luxo
 - **Value:** `luxo`
 - **Label:** Luxo - Premium: materiais nobres, acabamento superior
 - **Cor do texto:** `text-yellow-700`
 - **Cor de fundo:** `bg-yellow-50 border-yellow-200`
 
-### 13. Sustentável
+### 14. Sustentável
 - **Value:** `sustentavel`
 - **Label:** Sustentável - Foco em impacto ambiental (upcycling, orgânico)
 - **Cor do texto:** `text-green-700`
 - **Cor de fundo:** `bg-green-50 border-green-200`
 
-### 14. Dark
+### 15. Dark
 - **Value:** `dark`
 - **Label:** Dark - Preto, metal, estética dark
 - **Cor do texto:** `text-gray-900`
 - **Cor de fundo:** `bg-gray-900 border-gray-800`
 - **Status:** ✅ Nova tag criada
 
-### 15. Y2K
+### 16. Y2K
 - **Value:** `y2k`
 - **Label:** Y2K - Anos 2000: metalizado, low rise, baby tees
 - **Cor do texto:** `text-pink-700`
 - **Cor de fundo:** `bg-pink-50 border-pink-200`
 - **Status:** ✅ Nova tag criada
 
-### 16. Geek
+### 17. Geek
 - **Value:** `geek`
 - **Label:** Geek - Cultura pop: anime, games, mangá, estampas fandom
 - **Cor do texto:** `text-indigo-700`
@@ -156,6 +164,7 @@
 - **Dark** - Preto, metal, estética dark
 - **Y2K** - Anos 2000: metalizado, low rise, baby tees
 - **Geek** - Cultura pop: anime, games, mangá, estampas fandom
+- **Loungewear** - Roupas versáteis que transitam entre casa e saídas casuais
 
 ### ❌ Tags Removidas
 - Acessórios
@@ -172,7 +181,7 @@
 
 ## Estatísticas
 
-- **Total de tags disponíveis:** 16
+- **Total de tags disponíveis:** 17
 - **Tags usadas por vendedores ativos:** 2 (Casual, Streetwear)
 - **Vendedores com tags:** 2 de 3 (66.7%)
 - **Vendedor sem tags:** 1 (YAN JANSEN PADILHA LABORNE)
@@ -208,7 +217,8 @@ INSERT INTO seller_tags (value, label, color, background_color, category_keys) V
 ('retro', 'Retrô - Inspiração em décadas passadas', 'text-violet-700', 'bg-violet-50 border-violet-200', ARRAY['estilo']),
 ('dark', 'Dark - Preto, metal, estética dark', 'text-gray-900', 'bg-gray-900 border-gray-800', ARRAY['estilo']),
 ('y2k', 'Y2K - Anos 2000: metalizado, low rise, baby tees', 'text-pink-700', 'bg-pink-50 border-pink-200', ARRAY['estilo']),
-('geek', 'Geek - Cultura pop: anime, games, mangá, estampas fandom', 'text-indigo-700', 'bg-indigo-50 border-indigo-200', ARRAY['estilo'])
+('geek', 'Geek - Cultura pop: anime, games, mangá, estampas fandom', 'text-indigo-700', 'bg-indigo-50 border-indigo-200', ARRAY['estilo']),
+('loungewear', 'Loungewear - Roupas versáteis que transitam entre casa e saídas casuais', 'text-rose-700', 'bg-rose-50 border-rose-200', ARRAY['estilo'])
 ON CONFLICT (value) DO UPDATE SET label = EXCLUDED.label;
 
 -- Remover tag surf-skate dos vendedores

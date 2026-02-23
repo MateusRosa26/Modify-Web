@@ -17,6 +17,7 @@ const raw: Array<{ key: string; text: string }> = [
   { key: 'Boho', text: 'Estilo boêmio: peças fluidas, estampas étnicas, franjas e looks descontraídos com personalidade.' },
   { key: 'Retro', text: 'Inspiração em décadas passadas: cortes, estampas e silhuetas que remetem aos anos 60, 70, 80 ou 90.' },
   { key: 'Homewear', text: 'Moda para ficar em casa: conforto, peças leves e looks que funcionam no home office ou no descanso.' },
+  { key: 'Loungewear', text: 'Roupas versáteis que transitam naturalmente entre o estar em casa e as saídas casuais. Tecidos macios, caimentos relaxados e estilo sem esforço para o seu dia a dia.' },
   { key: 'Luxo', text: 'Materiais nobres, acabamentos refinados e peças que transmitem exclusividade e qualidade premium.' },
   { key: 'Sustentável', text: 'Marca com foco em produção consciente: materiais sustentáveis, processos éticos e menor impacto ambiental.' },
   { key: 'Sustentavel', text: 'Marca com foco em produção consciente: materiais sustentáveis, processos éticos e menor impacto ambiental.' },

@@ -37,8 +37,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [isLoadingLabel, setIsLoadingLabel] = useState(false);
   const [labelUrl, setLabelUrl] = useState<string | null>(null);
-  const [labelIsBlobUrl, setLabelIsBlobUrl] = useState(false);
-  const [labelMimeType, setLabelMimeType] = useState<string | null>(null);
   const [labelModalOpen, setLabelModalOpen] = useState(false);
   const [labelErrorMessage, setLabelErrorMessage] = useState<string | null>(null);
   const hasLabelPurchased = order.has_label_purchased === true;
@@ -97,33 +95,31 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   };
 
   const handleCloseLabelModal = useCallback(() => {
-    if (labelUrl && labelIsBlobUrl) {
-      URL.revokeObjectURL(labelUrl);
-    }
     setLabelModalOpen(false);
     setLabelUrl(null);
-    setLabelIsBlobUrl(false);
-    setLabelMimeType(null);
     setLabelErrorMessage(null);
-  }, [labelUrl, labelIsBlobUrl]);
+  }, []);
 
   const handleGenerateLabel = async () => {
     setIsLoadingLabel(true);
     setLabelUrl(null);
-    setLabelIsBlobUrl(false);
     setLabelErrorMessage(null);
     try {
       const result = await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
-      setLabelUrl(result.url);
-      setLabelIsBlobUrl(result.isBlobUrl);
-      setLabelMimeType(result.mimeType);
-      setLabelErrorMessage(result.message);
       if (result.url) {
         setLabelGeneratedLocally(true);
-        if (!result.isBlobUrl) {
-          // Fallback: sem PDF binário, abre em nova aba (frame-ancestors bloquearia iframe)
-          window.open(result.url, '_blank', 'noopener,noreferrer');
+        // Sempre abre em nova aba — blob URL ou print URL do Melhor Envio
+        window.open(result.url, '_blank', 'noopener,noreferrer');
+        if (result.isBlobUrl) {
+          // Revoga após 60s para liberar memória (a aba já carregou o conteúdo)
+          setTimeout(() => URL.revokeObjectURL(result.url!), 60_000);
+          // Não armazena no estado — fallback no modal vai para o painel do ME
+        } else {
+          // print_url: armazena para exibir como botão de fallback no modal
+          setLabelUrl(result.url);
         }
+      } else {
+        setLabelErrorMessage(result.message || 'Não foi possível obter a etiqueta.');
       }
       setLabelModalOpen(true);
     } catch (error) {
@@ -233,7 +229,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
           onMouseDown={(e) => { if (e.target === e.currentTarget) handleCloseLabelModal(); }}
         >
           <div
-            className={`label-modal-content${labelIsBlobUrl ? ' label-modal-has-pdf' : ''}`}
+            className="label-modal-content"
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="label-modal-header">
@@ -241,27 +237,26 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
               <button className="label-modal-close" onClick={handleCloseLabelModal}>×</button>
             </div>
             <div className="label-modal-body">
-              {labelUrl && labelIsBlobUrl ? (
-                labelMimeType?.startsWith('image/') ? (
-                  <img src={labelUrl} alt="Etiqueta de envio" className="label-modal-image" />
-                ) : (
-                  <embed src={labelUrl} type="application/pdf" className="label-modal-embed" />
-                )
-              ) : labelUrl ? (
+              {labelUrl ? (
                 <div className="label-modal-external">
                   <p className="label-modal-hint">A etiqueta foi aberta em uma nova aba. Se o popup foi bloqueado, clique no botão abaixo.</p>
                   <a href={labelUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
                     Abrir Etiqueta de Envio
                   </a>
                 </div>
-              ) : (
+              ) : labelErrorMessage ? (
                 <div className="label-modal-external">
-                  <p className="label-modal-error-msg">
-                    {labelErrorMessage || 'Não foi possível obter a etiqueta automaticamente.'}
-                  </p>
+                  <p className="label-modal-error-msg">{labelErrorMessage}</p>
                   <p className="label-modal-hint">Acesse o painel do Melhor Envio para baixar a etiqueta manualmente.</p>
                   <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className="btn-label-open">
                     Abrir Melhor Envio
+                  </a>
+                </div>
+              ) : (
+                <div className="label-modal-external">
+                  <p className="label-modal-hint">Etiqueta de envio aberta em nova aba para impressão.</p>
+                  <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                    Acessar Melhor Envio
                   </a>
                 </div>
               )}
