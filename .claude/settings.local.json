@@ -35,7 +35,8 @@
       "WebFetch(domain:docs.melhorenvio.com.br)",
       "Bash(export SUPABASE_ACCESS_TOKEN=sbp_f30981240de8f3ef75b597512fb37ac8bd81038b && npx supabase functions deploy me-shipping-purchase --project-ref ubbihsxoyvkprmtaqile 2>&1)",
       "Bash(export SUPABASE_ACCESS_TOKEN=sbp_f30981240de8f3ef75b597512fb37ac8bd81038b && npx supabase functions deploy me-shipping-label --project-ref ubbihsxoyvkprmtaqile 2>&1)",
-      "Bash(SUPABASE_ACCESS_TOKEN=sbp_f30981240de8f3ef75b597512fb37ac8bd81038b npx supabase functions deploy me-shipping-purchase --project-ref ubbihsxoyvkprmtaqile --no-verify-jwt 2>&1)"
+      "Bash(SUPABASE_ACCESS_TOKEN=sbp_f30981240de8f3ef75b597512fb37ac8bd81038b npx supabase functions deploy me-shipping-purchase --project-ref ubbihsxoyvkprmtaqile --no-verify-jwt 2>&1)",
+      "WebFetch(domain:api.melhorenvio.com.br)"
     ]
   },
   "enableAllProjectMcpServers": true,
