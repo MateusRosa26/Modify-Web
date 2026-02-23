@@ -60,7 +60,7 @@ const useMelhorEnvio = () => {
         return { success: true, data: payload ?? null };
     }, [])
 
-    const getShippingLabelPDF = async (orderId: string): Promise<{ url: string | null; message: string | null }> => {
+    const getShippingLabelPDF = async (orderId: string): Promise<{ url: string | null; isBlobUrl: boolean; message: string | null }> => {
         const { data, error } = await supabase.functions.invoke('me-shipping-label', {
             body: {
                 order_id: orderId
@@ -75,18 +75,35 @@ const useMelhorEnvio = () => {
         // Qualquer resposta com success: false retorna mensagem sem lançar erro
         if (!data?.success) {
             console.warn('[ME-LABEL] success=false. error:', data?.error, '| message:', data?.message)
-            return { url: null, message: data?.message || 'Não foi possível obter a etiqueta.' }
+            return { url: null, isBlobUrl: false, message: data?.message || 'Não foi possível obter a etiqueta.' }
+        }
+
+        // Se o backend retornou o PDF como base64, criar um blob: URL local (sem restrição CSP)
+        if (data?.data?.pdf_base64) {
+            try {
+                const byteString = atob(data.data.pdf_base64)
+                const byteArray = new Uint8Array(byteString.length)
+                for (let i = 0; i < byteString.length; i++) {
+                    byteArray[i] = byteString.charCodeAt(i)
+                }
+                const blob = new Blob([byteArray], { type: 'application/pdf' })
+                const blobUrl = URL.createObjectURL(blob)
+                console.log('[ME-LABEL] blob: URL criada | Fonte:', data?.data?.source)
+                return { url: blobUrl, isBlobUrl: true, message: null }
+            } catch (err) {
+                console.warn('[ME-LABEL] Falha ao criar blob URL, usando print_url:', err)
+            }
         }
 
         if (!data?.data?.print_url) {
             throw new Error('URL da etiqueta não retornada pelo Melhor Envio')
         }
 
-        console.log('[ME-LABEL] URL da etiqueta:', data.data.print_url, '| Fonte:', data?.data?.source)
-        return { url: data.data.print_url as string, message: null }
+        console.log('[ME-LABEL] print_url (sem PDF base64):', data.data.print_url, '| Fonte:', data?.data?.source)
+        return { url: data.data.print_url as string, isBlobUrl: false, message: null }
     }
 
-    const downloadShippingLabelPDF = async (orderId: string, _fileName?: string): Promise<{ url: string | null; message: string | null }> => {
+    const downloadShippingLabelPDF = async (orderId: string, _fileName?: string): Promise<{ url: string | null; isBlobUrl: boolean; message: string | null }> => {
         return await getShippingLabelPDF(orderId)
     }
 
