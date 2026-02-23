@@ -156,6 +156,19 @@ export async function getProductColors(productId: string): Promise<ColorOption[]
   }
 }
 
+/** Normaliza o nome de cor para exibição: overrides específicos + hífens → espaço */
+export function getColorDisplayName(name: string | undefined): string {
+  if (!name) return '';
+  const withSpaces = name.trim().replace(/-/g, ' ');
+  const lower = withSpaces.toLowerCase();
+  // Overrides de nomes para exibição
+  if (lower === 'mostarda') return 'Amarelo';
+  if (lower === 'rosa choque fucsia') return 'Rosa choque';
+  if (lower === 'azul turquesa vivo') return 'Azul turquesa';
+  if (lower === 'verde limao neon') return 'Verde neon';
+  return withSpaces;
+}
+
 // Função helper para mapear nomes de cores para hex
 export function getColorHexByName(colorName: string): string {
   if (!colorName) return '#808080';
@@ -185,6 +198,7 @@ export function getColorHexByName(colorName: string): string {
     'rosa': '#FF69B4',
     'pink': '#FF69B4',
     'amarelo': '#FFD700',
+    'mostarda': '#FFD700', // mesmo hex que amarelo
     'yellow': '#FFD700',
     'roxo': '#800080',
     'purple': '#800080',

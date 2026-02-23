@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useProductColors } from '@hooks/product/use-product-colors';
+import { getColorDisplayName } from '@lib/colors';
 import { sortSizesAscending } from '@utils/sortSizes';
 
 interface StepProps {
@@ -39,15 +40,6 @@ export const ColorStep: React.FC<StepProps> = ({
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
-
-  /** Formata nome da cor: hífens → espaço; overrides específicos */
-  const formatColorDisplayName = (name: string | undefined): string => {
-    const withSpaces = (name || '').replace(/-/g, ' ');
-    if (withSpaces === 'Rosa choque fucsia') return 'Rosa choque';
-    if (withSpaces === 'Azul turquesa vivo') return 'Azul turquesa';
-    if (withSpaces === 'Verde limao neon') return 'Verde neon';
-    return withSpaces;
-  };
 
   // Hook para gerenciar cores (usando sellerId do wizard)
   const {
@@ -491,7 +483,7 @@ export const ColorStep: React.FC<StepProps> = ({
                 </div>
               )}
               <div className="color-preview" style={{ backgroundColor: color.hexCode }}></div>
-              <span className="color-name">{formatColorDisplayName(color.displayName)}</span>
+              <span className="color-name">{getColorDisplayName(color.displayName)}</span>
               {color.isCustom && <span className="color-badge">Custom</span>}
             </div>
           ))}
@@ -540,7 +532,7 @@ export const ColorStep: React.FC<StepProps> = ({
                         return color ? (
                           <div key={colorId} className="color-column">
                             <div className="color-preview" style={{ backgroundColor: color.hexCode }}></div>
-                            <span className="color-name">{formatColorDisplayName(color.displayName)}</span>
+                            <span className="color-name">{getColorDisplayName(color.displayName)}</span>
                           </div>
                         ) : null;
                       })}

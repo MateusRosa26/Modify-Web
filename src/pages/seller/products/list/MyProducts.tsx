@@ -7,7 +7,7 @@ import type { ProductFilters } from '@hooks/product/useSellerProducts';
 import { useDiscounts } from '@hooks/discounts/useDiscounts';
 import { formatCurrency, formatPercentage } from '@utils/formatters';
 import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart, FiX } from 'react-icons/fi';
-import { getColorHexByName } from '@lib/colors';
+import { getColorHexByName, getColorDisplayName } from '@lib/colors';
 import './MyProducts.css';
 
 // Imports dos ícones
@@ -1135,8 +1135,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
                 key={`${color.name}-${index}`}
                 className={`product-color-swatch ${index === 0 ? 'selected' : ''}`}
                 style={{ backgroundColor: color.hex }}
-                title={color.name}
-                aria-label={`Cor ${color.name}`}
+                title={getColorDisplayName(color.name)}
+                aria-label={`Cor ${getColorDisplayName(color.name)}`}
               />
             ))}
           </div>

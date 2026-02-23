@@ -6,6 +6,7 @@ import { uploadProductImages } from '@utils/product-image-upload';
 import { mapSubcategoryNameToClothingType } from '@utils/grammage-clothing-type';
 import { supabase } from '@lib/supabase';
 import { useProductColors } from '@hooks/product/use-product-colors';
+import { getColorDisplayName } from '@lib/colors';
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
 import '../ProductWizard.css';
 
@@ -687,9 +688,9 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                             border: '1px solid #ddd',
                             flexShrink: 0,
                           }}
-                          title={color.name}
+                          title={getColorDisplayName(color.name)}
                         />
-                        <span>{color.name}</span>
+                        <span>{getColorDisplayName(color.name)}</span>
                       </div>
                     ))
                   ) : (

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useCart } from '@contexts/CartContext';
 import { formatCurrency } from '@utils/formatters';
+import { getColorDisplayName } from '@lib/colors';
 import { useStockValidation } from '@hooks/checkout/useStockValidation';
 import './CheckoutOrderReview.css';
 
@@ -64,7 +65,7 @@ export const CheckoutOrderReview: React.FC = () => {
                 <h4 className="item-name">{item.name}</h4>
                 <p className="item-seller">Loja: {item.sellerName}</p>
                 <p className="item-variant">
-                  {item.color.name} / {item.size}
+                  {getColorDisplayName(item.color.name)} / {item.size}
                 </p>
                 {itemError && (
                   <p className="item-error">{itemError.message}</p>

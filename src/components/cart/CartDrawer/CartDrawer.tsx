@@ -4,6 +4,7 @@ import { useCart } from '@contexts/CartContext';
 import type { CartItem } from '@contexts/CartContext';
 import { useAuth } from '@hooks/auth';
 import { formatCurrency } from '@utils/formatters';
+import { getColorDisplayName } from '@lib/colors';
 import { ROUTES } from '@constants/routes';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
 import './CartDrawer.css';
@@ -193,7 +194,7 @@ export const CartDrawer: React.FC = () => {
                             </button>
                           </div>
                           <p className="item-variant">
-                            {item.color.name} / {item.size}
+                            {getColorDisplayName(item.color.name)} / {item.size}
                           </p>
                           <div className="item-footer">
                             <div className="quantity-controls">

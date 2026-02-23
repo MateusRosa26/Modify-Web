@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@utils/formatters';
 import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart } from 'react-icons/fi';
-import { getColorHexByName } from '@lib/colors';
+import { getColorHexByName, getColorDisplayName } from '@lib/colors';
 
 export interface ProductCardProps {
   product: {
@@ -171,8 +171,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, hide
                   type="button"
                   className={`product-color-swatch ${index === 0 ? 'selected' : ''}`}
                   style={{ backgroundColor: swatch.hexCode }}
-                  title={`Cor ${swatch.name} - ver produto`}
-                  aria-label={`Selecionar cor ${swatch.name}`}
+                  title={`Cor ${getColorDisplayName(swatch.name)} - ver produto`}
+                  aria-label={`Selecionar cor ${getColorDisplayName(swatch.name)}`}
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
