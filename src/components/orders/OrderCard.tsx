@@ -38,6 +38,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   const [isLoadingLabel, setIsLoadingLabel] = useState(false);
   const [labelUrl, setLabelUrl] = useState<string | null>(null);
   const [labelIsBlobUrl, setLabelIsBlobUrl] = useState(false);
+  const [labelMimeType, setLabelMimeType] = useState<string | null>(null);
   const [labelModalOpen, setLabelModalOpen] = useState(false);
   const [labelErrorMessage, setLabelErrorMessage] = useState<string | null>(null);
   const hasLabelPurchased = order.has_label_purchased === true;
@@ -102,6 +103,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
     setLabelModalOpen(false);
     setLabelUrl(null);
     setLabelIsBlobUrl(false);
+    setLabelMimeType(null);
     setLabelErrorMessage(null);
   }, [labelUrl, labelIsBlobUrl]);
 
@@ -114,6 +116,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       const result = await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
       setLabelUrl(result.url);
       setLabelIsBlobUrl(result.isBlobUrl);
+      setLabelMimeType(result.mimeType);
       setLabelErrorMessage(result.message);
       if (result.url) {
         setLabelGeneratedLocally(true);
@@ -239,7 +242,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
             </div>
             <div className="label-modal-body">
               {labelUrl && labelIsBlobUrl ? (
-                <embed src={labelUrl} type="application/pdf" className="label-modal-embed" />
+                labelMimeType?.startsWith('image/') ? (
+                  <img src={labelUrl} alt="Etiqueta de envio" className="label-modal-image" />
+                ) : (
+                  <embed src={labelUrl} type="application/pdf" className="label-modal-embed" />
+                )
               ) : labelUrl ? (
                 <div className="label-modal-external">
                   <p className="label-modal-hint">A etiqueta foi aberta em uma nova aba. Se o popup foi bloqueado, clique no botão abaixo.</p>
