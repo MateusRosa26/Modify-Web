@@ -30,6 +30,7 @@ import { Tooltip } from '@components/common/Tooltip';
 import { getSpecTooltip } from '@/data/spec-tooltips';
 import { USER_GUIDE_DATA } from '@/data/user-guide-data';
 import { mapSubcategoryNameToClothingType } from '@/utils/grammage-clothing-type';
+import { sortSizesAscending } from '@utils/sortSizes';
 import { getColorDisplayName } from '@lib/colors';
 import './ProductDetailsPage.css';
 
@@ -350,14 +351,16 @@ export const ProductDetailsPage: React.FC = () => {
   ).filter(Boolean) || [];
 
   // Get all unique sizes from inventory (regardless of color or stock)
+  // Esses são os tamanhos que foram selecionados na criação do produto
   const allInventorySizes = Array.from(new Set(
     product.inventory?.map((item: any) => item.size_name).filter(Boolean) || []
   ));
 
-  // Determine which sizes to show:
-  // 1. If size table exists, show all sizes from table
-  // 2. Otherwise, show all sizes that exist in inventory
-  const sizesToShow = sizeTableSizes.length > 0 ? sizeTableSizes : allInventorySizes;
+  // Exibir APENAS os tamanhos que existem no inventário (foram selecionados na criação)
+  // Se houver tabela de tamanho, preservar sua ordem; senão, ordenar
+  const sizesToShow = sizeTableSizes.length > 0
+    ? sizeTableSizes.filter((s: string) => allInventorySizes.includes(s))
+    : sortSizesAscending(allInventorySizes);
 
   // Get sizes that exist in inventory but are out of stock (for the selected color or all if no color selected)
   const outOfStockSizes = sizesToShow.filter((size: string) => 
