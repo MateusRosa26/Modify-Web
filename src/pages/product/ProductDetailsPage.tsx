@@ -31,7 +31,7 @@ import { getSpecTooltip } from '@/data/spec-tooltips';
 import { USER_GUIDE_DATA } from '@/data/user-guide-data';
 import { mapSubcategoryNameToClothingType } from '@/utils/grammage-clothing-type';
 import { sortSizesAscending } from '@utils/sortSizes';
-import { getColorDisplayName } from '@lib/colors';
+import { getColorDisplayName, getColorHexByName } from '@lib/colors';
 import './ProductDetailsPage.css';
 
 const CARE_GUIDE_TOPIC = USER_GUIDE_DATA.find(t => t.id === 'guia-cuidados');
@@ -324,16 +324,21 @@ export const ProductDetailsPage: React.FC = () => {
     ? product.price - product.sale_price!
     : 0;
 
-  // Group inventory by color to show swatches
+  // Group inventory by color to show swatches (inclui standard_colors e seller_custom_colors)
   const colors = product.inventory?.reduce((acc: any[], item: any) => {
-    if (item.standard_colors && item.color_name) {
-      const capitalizedColorName = capitalizeFirstLetter(item.color_name);
-      if (!acc.find(c => c.name === capitalizedColorName)) {
-        acc.push({
-          name: capitalizedColorName,
-          hex: item.standard_colors.hex_code
-        });
-      }
+    const hasStandardColor = item.standard_colors;
+    const hasCustomColor = item.seller_custom_colors;
+    const hasColorName = item.color_name?.trim();
+    if (!hasStandardColor && !hasCustomColor && !hasColorName) return acc;
+
+    const standardColor = Array.isArray(item.standard_colors) ? item.standard_colors[0] : item.standard_colors;
+    const customColor = Array.isArray(item.seller_custom_colors) ? item.seller_custom_colors[0] : item.seller_custom_colors;
+    const colorName = standardColor?.name || customColor?.name || item.color_name?.trim() || 'Cor';
+    const hex = standardColor?.hex_code || customColor?.hex_code || getColorHexByName(colorName);
+    const capitalizedColorName = capitalizeFirstLetter(colorName);
+
+    if (!acc.find((c: any) => c.name === capitalizedColorName)) {
+      acc.push({ name: capitalizedColorName, hex });
     }
     return acc;
   }, []) || [];

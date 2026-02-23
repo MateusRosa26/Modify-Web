@@ -106,6 +106,10 @@ export function useProductDetails(idOrSlug: string) {
           standard_colors:standard_color_id(
             name,
             hex_code
+          ),
+          seller_custom_colors:seller_custom_color_id(
+            name,
+            hex_code
           )
         ),
         size_table:category_size_tables!size_chart_id(
