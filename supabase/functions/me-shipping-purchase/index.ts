@@ -1232,40 +1232,53 @@ Deno.serve(async (req) => {
       me_label_id: labelId
     })
 
-    // 20.5. Gerar etiqueta e capturar URL do print.document (apenas na 1ª vez)
-    console.log('🏷️ Chamando /generate para capturar URL da etiqueta...')
+    // 20.5. Gerar etiqueta e capturar URL de impressão
+    // Fluxo correto ME: /generate (gera a etiqueta) → /print (retorna URL de impressão)
+    // O ME auto-gera durante o checkout, então /generate pode retornar "já gerado" — tudo bem.
+    // A URL de impressão SEMPRE vem do /print separado.
     let meLabelUrl: string | null = null
+    const meAuthHeaders = {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`,
+      'User-Agent': 'Modify/1.0 (contato@modifybr.com.br)'
+    }
+
+    // Passo A: /generate (garante que a etiqueta está gerada)
     try {
       const genResp = await fetch(`${baseUrl}/api/v2/me/shipment/generate`, {
         method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`,
-          'User-Agent': 'Modify/1.0 (contato@modifybr.com.br)'
-        },
+        headers: meAuthHeaders,
         body: JSON.stringify({ orders: [meOrderId] })
       })
       const genText = await genResp.text()
-      let genData: Record<string, unknown> | null = null
-      try { genData = JSON.parse(genText) } catch { genData = null }
-      console.log('🏷️ Resposta do generate:', { status: genResp.status, data: JSON.stringify(genData).substring(0, 600) })
+      console.log('🏷️ /generate status:', genResp.status, genText.substring(0, 300))
+    } catch (e) {
+      console.warn('⚠️ /generate erro (não crítico):', String(e))
+    }
 
-      if (genData) {
-        // A resposta tem a chave sendo o UUID do pedido
-        const orderKey = meOrderId.toString()
-        const orderEntry = (genData[orderKey] ?? (Array.isArray(genData) ? genData[0] : null)) as Record<string, unknown> | null
-        const printObj = orderEntry?.print as Record<string, unknown> | undefined
-        const docUrl = printObj?.document
-        if (docUrl && typeof docUrl === 'string') {
-          meLabelUrl = docUrl
-          console.log('✅ URL da etiqueta capturada do generate:', docUrl)
-        } else {
-          console.warn('⚠️ generate não retornou print.document. Entry:', JSON.stringify(orderEntry).substring(0, 300))
-        }
+    // Passo B: /print → retorna {"url": "https://...imprimir/[code]"}
+    // mode "public" = URL acessível no iframe sem login no ME
+    try {
+      const printResp = await fetch(`${baseUrl}/api/v2/me/shipment/print`, {
+        method: 'POST',
+        headers: meAuthHeaders,
+        body: JSON.stringify({ orders: [meOrderId], mode: 'public' })
+      })
+      const printText = await printResp.text()
+      let printData: Record<string, unknown> | null = null
+      try { printData = JSON.parse(printText) } catch { printData = null }
+      console.log('🖨️ /print status:', printResp.status, JSON.stringify(printData).substring(0, 300))
+
+      const printUrl = printData?.url
+      if (printUrl && typeof printUrl === 'string') {
+        meLabelUrl = printUrl
+        console.log('✅ URL de impressão capturada no /print:', printUrl)
+      } else {
+        console.warn('⚠️ /print não retornou url. Será capturada no /label depois.')
       }
     } catch (e) {
-      console.error('⚠️ Erro ao chamar /generate (não crítico):', String(e))
+      console.error('⚠️ /print erro (não crítico):', String(e))
     }
 
     // 21. Persistir dados em order_shipments

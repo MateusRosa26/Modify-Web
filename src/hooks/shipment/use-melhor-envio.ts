@@ -72,17 +72,17 @@ const useMelhorEnvio = () => {
             throw new Error(`Erro ao gerar etiqueta: ${error.message}`)
         }
 
-        // Caso específico: etiqueta não encontrada via API — retorna mensagem sem lançar erro
-        if (!data?.success && data?.error === 'label_url_not_found') {
-            console.warn('[ME-LABEL] label_url_not_found. Debug do backend:', data?.debug)
-            return { url: null, message: data.message || 'Não foi possível obter a etiqueta via API.' }
+        // Qualquer resposta com success: false retorna mensagem sem lançar erro
+        if (!data?.success) {
+            console.warn('[ME-LABEL] success=false. error:', data?.error, '| message:', data?.message)
+            return { url: null, message: data?.message || 'Não foi possível obter a etiqueta.' }
         }
 
-        if (!data?.success || !data?.data?.print_url) {
-            throw new Error(data?.message || 'URL da etiqueta não retornada pelo Melhor Envio')
+        if (!data?.data?.print_url) {
+            throw new Error('URL da etiqueta não retornada pelo Melhor Envio')
         }
 
-        console.log('[ME-LABEL] URL da etiqueta:', data.data.print_url, '| Fonte:', data?.debug?.found_in)
+        console.log('[ME-LABEL] URL da etiqueta:', data.data.print_url, '| Fonte:', data?.data?.source)
         return { url: data.data.print_url as string, message: null }
     }
 

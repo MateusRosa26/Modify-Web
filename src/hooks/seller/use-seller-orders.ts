@@ -65,8 +65,9 @@ export interface SellerOrder {
     recipient_name: string | null;
   } | null;
   // Etiqueta de frete comprada (após envio da NF-e)
-  order_shipments?: { id: string; status: string; me_label_id: string | null }[];
+  order_shipments?: { id: string; status: string; me_label_id: string | null; me_label_url: string | null }[];
   has_label_purchased?: boolean;
+  has_label_generated?: boolean;
 }
 
 export interface OrderItem {
@@ -181,7 +182,7 @@ export function useSellerOrders() {
               sale_price
             )
           ),
-          order_shipments(id, status, me_label_id)
+          order_shipments(id, status, me_label_id, me_label_url)
         `
         )
         .eq("seller_id", sellerProfile.id)
@@ -255,8 +256,12 @@ export function useSellerOrders() {
 
           const shipments = order.order_shipments || [];
           const has_label_purchased = shipments.some(
-            (s: { status: string; me_label_id: string | null }) =>
+            (s: { status: string; me_label_id: string | null; me_label_url: string | null }) =>
               s.status === "PURCHASED" || s.status === "POSTED" || s.me_label_id != null
+          );
+          const has_label_generated = shipments.some(
+            (s: { status: string; me_label_id: string | null; me_label_url: string | null }) =>
+              s.me_label_url != null
           );
 
           return {
@@ -264,6 +269,7 @@ export function useSellerOrders() {
             customer,
             shipping_address: shippingAddress,
             has_label_purchased,
+            has_label_generated,
           };
         })
       );

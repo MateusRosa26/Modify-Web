@@ -45,6 +45,8 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   const [labelUrl, setLabelUrl] = useState<string | null>(null);
   const [labelModalOpen, setLabelModalOpen] = useState(false);
   const [labelErrorMessage, setLabelErrorMessage] = useState<string | null>(null);
+  const [labelGeneratedLocally, setLabelGeneratedLocally] = useState(false);
+  const hasLabelGenerated = order.has_label_generated === true || labelGeneratedLocally;
   const { downloadShippingLabelPDF } = useMelhorEnvio();
 
   const handleSupport = () => {
@@ -64,6 +66,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
       const result = await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
       setLabelUrl(result.url);
       setLabelErrorMessage(result.message);
+      if (result.url) setLabelGeneratedLocally(true);
       setLabelModalOpen(true);
     } catch (error) {
       console.error('Erro ao gerar etiqueta:', error);
@@ -262,7 +265,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                   onClick={handleGenerateLabel}
                   disabled={isLoadingLabel}
                 >
-                  {isLoadingLabel ? 'Baixando...' : 'Gerar Etiqueta'}
+                  {isLoadingLabel ? 'Carregando...' : hasLabelGenerated ? 'Mostrar Etiqueta' : 'Gerar Etiqueta'}
                 </button>
               )}
               {availableActions.includes('attachInvoice') && (
@@ -303,15 +306,8 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               <button className="label-modal-close" onClick={() => { setLabelModalOpen(false); setLabelUrl(null); setLabelErrorMessage(null); }}>×</button>
             </div>
             <div className="label-modal-body">
-              {labelUrl && (labelUrl.includes('.supabase.') || labelUrl.includes('supabase.co')) ? (
+              {labelUrl ? (
                 <iframe src={labelUrl} className="label-modal-iframe" title="Etiqueta de Envio" />
-              ) : labelUrl ? (
-                <div className="label-modal-external">
-                  <p>Sua etiqueta está disponível no Melhor Envio.</p>
-                  <a href={labelUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
-                    Abrir Etiqueta
-                  </a>
-                </div>
               ) : (
                 <div className="label-modal-external">
                   <p className="label-modal-error-msg">
