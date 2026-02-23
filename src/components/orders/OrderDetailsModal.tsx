@@ -66,8 +66,15 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
       const result = await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
       setLabelUrl(result.url);
       setLabelErrorMessage(result.message);
-      if (result.url) setLabelGeneratedLocally(true);
-      setLabelModalOpen(true);
+      if (result.url) {
+        setLabelGeneratedLocally(true);
+        // Abrir diretamente em nova aba — iframe é bloqueado pela política frame-ancestors do Melhor Envio
+        window.open(result.url, '_blank', 'noopener,noreferrer');
+        // Mostrar modal como fallback (caso popup seja bloqueado pelo browser)
+        setLabelModalOpen(true);
+      } else {
+        setLabelModalOpen(true);
+      }
     } catch (error) {
       console.error('Erro ao gerar etiqueta:', error);
       setLabelErrorMessage(error instanceof Error ? error.message : 'Erro ao gerar etiqueta de envio.');
@@ -307,7 +314,17 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
             </div>
             <div className="label-modal-body">
               {labelUrl ? (
-                <iframe src={labelUrl} className="label-modal-iframe" title="Etiqueta de Envio" />
+                <div className="label-modal-external">
+                  <p className="label-modal-hint">A etiqueta foi aberta em uma nova aba. Se o popup foi bloqueado, clique no botão abaixo.</p>
+                  <a
+                    href={labelUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-label-open"
+                  >
+                    Abrir Etiqueta de Envio
+                  </a>
+                </div>
               ) : (
                 <div className="label-modal-external">
                   <p className="label-modal-error-msg">

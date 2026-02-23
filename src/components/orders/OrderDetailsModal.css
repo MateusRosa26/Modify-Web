@@ -395,13 +395,6 @@
   flex-direction: column;
 }
 
-.label-modal-iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-  flex: 1;
-}
-
 .label-modal-external {
   flex: 1;
   display: flex;
