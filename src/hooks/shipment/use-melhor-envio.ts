@@ -75,6 +75,7 @@ const useMelhorEnvio = () => {
         // Qualquer resposta com success: false retorna mensagem sem lançar erro
         if (!data?.success) {
             console.warn('[ME-LABEL] success=false. error:', data?.error, '| message:', data?.message)
+            if (data?.debug) console.warn('[ME-LABEL] Debug tentativas (all_failed):', JSON.stringify(data.debug, null, 2))
             return { url: null, isBlobUrl: false, message: data?.message || 'Não foi possível obter a etiqueta.' }
         }
 
