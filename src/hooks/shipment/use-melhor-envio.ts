@@ -99,6 +99,9 @@ const useMelhorEnvio = () => {
             throw new Error('URL da etiqueta não retornada pelo Melhor Envio')
         }
 
+        if (data?.data?.debug) {
+            console.warn('[ME-LABEL] PDF nao obtido. Debug tentativas:', JSON.stringify(data.data.debug))
+        }
         console.log('[ME-LABEL] print_url (sem PDF base64):', data.data.print_url, '| Fonte:', data?.data?.source)
         return { url: data.data.print_url as string, isBlobUrl: false, message: null }
     }

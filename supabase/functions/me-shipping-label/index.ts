@@ -1,6 +1,6 @@
-// Edge Function: Gerar etiqueta de envio do Melhor Envio (v28)
-// v28: além de retornar a print_url, busca o binário do PDF e retorna como base64
-//      para exibição direta no browser sem violação de CSP (frame-ancestors)
+// Edge Function: Gerar etiqueta de envio do Melhor Envio (v29)
+// v29: usa GET /api/v2/me/imprimir/pdf/{me_order_id} para obter o PDF binário
+//      diretamente da API (com auth), sem depender da URL pública que retorna HTML
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -20,24 +20,59 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(result);
 }
 
-/** Busca o PDF da URL pública do ME e retorna como base64. Retorna null em falha. */
-async function fetchPdfAsBase64(url: string): Promise<string | null> {
+/**
+ * GET /api/v2/me/imprimir/pdf/{me_order_id}
+ * Retorna o binário do PDF diretamente, ou JSON com URL do S3.
+ * Ambos os casos são tratados.
+ */
+async function fetchLabelPdfAsBase64(
+  baseUrl: string,
+  meOrderId: string,
+  meHeaders: Record<string, string>
+): Promise<string | null> {
   try {
-    const resp = await fetch(url, { headers: { 'Accept': 'application/pdf,*/*' } });
+    const resp = await fetch(`${baseUrl}/api/v2/me/imprimir/pdf/${meOrderId}`, {
+      method: 'GET',
+      headers: meHeaders,
+    });
+
+    console.log('[v29] GET /imprimir/pdf status:', resp.status, 'content-type:', resp.headers.get('content-type'));
+
     if (!resp.ok) {
-      console.warn('[v28] fetchPdf status inesperado:', resp.status, url.substring(0, 80));
+      console.warn('[v29] /imprimir/pdf retornou erro:', resp.status);
       return null;
     }
+
     const contentType = resp.headers.get('content-type') ?? '';
-    // A URL pública pode redirecionar para uma página HTML em vez do PDF — verificar
-    if (contentType.includes('text/html')) {
-      console.warn('[v28] fetchPdf retornou HTML em vez de PDF — URL pode ter expirado');
-      return null;
+
+    // Caso 1: resposta é o PDF binário diretamente
+    if (contentType.includes('application/pdf') || contentType.includes('octet-stream')) {
+      const buffer = await resp.arrayBuffer();
+      console.log('[v29] PDF binário obtido diretamente. Tamanho:', buffer.byteLength, 'bytes');
+      return arrayBufferToBase64(buffer);
     }
-    const buffer = await resp.arrayBuffer();
-    return arrayBufferToBase64(buffer);
+
+    // Caso 2: resposta é JSON com URL do S3 (comportamento documentado)
+    const bodyText = await resp.text();
+    let bodyJson: Record<string, unknown> | null = null;
+    try { bodyJson = JSON.parse(bodyText); } catch { /* não é JSON */ }
+
+    const s3Url = bodyJson?.url as string | undefined;
+    if (s3Url && typeof s3Url === 'string') {
+      console.log('[v29] URL S3 recebida, buscando binário:', s3Url.substring(0, 80));
+      const s3Resp = await fetch(s3Url);
+      if (s3Resp.ok) {
+        const buffer = await s3Resp.arrayBuffer();
+        console.log('[v29] PDF binário obtido do S3. Tamanho:', buffer.byteLength, 'bytes');
+        return arrayBufferToBase64(buffer);
+      }
+      console.warn('[v29] Fetch S3 falhou:', s3Resp.status);
+    }
+
+    console.warn('[v29] /imprimir/pdf resposta inesperada:', bodyText.substring(0, 200));
+    return null;
   } catch (err) {
-    console.warn('[v28] fetchPdf erro:', err);
+    console.warn('[v29] Erro ao buscar PDF:', err);
     return null;
   }
 }
@@ -82,29 +117,19 @@ Deno.serve(async (req) => {
     const meOrderId = shipmentData.me_order_id;
     const cachedUrl = shipmentData.me_label_url;
 
-    // ─── Cache hit ────────────────────────────────────────────────────────────
-    if (cachedUrl) {
-      console.log('[v28] Cache hit:', cachedUrl.substring(0, 80));
-      const pdfBase64 = await fetchPdfAsBase64(cachedUrl);
-      return new Response(
-        JSON.stringify({
-          success: true,
-          data: {
-            print_url: cachedUrl,
-            ...(pdfBase64 ? { pdf_base64: pdfBase64 } : {}),
-            source: 'cache',
-          },
-        }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // ─── Sem cache: obter token ───────────────────────────────────────────────
-    console.log('[v28] Cache miss — chamando /print para', meOrderId);
-
+    // ─── Token (necessário para o GET /imprimir/pdf em todos os casos) ────────
     const { data: tokens, error: tokenError } = await supabase
       .rpc('get_decrypted_me_tokens', { p_key: encryptionKey });
+
     if (tokenError || !tokens?.length || !tokens[0]?.access_token) {
+      // Sem token: se tiver URL em cache, retorna ela como fallback
+      if (cachedUrl) {
+        console.warn('[v29] Token ausente — retornando URL cached como fallback');
+        return new Response(
+          JSON.stringify({ success: true, data: { print_url: cachedUrl, source: 'cache_no_token' } }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
       return new Response(
         JSON.stringify({ success: false, error: 'token_missing', message: 'Token do Melhor Envio não encontrado. Reconecte o Melhor Envio.' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
@@ -112,14 +137,63 @@ Deno.serve(async (req) => {
     }
 
     const accessToken = tokens[0].access_token;
-    const meHeaders = {
+    const meHeaders: Record<string, string> = {
       'Authorization': `Bearer ${accessToken}`,
       'Content-Type': 'application/json',
-      'Accept': 'application/json',
+      'Accept': 'application/json, application/pdf, */*',
       'User-Agent': 'Modify/1.0 (contato@modifybr.com.br)',
     };
 
-    // ─── POST /shipment/print → retorna {"url": "https://...imprimir/[code]"} ─
+    // ─── Tentativa 1: GET /imprimir/pdf/{me_order_id} → binário do PDF ────────
+    console.log('[v29] Buscando PDF binário para meOrderId:', meOrderId);
+    const pdfBase64 = await fetchLabelPdfAsBase64(baseUrl, meOrderId, meHeaders);
+
+    if (pdfBase64) {
+      // Se ainda não temos a URL pública em cache, obtê-la em paralelo para fallback futuro
+      if (!cachedUrl) {
+        try {
+          const printResp = await fetch(`${baseUrl}/api/v2/me/shipment/print`, {
+            method: 'POST',
+            headers: meHeaders,
+            body: JSON.stringify({ orders: [meOrderId], mode: 'public' }),
+          });
+          const printText = await printResp.text();
+          let printData: Record<string, unknown> | null = null;
+          try { printData = JSON.parse(printText); } catch { printData = null; }
+          const printUrl = printData?.url as string | undefined;
+          if (printUrl) {
+            await supabase.from('order_shipments')
+              .update({ me_label_url: printUrl, updated_at: new Date().toISOString() })
+              .eq('order_id', order_id);
+            console.log('[v29] URL pública salva no cache:', printUrl);
+          }
+        } catch { /* ignorar falha no cache da URL */ }
+      }
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: {
+            pdf_base64: pdfBase64,
+            print_url: cachedUrl || null,
+            source: 'imprimir_pdf',
+          },
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // ─── Tentativa 2: fallback para URL cached ou /print mode:public ──────────
+    console.warn('[v29] /imprimir/pdf falhou — tentando mode:public como fallback');
+
+    if (cachedUrl) {
+      console.log('[v29] Retornando URL cached como fallback:', cachedUrl.substring(0, 80));
+      return new Response(
+        JSON.stringify({ success: true, data: { print_url: cachedUrl, source: 'cache_fallback' } }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const printResp = await fetch(`${baseUrl}/api/v2/me/shipment/print`, {
       method: 'POST',
       headers: meHeaders,
@@ -128,43 +202,31 @@ Deno.serve(async (req) => {
     const printText = await printResp.text();
     let printData: Record<string, unknown> | null = null;
     try { printData = JSON.parse(printText); } catch { printData = null; }
-    console.log('[v28] /print status:', printResp.status, JSON.stringify(printData).substring(0, 300));
+    console.log('[v29] /print fallback status:', printResp.status, JSON.stringify(printData).substring(0, 200));
 
     const printUrl = printData?.url as string | undefined;
-    if (printUrl && typeof printUrl === 'string') {
+    if (printUrl) {
       await supabase.from('order_shipments')
         .update({ me_label_url: printUrl, updated_at: new Date().toISOString() })
         .eq('order_id', order_id);
-      console.log('[v28] URL obtida do /print e salva:', printUrl);
-
-      const pdfBase64 = await fetchPdfAsBase64(printUrl);
       return new Response(
-        JSON.stringify({
-          success: true,
-          data: {
-            print_url: printUrl,
-            ...(pdfBase64 ? { pdf_base64: pdfBase64 } : {}),
-            source: 'print',
-          },
-        }),
+        JSON.stringify({ success: true, data: { print_url: printUrl, source: 'print_fallback' } }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // /print falhou — etiqueta pode não ter sido gerada ainda
-    console.warn('[v28] /print não retornou URL. Resposta:', JSON.stringify(printData).substring(0, 300));
     return new Response(
       JSON.stringify({
         success: false,
-        error: 'print_failed',
-        message: 'Não foi possível obter a URL de impressão. Verifique se a etiqueta foi gerada no Melhor Envio.',
+        error: 'all_methods_failed',
+        message: 'Não foi possível obter a etiqueta. Verifique o painel do Melhor Envio.',
         debug: printData,
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
 
   } catch (e) {
-    console.error('[v28] ERRO:', e);
+    console.error('[v29] ERRO:', e);
     return new Response(
       JSON.stringify({ success: false, message: String(e) }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
