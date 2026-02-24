@@ -1,8 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useProductColors } from '@hooks/product/use-product-colors';
 import { getColorDisplayName } from '@lib/colors';
 import { sortSizesAscending } from '@utils/sortSizes';
 import { supabase } from '@lib/supabase';
+
+const QUICK_PALETTE = [
+  '#000000', '#FFFFFF', '#6B7280', '#D1D5DB',
+  '#EF4444', '#F97316', '#EAB308', '#22C55E',
+  '#3B82F6', '#8B5CF6', '#EC4899', '#14B8A6',
+  '#78350F', '#BE123C', '#1E3A5F', '#4A7C59',
+];
 
 interface StepProps {
   data: any;
@@ -26,6 +34,7 @@ export const ColorStep: React.FC<StepProps> = ({
   const [newColorHex, setNewColorHex] = useState('#000000');
   const [deleteMode, setDeleteMode] = useState(false);
   const [colorInUseModal, setColorInUseModal] = useState<{ show: boolean; colorName: string }>({ show: false, colorName: '' });
+  const [createErrorMessage, setCreateErrorMessage] = useState('');
   const matrixContainerRef = useRef<HTMLDivElement>(null);
 
   // Quebra de página por resolução: mobile 2, tablet 4, desktop ≥5 cores por tabela
@@ -214,7 +223,7 @@ export const ColorStep: React.FC<StepProps> = ({
 
     if (!data.sellerId) {
       console.error('Erro: Seller ID não está disponível');
-      alert('Erro: Não foi possível identificar o vendedor. Por favor, recarregue a página.');
+      setCreateErrorMessage('Não foi possível identificar o vendedor. Por favor, recarregue a página.');
       return;
     }
 
@@ -223,16 +232,15 @@ export const ColorStep: React.FC<StepProps> = ({
         name: newColorName.trim(),
         hexCode: newColorHex
       });
-      
+
       setNewColorName('');
       setNewColorHex('#000000');
       setShowCreateColor(false);
+      setCreateErrorMessage('');
     } catch (error: any) {
       console.error('Erro ao criar cor:', error);
-      
-      // Mostrar mensagem de erro amigável ao usuário
       const errorMessage = error?.message || error?.error?.message || 'Erro ao criar cor. Tente novamente.';
-      alert(errorMessage);
+      setCreateErrorMessage(errorMessage);
     }
   };
 
@@ -240,17 +248,24 @@ export const ColorStep: React.FC<StepProps> = ({
     if (!deleteMode) return;
 
     try {
-      // Verificar se a cor está sendo usada em algum produto
-      const { count, error: checkError } = await supabase
+      // Verificar se a cor está sendo usada em produtos ATIVOS (não arquivados)
+      // Usar inner join para excluir automaticamente entradas com produtos deletados
+      const { data: inventoryUsages, error: checkError } = await supabase
         .from('product_inventory')
-        .select('*', { count: 'exact', head: true })
+        .select('id, product:products!inner(id, status)')
         .eq('seller_custom_color_id', colorId);
 
       if (checkError) {
         console.error('Erro ao verificar uso da cor:', checkError);
       }
 
-      if (count && count > 0) {
+      // Filtrar apenas produtos não arquivados
+      const activeUsages = (inventoryUsages || []).filter(inv => {
+        const product = inv.product as { id: string; status: string } | null;
+        return product && product.status !== 'ARCHIVED';
+      });
+
+      if (activeUsages.length > 0) {
         // Buscar o nome da cor para exibir no modal
         const availableColorsList = colorsData?.availableColors || [];
         const color = availableColorsList.find((c: any) => c.id === colorId);
@@ -374,10 +389,10 @@ export const ColorStep: React.FC<StepProps> = ({
       {/* Criação e gerenciamento de cores customizadas */}
       <div className="create-color-section">
         <div className="color-management-buttons">
-          <button 
+          <button
             type="button"
             className="btn-create-color"
-            onClick={() => setShowCreateColor(!showCreateColor)}
+            onClick={() => { setShowCreateColor(true); setCreateErrorMessage(''); }}
           >
             + Criar cor customizada
           </button>
@@ -393,70 +408,6 @@ export const ColorStep: React.FC<StepProps> = ({
           )}
         </div>
 
-        {showCreateColor && (
-          <div className="create-color-form">
-            <div className="form-group">
-              <label htmlFor="colorName">Nome da cor:</label>
-              <input
-                type="text"
-                id="colorName"
-                value={newColorName}
-                onChange={(e) => setNewColorName(e.target.value)}
-                placeholder="Ex: Azul Marinho"
-                maxLength={50}
-              />
-            </div>
-            
-            <div className="form-group">
-              <label htmlFor="colorHex">Cor (hex):</label>
-              <div className="color-input-group">
-                <input
-                  type="color"
-                  id="colorHex"
-                  value={newColorHex}
-                  onChange={(e) => setNewColorHex(e.target.value)}
-                  className="color-picker"
-                />
-                <input
-                  type="text"
-                  value={newColorHex}
-                  onChange={(e) => setNewColorHex(e.target.value)}
-                  placeholder="#000000"
-                  className="hex-input"
-                  maxLength={7}
-                />
-              </div>
-            </div>
-
-            <div className="form-actions">
-              <button 
-                type="button"
-                className="btn-secondary"
-                onClick={() => setShowCreateColor(false)}
-              >
-                Cancelar
-              </button>
-              <button 
-                type="button"
-                className="btn-primary"
-                onClick={handleCreateColor}
-                disabled={!newColorName.trim() || isCreatingColor}
-              >
-                {isCreatingColor ? 'Criando...' : 'Criar cor'}
-              </button>
-            </div>
-
-            {createColorError && (
-              <div className="form-error">
-                {createColorError instanceof Error 
-                  ? createColorError.message 
-                  : (typeof createColorError === 'object' && createColorError !== null && 'message' in createColorError
-                      ? String((createColorError as { message: unknown }).message)
-                      : 'Erro ao criar cor. Verifique se o nome já existe ou tente novamente.')}
-              </div>
-            )}
-          </div>
-        )}
       </div>
 
       {/* Seleção de cores */}
@@ -584,6 +535,132 @@ export const ColorStep: React.FC<StepProps> = ({
         <div className="validation-message">
           <p>Selecione pelo menos uma cor para continuar</p>
         </div>
+      )}
+
+      {/* Modal: criar cor customizada */}
+      {showCreateColor && createPortal(
+        <div
+          className="custom-color-modal-overlay"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowCreateColor(false);
+              setNewColorName('');
+              setNewColorHex('#000000');
+              setCreateErrorMessage('');
+            }
+          }}
+        >
+          <div className="custom-color-modal" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="custom-color-modal-header">
+              <h3>Nova cor customizada</h3>
+              <button
+                type="button"
+                className="custom-color-modal-close"
+                onClick={() => {
+                  setShowCreateColor(false);
+                  setNewColorName('');
+                  setNewColorHex('#000000');
+                  setCreateErrorMessage('');
+                }}
+                aria-label="Fechar"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Preview da cor com o nome */}
+            <div className="custom-color-preview-large" style={{ backgroundColor: newColorHex }}>
+              <span className="custom-color-preview-label">
+                {newColorName.trim() || 'Prévia da cor'}
+              </span>
+            </div>
+
+            {/* Paleta de cores rápidas */}
+            <div className="custom-color-quick-palette">
+              <p>Cores rápidas:</p>
+              <div className="quick-palette-grid">
+                {QUICK_PALETTE.map(hex => (
+                  <button
+                    key={hex}
+                    type="button"
+                    className={`quick-palette-color ${newColorHex.toUpperCase() === hex.toUpperCase() ? 'selected' : ''}`}
+                    style={{ backgroundColor: hex }}
+                    onClick={() => setNewColorHex(hex)}
+                    title={hex}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="custom-color-inputs">
+              <div className="form-group">
+                <label htmlFor="colorModalName">Nome da cor:</label>
+                <input
+                  type="text"
+                  id="colorModalName"
+                  value={newColorName}
+                  onChange={(e) => setNewColorName(e.target.value)}
+                  placeholder="Ex: Azul Marinho"
+                  maxLength={50}
+                  autoFocus
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="colorModalHex">Cor (hex):</label>
+                <div className="color-input-group">
+                  <input
+                    type="color"
+                    id="colorModalHex"
+                    value={newColorHex}
+                    onChange={(e) => setNewColorHex(e.target.value)}
+                    className="color-picker"
+                  />
+                  <input
+                    type="text"
+                    value={newColorHex}
+                    onChange={(e) => setNewColorHex(e.target.value)}
+                    placeholder="#000000"
+                    className="hex-input"
+                    maxLength={7}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {(createErrorMessage || createColorError) && (
+              <div className="form-error">
+                {createErrorMessage || (createColorError instanceof Error
+                  ? createColorError.message
+                  : 'Erro ao criar cor. Verifique se o nome já existe ou tente novamente.')}
+              </div>
+            )}
+
+            <div className="custom-color-modal-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  setShowCreateColor(false);
+                  setNewColorName('');
+                  setNewColorHex('#000000');
+                  setCreateErrorMessage('');
+                }}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={handleCreateColor}
+                disabled={!newColorName.trim() || isCreatingColor}
+              >
+                {isCreatingColor ? 'Criando...' : 'Criar cor'}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
 
       {/* Modal: cor custom em uso */}

@@ -82,7 +82,7 @@ export const OrdersManagement: React.FC = () => {
   const [showOrderDetails, setShowOrderDetails] = useState(false);
 
   // Buscar pedidos usando hook
-  const { orders, isLoading, error } = useSellerOrders();
+  const { orders, isLoading, error, updateOrderStatus } = useSellerOrders();
 
   // Aplicar status da URL na montagem (e quando URL mudar)
   useEffect(() => {
@@ -195,6 +195,19 @@ export const OrdersManagement: React.FC = () => {
         </div>
       </div>
 
+      {/* Fluxo de pedidos */}
+      <div className="orders-workflow-banner">
+        <span className="workflow-step workflow-step--confirmed">Pagamento Confirmado</span>
+        <span className="workflow-arrow">→</span>
+        <span className="workflow-step workflow-step--invoice">Anexe a NF-e</span>
+        <span className="workflow-arrow">→</span>
+        <span className="workflow-step workflow-step--label">Etiqueta Gerada</span>
+        <span className="workflow-arrow">→</span>
+        <span className="workflow-step workflow-step--shipped">Poste o Pedido</span>
+        <span className="workflow-arrow">→</span>
+        <span className="workflow-step workflow-step--done">Concluído</span>
+      </div>
+
       {/* Filtros e Busca */}
       <div className="orders-filters">
         <div className="search-box">
@@ -282,6 +295,7 @@ export const OrdersManagement: React.FC = () => {
           isOpen={showOrderDetails}
           onClose={() => setShowOrderDetails(false)}
           statusLabels={statusLabels}
+          onCancelOrder={(orderId) => updateOrderStatus({ orderId, status: 'CANCELLED' })}
         />
       )}
     </div>

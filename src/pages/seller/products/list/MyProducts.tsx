@@ -202,11 +202,18 @@ export const MyProducts: React.FC = () => {
   };
 
   const handleToggleStatus = async (productId: string, currentStatus: string) => {
-    // Só alternar entre ACTIVE e INACTIVE (DISCONTINUED no banco). Nunca publicar DRAFT/ARCHIVED/SOLD_OUT.
-    if (currentStatus !== 'ACTIVE' && currentStatus !== 'INACTIVE' && currentStatus !== 'DISCONTINUED') {
+    // Alternar entre ACTIVE e INACTIVE (DISCONTINUED no banco). ARCHIVED pode ser restaurado para ACTIVE.
+    if (currentStatus !== 'ACTIVE' && currentStatus !== 'INACTIVE' && currentStatus !== 'DISCONTINUED' && currentStatus !== 'ARCHIVED') {
       return;
     }
     try {
+      // Produto arquivado: restaurar diretamente para ACTIVE (sem verificar shipping)
+      if (currentStatus === 'ARCHIVED') {
+        setShippingErrorProductId(null);
+        await toggleProductStatus({ productId, status: 'ACTIVE' });
+        return;
+      }
+
       const newStatus = currentStatus === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
 
       if (newStatus === 'ACTIVE') {
@@ -1239,14 +1246,14 @@ const ProductCard: React.FC<ProductCardProps> = ({
         >
           Duplicar
         </button>
-        {(product.status === 'ACTIVE' || product.status === 'INACTIVE' || product.status === 'DISCONTINUED') && (
+        {(product.status === 'ACTIVE' || product.status === 'INACTIVE' || product.status === 'DISCONTINUED' || product.status === 'ARCHIVED') && (
           <button
             className="btn-sm btn-outline"
             onClick={onToggleStatus}
             disabled={isToggling}
             style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
           >
-            {product.status === 'ACTIVE' ? 'Ocultar' : 'Mostrar'}
+            {product.status === 'ACTIVE' ? 'Ocultar' : product.status === 'ARCHIVED' ? 'Restaurar' : 'Mostrar'}
           </button>
         )}
 

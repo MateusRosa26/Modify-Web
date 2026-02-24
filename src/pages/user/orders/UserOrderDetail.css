@@ -3,26 +3,58 @@
   background: #f7fafc;
   padding: 24px;
   font-family: inherit;
-  max-width: 1200px;
+  max-width: 860px;
   width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
 }
 
+/* Page header with back button */
+.order-detail-page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.order-detail-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #4a5568;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.order-detail-back-btn:hover {
+  background: #f7fafc;
+  border-color: #cbd5e0;
+  color: #1a202c;
+}
+
 .user-order-detail h1 {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   color: #1a202c;
-  margin: 0 0 32px 0;
+  margin: 0;
 }
 
 /* Order Info Card */
 .order-info-card {
-  background: #f7fafc;
-  border-radius: 12px;
+  background: #fff;
+  border-radius: 14px;
   padding: 24px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 
 .order-header {
@@ -193,10 +225,11 @@
 .item-card {
   display: flex;
   gap: 16px;
-  background: #f7fafc;
+  background: #fff;
   border-radius: 12px;
   padding: 20px;
   border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
 }
 
 .item-image {
@@ -271,10 +304,11 @@
 
 /* Summary Card */
 .summary-card {
-  background: #f7fafc;
+  background: #fff;
   border-radius: 12px;
   padding: 20px;
   border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
 }
 
 .summary-row {

@@ -26,6 +26,7 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [removeConfirm, setRemoveConfirm] = useState<string | null>(null); // invoiceId pendente de remoção
+  const [uploadSuccess, setUploadSuccess] = useState(false);
 
   const {
     invoices,
@@ -36,7 +37,12 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
     isRemoving,
     uploadProgress,
     uploadError,
-  } = useOrderInvoice(orderId, { onUploadSuccess });
+  } = useOrderInvoice(orderId, {
+    onUploadSuccess: async (oId, invoice) => {
+      setUploadSuccess(true);
+      if (onUploadSuccess) await onUploadSuccess(oId, invoice);
+    }
+  });
 
   if (!isOpen) return null;
 
@@ -99,6 +105,18 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
     return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
   };
+
+  const uploadSuccessModal = uploadSuccess ? createPortal(
+    <AlertModal
+      isOpen={uploadSuccess}
+      type="success"
+      title="NF-e anexada com sucesso!"
+      message="A nota fiscal foi anexada ao pedido. O comprador poderá visualizá-la nos detalhes do pedido."
+      onClose={() => setUploadSuccess(false)}
+      buttonText="OK"
+    />,
+    document.body
+  ) : null;
 
   const removeConfirmModal = removeConfirm ? createPortal(
     <AlertModal
@@ -272,6 +290,7 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
     <>
       {createPortal(modalNode, document.body)}
       {removeConfirmModal}
+      {uploadSuccessModal}
     </>
   );
 };

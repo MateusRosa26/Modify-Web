@@ -82,28 +82,36 @@ export const LoginPage: React.FC = () => {
       <PageHelmet seoData={seoData} />
       <div className="login-page-wrap">
         <div className="login-page-card">
-          <div className="login-page-header">
-            <h2 id="login-page-title">Entrar</h2>
-            <Link to="/" className="login-page-back" aria-label="Voltar">
-              Voltar
-            </Link>
+          <div className="login-page-brand">
+            <Link to="/" className="login-page-wordmark">Modify</Link>
+            <p className="login-page-tagline">Moda autoral brasileira</p>
           </div>
+
+          <div className="login-page-header">
+            <h2 id="login-page-title">Entrar na conta</h2>
+          </div>
+
           <div className="login-page-body">
             <LoginForm onSuccess={handleLoginSuccess} onError={handleError} />
             <div className="login-page-divider">
-              <span>ou</span>
+              <span>Não tem conta?</span>
             </div>
-            <Link to={ROUTES.USER_SIGNUP} className="login-page-btn">
-              Cadastrar como Usuário
-            </Link>
-            <Link to={ROUTES.SELLER_SIGNUP} className="login-page-btn">
-              Cadastrar como Vendedor
-            </Link>
+            <div className="login-page-signup-links">
+              <Link to={ROUTES.USER_SIGNUP} className="login-page-btn login-page-btn--user">
+                Cadastrar como Comprador
+              </Link>
+              <Link to={ROUTES.SELLER_SIGNUP} className="login-page-btn login-page-btn--seller">
+                Quero vender na Modify
+              </Link>
+            </div>
           </div>
+
           <div className="login-page-footer">
-            Ao continuar, você concorda com nossos{' '}
-            <Link to="/terms">Termos de Uso</Link> e{' '}
-            <Link to="/privacy">Política de Privacidade</Link>.
+            <Link to="/" className="login-page-back">← Voltar ao site</Link>
+            <span className="login-page-footer-sep">·</span>
+            <Link to="/terms">Termos de Uso</Link>
+            <span className="login-page-footer-sep">·</span>
+            <Link to="/privacy">Privacidade</Link>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   useSupportTickets, 
   useSellerSupportCategories,
@@ -28,8 +28,10 @@ import './SellerSupport.css';
 
 export const SellerSupport: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state as { orderId?: string; orderNumber?: string } | null;
   const { user } = useAuthSupabase();
-  const [showNewTicket, setShowNewTicket] = useState(false);
+  const [showNewTicket, setShowNewTicket] = useState(() => !!locationState?.orderId);
   const [selectedTicket, setSelectedTicket] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'in_progress' | 'resolved' | 'closed'>('all');
@@ -44,11 +46,13 @@ export const SellerSupport: React.FC = () => {
   const markResolved = useMarkTicketResolved();
   const deleteTicket = useDeleteTicket();
 
-  // Formulário de novo ticket
+  // Formulário de novo ticket (pré-preenchido quando vindo de um pedido)
   const [newTicketForm, setNewTicketForm] = useState({
     category_id: '',
-    subject: '',
-    description: ''
+    subject: locationState?.orderNumber ? `Problema com o Pedido #${locationState.orderNumber}` : '',
+    description: locationState?.orderNumber
+      ? `Referente ao pedido #${locationState.orderNumber}.\n\n`
+      : ''
   });
 
   // Formulário de nova mensagem

@@ -14,6 +14,7 @@ interface OrderDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   statusLabels: Record<string, string>;
+  onCancelOrder?: (orderId: string) => void;
 }
 
 type OrderAction = 'generateLabel' | 'attachInvoice' | 'cancel' | 'support';
@@ -41,7 +42,8 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   order,
   isOpen,
   onClose,
-  statusLabels
+  statusLabels,
+  onCancelOrder,
 }) => {
   const navigate = useNavigate();
   const [isLoadingLabel, setIsLoadingLabel] = useState(false);
@@ -51,16 +53,23 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   const [labelErrorMessage, setLabelErrorMessage] = useState<string | null>(null);
   const [labelGenError, setLabelGenError] = useState<string | null>(null);
   const [labelGeneratedLocally, setLabelGeneratedLocally] = useState(false);
+  const [cancelConfirm, setCancelConfirm] = useState(false);
   const hasLabelGenerated = order.has_label_generated === true || labelGeneratedLocally;
   const { downloadShippingLabelPDF } = useMelhorEnvio();
 
   const handleSupport = () => {
-    navigate('/seller/support', { state: { orderId: order.id } });
+    navigate('/seller/support', { state: { orderId: order.id, orderNumber: order.order_number } });
     onClose();
   };
 
-  const handlePlaceholder = (actionName: string) => {
-    alert(`Funcionalidade "${actionName}" em breve`);
+  const handleCancelOrder = () => {
+    setCancelConfirm(true);
+  };
+
+  const confirmCancelOrder = () => {
+    if (onCancelOrder) onCancelOrder(order.id);
+    setCancelConfirm(false);
+    onClose();
   };
 
   const handleCloseLabelModal = useCallback(() => {
@@ -301,9 +310,9 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                 </button>
               )}
               {availableActions.includes('cancel') && (
-                <button 
-                  className="btn-action btn-placeholder"
-                  onClick={() => handlePlaceholder('Cancelar Pedido')}
+                <button
+                  className="btn-action btn-danger-outline"
+                  onClick={handleCancelOrder}
                 >
                   Cancelar Pedido
                 </button>
@@ -382,6 +391,21 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
     document.body
   );
 
+  const cancelConfirmAlert = cancelConfirm ? createPortal(
+    <AlertModal
+      isOpen={cancelConfirm}
+      type="warning"
+      title="Cancelar pedido?"
+      message={`Tem certeza que deseja cancelar o pedido #${order.order_number || order.id.substring(0, 8).toUpperCase()}? Esta ação não pode ser desfeita.`}
+      onClose={() => setCancelConfirm(false)}
+      buttonText="Cancelar Pedido"
+      onAction={confirmCancelOrder}
+      secondaryButtonText="Voltar"
+      onSecondaryAction={() => setCancelConfirm(false)}
+    />,
+    document.body
+  ) : null;
+
   const labelErrorAlert = labelGenError ? createPortal(
     <AlertModal
       isOpen={!!labelGenError}
@@ -405,6 +429,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
       {mainContent}
       {labelModal}
       {labelErrorAlert}
+      {cancelConfirmAlert}
     </>
   );
 };

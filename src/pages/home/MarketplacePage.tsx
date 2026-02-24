@@ -208,12 +208,28 @@ export const MarketplacePage = () => {
           <section className="marketplace-section search-results-section">
             <div className="container">
               <div className="search-results-header">
-                <h2 className="search-results-title">
-                  Resultados da busca: <span className="search-query">"{searchQuery}"</span>
-                </h2>
+                <div className="search-results-title-row">
+                  <h2 className="search-results-title">
+                    Resultados para{' '}
+                    <span className="search-query">"{searchQuery}"</span>
+                  </h2>
+                  {!isLoadingSearch && (
+                    <span className="search-results-count">
+                      {displayProducts.length === 0
+                        ? 'Nenhum produto'
+                        : displayProducts.length === 1
+                          ? '1 produto'
+                          : `${displayProducts.length} produtos`}
+                    </span>
+                  )}
+                </div>
               </div>
               {isLoadingSearch ? (
-                <div className="loading-state">Carregando...</div>
+                <div className="search-results-skeleton">
+                  {[...Array(8)].map((_, i) => (
+                    <div key={i} className="search-skeleton-card" />
+                  ))}
+                </div>
               ) : displayProducts.length > 0 ? (
                 <div className="products-grid">
                   {displayProducts.map((product) => (
@@ -225,8 +241,26 @@ export const MarketplacePage = () => {
                   ))}
                 </div>
               ) : (
-                <div className="empty-state">
-                  <p>Nenhum produto encontrado para "{searchQuery}"</p>
+                <div className="search-empty-state">
+                  <div className="search-empty-icon">🔍</div>
+                  <h3 className="search-empty-title">Nenhum produto encontrado</h3>
+                  <p className="search-empty-desc">
+                    Não encontramos resultados para <strong>"{searchQuery}"</strong>. Tente ajustar os termos da busca.
+                  </p>
+                  <div className="search-empty-suggestions">
+                    <p>Sugestões:</p>
+                    <div className="search-suggestion-tags">
+                      {['Vestidos', 'Camisetas', 'Jaquetas', 'Calças', 'Blusas'].map((s) => (
+                        <button
+                          key={s}
+                          className="search-suggestion-tag"
+                          onClick={() => navigate(`/?search=${encodeURIComponent(s)}`)}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>

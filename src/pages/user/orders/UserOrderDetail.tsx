@@ -1,15 +1,17 @@
 import React, { useState, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useUserOrders, type OrderItem } from '@hooks/user/use-user-orders';
 import { useOrderReviewsStatus } from '@hooks/user/use-order-reviews-status';
 import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
-import { FiPackage, FiCreditCard, FiMapPin, FiStar } from 'react-icons/fi';
+import { FiPackage, FiCreditCard, FiMapPin, FiStar, FiArrowLeft } from 'react-icons/fi';
 import { ReviewFormModal } from '@components/reviews/ReviewFormModal';
+import { ROUTES } from '@constants/routes';
 import './UserOrderDetail.css';
 
 export const UserOrderDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { orders, isLoading, error } = useUserOrders();
   const [itemToReview, setItemToReview] = useState<OrderItem | null>(null);
 
@@ -132,14 +134,21 @@ export const UserOrderDetail: React.FC = () => {
 
   return (
     <div className="user-order-detail">
-      <h1>Detalhes do Pedido</h1>
+      {/* Page Header */}
+      <div className="order-detail-page-header">
+        <button className="order-detail-back-btn" onClick={() => navigate(ROUTES.USER_ORDERS)}>
+          <FiArrowLeft size={18} />
+          Meus Pedidos
+        </button>
+        <h1>Detalhes do Pedido</h1>
+      </div>
 
       {/* Order Info Card */}
       <div className="order-info-card">
         <div className="order-header">
           <div>
             <h2>Pedido #{formatOrderNumber(order.order_number, order.id)}</h2>
-            <p className="order-date">Data: {formatDate(order.created_at)}</p>
+            <p className="order-date">{formatDate(order.created_at)}</p>
           </div>
           <span className={`order-status-badge ${getStatusClass(order.status)}`}>
             {getStatusLabel(order.status)}
