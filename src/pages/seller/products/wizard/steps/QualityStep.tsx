@@ -447,7 +447,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
                     <p className="parameter-description">{parameter.description}</p>
                     {parameter.is_specific_to_category && parameter.specific_category && (
                       <span className="specific-category">
-                        Específico para: {parameter.specific_category}
+                        Acabamento de {parameter.specific_category.charAt(0).toUpperCase() + parameter.specific_category.slice(1)}
                       </span>
                     )}
                   </div>
@@ -479,7 +479,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
           <img src={BalancaIcon} alt="Gramatura" className="section-icon" />
           <h3>Gramatura - {grammageRule.display_name}</h3>
         </div>
-        <p>Informe o peso do tecido para avaliação de qualidade.</p>
+        <p>Informe o peso do tecido utilizado</p>
 
         <div className="grammage-inputs">
           <div className="input-group">
@@ -495,7 +495,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
               step="0.1"
               className="grammage-input"
             />
-            <span className="input-unit">{grammageRule.weight_unit}</span>
           </div>
 
           <div className="input-group">
