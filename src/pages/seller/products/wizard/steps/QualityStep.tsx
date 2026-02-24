@@ -480,16 +480,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
           <h3>Gramatura - {grammageRule.display_name}</h3>
         </div>
         <p>Informe o peso do tecido para avaliação de qualidade.</p>
-        
-        <div className="grammage-rule-info">
-          <p>
-            {grammageRule.clothing_type === 'calca_jeans' ? (
-              <><strong>Acima de:</strong> {grammageRule.min_weight} {grammageRule.weight_unit}</>
-            ) : (
-              <><strong>Peso mínimo:</strong> {grammageRule.min_weight} {grammageRule.weight_unit}</>
-            )}
-          </p>
-        </div>
 
         <div className="grammage-inputs">
           <div className="input-group">
@@ -523,26 +513,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             </select>
           </div>
         </div>
-
-        {selection.grammageWeight != null && selection.grammageUnit && (
-          <div className="grammage-result">
-            {meetsGrammageForPoints(selection.grammageWeight, selection.grammageUnit, grammageRule) ? (
-              <div className="result-success">
-                Atende ao padrão de qualidade
-              </div>
-            ) : (
-              <div className="result-warning">
-                Abaixo do padrão recomendado
-              </div>
-            )}
-          </div>
-        )}
-
-        {!validateGrammageSelection(selection.grammageWeight ?? null, selection.grammageUnit ?? null).isValid && (
-          <div className="error-message">
-            {validateGrammageSelection(selection.grammageWeight ?? null, selection.grammageUnit ?? null).error}
-          </div>
-        )}
       </div>
     );
   };
