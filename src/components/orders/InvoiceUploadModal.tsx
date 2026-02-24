@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
 import { supabase } from '@lib/supabase';
@@ -27,6 +27,7 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
   const [fileError, setFileError] = useState<string | null>(null);
   const [removeConfirm, setRemoveConfirm] = useState<string | null>(null); // invoiceId pendente de remoção
   const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [pdfViewer, setPdfViewer] = useState<{ url: string | null; fileName: string } | null>(null);
 
   const {
     invoices,
@@ -43,6 +44,13 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
       if (onUploadSuccess) await onUploadSuccess(oId, invoice);
     }
   });
+
+  const closePdfViewer = useCallback(() => {
+    setPdfViewer(prev => {
+      if (prev?.url?.startsWith('blob:')) URL.revokeObjectURL(prev.url);
+      return null;
+    });
+  }, []);
 
   if (!isOpen) return null;
 
@@ -83,9 +91,24 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
     return data.signedUrl;
   };
 
-  const handleView = async (filePath: string) => {
-    const url = await getSignedUrl(filePath);
-    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+  const handleView = async (filePath: string, fileName: string) => {
+    setPdfViewer({ url: null, fileName });
+    const signedUrl = await getSignedUrl(filePath);
+    if (!signedUrl) {
+      setPdfViewer(null);
+      return;
+    }
+    try {
+      const res = await fetch(signedUrl, { mode: 'cors' });
+      if (!res.ok) throw new Error('Falha ao carregar o PDF');
+      const buffer = await res.arrayBuffer();
+      const blob = new Blob([buffer], { type: 'application/pdf' });
+      const blobUrl = URL.createObjectURL(blob);
+      setPdfViewer({ url: blobUrl, fileName });
+    } catch (e) {
+      console.error('Erro ao carregar NF-e para visualização:', e);
+      setPdfViewer(null);
+    }
   };
 
   const handleDownload = async (filePath: string, fileName: string) => {
@@ -133,6 +156,56 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
       secondaryButtonText="Cancelar"
       onSecondaryAction={() => setRemoveConfirm(null)}
     />,
+    document.body
+  ) : null;
+
+  const pdfViewerModal = pdfViewer ? createPortal(
+    <div
+      className="invoice-pdf-viewer-overlay"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) closePdfViewer(); }}
+    >
+      <div
+        className="invoice-pdf-viewer-content"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="invoice-pdf-viewer-header">
+          <h3>NF-e — {pdfViewer.fileName}</h3>
+          <button type="button" className="invoice-pdf-viewer-close" onClick={closePdfViewer}>×</button>
+        </div>
+        <div className="invoice-pdf-viewer-body">
+          <div className="invoice-pdf-viewer-embed">
+            {pdfViewer.url === null ? (
+              <div className="invoice-pdf-viewer-loading">
+                Carregando PDF...
+              </div>
+            ) : (
+              <>
+                <object
+                  data={pdfViewer.url}
+                  type="application/pdf"
+                  title={`NF-e — ${pdfViewer.fileName}`}
+                  className="invoice-pdf-viewer-iframe"
+                >
+                  <p className="invoice-pdf-viewer-fallback">
+                    Não foi possível exibir o PDF aqui.{' '}
+                    <a href={pdfViewer.url} target="_blank" rel="noopener noreferrer">Abrir em nova aba</a> ou{' '}
+                    <a href={pdfViewer.url} download={pdfViewer.fileName}>baixar</a>.
+                  </p>
+                </object>
+                <div className="invoice-pdf-viewer-actions">
+                  <a href={pdfViewer.url} target="_blank" rel="noopener noreferrer" className="btn-invoice-pdf-open">
+                    Abrir em nova aba
+                  </a>
+                  <a href={pdfViewer.url} download={pdfViewer.fileName} className="btn-invoice-pdf-download">
+                    Baixar PDF
+                  </a>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>,
     document.body
   ) : null;
 
@@ -249,7 +322,7 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
                     <div className="invoice-item-actions">
                       <button
                         className="btn-action-icon"
-                        onClick={() => handleView(invoice.file_path)}
+                        onClick={() => handleView(invoice.file_path, invoice.file_name)}
                         title="Visualizar"
                       >
                         <FiEye />
@@ -289,6 +362,7 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
   return (
     <>
       {createPortal(modalNode, document.body)}
+      {pdfViewerModal}
       {removeConfirmModal}
       {uploadSuccessModal}
     </>

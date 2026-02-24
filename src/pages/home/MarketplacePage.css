@@ -189,6 +189,11 @@ div.marketplace-page header::after {
   background: transparent;
 }
 
+/* Espaço entre navbar e título "Resultados para..." na busca */
+.marketplace-page .marketplace-main > .search-results-section {
+  padding-top: 3rem;
+}
+
 /* Container na seção de resultados de busca */
 .marketplace-page .search-results-section .container {
   background: transparent;

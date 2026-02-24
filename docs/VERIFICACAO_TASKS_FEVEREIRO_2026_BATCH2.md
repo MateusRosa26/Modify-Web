@@ -36,7 +36,7 @@ Todas as tasks passaram em `npx tsc --noEmit` sem erros.
 
 ---
 
-## Task 13 — Pedidos: botão de visualizar/baixar NF-e estava quebrado
+## Task 13 — Pedidos: botão de visualizar/baixar NF-e estava quebrado   --> corrigir 
 
 **Arquivo:** `src/components/orders/InvoiceUploadModal.tsx`
 

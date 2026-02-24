@@ -1,7 +1,7 @@
 /* Marketplace Search Results */
 .search-results-section {
   margin-bottom: 3rem;
-  padding-top: 1rem;
+  padding-top: 3rem;
 }
 
 .search-results-header {
@@ -138,6 +138,7 @@
 @media (max-width: 480px) {
   .search-results-section {
     margin-bottom: 2rem;
+    padding-top: 2rem;
   }
 
   .search-results-header {
