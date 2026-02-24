@@ -3,6 +3,7 @@ import type { WizardData } from '@/types/product/product-wizard.types';
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
 import type { ProductQualitySelection, QualityParameter } from '@/types/product/quality-system.types';
 import { groupFabricsByType, getFabricTypeCategory, FABRIC_TYPE_ORDER } from '@utils/fabric-type-mapping';
+import { meetsGrammageForPoints } from '@utils/grammage-clothing-type';
 import '../QualityStep.css';
 
 // Import dos ícones
@@ -24,9 +25,11 @@ interface QualityStepProps {
   errors: Record<string, string[]>;
   isLoading: boolean;
   editingProductId?: string | null; // ID do produto sendo editado
+  /** Atualiza ref no pai com a seleção atual (para submit usar valor mais recente ao duplicar e editar) */
+  onQualitySelectionRefUpdate?: (selection: ProductQualitySelection | null) => void;
 }
 
-export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editingProductId }) => {
+export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editingProductId, onQualitySelectionRefUpdate }) => {
   // ✅ SOLUÇÃO DIRETA: Buscar qualitySelection diretamente do banco de dados quando em modo de edição
   // Isso contorna completamente o problema de timing com updateData e localStorage
   const [localQualitySelection, setLocalQualitySelection] = React.useState<ProductQualitySelection | null>(null);
@@ -40,23 +43,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
        (Array.isArray(data.qualitySelection.performanceIds) && data.qualitySelection.performanceIds.length > 0) ||
        (Array.isArray(data.qualitySelection.constructionIds) && data.qualitySelection.constructionIds.length > 0));
     
-    console.log('🔍 QualityStep - Verificando qualitySelection:', {
-      hasQualitySelection: !!data.qualitySelection,
-      qualitySelection: data.qualitySelection,
-      hasDataQualitySelection,
-      editingProductId,
-      fabricId: data.qualitySelection?.fabricId,
-      finishingIds: data.qualitySelection?.finishingIds?.length || 0,
-      performanceIds: data.qualitySelection?.performanceIds?.length || 0,
-      constructionIds: data.qualitySelection?.constructionIds?.length || 0,
-      grammageWeight: data.qualitySelection?.grammageWeight,
-      grammageUnit: data.qualitySelection?.grammageUnit
-    });
-    
     // ✅ CORREÇÃO: Se tem dados válidos em data.qualitySelection, usar eles (duplicação ou edição já carregada)
     // Não buscar do banco se já temos os dados
     if (hasDataQualitySelection) {
-      console.log('✅ QualityStep - Usando qualitySelection dos dados (duplicação ou edição):', data.qualitySelection);
       setLocalQualitySelection(null); // Usar data.qualitySelection diretamente
       return; // Não buscar do banco
     }
@@ -124,12 +113,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
       fetchQualityData();
     } else {
       // ✅ CORREÇÃO: Se não há dados e não está em edição, pode ser duplicação ainda carregando
-      // Garantir que localQualitySelection seja null para usar data.qualitySelection quando chegar
-      console.log('⚠️ QualityStep - Sem dados de qualidade ainda, aguardando carregamento:', {
-        hasQualitySelection: !!data.qualitySelection,
-        editingProductId,
-        isLoadingQuality
-      });
       setLocalQualitySelection(null);
     }
   }, [data.qualitySelection, editingProductId, onUpdate, isLoadingQuality]);
@@ -153,6 +136,12 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     subcategoryName: data.subcategoryName,
     initialSelection: effectiveQualitySelection,
   });
+
+  // Manter ref no pai atualizada com a seleção atual (submit usa essa ref para evitar state desatualizado)
+  React.useEffect(() => {
+    const hasData = selection.fabricId !== null || (selection.finishingIds?.length ?? 0) > 0 || (selection.performanceIds?.length ?? 0) > 0 || (selection.constructionIds?.length ?? 0) > 0;
+    onQualitySelectionRefUpdate?.(hasData ? selection : null);
+  }, [selection, onQualitySelectionRefUpdate]);
   
 
   const [localErrors, setLocalErrors] = useState<Record<string, string | null>>({});
@@ -181,10 +170,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     );
     
     // ✅ CORREÇÃO: Se selection está vazio mas data.qualitySelection tem dados, não sobrescrever
-    // Isso é importante para duplicação onde os dados vêm do localStorage
-    // Isso significa que os dados ainda estão sendo carregados pelo useQualitySystem
     if (!selectionHasData && dataHasData) {
-      console.log('⚠️ QualityStep - Selection vazio mas data.qualitySelection tem dados, não sobrescrevendo');
       return;
     }
     
@@ -198,6 +184,8 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
         constructionIds: [...(selection.constructionIds || [])].sort(),
         grammageWeight: selection.grammageWeight,
         grammageUnit: selection.grammageUnit,
+        totalPoints: selection.totalPoints,
+        finalQualityLevelName: selection.finalQualityLevelName,
       });
       
       const dataString = dataHasData ? JSON.stringify({
@@ -207,11 +195,11 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
         constructionIds: [...(data.qualitySelection!.constructionIds || [])].sort(),
         grammageWeight: data.qualitySelection!.grammageWeight,
         grammageUnit: data.qualitySelection!.grammageUnit,
+        totalPoints: data.qualitySelection!.totalPoints,
+        finalQualityLevelName: data.qualitySelection!.finalQualityLevelName,
       }) : '';
       
-      // Só atualizar se for diferente
       if (selectionString !== dataString) {
-        console.log('✅ QualityStep - Atualizando qualitySelection no wizard:', selection);
         onUpdateRef.current({ qualitySelection: selection });
       }
     } else {
@@ -219,20 +207,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
       onUpdateRef.current({ qualitySelection: selection });
     }
   }, [selection, data.qualitySelection]);
-
-  // ✅ CORREÇÃO: Este useEffect é duplicado do hook useQualitySystem - remover para evitar conflito
-  // O cálculo já é feito dentro do hook useQualitySystem
-  // useEffect(() => {
-  //   const calculated = calculateQualityPoints();
-  //   if (calculated) {
-  //     setSelection(prev => ({
-  //       ...prev,
-  //       totalPoints: calculated.totalPoints,
-  //       finalQualityLevelName: calculated.finalLevelName,
-  //       baseQualityLevelName: calculated.baseLevelName,
-  //     }));
-  //   }
-  // }, [selection.fabricId, selection.finishingIds, selection.performanceIds, selection.constructionIds, selection.grammageWeight, calculateQualityPoints, setSelection]);
 
   const handleFabricSelect = (fabricId: string) => {
     const selectedFabric = getFabricById(fabricId);
@@ -244,6 +218,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
   };
 
   const handleParameterToggle = (type: 'finishing' | 'performance' | 'construction', id: string) => {
+    onUpdate({ qualityParamsUnchangedFromDuplicate: false });
     setSelection(prev => {
       const currentIds = prev[`${type}Ids` as keyof ProductQualitySelection] as string[];
       const newIds = currentIds.includes(id)
@@ -275,10 +250,19 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
   };
 
   const handleGrammageChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    onUpdate({ qualityParamsUnchangedFromDuplicate: false });
     const { name, value } = e.target;
     setSelection(prev => ({
       ...prev,
-      [name]: name === 'grammageWeight' ? parseFloat(value) : value,
+      [name]:
+        name === 'grammageWeight'
+          ? value === '' || value === undefined
+            ? undefined
+            : (() => {
+                const n = parseFloat(value);
+                return Number.isFinite(n) ? n : undefined;
+              })()
+          : value,
     }));
   };
 
@@ -463,7 +447,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
                     <p className="parameter-description">{parameter.description}</p>
                     {parameter.is_specific_to_category && parameter.specific_category && (
                       <span className="specific-category">
-                        Específico para: {parameter.specific_category}
+                        Acabamento de {parameter.specific_category.charAt(0).toUpperCase() + parameter.specific_category.slice(1)}
                       </span>
                     )}
                   </div>
@@ -495,11 +479,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
           <img src={BalancaIcon} alt="Gramatura" className="section-icon" />
           <h3>Gramatura - {grammageRule.display_name}</h3>
         </div>
-        <p>Informe o peso do tecido para avaliação de qualidade.</p>
-        
-        <div className="grammage-rule-info">
-          <p><strong>Peso mínimo:</strong> {grammageRule.min_weight} {grammageRule.weight_unit}</p>
-        </div>
+        <p>Informe o peso do tecido utilizado</p>
 
         <div className="grammage-inputs">
           <div className="input-group">
@@ -515,7 +495,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
               step="0.1"
               className="grammage-input"
             />
-            <span className="input-unit">{grammageRule.weight_unit}</span>
           </div>
 
           <div className="input-group">
@@ -533,26 +512,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             </select>
           </div>
         </div>
-
-        {selection.grammageWeight && selection.grammageUnit && (
-          <div className="grammage-result">
-            {selection.grammageWeight >= grammageRule.min_weight ? (
-              <div className="result-success">
-                Atende ao padrão de qualidade
-              </div>
-            ) : (
-              <div className="result-warning">
-                Abaixo do padrão recomendado
-              </div>
-            )}
-          </div>
-        )}
-
-        {!validateGrammageSelection(selection.grammageWeight ?? null, selection.grammageUnit ?? null).isValid && (
-          <div className="error-message">
-            {validateGrammageSelection(selection.grammageWeight ?? null, selection.grammageUnit ?? null).error}
-          </div>
-        )}
       </div>
     );
   };

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
-import { mapSubcategoryNameToClothingType } from '@/utils/grammage-clothing-type';
+import { mapSubcategoryNameToClothingType, meetsGrammageForPoints } from '@/utils/grammage-clothing-type';
 import type {
   QualitySystemData,
   ProductQualitySelection,
@@ -101,25 +101,10 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
     // Verificar se está transitando de null/empty para dados válidos
     const wasNull = prevSelectionString === null || prevSelectionString === 'null';
     const transitioningFromNull = wasNull && hasValidData;
-    
-    console.log('🔍 useQualitySystem - Sincronizando initialSelection:', {
-      isFirstTime,
-      hasValidData,
-      transitioningFromNull,
-      prevSelectionString: prevSelectionString?.substring(0, 50),
-      currentSelectionString: currentSelectionString?.substring(0, 50),
-      initialSelection: initialSelection ? {
-        fabricId: initialSelection.fabricId,
-        finishingIds: initialSelection.finishingIds?.length || 0,
-        performanceIds: initialSelection.performanceIds?.length || 0,
-        constructionIds: initialSelection.constructionIds?.length || 0,
-      } : null
-    });
-    
+
     // ✅ CORREÇÃO: Se está transitando de null para dados válidos, SEMPRE atualizar
     // Se não é a primeira vez E não está transitando E a string não mudou, não fazer nada
     if (!isFirstTime && !transitioningFromNull && prevSelectionString === currentSelectionString) {
-      console.log('⏭️ useQualitySystem - Pulando atualização (sem mudanças)');
       return;
     }
     
@@ -158,6 +143,10 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
     }
     
     setSelection(prev => {
+      // Não sobrescrever se o usuário já trocou o tecido: initialSelection pode estar desatualizado (ex.: duplicou, trocou tecido, wizard ainda não atualizou)
+      if (prev.fabricId !== null && initialSelection.fabricId != null && prev.fabricId !== initialSelection.fabricId) {
+        return prev;
+      }
       // Normalizar arrays
       const initFinishing = Array.isArray(initialSelection.finishingIds) ? initialSelection.finishingIds : [];
       const initPerformance = Array.isArray(initialSelection.performanceIds) ? initialSelection.performanceIds : [];
@@ -195,31 +184,10 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
           prev.grammageUnit !== newSelection.grammageUnit;
         
         if (!hasChanges) {
-          console.warn('⏭️ [useQualitySystem] Sem mudanças reais detectadas, mantendo selection anterior');
           return prev;
         }
       }
-      
-      console.warn('✅ [useQualitySystem] Novo selection criado:', {
-        isFirstTime,
-        shouldForceUpdate,
-        hasValidData,
-        prev: {
-          fabricId: prev.fabricId,
-          finishingIds: prev.finishingIds,
-          performanceIds: prev.performanceIds,
-          constructionIds: prev.constructionIds,
-        },
-        newSelection: {
-          fabricId: newSelection.fabricId,
-          finishingIds: newSelection.finishingIds,
-          performanceIds: newSelection.performanceIds,
-          constructionIds: newSelection.constructionIds,
-          grammageWeight: newSelection.grammageWeight,
-          grammageUnit: newSelection.grammageUnit,
-        },
-      });
-      
+
       return newSelection;
     });
   }, [initialSelection]);
@@ -408,21 +376,55 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
 
     let grammagePoints = 0;
     const grammageRule = getGrammageRuleBySubcategory(subcategoryName);
-    if (grammageRule && selection.grammageWeight !== null && selection.grammageWeight !== undefined) {
-      if (selection.grammageWeight >= grammageRule.min_weight) {
-        grammagePoints = grammageRule.points;
-      }
+    const hasValidGrammage =
+      Number.isFinite(selection.grammageWeight) &&
+      selection.grammageUnit != null &&
+      selection.grammageUnit !== '';
+    if (
+      grammageRule &&
+      hasValidGrammage &&
+      meetsGrammageForPoints(selection.grammageWeight!, selection.grammageUnit, grammageRule)
+    ) {
+      grammagePoints = grammageRule.points;
     }
     grammagePoints = Math.min(grammagePoints, 1.0);
 
     const totalPoints = finishingPoints + performancePoints + constructionPoints + grammagePoints;
 
-    let finalLevelName = baseLevel.display_name;
-    if (totalPoints >= 7) finalLevelName = getQualityLevelById(allData.qualityLevels.find(ql => ql.name === 'luxo')?.id || '')?.display_name || 'Luxo';
-    else if (totalPoints >= 5) finalLevelName = getQualityLevelById(allData.qualityLevels.find(ql => ql.name === 'alta_qualidade')?.id || '')?.display_name || 'Alta Qualidade';
-    else if (totalPoints >= 3) finalLevelName = getQualityLevelById(allData.qualityLevels.find(ql => ql.name === 'premium')?.id || '')?.display_name || 'Premium';
-    else if (totalPoints >= 1) finalLevelName = getQualityLevelById(allData.qualityLevels.find(ql => ql.name === 'qualidade')?.id || '')?.display_name || 'Qualidade';
-    else finalLevelName = getQualityLevelById(allData.qualityLevels.find(ql => ql.name === 'basico')?.id || '')?.display_name || 'Básico';
+    // Regras de ascenção a partir do nível base do tecido
+    // Ordem canônica dos níveis
+    const LEVEL_ORDER = ['basico', 'qualidade', 'premium', 'alta_qualidade', 'luxo'] as const;
+
+    // Nome do nível base (do tecido)
+    const baseNameRaw = (baseLevel as any).name as string | undefined;
+    const baseName =
+      baseNameRaw ||
+      baseLevel.display_name.toLowerCase().replace(/\s+/g, '_');
+
+    const baseIndexRaw = LEVEL_ORDER.indexOf(baseName as (typeof LEVEL_ORDER)[number]);
+    const baseIndex = baseIndexRaw === -1 ? 0 : baseIndexRaw;
+
+    // Regra de ascenção:
+    // - Subir 2 níveis: total >= 6 e pelo menos 3 pontos vindos de confecção
+    // - Senão, subir 1 nível: total >= 4 e pelo menos 2 pontos vindos de (confecção + performance)
+    // - Caso contrário: permanece no nível base
+    let deltaLevels = 0;
+    const perfPlusConstruction = performancePoints + constructionPoints;
+
+    if (totalPoints >= 6 && constructionPoints >= 3) {
+      deltaLevels = 2;
+    } else if (totalPoints >= 4 && perfPlusConstruction >= 2) {
+      deltaLevels = 1;
+    }
+
+    const targetIndex = Math.min(baseIndex + deltaLevels, LEVEL_ORDER.length - 1);
+    const finalNameKey = LEVEL_ORDER[targetIndex];
+
+    const finalLevel =
+      getQualityLevelById(allData.qualityLevels.find(ql => ql.name === finalNameKey)?.id || '') ||
+      baseLevel;
+
+    const finalLevelName = finalLevel.display_name;
 
     return {
       baseLevelName: baseLevel.display_name,
@@ -449,7 +451,6 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
         ) {
           return prev;
         }
-        
         return {
           ...prev,
           totalPoints: calculated.totalPoints,
@@ -503,12 +504,15 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
 
   const validateGrammageSelection = useCallback((weight: number | null, unit: 'GSM' | 'OZ' | null): { isValid: boolean; error?: string } => {
     const rule = getGrammageRuleBySubcategory(subcategoryName);
-    if (rule && rule.is_applicable && weight !== null && unit !== null) {
-      if (weight < rule.min_weight || unit !== rule.weight_unit) {
-        return {
-          isValid: false,
-          error: `A gramatura deve ser de pelo menos ${rule.min_weight} ${rule.weight_unit} para esta subcategoria.`,
-        };
+    const hasValidWeight = weight != null && Number.isFinite(weight) && unit != null && unit !== '';
+    if (rule && rule.is_applicable && hasValidWeight) {
+      const meets = meetsGrammageForPoints(weight, unit, rule);
+      if (!meets) {
+        const msg =
+          rule.clothing_type === 'calca_jeans'
+            ? `A gramatura deve ser acima de ${rule.min_weight} ${rule.weight_unit} para esta subcategoria.`
+            : `A gramatura deve ser de pelo menos ${rule.min_weight} ${rule.weight_unit} para esta subcategoria.`;
+        return { isValid: false, error: msg };
       }
     }
     return { isValid: true };

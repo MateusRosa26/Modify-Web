@@ -94,6 +94,9 @@ export interface WizardData {
   constructionIds: string[];
   grammage: number | null;
   
+  // Duplicação: nível original do produto (usado no submit quando usuário só troca tecido)
+  originalQualityLevelNameFromDuplicate?: string | null;
+  qualityParamsUnchangedFromDuplicate?: boolean;
   // Campos adicionais para compatibilidade com código existente
   sellerId: string | null;
   qualitySelection?: import('./quality-system.types').ProductQualitySelection | null;

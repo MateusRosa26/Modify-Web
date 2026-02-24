@@ -3,14 +3,14 @@
 // Refatoração do wizard de 12 steps para scroll único
 // =====================================================
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useProductWizard } from '@hooks/product-wizard/useProductWizard';
 import { useProductCreation } from '@hooks/product/product-creation';
 import { useSellerProducts } from '@hooks/product/useSellerProducts';
 import { uploadProductImages } from '@utils/product-image-upload';
-import { mapSubcategoryNameToClothingType } from '@utils/grammage-clothing-type';
+import { mapSubcategoryNameToClothingType, meetsGrammageForPoints } from '@utils/grammage-clothing-type';
 import { supabase } from '@lib/supabase';
 import { AlertModal } from '@components/common/AlertModal';
 import type { AlertType } from '@components/common/AlertModal';
@@ -37,6 +37,7 @@ import { StockStep } from './steps/StockStep';
 import { QualityStep } from './steps/QualityStep';
 import { useProductSizeTables } from '@hooks/size-tables/useProductSizeTables';
 import { QualityDiagnostics } from '@components/diagnostics/QualityDiagnostics';
+import type { ProductQualitySelection } from '@/types/product/quality-system.types';
 import './ProductWizard.css'; // Importar CSS necessário para os steps compartilhados (carregar primeiro)
 import './ProductFormSinglePage.css'; // Carregar depois para sobrescrever estilos globais
 
@@ -115,6 +116,11 @@ export const ProductFormSinglePage: React.FC = () => {
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [showDiagnostics, setShowDiagnostics] = useState(false);
   const appliedEditProductIdRef = useRef<string | null>(null);
+  /** Ref com a seleção de qualidade atual do QualityStep (evita state desatualizado ao duplicar e editar) */
+  const qualitySelectionRef = useRef<ProductQualitySelection | null>(null);
+  const setQualitySelectionRef = useCallback((s: ProductQualitySelection | null) => {
+    qualitySelectionRef.current = s;
+  }, []);
 
   // Carregar dados de duplicação ou edição do localStorage (ou buscar da API se veio pela URL sem dados)
   useEffect(() => {
@@ -250,10 +256,9 @@ export const ProductFormSinglePage: React.FC = () => {
         const images = JSON.parse(duplicationImagesData);
         if (images && images.length > 0) {
           updateData({ duplicationImages: images });
-          console.log('✅ Imagens carregadas do localStorage:', images.length);
         }
-      } catch (error) {
-        console.error('Erro ao carregar imagens do localStorage:', error);
+      } catch {
+        // Ignorar falha ao parsear imagens do localStorage
       }
     }
   }, [state.data.productImages, state.data.duplicationImages, updateData]);
@@ -442,15 +447,6 @@ export const ProductFormSinglePage: React.FC = () => {
         colorVariants: Array.isArray(state.data.colorVariants) ? state.data.colorVariants : [],
       };
 
-      // Mapear estoque
-      console.log('🔍 ProductFormSinglePage - ANTES do mapeamento:', {
-        stockEntriesCount: state.data.stockEntries?.length || 0,
-        stockEntries: state.data.stockEntries,
-        selectedSizes: state.data.selectedSizes,
-        selectedColors: state.data.selectedColors,
-        colorMatrix: state.data.colorMatrix
-      });
-      
       const inventoryItems = state.data.stockEntries?.map(entry => {
         // Garantir que quantity seja um número válido
         const quantity = typeof entry.quantity === 'number' 
@@ -470,19 +466,17 @@ export const ProductFormSinglePage: React.FC = () => {
         };
       }) || [];
 
-      console.log('📦 Itens de estoque mapeados:', inventoryItems.length);
-      console.log('📋 Detalhes do estoque:', inventoryItems);
-      
       if (inventoryItems.length === 0) {
-        console.error('❌ ProductFormSinglePage - ERRO: Nenhum item de estoque foi mapeado!');
-        console.error('❌ ProductFormSinglePage - Estado completo:', {
-          stockEntries: state.data.stockEntries,
-          selectedSizes: state.data.selectedSizes,
-          selectedColors: state.data.selectedColors
+        setSaveError('Nenhum item de estoque foi mapeado. Preencha as variações (cores e tamanhos) com quantidade.');
+        setAlertModal({
+          isOpen: true,
+          type: 'error',
+          title: 'Erro ao salvar',
+          message: 'Nenhum item de estoque foi mapeado. Preencha as variações (cores e tamanhos) com quantidade.',
         });
+        setIsSaving(false);
+        return;
       }
-
-      console.log('💾 Salvando produto:', { productData, inventoryItems, isEditing: !!editingProductId, status });
 
       // Criar ou atualizar produto no banco
       const result = editingProductId
@@ -496,72 +490,19 @@ export const ProductFormSinglePage: React.FC = () => {
             inventoryItems
           );
 
-      console.log('✅ Resultado da criação do produto:', result);
-
       if (result.success && result.productId) {
-        console.log(`✅ Produto ${editingProductId ? 'atualizado' : 'criado'} com sucesso! ID: ${result.productId}`);
-        
-        // Salvar dados de qualidade se existirem
-        if (state.data.qualitySelection && state.data.qualitySelection.fabricId) {
+        const qualitySelection = qualitySelectionRef.current ?? state.data.qualitySelection;
+        if (qualitySelection && qualitySelection.fabricId) {
           try {
-            console.log('⭐ Iniciando salvamento de qualidade...');
 
-            // Buscar quality_level_id pelo nome (finalQualityLevelName é o display_name, mas precisamos do name para buscar)
-            let qualityLevelId: string | null = null;
-            if (state.data.qualitySelection.finalQualityLevelName) {
-              // Mapear display_name para name
-              const nameMap: Record<string, string> = {
-                'Básico': 'basico',
-                'Qualidade': 'qualidade',
-                'Premium': 'premium',
-                'Alta Qualidade': 'alta_qualidade',
-                'Luxo': 'luxo'
-              };
-              
-              const levelName = nameMap[state.data.qualitySelection.finalQualityLevelName] || state.data.qualitySelection.finalQualityLevelName.toLowerCase();
-              
-              const { data: qualityLevel } = await supabase
-                .from('quality_levels')
-                .select('id')
-                .eq('name', levelName)
-                .eq('is_active', true)
-                .single();
-
-              if (qualityLevel) {
-                qualityLevelId = qualityLevel.id;
-              } else {
-                console.warn(`⚠️ Nível de qualidade "${levelName}" não encontrado`);
-              }
-            }
-
-            // Se não encontrou pelo nome, buscar o primeiro ativo como fallback
-            if (!qualityLevelId) {
-              const { data: defaultLevel } = await supabase
-                .from('quality_levels')
-                .select('id')
-                .eq('is_active', true)
-                .order('name', { ascending: true })
-                .limit(1)
-                .single();
-
-              if (defaultLevel) {
-                qualityLevelId = defaultLevel.id;
-                console.warn(`⚠️ Usando nível de qualidade padrão como fallback`);
-              }
-            }
-
-            if (!qualityLevelId) {
-              throw new Error('Não foi possível encontrar um nível de qualidade válido');
-            }
-
-            // Calcular pontos REAIS buscando do banco
+            // Calcular pontos REAIS buscando do banco (antes de resolver o nível, para derivar nível dos pontos)
             // Cada finishing/performance/construction tem seu próprio valor de pontos
             let finishingPoints = 0;
-            if (state.data.qualitySelection.finishingIds && state.data.qualitySelection.finishingIds.length > 0) {
+            if (qualitySelection.finishingIds && qualitySelection.finishingIds.length > 0) {
               const { data: finishingParams } = await supabase
                 .from('quality_finishing')
                 .select('points')
-                .in('id', state.data.qualitySelection.finishingIds)
+                .in('id', qualitySelection.finishingIds)
                 .eq('is_active', true);
               
               if (finishingParams) {
@@ -571,11 +512,11 @@ export const ProductFormSinglePage: React.FC = () => {
             }
 
             let performancePoints = 0;
-            if (state.data.qualitySelection.performanceIds && state.data.qualitySelection.performanceIds.length > 0) {
+            if (qualitySelection.performanceIds && qualitySelection.performanceIds.length > 0) {
               const { data: performanceParams } = await supabase
                 .from('quality_performance')
                 .select('points')
-                .in('id', state.data.qualitySelection.performanceIds)
+                .in('id', qualitySelection.performanceIds)
                 .eq('is_active', true);
               
               if (performanceParams) {
@@ -585,11 +526,11 @@ export const ProductFormSinglePage: React.FC = () => {
             }
 
             let constructionPoints = 0;
-            if (state.data.qualitySelection.constructionIds && state.data.qualitySelection.constructionIds.length > 0) {
+            if (qualitySelection.constructionIds && qualitySelection.constructionIds.length > 0) {
               const { data: constructionParams } = await supabase
                 .from('quality_construction')
                 .select('points')
-                .in('id', state.data.qualitySelection.constructionIds)
+                .in('id', qualitySelection.constructionIds)
                 .eq('is_active', true);
               
               if (constructionParams) {
@@ -598,18 +539,22 @@ export const ProductFormSinglePage: React.FC = () => {
               }
             }
 
-            // Calcular grammage points baseado na regra da subcategoria (clothing_type no banco é slug, ex.: camiseta)
+            // Calcular grammage points só quando há peso válido (evita contar gramatura ao remover no edit)
             let grammagePoints = 0;
             const grammageSlug = mapSubcategoryNameToClothingType(state.data.subcategoryName ?? null);
-            if (state.data.qualitySelection.grammageWeight && grammageSlug) {
+            const hasValidGrammage =
+              Number.isFinite(qualitySelection.grammageWeight) &&
+              qualitySelection.grammageUnit &&
+              grammageSlug;
+            if (hasValidGrammage) {
               const { data: grammageRule } = await supabase
                 .from('quality_grammage_rules')
-                .select('min_weight, points, weight_unit')
+                .select('clothing_type, min_weight, points, weight_unit')
                 .eq('clothing_type', grammageSlug)
                 .eq('is_applicable', true)
                 .single();
               
-              if (grammageRule && state.data.qualitySelection.grammageWeight >= grammageRule.min_weight) {
+              if (grammageRule && meetsGrammageForPoints(qualitySelection.grammageWeight!, qualitySelection.grammageUnit, grammageRule)) {
                 grammagePoints = grammageRule.points || 0;
                 grammagePoints = Math.min(grammagePoints, 1.0); // Máximo permitido
               }
@@ -617,8 +562,76 @@ export const ProductFormSinglePage: React.FC = () => {
 
             // Total dos pontos
             const totalPoints = finishingPoints + performancePoints + constructionPoints + grammagePoints;
-            
-            console.log(`📊 Pontos calculados: finishing=${finishingPoints}, performance=${performancePoints}, construction=${constructionPoints}, grammage=${grammagePoints}, total=${totalPoints}`);
+
+            let qualityLevelId: string | null = null;
+            // Duplicação: se usuário não alterou acabamento/performance/confeção/gramatura (só tecido ou estoque), usar nível do produto original (evita Premium por IDs a mais no DB)
+            if (state.data.qualityParamsUnchangedFromDuplicate && state.data.originalQualityLevelNameFromDuplicate) {
+              const raw = state.data.originalQualityLevelNameFromDuplicate.trim();
+              const nameForDb = raw.toLowerCase().replace(/\s+/g, '_');
+              const { data: levelFromDuplicate, error: levelError } = await supabase
+                .from('quality_levels')
+                .select('id')
+                .eq('name', nameForDb)
+                .eq('is_active', true)
+                .maybeSingle();
+              qualityLevelId = levelFromDuplicate?.id ?? null;
+              if (!qualityLevelId && raw !== nameForDb) {
+                const { data: levelRaw } = await supabase
+                  .from('quality_levels')
+                  .select('id')
+                  .eq('name', raw)
+                  .eq('is_active', true)
+                  .maybeSingle();
+                qualityLevelId = levelRaw?.id ?? null;
+              }
+            }
+
+            // Preferir o nível calculado pelo hook (com limite de ascenção), usando o display_name vindo da seleção
+            const displayToNameMap: Record<string, string> = {
+              'Básico': 'basico',
+              'Qualidade': 'qualidade',
+              'Premium': 'premium',
+              'Alta Qualidade': 'alta_qualidade',
+              'Luxo': 'luxo',
+            };
+            if (!qualityLevelId && qualitySelection.finalQualityLevelName) {
+              const rawDisplay = qualitySelection.finalQualityLevelName.trim();
+              const mappedName =
+                displayToNameMap[rawDisplay] ||
+                rawDisplay.toLowerCase().replace(/\s+/g, '_');
+              const { data: levelFromSelection } = await supabase
+                .from('quality_levels')
+                .select('id')
+                .eq('name', mappedName)
+                .eq('is_active', true)
+                .maybeSingle();
+              qualityLevelId = levelFromSelection?.id ?? null;
+            }
+
+            if (!qualityLevelId) {
+              // Fallback absoluto: derivar nível apenas pelos pontos (mesma regra do useQualitySystem, sem considerar limite de ascenção)
+              const levelNameByPoints = totalPoints >= 7 ? 'luxo' : totalPoints >= 5 ? 'alta_qualidade' : totalPoints >= 3 ? 'premium' : totalPoints >= 1 ? 'qualidade' : 'basico';
+              const { data: qualityLevelByPoints } = await supabase
+                .from('quality_levels')
+                .select('id')
+                .eq('name', levelNameByPoints)
+                .eq('is_active', true)
+                .single();
+              qualityLevelId = qualityLevelByPoints?.id ?? null;
+            }
+            if (!qualityLevelId) {
+              const { data: defaultLevel } = await supabase
+                .from('quality_levels')
+                .select('id')
+                .eq('is_active', true)
+                .order('name', { ascending: true })
+                .limit(1)
+                .single();
+              qualityLevelId = defaultLevel?.id ?? null;
+            }
+            if (!qualityLevelId) {
+              throw new Error('Não foi possível encontrar um nível de qualidade válido');
+            }
 
             // Se estiver editando, deletar qualidade antiga antes de criar nova
             if (editingProductId) {
@@ -654,35 +667,36 @@ export const ProductFormSinglePage: React.FC = () => {
               }
             }
 
-            // Criar registro principal de qualidade
+            // Criar registro principal de qualidade (não enviar created_at/updated_at se a tabela usar triggers)
             const { data: productQuality, error: qualityError } = await supabase
               .from('product_quality')
               .insert({
                 product_id: result.productId,
                 quality_level_id: qualityLevelId,
-                fabric_id: state.data.qualitySelection.fabricId,
+                fabric_id: qualitySelection.fabricId,
                 finishing_points: finishingPoints,
                 performance_points: performancePoints,
                 construction_points: constructionPoints,
                 grammage_points: grammagePoints,
-                grammage_weight: state.data.qualitySelection.grammageWeight || null,
-                grammage_unit: state.data.qualitySelection.grammageUnit || null,
+                grammage_weight: Number.isFinite(qualitySelection.grammageWeight) ? qualitySelection.grammageWeight : null,
+                grammage_unit: qualitySelection.grammageUnit && Number.isFinite(qualitySelection.grammageWeight) ? qualitySelection.grammageUnit : null,
                 total_points: totalPoints,
                 is_verified: false,
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString()
               })
               .select()
               .single();
 
-            if (qualityError) throw qualityError;
+            if (qualityError) {
+              console.error('❌ product_quality insert error:', qualityError.message, qualityError.code, qualityError.details);
+              throw qualityError;
+            }
 
             // Salvar relações de finishing
-            if (state.data.qualitySelection.finishingIds && state.data.qualitySelection.finishingIds.length > 0) {
-              const finishingData = state.data.qualitySelection.finishingIds.map(finishingId => ({
+            if (qualitySelection.finishingIds && qualitySelection.finishingIds.length > 0) {
+              const finishingData = qualitySelection.finishingIds.map(finishingId => ({
                 product_quality_id: productQuality.id,
                 finishing_id: finishingId,
-                created_at: new Date().toISOString()
+                created_at: new Date().toISOString(),
               }));
 
               const { error: finishingError } = await supabase
@@ -691,17 +705,15 @@ export const ProductFormSinglePage: React.FC = () => {
 
               if (finishingError) {
                 console.error('❌ Erro ao salvar finishing:', finishingError);
-              } else {
-                console.log(`✅ ${finishingData.length} finishing salvo(s)`);
               }
             }
 
             // Salvar relações de performance
-            if (state.data.qualitySelection.performanceIds && state.data.qualitySelection.performanceIds.length > 0) {
-              const performanceData = state.data.qualitySelection.performanceIds.map(performanceId => ({
+            if (qualitySelection.performanceIds && qualitySelection.performanceIds.length > 0) {
+              const performanceData = qualitySelection.performanceIds.map(performanceId => ({
                 product_quality_id: productQuality.id,
                 performance_id: performanceId,
-                created_at: new Date().toISOString()
+                created_at: new Date().toISOString(),
               }));
 
               const { error: performanceError } = await supabase
@@ -710,17 +722,15 @@ export const ProductFormSinglePage: React.FC = () => {
 
               if (performanceError) {
                 console.error('❌ Erro ao salvar performance:', performanceError);
-              } else {
-                console.log(`✅ ${performanceData.length} performance salvo(s)`);
               }
             }
 
             // Salvar relações de construction
-            if (state.data.qualitySelection.constructionIds && state.data.qualitySelection.constructionIds.length > 0) {
-              const constructionData = state.data.qualitySelection.constructionIds.map(constructionId => ({
+            if (qualitySelection.constructionIds && qualitySelection.constructionIds.length > 0) {
+              const constructionData = qualitySelection.constructionIds.map(constructionId => ({
                 product_quality_id: productQuality.id,
                 construction_id: constructionId,
-                created_at: new Date().toISOString()
+                created_at: new Date().toISOString(),
               }));
 
               const { error: constructionError } = await supabase
@@ -729,14 +739,12 @@ export const ProductFormSinglePage: React.FC = () => {
 
               if (constructionError) {
                 console.error('❌ Erro ao salvar construction:', constructionError);
-              } else {
-                console.log(`✅ ${constructionData.length} construction salvo(s)`);
               }
             }
-
-            console.log('✅ Qualidade salva com sucesso');
           } catch (qualityError: any) {
-            console.error('❌ Erro ao salvar qualidade:', qualityError);
+            const errMsg = qualityError?.message ?? String(qualityError);
+            const errCode = qualityError?.code ?? qualityError?.details;
+            console.error('❌ Erro ao salvar qualidade:', errMsg, errCode, qualityError);
             // Não bloquear criação do produto se qualidade falhar
             const errorMessage = editingProductId 
               ? 'Produto atualizado, mas houve erro ao salvar informações de qualidade. Você pode adicionar depois editando o produto.'
@@ -748,16 +756,6 @@ export const ProductFormSinglePage: React.FC = () => {
         // Fazer upload das imagens
         if (state.data.productImages && state.data.productImages.length > 0) {
           try {
-            console.log('📸 Iniciando upload de imagens...');
-            console.log(`📊 Total de imagens no estado: ${state.data.productImages.length}`);
-            console.log('📋 Imagens no estado:', state.data.productImages.map((img, idx) => ({
-              index: idx,
-              id: img.id,
-              hasFile: !!img.file,
-              isMain: img.isMain,
-              preview: img.preview?.substring(0, 50) + '...'
-            })));
-            
             // Se estiver editando, deletar imagens antigas que não estão mais na lista
             if (editingProductId) {
               // Buscar imagens atuais do produto (id e image para remover do Storage)
@@ -784,18 +782,7 @@ export const ProductFormSinglePage: React.FC = () => {
               if (existingImages && existingImages.length > 0) {
                 const toDelete = existingImages.filter(img => !keptImageIds.includes(img.id));
                 
-                if (toDelete.length > 0) {
-                  console.log(`🗑️ Deletando ${toDelete.length} imagens antigas...`);
-                  const pathsToRemove: string[] = [];
-                  for (const img of toDelete) {
-                    if (img.image) {
-                      const bucketPath = img.image.split('/product-images/')[1];
-                      if (bucketPath) pathsToRemove.push(bucketPath);
-                    }
-                  }
-                  if (pathsToRemove.length > 0) {
-                    await supabase.storage.from('product-images').remove(pathsToRemove);
-                  }
+                if (imagesToDelete.length > 0) {
                   await supabase
                     .from('product_images')
                     .delete()
@@ -816,24 +803,12 @@ export const ProductFormSinglePage: React.FC = () => {
                 colorName: img.colorName,
               }));
             
-            console.log(`🔍 Imagens filtradas com file: ${newImageFiles.length} de ${state.data.productImages.length}`);
-            console.log('📋 Imagens que serão enviadas:', newImageFiles.map((img, idx) => ({
-              index: idx,
-              isMain: img.isMain,
-              fileName: img.file.name
-            })));
-            
-            // Fazer upload apenas das imagens novas
             if (newImageFiles.length > 0) {
-              const uploadedImages = await uploadProductImages(
+              await uploadProductImages(
                 newImageFiles,
                 result.productId,
                 state.data.sellerId!
               );
-              
-              console.log(`✅ ${uploadedImages.length} imagens novas enviadas com sucesso`);
-            } else {
-              console.log('ℹ️ Nenhuma imagem nova para fazer upload (todas já existem)');
             }
           } catch (imageError: any) {
             console.error('Erro ao fazer upload de imagens:', imageError);
@@ -1247,6 +1222,7 @@ export const ProductFormSinglePage: React.FC = () => {
                   errors={state.errors}
                   isLoading={false}
                   editingProductId={editingProductId}
+                  onQualitySelectionRefUpdate={setQualitySelectionRef}
                 />
               </div>
             </section>

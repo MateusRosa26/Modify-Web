@@ -37,6 +37,10 @@ export function useProductUpdate() {
       const colorData = Array.isArray(productData.selectedColors) ? productData.selectedColors : [];
       const colorVariants = Array.isArray(productData.colorVariants) ? productData.colorVariants : [];
       const colorImages = productData.colorImages ?? [];
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      let validSizeChartId = productData.sizeTableId && uuidRegex.test(productData.sizeTableId) ? productData.sizeTableId : null;
+      let validSubcategorySizeChartId = productData.subcategorySizeTableId && uuidRegex.test(productData.subcategorySizeTableId) ? productData.subcategorySizeTableId : null;
+
       const rawUpdate: Record<string, unknown> = {
         name: productData.name,
         description: productData.description,
@@ -49,8 +53,8 @@ export function useProductUpdate() {
         gender: productData.gender,
         cuidados_conservacao: productData.cuidadosConservacao,
         size_data: productData.selectedSizes,
-        size_chart_id: productData.sizeTableId,
-        subcategory_size_chart_id: productData.subcategorySizeTableId,
+        size_chart_id: validSizeChartId,
+        subcategory_size_chart_id: validSubcategorySizeChartId,
         color_data: colorData,
         color_images: colorImages,
         color_variants: colorVariants,
@@ -65,14 +69,40 @@ export function useProductUpdate() {
         Object.entries(rawUpdate).filter(([, v]) => v !== undefined)
       ) as Record<string, unknown>;
 
-      const { data: updatedRows, error: productError } = await supabase
+      let updatedRows: { id: string }[] | null = null;
+      let productError: { code?: string; message?: string } | null = null;
+      ({ data: updatedRows, error: productError } = await supabase
         .from('products')
         .update(updatePayload)
         .eq('id', productId)
-        .select('id');
+        .select('id'));
 
-      if (productError) throw productError;
-      if (!updatedRows || updatedRows.length === 0) {
+      if (productError) {
+        const isSubcategorySizeChartFk =
+          productError.code === '23503' && productError.message?.includes('subcategory_size_chart_id_fkey');
+        const isSizeChartFk =
+          productError.code === '23503' && productError.message?.includes('size_chart_id');
+        if (isSubcategorySizeChartFk || isSizeChartFk) {
+          const retryPayload = {
+            ...updatePayload,
+            subcategory_size_chart_id: null,
+            ...(isSizeChartFk ? { size_chart_id: null } : {})
+          };
+          const { data: retryRows, error: retryError } = await supabase
+            .from('products')
+            .update(retryPayload)
+            .eq('id', productId)
+            .select('id');
+          if (retryError) throw retryError;
+          if (!retryRows || retryRows.length === 0) {
+            throw new Error('Não foi possível atualizar o produto. Verifique permissão ou se o produto ainda existe.');
+          }
+          if (isSubcategorySizeChartFk) validSubcategorySizeChartId = null;
+          if (isSizeChartFk) validSizeChartId = null;
+        } else {
+          throw productError;
+        }
+      } else if (!updatedRows || updatedRows.length === 0) {
         throw new Error('Não foi possível atualizar o produto. Verifique permissão ou se o produto ainda existe.');
       }
 
@@ -147,8 +177,8 @@ export function useProductUpdate() {
             existingIdsToKeep.add(existingItem.id);
             itemsToUpdate.push({
               id: existingItem.id,
-              size_table_id: item.sizeTableId || null,
-              subcategory_size_table_id: item.subcategorySizeTableId || null,
+              size_table_id: validSizeChartId,
+              subcategory_size_table_id: validSubcategorySizeChartId,
               size_name: item.sizeName || null,
               standard_color_id: (item.colorId && standardColorIds.has(item.colorId)) ? item.colorId : null,
               seller_custom_color_id: (item.colorId && customColorIds.has(item.colorId)) ? item.colorId : null,
@@ -160,8 +190,8 @@ export function useProductUpdate() {
           } else {
             itemsToCreate.push({
               product_id: productId,
-              size_table_id: item.sizeTableId || null,
-              subcategory_size_table_id: item.subcategorySizeTableId || null,
+              size_table_id: validSizeChartId,
+              subcategory_size_table_id: validSubcategorySizeChartId,
               size_name: item.sizeName || null,
               standard_color_id: (item.colorId && standardColorIds.has(item.colorId)) ? item.colorId : null,
               seller_custom_color_id: (item.colorId && customColorIds.has(item.colorId)) ? item.colorId : null,
@@ -240,7 +270,13 @@ export function useProductUpdate() {
 
       return { success: true, productId };
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao atualizar produto com estoque';
+      const errObj = err as { message?: string; code?: string; hint?: string };
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : typeof errObj?.message === 'string'
+            ? (errObj.code ? `[${errObj.code}] ` : '') + errObj.message + (errObj.hint ? ` (${errObj.hint})` : '')
+            : 'Erro ao atualizar produto com estoque';
       setError(errorMessage);
       return { success: false, error: errorMessage };
     } finally {
