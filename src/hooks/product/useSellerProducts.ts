@@ -592,7 +592,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             .select('image')
             .eq('product_id', productId);
 
-          if (images?.length > 0) {
+          if (images != null && images.length > 0) {
             const pathsFromDb = images
               .map((img) => img.image?.split('/product-images/')[1])
               .filter(Boolean) as string[];

@@ -259,10 +259,12 @@ export const ColorStep: React.FC<StepProps> = ({
         console.error('Erro ao verificar uso da cor:', checkError);
       }
 
-      // Filtrar apenas produtos não arquivados
+      // Filtrar apenas produtos não arquivados (Supabase pode retornar product como objeto ou array)
       const activeUsages = (inventoryUsages || []).filter(inv => {
-        const product = inv.product as { id: string; status: string } | null;
-        return product && product.status !== 'ARCHIVED';
+        const raw = inv.product;
+        const product = Array.isArray(raw) ? raw[0] : raw;
+        const typed = product as { id: string; status: string } | null | undefined;
+        return typed && typed.status !== 'ARCHIVED';
       });
 
       if (activeUsages.length > 0) {

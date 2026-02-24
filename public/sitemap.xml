@@ -61,13 +61,25 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.modifybr.com.br/product/3a2ae3c7-597f-4089-b743-02410ffd9b09</loc>
-    <lastmod>2026-02-23</lastmod>
+    <loc>https://www.modifybr.com.br/product/06cc3f44-d063-4f26-a764-142d2591517c</loc>
+    <lastmod>2026-02-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.modifybr.com.br/product/jaqueta-custom-denim</loc>
+    <lastmod>2026-02-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.modifybr.com.br/product/431629e4-8e73-44fa-a203-806b3cde4d7e</loc>
+    <lastmod>2026-02-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.modifybr.com.br/product/3a2ae3c7-597f-4089-b743-02410ffd9b09</loc>
     <lastmod>2026-02-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -75,12 +87,6 @@
   <url>
     <loc>https://www.modifybr.com.br/product/12c02cee-3fe8-40c0-b422-9e1f6cf7782b</loc>
     <lastmod>2026-02-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.modifybr.com.br/product/ac89a5d4-5df5-44e5-a7b2-0b4c4d37a20d</loc>
-    <lastmod>2026-02-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -157,19 +163,13 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.modifybr.com.br/product/vestido-artesanal-mock-reverse</loc>
-    <lastmod>2026-02-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.modifybr.com.br/product/3aecae80-9185-402c-8e5c-7c52eb6a600f</loc>
-    <lastmod>2026-02-02</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://www.modifybr.com.br/store/c33b4f40-1ae1-4ba6-8e6c-77824293c7bf</loc>
+    <lastmod>2026-02-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.modifybr.com.br/store/006c918b-31c2-4fe4-9a43-f605cbe8a6b8</loc>
     <lastmod>2026-02-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -181,20 +181,8 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.modifybr.com.br/store/006c918b-31c2-4fe4-9a43-f605cbe8a6b8</loc>
-    <lastmod>2026-02-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://www.modifybr.com.br/store/4afec243-c58b-4f56-8425-49cd6c2fb579</loc>
     <lastmod>2026-02-13</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.modifybr.com.br/store/83d76c63-0db7-4ab0-9a1f-16967a51ea35</loc>
-    <lastmod>2026-02-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

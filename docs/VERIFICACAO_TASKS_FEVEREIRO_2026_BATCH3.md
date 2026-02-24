@@ -16,7 +16,7 @@ Faça login como **comprador** para a task de Pedido do Usuário.
 
 ---
 
-## Task #16 — Deletar cores customizadas utilizadas
+## Task #16 — Deletar cores customizadas utilizadas  ok 
 
 **Arquivo:** `src/pages/seller/products/wizard/steps/ColorStep.tsx`
 
@@ -29,7 +29,7 @@ Faça login como **comprador** para a task de Pedido do Usuário.
 
 ---
 
-## Task #17 — Modal de criação de cor customizada
+## Task #17 — Modal de criação de cor customizada  ok 
 
 **Arquivo:** `src/pages/seller/products/wizard/steps/ColorStep.tsx`
 **CSS:** `src/pages/seller/products/wizard/ProductWizard.css`
@@ -47,7 +47,7 @@ Faça login como **comprador** para a task de Pedido do Usuário.
 
 ---
 
-## Task #18 — Restaurar produtos arquivados
+## Task #18 — Restaurar produtos arquivados  ok 
 
 **Arquivo:** `src/pages/seller/products/list/MyProducts.tsx`
 
@@ -76,7 +76,7 @@ Faça login como **comprador** para a task de Pedido do Usuário.
 
 ---
 
-## Task #20 — Cancelar pedido funcionando
+## Task #20 — Cancelar pedido funcionando ponderar sobre
 
 **Arquivo:** `src/components/orders/OrderDetailsModal.tsx`
 **Arquivo:** `src/pages/seller/orders/OrdersManagement.tsx`
@@ -94,7 +94,7 @@ Faça login como **comprador** para a task de Pedido do Usuário.
 
 ---
 
-## Task #21 — Botão Suporte com dados do pedido pré-preenchidos
+## Task #21 — Botão Suporte com dados do pedido pré-preenchidos  ok
 
 **Arquivo:** `src/components/orders/OrderDetailsModal.tsx`
 **Arquivo:** `src/pages/seller/support/SellerSupport.tsx`
@@ -109,7 +109,7 @@ Faça login como **comprador** para a task de Pedido do Usuário.
 
 ---
 
-## Task #22 — Copy na página de pedidos do vendedor
+## Task #22 — Copy na página de pedidos do vendedor ok
 
 **Arquivo:** `src/pages/seller/orders/OrdersManagement.tsx`
 **CSS:** `src/pages/seller/orders/OrdersManagement.css`
@@ -124,7 +124,7 @@ Faça login como **comprador** para a task de Pedido do Usuário.
 
 ---
 
-## Task #23 — Layout da página de login
+## Task #23 — Layout da página de login ok
 
 **Arquivo:** `src/pages/auth/login/LoginPage.tsx`
 **CSS:** `src/pages/auth/login/LoginPage.css`
@@ -145,7 +145,7 @@ Faça login como **comprador** para a task de Pedido do Usuário.
 
 ---
 
-## Task #24 — Layout da página de resultados de busca
+## Task #24 — Layout da página de resultados de busca Revisar
 
 **Arquivo:** `src/pages/home/MarketplacePage.tsx`
 **CSS:** `src/pages/home/marketplace/SearchResults.css`
@@ -166,7 +166,7 @@ Faça login como **comprador** para a task de Pedido do Usuário.
 
 ---
 
-## Task #25 — Layout da página de detalhes do pedido (usuário)
+## Task #25 — Layout da página de detalhes do pedido (usuário)  ok
 
 **Arquivo:** `src/pages/user/orders/UserOrderDetail.tsx`
 **CSS:** `src/pages/user/orders/UserOrderDetail.css`

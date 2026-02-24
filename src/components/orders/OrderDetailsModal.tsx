@@ -15,6 +15,8 @@ interface OrderDetailsModalProps {
   onClose: () => void;
   statusLabels: Record<string, string>;
   onCancelOrder?: (orderId: string) => void;
+  /** Chamado ao clicar em "Anexar NF-e" (ex.: fechar e abrir modal de NF-e no card). */
+  onAttachInvoice?: () => void;
 }
 
 type OrderAction = 'generateLabel' | 'attachInvoice' | 'cancel' | 'support';
@@ -44,6 +46,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   onClose,
   statusLabels,
   onCancelOrder,
+  onAttachInvoice,
 }) => {
   const navigate = useNavigate();
   const [isLoadingLabel, setIsLoadingLabel] = useState(false);
@@ -304,7 +307,10 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               {availableActions.includes('attachInvoice') && (
                 <button 
                   className="btn-action btn-placeholder"
-                  onClick={() => handlePlaceholder('Anexar NF-e')}
+                  onClick={() => {
+                    onAttachInvoice?.();
+                    onClose();
+                  }}
                 >
                   Anexar NF-e
                 </button>
