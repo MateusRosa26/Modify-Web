@@ -256,10 +256,9 @@ export const ProductFormSinglePage: React.FC = () => {
         const images = JSON.parse(duplicationImagesData);
         if (images && images.length > 0) {
           updateData({ duplicationImages: images });
-          console.log('✅ Imagens carregadas do localStorage:', images.length);
         }
-      } catch (error) {
-        console.error('Erro ao carregar imagens do localStorage:', error);
+      } catch {
+        // Ignorar falha ao parsear imagens do localStorage
       }
     }
   }, [state.data.productImages, state.data.duplicationImages, updateData]);
@@ -448,15 +447,6 @@ export const ProductFormSinglePage: React.FC = () => {
         colorVariants: Array.isArray(state.data.colorVariants) ? state.data.colorVariants : [],
       };
 
-      // Mapear estoque
-      console.log('🔍 ProductFormSinglePage - ANTES do mapeamento:', {
-        stockEntriesCount: state.data.stockEntries?.length || 0,
-        stockEntries: state.data.stockEntries,
-        selectedSizes: state.data.selectedSizes,
-        selectedColors: state.data.selectedColors,
-        colorMatrix: state.data.colorMatrix
-      });
-      
       const inventoryItems = state.data.stockEntries?.map(entry => {
         // Garantir que quantity seja um número válido
         const quantity = typeof entry.quantity === 'number' 
@@ -476,19 +466,17 @@ export const ProductFormSinglePage: React.FC = () => {
         };
       }) || [];
 
-      console.log('📦 Itens de estoque mapeados:', inventoryItems.length);
-      console.log('📋 Detalhes do estoque:', inventoryItems);
-      
       if (inventoryItems.length === 0) {
-        console.error('❌ ProductFormSinglePage - ERRO: Nenhum item de estoque foi mapeado!');
-        console.error('❌ ProductFormSinglePage - Estado completo:', {
-          stockEntries: state.data.stockEntries,
-          selectedSizes: state.data.selectedSizes,
-          selectedColors: state.data.selectedColors
+        setSaveError('Nenhum item de estoque foi mapeado. Preencha as variações (cores e tamanhos) com quantidade.');
+        setAlertModal({
+          isOpen: true,
+          type: 'error',
+          title: 'Erro ao salvar',
+          message: 'Nenhum item de estoque foi mapeado. Preencha as variações (cores e tamanhos) com quantidade.',
         });
+        setIsSaving(false);
+        return;
       }
-
-      console.log('💾 Salvando produto:', { productData, inventoryItems, isEditing: !!editingProductId, status });
 
       // Criar ou atualizar produto no banco
       const result = editingProductId
@@ -502,16 +490,10 @@ export const ProductFormSinglePage: React.FC = () => {
             inventoryItems
           );
 
-      console.log('✅ Resultado da criação do produto:', result);
-
       if (result.success && result.productId) {
-        console.log(`✅ Produto ${editingProductId ? 'atualizado' : 'criado'} com sucesso! ID: ${result.productId}`);
-        
-        // Usar ref (seleção atual do QualityStep) para evitar state desatualizado ao duplicar e editar
         const qualitySelection = qualitySelectionRef.current ?? state.data.qualitySelection;
         if (qualitySelection && qualitySelection.fabricId) {
           try {
-            console.log('⭐ Iniciando salvamento de qualidade...');
 
             // Calcular pontos REAIS buscando do banco (antes de resolver o nível, para derivar nível dos pontos)
             // Cada finishing/performance/construction tem seu próprio valor de pontos
@@ -580,8 +562,6 @@ export const ProductFormSinglePage: React.FC = () => {
 
             // Total dos pontos
             const totalPoints = finishingPoints + performancePoints + constructionPoints + grammagePoints;
-            
-            console.log(`📊 Pontos calculados: finishing=${finishingPoints}, performance=${performancePoints}, construction=${constructionPoints}, grammage=${grammagePoints}, total=${totalPoints}`);
 
             let qualityLevelId: string | null = null;
             // Duplicação: se usuário não alterou acabamento/performance/confeção/gramatura (só tecido ou estoque), usar nível do produto original (evita Premium por IDs a mais no DB)
@@ -594,7 +574,6 @@ export const ProductFormSinglePage: React.FC = () => {
                 .eq('name', nameForDb)
                 .eq('is_active', true)
                 .maybeSingle();
-              if (levelError) console.warn('Busca por nível original (normalizado):', levelError);
               qualityLevelId = levelFromDuplicate?.id ?? null;
               if (!qualityLevelId && raw !== nameForDb) {
                 const { data: levelRaw } = await supabase
@@ -726,8 +705,6 @@ export const ProductFormSinglePage: React.FC = () => {
 
               if (finishingError) {
                 console.error('❌ Erro ao salvar finishing:', finishingError);
-              } else {
-                console.log(`✅ ${finishingData.length} finishing salvo(s)`);
               }
             }
 
@@ -745,8 +722,6 @@ export const ProductFormSinglePage: React.FC = () => {
 
               if (performanceError) {
                 console.error('❌ Erro ao salvar performance:', performanceError);
-              } else {
-                console.log(`✅ ${performanceData.length} performance salvo(s)`);
               }
             }
 
@@ -764,12 +739,8 @@ export const ProductFormSinglePage: React.FC = () => {
 
               if (constructionError) {
                 console.error('❌ Erro ao salvar construction:', constructionError);
-              } else {
-                console.log(`✅ ${constructionData.length} construction salvo(s)`);
               }
             }
-
-            console.log('✅ Qualidade salva com sucesso');
           } catch (qualityError: any) {
             const errMsg = qualityError?.message ?? String(qualityError);
             const errCode = qualityError?.code ?? qualityError?.details;
@@ -785,16 +756,6 @@ export const ProductFormSinglePage: React.FC = () => {
         // Fazer upload das imagens
         if (state.data.productImages && state.data.productImages.length > 0) {
           try {
-            console.log('📸 Iniciando upload de imagens...');
-            console.log(`📊 Total de imagens no estado: ${state.data.productImages.length}`);
-            console.log('📋 Imagens no estado:', state.data.productImages.map((img, idx) => ({
-              index: idx,
-              id: img.id,
-              hasFile: !!img.file,
-              isMain: img.isMain,
-              preview: img.preview?.substring(0, 50) + '...'
-            })));
-            
             // Se estiver editando, deletar imagens antigas que não estão mais na lista
             if (editingProductId) {
               // Buscar imagens atuais do produto
@@ -824,7 +785,6 @@ export const ProductFormSinglePage: React.FC = () => {
                   .map(img => img.id);
                 
                 if (imagesToDelete.length > 0) {
-                  console.log(`🗑️ Deletando ${imagesToDelete.length} imagens antigas...`);
                   await supabase
                     .from('product_images')
                     .delete()
@@ -845,24 +805,12 @@ export const ProductFormSinglePage: React.FC = () => {
                 colorName: img.colorName,
               }));
             
-            console.log(`🔍 Imagens filtradas com file: ${newImageFiles.length} de ${state.data.productImages.length}`);
-            console.log('📋 Imagens que serão enviadas:', newImageFiles.map((img, idx) => ({
-              index: idx,
-              isMain: img.isMain,
-              fileName: img.file.name
-            })));
-            
-            // Fazer upload apenas das imagens novas
             if (newImageFiles.length > 0) {
-              const uploadedImages = await uploadProductImages(
+              await uploadProductImages(
                 newImageFiles,
                 result.productId,
                 state.data.sellerId!
               );
-              
-              console.log(`✅ ${uploadedImages.length} imagens novas enviadas com sucesso`);
-            } else {
-              console.log('ℹ️ Nenhuma imagem nova para fazer upload (todas já existem)');
             }
           } catch (imageError: any) {
             console.error('Erro ao fazer upload de imagens:', imageError);

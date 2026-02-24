@@ -241,11 +241,6 @@ export function useProductCreation(): UseProductCreationReturn {
         });
       }
 
-      console.log('🔍 product-creation - Recebidos inventoryItems:', {
-        count: inventoryItems.length,
-        items: inventoryItems.map(i => `${i.sizeName}/${i.colorName} (qty: ${i.quantity})`)
-      });
-      
       // ✅ TAREFA 1.1: Filtrar duplicatas antes de inserir (segurança extra)
       // IMPORTANTE: A constraint única do banco é: UNIQUE (product_id, size_name, color_name)
       // Portanto, devemos usar size_name e color_name para criar a chave única
@@ -261,17 +256,6 @@ export function useProductCreation(): UseProductCreationReturn {
         });
       });
 
-      if (uniqueInventoryItems.length !== inventoryItems.length) {
-        console.warn(
-          `⚠️ Duplicatas removidas: ${inventoryItems.length - uniqueInventoryItems.length} itens duplicados foram filtrados automaticamente`
-        );
-      }
-      
-      console.log('🔍 product-creation - Itens únicos após filtro:', {
-        count: uniqueInventoryItems.length,
-        items: uniqueInventoryItems.map(i => `${i.sizeName}/${i.colorName} (qty: ${i.quantity})`)
-      });
-
       // Criar itens de estoque
       // IMPORTANTE: 
       // - sizeName é STRING (ex: "P", "M", "G") → vai em size_name
@@ -284,9 +268,7 @@ export function useProductCreation(): UseProductCreationReturn {
       const colorIds = [...new Set(uniqueInventoryItems
         .map(item => item.colorId)
         .filter(id => id))];
-      
-      console.log('🎨 Validando cores:', colorIds);
-      
+
       // Buscar cores padrão
       const { data: standardColors } = await supabase
         .from('standard_colors')
@@ -294,8 +276,7 @@ export function useProductCreation(): UseProductCreationReturn {
         .in('id', colorIds);
       
       const standardColorIds = new Set(standardColors?.map(c => c.id) || []);
-      console.log('✅ Cores padrão encontradas:', standardColorIds.size, Array.from(standardColorIds));
-      
+
       // Buscar cores customizadas (somente do vendedor atual)
       const { data: customColors } = await supabase
         .from('seller_custom_colors')
@@ -304,15 +285,13 @@ export function useProductCreation(): UseProductCreationReturn {
         .in('id', colorIds);
       
       const customColorIds = new Set(customColors?.map(c => c.id) || []);
-      console.log('✅ Cores customizadas encontradas:', customColorIds.size, Array.from(customColorIds));
-      
+
       // Verificar se alguma cor não foi encontrada
       const notFoundColorIds = colorIds.filter(id => 
         !standardColorIds.has(id) && !customColorIds.has(id)
       );
       
       if (notFoundColorIds.length > 0) {
-        console.error('❌ Cores não encontradas:', notFoundColorIds);
         throw new Error(
           `Erro: As seguintes cores não foram encontradas no sistema: ${notFoundColorIds.join(', ')}. ` +
           `Verifique se as cores foram criadas corretamente ou selecione cores válidas.`
@@ -333,8 +312,6 @@ export function useProductCreation(): UseProductCreationReturn {
         is_active: item.isActive
         // Removido created_at e updated_at - gerenciados automaticamente pelo banco
       }));
-      
-      console.log('📦 Inventory data preparado:', inventoryData);
 
       // ✅ Verificação final: garantir que não há duplicatas no array antes de inserir
       // IMPORTANTE: A constraint única do banco parece ser baseada em:
@@ -356,16 +333,7 @@ export function useProductCreation(): UseProductCreationReturn {
         if (!seenKeys.has(uniqueKey)) {
           seenKeys.add(uniqueKey);
           finalInventoryData.push(item);
-          console.log(`✅ Item adicionado: ${item.size_name}/${item.color_name} (key: ${uniqueKey})`);
-        } else {
-          console.warn(`⚠️ Item duplicado removido antes da inserção: ${item.size_name}/${item.color_name} (key: ${uniqueKey})`);
         }
-      }
-
-      if (finalInventoryData.length !== inventoryData.length) {
-        console.warn(
-          `⚠️ ${inventoryData.length - finalInventoryData.length} itens duplicados removidos na verificação final`
-        );
       }
 
       // Inserir apenas itens únicos (se houver itens)
@@ -425,8 +393,6 @@ export function useProductCreation(): UseProductCreationReturn {
                   
                   if (updateError) {
                     insertErrors.push({ item, error: updateError });
-                  } else {
-                    console.log(`✅ Estoque atualizado para ${item.size_name}/${item.color_name}`);
                   }
                 } else {
                   insertErrors.push({ item, error: itemError });

@@ -43,23 +43,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
        (Array.isArray(data.qualitySelection.performanceIds) && data.qualitySelection.performanceIds.length > 0) ||
        (Array.isArray(data.qualitySelection.constructionIds) && data.qualitySelection.constructionIds.length > 0));
     
-    console.log('🔍 QualityStep - Verificando qualitySelection:', {
-      hasQualitySelection: !!data.qualitySelection,
-      qualitySelection: data.qualitySelection,
-      hasDataQualitySelection,
-      editingProductId,
-      fabricId: data.qualitySelection?.fabricId,
-      finishingIds: data.qualitySelection?.finishingIds?.length || 0,
-      performanceIds: data.qualitySelection?.performanceIds?.length || 0,
-      constructionIds: data.qualitySelection?.constructionIds?.length || 0,
-      grammageWeight: data.qualitySelection?.grammageWeight,
-      grammageUnit: data.qualitySelection?.grammageUnit
-    });
-    
     // ✅ CORREÇÃO: Se tem dados válidos em data.qualitySelection, usar eles (duplicação ou edição já carregada)
     // Não buscar do banco se já temos os dados
     if (hasDataQualitySelection) {
-      console.log('✅ QualityStep - Usando qualitySelection dos dados (duplicação ou edição):', data.qualitySelection);
       setLocalQualitySelection(null); // Usar data.qualitySelection diretamente
       return; // Não buscar do banco
     }
@@ -127,12 +113,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
       fetchQualityData();
     } else {
       // ✅ CORREÇÃO: Se não há dados e não está em edição, pode ser duplicação ainda carregando
-      // Garantir que localQualitySelection seja null para usar data.qualitySelection quando chegar
-      console.log('⚠️ QualityStep - Sem dados de qualidade ainda, aguardando carregamento:', {
-        hasQualitySelection: !!data.qualitySelection,
-        editingProductId,
-        isLoadingQuality
-      });
       setLocalQualitySelection(null);
     }
   }, [data.qualitySelection, editingProductId, onUpdate, isLoadingQuality]);
@@ -190,10 +170,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     );
     
     // ✅ CORREÇÃO: Se selection está vazio mas data.qualitySelection tem dados, não sobrescrever
-    // Isso é importante para duplicação onde os dados vêm do localStorage
-    // Isso significa que os dados ainda estão sendo carregados pelo useQualitySystem
     if (!selectionHasData && dataHasData) {
-      console.log('⚠️ QualityStep - Selection vazio mas data.qualitySelection tem dados, não sobrescrevendo');
       return;
     }
     
@@ -222,9 +199,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
         finalQualityLevelName: data.qualitySelection!.finalQualityLevelName,
       }) : '';
       
-      // Só atualizar se for diferente (inclui totalPoints/finalQualityLevelName para sincronizar após recálculo no hook)
       if (selectionString !== dataString) {
-        console.log('✅ QualityStep - Atualizando qualitySelection no wizard:', selection);
         onUpdateRef.current({ qualitySelection: selection });
       }
     } else {
@@ -232,20 +207,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
       onUpdateRef.current({ qualitySelection: selection });
     }
   }, [selection, data.qualitySelection]);
-
-  // ✅ CORREÇÃO: Este useEffect é duplicado do hook useQualitySystem - remover para evitar conflito
-  // O cálculo já é feito dentro do hook useQualitySystem
-  // useEffect(() => {
-  //   const calculated = calculateQualityPoints();
-  //   if (calculated) {
-  //     setSelection(prev => ({
-  //       ...prev,
-  //       totalPoints: calculated.totalPoints,
-  //       finalQualityLevelName: calculated.finalLevelName,
-  //       baseQualityLevelName: calculated.baseLevelName,
-  //     }));
-  //   }
-  // }, [selection.fabricId, selection.finishingIds, selection.performanceIds, selection.constructionIds, selection.grammageWeight, calculateQualityPoints, setSelection]);
 
   const handleFabricSelect = (fabricId: string) => {
     const selectedFabric = getFabricById(fabricId);
