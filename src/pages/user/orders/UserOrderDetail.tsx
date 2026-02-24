@@ -264,7 +264,11 @@ export const UserOrderDetail: React.FC = () => {
           )}
           {order.discount_amount > 0 && (
             <div className="summary-row discount">
-              <span>Desconto:</span>
+              <span>
+                Desconto{order.coupon_code ? (
+                  <span className="coupon-badge"> {order.coupon_code}</span>
+                ) : null}:
+              </span>
               <span>- {formatCurrency(order.discount_amount)}</span>
             </div>
           )}

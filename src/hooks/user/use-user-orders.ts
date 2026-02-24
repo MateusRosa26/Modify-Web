@@ -23,6 +23,7 @@ export interface UserOrder {
   shipping_cost: number;
   tax_amount: number;
   discount_amount: number;
+  coupon_code: string | null;
   total_amount: number;
   payment_method:
     | "CREDIT_CARD"
@@ -130,6 +131,7 @@ export function useUserOrders() {
           shipping_cost,
           tax_amount,
           discount_amount,
+          coupon_code,
           total_amount,
           payment_method,
           payment_status,

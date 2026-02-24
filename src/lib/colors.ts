@@ -161,7 +161,7 @@ export function getColorDisplayName(name: string | undefined): string {
   if (!name) return '';
   const withSpaces = name.trim().replace(/-/g, ' ');
   const lower = withSpaces.toLowerCase();
-  // Overrides de nomes para exibição
+  // Overrides de nomes para exibição (mostarda→amarelo mantido por compatibilidade com dados legados/cache)
   if (lower === 'mostarda') return 'Amarelo';
   if (lower === 'rosa choque fucsia') return 'Rosa choque';
   if (lower === 'azul turquesa vivo') return 'Azul turquesa';
@@ -198,7 +198,7 @@ export function getColorHexByName(colorName: string): string {
     'rosa': '#FF69B4',
     'pink': '#FF69B4',
     'amarelo': '#FFD700',
-    'mostarda': '#FFD700', // mesmo hex que amarelo
+    'mostarda': '#FFD700', // compatibilidade com dados legados; no banco a cor já é "Amarelo"
     'yellow': '#FFD700',
     'roxo': '#800080',
     'purple': '#800080',
@@ -259,12 +259,22 @@ export function getColorHexByName(colorName: string): string {
   return '#808080'; // Fallback para cinza
 }
 
+const FALLBACK_GRAY = '#808080';
+
 function normalizeHex(hex: string | null | undefined): string {
-  if (!hex || typeof hex !== 'string') return '#808080';
+  if (!hex || typeof hex !== 'string') return FALLBACK_GRAY;
   const cleaned = hex.trim().replace(/^#/, '');
   if (/^[0-9A-Fa-f]{6}$/.test(cleaned)) return `#${cleaned}`;
   if (/^[0-9A-Fa-f]{3}$/.test(cleaned)) return `#${cleaned[0]}${cleaned[0]}${cleaned[1]}${cleaned[1]}${cleaned[2]}${cleaned[2]}`;
-  return '#808080';
+  return FALLBACK_GRAY;
+}
+
+/** Hex para exibição: usa hex do banco se válido; senão resolve pelo nome (evita cinza para Amarelo etc.). */
+function hexForDisplay(dbHex: string | null | undefined, colorName: string): string {
+  const fromDb = normalizeHex(dbHex);
+  if (fromDb !== FALLBACK_GRAY) return fromDb;
+  const fromName = getColorHexByName(colorName);
+  return fromName !== FALLBACK_GRAY ? fromName : fromDb;
 }
 
 /** Resolve uma lista de IDs de cor (standard ou custom) para nome + hex. */
@@ -277,12 +287,12 @@ export async function resolveColorIdsToHex(
   const custom = sellerId ? await getSellerCustomColors(sellerId) : [];
   const byId: Record<string, { name: string; hexCode: string }> = {};
   standard.forEach((c) => {
-    byId[c.id] = { name: c.name, hexCode: normalizeHex(c.hex_code) };
+    byId[c.id] = { name: c.name, hexCode: hexForDisplay(c.hex_code, c.name) };
   });
   custom.forEach((c) => {
-    byId[c.id] = { name: c.name, hexCode: normalizeHex(c.hex_code) };
+    byId[c.id] = { name: c.name, hexCode: hexForDisplay(c.hex_code, c.name) };
   });
-  return ids.map((id) => byId[id] || { name: 'Cor', hexCode: '#808080' });
+  return ids.map((id) => byId[id] || { name: 'Cor', hexCode: FALLBACK_GRAY });
 }
 
 /** Normaliza color_data que pode vir como string[] ou { colors?: string[] } da API. */
@@ -300,7 +310,7 @@ export async function resolveProductsColorSwatches<T extends { color_data?: stri
   const byId: Record<string, { name: string; hexCode: string }> = {};
   const byName: Record<string, { name: string; hexCode: string }> = {};
   const addColor = (c: { id: string; name: string; hex_code: string }) => {
-    const entry = { name: c.name, hexCode: normalizeHex(c.hex_code) };
+    const entry = { name: c.name, hexCode: hexForDisplay(c.hex_code, c.name) };
     byId[c.id] = entry;
     byName[c.name.toLowerCase().trim()] = entry;
   };

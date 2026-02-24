@@ -760,10 +760,10 @@ export const ProductFormSinglePage: React.FC = () => {
             
             // Se estiver editando, deletar imagens antigas que não estão mais na lista
             if (editingProductId) {
-              // Buscar imagens atuais do produto
+              // Buscar imagens atuais do produto (id e image para remover do Storage)
               const { data: existingImages } = await supabase
                 .from('product_images')
-                .select('id')
+                .select('id, image')
                 .eq('product_id', result.productId);
               
               // Identificar IDs das imagens que devem ser mantidas (imagens que têm ID do banco e não têm file novo)
@@ -780,18 +780,26 @@ export const ProductFormSinglePage: React.FC = () => {
                 })
                 .filter(id => id !== null) as string[];
               
-              // Deletar imagens que não estão mais na lista
+              // Deletar imagens que não estão mais na lista (banco + Storage)
               if (existingImages && existingImages.length > 0) {
-                const imagesToDelete = existingImages
-                  .filter(img => !keptImageIds.includes(img.id))
-                  .map(img => img.id);
+                const toDelete = existingImages.filter(img => !keptImageIds.includes(img.id));
                 
-                if (imagesToDelete.length > 0) {
-                  console.log(`🗑️ Deletando ${imagesToDelete.length} imagens antigas...`);
+                if (toDelete.length > 0) {
+                  console.log(`🗑️ Deletando ${toDelete.length} imagens antigas...`);
+                  const pathsToRemove: string[] = [];
+                  for (const img of toDelete) {
+                    if (img.image) {
+                      const bucketPath = img.image.split('/product-images/')[1];
+                      if (bucketPath) pathsToRemove.push(bucketPath);
+                    }
+                  }
+                  if (pathsToRemove.length > 0) {
+                    await supabase.storage.from('product-images').remove(pathsToRemove);
+                  }
                   await supabase
                     .from('product_images')
                     .delete()
-                    .in('id', imagesToDelete);
+                    .in('id', toDelete.map(img => img.id));
                 }
               }
             }

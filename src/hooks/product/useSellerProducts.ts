@@ -557,37 +557,56 @@ export function useSellerProducts(filters: ProductFilters = {}) {
     },
   });
 
-  // Deletar produto (e suas imagens do bucket)
+  // Deletar produto (e todas as imagens do bucket na pasta do produto)
   const deleteProduct = useMutation({
     mutationFn: async (productId: string) => {
-      // 1. Buscar imagens do produto antes de deletar
-      const { data: images } = await supabase
-        .from('product_images')
-        .select('image')
-        .eq('product_id', productId);
-      
-      // 2. Deletar imagens do bucket Storage
-      if (images && images.length > 0) {
-        for (const img of images) {
-          if (img.image) {
-            try {
-              // Extrair path do Storage da URL
-              const url = img.image;
-              const bucketPath = url.split('/product-images/')[1];
-              
-              if (bucketPath) {
-                await supabase.storage
-                  .from('product-images')
-                  .remove([bucketPath]);
-              }
-            } catch (err) {
-              // Continuar mesmo se falhar - não bloquear a deleção do produto
+      // 1. Buscar produto para obter seller_id (necessário para o path no Storage)
+      const { data: product, error: productError } = await supabase
+        .from('products')
+        .select('seller_id')
+        .eq('id', productId)
+        .single();
+
+      if (productError || !product?.seller_id) {
+        // Se não achar o produto, seguir para delete no banco (pode já ter sido removido)
+      } else {
+        try {
+          // 2. Listar e remover TODOS os arquivos na pasta do produto no Storage
+          const folderPrefix = `seller/${product.seller_id}/products/${productId}/`;
+          const { data: files, error: listError } = await supabase.storage
+            .from('product-images')
+            .list(folderPrefix, { limit: 1000 });
+
+          if (!listError && files && files.length > 0) {
+            const pathsToRemove = files
+              .filter((f) => f.name)
+              .map((f) => folderPrefix + f.name);
+            if (pathsToRemove.length > 0) {
+              await supabase.storage.from('product-images').remove(pathsToRemove);
             }
           }
+
+          // 2b. Remover também pelos paths em product_images (caso algum arquivo esteja em outro path)
+          const { data: images } = await supabase
+            .from('product_images')
+            .select('image')
+            .eq('product_id', productId);
+
+          if (images?.length > 0) {
+            const pathsFromDb = images
+              .map((img) => img.image?.split('/product-images/')[1])
+              .filter(Boolean) as string[];
+            if (pathsFromDb.length > 0) {
+              await supabase.storage.from('product-images').remove(pathsFromDb);
+            }
+          }
+        } catch (storageErr) {
+          // Não bloquear a deleção do produto se o Storage falhar
+          console.warn('[deleteProduct] Erro ao limpar Storage:', storageErr);
         }
       }
-      
-      // 3. Deletar o produto (cascade vai deletar referências no banco)
+
+      // 3. Deletar o produto (cascade deleta product_images e outras referências)
       const { error } = await supabase
         .from('products')
         .delete()

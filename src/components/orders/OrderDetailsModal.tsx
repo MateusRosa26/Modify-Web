@@ -6,6 +6,7 @@ import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
 import { formatCPF } from '@utils/validation';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
+import { AlertModal } from '@components/common/AlertModal';
 import './OrderDetailsModal.css';
 
 interface OrderDetailsModalProps {
@@ -48,6 +49,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   const [labelIsEmbeddable, setLabelIsEmbeddable] = useState(false);
   const [labelModalOpen, setLabelModalOpen] = useState(false);
   const [labelErrorMessage, setLabelErrorMessage] = useState<string | null>(null);
+  const [labelGenError, setLabelGenError] = useState<string | null>(null);
   const [labelGeneratedLocally, setLabelGeneratedLocally] = useState(false);
   const hasLabelGenerated = order.has_label_generated === true || labelGeneratedLocally;
   const { downloadShippingLabelPDF } = useMelhorEnvio();
@@ -73,30 +75,27 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
     setLabelUrl(null);
     setLabelIsEmbeddable(false);
     setLabelErrorMessage(null);
+    setLabelGenError(null);
     try {
       const result = await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
       if (result.url) {
         setLabelGeneratedLocally(true);
         setLabelUrl(result.url);
         if (result.isEmbeddable) {
-          // storage_url do Supabase: mostra no iframe do modal, sem nova aba
           setLabelIsEmbeddable(true);
         } else if (result.isBlobUrl) {
-          // blob URL: abre nova aba e revoga após 60s
           window.open(result.url, '_blank', 'noopener,noreferrer');
           setTimeout(() => URL.revokeObjectURL(result.url!), 60_000);
         } else {
-          // print_url externo: abre nova aba, mantém URL para fallback no modal
           window.open(result.url, '_blank', 'noopener,noreferrer');
         }
+        setLabelModalOpen(true);
       } else {
-        setLabelErrorMessage(result.message || 'Não foi possível obter a etiqueta.');
+        setLabelGenError(result.message || 'Não foi possível obter a etiqueta. Acesse o painel do Melhor Envio para baixar manualmente.');
       }
-      setLabelModalOpen(true);
     } catch (error) {
       console.error('Erro ao gerar etiqueta:', error);
-      setLabelErrorMessage(error instanceof Error ? error.message : 'Erro ao gerar etiqueta de envio.');
-      setLabelModalOpen(true);
+      setLabelGenError(error instanceof Error ? error.message : 'Erro ao gerar etiqueta de envio. Tente novamente ou acesse o painel do Melhor Envio.');
     } finally {
       setIsLoadingLabel(false);
     }
@@ -383,10 +382,29 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
     document.body
   );
 
+  const labelErrorAlert = labelGenError ? createPortal(
+    <AlertModal
+      isOpen={!!labelGenError}
+      type="error"
+      title="Erro ao gerar etiqueta"
+      message={labelGenError}
+      onClose={() => setLabelGenError(null)}
+      buttonText="Abrir Melhor Envio"
+      onAction={() => {
+        setLabelGenError(null);
+        window.open('https://melhorenvio.com.br/remessas', '_blank', 'noopener,noreferrer');
+      }}
+      secondaryButtonText="Fechar"
+      onSecondaryAction={() => setLabelGenError(null)}
+    />,
+    document.body
+  ) : null;
+
   return (
     <>
       {mainContent}
       {labelModal}
+      {labelErrorAlert}
     </>
   );
 };

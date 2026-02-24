@@ -1,6 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
+import { supabase } from '@lib/supabase';
+import { AlertModal } from '@components/common/AlertModal';
 import { FiX, FiUpload, FiFile, FiTrash2, FiDownload, FiEye } from 'react-icons/fi';
 import './InvoiceUploadModal.css';
 
@@ -23,6 +25,7 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [removeConfirm, setRemoveConfirm] = useState<string | null>(null); // invoiceId pendente de remoção
 
   const {
     invoices,
@@ -60,12 +63,28 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
   };
 
   const handleRemove = (invoiceId: string) => {
-    if (window.confirm('Tem certeza que deseja remover esta NF-E?')) {
-      removeInvoice(invoiceId);
-    }
+    setRemoveConfirm(invoiceId);
   };
 
-  const handleDownload = (url: string, fileName: string) => {
+  const getSignedUrl = async (filePath: string): Promise<string | null> => {
+    const { data, error } = await supabase.storage
+      .from('order-invoices')
+      .createSignedUrl(filePath, 300); // 5 minutos de validade
+    if (error || !data?.signedUrl) {
+      console.error('Erro ao gerar URL assinada para NF-e:', error);
+      return null;
+    }
+    return data.signedUrl;
+  };
+
+  const handleView = async (filePath: string) => {
+    const url = await getSignedUrl(filePath);
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleDownload = async (filePath: string, fileName: string) => {
+    const url = await getSignedUrl(filePath);
+    if (!url) return;
     const link = document.createElement('a');
     link.href = url;
     link.download = fileName;
@@ -80,6 +99,24 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
     return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
   };
+
+  const removeConfirmModal = removeConfirm ? createPortal(
+    <AlertModal
+      isOpen={!!removeConfirm}
+      type="warning"
+      title="Remover NF-e?"
+      message="Tem certeza que deseja remover esta NF-e? Esta ação não poderá ser desfeita. Se a etiqueta já foi comprada com base nesta NF-e, você precisará anexar uma nova."
+      onClose={() => setRemoveConfirm(null)}
+      buttonText="Remover"
+      onAction={() => {
+        if (removeConfirm) removeInvoice(removeConfirm);
+        setRemoveConfirm(null);
+      }}
+      secondaryButtonText="Cancelar"
+      onSecondaryAction={() => setRemoveConfirm(null)}
+    />,
+    document.body
+  ) : null;
 
   const modalNode = (
     <div className="invoice-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -194,14 +231,14 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
                     <div className="invoice-item-actions">
                       <button
                         className="btn-action-icon"
-                        onClick={() => window.open(invoice.file_url, '_blank')}
+                        onClick={() => handleView(invoice.file_path)}
                         title="Visualizar"
                       >
                         <FiEye />
                       </button>
                       <button
                         className="btn-action-icon"
-                        onClick={() => handleDownload(invoice.file_url, invoice.file_name)}
+                        onClick={() => handleDownload(invoice.file_path, invoice.file_name)}
                         title="Baixar"
                       >
                         <FiDownload />
@@ -231,6 +268,11 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
     </div>
   );
 
-  return createPortal(modalNode, document.body);
+  return (
+    <>
+      {createPortal(modalNode, document.body)}
+      {removeConfirmModal}
+    </>
+  );
 };
 

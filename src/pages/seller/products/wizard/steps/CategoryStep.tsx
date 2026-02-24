@@ -174,9 +174,12 @@ const CategoryStepComponent: React.FC<StepProps> = ({
 
       console.log('🔍 CategoryStep - Chamando onUpdate com:', { categoryId, categoryName });
       
-      onUpdate({ 
-        categoryId, 
-        categoryName 
+      onUpdate({
+        categoryId,
+        categoryName,
+        // Limpar subcategoria ao trocar de categoria para evitar subcategoria inválida
+        subcategoryId: null,
+        subcategoryName: null,
       });
       
       console.log('✅ CategoryStep - Categoria selecionada com sucesso');
