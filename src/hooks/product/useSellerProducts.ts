@@ -1355,6 +1355,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           }
           
           const displayName = quality.quality_levels?.display_name || quality.quality_levels?.name || null;
+          const levelName = quality.quality_levels?.name || null;
           // ✅ CRIAR qualitySelection EXATAMENTE COMO NA EDIÇÃO (incluir finalQualityLevelName para evitar fallback Alta Qualidade no submit)
           wizardData.qualitySelection = {
             fabricId: fabricId,
@@ -1365,6 +1366,9 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             grammageUnit: grammageUnit as 'GSM' | 'OZ' | undefined,
             finalQualityLevelName: displayName ?? undefined,
           };
+          // Nível salvo no produto original: no submit, se usuário só trocar tecido, usar este nível em vez de recalc por pontos (evita Premium quando DB tem mais IDs que o nível exibido)
+          wizardData.originalQualityLevelNameFromDuplicate = levelName;
+          wizardData.qualityParamsUnchangedFromDuplicate = true;
           
           // Manter campos individuais para compatibilidade
           wizardData.qualityLevel = quality.quality_levels?.name || null;

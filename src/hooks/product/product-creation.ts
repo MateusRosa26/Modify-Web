@@ -45,6 +45,10 @@ export function useProductCreation(): UseProductCreationReturn {
         };
       }
 
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const validSizeChartId = productData.sizeTableId && uuidRegex.test(productData.sizeTableId) ? productData.sizeTableId : null;
+      const validSubcategorySizeChartId = productData.subcategorySizeTableId && uuidRegex.test(productData.subcategorySizeTableId) ? productData.subcategorySizeTableId : null;
+
       // Criar produto
       const { data, error: createError } = await supabase
         .from('products')
@@ -68,10 +72,10 @@ export function useProductCreation(): UseProductCreationReturn {
           // Campos de produto (apenas os que vendedor pode definir)
           cuidados_conservacao: productData.cuidadosConservacao,
           
-          // Campos de tamanhos
+          // Campos de tamanhos (apenas IDs válidos para evitar FK violation)
           size_data: productData.selectedSizes,
-          size_chart_id: productData.sizeTableId,
-          subcategory_size_chart_id: productData.subcategorySizeTableId,
+          size_chart_id: validSizeChartId,
+          subcategory_size_chart_id: validSubcategorySizeChartId,
           
           // Campos de cores
           color_data: productData.selectedColors,
@@ -166,63 +170,69 @@ export function useProductCreation(): UseProductCreationReturn {
         }
       }
 
-      // Criar produto
-      const { data: product, error: productError } = await supabase
-        .from('products')
-        .insert({
-          // Campos básicos
-          name: productData.name,
-          description: productData.description,
-          price: productData.price,
-          category_id: productData.categoryId,
-          subcategory_id: productData.subcategoryId,
-          seller_id: productData.sellerId,
-          // images removido - será salvo em product_images após criar produto
-          // tags removido - não existe no banco (tags são do vendedor, não do produto)
-          // is_active removido - não existe no banco, usar apenas status
-          status: productData.status || (productData.isActive ? 'ACTIVE' : 'DRAFT'),
-          total_stock: inventoryItems.reduce((sum, item) => sum + item.quantity, 0),
-          is_in_stock: inventoryItems.some(item => item.quantity > 0 && item.isActive),
-          
-          // Campos de gênero
-          gender: productData.gender,
-          
-          // Campos de produto
-          cuidados_conservacao: productData.cuidadosConservacao,
-          
-          // Campos de tamanhos
-          size_data: productData.selectedSizes,
-          size_chart_id: productData.sizeTableId,
-          subcategory_size_chart_id: productData.subcategorySizeTableId,
-          
-          // Campos de cores
-          color_data: productData.selectedColors,
-          color_images: productData.colorImages,
-          color_variants: productData.colorVariants,
-          
-          // Campos de envio
-          weight: productData.weight,
-          package_length: productData.packageLength,
-          package_width: productData.packageWidth,
-          package_height: productData.packageHeight,
-          
-          // Campos de configuração
-          published_at: productData.publishDate?.toISOString(),
-          
-          // Campos de desconto - definir como null para novos produtos
-          sale_price: null,
-          discount_type: null,
-          discount_value: null,
-          discount_valid_until: null,
-          discount_created_at: null,
-          
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        })
-        .select()
-        .single();
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const validSizeChartId = productData.sizeTableId && uuidRegex.test(productData.sizeTableId) ? productData.sizeTableId : null;
+      const validSubcategorySizeChartId = productData.subcategorySizeTableId && uuidRegex.test(productData.subcategorySizeTableId) ? productData.subcategorySizeTableId : null;
 
-      if (productError) throw productError;
+      const buildProductInsert = (sizeChartId: string | null, subcategorySizeChartId: string | null) => ({
+        name: productData.name,
+        description: productData.description,
+        price: productData.price,
+        category_id: productData.categoryId,
+        subcategory_id: productData.subcategoryId,
+        seller_id: productData.sellerId,
+        status: productData.status || (productData.isActive ? 'ACTIVE' : 'DRAFT'),
+        total_stock: inventoryItems.reduce((sum, item) => sum + item.quantity, 0),
+        is_in_stock: inventoryItems.some(item => item.quantity > 0 && item.isActive),
+        gender: productData.gender,
+        cuidados_conservacao: productData.cuidadosConservacao,
+        size_data: productData.selectedSizes,
+        size_chart_id: sizeChartId,
+        subcategory_size_chart_id: subcategorySizeChartId,
+        color_data: productData.selectedColors,
+        color_images: productData.colorImages,
+        color_variants: productData.colorVariants,
+        weight: productData.weight,
+        package_length: productData.packageLength,
+        package_width: productData.packageWidth,
+        package_height: productData.packageHeight,
+        published_at: productData.publishDate?.toISOString(),
+        sale_price: null,
+        discount_type: null,
+        discount_value: null,
+        discount_valid_until: null,
+        discount_created_at: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      });
+
+      let product: { id: string } | null = null;
+      let productError: { code?: string; message?: string } | null = null;
+      ({ data: product, error: productError } = await supabase
+        .from('products')
+        .insert(buildProductInsert(validSizeChartId, validSubcategorySizeChartId))
+        .select()
+        .single());
+
+      if (productError) {
+        const isSizeChartFk = productError.code === '23503' && (
+          productError.message?.includes('subcategory_size_chart_id_fkey') ||
+          productError.message?.includes('size_chart_id')
+        );
+        if (isSizeChartFk) {
+          const { data: retryProduct, error: retryError } = await supabase
+            .from('products')
+            .insert(buildProductInsert(null, null))
+            .select()
+            .single();
+          if (retryError) throw retryError;
+          if (!retryProduct) throw new Error('Erro ao criar produto após tentativa sem tabela de tamanhos.');
+          product = retryProduct;
+        } else {
+          throw productError;
+        }
+      }
+      if (!product) throw new Error('Erro ao criar produto: nenhum dado retornado.');
 
       // Garantir seções automáticas na loja a partir das categorias dos produtos
       if (productData.categoryId && productData.sellerId) {

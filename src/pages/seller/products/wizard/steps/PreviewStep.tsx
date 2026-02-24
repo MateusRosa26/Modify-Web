@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { WizardData } from '@/types/product/product-wizard.types';
 import { useProductCreation } from '@hooks/product/product-creation';
 import { uploadProductImages } from '@utils/product-image-upload';
-import { mapSubcategoryNameToClothingType } from '@utils/grammage-clothing-type';
+import { mapSubcategoryNameToClothingType, meetsGrammageForPoints } from '@utils/grammage-clothing-type';
 import { supabase } from '@lib/supabase';
 import { useProductColors } from '@hooks/product/use-product-colors';
 import { getColorDisplayName } from '@lib/colors';
@@ -463,15 +463,19 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
             // Calcular grammage points baseado na regra da subcategoria (clothing_type no banco é slug, ex.: camiseta)
             let grammagePoints = 0;
             const grammageSlug = mapSubcategoryNameToClothingType(data.subcategoryName ?? null);
-            if (data.qualitySelection.grammageWeight && grammageSlug) {
+            const hasValidGrammage =
+              Number.isFinite(data.qualitySelection.grammageWeight) &&
+              data.qualitySelection.grammageUnit &&
+              grammageSlug;
+            if (hasValidGrammage) {
               const { data: grammageRule } = await supabase
                 .from('quality_grammage_rules')
-                .select('min_weight, points, weight_unit')
+                .select('clothing_type, min_weight, points, weight_unit')
                 .eq('clothing_type', grammageSlug)
                 .eq('is_applicable', true)
                 .single();
               
-              if (grammageRule && data.qualitySelection.grammageWeight >= grammageRule.min_weight) {
+              if (grammageRule && meetsGrammageForPoints(data.qualitySelection.grammageWeight!, data.qualitySelection.grammageUnit, grammageRule)) {
                 grammagePoints = grammageRule.points || 0;
                 grammagePoints = Math.min(grammagePoints, 1.0); // Máximo permitido
               }
@@ -493,8 +497,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 performance_points: performancePoints,
                 construction_points: constructionPoints,
                 grammage_points: grammagePoints,
-                grammage_weight: data.qualitySelection.grammageWeight || null,
-                grammage_unit: data.qualitySelection.grammageUnit || null,
+                grammage_weight: Number.isFinite(data.qualitySelection.grammageWeight) ? data.qualitySelection.grammageWeight : null,
+                grammage_unit: data.qualitySelection.grammageUnit && Number.isFinite(data.qualitySelection.grammageWeight) ? data.qualitySelection.grammageUnit : null,
                 total_points: totalPoints,
                 is_verified: false,
                 created_at: new Date().toISOString(),

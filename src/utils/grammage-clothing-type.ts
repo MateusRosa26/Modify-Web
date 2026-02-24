@@ -27,3 +27,20 @@ export function mapSubcategoryNameToClothingType(subcategoryName: string | null 
 
   return null;
 }
+
+/**
+ * Verifica se o peso informado atende à regra de gramatura para pontuar.
+ * - calca_jeans: pontua apenas se peso > min_weight (acima de 12 OZ).
+ * - Demais clothing_type: pontua se peso >= min_weight.
+ */
+export function meetsGrammageForPoints(
+  weight: number,
+  unit: string,
+  rule: { clothing_type: string; min_weight: number; weight_unit: string }
+): boolean {
+  if (unit !== rule.weight_unit) return false;
+  if (rule.clothing_type === 'calca_jeans') {
+    return weight > rule.min_weight;
+  }
+  return weight >= rule.min_weight;
+}
