@@ -475,7 +475,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 .eq('is_applicable', true)
                 .single();
               
-              if (grammageRule && meetsGrammageForPoints(data.qualitySelection.grammageWeight!, data.qualitySelection.grammageUnit, grammageRule)) {
+              if (grammageRule && meetsGrammageForPoints(data.qualitySelection.grammageWeight!, data.qualitySelection.grammageUnit!, grammageRule)) {
                 grammagePoints = grammageRule.points || 0;
                 grammagePoints = Math.min(grammagePoints, 1.0); // Máximo permitido
               }

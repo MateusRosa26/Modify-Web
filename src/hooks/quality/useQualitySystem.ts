@@ -378,12 +378,11 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
     const grammageRule = getGrammageRuleBySubcategory(subcategoryName);
     const hasValidGrammage =
       Number.isFinite(selection.grammageWeight) &&
-      selection.grammageUnit != null &&
-      selection.grammageUnit !== '';
+      selection.grammageUnit != null;
     if (
       grammageRule &&
       hasValidGrammage &&
-      meetsGrammageForPoints(selection.grammageWeight!, selection.grammageUnit, grammageRule)
+      meetsGrammageForPoints(selection.grammageWeight!, selection.grammageUnit!, grammageRule)
     ) {
       grammagePoints = grammageRule.points;
     }
@@ -504,7 +503,7 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
 
   const validateGrammageSelection = useCallback((weight: number | null, unit: 'GSM' | 'OZ' | null): { isValid: boolean; error?: string } => {
     const rule = getGrammageRuleBySubcategory(subcategoryName);
-    const hasValidWeight = weight != null && Number.isFinite(weight) && unit != null && unit !== '';
+    const hasValidWeight = weight != null && Number.isFinite(weight) && unit != null;
     if (rule && rule.is_applicable && hasValidWeight) {
       const meets = meetsGrammageForPoints(weight, unit, rule);
       if (!meets) {

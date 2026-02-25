@@ -554,7 +554,7 @@ export const ProductFormSinglePage: React.FC = () => {
                 .eq('is_applicable', true)
                 .single();
               
-              if (grammageRule && meetsGrammageForPoints(qualitySelection.grammageWeight!, qualitySelection.grammageUnit, grammageRule)) {
+              if (grammageRule && meetsGrammageForPoints(qualitySelection.grammageWeight!, qualitySelection.grammageUnit!, grammageRule)) {
                 grammagePoints = grammageRule.points || 0;
                 grammagePoints = Math.min(grammagePoints, 1.0); // Máximo permitido
               }
@@ -568,7 +568,7 @@ export const ProductFormSinglePage: React.FC = () => {
             if (state.data.qualityParamsUnchangedFromDuplicate && state.data.originalQualityLevelNameFromDuplicate) {
               const raw = state.data.originalQualityLevelNameFromDuplicate.trim();
               const nameForDb = raw.toLowerCase().replace(/\s+/g, '_');
-              const { data: levelFromDuplicate, error: levelError } = await supabase
+              const { data: levelFromDuplicate } = await supabase
                 .from('quality_levels')
                 .select('id')
                 .eq('name', nameForDb)
@@ -782,7 +782,7 @@ export const ProductFormSinglePage: React.FC = () => {
               if (existingImages && existingImages.length > 0) {
                 const toDelete = existingImages.filter(img => !keptImageIds.includes(img.id));
                 
-                if (imagesToDelete.length > 0) {
+                if (toDelete.length > 0) {
                   await supabase
                     .from('product_images')
                     .delete()

@@ -3,7 +3,6 @@ import type { WizardData } from '@/types/product/product-wizard.types';
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
 import type { ProductQualitySelection, QualityParameter } from '@/types/product/quality-system.types';
 import { groupFabricsByType, getFabricTypeCategory, FABRIC_TYPE_ORDER } from '@utils/fabric-type-mapping';
-import { meetsGrammageForPoints } from '@utils/grammage-clothing-type';
 import '../QualityStep.css';
 
 // Import dos ícones
@@ -130,7 +129,6 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     getFabricById,
     getGrammageRuleBySubcategory,
     validatePerformanceSelection,
-    validateGrammageSelection,
   } = useQualitySystem({
     categoryId: data.categoryId,
     subcategoryName: data.subcategoryName,
