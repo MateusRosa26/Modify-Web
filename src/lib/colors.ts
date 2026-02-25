@@ -256,9 +256,6 @@ export function getColorHexByName(colorName: string): string {
     }
   }
 
-  // #region agent log
-  fetch('http://127.0.0.1:7463/ingest/7ee3ebe9-ce9e-49ef-947c-34f586b8b281',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'7dcd33'},body:JSON.stringify({sessionId:'7dcd33',location:'colors.ts:getColorHexByName',message:'Fallback cinza: nome não mapeado',data:{colorName,normalized},hypothesisId:'H2_H3',timestamp:Date.now()})}).catch(()=>{});
-  // #endregion
   return '#808080'; // Fallback para cinza
 }
 
@@ -277,12 +274,6 @@ function hexForDisplay(dbHex: string | null | undefined, colorName: string): str
   const fromDb = normalizeHex(dbHex);
   const fromName = fromDb === FALLBACK_GRAY ? getColorHexByName(colorName) : '';
   const result = fromDb !== FALLBACK_GRAY ? fromDb : (fromName !== FALLBACK_GRAY ? fromName : fromDb);
-  // #region agent log
-  const lower = (colorName || '').toLowerCase();
-  if (lower.includes('amarelo') || lower.includes('yellow') || lower.includes('mostarda')) {
-    fetch('http://127.0.0.1:7463/ingest/7ee3ebe9-ce9e-49ef-947c-34f586b8b281',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'7dcd33'},body:JSON.stringify({sessionId:'7dcd33',location:'colors.ts:hexForDisplay',message:'Cor amarela: dbHex vs result',data:{colorName,dbHex,fromDb,fromName,result},hypothesisId:'H1_H4_H5',timestamp:Date.now()})}).catch(()=>{});
-  }
-  // #endregion
   return result;
 }
 
@@ -385,11 +376,6 @@ export async function resolveProductsColorSwatches<T extends { color_data?: stri
       if (out.hexCode === FALLBACK_GRAY && typeof id === 'string' && isUuid(id) && byName['amarelo']) {
         out = byName['amarelo'];
       }
-      // #region agent log
-      if (out.hexCode === '#808080') {
-        fetch('http://127.0.0.1:7463/ingest/7ee3ebe9-ce9e-49ef-947c-34f586b8b281',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'7dcd33'},body:JSON.stringify({sessionId:'7dcd33',location:'colors.ts:resolveProductsColorSwatches',message:'Swatch cinza resolvido',data:{productIndex:pIdx,colorId:id,resolvedName:out.name,source},hypothesisId:'H1_H2_H4_H5',timestamp:Date.now()})}).catch(()=>{});
-      }
-      // #endregion
       return out;
     });
   });
