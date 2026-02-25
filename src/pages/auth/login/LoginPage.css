@@ -185,3 +185,54 @@
 .login-page-footer-sep {
   color: #d1d5db;
 }
+
+/* ── Responsividade ── */
+@media (max-width: 480px) {
+  .login-page-wrap {
+    padding: 1rem 0.875rem;
+  }
+
+  .login-page-brand {
+    padding: 1.5rem 1.25rem 0.875rem;
+  }
+
+  .login-page-wordmark {
+    font-size: 1.75rem;
+  }
+
+  .login-page-wrap .login-page-header {
+    padding: 1rem 1.25rem 0;
+  }
+
+  .login-page-wrap .login-page-body {
+    padding: 1rem 1.25rem;
+  }
+
+  .login-page-btn {
+    font-size: 0.875rem;
+    padding: 10px 14px;
+  }
+
+  .login-page-footer {
+    padding: 0.75rem 1.25rem 1rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .login-page-wrap {
+    padding: 0.5rem 0.625rem;
+  }
+
+  .login-page-wrap .login-page-card {
+    border-radius: 12px;
+  }
+
+  .login-page-brand {
+    padding: 1.25rem 1rem 0.75rem;
+  }
+
+  .login-page-wordmark {
+    font-size: 1.5rem;
+  }
+}

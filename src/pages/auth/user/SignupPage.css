@@ -103,9 +103,40 @@
   .signup-page .auth-container {
     padding: 30px 20px;
   }
-  
+
   .signup-page .auth-header h1 {
     font-size: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .signup-page {
+    padding: 20px 12px;
+    align-items: flex-start;
+  }
+
+  .signup-page .auth-container {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .signup-page .auth-header {
+    padding-top: 40px;
+    margin-bottom: 20px;
+  }
+
+  .signup-page .auth-header h1 {
+    font-size: 22px;
+  }
+
+  .signup-page .auth-header p {
+    font-size: 14px;
+  }
+
+  .signup-page .signup-header-back {
+    top: 4px;
+    font-size: 0.875rem;
+    padding: 0.375rem 0.5rem;
   }
 }
 

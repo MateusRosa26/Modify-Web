@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useProductCategories, useProductSubcategories } from '@hooks/product/use-product-categories';
@@ -196,6 +197,18 @@ export const Header: React.FC = () => {
       searchInputRef.current?.focus();
     }
   }, [isSearchExpanded]);
+
+  // Travar scroll do body enquanto o drawer mobile estiver aberto
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
 
   // Fechar busca ao clicar fora ou tecla Escape
   useEffect(() => {
@@ -520,8 +533,9 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Drawer mobile (overlay + painel) */}
-      {isMobileMenuOpen && (
+      {/* Drawer mobile (overlay + painel) — renderizado via portal fora do header
+          para evitar o stacking context do <header z-index:10000> */}
+      {isMobileMenuOpen && createPortal(
         <>
           <div
             className="header-drawer-overlay"
@@ -612,7 +626,8 @@ export const Header: React.FC = () => {
               )}
             </div>
           </div>
-        </>
+        </>,
+        document.body
       )}
 
       {/* Navigation Bar */}

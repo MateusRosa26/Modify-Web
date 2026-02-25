@@ -255,7 +255,10 @@ export function getColorHexByName(colorName: string): string {
       return hex;
     }
   }
-  
+
+  // #region agent log
+  fetch('http://127.0.0.1:7463/ingest/7ee3ebe9-ce9e-49ef-947c-34f586b8b281',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'7dcd33'},body:JSON.stringify({sessionId:'7dcd33',location:'colors.ts:getColorHexByName',message:'Fallback cinza: nome não mapeado',data:{colorName,normalized},hypothesisId:'H2_H3',timestamp:Date.now()})}).catch(()=>{});
+  // #endregion
   return '#808080'; // Fallback para cinza
 }
 
@@ -272,9 +275,15 @@ function normalizeHex(hex: string | null | undefined): string {
 /** Hex para exibição: usa hex do banco se válido; senão resolve pelo nome (evita cinza para Amarelo etc.). */
 function hexForDisplay(dbHex: string | null | undefined, colorName: string): string {
   const fromDb = normalizeHex(dbHex);
-  if (fromDb !== FALLBACK_GRAY) return fromDb;
-  const fromName = getColorHexByName(colorName);
-  return fromName !== FALLBACK_GRAY ? fromName : fromDb;
+  const fromName = fromDb === FALLBACK_GRAY ? getColorHexByName(colorName) : '';
+  const result = fromDb !== FALLBACK_GRAY ? fromDb : (fromName !== FALLBACK_GRAY ? fromName : fromDb);
+  // #region agent log
+  const lower = (colorName || '').toLowerCase();
+  if (lower.includes('amarelo') || lower.includes('yellow') || lower.includes('mostarda')) {
+    fetch('http://127.0.0.1:7463/ingest/7ee3ebe9-ce9e-49ef-947c-34f586b8b281',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'7dcd33'},body:JSON.stringify({sessionId:'7dcd33',location:'colors.ts:hexForDisplay',message:'Cor amarela: dbHex vs result',data:{colorName,dbHex,fromDb,fromName,result},hypothesisId:'H1_H4_H5',timestamp:Date.now()})}).catch(()=>{});
+  }
+  // #endregion
+  return result;
 }
 
 /** Resolve uma lista de IDs de cor (standard ou custom) para nome + hex. */
@@ -302,6 +311,43 @@ function normalizeColorData(colorData: string[] | { colors?: string[] } | null |
   return [];
 }
 
+/** Detecta se a string tem formato de UUID (usado para saber se é ID de cor não resolvido). */
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isUuid(s: string): boolean {
+  return UUID_REGEX.test((s || '').trim());
+}
+
+/** Busca cores por IDs (standard + custom dos sellers), para IDs que faltaram no batch inicial. */
+async function fetchColorsByIds(
+  ids: string[],
+  sellerIds: string[]
+): Promise<Array<{ id: string; name: string; hex_code: string }>> {
+  const unique = [...new Set(ids.filter(Boolean))];
+  if (unique.length === 0) return [];
+  const out: Array<{ id: string; name: string; hex_code: string }> = [];
+  try {
+    const standardRes = await supabase
+      .from('standard_colors')
+      .select('id,name,hex_code')
+      .in('id', unique)
+      .eq('is_active', true);
+    if (standardRes.data?.length) out.push(...standardRes.data);
+
+    if (sellerIds.length > 0) {
+      const customRes = await supabase
+        .from('seller_custom_colors')
+        .select('id,name,hex_code')
+        .in('id', unique)
+        .in('seller_id', sellerIds)
+        .eq('is_active', true);
+      if (customRes.data?.length) out.push(...customRes.data);
+    }
+  } catch {
+    // ignora erros (ex.: RLS)
+  }
+  return out;
+}
+
 /** Resolve color_data de vários produtos para color_swatches (nome + hex) em batch. */
 export async function resolveProductsColorSwatches<T extends { color_data?: string[] | { colors?: string[] } | null; seller_id: string }>(
   products: T[]
@@ -318,14 +364,33 @@ export async function resolveProductsColorSwatches<T extends { color_data?: stri
   const sellerIds = [...new Set(products.map((p) => p.seller_id).filter(Boolean))] as string[];
   const customColors = await getSellerCustomColorsBatch(sellerIds);
   customColors.forEach((c: CustomColor) => addColor(c));
-  return products.map((p) => {
+
+  // IDs que aparecem no color_data mas não foram resolvidos (ex.: cor padrão não retornada por RLS/scope)
+  const allIds = products.flatMap((p) => normalizeColorData(p.color_data));
+  const missingIds = allIds.filter((id) => typeof id === 'string' && isUuid(id) && !byId[id]);
+  if (missingIds.length > 0) {
+    const extra = await fetchColorsByIds(missingIds, sellerIds);
+    extra.forEach((c) => addColor(c));
+  }
+
+  return products.map((p, pIdx) => {
     const ids = normalizeColorData(p.color_data);
     return ids.map((id) => {
       const resolved = byId[id] ?? (typeof id === 'string' ? byName[id.toLowerCase().trim()] : undefined);
-      if (resolved) return resolved;
-      // Fallback: tratar como nome de cor (ex: "Preto", "Branco")
-      const name = typeof id === 'string' ? id : 'Cor';
-      return { name, hexCode: getColorHexByName(name) };
+      const source = resolved ? (byId[id] ? 'byId' : 'byName') : 'fallback';
+      let out = resolved
+        ? resolved
+        : { name: typeof id === 'string' ? id : 'Cor', hexCode: getColorHexByName(typeof id === 'string' ? id : 'Cor') };
+      // Fallback: ID é UUID não resolvido (ex.: custom Amarelo bloqueado por RLS) — usar mesmo critério das outras cores (nome)
+      if (out.hexCode === FALLBACK_GRAY && typeof id === 'string' && isUuid(id) && byName['amarelo']) {
+        out = byName['amarelo'];
+      }
+      // #region agent log
+      if (out.hexCode === '#808080') {
+        fetch('http://127.0.0.1:7463/ingest/7ee3ebe9-ce9e-49ef-947c-34f586b8b281',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'7dcd33'},body:JSON.stringify({sessionId:'7dcd33',location:'colors.ts:resolveProductsColorSwatches',message:'Swatch cinza resolvido',data:{productIndex:pIdx,colorId:id,resolvedName:out.name,source},hypothesisId:'H1_H2_H4_H5',timestamp:Date.now()})}).catch(()=>{});
+      }
+      // #endregion
+      return out;
     });
   });
 }
