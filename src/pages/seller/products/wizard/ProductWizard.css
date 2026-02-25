@@ -694,22 +694,20 @@
     padding: 1rem;
   }
   
+  /* Cores: 2 colunas (base usa auto-fill/minmax que resulta em 1 coluna em mobile) */
+  .colors-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Form-grid: 1 coluna para evitar overflow do minmax(300px) */
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
   /* Estoque responsivo */
   .stock-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
-  }
-  
-  @media (max-width: 768px) {
-    .stock-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  
-  @media (max-width: 480px) {
-    .stock-grid {
-      grid-template-columns: 1fr;
-    }
   }
   
   .stock-entry {
@@ -3288,6 +3286,48 @@
   margin-top: 8px !important;
   line-height: 1.5;
   font-weight: 400 !important;
+}
+
+/* =====================================================
+   CORREÇÕES MOBILE ADICIONAIS
+   ===================================================== */
+
+/* Matrix de estoque: scroll horizontal interno em vez de overflow global */
+.matrix-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Stock-grid: 1 coluna em telas bem pequenas */
+@media (max-width: 480px) {
+  .stock-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Paleta de cores: reduzir de 8 para 4 colunas */
+  .quick-palette-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  /* Subcategorias: 1 coluna garante que opções não fiquem estreitas */
+  .subcategory-options {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Fontes grandes dos step-headers em mobile */
+  .gender-step .step-header h3,
+  .category-step .step-header h3,
+  .subcategory-step .step-header h3 {
+    font-size: 22px !important;
+  }
+
+  .gender-step .step-header p:not(.step-description),
+  .category-step .step-header p:not(.step-description),
+  .subcategory-step .step-header p:not(.step-description) {
+    font-size: 15px !important;
+  }
 }
 
 /* PreviewStep */

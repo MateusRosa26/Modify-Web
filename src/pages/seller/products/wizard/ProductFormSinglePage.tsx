@@ -113,6 +113,7 @@ export const ProductFormSinglePage: React.FC = () => {
 
   const [activeSection, setActiveSection] = useState<string>('gender');
   const [completedSections, setCompletedSections] = useState<Set<string>>(new Set());
+  const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [showDiagnostics, setShowDiagnostics] = useState(false);
   const appliedEditProductIdRef = useRef<string | null>(null);
@@ -984,7 +985,17 @@ export const ProductFormSinglePage: React.FC = () => {
                 </div>
               </div>
 
-              <nav className="sidebar-nav">
+              {/* Botão toggle - visível apenas em tablet/mobile via CSS */}
+              <button
+                className="sidebar-toggle-btn"
+                onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
+                aria-expanded={isSidebarExpanded}
+              >
+                <span>Navegar pelas seções</span>
+                <span>{isSidebarExpanded ? '▲' : '▼'}</span>
+              </button>
+
+              <nav className={`sidebar-nav${!isSidebarExpanded ? ' is-collapsed' : ''}`}>
                 <ul className="sidebar-nav-list">
                   {SECTIONS.map((section) => {
                     const isCompleted = completedSections.has(section.id);

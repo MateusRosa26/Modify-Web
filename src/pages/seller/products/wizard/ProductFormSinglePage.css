@@ -129,24 +129,25 @@
    ===================================================== */
 
 .product-form-single-page .form-sidebar {
-  align-self: start;
+  /* align-self: stretch permite que position: sticky funcione dentro do grid */
+  align-self: stretch;
   position: relative;
 }
 
 .product-form-single-page .sidebar-content {
-  position: fixed;
-  top: 100px;
-  left: 300px;
-  width: 320px;
+  /* sticky em vez de fixed: fica dentro da coluna do grid, sem sobrepor conteúdo */
+  position: sticky;
+  top: 92px;
+  width: 100%;
   background: white;
   border-radius: 20px;
   padding: 32px 24px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
   border: 1px solid #e8e8e8;
-  max-height: calc(100vh - 100px);
+  max-height: calc(100vh - 108px);
   overflow-y: auto;
   overflow-x: hidden;
-  z-index: 100;
+  z-index: 10;
 }
 
 .product-form-single-page .sidebar-progress {
@@ -226,6 +227,37 @@
   margin-left: auto;
   color: #059669;
   font-weight: 600;
+}
+
+/* Botão toggle da sidebar - visível apenas em tablet/mobile via media query */
+.product-form-single-page .sidebar-toggle-btn {
+  display: none;
+  width: 100%;
+  padding: 10px 16px;
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #4a5568;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  transition: all 0.2s;
+}
+
+.product-form-single-page .sidebar-toggle-btn:hover {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+}
+
+/* No desktop, a nav sempre fica visível independente do estado */
+@media (min-width: 1025px) {
+  .product-form-single-page .sidebar-nav.is-collapsed {
+    display: block;
+  }
 }
 
 .product-form-single-page .nav-icon {
@@ -1349,70 +1381,140 @@
     padding: 40px 32px;
     gap: 36px;
   }
-  
+
   .product-form-single-page .form-section {
     padding: 48px 40px;
   }
-  
+
   .product-form-single-page .section-content {
     max-width: 800px;
   }
 }
 
+/* ────────────────────────────────────────────────────
+   ≤ 1024px  →  1 coluna: sidebar vira accordion compacto no topo
+   A SellerSidebar ainda aparece (220px) neste range
+   ──────────────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .product-form-single-page .form-header-fixed {
     left: 220px;
   }
 
-  .product-form-single-page .form-layout {
-    grid-template-columns: 300px 1fr;
-    gap: 32px;
-    padding: 32px 24px;
+  /* Header: evitar overflow de botões em telas 769px-1024px.
+     grid auto 1fr auto: colunas se ajustam ao conteúdo real */
+  .product-form-single-page .form-header-content {
+    padding: 14px 20px;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
   }
 
+  .product-form-single-page .form-header-title {
+    font-size: 20px;
+  }
+
+  .product-form-single-page .form-header-actions {
+    width: auto;
+    gap: 8px;
+  }
+
+  .product-form-single-page .form-header-actions .btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    min-height: 28px;
+    min-width: 0;
+  }
+
+  .product-form-single-page .form-layout {
+    /* Remove a coluna fixa da sidebar: tudo ocupa 100% */
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px 20px;
+  }
+
+  .product-form-single-page .form-sidebar {
+    align-self: auto;
+  }
+
+  /* Sidebar deixa de ser sticky e fica como bloco no topo */
   .product-form-single-page .sidebar-content {
-    left: 244px;
-    width: 300px;
+    position: relative;
+    top: 0;
+    width: 100%;
+    max-height: none;
+    padding: 16px 20px;
+    border-radius: 14px;
+    z-index: auto;
+  }
+
+  /* Botão toggle visível em tablet/mobile */
+  .product-form-single-page .sidebar-toggle-btn {
+    display: flex;
+  }
+
+  /* Nav escondida quando recolhida */
+  .product-form-single-page .sidebar-nav.is-collapsed {
+    display: none;
   }
 
   .product-form-single-page .variations-grid {
     max-width: 100%;
   }
-  
+
   .product-form-single-page .form-section {
-    padding: 40px 32px;
+    padding: 28px 20px;
   }
-  
+
   .product-form-single-page .section-title {
-    font-size: 24px;
+    font-size: 22px;
   }
-  
+
+  .product-form-single-page .section-description {
+    font-size: 14px;
+  }
+
   .product-form-single-page .section-content {
     max-width: 100%;
+    align-items: stretch;
+  }
+
+  /* Form-grid: 1 coluna em tablet/mobile */
+  .product-form-single-page .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Seções: reduzir gap em tablet */
+  .product-form-single-page .form-main-content {
+    gap: 20px;
   }
 }
 
+/* ────────────────────────────────────────────────────
+   ≤ 768px  →  A SellerSidebar some; header empilha verticalmente
+   padding-top precisa acomodar o header ~150px
+   ──────────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .product-form-single-page .form-header-fixed {
     left: 0;
   }
 
+  /* seller-main-content já tem padding-top: 60px para o header mobile do SellerLayout.
+     O form-header-fixed tem ~140px. Logo: 60 + 90 = 150px → conteúdo inicia abaixo do header. */
   .product-form-single-page {
-    padding-top: 64px;
+    padding-top: 90px;
   }
-  
+
   .product-form-single-page .form-header-content {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: 10px;
     padding: 12px 16px;
     min-height: auto;
   }
 
   .product-form-single-page .form-header-title {
-    font-size: 20px;
-    margin: 8px 0;
+    font-size: 18px;
+    margin: 4px 0;
     justify-self: unset;
     text-align: center;
   }
@@ -1432,47 +1534,172 @@
   }
 
   .product-form-single-page .form-layout {
-    grid-template-columns: 1fr;
-    padding: 20px 16px;
-    gap: 20px;
+    padding: 16px;
+    gap: 14px;
   }
 
   .product-form-single-page .form-section {
-    padding: 32px 24px;
-    border-radius: 16px;
+    padding: 28px 20px;
+    border-radius: 14px;
+    /* Header fixo: ~140px + 60px (seller-main-content) = 200px total, mas scroll-into-view é relativo ao viewport */
+    scroll-margin-top: 148px;
   }
-  
+
   .product-form-single-page .section-title {
-    font-size: 22px;
+    font-size: 20px;
   }
-  
+
   .product-form-single-page .section-description {
     font-size: 14px;
   }
-  
+
   .product-form-single-page .section-content {
     max-width: 100%;
   }
-  
+
   .product-form-single-page .section-header {
-    margin-bottom: 32px;
-    padding-bottom: 20px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
   }
 
   .product-form-single-page .form-footer-content {
     flex-direction: column;
-    padding: 16px;
+    padding: 12px 16px;
   }
 
   .product-form-single-page .form-footer-content .btn {
     width: 100%;
   }
-  
-  .product-form-single-page .sidebar-content {
-    position: relative;
-    top: 0;
-    left: 0;
+
+  /* Títulos internos dos steps em tablet/mobile */
+  .product-form-single-page .category-step .step-header h3,
+  .product-form-single-page .subcategory-step .step-header h3 {
+    font-size: 26px;
+  }
+
+  .product-form-single-page .category-step .step-header p:not(.step-description),
+  .product-form-single-page .subcategory-step .step-header p:not(.step-description) {
+    font-size: 16px;
+  }
+
+  /* Steps: preencher largura total (section-content usa align-items: center no desktop) */
+  .product-form-single-page .section-content {
+    align-items: stretch;
+  }
+
+  /* Form-grid: forçar 1 coluna (evita minmax(300px) causar overflow em telas estreitas) */
+  .product-form-single-page .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Mensagens de salvar: sem nowrap para não extrapolar a largura da tela */
+  .product-form-single-page .save-error-message,
+  .product-form-single-page .save-success-message {
+    white-space: normal;
     width: 100%;
-    max-height: none;
+    flex-shrink: 1;
+  }
+
+  /* Seções: reduzir gap entre os cards em mobile */
+  .product-form-single-page .form-main-content {
+    gap: 16px;
+  }
+
+  /* Colors-grid: 2 colunas em mobile (evita 1 cor gigante por linha) */
+  .product-form-single-page .colors-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+/* ────────────────────────────────────────────────────
+   ≤ 480px  →  Celulares pequenos
+   ──────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .product-form-single-page {
+    padding-top: 90px; /* igual ao 768px: seller-main-content já tem 60px */
+  }
+
+  .product-form-single-page .form-layout {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .product-form-single-page .form-section {
+    padding: 20px 14px;
+    border-radius: 12px;
+    scroll-margin-top: 148px;
+  }
+
+  /* Desabilitar hover transform em touch devices */
+  .product-form-single-page .form-section:hover {
+    transform: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+  }
+
+  .product-form-single-page .section-title {
+    font-size: 17px;
+  }
+
+  .product-form-single-page .section-description {
+    font-size: 13px;
+  }
+
+  .product-form-single-page .section-header {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+  }
+
+  /* Subcategorias: 1 coluna para caber em telas pequenas */
+  .product-form-single-page .subcategory-options {
+    grid-template-columns: 1fr;
+  }
+
+  /* Categorias: mínimo menor para caber mais por linha */
+  .product-form-single-page .category-options {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+  }
+
+  .product-form-single-page .category-option {
+    min-height: 110px;
+    padding: 16px 12px;
+  }
+
+  /* Títulos grandes dos steps reduzidos */
+  .product-form-single-page .category-step .step-header h3,
+  .product-form-single-page .subcategory-step .step-header h3 {
+    font-size: 20px;
+  }
+
+  .product-form-single-page .category-step .step-header p:not(.step-description),
+  .product-form-single-page .subcategory-step .step-header p:not(.step-description) {
+    font-size: 14px;
+  }
+
+  .product-form-single-page .btn {
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+
+  .product-form-single-page .form-footer-content {
+    padding: 10px 12px;
+  }
+
+  /* Reduzir gap entre seções em telas muito pequenas */
+  .product-form-single-page .form-main-content {
+    gap: 12px;
+  }
+}
+
+/* Desabilitar hover transforms em dispositivos touch */
+@media (hover: none) {
+  .product-form-single-page .form-section:hover {
+    transform: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+  }
+
+  .product-form-single-page .category-option:hover {
+    transform: none;
+    box-shadow: none;
   }
 }
