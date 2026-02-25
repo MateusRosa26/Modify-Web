@@ -364,11 +364,10 @@ export async function resolveProductsColorSwatches<T extends { color_data?: stri
     extra.forEach((c) => addColor(c));
   }
 
-  return products.map((p, pIdx) => {
+  return products.map((p) => {
     const ids = normalizeColorData(p.color_data);
     return ids.map((id) => {
       const resolved = byId[id] ?? (typeof id === 'string' ? byName[id.toLowerCase().trim()] : undefined);
-      const source = resolved ? (byId[id] ? 'byId' : 'byName') : 'fallback';
       let out = resolved
         ? resolved
         : { name: typeof id === 'string' ? id : 'Cor', hexCode: getColorHexByName(typeof id === 'string' ? id : 'Cor') };
