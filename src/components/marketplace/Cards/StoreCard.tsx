@@ -2,6 +2,7 @@ import React from 'react';
 import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart } from 'react-icons/fi';
 import { AiOutlineStar } from 'react-icons/ai';
+import { getStyleTagDisplayLabel } from '@/data/style-tooltips';
 
 export interface StoreCardProps {
   store: {
@@ -80,7 +81,7 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
           {store.style_tags && store.style_tags.length > 0 && (
             <div className="store-tags">
               {store.style_tags.slice(0, 3).map((tag, index) => (
-                <span key={index} className="store-tag">{tag}</span>
+                <span key={index} className="store-tag">{getStyleTagDisplayLabel(tag)}</span>
               ))}
             </div>
           )}

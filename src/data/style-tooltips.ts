@@ -35,6 +35,16 @@ raw.forEach(({ key, text }) => {
 });
 
 /**
+ * Retorna apenas o nome curto do estilo para exibição no badge.
+ * Se o label vier no formato "Nome - Descrição" (ex.: Loungewear no banco), retorna só "Nome".
+ */
+export function getStyleTagDisplayLabel(tag: string): string {
+  if (!tag || typeof tag !== 'string') return tag ?? '';
+  const idx = tag.indexOf(' - ');
+  return idx > 0 ? tag.slice(0, idx).trim() : tag;
+}
+
+/**
  * Retorna o texto de tooltip para um estilo de loja (badge).
  * Busca case-insensitive. Retorna undefined se não houver explicação cadastrada.
  */

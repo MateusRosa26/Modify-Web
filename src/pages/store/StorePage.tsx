@@ -14,7 +14,7 @@ import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { supabase } from '@lib/supabase';
 import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { Tooltip } from '@components/common/Tooltip';
-import { getStyleTooltip } from '@/data/style-tooltips';
+import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import './StorePage.css';
 
 // Limite inicial de produtos por seção
@@ -321,8 +321,9 @@ export const StorePage: React.FC = () => {
                 {styleTags && styleTags.length > 0 && (
                   <div className="store-style-badges">
                     {styleTags.map((tag, index) => {
-                      const tooltipText = getStyleTooltip(tag);
-                      const badge = <span className="store-style-badge">{tag}</span>;
+                      const displayLabel = getStyleTagDisplayLabel(tag);
+                      const tooltipText = getStyleTooltip(displayLabel);
+                      const badge = <span className="store-style-badge">{displayLabel}</span>;
                       return tooltipText ? (
                         <Tooltip key={index} content={tooltipText} placement="top">
                           {badge}
