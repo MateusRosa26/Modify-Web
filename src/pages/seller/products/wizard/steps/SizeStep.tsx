@@ -18,6 +18,8 @@ export const SizeStep: React.FC<StepProps> = ({
   const [selectedTable, setSelectedTable] = useState<string | null>(data.selectedSizeTable || null);
   const [selectedSizes, setSelectedSizes] = useState<string[]>(data.selectedSizes || []);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  // ID da tabela recém-criada aguardando o cache do React Query atualizar
+  const [pendingTableId, setPendingTableId] = useState<string | null>(null);
   
   // Refs para rastrear mudanças de categoria/subcategoria
   const prevCategoryRef = useRef<string | null>(data.categoryId);
@@ -114,6 +116,17 @@ export const SizeStep: React.FC<StepProps> = ({
       }
     }
   }, [sizeTablesData, selectedTable, data.selectedSizeTable, onUpdate]);
+
+  // Selecionar automaticamente a tabela recém-criada quando o cache do React Query atualizar
+  useEffect(() => {
+    if (!pendingTableId || !sizeTablesData) return;
+    const allTables = [...sizeTablesData.subcategoryTables, ...sizeTablesData.categoryTables];
+    const found = allTables.find(t => t.id === pendingTableId);
+    if (found) {
+      handleTableChange(pendingTableId);
+      setPendingTableId(null);
+    }
+  }, [pendingTableId, sizeTablesData]);
 
   // Atualizar tamanhos selecionados quando tabela mudar
   // IMPORTANTE: Não resetar se já há tamanhos selecionados (vindo da edição)
@@ -330,7 +343,8 @@ export const SizeStep: React.FC<StepProps> = ({
           onClose={() => setShowCreateModal(false)}
           onTableCreated={(tableId) => {
             setShowCreateModal(false);
-            handleTableChange(tableId); // Já atualiza tudo
+            // Aguardar o React Query atualizar o cache antes de selecionar a tabela
+            setPendingTableId(tableId);
           }}
           sellerId={data.sellerId}
           categoryId={data.categoryId}

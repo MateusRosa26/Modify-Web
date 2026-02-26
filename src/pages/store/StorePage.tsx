@@ -259,7 +259,7 @@ export const StorePage: React.FC = () => {
   const displayName = store.brand_name || 'Loja';
   const rating = store.average_rating || 0;
   const reviews = store.total_reviews || 0;
-  const hasBanner = !!store.cover_image;
+  const banners = [store.cover_image, store.banner_2, store.banner_3].filter(Boolean) as string[];
   const styleTags = store.style_tags;
 
   return (
@@ -269,15 +269,13 @@ export const StorePage: React.FC = () => {
         <StructuredData data={[storeSchema, storeBreadcrumbSchema].filter(Boolean)} />
       )}
       <div className="store-page">
-        {/* Hero Banner - Apenas se tiver imagem */}
-        {hasBanner && (
-          <section className="store-hero-banner">
-            <img src={store.cover_image!} alt={displayName} />
-        </section>
-      )}
+        {/* Hero Banner - Carrossel rotativo com até 3 banners */}
+        {banners.length > 0 && (
+          <BannerCarousel banners={banners} displayName={displayName} />
+        )}
 
       {/* Store Info (inclui barra de busca e ordenação) */}
-      <section className={`store-info-section ${hasBanner ? 'with-banner' : 'no-banner'}`}>
+      <section className={`store-info-section ${banners.length > 0 ? 'with-banner' : 'no-banner'}`}>
         <div className="container">
           <div className="store-info-content">
             {/* Logo */}
@@ -844,3 +842,82 @@ const StoreSection = memo<StoreSectionProps>(({
 
 // DisplayName para React DevTools
 StoreSection.displayName = 'StoreSection';
+
+// ==========================================
+// BANNER CAROUSEL
+// ==========================================
+
+interface BannerCarouselProps {
+  banners: string[];
+  displayName: string;
+}
+
+const BannerCarousel = memo<BannerCarouselProps>(({ banners, displayName }) => {
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = banners.length;
+
+  const goTo = useCallback((index: number) => {
+    setCurrent((index + count) % count);
+  }, [count]);
+
+  // Auto-advance a cada 4 segundos quando há 2+ banners
+  useEffect(() => {
+    if (count <= 1 || paused) return;
+    const id = setInterval(() => {
+      setCurrent(prev => (prev + 1) % count);
+    }, 4000);
+    return () => clearInterval(id);
+  }, [count, paused]);
+
+  return (
+    <section
+      className="store-hero-banner"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {banners.map((src, i) => (
+        <img
+          key={i}
+          src={src}
+          alt={`${displayName} — banner ${i + 1}`}
+          className={`banner-slide${i === current ? ' banner-slide--active' : ''}`}
+          aria-hidden={i !== current}
+        />
+      ))}
+
+      {count > 1 && (
+        <>
+          <button
+            className="banner-arrow banner-arrow--prev"
+            onClick={() => goTo(current - 1)}
+            aria-label="Banner anterior"
+          >
+            ‹
+          </button>
+          <button
+            className="banner-arrow banner-arrow--next"
+            onClick={() => goTo(current + 1)}
+            aria-label="Próximo banner"
+          >
+            ›
+          </button>
+          <div className="banner-dots" role="tablist" aria-label="Navegação de banners">
+            {banners.map((_, i) => (
+              <button
+                key={i}
+                className={`banner-dot${i === current ? ' banner-dot--active' : ''}`}
+                onClick={() => goTo(i)}
+                role="tab"
+                aria-selected={i === current}
+                aria-label={`Ir para banner ${i + 1}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+});
+
+BannerCarousel.displayName = 'BannerCarousel';

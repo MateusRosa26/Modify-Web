@@ -9,6 +9,8 @@ export interface SellerProfile {
   bio: string;
   profile_image?: string;
   cover_image?: string;
+  banner_2?: string;
+  banner_3?: string;
   vertical_banner?: string;
   lead_time_days: number;
   specializations: string[];                                                          
@@ -28,6 +30,8 @@ export interface UpdateSellerProfileData {
   bio?: string;
   profile_image?: string;
   cover_image?: string;
+  banner_2?: string;
+  banner_3?: string;
   vertical_banner?: string;
   lead_time_days?: number;
   specializations?: string[];

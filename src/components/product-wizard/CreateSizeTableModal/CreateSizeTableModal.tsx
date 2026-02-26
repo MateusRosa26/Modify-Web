@@ -338,8 +338,8 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [editorState, setEditorState] = useState<SizeTableEditorState>({
-    columns: [{ id: generateId(), name: 'Busto' }, { id: generateId(), name: 'Cintura' }],
-    rows: [{ id: generateId(), name: '', measurements: {} }],
+    columns: [],
+    rows: [],
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -671,10 +671,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       setSelectedCategoryId('');
       setSelectedSubcategoryId(null);
       setSelectedGender('UNISEX');
-      setEditorState({
-        columns: [{ id: generateId(), name: 'Busto' }, { id: generateId(), name: 'Cintura' }],
-        rows: [{ id: generateId(), name: '', measurements: {} }],
-      });
+      setEditorState({ columns: [], rows: [] });
     }
   }, [isOpen, categoryId, subcategoryId, gender]);
   
@@ -719,15 +716,13 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   }, [isOpen, templateTable, editingTableId]);
 
   const handleEditorStateChange = useCallback((newState: SizeTableEditorState) => {
-    console.log('🔄 [Modal] handleEditorStateChange chamado com novo estado:', {
-      rowsCount: newState.rows.length,
-      columnsCount: newState.columns.length,
-      state: JSON.stringify(newState, null, 2)
-    });
-    
-    // Marcar que o usuário editou (para evitar que defaults sobrescrevam edições)
-    userHasEdited.current = true;
-    
+    // Só marcar como editado pelo usuário se houver conteúdo real
+    // (evita que o editor ao montar com estado vazio bloqueie os defaults)
+    const hasRealContent = newState.rows.some(r => r.name.trim() !== '');
+    if (hasRealContent) {
+      userHasEdited.current = true;
+    }
+
     setEditorState(newState);
   }, []);
 
@@ -876,10 +871,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
       // Reset form
       setName('');
       setDescription('');
-      setEditorState({
-        columns: [{ id: generateId(), name: 'Busto' }, { id: generateId(), name: 'Cintura' }],
-        rows: [{ id: generateId(), name: '', measurements: {} }],
-      });
+      setEditorState({ columns: [], rows: [] });
       setSelectedSubcategoryId(null);
       setError(null);
     } catch (err) {
@@ -916,10 +908,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
     if (!isLoading) {
       setName('');
       setDescription('');
-      setEditorState({
-        columns: [{ id: generateId(), name: 'Busto' }, { id: generateId(), name: 'Cintura' }],
-        rows: [{ id: generateId(), name: '', measurements: {} }],
-      });
+      setEditorState({ columns: [], rows: [] });
       setSelectedSubcategoryId(null);
       setError(null);
       setShowGenderConflictModal(false);

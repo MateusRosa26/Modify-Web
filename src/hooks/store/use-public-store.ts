@@ -7,6 +7,8 @@ export interface PublicStore {
   bio: string | null;
   profile_image: string | null;
   cover_image: string | null;
+  banner_2: string | null;
+  banner_3: string | null;
   average_rating: number;
   total_reviews: number;
   is_verified: boolean;
@@ -38,6 +40,8 @@ export function usePublicStore(storeId: string | null) {
           bio,
           profile_image,
           cover_image,
+          banner_2,
+          banner_3,
           average_rating,
           total_reviews,
           is_verified,

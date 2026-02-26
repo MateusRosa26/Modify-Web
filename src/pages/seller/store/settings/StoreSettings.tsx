@@ -38,9 +38,13 @@ export const StoreSettings: React.FC = () => {
   const [searchTag, setSearchTag] = useState('');
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [banner2Preview, setBanner2Preview] = useState<string | null>(null);
+  const [banner3Preview, setBanner3Preview] = useState<string | null>(null);
   const [verticalBannerPreview, setVerticalBannerPreview] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [banner2File, setBanner2File] = useState<File | null>(null);
+  const [banner3File, setBanner3File] = useState<File | null>(null);
   const [verticalBannerFile, setVerticalBannerFile] = useState<File | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   
@@ -50,6 +54,8 @@ export const StoreSettings: React.FC = () => {
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
+  const banner2InputRef = useRef<HTMLInputElement>(null);
+  const banner3InputRef = useRef<HTMLInputElement>(null);
   const verticalBannerInputRef = useRef<HTMLInputElement>(null);
 
   // Forçar refetch ao montar o componente
@@ -73,20 +79,18 @@ export const StoreSettings: React.FC = () => {
       const newAvatar = sellerProfile.profile_image || null;
       const newCover = sellerProfile.cover_image || null;
       const newVerticalBanner = sellerProfile.vertical_banner || null;
-      
+      const newBanner2 = sellerProfile.banner_2 || null;
+      const newBanner3 = sellerProfile.banner_3 || null;
+
       setBrandName(newBrandName);
       setBio(newBio);
-      
+
       // Só atualizar previews se não houver arquivo novo selecionado
-      if (!avatarFile) {
-        setAvatarPreview(newAvatar);
-      }
-      if (!coverFile) {
-        setCoverPreview(newCover);
-      }
-      if (!verticalBannerFile) {
-        setVerticalBannerPreview(newVerticalBanner);
-      }
+      if (!avatarFile) setAvatarPreview(newAvatar);
+      if (!coverFile) setCoverPreview(newCover);
+      if (!banner2File) setBanner2Preview(newBanner2);
+      if (!banner3File) setBanner3Preview(newBanner3);
+      if (!verticalBannerFile) setVerticalBannerPreview(newVerticalBanner);
       
       console.log('✅ StoreSettings: Dados carregados no estado');
       console.log('✅ StoreSettings: brandName no estado:', newBrandName);
@@ -97,7 +101,7 @@ export const StoreSettings: React.FC = () => {
     } else {
       console.log('⚠️ StoreSettings: sellerProfile ainda não carregado');
     }
-  }, [sellerProfile, avatarFile, coverFile, verticalBannerFile]);
+  }, [sellerProfile, avatarFile, coverFile, banner2File, banner3File, verticalBannerFile]);
 
   // Carregar tags selecionadas quando mudarem
   useEffect(() => {
@@ -247,6 +251,30 @@ export const StoreSettings: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
+  // Upload de banner horizontal 2
+  const handleBanner2Change = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' }); return; }
+    if (file.size > 5 * 1024 * 1024) { setErrorModal({ isOpen: true, message: 'A imagem deve ter no máximo 5MB' }); return; }
+    setBanner2File(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setBanner2Preview(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  // Upload de banner horizontal 3
+  const handleBanner3Change = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' }); return; }
+    if (file.size > 5 * 1024 * 1024) { setErrorModal({ isOpen: true, message: 'A imagem deve ter no máximo 5MB' }); return; }
+    setBanner3File(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setBanner3Preview(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
   // Upload de banner vertical
   const handleVerticalBannerChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -335,6 +363,28 @@ export const StoreSettings: React.FC = () => {
         }
       }
 
+      // Upload de banner 2 se houver novo arquivo
+      let banner2Url = sellerProfile?.banner_2;
+      if (banner2File) {
+        try {
+          banner2Url = await uploadImageAsync({ file: banner2File, type: 'cover_image' });
+        } catch (error: any) {
+          setErrorModal({ isOpen: true, message: `Erro ao fazer upload do banner 2: ${error?.message || 'Erro desconhecido'}` });
+          return;
+        }
+      }
+
+      // Upload de banner 3 se houver novo arquivo
+      let banner3Url = sellerProfile?.banner_3;
+      if (banner3File) {
+        try {
+          banner3Url = await uploadImageAsync({ file: banner3File, type: 'cover_image' });
+        } catch (error: any) {
+          setErrorModal({ isOpen: true, message: `Erro ao fazer upload do banner 3: ${error?.message || 'Erro desconhecido'}` });
+          return;
+        }
+      }
+
       // Upload de banner vertical se houver novo arquivo ou se foi removido
       let verticalBannerUrl = sellerProfile?.vertical_banner;
       if (verticalBannerFile) {
@@ -365,15 +415,11 @@ export const StoreSettings: React.FC = () => {
         };
         
         // Adicionar URLs das imagens apenas se foram atualizadas
-        if (avatarUrl) {
-          updateData.profile_image = avatarUrl;
-        }
-        if (coverUrl) {
-          updateData.cover_image = coverUrl;
-        }
-        if (verticalBannerUrl !== undefined) {
-          updateData.vertical_banner = verticalBannerUrl;
-        }
+        if (avatarUrl) updateData.profile_image = avatarUrl;
+        if (coverUrl) updateData.cover_image = coverUrl;
+        if (banner2Url !== undefined) updateData.banner_2 = banner2Url;
+        if (banner3Url !== undefined) updateData.banner_3 = banner3Url;
+        if (verticalBannerUrl !== undefined) updateData.vertical_banner = verticalBannerUrl;
         
         console.log('💾 [STORE SETTINGS] Salvando alterações do perfil:', updateData);
         
@@ -382,6 +428,8 @@ export const StoreSettings: React.FC = () => {
         console.log('✅ [STORE SETTINGS] Perfil atualizado com sucesso!');
         setAvatarFile(null);
         setCoverFile(null);
+        setBanner2File(null);
+        setBanner3File(null);
         setVerticalBannerFile(null);
         
         // Forçar refetch do perfil para garantir que os dados estão atualizados
@@ -486,37 +534,52 @@ export const StoreSettings: React.FC = () => {
                 </div>
               </div>
 
-              {/* Foto de Capa da Loja */}
-              <div className="image-upload-group">
-                <label>Banner horizontal</label>
-                <div className="image-upload-container">
-                  <div className="cover-preview">
-                    {coverPreview ? (
-                      <img 
-                        src={coverPreview} 
-                        alt="Foto de capa da loja" 
-                        onError={() => {
-                          console.error('❌ Erro ao carregar cover:', coverPreview);
-                          setCoverPreview(null);
-                        }}
-                      />
-                    ) : (
-                      <div className="placeholder">Sem foto de capa</div>
-                    )}
+              {/* Banners Horizontais (até 3 rotativos) */}
+              <div className="image-upload-group" style={{ gridColumn: '1 / -1' }}>
+                <label>Banners Horizontais <span style={{ fontWeight: 400, fontSize: '0.8125rem', color: '#6b7280' }}>(até 3, rotacionam automaticamente na loja)</span></label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+                  {/* Banner 1 */}
+                  <div className="image-upload-container">
+                    <div className="cover-preview">
+                      {coverPreview ? (
+                        <img src={coverPreview} alt="Banner 1" onError={() => setCoverPreview(null)} />
+                      ) : (
+                        <div className="placeholder">Banner 1</div>
+                      )}
+                    </div>
+                    <button className="change-image-btn" onClick={() => coverInputRef.current?.click()}>
+                      {coverPreview ? 'Editar' : 'Adicionar'}
+                    </button>
+                    <input ref={coverInputRef} type="file" accept="image/*" onChange={handleCoverChange} style={{ display: 'none' }} />
                   </div>
-                  <button
-                    className="change-image-btn"
-                    onClick={() => coverInputRef.current?.click()}
-                  >
-                    {coverPreview ? 'Editar Capa' : 'Adicionar Capa'}
-                  </button>
-                  <input
-                    ref={coverInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleCoverChange}
-                    style={{ display: 'none' }}
-                  />
+                  {/* Banner 2 */}
+                  <div className="image-upload-container">
+                    <div className="cover-preview">
+                      {banner2Preview ? (
+                        <img src={banner2Preview} alt="Banner 2" onError={() => setBanner2Preview(null)} />
+                      ) : (
+                        <div className="placeholder">Banner 2</div>
+                      )}
+                    </div>
+                    <button className="change-image-btn" onClick={() => banner2InputRef.current?.click()}>
+                      {banner2Preview ? 'Editar' : 'Adicionar'}
+                    </button>
+                    <input ref={banner2InputRef} type="file" accept="image/*" onChange={handleBanner2Change} style={{ display: 'none' }} />
+                  </div>
+                  {/* Banner 3 */}
+                  <div className="image-upload-container">
+                    <div className="cover-preview">
+                      {banner3Preview ? (
+                        <img src={banner3Preview} alt="Banner 3" onError={() => setBanner3Preview(null)} />
+                      ) : (
+                        <div className="placeholder">Banner 3</div>
+                      )}
+                    </div>
+                    <button className="change-image-btn" onClick={() => banner3InputRef.current?.click()}>
+                      {banner3Preview ? 'Editar' : 'Adicionar'}
+                    </button>
+                    <input ref={banner3InputRef} type="file" accept="image/*" onChange={handleBanner3Change} style={{ display: 'none' }} />
+                  </div>
                 </div>
               </div>
 

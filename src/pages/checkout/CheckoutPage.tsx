@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@hooks/auth';
 import { useCart } from '@contexts/CartContext';
 import { CheckoutProvider } from '@contexts/CheckoutContext';
@@ -9,6 +10,7 @@ import { PageHelmet } from '@components/seo';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { supabase } from '@lib/supabase';
 import { CheckoutStepIndicator, CheckoutReviewStep, CheckoutOrderSummary, CheckoutPaymentStep } from '@components/checkout';
+import { AlertModal } from '@components/common/AlertModal';
 import { ROUTES } from '@constants/routes';
 import './CheckoutPage.css';
 
@@ -31,6 +33,22 @@ const CheckoutPageContent: React.FC = () => {
   const { trackEvent } = useAnalyticsUnified();
   const hasTrackedStart = useRef(false);
 
+  // Verificar se o usuário logado é vendedor
+  const { data: isSeller = false } = useQuery({
+    queryKey: ['is-seller-account', user?.id],
+    queryFn: async () => {
+      if (!user) return false;
+      const { data } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      return !!data;
+    },
+    staleTime: Infinity,
+    enabled: !!user,
+  });
+
   const seoData = usePageSEO({
     title: 'Finalizar Compra',
     description: 'Finalize sua compra no Modify.',
@@ -40,9 +58,9 @@ const CheckoutPageContent: React.FC = () => {
   // Redirecionar se não estiver autenticado
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate(ROUTES.USER_LOGIN, { 
+      navigate(ROUTES.USER_LOGIN, {
         state: { from: '/checkout' },
-        replace: true 
+        replace: true
       });
     }
   }, [user, authLoading, navigate]);
@@ -118,6 +136,22 @@ const CheckoutPageContent: React.FC = () => {
 
   if (!user) {
     return null; // Será redirecionado pelo useEffect
+  }
+
+  if (isSeller) {
+    return (
+      <AlertModal
+        isOpen={true}
+        type="warning"
+        title="Conta de vendedor"
+        message="Vendedores não podem realizar compras na Modify. Para comprar, crie uma conta de comprador separada com outro e-mail."
+        onClose={() => navigate(ROUTES.HOME, { replace: true })}
+        buttonText="Criar conta de comprador"
+        onAction={() => navigate(ROUTES.USER_SIGNUP)}
+        secondaryButtonText="Voltar"
+        onSecondaryAction={() => navigate(ROUTES.HOME, { replace: true })}
+      />
+    );
   }
 
   if (checkoutItems.length === 0) {

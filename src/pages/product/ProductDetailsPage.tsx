@@ -13,8 +13,9 @@ import { useWishlist } from '@contexts/WishlistContext';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
-// import { useQuery } from '@tanstack/react-query'; // Not used currently
-// import { supabase } from '@lib/supabase'; // Not used currently
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
+import { useAuth } from '@contexts/AuthContext';
 // Component imports - using direct paths to avoid Vite cache issues
 import { ImageGallery } from '@components/product/ImageGallery';
 import { ProductReviews } from '@components/product/ProductReviews';
@@ -88,7 +89,24 @@ export const ProductDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { addToCart } = useCart();
+  const { user } = useAuth();
   const { toggleFavorite, isFavorited } = useWishlist();
+
+  // Verificar se o usuário autenticado é um vendedor (vendedores não podem comprar)
+  const { data: isSeller = false } = useQuery({
+    queryKey: ['is-seller-account', user?.id],
+    queryFn: async () => {
+      if (!user) return false;
+      const { data } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      return !!data;
+    },
+    staleTime: Infinity,
+    enabled: !!user,
+  });
   const { trackProductView } = useAnalyticsUnified();
   const { data: product, isLoading: isLoadingProduct, error } = useProductDetails(id || '');
   const { data: reviewsData } = useProductReviews(id || '');
@@ -713,11 +731,11 @@ export const ProductDetailsPage: React.FC = () => {
             </div>
 
             <div className="actions-group">
-              <button className="btn-buy" onClick={handleBuy}>
+              <button className="btn-buy" onClick={handleBuy} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
                 COMPRAR AGORA
               </button>
-              <button className="btn-add-cart" onClick={handleAddToCart}>
-                ADICIONAR AO CARRINHO
+              <button className="btn-add-cart" onClick={handleAddToCart} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
+                {isSeller ? 'INDISPONÍVEL PARA VENDEDORES' : 'ADICIONAR AO CARRINHO'}
               </button>
               <button 
                 className={`btn-wishlist ${favorited ? 'active' : ''}`}
@@ -1167,8 +1185,8 @@ export const ProductDetailsPage: React.FC = () => {
           price={currentPrice}
           originalPrice={hasDiscount ? product.price : undefined}
           onAddToCart={handleAddToCart}
-          disabled={!selectedSize}
-          disabledMessage={!selectedSize ? 'Selecione um tamanho' : undefined}
+          disabled={!selectedSize || isSeller}
+          disabledMessage={isSeller ? 'Indisponível para vendedores' : !selectedSize ? 'Selecione um tamanho' : undefined}
         />
       )}
     </div>
