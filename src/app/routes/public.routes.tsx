@@ -5,6 +5,7 @@ import { MarketplacePage } from '@pages/home/MarketplacePage'
 import { UserSignupPage } from '@pages/auth/user/SignupPage'
 import { UserVerifyEmailPage } from '@pages/auth/user/VerifyEmailPage'
 import { LoginPage } from '@pages/auth/login/LoginPage'
+import { EmailPreviewPage } from '@pages/dev/EmailPreviewPage'
 import { MarketplaceLayout } from '@components/layout/MarketplaceLayout'
 import { BlogErrorBoundary } from '@components/blog/BlogErrorBoundary'
 
@@ -66,6 +67,9 @@ export const PublicRoutes = () => {
       <Route path="/user/signup" element={<UserSignupPage />} />
       <Route path="/user/verify-email" element={<UserVerifyEmailPage />} />
       <Route path="/login" element={<LoginPage />} />
+
+      {/* Dev: preview de templates de email (só em desenvolvimento) */}
+      <Route path="/dev/email-preview" element={<EmailPreviewPage />} />
     </>
   )
 }
@@ -93,6 +97,7 @@ export const publicRoutes = (
     <Route path="/user/signup" element={<UserSignupPage />} />
     <Route path="/user/verify-email" element={<UserVerifyEmailPage />} />
     <Route path="/login" element={<LoginPage />} />
+    <Route path="/dev/email-preview" element={<EmailPreviewPage />} />
   </>
 )
 
