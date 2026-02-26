@@ -308,14 +308,114 @@
   border-color: #e6a57e;
 }
 
+/* Guia NF-e */
+.orders-nfe-guide {
+  background: #fffbf7;
+  border: 1px solid #fde8d3;
+  border-left: 4px solid #E6A57E;
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 0 16px;
+}
+
+.nfe-guide-icon {
+  font-size: 24px;
+  line-height: 1;
+  grid-row: 1;
+  grid-column: 1;
+  align-self: start;
+  padding-top: 2px;
+}
+
+.nfe-guide-body {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.nfe-guide-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 10px 0;
+}
+
+.nfe-guide-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nfe-guide-steps li {
+  font-size: 13px;
+  color: #4a5568;
+  line-height: 1.55;
+}
+
+.nfe-guide-steps strong {
+  color: #1a202c;
+  font-weight: 600;
+}
+
+.nfe-guide-alert {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #fde8d3;
+  font-size: 12.5px;
+  color: #c2410c;
+}
+
+.nfe-guide-alert-icon {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.nfe-guide-alert strong {
+  font-weight: 700;
+}
+
 /* Empty State */
 .empty-state {
   text-align: center;
   padding: 60px 20px;
   color: #718096;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
 }
 
-.empty-state p {
+.empty-state-icon {
+  font-size: 48px;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.empty-state-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0;
+}
+
+.empty-state-desc {
+  font-size: 15px;
+  margin: 0;
+  max-width: 400px;
+  line-height: 1.6;
+}
+
+/* Manter compatibilidade com o <p> antigo */
+.empty-state > p:not(.empty-state-desc) {
   font-size: 18px;
   margin: 0;
 }
@@ -675,10 +775,28 @@
     width: 100%;
   }
   
+  .orders-nfe-guide {
+    grid-template-columns: 1fr;
+    gap: 12px 0;
+    padding: 16px;
+  }
+
+  .nfe-guide-icon {
+    display: none;
+  }
+
+  .nfe-guide-body {
+    grid-column: 1;
+  }
+
+  .nfe-guide-alert {
+    grid-column: 1;
+  }
+
   .orders-filters {
     flex-direction: column;
   }
-  
+
   .search-box,
   .date-filter,
   .status-filter {

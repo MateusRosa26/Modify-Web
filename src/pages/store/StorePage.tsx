@@ -756,12 +756,20 @@ const StoreSection = memo<StoreSectionProps>(({
     return null;
   }
 
+  const total = filteredAndSortedProducts.length;
+  const progressPercent = Math.round((Math.min(visibleCount, total) / total) * 100);
+
   return (
     <section className="store-section">
       <div className="section-header">
         <h2 className="section-title">{section.name}</h2>
+        {hasMore && (
+          <span className="section-product-count" aria-live="polite">
+            {Math.min(visibleCount, total)} de {total} produtos
+          </span>
+        )}
       </div>
-      
+
       <div className="section-products">
         {displayedProducts.map((product) => (
           <ProductCard
@@ -793,32 +801,41 @@ const StoreSection = memo<StoreSectionProps>(({
 
       {hasMore && (
         <div className="section-expand-actions">
-          {!allShown && (
-            <button
-              className="section-expand-btn"
-              onClick={() => {
-                setVisibleCount(prev => prev + initialLimit);
-                if (!isExpanded) onToggleExpand();
-              }}
-              aria-label={`Carregar mais ${nextBatchCount} produtos`}
-            >
-              <FiChevronDown size={18} />
-              Ver mais {nextBatchCount} produto{nextBatchCount !== 1 ? 's' : ''}
-            </button>
-          )}
-          {visibleCount > initialLimit && (
-            <button
-              className="section-expand-btn section-collapse-btn"
-              onClick={() => {
-                setVisibleCount(initialLimit);
-                if (isExpanded) onToggleExpand();
-              }}
-              aria-label="Recolher produtos"
-            >
-              <FiChevronUp size={18} />
-              Ver menos
-            </button>
-          )}
+          <div className="section-progress-bar" aria-hidden="true">
+            <div
+              className="section-progress-fill"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+
+          <div className="section-expand-buttons">
+            {!allShown && (
+              <button
+                className="section-expand-btn"
+                onClick={() => {
+                  setVisibleCount(prev => prev + initialLimit);
+                  if (!isExpanded) onToggleExpand();
+                }}
+                aria-label={`Carregar mais ${nextBatchCount} produtos`}
+              >
+                <FiChevronDown size={16} />
+                Ver mais {nextBatchCount} produto{nextBatchCount !== 1 ? 's' : ''}
+              </button>
+            )}
+            {visibleCount > initialLimit && (
+              <button
+                className="section-expand-btn section-collapse-btn"
+                onClick={() => {
+                  setVisibleCount(initialLimit);
+                  if (isExpanded) onToggleExpand();
+                }}
+                aria-label="Recolher produtos"
+              >
+                <FiChevronUp size={16} />
+                Ver menos
+              </button>
+            )}
+          </div>
         </div>
       )}
     </section>

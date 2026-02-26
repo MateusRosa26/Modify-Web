@@ -208,6 +208,24 @@ export const OrdersManagement: React.FC = () => {
         <span className="workflow-step workflow-step--done">Concluído</span>
       </div>
 
+      {/* Guia rápido de NF-e */}
+      <div className="orders-nfe-guide">
+        <div className="nfe-guide-icon" aria-hidden="true">📄</div>
+        <div className="nfe-guide-body">
+          <h3 className="nfe-guide-title">O que fazer quando receber um pedido?</h3>
+          <ol className="nfe-guide-steps">
+            <li>Ao ver <strong>Pagamento Confirmado</strong>, prepare o produto e emita a <strong>Nota Fiscal Eletrônica (NF-e)</strong> no portal da SEFAZ do seu estado.</li>
+            <li>Clique em <strong>"Anexar NF-e"</strong> no pedido e faça upload do arquivo XML ou PDF.</li>
+            <li>A etiqueta de envio é gerada automaticamente pelo Melhor Envio após o upload.</li>
+            <li>Imprima a etiqueta, cole na embalagem e poste nos Correios ou transportadora indicada.</li>
+          </ol>
+        </div>
+        <div className="nfe-guide-alert">
+          <span className="nfe-guide-alert-icon">⏱</span>
+          <span>Emita em até <strong>3 dias úteis</strong> após o pagamento para não prejudicar a entrega.</span>
+        </div>
+      </div>
+
       {/* Filtros e Busca */}
       <div className="orders-filters">
         <div className="search-box">
@@ -283,7 +301,13 @@ export const OrdersManagement: React.FC = () => {
           ))
         ) : (
           <div className="empty-state">
-            <p>Nenhum pedido encontrado.</p>
+            <div className="empty-state-icon" aria-hidden="true">📦</div>
+            <h2 className="empty-state-title">Nenhum pedido encontrado</h2>
+            <p className="empty-state-desc">
+              {searchTerm || statusFilter !== 'all' || datePreset !== 'all'
+                ? 'Nenhum pedido corresponde aos filtros selecionados. Tente ajustar a busca.'
+                : 'Seus pedidos aparecerão aqui assim que um comprador finalizar uma compra na sua loja.'}
+            </p>
           </div>
         )}
       </div>

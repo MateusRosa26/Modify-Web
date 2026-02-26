@@ -9,10 +9,21 @@ import './UserOrders.css';
 
 const ITEMS_PER_PAGE = 5;
 
+type DateRange = 'all' | '7d' | '30d' | 'this_month' | 'last_month';
+
+const DATE_PRESETS: { value: DateRange; label: string }[] = [
+  { value: 'all', label: 'Todos' },
+  { value: '7d', label: 'Últ. 7 dias' },
+  { value: '30d', label: 'Últ. 30 dias' },
+  { value: 'this_month', label: 'Este mês' },
+  { value: 'last_month', label: 'Mês passado' },
+];
+
 export const UserOrders: React.FC = () => {
   const navigate = useNavigate();
   const { orders, isLoading, error } = useUserOrders();
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [dateRange, setDateRange] = useState<DateRange>('all');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [reviewModalOrderId, setReviewModalOrderId] = useState<string | null>(null);
   const { isReviewed, isLoading: isLoadingReviewStatus } = useOrderReviewsStatus(reviewModalOrderId);
@@ -34,7 +45,6 @@ export const UserOrders: React.FC = () => {
     if (orderNumber) {
       return orderNumber.length > 6 ? orderNumber.substring(0, 6) : orderNumber;
     }
-    // Se não tiver order_number, usar os primeiros 6 caracteres do ID
     return orderId.substring(0, 6);
   };
 
@@ -51,10 +61,10 @@ export const UserOrders: React.FC = () => {
   // Traduzir status
   const getStatusLabel = (status: string) => {
     const statusMap: Record<string, string> = {
-      'PENDING_PAYMENT': 'Aguardando Pagamento',
-      'PAYMENT_CONFIRMED': 'Pagamento Confirmado',
+      'PENDING_PAYMENT': 'Ag. Pagamento',
+      'PAYMENT_CONFIRMED': 'Pag. Confirmado',
       'IN_PRODUCTION': 'Em Produção',
-      'READY_TO_SHIP': 'Pronto para Envio',
+      'READY_TO_SHIP': 'Pronto p/ Envio',
       'SHIPPED': 'Enviado',
       'DELIVERED': 'Entregue',
       'COMPLETED': 'Concluído',
@@ -70,7 +80,7 @@ export const UserOrders: React.FC = () => {
     const statusClassMap: Record<string, string> = {
       'PENDING_PAYMENT': 'status-processing',
       'PAYMENT_CONFIRMED': 'status-confirmed',
-      'IN_PRODUCTION': 'status-processing',
+      'IN_PRODUCTION': 'status-production',
       'READY_TO_SHIP': 'status-ready',
       'SHIPPED': 'status-shipped',
       'DELIVERED': 'status-delivered',
@@ -82,18 +92,48 @@ export const UserOrders: React.FC = () => {
     return statusClassMap[status] || 'status-default';
   };
 
-  // Filtrar pedidos por status
-  const filteredOrders = useMemo(() => {
-    if (selectedStatus === 'all') {
-      return orders;
+  // Calcular intervalo de datas
+  const getDateRange = (range: DateRange): { start: Date; end: Date } | null => {
+    if (range === 'all') return null;
+    const now = new Date();
+    switch (range) {
+      case '7d':
+        return { start: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000), end: now };
+      case '30d':
+        return { start: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000), end: now };
+      case 'this_month':
+        return { start: new Date(now.getFullYear(), now.getMonth(), 1), end: now };
+      case 'last_month': {
+        const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const end = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+        return { start, end };
+      }
     }
-    return orders.filter(order => order.status === selectedStatus);
-  }, [orders, selectedStatus]);
+  };
+
+  // Filtrar pedidos por status e data
+  const filteredOrders = useMemo(() => {
+    let result = orders;
+
+    if (selectedStatus !== 'all') {
+      result = result.filter((order) => order.status === selectedStatus);
+    }
+
+    const range = getDateRange(dateRange);
+    if (range) {
+      result = result.filter((order) => {
+        const orderDate = new Date(order.created_at);
+        return orderDate >= range.start && orderDate <= range.end;
+      });
+    }
+
+    return result;
+  }, [orders, selectedStatus, dateRange]);
 
   // Resetar página quando o filtro mudar
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedStatus]);
+  }, [selectedStatus, dateRange]);
 
   // Calcular total de páginas
   const totalPages = Math.max(1, Math.ceil(filteredOrders.length / ITEMS_PER_PAGE));
@@ -105,18 +145,9 @@ export const UserOrders: React.FC = () => {
     return filteredOrders.slice(startIndex, endIndex);
   }, [filteredOrders, currentPage]);
 
-  // Funções de navegação
-  const handlePreviousPage = () => {
-    setCurrentPage(prev => Math.max(1, prev - 1));
-  };
-
-  const handleNextPage = () => {
-    setCurrentPage(prev => Math.min(totalPages, prev + 1));
-  };
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-  };
+  const handlePreviousPage = () => setCurrentPage((prev) => Math.max(1, prev - 1));
+  const handleNextPage = () => setCurrentPage((prev) => Math.min(totalPages, prev + 1));
+  const handlePageChange = (page: number) => setCurrentPage(page);
 
   if (isLoading) {
     return (
@@ -145,21 +176,37 @@ export const UserOrders: React.FC = () => {
 
       {/* Filters */}
       <div className="orders-filters">
+        {/* Status */}
         <select
           className="status-filter-select"
           value={selectedStatus}
           onChange={(e) => setSelectedStatus(e.target.value)}
+          aria-label="Filtrar por status"
         >
-          <option value="all">Todos os Pedidos</option>
-          <option value="PENDING_PAYMENT">Aguardando Pagamento</option>
-          <option value="PAYMENT_CONFIRMED">Pagamento Confirmado</option>
+          <option value="all">Todos os Status</option>
+          <option value="PENDING_PAYMENT">Ag. Pagamento</option>
+          <option value="PAYMENT_CONFIRMED">Pag. Confirmado</option>
           <option value="IN_PRODUCTION">Em Produção</option>
-          <option value="READY_TO_SHIP">Pronto para Envio</option>
+          <option value="READY_TO_SHIP">Pronto p/ Envio</option>
           <option value="SHIPPED">Enviado</option>
           <option value="DELIVERED">Entregue</option>
           <option value="COMPLETED">Concluído</option>
           <option value="CANCELLED">Cancelado</option>
         </select>
+
+        {/* Filtros de data */}
+        <div className="date-filter-chips" role="group" aria-label="Filtrar por período">
+          {DATE_PRESETS.map((preset) => (
+            <button
+              key={preset.value}
+              type="button"
+              className={`date-chip ${dateRange === preset.value ? 'active' : ''}`}
+              onClick={() => setDateRange(preset.value)}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Orders List */}
@@ -167,90 +214,90 @@ export const UserOrders: React.FC = () => {
         <>
           <div className="orders-list">
             {paginatedOrders.map((order) => {
-            const firstItem = order.items?.[0];
-            const productImage = firstItem?.product?.images?.find((img: any) => img.is_primary)?.image 
-              || firstItem?.product?.images?.[0]?.image;
+              const firstItem = order.items?.[0];
+              const productImage = firstItem?.product?.images?.find((img: any) => img.is_primary)?.image
+                || firstItem?.product?.images?.[0]?.image;
 
-            return (
-              <div key={order.id} className="order-card">
-                <div className="order-header-info">
-                  <div className="order-number-date">
-                    <span className="order-number">Pedido #{formatOrderNumber(order.order_number, order.id)}</span>
-                    <span className="order-date">{formatDate(order.created_at)}</span>
-                  </div>
-                  <div className="order-status-price">
-                    <span className={`order-status ${getStatusClass(order.status)}`}>
-                      {getStatusLabel(order.status)}
-                    </span>
-                    <span className="order-total">{formatCurrency(order.total_amount)}</span>
-                  </div>
-                </div>
-
-                <div className="order-items">
-                  {order.items?.map((item, index) => (
-                    <div key={item.id} className="order-item">
-                      {index === 0 && productImage && (
-                        <img 
-                          src={productImage} 
-                          alt={item.product?.name || 'Produto'}
-                          className="product-thumbnail"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                          }}
-                        />
-                      )}
-                      <div className="item-info">
-                        <p className="item-name">
-                          {item.product?.name || 'Produto não encontrado'}
-                        </p>
-                        <p className="item-seller">
-                          {order.seller?.brand_name || 'Modify Upcycle Studio'} - Qtd: {item.quantity}
-                        </p>
-                      </div>
-                      <button
-                        className="btn-help"
-                        onClick={() => navigate(`/user/support/new?orderId=${order.id}&productId=${item.product_id}`)}
-                        title="Preciso de ajuda com este produto"
-                      >
-                        <FiHelpCircle size={18} />
-                        Ajuda
-                      </button>
+              return (
+                <div key={order.id} className="order-card">
+                  <div className="order-header-info">
+                    <div className="order-number-date">
+                      <span className="order-number">Pedido #{formatOrderNumber(order.order_number, order.id)}</span>
+                      <span className="order-date">{formatDate(order.created_at)}</span>
                     </div>
-                  ))}
-                </div>
-
-                {order.shipping_address && (
-                  <div className="order-shipping-address">
-                    <FiMapPin size={13} className="order-shipping-icon" />
-                    <span>
-                      {order.shipping_address.street_address}, {order.shipping_address.city} — {order.shipping_address.state}
-                      {order.shipping_address.postal_code ? `, ${order.shipping_address.postal_code}` : ''}
-                    </span>
+                    <div className="order-status-price">
+                      <span className={`order-status ${getStatusClass(order.status)}`}>
+                        {getStatusLabel(order.status)}
+                      </span>
+                      <span className="order-total">{formatCurrency(order.total_amount)}</span>
+                    </div>
                   </div>
-                )}
 
-                <div className="order-card-actions">
-                  <button
-                    className="btn-view-details"
-                    onClick={() => navigate(`/user/orders/${order.id}`)}
-                  >
-                    <FiEye size={16} />
-                    Ver Detalhes
-                  </button>
-                  {(order.status === 'DELIVERED' || order.status === 'COMPLETED') && (
-                    <button
-                      type="button"
-                      className="btn-review-order"
-                      onClick={() => setReviewModalOrderId(order.id)}
-                    >
-                      <FiStar size={16} />
-                      Avaliar
-                    </button>
+                  <div className="order-items">
+                    {order.items?.map((item, index) => (
+                      <div key={item.id} className="order-item">
+                        {index === 0 && productImage && (
+                          <img
+                            src={productImage}
+                            alt={item.product?.name || 'Produto'}
+                            className="product-thumbnail"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
+                        )}
+                        <div className="item-info">
+                          <p className="item-name">
+                            {item.product?.name || 'Produto não encontrado'}
+                          </p>
+                          <p className="item-seller">
+                            {order.seller?.brand_name || 'Modify Upcycle Studio'} · Qtd: {item.quantity}
+                          </p>
+                        </div>
+                        <button
+                          className="btn-help"
+                          onClick={() => navigate(`/user/support/new?orderId=${order.id}&productId=${item.product_id}`)}
+                          title="Preciso de ajuda com este produto"
+                        >
+                          <FiHelpCircle size={16} />
+                          Ajuda
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {order.shipping_address && (
+                    <div className="order-shipping-address">
+                      <FiMapPin size={13} className="order-shipping-icon" />
+                      <span>
+                        {order.shipping_address.street_address}, {order.shipping_address.city} — {order.shipping_address.state}
+                        {order.shipping_address.postal_code ? `, ${order.shipping_address.postal_code}` : ''}
+                      </span>
+                    </div>
                   )}
+
+                  <div className="order-card-actions">
+                    <button
+                      className="btn-view-details"
+                      onClick={() => navigate(`/user/orders/${order.id}`)}
+                    >
+                      <FiEye size={16} />
+                      Ver Detalhes
+                    </button>
+                    {(order.status === 'DELIVERED' || order.status === 'COMPLETED') && (
+                      <button
+                        type="button"
+                        className="btn-review-order"
+                        onClick={() => setReviewModalOrderId(order.id)}
+                      >
+                        <FiStar size={16} />
+                        Avaliar
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
           </div>
 
           {/* Pagination Controls */}
@@ -272,6 +319,7 @@ export const UserOrders: React.FC = () => {
                     className={`pagination-number ${currentPage === page ? 'active' : ''}`}
                     onClick={() => handlePageChange(page)}
                     aria-label={`Ir para página ${page}`}
+                    aria-current={currentPage === page ? 'page' : undefined}
                   >
                     {page}
                   </button>
@@ -290,17 +338,24 @@ export const UserOrders: React.FC = () => {
           )}
 
           {/* Pagination Info */}
-          {filteredOrders.length > 0 && (
-            <div className="pagination-info">
-              <p>
-                Mostrando {((currentPage - 1) * ITEMS_PER_PAGE) + 1} - {Math.min(currentPage * ITEMS_PER_PAGE, filteredOrders.length)} de {filteredOrders.length} pedidos
-              </p>
-            </div>
-          )}
+          <div className="pagination-info">
+            <p>
+              Mostrando {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredOrders.length)} de {filteredOrders.length} pedido{filteredOrders.length !== 1 ? 's' : ''}
+            </p>
+          </div>
         </>
       ) : (
         <div className="empty-state">
-          <p>Nenhum pedido encontrado.</p>
+          <p>Nenhum pedido encontrado{dateRange !== 'all' || selectedStatus !== 'all' ? ' para os filtros selecionados' : ''}.</p>
+          {(dateRange !== 'all' || selectedStatus !== 'all') && (
+            <button
+              type="button"
+              className="btn-clear-filters"
+              onClick={() => { setDateRange('all'); setSelectedStatus('all'); }}
+            >
+              Limpar filtros
+            </button>
+          )}
         </div>
       )}
 
@@ -337,4 +392,3 @@ export const UserOrders: React.FC = () => {
     </div>
   );
 };
-

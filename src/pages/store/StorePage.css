@@ -785,21 +785,55 @@
   justify-content: center;
 }
 
-/* Botão Ver Mais/Menos */
-.section-expand-btn {
+/* Contador de produtos na seção */
+.section-product-count {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: #9ca3af;
+  white-space: nowrap;
+}
+
+/* Área de expansão */
+.section-expand-actions {
+  margin-top: 1.5rem;
+}
+
+/* Barra de progresso */
+.section-progress-bar {
+  height: 3px;
+  background: #f3f4f6;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+
+.section-progress-fill {
+  height: 100%;
+  background: #E6A57E;
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* Botões alinhados */
+.section-expand-buttons {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  max-width: 200px;
-  margin: 1.5rem auto 0;
-  padding: 0.75rem 1.5rem;
+  gap: 0.75rem;
+}
+
+/* Botão Ver Mais/Menos */
+.section-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.625rem 1.5rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #374151;
-  background: #f9fafb;
-  border: 1px solid rgba(229, 231, 235, 0.9);
+  color: #D4946B;
+  background: #fef7f2;
+  border: 1.5px solid rgba(230, 165, 126, 0.4);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
@@ -807,13 +841,27 @@
 }
 
 .section-expand-btn:hover {
-  color: #111827;
-  border-color: rgba(230, 165, 126, 0.6);
-  background: rgba(230, 165, 126, 0.10);
+  color: #fff;
+  background: #E6A57E;
+  border-color: #E6A57E;
 }
 
 .section-expand-btn svg {
   transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+/* Botão Ver Menos — estilo mais discreto */
+.section-collapse-btn {
+  color: #9ca3af;
+  background: transparent;
+  border-color: rgba(229, 231, 235, 0.9);
+}
+
+.section-collapse-btn:hover {
+  color: #374151;
+  background: #f9fafb;
+  border-color: #d1d5db;
 }
 
 /* ==========================================
@@ -1086,8 +1134,7 @@
   }
 
   .section-expand-btn {
-    max-width: 180px;
-    padding: 0.625rem 1.25rem;
+    padding: 0.5rem 1.125rem;
     font-size: 0.8125rem;
   }
 }
@@ -1134,8 +1181,12 @@
   }
 
   .section-expand-btn {
-    max-width: 160px;
-    margin-top: 1.25rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+  }
+
+  .section-expand-buttons {
+    flex-wrap: wrap;
   }
 }
 
