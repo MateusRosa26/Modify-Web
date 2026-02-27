@@ -13,6 +13,11 @@ const TEMPLATE_KEYS = [
   'support_ticket',
   'seller_new_sale',
   'order_invoice',
+  'seller_welcome',
+  'seller_nfe_reminder',
+  'buyer_order_confirmation',
+  'buyer_order_shipped',
+  'buyer_order_delivered',
 ] as const;
 
 const MOCK_DATA: Record<string, Record<string, unknown>> = {
@@ -66,6 +71,39 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     invoiceUrl: 'https://exemplo.com/nfe-001.pdf',
     invoiceFileName: 'NF-e-001.pdf',
   },
+  seller_welcome: {
+    nome_seller: 'Maria',
+    dashboardUrl: 'https://www.modifybr.com.br/seller/dashboard',
+  },
+  seller_nfe_reminder: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-001',
+    orderUrl: 'https://www.modifybr.com.br/seller/orders',
+  },
+  buyer_order_confirmation: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-001',
+    nome_produto: 'Camiseta Básica, Calça Jeans',
+    nome_marca: 'Loja Demo',
+    valor_total: '199,90',
+    endereco_entrega: 'Rua Exemplo, 123\nBairro Centro\nSão Paulo - SP\n01234-567',
+    trackOrderUrl: 'https://www.modifybr.com.br/user/orders',
+  },
+  buyer_order_shipped: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-001',
+    nome_marca: 'Loja Demo',
+    transportadora: 'Correios PAC',
+    codigo_rastreio: 'AB123456789BR',
+    previsao_entrega: '5 dias úteis',
+    trackUrl: 'https://www.melhorenvio.com.br/rastreio/AB123456789BR',
+  },
+  buyer_order_delivered: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-001',
+    nome_marca: 'Loja Demo',
+    reviewUrl: 'https://www.modifybr.com.br/user/orders/123/review',
+  },
 };
 
 const TEMPLATE_LABELS: Record<string, string> = {
@@ -75,6 +113,11 @@ const TEMPLATE_LABELS: Record<string, string> = {
   support_ticket: 'Ticket de suporte',
   seller_new_sale: 'Nova venda (vendedor)',
   order_invoice: 'NF-e (comprador)',
+  seller_welcome: 'Welcome Seller (S3)',
+  seller_nfe_reminder: 'Lembrete NF-e (S7)',
+  buyer_order_confirmation: 'Confirmação pedido (B4)',
+  buyer_order_shipped: 'Pedido enviado + rastreio (B6)',
+  buyer_order_delivered: 'Pedido entregue + avaliar (B8)',
 };
 
 export function EmailPreviewPage() {

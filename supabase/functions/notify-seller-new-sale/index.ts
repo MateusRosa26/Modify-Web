@@ -24,6 +24,7 @@ interface OrderRecord {
   payment_status: string;
   customer_notes?: string;
   status: string;
+  billing_address_id?: string;
 }
 
 interface OrderItem {
@@ -90,6 +91,12 @@ serve(async (req) => {
 
     // Criar cliente Supabase
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+
+    // Garantir que temos billing_address_id (pode não vir no payload do trigger)
+    if (!(order as any).billing_address_id) {
+      const { data: orderRow } = await supabase.from('orders').select('billing_address_id').eq('id', order.id).maybeSingle()
+      if (orderRow) (order as any).billing_address_id = orderRow.billing_address_id
+    }
 
     // Buscar informações do vendedor (incluindo dados para nota fiscal)
     console.log('👤 [notify-seller-new-sale] Buscando dados do vendedor...')
@@ -190,7 +197,44 @@ serve(async (req) => {
       )
     }
 
-    console.log('✅ [notify-seller-new-sale] Email enviado com sucesso!')
+    console.log('✅ [notify-seller-new-sale] Email enviado ao vendedor.')
+
+    // B4: Enviar confirmação de pedido ao comprador (mesmo gatilho)
+    const buyerEmail = customerUser?.email
+    if (buyerEmail) {
+      const nomeCliente = customerUser?.user_metadata?.name || buyerEmail.split('@')[0] || 'Cliente'
+      const nomeProduto = items.map((i: OrderItem) => i.product_name).join(', ') || 'Produto(s)'
+      const valorTotal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(order.total_amount)
+      let enderecoEntrega = 'Endereço não informado'
+      const orderWithAddress = order as OrderRecord & { billing_address_id?: string }
+      if (orderWithAddress.billing_address_id) {
+        const { data: addr } = await supabase
+          .from('addresses')
+          .select('street_address, address_line_2, city, state, postal_code, country, recipient_name')
+          .eq('id', orderWithAddress.billing_address_id)
+          .maybeSingle()
+        if (addr) {
+          const parts = [addr.street_address, addr.address_line_2, addr.city, addr.state, addr.postal_code, addr.country].filter(Boolean)
+          enderecoEntrega = (addr.recipient_name ? `${addr.recipient_name}, ` : '') + parts.join(', ')
+        }
+      }
+      const appUrl = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com.br'
+      const trackUrl = `${appUrl}/user/orders`
+      const b4 = buildBuyerConfirmationEmail({
+        nome_cliente: nomeCliente,
+        numero_pedido: order.order_number,
+        nome_produto: nomeProduto,
+        nome_marca: seller.brand_name || 'Loja',
+        valor_total: valorTotal,
+        endereco_entrega: enderecoEntrega,
+        trackOrderUrl: trackUrl,
+      })
+      const { error: b4Error } = await supabase.functions.invoke('send-email', {
+        body: { to: buyerEmail, subject: b4.subject, html: b4.html, text: b4.text }
+      })
+      if (b4Error) console.error('❌ [notify-seller-new-sale] Erro ao enviar B4 ao comprador:', b4Error)
+      else console.log('✅ [notify-seller-new-sale] B4 enviado ao comprador.')
+    }
 
     return new Response(
       JSON.stringify({ 
@@ -240,6 +284,53 @@ function formatCNPJ(cnpj: string): string {
   if (!cnpj) return '';
   const cleaned = cnpj.replace(/\D/g, '');
   return cleaned.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+}
+
+/** B4: Email de confirmação de pedido para o comprador (layout alinhado ao frontend) */
+function buildBuyerConfirmationEmail(data: {
+  nome_cliente: string;
+  numero_pedido: string;
+  nome_produto: string;
+  nome_marca: string;
+  valor_total: string;
+  endereco_entrega: string;
+  trackOrderUrl: string;
+}) {
+  const { nome_cliente, numero_pedido, nome_produto, nome_marca, valor_total, endereco_entrega, trackOrderUrl } = data
+  const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  const contentHtml = `
+    <h2>Olá, ${esc(nome_cliente)}!</h2>
+    <p>Seu pedido foi confirmado com sucesso. Aqui está o resumo:</p>
+    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
+      <p style="margin:8px 0;"><strong>Pedido:</strong> #${esc(numero_pedido)}</p>
+      <p style="margin:8px 0;"><strong>Produto(s):</strong> ${esc(nome_produto)}</p>
+      <p style="margin:8px 0;"><strong>Marca:</strong> ${esc(nome_marca)}</p>
+      <p style="margin:8px 0;"><strong>Valor total:</strong> R$ ${esc(valor_total)}</p>
+      <p style="margin:8px 0;"><strong>Endereço de entrega:</strong><br>${esc(endereco_entrega).replace(/\n/g, '<br>')}</p>
+    </div>
+    <p><strong>O que acontece agora?</strong></p>
+    <ol>
+      <li>O vendedor vai preparar seu pedido e emitir a nota fiscal</li>
+      <li>Você receberá a NF-e por e-mail assim que ela estiver pronta</li>
+      <li>Quando o pedido for enviado, você receberá o código de rastreio</li>
+    </ol>
+    <div style="text-align: center;">
+      <a href="${esc(trackOrderUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Acompanhar meu pedido</a>
+    </div>
+    <p>Obrigado por escolher a Modify e apoiar marcas independentes.</p>
+  `
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pedido #${esc(numero_pedido)} confirmado</title>
+<style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}.button{display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600}</style>
+</head>
+<body><div class="container"><div class="header"><p>Pedido confirmado!</p></div><div class="content">${contentHtml}</div><div class="footer"><p>© 2024 Modify. Todos os direitos reservados.</p><p>Este é um email automático, não responda.</p></div></div></body></html>`
+  const text = `Olá, ${nome_cliente}!\n\nSeu pedido foi confirmado com sucesso. Aqui está o resumo:\n\nPedido: #${numero_pedido}\nProduto(s): ${nome_produto}\nMarca: ${nome_marca}\nValor total: R$ ${valor_total}\nEndereço de entrega: ${endereco_entrega}\n\nO que acontece agora?\n1. O vendedor vai preparar seu pedido e emitir a nota fiscal\n2. Você receberá a NF-e por e-mail assim que ela estiver pronta\n3. Quando o pedido for enviado, você receberá o código de rastreio\n\nAcompanhar pedido: ${trackOrderUrl}\n\nObrigado por escolher a Modify e apoiar marcas independentes.\n\nEquipe Modify`
+  return {
+    subject: `Pedido confirmado! Sua compra na Modify — #${numero_pedido}`,
+    html,
+    text,
+  }
 }
 
 // Função auxiliar para gerar o template de email

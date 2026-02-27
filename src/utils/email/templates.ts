@@ -161,6 +161,11 @@ export function welcomeTemplate(data: TemplateData): EmailTemplate {
 import { supportTicketTemplate } from './templates/support-ticket';
 import { sellerNewSaleTemplate } from './templates/seller-new-sale';
 import { orderInvoiceTemplate } from './templates/order-invoice';
+import { sellerWelcomeTemplate } from './templates/seller-welcome';
+import { sellerNfeReminderTemplate } from './templates/seller-nfe-reminder';
+import { buyerOrderConfirmationTemplate } from './templates/buyer-order-confirmation';
+import { buyerOrderShippedTemplate } from './templates/buyer-order-shipped';
+import { buyerOrderDeliveredTemplate } from './templates/buyer-order-delivered';
 
 export const templates = {
   verification: verificationTemplate,
@@ -168,5 +173,10 @@ export const templates = {
   welcome: welcomeTemplate,
   support_ticket: supportTicketTemplate as (data: any) => EmailTemplate,
   seller_new_sale: sellerNewSaleTemplate as (data: any) => EmailTemplate,
-  order_invoice: orderInvoiceTemplate as (data: any) => EmailTemplate
+  order_invoice: orderInvoiceTemplate as (data: any) => EmailTemplate,
+  seller_welcome: sellerWelcomeTemplate as (data: any) => EmailTemplate,
+  seller_nfe_reminder: sellerNfeReminderTemplate as (data: any) => EmailTemplate,
+  buyer_order_confirmation: buyerOrderConfirmationTemplate as (data: any) => EmailTemplate,
+  buyer_order_shipped: buyerOrderShippedTemplate as (data: any) => EmailTemplate,
+  buyer_order_delivered: buyerOrderDeliveredTemplate as (data: any) => EmailTemplate,
 };
