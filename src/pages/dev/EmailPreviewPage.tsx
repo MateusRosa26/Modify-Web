@@ -73,7 +73,7 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
   },
   seller_welcome: {
     nome_seller: 'Maria',
-    dashboardUrl: 'https://www.modifybr.com.br/seller/dashboard',
+    dashboardUrl: 'https://www.modifybr.com.br/area-do-vendedor',
   },
   seller_nfe_reminder: {
     nome_seller: 'Maria',

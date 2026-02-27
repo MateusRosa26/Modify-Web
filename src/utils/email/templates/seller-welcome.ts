@@ -19,7 +19,7 @@ export interface SellerWelcomeEmailTemplate {
 
 export function sellerWelcomeTemplate(data: SellerWelcomeEmailData): SellerWelcomeEmailTemplate {
   const { nome_seller, dashboardUrl } = data;
-  const url = dashboardUrl || `${import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com.br'}/seller/dashboard`;
+  const url = dashboardUrl || `${import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com.br'}/area-do-vendedor`;
 
   const contentHtml = `
     <h2>Olá, ${nome_seller}!</h2>

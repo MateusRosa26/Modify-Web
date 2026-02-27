@@ -184,7 +184,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (event === 'order.delivered') {
-      const reviewUrl = `${APP_URL}/user/orders/${order.id}/review`;
+      // Rota /user/orders/:id/review ainda não existe; link leva ao detalhe do pedido
+      const reviewUrl = `${APP_URL}/user/orders/${order.id}`;
       const b8 = buildB8Email({ nome_cliente, numero_pedido: order.order_number, nome_marca, reviewUrl });
       const { error: sendErr } = await supabase.functions.invoke('send-email', {
         body: { to: buyer.email, subject: b8.subject, html: b8.html, text: b8.text },

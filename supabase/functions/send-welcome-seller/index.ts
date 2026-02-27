@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
 
     const nome_seller = userData.user.user_metadata?.name || userData.user.email?.split('@')[0] || 'Vendedor';
     const appUrl = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com.br';
-    const dashboardUrl = `${appUrl}/seller/dashboard`;
+    const dashboardUrl = `${appUrl}/area-do-vendedor`;
 
     const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const contentHtml = `

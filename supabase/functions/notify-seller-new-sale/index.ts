@@ -152,9 +152,12 @@ serve(async (req) => {
 
     console.log('📦 [notify-seller-new-sale] Itens encontrados:', items.length)
 
+    const appUrlForEmails = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com.br'
     // Preparar dados do email (incluindo dados para nota fiscal)
     const emailData = {
+      orderId: order.id,
       orderNumber: order.order_number,
+      appUrl: appUrlForEmails,
       sellerName: seller.brand_name,
       customerName: customerUser?.user_metadata?.name || customerUser?.email?.split('@')[0],
       totalAmount: order.total_amount,
@@ -219,7 +222,7 @@ serve(async (req) => {
         }
       }
       const appUrl = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com.br'
-      const trackUrl = `${appUrl}/user/orders`
+      const trackUrl = `${appUrl}/user/orders/${order.id}`
       const b4 = buildBuyerConfirmationEmail({
         nome_cliente: nomeCliente,
         numero_pedido: order.order_number,
@@ -593,7 +596,7 @@ ${data.items.map((item: any) => {
             ` : ''}
             
             <div style="text-align: center; margin: 30px 0;">
-              <a href="https://modifybr.com/seller/orders?orderId=${data.orderNumber}" class="button">
+              <a href="${(data.appUrl || 'https://www.modifybr.com.br').replace(/\/$/, '')}/seller/orders?orderId=${data.orderId || data.orderNumber}" class="button">
                 Ver Pedido Completo
               </a>
             </div>
@@ -690,7 +693,7 @@ ${data.customerNotes}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Acesse o pedido completo em:
-https://modifybr.com/seller/orders?orderId=${data.orderNumber}
+${(data.appUrl || 'https://www.modifybr.com.br').replace(/\/$/, '')}/seller/orders?orderId=${data.orderId || data.orderNumber}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
