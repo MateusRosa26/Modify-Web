@@ -60,9 +60,9 @@ const raw: Array<{ key: string; text: string }> = [
   { key: 'Seda', text: 'Brilho natural, toque suave e caimento nobre. Conforto térmico.' },
 ];
 
-/** Normaliza para busca: lowercase, trim */
+/** Normaliza para busca: lowercase, trim, colapsa espaços em torno de "/" */
 function normalize(term: string): string {
-  return term.toLowerCase().trim();
+  return term.toLowerCase().trim().replace(/\s*\/\s*/g, '/');
 }
 
 const mapByKey = new Map<string, string>();

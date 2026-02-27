@@ -73,3 +73,74 @@ export async function ensureAutoSectionsFromProductCategories(
 
   await supabase.from('seller_store_sections').insert(toInsert);
 }
+
+/**
+ * Remove seções do tipo AUTO que não possuem nenhum produto ativo.
+ * Seções MANUAL e FILTER não são afetadas.
+ *
+ * @param sellerId - ID do vendedor (seller_profiles.id)
+ */
+export async function cleanupEmptyAutoSections(sellerId: string): Promise<void> {
+  try {
+    // Buscar todas as seções AUTO do vendedor
+    const { data: autoSections, error: sectionsError } = await supabase
+      .from('seller_store_sections')
+      .select('id, name, category_id')
+      .eq('seller_id', sellerId)
+      .eq('section_type', 'AUTO');
+
+    if (sectionsError || !autoSections?.length) return;
+
+    // Para cada seção AUTO, verificar se há produtos ativos
+    const toDelete: string[] = [];
+
+    await Promise.all(
+      autoSections.map(async (section) => {
+        // Resolver category_id (pode estar no campo ou via nome)
+        let categoryId: string | null = section.category_id ?? null;
+        if (!categoryId) {
+          const { data: cats } = await supabase
+            .from('product_categories')
+            .select('id')
+            .eq('name', section.name)
+            .limit(1);
+          categoryId = cats?.[0]?.id ?? null;
+        }
+
+        if (!categoryId) {
+          // Não foi possível identificar a categoria — remover seção órfã
+          toDelete.push(section.id);
+          return;
+        }
+
+        // Contar produtos ativos do vendedor nessa categoria
+        const { count } = await supabase
+          .from('products')
+          .select('*', { count: 'exact', head: true })
+          .eq('seller_id', sellerId)
+          .eq('category_id', categoryId)
+          .eq('status', 'ACTIVE');
+
+        if (!count || count === 0) {
+          toDelete.push(section.id);
+        }
+      })
+    );
+
+    if (toDelete.length === 0) return;
+
+    // Remover vínculos de produtos das seções a deletar (se houver)
+    await supabase
+      .from('seller_store_section_products')
+      .delete()
+      .in('section_id', toDelete);
+
+    // Deletar as seções vazias
+    await supabase
+      .from('seller_store_sections')
+      .delete()
+      .in('id', toDelete);
+  } catch {
+    // Silenciar erros — cleanup não deve bloquear o carregamento da loja
+  }
+}

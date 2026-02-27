@@ -143,6 +143,70 @@ export function useProductSearch(options: UseProductSearchOptions) {
         }
       }
 
+      // Buscar por nome de categoria
+      const { data: categoriesData } = await supabase
+        .from('product_categories')
+        .select('id')
+        .ilike('name', `%${searchQuery}%`)
+        .eq('is_active', true);
+
+      if (categoriesData && categoriesData.length > 0) {
+        const catIds = categoriesData.map((c: any) => c.id);
+        const { data: catProductsData } = await supabase
+          .from('products')
+          .select(`
+            id, name, description, price, sale_price, status, is_featured,
+            sales_count, views_count, favorites_count, total_favorites_count,
+            slug, seller_id, category_id, subcategory_id, color_data, gender,
+            discount_type, discount_value, discount_valid_until,
+            images:product_images(id, image, alt_text, is_primary, order),
+            seller:seller_profiles(id, brand_name, profile_image),
+            product_categories!category_id(id, name, slug)
+          `)
+          .eq('status', 'ACTIVE')
+          .eq('is_in_stock', true)
+          .in('category_id', catIds)
+          .order('sales_count', { ascending: false })
+          .limit(limit);
+
+        if (catProductsData) {
+          const existingIds = new Set(allProducts.map((p: any) => p.id));
+          allProducts = [...allProducts, ...catProductsData.filter((p: any) => !existingIds.has(p.id))];
+        }
+      }
+
+      // Buscar por nome de subcategoria
+      const { data: subcategoriesData } = await supabase
+        .from('product_subcategories')
+        .select('id')
+        .ilike('name', `%${searchQuery}%`)
+        .eq('is_active', true);
+
+      if (subcategoriesData && subcategoriesData.length > 0) {
+        const subIds = subcategoriesData.map((s: any) => s.id);
+        const { data: subProductsData } = await supabase
+          .from('products')
+          .select(`
+            id, name, description, price, sale_price, status, is_featured,
+            sales_count, views_count, favorites_count, total_favorites_count,
+            slug, seller_id, category_id, subcategory_id, color_data, gender,
+            discount_type, discount_value, discount_valid_until,
+            images:product_images(id, image, alt_text, is_primary, order),
+            seller:seller_profiles(id, brand_name, profile_image),
+            product_categories!category_id(id, name, slug)
+          `)
+          .eq('status', 'ACTIVE')
+          .eq('is_in_stock', true)
+          .in('subcategory_id', subIds)
+          .order('sales_count', { ascending: false })
+          .limit(limit);
+
+        if (subProductsData) {
+          const existingIds = new Set(allProducts.map((p: any) => p.id));
+          allProducts = [...allProducts, ...subProductsData.filter((p: any) => !existingIds.has(p.id))];
+        }
+      }
+
       // Processar e formatar os dados - normalizar todos os produtos
       const processed = allProducts.map((product: any) => {
         // Normalizar category para product_categories

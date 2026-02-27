@@ -47,6 +47,8 @@ interface ProductFiltersProps {
   hideBrandFilter?: boolean;
   /** 'sheet' = começa expandido e oculta o cabeçalho interno (para uso em bottom sheet) */
   variant?: 'sheet';
+  /** Quando fornecido, restringe todos os filtros aos produtos deste vendedor */
+  sellerId?: string;
 }
 
 interface Brand {
@@ -54,7 +56,7 @@ interface Brand {
   brand_name: string;
 }
 
-export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange, hideBrandFilter = false, variant }) => {
+export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange, hideBrandFilter = false, variant, sellerId }) => {
   const [localFilters, setLocalFilters] = useState<ProductFiltersData>(filters);
   const [isCollapsed, setIsCollapsed] = useState(variant !== 'sheet'); // sheet = sempre expandido
   const [brandSearch, setBrandSearch] = useState('');
@@ -67,15 +69,17 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
   // Buscar categorias - apenas categorias que têm produtos ativos e em estoque
   const { data: categories = [] } = useQuery({
-    queryKey: ['product-categories-with-products'],
+    queryKey: ['product-categories-with-products', sellerId],
     queryFn: async () => {
       // Primeiro, buscar IDs únicos de categorias que têm produtos ativos
-      const { data: productsData, error: productsError } = await supabase
+      let catQuery = supabase
         .from('products')
         .select('category_id')
         .eq('status', 'ACTIVE')
         .eq('is_in_stock', true)
         .not('category_id', 'is', null);
+      if (sellerId) catQuery = catQuery.eq('seller_id', sellerId);
+      const { data: productsData, error: productsError } = await catQuery;
 
       if (productsError) {
         console.error('Erro ao buscar categorias de produtos:', productsError);
@@ -113,20 +117,22 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
   // Buscar subcategorias baseadas nas categorias selecionadas - apenas as que têm produtos ativos
   const { data: subcategories = [] } = useQuery({
-    queryKey: ['product-subcategories-multiple', localFilters.categoryIds],
+    queryKey: ['product-subcategories-multiple', localFilters.categoryIds, sellerId],
     queryFn: async () => {
       if (!localFilters.categoryIds || localFilters.categoryIds.length === 0) {
         return [];
       }
 
       // Primeiro, buscar IDs únicos de subcategorias que têm produtos ativos nas categorias selecionadas
-      const { data: productsData, error: productsError } = await supabase
+      let subQuery = supabase
         .from('products')
         .select('subcategory_id')
         .eq('status', 'ACTIVE')
         .eq('is_in_stock', true)
         .in('category_id', localFilters.categoryIds)
         .not('subcategory_id', 'is', null);
+      if (sellerId) subQuery = subQuery.eq('seller_id', sellerId);
+      const { data: productsData, error: productsError } = await subQuery;
 
       if (productsError) {
         console.error('Erro ao buscar subcategorias de produtos:', productsError);
@@ -314,16 +320,18 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
   // Buscar materiais (tecidos) disponíveis - apenas os que têm pelo menos 1 produto ativo
   const { data: availableFabrics = [], isLoading: isLoadingFabrics } = useQuery({
-    queryKey: ['product-fabrics'],
+    queryKey: ['product-fabrics', sellerId],
     queryFn: async (): Promise<Array<{ id: string; name: string; display_name: string; fabric_type: string | null }>> => {
       try {
         // Primeiro, buscar IDs de produtos ativos e em estoque
-        const { data: productsData, error: productsError } = await supabase
+        let fabricsProdQuery = supabase
           .from('products')
           .select('id')
           .eq('status', 'ACTIVE')
           .eq('is_in_stock', true)
           .limit(10000);
+        if (sellerId) fabricsProdQuery = fabricsProdQuery.eq('seller_id', sellerId);
+        const { data: productsData, error: productsError } = await fabricsProdQuery;
 
         if (productsError) {
           console.error('❌ Erro ao buscar produtos para materiais:', productsError);
@@ -418,14 +426,16 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
   // Buscar tamanhos únicos dos produtos
   const { data: availableSizes = [] } = useQuery({
-    queryKey: ['product-sizes'],
+    queryKey: ['product-sizes', sellerId],
     queryFn: async (): Promise<string[]> => {
-      const { data, error } = await supabase
+      let sizesQuery = supabase
         .from('products')
         .select('size_data')
         .eq('status', 'ACTIVE')
         .eq('is_in_stock', true)
         .not('size_data', 'is', null);
+      if (sellerId) sizesQuery = sizesQuery.eq('seller_id', sellerId);
+      const { data, error } = await sizesQuery;
 
       if (error) {
         console.error('Erro ao buscar tamanhos:', error);
@@ -449,7 +459,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
   // Buscar cores únicas dos produtos (com nomes)
   const { data: availableColors = [] } = useQuery({
-    queryKey: ['product-colors-with-names'],
+    queryKey: ['product-colors-with-names', sellerId],
     queryFn: async (): Promise<Array<{ id: string; name: string }>> => {
       // Buscar todos os produtos com cores (sem limite)
       let allProducts: any[] = [];
@@ -458,13 +468,15 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       let hasMore = true;
 
       while (hasMore) {
-        const { data: productsData, error: productsError } = await supabase
+        let colorsQuery = supabase
           .from('products')
           .select('color_data')
           .eq('status', 'ACTIVE')
           .eq('is_in_stock', true)
           .not('color_data', 'is', null)
           .range(from, from + pageSize - 1);
+        if (sellerId) colorsQuery = colorsQuery.eq('seller_id', sellerId);
+        const { data: productsData, error: productsError } = await colorsQuery;
 
         if (productsError) {
           console.error('Erro ao buscar cores dos produtos:', productsError);
@@ -735,14 +747,23 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   };
 
   const handlePriceRangeToggle = (rangeId: string) => {
-    // Permitir apenas uma faixa de preço selecionada por vez
-    const currentRange = localFilters.priceRanges && localFilters.priceRanges.length > 0 
-      ? localFilters.priceRanges[0] 
-      : null;
-    
-    // Se clicar na mesma faixa, desmarcar. Caso contrário, selecionar a nova
-    const newRange = currentRange === rangeId ? undefined : [rangeId];
-    handleFilterChange('priceRanges', newRange);
+    const currentRange = localFilters.priceRanges?.[0] ?? null;
+    const selecting = currentRange !== rangeId;
+
+    const newFilters = { ...localFilters };
+    if (selecting) {
+      newFilters.priceRanges = [rangeId];
+      // Limpar inputs manuais ao selecionar faixa predefinida
+      delete newFilters.minPrice;
+      delete newFilters.maxPrice;
+      setMinPriceInput('');
+      setMaxPriceInput('');
+      setPriceErrors({});
+    } else {
+      delete newFilters.priceRanges;
+    }
+    setLocalFilters(newFilters);
+    onFiltersChange(newFilters);
   };
 
   // Funções helper para formatação e parsing de moeda
@@ -864,7 +885,11 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return;
       }
       setPriceErrors(prev => ({ ...prev, min: false }));
-      handleFilterChange('minPrice', numValue);
+      // Ao digitar preço manual, limpar faixas predefinidas atomicamente
+      const newFilters = { ...localFilters, minPrice: numValue };
+      delete newFilters.priceRanges;
+      setLocalFilters(newFilters);
+      onFiltersChange(newFilters);
     } else {
       if (localFilters.minPrice !== undefined && numValue < localFilters.minPrice) {
         setPriceErrors(prev => ({ ...prev, max: true }));
@@ -872,7 +897,11 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return;
       }
       setPriceErrors(prev => ({ ...prev, max: false }));
-      handleFilterChange('maxPrice', numValue);
+      // Ao digitar preço manual, limpar faixas predefinidas atomicamente
+      const newFilters = { ...localFilters, maxPrice: numValue };
+      delete newFilters.priceRanges;
+      setLocalFilters(newFilters);
+      onFiltersChange(newFilters);
     }
     
     isUserTyping.current[type] = false;
@@ -1894,12 +1923,16 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
               {/* Faixas de preço */}
               <div className="filter-checkboxes">
                 {PRICE_RANGE_CONFIG.map((range) => (
-                  <label key={range.id} className="filter-checkbox">
+                  <label
+                    key={range.id}
+                    className="filter-checkbox"
+                    onClick={() => handlePriceRangeToggle(range.id)}
+                  >
                     <input
                       type="radio"
                       name="price-range"
                       checked={(localFilters.priceRanges && localFilters.priceRanges.length > 0 && localFilters.priceRanges[0] === range.id) || false}
-                      onChange={() => handlePriceRangeToggle(range.id)}
+                      onChange={() => {/* controlado pelo onClick do label */}}
                     />
                     <span>{range.label}</span>
                   </label>

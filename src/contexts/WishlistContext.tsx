@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { supabase } from '@lib/supabase';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { useAnalyticsUnified } from '../hooks/analytics/use-analytics-unified';
+import { LoginModal } from '@components/auth/LoginModal';
 
 export interface WishlistItem {
   id: string;
@@ -24,6 +25,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const { user, isAuthenticated } = useAuthSupabase();
   const [wishlist, setWishlist] = useState<WishlistItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
   
   // Hook de analytics unificado
   const { trackEvent } = useAnalyticsUnified();
@@ -150,8 +152,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const toggleFavorite = async (itemId: string, itemType: 'product' | 'store', itemData?: any) => {
     if (!isAuthenticated || !user) {
-      // In a real app, maybe show login modal
-      alert('Por favor, faça login para favoritar itens.');
+      setLoginModalOpen(true);
       return;
     }
 
@@ -205,6 +206,10 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       refetch: fetchWishlist
     }}>
       {children}
+      <LoginModal
+        isOpen={loginModalOpen}
+        onClose={() => setLoginModalOpen(false)}
+      />
     </WishlistContext.Provider>
   );
 };

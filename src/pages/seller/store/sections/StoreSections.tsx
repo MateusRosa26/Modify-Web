@@ -861,8 +861,11 @@ export const StoreSections: React.FC = () => {
       });
       setFormData({ name: '' });
       setShowCreateForm(false);
+      setSaveStatus({ type: 'success', message: 'Seção criada com sucesso!' });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
     } catch (error: any) {
-      alert(`Erro ao criar seção: ${error.message}`);
+      setSaveStatus({ type: 'error', message: `Erro ao criar seção: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
     }
   };
 
@@ -879,8 +882,11 @@ export const StoreSections: React.FC = () => {
       });
       setFormData({ name: '' });
       setEditingSection(null);
+      setSaveStatus({ type: 'success', message: 'Seção atualizada com sucesso!' });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
     } catch (error: any) {
-      alert(`Erro ao atualizar seção: ${error.message}`);
+      setSaveStatus({ type: 'error', message: `Erro ao atualizar seção: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
     }
   };
 
@@ -1177,8 +1183,12 @@ export const StoreSections: React.FC = () => {
       // Se currentStatus = true (visível), queremos ocultar (isActive = false)
       // Se currentStatus = false (oculta), queremos mostrar (isActive = true)
       await toggleSectionVisibility({ id, isActive: !currentStatus });
+      const msg = !currentStatus ? 'Seção exibida na loja.' : 'Seção ocultada da loja.';
+      setSaveStatus({ type: 'success', message: msg });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 3000);
     } catch (error: any) {
-      alert(`Erro ao alterar visibilidade: ${error.message}`);
+      setSaveStatus({ type: 'error', message: `Erro ao alterar visibilidade: ${error.message}` });
+      setTimeout(() => setSaveStatus({ type: null, message: '' }), 5000);
     }
   };
 
@@ -1468,11 +1478,15 @@ export const StoreSections: React.FC = () => {
         }
 
         // Deletar o produto removido (caso já exista na tabela)
-        await supabase
+        const { error: deleteAutoError } = await supabase
           .from('seller_store_section_products')
           .delete()
           .eq('section_id', sectionId)
           .eq('product_id', productId);
+
+        if (deleteAutoError) {
+          throw new Error(`Erro ao remover produto da seção: ${deleteAutoError.message}`);
+        }
 
         // Atualizar cache
         if (sellerId) {

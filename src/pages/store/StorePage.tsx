@@ -396,7 +396,7 @@ export const StorePage: React.FC = () => {
       <main className="store-main">
         <div className="store-products-layout">
           <aside className="store-filters-sidebar">
-            <ProductFilters filters={filters} onFiltersChange={handleFiltersChange} hideBrandFilter />
+            <ProductFilters filters={filters} onFiltersChange={handleFiltersChange} hideBrandFilter sellerId={store?.id} />
           </aside>
 
           <div className="store-products-content">

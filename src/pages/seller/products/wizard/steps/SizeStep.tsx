@@ -82,7 +82,15 @@ export const SizeStep: React.FC<StepProps> = ({
         setSelectedTable(data.selectedSizeTable);
         return;
       } else {
-        // Tabela não existe mais (categoria/subcategoria mudou), resetar
+        // Tabela não encontrada nas tabelas disponíveis.
+        // Se temos dados de inventário existentes (modo edição), pode ser um problema de timing
+        // do cache do React Query. Preservar dados para evitar apagar o estoque do produto.
+        const hasExistingInventory = data.stockEntries && data.stockEntries.length > 0;
+        if (hasExistingInventory) {
+          // Manter a seleção atual — a tabela pode ser carregada no próximo tick
+          return;
+        }
+        // Sem inventário existente: categoria/subcategoria mudou, resetar
         setSelectedTable(null);
         setSelectedSizes([]);
         onUpdate({

@@ -268,14 +268,14 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         isOpen={noInvoiceWarning}
         type="warning"
         title="NF-e necessária para gerar etiqueta"
-        message="Para comprar e gerar a etiqueta de envio, você precisa primeiro anexar a Nota Fiscal Eletrônica (NF-e) do pedido. Clique em 'Anexar NF-e' para começar."
+        message="Para comprar e gerar a etiqueta de envio, você precisa primeiro anexar a Nota Fiscal Eletrônica (NF-e) do pedido."
         onClose={() => setNoInvoiceWarning(false)}
-        buttonText="Entendi"
+        buttonText="Anexar NF-e"
         onAction={() => {
           setNoInvoiceWarning(false);
           setShowInvoiceModal(true);
         }}
-        secondaryButtonText="Fechar"
+        secondaryButtonText="Agora não"
         onSecondaryAction={() => setNoInvoiceWarning(false)}
       />
 
@@ -286,6 +286,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         title={purchaseAlert.title}
         message={purchaseAlert.message}
         onClose={() => setPurchaseAlert(prev => ({ ...prev, isOpen: false }))}
+        buttonText={purchaseAlert.type === 'success' ? 'Ok' : 'Fechar'}
+        onAction={() => setPurchaseAlert(prev => ({ ...prev, isOpen: false }))}
         autoClose={purchaseAlert.type === 'success'}
         autoCloseDelay={4000}
       />

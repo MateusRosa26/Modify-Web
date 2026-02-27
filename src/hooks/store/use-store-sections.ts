@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { cleanupEmptyAutoSections } from './ensure-auto-sections';
 
 export interface StoreSection {
   id: string;
@@ -64,6 +65,11 @@ export function useStoreSections() {
       if (!user) throw new Error('Usuário não autenticado');
 
       const sellerId = await getSellerId();
+
+      // Remover seções AUTO que ficaram vazias (ex.: após deletar/arquivar produtos)
+      await cleanupEmptyAutoSections(sellerId).catch(() => {
+        // Não bloquear o carregamento em caso de falha no cleanup
+      });
 
       // Buscar seções
       const { data: sectionsData, error: sectionsError } = await supabase

@@ -36,6 +36,7 @@ import { ColorStep } from './steps/ColorStep';
 import { StockStep } from './steps/StockStep';
 import { QualityStep } from './steps/QualityStep';
 import { useProductSizeTables } from '@hooks/size-tables/useProductSizeTables';
+import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { QualityDiagnostics } from '@components/diagnostics/QualityDiagnostics';
 import type { ProductQualitySelection } from '@/types/product/quality-system.types';
 import './ProductWizard.css'; // Importar CSS necessário para os steps compartilhados (carregar primeiro)
@@ -77,7 +78,11 @@ export const ProductFormSinglePage: React.FC = () => {
   );
   
   const hasSizeTables = sizeTablesData?.hasTables || false;
-  
+
+  // Subcategorias disponíveis para a categoria selecionada (usado na validação ao salvar)
+  const { data: subcategoriesForValidation } = useProductSubcategories(state.data.categoryId || undefined);
+  const categoryHasSubcategories = !!(subcategoriesForValidation && subcategoriesForValidation.length > 0);
+
   const SECTIONS = BASE_SECTIONS;
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -355,6 +360,23 @@ export const ProductFormSinglePage: React.FC = () => {
       if (!state.data.selectedColors || state.data.selectedColors.length < 1) {
         setSaveError('É obrigatório escolher pelo menos 1 cor na seção Variações.');
         setIsSaving(false);
+        return;
+      }
+
+      // Subcategoria: obrigatória quando a categoria possui subcategorias
+      if (categoryHasSubcategories && !state.data.subcategoryId) {
+        setIsSaving(false);
+        setAlertModal({
+          isOpen: true,
+          type: 'warning',
+          title: 'Subcategoria não selecionada',
+          message: 'A categoria selecionada possui subcategorias. Por favor, selecione uma subcategoria para o produto.',
+          buttonText: 'Selecionar subcategoria',
+          onAction: () => {
+            setAlertModal(prev => ({ ...prev, isOpen: false }));
+            sectionRefs.current['subcategory']?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          },
+        });
         return;
       }
 
