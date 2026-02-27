@@ -42,12 +42,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   const [labelModalOpen, setLabelModalOpen] = useState(false);
   const [labelErrorMessage, setLabelErrorMessage] = useState<string | null>(null);
   const hasLabelPurchased = order.has_label_purchased === true;
-  const [labelGeneratedLocally, setLabelGeneratedLocally] = useState(false);
-  const hasLabelGenerated = order.has_label_generated === true || labelGeneratedLocally;
-  const [noInvoiceWarning, setNoInvoiceWarning] = useState(false);
+  const [isPurchasingLabel, setIsPurchasingLabel] = useState(false);
   const [labelGenError, setLabelGenError] = useState<string | null>(null);
   const shippableStatuses = ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED'];
-  const needsLabel = !hasLabelPurchased && shippableStatuses.includes(order.status || '');
+  const canRequestLabel = !hasLabelPurchased && shippableStatuses.includes(order.status || '');
   const { purchaseShippingLabel, downloadShippingLabelPDF } = useMelhorEnvio();
   const { invoices } = useOrderInvoice(order.id);
   const hasInvoiceAttached = invoices && invoices.length >= 1;
@@ -92,25 +90,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       }
     }
 
-    try {
-      console.log('🏷️ Tentando comprar etiqueta para pedido:', orderId);
-      await purchaseShippingLabel(orderId);
-      queryClient.invalidateQueries({ queryKey: ['seller-orders'] });
-      setPurchaseAlert({
-        isOpen: true,
-        type: 'success',
-        title: 'Etiqueta comprada com sucesso!',
-        message: 'Use o botão "Gerar Etiqueta" para baixar o PDF da etiqueta de envio.'
-      });
-    } catch (error) {
-      console.error('❌ Erro ao comprar etiqueta após NF-e:', error);
-      setPurchaseAlert({
-        isOpen: true,
-        type: 'error',
-        title: 'NF-e enviada — erro na etiqueta',
-        message: 'A NF-e foi anexada, mas houve um erro ao comprar a etiqueta: ' + (error instanceof Error ? error.message : String(error))
-      });
-    }
   };
 
   const handleCloseLabelModal = useCallback(() => {
@@ -119,6 +98,30 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
     setLabelIsEmbeddable(false);
     setLabelErrorMessage(null);
   }, []);
+
+  const handlePurchaseLabel = async () => {
+    setIsPurchasingLabel(true);
+    try {
+      await purchaseShippingLabel(order.id);
+      queryClient.invalidateQueries({ queryKey: ['seller-orders'] });
+      setPurchaseAlert({
+        isOpen: true,
+        type: 'success',
+        title: 'Etiqueta solicitada com sucesso!',
+        message: 'Use o botão "Baixar Etiqueta" para baixar o PDF da etiqueta de envio.'
+      });
+    } catch (error) {
+      console.error('❌ Erro ao solicitar etiqueta:', error);
+      setPurchaseAlert({
+        isOpen: true,
+        type: 'error',
+        title: 'Erro ao solicitar etiqueta',
+        message: 'Não foi possível solicitar a etiqueta: ' + (error instanceof Error ? error.message : String(error))
+      });
+    } finally {
+      setIsPurchasingLabel(false);
+    }
+  };
 
   const handleGenerateLabel = async () => {
     setIsLoadingLabel(true);
@@ -129,7 +132,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
     try {
       const result = await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
       if (result.url) {
-        setLabelGeneratedLocally(true);
         setLabelUrl(result.url);
         if (result.isEmbeddable) {
           setLabelIsEmbeddable(true);
@@ -222,20 +224,16 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
             onClick={handleGenerateLabel}
             disabled={isLoadingLabel}
           >
-            {isLoadingLabel ? 'Carregando...' : hasLabelGenerated ? 'Mostrar Etiqueta' : 'Gerar Etiqueta'}
+            {isLoadingLabel ? 'Carregando...' : 'Baixar Etiqueta'}
           </button>
         )}
-        {needsLabel && (
+        {canRequestLabel && (
           <button
             className="btn-contextual btn-placeholder"
-            onClick={() => {
-              if (!hasInvoiceAttached) {
-                setNoInvoiceWarning(true);
-              }
-            }}
-            title="Etiqueta ainda não comprada"
+            onClick={handlePurchaseLabel}
+            disabled={isPurchasingLabel}
           >
-            Gerar Etiqueta
+            {isPurchasingLabel ? 'Solicitando...' : 'Solicitar Etiqueta'}
           </button>
         )}
         <button
@@ -261,22 +259,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         }}
         secondaryButtonText="Fechar"
         onSecondaryAction={() => setLabelGenError(null)}
-      />
-
-      {/* Modal de aviso: etiqueta sem NF-e */}
-      <AlertModal
-        isOpen={noInvoiceWarning}
-        type="warning"
-        title="NF-e necessária para gerar etiqueta"
-        message="Para comprar e gerar a etiqueta de envio, você precisa primeiro anexar a Nota Fiscal Eletrônica (NF-e) do pedido."
-        onClose={() => setNoInvoiceWarning(false)}
-        buttonText="Anexar NF-e"
-        onAction={() => {
-          setNoInvoiceWarning(false);
-          setShowInvoiceModal(true);
-        }}
-        secondaryButtonText="Agora não"
-        onSecondaryAction={() => setNoInvoiceWarning(false)}
       />
 
       {/* Modal de resultado da compra de etiqueta */}
