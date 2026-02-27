@@ -46,7 +46,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   const [labelGenError, setLabelGenError] = useState<string | null>(null);
   const shippableStatuses = ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED'];
   const canRequestLabel = !hasLabelPurchased && shippableStatuses.includes(order.status || '');
-  const { purchaseShippingLabel, downloadShippingLabelPDF } = useMelhorEnvio();
+  const { purchaseShippingLabel, downloadShippingLabelPDF, downloadContentDeclarationPDF } = useMelhorEnvio();
+  // Estado para Declaração de Conteúdo (DACE)
+  const [isLoadingDace, setIsLoadingDace] = useState(false);
+  const [daceUrl, setDaceUrl] = useState<string | null>(null);
+  const [daceIsEmbeddable, setDaceIsEmbeddable] = useState(false);
+  const [daceModalOpen, setDaceModalOpen] = useState(false);
+  const [daceGenError, setDaceGenError] = useState<string | null>(null);
   const { invoices } = useOrderInvoice(order.id);
   const hasInvoiceAttached = invoices && invoices.length >= 1;
   const [purchaseAlert, setPurchaseAlert] = useState<{ isOpen: boolean; type: 'success' | 'error'; title: string; message: string }>({
@@ -98,6 +104,41 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
     setLabelIsEmbeddable(false);
     setLabelErrorMessage(null);
   }, []);
+
+  const handleCloseDaceModal = useCallback(() => {
+    setDaceModalOpen(false);
+    setDaceUrl(null);
+    setDaceIsEmbeddable(false);
+  }, []);
+
+  const handleGenerateDace = async () => {
+    setIsLoadingDace(true);
+    setDaceUrl(null);
+    setDaceIsEmbeddable(false);
+    setDaceGenError(null);
+    try {
+      const result = await downloadContentDeclarationPDF(order.id);
+      if (result.url) {
+        setDaceUrl(result.url);
+        if (result.isEmbeddable) {
+          setDaceIsEmbeddable(true);
+        } else if (result.isBlobUrl) {
+          window.open(result.url, '_blank', 'noopener,noreferrer');
+          setTimeout(() => URL.revokeObjectURL(result.url!), 60_000);
+        } else {
+          window.open(result.url, '_blank', 'noopener,noreferrer');
+        }
+        setDaceModalOpen(true);
+      } else {
+        setDaceGenError(result.message || 'Não foi possível obter a declaração de conteúdo. Acesse o painel do Melhor Envio.');
+      }
+    } catch (error) {
+      console.error('Erro ao gerar declaração de conteúdo:', error);
+      setDaceGenError(error instanceof Error ? error.message : 'Erro ao gerar declaração de conteúdo. Tente novamente.');
+    } finally {
+      setIsLoadingDace(false);
+    }
+  };
 
   const handlePurchaseLabel = async () => {
     setIsPurchasingLabel(true);
@@ -227,6 +268,16 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
             {isLoadingLabel ? 'Carregando...' : 'Baixar Etiqueta'}
           </button>
         )}
+        {hasLabelPurchased && (
+          <button
+            className="btn-contextual btn-placeholder"
+            onClick={handleGenerateDace}
+            disabled={isLoadingDace}
+            title="Declaração de Conteúdo (DACE)"
+          >
+            {isLoadingDace ? 'Carregando...' : 'Declaração de Conteúdo'}
+          </button>
+        )}
         {canRequestLabel && (
           <button
             className="btn-contextual btn-placeholder"
@@ -261,6 +312,22 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         onSecondaryAction={() => setLabelGenError(null)}
       />
 
+      {/* Modal de erro ao gerar declaração de conteúdo */}
+      <AlertModal
+        isOpen={!!daceGenError}
+        type="error"
+        title="Erro ao gerar declaração de conteúdo"
+        message={daceGenError ?? ''}
+        onClose={() => setDaceGenError(null)}
+        buttonText="Abrir Melhor Envio"
+        onAction={() => {
+          setDaceGenError(null);
+          window.open('https://melhorenvio.com.br/remessas', '_blank', 'noopener,noreferrer');
+        }}
+        secondaryButtonText="Fechar"
+        onSecondaryAction={() => setDaceGenError(null)}
+      />
+
       {/* Modal de resultado da compra de etiqueta */}
       <AlertModal
         isOpen={purchaseAlert.isOpen}
@@ -282,6 +349,58 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         onClose={() => setShowInvoiceModal(false)}
         onUploadSuccess={handleUploadSuccess}
       />
+
+      {/* Modal de Declaração de Conteúdo (DACE) — portal para evitar problemas de stacking context */}
+      {daceModalOpen && createPortal(
+        <div
+          className="label-modal-overlay"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) handleCloseDaceModal(); }}
+        >
+          <div
+            className={`label-modal-content${daceIsEmbeddable ? ' label-modal-has-pdf' : ''}`}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <div className="label-modal-header">
+              <h3>Declaração de Conteúdo — Pedido #{order.order_number}</h3>
+              <button className="label-modal-close" onClick={handleCloseDaceModal}>×</button>
+            </div>
+            <div className="label-modal-body">
+              {daceUrl && daceIsEmbeddable ? (
+                <div className="label-modal-embed-container">
+                  <iframe
+                    src={daceUrl}
+                    title={`Declaração de Conteúdo — Pedido #${order.order_number}`}
+                    className="label-modal-iframe"
+                  />
+                  <div className="label-modal-embed-actions">
+                    <a href={daceUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                      Abrir em nova aba
+                    </a>
+                    <a href={daceUrl} download className="btn-label-download">
+                      Baixar PDF
+                    </a>
+                  </div>
+                </div>
+              ) : daceUrl ? (
+                <div className="label-modal-external">
+                  <p className="label-modal-hint">A declaração foi aberta em uma nova aba. Se o popup foi bloqueado, clique no botão abaixo.</p>
+                  <a href={daceUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                    Abrir Declaração de Conteúdo
+                  </a>
+                </div>
+              ) : (
+                <div className="label-modal-external">
+                  <p className="label-modal-hint">Declaração de conteúdo aberta em nova aba para impressão.</p>
+                  <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                    Acessar Melhor Envio
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
 
       {/* Modal de Etiqueta de Envio — renderizado via portal para evitar problemas de stacking context */}
       {labelModalOpen && createPortal(

@@ -1049,7 +1049,8 @@ Deno.serve(async (req) => {
         // Invoice: obrigatÃ³rio para envios comerciais (chave NF)
         // Se nÃ£o for comercial, nÃ£o enviar ou enviar null
         // TODO: Adicionar campo invoice_key na tabela orders quando necessÃ¡rio
-        invoice: null // null = envio nÃ£o comercial (declaraÃ§Ã£o de conteÃºdo)
+        invoice: null, // null = envio não comercial (declaração de conteúdo)
+        non_commercial: true // habilita geração da DACE (Declaração de Conteúdo) pelo ME
       }
     }
 
