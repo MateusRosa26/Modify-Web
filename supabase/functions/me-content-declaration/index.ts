@@ -1,172 +1,216 @@
-// Edge Function: Declaração de Conteúdo do Melhor Envio (v2)
-// v2: A declaração de conteúdo não tem endpoint próprio na API do ME.
-//     Quando o envio é criado com non_commercial:true, o PDF retornado pelo
-//     endpoint padrão de etiquetas já contém a declaração de conteúdo bundled.
-//     Endpoint: GET /api/v2/me/imprimir/pdf/{me_order_id}
+// Edge Function: Declaração de Conteúdo (v4)
+// v3: Geração de PDF própria com pdf-lib usando dados do Supabase.
+//     Não existe endpoint na API do Melhor Envio para a declaração —
+//     o site deles gera o HTML client-side, igual à NuvemShop e outros.
+//     Salva em Etiquetas-ME/orders/{orderId}/dace.pdf e retorna URL pública.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { PDFDocument, rgb, StandardFonts } from 'npm:pdf-lib';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-/** Converte ArrayBuffer em base64 sem estourar a pilha em PDFs grandes */
-function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
-  const CHUNK = 0x8000;
-  let result = '';
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    result += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(result);
+function fmtDoc(v: string | null | undefined): string {
+  if (!v) return '';
+  const d = v.replace(/\D/g, '');
+  if (d.length === 11) return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  if (d.length === 14) return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+  return v;
+}
+function fmtCep(v: string | null | undefined): string {
+  if (!v) return '';
+  const d = v.replace(/\D/g, '');
+  return d.length === 8 ? d.replace(/(\d{5})(\d{3})/, '$1-$2') : v;
+}
+function fmtMoney(v: number): string {
+  const s = Number(v).toFixed(2);
+  const [i, c] = s.split('.');
+  return 'R$ ' + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + c;
 }
 
-/**
- * Extrai URL de PDF de resposta JSON do ME.
- * Suporta: url, pdf_url, link, path, href, download_url, print_url, label_url
- * e estruturas aninhadas (data.*) e arrays.
- */
-function extractUrlFromJson(json: unknown): string | null {
-  if (typeof json === 'string' && json.startsWith('http')) return json;
-  if (!json || typeof json !== 'object') return null;
-  const obj = json as Record<string, unknown>;
-
-  const urlFields = ['url', 'pdf_url', 'link', 'path', 'href', 'expirableLink',
-    'download_url', 'print_url', 'label_url', 'pdf', 'file'];
-
-  for (const field of urlFields) {
-    const val = obj[field];
-    if (typeof val === 'string' && val.startsWith('http')) return val;
-  }
-
-  if (obj.data && typeof obj.data === 'object') {
-    const inner = obj.data as Record<string, unknown>;
-    for (const field of urlFields) {
-      const val = inner[field];
-      if (typeof val === 'string' && val.startsWith('http')) return val;
-    }
-  }
-
-  if (Array.isArray(json) && json.length > 0) {
-    return extractUrlFromJson(json[0]);
-  }
-  return null;
-}
-
-interface FetchResult {
-  base64: string | null;
-  mimeType: string | null;
-  status: number | null;
-  contentType: string | null;
-  debugBody: string;
-}
-
-/** Tenta fazer GET na URL e obter o conteúdo como base64 (PDF binário ou via JSON URL). */
-async function tryFetchBinary(
-  url: string,
-  headers: Record<string, string>
-): Promise<FetchResult> {
-  const result: FetchResult = { base64: null, mimeType: null, status: null, contentType: null, debugBody: '' };
+async function lookupCep(cep: string): Promise<{ city: string; state: string }> {
+  const clean = (cep || '').replace(/\D/g, '');
+  if (clean.length !== 8) return { city: '', state: '' };
   try {
-    const resp = await fetch(url, { method: 'GET', headers });
-    result.status = resp.status;
-    result.contentType = resp.headers.get('content-type') ?? '';
-
-    const logUrl = url.includes('access_token') ? url.substring(0, 80) + '...(token omitido)' : url.split('?')[0];
-    console.log(`[DACE v2] GET ${logUrl} → status=${resp.status} ct=${result.contentType}`);
-
-    if (!resp.ok) {
-      result.debugBody = await resp.text();
-      console.warn(`[DACE v2] Resposta não-OK (${resp.status}):`, result.debugBody.substring(0, 400));
-      return result;
-    }
-
-    const ct = result.contentType;
-
-    // PDF binário direto
-    if (ct.includes('pdf') || ct.includes('octet-stream')) {
-      const buffer = await resp.arrayBuffer();
-      console.log(`[DACE v2] PDF binário recebido! Tamanho: ${buffer.byteLength} bytes`);
-      result.base64 = arrayBufferToBase64(buffer);
-      result.mimeType = 'application/pdf';
-      return result;
-    }
-
-    // Imagem (alguns serviços retornam como imagem)
-    if (ct.includes('image/')) {
-      const buffer = await resp.arrayBuffer();
-      result.base64 = arrayBufferToBase64(buffer);
-      result.mimeType = ct.split(';')[0].trim();
-      return result;
-    }
-
-    // Texto / JSON com URL de redirect
-    const bodyText = await resp.text();
-    result.debugBody = bodyText;
-    console.log(`[DACE v2] Resposta texto (${ct}):`, bodyText.substring(0, 600));
-
-    const trimmed = bodyText.trim();
-    if (trimmed.startsWith('http')) {
-      const r2 = await tryFetchBinary(trimmed, { 'Accept': 'application/pdf, image/*, */*' });
-      if (r2.base64) return r2;
-      result.debugBody += ` | plain-url: ${r2.status} ${r2.contentType}`;
-      return result;
-    }
-
-    let bodyJson: unknown = null;
-    try { bodyJson = JSON.parse(bodyText); } catch { /* não é JSON */ }
-
-    const pdfUrl = extractUrlFromJson(bodyJson);
-    if (pdfUrl) {
-      console.log(`[DACE v2] URL extraída do JSON: ${pdfUrl.substring(0, 120)}`);
-      const r3 = await tryFetchBinary(pdfUrl, { 'Accept': 'application/pdf, image/*, */*' });
-      if (r3.base64) return r3;
-      result.debugBody += ` | json-url: ${r3.status} ${r3.contentType} | ${r3.debugBody.substring(0, 200)}`;
-    }
-  } catch (err) {
-    result.debugBody = String(err);
-    console.warn(`[DACE v2] Erro no fetch:`, err);
-  }
-  return result;
+    const r = await fetch(`https://viacep.com.br/ws/${clean}/json/`, { signal: AbortSignal.timeout(3000) });
+    if (!r.ok) return { city: '', state: '' };
+    const j = await r.json() as Record<string, string>;
+    return { city: j.localidade || '', state: j.uf || '' };
+  } catch { return { city: '', state: '' }; }
 }
 
-/** Faz upload do PDF para Etiquetas-ME/orders/{orderId}/dace.pdf e retorna URL pública. */
-async function uploadToStorage(
-  supabase: ReturnType<typeof createClient>,
-  orderId: string,
-  base64: string,
-  mimeType: string
-): Promise<string | null> {
-  try {
-    const ext = mimeType.includes('image') ? 'png' : 'pdf';
-    const path = `orders/${orderId}/dace.${ext}`;
+interface DeclData {
+  orderNumber: string;
+  senderName: string; senderCpfCnpj: string; senderAddress: string;
+  senderCity: string; senderState: string; senderCep: string;
+  recipientName: string; recipientAddress: string;
+  recipientCity: string; recipientState: string; recipientCep: string;
+  items: Array<{ name: string; quantity: number; unitPrice: number }>;
+  weightKg: number; totalAmount: number;
+}
 
-    const binaryStr = atob(base64);
-    const byteArray = new Uint8Array(binaryStr.length);
-    for (let i = 0; i < binaryStr.length; i++) {
-      byteArray[i] = binaryStr.charCodeAt(i);
+async function generateDeclarationPDF(d: DeclData): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([595, 842]);
+  const fB = await doc.embedFont(StandardFonts.HelveticaBold);
+  const fR = await doc.embedFont(StandardFonts.Helvetica);
+
+  const PW = 595, ML = 28, CW = PW - 2 * ML;
+  const K = rgb(0, 0, 0), LG = rgb(0.88, 0.88, 0.88), W = rgb(1, 1, 1);
+
+  // safe string: replace chars that may break WinAnsi encoding in pdf-lib
+  const S = (s: unknown) => String(s ?? '').replace(/[\u2013\u2014]/g, '-').replace(/[\u201c\u201d]/g, '"').replace(/\u2019/g, "'");
+
+  const dt = (txt: unknown, x: number, y: number, sz: number, font = fR, col = K) => {
+    try { page.drawText(S(txt), { x, y, size: sz, font, color: col }); } catch { /* skip unencodable */ }
+  };
+  const hline = (x1: number, y1: number, x2: number, y2: number) =>
+    page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: 0.5, color: K });
+  const box = (x: number, y: number, w: number, h: number, fill = W) =>
+    page.drawRectangle({ x, y: y - h, width: w, height: h, borderColor: K, borderWidth: 0.5, color: fill });
+
+  const secHeader = (title: string, y: number, h = 14): number => {
+    box(ML, y, CW, h, LG);
+    const tw = fB.widthOfTextAtSize(S(title), 8);
+    dt(title, ML + (CW - tw) / 2, y - 10.5, 8, fB);
+    return y - h;
+  };
+
+  const wrap = (text: string, maxW: number, sz: number, font = fR): string[] => {
+    const words = S(text).split(' ');
+    const lines: string[] = [];
+    let cur = '';
+    for (const w of words) {
+      const test = cur ? cur + ' ' + w : w;
+      if (font.widthOfTextAtSize(test, sz) > maxW && cur) { lines.push(cur); cur = w; }
+      else cur = test;
     }
+    if (cur) lines.push(cur);
+    return lines;
+  };
 
-    const { error: uploadErr } = await supabase.storage
-      .from('Etiquetas-ME')
-      .upload(path, byteArray, { contentType: mimeType, upsert: true });
+  let y = 812;
 
-    if (uploadErr) {
-      console.warn('[DACE v2] Erro no upload para Storage:', uploadErr.message);
-      return null;
+  // === TITULO ===
+  const title = 'DECLARACAO DE CONTEUDO E TERMO DE RESPONSABILIDADE';
+  dt(title, ML + (CW - fB.widthOfTextAtSize(title, 11)) / 2, y, 11, fB);
+  y -= 22;
+
+  // === REMETENTE (3 linhas com borda) ===
+  const RH = 18, SP = ML + CW * 0.55;
+  // Linha 1
+  box(ML, y, CW, RH);
+  hline(SP, y, SP, y - RH);
+  dt('Remetente: ' + d.senderName, ML + 3, y - 13, 7.5);
+  dt('CPF/CNPJ: ' + fmtDoc(d.senderCpfCnpj), SP + 3, y - 13, 7.5);
+  y -= RH;
+  // Linha 2
+  box(ML, y, CW, RH);
+  hline(SP, y, SP, y - RH);
+  dt('Endereco: ' + d.senderAddress, ML + 3, y - 13, 7.5);
+  dt('Cidade: ' + d.senderCity, SP + 3, y - 13, 7.5);
+  y -= RH;
+  // Linha 3
+  box(ML, y, CW, RH);
+  hline(SP, y, SP, y - RH);
+  dt('CEP: ' + fmtCep(d.senderCep), ML + 3, y - 13, 7.5);
+  dt('UF: ' + d.senderState, SP + 3, y - 13, 7.5);
+  y -= RH;
+
+  // === DESTINATARIO ===
+  y = secHeader('DESTINATARIO', y);
+  // Linha 1: Nome
+  box(ML, y, CW, RH);
+  dt('Nome: ' + d.recipientName, ML + 3, y - 13, 7.5);
+  y -= RH;
+  // Linha 2: Endereço
+  box(ML, y, CW, RH);
+  dt('Endereco: ' + d.recipientAddress, ML + 3, y - 13, 7.5);
+  y -= RH;
+  // Linha 3: CEP | Cidade | UF
+  const D3a = ML + CW * 0.28, D3b = ML + CW * 0.72;
+  box(ML, y, CW, RH);
+  hline(D3a, y, D3a, y - RH);
+  hline(D3b, y, D3b, y - RH);
+  dt('CEP: ' + fmtCep(d.recipientCep), ML + 3, y - 13, 7.5);
+  dt('Cidade: ' + d.recipientCity, D3a + 3, y - 13, 7.5);
+  dt('UF: ' + d.recipientState, D3b + 3, y - 13, 7.5);
+  y -= RH;
+
+  // === DESCRICAO DE CONTEUDO ===
+  y = secHeader('DESCRICAO DE CONTEUDO', y);
+  const C1 = ML + CW * 0.12, C2 = ML + CW * 0.82;
+  const CH = 16;
+  box(ML, y, CW, CH, LG);
+  hline(C1, y, C1, y - CH); hline(C2, y, C2, y - CH);
+  dt('Quantidade', ML + (C1 - ML - fB.widthOfTextAtSize('Quantidade', 7.5)) / 2, y - 11, 7.5, fB);
+  dt('Descricao', C1 + (C2 - C1 - fB.widthOfTextAtSize('Descricao', 7.5)) / 2, y - 11, 7.5, fB);
+  dt('Valor (R$)', C2 + (ML + CW - C2 - fB.widthOfTextAtSize('Valor (R$)', 7.5)) / 2, y - 11, 7.5, fB);
+  y -= CH;
+  const DR = 15;
+  for (let i = 0; i < 8; i++) {
+    box(ML, y, CW, DR);
+    hline(C1, y, C1, y - DR); hline(C2, y, C2, y - DR);
+    if (i < d.items.length) {
+      const it = d.items[i];
+      const qt = String(it.quantity);
+      dt(qt, ML + (C1 - ML - fR.widthOfTextAtSize(qt, 7.5)) / 2, y - 11, 7.5);
+      dt(it.name.length > 52 ? it.name.slice(0, 51) + '.' : it.name, C1 + 3, y - 11, 7.5);
+      const val = fmtMoney(it.quantity * it.unitPrice);
+      dt(val, C2 + (ML + CW - C2 - fR.widthOfTextAtSize(val, 7.5)) / 2, y - 11, 7.5);
     }
-
-    const { data: { publicUrl } } = supabase.storage
-      .from('Etiquetas-ME')
-      .getPublicUrl(path);
-
-    console.log('[DACE v2] Upload bem-sucedido:', publicUrl);
-    return publicUrl;
-  } catch (err) {
-    console.warn('[DACE v2] Exceção no upload:', String(err));
-    return null;
+    y -= DR;
   }
+
+  // === DAS RESPONSABILIDADES ===
+  y = secHeader('DAS RESPONSABILIDADES', y);
+  const respTxt = 'Constitui crime contra a ordem tributaria, suprimir ou reduzir tributos, ou contribuicao social ou qualquer acessorio; quando omitir informacao ou prestar declaracao falsa as autoridades fazendarias, deixar de fornecer, quando obrigatorio, nota fiscal ou documento equivalente, relativo a venda de mercadoria ou prestacao de servicos, efetivamente realizada, ou fornece-la em desacordo com a legislacao. Pena - reclusao de 2 (dois) a 5 (cinco) anos, e multa.';
+  const respLines = wrap(respTxt, CW - 6, 7);
+  const respH = respLines.length * 10 + 7;
+  box(ML, y, CW, respH);
+  let ty = y - 9;
+  for (const l of respLines) { dt(l, ML + 3, ty, 7); ty -= 10; }
+  y -= respH;
+
+  // === DAS CONSIDERACOES ===
+  y = secHeader('DAS CONSIDERACOES (LEI COMPLEMENTAR No 87/96 ART. 4o)', y);
+  const consTxt = 'E considerado contribuinte do ICMS qualquer pessoa, fisica ou juridica, que realize, com habitualidade ou em volume que caracterize intuito comercial, operacoes de circulacao de mercadoria ou prestacoes de servicos de transporte interestadual e intermunicipal e de comunicacao, ainda que as operacoes e as prestacoes se iniciem no exterior.';
+  const consLines = wrap(consTxt, CW - 6, 7);
+  const consH = consLines.length * 10 + 7;
+  box(ML, y, CW, consH);
+  ty = y - 9;
+  for (const l of consLines) { dt(l, ML + 3, ty, 7); ty -= 10; }
+  y -= consH;
+
+  // === DECLARACAO ===
+  y = secHeader('DECLARACAO', y);
+  const declTxt = 'DECLARO PARA OS DEVIDOS FINS DE DIREITO NAO SER PESSOA JURIDICA OU PESSOA FISICA QUE REALIZA COM FREQUENCIA OU HABITUALIDADE, OU EM VOLUME QUE CARACTERIZE INTUITO COMERCIAL, OPERACOES DE CIRCULACAO DE MERCADORIA. AINDA QUE ESTAS TENHAM SE INICIADO NO EXTERIOR E QUE O CONTEUDO DECLARADO NAO E COMPOSTO POR DROGAS, JOIAS, CARGA PERIGOSA, CORRESPONDENCIAS, DINHEIRO EM ESPECIE, MATERIAIS PERECIVEIS, OU QUE CONFIGURE CRIME PREVISTO PELO CODIGO PENAL, CRIME AMBIENTAL PREVISTO NA LEI 9.605 DE 12/02/1998, BEM COMO, A LEI 7.679 DE 23/11/1998. E NAO ESTANDO SUJEITO A TRIBUTACAO, DECLARO SER O UNICO RESPONSAVEL POR EVENTUAIS PENALIDADES OU DANOS DECORRENTES DE INFORMACOES INVERIDICAS AQUI PRESTADAS, ISENTANDO DE QUALQUER RESPONSABILIDADE A TRANSPORTADORA.';
+  const declLines = wrap(declTxt, CW - 8, 7);
+  const declH = declLines.length * 10 + 8;
+  box(ML, y, CW, declH, LG);
+  ty = y - 9;
+  for (const l of declLines) { dt(l, ML + 4, ty, 7); ty -= 10; }
+  y -= declH;
+
+  // === LOCAL / DATA / ASSINATURA ===
+  y -= 10;
+  const months = ['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const now = new Date();
+  dt(`LOCAL    ${d.senderCity || '_____________'} ,  ${now.getDate()}  DE  ${months[now.getMonth()]}  DE  ${now.getFullYear()}`, ML, y, 8);
+  y -= 26;
+  hline(ML, y, ML + CW * 0.45, y);
+  y -= 6;
+  dt('ASSINATURA DO DECLARANTE/REMETENTE', ML, y - 8, 7, fB);
+  y -= 22;
+
+  // === RODAPE ===
+  const footerTxt = 'SENDO O DECLARANTE E/OU REMETENTE O UNICO RESPONSAVEL PELAS INFORMACOES AQUI PRESTADAS';
+  box(ML, y, CW, 16, LG);
+  dt(footerTxt, ML + (CW - fB.widthOfTextAtSize(footerTxt, 7.5)) / 2, y - 11.5, 7.5, fB);
+
+  return doc.save();
 }
 
 Deno.serve(async (req) => {
@@ -177,217 +221,164 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const encryptionKey = Deno.env.get('TOKENS_ENCRYPTION_KEY')!;
-    const env = Deno.env.get('ME_ENV') || 'sandbox';
-    const baseUrl = env === 'production'
-      ? 'https://melhorenvio.com.br'
-      : 'https://sandbox.melhorenvio.com.br';
-
-    console.log(`[DACE v2] Ambiente: ${env}`);
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // ─── Autenticação JWT em função (verify_jwt=false no gateway) ──────────────
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+    // ── Auth JWT na função (verify_jwt=false no gateway) ──────────
     const authHeader = req.headers.get('Authorization');
-
     if (!anonKey) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'config_error', message: 'Configuração do servidor incompleta.' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
-      );
+      return new Response(JSON.stringify({ success: false, error: 'config_error' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 });
     }
     if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'unauthorized', message: 'É necessário estar logado para acessar a declaração de conteúdo.' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401 }
-      );
+      return new Response(JSON.stringify({ success: false, error: 'unauthorized', message: 'É necessário estar logado.' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401 });
     }
-
-    const supabaseAuth = createClient(supabaseUrl, anonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
+    const supabaseAuth = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } });
     const { data: { user }, error: authError } = await supabaseAuth.auth.getUser();
     if (authError || !user?.id) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'unauthorized', message: 'Sessão inválida ou expirada. Faça login novamente.' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401 }
-      );
+      return new Response(JSON.stringify({ success: false, error: 'unauthorized', message: 'Sessão inválida ou expirada.' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401 });
     }
 
     const { order_id } = await req.json();
     if (!order_id) {
-      return new Response(
-        JSON.stringify({ success: false, message: 'order_id é obrigatório' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
-      );
+      return new Response(JSON.stringify({ success: false, message: 'order_id é obrigatório' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 });
     }
 
-    // ─── Autorização: apenas comprador ou vendedor do pedido ──────────────────
+    // ── Autorização: comprador ou vendedor ────────────────────────
     const { data: orderRow, error: orderErr } = await supabase
-      .from('orders')
-      .select('user_id, seller_id')
-      .eq('id', order_id)
-      .single();
+      .from('orders').select('user_id, seller_id').eq('id', order_id).single();
 
     if (orderErr || !orderRow) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'not_found', message: 'Pedido não encontrado.' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 404 }
-      );
+      return new Response(JSON.stringify({ success: false, error: 'not_found', message: 'Pedido não encontrado.' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 404 });
     }
 
     const isBuyer = orderRow.user_id === user.id;
     let isSeller = false;
     if (orderRow.seller_id) {
-      const { data: sellerProfile } = await supabase
-        .from('seller_profiles')
-        .select('user_id')
-        .eq('id', orderRow.seller_id)
-        .single();
-      isSeller = sellerProfile?.user_id === user.id;
+      const { data: sp } = await supabase.from('seller_profiles').select('user_id').eq('id', orderRow.seller_id).single();
+      isSeller = sp?.user_id === user.id;
     }
-
     if (!isBuyer && !isSeller) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'forbidden', message: 'Você não tem permissão para acessar a declaração de conteúdo deste pedido.' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403 }
-      );
+      return new Response(JSON.stringify({ success: false, error: 'forbidden', message: 'Sem permissão para acessar este pedido.' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403 });
     }
 
-    // ─── Buscar me_order_id do envio ──────────────────────────────────────────
-    const { data: shipmentData, error: shipmentError } = await supabase
-      .from('order_shipments')
-      .select('me_order_id, me_label_url, status')
-      .eq('order_id', order_id)
+    // ── Cache: dace.pdf já existe no Storage? ─────────────────────
+    const dacePath = `orders/${order_id}/dace.pdf`;
+    const { data: cached } = await supabase.storage.from('Etiquetas-ME').list(`orders/${order_id}`, { search: 'dace.pdf' });
+    if (cached && cached.length > 0) {
+      const { data: { publicUrl } } = supabase.storage.from('Etiquetas-ME').getPublicUrl(dacePath);
+      console.log('[DACE v4] Cache hit:', publicUrl);
+      return Response.json({ success: true, data: { storage_url: publicUrl, source: 'storage_cache' } }, { headers: corsHeaders });
+    }
+
+    // ── Buscar dados do pedido ────────────────────────────────────
+    const { data: order, error: oErr } = await supabase
+      .from('orders')
+      .select(`
+        order_number, total_amount,
+        order_shipments ( weight_kg, destination_address_id ),
+        seller:seller_profiles ( brand_name, razao_social, cpf, cnpj, endereco_completo, cep )
+      `)
+      .eq('id', order_id)
       .single();
 
-    if (shipmentError || !shipmentData?.me_order_id) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'not_purchased', message: 'Etiqueta não foi comprada ainda. A declaração de conteúdo só está disponível após a compra da etiqueta.' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
-      );
+    if (oErr || !order) {
+      console.error('[DACE v4] Erro ao buscar pedido:', oErr);
+      return new Response(JSON.stringify({ success: false, error: 'db_error', message: 'Erro ao buscar dados do pedido.' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 });
     }
 
-    const meOrderId = shipmentData.me_order_id;
-    const cachedPrintUrl = shipmentData.me_label_url;
-    console.log(`[DACE v2] me_order_id: ${meOrderId}`);
+    // ── Buscar itens ──────────────────────────────────────────────
+    const { data: items } = await supabase
+      .from('order_items')
+      .select('quantity, unit_price, product:products(name)')
+      .eq('order_id', order_id);
 
-    // ─── Cache: verificar se dace.pdf já existe no Storage ───────────────────
-    const dacePath = `orders/${order_id}/dace.pdf`;
-    const { data: cachedFiles } = await supabase.storage
+    // ── Buscar endereço de destino ────────────────────────────────
+    const shipment = Array.isArray(order.order_shipments) ? order.order_shipments[0] : order.order_shipments;
+    const destAddrId = shipment?.destination_address_id;
+    let destAddr: { recipient_name: string; street_address: string; address_line_2: string | null; city: string; state: string; postal_code: string } | null = null;
+    if (destAddrId) {
+      const { data: addr } = await supabase
+        .from('addresses')
+        .select('recipient_name, street_address, address_line_2, city, state, postal_code')
+        .eq('id', destAddrId)
+        .single();
+      destAddr = addr;
+    }
+
+    // ── Montar dados da declaração ────────────────────────────────
+    const seller = Array.isArray(order.seller) ? order.seller[0] : order.seller;
+    const senderName = seller?.razao_social || seller?.brand_name || 'Modify Marketplace';
+    const senderCpfCnpj = seller?.cnpj || seller?.cpf || '';
+    const senderAddress = seller?.endereco_completo || '';
+    const senderCep = seller?.cep || '';
+
+    // Lookup cidade/estado do remetente via ViaCEP
+    const senderLocation = await lookupCep(senderCep);
+
+    const recipientAddr = [destAddr?.street_address, destAddr?.address_line_2].filter(Boolean).join(', ');
+
+    const declarationItems = (items || []).map(item => ({
+      name: (Array.isArray(item.product) ? item.product[0]?.name : (item.product as { name?: string })?.name) || 'Produto',
+      quantity: item.quantity,
+      unitPrice: Number(item.unit_price),
+    }));
+
+    const declData: DeclData = {
+      orderNumber: order.order_number,
+      senderName,
+      senderCpfCnpj,
+      senderAddress,
+      senderCity: senderLocation.city,
+      senderState: senderLocation.state,
+      senderCep,
+      recipientName: destAddr?.recipient_name || '',
+      recipientAddress: recipientAddr || '',
+      recipientCity: destAddr?.city || '',
+      recipientState: destAddr?.state || '',
+      recipientCep: destAddr?.postal_code || '',
+      items: declarationItems.length > 0 ? declarationItems : [{ name: 'Produto', quantity: 1, unitPrice: Number(order.total_amount) }],
+      weightKg: Number(shipment?.weight_kg || 0),
+      totalAmount: Number(order.total_amount),
+    };
+
+    console.log('[DACE v4] Gerando PDF para pedido:', order.order_number, '| Itens:', declarationItems.length, '| Cidade remetente:', senderLocation.city);
+
+    // ── Gerar PDF ─────────────────────────────────────────────────
+    const pdfBytes = await generateDeclarationPDF(declData);
+
+    // ── Upload para Storage ───────────────────────────────────────
+    const { error: uploadErr } = await supabase.storage
       .from('Etiquetas-ME')
-      .list(`orders/${order_id}`, { search: 'dace.pdf' });
+      .upload(dacePath, pdfBytes, { contentType: 'application/pdf', upsert: true });
 
-    if (cachedFiles && cachedFiles.length > 0) {
-      const { data: { publicUrl } } = supabase.storage
-        .from('Etiquetas-ME')
-        .getPublicUrl(dacePath);
-      console.log('[DACE v2] Cache hit no Storage:', publicUrl);
+    if (uploadErr) {
+      console.error('[DACE v4] Erro no upload:', uploadErr.message);
+      // Fallback: retornar base64
+      const base64 = btoa(String.fromCharCode(...pdfBytes));
       return Response.json({
         success: true,
-        data: { storage_url: publicUrl, source: 'storage_cache' }
+        data: { pdf_base64: base64, mime_type: 'application/pdf', source: 'base64_fallback' }
       }, { headers: corsHeaders });
     }
 
-    // ─── Buscar token do Melhor Envio ─────────────────────────────────────────
-    const { data: tokens, error: tokenError } = await supabase
-      .rpc('get_decrypted_me_tokens', { p_key: encryptionKey });
+    const { data: { publicUrl } } = supabase.storage.from('Etiquetas-ME').getPublicUrl(dacePath);
+    console.log('[DACE v4] PDF gerado e salvo:', publicUrl);
 
-    if (tokenError || !tokens?.length || !tokens[0]?.access_token) {
-      return new Response(
-        JSON.stringify({ success: false, error: 'token_missing', message: 'Token do Melhor Envio não encontrado. Reconecte o Melhor Envio nas configurações da loja.' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
-      );
-    }
-
-    const accessToken = tokens[0].access_token;
-    const meHeaders: Record<string, string> = {
-      'Authorization': `Bearer ${accessToken}`,
-      'Accept': 'application/json, application/pdf, */*',
-      'Content-Type': 'application/json',
-      'User-Agent': 'Modify/1.0 (contato@modifybr.com.br)',
-    };
-
-    const debugResults: Array<{ id: string; status: number | null; ct: string | null; body: string }> = [];
-
-    // ─── Helper: upload + retorno ─────────────────────────────────────────────
-    const uploadAndReturn = async (fetchResult: FetchResult, source: string) => {
-      const storageUrl = await uploadToStorage(supabase, order_id, fetchResult.base64!, fetchResult.mimeType || 'application/pdf');
-      if (storageUrl) {
-        return Response.json({
-          success: true,
-          data: { storage_url: storageUrl, source: `storage_upload_${source}` }
-        }, { headers: corsHeaders });
-      }
-      // Upload falhou: fallback base64
-      return Response.json({
-        success: true,
-        data: { pdf_base64: fetchResult.base64, mime_type: fetchResult.mimeType || 'application/pdf', source }
-      }, { headers: corsHeaders });
-    };
-
-    // ─── Passo 1: GET /imprimir/pdf/{meOrderId} ───────────────────────────────
-    // A declaração de conteúdo está bundled no PDF da etiqueta quando non_commercial:true.
-    console.log(`[DACE v2] Passo 1: GET /imprimir/pdf/${meOrderId}`);
-    const r1 = await tryFetchBinary(`${baseUrl}/api/v2/me/imprimir/pdf/${meOrderId}`, meHeaders);
-    debugResults.push({ id: 'imprimir_pdf_uuid', status: r1.status, ct: r1.contentType, body: r1.debugBody.substring(0, 300) });
-
-    if (r1.base64) {
-      return await uploadAndReturn(r1, 'imprimir_pdf_uuid');
-    }
-
-    // ─── Passo 2: POST /shipment/print (sem mode) para obter URL e depois baixar ──
-    try {
-      console.log('[DACE v2] Passo 2: POST /shipment/print...');
-      const printResp = await fetch(`${baseUrl}/api/v2/me/shipment/print`, {
-        method: 'POST',
-        headers: meHeaders,
-        body: JSON.stringify({ orders: [meOrderId] }),
-      });
-      const printText = await printResp.text();
-      console.log(`[DACE v2] /shipment/print → status=${printResp.status} body=${printText.substring(0, 300)}`);
-
-      let printJson: unknown = null;
-      try { printJson = JSON.parse(printText); } catch { /* não é JSON */ }
-
-      const printUrl = extractUrlFromJson(printJson)
-        || (printText.trim().startsWith('http') ? printText.trim() : null);
-
-      if (printUrl) {
-        const r2 = await tryFetchBinary(printUrl, { 'Accept': 'application/pdf, image/*, */*' });
-        debugResults.push({ id: 'shipment_print_url', status: r2.status, ct: r2.contentType, body: r2.debugBody.substring(0, 300) });
-        if (r2.base64) return await uploadAndReturn(r2, 'shipment_print');
-      }
-      debugResults.push({ id: 'shipment_print', status: printResp.status, ct: printResp.headers.get('content-type'), body: printText.substring(0, 300) });
-    } catch (e) {
-      console.warn('[DACE v2] Passo 2 erro:', String(e));
-    }
-
-    // ─── Passo 3: Usar cachedUrl (print_url da etiqueta) como fallback ─────────
-    if (cachedPrintUrl) {
-      console.log(`[DACE v2] Passo 3: cachedPrintUrl como fallback`);
-      const r3 = await tryFetchBinary(cachedPrintUrl, { 'Accept': 'application/pdf, image/*, */*' });
-      debugResults.push({ id: 'cached_print_url', status: r3.status, ct: r3.contentType, body: r3.debugBody.substring(0, 300) });
-      if (r3.base64) return await uploadAndReturn(r3, 'cached_url');
-
-      // Retornar URL pública mesmo sem conseguir baixar o binário
-      return Response.json({
-        success: true,
-        data: { print_url: cachedPrintUrl, source: 'cached_url_fallback', debug: debugResults }
-      }, { headers: corsHeaders });
-    }
-
-    // ─── Falha total ───────────────────────────────────────────────────────────
     return Response.json({
-      success: false,
-      error: 'all_methods_failed',
-      message: 'Não foi possível obter a declaração de conteúdo. A declaração é gerada automaticamente pelo Melhor Envio quando o envio é configurado como não-comercial (non_commercial: true). Verifique se a etiqueta foi gerada corretamente.',
-      debug: debugResults,
+      success: true,
+      data: { storage_url: publicUrl, source: 'generated_pdf' }
     }, { headers: corsHeaders });
 
   } catch (err) {
-    console.error('[DACE v2] Erro inesperado:', err);
+    console.error('[DACE v4] Erro inesperado:', err);
     return new Response(
       JSON.stringify({ success: false, error: 'internal_error', message: String(err) }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }

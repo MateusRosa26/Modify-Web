@@ -120,6 +120,47 @@ const useMelhorEnvio = () => {
         return await getShippingLabelPDF(orderId)
     }
 
+    const downloadContentDeclarationPDF = async (orderId: string): Promise<{ url: string | null; isBlobUrl: boolean; mimeType: string | null; message: string | null; isEmbeddable: boolean }> => {
+        console.log('[DACE] downloadContentDeclarationPDF chamado para:', orderId);
+        const { data, error } = await supabase.functions.invoke('me-content-declaration', {
+            body: { order_id: orderId }
+        });
+
+        if (error) {
+            console.error('[DACE] Erro da invocação:', error);
+            throw new Error(`Erro ao gerar declaração de conteúdo: ${error.message}`);
+        }
+
+        if (!data?.success) {
+            console.warn('[DACE] success=false:', data?.error, data?.message);
+            return { url: null, isBlobUrl: false, mimeType: null, message: data?.message || 'Não foi possível gerar a declaração de conteúdo.', isEmbeddable: false };
+        }
+
+        // Prioridade 1: storage_url — embeddable no modal
+        if (data?.data?.storage_url) {
+            console.log('[DACE] storage_url recebida | Fonte:', data?.data?.source);
+            return { url: data.data.storage_url as string, isBlobUrl: false, mimeType: 'application/pdf', message: null, isEmbeddable: true };
+        }
+
+        // Prioridade 2: pdf_base64 (fallback se upload falhou)
+        if (data?.data?.pdf_base64) {
+            try {
+                const mimeType = 'application/pdf';
+                const byteString = atob(data.data.pdf_base64);
+                const byteArray = new Uint8Array(byteString.length);
+                for (let i = 0; i < byteString.length; i++) byteArray[i] = byteString.charCodeAt(i);
+                const blob = new Blob([byteArray], { type: mimeType });
+                const blobUrl = URL.createObjectURL(blob);
+                console.log('[DACE] blob URL criada (fallback base64)');
+                return { url: blobUrl, isBlobUrl: true, mimeType, message: null, isEmbeddable: false };
+            } catch (err) {
+                console.warn('[DACE] Falha ao criar blob URL:', err);
+            }
+        }
+
+        return { url: null, isBlobUrl: false, mimeType: null, message: 'Declaração não retornada pelo servidor.', isEmbeddable: false };
+    }
+
     const purchaseShippingLabel = async (orderId: string): Promise<PurchaseShippingLabelResponse> => {
         // Debug: Verificar se orderId está sendo passado corretamente
         console.log('🚀 purchaseShippingLabel chamado com:', { orderId, tipo: typeof orderId });
@@ -168,6 +209,7 @@ const useMelhorEnvio = () => {
     return {
         getShippingLabelPDF,
         downloadShippingLabelPDF,
+        downloadContentDeclarationPDF,
         purchaseShippingLabel,
         getShippingQuotes
     }
