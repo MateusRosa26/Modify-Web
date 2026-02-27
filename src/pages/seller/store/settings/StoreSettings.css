@@ -188,6 +188,27 @@ section h2 {
   margin-top: 20px;
 }
 
+/* Layout compacto lado a lado na seção Visual da Loja */
+.store-visual-section .images-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+.store-visual-section .image-upload-group {
+  min-width: 0;
+}
+
+/* Linha dos 3 banners horizontais */
+.horizontal-banners-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
 .image-upload-group {
   display: flex;
   flex-direction: column;
@@ -204,11 +225,20 @@ section h2 {
   width: 100%;
 }
 
+.store-visual-section .image-upload-group label {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
 .image-upload-container {
   display: flex;
   flex-direction: column;
   gap: 12px;
   align-items: center;
+}
+
+.store-visual-section .image-upload-container {
+  gap: 8px;
 }
 
 .avatar-preview,
@@ -228,10 +258,22 @@ section h2 {
   max-width: 280px;
 }
 
+/* Tamanhos reduzidos na seção Visual da Loja */
+.store-visual-section .avatar-preview {
+  max-width: 120px;
+  border-radius: 10px;
+}
+
 .cover-preview {
   width: 100%;
   aspect-ratio: 16 / 9;
   min-height: 180px;
+}
+
+.store-visual-section .cover-preview {
+  min-height: 72px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
 }
 
 .vertical-banner-preview {
@@ -239,6 +281,13 @@ section h2 {
   aspect-ratio: 3 / 4;
   min-height: 200px;
   max-width: 200px;
+}
+
+.store-visual-section .vertical-banner-preview {
+  max-width: 120px;
+  min-height: 140px;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
 }
 
 .avatar-preview:hover,
@@ -281,6 +330,13 @@ section h2 {
   transition: all 0.2s;
 }
 
+.store-visual-section .change-image-btn {
+  max-width: 100%;
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
 .change-image-btn:hover {
   background: #d4946e;
   transform: translateY(-1px);
@@ -316,6 +372,12 @@ section h2 {
   margin-bottom: 12px;
   text-align: center;
   font-style: italic;
+}
+
+.store-visual-section .field-description {
+  font-size: 11px;
+  margin-top: -4px;
+  margin-bottom: 8px;
 }
 
 /* ============================================
@@ -895,6 +957,15 @@ section h2 {
   .images-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .store-visual-section .images-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .horizontal-banners-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* Mobile (até 768px) */
@@ -940,16 +1011,37 @@ section h2 {
     gap: 20px;
   }
 
+  .store-visual-section .images-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .horizontal-banners-row {
+    grid-template-columns: 1fr;
+  }
+
   .avatar-preview {
     max-width: 100%;
+  }
+
+  .store-visual-section .avatar-preview {
+    max-width: 160px;
   }
 
   .cover-preview {
     min-height: 160px;
   }
 
+  .store-visual-section .cover-preview {
+    min-height: 100px;
+  }
+
   .vertical-banner-preview {
     max-width: 100%;
+    min-height: 180px;
+  }
+
+  .store-visual-section .vertical-banner-preview {
+    max-width: 160px;
     min-height: 180px;
   }
 
