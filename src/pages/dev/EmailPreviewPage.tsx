@@ -18,6 +18,14 @@ const TEMPLATE_KEYS = [
   'buyer_order_confirmation',
   'buyer_order_shipped',
   'buyer_order_delivered',
+  'seller_shipping_label_reminder',
+  'seller_post_reminder',
+  'seller_post_reminder_urgent',
+  'seller_shipment_confirmed',
+  'seller_order_delivered',
+  'seller_order_cancellation',
+  'buyer_order_update_cancellation',
+  'buyer_review_reminder',
 ] as const;
 
 const MOCK_DATA: Record<string, Record<string, unknown>> = {
@@ -102,7 +110,56 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     nome_cliente: 'João',
     numero_pedido: 'ORD-2024-001',
     nome_marca: 'Loja Demo',
-    reviewUrl: 'https://www.modifybr.com.br/user/orders/123/review',
+    reviewUrl: 'https://www.modifybr.com/user/orders/123/review',
+  },
+  seller_shipping_label_reminder: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    orderUrl: 'https://www.modifybr.com/seller/orders',
+  },
+  seller_post_reminder: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    status_etiqueta: 'Gerada' as const,
+    orderUrl: 'https://www.modifybr.com/seller/orders',
+  },
+  seller_post_reminder_urgent: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    orderUrl: 'https://www.modifybr.com/seller/orders',
+  },
+  seller_shipment_confirmed: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    codigo_rastreio: 'AB123456789BR',
+    previsao_entrega: '5 dias úteis',
+    orderUrl: 'https://www.modifybr.com/seller/orders',
+  },
+  seller_order_delivered: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    nome_cliente: 'João Silva',
+    data_entrega: '26/02/2025',
+    salesUrl: 'https://www.modifybr.com/area-do-vendedor',
+  },
+  seller_order_cancellation: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    tipo_evento: 'Cancelado' as const,
+    motivo: 'Solicitação do cliente',
+    orderUrl: 'https://www.modifybr.com/seller/orders',
+  },
+  buyer_order_update_cancellation: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-002',
+    tipo_evento: 'Devolução em andamento' as const,
+    trackOrderUrl: 'https://www.modifybr.com/user/orders',
+  },
+  buyer_review_reminder: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-002',
+    nome_marca: 'Loja Demo',
+    reviewUrl: 'https://www.modifybr.com/user/orders/123',
   },
 };
 
@@ -118,6 +175,14 @@ const TEMPLATE_LABELS: Record<string, string> = {
   buyer_order_confirmation: 'Confirmação pedido (B4)',
   buyer_order_shipped: 'Pedido enviado + rastreio (B6)',
   buyer_order_delivered: 'Pedido entregue + avaliar (B8)',
+  seller_shipping_label_reminder: 'Lembrete etiqueta (S8)',
+  seller_post_reminder: 'Falta postar 30h (S9)',
+  seller_post_reminder_urgent: 'Último aviso 44h (S10)',
+  seller_shipment_confirmed: 'Envio confirmado (S11)',
+  seller_order_delivered: 'Pedido entregue seller (S12)',
+  seller_order_cancellation: 'Cancelamento/devolução seller (S13)',
+  buyer_order_update_cancellation: 'Atualização pedido buyer (B9)',
+  buyer_review_reminder: 'Lembrete avaliar (B10)',
 };
 
 export function EmailPreviewPage() {

@@ -166,6 +166,14 @@ import { sellerNfeReminderTemplate } from './templates/seller-nfe-reminder';
 import { buyerOrderConfirmationTemplate } from './templates/buyer-order-confirmation';
 import { buyerOrderShippedTemplate } from './templates/buyer-order-shipped';
 import { buyerOrderDeliveredTemplate } from './templates/buyer-order-delivered';
+import { sellerShippingLabelReminderTemplate } from './templates/seller-shipping-label-reminder';
+import { sellerPostReminderTemplate } from './templates/seller-post-reminder';
+import { sellerPostReminderUrgentTemplate } from './templates/seller-post-reminder-urgent';
+import { sellerShipmentConfirmedTemplate } from './templates/seller-shipment-confirmed';
+import { sellerOrderDeliveredTemplate } from './templates/seller-order-delivered';
+import { sellerOrderCancellationTemplate } from './templates/seller-order-cancellation';
+import { buyerOrderUpdateCancellationTemplate } from './templates/buyer-order-update-cancellation';
+import { buyerReviewReminderTemplate } from './templates/buyer-review-reminder';
 
 export const templates = {
   verification: verificationTemplate,
@@ -179,4 +187,12 @@ export const templates = {
   buyer_order_confirmation: buyerOrderConfirmationTemplate as (data: any) => EmailTemplate,
   buyer_order_shipped: buyerOrderShippedTemplate as (data: any) => EmailTemplate,
   buyer_order_delivered: buyerOrderDeliveredTemplate as (data: any) => EmailTemplate,
+  seller_shipping_label_reminder: sellerShippingLabelReminderTemplate as (data: any) => EmailTemplate,
+  seller_post_reminder: sellerPostReminderTemplate as (data: any) => EmailTemplate,
+  seller_post_reminder_urgent: sellerPostReminderUrgentTemplate as (data: any) => EmailTemplate,
+  seller_shipment_confirmed: sellerShipmentConfirmedTemplate as (data: any) => EmailTemplate,
+  seller_order_delivered: sellerOrderDeliveredTemplate as (data: any) => EmailTemplate,
+  seller_order_cancellation: sellerOrderCancellationTemplate as (data: any) => EmailTemplate,
+  buyer_order_update_cancellation: buyerOrderUpdateCancellationTemplate as (data: any) => EmailTemplate,
+  buyer_review_reminder: buyerReviewReminderTemplate as (data: any) => EmailTemplate,
 };
