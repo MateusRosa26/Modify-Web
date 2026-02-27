@@ -13,6 +13,19 @@
   animation: fadeIn 0.3s ease;
 }
 
+/* Centraliza o botão "Verificar Código" na página de verificação de email */
+.seller-signup-step .verify-email-step-actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.seller-signup-step .verify-email-step-actions .btn-primary {
+  width: 100%;
+  max-width: 100%;
+}
+
 .step-title {
   font-size: 24px;
   font-weight: 600;
