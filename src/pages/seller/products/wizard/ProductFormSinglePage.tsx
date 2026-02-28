@@ -39,8 +39,8 @@ import { useProductSizeTables } from '@hooks/size-tables/useProductSizeTables';
 import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { QualityDiagnostics } from '@components/diagnostics/QualityDiagnostics';
 import type { ProductQualitySelection } from '@/types/product/quality-system.types';
-import './ProductWizard.css'; // Importar CSS necessário para os steps compartilhados (carregar primeiro)
-import './ProductFormSinglePage.css'; // Carregar depois para sobrescrever estilos globais
+import './ProductWizard.css'; // Base styles dos steps (gender-option, color-option, etc.)
+import './ProductFormSinglePage.css'; // Overrides responsivos — carrega depois, maior especificidade
 
 const queryClient = new QueryClient();
 
@@ -988,6 +988,21 @@ export const ProductFormSinglePage: React.FC = () => {
                 </button>
               </div>
             </div>
+          </div>
+          {/* Barra de progresso compacta — visível apenas em tablet/mobile */}
+          <div className="form-progress-compact">
+            <span className="progress-compact-label">
+              {SECTIONS.find(s => s.id === activeSection)?.label ?? ''}
+            </span>
+            <div className="progress-compact-track">
+              <div
+                className="progress-compact-fill"
+                style={{ width: `${Math.round((completedSections.size / (SECTIONS.length - 1)) * 100)}%` }}
+              />
+            </div>
+            <span className="progress-compact-pct">
+              {Math.round((completedSections.size / (SECTIONS.length - 1)) * 100)}%
+            </span>
           </div>
         </header>
 

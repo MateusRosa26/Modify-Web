@@ -84,7 +84,10 @@
   margin-left: 260px;
   min-height: 100vh;
   width: calc(100% - 260px);
-  overflow-x: hidden;
+  /* overflow-x: clip corta overflow horizontal sem criar um scroll container,
+     preservando o funcionamento de position: sticky nos descendentes.
+     (overflow-x: hidden implicitamente torna overflow-y: auto, quebrando sticky) */
+  overflow-x: clip;
 }
 
 /* Loading State */
