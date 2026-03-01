@@ -25,6 +25,10 @@ const TEMPLATE_KEYS = [
   'seller_order_cancellation',
   'buyer_order_update_cancellation',
   'buyer_review_reminder',
+  'seller_activation_nudge',
+  'seller_first_product',
+  'seller_plan_change',
+  'seller_payment_failed',
 ] as const;
 
 const MOCK_DATA: Record<string, Record<string, unknown>> = {
@@ -158,6 +162,29 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     nome_marca: 'Loja Demo',
     reviewUrl: 'https://www.modifybr.com/user/orders/123',
   },
+  seller_activation_nudge: {
+    nome_seller: 'Maria',
+    addProductUrl: 'https://www.modifybr.com/seller/products/new',
+  },
+  seller_first_product: {
+    nome_seller: 'Maria',
+    addProductUrl: 'https://www.modifybr.com/seller/products/new',
+  },
+  seller_plan_change: {
+    nome_seller: 'Maria',
+    nome_plano_anterior: 'Free',
+    nome_plano_novo: 'Plus',
+    comissao_novo_plano: '12%',
+    mensalidade_novo_plano: 'R$ 49,90',
+    planUrl: 'https://www.modifybr.com/seller/settings',
+  },
+  seller_payment_failed: {
+    nome_seller: 'Maria',
+    nome_plano: 'Plus',
+    mes_referencia: 'março/2025',
+    comissao_atual: '12%',
+    paymentUrl: 'https://www.modifybr.com/seller/settings',
+  },
 };
 
 const TEMPLATE_LABELS: Record<string, string> = {
@@ -168,7 +195,6 @@ const TEMPLATE_LABELS: Record<string, string> = {
   seller_new_sale: 'Nova venda (vendedor)',
   order_invoice: 'NF-e (comprador)',
   seller_welcome: 'Welcome Seller (S3)',
-  seller_nfe_reminder: 'Lembrete NF-e (S7)',
   buyer_order_confirmation: 'Confirmação pedido (B4)',
   buyer_order_shipped: 'Pedido enviado + rastreio (B6)',
   buyer_order_delivered: 'Pedido entregue + avaliar (B8)',
@@ -180,6 +206,10 @@ const TEMPLATE_LABELS: Record<string, string> = {
   seller_order_cancellation: 'Cancelamento/devolução seller (S13)',
   buyer_order_update_cancellation: 'Atualização pedido buyer (B9)',
   buyer_review_reminder: 'Lembrete avaliar (B10)',
+  seller_activation_nudge: 'Nudge ativação 3 dias (S4)',
+  seller_first_product: 'Primeiro produto (S5)',
+  seller_plan_change: 'Mudança de plano (S14)',
+  seller_payment_failed: 'Pagamento pendente (S15)',
 };
 
 export function EmailPreviewPage() {

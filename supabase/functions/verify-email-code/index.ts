@@ -145,9 +145,10 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    const now = new Date().toISOString();
     await supabase
       .from('users')
-      .update({ is_email_verified: true, updated_at: new Date().toISOString() })
+      .update({ is_email_verified: true, updated_at: now, email_verified_at: now })
       .eq('id', userData.id);
 
     try {

@@ -171,11 +171,13 @@ Deno.serve(async (req: Request) => {
     }
 
     if (confirmation.user_id) {
+      const now = new Date().toISOString();
       const { error: userUpdateError } = await supabase
         .from('users')
         .update({
           is_email_verified: true,
-          updated_at: new Date().toISOString(),
+          updated_at: now,
+          email_verified_at: now,
         })
         .eq('id', confirmation.user_id);
 

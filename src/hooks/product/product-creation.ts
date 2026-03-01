@@ -122,6 +122,12 @@ export function useProductCreation(): UseProductCreationReturn {
         });
       }
 
+      // S5: notificar primeiro produto publicado (envio único; não bloqueia)
+      const isActive = productData.status === 'ACTIVE' || productData.isActive === true;
+      if (isActive && productData.sellerId) {
+        supabase.functions.invoke('notify-first-product', { body: { seller_id: productData.sellerId } }).catch(() => {});
+      }
+
       return {
         success: true,
         productId: data.id
@@ -440,6 +446,12 @@ export function useProductCreation(): UseProductCreationReturn {
             `Erro ao inserir estoque: ${inventoryError.message || inventoryError.hint || 'Erro desconhecido'}`
           );
         }
+      }
+
+      // S5: notificar primeiro produto publicado (envio único; não bloqueia)
+      const isActive = productData.status === 'ACTIVE' || productData.isActive === true;
+      if (isActive && productData.sellerId) {
+        supabase.functions.invoke('notify-first-product', { body: { seller_id: productData.sellerId } }).catch(() => {});
       }
 
       return {
