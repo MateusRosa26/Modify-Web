@@ -44,7 +44,7 @@ const LOGO_ASSET_PATH = '/src/assets/Logos/LOGO_MODIFAY_FINAL.png';
 function getDefaultLogoUrl(): string {
   const env = typeof import.meta !== 'undefined' ? (import.meta as { env?: { DEV?: boolean; VITE_APP_URL?: string } }).env : undefined;
   const isDev = env?.DEV === true;
-  const baseUrl = env?.VITE_APP_URL || 'https://www.modifybr.com.br';
+  const baseUrl = env?.VITE_APP_URL || 'https://www.modifybr.com';
 
   if (isDev && typeof window !== 'undefined' && window.location?.origin) {
     return window.location.origin + LOGO_ASSET_PATH;

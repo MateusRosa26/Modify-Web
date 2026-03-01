@@ -14,7 +14,6 @@ const TEMPLATE_KEYS = [
   'seller_new_sale',
   'order_invoice',
   'seller_welcome',
-  'seller_nfe_reminder',
   'buyer_order_confirmation',
   'buyer_order_shipped',
   'buyer_order_delivered',
@@ -83,19 +82,17 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     nome_seller: 'Maria',
     dashboardUrl: 'https://www.modifybr.com.br/area-do-vendedor',
   },
-  seller_nfe_reminder: {
-    nome_seller: 'Maria',
-    numero_pedido: 'ORD-2024-001',
-    orderUrl: 'https://www.modifybr.com.br/seller/orders',
-  },
   buyer_order_confirmation: {
     nome_cliente: 'João',
     numero_pedido: 'ORD-2024-001',
-    nome_produto: 'Camiseta Básica, Calça Jeans',
     nome_marca: 'Loja Demo',
     valor_total: '199,90',
     endereco_entrega: 'Rua Exemplo, 123\nBairro Centro\nSão Paulo - SP\n01234-567',
     trackOrderUrl: 'https://www.modifybr.com.br/user/orders',
+    items: [
+      { productName: 'Camiseta Básica', quantity: 2, size: 'M', color: 'Branco' },
+      { productName: 'Calça Jeans', quantity: 1, size: '38', color: 'Azul' },
+    ],
   },
   buyer_order_shipped: {
     nome_cliente: 'João',

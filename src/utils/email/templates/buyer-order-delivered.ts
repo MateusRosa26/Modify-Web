@@ -20,7 +20,7 @@ export interface BuyerOrderDeliveredEmailTemplate {
 
 export function buyerOrderDeliveredTemplate(data: BuyerOrderDeliveredEmailData): BuyerOrderDeliveredEmailTemplate {
   const { nome_cliente, numero_pedido, nome_marca, reviewUrl } = data;
-  const appUrl = import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com.br';
+  const appUrl = import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com';
   const url = reviewUrl || `${appUrl}/user/orders`;
 
   const contentHtml = `

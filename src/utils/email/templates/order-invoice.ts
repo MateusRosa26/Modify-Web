@@ -1,5 +1,6 @@
 /**
- * Template de email para envio da NF-e ao comprador (usa layout base)
+ * Template de email para envio da NF-e ao comprador (usa layout base).
+ * NF-e é opcional: este template é usado quando o vendedor opta por anexar e enviar a NF-e ao comprador.
  */
 
 import { wrapEmailLayout } from '../layout';

@@ -41,7 +41,6 @@ function buildS9Html(data: { nome_seller: string; numero_pedido: string; status_
     <p>Envios dentro do prazo são essenciais para boas avaliações e para a visibilidade da sua loja na Modify.</p>
     <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
       <p style="margin:8px 0;"><strong>Pedido:</strong> #${esc(data.numero_pedido)}</p>
-      <p style="margin:8px 0;">NF-e: Anexada</p>
       <p style="margin:8px 0;">Etiqueta: ${esc(data.status_etiqueta)}</p>
       <p style="margin:8px 0;">Postagem: Pendente</p>
     </div>

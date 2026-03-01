@@ -124,7 +124,7 @@ export function sellerNewSaleTemplate(data: SellerNewSaleEmailData): SellerNewSa
       : '';
 
   const orderLink =
-    orderUrl || `https://app.modifybr.com/seller/orders/${orderNumber}`;
+    orderUrl || `https://www.modifybr.com/seller/orders`;
   const badgeStatus =
     paymentStatus === 'PAID' || paymentStatus === 'paid' ? 'badge-success' : 'badge-warning';
 

@@ -1,8 +1,10 @@
 # Mensageria Onda 2 — Pressão Operacional e Pós-Compra
 
-Especificação dos 8 e-mails da Onda 2. **Padrão visual e tom:** igual à Onda 1 (layout base, botões #7EBFE6, tom profissional, sem emojis).
+Especificação dos e-mails da Onda 2. **Padrão visual e tom:** igual à Onda 1 (layout base, botões #7EBFE6, tom profissional, sem emojis).
 
-**Referência de tempo para S8, S9 e S10:** período desde a **confirmação do pedido** (pagamento aprovado), **não** desde a NF-e anexada.
+**NF-e opcional:** A Nota Fiscal Eletrônica é opcional; o vendedor pode escolher se envia ou não. A **etiqueta de envio não depende** da NF-e.
+
+**Referência de tempo para S8, S9 e S10:** período desde a **confirmação do pedido** (pagamento aprovado). Elegibilidade para esses lembretes **não considera** NF-e.
 
 ---
 
@@ -67,7 +69,6 @@ Envios dentro do prazo são essenciais para boas avaliações e para a visibilid
 
 Situação do pedido:
 Pedido: #{{numero_pedido}}
-NF-e: Anexada
 Etiqueta: {{status_etiqueta}}
 Postagem: Pendente
 → {{status_etiqueta}} = 'Gerada' ou 'Pendente'
@@ -233,6 +234,8 @@ Enviar **apenas uma vez**; não criar cadeia de lembretes.
 
 - **Nomes dos templates:** manter padrão da Onda 1 (sem códigos S8/B9 no nome), ex.: `seller_shipping_label_reminder`, `seller_post_reminder`, etc.
 - **Domínio padrão:** `https://www.modifybr.com` para links do site (APP_URL / VITE_APP_URL).
+- **S7 (lembrete NF-e):** removido — NF-e é opcional e a etiqueta não depende dela. Não enviar mais esse e-mail.
+- **B4 (confirmação de pedido ao comprador):** inclui itens do pedido (nome, quantidade, tamanho, cor). Copy foca em preparo e envio; sem menção a NF-e.
 
 ---
 

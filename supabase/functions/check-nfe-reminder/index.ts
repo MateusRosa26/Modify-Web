@@ -1,7 +1,7 @@
 /**
- * Edge Function: check-nfe-reminder (S7)
- * Envia lembrete ao seller para anexar NF-e quando o pedido foi pago há 2h e ainda não tem NF-e.
- * Deve ser chamada por um cron a cada X minutos (ex.: a cada 15 min).
+ * Edge Function: check-nfe-reminder (S7) — DESCONTINUADA
+ * O lembrete de NF-e foi removido: NF-e é opcional e a etiqueta não depende mais dela.
+ * Não agendar esta função (cron desativado). Mantida no código apenas por referência.
  */
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';

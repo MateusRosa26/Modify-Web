@@ -23,7 +23,6 @@ export function sellerPostReminderTemplate(data: SellerPostReminderData) {
     <p>Envios dentro do prazo são essenciais para boas avaliações e para a visibilidade da sua loja na Modify.</p>
     <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
       <p style="margin:8px 0;"><strong>Pedido:</strong> #${numero_pedido}</p>
-      <p style="margin:8px 0;">NF-e: Anexada</p>
       <p style="margin:8px 0;">Etiqueta: ${status_etiqueta}</p>
       <p style="margin:8px 0;">Postagem: Pendente</p>
     </div>
@@ -43,6 +42,6 @@ export function sellerPostReminderTemplate(data: SellerPostReminderData) {
   return {
     subject: `Pedido #${numero_pedido} — o prazo de envio está se aproximando`,
     html,
-    text: `Olá, ${nome_seller}.\n\nO pedido #${numero_pedido} ainda não foi postado. O prazo recomendado de 48 horas está se aproximando.\n\nSituação: NF-e Anexada, Etiqueta ${status_etiqueta}, Postagem Pendente.\n\nIr para o pedido: ${url}\n\nEquipe Modify`,
+    text: `Olá, ${nome_seller}.\n\nO pedido #${numero_pedido} ainda não foi postado. O prazo recomendado de 48 horas está se aproximando.\n\nSituação: Etiqueta ${status_etiqueta}, Postagem Pendente.\n\nIr para o pedido: ${url}\n\nEquipe Modify`,
   };
 }
