@@ -5,8 +5,8 @@ import { supabase } from '@lib/supabase';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
 import { useAuth } from '@hooks/auth';
 import { usePageSEO } from '@hooks/seo';
-import { PageHelmet, StructuredData, createOrganizationSchema, createWebSiteSchema } from '@components/seo';
-import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
+import { PageHelmet } from '@components/seo';
+import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { ROUTES } from '@constants/routes';
@@ -28,21 +28,6 @@ export const MarketplacePage = () => {
     canonical: '/',
   });
   
-  // JSON-LD Schemas para Home (Organization + WebSite com SearchAction)
-  const organizationSchema = createOrganizationSchema(
-    'Modify',
-    BASE_URL,
-    `${BASE_URL}/og-image.jpg`,
-    // Adicionar redes sociais quando disponíveis:
-    // ['https://instagram.com/modify', 'https://facebook.com/modify']
-  );
-  
-  const websiteSchema = createWebSiteSchema(
-    'Modify',
-    BASE_URL,
-    'Marketplace de moda independente brasileira. Compre e venda roupas de marcas autorais com transparência total.',
-    `${BASE_URL}/?search={search_term_string}` // URL de busca para Sitelinks Search Box
-  );
   const navigate = useNavigate();
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
@@ -195,7 +180,6 @@ export const MarketplacePage = () => {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <StructuredData data={[organizationSchema, websiteSchema]} />
       <div className="marketplace-page">
       <main className="marketplace-main">
         {/* H1 visualmente oculto para SEO */}
@@ -276,13 +260,27 @@ export const MarketplacePage = () => {
                 {banners.map((banner, index) => {
                   const imageSrc = getBannerImage(banner.id);
                   return (
-                  <div 
+                  <div
                     key={banner.id}
                     className={`banner-item ${index === currentBannerIndex ? 'active' : ''} ${banner.hideContent ? 'banner-image-only' : ''} ${banner.id === 3 ? 'banner-explorar-lojas' : ''}`}
                     style={{
-                      ...(imageSrc ? { backgroundImage: `url(${imageSrc})` } : { backgroundColor: 'var(--color-neutral-100, #f0eeeb)' }),
+                      ...(imageSrc ? { position: 'relative', overflow: 'hidden' } : { backgroundColor: 'var(--color-neutral-100, #f0eeeb)' }),
                     }}
                   >
+                    {imageSrc && (
+                      <img
+                        src={imageSrc}
+                        alt={
+                          banner.id === 1 ? 'Venda na Modify — marketplace de moda independente brasileira' :
+                          banner.id === 2 ? 'Peças únicas feitas com propósito — Modify' :
+                          'Explorar lojas de moda independente na Modify'
+                        }
+                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        fetchPriority={index === 0 ? 'high' : 'auto'}
+                        decoding="async"
+                      />
+                    )}
                     <div className="banner-overlay"></div>
                     {!banner.hideContent && (
                       <div className="banner-content">

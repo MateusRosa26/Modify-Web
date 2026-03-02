@@ -1,4 +1,5 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Header } from '../Header/Header';
 import { Footer } from '../Footer';
 import { MarketplaceNavigation } from '@components/marketplace/MarketplaceNavigation';
@@ -11,7 +12,11 @@ interface UserLayoutProps {
 
 export const UserLayout: React.FC<UserLayoutProps> = ({ children }) => {
   return (
-    <div className="user-layout">
+    <>
+      <Helmet>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <div className="user-layout">
       <div className="marketplace-header-wrapper">
         <Header />
         <MarketplaceNavigation />
@@ -21,5 +26,6 @@ export const UserLayout: React.FC<UserLayoutProps> = ({ children }) => {
       </main>
       <Footer />
     </div>
+    </>
   );
 };

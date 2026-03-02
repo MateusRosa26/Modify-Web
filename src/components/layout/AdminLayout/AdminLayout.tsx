@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { ROUTES } from '@constants/routes';
 import { FiHome, FiShoppingBag, FiLogOut } from 'react-icons/fi';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
@@ -30,7 +31,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   };
 
   return (
-    <div className="admin-layout">
+    <>
+      <Helmet>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <div className="admin-layout">
       <aside className="admin-sidebar">
         <div className="admin-sidebar-header">
           <img src={modifyLogo} alt="Modify" className="admin-sidebar-logo" />
@@ -63,5 +68,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         {children}
       </main>
     </div>
+    </>
   );
 };
