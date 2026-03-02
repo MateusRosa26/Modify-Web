@@ -1172,7 +1172,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
             </span>
             <span className="cart-additions-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
               <FiShoppingCart size={16} />
-              {product.cartAdditionsThisMonth || 0} adições ao carrinho
+              {product.cartAdditionsThisMonth || 0} carrinhos
             </span>
           </div>
           

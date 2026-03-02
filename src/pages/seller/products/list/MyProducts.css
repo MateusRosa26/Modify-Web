@@ -1537,6 +1537,15 @@
   max-width: 100%; /* Mas respeitar o limite do container */
 }
 
+/* Padronizar largura visual dos badges de status/estoque/qualidade */
+.my-products .status-badge,
+.my-products .stock-status,
+.my-products .quality-badge {
+  min-width: 110px;
+  justify-content: center;
+  text-align: center;
+}
+
 /* Sistema de badges de qualidade - Cores do Tailwind config */
 .my-products .quality-badge.quality-basico {
   background: rgba(158, 158, 158, 0.15); /* #9e9e9e com 15% opacidade para fundo claro */
