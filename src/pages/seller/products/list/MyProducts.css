@@ -766,6 +766,7 @@
 .my-products .products-section .products-grid {
   display: grid !important;
   grid-template-columns: repeat(4, 1fr) !important;
+  align-items: start; /* cada card só ocupa a altura do seu conteúdo; título atualiza ao editar */
   gap: 1.5rem;
   padding: 1.5rem;
   max-width: 2000px;
@@ -819,7 +820,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: auto; /* altura pelo conteúdo; grid usa align-items: start */
   overflow: visible;
   box-sizing: border-box;
   min-height: 0;
@@ -1017,10 +1018,12 @@
   color: #9ca3af;
 }
 
-/* FIX 1: Reduzir espaçamentos e permitir quebra dentro da largura do card */
+/* FIX 1: Reduzir espaçamentos e permitir quebra dentro da largura do card.
+   flex: 0 1 auto = não crescer, encolher se preciso, altura pelo conteúdo;
+   assim o título atualiza a altura ao editar o nome do produto. */
 .product-info {
   margin-bottom: 0.375rem;
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   min-width: 0; /* Permite que o flex item encolha e o texto quebre na largura do card */
   overflow: visible;
