@@ -9,6 +9,7 @@ import { AppRoutes } from './routes'
 import { CartDrawer } from '@components/cart/CartDrawer/CartDrawer'
 import { ConnectionMonitor } from '@components/common/ConnectionMonitor/ConnectionMonitor'
 import { ConsentBanner } from '@components/common/ConsentBanner'
+import { MetaPixel } from '@components/meta-pixel'
 import { ScrollToTop } from '@components/common/ScrollToTop'
 import { GlobalSchemas } from '@components/seo'
 
@@ -64,6 +65,7 @@ function App() {
               <CartProvider>
                 <ScrollToTop />
                 <ConnectionMonitor />
+                <MetaPixel />
                 <AppRoutes />
                 <CartDrawer />
                 <ConsentBanner />

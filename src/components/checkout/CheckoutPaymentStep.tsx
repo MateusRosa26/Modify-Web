@@ -3,8 +3,10 @@ import { useCart } from '@contexts/CartContext';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCreateOrder } from '@hooks/checkout/useCreateOrder';
 import { useCheckout } from '@hooks/checkout';
+import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { supabase } from '@lib/supabase';
 import { formatCurrency } from '@utils/formatters';
+import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { ROUTES } from '@constants/routes';
 import './CheckoutPaymentStep.css';
 
@@ -22,6 +24,7 @@ export const CheckoutPaymentStep: React.FC = () => {
   const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice, removeFromCart, setCheckoutScope } = useCart();
   const { state } = useCheckoutContext();
   const { previousStep } = useCheckout();
+  const canTrackMetaPixel = useCanTrackMetaPixel();
   const { createOrder, isLoading, error } = useCreateOrder();
   const [customerNotes, setCustomerNotes] = useState('');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
@@ -155,6 +158,13 @@ export const CheckoutPaymentStep: React.FC = () => {
       }
 
       console.log('✅ Preference criada, redirecionando para checkout do MP...');
+
+      const total = totalPrice + state.shippingCost - state.discountAmount;
+      trackMetaPixelEvent(canTrackMetaPixel, 'AddPaymentInfo', {
+        value: total,
+        currency: 'BRL',
+        content_ids: cartItems.map((item) => item.productId),
+      });
 
       // 4. Remover apenas os itens deste checkout do carrinho e limpar escopo
       cartItems.forEach((item) => removeFromCart(item.id));

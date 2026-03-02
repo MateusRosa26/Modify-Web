@@ -6,7 +6,9 @@ import { CheckoutCouponSection } from './CheckoutCouponSection';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCart } from '@contexts/CartContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
+import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { supabase } from '@lib/supabase';
+import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import './CheckoutReviewStep.css';
 
 interface CheckoutReviewStepProps {
@@ -26,7 +28,22 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
   } = useCheckoutContext();
   const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice, checkoutTotalItems: totalItems } = useCart();
   const { trackOrderReview } = useAnalyticsUnified();
+  const canTrackMetaPixel = useCanTrackMetaPixel();
   const hasTrackedReview = useRef(false);
+  const hasTrackedInitiateCheckout = useRef(false);
+
+  useEffect(() => {
+    if (cartItems.length === 0) return;
+    const total = totalPrice + state.shippingCost - state.discountAmount;
+    if (!hasTrackedInitiateCheckout.current) {
+      trackMetaPixelEvent(canTrackMetaPixel, 'InitiateCheckout', {
+        value: total,
+        currency: 'BRL',
+        num_items: totalItems,
+      });
+      hasTrackedInitiateCheckout.current = true;
+    }
+  }, [cartItems.length, totalPrice, totalItems, state.shippingCost, state.discountAmount, canTrackMetaPixel]);
 
   // Trackear order_review quando componente é montado (usuário vê a revisão)
   useEffect(() => {

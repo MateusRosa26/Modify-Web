@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useAnalyticsUnified } from '../hooks/analytics/use-analytics-unified';
+import { useCanTrackMetaPixel } from '../hooks/analytics/use-can-track-meta-pixel';
 import { supabase } from '../lib/supabase';
+import { trackMetaPixelEvent } from '../utils/meta-pixel';
 
 export interface CartItem {
   id: string; // unique identifier: productId-color-size
@@ -64,6 +66,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // IMPORTANTE: Hook deve ser sempre chamado (regra dos hooks do React)
   // Se falhar, as funções que usam trackEvent terão fallback
   const analytics = useAnalyticsUnified();
+  const canTrackMetaPixel = useCanTrackMetaPixel();
   const trackEvent = analytics?.trackEvent || (() => {
     // Fallback silencioso se analytics não estiver disponível
     if (__DEV__) {
@@ -220,25 +223,31 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const existingItem = prevItems.find(i => i.id === itemId);
       
       if (existingItem) {
-        // Item já existe, aumenta quantidade
         const newQuantity = existingItem.quantity + 1;
-        // Trackear adição (quantidade aumentada)
         trackCartAdd(item, 1, false);
-        
-        return prevItems.map(i => 
+        trackMetaPixelEvent(canTrackMetaPixel, 'AddToCart', {
+          content_ids: [item.productId],
+          content_type: 'product',
+          value: item.price,
+          currency: 'BRL',
+          num_items: 1,
+        });
+        return prevItems.map(i =>
           i.id === itemId ? { ...i, quantity: newQuantity } : i
         );
       }
-      
-      // Item novo, adiciona ao carrinho
-      // Trackear adição (item novo)
       trackCartAdd(item, 1, true);
-      
+      trackMetaPixelEvent(canTrackMetaPixel, 'AddToCart', {
+        content_ids: [item.productId],
+        content_type: 'product',
+        value: item.price,
+        currency: 'BRL',
+        num_items: 1,
+      });
       return [...prevItems, { ...item, id: itemId, quantity: 1 }];
     });
-    
     setIsCartOpen(true);
-  }, [trackCartAdd]);
+  }, [trackCartAdd, canTrackMetaPixel]);
 
   const removeFromCart = useCallback((itemId: string) => {
     console.log('🛒 [CartContext] removeFromCart chamado:', itemId);
