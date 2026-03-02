@@ -9,6 +9,7 @@ import { useBlogPost, useRelatedPosts } from '@hooks/blog/use-blog-posts';
 import { useBlogPostMeta } from '@hooks/blog/use-blog-meta';
 import { BlogCard } from '@components/blog/BlogCard';
 import { ROUTES } from '@constants/routes';
+import { BASE_URL } from '@config/seo';
 import './BlogPostPage.css';
 
 export const BlogPostPage: React.FC = () => {
@@ -27,36 +28,49 @@ export const BlogPostPage: React.FC = () => {
     });
   };
 
-  // Structured Data JSON-LD para Article
+  // Structured Data JSON-LD para BlogPosting
   const structuredData = post ? {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'BlogPosting',
     headline: post.title,
     description: post.description,
+    inLanguage: 'pt-BR',
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `https://modify.com.br/blog/${post.slug}`,
+      '@id': `${BASE_URL}/blog/${post.slug}`,
     },
     author: {
-      '@type': 'Person',
-      name: post.author,
+      '@type': 'Organization',
+      name: 'Modify',
+      url: BASE_URL,
     },
     datePublished: post.date,
     dateModified: post.updated || post.date,
     image: post.image
       ? {
           '@type': 'ImageObject' as const,
-          url: `https://modify.com.br${encodeURI(post.image)}`,
+          url: `${BASE_URL}${encodeURI(post.image)}`,
           width: 1200,
           height: 630,
         }
-      : 'https://modify.com.br/og-image.jpg',
+      : {
+          '@type': 'ImageObject' as const,
+          url: `${BASE_URL}/og-image.jpg`,
+          width: 1200,
+          height: 630,
+        },
     articleSection: post.category || 'Geral',
     keywords: post.tags?.join(', ') || '',
     publisher: {
       '@type': 'Organization',
       name: 'Modify',
-      url: 'https://modify.com.br',
+      url: BASE_URL,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${BASE_URL}/og-image.jpg`,
+        width: 1200,
+        height: 630,
+      },
     },
   } : null;
 
@@ -68,20 +82,20 @@ export const BlogPostPage: React.FC = () => {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Home',
-        item: 'https://modify.com.br/',
+        name: 'Início',
+        item: `${BASE_URL}/`,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Blog',
-        item: 'https://modify.com.br/blog',
+        item: `${BASE_URL}/blog`,
       },
       ...(post ? [{
         '@type': 'ListItem',
         position: 3,
         name: post.title,
-        item: `https://modify.com.br/blog/${post.slug}`,
+        item: `${BASE_URL}/blog/${post.slug}`,
       }] : []),
     ],
   };

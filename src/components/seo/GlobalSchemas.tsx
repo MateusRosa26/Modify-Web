@@ -13,12 +13,9 @@ export const GlobalSchemas: React.FC = () => {
     'Modify',
     BASE_URL,
     `${BASE_URL}/og-image.jpg`,
-    // Descomentar e adicionar quando tiverem redes sociais:
-    // [
-    //   'https://instagram.com/modify',
-    //   'https://facebook.com/modify',
-    //   'https://twitter.com/modify'
-    // ]
+    [
+      'https://www.instagram.com/modifybr',
+    ]
   );
   
   const websiteSchema = createWebSiteSchema(

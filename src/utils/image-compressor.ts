@@ -38,7 +38,7 @@ export async function compressProductImage(
     maxWidthOrHeight: 2048,    // Máximo 2048px (ótimo para produtos)
     useWebWorker: true,        // Processar em background
     quality: 0.85,             // 85% de qualidade (quase imperceptível)
-    fileType: file.type || 'image/jpeg',    // Manter tipo original ou usar JPEG
+    fileType: 'image/webp',                 // Sempre converter para WebP para melhor compressão
     preserveExif: false,       // Remover metadados para reduzir tamanho
   };
 

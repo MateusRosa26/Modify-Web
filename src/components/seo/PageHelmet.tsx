@@ -46,6 +46,7 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData }) => {
       )}
       {ogTags['og:url'] && <meta property="og:url" content={ogTags['og:url']} />}
       <meta property="og:site_name" content={ogTags['og:site_name']} />
+      <meta property="og:locale" content="pt_BR" />
       
       {/* Twitter Card */}
       <meta name="twitter:card" content={twitterTags['twitter:card']} />

@@ -1,0 +1,48 @@
+# Modify — Marketplace de Moda Independente Brasileira
+> https://www.modifybr.com.br
+
+## O que é a Modify
+
+A Modify é um marketplace de moda independente brasileiro que conecta consumidores a marcas autorais e pequenos criadores de moda do Brasil. Diferente de grandes plataformas, a Modify foca em transparência total: composição de tecidos, gramatura, guias de medidas por marca e sistema de qualidade verificado.
+
+## Proposta de Valor
+
+- Moda autoral brasileira com transparência total de materiais e processos
+- Sistema de tags de qualidade verificado: Básico, Qualidade, Premium, Alta Qualidade e Luxo
+- Guias de medidas por loja e por categoria de produto
+- Frete calculado via Melhor Envio com rastreamento
+- Marketplace two-sided: plataforma para compradores e vendedores de moda
+
+## Sistema de Qualidade
+
+A Modify avalia produtos com base em: material/composição do tecido, gramatura, acabamentos, confecção e performance. As tags atribuídas são:
+- **Básico**: Tecidos comuns, composição padrão de mercado
+- **Qualidade**: Acima da média em composição ou acabamentos
+- **Premium**: Materiais superiores (ex: poliamida 6.6, elastano de alta performance)
+- **Alta Qualidade**: Combinação de materiais premium e confecção diferenciada
+- **Luxo**: Materiais nobres (cashmere, linho puro, seda), confecção de alto padrão
+
+## Categorias Principais
+
+Roupas femininas, masculinas e unissex; moda praia (biquínis, maiôs, sungas); moda fitness (leggings, tops esportivos, shorts); vestuário casual e social; casacos e jaquetas; saias e vestidos; bolsas e acessórios; calçados.
+
+## Blog — Conteúdo Educativo sobre Moda
+
+> https://www.modifybr.com.br/blog
+
+Artigos sobre: como escolher tamanho de roupa online, diferenças entre tecidos (poliamida, poliéster, elastano, algodão), cuidados com peças de moda praia, moda autoral vs fast fashion, guias por tipo de corpo, sustentabilidade na moda, tecnologias têxteis e antiodor.
+
+## Links Importantes
+
+- Homepage: https://www.modifybr.com.br
+- Marketplace: https://www.modifybr.com.br/marketplace
+- Explorar Produtos: https://www.modifybr.com.br/explore/products
+- Explorar Lojas: https://www.modifybr.com.br/explore/stores
+- Blog: https://www.modifybr.com.br/blog
+- Vender na Modify: https://www.modifybr.com.br/seller/signup
+- Planos para Vendedores: https://www.modifybr.com.br/pricing
+- Sitemap: https://www.modifybr.com.br/sitemap.xml
+
+## Redes Sociais
+
+- Instagram: https://www.instagram.com/modifybr

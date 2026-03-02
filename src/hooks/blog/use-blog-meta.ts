@@ -6,7 +6,7 @@
 import { useEffect } from 'react';
 import type { BlogPostMetadata } from '@/types/blog';
 
-const SITE_URL = 'https://modify.com.br';
+const SITE_URL = 'https://www.modifybr.com.br';
 const DEFAULT_TITLE = 'Modify - Marketplace de Moda Independente Brasileira';
 const DEFAULT_DESCRIPTION = 'Descubra peças autênticas de marcas brasileiras na Modify. Marketplace de moda independente com transparência total.';
 

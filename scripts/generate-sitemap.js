@@ -20,7 +20,7 @@ const BASE_URL = 'https://www.modifybr.com.br';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// URLs estáticas do site
+// URLs estáticas do site (sem páginas de auth que não geram ranking)
 const STATIC_URLS = [
   { url: '/', changefreq: 'daily', priority: '1.0' },
   { url: '/marketplace', changefreq: 'daily', priority: '0.9' },
@@ -30,8 +30,8 @@ const STATIC_URLS = [
   { url: '/explore/products/promotions', changefreq: 'weekly', priority: '0.8' },
   { url: '/explore/stores', changefreq: 'weekly', priority: '0.9' },
   { url: '/sobre', changefreq: 'monthly', priority: '0.7' },
-  { url: '/login', changefreq: 'yearly', priority: '0.5' },
-  { url: '/user/signup', changefreq: 'yearly', priority: '0.6' },
+  { url: '/pricing', changefreq: 'monthly', priority: '0.8' },
+  { url: '/blog', changefreq: 'weekly', priority: '0.8' },
   { url: '/seller/signup', changefreq: 'monthly', priority: '0.7' },
 ];
 
@@ -92,6 +92,31 @@ async function fetchProducts() {
 }
 
 /**
+ * Buscar posts do blog do blog-index.json estático
+ */
+function fetchBlogPosts() {
+  console.log('📝 Buscando posts do blog...');
+  const indexPath = path.join(__dirname, '..', 'public', 'blog', 'blog-index.json');
+
+  if (!fs.existsSync(indexPath)) {
+    console.warn('⚠️  blog-index.json não encontrado, pulando posts do blog');
+    return [];
+  }
+
+  const raw = fs.readFileSync(indexPath, 'utf8');
+  const { posts } = JSON.parse(raw);
+
+  console.log(`✅ ${posts.length} posts do blog encontrados`);
+
+  return posts.map(post => ({
+    url: `/blog/${post.slug}`,
+    lastmod: post.updated || post.date,
+    changefreq: 'monthly',
+    priority: '0.7',
+  }));
+}
+
+/**
  * Buscar lojas ativas do Supabase
  */
 async function fetchStores() {
@@ -124,21 +149,24 @@ async function generateSitemap() {
   console.log('🚀 Iniciando geração do sitemap...\n');
   
   try {
-    // Buscar URLs dinâmicas
+    // Buscar URLs dinâmicas e estáticas do blog
+    const blogUrls = fetchBlogPosts();
     const [productUrls, storeUrls] = await Promise.all([
       fetchProducts(),
       fetchStores(),
     ]);
-    
+
     // Combinar todas as URLs
     const allUrls = [
       ...STATIC_URLS,
+      ...blogUrls,
       ...productUrls,
       ...storeUrls,
     ];
-    
+
     console.log(`\n📊 Total de URLs: ${allUrls.length}`);
     console.log(`   - Estáticas: ${STATIC_URLS.length}`);
+    console.log(`   - Blog: ${blogUrls.length}`);
     console.log(`   - Produtos: ${productUrls.length}`);
     console.log(`   - Lojas: ${storeUrls.length}`);
     
