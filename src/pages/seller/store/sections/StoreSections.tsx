@@ -2079,10 +2079,6 @@ export const StoreSections: React.FC = () => {
 
       {/* Sections List */}
       <div className="sections-content">
-        <div className="sections-header-row">
-          <h2>SUAS SEÇÕES ({sections.length})</h2>
-        </div>
-
         {sections.length === 0 ? (
           <div className="empty-state">
             <div className="empty-state-icon" aria-hidden>
