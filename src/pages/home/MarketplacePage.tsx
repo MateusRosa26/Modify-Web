@@ -264,23 +264,9 @@ export const MarketplacePage = () => {
                     key={banner.id}
                     className={`banner-item ${index === currentBannerIndex ? 'active' : ''} ${banner.hideContent ? 'banner-image-only' : ''} ${banner.id === 3 ? 'banner-explorar-lojas' : ''}`}
                     style={{
-                      ...(imageSrc ? { position: 'relative', overflow: 'hidden' } : { backgroundColor: 'var(--color-neutral-100, #f0eeeb)' }),
+                      ...(imageSrc ? { backgroundImage: `url(${imageSrc})` } : { backgroundColor: 'var(--color-neutral-100, #f0eeeb)' }),
                     }}
                   >
-                    {imageSrc && (
-                      <img
-                        src={imageSrc}
-                        alt={
-                          banner.id === 1 ? 'Venda na Modify — marketplace de moda independente brasileira' :
-                          banner.id === 2 ? 'Peças únicas feitas com propósito — Modify' :
-                          'Explorar lojas de moda independente na Modify'
-                        }
-                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', zIndex: 0 }}
-                        loading={index === 0 ? 'eager' : 'lazy'}
-                        fetchPriority={index === 0 ? 'high' : 'auto'}
-                        decoding="async"
-                      />
-                    )}
                     <div className="banner-overlay"></div>
                     {!banner.hideContent && (
                       <div className="banner-content">
