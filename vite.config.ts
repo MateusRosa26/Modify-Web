@@ -41,7 +41,9 @@ export default defineConfig({
           if (id.includes('node_modules')) {
             if (id.includes('@supabase')) return 'supabase';
             if (id.includes('@tanstack')) return 'tanstack';
-            if (id.includes('react-dom') || id.includes('react-router-dom')) return 'react-vendor';
+            // React, react-dom, scheduler e react-router-dom no mesmo chunk para evitar
+            // "Cannot set properties of undefined (setting 'unstable_now')" (scheduler duplicado)
+            if (id.includes('react-dom') || id.includes('react-router-dom') || id.includes('scheduler') || id.includes('node_modules/react/')) return 'react-vendor';
             if (id.includes('react-icons')) return 'icons';
             if (id.includes('browser-image-compression')) return 'image-tools';
             return 'vendor';
