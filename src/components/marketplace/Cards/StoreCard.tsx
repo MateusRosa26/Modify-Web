@@ -50,7 +50,7 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
     <div className="store-card-marketplace" onClick={onClick}>
       <div className="store-image-wrapper">
         {cardImage ? (
-          <img src={cardImage} alt={displayName} className="store-cover" />
+          <img src={cardImage} alt={`${displayName} — loja de moda independente`} className="store-cover" loading="lazy" decoding="async" />
         ) : (
           <div className="store-cover-placeholder">🏪</div>
         )}
@@ -66,7 +66,7 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
 
       <div className="store-info">
         {profileImage && (
-          <img src={profileImage} alt={displayName} className="store-avatar" />
+          <img src={profileImage} alt={`Logo ${displayName}`} className="store-avatar" loading="lazy" decoding="async" />
         )}
         
         {/* Rating e tags na mesma linha: rating à esquerda, tags à direita */}

@@ -76,8 +76,11 @@ export const ExploreStoresPage: React.FC = () => {
         <div className="explore-stores-banner">
           <img
           src={bannerVitrine}
-          alt=""
+          alt="Marcas e lojas de moda independente brasileira na Modify"
           className="explore-stores-banner-img"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
         />
       </div>
 
@@ -117,16 +120,20 @@ export const ExploreStoresPage: React.FC = () => {
                   {/* Store Image - Left Side */}
                   <div className="store-image-section">
                     {store.vertical_banner ? (
-                      <img 
-                        src={store.vertical_banner} 
-                        alt={store.brand_name || 'Loja'} 
+                      <img
+                        src={store.vertical_banner}
+                        alt={`${store.brand_name || 'Loja'} — moda independente brasileira`}
                         className="store-vertical-banner"
+                        loading="lazy"
+                        decoding="async"
                       />
                     ) : store.cover_image ? (
-                      <img 
-                        src={store.cover_image} 
-                        alt={store.brand_name || 'Loja'} 
+                      <img
+                        src={store.cover_image}
+                        alt={`${store.brand_name || 'Loja'} — moda independente brasileira`}
                         className="store-main-image"
+                        loading="lazy"
+                        decoding="async"
                       />
                     ) : (
                       <div className="store-image-placeholder">
@@ -140,10 +147,12 @@ export const ExploreStoresPage: React.FC = () => {
                     <div className="store-header-info">
                       <div className="store-title-row">
                         {store.profile_image && (
-                          <img 
-                            src={store.profile_image} 
-                            alt={store.brand_name || 'Loja'} 
+                          <img
+                            src={store.profile_image}
+                            alt={`Logo ${store.brand_name || 'Loja'}`}
                             className="store-avatar-small"
+                            loading="lazy"
+                            decoding="async"
                           />
                         )}
                         <div className="store-title-group">

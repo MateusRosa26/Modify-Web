@@ -177,7 +177,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
         const { error: uploadError } = await supabase.storage
           .from('images')
           .upload(fullPath, compressedFile, {
-            cacheControl: '3600',
+            cacheControl: '31536000',
             upsert: false,
           });
 
@@ -201,7 +201,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
             const { error: thumbError } = await supabase.storage
               .from('images')
               .upload(thumbPath, thumbFile, {
-                cacheControl: '3600',
+                cacheControl: '31536000',
                 upsert: false,
               });
             

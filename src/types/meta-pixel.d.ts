@@ -1,6 +1,5 @@
 /**
  * Declaração de tipo para o Meta (Facebook) Pixel no ambiente global.
- * Evita erros de TypeScript ao usar window.fbq.
  */
 declare global {
   interface Window {

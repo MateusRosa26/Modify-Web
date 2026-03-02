@@ -1,6 +1,5 @@
 /**
- * Utilitário para disparar eventos do Meta Pixel de forma segura.
- * Sempre verifica canTrack e existência de window.fbq para evitar erros e garantir LGPD.
+ * Utilitário seguro para o Meta Pixel (guards + LGPD).
  */
 
 const META_PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID as string | undefined;
@@ -15,10 +14,6 @@ export function isMetaPixelAvailable(): boolean {
   return typeof window !== 'undefined' && typeof window.fbq === 'function';
 }
 
-/**
- * Dispara um evento do Pixel apenas se canTrack e fbq estiverem disponíveis.
- * Não lança erro; falha silenciosamente quando não permitido.
- */
 export function trackMetaPixelEvent(
   canTrack: boolean,
   eventName: string,
@@ -28,6 +23,6 @@ export function trackMetaPixelEvent(
   try {
     window.fbq!('track', eventName, params);
   } catch {
-    // Falha silenciosa para não quebrar o fluxo
+    // falha silenciosa
   }
 }

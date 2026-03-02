@@ -54,7 +54,7 @@ export interface ProductSchema {
 
 export interface LocalBusinessSchema {
   '@context': string;
-  '@type': 'LocalBusiness' | 'Organization';
+  '@type': 'LocalBusiness' | 'Organization' | 'Store' | 'ClothingStore';
   name: string;
   image?: string;
   url: string;
@@ -213,7 +213,7 @@ export const createLocalBusinessSchema = (
   rating?: { value: number; count: number }
 ): LocalBusinessSchema => ({
   '@context': 'https://schema.org',
-  '@type': 'Organization',
+  '@type': 'Store',
   name,
   url,
   ...(image && { image }),

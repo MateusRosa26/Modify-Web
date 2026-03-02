@@ -7,19 +7,12 @@ import React from 'react';
 import { useBlogPosts } from '@hooks/blog/use-blog-posts';
 import { useBlogListMeta } from '@hooks/blog/use-blog-meta';
 import { BlogCard } from '@components/blog/BlogCard';
+import { BASE_URL } from '@config/seo';
 import './BlogListPage.css';
 
 export const BlogListPage: React.FC = () => {
   const { data: blogIndex, isLoading, error } = useBlogPosts();
   useBlogListMeta();
-
-  // Debug logs
-  React.useEffect(() => {
-    console.log('[BlogListPage] Estado:', { isLoading, hasError: !!error, hasData: !!blogIndex, postsCount: blogIndex?.posts?.length || 0 });
-    if (error) {
-      console.error('[BlogListPage] Erro:', error);
-    }
-  }, [isLoading, error, blogIndex]);
 
   // Structured Data JSON-LD para Blog/CollectionPage
   const structuredData = {
@@ -27,22 +20,30 @@ export const BlogListPage: React.FC = () => {
     '@type': 'Blog',
     name: 'Blog Modify',
     description: 'Blog sobre moda independente, sustentabilidade e tendências',
-    url: 'https://modify.com.br/blog',
+    url: `${BASE_URL}/blog`,
+    inLanguage: 'pt-BR',
     blogPost: blogIndex?.posts.map(post => ({
       '@type': 'BlogPosting',
       headline: post.title,
       description: post.description,
-      url: `https://modify.com.br/blog/${post.slug}`,
+      url: `${BASE_URL}/blog/${post.slug}`,
       datePublished: post.date,
       author: {
-        '@type': 'Person',
-        name: post.author,
+        '@type': 'Organization',
+        name: 'Modify',
+        url: BASE_URL,
       },
     })) || [],
     publisher: {
       '@type': 'Organization',
       name: 'Modify',
-      url: 'https://modify.com.br',
+      url: BASE_URL,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${BASE_URL}/og-image.jpg`,
+        width: 1200,
+        height: 630,
+      },
     },
   };
 
