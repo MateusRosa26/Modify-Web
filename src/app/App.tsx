@@ -3,6 +3,7 @@ import './App.css'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { HelmetProvider } from 'react-helmet-async'
 import { AuthProvider } from '@contexts/AuthContext'
+import { AnalyticsConsentProvider } from '@contexts/AnalyticsConsentContext'
 import { CartProvider } from '@contexts/CartContext'
 import { WishlistProvider } from '@contexts/WishlistContext'
 import { AppRoutes } from './routes'
@@ -61,16 +62,18 @@ function App() {
       <BrowserRouter>
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <WishlistProvider>
-              <CartProvider>
-                <ScrollToTop />
-                <ConnectionMonitor />
-                <MetaPixel />
-                <AppRoutes />
-                <CartDrawer />
-                <ConsentBanner />
-              </CartProvider>
-            </WishlistProvider>
+            <AnalyticsConsentProvider>
+              <WishlistProvider>
+                <CartProvider>
+                  <ScrollToTop />
+                  <ConnectionMonitor />
+                  <MetaPixel />
+                  <AppRoutes />
+                  <CartDrawer />
+                  <ConsentBanner />
+                </CartProvider>
+              </WishlistProvider>
+            </AnalyticsConsentProvider>
           </AuthProvider>
         </QueryClientProvider>
       </BrowserRouter>
