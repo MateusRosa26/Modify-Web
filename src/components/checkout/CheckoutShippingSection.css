@@ -114,3 +114,18 @@
   margin: 0;
 }
 
+.shipping-free-banner {
+  padding: 0.875rem 1rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  color: #166534;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.shipping-price-free {
+  color: #16a34a;
+  font-weight: 700;
+}
+

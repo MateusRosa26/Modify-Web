@@ -33,6 +33,16 @@
   font-weight: 500;
 }
 
+.summary-item-free-shipping {
+  color: #16a34a;
+  font-weight: 500;
+}
+
+.summary-free-label {
+  font-weight: 700;
+  color: #16a34a;
+}
+
 .summary-divider {
   height: 1px;
   background: #e5e7eb;

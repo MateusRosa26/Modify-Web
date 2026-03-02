@@ -131,6 +131,7 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
       <CheckoutShippingSection
         selectedAddressId={state.selectedAddressId}
         selectedShippingId={state.selectedShippingId}
+        subtotal={totalPrice}
         onShippingSelect={setShipping}
       />
 

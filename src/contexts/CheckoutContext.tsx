@@ -185,7 +185,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return !!(
       state.selectedAddressId &&
       state.selectedShippingId &&
-      state.shippingCost > 0
+      state.shippingCost >= 0  // aceita 0 para frete grátis
     );
   }, [state.selectedAddressId, state.selectedShippingId, state.shippingCost]);
 

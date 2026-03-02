@@ -21,6 +21,12 @@ export const CheckoutOrderSummary: React.FC = () => {
           <span>{formatCurrency(subtotal)}</span>
         </div>
 
+        {state.selectedShippingId && state.shippingCost === 0 && (
+          <div className="summary-item summary-item-free-shipping">
+            <span>Frete</span>
+            <span className="summary-free-label">Grátis</span>
+          </div>
+        )}
         {state.shippingCost > 0 && (
           <div className="summary-item">
             <span>Frete</span>
