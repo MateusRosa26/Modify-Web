@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { supabase } from '@lib/supabase';
 import { hasValidPaymentCredentials } from '@utils/auth/check-payment-credentials';
 import { SellerSidebar } from '../SellerSidebar';
@@ -84,7 +85,11 @@ export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
   }
 
   return (
-    <div className="seller-layout">
+    <>
+      <Helmet>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <div className="seller-layout">
       {/* Mobile Header with Hamburger */}
       <header className="seller-mobile-header">
         <button 
@@ -114,6 +119,7 @@ export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
         {children}
       </main>
     </div>
+    </>
   );
 };
 
