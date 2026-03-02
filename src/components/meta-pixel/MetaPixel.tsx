@@ -35,6 +35,23 @@ export const MetaPixel: React.FC = () => {
         return;
       }
 
+      // Stub obrigatório: fbevents.js espera que fbq já exista (fila) antes de carregar
+      const w = window as unknown as { fbq?: (...args: unknown[]) => void; _fbq?: unknown; [k: string]: unknown };
+      const queue: unknown[][] = [];
+      const stub = (...args: unknown[]) => {
+        if (typeof stub.callMethod === 'function') {
+          stub.callMethod.apply(stub, args);
+        } else {
+          queue.push(args);
+        }
+      };
+      stub.queue = queue;
+      stub.version = '2.0';
+      stub.loaded = true;
+      stub.push = stub;
+      w.fbq = stub;
+      w._fbq = stub;
+
       const script = document.createElement('script');
       script.async = true;
       script.src = FB_EVENTS_URL;
