@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationCircle } from 'react-icons/fa';
+import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
+import { supabase } from '@lib/supabase';
+import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import './UserOrderStatus.css';
+
+const META_PURCHASE_SENT_KEY = 'meta_purchase_sent_';
 
 const NEXT_STEPS_APPROVED = [
   { icon: '📦', label: 'Vendedor prepara seu pedido', detail: 'O vendedor será notificado e iniciará a preparação.' },
@@ -14,11 +19,13 @@ export const UserOrderStatus: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(true);
+  const canTrackMetaPixel = useCanTrackMetaPixel();
 
   // Parâmetros retornados pelo Mercado Pago
   const paymentId = searchParams.get('payment_id');
   const status = searchParams.get('status');
   const collectionStatus = searchParams.get('collection_status');
+  const statusValue = status || collectionStatus;
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -27,9 +34,57 @@ export const UserOrderStatus: React.FC = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  const getStatusConfig = () => {
-    const statusValue = status || collectionStatus;
+  // Meta Pixel: Purchase uma vez por pedido quando pagamento aprovado
+  useEffect(() => {
+    if (isLoading || statusValue !== 'approved' || !id) return;
+    const sentKey = META_PURCHASE_SENT_KEY + id;
+    try {
+      if (sessionStorage.getItem(sentKey)) return;
+    } catch {
+      return;
+    }
 
+    const sendPurchase = async () => {
+      let value = 0;
+      let contentIds: string[] = [];
+      let numItems = 0;
+
+      try {
+        const { data: order } = await supabase
+          .from('orders')
+          .select('total_amount, items:order_items(product_id, quantity)')
+          .eq('id', id)
+          .single();
+
+        if (order?.total_amount != null) value = Number(order.total_amount);
+        const items = (order as { items?: Array<{ product_id: string; quantity: number }> })?.items;
+        if (Array.isArray(items)) {
+          contentIds = items.map((i) => i.product_id);
+          numItems = items.reduce((sum, i) => sum + (i.quantity || 0), 0);
+        }
+      } catch {
+        // Mantém value 0 e content_ids vazio; ainda dispara o evento
+      }
+
+      trackMetaPixelEvent(canTrackMetaPixel, 'Purchase', {
+        order_id: id,
+        value,
+        currency: 'BRL',
+        content_ids: contentIds,
+        num_items: numItems || contentIds.length,
+      });
+
+      try {
+        sessionStorage.setItem(sentKey, '1');
+      } catch {
+        // Ignora falha de sessionStorage
+      }
+    };
+
+    sendPurchase();
+  }, [isLoading, statusValue, id, canTrackMetaPixel]);
+
+  const getStatusConfig = () => {
     switch (statusValue) {
       case 'approved':
         return {

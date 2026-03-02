@@ -6,7 +6,9 @@ import { CheckoutCouponSection } from './CheckoutCouponSection';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCart } from '@contexts/CartContext';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
+import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { supabase } from '@lib/supabase';
+import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import './CheckoutReviewStep.css';
 
 interface CheckoutReviewStepProps {
@@ -26,11 +28,25 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
   } = useCheckoutContext();
   const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice, checkoutTotalItems: totalItems } = useCart();
   const { trackOrderReview } = useAnalyticsUnified();
+  const canTrackMetaPixel = useCanTrackMetaPixel();
   const hasTrackedReview = useRef(false);
+  const hasTrackedInitiateCheckout = useRef(false);
 
-  // Trackear order_review quando componente é montado (usuário vê a revisão)
+  // Trackear order_review e Meta InitiateCheckout quando componente é montado (usuário vê a revisão)
   useEffect(() => {
-    if (cartItems.length > 0 && !hasTrackedReview.current) {
+    if (cartItems.length === 0) return;
+
+    const total = totalPrice + state.shippingCost - state.discountAmount;
+    if (!hasTrackedInitiateCheckout.current) {
+      trackMetaPixelEvent(canTrackMetaPixel, 'InitiateCheckout', {
+        value: total,
+        currency: 'BRL',
+        num_items: totalItems,
+      });
+      hasTrackedInitiateCheckout.current = true;
+    }
+
+    if (!hasTrackedReview.current) {
       const trackReview = async () => {
         try {
           // Buscar seller_id do primeiro item do carrinho
@@ -92,7 +108,7 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
 
       trackReview();
     }
-  }, [cartItems, totalPrice, totalItems, state, trackOrderReview]);
+  }, [cartItems, totalPrice, totalItems, state, trackOrderReview, canTrackMetaPixel]);
 
   const handleCouponApply = async (code: string): Promise<void> => {
     // TODO: Implementar validação real de cupom

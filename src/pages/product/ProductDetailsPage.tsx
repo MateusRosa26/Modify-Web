@@ -12,7 +12,9 @@ import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
+import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
+import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useAuth } from '@contexts/AuthContext';
@@ -108,6 +110,7 @@ export const ProductDetailsPage: React.FC = () => {
     enabled: !!user,
   });
   const { trackProductView } = useAnalyticsUnified();
+  const canTrackMetaPixel = useCanTrackMetaPixel();
   const { data: product, isLoading: isLoadingProduct, error } = useProductDetails(id || '');
   const { data: reviewsData } = useProductReviews(id || '');
   const hasTrackedView = useRef(false);
@@ -297,6 +300,14 @@ export const ProductDetailsPage: React.FC = () => {
             subcategory_id: product.subcategory_id
           });
 
+          const price = product.sale_price ?? product.price ?? 0;
+          trackMetaPixelEvent(canTrackMetaPixel, 'ViewContent', {
+            content_ids: [product.id],
+            content_type: 'product',
+            value: price,
+            currency: 'BRL',
+          });
+
           hasTrackedView.current = true;
           if (__DEV__) {
             console.log('✅ [ProductDetailsPage] product_view trackeado com sucesso');
@@ -308,7 +319,7 @@ export const ProductDetailsPage: React.FC = () => {
 
       trackView();
     }
-  }, [product, trackProductView]);
+  }, [product, trackProductView, canTrackMetaPixel]);
 
 
   if (isLoadingProduct) {
