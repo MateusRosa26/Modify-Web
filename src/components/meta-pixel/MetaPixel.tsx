@@ -29,28 +29,16 @@ export const MetaPixel: React.FC = () => {
 
     const injectScript = () => {
       if (typeof window === 'undefined') return;
-      if (window.fbq) {
-        scriptInjected.current = true;
-        if (isDev) console.log('[Meta Pixel] Script já presente (fbq), init + PageView');
+      // fbq já existe no head (index.html); só injetamos o script quando há consentimento
+      if (!window.fbq) {
+        if (isDev) console.warn('[Meta Pixel] fbq não encontrado no head (verifique index.html)');
         return;
       }
-
-      // Stub obrigatório: fbevents.js espera que fbq já exista (fila) antes de carregar
-      const w = window as unknown as { fbq?: (...args: unknown[]) => void; _fbq?: unknown; [k: string]: unknown };
-      const queue: unknown[][] = [];
-      const stub = (...args: unknown[]) => {
-        if (typeof stub.callMethod === 'function') {
-          stub.callMethod.apply(stub, args);
-        } else {
-          queue.push(args);
-        }
-      };
-      stub.queue = queue;
-      stub.version = '2.0';
-      stub.loaded = true;
-      stub.push = stub;
-      w.fbq = stub;
-      w._fbq = stub;
+      if (document.querySelector(`script[src="${FB_EVENTS_URL}"]`)) {
+        scriptInjected.current = true;
+        if (isDev) console.log('[Meta Pixel] Script já presente, init já foi chamado');
+        return;
+      }
 
       const script = document.createElement('script');
       script.async = true;
