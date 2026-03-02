@@ -52,7 +52,7 @@
 
 **Subject:** `Seu ticket #{{numero_ticket}} foi resolvido`
 
-**Corpo (resumo):** Informamos que o ticket #{{numero_ticket}} foi resolvido. Resumo: Ticket #, Assunto, Status: Resolvido. Se o problema não foi resolvido ou precisa de mais ajuda, responder reabre o ticket. CTA: [ AVALIAR ATENDIMENTO ] → link para avaliação (formulário ou NPS).
+**Corpo (resumo):** Informamos que o ticket #{{numero_ticket}} foi resolvido. Resumo: Ticket #, Assunto, Status: Resolvido. Se o problema não foi resolvido ou precisa de mais ajuda, é só responder este e-mail que reabriremos o ticket. **Sem NPS/avaliação por enquanto** — não incluir CTA "Avaliar atendimento".
 
 **Variáveis:** `nome_seller`, `numero_ticket`, `assunto_ticket`  
 **Tom:** profissional e solícito.
@@ -71,10 +71,10 @@
 
 **Subject:** `Seu ticket #{{numero_ticket}} foi resolvido`
 
-**Corpo (resumo):** Idêntico ao S19 em estrutura; linguagem de comprador. Resumo do ticket, oferta de reabertura ao responder, CTA [ AVALIAR ATENDIMENTO ]. “Obrigado por contar com a Modify.”
+**Corpo (resumo):** Idêntico ao S19 em estrutura; linguagem de comprador. Resumo do ticket, oferta de reabertura ao responder. **Sem NPS/avaliação por enquanto** — não incluir CTA "Avaliar atendimento". “Obrigado por contar com a Modify.”
 
 **Variáveis:** `nome_cliente`, `numero_ticket`, `assunto_ticket`  
-**Tom:** acolhedor e solícito. **Sistema de avaliação:** mesmo do S19 (implementar uma vez, usar nos dois).
+**Tom:** acolhedor e solícito.
 
 ---
 
@@ -92,7 +92,7 @@
 
 **Subject:** `{{nome_cliente}}, tem novidades esperando por você na Modify`
 
-**Corpo (resumo):** Faz um tempo que você não passa pela Modify; novas marcas e peças chegaram. Modify reúne marcas independentes com peças únicas. CTA: [ EXPLORAR NOVIDADES ] → página inicial ou seção de novidades/recém-chegados.
+**Corpo (resumo):** Faz um tempo que você não passa pela Modify; novas marcas e peças chegaram. Modify reúne marcas independentes com peças únicas. CTA: [ EXPLORAR NOVIDADES ] → **URL:** `https://www.modifybr.com/explore/products?sort=newest`
 
 **Variáveis:** `nome_cliente`  
 **Tom:** leve e convidativo, sem pressão de compra.
@@ -118,12 +118,9 @@
 
 ### A definir ou implementar
 
-1. **S17 e B13 — “Último acesso” / “último login”**  
-   - O PDF fala em “último login na plataforma” (S17) e “último acesso à plataforma” (B13).  
-   - **Supabase Auth:** `auth.users` tem `last_sign_in_at` (último sign-in). É a opção mais simples para “último acesso” sem nova coluna.  
-   - **Limitação:** `last_sign_in_at` só atualiza no login; não reflete “acessou o painel sem fazer login de novo” (sessão já ativa). Para “não acessou o painel há 30 dias” no sentido estrito, seria preciso gravar “último acesso ao dashboard” (ex.: coluna ou tabela de atividade).  
-   - **Proposta:** usar `last_sign_in_at` como critério (sellers com último login ≥ 30 dias atrás para S17; compradores ≥ 45 dias para B13). Documentar que “acesso” aqui = último login.  
-   - **Persistência “já enviei”:** S17 → usar tabela `seller_email_events` com `event_type = 's17'`. B13 → compradores não têm `seller_email_events`; é necessário **nova tabela** `user_email_events` (user_id, event_type, sent_at) ou coluna em `users` (ex.: `b13_sent_at`). Recomendação: tabela `user_email_events` (user_id, event_type, sent_at) para espelhar a lógica de sellers e permitir outros eventos futuros.
+1. **S17 e B13 — Último login**  
+   - **Decisão:** usar `last_sign_in_at` do Supabase Auth (`auth.users`) como critério: S17 = sellers com último login ≥ 30 dias atrás; B13 = compradores (user_type CLIENT) com último login ≥ 45 dias atrás.  
+   - **Persistência “já enviei”:** S17 → `seller_email_events` com `event_type = 's17'`. B13 → **nova tabela** `user_email_events` (user_id, event_type, sent_at).
 
 2. **S19 e B12 — Gatilho “ticket resolvido”**  
    - **Gatilho:** quando `support_tickets.status` passa a `'resolved'` (e opcionalmente `resolved_at` é preenchido).  
@@ -131,15 +128,13 @@
    - **Implementação:**  
      - **Opção A:** no frontend, ao chamar “marcar como resolvido” (useMarkTicketResolved / useUpdateTicketStatus), após sucesso chamar uma Edge Function `notify-ticket-resolved` com `ticket_id`; a função busca ticket, user, user_type, monta S19 ou B12 e envia.  
      - **Opção B:** trigger no banco após `UPDATE support_tickets SET status = 'resolved'` chamar uma função/Edge que envia o e-mail.  
-   - **Evitar reenvio:** enviar apenas uma vez por ticket. Gravar em alguma parte (ex.: coluna `resolved_email_sent_at` em `support_tickets` ou tabela de eventos “ticket X → e-mail resolvido enviado”) para não reenviar se o status for alterado de novo para resolvido.
+   - **Evitar reenvio:** enviar apenas uma vez por ticket. Gravar em alguma parte (ex.: coluna `resolved_email_sent_at` em `support_tickets` ou tabela de eventos) para não reenviar.
 
-3. **Link “Avaliar atendimento” (S19 e B12)**  
-   - O PDF pede link para avaliação (formulário simples ou NPS). Hoje não está claro se existe rota/página de avaliação de atendimento.  
-   - **Pergunta:** já existe URL de avaliação de suporte (ex.: `/support/ticket/:id/rate` ou formulário externo)? Se não, usar no primeiro momento um link genérico (ex.: página de suporte ou “responder este e-mail”) e deixar o link de avaliação para uma segunda fase?
+3. **Avaliação de atendimento (S19 e B12)**  
+   - **Decisão:** não implementar NPS/avaliação de tickets por enquanto. Templates S19 e B12 **sem** CTA “Avaliar atendimento”; manter apenas resumo do ticket e oferta de reabertura ao responder o e-mail.
 
 4. **S17 — Sellers que encerraram a conta**  
-   - O PDF: “Não disparar para sellers que já encerraram a conta.”  
-   - **Pergunta:** quando o seller “deleta a conta”, o que acontece no banco? (ex.: registro em `users` ou `seller_profiles` é removido, ou existe flag `deleted_at` / `status = 'closed'`?) Assim definimos o filtro exato no cron S17 (ex.: excluir user_id que não existe mais em seller_profiles, ou onde status = closed).
+   - **Decisão:** ao deletar a conta, todos os dados do vendedor são apagados (users/seller_profiles etc.). Quem foi deletado não aparece na listagem do cron; não é necessário filtro extra.
 
 ---
 
@@ -148,44 +143,34 @@
 ### Fase 1 — Templates e preview
 
 - [ ] **S17:** criar `src/utils/email/templates/seller-reengagement.ts`; registrar em `templates.ts`; adicionar em `EmailPreviewPage`.
-- [ ] **S19:** criar `src/utils/email/templates/seller-ticket-resolved.ts`; variáveis nome_seller, numero_ticket, assunto_ticket; link “Avaliar atendimento” (definir URL); idem.
-- [ ] **B12:** criar `src/utils/email/templates/buyer-ticket-resolved.ts`; estrutura idêntica ao S19, variáveis nome_cliente, numero_ticket, assunto_ticket; idem.
-- [ ] **B13:** criar `src/utils/email/templates/buyer-reengagement.ts`; variáveis nome_cliente; link “Explorar novidades” (home ou seção novidades); idem.
+- [ ] **S19:** criar `src/utils/email/templates/seller-ticket-resolved.ts`; variáveis nome_seller, numero_ticket, assunto_ticket; sem CTA “Avaliar atendimento”; idem.
+- [ ] **B12:** criar `src/utils/email/templates/buyer-ticket-resolved.ts`; estrutura idêntica ao S19, variáveis nome_cliente, numero_ticket, assunto_ticket; sem CTA avaliação; idem.
+- [ ] **B13:** criar `src/utils/email/templates/buyer-reengagement.ts`; variáveis nome_cliente; CTA “Explorar novidades” → `https://www.modifybr.com/explore/products?sort=newest` (ou VITE_APP_URL + path); idem.
 
 ### Fase 2 — Persistência e gatilhos
 
 - [ ] **Persistência buyer:** criar tabela `user_email_events` (user_id, event_type, sent_at) para B13 e possíveis outros e-mails únicos por usuário comprador. Migração SQL.
-- [ ] **S17:** Edge Function `check-seller-reengagement` (cron 1x/dia): listar sellers com `last_sign_in_at` (auth) entre 30 e 31 dias atrás, sem produto? (opcional: só quem tem loja), sem evento `s17` em `seller_email_events`, excluir contas encerradas; enviar S17 e registrar `s17` em `seller_email_events`.
+- [ ] **S17:** Edge Function `check-seller-reengagement` (cron 1x/dia): listar sellers com `last_sign_in_at` (auth) entre 30 e 31 dias atrás, sem evento `s17` em `seller_email_events`; enviar para **todos** os sellers inativos (não filtrar por “tem produto”). Contas deletadas não aparecem (dados removidos).
 - [ ] **B13:** Edge Function `check-buyer-reengagement` (cron 1x/dia): listar usuários com `user_type = 'CLIENT'`, `marketing_emails = true`, `last_sign_in_at` entre 45 e 46 dias atrás, sem evento `b13` em `user_email_events`; enviar B13 e registrar.
 - [ ] **S19/B12:** Definir se gatilho é no front (após marcar resolvido) ou trigger no banco. Implementar envio (Edge Function ou chamada) com identificação seller vs buyer por `users.user_type`; gravar “e-mail resolvido enviado” por ticket (coluna ou tabela) para não reenviar.
 
 ### Fase 3 — Documentação e testes
 
-- [ ] Criar ou atualizar `docs/MENSAGERIA_ONDA4_SPEC.md`.
-- [ ] Testar preview dos 4 templates em `/dev/email-preview`.
-- [ ] Agendar crons S17 e B13 no Supabase (ou agendador externo).
-- [ ] Testar S19/B12 ao marcar um ticket como resolvido (seller e buyer).
-- [ ] Testar S17 e B13 (com dados de teste ou após janela de 30/45 dias).
+- [x] Criar `docs/MENSAGERIA_ONDA4_SPEC.md`.
+- [ ] Testar preview; rodar migração; deploy Edge Functions; agendar crons; testar S19/B12 e S17/B13.
 
 ---
 
-## Perguntas para o time / product
+## Decisões do time (incorporadas)
 
-1. **Último acesso = último login?**  
-   Concordam em usar `last_sign_in_at` do Supabase Auth como critério para “não acessou há X dias” (S17: 30 dias, B13: 45 dias)? Ou é obrigatório rastrear “último acesso ao painel/site” (ex.: coluna ou tabela de atividade) e aí precisamos de migração + atualização em cada acesso?
-
-2. **Avaliação de atendimento (S19 e B12)**  
-   Já existe página ou formulário (NPS/estrelas) para “Avaliar atendimento” após ticket resolvido? Se não, no lançamento podemos usar um link genérico (ex.: página de suporte ou “responder este e-mail”) e deixar o link específico de avaliação para uma segunda fase?
-
-3. **Conta seller encerrada (S17)**  
-   Quando o seller “deleta a conta”, como isso fica no banco? (ex.: `users` ou `seller_profiles` deletados, ou flag tipo `deleted_at` / `status`?) Assim definimos exatamente quem excluir do cron S17.
-
-4. **S17 — Critério “tem loja”**  
-   Querem enviar S17 só para sellers que têm pelo menos um produto publicado (status ACTIVE) ou para qualquer seller inativo (mesmo sem produtos)? O PDF não restringe; podemos começar “qualquer seller” e restringir depois se fizer sentido.
-
-5. **Link “Explorar novidades” (B13)**  
-   Usar a homepage (`/` ou `/explore`) ou já existe uma URL de “novidades” / “recém-chegados” que devemos usar?
+| Item | Decisão |
+|------|--------|
+| **Último acesso** | Usar **último login** (`last_sign_in_at` do Auth) para S17 (30 dias) e B13 (45 dias). |
+| **Avaliação de tickets** | **Não** implementar NPS/avaliação por enquanto. S19 e B12 sem CTA “Avaliar atendimento”. |
+| **Conta encerrada** | Ao deletar, todos os dados do vendedor são apagados; cron S17 não precisa filtro extra. |
+| **S17 — Quem recebe** | Enviar para **todos** os sellers inativos (30 dias sem login), não só quem tem produto. |
+| **B13 — Link novidades** | **URL:** `https://www.modifybr.com/explore/products?sort=newest` |
 
 ---
 
-*Documento de planejamento para execução posterior. Assim que as perguntas forem respondidas, o plano pode ser fechado e a implementação seguida conforme o checklist.*
+*Plano fechado. Implementação pode seguir o checklist acima.*

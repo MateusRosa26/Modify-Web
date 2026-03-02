@@ -29,6 +29,10 @@ const TEMPLATE_KEYS = [
   'seller_first_product',
   'seller_plan_change',
   'seller_payment_failed',
+  'seller_reengagement',
+  'seller_ticket_resolved',
+  'buyer_ticket_resolved',
+  'buyer_reengagement',
 ] as const;
 
 const MOCK_DATA: Record<string, Record<string, unknown>> = {
@@ -185,6 +189,24 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     comissao_atual: '12%',
     paymentUrl: 'https://www.modifybr.com/seller/settings',
   },
+  seller_reengagement: {
+    nome_seller: 'Maria',
+    dashboardUrl: 'https://www.modifybr.com/seller/dashboard',
+  },
+  seller_ticket_resolved: {
+    nome_seller: 'Maria',
+    numero_ticket: '42',
+    assunto_ticket: 'Dúvida sobre envio',
+  },
+  buyer_ticket_resolved: {
+    nome_cliente: 'João',
+    numero_ticket: '43',
+    assunto_ticket: 'Rastreio do pedido',
+  },
+  buyer_reengagement: {
+    nome_cliente: 'João',
+    exploreUrl: 'https://www.modifybr.com/explore/products?sort=newest',
+  },
 };
 
 const TEMPLATE_LABELS: Record<string, string> = {
@@ -210,6 +232,10 @@ const TEMPLATE_LABELS: Record<string, string> = {
   seller_first_product: 'Primeiro produto (S5)',
   seller_plan_change: 'Mudança de plano (S14)',
   seller_payment_failed: 'Pagamento pendente (S15)',
+  seller_reengagement: 'Reengajamento seller 30d (S17)',
+  seller_ticket_resolved: 'Ticket resolvido seller (S19)',
+  buyer_ticket_resolved: 'Ticket resolvido buyer (B12)',
+  buyer_reengagement: 'Reengajamento buyer 45d (B13)',
 };
 
 export function EmailPreviewPage() {

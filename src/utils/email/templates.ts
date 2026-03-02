@@ -177,6 +177,10 @@ import { sellerActivationNudgeTemplate } from './templates/seller-activation-nud
 import { sellerFirstProductTemplate } from './templates/seller-first-product';
 import { sellerPlanChangeTemplate } from './templates/seller-plan-change';
 import { sellerPaymentFailedTemplate } from './templates/seller-payment-failed';
+import { sellerReengagementTemplate } from './templates/seller-reengagement';
+import { sellerTicketResolvedTemplate } from './templates/seller-ticket-resolved';
+import { buyerTicketResolvedTemplate } from './templates/buyer-ticket-resolved';
+import { buyerReengagementTemplate } from './templates/buyer-reengagement';
 
 export const templates = {
   verification: verificationTemplate,
@@ -201,4 +205,8 @@ export const templates = {
   seller_first_product: sellerFirstProductTemplate as (data: any) => EmailTemplate,
   seller_plan_change: sellerPlanChangeTemplate as (data: any) => EmailTemplate,
   seller_payment_failed: sellerPaymentFailedTemplate as (data: any) => EmailTemplate,
+  seller_reengagement: sellerReengagementTemplate as (data: any) => EmailTemplate,
+  seller_ticket_resolved: sellerTicketResolvedTemplate as (data: any) => EmailTemplate,
+  buyer_ticket_resolved: buyerTicketResolvedTemplate as (data: any) => EmailTemplate,
+  buyer_reengagement: buyerReengagementTemplate as (data: any) => EmailTemplate,
 };
