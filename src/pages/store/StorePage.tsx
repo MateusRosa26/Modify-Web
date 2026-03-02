@@ -93,12 +93,14 @@ export const StorePage: React.FC = () => {
     : `Conheça ${brandName} no marketplace Modify. Moda independente brasileira com transparência em materiais e qualidade.`;
   const storeImage = store?.cover_image || store?.profile_image;
   
+  const showStoreNotFound = !isLoadingStore && (!store || !store.is_active || !store.is_accepting_orders);
   const seoData = usePageSEO({
     title: `${brandName} | Comprar Roupas na Modify`,
     description: storeDescription,
     keywords: KEYWORDS_BY_PAGE.store,
     canonical: `/store/${id}`,
     image: storeImage != null ? storeImage : undefined,
+    noIndex: showStoreNotFound,
   });
   
   // JSON-LD Schema para Rich Results (LocalBusiness/Store)
@@ -244,15 +246,18 @@ export const StorePage: React.FC = () => {
 
   if (!store || !store.is_active || !store.is_accepting_orders) {
     return (
-      <div className="store-page">
-        <div className="store-error">
-          <h2>Loja não encontrada</h2>
-          <p>Esta loja não está disponível no momento.</p>
-          <button onClick={() => navigate('/marketplace')} className="btn-primary">
-            Voltar ao Marketplace
-          </button>
+      <>
+        <PageHelmet seoData={seoData} />
+        <div className="store-page">
+          <div className="store-error">
+            <h2>Loja não encontrada</h2>
+            <p>Esta loja não está disponível no momento.</p>
+            <button onClick={() => navigate('/marketplace')} className="btn-primary">
+              Voltar ao Marketplace
+            </button>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 

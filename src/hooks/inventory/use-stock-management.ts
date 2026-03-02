@@ -11,6 +11,7 @@ interface ProductInventoryItem {
   productId: string;
   productName: string;
   categoryName: string;
+  subcategoryName: string;
   productStatus: string; // Status do produto (ACTIVE, DISCONTINUED, SOLD_OUT, DRAFT, ARCHIVED)
   sizeId: string | null;
   colorId: string | null;
@@ -158,7 +159,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       // Buscar produtos - garantir que pertencem ao vendedor
       const { data: productsData, error: productsQueryError } = await supabase
         .from('products')
-        .select('id, name, status, seller_id, category:category_id(id, name)')
+        .select('id, name, status, seller_id, category:category_id(id, name), subcategory:subcategory_id(id, name)')
         .in('id', inventoryProductIds)
         .eq('seller_id', sellerId); // FILTRO DUPLO DE SEGURANÇA
       
@@ -181,12 +182,18 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       
       console.log(`✅ [STOCK] Inventory filtrado: ${filteredInventoryData.length} itens válidos`);
 
-      // Criar mapas de produtos, categorias e status para lookup rápido
+      // Criar mapas de produtos, categorias, subcategorias e status para lookup rápido
       const productsMap = new Map(productsData?.map(p => [p.id, p.name]) || []);
       const categoriesMap = new Map(
         productsData?.map(p => [
           p.id,
           ((p as any).category?.name) || 'Sem categoria'
+        ]) || []
+      );
+      const subcategoriesMap = new Map(
+        productsData?.map(p => [
+          p.id,
+          ((p as any).subcategory?.name) || ''
         ]) || []
       );
       const statusMap = new Map(
@@ -201,6 +208,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         productId: item.product_id,
         productName: productsMap.get(item.product_id) || 'Produto',
         categoryName: categoriesMap.get(item.product_id) || 'Sem categoria',
+        subcategoryName: subcategoriesMap.get(item.product_id) || '',
         productStatus: statusMap.get(item.product_id) || 'DRAFT',
         sizeId: item.size_table_id || item.subcategory_size_table_id || null,
         colorId: item.standard_color_id || item.seller_custom_color_id || null,
@@ -524,11 +532,33 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
   // Exportar estoque para CSV
   const exportStock = useCallback(async (): Promise<string> => {
     try {
-      const csvHeader = 'Product ID,Size ID,Color ID,Quantity,Last Updated\n';
-      const csvRows = inventory.map(item => 
-        `${item.productId},${item.sizeId || ''},${item.colorId || ''},${item.quantity},${item.lastUpdated}`
-      ).join('\n');
-      
+      const csvHeader = 'Produto,Categoria,Subcategoria,Tamanho,Cor,Quantidade,Qtd Reservada,Qtd Disponível,Status,Última Atualização\n';
+      const statusLabels: Record<string, string> = {
+        ACTIVE: 'Ativo',
+        DISCONTINUED: 'Inativo',
+        SOLD_OUT: 'Esgotado',
+        DRAFT: 'Rascunho',
+        ARCHIVED: 'Arquivado'
+      };
+      const csvRows = inventory.map(item => {
+        const updatedAt = new Date(item.lastUpdated).toLocaleDateString('pt-BR');
+        const status = statusLabels[item.productStatus] || item.productStatus;
+        // Escapar campos com vírgula ou aspas
+        const escape = (val: string) => val.includes(',') || val.includes('"') ? `"${val.replace(/"/g, '""')}"` : val;
+        return [
+          escape(item.productName),
+          escape(item.categoryName),
+          escape(item.subcategoryName),
+          escape(item.sizeName),
+          escape(item.colorName),
+          item.quantity,
+          item.reservedQuantity,
+          item.availableQuantity,
+          status,
+          updatedAt
+        ].join(',');
+      }).join('\n');
+
       return csvHeader + csvRows;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao exportar estoque');

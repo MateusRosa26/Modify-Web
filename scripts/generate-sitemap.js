@@ -30,7 +30,6 @@ const STATIC_URLS = [
   { url: '/explore/products/promotions', changefreq: 'weekly', priority: '0.8' },
   { url: '/explore/stores', changefreq: 'weekly', priority: '0.9' },
   { url: '/sobre', changefreq: 'monthly', priority: '0.7' },
-  { url: '/pricing', changefreq: 'monthly', priority: '0.7' },
   { url: '/login', changefreq: 'yearly', priority: '0.5' },
   { url: '/user/signup', changefreq: 'yearly', priority: '0.6' },
   { url: '/seller/signup', changefreq: 'monthly', priority: '0.7' },
@@ -65,16 +64,15 @@ function generateSitemapXML(urls) {
 }
 
 /**
- * Buscar produtos publicados do Supabase
+ * Buscar produtos publicados do Supabase (apenas ACTIVE para evitar soft 404 no GSC)
  */
 async function fetchProducts() {
   console.log('📦 Buscando produtos publicados...');
   
-  // Buscar todos os produtos (sem filtro de status)
-  // Depois podemos filtrar apenas os publicados se necessário
   const { data: products, error } = await supabase
     .from('products')
     .select('id, slug, updated_at, published_at, status')
+    .eq('status', 'ACTIVE')
     .order('updated_at', { ascending: false })
     .limit(1000); // Limitar a 1000 para não sobrecarregar
   

@@ -11,6 +11,7 @@ interface ProductInventoryItem {
   productId: string;
   productName: string;
   categoryName: string;
+  subcategoryName: string;
   productStatus: string; // Status do produto (ACTIVE, DISCONTINUED, SOLD_OUT, DRAFT, ARCHIVED)
   sizeId: string | null;
   colorId: string | null;
@@ -29,6 +30,7 @@ export const InventoryManagement: React.FC = () => {
   const [filterLowStock, setFilterLowStock] = useState(false);
   const [filterStatus, setFilterStatus] = useState<string>('all'); // 'all' | 'ACTIVE' | 'DISCONTINUED' | 'SOLD_OUT' | 'DRAFT' | 'ARCHIVED'
   const [filterCategory, setFilterCategory] = useState<string>('all'); // 'all' | categoryName
+  const [filterSubcategory, setFilterSubcategory] = useState<string>('all'); // 'all' | subcategoryName
   const [sortBy, setSortBy] = useState<string>('productName'); // 'productName' | 'categoryName' | 'quantity' | 'availableQuantity' | 'lastUpdated'
   const [sortOrder, setSortOrder] = useState<string>('asc'); // 'asc' | 'desc'
   const [editingItem, setEditingItem] = useState<string | null>(null);
@@ -91,20 +93,32 @@ export const InventoryManagement: React.FC = () => {
     return Array.from(categories).sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
   }, [inventory]);
 
+  // Extrair subcategorias únicas do inventário (filtradas pela categoria selecionada)
+  const availableSubcategories = useMemo(() => {
+    const subcategories = new Set<string>();
+    inventory.forEach(item => {
+      if (item.subcategoryName && (filterCategory === 'all' || item.categoryName === filterCategory)) {
+        subcategories.add(item.subcategoryName);
+      }
+    });
+    return Array.from(subcategories).sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
+  }, [inventory, filterCategory]);
+
   // Filtrar inventário
   const filteredInventory = inventory.filter(item => {
     const matchesSearch = item.productName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.sizeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          item.colorName.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesStatus = filterStatus === 'all' || item.productStatus === filterStatus;
     const matchesCategory = filterCategory === 'all' || item.categoryName === filterCategory;
-    
+    const matchesSubcategory = filterSubcategory === 'all' || item.subcategoryName === filterSubcategory;
+
     if (filterLowStock) {
-      return matchesSearch && matchesStatus && matchesCategory && item.availableQuantity <= 5;
+      return matchesSearch && matchesStatus && matchesCategory && matchesSubcategory && item.availableQuantity <= 5;
     }
-    
-    return matchesSearch && matchesStatus && matchesCategory;
+
+    return matchesSearch && matchesStatus && matchesCategory && matchesSubcategory;
   });
 
   // Agrupar por produto
@@ -114,12 +128,13 @@ export const InventoryManagement: React.FC = () => {
         productId: item.productId,
         productName: item.productName,
         categoryName: item.categoryName,
+        subcategoryName: item.subcategoryName,
         items: []
       };
     }
     acc[item.productId].items.push(item);
     return acc;
-  }, {} as Record<string, { productId: string; productName: string; categoryName: string; items: ProductInventoryItem[] }>);
+  }, {} as Record<string, { productId: string; productName: string; categoryName: string; subcategoryName: string; items: ProductInventoryItem[] }>);
 
   // Ordenar grupos de produtos
   const sortedGroupedInventory = useMemo(() => {
@@ -352,7 +367,7 @@ export const InventoryManagement: React.FC = () => {
         </select>
         <select
           value={filterCategory}
-          onChange={(e) => setFilterCategory(e.target.value)}
+          onChange={(e) => { setFilterCategory(e.target.value); setFilterSubcategory('all'); }}
           className="category-filter-select"
         >
           <option value="all">Todas as categorias</option>
@@ -362,6 +377,20 @@ export const InventoryManagement: React.FC = () => {
             </option>
           ))}
         </select>
+        {availableSubcategories.length > 0 && (
+          <select
+            value={filterSubcategory}
+            onChange={(e) => setFilterSubcategory(e.target.value)}
+            className="category-filter-select"
+          >
+            <option value="all">Todas as subcategorias</option>
+            {availableSubcategories.map(sub => (
+              <option key={sub} value={sub}>
+                {toTitleCase(sub)}
+              </option>
+            ))}
+          </select>
+        )}
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
@@ -397,13 +426,21 @@ export const InventoryManagement: React.FC = () => {
           <div key={group.productId} className="product-group">
             <div className="product-group-header">
               <h3>{group.productName}</h3>
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                 <span className="product-variants-count">
                   {group.items.length} {group.items.length === 1 ? 'variação' : 'variações'}
                 </span>
-                <span className="category-badge">
-                  {toTitleCase(group.items[0]?.categoryName) || 'Sem categoria'}
+                <span className="inventory-total-qty">
+                  {group.items.reduce((sum, item) => sum + item.quantity, 0)} un. total
                 </span>
+                <span className="category-badge">
+                  {toTitleCase(group.categoryName) || 'Sem categoria'}
+                </span>
+                {group.subcategoryName && (
+                  <span className="subcategory-badge">
+                    {toTitleCase(group.subcategoryName)}
+                  </span>
+                )}
               </div>
             </div>
             <div className="inventory-table">

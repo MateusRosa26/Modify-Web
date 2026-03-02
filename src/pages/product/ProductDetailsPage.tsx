@@ -125,6 +125,7 @@ export const ProductDetailsPage: React.FC = () => {
     ? `${product.description.substring(0, 150)}...` 
     : `Compre ${productName} de ${brandName} na Modify. ${priceFormatted}. Guia de medidas e transparência total. Frete para todo Brasil.`;
   
+  const showNotFound = !isLoadingProduct && (!!error || !product);
   const seoData = usePageSEO({
     title: `${productName} - ${brandName} | Comprar na Modify`,
     description: productDescription,
@@ -132,6 +133,7 @@ export const ProductDetailsPage: React.FC = () => {
     canonical: `/product/${id}`,
     image: productImage,
     type: 'product',
+    noIndex: showNotFound,
   });
   
   // Calcular número real de avaliações do produto
@@ -320,13 +322,16 @@ export const ProductDetailsPage: React.FC = () => {
 
   if (error || !product) {
     return (
-      <div className="product-details-error">
-        <h2>Produto não encontrado</h2>
-        <p>O produto que você está procurando não existe ou foi removido.</p>
-        <button onClick={() => navigate('/marketplace')} className="btn-primary">
-          Voltar para o Marketplace
-        </button>
-      </div>
+      <>
+        <PageHelmet seoData={seoData} />
+        <div className="product-details-error">
+          <h2>Produto não encontrado</h2>
+          <p>O produto que você está procurando não existe ou foi removido.</p>
+          <button onClick={() => navigate('/marketplace')} className="btn-primary">
+            Voltar para o Marketplace
+          </button>
+        </div>
+      </>
     );
   }
 
