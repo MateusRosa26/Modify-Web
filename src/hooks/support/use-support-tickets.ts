@@ -290,11 +290,8 @@ export function useDeleteTicket() {
       if (error) throw error;
       return ticketId;
     },
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
-      if (variables.status === 'resolved') {
-        supabase.functions.invoke('notify-ticket-resolved', { body: { ticket_id: variables.ticketId } }).catch(() => {});
-      }
     },
   });
 }

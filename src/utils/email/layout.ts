@@ -31,8 +31,6 @@ export interface EmailLayoutOptions {
 
 /** Header: fundo claro para a logo (Tailwind neutral-50) */
 const HEADER_BG = '#FAFAFA';
-/** Cor chart (Tailwind): botões */
-const CHART_COLOR = '#7EBFE6';
 /** Cor brand: linha do topo do card do corpo */
 const BRAND_LINE = '#e6a57e';
 const DEFAULT_ACCENT = '#e6a57e';
@@ -88,7 +86,7 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
     .content h2 { margin-top: 0; color: #333; }
     .button {
       display: inline-block;
-      background: ${CHART_COLOR};
+      background: ${accentColor};
       color: white !important;
       padding: 12px 24px;
       text-decoration: none;
