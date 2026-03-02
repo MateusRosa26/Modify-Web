@@ -24,12 +24,15 @@ interface OrderRecord {
   payment_status: string;
   customer_notes?: string;
   status: string;
+  billing_address_id?: string;
 }
 
 interface OrderItem {
   product_name: string;
   quantity: number;
   price: number;
+  size?: string;
+  color?: string;
 }
 
 serve(async (req) => {
@@ -91,6 +94,12 @@ serve(async (req) => {
     // Criar cliente Supabase
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
+    // Garantir que temos billing_address_id (pode não vir no payload do trigger)
+    if (!(order as any).billing_address_id) {
+      const { data: orderRow } = await supabase.from('orders').select('billing_address_id').eq('id', order.id).maybeSingle()
+      if (orderRow) (order as any).billing_address_id = orderRow.billing_address_id
+    }
+
     // Buscar informações do vendedor (incluindo dados para nota fiscal)
     console.log('👤 [notify-seller-new-sale] Buscando dados do vendedor...')
     const { data: seller, error: sellerError } = await supabase
@@ -131,6 +140,8 @@ serve(async (req) => {
         quantity,
         unit_price,
         product_id,
+        selected_size,
+        selected_color,
         products (
           name
         )
@@ -140,14 +151,19 @@ serve(async (req) => {
     const items: OrderItem[] = orderItems?.map((item: any) => ({
       product_name: item.products?.name || 'Produto',
       quantity: item.quantity,
-      price: item.unit_price
+      price: item.unit_price,
+      size: item.selected_size ?? undefined,
+      color: item.selected_color ?? undefined,
     })) || []
 
     console.log('📦 [notify-seller-new-sale] Itens encontrados:', items.length)
 
+    const appUrlForEmails = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com.br'
     // Preparar dados do email (incluindo dados para nota fiscal)
     const emailData = {
+      orderId: order.id,
       orderNumber: order.order_number,
+      appUrl: appUrlForEmails,
       sellerName: seller.brand_name,
       customerName: customerUser?.user_metadata?.name || customerUser?.email?.split('@')[0],
       totalAmount: order.total_amount,
@@ -190,7 +206,49 @@ serve(async (req) => {
       )
     }
 
-    console.log('✅ [notify-seller-new-sale] Email enviado com sucesso!')
+    console.log('✅ [notify-seller-new-sale] Email enviado ao vendedor.')
+
+    // B4: Enviar confirmação de pedido ao comprador (mesmo gatilho)
+    const buyerEmail = customerUser?.email
+    if (buyerEmail) {
+      const nomeCliente = customerUser?.user_metadata?.name || buyerEmail.split('@')[0] || 'Cliente'
+      const valorTotal = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(order.total_amount)
+      let enderecoEntrega = 'Endereço não informado'
+      const orderWithAddress = order as OrderRecord & { billing_address_id?: string }
+      if (orderWithAddress.billing_address_id) {
+        const { data: addr } = await supabase
+          .from('addresses')
+          .select('street_address, address_line_2, city, state, postal_code, country, recipient_name')
+          .eq('id', orderWithAddress.billing_address_id)
+          .maybeSingle()
+        if (addr) {
+          const parts = [addr.street_address, addr.address_line_2, addr.city, addr.state, addr.postal_code, addr.country].filter(Boolean)
+          enderecoEntrega = (addr.recipient_name ? `${addr.recipient_name}, ` : '') + parts.join(', ')
+        }
+      }
+      const appUrl = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com.br'
+      const trackUrl = `${appUrl}/user/orders/${order.id}`
+      const b4Items = items.map((i: OrderItem) => ({
+        productName: i.product_name,
+        quantity: i.quantity,
+        size: i.size,
+        color: i.color,
+      }))
+      const b4 = buildBuyerConfirmationEmail({
+        nome_cliente: nomeCliente,
+        numero_pedido: order.order_number,
+        nome_marca: seller.brand_name || 'Loja',
+        valor_total: valorTotal,
+        endereco_entrega: enderecoEntrega,
+        trackOrderUrl: trackUrl,
+        items: b4Items,
+      })
+      const { error: b4Error } = await supabase.functions.invoke('send-email', {
+        body: { to: buyerEmail, subject: b4.subject, html: b4.html, text: b4.text }
+      })
+      if (b4Error) console.error('❌ [notify-seller-new-sale] Erro ao enviar B4 ao comprador:', b4Error)
+      else console.log('✅ [notify-seller-new-sale] B4 enviado ao comprador.')
+    }
 
     return new Response(
       JSON.stringify({ 
@@ -240,6 +298,87 @@ function formatCNPJ(cnpj: string): string {
   if (!cnpj) return '';
   const cleaned = cnpj.replace(/\D/g, '');
   return cleaned.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+}
+
+/** B4: Email de confirmação de pedido para o comprador (layout alinhado ao frontend). NF-e opcional; copy foca em preparo e envio. */
+function buildBuyerConfirmationEmail(data: {
+  nome_cliente: string;
+  numero_pedido: string;
+  nome_marca: string;
+  valor_total: string;
+  endereco_entrega: string;
+  trackOrderUrl: string;
+  items?: { productName: string; quantity: number; size?: string; color?: string }[];
+}) {
+  const { nome_cliente, numero_pedido, nome_marca, valor_total, endereco_entrega, trackOrderUrl, items = [] } = data
+  const esc = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  const itemsRows = items.length
+    ? items
+        .map(
+          (i) =>
+            `<tr>
+              <td style="padding:8px;border-bottom:1px solid #e5e7eb;">${esc(i.productName)}</td>
+              <td style="padding:8px;border-bottom:1px solid #e5e7eb;">${i.quantity}</td>
+              <td style="padding:8px;border-bottom:1px solid #e5e7eb;">${esc(i.size ?? '—')}</td>
+              <td style="padding:8px;border-bottom:1px solid #e5e7eb;">${esc(i.color ?? '—')}</td>
+            </tr>`
+        )
+        .join('')
+    : ''
+  const itemsTable =
+    items.length > 0
+      ? `
+    <p><strong>Itens do pedido:</strong></p>
+    <table style="width:100%;border-collapse:collapse;margin:8px 0 16px 0;background:#e5e7eb;border-radius:6px;overflow:hidden;">
+      <thead>
+        <tr style="background:#d1d5db;">
+          <th style="padding:10px;text-align:left;">Produto</th>
+          <th style="padding:10px;text-align:center;">Qtd</th>
+          <th style="padding:10px;text-align:left;">Tamanho</th>
+          <th style="padding:10px;text-align:left;">Cor</th>
+        </tr>
+      </thead>
+      <tbody>${itemsRows}</tbody>
+    </table>`
+      : ''
+  const contentHtml = `
+    <h2>Olá, ${esc(nome_cliente)}!</h2>
+    <p>Seu pedido foi confirmado com sucesso. Aqui está o resumo:</p>
+    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
+      <p style="margin:8px 0;"><strong>Pedido:</strong> #${esc(numero_pedido)}</p>
+      <p style="margin:8px 0;"><strong>Marca:</strong> ${esc(nome_marca)}</p>
+      <p style="margin:8px 0;"><strong>Valor total:</strong> R$ ${esc(valor_total)}</p>
+      <p style="margin:8px 0;"><strong>Endereço de entrega:</strong><br>${esc(endereco_entrega).replace(/\n/g, '<br>')}</p>
+    </div>
+    ${itemsTable}
+    <p><strong>O que acontece agora?</strong></p>
+    <ol>
+      <li>O vendedor vai preparar e enviar seu pedido.</li>
+      <li>Quando o pedido for enviado, você receberá o código de rastreio.</li>
+    </ol>
+    <div style="text-align: center;">
+      <a href="${esc(trackOrderUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Acompanhar meu pedido</a>
+    </div>
+    <p>Obrigado por escolher a Modify e apoiar marcas independentes.</p>
+  `
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pedido #${esc(numero_pedido)} confirmado</title>
+<style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}.button{display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600}</style>
+</head>
+<body><div class="container"><div class="header"><p>Pedido confirmado!</p></div><div class="content">${contentHtml}</div><div class="footer"><p>© 2024 Modify. Todos os direitos reservados.</p><p>Este é um email automático, não responda.</p></div></div></body></html>`
+  const itemsText =
+    items.length > 0
+      ? 'Itens do pedido:\n' +
+        items.map((i) => `- ${i.productName} | Qtd: ${i.quantity}${i.size ? ` | Tamanho: ${i.size}` : ''}${i.color ? ` | Cor: ${i.color}` : ''}`).join('\n') +
+        '\n\n'
+      : ''
+  const text = `Olá, ${nome_cliente}!\n\nSeu pedido foi confirmado com sucesso. Aqui está o resumo:\n\nPedido: #${numero_pedido}\nMarca: ${nome_marca}\nValor total: R$ ${valor_total}\nEndereço de entrega: ${endereco_entrega}\n\n${itemsText}O que acontece agora?\n1. O vendedor vai preparar e enviar seu pedido.\n2. Quando o pedido for enviado, você receberá o código de rastreio.\n\nAcompanhar pedido: ${trackOrderUrl}\n\nObrigado por escolher a Modify e apoiar marcas independentes.\n\nEquipe Modify`
+  return {
+    subject: `Pedido confirmado! Sua compra na Modify — #${numero_pedido}`,
+    html,
+    text,
+  }
 }
 
 // Função auxiliar para gerar o template de email
@@ -502,7 +641,7 @@ ${data.items.map((item: any) => {
             ` : ''}
             
             <div style="text-align: center; margin: 30px 0;">
-              <a href="https://modifybr.com/seller/orders?orderId=${data.orderNumber}" class="button">
+              <a href="${(data.appUrl || 'https://www.modifybr.com.br').replace(/\/$/, '')}/seller/orders?orderId=${data.orderId || data.orderNumber}" class="button">
                 Ver Pedido Completo
               </a>
             </div>
@@ -599,7 +738,7 @@ ${data.customerNotes}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Acesse o pedido completo em:
-https://modifybr.com/seller/orders?orderId=${data.orderNumber}
+${(data.appUrl || 'https://www.modifybr.com.br').replace(/\/$/, '')}/seller/orders?orderId=${data.orderId || data.orderNumber}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

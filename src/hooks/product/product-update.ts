@@ -268,6 +268,12 @@ export function useProductUpdate() {
         }
       }
 
+      // S5: notificar primeiro produto publicado (envio único; não bloqueia)
+      const isActive = productData.status === 'ACTIVE' || productData.isActive === true;
+      if (isActive && productData.sellerId) {
+        supabase.functions.invoke('notify-first-product', { body: { seller_id: productData.sellerId } }).catch(() => {});
+      }
+
       return { success: true, productId };
     } catch (err) {
       const errObj = err as { message?: string; code?: string; hint?: string };

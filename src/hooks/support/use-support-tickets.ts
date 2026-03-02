@@ -269,8 +269,9 @@ export function useMarkTicketResolved() {
       if (error) throw error;
       return data as SupportTicket;
     },
-    onSuccess: () => {
+    onSuccess: (_, ticketId) => {
       queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+      supabase.functions.invoke('notify-ticket-resolved', { body: { ticket_id: ticketId } }).catch(() => {});
     },
   });
 }
@@ -289,8 +290,11 @@ export function useDeleteTicket() {
       if (error) throw error;
       return ticketId;
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+      if (variables.status === 'resolved') {
+        supabase.functions.invoke('notify-ticket-resolved', { body: { ticket_id: variables.ticketId } }).catch(() => {});
+      }
     },
   });
 }

@@ -295,15 +295,16 @@ export default function VerifyEmail() {
               />
             </div>
 
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={handleCodeVerification}
-              disabled={isVerifying || verificationCode.length !== 6}
-              style={{ width: '100%', marginTop: '20px' }}
-            >
-              {isVerifying ? 'Verificando...' : 'Verificar Código'}
-            </button>
+            <div className="verify-email-step-actions" style={{ marginTop: '20px' }}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={handleCodeVerification}
+                disabled={isVerifying || verificationCode.length !== 6}
+              >
+                {isVerifying ? 'Verificando...' : 'Verificar Código'}
+              </button>
+            </div>
           </div>
         )}
 

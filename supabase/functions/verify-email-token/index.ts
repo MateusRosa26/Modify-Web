@@ -171,11 +171,13 @@ Deno.serve(async (req: Request) => {
     }
 
     if (confirmation.user_id) {
+      const now = new Date().toISOString();
       const { error: userUpdateError } = await supabase
         .from('users')
         .update({
           is_email_verified: true,
-          updated_at: new Date().toISOString(),
+          updated_at: now,
+          email_verified_at: now,
         })
         .eq('id', confirmation.user_id);
 
@@ -189,6 +191,20 @@ Deno.serve(async (req: Request) => {
         });
       } catch (authError) {
         console.error('Erro ao atualizar auth.users:', authError);
+      }
+
+      // S3: Enviar welcome ao seller se for o caso (não bloqueia a resposta)
+      try {
+        await fetch(`${supabaseUrl}/functions/v1/send-welcome-seller`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${supabaseServiceKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ user_id: confirmation.user_id }),
+        });
+      } catch (welcomeErr) {
+        console.warn('Aviso: send-welcome-seller falhou:', welcomeErr);
       }
     }
 

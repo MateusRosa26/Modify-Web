@@ -47,6 +47,7 @@
       "Bash(npm run build 2>&1 | tail -30)",
       "Bash(npm run build 2>&1 | tail -50)",
       "Bash(npm run build 2>&1 | grep -E \"error|warning|✓ built\" | head -20)",
+      "Bash(typescript-language-server:*)",
       "mcp__microsoft-todo__get-task-lists-organized",
       "WebFetch(domain:melhorenvio.gitbooks.io)",
       "WebFetch(domain:melhorenvio.com.br)",
@@ -78,6 +79,7 @@
   },
   "enableAllProjectMcpServers": true,
   "enabledMcpjsonServers": [
-    "supabase"
+    "supabase",
+    "microsoft-todo"
   ]
 }

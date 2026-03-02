@@ -535,9 +535,9 @@ export const StoreSettings: React.FC = () => {
               </div>
 
               {/* Banners Horizontais (até 3 rotativos) */}
-              <div className="image-upload-group" style={{ gridColumn: '1 / -1' }}>
-                <label>Banners Horizontais <span style={{ fontWeight: 400, fontSize: '0.8125rem', color: '#6b7280' }}>(até 3, rotacionam automaticamente na loja)</span></label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+              <div className="image-upload-group horizontal-banners-group">
+                <label>Banners Horizontais</label>
+                <div className="horizontal-banners-row">
                   {/* Banner 1 */}
                   <div className="image-upload-container">
                     <div className="cover-preview">
@@ -586,7 +586,6 @@ export const StoreSettings: React.FC = () => {
               {/* Banner Vertical (Opcional) */}
               <div className="image-upload-group">
                 <label>Banner vertical</label>
-                <p className="field-description">Este banner será exibido na página de explorar lojas</p>
                 <div className="image-upload-container">
                   <div className="vertical-banner-preview">
                     {verticalBannerPreview ? (

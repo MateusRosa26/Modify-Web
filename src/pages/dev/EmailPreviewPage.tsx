@@ -1,0 +1,345 @@
+/**
+ * Página de preview dos templates de email (apenas desenvolvimento).
+ * Acesse em: /dev/email-preview (com npm run dev).
+ */
+
+import { useState, useMemo } from 'react';
+import { templates } from '@utils/email';
+
+const TEMPLATE_KEYS = [
+  'verification',
+  'password_reset',
+  'welcome',
+  'support_ticket',
+  'seller_new_sale',
+  'order_invoice',
+  'seller_welcome',
+  'buyer_order_confirmation',
+  'buyer_order_shipped',
+  'buyer_order_delivered',
+  'seller_shipping_label_reminder',
+  'seller_post_reminder',
+  'seller_post_reminder_urgent',
+  'seller_shipment_confirmed',
+  'seller_order_delivered',
+  'seller_order_cancellation',
+  'buyer_order_update_cancellation',
+  'buyer_review_reminder',
+  'seller_activation_nudge',
+  'seller_first_product',
+  'seller_plan_change',
+  'seller_payment_failed',
+  'seller_reengagement',
+  'seller_ticket_resolved',
+  'buyer_ticket_resolved',
+  'buyer_reengagement',
+] as const;
+
+const MOCK_DATA: Record<string, Record<string, unknown>> = {
+  verification: {
+    email: 'teste@modifybr.com.br',
+    token: 'token-exemplo-123',
+    fallbackCode: '123456',
+  },
+  password_reset: {
+    email: 'teste@modifybr.com.br',
+    code: '654321',
+  },
+  welcome: {
+    email: 'teste@modifybr.com.br',
+    name: 'Maria',
+  },
+  support_ticket: {
+    email: 'cliente@teste.com',
+    ticketNumber: '42',
+    subject: 'Dúvida sobre pedido',
+    category: 'Pedido',
+    userName: 'João Silva',
+    userEmail: 'cliente@teste.com',
+    userType: 'Cliente',
+    description: 'Gostaria de saber quando meu pedido será enviado. Obrigado!',
+    orderId: 'ORD-001',
+  },
+  seller_new_sale: {
+    email: 'vendedor@modifybr.com.br',
+    orderNumber: 'ORD-2024-001',
+    sellerName: 'Loja Demo',
+    customerName: 'Maria',
+    totalAmount: 199.9,
+    subtotal: 179.9,
+    shippingCost: 20,
+    discountAmount: 0,
+    orderDate: new Date().toISOString().slice(0, 10),
+    paymentMethod: 'PIX',
+    paymentStatus: 'Pago',
+    items: [
+      { productName: 'Camiseta Básica', quantity: 2, price: 89.95 },
+      { productName: 'Calça Jeans', quantity: 1, price: 159.9 },
+    ],
+    customerNotes: 'Entregar de manhã.',
+    orderUrl: 'https://www.modifybr.com.br/seller/orders',
+  },
+  order_invoice: {
+    email: 'cliente@teste.com',
+    orderNumber: 'ORD-2024-001',
+    customerName: 'Maria',
+    invoiceUrl: 'https://exemplo.com/nfe-001.pdf',
+    invoiceFileName: 'NF-e-001.pdf',
+  },
+  seller_welcome: {
+    nome_seller: 'Maria',
+    dashboardUrl: 'https://www.modifybr.com.br/area-do-vendedor',
+  },
+  buyer_order_confirmation: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-001',
+    nome_marca: 'Loja Demo',
+    valor_total: '199,90',
+    endereco_entrega: 'Rua Exemplo, 123\nBairro Centro\nSão Paulo - SP\n01234-567',
+    trackOrderUrl: 'https://www.modifybr.com.br/user/orders',
+    items: [
+      { productName: 'Camiseta Básica', quantity: 2, size: 'M', color: 'Branco' },
+      { productName: 'Calça Jeans', quantity: 1, size: '38', color: 'Azul' },
+    ],
+  },
+  buyer_order_shipped: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-001',
+    nome_marca: 'Loja Demo',
+    transportadora: 'Correios PAC',
+    codigo_rastreio: 'AB123456789BR',
+    previsao_entrega: '5 dias úteis',
+    trackUrl: 'https://www.melhorenvio.com.br/rastreio/AB123456789BR',
+  },
+  buyer_order_delivered: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-001',
+    nome_marca: 'Loja Demo',
+    reviewUrl: 'https://www.modifybr.com/user/orders/123/review',
+  },
+  seller_shipping_label_reminder: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    orderUrl: 'https://www.modifybr.com/seller/orders',
+  },
+  seller_post_reminder: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    status_etiqueta: 'Gerada' as const,
+    orderUrl: 'https://www.modifybr.com/seller/orders',
+  },
+  seller_post_reminder_urgent: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    orderUrl: 'https://www.modifybr.com/seller/orders',
+  },
+  seller_shipment_confirmed: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    codigo_rastreio: 'AB123456789BR',
+    previsao_entrega: '5 dias úteis',
+    orderUrl: 'https://www.modifybr.com/seller/orders',
+  },
+  seller_order_delivered: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    nome_cliente: 'João Silva',
+    data_entrega: '26/02/2025',
+    salesUrl: 'https://www.modifybr.com/area-do-vendedor',
+  },
+  seller_order_cancellation: {
+    nome_seller: 'Maria',
+    numero_pedido: 'ORD-2024-002',
+    tipo_evento: 'Cancelado' as const,
+    motivo: 'Solicitação do cliente',
+    orderUrl: 'https://www.modifybr.com/seller/orders',
+  },
+  buyer_order_update_cancellation: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-002',
+    tipo_evento: 'Devolução em andamento' as const,
+    trackOrderUrl: 'https://www.modifybr.com/user/orders',
+  },
+  buyer_review_reminder: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-002',
+    nome_marca: 'Loja Demo',
+    reviewUrl: 'https://www.modifybr.com/user/orders/123',
+  },
+  seller_activation_nudge: {
+    nome_seller: 'Maria',
+    addProductUrl: 'https://www.modifybr.com/seller/products/new',
+  },
+  seller_first_product: {
+    nome_seller: 'Maria',
+    addProductUrl: 'https://www.modifybr.com/seller/products/new',
+  },
+  seller_plan_change: {
+    nome_seller: 'Maria',
+    nome_plano_anterior: 'Free',
+    nome_plano_novo: 'Plus',
+    comissao_novo_plano: '12%',
+    mensalidade_novo_plano: 'R$ 49,90',
+    planUrl: 'https://www.modifybr.com/seller/settings',
+  },
+  seller_payment_failed: {
+    nome_seller: 'Maria',
+    nome_plano: 'Plus',
+    mes_referencia: 'março/2025',
+    comissao_atual: '12%',
+    paymentUrl: 'https://www.modifybr.com/seller/settings',
+  },
+  seller_reengagement: {
+    nome_seller: 'Maria',
+    dashboardUrl: 'https://www.modifybr.com/seller/dashboard',
+  },
+  seller_ticket_resolved: {
+    nome_seller: 'Maria',
+    numero_ticket: '42',
+    assunto_ticket: 'Dúvida sobre envio',
+  },
+  buyer_ticket_resolved: {
+    nome_cliente: 'João',
+    numero_ticket: '43',
+    assunto_ticket: 'Rastreio do pedido',
+  },
+  buyer_reengagement: {
+    nome_cliente: 'João',
+    exploreUrl: 'https://www.modifybr.com/explore/products?sort=newest',
+  },
+};
+
+const TEMPLATE_LABELS: Record<string, string> = {
+  verification: 'Verificação de email',
+  password_reset: 'Recuperação de senha',
+  welcome: 'Boas-vindas',
+  support_ticket: 'Ticket de suporte',
+  seller_new_sale: 'Nova venda (vendedor)',
+  order_invoice: 'NF-e (comprador)',
+  seller_welcome: 'Welcome Seller (S3)',
+  buyer_order_confirmation: 'Confirmação pedido (B4)',
+  buyer_order_shipped: 'Pedido enviado + rastreio (B6)',
+  buyer_order_delivered: 'Pedido entregue + avaliar (B8)',
+  seller_shipping_label_reminder: 'Lembrete etiqueta (S8)',
+  seller_post_reminder: 'Falta postar 30h (S9)',
+  seller_post_reminder_urgent: 'Último aviso 44h (S10)',
+  seller_shipment_confirmed: 'Envio confirmado (S11)',
+  seller_order_delivered: 'Pedido entregue seller (S12)',
+  seller_order_cancellation: 'Cancelamento/devolução seller (S13)',
+  buyer_order_update_cancellation: 'Atualização pedido buyer (B9)',
+  buyer_review_reminder: 'Lembrete avaliar (B10)',
+  seller_activation_nudge: 'Nudge ativação 3 dias (S4)',
+  seller_first_product: 'Primeiro produto (S5)',
+  seller_plan_change: 'Mudança de plano (S14)',
+  seller_payment_failed: 'Pagamento pendente (S15)',
+  seller_reengagement: 'Reengajamento seller 30d (S17)',
+  seller_ticket_resolved: 'Ticket resolvido seller (S19)',
+  buyer_ticket_resolved: 'Ticket resolvido buyer (B12)',
+  buyer_reengagement: 'Reengajamento buyer 45d (B13)',
+};
+
+export function EmailPreviewPage() {
+  const [selected, setSelected] = useState<string>(TEMPLATE_KEYS[0]);
+
+  const preview = useMemo(() => {
+    const fn = templates[selected as keyof typeof templates];
+    const data = MOCK_DATA[selected] ?? {};
+    if (!fn) return null;
+    try {
+      return fn(data as never);
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
+  }, [selected]);
+
+  const isDev = import.meta.env.DEV;
+
+  if (!isDev) {
+    return (
+      <div style={{ padding: '3rem', textAlign: 'center', fontFamily: 'sans-serif' }}>
+        <h1>Preview de emails</h1>
+        <p>Disponível apenas em desenvolvimento.</p>
+        <p>Execute <code>npm run dev</code> e acesse <strong>/dev/email-preview</strong>.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: 'flex', minHeight: '100vh', fontFamily: 'sans-serif' }}>
+      <aside
+        style={{
+          width: 260,
+          padding: 16,
+          borderRight: '1px solid #e5e5e5',
+          background: '#fafafa',
+        }}
+      >
+        <h2 style={{ margin: '0 0 16px 0', fontSize: 18 }}>Templates</h2>
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {TEMPLATE_KEYS.map((key) => (
+            <li key={key}>
+              <button
+                type="button"
+                onClick={() => setSelected(key)}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  padding: '10px 12px',
+                  marginBottom: 4,
+                  textAlign: 'left',
+                  border: selected === key ? '2px solid #e6a57e' : '1px solid #e5e5e5',
+                  borderRadius: 6,
+                  background: selected === key ? '#FFF8F4' : 'white',
+                  cursor: 'pointer',
+                  fontWeight: selected === key ? 600 : 400,
+                }}
+              >
+                {TEMPLATE_LABELS[key] ?? key}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {preview && (
+          <div style={{ marginTop: 16, fontSize: 12, color: '#666' }}>
+            <strong>Assunto:</strong>
+            <div style={{ wordBreak: 'break-word' }}>{preview.subject}</div>
+          </div>
+        )}
+      </aside>
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <div
+          style={{
+            padding: '12px 16px',
+            borderBottom: '1px solid #e5e5e5',
+            background: '#f5f5f5',
+            fontSize: 14,
+          }}
+        >
+          Visualização (como no cliente de email)
+        </div>
+        <div style={{ flex: 1, padding: 24, background: '#e5e5e5', overflow: 'auto' }}>
+          {preview ? (
+            <iframe
+              title="Preview do email"
+              srcDoc={preview.html}
+              style={{
+                width: '100%',
+                maxWidth: 640,
+                height: 720,
+                border: '1px solid #ccc',
+                borderRadius: 8,
+                background: 'white',
+                margin: '0 auto',
+                display: 'block',
+              }}
+              sandbox="allow-same-origin"
+            />
+          ) : (
+            <div style={{ padding: 24 }}>Selecione um template.</div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
