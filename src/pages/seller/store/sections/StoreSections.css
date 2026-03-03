@@ -1603,7 +1603,7 @@
   padding: 0.5rem;
 }
 
-.product-info {
+.available-product-item .product-info {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1712,7 +1712,7 @@
   flex-wrap: wrap;
 }
 
-.product-price {
+.available-product-item .product-price {
   font-size: 1rem;
   font-weight: 600;
   color: #1f2937 !important; /* Tailwind gray-800 */
@@ -1932,7 +1932,7 @@
   font-size: 0.75rem;
 }
 
-.product-info {
+.product-item .product-info {
   flex: 1;
   min-width: 0;
 }
@@ -1954,7 +1954,7 @@
   align-items: flex-start;
 }
 
-.product-price {
+.product-item .product-price {
   color: #e6a57e;
   font-weight: 600;
   font-size: 1rem;

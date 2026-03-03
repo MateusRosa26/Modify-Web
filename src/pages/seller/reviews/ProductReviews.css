@@ -358,7 +358,7 @@
   flex: 1;
 }
 
-.product-name {
+.product-details .product-name {
   font-size: 18px;
   font-weight: 600;
   color: #1a202c;

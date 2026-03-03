@@ -613,7 +613,7 @@
   overflow: visible;
 }
 
-.product-info {
+.seller-dashboard .product-info {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -624,7 +624,7 @@
   overflow: visible;
 }
 
-.product-name {
+.seller-dashboard .product-name {
   font-weight: 600;
   color: #1a202c;
   font-size: 14px;
@@ -643,7 +643,7 @@
   padding: 0;
 }
 
-.product-price {
+.seller-dashboard .product-price {
   font-size: 13px;
   color: #718096;
   font-weight: 500;
@@ -1201,11 +1201,11 @@
     gap: 12px;
   }
 
-  .product-name {
+  .seller-dashboard .product-name {
     font-size: 14px;
   }
 
-  .product-name {
+  .seller-dashboard .product-name {
     -webkit-line-clamp: 2;
     font-size: 12px;
   }

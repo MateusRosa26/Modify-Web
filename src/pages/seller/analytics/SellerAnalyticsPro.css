@@ -1347,7 +1347,7 @@
   box-shadow: 0 4px 12px rgba(230, 165, 126, 0.3);
 }
 
-.product-info {
+.product-item .product-info {
   flex: 1;
   min-width: 0;
 }

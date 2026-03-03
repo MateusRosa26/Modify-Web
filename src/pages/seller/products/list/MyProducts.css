@@ -1021,7 +1021,7 @@
 /* FIX 1: Reduzir espaçamentos e permitir quebra dentro da largura do card.
    flex: 0 1 auto = não crescer, encolher se preciso, altura pelo conteúdo;
    assim o título atualiza a altura ao editar o nome do produto. */
-.product-info {
+.my-products .product-info {
   margin-bottom: 0.375rem;
   flex: 0 1 auto;
   min-height: 0;
@@ -1033,13 +1033,13 @@
 
 /* Product Info responsivo para mobile */
 @media (max-width: 640px) {
-  .product-info {
+  .my-products .product-info {
     margin-bottom: 0.25rem;
     overflow: visible; /* Garantir que nada seja cortado */
   }
 }
 
-.product-name {
+.my-products .product-name {
   font-size: 1.125rem;
   font-weight: 600;
   color: #1a1a1a;
@@ -1060,7 +1060,7 @@
 
 /* Product Name responsivo para mobile */
 @media (max-width: 640px) {
-  .product-name {
+  .my-products .product-name {
     font-size: 1rem; /* Tamanho menor em mobile */
     margin: 0 0 0.375rem 0; /* Margem reduzida */
     -webkit-line-clamp: 3; /* Permitir 3 linhas em mobile */
