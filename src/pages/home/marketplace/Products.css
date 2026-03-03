@@ -258,7 +258,7 @@
   overflow: hidden;
   text-align: left;
   line-height: 0.9;
-  margin-bottom: 0.05rem;
+  margin-bottom: 0.2rem;
   margin-top: -0.125rem;
 }
 
@@ -391,7 +391,7 @@
   .product-seller {
     font-size: 0.75rem;
     line-height: 0.9;
-    margin-bottom: 0.05rem;
+    margin-bottom: 0.2rem;
   }
 
   .product-card-marketplace .product-info .product-price {
@@ -447,7 +447,7 @@
 
   .product-seller {
     line-height: 0.9;
-    margin-bottom: 0.05rem;
+    margin-bottom: 0.2rem;
   }
 
   .product-card-marketplace .product-info .product-price {
