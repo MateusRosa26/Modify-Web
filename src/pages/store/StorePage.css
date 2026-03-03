@@ -1308,12 +1308,9 @@
   cursor: pointer;
 }
 
-.store-section .product-seller-link:hover,
-.store-section .product-card-marketplace .product-info a.product-seller-link:hover {
-  text-decoration: underline !important;
-  text-underline-offset: 2px;
-  border-bottom: 1px solid currentColor;
-  color: #374151;
+.store-section .product-card-marketplace .product-info .product-seller-link:hover {
+  text-decoration: none;
+  color: #e6a57e;
 }
 
 /* Opções de cor nos cards (mesmo estilo do marketplace) */
