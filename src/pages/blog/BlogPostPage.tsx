@@ -8,6 +8,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useBlogPost, useRelatedPosts } from '@hooks/blog/use-blog-posts';
 import { useBlogPostMeta } from '@hooks/blog/use-blog-meta';
 import { BlogCard } from '@components/blog/BlogCard';
+import { StructuredData } from '@components/seo';
 import { ROUTES } from '@constants/routes';
 import { BASE_URL } from '@config/seo';
 import './BlogPostPage.css';
@@ -150,16 +151,7 @@ export const BlogPostPage: React.FC = () => {
 
   return (
     <div className="blog-page">
-      {structuredData && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-      )}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
-      />
+      <StructuredData data={[...(structuredData ? [structuredData] : []), breadcrumbData]} />
       <main className="blog-main">
         <section className="marketplace-section blog-post-section">
           <div className="container">

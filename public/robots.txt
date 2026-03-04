@@ -5,7 +5,10 @@ Allow: /
 # Disallow admin and internal pages
 Disallow: /admin/
 Disallow: /api/
-Disallow: /dashboard/
+
+# Disallow auth pages (already noindex, saves crawl budget)
+Disallow: /login
+Disallow: /user/signup
 
 # Sitemap location
 Sitemap: https://www.modifybr.com.br/sitemap.xml

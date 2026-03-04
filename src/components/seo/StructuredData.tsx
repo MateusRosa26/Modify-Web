@@ -50,6 +50,13 @@ export interface ProductSchema {
   };
   sku?: string;
   category?: string;
+  material?: string;
+  color?: string;
+  additionalProperty?: Array<{
+    '@type': 'PropertyValue';
+    name: string;
+    value: string;
+  }>;
 }
 
 export interface LocalBusinessSchema {
@@ -163,7 +170,10 @@ export const createProductSchema = (
   rating?: { value: number; count: number },
   sku?: string,
   category?: string,
-  priceValidUntil?: string
+  priceValidUntil?: string,
+  material?: string,
+  color?: string,
+  additionalProperties?: Array<{ name: string; value: string }>
 ): ProductSchema => {
   const validUntil = priceValidUntil ?? (() => {
     const d = new Date();
@@ -199,6 +209,15 @@ export const createProductSchema = (
     }),
     ...(sku && { sku }),
     ...(category && { category }),
+    ...(material && { material }),
+    ...(color && { color }),
+    ...(additionalProperties && additionalProperties.length > 0 && {
+      additionalProperty: additionalProperties.map(p => ({
+        '@type': 'PropertyValue' as const,
+        name: p.name,
+        value: p.value,
+      })),
+    }),
   };
 };
 

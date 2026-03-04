@@ -133,7 +133,7 @@ export const ProductDetailsPage: React.FC = () => {
     title: `${productName} - ${brandName} | Comprar na Modify`,
     description: productDescription,
     keywords: KEYWORDS_BY_PAGE.product,
-    canonical: `/product/${id}`,
+    canonical: `/product/${product?.slug || id}`,
     image: productImage,
     type: 'product',
     noIndex: showNotFound,
@@ -158,6 +158,16 @@ export const ProductDetailsPage: React.FC = () => {
     : [];
 
   // JSON-LD Schema para Rich Results (Product)
+  const productMaterial = product?.quality?.fabric_matrix?.display_name || product?.quality?.fabric_matrix?.name;
+  const productQualityTag = product?.quality?.quality_levels?.display_name;
+  const productGrammage = product?.quality?.grammage_weight && product?.quality?.grammage_unit
+    ? `${product.quality.grammage_weight} ${product.quality.grammage_unit}`
+    : undefined;
+  const productAdditionalProperties = [
+    productQualityTag ? { name: 'Tag de Qualidade Modify', value: productQualityTag } : null,
+    productGrammage ? { name: 'Gramatura', value: productGrammage } : null,
+  ].filter(Boolean) as Array<{ name: string; value: string }>;
+
   const productSchema = product ? createProductSchema(
     product.name,
     product.description || productDescription,
@@ -165,11 +175,15 @@ export const ProductDetailsPage: React.FC = () => {
     brandName,
     price || 0,
     'BRL',
-    `${BASE_URL}/product/${id}`,
+    `${BASE_URL}/product/${product.slug || id}`,
     (product.inventory && product.inventory.some((inv: any) => inv.available_quantity > 0)) ? 'InStock' : 'OutOfStock',
     productReviewsCount > 0 ? { value: productAverageRating, count: productReviewsCount } : undefined,
     product.id,
-    (product.categories?.name ?? product.category_id) ?? undefined
+    (product.categories?.name ?? product.category_id) ?? undefined,
+    undefined,
+    productMaterial || undefined,
+    undefined,
+    productAdditionalProperties.length > 0 ? productAdditionalProperties : undefined
   ) : null;
 
   // JSON-LD BreadcrumbList (mesma trilha do nav visual; melhora rich results)

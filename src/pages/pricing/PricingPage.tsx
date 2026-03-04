@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSubscriptionPlans } from '@hooks/subscription/use-subscription-plans';
 import { useProfile } from '@hooks/profile/use-profile';
 import { usePageSEO } from '@hooks/seo';
-import { PageHelmet } from '@components/seo';
+import { PageHelmet, StructuredData } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { ROUTES } from '@constants/routes';
 import { FiArrowLeft } from 'react-icons/fi';
@@ -161,9 +161,49 @@ export const PricingPage: React.FC = () => {
     return aOrder - bOrder;
   });
 
+  const pricingFaqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Quanto custa vender na Modify?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'A Modify oferece planos flexíveis para marcas independentes, sem taxa de setup. Os planos variam em funcionalidades e comissão por venda. Acesse modifybr.com.br/pricing para ver os planos atuais.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'A Modify é uma boa alternativa à NuvemShop ou Shopify para moda independente?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Sim. Diferente de plataformas genéricas como NuvemShop e Shopify, a Modify é especializada em moda independente brasileira e já tem uma base de compradores ativos que buscam marcas autorais, além de ferramentas específicas para moda como guias de medidas e tags de qualidade.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Como criar uma loja na Modify?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Acesse modifybr.com.br/seller/signup, escolha um plano, preencha os dados da sua marca e comece a cadastrar seus produtos. O processo é simples e não requer conhecimento técnico.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Quais tipos de produto posso vender na Modify?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'A Modify aceita roupas femininas, masculinas e unissex; moda praia (biquínis, maiôs, sungas); moda fitness (leggings, tops, shorts); vestuário casual e social; casacos; saias; vestidos; bolsas; acessórios e calçados de marcas independentes brasileiras.',
+        },
+      },
+    ],
+  };
+
   return (
     <>
       <PageHelmet seoData={seoData} />
+      <StructuredData data={pricingFaqSchema} />
       <div className="seller-pricing-page">
         <div className="pricing-page-container">
           {/* Page Header */}

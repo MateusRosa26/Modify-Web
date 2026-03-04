@@ -20,19 +20,21 @@ const BASE_URL = 'https://www.modifybr.com.br';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Data de build para lastmod das páginas estáticas
+const BUILD_DATE = new Date().toISOString().split('T')[0];
+
 // URLs estáticas do site (sem páginas de auth que não geram ranking)
 const STATIC_URLS = [
-  { url: '/', changefreq: 'daily', priority: '1.0' },
-  { url: '/marketplace', changefreq: 'daily', priority: '0.9' },
-  { url: '/explore/products', changefreq: 'weekly', priority: '0.9' },
-  { url: '/explore/products/trending', changefreq: 'daily', priority: '0.8' },
-  { url: '/explore/products/new', changefreq: 'daily', priority: '0.8' },
-  { url: '/explore/products/promotions', changefreq: 'weekly', priority: '0.8' },
-  { url: '/explore/stores', changefreq: 'weekly', priority: '0.9' },
-  { url: '/sobre', changefreq: 'monthly', priority: '0.7' },
-  { url: '/pricing', changefreq: 'monthly', priority: '0.8' },
-  { url: '/blog', changefreq: 'weekly', priority: '0.8' },
-  { url: '/seller/signup', changefreq: 'monthly', priority: '0.7' },
+  { url: '/', changefreq: 'daily', priority: '1.0', lastmod: BUILD_DATE },
+  { url: '/marketplace', changefreq: 'daily', priority: '0.9', lastmod: BUILD_DATE },
+  { url: '/explore/products', changefreq: 'weekly', priority: '0.9', lastmod: BUILD_DATE },
+  { url: '/explore/products/trending', changefreq: 'daily', priority: '0.8', lastmod: BUILD_DATE },
+  { url: '/explore/products/new', changefreq: 'daily', priority: '0.8', lastmod: BUILD_DATE },
+  { url: '/explore/products/promotions', changefreq: 'weekly', priority: '0.8', lastmod: BUILD_DATE },
+  { url: '/explore/stores', changefreq: 'weekly', priority: '0.9', lastmod: BUILD_DATE },
+  { url: '/sobre', changefreq: 'monthly', priority: '0.7', lastmod: BUILD_DATE },
+  { url: '/blog', changefreq: 'weekly', priority: '0.8', lastmod: BUILD_DATE },
+  { url: '/seller/signup', changefreq: 'monthly', priority: '0.7', lastmod: BUILD_DATE },
 ];
 
 /**

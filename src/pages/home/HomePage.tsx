@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { usePageSEO } from '@hooks/seo';
-import { PageHelmet } from '@components/seo';
+import { PageHelmet, StructuredData } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { LoginModal } from '@components/auth/LoginModal';
 import { Footer } from '@components/layout/Footer';
@@ -62,9 +62,57 @@ export const HomePage = () => {
     }
   };
 
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'O que é a Modify?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'A Modify é um marketplace de moda independente brasileiro que conecta consumidores a marcas autorais e pequenos criadores de moda do Brasil, com transparência total em materiais, guias de medidas e qualidade verificada.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'O que diferencia a Modify de outras lojas de roupa online?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'A Modify oferece transparência total: composição de tecidos, gramatura, guias de medidas por marca e um sistema de qualidade verificado com tags Básico, Qualidade, Premium, Alta Qualidade e Luxo. Foco exclusivo em marcas independentes brasileiras.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Como funciona o sistema de qualidade da Modify?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Cada produto é avaliado em cinco critérios: material/composição do tecido, gramatura, acabamentos, confecção e performance. Com base nesses critérios, atribuímos tags de qualidade: Básico, Qualidade, Premium, Alta Qualidade ou Luxo.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'A Modify entrega para todo o Brasil?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Sim, a Modify utiliza a plataforma Melhor Envio para calcular frete para todo o Brasil, com rastreamento de pedidos e múltiplas opções de transportadora.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Posso vender minha marca na Modify?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Sim! A Modify está aberta para marcas independentes brasileiras. Acesse modifybr.com.br/seller/signup para criar sua loja e começar a vender.',
+        },
+      },
+    ],
+  };
+
   return (
     <>
       <PageHelmet seoData={seoData} />
+      <StructuredData data={faqSchema} />
       <div className="app">
         {/* Header */}
         <header className="header" role="banner">

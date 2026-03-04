@@ -42,6 +42,7 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData }) => {
         <>
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={fullTitle} />
         </>
       )}
       {ogTags['og:url'] && <meta property="og:url" content={ogTags['og:url']} />}
@@ -53,6 +54,9 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData }) => {
       <meta name="twitter:title" content={twitterTags['twitter:title']} />
       <meta name="twitter:description" content={twitterTags['twitter:description']} />
       <meta name="twitter:image" content={twitterTags['twitter:image']} />
+      {twitterTags['twitter:image'] && (
+        <meta name="twitter:image:alt" content={fullTitle} />
+      )}
     </Helmet>
   );
 };

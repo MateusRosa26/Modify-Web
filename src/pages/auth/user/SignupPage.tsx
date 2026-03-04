@@ -14,6 +14,7 @@ export const UserSignupPage: React.FC = () => {
     title: 'Criar Conta | Comprar na Modify',
     description: 'Crie sua conta grátis na Modify. Acesse roupas de marcas independentes brasileiras, salve favoritos e compre com segurança.',
     canonical: '/user/signup',
+    noIndex: true,
   });
 
   const handleSignupSuccess = () => {

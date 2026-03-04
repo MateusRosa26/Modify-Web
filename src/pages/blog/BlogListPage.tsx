@@ -7,6 +7,7 @@ import React from 'react';
 import { useBlogPosts } from '@hooks/blog/use-blog-posts';
 import { useBlogListMeta } from '@hooks/blog/use-blog-meta';
 import { BlogCard } from '@components/blog/BlogCard';
+import { StructuredData } from '@components/seo';
 import { BASE_URL } from '@config/seo';
 import './BlogListPage.css';
 
@@ -49,10 +50,7 @@ export const BlogListPage: React.FC = () => {
 
   return (
     <div className="blog-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <StructuredData data={structuredData} />
       <main className="blog-main">
         <section className="marketplace-section blog-list-section">
           <div className="container">
