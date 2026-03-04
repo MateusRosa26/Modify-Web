@@ -178,7 +178,9 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
 
   const destroyCardForm = useCallback(() => {
     if (cardFormRef.current) {
-      cardFormRef.current.unmount();
+      try {
+        cardFormRef.current.unmount();
+      } catch { /* SDK pode lançar "CardForm is not mounted" se havia operações assíncronas pendentes */ }
       cardFormRef.current = null;
     }
     setPendingCardData(null);

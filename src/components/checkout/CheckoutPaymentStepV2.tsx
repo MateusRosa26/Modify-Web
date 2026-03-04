@@ -360,6 +360,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         <div className="ct-payment__card-form">
           {!isSdkLoaded && <p className="ct-payment__loading">Carregando formulário seguro...</p>}
           <form id="mp-card-form" style={{ display: isSdkLoaded ? 'block' : 'none' }}>
+            {/* cardNumber, expirationDate, securityCode → <div>: SDK injeta iframe PCI */}
             <div className="ct-form-group">
               <label htmlFor="mp-card-number">Número do cartão</label>
               <div id="mp-card-number" className="ct-mp-input" />
@@ -374,19 +375,21 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                 <div id="mp-security-code" className="ct-mp-input" />
               </div>
             </div>
+            {/* cardholderName, identificationNumber → <input>: SDK lê valor diretamente */}
             <div className="ct-form-group">
               <label htmlFor="mp-cardholder-name">Nome no cartão</label>
-              <div id="mp-cardholder-name" className="ct-mp-input" />
+              <input id="mp-cardholder-name" className="ct-input" type="text" placeholder="Nome como no cartão" />
             </div>
             <div className="ct-form-group">
               <label htmlFor="mp-identification-number">CPF do titular</label>
-              <div id="mp-identification-number" className="ct-mp-input" />
+              <input id="mp-identification-number" className="ct-input" type="text" placeholder="000.000.000-00" />
             </div>
-            <div className="ct-form-group" style={{ display: 'none' }}>
-              <div id="mp-issuer" />
-              <div id="mp-installments" />
-              <div id="mp-identification-type" />
-              <div id="mp-cardholder-email" />
+            {/* Campos auxiliares ocultos: issuer/installments/identificationType → <select>, email → <input> */}
+            <div style={{ display: 'none' }}>
+              <select id="mp-issuer" />
+              <select id="mp-installments" />
+              <select id="mp-identification-type" />
+              <input id="mp-cardholder-email" type="hidden" />
             </div>
           </form>
           <p className="ct-payment__security">🔒 Dados criptografados pelo Mercado Pago (PCI DSS)</p>
