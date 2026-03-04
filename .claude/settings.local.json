@@ -83,7 +83,11 @@
       "WebFetch(domain:www.mercadopago.com.co)",
       "WebFetch(domain:empresas.mercadopago.com.br)",
       "WebFetch(domain:www.mercadopago.com.ar)",
-      "Bash(npm run test 2>&1 | tail -40)"
+      "Bash(npm run test 2>&1 | tail -40)",
+      "Bash(npm run test 2>&1 | tail -10)",
+      "Bash(git config user.email \"dev@modifybr.com.br\" && git config user.name \"Modify Dev\" && git add supabase/functions/mp-process-payment/index.ts src/hooks/checkout/useTransparentPayment.ts src/components/checkout/CheckoutPaymentStepV2.tsx && git commit -m \"fix: corrigir bugs críticos do checkout transparente \\(C-2/C-3/C-4/H-3/H-4/M-2/M-3/M-4/M-5/M-6\\)\")",
+      "Bash(npm run test 2>&1 | tail -8 && npm run build 2>&1 | tail -15)",
+      "Bash(SUPABASE_ACCESS_TOKEN=sbp_f30981240de8f3ef75b597512fb37ac8bd81038b npx supabase functions deploy me-shipping-purchase --project-ref ubbihsxoyvkprmtaqile 2>&1)"
     ]
   },
   "enableAllProjectMcpServers": true,

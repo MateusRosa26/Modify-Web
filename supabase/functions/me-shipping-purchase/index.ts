@@ -10,6 +10,7 @@ console.info('server started');
 const ALLOWED_ORIGINS = [
   'http://localhost:5173',
   'http://localhost:3000',
+  'http://localhost:8080',
   'https://app.modifybr.com',
   'https://modifybr.com',
   'https://www.modifybr.com',
