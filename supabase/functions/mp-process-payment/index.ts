@@ -148,6 +148,7 @@ Deno.serve(async (req) => {
     const notificationUrl = Deno.env.get("MP_WEBHOOK_URL") ?? "";
 
     // deno-lint-ignore no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const paymentPayload: Record<string, any> = {
       transaction_amount: totalAmount,
       marketplace_fee: marketplaceFee,

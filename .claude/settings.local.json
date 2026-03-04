@@ -82,7 +82,8 @@
       "WebFetch(domain:www.mercadopago.com.br)",
       "WebFetch(domain:www.mercadopago.com.co)",
       "WebFetch(domain:empresas.mercadopago.com.br)",
-      "WebFetch(domain:www.mercadopago.com.ar)"
+      "WebFetch(domain:www.mercadopago.com.ar)",
+      "Bash(npm run test 2>&1 | tail -40)"
     ]
   },
   "enableAllProjectMcpServers": true,
