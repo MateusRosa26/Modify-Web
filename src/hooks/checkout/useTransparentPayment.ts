@@ -73,6 +73,7 @@ export interface UseTransparentPaymentReturn {
   processCardPayment: (params: {
     orderId: string;
     payerEmail: string;
+    cardDataOverride?: MPCardFormData;
   }) => Promise<TransparentPaymentResult>;
   processPixPayment: (params: {
     orderId: string;
@@ -92,7 +93,11 @@ export interface UseTransparentPaymentReturn {
 }
 
 const MP_SDK_URL = 'https://sdk.mercadopago.com/js/v2';
-const MP_PUBLIC_KEY = import.meta.env.VITE_MP_PUBLIC_KEY as string;
+// Guard em tempo de execução — falha explícita se a env var não estiver configurada (H-3)
+const MP_PUBLIC_KEY = import.meta.env.VITE_MP_PUBLIC_KEY as string | undefined;
+if (!MP_PUBLIC_KEY) {
+  throw new Error('[useTransparentPayment] VITE_MP_PUBLIC_KEY não configurada. Adicione ao .env antes de usar o checkout transparente.');
+}
 
 export const useTransparentPayment = (): UseTransparentPaymentReturn => {
   const { user } = useAuthSupabase();
@@ -206,22 +211,25 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
     return data as TransparentPaymentResult;
   }, [user]);
 
-  const processCardPayment = useCallback(async ({ orderId, payerEmail }: {
+  // cardDataOverride permite usar dados direto do ref após dispatch de submit (H-4: evita duplo clique)
+  const processCardPayment = useCallback(async ({ orderId, payerEmail, cardDataOverride }: {
     orderId: string;
     payerEmail: string;
+    cardDataOverride?: MPCardFormData;
   }): Promise<TransparentPaymentResult> => {
-    if (!pendingCardData) throw new Error('Dados do cartão não disponíveis. Submeta o formulário primeiro.');
+    const data = cardDataOverride ?? pendingCardData;
+    if (!data) throw new Error('Dados do cartão não disponíveis. Submeta o formulário primeiro.');
     setIsProcessing(true);
     setError(null);
     try {
       return await invokeEdgeFunction({
         order_id: orderId,
         payment_type: 'credit_card',
-        token: pendingCardData.token,
-        payment_method_id: pendingCardData.paymentMethodId,
-        issuer_id: pendingCardData.issuerId,
-        installments: parseInt(pendingCardData.installments) || 1,
-        payer_email: payerEmail || pendingCardData.cardholderEmail,
+        token: data.token,
+        payment_method_id: data.paymentMethodId,
+        issuer_id: data.issuerId,
+        installments: parseInt(data.installments) || 1,
+        payer_email: payerEmail || data.cardholderEmail,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao processar cartão';

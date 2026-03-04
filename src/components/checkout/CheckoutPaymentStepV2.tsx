@@ -1,5 +1,5 @@
 // src/components/checkout/CheckoutPaymentStepV2.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@contexts/CartContext';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
@@ -15,7 +15,7 @@ import './CheckoutPaymentStepV2.css';
 type PaymentTab = 'credit_card' | 'pix' | 'boleto';
 
 interface PaymentResult {
-  type: 'success' | 'pending_pix' | 'pending_boleto' | 'rejected';
+  type: 'success' | 'pending_pix' | 'pending_boleto' | 'pending_card' | 'rejected';
   data: TransparentPaymentResult;
 }
 
@@ -57,18 +57,22 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const subtotal = totalPrice;
   const total = subtotal + state.shippingCost - state.discountAmount;
 
-  // Inicializar CardForm quando SDK estiver pronto e tab for cartão
+  // Ref para acessar o total atual sem re-triggerar o efeito do CardForm (M-4)
+  const totalRef = useRef(total);
+  totalRef.current = total;
+
+  // Inicializar CardForm apenas quando SDK carrega ou tab muda (não a cada mudança de total) (M-4)
   useEffect(() => {
     if (isSdkLoaded && activeTab === 'credit_card') {
       // Aguardar DOM renderizar os inputs
-      const timer = setTimeout(() => initCardForm(total), 100);
+      const timer = setTimeout(() => initCardForm(totalRef.current), 100);
       return () => clearTimeout(timer);
     }
     if (activeTab !== 'credit_card') {
       destroyCardForm();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSdkLoaded, activeTab, total]);
+  }, [isSdkLoaded, activeTab]);
 
   // Cleanup ao desmontar
   useEffect(() => {
@@ -104,52 +108,59 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     }
   };
 
+  // H-5: usa `total` calculado uma única vez, evitando drift com Meta Pixel
   const handleSuccess = (result: TransparentPaymentResult) => {
-    const totalValue = subtotal + state.shippingCost - state.discountAmount;
     trackMetaPixelEvent(canTrackMetaPixel, 'Purchase', {
       order_id: result.order_id,
-      value: totalValue,
+      value: total,
       currency: 'BRL',
       content_ids: cartItems.map(i => i.productId),
       num_items: cartItems.reduce((s, i) => s + i.quantity, 0),
     });
-    // Limpar carrinho
     cartItems.forEach(item => removeFromCart(item.id));
     setCheckoutScope(null);
   };
 
   // Handler: cartão de crédito
   const handleCardPayment = async () => {
-    if (!user?.email) return;
+    if (!user?.email) {
+      // M-6: feedback explícito se sessão expirou
+      setFormError('Sua sessão expirou. Faça login novamente.');
+      return;
+    }
     setFormError(null);
 
-    if (!pendingCardData) {
-      // Acionar submit do CardForm para obter o token
+    // H-4: dispatch do submit, aguarda token, usa dados direto do ref (sem duplo clique)
+    let cardData = pendingCardData;
+    if (!cardData) {
       const form = document.getElementById('mp-card-form') as HTMLFormElement;
-      if (form) {
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-        // pendingCardData será preenchido via callback onSubmit
-        // Aguardar o callback (600ms) e re-chamar
-        await new Promise(r => setTimeout(r, 600));
-        if (!cardFormRef.current?.getCardFormData()?.token) {
-          setFormError('Verifique os dados do cartão.');
-          return;
-        }
+      if (!form) {
+        setFormError('Formulário de cartão não encontrado. Recarregue a página.');
+        return;
       }
-      return; // re-render com pendingCardData irá acionar novo clique
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise(r => setTimeout(r, 700));
+      cardData = cardFormRef.current?.getCardFormData() ?? null;
+      if (!cardData?.token) {
+        setFormError('Verifique os dados do cartão e tente novamente.');
+        return;
+      }
     }
 
     try {
       const orderId = await prepareOrder();
-      const result = await processCardPayment({ orderId, payerEmail: user.email });
+      // passa cardData diretamente — elimina dependência do estado async (H-4)
+      const result = await processCardPayment({ orderId, payerEmail: user.email, cardDataOverride: cardData });
 
       if (result.status === 'approved') {
         handleSuccess(result);
         setPaymentResult({ type: 'success', data: result });
       } else if (result.status === 'rejected') {
+        // C-3: NÃO resetar createdOrderId — pedido existente reutilizado no retry
         setPaymentResult({ type: 'rejected', data: result });
       } else {
-        setPaymentResult({ type: 'pending_boleto', data: result });
+        // C-4: status in_process/pending de cartão tem sua própria tela
+        setPaymentResult({ type: 'pending_card', data: result });
       }
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Erro ao processar pagamento');
@@ -158,7 +169,10 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
   // Handler: Pix
   const handlePixPayment = async () => {
-    if (!user?.email) return;
+    if (!user?.email) {
+      setFormError('Sua sessão expirou. Faça login novamente.');
+      return;
+    }
     if (!payerCpf || payerCpf.replace(/\D/g, '').length !== 11) {
       setFormError('CPF inválido. Digite os 11 dígitos.');
       return;
@@ -175,7 +189,10 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
   // Handler: Boleto
   const handleBoletoPayment = async () => {
-    if (!user?.email) return;
+    if (!user?.email) {
+      setFormError('Sua sessão expirou. Faça login novamente.');
+      return;
+    }
     if (!payerCpf || payerCpf.replace(/\D/g, '').length !== 11) {
       setFormError('CPF inválido.');
       return;
@@ -201,7 +218,8 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   };
 
   const isLoading = isCreatingOrder || isProcessing || isPreparingOrder;
-  const canPay = !!state.selectedAddressId && !!state.selectedShippingId;
+  // M-5: checar também carrinho não vazio e total > 0
+  const canPay = !!state.selectedAddressId && !!state.selectedShippingId && cartItems.length > 0 && total > 0;
 
   // ── Tela de resultado ──────────────────────────────────────────────────────
   if (paymentResult) {
@@ -275,6 +293,18 @@ export const CheckoutPaymentStepV2: React.FC = () => {
           </div>
         )}
 
+        {/* C-4: cartão em análise antifraude/3DS — tela separada do boleto */}
+        {paymentResult.type === 'pending_card' && (
+          <div className="ct-result__pix">
+            <span className="ct-result__icon">⏳</span>
+            <h2>Pagamento em Análise</h2>
+            <p>Seu pagamento está sendo processado. Você receberá a confirmação por e-mail em breve.</p>
+            <button className="btn-primary" onClick={() => navigate(`/user/orders/${paymentResult.data.order_id}`)}>
+              Ver Status do Pedido
+            </button>
+          </div>
+        )}
+
         {paymentResult.type === 'rejected' && (
           <div className="ct-result__rejected">
             <span className="ct-result__icon">❌</span>
@@ -286,7 +316,8 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                 ? 'Número do cartão inválido.'
                 : 'Seu pagamento foi recusado. Verifique os dados ou tente outro cartão.'}
             </p>
-            <button className="btn-primary" onClick={() => { setPaymentResult(null); setCreatedOrderId(null); }}>
+            {/* C-3: NÃO resetar createdOrderId — reutiliza o pedido existente no retry */}
+            <button className="btn-primary" onClick={() => setPaymentResult(null)}>
               Tentar Novamente
             </button>
           </div>
