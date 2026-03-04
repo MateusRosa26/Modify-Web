@@ -72,7 +72,7 @@ export const Footer: React.FC = () => {
               
               <div className="footer-column">
                 <h5>Suporte</h5>
-                <a href="#differentials" aria-label="Perguntas frequentes">FAQ</a>
+                <Link to={ROUTES.FAQ} aria-label="Perguntas frequentes">FAQ</Link>
                 <a href="https://wa.me/5521936182394" target="_blank" rel="noopener noreferrer" aria-label="Entre em contato conosco pelo WhatsApp">Contato</a>
               </div>
               

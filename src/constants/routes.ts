@@ -19,6 +19,7 @@ export const ROUTES = {
   USER_LOGIN: '/login',
   BLOG: '/blog',
   BLOG_POST: '/blog/:slug',
+  FAQ: '/faq',
   
   // Rotas de autenticação do seller
   SELLER_SIGNUP: '/seller/signup',
