@@ -14,6 +14,7 @@ import { UserNewTicket } from '@pages/user/support/UserNewTicket'
 import { UserGuide } from '@pages/user/guide/UserGuide'
 import WishlistPage from '@pages/user/WishlistPage'
 import { CheckoutPage } from '@pages/checkout/CheckoutPage'
+import { CheckoutPageV2 } from '@pages/checkout/CheckoutPageV2'
 
 /**
  * Rotas protegidas do usuário - apenas usuários que não são SELLER
@@ -144,13 +145,21 @@ export const UserRoutes = () => {
           </AuthProtectedRoute>
         } 
       />
-      <Route 
-        path="/checkout" 
+      <Route
+        path="/checkout"
         element={
           <AuthProtectedRoute>
             <CheckoutPage />
           </AuthProtectedRoute>
-        } 
+        }
+      />
+      <Route
+        path="/checkout-v2"
+        element={
+          <AuthProtectedRoute>
+            <CheckoutPageV2 />
+          </AuthProtectedRoute>
+        }
       />
     </>
   )
@@ -281,13 +290,21 @@ export const userRoutes = (
         </AuthProtectedRoute>
       } 
     />
-    <Route 
-      path="/checkout" 
+    <Route
+      path="/checkout"
       element={
         <AuthProtectedRoute>
           <CheckoutPage />
         </AuthProtectedRoute>
-      } 
+      }
+    />
+    <Route
+      path="/checkout-v2"
+      element={
+        <AuthProtectedRoute>
+          <CheckoutPageV2 />
+        </AuthProtectedRoute>
+      }
     />
   </>
 )
