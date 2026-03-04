@@ -78,7 +78,11 @@
       "Bash(python3 --version && pip3 list 2>/dev/null | grep -i requests)",
       "WebFetch(domain:www.modifybr.com.br)",
       "Bash(node scripts/generate-sitemap.js 2>&1)",
-      "Bash(git show 9b41f1e --stat 2>/dev/null && echo \"---\" && git show 9b41f1e -- \"*.css\" 2>/dev/null | head -100)"
+      "Bash(git show 9b41f1e --stat 2>/dev/null && echo \"---\" && git show 9b41f1e -- \"*.css\" 2>/dev/null | head -100)",
+      "WebFetch(domain:www.mercadopago.com.br)",
+      "WebFetch(domain:www.mercadopago.com.co)",
+      "WebFetch(domain:empresas.mercadopago.com.br)",
+      "WebFetch(domain:www.mercadopago.com.ar)"
     ]
   },
   "enableAllProjectMcpServers": true,
