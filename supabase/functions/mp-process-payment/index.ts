@@ -1,0 +1,275 @@
+// supabase/functions/mp-process-payment/index.ts
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const MP_PAYMENTS_URL = "https://api.mercadopago.com/v1/payments";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+
+interface ProcessPaymentRequest {
+  order_id: string;
+  payment_type: "credit_card" | "pix" | "boleto";
+  // Cartão (obrigatório se payment_type === "credit_card")
+  token?: string;
+  payment_method_id?: string;
+  issuer_id?: string;
+  installments?: number;
+  // Dados do pagador
+  payer_email: string;
+  payer_cpf?: string;        // obrigatório para Pix e Boleto
+  payer_first_name?: string; // obrigatório para Boleto
+  payer_last_name?: string;  // obrigatório para Boleto
+}
+
+function jsonResponse(body: object, status: number): Response {
+  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (req.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed" }, 405);
+  }
+
+  try {
+    // 1. Autenticar comprador
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) return jsonResponse({ error: "Unauthorized" }, 401);
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) return jsonResponse({ error: "Unauthorized" }, 401);
+
+    const body = await req.json() as ProcessPaymentRequest;
+    const { order_id, payment_type, token, payment_method_id, issuer_id,
+            installments, payer_email, payer_cpf, payer_first_name, payer_last_name } = body;
+
+    // Validações básicas
+    if (!order_id) return jsonResponse({ error: "order_id obrigatório" }, 400);
+    if (!payment_type) return jsonResponse({ error: "payment_type obrigatório" }, 400);
+    if (payment_type === "credit_card" && !token) {
+      return jsonResponse({ error: "token obrigatório para cartão" }, 400);
+    }
+    if ((payment_type === "pix" || payment_type === "boleto") && !payer_cpf) {
+      return jsonResponse({ error: "payer_cpf obrigatório para Pix e Boleto" }, 400);
+    }
+
+    // 2. Buscar pedido e validar ownership
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    const { data: order, error: orderError } = await supabaseAdmin
+      .from("orders")
+      .select("id, seller_id, total_amount, subtotal, shipping_cost, discount_amount, payment_status, coupon_code, platform_subsidy, seller_subsidy")
+      .eq("id", order_id)
+      .eq("user_id", user.id)  // valida ownership
+      .single();
+
+    if (orderError || !order) {
+      return jsonResponse({ error: "Pedido não encontrado" }, 404);
+    }
+
+    if (order.payment_status !== "PENDING") {
+      return jsonResponse({ error: `Pedido já possui pagamento com status: ${order.payment_status}` }, 400);
+    }
+
+    // 3. Buscar credenciais do vendedor
+    const encKey = Deno.env.get("TOKENS_ENCRYPTION_KEY");
+    if (!encKey) return jsonResponse({ error: "Server misconfigured" }, 500);
+
+    const { data: credentials, error: credError } = await supabaseAdmin.rpc(
+      "get_decrypted_mp_credentials",
+      { p_seller_id: order.seller_id, p_key: encKey }
+    );
+
+    if (credError || !credentials || credentials.length === 0) {
+      return jsonResponse({ error: "Vendedor não conectado ao Mercado Pago" }, 400);
+    }
+
+    const credential = credentials[0] as {
+      status?: string;
+      mp_access_token?: string;
+      token_expires_at?: string;
+    };
+
+    if (credential.status === "expired" || credential.status === "revoked") {
+      return jsonResponse({ error: "Token do vendedor expirado. Vendedor deve reconectar o MP." }, 400);
+    }
+    if (credential.token_expires_at && new Date(credential.token_expires_at) < new Date()) {
+      return jsonResponse({ error: "Token do vendedor expirado." }, 400);
+    }
+
+    const sellerAccessToken = credential.mp_access_token!;
+
+    // 4. Calcular split payment
+    // marketplace_fee = frete + (taxa_plataforma × subtotal_produto_com_desconto)
+    const feeRate = parseFloat(Deno.env.get("MP_MARKETPLACE_FEE_RATE") ?? "0.10");
+    const shippingCost = Number(order.shipping_cost) || 0;
+    const totalAmount = Number(order.total_amount);
+    const platformSubsidy = Number(order.platform_subsidy) || 0;
+    const sellerSubsidy = Number(order.seller_subsidy) || 0;
+
+    // subtotal de produtos após descontos (sem frete)
+    const productSubtotal = totalAmount - shippingCost;
+
+    // Ajustar marketplace_fee pelos subsídios (mesma lógica do mp-create-preference)
+    const subsidyTotal = platformSubsidy + sellerSubsidy;
+    const platformFeeOnProducts = productSubtotal * feeRate;
+    const platformFeeAdjusted = Math.max(0, platformFeeOnProducts - subsidyTotal);
+    const marketplaceFee = parseFloat((shippingCost + platformFeeAdjusted).toFixed(2));
+
+    console.log("Split payment calculado:", {
+      total_amount: totalAmount,
+      shipping_cost: shippingCost,
+      product_subtotal: productSubtotal,
+      platform_fee_rate: feeRate,
+      platform_fee_on_products: platformFeeOnProducts,
+      subsidy_total: subsidyTotal,
+      marketplace_fee: marketplaceFee,
+    });
+
+    // 5. Montar payload do pagamento
+    const idempotencyKey = crypto.randomUUID();
+    const notificationUrl = Deno.env.get("MP_WEBHOOK_URL") ?? "";
+
+    // deno-lint-ignore no-explicit-any
+    const paymentPayload: Record<string, any> = {
+      transaction_amount: totalAmount,
+      marketplace_fee: marketplaceFee,
+      description: `Compra na Modify — Pedido #${order_id.substring(0, 8)}`,
+      external_reference: order_id,
+      notification_url: notificationUrl,
+      payer: {
+        email: payer_email,
+      },
+    };
+
+    if (payment_type === "credit_card") {
+      paymentPayload.token = token;
+      paymentPayload.payment_method_id = payment_method_id;
+      paymentPayload.issuer_id = issuer_id;
+      paymentPayload.installments = installments ?? 1;
+    } else if (payment_type === "pix") {
+      paymentPayload.payment_method_id = "pix";
+      paymentPayload.payer.identification = { type: "CPF", number: payer_cpf!.replace(/\D/g, "") };
+    } else if (payment_type === "boleto") {
+      paymentPayload.payment_method_id = "bolbradesco";
+      paymentPayload.payer.first_name = payer_first_name ?? "";
+      paymentPayload.payer.last_name = payer_last_name ?? "";
+      paymentPayload.payer.identification = { type: "CPF", number: payer_cpf!.replace(/\D/g, "") };
+    }
+
+    // 6. Chamar API do MercadoPago
+    console.log("Criando pagamento no MP:", {
+      payment_type,
+      total_amount: totalAmount,
+      marketplace_fee: marketplaceFee,
+      order_id,
+    });
+
+    const mpResponse = await fetch(MP_PAYMENTS_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${sellerAccessToken}`,
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify(paymentPayload),
+    });
+
+    const mpData = await mpResponse.json() as {
+      id?: number;
+      status?: string;
+      status_detail?: string;
+      point_of_interaction?: {
+        transaction_data?: {
+          qr_code?: string;
+          qr_code_base64?: string;
+          ticket_url?: string;
+        };
+      };
+      transaction_details?: {
+        external_resource_url?: string;
+      };
+      barcode?: { content?: string };
+      error?: string;
+      message?: string;
+      cause?: Array<{ description?: string; code?: number }>;
+    };
+
+    if (!mpResponse.ok) {
+      const errorMsg = mpData.message
+        ?? mpData.cause?.[0]?.description
+        ?? mpData.error
+        ?? "Erro ao processar pagamento no Mercado Pago";
+      console.error("Erro MP:", { status: mpResponse.status, data: mpData });
+      return jsonResponse({ error: errorMsg, details: mpData, mp_status: mpResponse.status }, 422);
+    }
+
+    const paymentId = mpData.id!;
+    const paymentStatus = mpData.status!;
+
+    // 7. Salvar mp_payment_id e marketplace_fee no pedido
+    const { error: updateError } = await supabaseAdmin
+      .from("orders")
+      .update({
+        mp_payment_id: String(paymentId),
+        mp_marketplace_fee: marketplaceFee,
+        payment_status: paymentStatus === "approved" ? "PAID" : "PENDING",
+        status: paymentStatus === "approved" ? "PAYMENT_CONFIRMED" : "PENDING_PAYMENT",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", order_id);
+
+    if (updateError) {
+      console.error("Erro ao atualizar pedido:", updateError);
+      // Não falhar o request — o webhook vai atualizar depois
+    }
+
+    // 8. Montar resposta por tipo de pagamento
+    const responseData: Record<string, unknown> = {
+      success: true,
+      payment_id: paymentId,
+      status: paymentStatus,
+      status_detail: mpData.status_detail,
+      order_id,
+    };
+
+    if (payment_type === "pix" && mpData.point_of_interaction?.transaction_data) {
+      const txData = mpData.point_of_interaction.transaction_data;
+      responseData.qr_code = txData.qr_code;
+      responseData.qr_code_base64 = txData.qr_code_base64;
+      responseData.ticket_url = txData.ticket_url;
+    }
+
+    if (payment_type === "boleto") {
+      responseData.ticket_url = mpData.transaction_details?.external_resource_url
+        ?? mpData.point_of_interaction?.transaction_data?.ticket_url;
+      responseData.barcode = mpData.barcode?.content;
+    }
+
+    console.log("Pagamento criado com sucesso:", { payment_id: paymentId, status: paymentStatus });
+    return jsonResponse(responseData, 200);
+
+  } catch (error) {
+    console.error("Erro em mp-process-payment:", error);
+    return jsonResponse({
+      error: error instanceof Error ? error.message : "Erro interno do servidor",
+    }, 500);
+  }
+});
