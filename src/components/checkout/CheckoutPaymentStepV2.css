@@ -1,0 +1,269 @@
+/* src/components/checkout/CheckoutPaymentStepV2.css */
+
+/* ── Container principal ── */
+.ct-payment {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ct-payment__header h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 0.25rem;
+}
+
+.ct-payment__error {
+  background: #fff5f5;
+  border: 1px solid #fc8181;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  color: #c53030;
+  font-size: 0.875rem;
+}
+
+/* ── Tabs ── */
+.ct-payment__tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 0;
+}
+
+.ct-payment__tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  padding: 0.625rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #718096;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+  border-radius: 4px 4px 0 0;
+}
+
+.ct-payment__tab--active {
+  color: #e6a57e;
+  border-bottom-color: #e6a57e;
+}
+
+.ct-payment__tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Formulário de cartão ── */
+.ct-payment__card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ct-payment__loading {
+  color: #718096;
+  font-size: 0.875rem;
+  text-align: center;
+  padding: 1rem;
+}
+
+.ct-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ct-form-group label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #4a5568;
+}
+
+.ct-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* Container dos inputs do SDK MP */
+.ct-mp-input {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.625rem 0.875rem;
+  min-height: 42px;
+  background: #fff;
+  transition: border-color 0.2s;
+}
+
+.ct-mp-input:focus-within {
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.15);
+  outline: none;
+}
+
+/* Inputs nativos (Pix/Boleto) */
+.ct-input {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  color: #2d3748;
+  background: #fff;
+  transition: border-color 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ct-input:focus {
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.15);
+  outline: none;
+}
+
+.ct-payment__security {
+  font-size: 0.75rem;
+  color: #718096;
+  text-align: center;
+}
+
+/* ── Pix / Boleto info ── */
+.ct-payment__pix-info,
+.ct-payment__boleto-info {
+  font-size: 0.875rem;
+  color: #4a5568;
+  background: #f7fafc;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.ct-payment__pix-form,
+.ct-payment__boleto-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ── Textarea observações ── */
+.ct-textarea {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  color: #2d3748;
+}
+
+.ct-textarea:focus {
+  border-color: #e6a57e;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.15);
+}
+
+/* ── Navegação ── */
+.ct-payment__navigation {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.5rem;
+}
+
+.btn-payment {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ct-spin 0.7s linear infinite;
+}
+
+@keyframes ct-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Telas de resultado ── */
+.ct-result {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+}
+
+.ct-result__success,
+.ct-result__pix,
+.ct-result__boleto,
+.ct-result__rejected {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+}
+
+.ct-result__icon {
+  font-size: 3rem;
+}
+
+.ct-result__success h2 { color: #2f855a; }
+.ct-result__pix h2 { color: #2b6cb0; }
+.ct-result__boleto h2 { color: #2b6cb0; }
+.ct-result__rejected h2 { color: #c53030; }
+
+.ct-result__qr {
+  width: 200px;
+  height: 200px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.ct-result__copy-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.ct-result__code {
+  font-size: 0.75rem;
+  word-break: break-all;
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.ct-result__hint {
+  font-size: 0.8125rem;
+  color: #718096;
+}
+
+@media (max-width: 480px) {
+  .ct-form-row {
+    grid-template-columns: 1fr;
+  }
+  .ct-payment__navigation {
+    flex-direction: column-reverse;
+  }
+  .btn-payment {
+    width: 100%;
+  }
+}
