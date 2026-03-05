@@ -10,7 +10,11 @@ import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel'
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { formatCurrency } from '@utils/formatters';
+import { supabase } from '@lib/supabase';
+import { ThreeDsChallengeModal } from './ThreeDsChallengeModal';
 import './CheckoutPaymentStepV2.css';
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 type PaymentTab = 'credit_card' | 'pix' | 'boleto';
 
@@ -57,6 +61,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   // Controle: pedido criado antes de processar pagamento
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
   const [isPreparingOrder, setIsPreparingOrder] = useState(false);
+  const [threeDsInfo, setThreeDsInfo] = useState<{ external_resource_url: string } | null>(null);
 
   const subtotal = totalPrice;
   const total = subtotal + state.shippingCost - state.discountAmount;
@@ -142,10 +147,13 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         setPaymentResult({ type: 'success', data: result });
       } else if (result.status === 'rejected') {
         setPaymentResult({ type: 'rejected', data: result });
+      } else if (result.status_detail === 'pending_challenge' && result.three_ds_info?.external_resource_url) {
+        setThreeDsInfo(result.three_ds_info);
       } else {
         setPaymentResult({ type: 'pending_card', data: result });
       }
     } catch (err) {
+      setCreatedOrderId(null); // reset so a new order is created on retry
       setFormError(err instanceof Error ? err.message : 'Erro ao processar pagamento');
     }
   };
@@ -166,6 +174,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       const result = await processPixPayment({ orderId, payerEmail: user.email, payerCpf });
       setPaymentResult({ type: 'pending_pix', data: result });
     } catch (err) {
+      setCreatedOrderId(null);
       setFormError(err instanceof Error ? err.message : 'Erro ao gerar Pix');
     }
   };
@@ -196,8 +205,41 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       });
       setPaymentResult({ type: 'pending_boleto', data: result });
     } catch (err) {
+      setCreatedOrderId(null);
       setFormError(err instanceof Error ? err.message : 'Erro ao gerar boleto');
     }
+  };
+
+  const handleChallengeComplete = async () => {
+    setThreeDsInfo(null);
+    if (!createdOrderId) return;
+
+    for (let i = 0; i < 3; i++) {
+      const { data } = await supabase
+        .from('orders')
+        .select('payment_status')
+        .eq('id', createdOrderId)
+        .single();
+
+      if (data?.payment_status === 'PAID') {
+        handleSuccess({ payment_id: 0, status: 'approved', order_id: createdOrderId });
+        setPaymentResult({ type: 'success', data: { payment_id: 0, status: 'approved', order_id: createdOrderId } });
+        return;
+      }
+      if (data?.payment_status === 'FAILED') {
+        setPaymentResult({ type: 'rejected', data: { payment_id: 0, status: 'rejected', order_id: createdOrderId } });
+        return;
+      }
+      if (i < 2) await sleep(2000);
+    }
+
+    // Fallback: webhook is slow, let order page reflect the final state
+    setPaymentResult({ type: 'pending_card', data: { payment_id: 0, status: 'pending', order_id: createdOrderId } });
+  };
+
+  const handleChallengeTimeout = () => {
+    setThreeDsInfo(null);
+    setPaymentResult({ type: 'pending_card', data: { payment_id: 0, status: 'pending', order_id: createdOrderId ?? '' } });
   };
 
   const isLoading = isCreatingOrder || isProcessing || isPreparingOrder;
@@ -299,8 +341,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                 ? 'Número do cartão inválido.'
                 : 'Seu pagamento foi recusado. Verifique os dados ou tente outro cartão.'}
             </p>
-            {/* C-3: NÃO resetar createdOrderId — reutiliza o pedido existente no retry */}
-            <button className="btn-primary" onClick={() => setPaymentResult(null)}>
+            <button className="btn-primary" onClick={() => { setPaymentResult(null); setCreatedOrderId(null); }}>
               Tentar Novamente
             </button>
           </div>
@@ -545,6 +586,14 @@ export const CheckoutPaymentStepV2: React.FC = () => {
           )}
         </button>
       </div>
+
+      {threeDsInfo && (
+        <ThreeDsChallengeModal
+          challengeUrl={threeDsInfo.external_resource_url}
+          onComplete={handleChallengeComplete}
+          onTimeout={handleChallengeTimeout}
+        />
+      )}
     </div>
   );
 };
