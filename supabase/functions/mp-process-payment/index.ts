@@ -131,7 +131,9 @@ Deno.serve(async (req) => {
     const subsidyTotal = platformSubsidy + sellerSubsidy;
     const platformFeeOnProducts = productSubtotal * feeRate;
     const platformFeeAdjusted = Math.max(0, platformFeeOnProducts - subsidyTotal);
-    const marketplaceFee = parseFloat((shippingCost + platformFeeAdjusted).toFixed(2));
+    // Garantir que marketplace_fee nunca exceda transaction_amount (C-2)
+    const rawFee = shippingCost + platformFeeAdjusted;
+    const marketplaceFee = parseFloat(Math.min(rawFee, totalAmount - 0.01).toFixed(2));
 
     console.log("Split payment calculado:", {
       total_amount: totalAmount,
@@ -144,8 +146,12 @@ Deno.serve(async (req) => {
     });
 
     // 5. Montar payload do pagamento
-    const idempotencyKey = crypto.randomUUID();
-    const notificationUrl = Deno.env.get("MP_WEBHOOK_URL") ?? "";
+    // Idempotency key derivada do order_id para que retries não criem pagamentos duplicados (M-2)
+    const idempotencyKey = `${order_id}-${payment_type}`;
+    const notificationUrl = Deno.env.get("MP_WEBHOOK_URL");
+    if (!notificationUrl) {
+      console.error("MP_WEBHOOK_URL não configurada — notificações de status não chegarão");
+    }
 
     // deno-lint-ignore no-explicit-any
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -154,7 +160,7 @@ Deno.serve(async (req) => {
       marketplace_fee: marketplaceFee,
       description: `Compra na Modify — Pedido #${order_id.substring(0, 8)}`,
       external_reference: order_id,
-      notification_url: notificationUrl,
+      ...(notificationUrl ? { notification_url: notificationUrl } : {}),
       payer: {
         email: payer_email,
       },
