@@ -5,7 +5,7 @@ import { useCart } from '@contexts/CartContext';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCheckout } from '@hooks/checkout';
 import { useCreateOrder } from '@hooks/checkout/useCreateOrder';
-import { useTransparentPayment, type TransparentPaymentResult } from '@hooks/checkout/useTransparentPayment';
+import { useTransparentPayment, type TransparentPaymentResult, type CardInputs } from '@hooks/checkout/useTransparentPayment';
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
@@ -29,16 +29,19 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const { createOrder, isLoading: isCreatingOrder, error: orderError } = useCreateOrder();
   const {
     isSdkLoaded,
-    cardFormRef,
-    initCardForm,
-    destroyCardForm,
     processCardPayment,
     processPixPayment,
     processBoletoPayment,
-    pendingCardData,
     isProcessing,
     error: paymentError,
   } = useTransparentPayment();
+
+  // Dados do cartão (inputs normais — sem iframes)
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardholderName, setCardholderName] = useState('');
+  const [expiry, setExpiry] = useState('');
+  const [cvv, setCvv] = useState('');
+  const [cardCpf, setCardCpf] = useState('');
 
   const [activeTab, setActiveTab] = useState<PaymentTab>('credit_card');
   const [customerNotes, setCustomerNotes] = useState('');
@@ -57,28 +60,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const subtotal = totalPrice;
   const total = subtotal + state.shippingCost - state.discountAmount;
 
-  // Ref para acessar o total atual sem re-triggerar o efeito do CardForm (M-4)
-  const totalRef = useRef(total);
-  totalRef.current = total;
-
-  // Inicializar CardForm apenas quando SDK carrega ou tab muda (não a cada mudança de total) (M-4)
-  useEffect(() => {
-    if (isSdkLoaded && activeTab === 'credit_card') {
-      // Aguardar DOM renderizar os inputs
-      const timer = setTimeout(() => initCardForm(totalRef.current), 300);
-      return () => clearTimeout(timer);
-    }
-    if (activeTab !== 'credit_card') {
-      destroyCardForm();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSdkLoaded, activeTab]);
-
-  // Cleanup ao desmontar
-  useEffect(() => {
-    return () => destroyCardForm();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleTabChange = (tab: PaymentTab) => {
     setActiveTab(tab);
@@ -124,42 +105,43 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   // Handler: cartão de crédito
   const handleCardPayment = async () => {
     if (!user?.email) {
-      // M-6: feedback explícito se sessão expirou
       setFormError('Sua sessão expirou. Faça login novamente.');
+      return;
+    }
+    if (!cardNumber || cardNumber.replace(/\s/g, '').length < 13) {
+      setFormError('Número do cartão inválido.');
+      return;
+    }
+    if (!expiry || expiry.length < 5) {
+      setFormError('Validade inválida. Use o formato MM/AA.');
+      return;
+    }
+    if (!cvv || cvv.length < 3) {
+      setFormError('CVV inválido.');
+      return;
+    }
+    if (!cardholderName.trim()) {
+      setFormError('Nome no cartão obrigatório.');
+      return;
+    }
+    if (!cardCpf || cardCpf.replace(/\D/g, '').length !== 11) {
+      setFormError('CPF inválido.');
       return;
     }
     setFormError(null);
 
-    // H-4: dispatch do submit, aguarda token, usa dados direto do ref (sem duplo clique)
-    let cardData = pendingCardData;
-    if (!cardData) {
-      const form = document.getElementById('mp-card-form') as HTMLFormElement;
-      if (!form) {
-        setFormError('Formulário de cartão não encontrado. Recarregue a página.');
-        return;
-      }
-      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-      await new Promise(r => setTimeout(r, 700));
-      cardData = cardFormRef.current?.getCardFormData() ?? null;
-      if (!cardData?.token) {
-        setFormError('Verifique os dados do cartão e tente novamente.');
-        return;
-      }
-    }
+    const inputs: CardInputs = { cardNumber, cardholderName, expiry, cvv, cpf: cardCpf };
 
     try {
       const orderId = await prepareOrder();
-      // passa cardData diretamente — elimina dependência do estado async (H-4)
-      const result = await processCardPayment({ orderId, payerEmail: user.email, cardDataOverride: cardData });
+      const result = await processCardPayment({ orderId, payerEmail: user.email, cardInputs: inputs });
 
       if (result.status === 'approved') {
         handleSuccess(result);
         setPaymentResult({ type: 'success', data: result });
       } else if (result.status === 'rejected') {
-        // C-3: NÃO resetar createdOrderId — pedido existente reutilizado no retry
         setPaymentResult({ type: 'rejected', data: result });
       } else {
-        // C-4: status in_process/pending de cartão tem sua própria tela
         setPaymentResult({ type: 'pending_card', data: result });
       }
     } catch (err) {
@@ -358,45 +340,90 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       {/* ── Cartão ── */}
       {activeTab === 'credit_card' && (
         <div className="ct-payment__card-form">
-          <form id="mp-card-form" style={{ visibility: isSdkLoaded ? 'visible' : 'hidden', position: 'relative' }}>
-            {!isSdkLoaded && (
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', visibility: 'visible' }}>
-                <p className="ct-payment__loading">Carregando formulário seguro...</p>
-              </div>
-            )}
-            {/* cardNumber, expirationDate, securityCode → <div>: SDK injeta iframe PCI */}
+          {!isSdkLoaded && <p className="ct-payment__loading">Carregando SDK de pagamento...</p>}
+          <div className="ct-form-group">
+            <label htmlFor="ct-card-number">Número do cartão</label>
+            <input
+              id="ct-card-number"
+              className="ct-input"
+              type="text"
+              inputMode="numeric"
+              placeholder="0000 0000 0000 0000"
+              maxLength={19}
+              value={cardNumber}
+              onChange={e => {
+                const digits = e.target.value.replace(/\D/g, '').slice(0, 16);
+                setCardNumber(digits.replace(/(.{4})/g, '$1 ').trim());
+              }}
+              disabled={!isSdkLoaded}
+            />
+          </div>
+          <div className="ct-form-row">
             <div className="ct-form-group">
-              <label htmlFor="mp-card-number">Número do cartão</label>
-              <div id="mp-card-number" className="ct-mp-input" />
-            </div>
-            <div className="ct-form-row">
-              <div className="ct-form-group">
-                <label htmlFor="mp-expiration-date">Validade</label>
-                <div id="mp-expiration-date" className="ct-mp-input" />
-              </div>
-              <div className="ct-form-group">
-                <label htmlFor="mp-security-code">CVV</label>
-                <div id="mp-security-code" className="ct-mp-input" />
-              </div>
-            </div>
-            {/* cardholderName, identificationNumber → <input>: SDK lê valor diretamente */}
-            <div className="ct-form-group">
-              <label htmlFor="mp-cardholder-name">Nome no cartão</label>
-              <input id="mp-cardholder-name" className="ct-input" type="text" placeholder="Nome como no cartão" />
+              <label htmlFor="ct-expiry">Validade</label>
+              <input
+                id="ct-expiry"
+                className="ct-input"
+                type="text"
+                inputMode="numeric"
+                placeholder="MM/AA"
+                maxLength={5}
+                value={expiry}
+                onChange={e => {
+                  const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+                  setExpiry(digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits);
+                }}
+                disabled={!isSdkLoaded}
+              />
             </div>
             <div className="ct-form-group">
-              <label htmlFor="mp-identification-number">CPF do titular</label>
-              <input id="mp-identification-number" className="ct-input" type="text" placeholder="000.000.000-00" />
+              <label htmlFor="ct-cvv">CVV</label>
+              <input
+                id="ct-cvv"
+                className="ct-input"
+                type="text"
+                inputMode="numeric"
+                placeholder="123"
+                maxLength={4}
+                value={cvv}
+                onChange={e => setCvv(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                disabled={!isSdkLoaded}
+              />
             </div>
-            {/* Campos auxiliares: SDK precisa que estejam no DOM e acessíveis (display:none quebra o mount) */}
-            <div className="ct-mp-hidden-fields">
-              <select id="mp-issuer" />
-              <select id="mp-installments" />
-              <select id="mp-identification-type" />
-              <input id="mp-cardholder-email" type="text" />
-            </div>
-          </form>
-          <p className="ct-payment__security">🔒 Dados criptografados pelo Mercado Pago (PCI DSS)</p>
+          </div>
+          <div className="ct-form-group">
+            <label htmlFor="ct-cardholder-name">Nome no cartão</label>
+            <input
+              id="ct-cardholder-name"
+              className="ct-input"
+              type="text"
+              placeholder="Nome como no cartão"
+              value={cardholderName}
+              onChange={e => setCardholderName(e.target.value.toUpperCase())}
+              disabled={!isSdkLoaded}
+            />
+          </div>
+          <div className="ct-form-group">
+            <label htmlFor="ct-card-cpf">CPF do titular</label>
+            <input
+              id="ct-card-cpf"
+              className="ct-input"
+              type="text"
+              inputMode="numeric"
+              placeholder="000.000.000-00"
+              maxLength={14}
+              value={cardCpf}
+              onChange={e => {
+                const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+                setCardCpf(d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')
+                            .replace(/(\d{3})(\d{3})(\d{3})/, '$1.$2.$3')
+                            .replace(/(\d{3})(\d{3})/, '$1.$2')
+                            .replace(/(\d{3})/, '$1'));
+              }}
+              disabled={!isSdkLoaded}
+            />
+          </div>
+          <p className="ct-payment__security">🔒 Dados tokenizados pelo Mercado Pago (PCI DSS)</p>
         </div>
       )}
 

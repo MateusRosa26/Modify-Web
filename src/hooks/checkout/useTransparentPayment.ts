@@ -3,55 +3,33 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { supabase } from '@lib/supabase';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 
-// Tipos do SDK MP (não há @types oficial, declaramos o mínimo necessário)
 declare global {
   interface Window {
     MercadoPago: new (publicKey: string, options?: { locale: string }) => MPInstance;
   }
 }
 
-interface MPCardFormData {
-  token: string;
-  paymentMethodId: string;
-  issuerId: string;
-  cardholderEmail: string;
-  amount: string;
-  installments: string;
-  identificationNumber: string;
-  identificationType: string;
-}
-
 interface MPInstance {
-  cardForm: (config: MPCardFormConfig) => MPCardForm;
+  createCardToken: (data: {
+    cardNumber: string;
+    cardholderName: string;
+    cardExpirationMonth: string;
+    cardExpirationYear: string;
+    securityCode: string;
+    identificationType: string;
+    identificationNumber: string;
+  }) => Promise<{ id: string }>;
+  getPaymentMethods: (options: { bin: string }) => Promise<{
+    results: Array<{ id: string; issuer: { id: string } | null }>;
+  }>;
 }
 
-interface MPCardFormConfig {
-  amount: string;
-  autoMount: boolean;
-  form: {
-    id: string;
-    cardNumber: { id: string; placeholder?: string };
-    expirationDate: { id: string; placeholder?: string };
-    securityCode: { id: string; placeholder?: string };
-    cardholderName: { id: string; placeholder?: string };
-    issuer: { id: string };
-    installments: { id: string };
-    identificationType: { id: string };
-    identificationNumber: { id: string; placeholder?: string };
-    cardholderEmail: { id: string };
-  };
-  callbacks: {
-    onFormMounted: (error?: unknown) => void;
-    onSubmit: (event: Event) => void;
-    onFetching?: (resource: string) => (() => void) | void;
-    onError?: (errors: unknown[]) => void;
-  };
-}
-
-interface MPCardForm {
-  getCardFormData: () => MPCardFormData;
-  unmount: () => void;
-  mount: () => void;
+export interface CardInputs {
+  cardNumber: string;    // com espaços: "4111 1111 1111 1111"
+  cardholderName: string;
+  expiry: string;        // "MM/AA"
+  cvv: string;
+  cpf: string;
 }
 
 export interface TransparentPaymentResult {
@@ -67,13 +45,10 @@ export interface TransparentPaymentResult {
 
 export interface UseTransparentPaymentReturn {
   isSdkLoaded: boolean;
-  cardFormRef: React.MutableRefObject<MPCardForm | null>;
-  initCardForm: (amount: number) => void;
-  destroyCardForm: () => void;
   processCardPayment: (params: {
     orderId: string;
     payerEmail: string;
-    cardDataOverride?: MPCardFormData;
+    cardInputs: CardInputs;
   }) => Promise<TransparentPaymentResult>;
   processPixPayment: (params: {
     orderId: string;
@@ -87,16 +62,14 @@ export interface UseTransparentPaymentReturn {
     payerFirstName: string;
     payerLastName: string;
   }) => Promise<TransparentPaymentResult>;
-  pendingCardData: MPCardFormData | null;
   isProcessing: boolean;
   error: string | null;
 }
 
 const MP_SDK_URL = 'https://sdk.mercadopago.com/js/v2';
-// Guard em tempo de execução — falha explícita se a env var não estiver configurada (H-3)
 const MP_PUBLIC_KEY = import.meta.env.VITE_MP_PUBLIC_KEY as string | undefined;
 if (!MP_PUBLIC_KEY) {
-  throw new Error('[useTransparentPayment] VITE_MP_PUBLIC_KEY não configurada. Adicione ao .env antes de usar o checkout transparente.');
+  throw new Error('[useTransparentPayment] VITE_MP_PUBLIC_KEY não configurada.');
 }
 
 export const useTransparentPayment = (): UseTransparentPaymentReturn => {
@@ -104,100 +77,28 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
   const [isSdkLoaded, setIsSdkLoaded] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pendingCardData, setPendingCardData] = useState<MPCardFormData | null>(null);
   const mpInstanceRef = useRef<MPInstance | null>(null);
-  const cardFormRef = useRef<MPCardForm | null>(null);
 
-  // Carregar SDK MP via script tag (uma vez por mount)
   useEffect(() => {
     if (window.MercadoPago) {
-      mpInstanceRef.current = new window.MercadoPago(MP_PUBLIC_KEY, { locale: 'pt-BR' });
+      mpInstanceRef.current = new window.MercadoPago(MP_PUBLIC_KEY!, { locale: 'pt-BR' });
       setIsSdkLoaded(true);
       return;
     }
-
     const script = document.createElement('script');
     script.src = MP_SDK_URL;
     script.async = true;
     script.onload = () => {
-      mpInstanceRef.current = new window.MercadoPago(MP_PUBLIC_KEY, { locale: 'pt-BR' });
+      mpInstanceRef.current = new window.MercadoPago(MP_PUBLIC_KEY!, { locale: 'pt-BR' });
       setIsSdkLoaded(true);
     };
-    script.onerror = () => {
-      setError('Falha ao carregar SDK de pagamento. Verifique sua conexão.');
-    };
+    script.onerror = () => setError('Falha ao carregar SDK de pagamento.');
     document.body.appendChild(script);
-
-    return () => {
-      // Não remove o script (pode ser reutilizado em re-renders)
-    };
   }, []);
 
-  // Inicializar CardForm para tokenização
-  const initCardForm = useCallback((amount: number) => {
-    if (!mpInstanceRef.current) return;
-
-    // Destruir form anterior se existir
-    if (cardFormRef.current) {
-      cardFormRef.current.unmount();
-      cardFormRef.current = null;
-    }
-
-    cardFormRef.current = mpInstanceRef.current.cardForm({
-      amount: String(amount.toFixed(2)),
-      autoMount: true,
-      form: {
-        id: 'mp-card-form',
-        cardNumber: { id: 'mp-card-number', placeholder: '1234 5678 9012 3456' },
-        expirationDate: { id: 'mp-expiration-date', placeholder: 'MM/AA' },
-        securityCode: { id: 'mp-security-code', placeholder: '123' },
-        cardholderName: { id: 'mp-cardholder-name', placeholder: 'Nome no cartão' },
-        issuer: { id: 'mp-issuer' },
-        installments: { id: 'mp-installments' },
-        identificationType: { id: 'mp-identification-type' },
-        identificationNumber: { id: 'mp-identification-number', placeholder: 'CPF' },
-        cardholderEmail: { id: 'mp-cardholder-email' },
-      },
-      callbacks: {
-        onFormMounted: (mountError) => {
-          if (mountError) {
-            console.error('[MP CardForm] Erro ao montar formulário:', mountError);
-          } else {
-            console.log('[MP CardForm] Formulário montado com sucesso');
-          }
-        },
-        onSubmit: (event) => {
-          event.preventDefault();
-          const data = cardFormRef.current?.getCardFormData();
-          if (data) {
-            setPendingCardData(data);
-          }
-        },
-        onError: (errors) => {
-          console.error('MP CardForm errors:', errors);
-        },
-      },
-    });
-  }, []);
-
-  const destroyCardForm = useCallback(() => {
-    if (cardFormRef.current) {
-      try {
-        cardFormRef.current.unmount();
-      } catch { /* SDK pode lançar "CardForm is not mounted" se havia operações assíncronas pendentes */ }
-      cardFormRef.current = null;
-    }
-    setPendingCardData(null);
-  }, []);
-
-  // Chamada genérica à edge function
   const invokeEdgeFunction = useCallback(async (payload: Record<string, unknown>): Promise<TransparentPaymentResult> => {
     if (!user) throw new Error('Usuário não autenticado');
-
-    const { data, error: fnError } = await supabase.functions.invoke('mp-process-payment', {
-      body: payload,
-    });
-
+    const { data, error: fnError } = await supabase.functions.invoke('mp-process-payment', { body: payload });
     if (fnError) {
       let detail = fnError.message;
       try {
@@ -209,33 +110,48 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
       } catch { /* ignora */ }
       throw new Error(detail);
     }
-
-    if (!data?.success) {
-      throw new Error(data?.error ?? 'Resposta inválida do servidor');
-    }
-
+    if (!data?.success) throw new Error(data?.error ?? 'Resposta inválida do servidor');
     return data as TransparentPaymentResult;
   }, [user]);
 
-  // cardDataOverride permite usar dados direto do ref após dispatch de submit (H-4: evita duplo clique)
-  const processCardPayment = useCallback(async ({ orderId, payerEmail, cardDataOverride }: {
+  const processCardPayment = useCallback(async ({ orderId, payerEmail, cardInputs }: {
     orderId: string;
     payerEmail: string;
-    cardDataOverride?: MPCardFormData;
+    cardInputs: CardInputs;
   }): Promise<TransparentPaymentResult> => {
-    const data = cardDataOverride ?? pendingCardData;
-    if (!data) throw new Error('Dados do cartão não disponíveis. Submeta o formulário primeiro.');
+    if (!mpInstanceRef.current) throw new Error('SDK de pagamento não carregado.');
     setIsProcessing(true);
     setError(null);
     try {
+      const rawNumber = cardInputs.cardNumber.replace(/\s/g, '');
+      if (rawNumber.length < 13) throw new Error('Número do cartão inválido.');
+
+      const pm = await mpInstanceRef.current.getPaymentMethods({ bin: rawNumber.slice(0, 6) });
+      const method = pm.results[0];
+      if (!method) throw new Error('Cartão não reconhecido. Verifique o número.');
+
+      const [expiryMonth, expiryRaw] = cardInputs.expiry.split('/');
+      const expiryYear = expiryRaw?.length === 2 ? `20${expiryRaw}` : expiryRaw;
+      if (!expiryMonth || !expiryYear) throw new Error('Validade inválida.');
+
+      const tokenResponse = await mpInstanceRef.current.createCardToken({
+        cardNumber: rawNumber,
+        cardholderName: cardInputs.cardholderName,
+        cardExpirationMonth: expiryMonth.padStart(2, '0'),
+        cardExpirationYear: expiryYear,
+        securityCode: cardInputs.cvv,
+        identificationType: 'CPF',
+        identificationNumber: cardInputs.cpf.replace(/\D/g, ''),
+      });
+
       return await invokeEdgeFunction({
         order_id: orderId,
         payment_type: 'credit_card',
-        token: data.token,
-        payment_method_id: data.paymentMethodId,
-        issuer_id: data.issuerId,
-        installments: parseInt(data.installments) || 1,
-        payer_email: payerEmail || data.cardholderEmail,
+        token: tokenResponse.id,
+        payment_method_id: method.id,
+        issuer_id: method.issuer?.id,
+        installments: 1,
+        payer_email: payerEmail,
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao processar cartão';
@@ -244,7 +160,7 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
     } finally {
       setIsProcessing(false);
     }
-  }, [pendingCardData, invokeEdgeFunction]);
+  }, [invokeEdgeFunction]);
 
   const processPixPayment = useCallback(async ({ orderId, payerEmail, payerCpf }: {
     orderId: string;
@@ -296,16 +212,5 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
     }
   }, [invokeEdgeFunction]);
 
-  return {
-    isSdkLoaded,
-    cardFormRef,
-    initCardForm,
-    destroyCardForm,
-    processCardPayment,
-    processPixPayment,
-    processBoletoPayment,
-    pendingCardData,
-    isProcessing,
-    error,
-  };
+  return { isSdkLoaded, processCardPayment, processPixPayment, processBoletoPayment, isProcessing, error };
 };
