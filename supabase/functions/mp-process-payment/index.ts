@@ -92,10 +92,17 @@ Deno.serve(async (req) => {
     const encKey = Deno.env.get("TOKENS_ENCRYPTION_KEY");
     if (!encKey) return jsonResponse({ error: "Server misconfigured" }, 500);
 
-    const { data: credentials, error: credError } = await supabaseAdmin.rpc(
-      "get_decrypted_mp_credentials",
-      { p_seller_id: order.seller_id, p_key: encKey }
-    );
+    const [credResult, feeResult] = await Promise.all([
+      supabaseAdmin.rpc("get_decrypted_mp_credentials", {
+        p_seller_id: order.seller_id,
+        p_key: encKey,
+      }),
+      supabaseAdmin.rpc("get_seller_fee_percent", {
+        seller_id_param: order.seller_id,
+      }),
+    ]);
+
+    const { data: credentials, error: credError } = credResult;
 
     if (credError || !credentials || credentials.length === 0) {
       return jsonResponse({ error: "Vendedor não conectado ao Mercado Pago" }, 400);
@@ -117,8 +124,13 @@ Deno.serve(async (req) => {
     const sellerAccessToken = credential.mp_access_token!;
 
     // 4. Calcular split payment
-    // marketplace_fee = frete + (taxa_plataforma × subtotal_produto_com_desconto)
-    const feeRate = parseFloat(Deno.env.get("MP_MARKETPLACE_FEE_RATE") ?? "0.10");
+    // application_fee = frete + (taxa_plataforma × subtotal_produto_com_desconto)
+    const { data: feePercentData, error: feeError } = feeResult;
+    if (feeError || feePercentData === null || feePercentData === undefined) {
+      console.error("Erro ao buscar fee do vendedor:", { seller_id: order.seller_id, error: feeError });
+      return jsonResponse({ error: "Falha ao obter configuração de taxa do vendedor" }, 500);
+    }
+    const feeRate = Number(feePercentData) / 100;
     const shippingCost = Number(order.shipping_cost) || 0;
     const totalAmount = Number(order.total_amount);
     const platformSubsidy = Number(order.platform_subsidy) || 0;
@@ -142,7 +154,7 @@ Deno.serve(async (req) => {
       platform_fee_rate: feeRate,
       platform_fee_on_products: platformFeeOnProducts,
       subsidy_total: subsidyTotal,
-      marketplace_fee: marketplaceFee,
+      application_fee: marketplaceFee,
     });
 
     // 5. Montar payload do pagamento
@@ -157,7 +169,7 @@ Deno.serve(async (req) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const paymentPayload: Record<string, any> = {
       transaction_amount: totalAmount,
-      marketplace_fee: marketplaceFee,
+      application_fee: marketplaceFee,
       description: `Compra na Modify — Pedido #${order_id.substring(0, 8)}`,
       external_reference: order_id,
       ...(notificationUrl ? { notification_url: notificationUrl } : {}),
