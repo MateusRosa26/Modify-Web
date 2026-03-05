@@ -87,14 +87,14 @@
   gap: 1rem;
 }
 
-/* Container dos inputs do SDK MP (iframes PCI — sem padding para iframe preencher toda a área) */
+/* Container dos inputs do SDK MP (iframes PCI) */
 .ct-mp-input {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  height: 42px;
+  min-height: 42px;
   background: #fff;
   transition: border-color 0.2s;
-  overflow: hidden;
+  position: relative;
 }
 
 /* Campos auxiliares do SDK: visualmente ocultos mas presentes no DOM */
@@ -111,6 +111,16 @@
   border-color: #e6a57e;
   box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.15);
   outline: none;
+}
+
+/* Garante que o iframe do SDK MP preencha o container e seja interativo */
+.ct-mp-input iframe {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 42px;
+  border: none;
+  display: block;
+  pointer-events: auto !important;
 }
 
 /* Inputs nativos (Pix/Boleto) */
