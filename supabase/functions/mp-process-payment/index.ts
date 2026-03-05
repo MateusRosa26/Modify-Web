@@ -183,6 +183,8 @@ Deno.serve(async (req) => {
       paymentPayload.payment_method_id = payment_method_id;
       paymentPayload.issuer_id = issuer_id;
       paymentPayload.installments = installments ?? 1;
+      paymentPayload.three_d_secure_mode = "optional";
+      paymentPayload.binary_mode = false;
     } else if (payment_type === "pix") {
       paymentPayload.payment_method_id = "pix";
       paymentPayload.payer.identification = { type: "CPF", number: payer_cpf!.replace(/\D/g, "") };
@@ -215,6 +217,13 @@ Deno.serve(async (req) => {
       id?: number;
       status?: string;
       status_detail?: string;
+      three_ds_info?: {
+        external_resource_url?: string;
+        creq?: string;
+        acs_url?: string;
+        threeds_server_transaction_id?: string;
+        ds_transaction_id?: string;
+      };
       point_of_interaction?: {
         transaction_data?: {
           qr_code?: string;
@@ -237,6 +246,13 @@ Deno.serve(async (req) => {
         ?? mpData.error
         ?? "Erro ao processar pagamento no Mercado Pago";
       console.error("Erro MP:", { status: mpResponse.status, data: mpData });
+
+      // Mark order as FAILED so it doesn't linger as PENDING for the seller
+      await supabaseAdmin
+        .from("orders")
+        .update({ payment_status: "FAILED", updated_at: new Date().toISOString() })
+        .eq("id", order_id);
+
       return jsonResponse({ error: errorMsg, details: mpData, mp_status: mpResponse.status }, 422);
     }
 
@@ -249,7 +265,7 @@ Deno.serve(async (req) => {
       .update({
         mp_payment_id: String(paymentId),
         mp_marketplace_fee: marketplaceFee,
-        payment_status: paymentStatus === "approved" ? "PAID" : "PENDING",
+        payment_status: paymentStatus === "approved" ? "PAID" : paymentStatus === "rejected" ? "FAILED" : "PENDING",
         status: paymentStatus === "approved" ? "PAYMENT_CONFIRMED" : "PENDING_PAYMENT",
         updated_at: new Date().toISOString(),
       })
@@ -268,6 +284,10 @@ Deno.serve(async (req) => {
       status_detail: mpData.status_detail,
       order_id,
     };
+
+    if (mpData.three_ds_info?.external_resource_url) {
+      responseData.three_ds_info = mpData.three_ds_info;
+    }
 
     if (payment_type === "pix" && mpData.point_of_interaction?.transaction_data) {
       const txData = mpData.point_of_interaction.transaction_data;
