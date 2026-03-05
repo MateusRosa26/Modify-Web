@@ -65,7 +65,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   useEffect(() => {
     if (isSdkLoaded && activeTab === 'credit_card') {
       // Aguardar DOM renderizar os inputs
-      const timer = setTimeout(() => initCardForm(totalRef.current), 100);
+      const timer = setTimeout(() => initCardForm(totalRef.current), 300);
       return () => clearTimeout(timer);
     }
     if (activeTab !== 'credit_card') {
@@ -384,12 +384,12 @@ export const CheckoutPaymentStepV2: React.FC = () => {
               <label htmlFor="mp-identification-number">CPF do titular</label>
               <input id="mp-identification-number" className="ct-input" type="text" placeholder="000.000.000-00" />
             </div>
-            {/* Campos auxiliares ocultos: issuer/installments/identificationType → <select>, email → <input> */}
-            <div style={{ display: 'none' }}>
+            {/* Campos auxiliares: SDK precisa que estejam no DOM e acessíveis (display:none quebra o mount) */}
+            <div className="ct-mp-hidden-fields">
               <select id="mp-issuer" />
               <select id="mp-installments" />
               <select id="mp-identification-type" />
-              <input id="mp-cardholder-email" type="hidden" />
+              <input id="mp-cardholder-email" type="text" />
             </div>
           </form>
           <p className="ct-payment__security">🔒 Dados criptografados pelo Mercado Pago (PCI DSS)</p>

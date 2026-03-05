@@ -87,14 +87,24 @@
   gap: 1rem;
 }
 
-/* Container dos inputs do SDK MP */
+/* Container dos inputs do SDK MP (iframes PCI — sem padding para iframe preencher toda a área) */
 .ct-mp-input {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  padding: 0.625rem 0.875rem;
-  min-height: 42px;
+  height: 42px;
   background: #fff;
   transition: border-color 0.2s;
+  overflow: hidden;
+}
+
+/* Campos auxiliares do SDK: visualmente ocultos mas presentes no DOM */
+.ct-mp-hidden-fields {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .ct-mp-input:focus-within {
