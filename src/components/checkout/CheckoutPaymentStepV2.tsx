@@ -37,6 +37,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   } = useTransparentPayment();
 
   // Dados do cartão (inputs normais — sem iframes)
+  const [cardType, setCardType] = useState<'credit' | 'debit'>('credit');
   const [cardNumber, setCardNumber] = useState('');
   const [cardholderName, setCardholderName] = useState('');
   const [expiry, setExpiry] = useState('');
@@ -130,7 +131,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     }
     setFormError(null);
 
-    const inputs: CardInputs = { cardNumber, cardholderName, expiry, cvv, cpf: cardCpf };
+    const inputs: CardInputs = { cardNumber, cardholderName, expiry, cvv, cpf: cardCpf, cardType };
 
     try {
       const orderId = await prepareOrder();
@@ -341,6 +342,22 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       {activeTab === 'credit_card' && (
         <div className="ct-payment__card-form">
           {!isSdkLoaded && <p className="ct-payment__loading">Carregando SDK de pagamento...</p>}
+          <div className="ct-card-type">
+            <button
+              type="button"
+              className={`ct-card-type__btn ${cardType === 'credit' ? 'ct-card-type__btn--active' : ''}`}
+              onClick={() => setCardType('credit')}
+            >
+              Crédito
+            </button>
+            <button
+              type="button"
+              className={`ct-card-type__btn ${cardType === 'debit' ? 'ct-card-type__btn--active' : ''}`}
+              onClick={() => setCardType('debit')}
+            >
+              Débito
+            </button>
+          </div>
           <div className="ct-form-group">
             <label htmlFor="ct-card-number">Número do cartão</label>
             <input

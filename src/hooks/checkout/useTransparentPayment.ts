@@ -20,7 +20,7 @@ interface MPInstance {
     identificationNumber: string;
   }) => Promise<{ id: string }>;
   getPaymentMethods: (options: { bin: string }) => Promise<{
-    results: Array<{ id: string; issuer: { id: string } | null }>;
+    results: Array<{ id: string; payment_type_id: string; issuer: { id: string } | null }>;
   }>;
 }
 
@@ -30,6 +30,7 @@ export interface CardInputs {
   expiry: string;        // "MM/AA"
   cvv: string;
   cpf: string;
+  cardType: 'credit' | 'debit';
 }
 
 export interface TransparentPaymentResult {
@@ -127,7 +128,8 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
       if (rawNumber.length < 13) throw new Error('Número do cartão inválido.');
 
       const pm = await mpInstanceRef.current.getPaymentMethods({ bin: rawNumber.slice(0, 6) });
-      const method = pm.results[0];
+      const expectedType = cardInputs.cardType === 'credit' ? 'credit_card' : 'debit_card';
+      const method = pm.results.find(r => r.payment_type_id === expectedType) ?? pm.results[0];
       if (!method) throw new Error('Cartão não reconhecido. Verifique o número.');
 
       const [expiryMonth, expiryRaw] = cardInputs.expiry.split('/');

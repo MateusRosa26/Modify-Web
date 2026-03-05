@@ -62,6 +62,36 @@
   gap: 1rem;
 }
 
+/* Seletor crédito/débito */
+.ct-card-type {
+  display: flex;
+  gap: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  width: fit-content;
+}
+
+.ct-card-type__btn {
+  padding: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: #f7fafc;
+  border: none;
+  color: #718096;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ct-card-type__btn:first-child {
+  border-right: 1px solid #e2e8f0;
+}
+
+.ct-card-type__btn--active {
+  background: #e6a57e;
+  color: #fff;
+}
+
 .ct-payment__loading {
   color: #718096;
   font-size: 0.875rem;
