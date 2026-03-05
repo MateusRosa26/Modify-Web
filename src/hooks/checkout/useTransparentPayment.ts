@@ -38,6 +38,11 @@ export interface TransparentPaymentResult {
   status: string;
   status_detail?: string;
   order_id: string;
+  three_ds_info?: {
+    external_resource_url: string;
+    creq?: string;
+    acs_url?: string;
+  };
   qr_code?: string;
   qr_code_base64?: string;
   ticket_url?: string;
