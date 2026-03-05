@@ -160,7 +160,11 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
       },
       callbacks: {
         onFormMounted: (mountError) => {
-          if (mountError) console.warn('MP CardForm mount error:', mountError);
+          if (mountError) {
+            console.error('[MP CardForm] Erro ao montar formulário:', mountError);
+          } else {
+            console.log('[MP CardForm] Formulário montado com sucesso');
+          }
         },
         onSubmit: (event) => {
           event.preventDefault();

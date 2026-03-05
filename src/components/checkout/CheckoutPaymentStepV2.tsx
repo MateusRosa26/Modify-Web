@@ -358,8 +358,12 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       {/* ── Cartão ── */}
       {activeTab === 'credit_card' && (
         <div className="ct-payment__card-form">
-          {!isSdkLoaded && <p className="ct-payment__loading">Carregando formulário seguro...</p>}
-          <form id="mp-card-form" style={{ display: isSdkLoaded ? 'block' : 'none' }}>
+          <form id="mp-card-form" style={{ visibility: isSdkLoaded ? 'visible' : 'hidden', position: 'relative' }}>
+            {!isSdkLoaded && (
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', visibility: 'visible' }}>
+                <p className="ct-payment__loading">Carregando formulário seguro...</p>
+              </div>
+            )}
             {/* cardNumber, expirationDate, securityCode → <div>: SDK injeta iframe PCI */}
             <div className="ct-form-group">
               <label htmlFor="mp-card-number">Número do cartão</label>
