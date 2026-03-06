@@ -9,6 +9,7 @@ import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { supabase } from '@lib/supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
+import { useValidateCoupon } from '@hooks/checkout/useValidateCoupon';
 import './CheckoutReviewStep.css';
 
 interface CheckoutReviewStepProps {
@@ -26,6 +27,7 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
     removeCoupon,
     isStep1Valid,
   } = useCheckoutContext();
+  const { validateCoupon } = useValidateCoupon();
   const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice, checkoutTotalItems: totalItems } = useCart();
   const { trackOrderReview } = useAnalyticsUnified();
   const canTrackMetaPixel = useCanTrackMetaPixel();
@@ -111,10 +113,9 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
   }, [cartItems, totalPrice, totalItems, state, trackOrderReview, canTrackMetaPixel]);
 
   const handleCouponApply = async (code: string): Promise<void> => {
-    // TODO: Implementar validação real de cupom
-    // Por enquanto, simulação
-    const mockDiscount = 10.00; // R$ 10,00 de desconto
-    applyCoupon(code, mockDiscount);
+    // Valida o cupom no banco e calcula desconto apenas sobre o subtotal de produtos
+    const { discountAmount } = await validateCoupon(code, totalPrice);
+    applyCoupon(code, discountAmount);
   };
 
   const canContinue = isStep1Valid();

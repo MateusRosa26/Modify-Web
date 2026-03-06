@@ -267,10 +267,12 @@ export const useCreateOrder = () => {
             .from('coupon_usage')
             .insert({
               coupon_id: coupon.id,
-              coupon_code: data.couponCode,
               order_id: order.id,
               user_id: user.id,
+              // original_amount e final_amount referem-se apenas ao subtotal de produtos
+              original_amount: data.subtotal,
               discount_amount: data.discountAmount,
+              final_amount: data.subtotal - data.discountAmount,
               status: 'pending',
               used_at: new Date().toISOString(),
             });
