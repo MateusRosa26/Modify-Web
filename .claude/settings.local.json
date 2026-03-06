@@ -89,7 +89,9 @@
       "Bash(npm run test 2>&1 | tail -8 && npm run build 2>&1 | tail -15)",
       "Bash(SUPABASE_ACCESS_TOKEN=sbp_f30981240de8f3ef75b597512fb37ac8bd81038b npx supabase functions deploy me-shipping-purchase --project-ref ubbihsxoyvkprmtaqile 2>&1)",
       "Bash(git push --force-with-lease origin main 2>&1)",
-      "WebFetch(domain:www.mercadopago.com.mx)"
+      "WebFetch(domain:www.mercadopago.com.mx)",
+      "Bash(ls /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/*.config.* && cat /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/vitest.config.* 2>/dev/null || echo \"no vitest config\")",
+      "Bash(ls /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/src/test* 2>/dev/null || echo \"no test setup\")"
     ]
   },
   "enableAllProjectMcpServers": true,
