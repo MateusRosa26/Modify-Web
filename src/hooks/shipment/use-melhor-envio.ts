@@ -206,12 +206,39 @@ const useMelhorEnvio = () => {
         return data.data;
     }
 
+    /**
+     * Busca o ponto de coleta mais próximo do vendedor para o método de envio do pedido.
+     */
+    const getPickupPoints = useCallback(async (orderId: string) => {
+        const { data, error } = await supabase.functions.invoke('me-pickup-points', {
+            body: { order_id: orderId },
+        });
+        if (error) {
+            console.error('[PICKUP] Erro ao buscar pontos de coleta:', error);
+            throw new Error(error.message);
+        }
+        return data as {
+            success: boolean;
+            data: {
+                carrier_name: string;
+                service_name: string | null;
+                origin_cep: string;
+                agencies: object[];
+                fallback_url: string;
+                fallback_label: string;
+                maps_search_url: string;
+            } | null;
+            message?: string;
+        };
+    }, []);
+
     return {
         getShippingLabelPDF,
         downloadShippingLabelPDF,
         downloadContentDeclarationPDF,
         purchaseShippingLabel,
-        getShippingQuotes
+        getShippingQuotes,
+        getPickupPoints,
     }
 }
 

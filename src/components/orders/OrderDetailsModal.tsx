@@ -58,7 +58,22 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   const [labelGeneratedLocally, setLabelGeneratedLocally] = useState(false);
   const [cancelConfirm, setCancelConfirm] = useState(false);
   const hasLabelGenerated = order.has_label_generated === true || labelGeneratedLocally;
-  const { downloadShippingLabelPDF } = useMelhorEnvio();
+  const [pickupLoading, setPickupLoading] = useState(false);
+  const [pickupData, setPickupData] = useState<{
+    carrier_name: string;
+    service_name: string | null;
+    origin_cep: string;
+    agencies: Record<string, unknown>[];
+    fallback_url: string;
+    fallback_label: string;
+    maps_search_url: string;
+  } | null>(null);
+  const [pickupError, setPickupError] = useState<string | null>(null);
+  const [pickupRequested, setPickupRequested] = useState(false);
+
+  const { downloadShippingLabelPDF, getPickupPoints } = useMelhorEnvio();
+
+  const hasShipment = (order.order_shipments ?? []).length > 0;
 
   const handleSupport = () => {
     navigate('/seller/support', { state: { orderId: order.id, orderNumber: order.order_number } });
@@ -110,6 +125,23 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
       setLabelGenError(error instanceof Error ? error.message : 'Erro ao gerar etiqueta de envio. Tente novamente ou acesse o painel do Melhor Envio.');
     } finally {
       setIsLoadingLabel(false);
+    }
+  };
+
+  const handleLoadPickupPoints = async () => {
+    setPickupLoading(true);
+    setPickupError(null);
+    setPickupRequested(true);
+    try {
+      const result = await getPickupPoints(order.id);
+      setPickupData(result.data ?? null);
+      if (!result.data) {
+        setPickupError(result.message ?? 'Informação de envio não disponível para este pedido.');
+      }
+    } catch (err) {
+      setPickupError(err instanceof Error ? err.message : 'Erro ao buscar ponto de coleta.');
+    } finally {
+      setPickupLoading(false);
     }
   };
 
@@ -291,6 +323,91 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Ponto de Coleta Mais Próximo */}
+          {hasShipment && (
+            <div className="order-detail-section order-detail-card">
+              <h3>Ponto de Coleta Mais Próximo</h3>
+              {!pickupRequested ? (
+                <button
+                  className="btn-action btn-placeholder"
+                  onClick={handleLoadPickupPoints}
+                  disabled={pickupLoading}
+                >
+                  Buscar ponto de coleta
+                </button>
+              ) : pickupLoading ? (
+                <p className="pickup-loading">Buscando ponto de coleta...</p>
+              ) : pickupError ? (
+                <p className="pickup-error">{pickupError}</p>
+              ) : pickupData ? (
+                <div className="pickup-result">
+                  <p className="pickup-carrier">
+                    <strong>Transportadora:</strong> {pickupData.carrier_name}
+                    {pickupData.service_name && ` — ${pickupData.service_name}`}
+                  </p>
+                  <p className="pickup-cep">
+                    <strong>CEP de origem:</strong> {pickupData.origin_cep}
+                  </p>
+
+                  {pickupData.agencies.length > 0 ? (
+                    <div className="pickup-agencies">
+                      {pickupData.agencies.slice(0, 3).map((agency, idx) => {
+                        const a = agency as Record<string, unknown>;
+                        const addr = (a.address as Record<string, unknown>) ?? {};
+                        return (
+                          <div key={idx} className="pickup-agency-card">
+                            <p className="pickup-agency-name">
+                              <strong>{(a.name as string) ?? `Agência ${idx + 1}`}</strong>
+                            </p>
+                            {addr.address && (
+                              <p className="pickup-agency-address">
+                                {addr.address as string}
+                                {addr.complement ? `, ${addr.complement}` : ''}
+                                {addr.city ? ` — ${addr.city}` : ''}
+                                {addr.state_abbr ? `/${addr.state_abbr}` : ''}
+                                {addr.postal_code ? ` · CEP ${addr.postal_code}` : ''}
+                              </p>
+                            )}
+                            {(a.opening_hours as string) && (
+                              <p className="pickup-agency-hours">
+                                Horário: {a.opening_hours as string}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="pickup-no-agencies">
+                      Nenhuma agência retornada pela API. Use os links abaixo.
+                    </p>
+                  )}
+
+                  <div className="pickup-links">
+                    {pickupData.fallback_url && (
+                      <a
+                        href={pickupData.fallback_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-action btn-placeholder"
+                      >
+                        {pickupData.fallback_label}
+                      </a>
+                    )}
+                    <a
+                      href={pickupData.maps_search_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-action btn-placeholder"
+                    >
+                      Ver no Google Maps
+                    </a>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          )}
 
           <div className="modal-actions">
             <h3>Ações Disponíveis</h3>

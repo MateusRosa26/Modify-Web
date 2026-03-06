@@ -65,7 +65,15 @@ export interface SellerOrder {
     recipient_name: string | null;
   } | null;
   // Etiqueta de frete comprada (após envio da NF-e)
-  order_shipments?: { id: string; status: string; me_label_id: string | null; me_label_url: string | null }[];
+  order_shipments?: {
+    id: string;
+    status: string;
+    me_label_id: string | null;
+    me_label_url: string | null;
+    me_service_id: string | null;
+    me_service_name: string | null;
+    origin_postal_code: string | null;
+  }[];
   has_label_purchased?: boolean;
   has_label_generated?: boolean;
 }
@@ -182,7 +190,7 @@ export function useSellerOrders() {
               sale_price
             )
           ),
-          order_shipments(id, status, me_label_id, me_label_url)
+          order_shipments(id, status, me_label_id, me_label_url, me_service_id, me_service_name, origin_postal_code)
         `
         )
         .eq("seller_id", sellerProfile.id)

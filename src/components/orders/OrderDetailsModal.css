@@ -231,6 +231,69 @@
   margin-top: 8px;
 }
 
+/* Ponto de coleta */
+.pickup-loading,
+.pickup-error,
+.pickup-no-agencies {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+.pickup-error {
+  color: #e53e3e;
+}
+
+.pickup-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pickup-carrier,
+.pickup-cep {
+  font-size: 14px;
+  margin: 0;
+  color: #1a202c;
+}
+
+.pickup-agencies {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.pickup-agency-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pickup-agency-name {
+  font-size: 14px;
+  margin: 0;
+  color: #1a202c;
+}
+
+.pickup-agency-address,
+.pickup-agency-hours {
+  font-size: 13px;
+  margin: 0;
+  color: #64748b;
+}
+
+.pickup-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
 /* Ações - rodapé do modal */
 .order-details-modal-content .modal-actions {
   margin-top: 8px;
