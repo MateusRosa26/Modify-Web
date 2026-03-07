@@ -1,4 +1,4 @@
-/* LoginModal - Estilo conforme layout (Entrar, ou, Criar Conta, Cadastrar Vendedor) */
+/* LoginModal — z-index acima do header (10000) e do drawer (10003) */
 .login-modal-overlay {
   position: fixed;
   inset: 0;
@@ -6,8 +6,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2000;
+  z-index: 10010;
   padding: 1rem;
+  /* impede scroll da página por baixo */
+  overscroll-behavior: contain;
 }
 
 .login-modal-content {
@@ -15,12 +17,17 @@
   border-radius: 12px;
   max-width: 450px;
   width: 100%;
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 }
 
 .login-modal-header {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
   padding: 1.5rem 1.5rem 0;
   display: flex;
   justify-content: space-between;
@@ -41,20 +48,28 @@
   line-height: 1;
   cursor: pointer;
   color: #6b7280;
-  padding: 0;
+  padding: 0.25rem;
   margin: -0.25rem -0.25rem 0 0;
-  transition: color 0.2s;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+  /* área de toque mínima */
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .login-modal-close:hover {
   color: #1a1a1a;
+  background: #f3f4f6;
 }
 
 .login-modal-body {
   padding: 1.5rem 1.5rem 1.75rem;
 }
 
-/* Ajustes do LoginForm dentro do modal (cor primária #E8AA7B) */
+/* Ajustes do LoginForm dentro do modal */
 .login-modal-body .login-form input:focus {
   border-color: #e8aa7b;
 }
@@ -90,7 +105,7 @@
   text-transform: lowercase;
 }
 
-/* Botões secundário e outline */
+/* Botões de cadastro */
 .login-modal-btn {
   display: block;
   width: 100%;
@@ -101,13 +116,14 @@
   cursor: pointer;
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
   text-align: center;
+  /* área de toque mínima */
+  min-height: 44px;
 }
 
 .login-modal-btn + .login-modal-btn {
   margin-top: 0.75rem;
 }
 
-/* Outline: fundo transparente, bordas cinzas (Tailwind gray-400 / gray-500) */
 .login-modal-btn-secondary,
 .login-modal-btn-outline {
   background: transparent;
@@ -120,4 +136,95 @@
   border-color: #6b7280;
   color: #4b5563;
   background: rgba(107, 114, 128, 0.08);
+}
+
+/* ============================================================
+   Tablet (481px – 1024px): modal centralizado com max-width
+   ============================================================ */
+@media (min-width: 481px) and (max-width: 1024px) {
+  .login-modal-content {
+    max-width: 420px;
+    max-height: 85dvh;
+  }
+}
+
+/* ============================================================
+   Mobile (≤ 480px): bottom sheet — igual ao mobile-cat-sheet
+   ============================================================ */
+@media (max-width: 480px) {
+  .login-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .login-modal-content {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+    /* safe area para iPhone com home indicator */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12);
+    /* animação slide-up */
+    animation: loginSheetSlideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  @keyframes loginSheetSlideUp {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+
+  /* Handle visual no topo do bottom sheet */
+  .login-modal-content::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    background: #d1d5db;
+    border-radius: 2px;
+    margin: 0.75rem auto 0 auto;
+  }
+
+  .login-modal-header {
+    padding: 0.75rem 1.25rem 0;
+  }
+
+  .login-modal-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .login-modal-body {
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+
+  /* Reduz margem superior do botão de login no mobile */
+  .login-modal-body .login-button {
+    margin-top: 1.25rem;
+  }
+
+  .login-modal-divider {
+    margin: 1.25rem 0;
+  }
+
+  .login-modal-btn {
+    font-size: 0.9375rem;
+    padding: 11px 16px;
+  }
+}
+
+/* ============================================================
+   Telas muito pequenas (≤ 360px)
+   ============================================================ */
+@media (max-width: 360px) {
+  .login-modal-body {
+    padding: 1rem 1rem 1.25rem;
+  }
+
+  .login-modal-header {
+    padding: 0.625rem 1rem 0;
+  }
+
+  .login-modal-header h2 {
+    font-size: 1.125rem;
+  }
 }

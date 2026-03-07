@@ -10,9 +10,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 10010;
   padding: 24px;
   box-sizing: border-box;
+  overscroll-behavior: contain;
 }
 
 /* Largura responsiva: Desktop (padrão). Sem .modal-content no JSX para não herdar max-width: 720px do OrdersManagement.css */
@@ -336,11 +337,16 @@
 /* Responsivo: Mobile (até 640px) */
 @media (max-width: 640px) {
   .order-details-modal-overlay {
-    padding: 12px;
+    padding: 0;
+    align-items: flex-end;
   }
 
   .order-details-modal-content {
-    max-height: 85vh;
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    width: 100%;
+    max-width: 100%;
   }
 
   .order-details-modal-content .order-detail-section .detail-grid.order-details-info-grid {
@@ -375,7 +381,12 @@
 /* Responsivo: Mobile pequeno (até 380px) */
 @media (max-width: 380px) {
   .order-details-modal-overlay {
-    padding: 8px;
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .order-details-modal-content {
+    max-height: 94dvh;
   }
 
   .order-details-modal-header,
@@ -403,7 +414,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2000;
+  z-index: 10015;
   padding: 16px;
   box-sizing: border-box;
 }
