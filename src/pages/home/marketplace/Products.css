@@ -17,6 +17,21 @@
   overflow: visible; /* Permite que as setas fiquem visíveis fora do container */
 }
 
+/* Gradiente de swipe hint — visível apenas em mobile (sem setas) */
+@media (max-width: 768px) {
+  .products-carousel-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: calc(100% - 1rem); /* desconta o padding-bottom do scroll */
+    background: linear-gradient(to left, rgba(255,255,255,0.85), transparent);
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
 .products-scroll {
   display: grid;
   grid-auto-flow: column; /* Força layout horizontal - todos os produtos em uma linha */
@@ -26,17 +41,17 @@
   gap: 0.75rem;
   overflow-x: auto;
   padding-bottom: 1rem;
-  padding-left: 0; /* Garantir que não há padding lateral extra */
-  padding-right: 0; /* Garantir que não há padding lateral extra */
+  padding-left: 0;
+  padding-right: 0;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x; /* gesture horizontal sem conflito com scroll vertical da página */
   scrollbar-width: none; /* Esconder scrollbar no Firefox */
   -ms-overflow-style: none; /* Esconder scrollbar no IE/Edge */
   border: none;
   border-top: none;
   border-bottom: none;
   width: 100%;
-  /* Garantir que o grid não quebre - todos os produtos ficam em uma linha */
   grid-template-rows: 1fr;
 }
 
@@ -313,7 +328,9 @@
   border-radius: 50%;
   flex-shrink: 0;
   border: 1px solid rgba(0, 0, 0, 0.2);
-  padding: 0;
+  padding: 6px; /* expande área de toque para 24×24px sem alterar visual */
+  background-clip: content-box;
+  box-sizing: content-box;
   margin: 0;
   cursor: pointer;
   display: block;
@@ -355,11 +372,11 @@
   }
 
   .carousel-arrow-left {
-    left: 0.75rem; /* Posicionar dentro da área visível no tablet */
+    left: 0; /* Alinhado à borda esquerda do wrapper no tablet */
   }
 
   .carousel-arrow-right {
-    right: 0.75rem; /* Posicionar dentro da área visível no tablet */
+    right: 0; /* Alinhado à borda direita do wrapper no tablet */
   }
 }
 

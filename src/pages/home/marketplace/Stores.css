@@ -51,9 +51,8 @@
 }
 
 .store-info {
-  padding: 2.5rem 1rem 1rem 1rem;
+  padding: 3rem 1rem 1rem 1rem;
   position: relative;
-  padding-top: 3rem;
 }
 
 .store-avatar {
@@ -189,8 +188,6 @@
   }
 
   .store-rating-top {
-    top: 0.625rem;
-    right: 0.875rem;
     font-size: 0.78rem;
   }
 
@@ -222,8 +219,6 @@
   }
 
   .store-rating-top {
-    top: 0.5rem;
-    right: 0.75rem;
     font-size: 0.75rem;
   }
 

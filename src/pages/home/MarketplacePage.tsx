@@ -263,10 +263,19 @@ export const MarketplacePage = () => {
                   <div
                     key={banner.id}
                     className={`banner-item ${index === currentBannerIndex ? 'active' : ''} ${banner.hideContent ? 'banner-image-only' : ''} ${banner.id === 3 ? 'banner-explorar-lojas' : ''}`}
-                    style={{
-                      ...(imageSrc ? { backgroundImage: `url(${imageSrc})` } : { backgroundColor: 'var(--color-neutral-100, #f0eeeb)' }),
-                    }}
+                    style={!imageSrc ? { backgroundColor: 'var(--color-neutral-100, #f0eeeb)' } : undefined}
                   >
+                    {imageSrc && (
+                      <img
+                        src={imageSrc}
+                        alt=""
+                        aria-hidden="true"
+                        className="banner-img"
+                        loading={banner.id === 1 ? 'eager' : 'lazy'}
+                        fetchPriority={banner.id === 1 ? 'high' : undefined}
+                        decoding="async"
+                      />
+                    )}
                     <div className="banner-overlay"></div>
                     {!banner.hideContent && (
                       <div className="banner-content">

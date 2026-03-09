@@ -79,17 +79,15 @@
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
-  height: 400px;
+  aspect-ratio: 5 / 1;
+  max-height: 500px;
   position: relative;
   overflow: hidden;
   border: none;
   box-shadow: none;
   background: transparent;
   transition: none;
-  padding-top: 0;
-  padding-left: 0;
-  padding-right: 0;
-  padding-bottom: 0;
+  padding: 0;
   border-radius: 0;
 }
 
@@ -187,12 +185,14 @@
   background: rgba(255, 255, 255, 0.55);
   border: none;
   cursor: pointer;
-  padding: 0;
+  padding: 8px; /* expande área de toque para 24×24px */
+  background-clip: content-box;
+  box-sizing: content-box;
   transition: background 0.2s, transform 0.2s;
 }
 
 .banner-dot--active {
-  background: #fff;
+  background-color: #fff; /* não usar shorthand `background` — resetaria background-clip */
   transform: scale(1.35);
 }
 
@@ -958,9 +958,9 @@
     margin-right: 6.5rem;
   }
 
-  /* Banner padronizado: 400px (igual às demais páginas do marketplace) */
   .store-hero-banner {
-    height: 400px;
+    aspect-ratio: 5 / 1;
+    max-height: 500px;
   }
 
   .section-products {
@@ -1003,7 +1003,8 @@
   }
 
   .store-hero-banner {
-    height: 320px;
+    aspect-ratio: 4 / 1;
+    max-height: none;
   }
 
   .store-info-section.with-banner {
@@ -1032,7 +1033,7 @@
 
 @media (max-width: 768px) {
   .store-hero-banner {
-    height: 240px;
+    aspect-ratio: 3 / 1;
   }
 
   .store-info-section {
@@ -1229,7 +1230,7 @@
 
 @media (max-width: 480px) {
   .store-hero-banner {
-    height: 200px;
+    aspect-ratio: 2.5 / 1;
   }
 
   .store-info-section.with-banner {
@@ -1271,6 +1272,44 @@
 
   .section-expand-buttons {
     flex-wrap: wrap;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE - MOBILE TINY (320px)
+   ========================================== */
+
+@media (max-width: 320px) {
+  .store-hero-banner {
+    aspect-ratio: 2 / 1;
+  }
+
+  .container {
+    padding: 0 0.5rem;
+  }
+
+  .store-logo {
+    width: 68px;
+    height: 68px;
+    border-radius: 10px;
+  }
+
+  .store-name {
+    font-size: 1rem;
+  }
+
+  .store-page .store-bio {
+    font-size: 0.8125rem;
+  }
+
+  .section-products {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.375rem;
+  }
+
+  .section-expand-btn {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -1328,7 +1367,9 @@
   border-radius: 50%;
   flex-shrink: 0;
   border: 1px solid rgba(0, 0, 0, 0.2);
-  padding: 0;
+  padding: 6px; /* expande área de toque para 24×24px */
+  background-clip: content-box;
+  box-sizing: content-box;
   margin: 0;
   cursor: pointer;
   display: block;

@@ -193,8 +193,9 @@
 
   .marketplace-page .section-header {
     margin-bottom: 1rem;
-    flex-direction: column;
-    align-items: flex-start;
+    /* Mantém row para não quebrar o layout título + botão */
+    flex-direction: row;
+    align-items: center;
     gap: 0.5rem;
   }
 
@@ -205,9 +206,9 @@
   .marketplace-page .section-link {
     font-size: 0.7rem;
     padding: 0.35rem 0.6rem;
-    min-height: 32px;
+    min-height: 36px; /* Área de toque mínima recomendada */
     border-radius: 6px;
-    align-self: flex-end;
+    flex-shrink: 0;
   }
 }
 

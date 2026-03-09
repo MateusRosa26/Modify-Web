@@ -10,7 +10,8 @@
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
-  height: 400px;
+  aspect-ratio: 5 / 1;
+  max-height: 500px;
   position: relative;
   overflow: hidden;
   padding: 0;
@@ -30,19 +31,20 @@
 
 @media (max-width: 1024px) {
   .explore-stores-banner {
-    height: 320px;
+    aspect-ratio: 4 / 1;
+    max-height: none;
   }
 }
 
 @media (max-width: 768px) {
   .explore-stores-banner {
-    height: 240px;
+    aspect-ratio: 3 / 1;
   }
 }
 
 @media (max-width: 480px) {
   .explore-stores-banner {
-    height: 200px;
+    aspect-ratio: 2.5 / 1;
   }
 }
 
@@ -533,6 +535,7 @@
   }
 
   .store-main-image,
+  .store-vertical-banner,
   .store-image-placeholder {
     min-height: 180px;
   }
@@ -603,17 +606,64 @@
   }
 
   .store-main-image,
+  .store-vertical-banner,
   .store-image-placeholder {
     min-height: 160px;
   }
 
   .store-products-row {
     gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .store-products-row::-webkit-scrollbar {
+    display: none;
   }
 
   .product-preview-item {
     min-width: 100px;
-    max-width: 180px; /* Tamanho máximo proporcional para mobile */
+    max-width: 180px;
     flex-basis: 100px;
+  }
+}
+
+@media (max-width: 320px) {
+  .explore-stores-container {
+    padding: 16px 0.5rem;
+  }
+
+  .store-content-section {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .store-name {
+    font-size: 15px;
+  }
+
+  .store-avatar-small {
+    width: 40px;
+    height: 40px;
+  }
+
+  .store-style-tag {
+    font-size: 8px;
+    padding: 2px 5px;
+  }
+
+  .store-image-section {
+    height: 140px;
+  }
+
+  .store-main-image,
+  .store-vertical-banner,
+  .store-image-placeholder {
+    min-height: 140px;
+  }
+
+  .product-preview-item {
+    min-width: 88px;
+    flex-basis: 88px;
   }
 }

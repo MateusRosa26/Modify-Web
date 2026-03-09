@@ -158,4 +158,9 @@
   .search-results-title {
     font-size: 1rem;
   }
+
+  .search-results-skeleton {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
 }
