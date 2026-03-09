@@ -134,7 +134,12 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
     setPickupRequested(true);
     try {
       const result = await getPickupPoints(order.id);
-      setPickupData(result.data ?? null);
+      const data = result.data;
+      setPickupData(
+        data
+          ? { ...data, agencies: (data.agencies ?? []) as Record<string, unknown>[] }
+          : null
+      );
       if (!result.data) {
         setPickupError(result.message ?? 'Informação de envio não disponível para este pedido.');
       }
@@ -360,20 +365,20 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                             <p className="pickup-agency-name">
                               <strong>{(a.name as string) ?? `Agência ${idx + 1}`}</strong>
                             </p>
-                            {addr.address && (
+                            {addr.address ? (
                               <p className="pickup-agency-address">
-                                {addr.address as string}
-                                {addr.complement ? `, ${addr.complement}` : ''}
-                                {addr.city ? ` — ${addr.city}` : ''}
-                                {addr.state_abbr ? `/${addr.state_abbr}` : ''}
-                                {addr.postal_code ? ` · CEP ${addr.postal_code}` : ''}
+                                {String(addr.address)}
+                                {addr.complement ? `, ${String(addr.complement)}` : ''}
+                                {addr.city ? ` — ${String(addr.city)}` : ''}
+                                {addr.state_abbr ? `/${String(addr.state_abbr)}` : ''}
+                                {addr.postal_code ? ` · CEP ${String(addr.postal_code)}` : ''}
                               </p>
-                            )}
-                            {(a.opening_hours as string) && (
+                            ) : null}
+                            {a.opening_hours ? (
                               <p className="pickup-agency-hours">
-                                Horário: {a.opening_hours as string}
+                                Horário: {String(a.opening_hours)}
                               </p>
-                            )}
+                            ) : null}
                           </div>
                         );
                       })}
