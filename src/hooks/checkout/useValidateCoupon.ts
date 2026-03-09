@@ -22,7 +22,7 @@ export const useValidateCoupon = () => {
       .select('*')
       .eq('code', code.toUpperCase())
       .eq('is_active', true)
-      .single();
+      .maybeSingle();
 
     if (error || !coupon) throw new Error('Cupom inválido ou não encontrado');
 
@@ -54,7 +54,7 @@ export const useValidateCoupon = () => {
       const userEmails: string[] = coupon.applicable_user_emails ?? [];
       const byId = userIds.length === 0 || userIds.includes(user.id);
       const byEmail = userEmails.length === 0 || userEmails.includes(user.email ?? '');
-      if (!byId || !byEmail) {
+      if (!byId && !byEmail) {
         throw new Error('Este cupom não está disponível para o seu perfil');
       }
     }

@@ -82,7 +82,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .from('products')
         .select('seller_id')
         .eq('id', productId)
-        .single();
+        .maybeSingle();
 
       if (error || !product || !product.seller_id) {
         console.warn('⚠️ Produto não encontrado para analytics:', productId);
@@ -94,7 +94,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .from('seller_profiles')
         .select('user_id')
         .eq('id', product.seller_id)
-        .single();
+        .maybeSingle();
 
       if (sellerError || !sellerProfile) {
         console.warn('⚠️ Seller profile não encontrado para analytics:', product.seller_id);
@@ -149,19 +149,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     try {
-      console.log('🛒 [CartContext] Trackeando cart_remove:', {
-        productId: item.productId,
-        reason: reason || 'user_action',
-        quantity: item.quantity
-      });
-
       const sellerId = await getSellerIdFromProduct(item.productId);
-      
-      if (!sellerId) {
-        // Se não conseguir buscar seller_id, ainda tenta trackear sem ele
-        // O sistema de analytics pode tentar buscar automaticamente
-        console.warn('⚠️ Tracking cart_remove sem seller_id para produto:', item.productId);
-      }
 
       trackEvent({
         event_type: 'cart_remove',
@@ -176,11 +164,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           size: item.size
         }
       });
-
-      console.log('✅ [CartContext] cart_remove trackeado com sucesso');
     } catch (error) {
       // Não quebra o fluxo se analytics falhar
-      console.error('❌ Erro ao trackear cart_remove:', error);
     }
   }, [trackEvent, getSellerIdFromProduct]);
 
@@ -218,89 +203,67 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addToCart = useCallback((item: Omit<CartItem, 'quantity' | 'id'>) => {
     const itemId = `${item.productId}-${item.color.name}-${item.size}`;
-    
+    let isNewItem = true;
+
     setCartItems(prevItems => {
       const existingItem = prevItems.find(i => i.id === itemId);
-      
       if (existingItem) {
-        const newQuantity = existingItem.quantity + 1;
-        trackCartAdd(item, 1, false);
-        trackMetaPixelEvent(canTrackMetaPixel, 'AddToCart', {
-          content_ids: [item.productId],
-          content_type: 'product',
-          value: item.price,
-          currency: 'BRL',
-          num_items: 1,
-        });
+        isNewItem = false;
         return prevItems.map(i =>
-          i.id === itemId ? { ...i, quantity: newQuantity } : i
+          i.id === itemId ? { ...i, quantity: i.quantity + 1 } : i
         );
       }
-      trackCartAdd(item, 1, true);
-      trackMetaPixelEvent(canTrackMetaPixel, 'AddToCart', {
-        content_ids: [item.productId],
-        content_type: 'product',
-        value: item.price,
-        currency: 'BRL',
-        num_items: 1,
-      });
       return [...prevItems, { ...item, id: itemId, quantity: 1 }];
     });
+
+    // Tracking fora do updater para evitar side-effects em renders duplos (StrictMode)
+    trackCartAdd(item, 1, isNewItem);
+    trackMetaPixelEvent(canTrackMetaPixel, 'AddToCart', {
+      content_ids: [item.productId],
+      content_type: 'product',
+      value: item.price,
+      currency: 'BRL',
+      num_items: 1,
+    });
+
     setIsCartOpen(true);
   }, [trackCartAdd, canTrackMetaPixel]);
 
   const removeFromCart = useCallback((itemId: string) => {
-    console.log('🛒 [CartContext] removeFromCart chamado:', itemId);
-    
+    let itemToRemove: CartItem | undefined;
+
     setCartItems(prevItems => {
-      // Encontrar o item antes de remover para tracking
-      const itemToRemove = prevItems.find(item => item.id === itemId);
-      
-      console.log('🛒 [CartContext] Item encontrado para remover:', itemToRemove ? 'SIM' : 'NÃO');
-      
-      // Trackear remoção (não bloqueia o fluxo)
-      if (itemToRemove) {
-        trackCartRemove(itemToRemove, 'removed');
-      } else {
-        console.warn('⚠️ [CartContext] Item não encontrado para tracking:', itemId);
-      }
-      
-      // Remover o item (lógica original)
+      itemToRemove = prevItems.find(item => item.id === itemId);
       return prevItems.filter(item => item.id !== itemId);
     });
+
+    // Tracking fora do updater
+    if (itemToRemove) {
+      trackCartRemove(itemToRemove, 'removed');
+    }
   }, [trackCartRemove]);
 
   const updateQuantity = useCallback((itemId: string, quantity: number) => {
     if (quantity < 1) return;
-    
-    console.log('🛒 [CartContext] updateQuantity chamado:', { itemId, quantity });
-    
-    setCartItems(prevItems => {
-      const updatedItems = prevItems.map(item => {
+
+    let removedItem: (CartItem & { quantity: number }) | undefined;
+
+    setCartItems(prevItems =>
+      prevItems.map(item => {
         if (item.id === itemId) {
-          // Se quantidade diminuiu, trackear como remoção parcial
           if (item.quantity > quantity) {
-            const quantityRemoved = item.quantity - quantity;
-            console.log('🛒 [CartContext] Quantidade diminuiu, trackeando remoção parcial:', {
-              itemId,
-              quantidadeAnterior: item.quantity,
-              quantidadeNova: quantity,
-              quantidadeRemovida: quantityRemoved
-            });
-            
-            // Trackear remoção parcial (não bloqueia o fluxo)
-            trackCartRemove(
-              { ...item, quantity: quantityRemoved },
-              'quantity_decreased'
-            );
+            removedItem = { ...item, quantity: item.quantity - quantity };
           }
           return { ...item, quantity };
         }
         return item;
-      });
-      
-      return updatedItems;
-    });
+      })
+    );
+
+    // Tracking fora do updater
+    if (removedItem) {
+      trackCartRemove(removedItem, 'quantity_decreased');
+    }
   }, [trackCartRemove]);
 
   const clearCart = useCallback(() => {
@@ -321,7 +284,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const allIdsFromSameSellers = cartItems
       .filter((i) => sellerNamesInScope.has(i.sellerName))
       .map((i) => i.id);
-    if (allIdsFromSameSellers.length > checkoutScope.length) {
+    if (
+      allIdsFromSameSellers.length > checkoutScope.length &&
+      JSON.stringify(allIdsFromSameSellers.sort()) !== JSON.stringify([...checkoutScope].sort())
+    ) {
       setCheckoutScopeState(allIdsFromSameSellers);
     }
   }, [cartItems, checkoutScope]);

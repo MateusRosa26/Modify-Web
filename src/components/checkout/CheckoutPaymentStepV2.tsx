@@ -219,7 +219,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         .from('orders')
         .select('payment_status')
         .eq('id', createdOrderId)
-        .single();
+        .maybeSingle();
 
       if (data?.payment_status === 'PAID') {
         handleSuccess({ payment_id: 0, status: 'approved', order_id: createdOrderId });

@@ -39,7 +39,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           .from('products')
           .select('seller_id')
           .eq('id', itemId)
-          .single();
+          .maybeSingle();
 
         if (error || !product || !product.seller_id) {
           console.warn('⚠️ Produto não encontrado para analytics:', itemId);
@@ -51,7 +51,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           .from('seller_profiles')
           .select('user_id')
           .eq('id', product.seller_id)
-          .single();
+          .maybeSingle();
 
         if (sellerError || !sellerProfile) {
           console.warn('⚠️ Seller profile não encontrado para analytics:', product.seller_id);
@@ -65,7 +65,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           .from('seller_profiles')
           .select('user_id')
           .eq('id', itemId)
-          .single();
+          .maybeSingle();
 
         if (error || !sellerProfile) {
           console.warn('⚠️ Seller profile não encontrado para analytics (store):', itemId);
@@ -184,7 +184,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           .from('wishlist_items')
           .insert(newItem)
           .select()
-          .single();
+          .maybeSingle();
 
         if (error) throw error;
         if (data) setWishlist(prev => [...prev, data]);

@@ -28,7 +28,7 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
           .from('users')
           .select('user_type, is_email_verified')
           .eq('id', user.id)
-          .single();
+          .maybeSingle();
 
         if (error) {
           console.error('❌ Erro ao verificar tipo de usuário:', error);

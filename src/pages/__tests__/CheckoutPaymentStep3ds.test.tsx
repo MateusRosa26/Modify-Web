@@ -46,7 +46,7 @@ vi.mock('@hooks/checkout/useTransparentPayment', () => ({
 const mockSingle = vi.fn();
 vi.mock('@lib/supabase', () => ({
   supabase: {
-    from: () => ({ select: () => ({ eq: () => ({ single: mockSingle }) }) }),
+    from: () => ({ select: () => ({ eq: () => ({ single: mockSingle, maybeSingle: mockSingle }) }) }),
   },
 }));
 

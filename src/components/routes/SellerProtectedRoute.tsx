@@ -29,7 +29,7 @@ export const SellerProtectedRoute: React.FC<SellerProtectedRouteProps> = ({ chil
           .from('users')
           .select('user_type')
           .eq('id', user.id)
-          .single();
+          .maybeSingle();
 
         if (error) {
           console.error('❌ Erro ao verificar tipo de usuário:', error);

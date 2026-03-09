@@ -15,12 +15,7 @@ const storage = {
   removeItem: (key: string) => localStorage.removeItem(key),
 };
 
-const generateSessionId = () =>
-  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
+const generateSessionId = () => crypto.randomUUID();
 
 const getIPAddress = async (): Promise<string | null> => {
   try {
@@ -33,10 +28,10 @@ const getIPAddress = async (): Promise<string | null> => {
 };
 
 const generateAnonymousFingerprint = () =>
-  'anonymous_' + Math.random().toString(36).substring(2, 15);
+  'anonymous_' + crypto.randomUUID().replace(/-/g, '').substring(0, 13);
 
 const getCurrentFingerprint = () => ({
-  fingerprint: 'web_' + Math.random().toString(36).substring(2, 15),
+  fingerprint: 'web_' + crypto.randomUUID().replace(/-/g, '').substring(0, 13),
 });
 
 export interface AnalyticsConsentState {

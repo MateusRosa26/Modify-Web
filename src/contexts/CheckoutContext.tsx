@@ -46,7 +46,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .from('products')
         .select('seller_id')
         .eq('id', firstItem.productId)
-        .single();
+        .maybeSingle();
 
       if (error || !product || !product.seller_id) {
         console.warn('⚠️ Produto não encontrado para buscar seller_id:', firstItem.productId);
@@ -58,7 +58,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .from('seller_profiles')
         .select('user_id')
         .eq('id', product.seller_id)
-        .single();
+        .maybeSingle();
 
       if (sellerError || !sellerProfile) {
         console.warn('⚠️ Seller profile não encontrado:', product.seller_id);

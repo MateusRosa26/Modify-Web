@@ -36,7 +36,7 @@ export const useCreateOrder = () => {
         .from('products')
         .select('seller_id')
         .eq('id', firstItem.productId)
-        .single();
+        .maybeSingle();
 
       if (error || !product || !product.seller_id) {
         console.error('❌ Produto não encontrado para buscar seller_id:', firstItem.productId);
@@ -48,7 +48,7 @@ export const useCreateOrder = () => {
         .from('seller_profiles')
         .select('id')
         .eq('id', product.seller_id)
-        .single();
+        .maybeSingle();
 
       if (sellerError || !sellerProfile) {
         console.error('❌ Seller profile não encontrado:', product.seller_id);
@@ -109,7 +109,7 @@ export const useCreateOrder = () => {
           updated_at: now,
         })
         .select('id, order_number, total_amount')
-        .single();
+        .maybeSingle();
 
       if (orderError) {
         console.error('❌ Erro ao criar pedido:', orderError);
@@ -171,7 +171,7 @@ export const useCreateOrder = () => {
               .from('seller_profiles')
               .select('user_id')
               .eq('id', sellerId)
-              .single();
+              .maybeSingle();
 
             if (sellerUser?.user_id) {
               const { data: userAddr } = await supabase
@@ -257,7 +257,7 @@ export const useCreateOrder = () => {
           .select('id')
           .eq('code', data.couponCode)
           .eq('is_active', true)
-          .single();
+          .maybeSingle();
 
         if (couponFetchError) {
           console.warn('⚠️ Erro ao buscar cupom:', couponFetchError);
