@@ -22,14 +22,15 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
   fallbackLabel: string;
 } {
   const name = (serviceName ?? "").toLowerCase();
-  const id = serviceId ?? "";
+  const id = serviceId ? String(serviceId).trim() : "";
 
-  // Correios (IDs: 1-7)
+  // Correios (IDs: 1-7, 19=Mini Envios)
   if (
     name.includes("pac") ||
     name.includes("sedex") ||
     name.includes("carta registrada") ||
-    ["1", "2", "3", "4", "5", "6", "7"].includes(id)
+    name.includes("mini envios") ||
+    ["1", "2", "3", "4", "5", "6", "7", "19"].includes(id)
   ) {
     return {
       companyId: 1,
@@ -39,8 +40,8 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
     };
   }
 
-  // Jadlog (IDs: 8, 9)
-  if (name.includes("jadlog") || ["8", "9"].includes(id)) {
+  // Jadlog (IDs: 8, 9, 18=Jadlog Express)
+  if (name.includes("jadlog") || ["8", "9", "18"].includes(id)) {
     return {
       companyId: 2,
       companyName: "Jadlog",
@@ -54,45 +55,65 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
     return {
       companyId: 6,
       companyName: "Loggi",
-      searchUrl: "https://www.loggi.com",
+      searchUrl: "https://www.loggi.com/rastreamento",
       fallbackLabel: "Buscar ponto Loggi",
     };
   }
 
-  // Azul Cargo (IDs: 15)
-  if (name.includes("azul") || ["15"].includes(id)) {
+  // Azul Cargo (IDs: 12, 15)
+  if (name.includes("azul") || ["12", "15"].includes(id)) {
     return {
       companyId: 7,
       companyName: "Azul Cargo",
-      searchUrl: "https://www.voeazul.com.br/cargo",
+      searchUrl: "https://www.voeazul.com.br/cargo/rastreamento",
       fallbackLabel: "Buscar ponto Azul Cargo",
     };
   }
 
-  // LATAM Cargo (IDs: 16)
-  if (name.includes("latam") || ["16"].includes(id)) {
+  // LATAM Cargo (IDs: 13, 16)
+  if (name.includes("latam") || ["13", "16"].includes(id)) {
     return {
       companyId: 14,
       companyName: "LATAM Cargo",
-      searchUrl: "https://cargo.latam.com/br",
+      searchUrl: "https://cargo.latam.com/br/rastreio",
       fallbackLabel: "Buscar ponto LATAM Cargo",
     };
   }
 
-  // Sequoia (ID: 20)
-  if (name.includes("sequoia") || ["20"].includes(id)) {
+  // Sequoia (IDs: 20, 21)
+  if (name.includes("sequoia") || ["20", "21"].includes(id)) {
     return {
       companyId: 20,
       companyName: "Sequoia",
-      searchUrl: "https://www.sequoialog.com.br",
+      searchUrl: "https://www.sequoialog.com.br/rastreio",
       fallbackLabel: "Buscar ponto Sequoia",
     };
   }
 
-  // Genérico/desconhecido
+  // TNT (ID: 22)
+  if (name.includes("tnt") || ["22"].includes(id)) {
+    return {
+      companyId: null,
+      companyName: "TNT",
+      searchUrl: "https://www.tnt.com/express/pt_br/site/home.html",
+      fallbackLabel: "Buscar ponto TNT",
+    };
+  }
+
+  // Via Brasil (IDs: 10, 11, 14)
+  if (name.includes("via brasil") || ["10", "11", "14"].includes(id)) {
+    return {
+      companyId: null,
+      companyName: "Via Brasil",
+      searchUrl: "https://www.viabrasiltransportes.com.br",
+      fallbackLabel: "Buscar ponto Via Brasil",
+    };
+  }
+
+  // Genérico/desconhecido — NUNCA expor serviceName como companyName
   return {
     companyId: null,
-    companyName: serviceName ?? "Transportadora",
+    companyName: "Transportadora",
     searchUrl: "",
     fallbackLabel: "Verificar ponto de coleta",
   };
@@ -219,7 +240,7 @@ Deno.serve(async (req) => {
           carrier_name: carrier.companyName,
           origin_cep: originCep,
           agencies: [],
-          fallback_url: carrier.searchUrl,
+          fallback_url: carrier.searchUrl || buildCarrierSearchUrl(carrier.companyName, originCep),
           fallback_label: carrier.fallbackLabel,
           maps_search_url: buildMapsSearchUrl(carrier.companyName, originCep),
         },
@@ -252,7 +273,22 @@ Deno.serve(async (req) => {
         },
       );
 
-      if (agenciesRes.ok) {
+      const contentType = agenciesRes.headers.get("content-type") ?? "";
+      const isJson = contentType.includes("application/json") || contentType.includes("text/json");
+
+      if (!agenciesRes.ok) {
+        const bodySnippet = await agenciesRes.text().then((t) => t.slice(0, 200));
+        console.warn(
+          `[me-pickup-points] ME agencies HTTP ${agenciesRes.status}: content-type="${contentType}" body="${bodySnippet}"`,
+        );
+      } else if (!isJson) {
+        // API retornou 200 mas com HTML — endpoint pode ter mudado ou token rejeitado com redirect
+        const bodySnippet = await agenciesRes.text().then((t) => t.slice(0, 200));
+        console.warn(
+          `[me-pickup-points] ME agencies retornou content-type não-JSON: "${contentType}". ` +
+            `Primeiros 200 chars: "${bodySnippet}"`,
+        );
+      } else {
         const raw = await agenciesRes.json();
         // A API pode retornar array ou objeto paginado { data: [...] }
         if (Array.isArray(raw)) {
@@ -260,14 +296,12 @@ Deno.serve(async (req) => {
         } else if (raw?.data && Array.isArray(raw.data)) {
           agencies = raw.data;
         } else if (typeof raw === "object" && raw !== null) {
-          // Pode ser objeto indexado
-          agencies = Object.values(raw).filter((v) => typeof v === "object");
+          agencies = Object.values(raw).filter((v) => typeof v === "object" && v !== null);
         }
-      } else {
-        console.warn("ME agencies endpoint retornou:", agenciesRes.status);
+        console.log(`[me-pickup-points] ME agencies retornou ${agencies.length} agência(s) para CEP ${originCep}`);
       }
     } catch (err) {
-      console.warn("Erro ao chamar ME agencies API:", err);
+      console.warn("[me-pickup-points] Erro inesperado ao chamar ME agencies API:", err);
     }
 
     // 8. Retornar resultado
@@ -278,7 +312,7 @@ Deno.serve(async (req) => {
         service_name: serviceName,
         origin_cep: originCep,
         agencies, // lista de agências da ME (pode ser vazia)
-        fallback_url: carrier.searchUrl,
+        fallback_url: carrier.searchUrl || buildCarrierSearchUrl(carrier.companyName, originCep),
         fallback_label: carrier.fallbackLabel,
         maps_search_url: buildMapsSearchUrl(carrier.companyName, originCep),
       },
@@ -292,8 +326,24 @@ Deno.serve(async (req) => {
   }
 });
 
-/** Gera uma URL de busca no Google Maps para encontrar a transportadora mais próxima do CEP */
+/** Gera URL de busca no Google Maps para a transportadora mais próxima do CEP */
 function buildMapsSearchUrl(carrierName: string, cep: string): string {
-  const query = encodeURIComponent(`${carrierName} ${cep}`);
+  // Formatar CEP com hífen para melhor resultado no Maps (ex: 01310-100)
+  const cepFormatted = cep.length === 8
+    ? `${cep.slice(0, 5)}-${cep.slice(5)}`
+    : cep;
+  const query = encodeURIComponent(`${carrierName} próximo ao CEP ${cepFormatted}`);
   return `https://www.google.com/maps/search/${query}`;
+}
+
+/** Gera URL de localização da transportadora com CEP pré-preenchido quando disponível */
+function buildCarrierSearchUrl(carrierName: string, cep: string): string {
+  switch (carrierName) {
+    case "Correios":
+      return `https://www2.correios.com.br/sistemas/agencias/agenciasPlataforma.cfm?cep=${cep}`;
+    case "Jadlog":
+      return buildMapsSearchUrl("Jadlog Filial", cep);
+    default:
+      return buildMapsSearchUrl(carrierName, cep);
+  }
 }
