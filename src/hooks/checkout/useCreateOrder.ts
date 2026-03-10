@@ -9,6 +9,7 @@ export interface CreateOrderData {
   shippingAddressId: string;
   shippingCost: number;
   shippingOptionId: string;
+  shippingOptionName?: string | null;
   couponCode?: string | null;
   discountAmount: number;
   customerNotes?: string;
@@ -227,6 +228,7 @@ export const useCreateOrder = () => {
             .insert({
               order_id: order.id,
               me_service_id: data.shippingOptionId,
+              me_service_name: data.shippingOptionName ?? null,
               destination_address_id: data.shippingAddressId,
               origin_postal_code: originPostalCode || null,
               weight_kg: weightKg,
