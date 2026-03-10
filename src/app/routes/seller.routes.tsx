@@ -93,4 +93,24 @@ export const SellerRoutes = () => (
 )
 
 // Exporta os elementos das rotas para uso direto (index.tsx)
-export const sellerRoutes = <SellerRoutes />
+// Deve ser React.Fragment — <Routes> não aceita componentes como filhos diretos
+export const sellerRoutes = (
+  <>
+    {sellerRoute('/area-do-vendedor', SellerDashboard)}
+    {sellerRoute('/seller/orders', OrdersManagement)}
+    {sellerRoute('/seller/products', MyProducts)}
+    {sellerRoute('/seller/products/new', ProductFormSinglePage)}
+    {sellerRoute('/seller/products/edit/:productId', ProductFormSinglePage)}
+    {sellerRoute('/seller/reviews', ProductReviews)}
+    {sellerRoute('/seller/inventory', InventoryManagement)}
+    {sellerRoute('/seller/store-settings', StoreSettings)}
+    {sellerRoute('/seller/store-sections', StoreSections)}
+    {sellerRoute('/seller/size-tables', SizeTablesManagement)}
+    {sellerRoute('/seller/personal-data', PersonalDataSettings)}
+    {sellerRoute('/seller/analytics-pro', SellerAnalyticsPro)}
+    {sellerRoute('/seller/support', SellerSupport)}
+    {sellerRoute('/seller/support/tickets', SellerSupportTickets)}
+    {sellerRoute('/seller/guide', SellerGuide)}
+    {sellerRoute('/pricing', PricingPage)}
+  </>
+)
