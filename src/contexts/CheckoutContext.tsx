@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 export interface CheckoutState {
   selectedAddressId: string | null;
   selectedShippingId: string | null;
+  selectedShippingName: string | null;
   shippingCost: number;
   couponCode: string | null;
   discountAmount: number;
@@ -14,7 +15,7 @@ export interface CheckoutState {
 interface CheckoutContextType {
   state: CheckoutState;
   setAddress: (addressId: string) => void;
-  setShipping: (shippingId: string, cost: number) => void;
+  setShipping: (shippingId: string, cost: number, name?: string) => void;
   applyCoupon: (code: string, discount: number) => void;
   removeCoupon: () => void;
   isStep1Valid: () => boolean;
@@ -26,6 +27,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [state, setState] = useState<CheckoutState>({
     selectedAddressId: null,
     selectedShippingId: null,
+    selectedShippingName: null,
     shippingCost: 0,
     couponCode: null,
     discountAmount: 0,
@@ -99,10 +101,11 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [trackEvent, totalPrice, totalItems, getSellerIdFromCart]);
 
-  const setShipping = useCallback(async (shippingId: string, cost: number) => {
+  const setShipping = useCallback(async (shippingId: string, cost: number, name?: string) => {
     setState(prev => ({
       ...prev,
       selectedShippingId: shippingId,
+      selectedShippingName: name ?? null,
       shippingCost: cost,
     }));
 
