@@ -34,7 +34,7 @@ export interface ProductCardProps {
   hideSellerLink?: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, hideSellerLink = false }) => {
+const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hideSellerLink = false }) => {
   const navigate = useNavigate();
   const { toggleFavorite, isFavorited } = useWishlist();
   const favorited = isFavorited(product.id);
@@ -91,7 +91,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, hide
   })();
 
   return (
-    <a 
+    <a
       href={productUrl}
       className="product-card-marketplace"
       onClick={handleLinkClick}
@@ -188,3 +188,5 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onClick, hide
     </a>
   );
 };
+
+export const ProductCard = React.memo(ProductCardComponent);

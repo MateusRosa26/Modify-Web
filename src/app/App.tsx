@@ -39,7 +39,7 @@ const queryClient = new QueryClient({
       gcTime: 10 * 60 * 1000, // 10 minutos (anteriormente cacheTime)
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
-      refetchOnMount: true,
+      refetchOnMount: false,
     },
     mutations: {
       retry: (failureCount, error: any) => {

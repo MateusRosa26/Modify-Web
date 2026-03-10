@@ -271,7 +271,7 @@ export const MarketplacePage = () => {
                         alt=""
                         aria-hidden="true"
                         className="banner-img"
-                        loading={banner.id === 1 ? 'eager' : 'lazy'}
+                        loading={banner.id <= 2 ? 'eager' : 'lazy'}
                         fetchPriority={banner.id === 1 ? 'high' : undefined}
                         decoding="async"
                       />

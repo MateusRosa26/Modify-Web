@@ -26,7 +26,7 @@ export interface StoreCardProps {
   onClick?: () => void;
 }
 
-export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
+const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
   const { toggleFavorite, isFavorited } = useWishlist();
   const favorited = isFavorited(store.id);
 
@@ -93,3 +93,5 @@ export const StoreCard: React.FC<StoreCardProps> = ({ store, onClick }) => {
     </div>
   );
 };
+
+export const StoreCard = React.memo(StoreCardComponent);
