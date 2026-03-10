@@ -340,7 +340,8 @@ function buildMapsSearchUrl(carrierName: string, cep: string): string {
 function buildCarrierSearchUrl(carrierName: string, cep: string): string {
   switch (carrierName) {
     case "Correios":
-      return `https://www2.correios.com.br/sistemas/agencias/agenciasPlataforma.cfm?cep=${cep}`;
+      // Usar Google Maps com CEP pré-formatado — mais confiável que URL legada dos Correios
+      return buildMapsSearchUrl("agência dos Correios", cep);
     case "Jadlog":
       return buildMapsSearchUrl("Jadlog Filial", cep);
     default:
