@@ -1,0 +1,121 @@
+<h2>Layout da Página de Cupons do Vendedor</h2>
+<p class="subtitle">Qual estrutura funciona melhor para criar e gerenciar cupons?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Lista + Drawer lateral</h3>
+      <p>Tabela de cupons ocupa a tela toda. Ao clicar em "Novo cupom" ou em um cupom existente, abre um painel deslizante à direita com o formulário — sem sair da página.</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">Preview</div>
+        <div class="mockup-body" style="display:flex;gap:0;padding:0;min-height:160px">
+          <div style="flex:1;padding:12px;border-right:1px solid #eee">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <span style="font-weight:600;font-size:13px">Meus Cupons</span>
+              <button class="mock-button" style="font-size:11px;padding:4px 10px">+ Novo</button>
+            </div>
+            <div style="background:#f9f9f9;border-radius:6px;padding:8px;margin-bottom:6px;font-size:11px;display:flex;justify-content:space-between">
+              <span><b>VERAO20</b> · 20% · ativo</span>
+              <span style="color:#888">12 usos</span>
+            </div>
+            <div style="background:#f9f9f9;border-radius:6px;padding:8px;margin-bottom:6px;font-size:11px;display:flex;justify-content:space-between">
+              <span><b>FRETE10</b> · R$10 · ativo</span>
+              <span style="color:#888">3 usos</span>
+            </div>
+            <div style="background:#f9f9f9;border-radius:6px;padding:8px;font-size:11px;display:flex;justify-content:space-between;opacity:0.5">
+              <span><b>NATAL15</b> · 15% · inativo</span>
+              <span style="color:#888">0 usos</span>
+            </div>
+          </div>
+          <div style="width:220px;padding:12px;background:#fafafa">
+            <div style="font-weight:600;font-size:12px;margin-bottom:10px;border-bottom:1px solid #eee;padding-bottom:8px">Novo Cupom</div>
+            <input class="mock-input" placeholder="Código ex: VERAO20" style="margin-bottom:6px;font-size:11px">
+            <select class="mock-input" style="margin-bottom:6px;font-size:11px"><option>Percentual (%)</option><option>Fixo (R$)</option></select>
+            <input class="mock-input" placeholder="Valor do desconto" style="margin-bottom:6px;font-size:11px">
+            <button class="mock-button" style="width:100%;font-size:11px">Salvar Cupom</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Lista + Modal de criação</h3>
+      <p>Tabela de cupons em tela cheia. Ao clicar em "Novo cupom", abre um modal centralizado com o formulário completo. Ao clicar em um cupom, modal abre em modo edição.</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">Preview</div>
+        <div class="mockup-body" style="position:relative;padding:12px;min-height:160px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <span style="font-weight:600;font-size:13px">Meus Cupons</span>
+            <button class="mock-button" style="font-size:11px;padding:4px 10px">+ Novo Cupom</button>
+          </div>
+          <table style="width:100%;font-size:11px;border-collapse:collapse">
+            <thead><tr style="border-bottom:1px solid #eee">
+              <th style="text-align:left;padding:4px;color:#888">Código</th>
+              <th style="text-align:left;padding:4px;color:#888">Desconto</th>
+              <th style="text-align:left;padding:4px;color:#888">Usos</th>
+              <th style="text-align:left;padding:4px;color:#888">Status</th>
+            </tr></thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #f0f0f0"><td style="padding:5px">VERAO20</td><td style="padding:5px">20%</td><td style="padding:5px">12</td><td style="padding:5px"><span style="background:#e6f4ea;color:#2d7a3a;padding:2px 6px;border-radius:10px;font-size:10px">ativo</span></td></tr>
+              <tr style="border-bottom:1px solid #f0f0f0"><td style="padding:5px">FRETE10</td><td style="padding:5px">R$10</td><td style="padding:5px">3</td><td style="padding:5px"><span style="background:#e6f4ea;color:#2d7a3a;padding:2px 6px;border-radius:10px;font-size:10px">ativo</span></td></tr>
+            </tbody>
+          </table>
+          <div style="position:absolute;top:30px;left:50%;transform:translateX(-50%);width:220px;background:white;border:1px solid #ddd;border-radius:8px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.12)">
+            <div style="font-weight:600;font-size:12px;margin-bottom:10px">Novo Cupom</div>
+            <input class="mock-input" placeholder="Código" style="margin-bottom:6px;font-size:11px">
+            <input class="mock-input" placeholder="Valor" style="margin-bottom:6px;font-size:11px">
+            <div style="display:flex;gap:6px">
+              <button class="mock-button" style="flex:1;font-size:11px">Salvar</button>
+              <button style="flex:1;font-size:11px;background:#f5f5f5;border:none;border-radius:6px;cursor:pointer">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Cards com métricas + formulário inline</h3>
+      <p>Cupons exibidos como cards com métricas visíveis (usos, desconto total dado). Botão "Novo cupom" expande um formulário inline acima dos cards.</p>
+      <div class="mockup" style="margin-top:12px">
+        <div class="mockup-header">Preview</div>
+        <div class="mockup-body" style="padding:12px;min-height:160px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <span style="font-weight:600;font-size:13px">Meus Cupons</span>
+            <button class="mock-button" style="font-size:11px;padding:4px 10px">+ Novo Cupom</button>
+          </div>
+          <div style="background:#fff8f5;border:1px solid #e6a57e;border-radius:8px;padding:10px;margin-bottom:10px;font-size:11px">
+            <div style="display:flex;gap:8px;margin-bottom:6px">
+              <input class="mock-input" placeholder="Código" style="font-size:11px;flex:1">
+              <select class="mock-input" style="font-size:11px;width:90px"><option>%</option><option>R$</option></select>
+              <input class="mock-input" placeholder="Valor" style="font-size:11px;width:60px">
+            </div>
+            <button class="mock-button" style="font-size:11px">Criar Cupom</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div style="background:#f9f9f9;border-radius:8px;padding:10px;font-size:11px">
+              <div style="font-weight:600;font-size:13px;color:#e6a57e">VERAO20</div>
+              <div style="color:#666;margin:2px 0">20% de desconto</div>
+              <div style="display:flex;justify-content:space-between;margin-top:6px;color:#888;font-size:10px">
+                <span>12 usos</span><span>R$240 descontados</span>
+              </div>
+            </div>
+            <div style="background:#f9f9f9;border-radius:8px;padding:10px;font-size:11px;opacity:0.6">
+              <div style="font-weight:600;font-size:13px">NATAL15</div>
+              <div style="color:#666;margin:2px 0">15% · inativo</div>
+              <div style="display:flex;justify-content:space-between;margin-top:6px;color:#888;font-size:10px">
+                <span>0 usos</span><span>R$0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

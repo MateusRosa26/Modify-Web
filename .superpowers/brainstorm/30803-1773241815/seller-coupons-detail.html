@@ -1,0 +1,215 @@
+<h2>Gestão de Cupons — Design Detalhado</h2>
+<p class="subtitle">Cards com métricas + modal de criação/edição</p>
+
+<div class="mockup">
+  <div class="mockup-header">Página: Meus Cupons (estado com cupons existentes)</div>
+  <div class="mockup-body" style="padding:20px;min-height:320px;position:relative">
+
+    <!-- Header da página -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+      <div>
+        <h3 style="margin:0;font-size:15px">Meus Cupons</h3>
+        <p style="margin:4px 0 0;font-size:11px;color:#888">Crie cupons de desconto para os compradores da sua loja</p>
+      </div>
+      <button class="mock-button" style="font-size:12px;padding:7px 14px">+ Novo Cupom</button>
+    </div>
+
+    <!-- Filtros rápidos -->
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <span style="font-size:11px;padding:4px 10px;border-radius:20px;background:#e6a57e;color:white;cursor:pointer">Todos</span>
+      <span style="font-size:11px;padding:4px 10px;border-radius:20px;background:#f0f0f0;color:#666;cursor:pointer">Ativos</span>
+      <span style="font-size:11px;padding:4px 10px;border-radius:20px;background:#f0f0f0;color:#666;cursor:pointer">Inativos</span>
+      <span style="font-size:11px;padding:4px 10px;border-radius:20px;background:#f0f0f0;color:#666;cursor:pointer">Públicos</span>
+      <span style="font-size:11px;padding:4px 10px;border-radius:20px;background:#f0f0f0;color:#666;cursor:pointer">Privados</span>
+    </div>
+
+    <!-- Grid de cards -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+
+      <!-- Card ativo público -->
+      <div style="background:white;border:1px solid #e8e8e8;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <div>
+            <div style="font-weight:700;font-size:14px;color:#222;font-family:monospace">VERAO20</div>
+            <div style="font-size:11px;color:#666;margin-top:2px">20% de desconto</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-direction:column;align-items:flex-end">
+            <span style="background:#e6f4ea;color:#2d7a3a;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:500">● ativo</span>
+            <span style="background:#e8f0fe;color:#1a56db;padding:2px 7px;border-radius:10px;font-size:10px">público</span>
+          </div>
+        </div>
+        <div style="border-top:1px solid #f0f0f0;padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+          <div style="font-size:10px;color:#888">Usos <span style="color:#222;font-weight:600;display:block;font-size:13px">12 / 50</span></div>
+          <div style="font-size:10px;color:#888">Desconto dado <span style="color:#222;font-weight:600;display:block;font-size:13px">R$ 348</span></div>
+          <div style="font-size:10px;color:#888">Mínimo <span style="color:#222;font-weight:600;display:block;font-size:11px">R$ 100</span></div>
+          <div style="font-size:10px;color:#888">Validade <span style="color:#222;font-weight:600;display:block;font-size:11px">31/12/2026</span></div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button style="flex:1;font-size:11px;padding:5px;background:#f5f5f5;border:none;border-radius:6px;cursor:pointer">Editar</button>
+          <button style="flex:1;font-size:11px;padding:5px;background:#fff3cd;border:1px solid #ffc107;color:#856404;border-radius:6px;cursor:pointer">Desativar</button>
+          <button style="font-size:11px;padding:5px 8px;background:#fee;border:1px solid #f5c6cb;color:#721c24;border-radius:6px;cursor:pointer">🗑</button>
+        </div>
+      </div>
+
+      <!-- Card ativo privado com produto restrito -->
+      <div style="background:white;border:1px solid #e8e8e8;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,0.06)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <div>
+            <div style="font-weight:700;font-size:14px;color:#222;font-family:monospace">VIP50</div>
+            <div style="font-size:11px;color:#666;margin-top:2px">R$ 50,00 fixo</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-direction:column;align-items:flex-end">
+            <span style="background:#e6f4ea;color:#2d7a3a;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:500">● ativo</span>
+            <span style="background:#f3e8ff;color:#6b21a8;padding:2px 7px;border-radius:10px;font-size:10px">privado</span>
+          </div>
+        </div>
+        <div style="border-top:1px solid #f0f0f0;padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+          <div style="font-size:10px;color:#888">Usos <span style="color:#222;font-weight:600;display:block;font-size:13px">3 / 10</span></div>
+          <div style="font-size:10px;color:#888">Desconto dado <span style="color:#222;font-weight:600;display:block;font-size:13px">R$ 150</span></div>
+          <div style="font-size:10px;color:#888">Mínimo <span style="color:#222;font-weight:600;display:block;font-size:11px">R$ 200</span></div>
+          <div style="font-size:10px;color:#888">Validade <span style="color:#e6a57e;font-weight:600;display:block;font-size:11px">sem limite</span></div>
+        </div>
+        <div style="font-size:10px;color:#888;margin-bottom:8px;background:#fafafa;padding:5px 7px;border-radius:5px">
+          🔒 Restrito a 2 produtos específicos
+        </div>
+        <div style="display:flex;gap:6px">
+          <button style="flex:1;font-size:11px;padding:5px;background:#f5f5f5;border:none;border-radius:6px;cursor:pointer">Editar</button>
+          <button style="flex:1;font-size:11px;padding:5px;background:#fff3cd;border:1px solid #ffc107;color:#856404;border-radius:6px;cursor:pointer">Desativar</button>
+          <button style="font-size:11px;padding:5px 8px;background:#fee;border:1px solid #f5c6cb;color:#721c24;border-radius:6px;cursor:pointer">🗑</button>
+        </div>
+      </div>
+
+      <!-- Card inativo expirado -->
+      <div style="background:#fafafa;border:1px solid #ebebeb;border-radius:10px;padding:14px;opacity:0.75">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <div>
+            <div style="font-weight:700;font-size:14px;color:#666;font-family:monospace">NATAL15</div>
+            <div style="font-size:11px;color:#999;margin-top:2px">15% de desconto</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-direction:column;align-items:flex-end">
+            <span style="background:#f0f0f0;color:#666;padding:2px 7px;border-radius:10px;font-size:10px">● inativo</span>
+            <span style="background:#e8f0fe;color:#1a56db;padding:2px 7px;border-radius:10px;font-size:10px">público</span>
+          </div>
+        </div>
+        <div style="border-top:1px solid #ebebeb;padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">
+          <div style="font-size:10px;color:#999">Usos <span style="color:#666;font-weight:600;display:block;font-size:13px">0 / 100</span></div>
+          <div style="font-size:10px;color:#999">Desconto dado <span style="color:#666;font-weight:600;display:block;font-size:13px">R$ 0</span></div>
+          <div style="font-size:10px;color:#999">Mínimo <span style="color:#666;font-weight:600;display:block;font-size:11px">sem mínimo</span></div>
+          <div style="font-size:10px;color:#999">Validade <span style="color:#dc3545;font-weight:600;display:block;font-size:11px">expirou 25/12</span></div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button style="flex:1;font-size:11px;padding:5px;background:#f0f0f0;border:none;border-radius:6px;cursor:pointer;color:#666">Editar</button>
+          <button style="flex:1;font-size:11px;padding:5px;background:#e6f4ea;border:1px solid #b7dfbf;color:#2d7a3a;border-radius:6px;cursor:pointer">Reativar</button>
+          <button style="font-size:11px;padding:5px 8px;background:#fee;border:1px solid #f5c6cb;color:#721c24;border-radius:6px;cursor:pointer">🗑</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="mockup" style="margin-top:20px">
+  <div class="mockup-header">Modal: Criar / Editar Cupom</div>
+  <div class="mockup-body" style="padding:20px;background:#f5f5f5">
+    <div style="background:white;border-radius:12px;padding:20px;max-width:480px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,0.12)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+        <h3 style="margin:0;font-size:15px">Novo Cupom</h3>
+        <span style="cursor:pointer;color:#999;font-size:18px">✕</span>
+      </div>
+
+      <!-- Código -->
+      <div style="margin-bottom:14px">
+        <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:4px">CÓDIGO DO CUPOM</label>
+        <div style="display:flex;gap:8px">
+          <input class="mock-input" placeholder="ex: VERAO20" style="flex:1;font-family:monospace;font-weight:600;text-transform:uppercase">
+          <button style="font-size:11px;padding:0 12px;background:#f5f5f5;border:1px solid #ddd;border-radius:6px;cursor:pointer;white-space:nowrap">Gerar código</button>
+        </div>
+      </div>
+
+      <!-- Tipo e valor -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div>
+          <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:4px">TIPO DE DESCONTO</label>
+          <select class="mock-input" style="font-size:12px">
+            <option>Percentual (%)</option>
+            <option>Valor fixo (R$)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:4px">VALOR</label>
+          <input class="mock-input" placeholder="20" style="font-size:12px">
+        </div>
+      </div>
+
+      <!-- Mínimo e limite de desconto -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div>
+          <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:4px">COMPRA MÍNIMA (R$)</label>
+          <input class="mock-input" placeholder="0,00 = sem mínimo" style="font-size:11px">
+        </div>
+        <div>
+          <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:4px">DESCONTO MÁXIMO (R$)</label>
+          <input class="mock-input" placeholder="opcional" style="font-size:11px">
+        </div>
+      </div>
+
+      <!-- Limite de usos -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div>
+          <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:4px">LIMITE TOTAL DE USOS</label>
+          <input class="mock-input" placeholder="vazio = ilimitado" style="font-size:11px">
+        </div>
+        <div>
+          <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:4px">USOS POR COMPRADOR</label>
+          <input class="mock-input" placeholder="1" style="font-size:11px" value="1">
+        </div>
+      </div>
+
+      <!-- Validade -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <div>
+          <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:4px">VÁLIDO A PARTIR DE</label>
+          <input class="mock-input" type="date" style="font-size:11px">
+        </div>
+        <div>
+          <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:4px">VÁLIDO ATÉ</label>
+          <input class="mock-input" type="date" style="font-size:11px">
+        </div>
+      </div>
+
+      <!-- Produtos específicos -->
+      <div style="margin-bottom:14px">
+        <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:4px">RESTRINGIR A PRODUTOS (opcional)</label>
+        <input class="mock-input" placeholder="Buscar produtos da sua loja..." style="font-size:11px">
+        <p style="font-size:10px;color:#aaa;margin:4px 0 0">Deixe vazio para aplicar a todos os seus produtos</p>
+      </div>
+
+      <!-- Visibilidade -->
+      <div style="margin-bottom:18px;background:#f9f9f9;border-radius:8px;padding:12px">
+        <label style="font-size:11px;color:#666;font-weight:600;display:block;margin-bottom:8px">VISIBILIDADE</label>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:12px">
+            <input type="radio" name="visibility" checked style="margin-top:2px">
+            <div>
+              <span style="font-weight:500">Privado</span>
+              <span style="color:#888;display:block;font-size:10px">Somente quem tiver o código pode usar. Você envia diretamente para seus clientes.</span>
+            </div>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:12px">
+            <input type="radio" name="visibility" style="margin-top:2px">
+            <div>
+              <span style="font-weight:500">Público</span>
+              <span style="color:#888;display:block;font-size:10px">Aparece na vitrine da sua loja com o código visível para todos.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Ações -->
+      <div style="display:flex;gap:10px">
+        <button style="flex:1;font-size:12px;padding:10px;background:#f5f5f5;border:none;border-radius:8px;cursor:pointer;color:#666">Cancelar</button>
+        <button class="mock-button" style="flex:2;font-size:12px;padding:10px">Criar Cupom</button>
+      </div>
+    </div>
+  </div>
+</div>
