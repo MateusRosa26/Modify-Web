@@ -4,15 +4,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   position: relative;
 }
 
 .color-chip {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  border: 2px solid #e5e7eb;
+  border: 2px solid rgba(0, 0, 0, 0.08);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -21,18 +21,19 @@
   padding: 0;
   position: relative;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
 }
 
 .color-chip:hover {
-  transform: scale(1.15);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-  border-color: #9ca3af;
+  transform: scale(1.2);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  z-index: 1;
 }
 
 .color-chip--selected {
-  border: 3px solid #7EBFE6 !important;
-  box-shadow: 0 0 0 3px rgba(126, 191, 230, 0.35) !important;
-  transform: scale(1.1);
+  border: 2.5px solid #7EBFE6 !important;
+  box-shadow: 0 0 0 3px rgba(126, 191, 230, 0.4) !important;
+  transform: scale(1.12);
 }
 
 .color-chip--disabled {
@@ -42,24 +43,26 @@
 
 .color-chip__checkmark {
   color: white;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: bold;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
   line-height: 1;
+  pointer-events: none;
 }
 
+/* Botão deletar — aparece no hover do wrapper */
 .color-chip__delete {
   position: absolute;
-  top: -5px;
-  right: -5px;
-  width: 16px;
-  height: 16px;
+  top: -4px;
+  right: -4px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #ef4444;
   color: white;
   border: none;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1;
   display: flex;
   align-items: center;
@@ -74,16 +77,38 @@
   opacity: 1;
 }
 
+/* Nome visível apenas no hover (tooltip visual) */
 .color-chip__name {
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   color: #6b7280;
   text-align: center;
   white-space: nowrap;
-  max-width: 52px;
+  max-width: 44px;
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.2;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  background: rgba(0,0,0,0.75);
+  color: white;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 0.65rem;
+  max-width: 80px;
+  z-index: 10;
+  white-space: normal;
+  word-break: break-word;
 }
+
+.color-chip-wrapper:hover .color-chip__name {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 
 /* ===== SizeChip ===== */
 
@@ -91,14 +116,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 52px;
-  height: 40px;
-  padding: 0 12px;
-  border: 2px solid #e5e7eb;
-  border-radius: 8px;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 6px;
   background: white;
   color: #374151;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -107,21 +132,20 @@
 
 .size-chip:hover {
   border-color: #7EBFE6;
-  background: #f8fafc;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(126, 191, 230, 0.3);
+  background: #f0f7fd;
+  box-shadow: 0 1px 4px rgba(126, 191, 230, 0.3);
 }
 
 .size-chip--selected {
   border-color: #7EBFE6 !important;
   background: #E8F4FC !important;
-  color: #1e6fa8 !important;
+  color: #1a6fa8 !important;
   font-weight: 600 !important;
-  box-shadow: 0 0 0 3px rgba(126, 191, 230, 0.2);
+  box-shadow: 0 0 0 2px rgba(126, 191, 230, 0.25);
 }
 
 .size-chip--disabled {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: not-allowed;
   text-decoration: line-through;
 }
@@ -129,6 +153,6 @@
 .size-chip--disabled:hover {
   transform: none;
   box-shadow: none;
-  border-color: #e5e7eb;
+  border-color: #d1d5db;
   background: white;
 }

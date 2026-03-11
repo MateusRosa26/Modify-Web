@@ -1289,3 +1289,82 @@
   }
 }
 
+
+/* =====================================================
+   FILTRO DE COR — GRUPOS POR FAMÍLIA
+   ===================================================== */
+
+.filter-color-group {
+  margin-bottom: 0.75rem;
+}
+
+.filter-color-group:last-child {
+  margin-bottom: 0;
+}
+
+.filter-color-group__label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.35rem;
+}
+
+.filter-color-group__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.filter-color-swatch {
+  display: inline-flex;
+  cursor: pointer;
+  position: relative;
+}
+
+.filter-color-swatch input[type="checkbox"] {
+  /* sr-only já está no JSX, mas garantindo aqui */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.swatch-circle {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.filter-color-swatch:hover .swatch-circle {
+  transform: scale(1.15);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.filter-color-swatch.active .swatch-circle {
+  border: 2.5px solid #7EBFE6;
+  box-shadow: 0 0 0 2.5px rgba(126, 191, 230, 0.4);
+  transform: scale(1.1);
+}
+
+@media (max-width: 480px) {
+  .swatch-circle {
+    width: 26px;
+    height: 26px;
+  }
+
+  .filter-color-group__swatches {
+    gap: 7px;
+  }
+}

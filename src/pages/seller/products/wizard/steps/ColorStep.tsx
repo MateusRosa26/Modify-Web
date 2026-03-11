@@ -430,27 +430,29 @@ export const ColorStep: React.FC<StepProps> = ({
 
         return (
           <>
-            {COLOR_GROUP_ORDER.map(group => {
-              const colors = groupedColors[group];
-              if (!colors?.length) return null;
-              return (
-                <div key={group} className="color-group">
-                  <span className="color-group__label">{COLOR_GROUP_LABELS[group]}</span>
-                  <div className="color-group__chips">
-                    {colors.map(color => (
-                      <ColorChip
-                        key={color.id}
-                        id={color.id}
-                        hexCode={color.hexCode}
-                        displayName={color.displayName}
-                        isSelected={selectedColors.includes(color.id)}
-                        onClick={handleColorToggle}
-                      />
-                    ))}
+            <div className="color-groups-container">
+              {COLOR_GROUP_ORDER.map(group => {
+                const colors = groupedColors[group];
+                if (!colors?.length) return null;
+                return (
+                  <div key={group} className="color-group">
+                    <span className="color-group__label">{COLOR_GROUP_LABELS[group]}</span>
+                    <div className="color-group__chips">
+                      {colors.map(color => (
+                        <ColorChip
+                          key={color.id}
+                          id={color.id}
+                          hexCode={color.hexCode}
+                          displayName={color.displayName}
+                          isSelected={selectedColors.includes(color.id)}
+                          onClick={handleColorToggle}
+                        />
+                      ))}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
 
             {/* Cores customizadas do vendedor */}
             <div className="color-group color-group--custom">

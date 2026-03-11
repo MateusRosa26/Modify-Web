@@ -1953,6 +1953,27 @@
    COLOR STEP — GROUPED LAYOUT (novo sistema)
    ===================================================== */
 
+/* Grid de grupos — ocupa o espaço horizontal disponível */
+.color-groups-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .color-groups-container {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .color-groups-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* Bandeja de selecionados */
 .color-selection-tray {
   display: flex;
@@ -2076,8 +2097,22 @@
 .sizes-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.4rem;
   align-items: flex-start;
+}
+
+@media (max-width: 480px) {
+  .sizes-chips {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+  }
+
+  .sizes-chips .size-chip {
+    width: 100%;
+    min-width: unset;
+    justify-content: center;
+  }
 }
 
 /* =====================================================
