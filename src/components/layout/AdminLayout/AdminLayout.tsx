@@ -1,10 +1,11 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useCallback } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ROUTES } from '@constants/routes';
-import { FiHome, FiShoppingBag, FiLogOut } from 'react-icons/fi';
+import { FiHome, FiShoppingBag, FiLogOut, FiPackage } from 'react-icons/fi';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import { supabase } from '@lib/supabase';
+import { AlertModal } from '@components/common/AlertModal';
 import './AdminLayout.css';
 
 interface AdminLayoutProps {
@@ -13,8 +14,10 @@ interface AdminLayoutProps {
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const navigate = useNavigate();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
+    setShowLogoutConfirm(false);
     try {
       await supabase.auth.signOut({ scope: 'local' });
       const keys = Object.keys(localStorage);
@@ -28,7 +31,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       console.error('Erro ao fazer logout:', error);
       navigate(ROUTES.HOME);
     }
-  };
+  }, [navigate]);
 
   return (
     <>
@@ -38,27 +41,45 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       <div className="admin-layout">
       <aside className="admin-sidebar">
         <div className="admin-sidebar-header">
-          <img src={modifyLogo} alt="Modify" className="admin-sidebar-logo" />
+          <button
+            type="button"
+            className="admin-sidebar-logo-btn"
+            onClick={() => navigate(ROUTES.HOME)}
+            title="Voltar ao site"
+          >
+            <img src={modifyLogo} alt="Modify" className="admin-sidebar-logo" />
+          </button>
           <span className="admin-sidebar-title">Admin</span>
         </div>
         <nav className="admin-sidebar-nav">
-          <Link
+          <NavLink
             to={ROUTES.ADMIN_DASHBOARD}
-            className="admin-sidebar-link"
+            className={({ isActive }) => `admin-sidebar-link${isActive ? ' active' : ''}`}
           >
             <FiHome size={20} />
             <span>Dashboard</span>
-          </Link>
-          <Link
+          </NavLink>
+          <NavLink
+            to={ROUTES.ADMIN_PRODUCTS}
+            className={({ isActive }) => `admin-sidebar-link${isActive ? ' active' : ''}`}
+          >
+            <FiPackage size={20} />
+            <span>Produtos</span>
+          </NavLink>
+          <NavLink
             to={ROUTES.ADMIN_SALES}
-            className="admin-sidebar-link"
+            className={({ isActive }) => `admin-sidebar-link${isActive ? ' active' : ''}`}
           >
             <FiShoppingBag size={20} />
             <span>Vendas</span>
-          </Link>
+          </NavLink>
         </nav>
         <div className="admin-sidebar-footer">
-          <button type="button" className="admin-sidebar-link admin-sidebar-logout" onClick={handleLogout}>
+          <button
+            type="button"
+            className="admin-sidebar-link admin-sidebar-logout"
+            onClick={() => setShowLogoutConfirm(true)}
+          >
             <FiLogOut size={20} />
             <span>Sair</span>
           </button>
@@ -68,6 +89,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         {children}
       </main>
     </div>
+
+    <AlertModal
+      isOpen={showLogoutConfirm}
+      type="warning"
+      title="Sair da área admin"
+      message="Tem certeza que deseja sair da sua conta?"
+      onClose={() => setShowLogoutConfirm(false)}
+      buttonText="Sair"
+      onAction={handleLogout}
+      secondaryButtonText="Cancelar"
+      onSecondaryAction={() => setShowLogoutConfirm(false)}
+    />
     </>
   );
 };

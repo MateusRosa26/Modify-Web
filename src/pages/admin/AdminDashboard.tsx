@@ -1,4 +1,7 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@constants/routes';
 import { useAdminSiteAccess } from '@hooks/admin/use-admin-site-access';
 import './AdminDashboard.css';
 
@@ -46,6 +49,14 @@ export const AdminDashboard: React.FC = () => {
 
   return (
     <div className="admin-dashboard">
+      <Helmet>
+        <title>Dashboard — Admin | Modify</title>
+      </Helmet>
+      <nav className="admin-breadcrumb" aria-label="Navegação">
+        <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
+        <span className="admin-breadcrumb-sep">/</span>
+        <span>Dashboard</span>
+      </nav>
       <header className="admin-dashboard-header">
         <h1>Painel administrativo</h1>
         <p className="admin-dashboard-subtitle">Área restrita ao administrador</p>

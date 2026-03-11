@@ -55,5 +55,6 @@ export const ROUTES = {
 
   // Rotas protegidas do admin
   ADMIN_DASHBOARD: '/admin',
+  ADMIN_PRODUCTS: '/admin/products',
   ADMIN_SALES: '/admin/sales',
 } as const;

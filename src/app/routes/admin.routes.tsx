@@ -2,6 +2,7 @@ import { Route } from 'react-router-dom';
 import { AdminProtectedRoute } from '@components/routes/AdminProtectedRoute';
 import { AdminLayout } from '@components/layout/AdminLayout';
 import { AdminDashboard } from '@pages/admin/AdminDashboard';
+import { AdminProductsPage } from '@pages/admin/AdminProductsPage';
 import { AdminSalesPage } from '@pages/admin/AdminSalesPage';
 import { ROUTES } from '@constants/routes';
 
@@ -16,6 +17,16 @@ export const adminRoutes = (
         <AdminProtectedRoute>
           <AdminLayout>
             <AdminDashboard />
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
+      path={ROUTES.ADMIN_PRODUCTS}
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <AdminProductsPage />
           </AdminLayout>
         </AdminProtectedRoute>
       }

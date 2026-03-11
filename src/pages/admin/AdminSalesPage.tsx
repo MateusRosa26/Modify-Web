@@ -1,4 +1,7 @@
 import React, { useState, useCallback } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '@constants/routes';
 import { useAdminAllSales } from '@hooks/admin/use-admin-all-sales';
 import type { AdminOrder } from '@hooks/admin/use-admin-all-sales';
 import { supabase } from '@lib/supabase';
@@ -115,6 +118,14 @@ export const AdminSalesPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="admin-sales">
+        <Helmet>
+          <title>Vendas — Admin | Modify</title>
+        </Helmet>
+        <nav className="admin-breadcrumb" aria-label="Navegação">
+          <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
+          <span className="admin-breadcrumb-sep">/</span>
+          <span>Vendas</span>
+        </nav>
         <div className="admin-sales-header">
           <h1>Todas as vendas</h1>
         </div>
@@ -126,6 +137,14 @@ export const AdminSalesPage: React.FC = () => {
   if (error) {
     return (
       <div className="admin-sales">
+        <Helmet>
+          <title>Vendas — Admin | Modify</title>
+        </Helmet>
+        <nav className="admin-breadcrumb" aria-label="Navegação">
+          <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
+          <span className="admin-breadcrumb-sep">/</span>
+          <span>Vendas</span>
+        </nav>
         <div className="admin-sales-header">
           <h1>Todas as vendas</h1>
         </div>
@@ -141,6 +160,14 @@ export const AdminSalesPage: React.FC = () => {
 
   return (
     <div className="admin-sales">
+      <Helmet>
+        <title>Vendas — Admin | Modify</title>
+      </Helmet>
+      <nav className="admin-breadcrumb" aria-label="Navegação">
+        <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
+        <span className="admin-breadcrumb-sep">/</span>
+        <span>Vendas</span>
+      </nav>
       <div className="admin-sales-header">
         <h1>Todas as vendas</h1>
         <button type="button" className="admin-sales-refresh" onClick={() => refetch()}>
