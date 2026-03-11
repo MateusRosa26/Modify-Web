@@ -4,6 +4,24 @@ import { useProductColors } from '@hooks/product/use-product-colors';
 import { getColorDisplayName } from '@lib/colors';
 import { sortSizesAscending } from '@utils/sortSizes';
 import { supabase } from '@lib/supabase';
+import { ColorChip } from '@components/ui/ColorChip';
+
+const COLOR_GROUP_LABELS: Record<string, string> = {
+  'preto': 'Preto',
+  'branco': 'Branco & Off-white',
+  'cinza': 'Cinza & Grafite',
+  'bege-nude': 'Bege & Nude',
+  'marrom-terrosos': 'Marrom & Terrosos',
+  'azul-marinho': 'Azul Marinho',
+  'azul': 'Azul',
+  'verde': 'Verde',
+  'amarelo-laranja': 'Amarelo & Laranja',
+  'vermelho': 'Vermelho & Coral',
+  'vinho-roxo': 'Vinho & Roxo',
+  'rosa': 'Rosa',
+  'metalicos': 'Dourado & Prata',
+};
+const COLOR_GROUP_ORDER = ['preto','branco','cinza','bege-nude','marrom-terrosos','azul-marinho','azul','verde','amarelo-laranja','vermelho','vinho-roxo','rosa','metalicos'];
 
 const QUICK_PALETTE = [
   '#000000', '#FFFFFF', '#6B7280', '#D1D5DB',
@@ -32,7 +50,6 @@ export const ColorStep: React.FC<StepProps> = ({
   const [showCreateColor, setShowCreateColor] = useState(false);
   const [newColorName, setNewColorName] = useState('');
   const [newColorHex, setNewColorHex] = useState('#000000');
-  const [deleteMode, setDeleteMode] = useState(false);
   const [colorInUseModal, setColorInUseModal] = useState<{ show: boolean; colorName: string }>({ show: false, colorName: '' });
   const [createErrorMessage, setCreateErrorMessage] = useState('');
   const matrixContainerRef = useRef<HTMLDivElement>(null);
@@ -245,8 +262,6 @@ export const ColorStep: React.FC<StepProps> = ({
   };
 
   const handleDeleteColor = async (colorId: string) => {
-    if (!deleteMode) return;
-
     try {
       // Verificar se a cor está sendo usada em produtos ATIVOS (não arquivados)
       // Usar inner join para excluir automaticamente entradas com produtos deletados
@@ -388,80 +403,92 @@ export const ColorStep: React.FC<StepProps> = ({
         <p>Selecione as cores disponíveis para este produto</p>
       </div>
 
-      {/* Criação e gerenciamento de cores customizadas */}
-      <div className="create-color-section">
-        <div className="color-management-buttons">
-          <button
-            type="button"
-            className="btn-create-color"
-            onClick={() => { setShowCreateColor(true); setCreateErrorMessage(''); }}
-          >
-            + Criar cor customizada
-          </button>
-          
-          {colorsData?.availableColors.some(color => color.isCustom) && (
-            <button 
-              type="button"
-              className={`btn-delete-mode ${deleteMode ? 'active' : ''}`}
-              onClick={() => setDeleteMode(!deleteMode)}
-            >
-              {deleteMode ? '✓ Sair do modo exclusão' : '🗑️ Deletar cores'}
-            </button>
-          )}
-        </div>
-
-      </div>
-
-      {/* Seleção de cores */}
-      <div className="colors-selection">
-        <h4>Cores disponíveis:</h4>
-        <p style={{ fontSize: '0.875rem', color: '#6b7280', marginTop: '0.5rem', marginBottom: '1rem' }}>
-          Clique nas cores para selecionar ou desselecionar. Cores selecionadas podem ser removidas clicando novamente.
-        </p>
-        {deleteMode && (
-          <div className="delete-mode-instruction">
-            <p>🗑️ <strong>Modo exclusão ativo:</strong> Clique nas cores customizadas para deletá-las</p>
-            <p style={{ fontSize: '0.85rem', margin: 0 }}>Para continuar selecionando cores, clique no botão abaixo para sair do modo exclusão.</p>
-            <button
-              type="button"
-              className="btn-cancel-delete-mode"
-              onClick={() => setDeleteMode(false)}
-            >
-              ✕ Cancelar modo exclusão
-            </button>
+      {/* Bandeja de seleção */}
+      {selectedColors.length > 0 && (
+        <div className="color-selection-tray">
+          <span>{selectedColors.length} {selectedColors.length === 1 ? 'cor selecionada' : 'cores selecionadas'}</span>
+          <div className="tray-swatches">
+            {selectedColors.map(id => {
+              const c = availableColors.find(x => x.id === id);
+              return c ? (
+                <span
+                  key={id}
+                  className="tray-swatch"
+                  style={{ backgroundColor: c.hexCode }}
+                  title={c.displayName}
+                />
+              ) : null;
+            })}
           </div>
-        )}
-        <div className="colors-grid">
-          {availableColors.map(color => (
-            <div 
-              key={color.id} 
-              className={`color-option ${deleteMode && color.isCustom ? 'delete-mode' : ''} ${selectedColors.includes(color.id) ? 'selected' : ''}`}
-              onClick={() => {
-                if (deleteMode && color.isCustom) {
-                  handleDeleteColor(color.id);
-                } else if (!deleteMode) {
-                  handleColorToggle(color.id);
-                }
-              }}
-              style={{ cursor: deleteMode && color.isCustom ? 'pointer' : 'pointer' }}
-              title={selectedColors.includes(color.id) ? 'Clique para remover esta cor' : 'Clique para selecionar esta cor'}
-            >
-              {deleteMode && color.isCustom ? (
-                <div className="color-delete-indicator">
-                  {isDeletingColor ? '⏳' : '🗑️'}
-                </div>
-              ) : (
-                <div className="color-checkbox">
-                  {selectedColors.includes(color.id) && '✓'}
-                </div>
-              )}
-              <div className="color-preview" style={{ backgroundColor: color.hexCode }}></div>
-              <span className="color-name">{getColorDisplayName(color.displayName)}</span>
-              {color.isCustom && <span className="color-badge">Custom</span>}
-            </div>
-          ))}
         </div>
-      </div>
+      )}
+
+      {/* Cores padrão agrupadas por família */}
+      {(() => {
+        const standardColors = availableColors.filter(c => !c.isCustom);
+        const customColors = availableColors.filter(c => c.isCustom);
+
+        const groupedColors: Record<string, typeof standardColors> = {};
+        standardColors.forEach(color => {
+          const group = color.colorGroup || 'outros';
+          if (!groupedColors[group]) groupedColors[group] = [];
+          groupedColors[group].push(color);
+        });
+
+        return (
+          <>
+            {COLOR_GROUP_ORDER.map(group => {
+              const colors = groupedColors[group];
+              if (!colors?.length) return null;
+              return (
+                <div key={group} className="color-group">
+                  <span className="color-group__label">{COLOR_GROUP_LABELS[group]}</span>
+                  <div className="color-group__chips">
+                    {colors.map(color => (
+                      <ColorChip
+                        key={color.id}
+                        id={color.id}
+                        hexCode={color.hexCode}
+                        displayName={color.displayName}
+                        isSelected={selectedColors.includes(color.id)}
+                        onClick={handleColorToggle}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Cores customizadas do vendedor */}
+            <div className="color-group color-group--custom">
+              <div className="color-group__header">
+                <span className="color-group__label">Minhas Cores</span>
+                <button
+                  type="button"
+                  className="btn-create-color"
+                  onClick={() => { setShowCreateColor(true); setCreateErrorMessage(''); }}
+                >
+                  + Criar
+                </button>
+              </div>
+              <div className="color-group__chips">
+                {customColors.map(color => (
+                  <ColorChip
+                    key={color.id}
+                    id={color.id}
+                    hexCode={color.hexCode}
+                    displayName={color.displayName}
+                    isSelected={selectedColors.includes(color.id)}
+                    onClick={handleColorToggle}
+                    isDeletable={true}
+                    onDelete={handleDeleteColor}
+                  />
+                ))}
+              </div>
+            </div>
+          </>
+        );
+      })()}
 
       {/* Matriz tamanho x cor – quebra em várias tabelas quando muitas cores */}
       {selectedColors.length > 0 && data.selectedSizes && data.selectedSizes.length > 0 && (
