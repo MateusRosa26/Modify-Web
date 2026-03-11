@@ -136,24 +136,31 @@ Deno.serve(async (req) => {
     const platformSubsidy = Number(order.platform_subsidy) || 0;
     const sellerSubsidy = Number(order.seller_subsidy) || 0;
 
-    // subtotal de produtos após descontos (sem frete)
-    const productSubtotal = totalAmount - shippingCost;
+    let platformFeeBase: number;
 
-    // Ajustar marketplace_fee pelos subsídios (mesma lógica do mp-create-preference)
-    const subsidyTotal = platformSubsidy + sellerSubsidy;
-    const platformFeeOnProducts = productSubtotal * feeRate;
-    const platformFeeAdjusted = Math.max(0, platformFeeOnProducts - subsidyTotal);
-    // Garantir que marketplace_fee nunca exceda transaction_amount (C-2)
-    const rawFee = shippingCost + platformFeeAdjusted;
+    if (sellerSubsidy > 0 && platformSubsidy === 0) {
+      // Cupom do vendedor: plataforma cobra fee sobre subtotal ORIGINAL (antes do desconto)
+      // order.subtotal = subtotal original antes do desconto (contrato semântico mantido em useCreateOrder)
+      platformFeeBase = Number(order.subtotal) * feeRate;
+    } else {
+      // Cupom da plataforma, cupom 50/50 (admin), ou sem cupom
+      // Plataforma cobra fee sobre subtotal com desconto, depois reduz pelo subsídio da plataforma
+      const productSubtotal = totalAmount - shippingCost;
+      platformFeeBase = Math.max(0, productSubtotal * feeRate - platformSubsidy);
+    }
+
+    // Garantir que marketplace_fee nunca exceda transaction_amount (limite MP)
+    const rawFee = shippingCost + platformFeeBase;
     const marketplaceFee = parseFloat(Math.min(rawFee, totalAmount - 0.01).toFixed(2));
 
     console.log("Split payment calculado:", {
       total_amount: totalAmount,
+      original_subtotal: order.subtotal,
       shipping_cost: shippingCost,
-      product_subtotal: productSubtotal,
       platform_fee_rate: feeRate,
-      platform_fee_on_products: platformFeeOnProducts,
-      subsidy_total: subsidyTotal,
+      platform_subsidy: platformSubsidy,
+      seller_subsidy: sellerSubsidy,
+      platform_fee_base: platformFeeBase,
       application_fee: marketplaceFee,
     });
 
