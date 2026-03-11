@@ -77,7 +77,6 @@ export const ColorStep: React.FC<StepProps> = ({
     createCustomColor,
     deleteCustomColor,
     isCreatingColor,
-    isDeletingColor,
     createColorError
   } = useProductColors(data.sellerId);
 
