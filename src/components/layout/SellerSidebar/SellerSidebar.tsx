@@ -3,20 +3,21 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { supabase } from '@lib/supabase';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
-import { 
-  FiHome, 
-  FiShoppingCart, 
-  FiUser, 
-  FiBarChart2, 
-  FiMessageCircle, 
-  FiStar, 
+import {
+  FiHome,
+  FiShoppingCart,
+  FiUser,
+  FiBarChart2,
+  FiMessageCircle,
+  FiStar,
   FiSettings,
   FiLogOut,
   FiGrid,
   FiCreditCard,
   FiBox,
   FiBook,
-  FiLayers
+  FiLayers,
+  FiTag
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import './SellerSidebar.css';
@@ -108,6 +109,12 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           label: 'Avaliações',
           icon: <FiStar size={20} />,
           path: '/seller/reviews'
+        },
+        {
+          id: 'coupons',
+          label: 'Cupons',
+          icon: <FiTag size={20} />,
+          path: '/seller/cupons'
         }
       ]
     },
