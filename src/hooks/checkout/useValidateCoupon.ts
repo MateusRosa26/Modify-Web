@@ -1,10 +1,12 @@
 import { useCallback } from 'react';
 import { supabase } from '@lib/supabase';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
+import type { CartItem } from '@contexts/CartContext';
 
 export interface CouponValidationResult {
   couponId: string;
   discountAmount: number;
+  subsidyType: 'seller' | 'platform';
 }
 
 export const useValidateCoupon = () => {
@@ -13,6 +15,7 @@ export const useValidateCoupon = () => {
   const validateCoupon = useCallback(async (
     code: string,
     productSubtotal: number,
+    cartItems: CartItem[],
   ): Promise<CouponValidationResult> => {
     if (!user) throw new Error('Faça login para aplicar um cupom');
 
@@ -40,15 +43,63 @@ export const useValidateCoupon = () => {
       throw new Error('Este cupom já foi utilizado o número máximo de vezes');
     }
 
-    // 4. Validar valor mínimo (apenas sobre produtos, sem frete)
+    // 4. Determinar itens elegíveis
+    let eligibleItems = [...cartItems];
+
+    if (coupon.seller_id) {
+      // Buscar seller_id de todos os produtos do carrinho em uma query
+      const productIds = cartItems.map(item => item.productId);
+      const { data: products } = await supabase
+        .from('products')
+        .select('id, seller_id')
+        .in('id', productIds);
+
+      const productSellerMap = new Map(
+        (products ?? []).map((p: { id: string; seller_id: string }) => [p.id, p.seller_id])
+      );
+
+      eligibleItems = cartItems.filter(
+        item => productSellerMap.get(item.productId) === coupon.seller_id
+      );
+
+      if (eligibleItems.length === 0) {
+        // Buscar nome da loja para mensagem de erro mais clara
+        const { data: sellerProfile } = await supabase
+          .from('seller_profiles')
+          .select('brand_name')
+          .eq('id', coupon.seller_id)
+          .maybeSingle();
+        const storeName = sellerProfile?.brand_name ?? 'esta loja';
+        throw new Error(`Este cupom é válido apenas para produtos de ${storeName}`);
+      }
+    }
+
+    // 5. Aplicar restrição de produtos específicos
+    const applicableIds: string[] | null = coupon.applicable_product_ids ?? null;
+    if (applicableIds && applicableIds.length > 0) {
+      eligibleItems = eligibleItems.filter(item =>
+        applicableIds.includes(item.productId)
+      );
+      if (eligibleItems.length === 0) {
+        throw new Error('Este cupom não é válido para os produtos selecionados');
+      }
+    }
+
+    // 6. Calcular subtotal elegível
+    const eligibleSubtotal = eligibleItems.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+
+    // 7. Validar valor mínimo sobre subtotal elegível
     const minAmount = Number(coupon.min_purchase_amount) || 0;
-    if (minAmount > 0 && productSubtotal < minAmount) {
+    if (minAmount > 0 && eligibleSubtotal < minAmount) {
       throw new Error(
         `Valor mínimo para este cupom: R$ ${minAmount.toFixed(2).replace('.', ',')}`,
       );
     }
 
-    // 5. Validar elegibilidade do usuário
+    // 8. Validar elegibilidade do usuário
     if (coupon.applicable_to !== 'all') {
       const userIds: string[] = coupon.applicable_user_ids ?? [];
       const userEmails: string[] = coupon.applicable_user_emails ?? [];
@@ -59,7 +110,7 @@ export const useValidateCoupon = () => {
       }
     }
 
-    // 6. Validar limite de usos por usuário
+    // 9. Validar limite de usos por usuário
     const maxPerUser = coupon.max_uses_per_user ?? 1;
     const { count } = await supabase
       .from('coupon_usage')
@@ -71,12 +122,11 @@ export const useValidateCoupon = () => {
       throw new Error('Você já utilizou este cupom o número máximo de vezes');
     }
 
-    // 7. Calcular desconto apenas sobre o subtotal de produtos
+    // 10. Calcular desconto sobre o subtotal elegível
     let discountAmount = 0;
     if (coupon.discount_type === 'percentage') {
-      discountAmount = productSubtotal * (Number(coupon.discount_value) / 100);
+      discountAmount = eligibleSubtotal * (Number(coupon.discount_value) / 100);
     } else {
-      // fixed
       discountAmount = Number(coupon.discount_value);
     }
 
@@ -86,13 +136,15 @@ export const useValidateCoupon = () => {
       discountAmount = Math.min(discountAmount, maxDiscount);
     }
 
-    // Limitar ao subtotal de produtos (desconto não pode ser maior que os produtos)
-    discountAmount = Math.min(discountAmount, productSubtotal);
+    // Limitar ao subtotal elegível
+    discountAmount = Math.min(discountAmount, eligibleSubtotal);
 
     // Arredondar para 2 casas decimais
     discountAmount = Math.round(discountAmount * 100) / 100;
 
-    return { couponId: coupon.id, discountAmount };
+    const subsidyType: 'seller' | 'platform' = coupon.subsidy_type === 'seller' ? 'seller' : 'platform';
+
+    return { couponId: coupon.id, discountAmount, subsidyType };
   }, [user]);
 
   return { validateCoupon };
