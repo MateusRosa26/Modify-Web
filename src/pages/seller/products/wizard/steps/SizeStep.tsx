@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useProductSizeTables } from '@hooks/size-tables/useProductSizeTables';
 import CreateSizeTableModal from '@components/product-wizard/CreateSizeTableModal/CreateSizeTableModal';
+import { SizeChip } from '@components/ui/SizeChip';
 
 interface StepProps {
   data: any;
@@ -282,55 +283,46 @@ export const SizeStep: React.FC<StepProps> = ({
       {/* Seleção de tamanhos */}
       {currentTable && (
         <div className="sizes-selection">
-          <h4>Tamanhos disponíveis:</h4>
-          <div className="sizes-grid">
+          <div className="sizes-selection-header">
+            <h4>Tamanhos disponíveis:</h4>
+            <div className="sizes-quick-actions">
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => {
+                  const allSizes = currentTable.sizes.map((s: any, index: number) =>
+                    typeof s === 'string' ? s : s.name || s.size || s.displayName || `Tamanho ${index + 1}`
+                  ).filter(Boolean);
+                  setSelectedSizes(allSizes);
+                  onUpdate({ selectedSizeTable: selectedTable, selectedSizes: allSizes });
+                }}
+              >
+                Selecionar todos
+              </button>
+              <span className="separator">·</span>
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => {
+                  setSelectedSizes([]);
+                  onUpdate({ selectedSizeTable: selectedTable, selectedSizes: [] });
+                }}
+              >
+                Limpar
+              </button>
+            </div>
+          </div>
+          <div className="sizes-chips">
             {currentTable.sizes.map((size: any, index: number) => {
-              // Extrair o nome do tamanho corretamente
-              const sizeName = typeof size === 'string' ? size : 
-                              size.name || 
-                              size.size || 
-                              size.displayName || 
-                              `Tamanho ${index + 1}`;
-              
-              // Extrair medidas se disponíveis
-              const measurements = size.measurements || size.measures || size.dimensions;
-              const measurementsArray = measurements ? 
-                (typeof measurements === 'string' ? 
-                 // Se for string, quebrar por vírgula e limpar
-                 measurements.split(',').map(m => m.trim()).filter(m => m.length > 0) :
-                 // Se for objeto, mapear as chaves
-                 Object.entries(measurements).map(([key, value]) => {
-                   const keyMap: {[key: string]: string} = {
-                     'bust': 'Busto',
-                     'chest': 'Peito', 
-                     'waist': 'Cintura',
-                     'hip': 'Quadril',
-                     'torax': 'Torax',
-                     'comprimento': 'Comprimento',
-                     'ombro': 'Ombro a Ombro'
-                   };
-                   return `${keyMap[key] || key}: ${value}`;
-                 })) : 
-                [];
-              
+              const sizeName = typeof size === 'string' ? size :
+                size.name || size.size || size.displayName || `Tamanho ${index + 1}`;
               return (
-                <label key={index} className="size-option">
-                  <input
-                    type="checkbox"
-                    checked={selectedSizes.includes(sizeName)}
-                    onChange={() => handleSizeToggle(sizeName)}
-                  />
-                  <div className="size-info">
-                    <span className="size-name">{sizeName}</span>
-                    {measurementsArray.length > 0 && (
-                      <div className="size-measurements">
-                        {measurementsArray.map((measurement, idx) => (
-                          <div key={idx} className="measurement-line">{measurement}</div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </label>
+                <SizeChip
+                  key={sizeName}
+                  size={sizeName}
+                  isSelected={selectedSizes.includes(sizeName)}
+                  onClick={handleSizeToggle}
+                />
               );
             })}
           </div>
