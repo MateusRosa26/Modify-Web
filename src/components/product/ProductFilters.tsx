@@ -14,6 +14,15 @@ import { sortSizesAscending } from '@utils/sortSizes';
 import { getColorDisplayName } from '@lib/colors';
 import './ProductFilters.css';
 
+const FILTER_COLOR_GROUP_LABELS: Record<string, string> = {
+  'preto': 'Preto', 'branco': 'Branco & Off-white', 'cinza': 'Cinza & Grafite',
+  'bege-nude': 'Bege & Nude', 'marrom-terrosos': 'Marrom & Terrosos',
+  'azul-marinho': 'Azul Marinho', 'azul': 'Azul', 'verde': 'Verde',
+  'amarelo-laranja': 'Amarelo & Laranja', 'vermelho': 'Vermelho & Coral',
+  'vinho-roxo': 'Vinho & Roxo', 'rosa': 'Rosa', 'metalicos': 'Dourado & Prata',
+};
+const FILTER_COLOR_GROUP_ORDER = ['preto','branco','cinza','bege-nude','marrom-terrosos','azul-marinho','azul','verde','amarelo-laranja','vermelho','vinho-roxo','rosa','metalicos'];
+
 export type SortOrder = 
   | 'price_asc' 
   | 'price_desc' 
@@ -460,7 +469,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   // Buscar cores únicas dos produtos (com nomes)
   const { data: availableColors = [] } = useQuery({
     queryKey: ['product-colors-with-names', sellerId],
-    queryFn: async (): Promise<Array<{ id: string; name: string }>> => {
+    queryFn: async (): Promise<Array<{ id: string; name: string; hex_code: string; color_group: string | null }>> => {
       // Buscar todos os produtos com cores (sem limite)
       let allProducts: any[] = [];
       let from = 0;
@@ -527,17 +536,21 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       // Buscar TODAS as cores padrão de uma vez (mais eficiente)
       const standardColorMapById = new Map<string, string>();
       const standardColorMapByName = new Map<string, string>();
-      
+      const standardColorMetaById = new Map<string, { hex_code: string; color_group: string | null }>();
+
       const { data: allStandardColors, error: allStandardError } = await supabase
         .from('standard_colors')
-        .select('id, name')
-        .eq('is_active', true);
+        .select('id, name, hex_code, color_group, sort_order, display_name')
+        .eq('is_active', true)
+        .order('color_group', { ascending: true, nullsFirst: false })
+        .order('sort_order', { ascending: true });
 
       if (!allStandardError && allStandardColors) {
         allStandardColors.forEach((color: any) => {
           const normalizedName = color.name.toLowerCase();
           standardColorMapById.set(color.id, color.name);
           standardColorMapByName.set(normalizedName, color.id);
+          standardColorMetaById.set(color.id, { hex_code: color.hex_code || '#808080', color_group: color.color_group || null });
         });
       }
 
@@ -597,17 +610,18 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       }
 
       // Combinar todos os mapas - APENAS cores que estão nos produtos
-      const finalColorMap = new Map<string, { id: string; name: string }>();
-      
+      const finalColorMap = new Map<string, { id: string; name: string; hex_code: string; color_group: string | null }>();
+
       // Adicionar cores encontradas por ID (apenas as que estão nos produtos)
       colorIdsSet.forEach((colorId) => {
         // Verificar se está nas cores padrão
         if (standardColorMapById.has(colorId)) {
-          finalColorMap.set(colorId, { id: colorId, name: standardColorMapById.get(colorId)! });
+          const meta = standardColorMetaById.get(colorId);
+          finalColorMap.set(colorId, { id: colorId, name: standardColorMapById.get(colorId)!, hex_code: meta?.hex_code || '#808080', color_group: meta?.color_group || null });
         }
         // Verificar se está nas cores customizadas
         else if (customColorMapById.has(colorId)) {
-          finalColorMap.set(colorId, { id: colorId, name: customColorMapById.get(colorId)! });
+          finalColorMap.set(colorId, { id: colorId, name: customColorMapById.get(colorId)!, hex_code: '#808080', color_group: null });
         }
       });
 
@@ -615,7 +629,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
       colorNames.forEach((colorName) => {
         // Tentar encontrar ID correspondente (busca exata e parcial)
         let colorId = standardColorMapByName.get(colorName) || customColorMapByName.get(colorName);
-        
+
         // Se não encontrou exato, tentar busca parcial
         if (!colorId) {
           standardColorMapByName.forEach((id, name) => {
@@ -631,23 +645,21 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             });
           }
         }
-        
+
         // Apenas adicionar se encontrou um ID válido
         if (colorId && !finalColorMap.has(colorId)) {
-          // Buscar o nome da cor
           const colorNameFromId = standardColorMapById.get(colorId) || customColorMapById.get(colorId);
           if (colorNameFromId) {
-            finalColorMap.set(colorId, { id: colorId, name: colorNameFromId });
+            const meta = standardColorMetaById.get(colorId);
+            finalColorMap.set(colorId, { id: colorId, name: colorNameFromId, hex_code: meta?.hex_code || '#808080', color_group: meta?.color_group || null });
           }
         } else if (!colorId) {
-          // Se não encontrou ID, usar o nome como ID (para compatibilidade)
-          // Apenas se o nome realmente veio de um produto
           const normalizedName = colorName.charAt(0).toUpperCase() + colorName.slice(1);
-          finalColorMap.set(colorName, { id: colorName, name: normalizedName });
+          finalColorMap.set(colorName, { id: colorName, name: normalizedName, hex_code: '#808080', color_group: null });
         }
       });
 
-      // Retornar array de objetos com id e name, ordenado por nome
+      // Retornar array de objetos com id, name, hex_code e color_group
       const colors = Array.from(finalColorMap.values())
         .filter(color => color.name && color.name.trim() !== '')
         .sort((a, b) => a.name.localeCompare(b.name));
@@ -2119,18 +2131,73 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             <div className="filter-section">
               {renderSectionHeader(FILTER_SECTION_KEYS.COLOR, 'Cor')}
               <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.COLOR) ? 'collapsed' : ''}`}>
-                <div className="filter-checkboxes filter-colors">
-                {availableColors.map((color) => (
-                  <label key={color.id} className="filter-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={localFilters.colors?.includes(color.id) || false}
-                      onChange={() => handleColorToggle(color.id)}
-                    />
-                    <span>{formatColorName(color.name)}</span>
-                  </label>
-                ))}
-                </div>
+                {(() => {
+                  const grouped: Record<string, typeof availableColors> = {};
+                  const ungrouped: typeof availableColors = [];
+
+                  availableColors.forEach(color => {
+                    const group = color.color_group;
+                    if (group) {
+                      if (!grouped[group]) grouped[group] = [];
+                      grouped[group].push(color);
+                    } else {
+                      ungrouped.push(color);
+                    }
+                  });
+
+                  return (
+                    <>
+                      {FILTER_COLOR_GROUP_ORDER.map(group => {
+                        const colors = grouped[group];
+                        if (!colors?.length) return null;
+                        return (
+                          <div key={group} className="filter-color-group">
+                            <span className="filter-color-group__label">{FILTER_COLOR_GROUP_LABELS[group]}</span>
+                            <div className="filter-color-group__swatches">
+                              {colors.map(color => (
+                                <label key={color.id} className={`filter-color-swatch ${(localFilters.colors || []).includes(color.id) ? 'active' : ''}`}>
+                                  <input
+                                    type="checkbox"
+                                    className="sr-only"
+                                    checked={(localFilters.colors || []).includes(color.id)}
+                                    onChange={() => handleColorToggle(color.id)}
+                                  />
+                                  <span
+                                    className="swatch-circle"
+                                    style={{ backgroundColor: color.hex_code || '#808080' }}
+                                    title={getColorDisplayName(color.name)}
+                                  />
+                                </label>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {ungrouped.length > 0 && (
+                        <div className="filter-color-group">
+                          <span className="filter-color-group__label">Outras</span>
+                          <div className="filter-color-group__swatches">
+                            {ungrouped.map(color => (
+                              <label key={color.id} className={`filter-color-swatch ${(localFilters.colors || []).includes(color.id) ? 'active' : ''}`}>
+                                <input
+                                  type="checkbox"
+                                  className="sr-only"
+                                  checked={(localFilters.colors || []).includes(color.id)}
+                                  onChange={() => handleColorToggle(color.id)}
+                                />
+                                <span
+                                  className="swatch-circle"
+                                  style={{ backgroundColor: color.hex_code || '#808080' }}
+                                  title={getColorDisplayName(color.name)}
+                                />
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           )}
