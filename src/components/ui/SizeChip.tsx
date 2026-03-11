@@ -1,4 +1,5 @@
 import React from 'react';
+import './ui-chips.css';
 
 interface SizeChipProps {
   size: string;

@@ -1950,6 +1950,137 @@
 }
 
 /* =====================================================
+   COLOR STEP — GROUPED LAYOUT (novo sistema)
+   ===================================================== */
+
+/* Bandeja de selecionados */
+.color-selection-tray {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #f0f7fd;
+  border: 1px solid #bde0f5;
+  border-radius: 10px;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+.tray-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tray-swatch {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Grupo de cores */
+.color-group {
+  margin-bottom: 1.5rem;
+}
+
+.color-group__label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.color-group__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.color-group__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.color-group--custom {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* btn-create-color dentro do grupo custom — tamanho menor */
+.color-group--custom .btn-create-color {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  border-radius: 6px;
+}
+
+/* =====================================================
+   SIZE STEP — CHIP LAYOUT (novo sistema)
+   ===================================================== */
+
+.sizes-selection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.sizes-selection-header h4 {
+  margin: 0;
+  color: #2d3748;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.sizes-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: #7EBFE6;
+  font-size: 0.875rem;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+
+.btn-link:hover {
+  color: #5BA8D1;
+}
+
+.separator {
+  color: #9ca3af;
+  font-size: 0.875rem;
+  user-select: none;
+}
+
+.sizes-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+/* =====================================================
    MODAL: CRIAR COR CUSTOMIZADA
    ===================================================== */
 

@@ -80,12 +80,6 @@ export const ColorStep: React.FC<StepProps> = ({
     createColorError
   } = useProductColors(data.sellerId);
 
-  // Verificar se sellerId está disponível
-  useEffect(() => {
-    if (!data.sellerId) {
-      console.warn('⚠️ ColorStep - sellerId não está disponível:', data);
-    }
-  }, [data.sellerId]);
 
   // Sincronizar estado local quando dados do wizard mudarem (importante para edição)
   // Usar useRef para rastrear se já sincronizou para evitar loops
