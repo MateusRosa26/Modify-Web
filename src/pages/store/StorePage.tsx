@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback, memo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreReviewsModal } from '@components/store/StoreReviewsModal';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
@@ -12,7 +13,7 @@ import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { supabase } from '@lib/supabase';
-import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag } from 'react-icons/fi';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import './StorePage.css';
@@ -85,6 +86,47 @@ export const StorePage: React.FC = () => {
 
   const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
+
+  const [couponsPopupOpen, setCouponsPopupOpen] = useState(false);
+  const couponsPopupRef = useRef<HTMLDivElement>(null);
+
+  // Buscar cupons públicos ativos da loja
+  const { data: publicCoupons = [] } = useQuery({
+    queryKey: ['store-public-coupons', store?.id],
+    enabled: !!store?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('coupons')
+        .select('id, code, discount_type, discount_value, max_discount_amount, min_purchase_amount, valid_until')
+        .eq('seller_id', store!.id)
+        .eq('is_active', true)
+        .eq('is_public', true);
+      if (error) return [];
+      const now = new Date();
+      return (data ?? []).filter(c =>
+        !c.valid_until || new Date(c.valid_until) > now
+      );
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  useEffect(() => {
+    if (!couponsPopupOpen) return;
+    const handleClick = (e: MouseEvent) => {
+      if (couponsPopupRef.current && !couponsPopupRef.current.contains(e.target as Node)) {
+        setCouponsPopupOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCouponsPopupOpen(false);
+    };
+    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [couponsPopupOpen]);
   
   // SEO Meta Tags (dinâmico baseado na loja)
   const brandName = store?.brand_name || 'Loja';
@@ -335,6 +377,48 @@ export const StorePage: React.FC = () => {
                         <span key={index}>{badge}</span>
                       );
                     })}
+                  </div>
+                )}
+
+                {/* Cupons públicos da loja */}
+                {publicCoupons.length > 0 && (
+                  <div className="store-coupons-wrapper" ref={couponsPopupRef}>
+                    <button
+                      className="store-coupons-badge"
+                      onClick={() => setCouponsPopupOpen(v => !v)}
+                      aria-label={`Ver ${publicCoupons.length} cupons da loja`}
+                    >
+                      <FiTag size={13} />
+                      {publicCoupons.length} {publicCoupons.length === 1 ? 'cupom' : 'cupons'}
+                    </button>
+                    {couponsPopupOpen && (
+                      <div className="store-coupons-popup">
+                        <p className="popup-title">Cupons disponíveis</p>
+                        {publicCoupons.map(c => (
+                          <div key={c.id} className="popup-coupon-row">
+                            <div>
+                              <span className="popup-coupon-code">{c.code}</span>
+                              <span className="popup-coupon-desc">
+                                {c.discount_type === 'percentage'
+                                  ? `${c.discount_value}% off`
+                                  : `R$ ${Number(c.discount_value).toFixed(2).replace('.', ',')} off`}
+                                {c.min_purchase_amount
+                                  ? ` · Mín. R$ ${Number(c.min_purchase_amount).toFixed(2).replace('.', ',')}`
+                                  : ' · sem mínimo'}
+                              </span>
+                            </div>
+                            <button
+                              className="popup-copy-btn"
+                              onClick={() => {
+                                navigator.clipboard.writeText(c.code);
+                              }}
+                            >
+                              Copiar
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
