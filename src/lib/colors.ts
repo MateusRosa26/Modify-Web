@@ -8,6 +8,9 @@ export interface StandardColor {
   is_active: boolean;
   is_system_default: boolean;
   created_at: string;
+  color_group?: string | null;
+  sort_order?: number;
+  display_name?: string | null;
 }
 
 export interface CustomColor {
@@ -29,6 +32,7 @@ export interface ColorOption {
   isAvailable: boolean;
   sellerId?: string;
   sortOrder: number;
+  colorGroup?: string | null;
 }
 
 // Função para buscar cores padrão
@@ -38,7 +42,8 @@ export async function getStandardColors(): Promise<StandardColor[]> {
       .from('standard_colors')
       .select('*')
       .eq('is_active', true)
-      .order('name', { ascending: true });
+      .order('color_group', { ascending: true, nullsFirst: false })
+      .order('sort_order', { ascending: true });
     
     if (error) {
       console.error('Erro ao buscar cores padrão:', error);
@@ -220,10 +225,16 @@ export function getColorHexByName(colorName: string): string {
     'marrom claro': '#D2691E',
     'marrom escuro': '#654321',
     // Cores adicionais
-    'dourado': '#FFD700',
-    'gold': '#FFD700',
-    'prata': '#C0C0C0',
-    'silver': '#C0C0C0',
+    'dourado': '#C5A028',
+    'gold': '#C5A028',
+    'prata': '#A8A9AD',
+    'silver': '#A8A9AD',
+    'nude': '#E8C9A0',
+    'cáqui': '#C3B091',
+    'caqui': '#C3B091',
+    'khaki': '#C3B091',
+    'bordô': '#7D1128',
+    'bordo': '#7D1128',
     'turquesa': '#40E0D0',
     'turquoise': '#40E0D0',
     'coral': '#FF7F50',
@@ -393,12 +404,13 @@ export async function getAvailableColorsForSeller(sellerId: string): Promise<Col
     const standardColorOptions = standardColors.map(color => ({
       id: color.id,
       name: color.name,
-      displayName: color.name.charAt(0).toUpperCase() + color.name.slice(1),
+      displayName: color.display_name || getColorDisplayName(color.name),
       hexCode: color.hex_code,
       category: 'standard' as const,
       isCustom: false,
       isAvailable: color.is_active,
-      sortOrder: 0
+      sortOrder: color.sort_order ?? 0,
+      colorGroup: color.color_group ?? null,
     }));
     
     // Mapear cores customizadas
@@ -411,7 +423,8 @@ export async function getAvailableColorsForSeller(sellerId: string): Promise<Col
       isCustom: true,
       isAvailable: color.is_active,
       sellerId: sellerId,
-      sortOrder: 1000
+      sortOrder: 9999,
+      colorGroup: null,
     }));
     
     // Combinar e ordenar
