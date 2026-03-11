@@ -55,40 +55,97 @@ flowchart TD
 
 ### 1. Banco de Dados — Migração em `standard_colors`
 
-Adicionar colunas via migration SQL:
+#### Referência de mercado
 
-- `sort_order INT DEFAULT 0` — controle de ordem dentro do grupo
-- `color_group VARCHAR(50)` — família: `neutros`, `azuis`, `rosas-violetas`, `verdes`, `quentes`, `terrosos`, `especiais`
-- `display_name VARCHAR(100)` — nome de exibição já formatado, sem precisar de runtime processing
+Pesquisa realizada nos principais marketplaces de moda para definir o modelo de agrupamento:
 
-Mesma adição em `seller_custom_colors` (sem `color_group` — custom sempre aparece no final).
+| Marketplace | Arquitetura | Nº de grupos | Destaques |
+|---|---|---|---|
+| **Renner** (BR) | **Hierárquica** — parâmetro `parent_color` na URL, grupo pai → tom filho | ~13–15 grupos pai | Modelo mais relevante para o BR; Multicores como grupo explícito |
+| **Dafiti** (BR) | Flat — lista única com ~26–30 valores | ~28 entradas | Azul Marinho standalone (não filho de Azul); inclui estampas (Floral, Camuflado) na mesma dimensão |
+| **ASOS** | Flat — famílias amplas | ~17 grupos | Navy separado de Blue; Gold/Silver/Copper como entradas próprias |
+| **Shein** | Flat com granularidade média | ~20–25 grupos | Wine Red e Army Green como top-level; Apricot como entrada própria |
+| **Farfetch** | Flat | ~14–16 grupos | "Neutrals" como grupo editorial unificado |
 
-Corrigir hexadecimais errados:
+**Conclusões para o Modify:**
+- O modelo da **Renner** (`parent_color` → tom específico) é a referência mais direta para um marketplace BR com sellers independentes
+- **Azul Marinho merece grupo próprio** — tanto Dafiti quanto Renner tratam marinho como categoria separada de azul genérico, refletindo seu peso no guarda-roupa brasileiro
+- O consenso brasileiro aponta para **12–15 grupos pai**, não 6–8
+- Padrões/estampas devem ficar em dimensão própria (`estampa`), fora da dimensão cor
 
-- `verde-bandeira: #009B3A` (verde real de bandeira do brasil)
-- `off-white: #FAF9F6` (off-white real)
+#### Colunas a adicionar via migration SQL
+
+- `color_group VARCHAR(50)` — grupo pai para filtro de marketplace
+- `sort_order INT DEFAULT 0` — ordem dentro do grupo (tonalidade clara → escura)
+- `display_name VARCHAR(100)` — nome de exibição já formatado, eliminando runtime processing em `colors.ts`
+
+Mesma adição em `seller_custom_colors` (sem `color_group` — cores customizadas sempre aparecem no grupo **Minhas Cores** no final).
+
+#### Sistema de 13 grupos pai (modelo Renner adaptado para o Modify)
+
+| `color_group` | Label exibido | Cores atuais no DB mapeadas | Sort |
+|---|---|---|---|
+| `preto` | Preto | Preto | 1 |
+| `branco` | Branco & Off-white | Branco, Off-white | 2 |
+| `cinza` | Cinza & Grafite | Cinza, Cinza Grafite | 3 |
+| `bege-nude` | Bege & Nude | Bege | 4 |
+| `marrom-terrosos` | Marrom & Terrosos | Caramelo, Marrom, Terracota | 5 |
+| `azul-marinho` | Azul Marinho | Azul Marinho | 6 |
+| `azul` | Azul | Azul Bebê, Azul, Azul Royal, Azul Turquesa, Turquesa | 7 |
+| `verde` | Verde | Verde Menta, Sage, Verde, Verde Bandeira, Verde Limão | 8 |
+| `amarelo-laranja` | Amarelo & Laranja | Amarelo, Laranja | 9 |
+| `vermelho` | Vermelho & Coral | Coral, Vermelho | 10 |
+| `vinho-roxo` | Vinho & Roxo | Vinho, Roxo Ameixa | 11 |
+| `rosa` | Rosa | Rosa Claro, Rosa Antigo, Lavanda, Rosa Choque/Fúcsia | 12 |
+| `metalicos` | Dourado & Prata | _(cores a adicionar)_ | 13 |
+
+#### Cores a adicionar ao sistema (gap identificado vs. Dafiti/Renner)
+
+- **Nude/Skin** (`#E8C9A0`) — ausente no DB, presente em todos os marketplaces BR como categoria relevante para moda feminina
+- **Dourado** (`#C5A028`) — presente no Dafiti, ASOS (Gold) e Renner; grupo `metalicos`
+- **Prata** (`#A8A9AD`) — idem; grupo `metalicos`
+- **Cáqui** (`#C3B091`) — presente no Dafiti e Shein como cor standalone; relevante para moda masculina e streetwear
+- **Bordô** (`#7D1128`) — presente no Dafiti como cor separada de Vinho; frequente em roupas sociais femininas
+
+#### Hexadecimais incorretos a corrigir
+
+- `verde-bandeira: #00FF00` → `#009B3A` (verde bandeira real; o atual é lima neon puro)
+- `off-white: #F8F8FF` → `#FAF9F6` (o atual é Ghost White do CSS, não off-white real)
+- `cinza-grafite-escuro: #2F4F4F` → `#3D3D3D` (o atual é Dark Slate Gray com tom azulado, não grafite)
 
 ### 2. `ColorStep` — Redesign de UI
 
-**Chips visuais em vez de cards**
+**Chips visuais agrupados por família (modelo Renner `parent_color`)**
 
 ```
-┌────────────────────────────────────────────────────────┐
-│  NEUTROS                                               │
-│  ●  ●  ●  ●  ●                                        │
-│  Preto Branco Cinza Off-white Bege                     │
-│                                                        │
-│  AZUIS                                                 │
-│  ●  ●  ●  ●                                           │
-│  Azul  Marinho Royal Turquesa                          │
-│                                                        │
-│  + Criar cor personalizada                             │
-│  MINHAS CORES                                          │
-│  ●  ●  [✕]                                            │
-└────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│  PRETO · BRANCO & OFF-WHITE · CINZA & GRAFITE                   │
+│  ●        ●  ●               ●  ●                               │
+│                                                                  │
+│  BEGE & NUDE · MARROM & TERROSOS                                │
+│  ●             ●  ●  ●                                          │
+│                                                                  │
+│  AZUL MARINHO · AZUL                                            │
+│  ●              ●  ●  ●  ●  ●                                   │
+│                                                                  │
+│  VERDE · AMARELO & LARANJA · VERMELHO & CORAL                   │
+│  ●  ●  ●  ●  ●   ●  ●          ●  ●                            │
+│                                                                  │
+│  VINHO & ROXO · ROSA                                            │
+│  ●  ●           ●  ●  ●  ●                                      │
+│                                                                  │
+│  DOURADO & PRATA                                                │
+│  ●  ●                                                           │
+│                                                                  │
+│  ─────────────────────────────────────────────────────          │
+│  MINHAS CORES  [+ Criar]                                        │
+│  ●  ●  [✕]                                                      │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-Cada swatch: círculo de 40px com borda ao selecionar, nome abaixo. Cores selecionadas ganham anel de destaque (ring da cor primária do brand `#e6a57e`).
+Cada swatch: círculo de 40px com borda ao selecionar, nome abaixo em hover/selecionado. Cores selecionadas ganham anel de destaque (ring da cor primária do brand `#e6a57e`). Os cabeçalhos de grupo são labels discretos em uppercase small caps — padrão Farfetch/ASOS.
+
+**Por que separar Azul Marinho de Azul?** Dafiti e Renner tratam marinho como categoria independente. No contexto BR, marinho é o tom de azul mais vendido e merece visibilidade própria tanto na seleção do seller quanto no filtro de comprador.
 
 **Remover o "modo exclusão"**  
 Substituir por botão `×` pequeno que aparece no hover de cores customizadas. Padrão intuitivo (tipo tag removível).

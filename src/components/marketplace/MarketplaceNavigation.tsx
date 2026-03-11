@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useProductCategories } from '@hooks/product/use-product-categories';
+import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 import { ROUTES } from '@constants/routes';
 import './MarketplaceNavigation.css';
 
@@ -47,14 +48,19 @@ export const MarketplaceNavigation: React.FC = () => {
     };
   }, []);
 
-  // Buscar todas as lojas (marcas) ativas
+  // Buscar apenas lojas com produtos ativos em estoque (mesmo critério das páginas de listagem)
   const { data: brands = [] } = useQuery({
     queryKey: ['marketplace-brands'],
     queryFn: async (): Promise<Brand[]> => {
+      const sellerIds = await getSellerIdsWithActiveProducts();
+      if (sellerIds.length === 0) return [];
+
       const { data, error } = await supabase
         .from('seller_profiles')
         .select('id, brand_name')
         .eq('is_active', true)
+        .eq('is_accepting_orders', true)
+        .in('id', sellerIds)
         .not('brand_name', 'is', null)
         .order('brand_name', { ascending: true });
 
