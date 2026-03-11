@@ -96,7 +96,8 @@
       "Bash(npm run build 2>&1 | tail -10)",
       "Bash(npm run build 2>&1)",
       "Bash(du -sh /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/public/blog/imagens/*)",
-      "Bash(npm run test 2>&1 | tail -8 && npm run build 2>&1 | grep -E \"\\(error|warning|✓ built|failed\\)\" | tail -10)"
+      "Bash(npm run test 2>&1 | tail -8 && npm run build 2>&1 | grep -E \"\\(error|warning|✓ built|failed\\)\" | tail -10)",
+      "Bash(npm run:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
