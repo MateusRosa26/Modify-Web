@@ -1473,6 +1473,15 @@
   text-align: center;
 }
 
+/* Expandir step-content para color-step e size-step (precisam de mais colunas) */
+.step-content:has(.color-step) {
+  max-width: 900px;
+}
+
+.step-content:has(.size-step) {
+  max-width: 900px;
+}
+
 /* Color Step */
 .color-step {
   width: 100%;
@@ -1953,24 +1962,33 @@
    COLOR STEP — GROUPED LAYOUT (novo sistema)
    ===================================================== */
 
-/* Grid de grupos — ocupa o espaço horizontal disponível */
+/* Grid de grupos — grupos lado a lado, colunas caem conforme espaço diminui */
 .color-groups-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 1.25rem 1.5rem;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem 1.25rem;
   margin-bottom: 1.25rem;
 }
 
-@media (max-width: 600px) {
+/* Tablet largo */
+@media (max-width: 860px) {
   .color-groups-container {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
-@media (max-width: 400px) {
+/* Tablet */
+@media (max-width: 680px) {
+  .color-groups-container {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
   .color-groups-container {
     grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
   }
 }
 
