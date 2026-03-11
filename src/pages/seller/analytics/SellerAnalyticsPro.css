@@ -2105,6 +2105,13 @@
   }
 }
 
+@media (max-width: 1024px) {
+  .analytics-pro-header {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
 @media (max-width: 768px) {
   .analytics-pro-container {
     padding: 16px;
@@ -2213,6 +2220,19 @@
   .export-btn {
     flex: 1;
     min-width: 100px;
+  }
+}
+
+@media (max-width: 640px) {
+  .period-selector {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .period-btn {
+    flex: 1 1 calc(33% - 4px);
+    padding: 8px 12px;
+    font-size: 12px;
   }
 }
 

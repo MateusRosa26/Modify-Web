@@ -305,6 +305,25 @@
 }
 
 /* Responsivo: botões do footer em coluna em telas pequenas */
+@media (max-width: 768px) {
+  .order-footer-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .order-card-footer .btn-attach-invoice,
+  .order-card-footer .btn-contextual,
+  .order-card-footer .btn-view,
+  .order-card-footer button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 14px;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 640px) {
   .order-card-footer .btn-attach-invoice,
   .order-card-footer .btn-contextual,

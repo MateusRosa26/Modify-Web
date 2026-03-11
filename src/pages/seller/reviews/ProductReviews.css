@@ -163,11 +163,18 @@
   flex-wrap: wrap;
 }
 
-/* Search box padronizado com OrdersManagement (largura 592px) */
+/* Search box responsivo */
 .product-reviews .reviews-filters .search-box {
   flex: 1;
-  min-width: 592px;
+  min-width: 280px;
   position: relative;
+}
+
+@media (max-width: 768px) {
+  .product-reviews .reviews-filters .search-box {
+    min-width: 0;
+    width: 100%;
+  }
 }
 
 .product-reviews .reviews-filters .search-input {
@@ -263,7 +270,7 @@
 
 .search-box {
   flex: 1;
-  min-width: 300px;
+  min-width: 0;
   position: relative;
 }
 
@@ -739,11 +746,18 @@
 }
 
 /* Responsive */
+@media (max-width: 1024px) {
+  .reviews-header {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
 @media (max-width: 768px) {
   .product-reviews {
     padding: 16px;
   }
-  
+
   .reviews-header {
     grid-template-columns: 1fr;
     gap: 16px;

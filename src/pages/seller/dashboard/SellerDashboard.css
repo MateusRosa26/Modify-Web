@@ -149,7 +149,7 @@
   justify-content: center;
   padding: 2.5px 6px;
   border-radius: 10px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -1023,7 +1023,7 @@
     width: calc(100% + 32px);
     padding-left: 16px;
     padding-right: 16px;
-    --stats-cols: 2;
+    --stats-cols: 1;
     --stats-gap: 1rem;
     --stats-max-width: 100%;
   }
@@ -1065,7 +1065,7 @@
   }
 
   .subscription-badge {
-    font-size: 9px;
+    font-size: 10px;
     padding: 2.5px 6px;
   }
 
@@ -1134,6 +1134,16 @@
   }
 }
 
+/* Fix D: subscription badges static em mobile */
+@media (max-width: 768px) {
+  .subscription-badges-container {
+    position: static;
+    margin-left: 0;
+    margin-top: 8px;
+    width: 100%;
+  }
+}
+
 /* Mobile Portrait (< 640px): 1 coluna */
 @media (max-width: 640px) {
   .seller-dashboard {
@@ -1166,13 +1176,24 @@
     font-size: 22px;
   }
 
+  .period-selector {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .period-btn {
+    flex: 1 1 calc(33% - 4px);
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
   .stat-card {
     margin: 0;
     padding: 4px 0 0 0;
   }
 
   .stat-content h3 {
-    font-size: 9px;
+    font-size: 10px;
     margin-bottom: 2px;
   }
 
@@ -1237,7 +1258,7 @@
   }
 
   .subscription-badge {
-    font-size: 8px;
+    font-size: 10px;
     padding: 2px 5px;
   }
 
@@ -1262,7 +1283,7 @@
   }
 
   .stat-content h3 {
-    font-size: 8px;
+    font-size: 10px;
   }
 
   .seller-dashboard .stats-section .stat-value {
