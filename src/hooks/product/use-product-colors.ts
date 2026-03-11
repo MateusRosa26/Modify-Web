@@ -13,6 +13,7 @@ export interface ColorOption {
   isAvailable: boolean;
   sellerId?: string;
   sortOrder: number;
+  colorGroup?: string | null;
 }
 
 export interface StandardColor {
@@ -22,6 +23,9 @@ export interface StandardColor {
   is_active: boolean;
   is_system_default: boolean;
   created_at: string;
+  color_group?: string | null;
+  sort_order?: number;
+  display_name?: string | null;
 }
 
 export interface CustomColor {
@@ -31,6 +35,8 @@ export interface CustomColor {
   hex_code: string;
   is_active: boolean;
   created_at: string;
+  sort_order?: number;
+  display_name?: string | null;
 }
 
 export interface ColorMatrix {
@@ -72,25 +78,27 @@ export function useProductColors(sellerId?: string) {
         const standardColorOptions: ColorOption[] = standardColors.map(color => ({
           id: color.id,
           name: color.name,
-          displayName: color.name.charAt(0).toUpperCase() + color.name.slice(1),
+          displayName: color.display_name || color.name,
           hexCode: color.hex_code,
           category: 'standard' as const,
           isCustom: false,
           isAvailable: color.is_active,
-          sortOrder: 0
+          sortOrder: color.sort_order ?? 0,
+          colorGroup: color.color_group ?? null,
         }));
 
         // Mapear cores customizadas
         const customColorOptions: ColorOption[] = customColors.map(color => ({
           id: color.id,
           name: color.name,
-          displayName: color.name,
+          displayName: color.display_name || color.name,
           hexCode: color.hex_code,
           category: 'custom' as const,
           isCustom: true,
           isAvailable: color.is_active,
           sellerId: color.seller_id,
-          sortOrder: 1000
+          sortOrder: 9999,
+          colorGroup: null,
         }));
 
         // Combinar e ordenar
