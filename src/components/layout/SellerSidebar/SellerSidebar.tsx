@@ -2,17 +2,16 @@ import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '@lib/supabase';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
-import { 
-  FiHome, 
-  FiShoppingCart, 
-  FiUser, 
-  FiBarChart2, 
-  FiMessageCircle, 
-  FiStar, 
+import {
+  FiHome,
+  FiShoppingCart,
+  FiUser,
+  FiBarChart2,
+  FiMessageCircle,
+  FiStar,
   FiSettings,
   FiLogOut,
   FiGrid,
-  FiCreditCard,
   FiBox,
   FiBook,
   FiLayers
@@ -150,12 +149,6 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           label: 'Meus dados',
           icon: <FiUser size={20} />,
           path: '/seller/personal-data'
-        },
-        {
-          id: 'pricing',
-          label: 'Planos',
-          icon: <FiCreditCard size={20} />,
-          path: '/pricing'
         },
         {
           id: 'guide',
