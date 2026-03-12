@@ -13,7 +13,6 @@ export const ROUTES = {
   EXPLORE_PRODUCTS_PROMOTIONS: '/explore/products/promotions',
   EXPLORE_STORES: '/explore/stores',
   STORE: '/store/:id',
-  PRICING: '/pricing',
   USER_SIGNUP: '/user/signup',
   USER_VERIFY_EMAIL: '/user/verify-email',
   USER_LOGIN: '/login',

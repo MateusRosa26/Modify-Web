@@ -39,9 +39,6 @@ const SellerSupportTickets = lazy(() =>
 const ProductReviews = lazy(() =>
   import('@pages/seller/reviews/ProductReviews').then(m => ({ default: m.ProductReviews }))
 )
-const PricingPage = lazy(() =>
-  import('@pages/pricing/PricingPage').then(m => ({ default: m.PricingPage }))
-)
 const InventoryManagement = lazy(() =>
   import('@pages/seller/inventory/InventoryManagement').then(m => ({ default: m.InventoryManagement }))
 )
@@ -88,7 +85,6 @@ export const SellerRoutes = () => (
     {sellerRoute('/seller/support', SellerSupport)}
     {sellerRoute('/seller/support/tickets', SellerSupportTickets)}
     {sellerRoute('/seller/guide', SellerGuide)}
-    {sellerRoute('/pricing', PricingPage)}
   </>
 )
 
@@ -111,6 +107,5 @@ export const sellerRoutes = (
     {sellerRoute('/seller/support', SellerSupport)}
     {sellerRoute('/seller/support/tickets', SellerSupportTickets)}
     {sellerRoute('/seller/guide', SellerGuide)}
-    {sellerRoute('/pricing', PricingPage)}
   </>
 )
