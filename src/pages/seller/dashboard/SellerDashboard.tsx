@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '@hooks/analytics/use-seller-analytics-adapter';
-import { useSellerSubscription } from '@hooks/seller/use-seller-subscription';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { OrderCard } from '@components/orders/OrderCard';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
@@ -57,41 +56,6 @@ export const SellerDashboard: React.FC = () => {
   const getTrendIcon = (value: number) =>
     value >= 0 ? <FiTrendingUp className="stat-trend-icon" /> : <FiTrendingDown className="stat-trend-icon" />;
 
-  const { subscriptionPlan, isLoading: isLoadingSubscription } = useSellerSubscription();
-
-  // Função para obter o badge do plano atual
-  const getCurrentPlanBadge = () => {
-    if (isLoadingSubscription || !subscriptionPlan) {
-      return null;
-    }
-
-    // Normalizar PREMIUM para PRO (se necessário)
-    const normalizedPlan = subscriptionPlan;
-
-    switch (normalizedPlan) {
-      case 'FREE':
-        return (
-          <span className="subscription-badge subscription-badge-free">
-            Free
-          </span>
-        );
-      case 'PLUS':
-        return (
-          <span className="subscription-badge subscription-badge-plus">
-            Plus
-          </span>
-        );
-      case 'PRO':
-        return (
-          <span className="subscription-badge subscription-badge-pro">
-            Pro
-          </span>
-        );
-      default:
-        return null;
-    }
-  };
-
   if (isLoading) {
     return (
       <div className="dashboard-loading">
@@ -118,11 +82,6 @@ export const SellerDashboard: React.FC = () => {
         <div className="dashboard-header-left">
           <div className="dashboard-title-wrapper">
             <h1>Dashboard</h1>
-            {getCurrentPlanBadge() && (
-              <div className="subscription-badges-container">
-                {getCurrentPlanBadge()}
-              </div>
-            )}
           </div>
         </div>
         <div className="dashboard-header-actions">
