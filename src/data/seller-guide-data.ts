@@ -298,7 +298,7 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'como-funcionam-repasses',
         title: 'Como funcionam os repasses',
-        content: 'Os valores das suas vendas são repassados após a confirmação da compra:\n\nPix e Débito:\nRepasse imediato (D+0)\n\nCrédito:\nRepasse em 30 dias (D+30)|Quer receber antes? O Mercado Pago oferece antecipação opcional para D+14 ou D+0 mediante taxas adicionais. Configure diretamente no painel do Mercado Pago.\n\nO que é descontado:\nComissão Modify (conforme seu plano)|Taxa do Mercado Pago (PSP) - varia conforme sua conta'
+        content: 'Os valores das suas vendas são repassados após a confirmação da compra:\n\nPix e Débito:\nRepasse imediato (D+0)\n\nCrédito:\nRepasse em 30 dias (D+30)|Quer receber antes? O Mercado Pago oferece antecipação opcional para D+14 ou D+0 mediante taxas adicionais. Configure diretamente no painel do Mercado Pago.\n\nO que é descontado:\nComissão Modify: 15% por venda|Taxa do Mercado Pago (PSP) - varia conforme sua conta'
       },
       {
         id: 'sobre-comissao',
