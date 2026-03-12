@@ -1,6 +1,5 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { supabase } from '@lib/supabase';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import { 
@@ -29,8 +28,6 @@ interface SellerSidebarProps {
 export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { canAccessAnalyticsPro } = useAnalyticsAccess();
-
   const handleLogout = async () => {
     if (!window.confirm('Tem certeza que deseja sair da sua conta?')) {
       return;
@@ -90,7 +87,6 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           label: 'Insights',
           icon: <FiBarChart2 size={20} />,
           path: '/seller/analytics-pro',
-          requiresAnalytics: true
         }
       ]
     },
@@ -227,11 +223,6 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
             <h3 className="nav-section-title">{section.title}</h3>
             <div className="nav-items">
               {section.items.map((item) => {
-                // Ocultar Analytics se não tiver acesso
-                if (item.requiresAnalytics && !canAccessAnalyticsPro) {
-                  return null;
-                }
-
                 const isActive = isActiveRoute(item.path);
 
                 return (
