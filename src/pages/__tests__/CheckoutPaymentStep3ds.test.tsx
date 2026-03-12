@@ -70,6 +70,7 @@ async function fillCardFormAndSubmit() {
 describe('CheckoutPaymentStepV2 — 3DS flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useRealTimers();
     mockCreateOrder.mockResolvedValue({ id: 'order-123' });
   });
 
@@ -155,12 +156,20 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
 
     await waitFor(() => screen.getByTitle('Autenticação 3DS'));
 
+    // Switch to fake timers AFTER userEvent interactions are done so they
+    // aren't affected, but BEFORE dispatching COMPLETE so the sleep(2000ms)
+    // calls inside handleChallengeComplete use fake timers and resolve instantly.
+    vi.useFakeTimers();
+
     act(() => {
       window.dispatchEvent(new MessageEvent('message', { data: { status: 'COMPLETE' } }));
     });
 
-    await waitFor(() => {
-      expect(screen.getByText(/pagamento em análise/i)).toBeInTheDocument();
-    }, { timeout: 10000 });
+    // Advance fake timers past the 2×2000ms sleeps in the polling loop
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10000);
+    });
+
+    expect(screen.getByText(/pagamento em análise/i)).toBeInTheDocument();
   });
 });
