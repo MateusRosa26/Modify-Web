@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
-import { useAnalyticsAccess } from '@hooks/analytics/use-analytics-access';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import { InsightsSection } from '@components/analytics/InsightsSection';
 import { exportToCSV, exportToExcel, exportToPDF } from '@utils/analytics/export-analytics';
@@ -300,7 +299,6 @@ export const SellerAnalyticsPro: React.FC = () => {
   const [productsCurrentPage, setProductsCurrentPage] = useState<number>(1);
   const productsItemsPerPage = 5;
   
-  const { canAccessAnalyticsPro } = useAnalyticsAccess();
   const { data: analytics, isLoading, error } = useSellerAnalyticsPro(selectedPeriod);
   
   // Query separada para dados fixos de 30 dias (usado apenas no header)
@@ -336,13 +334,6 @@ export const SellerAnalyticsPro: React.FC = () => {
       }
     }
   }, [analytics]);
-
-  // Redirecionar se não tiver acesso PRO
-  React.useEffect(() => {
-    if (!canAccessAnalyticsPro) {
-      navigate('/area-do-vendedor');
-    }
-  }, [canAccessAnalyticsPro, navigate]);
 
   // Debounce para busca de produtos
   useEffect(() => {
@@ -446,10 +437,6 @@ export const SellerAnalyticsPro: React.FC = () => {
         <button onClick={() => navigate('/area-do-vendedor')}>Voltar ao Dashboard</button>
       </div>
     );
-  }
-
-  if (!canAccessAnalyticsPro) {
-    return null; // Será redirecionado pelo useEffect
   }
 
   const periodLabels = {
