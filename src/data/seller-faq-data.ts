@@ -44,7 +44,7 @@ export const SELLER_FAQ_DATA: SellerFAQCategory[] = [
       {
         id: 'product-limit',
         question: 'Quantos produtos posso cadastrar?',
-        answer: 'Free: 20 | Plus: 50 | Pro: ilimitado.',
+        answer: 'Ilimitado. Não há restrição de quantidade de produtos na Modify.',
       },
       {
         id: 'photos-per-product',
@@ -129,8 +129,8 @@ export const SELLER_FAQ_DATA: SellerFAQCategory[] = [
     questions: [
       {
         id: 'plans',
-        question: 'Quais são os planos?',
-        answer: 'Free: R$0/mês, 15% comissão | Plus: R$49,90/mês, 12% | Pro: R$149,90/mês, 10%.',
+        question: 'Como funciona a comissão da Modify?',
+        answer: 'A Modify opera com um único modelo gratuito: sem mensalidade e 15% de comissão por venda. Todos os recursos da plataforma estão incluídos.',
       },
       {
         id: 'payment-timing',

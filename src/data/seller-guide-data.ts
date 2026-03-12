@@ -290,10 +290,10 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
     icon: 'credit-card',
     sections: [
       {
-        id: 'planos-disponiveis',
-        title: 'Planos disponíveis',
-        content: 'Escolha o plano que melhor se adapta ao seu negócio:\n\nFREE - R$ 0/mês:\nComissão: 15% por venda|Até 20 produtos ativos|Dashboard básico\n\nPLUS - R$ 49,90/mês:\nComissão: 12% por venda|Até 50 produtos ativos|Dashboard básico\n\nPRO - R$ 149,90/mês:\nComissão: 10% por venda|Produtos ativos ilimitados|Dashboard com insights avançados\n\nQuer saber todas as funcionalidades? Consulte a página de planos completa.',
-        note: '[TIP] Você pode fazer upgrade a qualquer momento. Ao mudar de plano, os dias pagos do plano anterior são somados ao novo.'
+        id: 'modelo-comercial',
+        title: 'Modelo comercial',
+        content: 'A Modify opera com um único modelo gratuito:\n\nSem mensalidade|Comissão: 15% por venda|Produtos ativos ilimitados|Dashboard com analytics e insights avançados|Cupons e promoções|Destaque em buscas e seções|Suporte incluído',
+        note: '[TIP] Não há planos pagos. Todos os recursos estão disponíveis gratuitamente para todos os vendedores.'
       },
       {
         id: 'como-funcionam-repasses',
@@ -301,9 +301,9 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
         content: 'Os valores das suas vendas são repassados após a confirmação da compra:\n\nPix e Débito:\nRepasse imediato (D+0)\n\nCrédito:\nRepasse em 30 dias (D+30)|Quer receber antes? O Mercado Pago oferece antecipação opcional para D+14 ou D+0 mediante taxas adicionais. Configure diretamente no painel do Mercado Pago.\n\nO que é descontado:\nComissão Modify (conforme seu plano)|Taxa do Mercado Pago (PSP) - varia conforme sua conta'
       },
       {
-        id: 'pagamento-mensalidade',
-        title: 'Pagamento da mensalidade',
-        content: 'Planos PLUS e PRO são cobrados mensalmente via cartão de crédito.'
+        id: 'sobre-comissao',
+        title: 'Sobre a comissão',
+        content: 'A Modify cobra 15% de comissão sobre o valor de cada venda realizada. Não há mensalidade, taxa de setup ou cobranças fixas.'
       }
     ]
   },
