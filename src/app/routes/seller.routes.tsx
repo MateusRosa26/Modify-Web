@@ -51,6 +51,9 @@ const SellerGuide = lazy(() =>
 const SizeTablesManagement = lazy(() =>
   import('@pages/seller/size-tables/SizeTablesManagement').then(m => ({ default: m.SizeTablesManagement }))
 )
+const CouponsManagement = lazy(() =>
+  import('@pages/seller/coupons/CouponsManagement').then(m => ({ default: m.CouponsManagement }))
+)
 
 const sellerRoute = (path: string, Page: React.ComponentType) => (
   <Route
@@ -80,6 +83,7 @@ export const SellerRoutes = () => (
     {sellerRoute('/seller/products/edit/:productId', ProductFormSinglePage)}
     {sellerRoute('/seller/reviews', ProductReviews)}
     {sellerRoute('/seller/inventory', InventoryManagement)}
+    {sellerRoute('/seller/cupons', CouponsManagement)}
     {sellerRoute('/seller/store-settings', StoreSettings)}
     {sellerRoute('/seller/store-sections', StoreSections)}
     {sellerRoute('/seller/size-tables', SizeTablesManagement)}
@@ -103,6 +107,7 @@ export const sellerRoutes = (
     {sellerRoute('/seller/products/edit/:productId', ProductFormSinglePage)}
     {sellerRoute('/seller/reviews', ProductReviews)}
     {sellerRoute('/seller/inventory', InventoryManagement)}
+    {sellerRoute('/seller/cupons', CouponsManagement)}
     {sellerRoute('/seller/store-settings', StoreSettings)}
     {sellerRoute('/seller/store-sections', StoreSections)}
     {sellerRoute('/seller/size-tables', SizeTablesManagement)}

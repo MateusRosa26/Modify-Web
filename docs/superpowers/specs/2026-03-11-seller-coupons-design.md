@@ -46,9 +46,15 @@ CREATE INDEX idx_coupons_seller_id ON coupons(seller_id);
 - `seller_id = NULL` → cupom da plataforma (comportamento atual, sem quebra)
 - `seller_id = <uuid>` → cupom do vendedor, ownership explícita
 
+### Contrato semântico de `orders.subtotal`
+
+`orders.subtotal` **sempre representa o subtotal de produtos antes do desconto do cupom**. Isso já é verdade hoje (`useCreateOrder` passa `data.subtotal` diretamente, e `totalAmount = subtotal + shipping - discount`). A Edge Function depende desse contrato para calcular o fee sobre o valor original em cupons do vendedor — qualquer mudança futura no preenchimento de `orders.subtotal` deve manter essa semântica.
+
 ### Unicidade do código
 
 A coluna `coupons.code` já possui constraint `UNIQUE` a nível de banco. Isso significa que dois vendedores **não podem** criar cupons com o mesmo código. O frontend deve capturar o erro de unicidade do Supabase e exibir: *"Este código já está em uso — tente outro"*.
+
+O botão "Gerar código" deve gerar um código único prefixado com as primeiras 4 letras do slug/brand_name da loja + 4 dígitos aleatórios (ex: `LUMI8432`), reduzindo colisões entre vendedores. Em caso de colisão, gerar novamente automaticamente antes de exibir ao vendedor.
 
 ### Campos existentes reutilizados
 
@@ -77,10 +83,12 @@ CREATE POLICY "anon_read_public_coupons" ON coupons
   FOR SELECT TO anon
   USING (is_active = true AND is_public = true);
 
--- Vendedor cria cupons apenas para si
+-- Vendedor cria cupons apenas para si, forçando subsidy_type correto
 CREATE POLICY "seller_create_own_coupons" ON coupons
   FOR INSERT WITH CHECK (
     seller_id = (SELECT id FROM seller_profiles WHERE user_id = auth.uid())
+    AND subsidy_type = 'seller'
+    AND (platform_share_percent IS NULL OR platform_share_percent = 0)
   );
 
 -- Vendedor edita apenas seus cupons
@@ -126,7 +134,7 @@ CREATE POLICY "seller_delete_own_coupons" ON coupons
 
 ### `CouponValidationResult` — extensão da interface
 
-O hook `useValidateCoupon` deve retornar `subsidy_type` além de `couponId` e `discountAmount`:
+O hook `useValidateCoupon` deve retornar `subsidyType` além de `couponId` e `discountAmount`:
 
 ```typescript
 export interface CouponValidationResult {
@@ -136,6 +144,31 @@ export interface CouponValidationResult {
 }
 ```
 
+### `CheckoutState` e `applyCoupon` — extensão
+
+`CheckoutState` deve guardar o `subsidyType` do cupom aplicado:
+
+```typescript
+export interface CheckoutState {
+  // ... campos existentes ...
+  couponCode: string | null;
+  couponSubsidyType: 'seller' | 'platform' | null; // novo campo
+  discountAmount: number;
+}
+```
+
+A assinatura de `applyCoupon` no `CheckoutContext` deve ser atualizada:
+
+```typescript
+// antes
+applyCoupon: (code: string, discount: number) => void;
+
+// depois
+applyCoupon: (code: string, discount: number, subsidyType: 'seller' | 'platform') => void;
+```
+
+`removeCoupon` deve limpar `couponSubsidyType` junto com `couponCode` e `discountAmount`.
+
 ### `useValidateCoupon` — novas validações e assinatura
 
 O hook deve receber `cartItems` (lista com `productId` e `price`) além do `productSubtotal` atual:
@@ -144,33 +177,62 @@ O hook deve receber `cartItems` (lista com `productId` e `price`) além do `prod
 validateCoupon(code: string, productSubtotal: number, cartItems: CartItem[])
 ```
 
-Após as validações existentes (ativo, datas, limite de usos, valor mínimo, elegibilidade de usuário), adicionar:
+**Ordem de execução das validações (relevante para escopo):**
 
-**1. Validação de escopo do vendedor:**
+1. Buscar cupom ativo
+2. Validar datas
+3. Validar limite global de usos
+4. Determinar itens elegíveis (novo — ver abaixo), pois o valor mínimo deve ser checado sobre o subtotal elegível, não o total do carrinho
+5. Validar `min_purchase_amount` contra o **subtotal elegível** (não o subtotal total)
+6. Validar elegibilidade do usuário
+7. Validar limite de usos por usuário
+8. Calcular desconto sobre o subtotal elegível
+
+**Determinação dos itens elegíveis (passo 4):**
+
 ```
 Se coupon.seller_id não é null:
-  - Verificar quais itens do cartItems pertencem ao coupon.seller_id
-    (buscar seller_id dos produtos via query)
-  - Se nenhum item pertence ao coupon.seller_id → erro:
+  - Buscar seller_id de todos os productIds do cartItems em uma única query IN()
+  - Se produto não encontrado → tratar como não-elegível (produto deletado)
+  - Filtrar cartItems: apenas itens cujo seller_id === coupon.seller_id
+  - Se nenhum item elegível → erro:
     "Este cupom é válido apenas para produtos de [nome da loja]"
-  - O desconto é calculado apenas sobre o subtotal dos itens desse vendedor,
-    não sobre o subtotal total do carrinho
-```
 
-> O marketplace hoje processa um vendedor por vez no checkout, então na prática o carrinho de checkout já terá apenas itens de um vendedor. Esta validação garante corretude mesmo que isso mude no futuro.
-
-**2. Validação de restrição de produtos:**
-```
 Se coupon.applicable_product_ids não está vazio:
-  - Filtrar itens elegíveis: cartItems cujo productId está em applicable_product_ids
-    E que pertencem ao seller_id do cupom
+  - Interseção com o filtro anterior: itens elegíveis devem estar em applicable_product_ids
   - Se nenhum item elegível → erro: "Este cupom não é válido para os produtos selecionados"
-  - Calcular desconto apenas sobre o subtotal dos itens elegíveis
+
+Se coupon.seller_id é null E applicable_product_ids está vazio:
+  - Todos os itens são elegíveis (comportamento atual)
+
+subtotalElegível = soma de (item.price × item.quantity) para itens elegíveis
+```
+
+> O marketplace hoje processa um vendedor por vez no checkout, então na prática o carrinho de checkout já terá apenas itens de um vendedor. A busca de `seller_id` via query `IN()` é eficiente e garante corretude.
+
+### Correção de bug existente: `current_uses` não é incrementado
+
+`useValidateCoupon` checa `coupon.current_uses >= coupon.max_uses`, mas `useCreateOrder` nunca incrementa `current_uses`. Isso é um bug preexistente que torna `max_uses` ineficaz para todos os cupons. A implementação desta feature deve incluir a correção:
+
+**Opção recomendada:** criar um DB trigger `AFTER INSERT ON coupon_usage` que incremente `coupons.current_uses`. Isso centraliza a lógica e evita race conditions.
+
+```sql
+CREATE OR REPLACE FUNCTION increment_coupon_uses()
+RETURNS TRIGGER AS $$
+BEGIN
+  UPDATE coupons SET current_uses = current_uses + 1 WHERE id = NEW.coupon_id;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_coupon_usage_increment
+AFTER INSERT ON coupon_usage
+FOR EACH ROW EXECUTE FUNCTION increment_coupon_uses();
 ```
 
 ### `CreateOrderData` — extensão da interface
 
-Para que `useCreateOrder` possa preencher os campos de subsídio, o `subsidyType` deve ser passado junto com o cupom:
+Para que `useCreateOrder` possa preencher os campos de subsídio, o `couponSubsidyType` deve ser passado junto com o cupom:
 
 ```typescript
 export interface CreateOrderData {
@@ -181,7 +243,7 @@ export interface CreateOrderData {
 }
 ```
 
-`useValidateCoupon` retorna `subsidyType` → `CheckoutContext` repassa → `useCreateOrder` recebe via `CreateOrderData`.
+`useValidateCoupon` retorna `subsidyType` → `CheckoutContext.applyCoupon` armazena em `couponSubsidyType` → `useCreateOrder` recebe via `CreateOrderData`.
 
 ### `useCreateOrder` — preencher subsídios
 
@@ -278,6 +340,7 @@ O popup fecha ao clicar fora ou pressionar Escape.
 ### Banco de dados
 - `supabase/migrations/` — migration: `ADD COLUMN seller_id` + índice
 - RLS policies para `coupons` (verificar existentes antes de criar novas)
+- DB trigger `trg_coupon_usage_increment` para incrementar `current_uses` (corrige bug existente)
 
 ### Backend
 - `supabase/functions/mp-process-payment/index.ts` — substituir cálculo do split; adicionar `subtotal` ao SELECT do pedido
