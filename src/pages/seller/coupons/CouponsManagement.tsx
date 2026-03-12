@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FiPlus, FiEdit2, FiTrash2, FiTag } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiTag, FiX } from 'react-icons/fi';
 import { useSellerCoupons, type SellerCoupon, type CreateCouponData } from '@hooks/seller/use-seller-coupons';
 import './CouponsManagement.css';
 
@@ -157,7 +157,11 @@ export const CouponsManagement: React.FC = () => {
   };
 
   if (isLoading) {
-    return <div className="coupons-page"><p>Carregando cupons...</p></div>;
+    return (
+      <div className="coupons-page">
+        <div className="coupons-loading">Carregando cupons...</div>
+      </div>
+    );
   }
 
   return (
@@ -191,16 +195,18 @@ export const CouponsManagement: React.FC = () => {
         <div className="coupons-grid">
           {filtered.map(coupon => (
             <div key={coupon.id} className={`coupon-card ${!coupon.is_active ? 'inactive' : ''}`}>
-              <div className="coupon-code">{coupon.code}</div>
-              <div className="coupon-discount">{formatDiscount(coupon)}</div>
-              <div className="coupon-badges">
-                <span className={`badge ${coupon.is_active ? 'badge-active' : 'badge-inactive'}`}>
-                  {coupon.is_active ? 'Ativo' : 'Inativo'}
-                </span>
-                <span className={`badge ${coupon.is_public ? 'badge-public' : 'badge-private'}`}>
-                  {coupon.is_public ? 'Público' : 'Privado'}
-                </span>
+              <div className="coupon-card-top">
+                <div className="coupon-code">{coupon.code}</div>
+                <div className="coupon-badges">
+                  <span className={`badge ${coupon.is_active ? 'badge-active' : 'badge-inactive'}`}>
+                    {coupon.is_active ? 'Ativo' : 'Inativo'}
+                  </span>
+                  <span className={`badge ${coupon.is_public ? 'badge-public' : 'badge-private'}`}>
+                    {coupon.is_public ? 'Público' : 'Privado'}
+                  </span>
+                </div>
               </div>
+              <div className="coupon-discount">{formatDiscount(coupon)}</div>
               <div className="coupon-meta">
                 <span>{coupon.current_uses} usos{coupon.max_uses ? ` / máx. ${coupon.max_uses}` : ''}</span>
                 {coupon.min_purchase_amount && (
@@ -229,7 +235,12 @@ export const CouponsManagement: React.FC = () => {
       {modalOpen && (
         <div className="coupon-modal-overlay" onClick={e => { if (e.target === e.currentTarget) setModalOpen(false); }}>
           <div className="coupon-modal">
-            <h2>{modalMode === 'create' ? 'Novo Cupom' : 'Editar Cupom'}</h2>
+            <div className="coupon-modal-header">
+              <h2>{modalMode === 'create' ? 'Novo Cupom' : 'Editar Cupom'}</h2>
+              <button className="modal-close-btn" onClick={() => setModalOpen(false)} aria-label="Fechar">
+                <FiX />
+              </button>
+            </div>
             <div className="modal-form">
               {/* Código */}
               <div className="form-field">
