@@ -53,7 +53,7 @@ function formatDiscount(coupon: SellerCoupon): string {
 }
 
 export const CouponsManagement: React.FC = () => {
-  const { coupons, isLoading, sellerId, createCoupon, updateCoupon, deleteCoupon, toggleActive, generateCode } =
+  const { coupons, isLoading, createCoupon, updateCoupon, deleteCoupon, toggleActive, generateCode } =
     useSellerCoupons();
 
   const [filter, setFilter] = useState<FilterKey>('all');
@@ -109,12 +109,11 @@ export const CouponsManagement: React.FC = () => {
 
   const handleSave = async () => {
     if (!form.code.trim()) return;
-    if (!sellerId) return;
 
     setSaving(true);
     setCodeError(null);
 
-    const payload: Partial<CreateCouponData> = {
+    const payload: CreateCouponData = {
       code: form.code.toUpperCase().trim(),
       discount_type: form.discount_type,
       discount_value: Number(form.discount_value),
@@ -126,7 +125,6 @@ export const CouponsManagement: React.FC = () => {
       valid_until: form.valid_until || null,
       is_public: form.is_public,
       is_active: form.is_active,
-      seller_id: sellerId,
       applicable_product_ids: form.applicable_product_ids
         ? form.applicable_product_ids.split(',').map(s => s.trim()).filter(Boolean)
         : null,
@@ -134,7 +132,7 @@ export const CouponsManagement: React.FC = () => {
 
     try {
       if (modalMode === 'create') {
-        await createCoupon.mutateAsync(payload as CreateCouponData);
+        await createCoupon.mutateAsync(payload);
       } else if (editingId) {
         await updateCoupon.mutateAsync({ id: editingId, ...payload });
       }

@@ -23,7 +23,7 @@ export interface SellerCoupon {
 }
 
 export type CreateCouponData = Omit<SellerCoupon,
-  'id' | 'current_uses' | 'created_at' | 'subsidy_type'
+  'id' | 'current_uses' | 'created_at' | 'subsidy_type' | 'seller_id'
 >;
 
 const QUERY_KEY = 'seller-coupons';
@@ -32,16 +32,17 @@ export const useSellerCoupons = () => {
   const { user } = useAuthSupabase();
   const queryClient = useQueryClient();
 
-  // Fetch seller_profile id for current user
+  // Fetch seller_profile for current user
   const { data: sellerProfile } = useQuery({
     queryKey: ['seller-profile-id', user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('seller_profiles')
-        .select('id, brand_name, slug')
+        .select('id, brand_name')
         .eq('user_id', user!.id)
-        .maybeSingle();
+        .single();
+      if (error) throw error;
       return data;
     },
   });
@@ -64,9 +65,28 @@ export const useSellerCoupons = () => {
 
   const createCoupon = useMutation({
     mutationFn: async (input: CreateCouponData) => {
+      if (!user) throw new Error('Usuário não autenticado');
+
+      // Busca o seller_id diretamente para evitar dependência de timing
+      const { data: profile, error: profileError } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (profileError || !profile) {
+        throw new Error('Perfil de vendedor não encontrado. Recarregue a página.');
+      }
+
       const { data, error } = await supabase
         .from('coupons')
-        .insert({ ...input, subsidy_type: 'seller', current_uses: 0, platform_share_percent: 0 })
+        .insert({
+          ...input,
+          seller_id: profile.id,
+          subsidy_type: 'seller',
+          current_uses: 0,
+          platform_share_percent: 0,
+        })
         .select()
         .maybeSingle();
       if (error) throw error;
@@ -97,8 +117,7 @@ export const useSellerCoupons = () => {
   const toggleActive = (coupon: SellerCoupon) =>
     updateCoupon.mutateAsync({ id: coupon.id, is_active: !coupon.is_active });
 
-  // Generate unique code prefixed with first 4 chars of brand_name + 4 random digits
-  // Retries automatically if the code already exists in the DB
+  // Gera código único: prefixo da marca + 4 dígitos aleatórios
   const generateCode = async (): Promise<string> => {
     const prefix = (sellerProfile?.brand_name ?? 'LOJA')
       .toUpperCase()
@@ -115,7 +134,6 @@ export const useSellerCoupons = () => {
         .eq('code', candidate);
       if (count === 0) return candidate;
     }
-    // Fallback: return with timestamp suffix to ensure uniqueness
     return `${prefix}${Date.now().toString().slice(-4)}`;
   };
 
