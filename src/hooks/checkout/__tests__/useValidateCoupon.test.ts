@@ -81,7 +81,7 @@ describe('useValidateCoupon', () => {
     });
 
     const { result } = renderHook(() => useValidateCoupon());
-    const outcome = await result.current.validateCoupon('LOJA1234', 100, [cartItem('p1')]);
+    const outcome = await result.current.validateCoupon('LOJA1234', [cartItem('p1')]);
 
     expect(outcome.subsidyType).toBe('seller');
     expect(outcome.discountAmount).toBeGreaterThan(0);
@@ -102,7 +102,7 @@ describe('useValidateCoupon', () => {
     const { result } = renderHook(() => useValidateCoupon());
 
     await expect(
-      result.current.validateCoupon('LOJA1234', 100, [cartItem('p1')])
+      result.current.validateCoupon('LOJA1234', [cartItem('p1')])
     ).rejects.toThrow('Este cupom é válido apenas para produtos de Loja X');
   });
 
@@ -128,7 +128,7 @@ describe('useValidateCoupon', () => {
 
     // p1 (50) + p2 (200) = 250 total, mas elegível = p1 (50) < mínimo 200
     await expect(
-      result.current.validateCoupon('LOJA1234', 250, [cartItem('p1', 50), cartItem('p2', 200)])
+      result.current.validateCoupon('LOJA1234', [cartItem('p1', 50), cartItem('p2', 200)])
     ).rejects.toThrow('Valor mínimo para este cupom: R$ 200,00');
   });
 });
