@@ -66,7 +66,7 @@ export const useSellerCoupons = () => {
     mutationFn: async (input: CreateCouponData) => {
       const { data, error } = await supabase
         .from('coupons')
-        .insert({ ...input, subsidy_type: 'seller', current_uses: 0 })
+        .insert({ ...input, subsidy_type: 'seller', current_uses: 0, platform_share_percent: 0 })
         .select()
         .maybeSingle();
       if (error) throw error;
