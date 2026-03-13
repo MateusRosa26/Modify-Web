@@ -87,6 +87,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         shippingOptionName: state.selectedShippingName,
         couponCode: state.couponCode,
         discountAmount: state.discountAmount,
+        couponSubsidyType: state.couponSubsidyType,
         customerNotes,
       });
       setCreatedOrderId(order.id);

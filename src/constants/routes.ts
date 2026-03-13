@@ -19,12 +19,12 @@ export const ROUTES = {
   BLOG: '/blog',
   BLOG_POST: '/blog/:slug',
   FAQ: '/faq',
-  
+
   // Rotas de autenticação do seller
   SELLER_SIGNUP: '/seller/signup',
   SELLER_SIGNUP_CALLBACK: '/seller/signup/callback',
   SELLER_VERIFY_EMAIL: '/seller/verify-email',
-  
+
   // Rotas protegidas do seller
   SELLER_DASHBOARD: '/area-do-vendedor',
   SELLER_ORDERS: '/seller/orders',
@@ -37,7 +37,8 @@ export const ROUTES = {
   SELLER_ANALYTICS_PRO: '/seller/analytics-pro',
   SELLER_SUPPORT: '/seller/support',
   SELLER_GUIDE: '/seller/guide',
-  
+  SELLER_COUPONS: '/seller/cupons',
+
   // Rotas protegidas do usuário
   USER_ORDERS: '/user/orders',
   /** Callback após pagamento MP: base deve terminar com / para back_urls ficarem /user/orders/:id/status */
@@ -54,5 +55,6 @@ export const ROUTES = {
 
   // Rotas protegidas do admin
   ADMIN_DASHBOARD: '/admin',
+  ADMIN_PRODUCTS: '/admin/products',
   ADMIN_SALES: '/admin/sales',
 } as const;

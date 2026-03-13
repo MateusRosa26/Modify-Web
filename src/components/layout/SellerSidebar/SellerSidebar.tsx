@@ -14,7 +14,8 @@ import {
   FiGrid,
   FiBox,
   FiBook,
-  FiLayers
+  FiLayers,
+  FiTag
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import './SellerSidebar.css';
@@ -35,17 +36,17 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
     try {
       // Verificar se há sessão válida
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       // Se houver sessão, tentar logout no servidor
       if (session) {
         await supabase.auth.signOut({ scope: 'global' }).catch(() => {
           // Ignorar erros 403 (sessão já invalidada)
         });
       }
-      
+
       // Sempre fazer logout local
       await supabase.auth.signOut({ scope: 'local' });
-      
+
       // Limpar dados locais
       const keys = Object.keys(localStorage);
       keys.forEach(key => {
@@ -54,7 +55,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
         }
       });
       sessionStorage.clear();
-      
+
       navigate('/');
       setTimeout(() => window.location.reload(), 100);
     } catch (error: any) {
@@ -103,6 +104,12 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           label: 'Avaliações',
           icon: <FiStar size={20} />,
           path: '/seller/reviews'
+        },
+        {
+          id: 'coupons',
+          label: 'Cupons',
+          icon: <FiTag size={20} />,
+          path: '/seller/cupons'
         }
       ]
     },
@@ -180,7 +187,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
   return (
     <aside className={`seller-sidebar ${isOpen ? 'open' : ''}`}>
       <div className="sidebar-header">
-        <button 
+        <button
           className="sidebar-logo"
           onClick={() => {
             navigate('/');
@@ -190,9 +197,9 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           }}
           title="Voltar ao Site"
         >
-          <img 
-            src={modifyLogo} 
-            alt="MODIFY" 
+          <img
+            src={modifyLogo}
+            alt="MODIFY"
             className="logo-image"
             onError={(e) => {
               // Fallback para texto se a imagem não carregar
@@ -246,5 +253,4 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
     </aside>
   );
 };
-
 

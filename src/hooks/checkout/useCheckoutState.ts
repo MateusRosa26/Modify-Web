@@ -5,6 +5,7 @@ export interface CheckoutState {
   selectedShippingId: string | null;
   shippingCost: number;
   couponCode: string | null;
+  couponSubsidyType: 'seller' | 'platform' | null;
   discountAmount: number;
 }
 
@@ -14,6 +15,7 @@ export const useCheckoutState = () => {
     selectedShippingId: null,
     shippingCost: 0,
     couponCode: null,
+    couponSubsidyType: null,
     discountAmount: 0,
   });
 
@@ -35,10 +37,11 @@ export const useCheckoutState = () => {
     }));
   }, []);
 
-  const applyCoupon = useCallback((code: string, discount: number) => {
+  const applyCoupon = useCallback((code: string, discount: number, subsidyType: 'seller' | 'platform') => {
     setState(prev => ({
       ...prev,
       couponCode: code,
+      couponSubsidyType: subsidyType,
       discountAmount: discount,
     }));
   }, []);
@@ -47,6 +50,7 @@ export const useCheckoutState = () => {
     setState(prev => ({
       ...prev,
       couponCode: null,
+      couponSubsidyType: null,
       discountAmount: 0,
     }));
   }, []);

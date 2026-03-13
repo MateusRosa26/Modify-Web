@@ -12,6 +12,7 @@ export interface CreateOrderData {
   shippingOptionName?: string | null;
   couponCode?: string | null;
   discountAmount: number;
+  couponSubsidyType?: 'seller' | 'platform' | null;
   customerNotes?: string;
 }
 
@@ -85,8 +86,9 @@ export const useCreateOrder = () => {
 
       // 3. Criar pedido
       const now = new Date().toISOString();
+      const isSellerCoupon = data.couponSubsidyType === 'seller';
       console.log('📦 Criando pedido no banco de dados...');
-      
+
       const { data: order, error: orderError } = await supabase
         .from('orders')
         .insert({
@@ -104,6 +106,8 @@ export const useCreateOrder = () => {
           billing_address_id: data.shippingAddressId,
           coupon_code: data.couponCode || null,
           coupon_discount_amount: data.discountAmount || 0,
+          seller_subsidy: isSellerCoupon ? data.discountAmount : 0,
+          platform_subsidy: isSellerCoupon ? 0 : (data.discountAmount || 0),
           customer_notes: data.customerNotes || null,
           order_date: now,
           created_at: now,

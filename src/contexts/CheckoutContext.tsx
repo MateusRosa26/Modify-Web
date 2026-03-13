@@ -9,6 +9,7 @@ export interface CheckoutState {
   selectedShippingName: string | null;
   shippingCost: number;
   couponCode: string | null;
+  couponSubsidyType: 'seller' | 'platform' | null;
   discountAmount: number;
 }
 
@@ -16,7 +17,7 @@ interface CheckoutContextType {
   state: CheckoutState;
   setAddress: (addressId: string) => void;
   setShipping: (shippingId: string, cost: number, name?: string) => void;
-  applyCoupon: (code: string, discount: number) => void;
+  applyCoupon: (code: string, discount: number, subsidyType: 'seller' | 'platform') => void;
   removeCoupon: () => void;
   isStep1Valid: () => boolean;
 }
@@ -30,6 +31,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     selectedShippingName: null,
     shippingCost: 0,
     couponCode: null,
+    couponSubsidyType: null,
     discountAmount: 0,
   });
 
@@ -129,10 +131,11 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [trackEvent, totalPrice, totalItems, getSellerIdFromCart]);
 
-  const applyCoupon = useCallback(async (code: string, discount: number) => {
+  const applyCoupon = useCallback(async (code: string, discount: number, subsidyType: 'seller' | 'platform') => {
     setState(prev => ({
       ...prev,
       couponCode: code,
+      couponSubsidyType: subsidyType,
       discountAmount: discount,
     }));
 
@@ -161,6 +164,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setState(prev => ({
       ...prev,
       couponCode: null,
+      couponSubsidyType: null,
       discountAmount: 0,
     }));
 
