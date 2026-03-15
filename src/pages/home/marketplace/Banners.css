@@ -135,8 +135,8 @@ section.marketplace-banners::after {
   margin-bottom: 0;
   padding: 0;
   /* aspect-ratio mantém o banner proporcional à largura da tela — reduz corte em mobile */
-  aspect-ratio: 3 / 1;
-  max-height: 600px; /* teto para telas ultrawide */
+  aspect-ratio: 6 / 1;
+  max-height: 300px; /* teto para telas ultrawide */
   z-index: 1;
   border: none;
   border-top: none;
@@ -627,7 +627,7 @@ div.banner-carousel {
 /* Responsive - banner ponta a ponta em todas as larguras */
 @media (max-width: 1024px) {
   .banner-carousel {
-    aspect-ratio: 2.5 / 1; /* tablet: um pouco mais alto que desktop */
+    aspect-ratio: 5 / 1; /* tablet: metade da altura original */
     max-height: none;
     margin: 0;
     padding: 0;
@@ -672,8 +672,8 @@ div.banner-carousel {
   }
 
   .banner-carousel {
-    /* 16:9 em mobile: a 375px = 211px de altura — menos corte lateral */
-    aspect-ratio: 16 / 9;
+    /* 32:9 em mobile: metade da altura original */
+    aspect-ratio: 32 / 9;
     max-height: none;
     margin: 0;
     padding: 0;
@@ -742,8 +742,8 @@ div.banner-carousel {
   }
 
   .banner-carousel {
-    /* 4:3 em mobile pequeno: a 375px = 281px — banner mais alto, menos corte */
-    aspect-ratio: 4 / 3;
+    /* 8:3 em mobile pequeno: metade da altura original */
+    aspect-ratio: 8 / 3;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -831,9 +831,8 @@ div.banner-carousel {
   }
 
   .banner-carousel {
-    /* mantém 4:3 mas com teto para telas muito pequenas */
-    aspect-ratio: 4 / 3;
-    max-height: 260px;
+    aspect-ratio: 8 / 3;
+    max-height: 130px;
   }
 
   .banner-custom-ctas {
@@ -869,9 +868,8 @@ div.banner-carousel {
   }
 
   .banner-carousel {
-    /* Em landscape com pouca altura disponível, usa aspect-ratio mais largo */
-    aspect-ratio: 16 / 5;
-    max-height: 220px;
+    aspect-ratio: 32 / 5;
+    max-height: 110px;
   }
 
   /* CTAs horizontais e compactos em landscape */

@@ -146,7 +146,8 @@
       "Bash(gh search:*)",
       "WebFetch(domain:ui.shadcn.com)",
       "mcp__21st-dev__21st_magic_component_inspiration",
-      "mcp__21st-dev__logo_search"
+      "mcp__21st-dev__logo_search",
+      "mcp__21st-dev__21st_magic_component_builder"
     ]
   },
   "enableAllProjectMcpServers": true,

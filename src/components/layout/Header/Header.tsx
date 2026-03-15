@@ -417,13 +417,7 @@ export const Header: React.FC = () => {
                 >
                   Vender
                 </button>
-                <button 
-                  className="auth-button primary"
-                  onClick={() => navigate(ROUTES.USER_SIGNUP)}
-                >
-                  Cadastrar
-                </button>
-                <button 
+                <button
                   className="auth-button primary"
                   onClick={() => openLoginModal()}
                 >
@@ -562,12 +556,6 @@ export const Header: React.FC = () => {
                     onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELLER_SIGNUP); }}
                   >
                     Vender
-                  </button>
-                  <button
-                    className="header-drawer-item primary"
-                    onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.USER_SIGNUP); }}
-                  >
-                    Cadastrar
                   </button>
                   <button
                     className="header-drawer-item primary"
