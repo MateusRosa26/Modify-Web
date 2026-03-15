@@ -14,7 +14,7 @@
         "command": "npx",
         "args": ["-y", "@21st-dev/magic@latest"],
         "env": {
-          "APIKEY": "an_sk_0288093cb7e7f641e2e757fede69337016f71ceb7b378ed58848e32261b4c7e7"
+          "API_KEY": "an_sk_0288093cb7e7f641e2e757fede69337016f71ceb7b378ed58848e32261b4c7e7"
         }
       }
     }
