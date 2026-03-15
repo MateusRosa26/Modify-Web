@@ -161,22 +161,29 @@ export const MarketplaceNavigation: React.FC = () => {
       <div className="marketplace-nav-container">
         <button
           className="marketplace-nav-item"
+          onClick={handleRecomendadosClick}
+        >
+          Recomendados
+        </button>
+
+        <button
+          className="marketplace-nav-item"
           onClick={handlePromocoesClick}
         >
           Promoções
         </button>
 
         <button
-          className={`marketplace-nav-item ${selectedGender === 'FEMININO' ? 'active' : ''}`}
-          onClick={() => handleGenderChange('FEMININO')}
-        >
-          Feminino
-        </button>
-        <button
           className={`marketplace-nav-item ${selectedGender === 'MASCULINO' ? 'active' : ''}`}
           onClick={() => handleGenderChange('MASCULINO')}
         >
           Masculino
+        </button>
+        <button
+          className={`marketplace-nav-item ${selectedGender === 'FEMININO' ? 'active' : ''}`}
+          onClick={() => handleGenderChange('FEMININO')}
+        >
+          Feminino
         </button>
 
         <div 
@@ -297,13 +304,6 @@ export const MarketplaceNavigation: React.FC = () => {
             </div>
           )}
         </div>
-
-        <button
-          className="marketplace-nav-item"
-          onClick={handleRecomendadosClick}
-        >
-          Recomendados
-        </button>
 
         {styles.map((style) => (
           <button
