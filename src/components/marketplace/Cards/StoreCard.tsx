@@ -54,7 +54,9 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
         ) : (
           <div className="store-cover-placeholder">🏪</div>
         )}
-        
+        {profileImage && (
+          <img src={profileImage} alt={`Logo ${displayName}`} className="store-avatar" loading="lazy" decoding="async" />
+        )}
         <button 
           className={`favorite-button ${favorited ? 'active' : ''}`}
           onClick={handleFavoriteClick}
@@ -64,13 +66,10 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
         </button>
       </div>
 
-      <div className="store-info">
-        {profileImage && (
-          <img src={profileImage} alt={`Logo ${displayName}`} className="store-avatar" loading="lazy" decoding="async" />
-        )}
-        
-        {/* Rating e tags na mesma linha: rating à esquerda, tags à direita */}
-        <div className="store-info-top">
+      {/* Nome à esquerda; rating e tags à direita, em linha — embaixo da imagem */}
+      <div className="store-cover-meta">
+        <h3 className="store-name">{displayName}</h3>
+        <div className="store-cover-meta-right">
           <div className="store-rating-top">
             <span className="rating-stars">
               <AiOutlineStar size={16} />
@@ -86,9 +85,6 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
             </div>
           )}
         </div>
-        
-        <h3 className="store-name">{displayName}</h3>
-        {store.bio && <p className="store-bio">{store.bio}</p>}
       </div>
     </div>
   );
