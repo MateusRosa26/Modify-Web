@@ -27,14 +27,14 @@
 
 /* Nome à esquerda, rating e tags à direita (em linha), embaixo da imagem */
 .store-cover-meta {
-  padding: 0.5rem 1rem 0.75rem 6.5rem;
+  padding: 1rem 18px 1.25rem 18px;
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem;
   background: #fff;
-  min-height: 0;
+  min-height: 4.5rem;
 }
 
 .store-cover-meta-right {
@@ -95,6 +95,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: left;
 }
 
 .store-bio {
@@ -199,7 +200,8 @@
   }
 
   .store-cover-meta {
-    padding-left: 5rem;
+    padding-left: 18px;
+    padding-right: 18px;
   }
 
   .store-bio {
@@ -232,7 +234,7 @@
   }
 
   .store-cover-meta {
-    padding: 0.5rem 0.75rem 0.75rem 4.5rem;
+    padding: 0.5rem 18px 0.75rem 18px;
   }
 
   .store-image-wrapper .store-avatar {
@@ -286,7 +288,7 @@
   }
 
   .store-cover-meta {
-    padding: 0.5rem 0.5rem 0.75rem 4rem;
+    padding: 0.5rem 18px 0.75rem 18px;
   }
 
   .store-image-wrapper .store-avatar {
