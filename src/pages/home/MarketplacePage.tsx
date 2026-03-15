@@ -10,7 +10,6 @@ import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { ROUTES } from '@constants/routes';
-import bannerVendaModify from '@assets/Logos/Venda na Modify_VF.png';
 import logoModifyBranco from '@assets/Logos/LOGO_MODIFAY_FINAL_BRANCO.png';
 import './MarketplacePage.css';
 import './marketplace/Banners.css';
@@ -54,21 +53,12 @@ export const MarketplacePage = () => {
   }, []);
 
   const getBannerImage = (bannerId: number): string | null => {
-    if (bannerId === 1) return bannerVendaModify;
     if (bannerId === 2) return banner2Src;
     if (bannerId === 3) return banner3Src;
     return null;
   };
 
   const banners = [
-    {
-      id: 1,
-      title: 'Moda Sustentável',
-      subtitle: 'Consciência e Estilo',
-      cta: 'Descobrir >',
-      hideContent: true,
-      customCTAs: true,
-    },
     {
       id: 2,
       title: 'Peças Únicas',

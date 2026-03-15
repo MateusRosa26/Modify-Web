@@ -15,7 +15,11 @@ import { RiShirtLine } from 'react-icons/ri';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import './Header.css';
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  centerSlot?: React.ReactNode;
+}
+
+export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
   const navigate = useNavigate();
   const { totalItems, setIsCartOpen } = useCart();
   const wishlistCount = useWishlistActiveCount();
@@ -305,31 +309,37 @@ export const Header: React.FC = () => {
 
   return (
     <header className="marketplace-header">
-      {/* Top Bar */}
-      <div className="marketplace-top-bar">
-        <h1 className="marketplace-logo">
-          <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>
-            <img 
-              src={modifyLogo} 
-              alt="MODIFY" 
-              className="logo-image"
-              onError={(e) => {
-                // Fallback para texto se a imagem não carregar
-                const target = e.target as HTMLImageElement;
-                target.style.display = 'none';
-                const parent = target.parentElement;
-                if (parent && !parent.querySelector('.logo-text')) {
-                  const fallback = document.createElement('span');
-                  fallback.className = 'logo-text';
-                  fallback.textContent = 'MODIFY';
-                  parent.appendChild(fallback);
-                }
-              }}
-            />
-          </Link>
-        </h1>
+      {/* Logo */}
+      <h1 className="marketplace-logo">
+        <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>
+          <img
+            src={modifyLogo}
+            alt="MODIFY"
+            className="logo-image"
+            onError={(e) => {
+              // Fallback para texto se a imagem não carregar
+              const target = e.target as HTMLImageElement;
+              target.style.display = 'none';
+              const parent = target.parentElement;
+              if (parent && !parent.querySelector('.logo-text')) {
+                const fallback = document.createElement('span');
+                fallback.className = 'logo-text';
+                fallback.textContent = 'MODIFY';
+                parent.appendChild(fallback);
+              }
+            }}
+          />
+        </Link>
+      </h1>
 
-        <div className="marketplace-auth">
+      {/* Navigation - center slot */}
+      {centerSlot && (
+        <div className="marketplace-header-center">
+          {centerSlot}
+        </div>
+      )}
+
+      <div className="marketplace-auth">
           {user && (
             <button 
               className="notification-button"
@@ -525,7 +535,6 @@ export const Header: React.FC = () => {
             <FiMenu size={24} />
           </button>
         </div>
-      </div>
 
       {/* Drawer mobile (overlay + painel) — renderizado via portal fora do header
           para evitar o stacking context do <header z-index:10000> */}
@@ -617,22 +626,6 @@ export const Header: React.FC = () => {
         </>,
         document.body
       )}
-
-      {/* Navigation Bar */}
-      <div className={`marketplace-nav-wrapper${isNavAtEnd ? ' nav-at-end' : ''}`}>
-        <nav className="marketplace-nav" ref={navRef}>
-          {categories.slice(0, 7).map((category) => (
-            <CategoryNavItem
-              key={category.id}
-              category={category}
-              isHovered={hoveredCategoryId === category.id}
-              onMouseEnter={() => handleCategoryEnter(category.id)}
-              onMouseLeave={handleCategoryLeave}
-              onMobileOpen={setMobileSheetCategory}
-            />
-          ))}
-        </nav>
-      </div>
 
       {mobileSheetCategory && (
         <MobileCategorySheet

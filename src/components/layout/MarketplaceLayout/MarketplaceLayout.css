@@ -1,10 +1,9 @@
-/* Wrapper para Header e MarketplaceNavigation */
+/* Wrapper para Header + Nav em linha única */
 .marketplace-header-wrapper {
   position: sticky;
   top: 0;
   z-index: 10000;
   background: white;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   /* Criar novo contexto de empilhamento */
   transform: translateZ(0);
   will-change: transform;

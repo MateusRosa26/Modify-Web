@@ -9,8 +9,7 @@ export const MarketplaceLayout: React.FC = () => {
   return (
     <>
       <div className="marketplace-header-wrapper">
-        <Header />
-        <MarketplaceNavigation />
+        <Header centerSlot={<MarketplaceNavigation />} />
       </div>
       <Outlet />
       <Footer />

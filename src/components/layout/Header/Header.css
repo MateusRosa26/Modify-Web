@@ -1,21 +1,19 @@
 /* Marketplace Header Shared Component */
 .marketplace-header {
   background: white;
-  border-bottom: none;
+  border-bottom: 1px solid #f0f0f0;
   position: relative;
   z-index: 10000;
   box-shadow: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
-}
-
-/* Top Bar */
-.marketplace-top-bar {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   align-items: center;
   padding: 0.6rem 2rem;
-  gap: 2rem;
+  gap: 1.5rem;
+}
+
+/* Top Bar - legacy */
+.marketplace-top-bar {
+  display: contents;
 }
 
 /* Busca: lupa que expande para a esquerda na mesma linha */
@@ -107,7 +105,7 @@
   font-weight: 700;
   margin: 0;
   letter-spacing: -0.5px;
-  justify-self: start;
+  flex-shrink: 0;
 }
 
 .marketplace-logo-link {
@@ -254,7 +252,7 @@
   display: flex;
   gap: 0.75rem;
   align-items: center;
-  justify-self: end;
+  flex-shrink: 0;
 }
 
 /* Botões Vender / Cadastrar / Entrar com espaçamento entre si */
@@ -265,7 +263,7 @@
 }
 
 .auth-button {
-  padding: 0.5rem 1.25rem;
+  padding: 0.42rem 1rem;
   border: 1px solid #1a1a1a;
   background: white;
   color: #1a1a1a;
@@ -353,6 +351,15 @@
   border: 2px solid white;
 }
 
+/* Navigation center slot */
+.marketplace-header-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 /* Navigation */
 .marketplace-nav-wrapper {
   position: relative;
@@ -378,11 +385,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.5rem 2rem 0 2rem;
+  padding: 0;
   gap: 2rem;
   overflow-x: auto;
-  margin-bottom: 0;
-  padding-bottom: 0;
+  scrollbar-width: none;
+}
+
+.marketplace-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-item-wrapper {
@@ -675,9 +685,13 @@
 
 /* Mobile Adjustments */
 @media (max-width: 768px) {
-  .marketplace-top-bar {
+  .marketplace-header {
     padding: 0.5rem 1rem;
     gap: 0.75rem;
+  }
+
+  .marketplace-nav-wrapper {
+    display: none;
   }
 
   .marketplace-logo-link .logo-image {
@@ -730,13 +744,11 @@
   }
   
   .marketplace-nav {
-    padding: 0.45rem 1rem 0 1rem;
+    padding: 0;
     gap: 1rem;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
   }
 
   .marketplace-nav::-webkit-scrollbar {
@@ -760,9 +772,9 @@
 }
 
 @media (max-width: 480px) {
-  .marketplace-top-bar {
-    padding: 0.625rem 0.75rem;
-    gap: 0.625rem;
+  .marketplace-header {
+    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
   }
 
   .marketplace-logo-link .logo-image {
@@ -779,10 +791,8 @@
   }
 
   .marketplace-nav {
-    padding: 0.5rem 0.75rem 0 0.75rem;
+    padding: 0;
     gap: 0.75rem;
-    margin-bottom: 0;
-    padding-bottom: 0;
   }
 
   .nav-item {
