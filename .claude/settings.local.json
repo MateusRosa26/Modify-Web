@@ -100,12 +100,27 @@
       "Bash(npm run:*)",
       "Bash(bash /home/mateus/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.1/skills/brainstorming/scripts/start-server.sh --project-dir /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web)",
       "mcp__supabase__list_migrations",
-      "Bash(cd /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/functions/mp-process-payment && deno check index.ts 2>&1 || echo \"deno not available locally\")"
+      "Bash(cd /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/functions/mp-process-payment && deno check index.ts 2>&1 || echo \"deno not available locally\")",
+      "WebFetch(domain:ui-ux-pro-max-skill.nextlevelbuilder.io)",
+      "Bash(cd \"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\" && uipro init --ai claude 2>&1)"
     ]
   },
   "enableAllProjectMcpServers": true,
   "enabledMcpjsonServers": [
     "supabase",
     "microsoft-todo"
-  ]
+  ],
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node $CLAUDE_PROJECT_DIR/.claude/hooks/react-app/quality-check.js"
+          }
+        ]
+      }
+    ]
+  }
 }
