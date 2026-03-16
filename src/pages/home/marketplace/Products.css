@@ -128,6 +128,7 @@
 
 .product-card-marketplace:hover {
   transform: translateY(-2px);
+  text-decoration: none; /* Evita sublinhado ao passar no card; só o link do vendedor sublinha no hover */
 }
 
 .product-card-marketplace .product-image-wrapper {
@@ -277,22 +278,23 @@
   margin-top: 0;
 }
 
-/* Link do vendedor: mesma aparência do texto, redireciona para a loja */
-.product-seller-link {
+/* Link do vendedor: mesma aparência do texto, redireciona para a loja.
+   Comportamento padronizado: só sublinha ao passar o mouse sobre o nome do vendedor.
+   Especificidade com .marketplace-page garante o mesmo comportamento em todas as seções. */
+.marketplace-page .product-card-marketplace .product-info .product-seller-link,
+.marketplace-page .product-card-marketplace .product-info span.product-seller-link,
+.marketplace-page .product-card-marketplace .product-info .product-seller.product-seller-link {
   color: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, text-decoration 0.15s ease;
 }
 
-.product-card-marketplace .product-info .product-seller-link:hover {
+.marketplace-page .product-card-marketplace .product-info .product-seller-link:hover,
+.marketplace-page .product-card-marketplace .product-info span.product-seller-link:hover,
+.marketplace-page .product-card-marketplace .product-info .product-seller.product-seller-link:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
-  color: inherit;
-}
-
-.product-card-marketplace .product-info span.product-seller-link {
-  cursor: pointer;
   color: inherit;
 }
 
