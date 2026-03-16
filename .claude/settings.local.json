@@ -147,7 +147,10 @@
       "WebFetch(domain:ui.shadcn.com)",
       "mcp__21st-dev__21st_magic_component_inspiration",
       "mcp__21st-dev__logo_search",
-      "mcp__21st-dev__21st_magic_component_builder"
+      "mcp__21st-dev__21st_magic_component_builder",
+      "WebFetch(domain:www.net-a-porter.com)",
+      "WebFetch(domain:www.vestiairecollective.com)",
+      "WebFetch(domain:www.ssense.com)"
     ]
   },
   "enableAllProjectMcpServers": true,
