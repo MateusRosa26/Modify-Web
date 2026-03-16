@@ -35,9 +35,9 @@
 .products-scroll {
   display: grid;
   grid-auto-flow: column; /* Força layout horizontal - todos os produtos em uma linha */
-  /* Largura de cada card: (100% do container visível - (3 gaps de 0.75rem)) / 4 produtos */
+  /* Largura de cada card: (100% do container visível - (4 gaps de 0.75rem)) / 5 produtos */
   /* O padding do container já está aplicado, então calculamos apenas com os gaps */
-  grid-auto-columns: calc((100% - (0.75rem * 3)) / 4);
+  grid-auto-columns: calc((100% - (0.75rem * 4)) / 5);
   gap: 0.75rem;
   overflow-x: auto;
   padding-bottom: 1rem;

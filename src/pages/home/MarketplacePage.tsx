@@ -622,7 +622,7 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
       const width = window.innerWidth;
       if (width <= 768) return 2; // Mobile
       if (width <= 1024) return 3; // Tablet
-      return 4; // Desktop
+      return 5; // Desktop
     };
     
     const productsPerRow = getProductsPerRow();
