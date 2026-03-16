@@ -57,8 +57,8 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
         {profileImage && (
           <img src={profileImage} alt={`Logo ${displayName}`} className="store-avatar" loading="lazy" decoding="async" />
         )}
-        <button 
-          className={`favorite-button ${favorited ? 'active' : ''}`}
+        <button
+          className={`favorite-button store-favorite-left ${favorited ? 'active' : ''}`}
           onClick={handleFavoriteClick}
           aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         >
@@ -66,16 +66,14 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
         </button>
       </div>
 
-      {/* Nome à esquerda; rating e tags à direita, em linha — embaixo da imagem */}
+      {/* Nome à esquerda; rating + tags empilhados à direita */}
       <div className="store-cover-meta">
         <h3 className="store-name">{displayName}</h3>
-        <div className="store-cover-meta-right">
-          <div className="store-rating-top">
-            <span className="rating-stars">
-              <AiOutlineStar size={16} />
-              {rating.toFixed(1)}
-            </span>
-            <span className="rating-reviews">({reviews})</span>
+        <div className="store-meta-right">
+          <div className="store-rating-badge">
+            <AiOutlineStar size={13} />
+            <span>{rating.toFixed(1)}</span>
+            <span className="store-rating-badge-reviews">({reviews})</span>
           </div>
           {store.style_tags && store.style_tags.length > 0 && (
             <div className="store-tags">

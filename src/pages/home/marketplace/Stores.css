@@ -20,29 +20,47 @@
   width: 100%;
 }
 
-.store-image-wrapper .favorite-button {
+.store-image-wrapper .favorite-button.store-favorite-left {
   top: 10px;
-  right: 10px;
+  right: auto;
+  left: 10px;
 }
 
-/* Nome à esquerda, rating e tags à direita (em linha), embaixo da imagem */
+/* Nome à esquerda; rating + tags empilhados à direita */
 .store-cover-meta {
-  padding: 1rem 18px 1.25rem 18px;
+  padding: 14px 18px 14px 18px;
+  min-height: 83px;
   display: flex;
   flex-direction: row;
   align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem;
   background: #fff;
-  min-height: 4.5rem;
 }
 
-.store-cover-meta-right {
+.store-meta-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.25rem;
+  gap: 0.3rem;
   flex-shrink: 0;
+}
+
+.store-rating-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: #374151;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: 14px;
+}
+
+.store-rating-badge-reviews {
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: #6b7280;
 }
 
 .store-card-marketplace:hover {
@@ -90,12 +108,11 @@
   color: #1a1a1a;
   margin: 0;
   line-height: 1.3;
-  flex-shrink: 1;
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-align: left;
 }
 
 .store-bio {
@@ -195,30 +212,17 @@
     bottom: -32.5px;
   }
 
+  .store-cover-meta {
+    padding-top: calc(32.5px + 0.625rem);
+  }
+
   .store-cover-meta .store-name {
     font-size: 1rem;
-  }
-
-  .store-cover-meta {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-
-  .store-bio {
-    font-size: 0.8rem;
   }
 
   .store-tag {
     font-size: 0.65rem;
     padding: 0.125rem 0.4rem;
-  }
-
-  .store-rating-top {
-    font-size: 0.78rem;
-  }
-
-  .store-rating-top .rating-reviews {
-    font-size: 0.7rem;
   }
 }
 
@@ -234,7 +238,7 @@
   }
 
   .store-cover-meta {
-    padding: 0.5rem 18px 0.75rem 18px;
+    padding: calc(29px + 0.625rem) 18px 0.75rem 18px;
   }
 
   .store-image-wrapper .store-avatar {
@@ -244,31 +248,12 @@
     left: 0.75rem;
   }
 
-  .store-rating-top {
-    font-size: 0.75rem;
-  }
-
-  .store-rating-top .rating-reviews {
-    font-size: 0.6875rem;
-  }
-
   .store-cover-meta .store-name {
     font-size: 0.95rem;
   }
 
-  .store-bio {
-    font-size: 0.75rem;
-  }
-
-  .store-rating {
-    font-size: 0.8rem;
-    margin-top: 0.5rem;
-  }
-
   .store-tags {
     gap: 0.25rem;
-    margin-top: 0.625rem;
-    margin-bottom: 0.625rem;
   }
 
   .store-tag {
@@ -288,7 +273,7 @@
   }
 
   .store-cover-meta {
-    padding: 0.5rem 18px 0.75rem 18px;
+    padding: calc(26px + 0.625rem) 14px 0.75rem 14px;
   }
 
   .store-image-wrapper .store-avatar {
