@@ -356,7 +356,7 @@ export const MarketplacePage = () => {
             <section className="marketplace-section products-section">
               <div className="container">
                 <div className="section-header">
-                  <h2 className="section-title">Recomendados</h2>
+                  <h2 className="section-title">Favoritos</h2>
                   <button 
                     className="section-link"
                     onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`)}
@@ -379,7 +379,7 @@ export const MarketplacePage = () => {
             <section className="marketplace-section products-section">
               <div className="container">
                 <div className="section-header">
-                  <h2 className="section-title">Novidades</h2>
+                  <h2 className="section-title">Novo na Modify</h2>
                   <button 
                     className="section-link"
                     onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=newest`)}
