@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useProductCategories } from '@hooks/product/use-product-categories';
+import { useStoreTagsFilter } from '@hooks/store/use-store-tags-filter';
 import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
+import { getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import { ROUTES } from '@constants/routes';
 import './MarketplaceNavigation.css';
 
@@ -40,7 +42,11 @@ export const MarketplaceNavigation: React.FC = () => {
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number } | null>(null);
   const brandsRef = useRef<HTMLDivElement>(null);
   const categoriesRef = useRef<HTMLDivElement>(null);
+  const stylesRef = useRef<HTMLDivElement>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Tags de estilo que têm pelo menos 1 loja cadastrada usando essa tag */
+  const { tags: styleTags = [] } = useStoreTagsFilter();
 
   useEffect(() => {
     return () => {
@@ -147,14 +153,8 @@ export const MarketplaceNavigation: React.FC = () => {
 
   const handleStyleClick = (styleValue: string) => {
     navigate(`${ROUTES.EXPLORE_STORES}?tags=${encodeURIComponent(styleValue)}`);
+    setActiveDropdown(null);
   };
-
-  /** Ordem de exibição na nav: Fitness, Praia, Streetwear */
-  const styles = [
-    { name: 'Fitness', value: 'fitness' },
-    { name: 'Praia', value: 'praia' },
-    { name: 'Streetwear', value: 'streetwear' },
-  ];
 
   return (
     <nav className="marketplace-navigation">
@@ -305,15 +305,59 @@ export const MarketplaceNavigation: React.FC = () => {
           )}
         </div>
 
-        {styles.map((style) => (
+        <div
+          className="marketplace-nav-item-dropdown"
+          ref={stylesRef}
+          onMouseEnter={() => handleDropdownEnter('styles', stylesRef)}
+          onMouseLeave={handleDropdownLeave}
+        >
           <button
-            key={style.value}
             className="marketplace-nav-item"
-            onClick={() => handleStyleClick(style.value)}
+            aria-expanded={activeDropdown === 'styles'}
+            onMouseEnter={handleDropdownPanelEnter}
           >
-            {style.name}
+            Estilos
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className={`dropdown-arrow ${activeDropdown === 'styles' ? 'open' : ''}`}
+            >
+              <path d="M3 4.5L6 7.5L9 4.5" />
+            </svg>
           </button>
-        ))}
+          {activeDropdown === 'styles' && dropdownPosition && (
+            <div
+              className="marketplace-dropdown marketplace-dropdown-brands"
+              style={{
+                position: 'fixed',
+                top: `${dropdownPosition.top}px`,
+                left: `${dropdownPosition.left}px`,
+              }}
+              onMouseEnter={handleDropdownPanelEnter}
+              onMouseLeave={handleDropdownPanelLeave}
+            >
+              <div className="marketplace-dropdown-content">
+                {styleTags.length > 0 ? (
+                  styleTags.map((tag) => (
+                    <button
+                      key={tag.id}
+                      className="marketplace-dropdown-item"
+                      onClick={() => handleStyleClick(tag.value)}
+                    >
+                      {getStyleTagDisplayLabel(tag.label)}
+                    </button>
+                  ))
+                ) : (
+                  <div className="marketplace-dropdown-empty">Nenhum estilo encontrado</div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </nav>
   );

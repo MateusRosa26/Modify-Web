@@ -419,7 +419,7 @@ export const MarketplacePage = () => {
             <section className="marketplace-section">
               <div className="container">
                 <div className="section-header">
-                  <h2 className="section-title">Explorar Lojas</h2>
+                  <h2 className="section-title">Lojas</h2>
                   <button 
                     className="section-link"
                     onClick={() => navigate(ROUTES.EXPLORE_STORES)}
