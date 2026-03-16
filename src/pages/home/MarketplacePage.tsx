@@ -397,27 +397,23 @@ export const MarketplacePage = () => {
               </div>
             </section>
 
-            {/* Promoções (carregado ao rolar até a seção) */}
-            <section className="marketplace-section products-section">
-              <div className="container">
-                <div className="section-header">
-                  <h2 className="section-title">Promoções</h2>
-                  <button 
-                    className="section-link"
-                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`)}
-                  >
-                    Ver todos
-                  </button>
-                </div>
-                {!shouldLoadBelowFold ? (
-                  <div className="loading-state">Carregando...</div>
-                ) : isLoadingPromotions ? (
-                  <div className="loading-state">Carregando...</div>
-                ) : (
+            {/* Promoções: só exibe quando houver pelo menos 1 produto */}
+            {promotionProducts.length >= 1 && (
+              <section className="marketplace-section products-section">
+                <div className="container">
+                  <div className="section-header">
+                    <h2 className="section-title">Promoções</h2>
+                    <button 
+                      className="section-link"
+                      onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`)}
+                    >
+                      Ver todos
+                    </button>
+                  </div>
                   <ProductsCarousel products={promotionProducts} onProductClick={handleProductClick} />
-                )}
-              </div>
-            </section>
+                </div>
+              </section>
+            )}
 
             {/* Explorar Lojas (carregado ao rolar até a seção) */}
             <section className="marketplace-section">
