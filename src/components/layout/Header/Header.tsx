@@ -428,7 +428,7 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
                   Vender
                 </button>
                 <button
-                  className="auth-button primary"
+                  className="auth-button outline"
                   onClick={() => openLoginModal()}
                 >
                   Entrar

@@ -293,6 +293,18 @@
   color: white;
 }
 
+.auth-button.outline {
+  background: transparent;
+  color: #1a1a1a;
+  border-color: #1a1a1a;
+}
+
+.auth-button.outline:hover {
+  background: #1a1a1a;
+  color: white;
+  border-color: #1a1a1a;
+}
+
 .auth-button.profile-button {
   display: flex;
   align-items: center;
