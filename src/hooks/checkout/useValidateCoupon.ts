@@ -14,7 +14,7 @@ export const useValidateCoupon = () => {
 
   const validateCoupon = useCallback(async (
     code: string,
-    productSubtotal: number,
+    _productSubtotal: number,
     cartItems: CartItem[],
   ): Promise<CouponValidationResult> => {
     if (!user) throw new Error('Faça login para aplicar um cupom');
