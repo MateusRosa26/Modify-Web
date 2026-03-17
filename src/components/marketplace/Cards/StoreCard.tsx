@@ -54,9 +54,11 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
         ) : (
           <div className="store-cover-placeholder">🏪</div>
         )}
-        
-        <button 
-          className={`favorite-button ${favorited ? 'active' : ''}`}
+        {profileImage && (
+          <img src={profileImage} alt={`Logo ${displayName}`} className="store-avatar" loading="lazy" decoding="async" />
+        )}
+        <button
+          className={`favorite-button store-favorite-left ${favorited ? 'active' : ''}`}
           onClick={handleFavoriteClick}
           aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         >
@@ -64,19 +66,14 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
         </button>
       </div>
 
-      <div className="store-info">
-        {profileImage && (
-          <img src={profileImage} alt={`Logo ${displayName}`} className="store-avatar" loading="lazy" decoding="async" />
-        )}
-        
-        {/* Rating e tags na mesma linha: rating à esquerda, tags à direita */}
-        <div className="store-info-top">
-          <div className="store-rating-top">
-            <span className="rating-stars">
-              <AiOutlineStar size={16} />
-              {rating.toFixed(1)}
-            </span>
-            <span className="rating-reviews">({reviews})</span>
+      {/* Nome à esquerda; rating + tags empilhados à direita */}
+      <div className="store-cover-meta">
+        <h3 className="store-name">{displayName}</h3>
+        <div className="store-meta-right">
+          <div className="store-rating-badge">
+            <AiOutlineStar size={13} />
+            <span>{rating.toFixed(1)}</span>
+            <span className="store-rating-badge-reviews">({reviews})</span>
           </div>
           {store.style_tags && store.style_tags.length > 0 && (
             <div className="store-tags">
@@ -86,9 +83,6 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
             </div>
           )}
         </div>
-        
-        <h3 className="store-name">{displayName}</h3>
-        {store.bio && <p className="store-bio">{store.bio}</p>}
       </div>
     </div>
   );

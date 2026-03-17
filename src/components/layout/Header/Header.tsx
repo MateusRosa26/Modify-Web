@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { useProductCategories, useProductSubcategories } from '@hooks/product/use-product-categories';
+import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { ROUTES } from '@constants/routes';
 import { LoginModal } from '@components/auth/LoginModal';
 import { supabase } from '@lib/supabase';
@@ -15,22 +15,22 @@ import { RiShirtLine } from 'react-icons/ri';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import './Header.css';
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  centerSlot?: React.ReactNode;
+}
+
+export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
   const navigate = useNavigate();
   const { totalItems, setIsCartOpen } = useCart();
   const wishlistCount = useWishlistActiveCount();
   const { user } = useAuth();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [pendingRedirectAfterLogin, setPendingRedirectAfterLogin] = useState<string | null>(null);
-  const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileSheetCategory, setMobileSheetCategory] = useState<{ id: string; name: string; slug: string; gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' } | null>(null);
-  const [isNavAtEnd, setIsNavAtEnd] = useState(true);
-  const leaveTimeoutRef = useRef<number | null>(null);
-  const navRef = useRef<HTMLElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -46,8 +46,6 @@ export const Header: React.FC = () => {
     setIsLoginModalOpen(false);
     setPendingRedirectAfterLogin(null);
   };
-
-  const { data: categories = [] } = useProductCategories();
 
   // Buscar dados do usuário para exibir no dropdown (incluindo user_type)
   const { data: userData } = useQuery({
@@ -242,44 +240,6 @@ export const Header: React.FC = () => {
     if (pendingRedirectAfterLogin) navigate(pendingRedirectAfterLogin);
   };
 
-  const handleCategoryEnter = useCallback((categoryId: string) => {
-    if (leaveTimeoutRef.current) {
-      clearTimeout(leaveTimeoutRef.current);
-      leaveTimeoutRef.current = null;
-    }
-    setHoveredCategoryId(categoryId);
-  }, []);
-
-  const handleCategoryLeave = useCallback(() => {
-    leaveTimeoutRef.current = window.setTimeout(() => {
-      setHoveredCategoryId(null);
-    }, 150);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (leaveTimeoutRef.current) {
-        clearTimeout(leaveTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  // Detectar se a navegação chegou ao fim (ocultar indicador de gradiente)
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const checkEnd = () => {
-      setIsNavAtEnd(nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 4);
-    };
-    checkEnd();
-    nav.addEventListener('scroll', checkEnd);
-    window.addEventListener('resize', checkEnd);
-    return () => {
-      nav.removeEventListener('scroll', checkEnd);
-      window.removeEventListener('resize', checkEnd);
-    };
-  }, []);
-
   // Fechar dropdown ao clicar fora
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -305,31 +265,37 @@ export const Header: React.FC = () => {
 
   return (
     <header className="marketplace-header">
-      {/* Top Bar */}
-      <div className="marketplace-top-bar">
-        <h1 className="marketplace-logo">
-          <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>
-            <img 
-              src={modifyLogo} 
-              alt="MODIFY" 
-              className="logo-image"
-              onError={(e) => {
-                // Fallback para texto se a imagem não carregar
-                const target = e.target as HTMLImageElement;
-                target.style.display = 'none';
-                const parent = target.parentElement;
-                if (parent && !parent.querySelector('.logo-text')) {
-                  const fallback = document.createElement('span');
-                  fallback.className = 'logo-text';
-                  fallback.textContent = 'MODIFY';
-                  parent.appendChild(fallback);
-                }
-              }}
-            />
-          </Link>
-        </h1>
+      {/* Logo */}
+      <h1 className="marketplace-logo">
+        <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>
+          <img
+            src={modifyLogo}
+            alt="MODIFY"
+            className="logo-image"
+            onError={(e) => {
+              // Fallback para texto se a imagem não carregar
+              const target = e.target as HTMLImageElement;
+              target.style.display = 'none';
+              const parent = target.parentElement;
+              if (parent && !parent.querySelector('.logo-text')) {
+                const fallback = document.createElement('span');
+                fallback.className = 'logo-text';
+                fallback.textContent = 'MODIFY';
+                parent.appendChild(fallback);
+              }
+            }}
+          />
+        </Link>
+      </h1>
 
-        <div className="marketplace-auth">
+      {/* Navigation - center slot */}
+      {centerSlot && (
+        <div className="marketplace-header-center">
+          {centerSlot}
+        </div>
+      )}
+
+      <div className="marketplace-auth">
           {user && (
             <button 
               className="notification-button"
@@ -417,14 +383,8 @@ export const Header: React.FC = () => {
                 >
                   Vender
                 </button>
-                <button 
-                  className="auth-button primary"
-                  onClick={() => navigate(ROUTES.USER_SIGNUP)}
-                >
-                  Cadastrar
-                </button>
-                <button 
-                  className="auth-button primary"
+                <button
+                  className="auth-button outline"
                   onClick={() => openLoginModal()}
                 >
                   Entrar
@@ -531,7 +491,6 @@ export const Header: React.FC = () => {
             <FiMenu size={24} />
           </button>
         </div>
-      </div>
 
       {/* Drawer mobile (overlay + painel) — renderizado via portal fora do header
           para evitar o stacking context do <header z-index:10000> */}
@@ -562,12 +521,6 @@ export const Header: React.FC = () => {
                     onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELLER_SIGNUP); }}
                   >
                     Vender
-                  </button>
-                  <button
-                    className="header-drawer-item primary"
-                    onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.USER_SIGNUP); }}
-                  >
-                    Cadastrar
                   </button>
                   <button
                     className="header-drawer-item primary"
@@ -630,22 +583,6 @@ export const Header: React.FC = () => {
         document.body
       )}
 
-      {/* Navigation Bar */}
-      <div className={`marketplace-nav-wrapper${isNavAtEnd ? ' nav-at-end' : ''}`}>
-        <nav className="marketplace-nav" ref={navRef}>
-          {categories.slice(0, 7).map((category) => (
-            <CategoryNavItem
-              key={category.id}
-              category={category}
-              isHovered={hoveredCategoryId === category.id}
-              onMouseEnter={() => handleCategoryEnter(category.id)}
-              onMouseLeave={handleCategoryLeave}
-              onMobileOpen={setMobileSheetCategory}
-            />
-          ))}
-        </nav>
-      </div>
-
       {mobileSheetCategory && (
         <MobileCategorySheet
           category={mobileSheetCategory}
@@ -659,139 +596,6 @@ export const Header: React.FC = () => {
         onSuccess={handleLoginSuccess}
       />
     </header>
-  );
-};
-
-interface CategoryNavItemProps {
-  category: {
-    id: string;
-    name: string;
-    slug: string;
-    gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
-  };
-  isHovered: boolean;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
-  onMobileOpen: (category: { id: string; name: string; slug: string; gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' }) => void;
-}
-
-const CategoryNavItem: React.FC<CategoryNavItemProps> = ({
-  category,
-  isHovered,
-  onMouseEnter,
-  onMouseLeave,
-  onMobileOpen,
-}) => {
-  const { data: subcategories = [] } = useProductSubcategories(isHovered ? category.id : undefined);
-  const navItemRef = useRef<HTMLDivElement>(null);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
-  
-  const subcategoriesByGender = {
-    FEMININO: subcategories.filter((sub: any) => {
-      const subGender = sub.gender || category.gender;
-      return subGender === 'FEMININO' || subGender === 'UNISEX';
-    }),
-    MASCULINO: subcategories.filter((sub: any) => {
-      const subGender = sub.gender || category.gender;
-      return subGender === 'MASCULINO' || subGender === 'UNISEX';
-    }),
-  };
-
-  const hasSubcategories = subcategories.length > 0;
-
-  const updateDropdownPosition = useCallback(() => {
-    if (isHovered && navItemRef.current) {
-      const navContainer = navItemRef.current.closest('.marketplace-nav');
-      const rect = navContainer?.getBoundingClientRect() 
-        || navItemRef.current.closest('.marketplace-header')?.getBoundingClientRect() 
-        || navItemRef.current.getBoundingClientRect();
-      
-      setDropdownPosition({
-        top: rect.bottom + window.scrollY,
-        left: 50,
-      });
-    }
-  }, [isHovered]);
-
-  useEffect(() => {
-    updateDropdownPosition();
-    window.addEventListener('resize', updateDropdownPosition);
-    window.addEventListener('scroll', updateDropdownPosition);
-    return () => {
-      window.removeEventListener('resize', updateDropdownPosition);
-      window.removeEventListener('scroll', updateDropdownPosition);
-    };
-  }, [updateDropdownPosition]);
-
-  return (
-    <div 
-      ref={navItemRef}
-      className="nav-item-wrapper"
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-    >
-      <Link
-        to={`/category/${category.slug}`}
-        className="nav-item"
-        onClick={(e) => {
-          if (window.matchMedia('(pointer: coarse)').matches) {
-            e.preventDefault();
-            onMobileOpen(category);
-          }
-        }}
-      >
-        {category.name.toUpperCase()}
-        {hasSubcategories && (
-          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M3 4.5L6 7.5L9 4.5" />
-          </svg>
-        )}
-      </Link>
-      
-      {isHovered && hasSubcategories && (
-        <div 
-          className="nav-dropdown"
-          style={{
-            '--dropdown-top': `${dropdownPosition.top}px`,
-            '--dropdown-left': `${dropdownPosition.left}%`,
-          } as React.CSSProperties}
-          onMouseEnter={onMouseEnter}
-          onMouseLeave={onMouseLeave}
-        >
-          <div className="nav-dropdown-content">
-            {subcategoriesByGender.FEMININO.length > 0 && (
-              <div className="nav-dropdown-section">
-                <h4 className="nav-dropdown-title">Feminino</h4>
-                <ul className="nav-dropdown-list">
-                  {subcategoriesByGender.FEMININO.map((sub: any) => (
-                    <li key={sub.id}>
-                      <Link to={`/category/${category.slug}/${sub.slug}`} className="nav-dropdown-link">
-                        {sub.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            
-            {subcategoriesByGender.MASCULINO.length > 0 && (
-              <div className="nav-dropdown-section">
-                <h4 className="nav-dropdown-title">Masculino</h4>
-                <ul className="nav-dropdown-list">
-                  {subcategoriesByGender.MASCULINO.map((sub: any) => (
-                    <li key={sub.id}>
-                      <Link to={`/category/${category.slug}/${sub.slug}`} className="nav-dropdown-link">
-                        {sub.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
   );
 };
 

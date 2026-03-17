@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
+import { useProductCategories } from '@hooks/product/use-product-categories';
 import { useAuth } from '@hooks/auth';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
@@ -10,14 +11,29 @@ import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { ROUTES } from '@constants/routes';
-import bannerVendaModify from '@assets/Logos/Venda na Modify_VF.png';
 import logoModifyBranco from '@assets/Logos/LOGO_MODIFAY_FINAL_BRANCO.png';
+// Ícones SVG das categorias
+import iconVestidos from '@assets/Icons/Categorias/Vestidos.svg?url';
+import iconSaias from '@assets/Icons/Categorias/Saias.svg?url';
+import iconCamisetasETops from '@assets/Icons/Categorias/Camisetas e Tops.svg?url';
+import iconBlusasECamisas from '@assets/Icons/Categorias/Blusas e Camisas.svg?url';
+import iconCalcas from '@assets/Icons/Categorias/Calcas.svg?url';
+import iconShortsEBermudas from '@assets/Icons/Categorias/Shorts e Bermudas.svg?url';
+import iconMacacoes from '@assets/Icons/Categorias/Macacoes.svg?url';
+import iconCasacosEJaquetas from '@assets/Icons/Categorias/Casacos e Jaquetas.svg?url';
+import iconCalcados from '@assets/Icons/Categorias/Calcados.svg?url';
+import iconBolsasEAcessorios from '@assets/Icons/Categorias/Bolsas e Acessorios.svg?url';
+import iconIntimaEHomewear from '@assets/Icons/Categorias/Intima e Homewear.svg?url';
+import iconPraia from '@assets/Icons/Categorias/Praia.svg?url';
+import iconInfantil from '@assets/Icons/Categorias/infantil.svg?url';
+import iconModaPet from '@assets/Icons/Categorias/moda pet.svg?url';
 import './MarketplacePage.css';
 import './marketplace/Banners.css';
 import './marketplace/Sections.css';
 import './marketplace/Products.css';
 import './marketplace/Stores.css';
 import './marketplace/SearchResults.css';
+import './marketplace/Categories.css';
 
 export const MarketplacePage = () => {
   // SEO Meta Tags
@@ -54,21 +70,12 @@ export const MarketplacePage = () => {
   }, []);
 
   const getBannerImage = (bannerId: number): string | null => {
-    if (bannerId === 1) return bannerVendaModify;
     if (bannerId === 2) return banner2Src;
     if (bannerId === 3) return banner3Src;
     return null;
   };
 
   const banners = [
-    {
-      id: 1,
-      title: 'Moda Sustentável',
-      subtitle: 'Consciência e Estilo',
-      cta: 'Descobrir >',
-      hideContent: true,
-      customCTAs: true,
-    },
     {
       id: 2,
       title: 'Peças Únicas',
@@ -99,17 +106,19 @@ export const MarketplacePage = () => {
     enabled: shouldLoadBelowFold,
   });
 
-  const { products: promotionProducts, isLoading: isLoadingPromotions } = useHomepageProducts({
+  const { products: promotionProducts } = useHomepageProducts({
     section: 'promotions',
     limit: 10,
     enabled: shouldLoadBelowFold,
   });
 
-  // Buscar lojas (carregado sob demanda ao rolar até a seção)
+  // Buscar categorias (carregado sob demanda — seção abaixo da dobra após troca de ordem)
+  const { data: categories } = useProductCategories('FEMININO', { onlyWithProducts: true });
+
+  // Buscar lojas (carregado eagerly — seção acima da dobra após troca de ordem)
   const { stores, isLoading: isLoadingStores } = useHomepageStores({
     limit: 10,
     featured: true,
-    enabled: shouldLoadBelowFold,
   });
 
   // Busca de produtos
@@ -325,6 +334,13 @@ export const MarketplacePage = () => {
                           <span className="title-line-1">Peças únicas, feitas</span>
                           <span className="title-line-2">com propósito</span>
                         </h2>
+                        <button
+                          type="button"
+                          className="banner-custom-content-cta"
+                          onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
+                        >
+                          Explorar agora
+                        </button>
                         <div className="banner-custom-logo">
                           <img src={logoModifyBranco} alt="Modify" />
                         </div>
@@ -362,89 +378,20 @@ export const MarketplacePage = () => {
               </div>
             </section>
 
-            {/* Recomendados */}
-            <section className="marketplace-section products-section">
-              <div className="container">
-                <div className="section-header">
-                  <h2 className="section-title">Recomendados</h2>
-                  <button 
-                    className="section-link"
-                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`)}
-                  >
-                    Ver todos
-                  </button>
-                </div>
-                {isLoadingTrending ? (
-                  <div className="loading-state">Carregando...</div>
-                ) : (
-                  <ProductsCarousel products={trendingProducts} onProductClick={handleProductClick} />
-                )}
-              </div>
-            </section>
-
-            {/* Sentinel: ao entrar na viewport, dispara carregamento de Novidades, Promoções e Lojas */}
-            <div ref={belowFoldSentinelRef} aria-hidden="true" style={{ height: 0, overflow: 'hidden' }} />
-
-            {/* Novidades (carregado ao rolar até a seção) */}
-            <section className="marketplace-section products-section">
-              <div className="container">
-                <div className="section-header">
-                  <h2 className="section-title">Novidades</h2>
-                  <button 
-                    className="section-link"
-                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=newest`)}
-                  >
-                    Ver todos
-                  </button>
-                </div>
-                {!shouldLoadBelowFold ? (
-                  <div className="loading-state">Carregando...</div>
-                ) : isLoadingNew ? (
-                  <div className="loading-state">Carregando...</div>
-                ) : (
-                  <ProductsCarousel products={newProducts} onProductClick={handleProductClick} />
-                )}
-              </div>
-            </section>
-
-            {/* Promoções (carregado ao rolar até a seção) */}
-            <section className="marketplace-section products-section">
-              <div className="container">
-                <div className="section-header">
-                  <h2 className="section-title">Promoções</h2>
-                  <button 
-                    className="section-link"
-                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`)}
-                  >
-                    Ver todos
-                  </button>
-                </div>
-                {!shouldLoadBelowFold ? (
-                  <div className="loading-state">Carregando...</div>
-                ) : isLoadingPromotions ? (
-                  <div className="loading-state">Carregando...</div>
-                ) : (
-                  <ProductsCarousel products={promotionProducts} onProductClick={handleProductClick} />
-                )}
-              </div>
-            </section>
-
-            {/* Explorar Lojas (carregado ao rolar até a seção) */}
+            {/* Explorar Lojas */}
             <section className="marketplace-section">
               <div className="container">
                 <div className="section-header">
-                  <h2 className="section-title">Explorar Lojas</h2>
-                  <button 
+                  <h2 className="section-title">Lojas</h2>
+                  <button
                     className="section-link"
                     onClick={() => navigate(ROUTES.EXPLORE_STORES)}
                   >
                     Ver todos
                   </button>
                 </div>
-                {!shouldLoadBelowFold ? (
-                  <div className="loading-state">Carregando...</div>
-                ) : isLoadingStores ? (
-                  <div className="loading-state">Carregando...</div>
+                {isLoadingStores ? (
+                  <StoresSkeleton />
                 ) : (
                   <div className="stores-grid">
                     {stores.map((store) => (
@@ -458,6 +405,105 @@ export const MarketplacePage = () => {
                 )}
               </div>
             </section>
+
+            {/* Recomendados */}
+            <section className="marketplace-section products-section">
+              <div className="container">
+                <div className="section-header">
+                  <h2 className="section-title">Favoritos</h2>
+                  <button 
+                    className="section-link"
+                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`)}
+                  >
+                    Ver todos
+                  </button>
+                </div>
+                {isLoadingTrending ? (
+                  <ProductsSkeleton />
+                ) : (
+                  <ProductsCarousel products={trendingProducts} onProductClick={handleProductClick} />
+                )}
+              </div>
+            </section>
+
+            {/* Sentinel: ao entrar na viewport, dispara carregamento de Novidades, Promoções e Lojas */}
+            <div ref={belowFoldSentinelRef} aria-hidden="true" style={{ height: 0, overflow: 'hidden' }} />
+
+            {/* Novidades (carregado ao rolar até a seção) */}
+            <section className="marketplace-section products-section">
+              <div className="container">
+                <div className="section-header">
+                  <h2 className="section-title">Novo na Modify</h2>
+                  <button 
+                    className="section-link"
+                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=newest`)}
+                  >
+                    Ver todos
+                  </button>
+                </div>
+                {!shouldLoadBelowFold || isLoadingNew ? (
+                  <ProductsSkeleton />
+                ) : (
+                  <ProductsCarousel products={newProducts} onProductClick={handleProductClick} />
+                )}
+              </div>
+            </section>
+
+            {/* Promoções: só exibe quando houver pelo menos 1 produto */}
+            {promotionProducts.length >= 1 && (
+              <section className="marketplace-section products-section">
+                <div className="container">
+                  <div className="section-header">
+                    <h2 className="section-title">Promoções</h2>
+                    <button 
+                      className="section-link"
+                      onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`)}
+                    >
+                      Ver todos
+                    </button>
+                  </div>
+                  <ProductsCarousel products={promotionProducts} onProductClick={handleProductClick} />
+                </div>
+              </section>
+            )}
+
+            {/* Categorias */}
+            {categories && categories.length > 0 && (
+              <section className="marketplace-section">
+                <div className="container">
+                  <div className="section-header">
+                    <h2 className="section-title">Categorias</h2>
+                    <button
+                      className="section-link"
+                      onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
+                    >
+                      Ver todas
+                    </button>
+                  </div>
+                  <div className="categories-scroll">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        className="category-card"
+                        onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?category=${cat.id}`)}
+                      >
+                        <img
+                          src={getCategoryIcon(cat.name) || iconModaPet}
+                          alt=""
+                          aria-hidden="true"
+                          className="category-card-icon"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = iconModaPet;
+                          }}
+                        />
+                        <span className="category-card-name">{cat.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
           </>
         )}
       </main>
@@ -465,6 +511,70 @@ export const MarketplacePage = () => {
     </>
   );
 };
+
+// Mapa de ícones SVG por nome de categoria (mesmo padrão do SellerAnalyticsPro)
+const CATEGORY_ICON_BY_NAME: Record<string, string> = {
+  'Vestidos': iconVestidos,
+  'Saias': iconSaias,
+  'Camisetas e Tops': iconCamisetasETops,
+  'Blusas e Camisas': iconBlusasECamisas,
+  'Calças': iconCalcas,
+  'Calcas': iconCalcas,
+  'Shorts e Bermudas': iconShortsEBermudas,
+  'Macacões': iconMacacoes,
+  'Macacoes': iconMacacoes,
+  'Casacos e Jaquetas': iconCasacosEJaquetas,
+  'Calçados': iconCalcados,
+  'Calcados': iconCalcados,
+  'Bolsas e Acessórios': iconBolsasEAcessorios,
+  'Bolsas e Acessorios': iconBolsasEAcessorios,
+  'Íntima e Homewear': iconIntimaEHomewear,
+  'Intima e Homewear': iconIntimaEHomewear,
+  'Praia': iconPraia,
+  'Infantil': iconInfantil,
+  'Moda Pet': iconModaPet,
+};
+
+function getCategoryIcon(name: string): string | undefined {
+  if (CATEGORY_ICON_BY_NAME[name]) return CATEGORY_ICON_BY_NAME[name];
+  const lower = name.toLowerCase().trim();
+  const entry = Object.entries(CATEGORY_ICON_BY_NAME).find(([k]) => k.toLowerCase().trim() === lower);
+  return entry?.[1];
+}
+
+// Skeleton de produtos (exibido enquanto carrega o carrossel)
+const ProductsSkeleton: React.FC = () => (
+  <div className="products-scroll">
+    {[...Array(4)].map((_, i) => (
+      <div key={i} className="product-skeleton-card">
+        <div className="product-skeleton-image-wrapper">
+          <div className="product-skeleton-image skeleton-shimmer" />
+        </div>
+        <div className="product-skeleton-info">
+          <div className="skeleton-line skeleton-line-name skeleton-shimmer" />
+          <div className="skeleton-line skeleton-line-seller skeleton-shimmer" />
+          <div className="skeleton-line skeleton-line-price skeleton-shimmer" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+// Skeleton de lojas (exibido enquanto carrega o grid de lojas)
+const StoresSkeleton: React.FC = () => (
+  <div className="stores-grid">
+    {[...Array(4)].map((_, i) => (
+      <div key={i} className="store-skeleton-card">
+        <div className="store-skeleton-cover skeleton-shimmer" />
+        <div className="store-skeleton-info">
+          <div className="skeleton-line skeleton-line-store-name skeleton-shimmer" />
+          <div className="skeleton-line skeleton-line-store-bio skeleton-shimmer" />
+          <div className="skeleton-line skeleton-line-store-bio2 skeleton-shimmer" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
 
 // Componente de Carrossel de Produtos com Setas
 interface ProductsCarouselProps {
@@ -512,7 +622,7 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
       const width = window.innerWidth;
       if (width <= 768) return 2; // Mobile
       if (width <= 1024) return 3; // Tablet
-      return 4; // Desktop
+      return 5; // Desktop
     };
     
     const productsPerRow = getProductsPerRow();

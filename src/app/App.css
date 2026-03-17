@@ -1524,7 +1524,7 @@ footer.footer .container {
   .hero-visual {
     height: clamp(350px, 45vh, 550px);
   }
-  
+
   .hero-image-real {
     max-height: clamp(350px, 45vh, 550px);
   }
@@ -1567,7 +1567,7 @@ footer.footer .container {
     height: clamp(300px, 40vh, 450px);
     margin-bottom: clamp(20px, 3vh, 30px);
   }
-  
+
   .hero-image-real {
     max-height: clamp(300px, 40vh, 450px);
   }
@@ -1763,7 +1763,7 @@ footer.footer .container {
     height: clamp(250px, 35vh, 350px);
     margin-bottom: clamp(16px, 2vh, 24px);
   }
-  
+
   .hero-image-real {
     max-height: clamp(250px, 35vh, 350px);
   }

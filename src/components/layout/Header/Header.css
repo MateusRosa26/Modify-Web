@@ -1,21 +1,19 @@
 /* Marketplace Header Shared Component */
 .marketplace-header {
   background: white;
-  border-bottom: none;
+  border-bottom: 1px solid #f0f0f0;
   position: relative;
   z-index: 10000;
   box-shadow: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
-}
-
-/* Top Bar */
-.marketplace-top-bar {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   align-items: center;
   padding: 0.6rem 2rem;
-  gap: 2rem;
+  gap: 1.5rem;
+}
+
+/* Top Bar - legacy */
+.marketplace-top-bar {
+  display: contents;
 }
 
 /* Busca: lupa que expande para a esquerda na mesma linha */
@@ -107,7 +105,7 @@
   font-weight: 700;
   margin: 0;
   letter-spacing: -0.5px;
-  justify-self: start;
+  flex-shrink: 0;
 }
 
 .marketplace-logo-link {
@@ -122,7 +120,7 @@
 }
 
 .marketplace-logo-link .logo-image {
-  max-width: 140px;
+  max-width: 110px;
   height: auto;
   display: block;
   object-fit: contain;
@@ -254,7 +252,7 @@
   display: flex;
   gap: 0.75rem;
   align-items: center;
-  justify-self: end;
+  flex-shrink: 0;
 }
 
 /* Botões Vender / Cadastrar / Entrar com espaçamento entre si */
@@ -265,7 +263,7 @@
 }
 
 .auth-button {
-  padding: 0.5rem 1.25rem;
+  padding: 0.42rem 1rem;
   border: 1px solid #1a1a1a;
   background: white;
   color: #1a1a1a;
@@ -293,6 +291,18 @@
   background: #1F1F1F;
   border-color: #1F1F1F;
   color: white;
+}
+
+.auth-button.outline {
+  background: transparent;
+  color: #1a1a1a;
+  border-color: #1a1a1a;
+}
+
+.auth-button.outline:hover {
+  background: #1a1a1a;
+  color: white;
+  border-color: #1a1a1a;
 }
 
 .auth-button.profile-button {
@@ -353,6 +363,15 @@
   border: 2px solid white;
 }
 
+/* Navigation center slot */
+.marketplace-header-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 /* Navigation */
 .marketplace-nav-wrapper {
   position: relative;
@@ -378,11 +397,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.5rem 2rem 0 2rem;
+  padding: 0;
   gap: 2rem;
   overflow-x: auto;
-  margin-bottom: 0;
-  padding-bottom: 0;
+  scrollbar-width: none;
+}
+
+.marketplace-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-item-wrapper {
@@ -663,93 +685,80 @@
   margin-bottom: 0.25rem;
 }
 
-/* Tablet/Mobile: botões viram hambúrguer */
+/* ============================================================
+   RESPONSIVIDADE DO HEADER
+   Breakpoints:
+     >1280px  → desktop grande: layout completo
+     1024–1280px → laptop: nav visível, botões Vender/Entrar visíveis
+     768–1024px  → tablet: nav visível, hambúrguer (sem Vender/Entrar)
+     <768px   → mobile: nav oculta, hambúrguer
+     <480px   → mobile pequeno: mais compacto
+   ============================================================ */
+
+/* Laptop (≤1280px): reduz espaçamentos levemente */
+@media (max-width: 1280px) {
+  .marketplace-header {
+    padding: 0.6rem 1.5rem;
+    gap: 1.25rem;
+  }
+}
+
+/* Tablet/laptop: substitui botões e nav por hambúrguer (≤1024px) */
 @media (max-width: 1024px) {
   .marketplace-auth--desktop {
     display: none !important;
   }
+  .marketplace-header-center {
+    display: none;
+  }
   .header-hamburger {
     display: flex;
   }
+  .marketplace-header {
+    padding: 0.55rem 1.25rem;
+    gap: 1rem;
+  }
 }
 
-/* Mobile Adjustments */
-@media (max-width: 768px) {
-  .marketplace-top-bar {
+/* Tablet estreito (≤900px): nav um pouco mais compacta */
+@media (max-width: 900px) {
+  .marketplace-header {
     padding: 0.5rem 1rem;
     gap: 0.75rem;
   }
+}
 
-  .marketplace-logo-link .logo-image {
-    max-width: 120px; /* Logo menor no mobile */
-  }
-
-  .marketplace-search-toggle-wrap--expanded {
-    width: 200px;
-    min-width: 200px;
-  }
-
-  .marketplace-header .marketplace-auth {
-    display: flex;
-    justify-content: flex-end;
-    flex-wrap: wrap;
+/* Mobile (≤768px): oculta nav central, ajusta ícones */
+@media (max-width: 768px) {
+  .marketplace-header {
+    padding: 0.5rem 1rem;
     gap: 0.5rem;
   }
 
-  .marketplace-header .search-input {
-    padding: 0.625rem 0.875rem;
-    font-size: 0.875rem;
+  .marketplace-logo-link .logo-image {
+    max-width: 95px;
   }
 
-  .marketplace-header .search-button {
-    padding: 0.625rem 1rem;
-    font-size: 0.7rem;
-    min-width: 44px; /* Área de toque adequada */
+  .marketplace-search-toggle-wrap--expanded {
+    width: 180px;
+    min-width: 180px;
   }
 
-  .marketplace-header .search-button-text {
-    display: none;
+  .marketplace-auth {
+    gap: 0.25rem;
   }
 
-  .marketplace-header .search-button svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .auth-button {
-    padding: 0.5rem 1rem;
-    font-size: 0.7rem;
-    min-width: 44px; /* Área de toque adequada */
-  }
-
+  /* Touch targets mínimos de 44px */
   .cart-button,
   .wishlist-button,
-  .notification-button {
-    min-width: 44px; /* Área de toque adequada */
+  .notification-button,
+  .search-toggle-button,
+  .header-hamburger {
+    min-width: 44px;
     min-height: 44px;
   }
-  
-  .marketplace-nav {
-    padding: 0.45rem 1rem 0 1rem;
-    gap: 1rem;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-  }
 
-  .marketplace-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .nav-item {
-    font-size: 0.7rem;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  /* Profile Dropdown - Mobile */
+  /* Profile Dropdown centralizado no mobile */
   .profile-dropdown {
     right: auto;
     left: 50%;
@@ -759,34 +768,19 @@
   }
 }
 
+/* Mobile pequeno (≤480px): mais compacto */
 @media (max-width: 480px) {
-  .marketplace-top-bar {
-    padding: 0.625rem 0.75rem;
-    gap: 0.625rem;
+  .marketplace-header {
+    padding: 0.45rem 0.75rem;
+    gap: 0.25rem;
   }
 
   .marketplace-logo-link .logo-image {
-    max-width: 100px; /* Logo ainda menor em telas muito pequenas */
+    max-width: 80px;
   }
 
-  .marketplace-header .marketplace-auth {
-    gap: 0.375rem;
-  }
-
-  .auth-button {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.65rem;
-  }
-
-  .marketplace-nav {
-    padding: 0.5rem 0.75rem 0 0.75rem;
-    gap: 0.75rem;
-    margin-bottom: 0;
-    padding-bottom: 0;
-  }
-
-  .nav-item {
-    font-size: 0.65rem;
+  .marketplace-auth {
+    gap: 0.125rem;
   }
 }
 

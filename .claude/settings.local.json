@@ -100,12 +100,76 @@
       "Bash(npm run:*)",
       "Bash(bash /home/mateus/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.1/skills/brainstorming/scripts/start-server.sh --project-dir /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web)",
       "mcp__supabase__list_migrations",
-      "Bash(cd /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/functions/mp-process-payment && deno check index.ts 2>&1 || echo \"deno not available locally\")"
+      "Bash(cd /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/functions/mp-process-payment && deno check index.ts 2>&1 || echo \"deno not available locally\")",
+      "WebFetch(domain:ui-ux-pro-max-skill.nextlevelbuilder.io)",
+      "Bash(cd \"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\" && uipro init --ai claude 2>&1)",
+      "WebFetch(domain:developers.google.com)",
+      "WebFetch(domain:ai.google.dev)",
+      "WebFetch(domain:stitch.google.com)",
+      "WebFetch(domain:blog.google)",
+      "WebFetch(domain:labs.google)",
+      "WebFetch(domain:workspace.google.com)",
+      "WebFetch(domain:deepmind.google)",
+      "WebFetch(domain:io.google)",
+      "WebFetch(domain:developers.googleblog.com)",
+      "WebFetch(domain:firebase.google.com)",
+      "WebFetch(domain:www.npmjs.com)",
+      "WebFetch(domain:gemini.google.com)",
+      "WebFetch(domain:aistudio.google.com)",
+      "WebFetch(domain:labs.google.com)",
+      "WebFetch(domain:docs.anthropic.com)",
+      "WebFetch(domain:one.google.com)",
+      "WebFetch(domain:support.google.com)",
+      "Bash(cd:*)",
+      "Bash(cmd //c \"cd \\\\\"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\\\\\" && python skills/ui-ux-pro-max/scripts/search.py \\\\\"fashion marketplace ecommerce conversion Brazilian elegant modern\\\\\" --design-system -p \\\\\"Modify\\\\\" -f markdown\")",
+      "Bash(powershell.exe -Command \"cd 'C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web'; python --version\" 2>&1)",
+      "Bash(powershell.exe -Command \"Get-Command python* | Select-Object Name,Source\" 2>&1)",
+      "Bash(powershell.exe -Command \"Get-ChildItem 'C:\\\\Python*' -ErrorAction SilentlyContinue; Get-ChildItem 'C:\\\\Program Files\\\\Python*' -ErrorAction SilentlyContinue; Get-ChildItem 'C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python*' -ErrorAction SilentlyContinue\" 2>&1)",
+      "WebFetch(domain:shopee.com.br)",
+      "WebFetch(domain:www.shein.com.br)",
+      "WebFetch(domain:www.farfetch.com)",
+      "WebFetch(domain:www.asos.com)",
+      "WebFetch(domain:www.enjoei.com.br)",
+      "WebFetch(domain:www.dafiti.com.br)",
+      "WebFetch(domain:www.oqvestir.com.br)",
+      "WebFetch(domain:www.elo7.com.br)",
+      "WebFetch(domain:br.shein.com)",
+      "WebFetch(domain:web.archive.org)",
+      "WebFetch(domain:www.screenshotmachine.com)",
+      "WebFetch(domain:uxdesign.cc)",
+      "WebFetch(domain:baymard.com)",
+      "WebFetch(domain:uxplanet.org)",
+      "WebFetch(domain:www.siteinspire.com)",
+      "WebFetch(domain:medium.com)",
+      "WebFetch(domain:21st.dev)",
+      "Bash(gh api:*)",
+      "Bash(gh search:*)",
+      "WebFetch(domain:ui.shadcn.com)",
+      "mcp__21st-dev__21st_magic_component_inspiration",
+      "mcp__21st-dev__logo_search",
+      "mcp__21st-dev__21st_magic_component_builder",
+      "WebFetch(domain:www.net-a-porter.com)",
+      "WebFetch(domain:www.vestiairecollective.com)",
+      "WebFetch(domain:www.ssense.com)"
     ]
   },
   "enableAllProjectMcpServers": true,
   "enabledMcpjsonServers": [
     "supabase",
-    "microsoft-todo"
-  ]
+    "microsoft-todo",
+    "21st-dev"
+  ],
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node $CLAUDE_PROJECT_DIR/.claude/hooks/react-app/quality-check.js"
+          }
+        ]
+      }
+    ]
+  }
 }

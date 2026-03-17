@@ -20,9 +20,47 @@
   width: 100%;
 }
 
-.store-image-wrapper .favorite-button {
+.store-image-wrapper .favorite-button.store-favorite-left {
   top: 10px;
-  right: 10px;
+  right: auto;
+  left: 10px;
+}
+
+/* Nome à esquerda; rating + tags empilhados à direita */
+.store-cover-meta {
+  padding: 14px 18px 14px 18px;
+  min-height: 83px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: #fff;
+}
+
+.store-meta-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.store-rating-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: #374151;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  padding-bottom: 14px;
+}
+
+.store-rating-badge-reviews {
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: #6b7280;
 }
 
 .store-card-marketplace:hover {
@@ -50,30 +88,31 @@
   color: #9ca3af;
 }
 
-.store-info {
-  padding: 3rem 1rem 1rem 1rem;
-  position: relative;
-}
-
-.store-avatar {
+/* Avatar: metade sobre a capa, metade na área branca (ancorado na borda inferior da imagem) */
+.store-image-wrapper .store-avatar {
+  position: absolute;
+  bottom: -40px;
+  left: 1rem;
   width: 80px;
   height: 80px;
   border-radius: 50%;
   border: 4px solid white;
-  position: absolute;
-  top: -40px;
-  left: 1rem;
   object-fit: cover;
   background: white;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.store-card-marketplace .store-name {
+.store-cover-meta .store-name {
   font-size: 1.1rem;
   font-weight: 700;
   color: #1a1a1a;
-  margin: 0.25rem 0 0.5rem 0;
+  margin: 0;
   line-height: 1.3;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .store-bio {
@@ -148,6 +187,30 @@
   border-color: #d1d5db;
 }
 
+/* Store Skeleton Loaders */
+.store-skeleton-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.store-skeleton-cover {
+  width: 100%;
+  height: 180px;
+}
+
+.store-skeleton-info {
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.skeleton-line-store-name { width: 55%; height: 16px; border-radius: 4px; }
+.skeleton-line-store-bio { width: 90%; height: 11px; border-radius: 4px; }
+.skeleton-line-store-bio2 { width: 70%; height: 11px; border-radius: 4px; }
+
 /* Responsive */
 @media (max-width: 1024px) {
   .stores-grid {
@@ -167,32 +230,23 @@
     height: 150px;
   }
 
-  .store-avatar {
+  .store-image-wrapper .store-avatar {
     width: 65px;
     height: 65px;
-    top: -32.5px;
+    bottom: -32.5px;
   }
 
-  .store-name {
+  .store-cover-meta {
+    padding-top: calc(32.5px + 0.625rem);
+  }
+
+  .store-cover-meta .store-name {
     font-size: 1rem;
-    margin-top: 1.5rem;
-  }
-
-  .store-bio {
-    font-size: 0.8rem;
   }
 
   .store-tag {
     font-size: 0.65rem;
     padding: 0.125rem 0.4rem;
-  }
-
-  .store-rating-top {
-    font-size: 0.78rem;
-  }
-
-  .store-rating-top .rating-reviews {
-    font-size: 0.7rem;
   }
 }
 
@@ -207,43 +261,23 @@
     height: 140px;
   }
 
-  .store-info {
-    padding: 2.5rem 0.75rem 0.75rem 0.75rem;
+  .store-cover-meta {
+    padding: calc(29px + 0.625rem) 18px 0.75rem 18px;
   }
 
-  .store-avatar {
+  .store-image-wrapper .store-avatar {
     width: 58px;
     height: 58px;
-    top: -29px;
+    bottom: -29px;
     left: 0.75rem;
   }
 
-  .store-rating-top {
-    font-size: 0.75rem;
-  }
-
-  .store-rating-top .rating-reviews {
-    font-size: 0.6875rem;
-  }
-
-  .store-name {
+  .store-cover-meta .store-name {
     font-size: 0.95rem;
-    margin-top: 1.25rem;
-  }
-
-  .store-bio {
-    font-size: 0.75rem;
-  }
-
-  .store-rating {
-    font-size: 0.8rem;
-    margin-top: 0.5rem;
   }
 
   .store-tags {
     gap: 0.25rem;
-    margin-top: 0.625rem;
-    margin-bottom: 0.625rem;
   }
 
   .store-tag {
@@ -262,20 +296,19 @@
     height: 120px;
   }
 
-  .store-info {
-    padding: 2rem 0.5rem 0.5rem 0.5rem;
+  .store-cover-meta {
+    padding: calc(26px + 0.625rem) 14px 0.75rem 14px;
   }
 
-  .store-avatar {
+  .store-image-wrapper .store-avatar {
     width: 52px;
     height: 52px;
-    top: -26px;
+    bottom: -26px;
     left: 0.5rem;
   }
 
-  .store-name {
+  .store-cover-meta .store-name {
     font-size: 0.9rem;
-    margin-top: 1rem;
   }
 
   .store-bio {
