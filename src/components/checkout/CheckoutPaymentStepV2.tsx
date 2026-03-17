@@ -97,7 +97,8 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     }
   };
 
-  // H-5: usa `total` calculado uma única vez, evitando drift com Meta Pixel
+  // H-5: registra o evento de compra e exibe resultado — limpeza do carrinho ocorre
+  // somente quando o usuário navega via CTA, evitando race condition com CheckoutPageV2
   const handleSuccess = (result: TransparentPaymentResult) => {
     trackMetaPixelEvent(canTrackMetaPixel, 'Purchase', {
       order_id: result.order_id,
@@ -106,8 +107,13 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       content_ids: cartItems.map(i => i.productId),
       num_items: cartItems.reduce((s, i) => s + i.quantity, 0),
     });
+    setPaymentResult({ type: 'success', data: result });
+  };
+
+  const handleSuccessNavigate = (orderId: string) => {
     cartItems.forEach(item => removeFromCart(item.id));
     setCheckoutScope(null);
+    navigate(`/user/orders/${orderId}`);
   };
 
   // Handler: cartão de crédito
@@ -146,7 +152,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
       if (result.status === 'approved') {
         handleSuccess(result);
-        setPaymentResult({ type: 'success', data: result });
       } else if (result.status === 'rejected') {
         setPaymentResult({ type: 'rejected', data: result });
       } else if (result.status_detail === 'pending_challenge' && result.three_ds_info?.external_resource_url) {
@@ -225,7 +230,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
       if (data?.payment_status === 'PAID') {
         handleSuccess({ payment_id: 0, status: 'approved', order_id: createdOrderId });
-        setPaymentResult({ type: 'success', data: { payment_id: 0, status: 'approved', order_id: createdOrderId } });
         return;
       }
       if (data?.payment_status === 'FAILED') {
@@ -252,22 +256,36 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   if (paymentResult) {
     return (
       <div className="ct-result">
+
         {paymentResult.type === 'success' && (
-          <div className="ct-result__success">
-            <span className="ct-result__icon">✅</span>
-            <h2>Pedido Confirmado!</h2>
-            <p>Seu pagamento foi aprovado. Em breve você receberá a confirmação por e-mail.</p>
-            <button className="btn-primary" onClick={() => navigate(`/user/orders/${paymentResult.data.order_id}`)}>
-              Ver Detalhes do Pedido
+          <div className="ct-result__card ct-result__card--success">
+            <div className="ct-result__icon-wrap ct-result__icon-wrap--success">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h2 className="ct-result__title">Pedido Confirmado!</h2>
+            <p className="ct-result__desc">Seu pagamento foi aprovado. Você receberá a confirmação por e-mail em breve.</p>
+            <div className="ct-result__summary">
+              <span className="ct-result__summary-label">Total pago</span>
+              <span className="ct-result__summary-value">{formatCurrency(total)}</span>
+            </div>
+            <button className="ct-result__btn ct-result__btn--primary" onClick={() => handleSuccessNavigate(paymentResult.data.order_id)}>
+              Ver Meu Pedido
             </button>
           </div>
         )}
 
         {paymentResult.type === 'pending_pix' && (
-          <div className="ct-result__pix">
-            <span className="ct-result__icon">📱</span>
-            <h2>Pague com Pix</h2>
-            <p>Escaneie o QR Code ou copie o código abaixo. O pedido será confirmado automaticamente após o pagamento.</p>
+          <div className="ct-result__card ct-result__card--pix">
+            <div className="ct-result__icon-wrap ct-result__icon-wrap--pix">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/>
+              </svg>
+            </div>
+            <h2 className="ct-result__title">Pague com Pix</h2>
+            <p className="ct-result__desc">Escaneie o QR Code ou copie o código. O pedido é confirmado automaticamente após o pagamento.</p>
             {paymentResult.data.qr_code_base64 && (
               <img
                 src={`data:image/png;base64,${paymentResult.data.qr_code_base64}`}
@@ -278,76 +296,90 @@ export const CheckoutPaymentStepV2: React.FC = () => {
             {paymentResult.data.qr_code && (
               <div className="ct-result__copy-box">
                 <code className="ct-result__code">{paymentResult.data.qr_code}</code>
-                <button
-                  className="btn-secondary"
-                  onClick={() => navigator.clipboard.writeText(paymentResult.data.qr_code!)}
-                >
+                <button className="ct-result__btn ct-result__btn--secondary" onClick={() => navigator.clipboard.writeText(paymentResult.data.qr_code!)}>
                   Copiar código Pix
                 </button>
               </div>
             )}
-            <p className="ct-result__hint">⏰ O Pix expira em 30 minutos.</p>
-            <button className="btn-text" onClick={() => navigate('/user/orders')}>
+            <p className="ct-result__hint">O Pix expira em 30 minutos.</p>
+            <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/user/orders')}>
               Meus Pedidos
             </button>
           </div>
         )}
 
         {paymentResult.type === 'pending_boleto' && (
-          <div className="ct-result__boleto">
-            <span className="ct-result__icon">📄</span>
-            <h2>Boleto Gerado</h2>
-            <p>Seu boleto está pronto. O prazo de vencimento é de 3 dias úteis.</p>
+          <div className="ct-result__card ct-result__card--boleto">
+            <div className="ct-result__icon-wrap ct-result__icon-wrap--boleto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>
+              </svg>
+            </div>
+            <h2 className="ct-result__title">Boleto Gerado</h2>
+            <p className="ct-result__desc">Vencimento em 3 dias úteis. A confirmação pode levar até 2 dias úteis após o pagamento.</p>
             {paymentResult.data.ticket_url && (
-              <a href={paymentResult.data.ticket_url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+              <a href={paymentResult.data.ticket_url} target="_blank" rel="noopener noreferrer" className="ct-result__btn ct-result__btn--primary">
                 Abrir Boleto
               </a>
             )}
             {paymentResult.data.barcode && (
               <div className="ct-result__copy-box">
                 <code className="ct-result__code">{paymentResult.data.barcode}</code>
-                <button
-                  className="btn-secondary"
-                  onClick={() => navigator.clipboard.writeText(paymentResult.data.barcode!)}
-                >
+                <button className="ct-result__btn ct-result__btn--secondary" onClick={() => navigator.clipboard.writeText(paymentResult.data.barcode!)}>
                   Copiar código de barras
                 </button>
               </div>
             )}
-            <button className="btn-text" onClick={() => navigate('/user/orders')}>
+            <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/user/orders')}>
               Meus Pedidos
             </button>
           </div>
         )}
 
-        {/* C-4: cartão em análise antifraude/3DS — tela separada do boleto */}
         {paymentResult.type === 'pending_card' && (
-          <div className="ct-result__pix">
-            <span className="ct-result__icon">⏳</span>
-            <h2>Pagamento em Análise</h2>
-            <p>Seu pagamento está sendo processado. Você receberá a confirmação por e-mail em breve.</p>
-            <button className="btn-primary" onClick={() => navigate(`/user/orders/${paymentResult.data.order_id}`)}>
-              Ver Status do Pedido
+          <div className="ct-result__card ct-result__card--pending">
+            <div className="ct-result__icon-wrap ct-result__icon-wrap--pending">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <h2 className="ct-result__title">Pagamento em Análise</h2>
+            <p className="ct-result__desc">Seu pagamento está sendo processado. Você receberá a confirmação por e-mail assim que for aprovado.</p>
+            <button className="ct-result__btn ct-result__btn--primary" onClick={() => navigate(`/user/orders/${paymentResult.data.order_id}`)}>
+              Acompanhar Pedido
             </button>
           </div>
         )}
 
         {paymentResult.type === 'rejected' && (
-          <div className="ct-result__rejected">
-            <span className="ct-result__icon">❌</span>
-            <h2>Pagamento Recusado</h2>
-            <p>
+          <div className="ct-result__card ct-result__card--rejected">
+            <div className="ct-result__icon-wrap ct-result__icon-wrap--rejected">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </div>
+            <h2 className="ct-result__title">Pagamento Recusado</h2>
+            <p className="ct-result__desc">
               {paymentResult.data.status_detail === 'cc_rejected_insufficient_amount'
-                ? 'Saldo insuficiente no cartão.'
+                ? 'Saldo insuficiente no cartão. Verifique seu limite ou tente outro cartão.'
                 : paymentResult.data.status_detail === 'cc_rejected_bad_filled_card_number'
-                ? 'Número do cartão inválido.'
+                ? 'Número do cartão inválido. Confira os dados e tente novamente.'
+                : paymentResult.data.status_detail === 'cc_rejected_bad_filled_date'
+                ? 'Data de validade incorreta. Confira os dados e tente novamente.'
+                : paymentResult.data.status_detail === 'cc_rejected_bad_filled_security_code'
+                ? 'CVV incorreto. Confira os dados e tente novamente.'
                 : 'Seu pagamento foi recusado. Verifique os dados ou tente outro cartão.'}
             </p>
-            <button className="btn-primary" onClick={() => { setPaymentResult(null); setCreatedOrderId(null); }}>
+            <button className="ct-result__btn ct-result__btn--primary" onClick={() => { setPaymentResult(null); setCreatedOrderId(null); }}>
               Tentar Novamente
+            </button>
+            <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/user/orders')}>
+              Ver Meus Pedidos
             </button>
           </div>
         )}
+
       </div>
     );
   }

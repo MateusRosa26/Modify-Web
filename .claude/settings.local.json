@@ -150,7 +150,12 @@
       "mcp__21st-dev__21st_magic_component_builder",
       "WebFetch(domain:www.net-a-porter.com)",
       "WebFetch(domain:www.vestiairecollective.com)",
-      "WebFetch(domain:www.ssense.com)"
+      "WebFetch(domain:www.ssense.com)",
+      "WebFetch(domain:mercadopago.com.br)",
+      "WebFetch(domain:documenter.getpostman.com)",
+      "WebFetch(domain:www.mercadopago.cl)",
+      "WebFetch(domain:docs.spreedly.com)",
+      "WebFetch(domain:developer.spreedly.com)"
     ]
   },
   "enableAllProjectMcpServers": true,

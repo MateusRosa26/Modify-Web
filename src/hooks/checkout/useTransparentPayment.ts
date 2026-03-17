@@ -132,7 +132,7 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
       const rawNumber = cardInputs.cardNumber.replace(/\s/g, '');
       if (rawNumber.length < 13) throw new Error('Número do cartão inválido.');
 
-      const pm = await mpInstanceRef.current.getPaymentMethods({ bin: rawNumber.slice(0, 6) });
+      const pm = await mpInstanceRef.current.getPaymentMethods({ bin: rawNumber.slice(0, 8) });
       const expectedType = cardInputs.cardType === 'credit' ? 'credit_card' : 'debit_card';
       const method = pm.results.find(r => r.payment_type_id === expectedType) ?? pm.results[0];
       if (!method) throw new Error('Cartão não reconhecido. Verifique o número.');
@@ -153,7 +153,7 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
 
       return await invokeEdgeFunction({
         order_id: orderId,
-        payment_type: 'credit_card',
+        payment_type: method.payment_type_id, // 'credit_card' ou 'debit_card' conforme BIN
         token: tokenResponse.id,
         payment_method_id: method.id,
         issuer_id: method.issuer?.id,

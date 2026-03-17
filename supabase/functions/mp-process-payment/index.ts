@@ -13,8 +13,8 @@ const corsHeaders = {
 
 interface ProcessPaymentRequest {
   order_id: string;
-  payment_type: "credit_card" | "pix" | "boleto";
-  // Cartão (obrigatório se payment_type === "credit_card")
+  payment_type: "credit_card" | "debit_card" | "pix" | "boleto";
+  // Cartão (obrigatório se payment_type === "credit_card" ou "debit_card")
   token?: string;
   payment_method_id?: string;
   issuer_id?: string;
@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
     // Validações básicas
     if (!order_id) return jsonResponse({ error: "order_id obrigatório" }, 400);
     if (!payment_type) return jsonResponse({ error: "payment_type obrigatório" }, 400);
-    if (payment_type === "credit_card" && !token) {
+    if ((payment_type === "credit_card" || payment_type === "debit_card") && !token) {
       return jsonResponse({ error: "token obrigatório para cartão" }, 400);
     }
     if ((payment_type === "pix" || payment_type === "boleto") && !payer_cpf) {
@@ -190,6 +190,13 @@ Deno.serve(async (req) => {
       paymentPayload.payment_method_id = payment_method_id;
       paymentPayload.issuer_id = issuer_id;
       paymentPayload.installments = installments ?? 1;
+      paymentPayload.three_d_secure_mode = "optional";
+      paymentPayload.binary_mode = false;
+    } else if (payment_type === "debit_card") {
+      paymentPayload.token = token;
+      paymentPayload.payment_method_id = payment_method_id;
+      paymentPayload.issuer_id = issuer_id;
+      paymentPayload.installments = 1; // débito não suporta parcelamento
       paymentPayload.three_d_secure_mode = "optional";
       paymentPayload.binary_mode = false;
     } else if (payment_type === "pix") {
