@@ -99,7 +99,16 @@ export const useValidateCoupon = () => {
     }
 
     // 8. Validar elegibilidade do usuário
-    if (coupon.applicable_to !== 'all') {
+    if (coupon.applicable_to === 'first_order_only') {
+      const { count: paidOrdersCount } = await supabase
+        .from('orders')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('payment_status', 'PAID');
+      if (paidOrdersCount !== null && paidOrdersCount > 0) {
+        throw new Error('Este cupom é válido apenas na primeira compra');
+      }
+    } else if (coupon.applicable_to !== 'all') {
       const userIds: string[] = coupon.applicable_user_ids ?? [];
       const userEmails: string[] = coupon.applicable_user_emails ?? [];
       const byId = userIds.length === 0 || userIds.includes(user.id);
