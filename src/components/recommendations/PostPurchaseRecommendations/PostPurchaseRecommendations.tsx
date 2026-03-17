@@ -1,0 +1,66 @@
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
+import { useRecommendedProducts } from '@hooks/product/recommended-products';
+import { ProductRecommendationStrip } from '../ProductRecommendationStrip/ProductRecommendationStrip';
+
+interface PostPurchaseRecommendationsProps {
+  orderId: string;
+}
+
+export const PostPurchaseRecommendations: React.FC<PostPurchaseRecommendationsProps> = ({ orderId }) => {
+  // Busca itens do pedido → IDs de produtos → categorias
+  const { data: orderMeta } = useQuery({
+    queryKey: ['post-purchase-meta', orderId],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data: order } = await supabase
+        .from('orders')
+        .select('items:order_items(product_id)')
+        .eq('id', orderId)
+        .single();
+
+      interface OrderItem { product_id: string }
+      interface OrderRow { items?: OrderItem[] }
+      const productIds: string[] = ((order as OrderRow)?.items?.map((i) => i.product_id)) || [];
+      if (!productIds.length) return { categoryId: undefined, productIds: [] };
+
+      const { data: products } = await supabase
+        .from('products')
+        .select('category_id')
+        .in('id', productIds);
+
+      const categoryIds = [...new Set(
+        (products as Array<{ category_id: string | null }>)
+          ?.map((p) => p.category_id)
+          .filter((id): id is string => !!id) || []
+      )];
+
+      return { categoryId: categoryIds[0] as string | undefined, productIds };
+    },
+  });
+
+  const categoryId = orderMeta?.categoryId;
+  const excludeIds = orderMeta?.productIds || [];
+
+  const { data: products = [], isLoading } = useRecommendedProducts({
+    algorithm: 'post-purchase',
+    categoryId,
+    productIds: excludeIds,
+    limit: 6,
+    enabled: !!categoryId,
+  });
+
+  if (!isLoading && products.length === 0) return null;
+
+  return (
+    <div style={{ marginTop: '2rem', borderTop: '1px solid #eee', paddingTop: '1.5rem' }}>
+      <ProductRecommendationStrip
+        title="Descubra Mais"
+        products={products}
+        isLoading={isLoading || !categoryId}
+        skeletonCount={6}
+      />
+    </div>
+  );
+};

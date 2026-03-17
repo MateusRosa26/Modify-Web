@@ -3,6 +3,16 @@
  */
 
 /**
+ * Eventos de upsell/recomendação para tracking
+ */
+export const UPSELL_EVENTS = {
+  IMPRESSION: 'upsell_impression',
+  CLICK: 'upsell_click',
+  ADD_TO_CART: 'upsell_add_to_cart',
+  CHECKOUT_EXPAND: 'upsell_checkout_expand',
+} as const;
+
+/**
  * Configurações de correlação de dispositivos
  */
 export const CORRELATION_CONFIG = {

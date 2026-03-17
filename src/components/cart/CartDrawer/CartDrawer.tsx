@@ -7,6 +7,9 @@ import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
 import { ROUTES } from '@constants/routes';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
+import { CartSellerUpsell } from '@components/recommendations/CartSellerUpsell/CartSellerUpsell';
+import { FreeShippingProgressBar } from '@components/recommendations/FreeShippingProgressBar/FreeShippingProgressBar';
+import { RecentlyViewedEmpty } from '@components/recommendations/RecentlyViewedEmpty/RecentlyViewedEmpty';
 import './CartDrawer.css';
 
 function groupCartBySeller(items: CartItem[]): { sellerName: string; items: CartItem[] }[] {
@@ -158,12 +161,7 @@ export const CartDrawer: React.FC = () => {
 
         <div className="cart-body">
           {cartItems.length === 0 ? (
-            <div className="empty-cart">
-              <p>Seu carrinho está vazio.</p>
-              <button className="btn-continue" onClick={() => setIsCartOpen(false)}>
-                Continuar Comprando
-              </button>
-            </div>
+            <RecentlyViewedEmpty onClose={() => setIsCartOpen(false)} />
           ) : (
             <div className="cart-items-list">
               {sellerGroups.map(({ sellerName, items }) => {
@@ -237,6 +235,7 @@ export const CartDrawer: React.FC = () => {
                         </div>
                       </div>
                     ))}
+                    <CartSellerUpsell items={items} />
                     <button
                       type="button"
                       className="btn-checkout-seller"
@@ -254,6 +253,7 @@ export const CartDrawer: React.FC = () => {
 
         {cartItems.length > 0 && (
           <div className="cart-footer">
+            <FreeShippingProgressBar totalPrice={totalPrice} />
             <div className="cart-drawer-shipping">
               <label className="cart-drawer-shipping-label">Calcular frete</label>
               <div className="cart-drawer-shipping-row">

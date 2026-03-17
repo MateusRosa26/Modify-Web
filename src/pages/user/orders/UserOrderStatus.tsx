@@ -4,6 +4,7 @@ import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationCircle } from 'reac
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { supabase } from '@lib/supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
+import { PostPurchaseRecommendations } from '@components/recommendations/PostPurchaseRecommendations/PostPurchaseRecommendations';
 import './UserOrderStatus.css';
 
 const META_PURCHASE_SENT_KEY = 'meta_purchase_sent_';
@@ -183,6 +184,11 @@ export const UserOrderStatus: React.FC = () => {
               </div>
             )}
           </div>
+        )}
+
+        {/* Descubra Mais — recomendações pós-compra */}
+        {statusConfig.showNextSteps && id && (
+          <PostPurchaseRecommendations orderId={id} />
         )}
 
         {/* Ações */}
