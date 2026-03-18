@@ -8,7 +8,7 @@ interface CheckoutShippingSectionProps {
   selectedAddressId: string | null;
   selectedShippingId: string | null;
   subtotal: number;
-  onShippingSelect: (shippingId: string, price: number, name?: string) => void;
+  onShippingSelect: (shippingId: string, price: number, name?: string, estimatedDays?: number) => void;
 }
 
 export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = ({
@@ -24,8 +24,8 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
 
   const isFreeShipping = rule.enabled && subtotal >= rule.minAmount;
 
-  const handleSelect = (optionId: string, originalPrice: number, name?: string) => {
-    onShippingSelect(optionId, isFreeShipping ? 0 : originalPrice, name);
+  const handleSelect = (optionId: string, originalPrice: number, name?: string, estimatedDays?: number) => {
+    onShippingSelect(optionId, isFreeShipping ? 0 : originalPrice, name, estimatedDays);
   };
 
   if (!selectedAddressId) {
@@ -67,14 +67,14 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
             <div
               key={option.id}
               className={`shipping-option ${selectedShippingId === option.id ? 'selected' : ''}`}
-              onClick={() => handleSelect(option.id, option.price, option.name)}
+              onClick={() => handleSelect(option.id, option.price, option.name, option.estimatedDays)}
             >
               <div className="shipping-radio">
                 <input
                   type="radio"
                   name="shipping-option"
                   checked={selectedShippingId === option.id}
-                  onChange={() => handleSelect(option.id, option.price, option.name)}
+                  onChange={() => handleSelect(option.id, option.price, option.name, option.estimatedDays)}
                 />
               </div>
               <div className="shipping-content">

@@ -8,6 +8,7 @@ export interface CheckoutState {
   selectedShippingId: string | null;
   selectedShippingName: string | null;
   shippingCost: number;
+  shippingEstimatedDays: number | null;
   couponCode: string | null;
   couponSubsidyType: 'seller' | 'platform' | null;
   discountAmount: number;
@@ -16,7 +17,7 @@ export interface CheckoutState {
 interface CheckoutContextType {
   state: CheckoutState;
   setAddress: (addressId: string) => void;
-  setShipping: (shippingId: string, cost: number, name?: string) => void;
+  setShipping: (shippingId: string, cost: number, name?: string, estimatedDays?: number) => void;
   applyCoupon: (code: string, discount: number, subsidyType: 'seller' | 'platform') => void;
   removeCoupon: () => void;
   isStep1Valid: () => boolean;
@@ -30,6 +31,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     selectedShippingId: null,
     selectedShippingName: null,
     shippingCost: 0,
+    shippingEstimatedDays: null,
     couponCode: null,
     couponSubsidyType: null,
     discountAmount: 0,
@@ -103,12 +105,13 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [trackEvent, totalPrice, totalItems, getSellerIdFromCart]);
 
-  const setShipping = useCallback(async (shippingId: string, cost: number, name?: string) => {
+  const setShipping = useCallback(async (shippingId: string, cost: number, name?: string, estimatedDays?: number) => {
     setState(prev => ({
       ...prev,
       selectedShippingId: shippingId,
       selectedShippingName: name ?? null,
       shippingCost: cost,
+      shippingEstimatedDays: estimatedDays ?? null,
     }));
 
     // Trackear checkout_step (shipping)
