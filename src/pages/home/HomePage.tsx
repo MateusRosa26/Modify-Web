@@ -8,7 +8,7 @@ import { LoginModal } from '@components/auth/LoginModal';
 import { Footer } from '@components/layout/Footer';
 import { supabase } from '@lib/supabase';
 import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-login';
-import bannerImage from '@assets/Loja de Roupas HD - MODIFY.png';
+import bannerImage from '@assets/Logos/Banner Primeira compra sem texto v2.png';
 import clothingInMovementImage from '@assets/Clothing in movement 2.png';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 

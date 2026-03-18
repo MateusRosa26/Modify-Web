@@ -58,8 +58,8 @@ export const MarketplacePage = () => {
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      import('@assets/Logos/Banner Institucional V2.png').then((m) => m.default),
-      import('@assets/Logos/Banner Explorar Lojas.png').then((m) => m.default),
+      import('@assets/Logos/Banner Primeira compra sem texto v2.png').then((m) => m.default),
+      import('@assets/Logos/Banner Primeira compra sem texto.png').then((m) => m.default),
     ]).then(([url2, url3]) => {
       if (!cancelled) {
         setBanner2Src(url2);

@@ -78,6 +78,24 @@ if (!MP_PUBLIC_KEY) {
   throw new Error('[useTransparentPayment] VITE_MP_PUBLIC_KEY não configurada.');
 }
 
+/**
+ * Mapa de bandeira crédito → débito no Mercado Pago.
+ * Em cartões múltiplos brasileiros o getPaymentMethods frequentemente
+ * retorna apenas a variante crédito para o BIN; precisamos derivar o
+ * payment_method_id de débito a partir da bandeira detectada.
+ */
+const CREDIT_TO_DEBIT_MAP: Record<string, string> = {
+  visa: 'debvisa',
+  master: 'debmaster',
+  elo: 'debelo',
+  cabal: 'debcabal',
+  maestro: 'maestro',
+  debvisa: 'debvisa',
+  debmaster: 'debmaster',
+  debelo: 'debelo',
+  debcabal: 'debcabal',
+};
+
 export const useTransparentPayment = (): UseTransparentPaymentReturn => {
   const { user } = useAuthSupabase();
   const [isSdkLoaded, setIsSdkLoaded] = useState(false);
@@ -133,8 +151,31 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
       if (rawNumber.length < 13) throw new Error('Número do cartão inválido.');
 
       const pm = await mpInstanceRef.current.getPaymentMethods({ bin: rawNumber.slice(0, 8) });
-      const expectedType = cardInputs.cardType === 'credit' ? 'credit_card' : 'debit_card';
-      const method = pm.results.find(r => r.payment_type_id === expectedType) ?? pm.results[0];
+      const isDebit = cardInputs.cardType === 'debit';
+      const expectedType = isDebit ? 'debit_card' : 'credit_card';
+
+      // 1. Tentar match direto pelo tipo esperado
+      let method = pm.results.find(r => r.payment_type_id === expectedType);
+
+      // 2. Se o usuário selecionou débito mas o BIN só retornou crédito,
+      //    derivar o payment_method_id de débito a partir da bandeira de crédito.
+      //    Cartões múltiplos brasileiros frequentemente só retornam credit_card no BIN.
+      if (!method && isDebit) {
+        const creditMethod = pm.results.find(r => r.payment_type_id === 'credit_card');
+        if (creditMethod) {
+          const debitId = CREDIT_TO_DEBIT_MAP[creditMethod.id];
+          if (debitId) {
+            method = {
+              id: debitId,
+              payment_type_id: 'debit_card',
+              issuer: creditMethod.issuer,
+            };
+          } else {
+            throw new Error('Esta bandeira de cartão não suporta débito no Mercado Pago. Tente crédito ou outro cartão.');
+          }
+        }
+      }
+
       if (!method) throw new Error('Cartão não reconhecido. Verifique o número.');
 
       const [expiryMonth, expiryRaw] = cardInputs.expiry.split('/');
