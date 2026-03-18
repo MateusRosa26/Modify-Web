@@ -24,8 +24,10 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
 
   const isFreeShipping = rule.enabled && subtotal >= rule.minAmount;
 
-  const handleSelect = (optionId: string, originalPrice: number, name?: string) => {
-    onShippingSelect(optionId, isFreeShipping ? 0 : originalPrice, name);
+  const handleSelect = (optionId: string, originalPrice: number, name?: string, company?: string) => {
+    // Salvar "Empresa — Serviço" (ex: "Jadlog — Express") para identificação da transportadora
+    const fullName = company && name ? `${company} — ${name}` : (company || name);
+    onShippingSelect(optionId, isFreeShipping ? 0 : originalPrice, fullName);
   };
 
   if (!selectedAddressId) {
@@ -67,14 +69,14 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
             <div
               key={option.id}
               className={`shipping-option ${selectedShippingId === option.id ? 'selected' : ''}`}
-              onClick={() => handleSelect(option.id, option.price, option.name)}
+              onClick={() => handleSelect(option.id, option.price, option.name, option.company)}
             >
               <div className="shipping-radio">
                 <input
                   type="radio"
                   name="shipping-option"
                   checked={selectedShippingId === option.id}
-                  onChange={() => handleSelect(option.id, option.price, option.name)}
+                  onChange={() => handleSelect(option.id, option.price, option.name, option.company)}
                 />
               </div>
               <div className="shipping-content">

@@ -14,7 +14,10 @@ function jsonResponse(body: object, status: number): Response {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
-// Mapeamento de nome do serviço ME → informações da transportadora
+// Mapeamento de nome do serviço ME → informações da transportadora.
+// me_service_name no banco agora é salvo como "Empresa — Serviço" (ex: "Jadlog — Express").
+// Para compatibilidade com dados antigos, checamos tanto nome da empresa quanto IDs numéricos.
+// IDs de serviço do Melhor Envio podem mudar; o nome da empresa é a fonte mais confiável.
 function detectCarrier(serviceName: string | null, serviceId: string | null): {
   companyId: number | null;
   companyName: string;
@@ -23,14 +26,17 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
 } {
   const name = (serviceName ?? "").toLowerCase();
   const id = serviceId ? String(serviceId).trim() : "";
+  const idNum = parseInt(id, 10);
 
-  // Correios (IDs: 1-7, 19=Mini Envios)
+  // Correios (IDs 1-7, 19; nomes: PAC, SEDEX, Mini Envios, Carta Registrada)
   if (
+    name.includes("correio") ||
     name.includes("pac") ||
     name.includes("sedex") ||
     name.includes("carta registrada") ||
     name.includes("mini envios") ||
-    ["1", "2", "3", "4", "5", "6", "7", "19"].includes(id)
+    (idNum >= 1 && idNum <= 7) ||
+    idNum === 19
   ) {
     return {
       companyId: 1,
@@ -40,8 +46,11 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
     };
   }
 
-  // Jadlog (IDs: 8, 9, 18=Jadlog Express)
-  if (name.includes("jadlog") || ["8", "9", "18"].includes(id)) {
+  // Jadlog (IDs 8, 9, 18, 27, 31; nomes: .Package, .Com, Express)
+  if (
+    name.includes("jadlog") ||
+    [8, 9, 18, 27, 31].includes(idNum)
+  ) {
     return {
       companyId: 2,
       companyName: "Jadlog",
@@ -50,8 +59,8 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
     };
   }
 
-  // Loggi (IDs: 17, 23)
-  if (name.includes("loggi") || ["17", "23"].includes(id)) {
+  // Loggi (IDs 17, 23)
+  if (name.includes("loggi") || [17, 23].includes(idNum)) {
     return {
       companyId: 6,
       companyName: "Loggi",
@@ -60,8 +69,8 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
     };
   }
 
-  // Azul Cargo (IDs: 12, 15)
-  if (name.includes("azul") || ["12", "15"].includes(id)) {
+  // Azul Cargo (IDs 12, 15)
+  if (name.includes("azul") || [12, 15].includes(idNum)) {
     return {
       companyId: 7,
       companyName: "Azul Cargo",
@@ -70,8 +79,8 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
     };
   }
 
-  // LATAM Cargo (IDs: 13, 16)
-  if (name.includes("latam") || ["13", "16"].includes(id)) {
+  // LATAM Cargo (IDs 13, 16)
+  if (name.includes("latam") || [13, 16].includes(idNum)) {
     return {
       companyId: 14,
       companyName: "LATAM Cargo",
@@ -80,8 +89,8 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
     };
   }
 
-  // Sequoia (IDs: 20, 21)
-  if (name.includes("sequoia") || ["20", "21"].includes(id)) {
+  // Sequoia (IDs 20, 21)
+  if (name.includes("sequoia") || [20, 21].includes(idNum)) {
     return {
       companyId: 20,
       companyName: "Sequoia",
@@ -90,8 +99,28 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
     };
   }
 
-  // TNT (ID: 22)
-  if (name.includes("tnt") || ["22"].includes(id)) {
+  // J&T Express (IDs 24, 25, 26)
+  if (name.includes("j&t") || name.includes("jet") || [24, 25, 26].includes(idNum)) {
+    return {
+      companyId: null,
+      companyName: "J&T Express",
+      searchUrl: "https://www.jtexpress.com.br/rastreamento",
+      fallbackLabel: "Buscar ponto J&T Express",
+    };
+  }
+
+  // Buslog (IDs 29, 30)
+  if (name.includes("buslog") || [29, 30].includes(idNum)) {
+    return {
+      companyId: null,
+      companyName: "Buslog",
+      searchUrl: "https://www.buslog.com.br",
+      fallbackLabel: "Buscar ponto Buslog",
+    };
+  }
+
+  // TNT (ID 22)
+  if (name.includes("tnt") || idNum === 22) {
     return {
       companyId: null,
       companyName: "TNT",
@@ -100,8 +129,8 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
     };
   }
 
-  // Via Brasil (IDs: 10, 11, 14)
-  if (name.includes("via brasil") || ["10", "11", "14"].includes(id)) {
+  // Via Brasil (IDs 10, 11, 14)
+  if (name.includes("via brasil") || [10, 11, 14].includes(idNum)) {
     return {
       companyId: null,
       companyName: "Via Brasil",
@@ -110,7 +139,10 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
     };
   }
 
-  // Genérico/desconhecido — NUNCA expor serviceName como companyName
+  // Genérico/desconhecido — logar para identificar transportadoras novas
+  console.warn(
+    `[me-pickup-points] Transportadora não mapeada: service_id="${id}" service_name="${serviceName}"`,
+  );
   return {
     companyId: null,
     companyName: "Transportadora",
