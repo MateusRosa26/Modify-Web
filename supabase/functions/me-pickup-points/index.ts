@@ -257,11 +257,11 @@ Deno.serve(async (req) => {
     try {
       const params = new URLSearchParams({ postal_code: originCep });
       if (carrier.companyId !== null) {
-        params.set("company_id", String(carrier.companyId));
+        params.set("company", String(carrier.companyId));
       }
 
       const agenciesRes = await fetch(
-        `${baseUrl}/api/v2/me/agencies?${params.toString()}`,
+        `${baseUrl}/api/v2/me/shipment/agencies?${params.toString()}`,
         {
           method: "GET",
           headers: {

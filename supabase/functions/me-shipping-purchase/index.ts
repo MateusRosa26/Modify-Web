@@ -352,7 +352,7 @@ Deno.serve(async (req) => {
     console.log('ðŸ“‹ Buscando dados do seller...')
     const { data: sellerProfile, error: sellerProfileError } = await supabaseAdmin
       .from('seller_profiles')
-      .select('id, cnpj, user_id, inscricao_estadual_municipal')
+      .select('id, cnpj, user_id, inscricao_estadual_municipal, brand_name')
       .eq('id', order.seller_id)
       .single()
 
