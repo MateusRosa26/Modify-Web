@@ -52,26 +52,18 @@ export const MarketplacePage = () => {
   const [shouldLoadBelowFold, setShouldLoadBelowFold] = useState(false);
   const belowFoldSentinelRef = useRef<HTMLDivElement>(null);
   const [banner2Src, setBanner2Src] = useState<string | null>(null);
-  const [banner3Src, setBanner3Src] = useState<string | null>(null);
 
-  // Imagens do 2º e 3º banner carregadas sob demanda (reduz bundle inicial e melhora LCP)
+  // Imagem do banner carregada sob demanda (reduz bundle inicial e melhora LCP)
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      import('@assets/Logos/Banner Primeira compra sem texto v2.png').then((m) => m.default),
-      import('@assets/Logos/Banner Primeira compra sem texto.png').then((m) => m.default),
-    ]).then(([url2, url3]) => {
-      if (!cancelled) {
-        setBanner2Src(url2);
-        setBanner3Src(url3);
-      }
+    import('@assets/Logos/Banner primeira compra VF (1).png').then((m) => {
+      if (!cancelled) setBanner2Src(m.default);
     });
     return () => { cancelled = true; };
   }, []);
 
   const getBannerImage = (bannerId: number): string | null => {
     if (bannerId === 2) return banner2Src;
-    if (bannerId === 3) return banner3Src;
     return null;
   };
 

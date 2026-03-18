@@ -6,7 +6,7 @@ import { useProductsExplore } from '@hooks/product/use-products-explore';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
-import bannerVitrine from '@assets/Logos/Banner Primeira compra sem texto v2.png';
+import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
 import './ExploreProductsPage.css';
 
 export const ExploreProductsPage: React.FC = () => {

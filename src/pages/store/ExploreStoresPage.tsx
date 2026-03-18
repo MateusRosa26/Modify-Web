@@ -10,7 +10,7 @@ import { formatCurrency } from '@utils/formatters';
 import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
 import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
-import bannerVitrine from '@assets/Logos/Banner Primeira compra sem texto v2.png';
+import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import './ExploreStoresPage.css';

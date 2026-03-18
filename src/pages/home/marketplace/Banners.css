@@ -228,7 +228,7 @@ div.banner-carousel {
 
 /* Posicionamento focal por tipo de banner (equivalente ao background-position anterior) */
 .banner-item.banner-image-only .banner-img {
-  object-position: 15% center;
+  object-position: center center;
 }
 
 .banner-item.banner-explorar-lojas .banner-img {
@@ -666,7 +666,7 @@ div.banner-carousel {
   }
 
   .banner-item.banner-image-only .banner-img {
-    object-position: 10% center;
+    object-position: center center;
   }
 
   .banner-custom-ctas {
@@ -728,7 +728,7 @@ div.banner-carousel {
   }
 
   .banner-item.banner-image-only .banner-img {
-    object-position: 5% center;
+    object-position: center center;
   }
 
   .banner-carousel.has-image-only {
@@ -824,7 +824,7 @@ div.banner-carousel {
   }
 
   .banner-item.banner-image-only .banner-img {
-    object-position: 0% center;
+    object-position: center center;
   }
 
   .banner-carousel.has-image-only {
