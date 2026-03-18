@@ -8,7 +8,7 @@
   z-index: 10002;
   display: flex;
   justify-content: flex-end;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .cart-drawer {
@@ -24,7 +24,7 @@
   box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
   animation: slideIn 0.3s ease-out;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: clip;
 }
 
 @keyframes slideIn {
@@ -62,6 +62,13 @@
   padding: 1.5rem;
   padding-right: max(1.5rem, env(safe-area-inset-right, 0));
   -webkit-overflow-scrolling: touch;
+}
+
+/* Container do strip "Vistos Recentemente" — irmão do cart-body, sem overflow restritivo */
+.cart-recently-viewed {
+  flex-shrink: 0;
+  padding: 0 1.5rem 1rem;
+  border-top: 1px solid #f0f0f0;
 }
 
 .empty-cart {

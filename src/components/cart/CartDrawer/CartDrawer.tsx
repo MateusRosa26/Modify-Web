@@ -10,6 +10,8 @@ import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
 import { CartSellerUpsell } from '@components/recommendations/CartSellerUpsell/CartSellerUpsell';
 import { FreeShippingProgressBar } from '@components/recommendations/FreeShippingProgressBar/FreeShippingProgressBar';
 import { RecentlyViewedEmpty } from '@components/recommendations/RecentlyViewedEmpty/RecentlyViewedEmpty';
+import { useRecentlyViewed } from '@hooks/product/use-recently-viewed';
+import { ProductRecommendationStrip } from '@components/recommendations/ProductRecommendationStrip/ProductRecommendationStrip';
 import './CartDrawer.css';
 
 function groupCartBySeller(items: CartItem[]): { sellerName: string; items: CartItem[] }[] {
@@ -37,6 +39,7 @@ export const CartDrawer: React.FC = () => {
   const navigate = useNavigate();
 
   const sellerGroups = useMemo(() => groupCartBySeller(cartItems), [cartItems]);
+  const { recentlyViewed, isLoading: isRecentlyViewedLoading, hasViewed } = useRecentlyViewed({ limit: 6 });
 
   const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
   const [editingQuantityValue, setEditingQuantityValue] = useState<string>('');
@@ -250,6 +253,17 @@ export const CartDrawer: React.FC = () => {
             </div>
           )}
         </div>
+
+        {cartItems.length === 0 && hasViewed && (
+          <div className="cart-recently-viewed">
+            <ProductRecommendationStrip
+              title="Vistos Recentemente"
+              products={recentlyViewed}
+              isLoading={isRecentlyViewedLoading}
+              skeletonCount={4}
+            />
+          </div>
+        )}
 
         {cartItems.length > 0 && (
           <div className="cart-footer">
