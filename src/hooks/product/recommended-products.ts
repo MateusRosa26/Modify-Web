@@ -23,8 +23,10 @@ export interface RecommendedProductsOptions {
   sellerId?: string;
   /** Para post-purchase: IDs dos produtos já comprados (excluir) */
   productIds?: string[];
-  /** category_id para filtros de categoria */
+  /** category_id para filtros de categoria (single) */
   categoryId?: string;
+  /** Múltiplas categorias — usado em post-purchase quando o pedido tem itens de categorias diferentes */
+  categoryIds?: string[];
   /** gender do produto (FEMININO, MASCULINO, UNISEX) */
   gender?: string;
   /** Preço base para faixa ±50% */
@@ -90,6 +92,7 @@ export function useRecommendedProducts(options: RecommendedProductsOptions) {
     sellerId,
     productIds,
     categoryId,
+    categoryIds,
     gender,
     price,
     excludeIds = [],
@@ -104,6 +107,7 @@ export function useRecommendedProducts(options: RecommendedProductsOptions) {
       productId,
       sellerId,
       categoryId,
+      categoryIds?.join(','),
       gender,
       price,
       excludeIds.join(','),
@@ -148,8 +152,11 @@ export function useRecommendedProducts(options: RecommendedProductsOptions) {
         query = query.in('category_id', complementaryIds);
 
       } else if (algorithm === 'post-purchase') {
-        if (!categoryId) return [];
-        query = query.eq('category_id', categoryId);
+        const allCategoryIds = categoryIds?.length ? categoryIds : categoryId ? [categoryId] : [];
+        if (!allCategoryIds.length) return [];
+        query = allCategoryIds.length === 1
+          ? query.eq('category_id', allCategoryIds[0])
+          : query.in('category_id', allCategoryIds);
         if (productIds?.length) {
           query = buildExcludeFilter(query, productIds);
         }

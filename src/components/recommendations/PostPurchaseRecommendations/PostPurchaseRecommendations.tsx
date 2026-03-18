@@ -36,19 +36,20 @@ export const PostPurchaseRecommendations: React.FC<PostPurchaseRecommendationsPr
           .filter((id): id is string => !!id) || []
       )];
 
-      return { categoryId: categoryIds[0] as string | undefined, productIds };
+      return { categoryIds, productIds };
     },
   });
 
-  const categoryId = orderMeta?.categoryId;
+  const categoryIds = orderMeta?.categoryIds || [];
   const excludeIds = orderMeta?.productIds || [];
+  const hasCategories = categoryIds.length > 0;
 
   const { data: products = [], isLoading } = useRecommendedProducts({
     algorithm: 'post-purchase',
-    categoryId,
+    categoryIds,
     productIds: excludeIds,
     limit: 6,
-    enabled: !!categoryId,
+    enabled: hasCategories,
   });
 
   if (!isLoading && products.length === 0) return null;
@@ -58,7 +59,7 @@ export const PostPurchaseRecommendations: React.FC<PostPurchaseRecommendationsPr
       <ProductRecommendationStrip
         title="Descubra Mais"
         products={products}
-        isLoading={isLoading || !categoryId}
+        isLoading={isLoading || !hasCategories}
         skeletonCount={6}
       />
     </div>
