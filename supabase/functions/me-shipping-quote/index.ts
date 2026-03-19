@@ -182,7 +182,25 @@ Deno.serve(async (req)=>{
     
     const seller_id = sellerIds[0];
     console.log(`✅ ${products.length} produto(s) encontrado(s) do seller: ${seller_id}`);
-    
+
+    // 7.1. Buscar transportadoras bloqueadas pelo vendedor
+    let blockedCarriers: string[] = [];
+    try {
+      const { data: sellerPrefs } = await supabaseAdmin
+        .from('seller_profiles')
+        .select('blocked_carriers')
+        .eq('id', seller_id)
+        .single();
+      if (sellerPrefs?.blocked_carriers && Array.isArray(sellerPrefs.blocked_carriers)) {
+        blockedCarriers = sellerPrefs.blocked_carriers;
+      }
+    } catch (err) {
+      console.warn('⚠️ Erro ao buscar blocked_carriers (ignorando):', err);
+    }
+    if (blockedCarriers.length > 0) {
+      console.log('🚫 Transportadoras bloqueadas pelo vendedor:', blockedCarriers);
+    }
+
     // 8. Buscar endereço de origem do seller na tabela seller_addresses
     // Prioriza endereço padrão (is_default = true), senão pega o primeiro ativo
     console.log('📋 Buscando endereço de origem do seller...');
@@ -365,8 +383,22 @@ Deno.serve(async (req)=>{
       if (total <= 0) total = parseFloat(String(svc.custom_price ?? svc.price ?? 0)) || 0;
       return { ...svc, _totalPrice: total };
     });
+    // 14.1. Filtrar transportadoras bloqueadas pelo vendedor
+    const afterCarrierFilter = withTotalPrice.filter((svc: Record<string, unknown>) => {
+      if (blockedCarriers.length === 0) return true;
+      const company = svc.company as { name?: string } | string | null;
+      const companyName = typeof company === 'string'
+        ? company
+        : (company as { name?: string })?.name ?? '';
+      const normalized = companyName.toLowerCase().trim();
+      const isBlocked = blockedCarriers.includes(normalized);
+      if (isBlocked) {
+        console.log(`🚫 Serviço ${svc.name} (${companyName}) bloqueado pelo vendedor`);
+      }
+      return !isBlocked;
+    });
     // Excluir serviços com preço 0 (ex.: econômico que não aceita o envio multi‑pacote e retorna 0)
-    const validServices = withTotalPrice.filter((s) => (Number(s._totalPrice) || 0) > 0);
+    const validServices = afterCarrierFilter.filter((s) => (Number(s._totalPrice) || 0) > 0);
     if (validServices.length === 0) {
       return new Response(JSON.stringify({
         error: 'No services available in radius',
@@ -378,7 +410,7 @@ Deno.serve(async (req)=>{
     }
     // 15. Mais barata e mais rápida apenas entre serviços com preço válido
     const sortedByPrice = [...validServices].sort((a, b) => (a._totalPrice as number) - (b._totalPrice as number));
-    const sortedByTime = [...validServices].sort((a, b) => (Number(a.custom_delivery_time ?? a.delivery_time) ?? Infinity) - (Number(b.custom_delivery_time ?? b.delivery_time) ?? Infinity));
+    const sortedByTime = [...validServices].sort((a, b) => (Number(a.custom_delivery_time ?? a.delivery_time) || Infinity) - (Number(b.custom_delivery_time ?? b.delivery_time) || Infinity));
     const cheapest = sortedByPrice[0];
     const fastest = sortedByTime[0];
     const fmt = (n: unknown) => (typeof n === 'number' && !Number.isNaN(n)) ? n.toFixed(2) : String(n ?? '0');

@@ -28,6 +28,20 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
   const id = serviceId ? String(serviceId).trim() : "";
   const idNum = parseInt(id, 10);
 
+  // Jadlog ANTES de Correios — "Jadlog Package" contém "pac" e casaria com Correios se não checado primeiro
+  // (IDs 8, 9, 18, 27, 31; nomes: .Package, .Com, Express)
+  if (
+    name.includes("jadlog") ||
+    [8, 9, 18, 27, 31].includes(idNum)
+  ) {
+    return {
+      companyId: 2,
+      companyName: "Jadlog",
+      searchUrl: "https://www.jadlog.com.br/site/conteudo/filiais",
+      fallbackLabel: "Buscar filial da Jadlog",
+    };
+  }
+
   // Correios (IDs 1-7, 19; nomes: PAC, SEDEX, Mini Envios, Carta Registrada)
   if (
     name.includes("correio") ||
@@ -43,19 +57,6 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
       companyName: "Correios",
       searchUrl: "https://www.correios.com.br/localize-sua-agencia",
       fallbackLabel: "Buscar agência dos Correios",
-    };
-  }
-
-  // Jadlog (IDs 8, 9, 18, 27, 31; nomes: .Package, .Com, Express)
-  if (
-    name.includes("jadlog") ||
-    [8, 9, 18, 27, 31].includes(idNum)
-  ) {
-    return {
-      companyId: 2,
-      companyName: "Jadlog",
-      searchUrl: "https://www.jadlog.com.br/site/conteudo/filiais",
-      fallbackLabel: "Buscar filial da Jadlog",
     };
   }
 
@@ -240,7 +241,7 @@ Deno.serve(async (req) => {
     }
 
     // 4. Extrair dados do envio
-    const shipments = (finalOrder as any).order_shipments ?? [];
+    const shipments = (finalOrder as Record<string, unknown>).order_shipments as Record<string, unknown>[] ?? [];
     const shipment = shipments[0] ?? null;
 
     const serviceId: string | null = shipment?.me_service_id ?? null;

@@ -38,6 +38,7 @@ export const ROUTES = {
   SELLER_SUPPORT: '/seller/support',
   SELLER_GUIDE: '/seller/guide',
   SELLER_COUPONS: '/seller/cupons',
+  SELLER_SHIPPING_SETTINGS: '/seller/shipping-settings',
 
   // Rotas protegidas do usuário
   USER_ORDERS: '/user/orders',
