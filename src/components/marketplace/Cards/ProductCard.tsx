@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@utils/formatters';
 import { useWishlist } from '@contexts/WishlistContext';
-import { FiHeart } from 'react-icons/fi';
+import { FiHeart, FiImage } from 'react-icons/fi';
 import { getColorHexByName, getColorDisplayName } from '@lib/colors';
 import './ProductCard.css';
 
@@ -114,7 +114,7 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
             decoding="async"
           />
         ) : (
-          <div className="product-image-placeholder">📦</div>
+          <div className="product-image-placeholder"><FiImage size={48} /></div>
         )}
         
         <button 
@@ -122,7 +122,7 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
           onClick={handleFavoriteClick}
           aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         >
-          <FiHeart size={20} fill={favorited ? "currentColor" : "none"} />
+          <FiHeart size={22} fill={favorited ? "currentColor" : "none"} />
         </button>
 
         {hasDiscount && (
