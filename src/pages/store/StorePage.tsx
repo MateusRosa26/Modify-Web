@@ -458,24 +458,24 @@ export const StorePage: React.FC = () => {
                 </div>
               )}
             </div>
-          </div>
 
-          {/* CTAs — Seguir + Compartilhar */}
-          <div className="store-info-actions">
-            <button
-              className={`store-action-btn store-action-btn--follow${isFollowing ? ' is-following' : ''}`}
-              onClick={() => setIsFollowing(prev => !prev)}
-              aria-pressed={isFollowing}
-            >
-              {isFollowing ? 'Seguindo' : 'Seguir'}
-            </button>
-            <button
-              className="store-action-btn store-action-btn--share"
-              onClick={handleShareClick}
-              aria-label="Compartilhar loja"
-            >
-              {shareCopied ? 'Copiado!' : 'Compartilhar'}
-            </button>
+            {/* CTAs — Seguir + Compartilhar (coluna à direita, dentro do card de info) */}
+            <div className="store-info-actions">
+              <button
+                className={`store-action-btn store-action-btn--follow${isFollowing ? ' is-following' : ''}`}
+                onClick={() => setIsFollowing(prev => !prev)}
+                aria-pressed={isFollowing}
+              >
+                {isFollowing ? 'Seguindo' : 'Seguir'}
+              </button>
+              <button
+                className="store-action-btn store-action-btn--share"
+                onClick={handleShareClick}
+                aria-label="Compartilhar loja"
+              >
+                {shareCopied ? 'Copiado!' : 'Compartilhar'}
+              </button>
+            </div>
           </div>
         </div>
       </section>
