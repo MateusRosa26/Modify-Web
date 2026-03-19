@@ -79,12 +79,31 @@ export const StorePage: React.FC = () => {
   const [isFiltersSheetOpen, setIsFiltersSheetOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [bioExpanded, setBioExpanded] = useState(false);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const [sectionFilteredCounts, setSectionFilteredCounts] = useState<Record<string, number>>({});
   const { trackStoreView } = useAnalyticsUnified();
   const hasTrackedView = useRef(false);
 
   const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
+
+  const handleShareClick = useCallback(async () => {
+    const url = window.location.href;
+    const title = store?.brand_name || 'Loja';
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2000);
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      console.error('Erro ao compartilhar:', err);
+    }
+  }, [store?.brand_name]);
 
 
 
@@ -361,38 +380,56 @@ export const StorePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Barra de busca e ordenação (dentro da store-info-section) */}
-          <section className="store-search-section">
-            <div className="store-filters-row">
-              <div className="store-search-wrapper">
-                <FiSearch className="search-icon" />
-                <input
-                  type="text"
-                  className="store-search-input"
-                  placeholder="Buscar produtos na loja..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-                {searchQuery && (
-                  <button 
-                    className="search-clear"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="Limpar busca"
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
-              <div className="store-sort-wrapper">
-                <ProductSort 
-                  sortOrder={filters.sortOrder ?? 'trending'}
-                  onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
-                />
-              </div>
-            </div>
-          </section>
+          {/* CTAs — Seguir + Compartilhar */}
+          <div className="store-info-actions">
+            <button
+              className={`store-action-btn store-action-btn--follow${isFollowing ? ' is-following' : ''}`}
+              onClick={() => setIsFollowing(prev => !prev)}
+              aria-pressed={isFollowing}
+            >
+              {isFollowing ? 'Seguindo' : 'Seguir'}
+            </button>
+            <button
+              className="store-action-btn store-action-btn--share"
+              onClick={handleShareClick}
+              aria-label="Compartilhar loja"
+            >
+              {shareCopied ? 'Copiado!' : 'Compartilhar'}
+            </button>
+          </div>
         </div>
       </section>
+
+      {/* Barra de busca e ordenação — faixa dedicada abaixo da store-info */}
+      <div className="store-search-bar">
+        <div className="store-search-bar-inner">
+          <div className="store-search-wrapper">
+            <FiSearch className="search-icon" />
+            <input
+              type="text"
+              className="store-search-input"
+              placeholder="Buscar produtos na loja..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button
+                className="search-clear"
+                onClick={() => setSearchQuery('')}
+                aria-label="Limpar busca"
+              >
+                ×
+              </button>
+            )}
+          </div>
+          <div className="store-sort-wrapper">
+            <ProductSort
+              sortOrder={filters.sortOrder ?? 'trending'}
+              onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
+            />
+          </div>
+        </div>
+      </div>
 
       {/* Layout: Sidebar de Filtros + Conteúdo (seções de produtos) */}
       <main className="store-main">

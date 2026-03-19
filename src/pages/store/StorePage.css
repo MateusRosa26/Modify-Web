@@ -223,54 +223,6 @@
   border: none;
 }
 
-/* Container: store-info-content e barra de busca na mesma linha */
-.store-info-section .container {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  flex-wrap: wrap;
-}
-
-.store-info-section .store-info-content {
-  flex: 1 1 auto;
-  min-width: 0;
-  flex-shrink: 1;
-  justify-content: flex-start;
-}
-
-/* Barra de busca/ordenação à direita dos detalhes */
-.store-info-section .store-search-section {
-  flex: 0 0 auto;
-  margin-top: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  position: static;
-  max-width: 100%;
-}
-
-.store-info-section .store-filters-row {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: flex-end;
-  width: 100%;
-  gap: 1rem;
-}
-
-.store-info-section .store-search-wrapper {
-  flex: 1 1 auto;
-  min-width: 180px;
-  max-width: 420px;
-}
-
-.store-info-section .store-sort-wrapper {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
 /* Sem banner: layout normal */
 .store-info-section.no-banner {
   margin-top: 0;
@@ -532,16 +484,6 @@
   flex-shrink: 0;
 }
 
-/* Busca e ordenação na mesma linha (store-info-section) */
-.store-info-section .store-search-section .product-sort-select-wrapper {
-  min-width: 180px;
-}
-
-.store-info-section .store-search-section .product-sort {
-  display: flex;
-  align-items: center;
-}
-
 /* Ajustes para ProductSort na página da loja */
 .store-search-section .product-sort {
   margin-bottom: 0;
@@ -632,6 +574,100 @@
   background: #f3f4f6;
   color: #6b7280;
 }
+
+/* ==========================================
+   SEARCH BAR DEDICADA
+   ========================================== */
+
+.store-search-bar {
+  background: #fff;
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+  padding: 0.75rem 0;
+}
+
+.store-search-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 4rem;
+  padding: 0 0.5rem;
+}
+
+@media (min-width: 1280px) {
+  .store-search-bar-inner { margin: 0 5rem; }
+}
+
+@media (min-width: 1920px) {
+  .store-search-bar-inner { margin: 0 6.5rem; }
+}
+
+@media (max-width: 1024px) {
+  .store-search-bar-inner { margin: 0 1.5rem; }
+}
+
+@media (max-width: 768px) {
+  .store-search-bar-inner {
+    margin: 0 1rem;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+  .store-search-bar-inner .store-search-wrapper {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .store-search-bar-inner .store-sort-wrapper {
+    width: 100%;
+  }
+  .store-search-bar-inner .product-sort-select-wrapper {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+/* ==========================================
+   CTAS DA LOJA (Seguir + Compartilhar)
+   ========================================== */
+
+.store-info-actions {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  flex-shrink: 0;
+  margin-top: 1rem;
+}
+
+.store-action-btn {
+  height: 38px;
+  padding: 0 1.125rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  border: 1.5px solid transparent;
+}
+
+.store-action-btn--follow {
+  background: #1a1a1a;
+  color: #fff;
+}
+.store-action-btn--follow:hover { background: #333; }
+.store-action-btn--follow.is-following {
+  background: transparent;
+  color: #1a1a1a;
+  border-color: #d1d5db;
+}
+.store-action-btn--follow.is-following:hover { border-color: #9ca3af; }
+
+.store-action-btn--share {
+  background: transparent;
+  color: #374151;
+  border-color: #e5e7eb;
+}
+.store-action-btn--share:hover { border-color: #9ca3af; }
 
 /* ==========================================
    MAIN CONTENT (layout com sidebar de filtros)
@@ -1037,47 +1073,6 @@
 
   .store-info-section {
     padding: 1.5rem 0 0;
-  }
-
-  .store-info-section .container {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.25rem;
-  }
-
-  .store-info-section .store-info-content {
-    justify-content: center;
-  }
-
-  .store-info-section .store-search-section {
-    margin-top: 0;
-  }
-
-  .store-info-section .store-filters-row {
-    flex-direction: column;
-    flex-wrap: wrap;
-    align-items: stretch;
-    justify-content: flex-start;
-    width: 100%;
-    gap: 0.75rem;
-  }
-
-  /* Especificidade alta: sobrescreve min-width do desktop */
-  .store-info-section .store-search-wrapper {
-    min-width: 0;
-    max-width: 100%;
-    width: 100%;
-  }
-
-  .store-info-section .store-sort-wrapper {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .store-info-section .store-search-section .product-sort-select-wrapper {
-    min-width: 0;
-    max-width: 100%;
-    width: 100%;
   }
 
   .store-info-section.with-banner {
