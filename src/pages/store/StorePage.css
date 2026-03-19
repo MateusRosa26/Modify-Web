@@ -439,39 +439,6 @@
   text-decoration: underline;
 }
 
-/* ==========================================
-   SEARCH BAR (STICKY)
-   ========================================== */
-
-.store-search-section {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0.9rem 0;
-  position: static;
-  z-index: 10;
-  transition: none;
-}
-
-/* Remove efeito de hover da seção de busca/filtros */
-.store-search-section:hover,
-.store-search-section:focus,
-.store-search-section:focus-within {
-  transform: none;
-  box-shadow: none;
-  outline: none;
-  background: transparent;
-}
-
-.store-filters-row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-}
-
 .store-search-wrapper {
   position: relative;
   flex: 0 1 auto;
@@ -482,41 +449,6 @@
 
 .store-sort-wrapper {
   flex-shrink: 0;
-}
-
-/* Ajustes para ProductSort na página da loja */
-.store-search-section .product-sort {
-  margin-bottom: 0;
-  padding: 0;
-  background: transparent;
-  border: none;
-}
-
-.store-search-section .product-sort-label {
-  display: none;
-}
-
-.store-search-section .product-sort-select-wrapper {
-  max-width: 220px;
-}
-
-.store-search-section .product-sort-select {
-  padding: 0.625rem 2.25rem 0.625rem 0.75rem;
-  font-size: 0.875rem;
-  border: 1px solid #e5e7eb;
-  background: #f9fafb;
-  transition: all 0.2s;
-}
-
-.store-search-section .product-sort-select:hover {
-  border-color: #E6A57E;
-  background: white;
-}
-
-.store-search-section .product-sort-select:focus {
-  border-color: #E6A57E;
-  background: white;
-  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
 }
 
 .search-icon {
@@ -700,6 +632,73 @@
   max-width: 100%;
   margin: 0 auto;
   padding: 0 1rem 0 1.5rem;
+  transition: grid-template-columns 0.25s ease;
+}
+
+/* Grid expande quando sidebar está recolhida (:has suporte ≥95%) */
+.store-products-layout:has(.store-filters-sidebar--collapsed) {
+  grid-template-columns: 44px 1fr;
+}
+
+.store-filters-sidebar--collapsed {
+  width: 44px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* centraliza toggle e ícones horizontalmente nos 44px */
+}
+
+.store-sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #6b7280;
+  cursor: pointer;
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.store-sidebar-toggle:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  color: #374151;
+}
+
+.store-sidebar-icon-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sidebar-icon-btn:hover {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.sidebar-icon-btn.is-active {
+  background: rgba(230, 165, 126, 0.15);
+  color: #E6A57E;
 }
 
 .store-filters-sidebar {
@@ -1118,28 +1117,6 @@
     padding: 0 1rem;
   }
 
-  .store-search-section {
-    padding: 0.875rem 0;
-  }
-
-  .store-filters-row {
-    flex-direction: column;
-    gap: 1rem;
-    align-items: stretch;
-  }
-
-  .store-search-wrapper {
-    max-width: 100%;
-  }
-
-  .store-sort-wrapper {
-    width: 100%;
-  }
-
-  .store-search-section .product-sort-select-wrapper {
-    max-width: 100%;
-  }
-
   .store-products-layout {
     grid-template-columns: 1fr;
     gap: 1.5rem;
@@ -1382,6 +1359,10 @@
   .store-page .store-bio-expand-btn {
     display: block;
     margin: 0.25rem auto 0;
+  }
+
+  .store-info-actions {
+    justify-content: center;
   }
 }
 

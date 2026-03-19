@@ -3,7 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreReviewsModal } from '@components/store/StoreReviewsModal';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
-import { PRICE_RANGE_CONFIG } from '@components/product/ProductFilters.constants';
+import { PRICE_RANGE_CONFIG, LOCAL_STORAGE_EXPANDED_KEY } from '@components/product/ProductFilters.constants';
 import { usePublicStore } from '@hooks/store/use-public-store';
 import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
@@ -12,13 +12,15 @@ import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { supabase } from '@lib/supabase';
-import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import './StorePage.css';
 
 // Mostrar todos os produtos por seção (sem paginação)
 const INITIAL_PRODUCT_LIMIT = 9999;
+
+const SIDEBAR_COLLAPSED_KEY = 'store-sidebar-collapsed';
 
 // Limite de caracteres da bio antes de mostrar "Ver mais"
 const BIO_TRUNCATE_LENGTH = 300;
@@ -64,6 +66,59 @@ function getStoreFiltersFromURL(search: string): ProductFiltersData {
   return filters;
 }
 
+// ==========================================
+// SIDEBAR ICON STRIP
+// ==========================================
+
+function isFilterActive(key: string, filters: ProductFiltersData): boolean {
+  switch (key) {
+    case 'gender':   return !!filters.gender;
+    case 'price':    return (filters.priceRanges?.length ?? 0) > 0
+                       || filters.minPrice !== undefined
+                       || filters.maxPrice !== undefined;
+    case 'category': return (filters.categoryIds?.length ?? 0) > 0
+                       || (filters.subcategoryIds?.length ?? 0) > 0;
+    case 'size':     return (filters.sizes?.length ?? 0) > 0;
+    case 'material': return (filters.fabricIds?.length ?? 0) > 0;
+    case 'quality':  return (filters.qualityLevels?.length ?? 0) > 0;
+    default:         return false;
+  }
+}
+
+const SIDEBAR_ICONS: Array<{ key: string; icon: React.ComponentType<{ size?: number }>; label: string }> = [
+  { key: 'gender',   icon: FiUsers,      label: 'Gênero' },
+  { key: 'price',    icon: FiDollarSign, label: 'Preço' },
+  { key: 'category', icon: FiTag,        label: 'Categoria' },
+  { key: 'size',     icon: FiMaximize2,  label: 'Tamanho' },
+  // 'color' omitido — não existe em ProductFiltersData
+  // 'subcategory' omitido — coberto pela lógica do key 'category'
+  { key: 'material', icon: FiLayers,     label: 'Material' },
+  { key: 'quality',  icon: FiAward,      label: 'Qualidade' },
+];
+
+interface SidebarIconStripProps {
+  filters: ProductFiltersData;
+  onExpand: () => void;
+}
+
+const SidebarIconStrip: React.FC<SidebarIconStripProps> = ({ filters, onExpand }) => (
+  <div className="store-sidebar-icon-strip">
+    {SIDEBAR_ICONS.map(({ key, icon: Icon, label }) => (
+      <button
+        key={key}
+        className={`sidebar-icon-btn${isFilterActive(key, filters) ? ' is-active' : ''}`}
+        onClick={onExpand}
+        aria-label={`${label}${isFilterActive(key, filters) ? ' (filtro ativo)' : ''}`}
+        title={label}
+      >
+        <Icon size={18} />
+      </button>
+    ))}
+  </div>
+);
+
+SidebarIconStrip.displayName = 'SidebarIconStrip';
+
 export const StorePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -79,6 +134,31 @@ export const StorePage: React.FC = () => {
   const [isFiltersSheetOpen, setIsFiltersSheetOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [bioExpanded, setBioExpanded] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    // Inicializar filtros abertos por padrão (gênero + preço) na primeira visita.
+    // Executado SINCRONAMENTE antes de qualquer filho montar — ProductFilters
+    // lê o localStorage no seu próprio lazy initializer. Um useEffect chegaria
+    // tarde demais (pós-montagem).
+    if (!localStorage.getItem(LOCAL_STORAGE_EXPANDED_KEY)) {
+      localStorage.setItem(LOCAL_STORAGE_EXPANDED_KEY, JSON.stringify(['gender', 'price']));
+    }
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+  });
+
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarCollapsed(prev => {
+      const next = !prev;
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      return next;
+    });
+  }, []);
+
+  // Expandir sidebar (sempre abre, nunca alterna) — persiste no localStorage
+  const expandSidebar = useCallback(() => {
+    setIsSidebarCollapsed(false);
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'false');
+  }, []);
+
   const [isFollowing, setIsFollowing] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const [sectionFilteredCounts, setSectionFilteredCounts] = useState<Record<string, number>>({});
@@ -434,8 +514,26 @@ export const StorePage: React.FC = () => {
       {/* Layout: Sidebar de Filtros + Conteúdo (seções de produtos) */}
       <main className="store-main">
         <div className="store-products-layout">
-          <aside className="store-filters-sidebar">
-            <ProductFilters filters={filters} onFiltersChange={handleFiltersChange} hideBrandFilter sellerId={store?.id} />
+          <aside className={`store-filters-sidebar${isSidebarCollapsed ? ' store-filters-sidebar--collapsed' : ''}`}>
+            <button
+              className="store-sidebar-toggle"
+              onClick={toggleSidebar}
+              aria-label={isSidebarCollapsed ? 'Expandir filtros' : 'Recolher filtros'}
+              title={isSidebarCollapsed ? 'Expandir filtros' : 'Recolher filtros'}
+            >
+              {isSidebarCollapsed ? <FiChevronRight size={18} /> : <FiChevronLeft size={18} />}
+            </button>
+
+            {isSidebarCollapsed ? (
+              <SidebarIconStrip filters={filters} onExpand={expandSidebar} />
+            ) : (
+              <ProductFilters
+                filters={filters}
+                onFiltersChange={handleFiltersChange}
+                hideBrandFilter
+                sellerId={store?.id}
+              />
+            )}
           </aside>
 
           <div className="store-products-content">
