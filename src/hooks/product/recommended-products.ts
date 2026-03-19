@@ -2,12 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { resolveProductsColorSwatches } from '@lib/colors';
 import type { ExploreProduct } from './use-products-explore';
-import { COMPLEMENTARY_CATEGORIES } from '@constants/complementary-categories';
 
 export type RecommendationAlgorithm =
   | 'same-seller-popularity'    // Cart drawer / checkout upsell
   | 'category-gender-price'     // PDP "Você Também Pode Gostar"
-  | 'complementary-categories'  // PDP "Complete o Look"
   | 'post-purchase'             // Confirmação de pedido
   | 'trending-global';          // Fallback global
 
@@ -144,12 +142,6 @@ export function useRecommendedProducts(options: RecommendedProductsOptions) {
         if (price) {
           query = query.gte('price', price * 0.5).lte('price', price * 1.5);
         }
-
-      } else if (algorithm === 'complementary-categories') {
-        if (!categoryId) return [];
-        const complementaryIds = COMPLEMENTARY_CATEGORIES[categoryId];
-        if (!complementaryIds?.length) return [];
-        query = query.in('category_id', complementaryIds);
 
       } else if (algorithm === 'post-purchase') {
         const allCategoryIds = categoryIds?.length ? categoryIds : categoryId ? [categoryId] : [];

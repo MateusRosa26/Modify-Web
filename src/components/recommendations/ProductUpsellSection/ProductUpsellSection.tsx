@@ -15,7 +15,7 @@ export const ProductUpsellSection: React.FC<ProductUpsellSectionProps> = ({
   gender,
   price,
 }) => {
-  const { data: similar = [], isLoading: isSimilarLoading } = useRecommendedProducts({
+  const { data: similar = [], isLoading } = useRecommendedProducts({
     algorithm: 'category-gender-price',
     productId,
     categoryId,
@@ -25,39 +25,17 @@ export const ProductUpsellSection: React.FC<ProductUpsellSectionProps> = ({
     enabled: !!categoryId,
   });
 
-  const { data: complementary = [], isLoading: isComplementaryLoading } = useRecommendedProducts({
-    algorithm: 'complementary-categories',
-    productId,
-    categoryId,
-    limit: 6,
-    enabled: !!categoryId,
-  });
-
-  const hasSimilar = isSimilarLoading || similar.length > 0;
-  const hasComplementary = isComplementaryLoading || complementary.length > 0;
-
-  if (!hasSimilar && !hasComplementary) return null;
+  if (!isLoading && similar.length === 0) return null;
 
   return (
     <div className="product-upsell-section">
-      {hasSimilar && (
-        <ProductRecommendationStrip
-          title="Você Também Pode Gostar"
-          products={similar}
-          isLoading={isSimilarLoading}
-          skeletonCount={6}
-          grid
-        />
-      )}
-      {hasComplementary && (
-        <ProductRecommendationStrip
-          title="Complete o Look"
-          products={complementary}
-          isLoading={isComplementaryLoading}
-          skeletonCount={6}
-          grid
-        />
-      )}
+      <ProductRecommendationStrip
+        title="Você Também Pode Gostar"
+        products={similar}
+        isLoading={isLoading}
+        skeletonCount={6}
+        grid
+      />
     </div>
   );
 };

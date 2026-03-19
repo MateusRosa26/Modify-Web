@@ -1,7 +1,6 @@
 .free-shipping-bar {
-  padding: 0.625rem 0 0.75rem;
-  border-bottom: 1px solid #eee;
-  margin-bottom: 0.75rem;
+  padding: 0.5rem 0 0.625rem;
+  margin-bottom: 0.5rem;
 }
 
 .free-shipping-bar__text {

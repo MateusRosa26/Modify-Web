@@ -7,7 +7,6 @@ import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
 import { ROUTES } from '@constants/routes';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
-import { CartSellerUpsell } from '@components/recommendations/CartSellerUpsell/CartSellerUpsell';
 import { FreeShippingProgressBar } from '@components/recommendations/FreeShippingProgressBar/FreeShippingProgressBar';
 import { RecentlyViewedEmpty } from '@components/recommendations/RecentlyViewedEmpty/RecentlyViewedEmpty';
 import { useRecentlyViewed } from '@hooks/product/use-recently-viewed';
@@ -238,7 +237,7 @@ export const CartDrawer: React.FC = () => {
                         </div>
                       </div>
                     ))}
-                    <CartSellerUpsell items={items} />
+                    <FreeShippingProgressBar totalPrice={sectionTotal} />
                     <button
                       type="button"
                       className="btn-checkout-seller"
@@ -267,7 +266,6 @@ export const CartDrawer: React.FC = () => {
 
         {cartItems.length > 0 && (
           <div className="cart-footer">
-            <FreeShippingProgressBar totalPrice={totalPrice} />
             <div className="cart-drawer-shipping">
               <label className="cart-drawer-shipping-label">Calcular frete</label>
               <div className="cart-drawer-shipping-row">
