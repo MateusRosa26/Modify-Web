@@ -410,7 +410,7 @@ Deno.serve(async (req)=>{
     }
     // 15. Mais barata e mais rápida apenas entre serviços com preço válido
     const sortedByPrice = [...validServices].sort((a, b) => (a._totalPrice as number) - (b._totalPrice as number));
-    const sortedByTime = [...validServices].sort((a, b) => (Number(a.custom_delivery_time ?? a.delivery_time) ?? Infinity) - (Number(b.custom_delivery_time ?? b.delivery_time) ?? Infinity));
+    const sortedByTime = [...validServices].sort((a, b) => (Number(a.custom_delivery_time ?? a.delivery_time) || Infinity) - (Number(b.custom_delivery_time ?? b.delivery_time) || Infinity));
     const cheapest = sortedByPrice[0];
     const fastest = sortedByTime[0];
     const fmt = (n: unknown) => (typeof n === 'number' && !Number.isNaN(n)) ? n.toFixed(2) : String(n ?? '0');

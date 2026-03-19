@@ -59,7 +59,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
 
       navigate('/');
       setTimeout(() => window.location.reload(), 100);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao fazer logout:', error);
       // Mesmo com erro, limpar e redirecionar
       try {

@@ -132,7 +132,7 @@ export const useSellerProfile = () => {
       // A verificação será feita pelo banco de dados (se o registro existe)
 
       // Preparar dados de atualização, removendo campos undefined
-      const updateData: any = {
+      const updateData: Record<string, unknown> = {
         updated_at: new Date().toISOString(),
       };
 

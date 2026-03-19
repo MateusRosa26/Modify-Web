@@ -241,7 +241,7 @@ Deno.serve(async (req) => {
     }
 
     // 4. Extrair dados do envio
-    const shipments = (finalOrder as any).order_shipments ?? [];
+    const shipments = (finalOrder as Record<string, unknown>).order_shipments as Record<string, unknown>[] ?? [];
     const shipment = shipments[0] ?? null;
 
     const serviceId: string | null = shipment?.me_service_id ?? null;
