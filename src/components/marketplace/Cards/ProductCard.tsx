@@ -4,6 +4,7 @@ import { formatCurrency } from '@utils/formatters';
 import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart } from 'react-icons/fi';
 import { getColorHexByName, getColorDisplayName } from '@lib/colors';
+import './ProductCard.css';
 
 export interface ProductCardProps {
   product: {

@@ -1323,23 +1323,6 @@
   box-shadow: none;
 }
 
-/* Preço próximo do nome (mesmo que Products.css) */
-.store-section .product-card-marketplace .product-info .product-price {
-  margin-top: -0.5rem;
-}
-
-/* Texto alinhado à esquerda com padding consistente */
-.store-section .product-card-marketplace .product-info {
-  padding-left: 6px;
-  text-align: left;
-}
-
-.store-section .product-card-marketplace .product-info .product-seller,
-.store-section .product-card-marketplace .product-info .product-name,
-.store-section .product-card-marketplace .product-info .product-price {
-  text-align: left;
-}
-
 /* Link do vendedor: redireciona para a loja */
 .store-section .product-seller-link {
   color: inherit;
@@ -1350,39 +1333,6 @@
 .store-section .product-card-marketplace .product-info .product-seller-link:hover {
   text-decoration: none;
   color: #e6a57e;
-}
-
-/* Opções de cor nos cards (mesmo estilo do marketplace) */
-.store-section .product-color-options {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-top: 0.125rem;
-  flex-wrap: wrap;
-}
-
-.store-section .product-color-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  padding: 6px; /* expande área de toque para 24×24px */
-  background-clip: content-box;
-  box-sizing: content-box;
-  margin: 0;
-  cursor: pointer;
-  display: block;
-  appearance: none;
-  -webkit-appearance: none;
-}
-
-.store-section .product-color-swatch:hover {
-  opacity: 0.9;
-}
-
-.store-section .product-color-swatch.selected {
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
 }
 
 /* ==========================================
