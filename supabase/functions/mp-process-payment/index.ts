@@ -63,6 +63,9 @@ Deno.serve(async (req) => {
     if ((payment_type === "credit_card" || payment_type === "debit_card") && !token) {
       return jsonResponse({ error: "token obrigatório para cartão" }, 400);
     }
+    if ((payment_type === "credit_card" || payment_type === "debit_card") && !payment_method_id) {
+      return jsonResponse({ error: "payment_method_id obrigatório para cartão" }, 400);
+    }
     if ((payment_type === "pix" || payment_type === "boleto") && !payer_cpf) {
       return jsonResponse({ error: "payer_cpf obrigatório para Pix e Boleto" }, 400);
     }

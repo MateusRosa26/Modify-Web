@@ -90,10 +90,15 @@ const CREDIT_TO_DEBIT_MAP: Record<string, string> = {
   elo: 'debelo',
   cabal: 'debcabal',
   maestro: 'maestro',
+  hipercard: 'debhiper',
+  amex: 'debamex',
+  // Identidades que já são débito (idempotente)
   debvisa: 'debvisa',
   debmaster: 'debmaster',
   debelo: 'debelo',
   debcabal: 'debcabal',
+  debhiper: 'debhiper',
+  debamex: 'debamex',
 };
 
 export const useTransparentPayment = (): UseTransparentPaymentReturn => {
@@ -157,7 +162,19 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
       // 1. Tentar match direto pelo tipo esperado
       let method = pm.results.find(r => r.payment_type_id === expectedType);
 
-      // 2. Se o usuário selecionou débito mas o BIN só retornou crédito,
+      // 2. Se o match direto retornou um resultado sem ID (BINs exóticos),
+      //    tentar derivar o payment_method_id via mapa de bandeiras.
+      if (method && !method.id && isDebit) {
+        const creditMethod = pm.results.find(r => r.payment_type_id === 'credit_card' && r.id);
+        if (creditMethod) {
+          const debitId = CREDIT_TO_DEBIT_MAP[creditMethod.id];
+          if (debitId) {
+            method = { id: debitId, payment_type_id: 'debit_card', issuer: creditMethod.issuer ?? method.issuer };
+          }
+        }
+      }
+
+      // 3. Se o usuário selecionou débito mas o BIN só retornou crédito,
       //    derivar o payment_method_id de débito a partir da bandeira de crédito.
       //    Cartões múltiplos brasileiros frequentemente só retornam credit_card no BIN.
       if (!method && isDebit) {
@@ -176,7 +193,7 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
         }
       }
 
-      if (!method) throw new Error('Cartão não reconhecido. Verifique o número.');
+      if (!method || !method.id) throw new Error('Cartão não reconhecido ou não suporta este tipo de pagamento. Verifique o número.');
 
       const [expiryMonth, expiryRaw] = cardInputs.expiry.split('/');
       const expiryYear = expiryRaw?.length === 2 ? `20${expiryRaw}` : expiryRaw;
