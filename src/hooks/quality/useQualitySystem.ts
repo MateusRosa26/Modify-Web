@@ -458,7 +458,7 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
         };
       });
     }
-  }, [selection.fabricId, selection.finishingIds, selection.performanceIds, selection.constructionIds, selection.grammageWeight]);
+  }, [selection.fabricId, selection.finishingIds, selection.performanceIds, selection.constructionIds, selection.grammageWeight, selection.grammageUnit]);
 
   const validatePerformanceSelection = useCallback((selectedIds: string[]): { isValid: boolean; error?: string } => {
     const impermeavel = selectedIds.some(id => getQualityParameterById('performance', id)?.name === 'impermeavel');

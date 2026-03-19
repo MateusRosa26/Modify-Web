@@ -295,19 +295,8 @@ export async function getProductSizeChart(productId: string): Promise<{
           .single();
 
         if (!subcategoryError && subcategoryTable) {
-          console.log('📏 [getProductSizeChart] Tabela de subcategoria encontrada:', {
-            id: subcategoryTable.id,
-            name: subcategoryTable.name,
-            sizesRaw: subcategoryTable.sizes,
-            sizesType: typeof subcategoryTable.sizes,
-            isArray: Array.isArray(subcategoryTable.sizes)
-          });
           // Parsear o campo sizes se vier como string JSON
           subcategoryTable.sizes = parseSizesField(subcategoryTable.sizes);
-          console.log('📏 [getProductSizeChart] Tabela de subcategoria após parse:', {
-            sizesParsed: subcategoryTable.sizes,
-            sizesCount: subcategoryTable.sizes?.length || 0
-          });
           result.subcategoryTable = subcategoryTable;
           return result; // Retornar imediatamente se encontrou na subcategoria
         }
@@ -324,19 +313,8 @@ export async function getProductSizeChart(productId: string): Promise<{
           .single();
 
         if (!categoryError && categoryTable) {
-          console.log('📏 [getProductSizeChart] Tabela de categoria encontrada:', {
-            id: categoryTable.id,
-            name: categoryTable.name,
-            sizesRaw: categoryTable.sizes,
-            sizesType: typeof categoryTable.sizes,
-            isArray: Array.isArray(categoryTable.sizes)
-          });
           // Parsear o campo sizes se vier como string JSON
           categoryTable.sizes = parseSizesField(categoryTable.sizes);
-          console.log('📏 [getProductSizeChart] Tabela de categoria após parse:', {
-            sizesParsed: categoryTable.sizes,
-            sizesCount: categoryTable.sizes?.length || 0
-          });
           result.categoryTable = categoryTable;
           return result; // Retornar imediatamente se encontrou na categoria
         }
@@ -734,14 +712,10 @@ export async function updateCategorySizeTable(
     if (!existingTable) {
       throw new Error(`Tabela com ID ${id} não encontrada. Ela pode ter sido deletada.`);
     }
-    
-    console.log('📋 Tabela encontrada:', existingTable);
-    console.log('🔄 Tentando atualizar categoria:', { id, cleanUpdates });
 
     // Obter usuário atual e seller_profile para verificar permissões
     const { data: { user } } = await supabase.auth.getUser();
-    
-    // Buscar seller_profile.id do usuário atual
+
     let sellerProfileId: string | null = null;
     if (user?.id) {
       const { data: sellerProfile } = await supabase
@@ -749,54 +723,28 @@ export async function updateCategorySizeTable(
         .select('id')
         .eq('user_id', user.id)
         .maybeSingle();
-      
+
       sellerProfileId = sellerProfile?.id || null;
     }
-    
-    console.log('👤 Usuário atual:', user?.id);
-    console.log('🏪 Seller Profile ID:', sellerProfileId);
-    console.log('📝 Criado por:', existingTable.created_by);
-    
-    // Verificar permissões antes de tentar atualizar
-    // Permitir edição se: created_by é null (tabela padrão) OU created_by é o seller_profile.id do usuário atual
-    const canEdit = !existingTable.created_by || existingTable.created_by === sellerProfileId;
-    
-    if (!canEdit) {
-      throw new Error('Esta tabela foi criada por outro usuário. Você só pode editar tabelas que você criou ou tabelas padrão do sistema.');
+
+    // Tabelas padrão (created_by IS NULL) NÃO podem ser editadas por vendedores
+    if (!existingTable.created_by) {
+      throw new Error('Não é possível editar tabelas padrão do sistema. Crie uma nova tabela personalizada.');
     }
 
-    console.log('🔄 Executando UPDATE com dados:', cleanUpdates);
-    console.log('🔍 Condições de UPDATE:', {
-      tableId: id,
-      hasCreatedBy: !!existingTable.created_by,
-      createdBy: existingTable.created_by,
-      sellerProfileId: sellerProfileId,
-      canEdit: canEdit
-    });
+    if (existingTable.created_by !== sellerProfileId) {
+      throw new Error('Esta tabela foi criada por outro vendedor. Você só pode editar tabelas que você criou.');
+    }
 
-    // Tentar atualizar com filtro adicional para garantir que a política RLS permita
-    // Adicionar filtro de created_by na query para ajudar a política RLS
     let updateQuery = supabase
       .from('category_size_tables')
       .update(cleanUpdates)
-      .eq('id', id);
+      .eq('id', id)
+      .eq('created_by', existingTable.created_by);
 
-    // Se a tabela tem created_by, adicionar filtro para garantir que a política RLS permita
-    // Isso ajuda a política RLS a identificar corretamente a linha a ser atualizada
-    if (existingTable.created_by) {
-      console.log('🔒 Adicionando filtro created_by:', existingTable.created_by);
-      updateQuery = updateQuery.eq('created_by', existingTable.created_by);
-    } else {
-      // Se created_by é null, não adicionar filtro adicional
-      // A política RLS deve permitir UPDATE de tabelas padrão (created_by is null)
-      console.log('🔓 Tabela padrão (created_by é null), sem filtro adicional');
-    }
-
-    const { data, error, count } = await updateQuery
+    const { data, error } = await updateQuery
       .select('*')
       .maybeSingle();
-    
-    console.log('📊 Resultado do UPDATE:', { data: !!data, error: !!error, count });
 
     if (error) {
       console.error('❌ Erro ao atualizar tabela de categoria:', error);
@@ -876,25 +824,6 @@ export async function updateSubcategorySizeTable(
           if (value.length === 0) {
             throw new Error('A tabela deve ter pelo menos um tamanho');
           }
-          // Log detalhado dos dados de sizes antes de atualizar
-          console.log('📏 [subcategory] Dados de sizes recebidos:', JSON.stringify(value, null, 2));
-          console.log('📏 [subcategory] Quantidade de tamanhos:', value.length);
-          value.forEach((size, index) => {
-            console.log(`📏 [subcategory] Tamanho ${index + 1}:`, {
-              size: size.size,
-              bust_min: size.bust_min,
-              bust_max: size.bust_max,
-              waist_min: size.waist_min,
-              waist_max: size.waist_max,
-              hips_min: size.hips_min,
-              hips_max: size.hips_max,
-              length_min: size.length_min,
-              length_max: size.length_max,
-              sleeve_min: size.sleeve_min,
-              sleeve_max: size.sleeve_max,
-              measurements: size.measurements
-            });
-          });
           cleanUpdates[key] = value;
         }
         // Para outros campos, usar valor diretamente
@@ -923,14 +852,10 @@ export async function updateSubcategorySizeTable(
     if (!existingTable) {
       throw new Error(`Tabela com ID ${id} não encontrada. Ela pode ter sido deletada.`);
     }
-    
-    console.log('📋 Tabela encontrada:', existingTable);
-    console.log('🔄 Tentando atualizar subcategoria:', { id, cleanUpdates });
 
     // Obter usuário atual e seller_profile para verificar permissões
     const { data: { user } } = await supabase.auth.getUser();
-    
-    // Buscar seller_profile.id do usuário atual
+
     let sellerProfileId: string | null = null;
     if (user?.id) {
       const { data: sellerProfile } = await supabase
@@ -938,82 +863,28 @@ export async function updateSubcategorySizeTable(
         .select('id')
         .eq('user_id', user.id)
         .maybeSingle();
-      
+
       sellerProfileId = sellerProfile?.id || null;
     }
-    
-    console.log('👤 Usuário atual:', user?.id);
-    console.log('🏪 Seller Profile ID:', sellerProfileId);
-    console.log('📝 Criado por:', existingTable.created_by);
-    
-    // Verificar permissões antes de tentar atualizar
-    // Permitir edição se: created_by é null (tabela padrão) OU created_by é o seller_profile.id do usuário atual
-    const canEdit = !existingTable.created_by || existingTable.created_by === sellerProfileId;
-    
-    if (!canEdit) {
-      throw new Error('Esta tabela foi criada por outro usuário. Você só pode editar tabelas que você criou ou tabelas padrão do sistema.');
+
+    // Tabelas padrão (created_by IS NULL) NÃO podem ser editadas por vendedores
+    if (!existingTable.created_by) {
+      throw new Error('Não é possível editar tabelas padrão do sistema. Crie uma nova tabela personalizada.');
     }
 
-    console.log('🔄 Executando UPDATE com dados:', cleanUpdates);
-    console.log('🔍 [subcategory] Campo sizes em cleanUpdates:', {
-      hasSizes: 'sizes' in cleanUpdates,
-      sizesValue: cleanUpdates.sizes,
-      sizesType: typeof cleanUpdates.sizes,
-      sizesIsArray: Array.isArray(cleanUpdates.sizes),
-      sizesLength: Array.isArray(cleanUpdates.sizes) ? cleanUpdates.sizes.length : 'N/A'
-    });
-    if ('sizes' in cleanUpdates && Array.isArray(cleanUpdates.sizes)) {
-      console.log('🔍 [subcategory] Conteúdo completo de sizes:', JSON.stringify(cleanUpdates.sizes, null, 2));
+    if (existingTable.created_by !== sellerProfileId) {
+      throw new Error('Esta tabela foi criada por outro vendedor. Você só pode editar tabelas que você criou.');
     }
-    console.log('🔍 Condições de UPDATE:', {
-      tableId: id,
-      hasCreatedBy: !!existingTable.created_by,
-      createdBy: existingTable.created_by,
-      sellerProfileId: sellerProfileId,
-      canEdit: canEdit
-    });
 
-    // Tentar atualizar com filtro adicional para garantir que a política RLS permita
-    // Adicionar filtro de created_by na query para ajudar a política RLS
     let updateQuery = supabase
       .from('subcategory_size_tables')
       .update(cleanUpdates)
-      .eq('id', id);
+      .eq('id', id)
+      .eq('created_by', existingTable.created_by);
 
-    // Se a tabela tem created_by, adicionar filtro para garantir que a política RLS permita
-    // Isso ajuda a política RLS a identificar corretamente a linha a ser atualizada
-    if (existingTable.created_by) {
-      console.log('🔒 Adicionando filtro created_by:', existingTable.created_by);
-      updateQuery = updateQuery.eq('created_by', existingTable.created_by);
-    } else {
-      // Se created_by é null, não adicionar filtro adicional
-      // A política RLS deve permitir UPDATE de tabelas padrão (created_by is null)
-      console.log('🔓 Tabela padrão (created_by é null), sem filtro adicional');
-    }
-
-    const { data, error, count } = await updateQuery
+    const { data, error } = await updateQuery
       .select('*')
       .maybeSingle();
-    
-    console.log('📊 [subcategory] Resultado do UPDATE:', { data: !!data, error: !!error, count });
-    
-    // Log detalhado dos dados retornados após UPDATE
-    if (data) {
-      console.log('✅ [subcategory] Dados retornados após UPDATE:');
-      console.log('📏 [subcategory] Sizes após UPDATE:', JSON.stringify(data.sizes, null, 2));
-      if (data.sizes && Array.isArray(data.sizes)) {
-        data.sizes.forEach((size: any, index: number) => {
-          console.log(`📏 [subcategory] Tamanho ${index + 1} após UPDATE:`, {
-            size: size.size,
-            bust_min: size.bust_min,
-            bust_max: size.bust_max,
-            waist_min: size.waist_min,
-            waist_max: size.waist_max,
-            measurements: size.measurements
-          });
-        });
-      }
-    }
 
     if (error) {
       console.error('❌ Erro ao atualizar tabela de subcategoria:', error);
@@ -1051,28 +922,18 @@ export async function updateSubcategorySizeTable(
 
 // Função para deletar tabela de categoria
 export async function deleteCategorySizeTable(id: string): Promise<void> {
-  // Iniciando deleção de tabela de categoria
-  
   try {
-    // Obter usuário atual e seller_profile primeiro para logs
     const { data: { user } } = await supabase.auth.getUser();
-    console.log('👤 Usuário autenticado:', user?.id);
-    
-    // Buscar seller_profile.id do usuário atual
+
     let sellerProfileId: string | null = null;
     if (user?.id) {
-      const { data: sellerProfile, error: profileError } = await supabase
+      const { data: sellerProfile } = await supabase
         .from('seller_profiles')
         .select('id')
         .eq('user_id', user.id)
         .maybeSingle();
-      
-      if (profileError) {
-        console.error('Erro ao buscar seller_profile:', profileError);
-      }
-      
+
       sellerProfileId = sellerProfile?.id || null;
-      console.log('🏪 Seller Profile ID:', sellerProfileId);
     }
 
     // Verificar se há produtos usando esta tabela (em products e product_inventory)
@@ -1123,7 +984,6 @@ export async function deleteCategorySizeTable(id: string): Promise<void> {
     }
 
     // Verificar permissões antes de deletar
-    console.log('🔍 Verificando tabela e permissões...');
     const { data: existingTable, error: tableError } = await supabase
       .from('category_size_tables')
       .select('id, created_by')
@@ -1131,102 +991,55 @@ export async function deleteCategorySizeTable(id: string): Promise<void> {
       .maybeSingle();
 
     if (tableError) {
-      console.error('❌ Erro ao verificar tabela:', tableError);
       throw new Error(`Erro ao verificar tabela: ${tableError.message}`);
     }
 
     if (!existingTable) {
-      console.error('❌ Tabela não encontrada');
       throw new Error('Tabela não encontrada. Ela pode ter sido deletada.');
     }
 
-    console.log('📋 Tabela encontrada:', {
-      id: existingTable.id,
-      created_by: existingTable.created_by,
-      sellerProfileId: sellerProfileId
-    });
-
-    // Verificar permissões: só pode deletar se criou a tabela (created_by não é null e é igual ao seller_profile.id)
-    // Não permitir deletar tabelas padrão (created_by é null)
     if (!existingTable.created_by) {
-      console.warn('⚠️ Tentativa de deletar tabela padrão do sistema');
       throw new Error('Não é possível deletar tabelas padrão do sistema.');
     }
 
     if (existingTable.created_by !== sellerProfileId) {
-      console.warn('⚠️ Tentativa de deletar tabela de outro vendedor:', {
-        created_by: existingTable.created_by,
-        sellerProfileId: sellerProfileId
-      });
       throw new Error('Você só pode deletar tabelas que você criou.');
     }
 
-    console.log('✅ Permissões verificadas. Deletando tabela...');
-
-    // Deletar a tabela
-    console.log('🗑️ Executando DELETE no banco de dados...');
-    const { data, error, count } = await supabase
+    const { data, error } = await supabase
       .from('category_size_tables')
       .delete()
       .eq('id', id)
       .select();
 
     if (error) {
-      console.error('❌ Erro ao deletar tabela de categoria:', error);
-      console.error('Error code:', error.code);
-      console.error('Error message:', error.message);
-      console.error('Error details:', error.details);
-      console.error('Error hint:', error.hint);
-      
-      // Tratar erro de foreign key constraint
       if (error.code === '23503' || error.message?.includes('foreign key') || error.message?.includes('constraint')) {
         throw new Error(
           'Não é possível deletar esta tabela porque ela está sendo referenciada por outros dados no banco. ' +
           'Remova todas as referências antes de tentar deletar novamente.'
         );
       }
-      
-      // Tratar erro de RLS (Row Level Security)
+
       if (error.code === 'PGRST301' || error.code === '42501' || error.message?.includes('permission denied') || error.message?.includes('RLS')) {
-        throw new Error(
-          'Erro de permissão: As políticas de segurança do banco de dados (RLS) estão impedindo a deleção. ' +
-          'Verifique se você tem permissão para deletar esta tabela.'
-        );
+        throw new Error('Erro de permissão ao deletar tabela. Verifique se você tem permissão.');
       }
-      
-      // Tratar erro genérico do Supabase
-      if (error.code === 'PGRST116') {
-        throw new Error('Nenhuma linha foi deletada. Verifique se a tabela existe e se você tem permissão para deletá-la.');
-      }
-      
+
       throw new Error(error.message || 'Erro desconhecido ao deletar tabela');
     }
 
-    // Verificar se realmente deletou
-    console.log('📊 Resultado do DELETE:', { data, count, dataLength: data?.length });
-    
     if (!data || data.length === 0) {
-      console.error('❌ NENHUMA LINHA FOI DELETADA! Verificando se a tabela ainda existe...');
-      
       // Verificar se a tabela ainda existe
       const { data: stillExists } = await supabase
         .from('category_size_tables')
         .select('id')
         .eq('id', id)
         .maybeSingle();
-      
+
       if (stillExists) {
-        console.error('❌ A TABELA AINDA EXISTE NO BANCO! Isso indica problema de RLS ou permissão.');
         throw new Error(
-          'A deleção não foi executada. A tabela ainda existe no banco de dados. ' +
-          'Isso geralmente indica um problema com as políticas RLS (Row Level Security). ' +
-          'Verifique as políticas de DELETE na tabela category_size_tables.'
+          'A deleção não foi executada. Verifique as políticas RLS de DELETE na tabela category_size_tables.'
         );
-      } else {
-        console.log('✅ Tabela não existe mais (deletada com sucesso)');
       }
-    } else {
-      console.log('✅ Tabela deletada com sucesso:', data);
     }
   } catch (error) {
     console.error('❌ Erro ao deletar tabela de categoria:', error);
@@ -1236,31 +1049,21 @@ export async function deleteCategorySizeTable(id: string): Promise<void> {
 
 // Função para deletar tabela de subcategoria
 export async function deleteSubcategorySizeTable(id: string): Promise<void> {
-  // Iniciando deleção de tabela de subcategoria
-  
   try {
-    // Obter usuário atual e seller_profile primeiro para logs
     const { data: { user } } = await supabase.auth.getUser();
-    console.log('👤 Usuário autenticado:', user?.id);
-    
-    // Buscar seller_profile.id do usuário atual
+
     let sellerProfileId: string | null = null;
     if (user?.id) {
-      const { data: sellerProfile, error: profileError } = await supabase
+      const { data: sellerProfile } = await supabase
         .from('seller_profiles')
         .select('id')
         .eq('user_id', user.id)
         .maybeSingle();
-      
-      if (profileError) {
-        console.error('Erro ao buscar seller_profile:', profileError);
-      }
-      
+
       sellerProfileId = sellerProfile?.id || null;
-      console.log('🏪 Seller Profile ID:', sellerProfileId);
     }
 
-    // Verificar se há produtos usando esta tabela (em products e product_inventory)
+    // Verificar se há produtos usando esta tabela
     const { data: productsUsingTable, error: checkError } = await supabase
       .from('products')
       .select('id, name')
@@ -1271,7 +1074,6 @@ export async function deleteSubcategorySizeTable(id: string): Promise<void> {
       throw new Error(`Erro ao verificar produtos: ${checkError.message}`);
     }
 
-    // Também verificar no inventory
     const { data: inventoryUsingTable, error: inventoryCheckError } = await supabase
       .from('product_inventory')
       .select('product_id, products!inner(id, name)')
@@ -1280,17 +1082,15 @@ export async function deleteSubcategorySizeTable(id: string): Promise<void> {
       .limit(10);
 
     if (inventoryCheckError) {
-      // Não é crítico, apenas logar
       console.warn('Aviso ao verificar inventory:', inventoryCheckError);
     }
 
-    // Combinar produtos encontrados
     const allProductsUsingTable: Array<{ id: string; name: string }> = [];
-    
+
     if (productsUsingTable) {
       allProductsUsingTable.push(...productsUsingTable);
     }
-    
+
     if (inventoryUsingTable) {
       inventoryUsingTable.forEach((item: any) => {
         if (item.products && !allProductsUsingTable.find(p => p.id === item.products.id)) {
@@ -1308,7 +1108,6 @@ export async function deleteSubcategorySizeTable(id: string): Promise<void> {
     }
 
     // Verificar permissões antes de deletar
-    console.log('🔍 Verificando tabela e permissões...');
     const { data: existingTable, error: tableError } = await supabase
       .from('subcategory_size_tables')
       .select('id, created_by')
@@ -1316,105 +1115,57 @@ export async function deleteSubcategorySizeTable(id: string): Promise<void> {
       .maybeSingle();
 
     if (tableError) {
-      console.error('❌ Erro ao verificar tabela:', tableError);
       throw new Error(`Erro ao verificar tabela: ${tableError.message}`);
     }
 
     if (!existingTable) {
-      console.error('❌ Tabela não encontrada');
       throw new Error('Tabela não encontrada. Ela pode ter sido deletada.');
     }
 
-    console.log('📋 Tabela encontrada:', {
-      id: existingTable.id,
-      created_by: existingTable.created_by,
-      sellerProfileId: sellerProfileId
-    });
-
-    // Verificar permissões: só pode deletar se criou a tabela (created_by não é null e é igual ao seller_profile.id)
-    // Não permitir deletar tabelas padrão (created_by é null)
     if (!existingTable.created_by) {
-      console.warn('⚠️ Tentativa de deletar tabela padrão do sistema');
       throw new Error('Não é possível deletar tabelas padrão do sistema.');
     }
 
     if (existingTable.created_by !== sellerProfileId) {
-      console.warn('⚠️ Tentativa de deletar tabela de outro vendedor:', {
-        created_by: existingTable.created_by,
-        sellerProfileId: sellerProfileId
-      });
       throw new Error('Você só pode deletar tabelas que você criou.');
     }
 
-    console.log('✅ Permissões verificadas. Deletando tabela...');
-
-    // Deletar a tabela
-    console.log('🗑️ Executando DELETE no banco de dados...');
-    const { data, error, count } = await supabase
+    const { data, error } = await supabase
       .from('subcategory_size_tables')
       .delete()
       .eq('id', id)
       .select();
 
     if (error) {
-      console.error('❌ Erro ao deletar tabela de subcategoria:', error);
-      console.error('Error code:', error.code);
-      console.error('Error message:', error.message);
-      console.error('Error details:', error.details);
-      console.error('Error hint:', error.hint);
-      
-      // Tratar erro de foreign key constraint
       if (error.code === '23503' || error.message?.includes('foreign key') || error.message?.includes('constraint')) {
         throw new Error(
           'Não é possível deletar esta tabela porque ela está sendo referenciada por outros dados no banco. ' +
           'Remova todas as referências antes de tentar deletar novamente.'
         );
       }
-      
-      // Tratar erro de RLS (Row Level Security)
+
       if (error.code === 'PGRST301' || error.code === '42501' || error.message?.includes('permission denied') || error.message?.includes('RLS')) {
-        throw new Error(
-          'Erro de permissão: As políticas de segurança do banco de dados (RLS) estão impedindo a deleção. ' +
-          'Verifique se você tem permissão para deletar esta tabela.'
-        );
+        throw new Error('Erro de permissão ao deletar tabela. Verifique se você tem permissão.');
       }
-      
-      // Tratar erro genérico do Supabase
-      if (error.code === 'PGRST116') {
-        throw new Error('Nenhuma linha foi deletada. Verifique se a tabela existe e se você tem permissão para deletá-la.');
-      }
-      
+
       throw new Error(error.message || 'Erro desconhecido ao deletar tabela');
     }
 
-    // Verificar se realmente deletou
-    console.log('📊 Resultado do DELETE:', { data, count, dataLength: data?.length });
-    
     if (!data || data.length === 0) {
-      console.error('❌ NENHUMA LINHA FOI DELETADA! Verificando se a tabela ainda existe...');
-      
-      // Verificar se a tabela ainda existe
       const { data: stillExists } = await supabase
         .from('subcategory_size_tables')
         .select('id')
         .eq('id', id)
         .maybeSingle();
-      
+
       if (stillExists) {
-        console.error('❌ A TABELA AINDA EXISTE NO BANCO! Isso indica problema de RLS ou permissão.');
         throw new Error(
-          'A deleção não foi executada. A tabela ainda existe no banco de dados. ' +
-          'Isso geralmente indica um problema com as políticas RLS (Row Level Security). ' +
-          'Verifique as políticas de DELETE na tabela subcategory_size_tables.'
+          'A deleção não foi executada. Verifique as políticas RLS de DELETE na tabela subcategory_size_tables.'
         );
-      } else {
-        console.log('✅ Tabela não existe mais (deletada com sucesso)');
       }
-    } else {
-      console.log('✅ Tabela deletada com sucesso:', data);
     }
   } catch (error) {
-    console.error('❌ Erro ao deletar tabela de subcategoria:', error);
+    console.error('Erro ao deletar tabela de subcategoria:', error);
     throw error;
   }
 }
