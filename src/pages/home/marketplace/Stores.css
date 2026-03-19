@@ -306,8 +306,9 @@
 
 @media (max-width: 480px) {
   .stores-grid {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    grid-template-columns: unset;
+    grid-auto-columns: calc((100% - 0.625rem) / 1.15);
+    gap: 0.625rem;
   }
 
   .store-cover,
@@ -342,7 +343,9 @@
 
 @media (max-width: 320px) {
   .stores-grid {
-    gap: 1rem;
+    grid-template-columns: unset;
+    grid-auto-columns: calc((100% - 0.5rem) / 1.1);
+    gap: 0.5rem;
   }
 
   .store-cover,
