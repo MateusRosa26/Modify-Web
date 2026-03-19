@@ -21,6 +21,7 @@ export interface SellerProfile {
   is_verified: boolean;
   is_active: boolean;
   is_accepting_orders: boolean;
+  blocked_carriers: string[];
   created_at: string;
   updated_at: string;
 }
@@ -35,6 +36,7 @@ export interface UpdateSellerProfileData {
   vertical_banner?: string;
   lead_time_days?: number;
   specializations?: string[];
+  blocked_carriers?: string[];
 }
 
 export const useSellerProfile = () => {
@@ -141,6 +143,7 @@ export const useSellerProfile = () => {
       if (updates.vertical_banner !== undefined) updateData.vertical_banner = updates.vertical_banner;
       if (updates.lead_time_days !== undefined) updateData.lead_time_days = updates.lead_time_days;
       if (updates.specializations !== undefined) updateData.specializations = updates.specializations;
+      if (updates.blocked_carriers !== undefined) updateData.blocked_carriers = updates.blocked_carriers;
 
       console.log("📝 [UPDATE PROFILE] Dados que serão enviados ao banco:", updateData);
 
