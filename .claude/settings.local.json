@@ -158,7 +158,9 @@
       "WebFetch(domain:developer.spreedly.com)",
       "Bash(git show-branch:*)",
       "Bash(find /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/docs -type f \\\\\\(-name *3ds* -o -name *payment* -o -name *mercado* \\\\\\))",
-      "Bash(supabase functions:*)"
+      "Bash(supabase functions:*)",
+      "Bash(git stash:*)",
+      "Bash(git merge:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
