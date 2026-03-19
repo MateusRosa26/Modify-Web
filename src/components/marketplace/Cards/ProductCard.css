@@ -6,7 +6,7 @@
    qual chunk de CSS foi carregado antes.
    ========================================== */
 
-/* Card container */
+/* ── Card container ── */
 .product-card-marketplace {
   width: 100%;
   min-width: 0;
@@ -15,7 +15,6 @@
   border-radius: 0;
   overflow: visible;
   cursor: pointer;
-  transition: transform 0.2s ease;
   scroll-snap-align: start;
   box-shadow: none;
   display: flex;
@@ -23,26 +22,34 @@
   height: 100%;
   text-decoration: none;
   color: inherit;
+  transition: transform 0.2s ease;
 }
 
-.product-card-marketplace:hover {
-  transform: translateY(-2px);
-  text-decoration: none;
+/* Hover apenas em dispositivos com ponteiro real (não touch) */
+@media (hover: hover) {
+  .product-card-marketplace:hover {
+    transform: translateY(-2px);
+    text-decoration: none;
+  }
+
+  .product-card-marketplace:hover .product-image {
+    transform: scale(1.05);
+  }
 }
 
-/* Image wrapper */
+/* ── Image wrapper ── */
 .product-card-marketplace .product-image-wrapper {
   position: relative;
   width: 100%;
-  padding-top: 130%;
+  padding-top: 130%; /* aspect ratio vertical 10:13 */
   background: #f5f5f5;
   overflow: hidden;
   border-radius: 0;
   margin-bottom: 0.75rem;
 }
 
-/* Favorite button */
-.favorite-button {
+/* ── Favorite button ── */
+.product-card-marketplace .favorite-button {
   position: absolute;
   top: 10px;
   right: 10px;
@@ -56,47 +63,45 @@
   justify-content: center;
   cursor: pointer;
   z-index: 2;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease;
   color: #666;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  touch-action: manipulation;
 }
 
-.favorite-button:hover {
-  transform: scale(1.1);
-  background: #fff;
+@media (hover: hover) {
+  .product-card-marketplace .favorite-button:hover {
+    transform: scale(1.1);
+    background: #fff;
+  }
 }
 
-.favorite-button.active {
+.product-card-marketplace .favorite-button.active {
   color: #e31b23;
 }
 
-.favorite-button svg {
+.product-card-marketplace .favorite-button svg {
   transition: transform 0.2s ease;
+  pointer-events: none;
 }
 
-.favorite-button:active svg {
+.product-card-marketplace .favorite-button:active svg {
   transform: scale(0.8);
 }
 
-/* Product image */
+/* ── Product image ── */
 .product-card-marketplace .product-image {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100% !important;
-  height: 100% !important;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center;
   transition: transform 0.3s ease;
   background-color: #f5f5f5;
   border-radius: 0;
   display: block;
-  min-width: 100%;
-  min-height: 100%;
-}
-
-.product-card-marketplace:hover .product-image {
-  transform: scale(1.05);
 }
 
 .product-card-marketplace .product-image-placeholder {
@@ -114,8 +119,8 @@
   border-radius: 0;
 }
 
-/* Discount badge */
-.discount-badge {
+/* ── Discount badge ── */
+.product-card-marketplace .discount-badge {
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
@@ -127,25 +132,20 @@
   font-size: 0.75rem;
   font-weight: 700;
   z-index: 1;
+  pointer-events: none;
 }
 
-/* Info section */
+/* ── Info section ── */
 .product-card-marketplace .product-info {
-  padding: 0.25rem 0.5rem 0 6px;
+  padding: 0.25rem 0.375rem 0;
   display: flex;
   flex-direction: column;
   gap: 0;
   text-align: left;
 }
 
-.product-card-marketplace .product-info .product-seller,
-.product-card-marketplace .product-info .product-name,
-.product-card-marketplace .product-info .product-price {
-  text-align: left;
-}
-
-/* Product name */
-.product-name {
+/* ── Product name ── */
+.product-card-marketplace .product-info .product-name {
   font-size: 0.8125rem;
   font-weight: 600;
   color: #1a1a1a;
@@ -161,8 +161,8 @@
   text-align: left;
 }
 
-/* Seller name */
-.product-seller {
+/* ── Seller name ── */
+.product-card-marketplace .product-info .product-seller {
   font-size: 0.85rem;
   color: #6b7280;
   margin: 0 0 0.4rem;
@@ -175,16 +175,17 @@
   line-height: 1;
 }
 
-/* Seller link — base: aparência de texto puro, sem cor especial.
-   Hover varia por página: MarketplacePage sublinha; StorePage usa cor da marca. */
+/* ── Seller link — base global para permitir overrides por página.
+   MarketplacePage: sublinha no hover. StorePage: usa cor da marca. ── */
 .product-seller-link {
   color: inherit;
   text-decoration: none;
   cursor: pointer;
   transition: color 0.15s ease, text-decoration 0.15s ease;
+  touch-action: manipulation;
 }
 
-/* Price */
+/* ── Price ── */
 .product-card-marketplace .product-info .product-price {
   display: flex;
   align-items: center;
@@ -193,24 +194,24 @@
   margin-top: -0.1rem;
 }
 
-.price-current {
+.product-card-marketplace .product-info .price-current {
   font-size: 1.1rem;
   font-weight: 700;
   color: #1a1a1a;
 }
 
-.price-current.price-discounted {
+.product-card-marketplace .product-info .price-current.price-discounted {
   color: #15803d;
 }
 
-.price-original {
+.product-card-marketplace .product-info .price-original {
   font-size: 1.1rem;
   color: #9ca3af;
   text-decoration: line-through;
   margin-left: 0.5rem;
 }
 
-/* Color swatches */
+/* ── Color swatches ── */
 .product-card-marketplace .product-info .product-color-options {
   display: flex;
   align-items: center;
@@ -219,7 +220,7 @@
   flex-wrap: wrap;
 }
 
-.product-color-swatch {
+.product-card-marketplace .product-color-swatch {
   position: relative;
   width: 14px;
   height: 14px;
@@ -235,83 +236,71 @@
   transition: opacity 0.15s ease, outline-color 0.15s ease;
   outline: 1.5px solid transparent;
   outline-offset: 0;
+  touch-action: manipulation;
 }
 
 /* Expande área de toque para ~26px sem afetar o visual */
-.product-color-swatch::after {
+.product-card-marketplace .product-color-swatch::after {
   content: '';
   position: absolute;
   inset: -6px;
   border-radius: 50%;
 }
 
-.product-color-swatch:hover {
+.product-card-marketplace .product-color-swatch:hover {
   opacity: 0.72;
 }
 
-.product-color-swatch.selected {
+.product-card-marketplace .product-color-swatch.selected {
   opacity: 1;
   outline-color: #1a1a1a;
 }
 
 /* ==========================================
    RESPONSIVE
+   Todos scoped ao .product-card-marketplace
+   para isolar de outros componentes.
    ========================================== */
 
 @media (max-width: 768px) {
-  .product-name {
+  .product-card-marketplace .product-info .product-name {
     font-size: 0.75rem;
-    line-height: 1.2;
-    min-height: 1.2em;
-    max-height: 2.4em;
-    margin-bottom: 0.15rem;
   }
 
-  .product-seller {
+  .product-card-marketplace .product-info .product-seller {
     font-size: 0.75rem;
-    line-height: 1;
-    margin-bottom: 0.4rem;
   }
 
-  .price-current {
+  .product-card-marketplace .product-info .price-current {
     font-size: 1rem;
   }
 }
 
 @media (max-width: 480px) {
   .product-card-marketplace .product-info {
-    padding: 0.25rem 0.75rem 0 0.75rem;
+    padding: 0.25rem 0.5rem 0;
   }
 
-  .product-name {
+  .product-card-marketplace .product-info .product-name {
     font-size: 0.7rem;
-    line-height: 1.2;
-    min-height: 1.2em;
-    max-height: 2.4em;
-    margin-bottom: 0.15rem;
   }
 
-  .product-seller {
-    line-height: 1;
-    margin-bottom: 0.4rem;
-  }
-
-  .price-current {
+  .product-card-marketplace .product-info .price-current {
     font-size: 0.95rem;
   }
 }
 
 @media (max-width: 320px) {
-  .product-name {
+  .product-card-marketplace .product-info .product-name {
     font-size: 0.6875rem;
     max-height: 2.2em;
   }
 
-  .product-seller {
+  .product-card-marketplace .product-info .product-seller {
     font-size: 0.6875rem;
   }
 
-  .price-current {
+  .product-card-marketplace .product-info .price-current {
     font-size: 0.9rem;
   }
 }
