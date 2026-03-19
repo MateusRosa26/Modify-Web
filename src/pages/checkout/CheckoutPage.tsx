@@ -90,14 +90,14 @@ const CheckoutPageContent: React.FC = () => {
               .from('products')
               .select('seller_id')
               .eq('id', firstItem.productId)
-              .single();
+              .maybeSingle();
 
             if (!error && product?.seller_id) {
               const { data: sellerProfile, error: sellerError } = await supabase
                 .from('seller_profiles')
                 .select('user_id')
                 .eq('id', product.seller_id)
-                .single();
+                .maybeSingle();
 
               if (!sellerError && sellerProfile) {
                 sellerId = sellerProfile.user_id;

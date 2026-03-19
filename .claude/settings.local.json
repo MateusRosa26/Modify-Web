@@ -160,7 +160,12 @@
       "Bash(find /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/docs -type f \\\\\\(-name *3ds* -o -name *payment* -o -name *mercado* \\\\\\))",
       "Bash(supabase functions:*)",
       "Bash(git stash:*)",
-      "Bash(git merge:*)"
+      "Bash(git merge:*)",
+      "Bash(sort -t: -k2 -nr)",
+      "Bash(sort -t: -k3 -rn)",
+      "Bash(__NEW_LINE_6d64409fbbb44697__ grep:*)",
+      "Bash(__NEW_LINE_9ce36e59b46f9917__ grep:*)",
+      "Bash(__NEW_LINE_ac5c90374411d1d5__ grep:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
