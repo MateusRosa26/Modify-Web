@@ -161,6 +161,14 @@
 @media (max-width: 768px) {
   .marketplace-page .marketplace-section {
     margin-bottom: 2rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  /* Override o padding: 0 do desktop para manter margem lateral em mobile */
+  .marketplace-page .marketplace-section.products-section {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
   }
 
   .marketplace-page .section-header {
@@ -193,6 +201,13 @@
 @media (max-width: 480px) {
   .marketplace-page .marketplace-section {
     margin-bottom: 1.5rem;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+  }
+
+  .marketplace-page .marketplace-section.products-section {
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
   }
 
   .marketplace-page .section-header {
@@ -220,6 +235,13 @@
 @media (max-width: 320px) {
   .marketplace-page .marketplace-section {
     margin-bottom: 1.25rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .marketplace-page .marketplace-section.products-section {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
   }
 
   .marketplace-page .section-header {

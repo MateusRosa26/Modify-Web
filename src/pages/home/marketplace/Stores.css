@@ -255,9 +255,28 @@
 }
 
 @media (max-width: 768px) {
+  /* Carrossel horizontal em mobile */
   .stores-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.25rem;
+    grid-auto-flow: column;
+    grid-template-columns: unset;
+    grid-auto-columns: calc((100% - 0.75rem) / 1.2);
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 0.5rem;
+  }
+
+  .stores-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stores-grid > .store-card-marketplace,
+  .stores-grid > .store-skeleton-card {
+    scroll-snap-align: start;
   }
 
   .store-cover,
