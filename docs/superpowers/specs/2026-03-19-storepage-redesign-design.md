@@ -15,7 +15,7 @@ A StorePage (`/store/:id`) é a página pública da loja do vendedor, acessada p
 - `src/pages/store/StorePage.css`
 - `src/components/product/ProductFilters.constants.ts`
 
-**Sem mudanças em:** lógica de negócio, hooks, queries Supabase, `ProductFilters.tsx`, bottom sheet mobile (já funciona bem).
+**Sem mudanças em:** lógica de negócio, hooks, queries Supabase, `ProductFilters.tsx`, `ProductFilters.hooks.ts`, `ProductFilters.css`, bottom sheet mobile (já funciona bem).
 
 ---
 
@@ -23,10 +23,15 @@ A StorePage (`/store/:id`) é a página pública da loja do vendedor, acessada p
 
 ### 1. Banner — Proporção `5:1` → `4:1`
 
-**Onde:** `StorePage.css`, regra `.store-hero-banner`
+**Onde:** `StorePage.css`, regra `.store-hero-banner` (base) e `@media (min-width: 1920px)`
 
 **Antes:**
 ```css
+.store-hero-banner {
+  aspect-ratio: 5 / 1;
+  max-height: 500px;
+}
+/* e dentro de @media (min-width: 1920px): */
 .store-hero-banner {
   aspect-ratio: 5 / 1;
   max-height: 500px;
@@ -39,9 +44,16 @@ A StorePage (`/store/:id`) é a página pública da loja do vendedor, acessada p
   aspect-ratio: 4 / 1;
   max-height: 500px;
 }
+/* dentro de @media (min-width: 1920px): remover apenas a linha aspect-ratio,
+   manter max-height: 500px */
+@media (min-width: 1920px) {
+  .store-hero-banner {
+    max-height: 500px; /* aspect-ratio: 5/1 REMOVIDO */
+  }
+}
 ```
 
-Remover também a regra duplicada dentro de `@media (min-width: 1920px)` que repete `aspect-ratio: 5/1`. A regra tablet (`@media max-width: 1024px`) já usa `4/1` — não muda.
+A regra tablet (`@media max-width: 1024px`) já usa `4/1` — não muda.
 
 `object-fit: cover` já está na imagem; vendedores não precisam subir novas fotos.
 
@@ -54,19 +66,14 @@ Remover também a regra duplicada dentro de `@media (min-width: 1920px)` que rep
 **Nova estrutura HTML em StorePage.tsx:**
 ```tsx
 {/* Store Info — só logo, nome, rating, tags, bio, CTAs, cupons */}
-<section className="store-info-section ...">
+<section className={`store-info-section ${banners.length > 0 ? 'with-banner' : 'no-banner'}`}>
   <div className="container">
     <div className="store-info-content">
-      {/* logo, store-details (sem busca) */}
+      {/* logo, store-details — igual ao atual, sem a store-search-section */}
     </div>
-    {/* CTAs: Seguir + Compartilhar */}
+    {/* CTAs: Seguir + Compartilhar — ver Seção 3 */}
     <div className="store-info-actions">
-      <button className="store-action-btn store-action-btn--follow">
-        Seguir
-      </button>
-      <button className="store-action-btn store-action-btn--share">
-        Compartilhar
-      </button>
+      ...
     </div>
   </div>
 </section>
@@ -76,10 +83,24 @@ Remover também a regra duplicada dentro de `@media (min-width: 1920px)` que rep
   <div className="store-search-bar-inner">
     <div className="store-search-wrapper">
       <FiSearch className="search-icon" />
-      <input ... />
+      <input
+        type="text"
+        className="store-search-input"
+        placeholder="Buscar produtos na loja..."
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+      />
+      {searchQuery && (
+        <button className="search-clear" onClick={() => setSearchQuery('')} aria-label="Limpar busca">
+          ×
+        </button>
+      )}
     </div>
     <div className="store-sort-wrapper">
-      <ProductSort ... />
+      <ProductSort
+        sortOrder={filters.sortOrder ?? 'trending'}
+        onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
+      />
     </div>
   </div>
 </div>
@@ -98,25 +119,107 @@ Remover também a regra duplicada dentro de `@media (min-width: 1920px)` que rep
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin: 0 4rem;   /* mesmo margin do .container no desktop */
+  margin: 0 4rem;
   padding: 0 0.5rem;
 }
 
-/* Remover as regras de posicionamento inline que sobrescreviam store-search-section */
-/* dentro de .store-info-section .container */
+@media (min-width: 1280px) {
+  .store-search-bar-inner { margin: 0 5rem; }
+}
+
+@media (min-width: 1920px) {
+  .store-search-bar-inner { margin: 0 6.5rem; }
+}
+
+@media (max-width: 1024px) {
+  .store-search-bar-inner { margin: 0 1.5rem; }
+}
+
+@media (max-width: 768px) {
+  .store-search-bar-inner {
+    margin: 0 1rem;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+  .store-search-bar-inner .store-search-wrapper {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .store-search-bar-inner .store-sort-wrapper {
+    width: 100%;
+  }
+  .store-search-bar-inner .product-sort-select-wrapper {
+    max-width: 100%;
+    width: 100%;
+  }
+}
 ```
 
-**Remover do CSS:** As regras `.store-info-section .container` que forçam `flex-direction: row` para acomodar a search-section inline (linhas 226–272 do CSS atual). O container de store-info voltará a ser `flex-direction: column` ou block simples.
-
-**No mobile** (`max-width: 768px`), a `.store-search-bar-inner` usa `margin: 0 1rem` e a busca e o sort empilham verticalmente (column).
+**Remover do CSS — regras que se tornam dead code:**
+- `.store-info-section .container` com `flex-direction: row` e `flex-wrap: nowrap` (linhas 227–235 aprox)
+- `.store-info-section .store-info-content` com `flex: 1 1 auto` (linhas 236–242)
+- `.store-info-section .store-search-section` e seus filhos (linhas 244–272)
+- Em `@media (max-width: 768px)`: as regras `.store-info-section .container`, `.store-info-section .store-search-section`, `.store-info-section .store-filters-row`, `.store-info-section .store-search-wrapper`, `.store-info-section .store-sort-wrapper`, `.store-info-section .store-search-section .product-sort-select-wrapper` (linhas 1043–1082 aprox)
 
 ---
 
 ### 3. CTAs da Loja — Seguir e Compartilhar
 
-Adicionados na `store-info-section`, à direita do conteúdo em desktop, embaixo em mobile.
+Adicionados na `store-info-section`, abaixo do conteúdo da loja.
 
-**StorePage.tsx:** Adicionar estado `const [isFollowing, setIsFollowing] = useState(false)` e handler `handleShare` usando `navigator.share` com fallback para copiar URL.
+**StorePage.tsx — novos imports necessários** (adicionar à linha de import de `react-icons/fi`):
+```tsx
+import {
+  FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag,
+  // novos para o redesign:
+  FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward,
+  FiChevronLeft, FiChevronRight,
+} from 'react-icons/fi';
+```
+
+**StorePage.tsx — estado e handlers:**
+```tsx
+const [isFollowing, setIsFollowing] = useState(false);
+const [shareCopied, setShareCopied] = useState(false);
+
+const handleShareClick = useCallback(async () => {
+  const url = window.location.href;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: displayName, url });
+    } else {
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    }
+  } catch (err) {
+    // Ignorar cancelamento pelo usuário (AbortError); relançar outros erros
+    if (err instanceof DOMException && err.name === 'AbortError') return;
+    console.error('Erro ao compartilhar:', err);
+  }
+}, [displayName]);
+```
+
+**StorePage.tsx — JSX dos botões:**
+```tsx
+<div className="store-info-actions">
+  <button
+    className={`store-action-btn store-action-btn--follow${isFollowing ? ' is-following' : ''}`}
+    onClick={() => setIsFollowing(prev => !prev)}
+    aria-pressed={isFollowing}
+  >
+    {isFollowing ? 'Seguindo' : 'Seguir'}
+  </button>
+  <button
+    className="store-action-btn store-action-btn--share"
+    onClick={handleShareClick}
+    aria-label="Compartilhar loja"
+  >
+    {shareCopied ? 'Copiado!' : 'Compartilhar'}
+  </button>
+</div>
+```
 
 **CSS novo:**
 ```css
@@ -125,6 +228,7 @@ Adicionados na `store-info-section`, à direita do conteúdo em desktop, embaixo
   gap: 0.625rem;
   align-items: center;
   flex-shrink: 0;
+  margin-top: 1rem;
 }
 
 .store-action-btn {
@@ -136,44 +240,56 @@ Adicionados na `store-info-section`, à direita do conteúdo em desktop, embaixo
   cursor: pointer;
   transition: all 0.2s;
   font-family: inherit;
+  border: 1.5px solid transparent;
 }
 
 .store-action-btn--follow {
   background: #1a1a1a;
   color: #fff;
-  border: none;
 }
 .store-action-btn--follow:hover { background: #333; }
 .store-action-btn--follow.is-following {
   background: transparent;
   color: #1a1a1a;
-  border: 1.5px solid #d1d5db;
+  border-color: #d1d5db;
 }
+.store-action-btn--follow.is-following:hover { border-color: #9ca3af; }
 
 .store-action-btn--share {
   background: transparent;
   color: #374151;
-  border: 1.5px solid #e5e7eb;
+  border-color: #e5e7eb;
 }
 .store-action-btn--share:hover { border-color: #9ca3af; }
 ```
 
-> **Nota:** O estado de "seguir" é apenas visual nesta iteração (sem persistência em banco). Funcionalidade real de follow fica para sprint futuro.
+> **Nota:** O estado de "seguir" é apenas visual nesta iteração (sem persistência em banco). Funcionalidade real de follow fica para sprint futuro. A label do botão de compartilhar mostra "Copiado!" por 2 segundos quando `navigator.share` não está disponível.
 
 ---
 
 ### 4. Sidebar Retrátil — Toggle de Colapso
 
-**Nova state em StorePage.tsx:**
+**Constante localStorage em StorePage.tsx** (evitar magic string):
+```tsx
+const SIDEBAR_COLLAPSED_KEY = 'store-sidebar-collapsed';
+```
+
+**Nova state:**
 ```tsx
 const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
-  return localStorage.getItem('store-sidebar-collapsed') === 'true';
+  // Inicializar filtros abertos por padrão (gênero + preço) na primeira visita.
+  // Executado de forma síncrona ANTES de qualquer filho montar, garantindo que
+  // ProductFilters leia o valor correto no primeiro render.
+  if (!localStorage.getItem(LOCAL_STORAGE_EXPANDED_KEY)) {
+    localStorage.setItem(LOCAL_STORAGE_EXPANDED_KEY, JSON.stringify(['gender', 'price']));
+  }
+  return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
 });
 
 const toggleSidebar = useCallback(() => {
   setIsSidebarCollapsed(prev => {
     const next = !prev;
-    localStorage.setItem('store-sidebar-collapsed', String(next));
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
     return next;
   });
 }, []);
@@ -192,10 +308,7 @@ const toggleSidebar = useCallback(() => {
   </button>
 
   {isSidebarCollapsed ? (
-    <div className="store-sidebar-icon-strip">
-      {/* Ícone para cada filter section com destaque laranja se tiver filtro ativo */}
-      <SidebarIconStrip filters={filters} onExpand={() => setIsSidebarCollapsed(false)} />
-    </div>
+    <SidebarIconStrip filters={filters} onExpand={() => setIsSidebarCollapsed(false)} />
   ) : (
     <ProductFilters
       filters={filters}
@@ -207,30 +320,76 @@ const toggleSidebar = useCallback(() => {
 </aside>
 ```
 
-**`SidebarIconStrip`** — componente local inline em StorePage.tsx (não merece arquivo próprio):
-- Renderiza ícones de: gênero, preço, categoria, tamanho, cor, material, qualidade
-- Usa `FILTER_SECTION_ICONS` do `ProductFilters.constants.ts`
-- Ícone destacado com fundo laranja (`#E6A57E`) se o filter correspondente tiver valor ativo
-- Clicar em qualquer ícone expande a sidebar
+**`SidebarIconStrip`** — componente local inline em StorePage.tsx (definido fora do componente principal, antes de `StorePage`):
+
+```tsx
+interface SidebarIconStripProps {
+  filters: ProductFiltersData;
+  onExpand: () => void;
+}
+
+const SIDEBAR_ICONS: Array<{ key: string; icon: React.ComponentType<{ size?: number }>; label: string }> = [
+  { key: 'gender',   icon: FiUsers,     label: 'Gênero' },
+  { key: 'price',    icon: FiDollarSign, label: 'Preço' },
+  { key: 'category', icon: FiTag,       label: 'Categoria' },
+  { key: 'size',     icon: FiMaximize2, label: 'Tamanho' },
+  // 'color' omitido — não existe em ProductFiltersData
+  { key: 'material', icon: FiLayers,    label: 'Material' },
+  { key: 'quality',  icon: FiAward,     label: 'Qualidade' },
+];
+
+function isFilterActive(key: string, filters: ProductFiltersData): boolean {
+  switch (key) {
+    case 'gender':   return !!filters.gender;
+    case 'price':    return (filters.priceRanges?.length ?? 0) > 0
+                       || filters.minPrice !== undefined
+                       || filters.maxPrice !== undefined;
+    case 'category': return (filters.categoryIds?.length ?? 0) > 0
+                       || (filters.subcategoryIds?.length ?? 0) > 0;
+    case 'size':     return (filters.sizes?.length ?? 0) > 0;
+    case 'material': return (filters.fabricIds?.length ?? 0) > 0;
+    case 'quality':  return (filters.qualityLevels?.length ?? 0) > 0;
+    default:         return false;
+  }
+}
+
+const SidebarIconStrip: React.FC<SidebarIconStripProps> = ({ filters, onExpand }) => (
+  <div className="store-sidebar-icon-strip">
+    {SIDEBAR_ICONS.map(({ key, icon: Icon, label }) => (
+      <button
+        key={key}
+        className={`sidebar-icon-btn${isFilterActive(key, filters) ? ' is-active' : ''}`}
+        onClick={onExpand}
+        aria-label={`${label}${isFilterActive(key, filters) ? ' (filtro ativo)' : ''}`}
+        title={label}
+      >
+        <Icon size={18} />
+      </button>
+    ))}
+  </div>
+);
+```
+
+> **Nota:** `color` está em `FILTER_SECTION_ICONS` mas não existe em `ProductFiltersData` — o ícone de cor é intencionalmente omitido do strip. `subcategory` também é omitido (coberto pela lógica de `category`).
 
 **CSS — sidebar retrátil:**
 ```css
 .store-products-layout {
-  /* sem mudança — continua grid-template-columns: minmax(260px, 320px) 1fr */
+  /* mantém grid-template-columns: minmax(260px, 320px) 1fr */
   transition: grid-template-columns 0.25s ease;
 }
 
+/* Grid colapsa quando sidebar está recolhida */
 .store-products-layout:has(.store-filters-sidebar--collapsed) {
   grid-template-columns: 44px 1fr;
-}
-
-.store-filters-sidebar {
-  /* já tem position: sticky; top: 2rem */
 }
 
 .store-filters-sidebar--collapsed {
   width: 44px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* centraliza toggle e ícones horizontalmente */
 }
 
 .store-sidebar-toggle {
@@ -245,8 +404,8 @@ const toggleSidebar = useCallback(() => {
   color: #6b7280;
   cursor: pointer;
   margin-bottom: 0.75rem;
-  transition: background 0.15s, border-color 0.15s;
   flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s;
 }
 
 .store-sidebar-toggle:hover {
@@ -287,27 +446,33 @@ const toggleSidebar = useCallback(() => {
 }
 ```
 
-**Compat:** `:has()` tem suporte ≥95% nos browsers modernos. Fallback: se `:has()` não suportar, a sidebar retrátil fica apenas visualmente estreita mas o grid não se ajusta — aceitável, pois o produto já funcionava sem essa feature.
+**Compat:** `:has()` tem suporte ≥95% nos browsers modernos. Fallback (browsers sem suporte): sidebar recolhe visualmente mas o grid não expande — aceitável pois o produto já funcionava sem essa feature.
 
-**Mobile:** sidebar já some (`display: none`) em `max-width: 768px`. O toggle e o icon strip são irrelevantes em mobile — não renderizar.
+**Mobile:** sidebar já some (`display: none`) em `max-width: 768px`. O toggle e `SidebarIconStrip` não são renderizados em mobile (o JSX pode checar a classe CSS ou usar um estado, mas o mais simples é deixar o CSS fazer o trabalho com `display: none` na sidebar inteira).
 
 ---
 
-### 5. Filtros Abertos por Padrão — Gênero e Preço
+### 5. Filtros Abertos por Padrão — Gênero e Preço (escopo: somente StorePage)
 
-**Onde:** `src/components/product/ProductFilters.constants.ts`
+O hook `useExpandedSections` em `ProductFilters.hooks.ts` usa `DEFAULT_EXPANDED_SECTIONS` como fallback quando não há estado salvo no localStorage. **Mudar essa constante global afetaria todos os contextos** (Explorar Produtos, etc.). Portanto, **não alterar** `ProductFilters.constants.ts`.
 
-**Antes:**
-```ts
-export const DEFAULT_EXPANDED_SECTIONS = new Set<string>([]);
+**Solução: inicializar o localStorage de forma síncrona dentro do lazy initializer de `isSidebarCollapsed`**
+
+A inicialização do localStorage deve ocorrer de forma **síncrona**, antes que qualquer componente filho monte. Isso garante que `ProductFilters` leia o valor correto já no primeiro render. Um `useEffect` seria executado pós-montagem, quando `ProductFilters` já teria inicializado com o default vazio — causando falha silenciosa na primeira visita.
+
+O código de inicialização é colocado no lazy initializer de `isSidebarCollapsed` (na Seção 4), que já usa o padrão correto. Ver o trecho:
+
+```tsx
+const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+  // Inicializar filtros abertos por padrão na primeira visita (síncrono)
+  if (!localStorage.getItem(LOCAL_STORAGE_EXPANDED_KEY)) {
+    localStorage.setItem(LOCAL_STORAGE_EXPANDED_KEY, JSON.stringify(['gender', 'price']));
+  }
+  return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+});
 ```
 
-**Depois:**
-```ts
-export const DEFAULT_EXPANDED_SECTIONS = new Set<string>(['gender', 'price']);
-```
-
-O hook `useExpandedSections` em `ProductFilters.hooks.ts` já inicializa do localStorage, com fallback para `DEFAULT_EXPANDED_SECTIONS`. Usuários que já usaram os filtros terão seu estado salvo; novos usuários verão gênero e preço abertos por padrão.
+Importar `LOCAL_STORAGE_EXPANDED_KEY` de `ProductFilters.constants.ts` em StorePage.tsx. Esta abordagem não afeta outras páginas: se o usuário já visitou qualquer página com filtros, o localStorage já terá um valor e a condição `!saved` não executará.
 
 ---
 
@@ -333,21 +498,45 @@ O botão "Ver mais N produtos" e a lógica de paginação em `StoreSection` usam
 
 **Situação atual:** `<h2 className="section-title">{section.name}</h2>` — texto simples.
 
-**Nova estrutura em `StoreSection` (StorePage.tsx):**
+**Nova estrutura em `StoreSection` (StorePage.tsx) — caminhos normal E loading:**
+
+O cabeçalho atualizado deve ser aplicado tanto no path de loading quanto no path de conteúdo para evitar inconsistência visual durante o skeleton:
+
 ```tsx
+{/* Header — mesmo estilo nos dois estados */}
 <div className="section-header">
   <div className="section-title-group">
-    <span className="section-title-pill">{section.name}</span>
+    <h2 className="section-title-sr-only">{section.name}</h2>
+    <span className="section-title-pill" aria-hidden="true">{section.name}</span>
     <div className="section-title-line" aria-hidden="true" />
   </div>
-  <span className="section-product-count" aria-live="polite">
-    {Math.min(visibleCount, total)} de {total}
-  </span>
+  {/* section-product-count só no path não-loading */}
+  {!isLoading && hasMore && (
+    <span className="section-product-count" aria-live="polite">
+      {Math.min(visibleCount, total)} de {total}
+    </span>
+  )}
 </div>
 ```
 
+- `.section-title-sr-only` aplica `sr-only` do Tailwind (ou CSS equivalente) para manter semântica de heading para leitores de tela sem renderizar visualmente
+- `.section-title-pill` tem `aria-hidden="true"` — é puramente visual
+- A linha horizontal `.section-title-line` ocupa o espaço restante
+
 **CSS novo:**
 ```css
+.section-title-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .section-title-group {
   display: flex;
   align-items: center;
@@ -376,9 +565,7 @@ O botão "Ver mais N produtos" e a lógica de paginação em `StoreSection` usam
 }
 ```
 
-**Remover:** A classe `.section-title` (h2) pode ser mantida na regra CSS mas o h2 deixa de ser usado como label visual — ou manter o h2 como elemento semântico invisible com `sr-only` para acessibilidade.
-
-Recomendação: manter o h2 no DOM com `aria-label` usando o nome da seção e renderizar `.section-title-pill` como `aria-hidden`, para preservar semântica de heading.
+**CSS antigo a remover:** A regra `.section-title` (h2 visual) pode ser mantida no CSS para não quebrar referências, mas não será mais usada no JSX. Remover os `!important` overrides de `border-bottom: none` que foram necessários para suprimir estilos globais no h2 (linhas ~826–856 do CSS atual) — o novo h2 é `sr-only` e não tem estilo visual.
 
 ---
 
@@ -386,9 +573,9 @@ Recomendação: manter o h2 no DOM com `aria-label` usando o nome da seção e r
 
 | Arquivo | Mudança |
 |---|---|
-| `StorePage.tsx` | Adicionar `isSidebarCollapsed` state + toggle; mover search-section para fora do store-info-section container; adicionar CTAs Seguir/Compartilhar; `INITIAL_PRODUCT_LIMIT` 8→16; section-header com pill+linha; `SidebarIconStrip` componente local |
-| `StorePage.css` | Banner `5/1` → `4/1`; remover regras de layout inline da store-info; adicionar `.store-search-bar`; adicionar sidebar toggle + collapsed styles; adicionar section-title-pill + line; adicionar store-info-actions |
-| `ProductFilters.constants.ts` | `DEFAULT_EXPANDED_SECTIONS` = `new Set(['gender', 'price'])` |
+| `StorePage.tsx` | Adicionar imports: `FiUsers`, `FiDollarSign`, `FiMaximize2`, `FiLayers`, `FiAward`, `FiChevronLeft`, `FiChevronRight`; importar `LOCAL_STORAGE_EXPANDED_KEY` de `ProductFilters.constants`; adicionar `SIDEBAR_COLLAPSED_KEY` const; `isSidebarCollapsed` state com inicialização síncrona do filtro padrão; `isFollowing` + `shareCopied` states; `handleShareClick` com AbortError guard; `SidebarIconStrip` + `isFilterActive` + `SIDEBAR_ICONS` (definidos antes do componente principal); mover JSX da `store-search-section` para `store-search-bar`; `INITIAL_PRODUCT_LIMIT` 8→16; section-header com pill+sr-only h2+linha |
+| `StorePage.css` | Banner `aspect-ratio` `5/1` → `4/1` (base e 1920px); remover regras inline de store-info-section e overrides mobile associados; adicionar `.store-search-bar` e `.store-search-bar-inner` com responsive; sidebar collapsed styles; store-info-actions; section-title-pill + line + sr-only |
+| `ProductFilters.constants.ts` | **Sem mudanças** |
 
 **Não mudam:** `ProductFilters.tsx`, `ProductFilters.hooks.ts`, `ProductFilters.css`, todos os hooks e queries Supabase.
 
@@ -396,15 +583,20 @@ Recomendação: manter o h2 no DOM com `aria-label` usando o nome da seção e r
 
 ## Critérios de Conclusão
 
-- [ ] Banner renderiza visivelmente mais alto em desktop (comparar antes/depois em 1440px)
-- [ ] Barra de busca/sort aparece em faixa separada abaixo das informações da loja
-- [ ] Botões Seguir e Compartilhar aparecem no header da loja
-- [ ] Sidebar tem botão de toggle; ao clicar, colapsa para faixa de 44px com ícones
-- [ ] Ícones na faixa destacados em laranja quando filtro correspondente está ativo
-- [ ] Estado colapsado persiste entre navegações (localStorage)
-- [ ] Grid de produtos expande ao colapsar sidebar (`:has()` ou lógica de classe)
-- [ ] Gênero e Preço aparecem abertos por padrão em novos usuários
+- [ ] Banner renderiza visivelmente mais alto em desktop — comparar em 1440px (antes ~288px, depois ~360px de altura)
+- [ ] Em 1920px+ o banner continua usando `4/1` (max-height: 500px ainda se aplica)
+- [ ] Barra de busca/sort aparece em faixa branca separada abaixo das informações da loja
+- [ ] Barra de busca alinhada com o grid de produtos em todos os breakpoints (1280px, 1440px, 1920px, tablet, mobile)
+- [ ] Botão "Seguir" alterna entre estado escuro (seguindo=false) e borda cinza (seguindo=true) ao clicar; usa `aria-pressed`
+- [ ] Botão "Compartilhar" usa `navigator.share` se disponível; exibe "Copiado!" por 2s no fallback
+- [ ] Sidebar tem botão de toggle visível e centralizado horizontalmente (em collapsed e expanded)
+- [ ] Ao colapsar sidebar, largura vai para 44px e o grid de produtos expande (em viewport ≥ 769px)
+- [ ] Ícones no strip refletem corretamente o estado ativo: gender, price (3 campos), category (2 campos), size, material, quality
+- [ ] `color` e `subcategory` NÃO aparecem como ícones separados no strip
+- [ ] Estado colapsado persiste ao navegar para outra página e voltar
+- [ ] Em primeira visita (sem localStorage de filtros), gênero e preço aparecem abertos por padrão; outras páginas de filtros não são afetadas
 - [ ] Seções mostram 16 produtos por padrão (sem precisar clicar "Ver mais")
-- [ ] Cabeçalho de seção tem pill + linha horizontal + contagem
-- [ ] Em mobile (`max-width: 768px`): sidebar e toggle não aparecem; bottom sheet permanece inalterado
+- [ ] Cabeçalho de seção tem pill + linha horizontal; h2 semântico visível apenas para screen readers
+- [ ] Cabeçalho de seção exibe o mesmo estilo durante o loading skeleton (sem flash de estilo antigo)
+- [ ] Em mobile (`max-width: 768px`): sidebar e toggle não aparecem; bottom sheet permanece inalterado; search/sort empilhados verticalmente
 - [ ] Fotos de banner existentes continuam renderizando corretamente com `object-fit: cover`
