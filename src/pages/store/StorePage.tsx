@@ -877,7 +877,11 @@ const StoreSection = memo<StoreSectionProps>(({
     return (
       <section className="store-section">
         <div className="section-header">
-          <h2 className="section-title">{section.name}</h2>
+          <div className="section-title-group">
+            <h2 className="section-title-sr-only">{section.name}</h2>
+            <span className="section-title-pill" aria-hidden="true">{section.name}</span>
+            <div className="section-title-line" aria-hidden="true" />
+          </div>
         </div>
         <div className="section-loading">
           <div className="loading-spinner-small"></div>
@@ -897,10 +901,14 @@ const StoreSection = memo<StoreSectionProps>(({
   return (
     <section className="store-section">
       <div className="section-header">
-        <h2 className="section-title">{section.name}</h2>
+        <div className="section-title-group">
+          <h2 className="section-title-sr-only">{section.name}</h2>
+          <span className="section-title-pill" aria-hidden="true">{section.name}</span>
+          <div className="section-title-line" aria-hidden="true" />
+        </div>
         {hasMore && (
           <span className="section-product-count" aria-live="polite">
-            {Math.min(visibleCount, total)} de {total} produtos
+            {Math.min(visibleCount, total)} de {total}
           </span>
         )}
       </div>
