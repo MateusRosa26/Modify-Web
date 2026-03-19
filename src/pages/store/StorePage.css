@@ -892,8 +892,6 @@
   text-transform: none;
   letter-spacing: 0;
   margin: 0;
-  border-bottom: none !important;
-  box-shadow: none !important;
 }
 
 .store-page .store-section .section-header {
@@ -1200,10 +1198,6 @@
 
   .store-sections {
     gap: 2.5rem;
-  }
-
-  .section-title {
-    font-size: 1rem;
   }
 
   .section-products {
