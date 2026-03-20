@@ -95,12 +95,12 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return [];
       }
 
-      // Extrair IDs únicos de categorias
-      const categoryIds = [...new Set(
-        (productsData || [])
-          .map((p: any) => p.category_id)
-          .filter((id: any) => id !== null)
-      )];
+      // Contar produtos por categoria
+      const countByCategory = (productsData || []).reduce((acc: Record<string, number>, p: any) => {
+        if (p.category_id) acc[p.category_id] = (acc[p.category_id] || 0) + 1;
+        return acc;
+      }, {});
+      const categoryIds = Object.keys(countByCategory);
 
       if (categoryIds.length === 0) {
         return [];
@@ -119,7 +119,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return [];
       }
 
-      return data || [];
+      return (data || []).map((cat: any) => ({ ...cat, count: countByCategory[cat.id] || 0 }));
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -148,12 +148,12 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return [];
       }
 
-      // Extrair IDs únicos de subcategorias
-      const subcategoryIds = [...new Set(
-        (productsData || [])
-          .map((p: any) => p.subcategory_id)
-          .filter((id: any) => id !== null)
-      )];
+      // Contar produtos por subcategoria
+      const countBySubcategory = (productsData || []).reduce((acc: Record<string, number>, p: any) => {
+        if (p.subcategory_id) acc[p.subcategory_id] = (acc[p.subcategory_id] || 0) + 1;
+        return acc;
+      }, {});
+      const subcategoryIds = Object.keys(countBySubcategory);
 
       if (subcategoryIds.length === 0) {
         return [];
@@ -173,7 +173,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return [];
       }
 
-      return data || [];
+      return (data || []).map((sub: any) => ({ ...sub, count: countBySubcategory[sub.id] || 0 }));
     },
     enabled: !!localFilters.categoryIds && localFilters.categoryIds.length > 0,
     staleTime: 5 * 60 * 1000,
@@ -2012,7 +2012,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                       checked={localFilters.categoryIds?.includes(category.id) || false}
                       onChange={() => handleCategoryToggle(category.id)}
                     />
-                    <span>{category.name}</span>
+                    <span>{category.name}<span className="filter-count">{category.count}</span></span>
                   </label>
                 ))
               )}
@@ -2035,7 +2035,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                         checked={localFilters.subcategoryIds?.includes(subcategory.id) || false}
                         onChange={() => handleSubcategoryToggle(subcategory.id)}
                       />
-                      <span>{subcategory.name}</span>
+                      <span>{subcategory.name}<span className="filter-count">{subcategory.count}</span></span>
                     </label>
                   ))}
                 </div>

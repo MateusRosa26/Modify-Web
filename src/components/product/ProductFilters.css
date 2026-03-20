@@ -627,6 +627,14 @@
   padding-top: 0.0625rem;
 }
 
+/* Contador de produtos por opção de filtro */
+.filter-count {
+  margin-left: 0.375rem;
+  font-size: 0.75rem;
+  color: #aaa;
+  font-weight: 400;
+}
+
 /* Busca em listas de filtros */
 .filter-search-wrapper {
   position: relative;
