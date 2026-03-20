@@ -628,6 +628,18 @@ export const StorePage: React.FC = () => {
                       <span className="store-sidebar-filters-badge">{activeStoreFiltersCount}</span>
                     )}
                   </span>
+                  {activeStoreFiltersCount > 0 ? (
+                    <button
+                      className="store-sidebar-clear-btn"
+                      onClick={clearStoreFilters}
+                      aria-label="Limpar filtros"
+                      title="Limpar filtros"
+                    >
+                      Limpar
+                    </button>
+                  ) : (
+                    <span aria-hidden="true" />
+                  )}
                 </div>
                 <ProductFilters
                   filters={filters}
