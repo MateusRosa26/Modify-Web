@@ -165,7 +165,8 @@
       "Bash(sort -t: -k3 -rn)",
       "Bash(__NEW_LINE_6d64409fbbb44697__ grep:*)",
       "Bash(__NEW_LINE_9ce36e59b46f9917__ grep:*)",
-      "Bash(__NEW_LINE_ac5c90374411d1d5__ grep:*)"
+      "Bash(__NEW_LINE_ac5c90374411d1d5__ grep:*)",
+      "Bash(wc:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
