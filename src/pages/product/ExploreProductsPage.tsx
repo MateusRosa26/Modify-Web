@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
+import { PRICE_RANGE_CONFIG, LOCAL_STORAGE_EXPANDED_KEY } from '@components/product/ProductFilters.constants';
 import { useProductsExplore } from '@hooks/product/use-products-explore';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
@@ -25,37 +26,44 @@ export const ExploreProductsPage: React.FC = () => {
   const getFiltersFromURL = (search: string): ProductFiltersData => {
     const searchParams = new URLSearchParams(search);
     const filters: ProductFiltersData = {};
-    
-    // Ordenação da query string
+
     const sortParam = searchParams.get('sort');
     if (sortParam && ['trending', 'newest', 'discount_desc', 'price_asc', 'price_desc', 'rating_desc', 'sales_desc'].includes(sortParam)) {
       filters.sortOrder = sortParam as SortOrder;
     }
-    
-    // Categoria da query string
     const categoryId = searchParams.get('category');
-    if (categoryId) {
-      filters.categoryIds = [categoryId];
-    }
-    
-    // Subcategoria da query string
+    if (categoryId) filters.categoryIds = [categoryId];
     const subcategoryId = searchParams.get('subcategory');
-    if (subcategoryId) {
-      filters.subcategoryIds = [subcategoryId];
-    }
-    
-    // Marca(s) da query string
+    if (subcategoryId) filters.subcategoryIds = [subcategoryId];
     const brandIdsParam = searchParams.get('brandIds');
-    if (brandIdsParam) {
-      filters.brandIds = brandIdsParam.split(',').filter(Boolean);
-    }
-    
-    // Gênero da query string
+    if (brandIdsParam) filters.brandIds = brandIdsParam.split(',').filter(Boolean);
     const genderParam = searchParams.get('gender');
     if (genderParam && ['FEMININO', 'MASCULINO', 'UNISEX'].includes(genderParam)) {
       filters.gender = genderParam as 'FEMININO' | 'MASCULINO' | 'UNISEX';
     }
-    
+    const priceRangeParam = searchParams.get('priceRange');
+    if (priceRangeParam && PRICE_RANGE_CONFIG.some(r => r.id === priceRangeParam)) {
+      filters.priceRanges = [priceRangeParam];
+    }
+    const minPriceParam = searchParams.get('minPrice');
+    if (minPriceParam) {
+      const n = Number(minPriceParam);
+      if (!Number.isNaN(n) && n >= 0) filters.minPrice = n;
+    }
+    const maxPriceParam = searchParams.get('maxPrice');
+    if (maxPriceParam) {
+      const n = Number(maxPriceParam);
+      if (!Number.isNaN(n) && n >= 0) filters.maxPrice = n;
+    }
+    const sizesParam = searchParams.get('sizes');
+    if (sizesParam) filters.sizes = sizesParam.split(',').map(s => s.trim()).filter(Boolean);
+    const colorsParam = searchParams.get('colors');
+    if (colorsParam) filters.colors = colorsParam.split(',').map(s => s.trim()).filter(Boolean);
+    const fabricIdsParam = searchParams.get('fabricIds');
+    if (fabricIdsParam) filters.fabricIds = fabricIdsParam.split(',').map(s => s.trim()).filter(Boolean);
+    const qualityLevelsParam = searchParams.get('qualityLevels');
+    if (qualityLevelsParam) filters.qualityLevels = qualityLevelsParam.split(',').map(s => s.trim()).filter(Boolean);
+
     return filters;
   };
   const isManualChange = useRef(false);
@@ -121,41 +129,24 @@ export const ExploreProductsPage: React.FC = () => {
   };
 
   const handleFiltersChange = (newFilters: ProductFiltersData) => {
-    isManualChange.current = true; // Marcar como mudança manual
-    
-    // Construir URL com base nos filtros
+    isManualChange.current = true;
     const searchParams = new URLSearchParams();
-    
-    // Adicionar ordenação se houver
-    if (newFilters.sortOrder) {
-      searchParams.set('sort', newFilters.sortOrder);
-    }
-    
-    // Adicionar categoria se houver
-    if (newFilters.categoryIds && newFilters.categoryIds.length > 0) {
-      searchParams.set('category', newFilters.categoryIds[0]);
-    }
-    
-    // Adicionar subcategoria se houver
-    if (newFilters.subcategoryIds && newFilters.subcategoryIds.length > 0) {
-      searchParams.set('subcategory', newFilters.subcategoryIds[0]);
-    }
-    
-    // Adicionar marca(s) se houver
-    if (newFilters.brandIds && newFilters.brandIds.length > 0) {
-      searchParams.set('brandIds', newFilters.brandIds.join(','));
-    }
-    
-    // Adicionar gênero se houver
-    if (newFilters.gender) {
-      searchParams.set('gender', newFilters.gender);
-    }
-    
-    // Navegar com query params
+
+    if (newFilters.sortOrder) searchParams.set('sort', newFilters.sortOrder);
+    if (newFilters.categoryIds?.length) searchParams.set('category', newFilters.categoryIds[0]);
+    if (newFilters.subcategoryIds?.length) searchParams.set('subcategory', newFilters.subcategoryIds[0]);
+    if (newFilters.brandIds?.length) searchParams.set('brandIds', newFilters.brandIds.join(','));
+    if (newFilters.gender) searchParams.set('gender', newFilters.gender);
+    if (newFilters.priceRanges?.length) searchParams.set('priceRange', newFilters.priceRanges[0]);
+    if (newFilters.minPrice !== undefined) searchParams.set('minPrice', String(newFilters.minPrice));
+    if (newFilters.maxPrice !== undefined) searchParams.set('maxPrice', String(newFilters.maxPrice));
+    if (newFilters.sizes?.length) searchParams.set('sizes', newFilters.sizes.join(','));
+    if (newFilters.colors?.length) searchParams.set('colors', newFilters.colors.join(','));
+    if (newFilters.fabricIds?.length) searchParams.set('fabricIds', newFilters.fabricIds.join(','));
+    if (newFilters.qualityLevels?.length) searchParams.set('qualityLevels', newFilters.qualityLevels.join(','));
+
     const queryString = searchParams.toString();
     navigate(`/explore/products${queryString ? `?${queryString}` : ''}`, { replace: true });
-    
-    // Atualizar os filtros
     setFilters(newFilters);
   };
 
