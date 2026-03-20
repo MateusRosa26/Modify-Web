@@ -242,9 +242,9 @@
 }
 
 .store-logo {
-  width: 88px;
-  height: 88px;
-  border-radius: 16px;
+  width: 104px;
+  height: 104px;
+  border-radius: 18px;
   object-fit: cover;
   border: 3px solid white;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
@@ -393,7 +393,8 @@
 .store-page .store-bio-wrapper {
   margin: 0;
   padding: 0;
-  max-width: 800px;
+  width: 100%;
+  max-width: 90%;
 }
 
 .store-page .store-bio {
@@ -401,18 +402,24 @@
   color: #6b7280;
   margin: 0;
   padding: 0;
-  line-height: 1.5;
-  max-width: 800px;
-  min-height: 2.5em;
+  line-height: 1.6;
+  width: 100%;
   text-align: left;
   text-indent: 0;
-  overflow: visible;
-  display: block;
   white-space: normal;
 }
 
 .store-page .store-bio.store-bio--collapsed {
-  min-height: 2.5em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.store-page .store-bio.store-bio--expanded {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
 }
 
 /* Botão "Ver mais" / "Ver menos" na bio */
@@ -1336,8 +1343,8 @@
   }
 
   .store-logo {
-    width: 78px;
-    height: 78px;
+    width: 92px;
+    height: 92px;
   }
 
   .store-name {
@@ -1373,8 +1380,8 @@
   }
 
   .store-logo {
-    width: 68px;
-    height: 68px;
+    width: 80px;
+    height: 80px;
     border-width: 3px;
   }
 
@@ -1492,9 +1499,9 @@
   }
 
   .store-logo {
-    width: 54px;
-    height: 54px;
-    border-radius: 10px;
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
   }
 
   .store-logo-placeholder {
@@ -1507,7 +1514,6 @@
 
   .store-page .store-bio {
     text-align: center;
-    max-width: 100%;
   }
 
   .container {
@@ -1543,9 +1549,9 @@
   }
 
   .store-logo {
-    width: 46px;
-    height: 46px;
-    border-radius: 8px;
+    width: 54px;
+    height: 54px;
+    border-radius: 10px;
   }
 
   .store-logo-placeholder {
@@ -1745,9 +1751,9 @@
   }
 
   .store-logo {
-    width: 60px;
-    height: 60px;
-    border-radius: 12px;
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
     border-width: 3px;
   }
 

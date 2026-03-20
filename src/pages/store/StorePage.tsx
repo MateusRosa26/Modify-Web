@@ -22,8 +22,6 @@ const INITIAL_PRODUCT_LIMIT = 9999;
 
 const SIDEBAR_COLLAPSED_KEY = 'store-sidebar-collapsed';
 
-// Limite de caracteres da bio antes de mostrar "Ver mais"
-const BIO_TRUNCATE_LENGTH = 300;
 
 // Ler filtros da URL (mesma lógica do Explorar Produtos)
 function getStoreFiltersFromURL(search: string): ProductFiltersData {
@@ -169,6 +167,7 @@ export const StorePage: React.FC = () => {
 
   const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
+
 
   // Fecha o menu ao clicar fora ou pressionar ESC
   useEffect(() => {
@@ -462,23 +461,17 @@ export const StorePage: React.FC = () => {
               {/* Bio */}
               {store.bio && (
                 <div className="store-bio-wrapper">
-                  <p
-                    className={`store-bio ${store.bio.length > BIO_TRUNCATE_LENGTH && !bioExpanded ? 'store-bio--collapsed' : ''}`}
-                  >
-                    {store.bio.length > BIO_TRUNCATE_LENGTH && !bioExpanded
-                      ? `${store.bio.slice(0, BIO_TRUNCATE_LENGTH).trim()}...`
-                      : store.bio}
+                  <p className={`store-bio ${bioExpanded ? 'store-bio--expanded' : 'store-bio--collapsed'}`}>
+                    {store.bio}
                   </p>
-                  {store.bio.length > BIO_TRUNCATE_LENGTH && (
-                    <button
-                      type="button"
-                      className="store-bio-expand-btn"
-                      onClick={() => setBioExpanded((prev) => !prev)}
-                      aria-expanded={bioExpanded}
-                    >
-                      {bioExpanded ? 'Ver menos' : 'Ver mais'}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="store-bio-expand-btn"
+                    onClick={() => setBioExpanded((prev) => !prev)}
+                    aria-expanded={bioExpanded}
+                  >
+                    {bioExpanded ? 'Ver menos' : 'Ver mais'}
+                  </button>
                 </div>
               )}
             </div>
