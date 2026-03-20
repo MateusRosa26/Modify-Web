@@ -51,7 +51,7 @@ export function useRecentlyViewed(options: { limit?: number } = {}) {
       if (!data) return [];
 
       interface RawImage { is_primary: boolean; order?: number; [key: string]: unknown }
-      interface RawProduct { id: string; images?: RawImage[]; [key: string]: unknown }
+      interface RawProduct { id: string; seller_id?: string; images?: RawImage[]; [key: string]: unknown }
 
       // Preservar ordem de visualização (mais recente primeiro)
       const sortedById = ids

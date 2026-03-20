@@ -53,7 +53,7 @@ const PRODUCT_SELECT = `
   seller:seller_profiles(id, brand_name, profile_image)
 `;
 
-function buildExcludeFilter(query: ReturnType<typeof supabase.from>, ids: string[]) {
+function buildExcludeFilter<T extends { neq: (col: string, val: string) => T; not: (col: string, op: string, val: string) => T }>(query: T, ids: string[]): T {
   if (ids.length === 0) return query;
   if (ids.length === 1) return query.neq('id', ids[0]);
   return query.not('id', 'in', `(${ids.join(',')})`);

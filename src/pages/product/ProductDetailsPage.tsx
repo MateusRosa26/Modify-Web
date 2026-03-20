@@ -994,8 +994,8 @@ export const ProductDetailsPage: React.FC = () => {
         <div className="product-upsell-wrapper">
           <ProductUpsellSection
             productId={product.id}
-            categoryId={product.category_id}
-            gender={product.gender}
+            categoryId={product.category_id ?? undefined}
+            gender={product.gender ?? undefined}
             price={currentPrice}
           />
         </div>
