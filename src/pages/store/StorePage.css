@@ -607,10 +607,16 @@
   background: white;
 }
 
-/* Selecionado — fundo laranja */
+/* Selecionado — fundo laranja, texto branco */
 .store-filters-sidebar .filters-content > .filter-section:first-child .filter-option:has(input:checked) {
   background: #e6a57e;
   border-color: #e6a57e;
+  color: white;
+}
+
+/* Garante que o span interno também fique branco (sobrescreve regra de ProductFilters.css) */
+.store-filters-sidebar .filters-content > .filter-section:first-child .filter-option:has(input:checked) span,
+.store-filters-sidebar .filters-content > .filter-section:first-child .filter-option input[type="radio"]:checked + span {
   color: white;
 }
 
