@@ -52,18 +52,39 @@ export const MarketplacePage = () => {
   const [shouldLoadBelowFold, setShouldLoadBelowFold] = useState(false);
   const belowFoldSentinelRef = useRef<HTMLDivElement>(null);
   const [banner2Src, setBanner2Src] = useState<string | null>(null);
+  const [bannerSemTextoSrc, setBannerSemTextoSrc] = useState<string | null>(null);
+  const [bannerComTextoSrc, setBannerComTextoSrc] = useState<string | null>(null);
 
   // Imagem do banner carregada sob demanda (reduz bundle inicial e melhora LCP)
   useEffect(() => {
     let cancelled = false;
-    import('@assets/Logos/Banner primeira compra VF (1).png').then((m) => {
-      if (!cancelled) setBanner2Src(m.default);
+
+    const load = async () => {
+      const [banner2, bannerSemTexto, bannerComTexto] = await Promise.all([
+        import('@assets/Logos/Banner primeira compra VF (1).png').then((m) => m.default),
+        import('@assets/Banner sem texto.png').then((m) => m.default),
+        import('@assets/Bom banner com texto.png').then((m) => m.default),
+      ]);
+
+      if (cancelled) return;
+      setBanner2Src(banner2);
+      setBannerSemTextoSrc(bannerSemTexto);
+      setBannerComTextoSrc(bannerComTexto);
+    };
+
+    load().catch(() => {
+      // Mantém placeholders caso algum banner falhe ao carregar.
     });
-    return () => { cancelled = true; };
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const getBannerImage = (bannerId: number): string | null => {
     if (bannerId === 2) return banner2Src;
+    if (bannerId === 4) return bannerSemTextoSrc;
+    if (bannerId === 5) return bannerComTextoSrc;
     return null;
   };
 
@@ -73,6 +94,26 @@ export const MarketplacePage = () => {
       title: 'Peças Únicas',
       subtitle: 'Feitas com propósito',
       cta: 'Explorar >',
+      hideContent: true,
+      customContent: false,
+      customCTAs: false,
+      couponContent: false,
+    },
+    {
+      id: 4,
+      title: '',
+      subtitle: '',
+      cta: '',
+      hideContent: true,
+      customContent: false,
+      customCTAs: false,
+      couponContent: false,
+    },
+    {
+      id: 5,
+      title: '',
+      subtitle: '',
+      cta: '',
       hideContent: true,
       customContent: false,
       customCTAs: false,
