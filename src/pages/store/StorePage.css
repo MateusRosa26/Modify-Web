@@ -504,26 +504,21 @@
 }
 
 /* ==========================================
-   SEARCH BAR DEDICADA
+   SEARCH BAR — dentro de store-products-content
+   Alinha automaticamente com os cards de produto
    ========================================== */
 
 .store-search-bar {
-  background: #fff;
-  border-bottom: 1px solid #f3f4f6;
-  padding: 0.625rem 0;
-}
-
-.store-search-bar-inner {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 1rem;
-  margin: 0 4rem;
-  padding: 0 0.5rem;
+  gap: 0.75rem;
+  padding: 0.5rem 0 0.875rem;
+  border-bottom: 1px solid #f3f4f6;
+  margin-bottom: 0.875rem;
 }
 
-/* Sort component dentro da barra de busca: remove margens/paddings standalone,
-   oculta o label verbose, e ajusta tamanho para bater com o input de busca */
+/* Sort component: remove margens/paddings standalone */
 .store-search-bar .product-sort {
   margin-bottom: 0;
   padding: 0;
@@ -545,33 +540,19 @@
   background: #f9fafb;
 }
 
-@media (min-width: 1280px) {
-  .store-search-bar-inner { margin: 0 5rem; }
-}
-
-@media (min-width: 1920px) {
-  .store-search-bar-inner { margin: 0 6.5rem; }
-}
-
-@media (max-width: 1024px) {
-  .store-search-bar-inner { margin: 0 1.5rem; }
-}
-
 @media (max-width: 768px) {
-  .store-search-bar-inner {
-    margin: 0 1rem;
+  .store-search-bar {
     flex-direction: column;
-    gap: 0.75rem;
     align-items: stretch;
+    gap: 0.625rem;
   }
-  .store-search-bar-inner .store-search-wrapper {
+
+  .store-search-bar .store-search-wrapper {
     flex: 1 1 auto;
     min-width: 0;
   }
-  .store-search-bar-inner .store-sort-wrapper {
-    width: 100%;
-  }
-  .store-search-bar-inner .product-sort-select-wrapper {
+
+  .store-search-bar .product-sort-select-wrapper {
     max-width: 100%;
     width: 100%;
   }
@@ -645,12 +626,54 @@
 
 .store-info-actions {
   display: flex;
-  flex-direction: row;
-  gap: 0.5rem;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.625rem;
   flex-shrink: 0;
   align-self: flex-start;
   padding-top: 0.25rem;
+  align-items: flex-end;
+}
+
+.store-info-actions-btns {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Busca + sort dentro da store-info, alinhados à direita */
+.store-info-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.store-info-search .store-search-wrapper {
+  flex: 0 1 220px;
+  min-width: 120px;
+}
+
+.store-info-search .product-sort {
+  margin-bottom: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.store-info-search .product-sort-label {
+  display: none;
+}
+
+.store-info-search .product-sort-select-wrapper {
+  max-width: 160px;
+  flex: none;
+}
+
+.store-info-search .product-sort-select {
+  font-size: 0.8125rem;
+  padding: 0.5rem 2rem 0.5rem 0.625rem;
+  height: 36px;
 }
 
 .store-action-btn {
@@ -1043,6 +1066,7 @@
   padding-bottom: 0;
 }
 
+
 /* Alguns estilos globais podem injetar linhas via pseudo-elementos/HR.
    Neutralizamos isso somente dentro da StorePage para manter o layout limpo. */
 .store-page .store-section hr,
@@ -1350,6 +1374,8 @@
     padding: 0.5rem 1.125rem;
     font-size: 0.8125rem;
   }
+
+
 }
 
 /* ==========================================
@@ -1645,9 +1671,18 @@
   }
 
   .store-info-actions {
-    flex-direction: row;
-    align-items: center;
     align-self: center;
+    align-items: center;
+    width: 100%;
+  }
+
+  .store-info-search {
+    width: 100%;
+  }
+
+  .store-info-search .store-search-wrapper {
+    flex: 1;
+    min-width: 0;
   }
 
   /* No mobile o menu abre para a esquerda para não sair da tela */

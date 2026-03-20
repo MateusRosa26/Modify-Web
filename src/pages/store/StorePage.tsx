@@ -483,8 +483,9 @@ export const StorePage: React.FC = () => {
               )}
             </div>
 
-            {/* CTAs — Seguir + Compartilhar (coluna à direita, dentro do card de info) */}
+            {/* CTAs + Busca — coluna à direita, dentro do card de info */}
             <div className="store-info-actions">
+              <div className="store-info-actions-btns">
               <button
                 className={`store-action-btn store-action-btn--follow${isFollowing ? ' is-following' : ''}`}
                 onClick={() => setIsFollowing(prev => !prev)}
@@ -562,41 +563,37 @@ export const StorePage: React.FC = () => {
                   </div>
                 )}
               </div>
+              </div>
+              {/* Busca + ordenação — abaixo dos botões, alinhado à direita */}
+              <div className="store-info-search">
+                <div className="store-search-wrapper">
+                  <FiSearch className="search-icon" />
+                  <input
+                    type="text"
+                    className="store-search-input"
+                    placeholder="Buscar produtos..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  {searchQuery && (
+                    <button
+                      className="search-clear"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Limpar busca"
+                    >×</button>
+                  )}
+                </div>
+                <div className="store-sort-wrapper">
+                  <ProductSort
+                    sortOrder={filters.sortOrder ?? 'trending'}
+                    onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Barra de busca e ordenação — faixa dedicada abaixo da store-info */}
-      <div className="store-search-bar">
-        <div className="store-search-bar-inner">
-          <div className="store-search-wrapper">
-            <FiSearch className="search-icon" />
-            <input
-              type="text"
-              className="store-search-input"
-              placeholder="Buscar produtos na loja..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            {searchQuery && (
-              <button
-                className="search-clear"
-                onClick={() => setSearchQuery('')}
-                aria-label="Limpar busca"
-              >
-                ×
-              </button>
-            )}
-          </div>
-          <div className="store-sort-wrapper">
-            <ProductSort
-              sortOrder={filters.sortOrder ?? 'trending'}
-              onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
-            />
-          </div>
-        </div>
-      </div>
 
       {/* Layout: Sidebar de Filtros + Conteúdo (seções de produtos) */}
       <main className="store-main">
@@ -780,6 +777,7 @@ interface StoreSectionProps {
   onProductClick: (product: { id: string; slug: string | null }) => void;
   onFilteredCount: (sectionId: string, count: number) => void;
   initialLimit: number;
+  headerControls?: React.ReactNode;
 }
 
 // Função para ordenar produtos
@@ -847,7 +845,8 @@ const StoreSection = memo<StoreSectionProps>(({
   onToggleExpand,
   onProductClick,
   onFilteredCount,
-  initialLimit
+  initialLimit,
+  headerControls
 }) => {
   const { products, isLoading } = usePublicSectionProducts(section.id, sellerId);
   const sortOrder = filters.sortOrder ?? 'trending';
@@ -969,6 +968,7 @@ const StoreSection = memo<StoreSectionProps>(({
             <span className="section-title-pill" aria-hidden="true">{section.name}</span>
             <div className="section-title-line" aria-hidden="true" />
           </div>
+          {headerControls && <div className="section-header-controls">{headerControls}</div>}
         </div>
         <div className="section-loading">
           <div className="loading-spinner-small"></div>
@@ -993,6 +993,7 @@ const StoreSection = memo<StoreSectionProps>(({
           <span className="section-title-pill" aria-hidden="true">{section.name}</span>
           <div className="section-title-line" aria-hidden="true" />
         </div>
+        {headerControls && <div className="section-header-controls">{headerControls}</div>}
         {hasMore && (
           <span className="section-product-count" aria-live="polite">
             {Math.min(visibleCount, total)} de {total}
