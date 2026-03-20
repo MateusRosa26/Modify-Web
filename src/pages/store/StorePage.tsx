@@ -599,24 +599,44 @@ export const StorePage: React.FC = () => {
       <main className="store-main">
         <div className="store-products-layout">
           <aside className={`store-filters-sidebar${isSidebarCollapsed ? ' store-filters-sidebar--collapsed' : ''}`}>
-            <button
-              className="store-sidebar-toggle"
-              onClick={toggleSidebar}
-              aria-label={isSidebarCollapsed ? 'Expandir filtros' : 'Recolher filtros'}
-              title={isSidebarCollapsed ? 'Expandir filtros' : 'Recolher filtros'}
-            >
-              {isSidebarCollapsed ? <FiChevronRight size={18} /> : <FiChevronLeft size={18} />}
-            </button>
-
             {isSidebarCollapsed ? (
-              <SidebarIconStrip filters={filters} onExpand={expandSidebar} />
+              <>
+                <button
+                  className="store-sidebar-toggle"
+                  onClick={toggleSidebar}
+                  aria-label="Expandir filtros"
+                  title="Expandir filtros"
+                >
+                  <FiChevronRight size={18} />
+                </button>
+                <SidebarIconStrip filters={filters} onExpand={expandSidebar} />
+              </>
             ) : (
-              <ProductFilters
-                filters={filters}
-                onFiltersChange={handleFiltersChange}
-                hideBrandFilter
-                sellerId={store?.id}
-              />
+              <div className="store-sidebar-expanded-wrapper">
+                <div className="store-sidebar-filters-header">
+                  <button
+                    className="store-sidebar-toggle"
+                    onClick={toggleSidebar}
+                    aria-label="Recolher filtros"
+                    title="Recolher filtros"
+                  >
+                    <FiChevronLeft size={18} />
+                  </button>
+                  <span className="store-sidebar-filters-title">
+                    Filtros
+                    {activeStoreFiltersCount > 0 && (
+                      <span className="store-sidebar-filters-badge">{activeStoreFiltersCount}</span>
+                    )}
+                  </span>
+                </div>
+                <ProductFilters
+                  filters={filters}
+                  onFiltersChange={handleFiltersChange}
+                  hideBrandFilter
+                  sellerId={store?.id}
+                  variant="sheet"
+                />
+              </div>
             )}
           </aside>
 
