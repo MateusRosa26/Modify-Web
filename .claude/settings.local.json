@@ -189,7 +189,10 @@
       "Bash(taskkill /PID 34808 /F)",
       "Bash(cmd //c \"taskkill /PID 26452 /F && taskkill /PID 34808 /F\")",
       "Bash(bash \"C:\\\\Users\\\\Administrator\\\\.claude\\\\plugins\\\\cache\\\\claude-plugins-official\\\\superpowers\\\\5.0.5\\\\skills\\\\brainstorming\\\\scripts\\\\start-server.sh\" --project-dir \"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\")",
-      "Bash(\"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\\\\.gitignore\")"
+      "Bash(\"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\\\\.gitignore\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:4321/full-design.html)",
+      "Bash(python -m http.server 4321)",
+      "Bash(curl:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
