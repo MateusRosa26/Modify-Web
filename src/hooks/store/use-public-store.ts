@@ -3,6 +3,7 @@ import { supabase } from '@lib/supabase';
 
 export interface PublicStore {
   id: string;
+  user_id: string | null;
   brand_name: string | null;
   bio: string | null;
   profile_image: string | null;
@@ -36,6 +37,7 @@ export function usePublicStore(storeId: string | null) {
         .from('seller_profiles')
         .select(`
           id,
+          user_id,
           brand_name,
           bio,
           profile_image,

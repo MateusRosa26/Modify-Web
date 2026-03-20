@@ -11,8 +11,8 @@ import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
-import { supabase } from '@lib/supabase';
-import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2 } from 'react-icons/fi';
+import { FaWhatsapp, FaFacebook, FaPinterest, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import './StorePage.css';
@@ -160,7 +160,9 @@ export const StorePage: React.FC = () => {
   }, []);
 
   const [isFollowing, setIsFollowing] = useState(false);
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement>(null);
   const [sectionFilteredCounts, setSectionFilteredCounts] = useState<Record<string, number>>({});
   const { trackStoreView } = useAnalyticsUnified();
   const hasTrackedView = useRef(false);
@@ -168,22 +170,53 @@ export const StorePage: React.FC = () => {
   const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
 
-  const handleShareClick = useCallback(async () => {
-    const url = window.location.href;
-    const title = store?.brand_name || 'Loja';
-    try {
-      if (navigator.share) {
-        await navigator.share({ title, url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        setShareCopied(true);
-        setTimeout(() => setShareCopied(false), 2000);
+  // Fecha o menu ao clicar fora ou pressionar ESC
+  useEffect(() => {
+    if (!shareMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (shareMenuRef.current && !shareMenuRef.current.contains(e.target as Node)) {
+        setShareMenuOpen(false);
       }
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-      console.error('Erro ao compartilhar:', err);
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShareMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [shareMenuOpen]);
+
+  const handleShareClick = useCallback(async () => {
+    // Mobile touch: usar Web Share API nativa (inclui WhatsApp, Instagram, etc.)
+    const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (isTouchDevice && navigator.share) {
+      const url = window.location.href;
+      const title = store?.brand_name || 'Loja';
+      try {
+        await navigator.share({ title, url });
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        console.error('Erro ao compartilhar:', err);
+      }
+      return;
     }
+    // Desktop (ou mobile sem suporte nativo): abrir popover com redes sociais
+    setShareMenuOpen(prev => !prev);
   }, [store?.brand_name]);
+
+  const handleCopyLink = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    } catch {
+      // fallback silencioso
+    }
+    setShareMenuOpen(false);
+  }, []);
 
 
 
@@ -306,18 +339,9 @@ export const StorePage: React.FC = () => {
     if (store && store.id && !hasTrackedView.current) {
       const trackView = async () => {
         try {
-          const { data: sellerProfile, error } = await supabase
-            .from('seller_profiles')
-            .select('user_id')
-            .eq('id', store.id)
-            .single();
+          const sellerId = store.user_id || store.id;
 
-          if (error || !sellerProfile) {
-            console.warn('⚠️ Erro ao buscar seller_profile para store_view:', error);
-            return;
-          }
-
-          await trackStoreView(sellerProfile.user_id, {
+          await trackStoreView(sellerId, {
             store_name: store.brand_name || 'Loja',
             store_id: store.id,
             is_verified: store.is_verified || false,
@@ -468,13 +492,76 @@ export const StorePage: React.FC = () => {
               >
                 {isFollowing ? 'Seguindo' : 'Seguir'}
               </button>
-              <button
-                className="store-action-btn store-action-btn--share"
-                onClick={handleShareClick}
-                aria-label="Compartilhar loja"
-              >
-                {shareCopied ? 'Copiado!' : 'Compartilhar'}
-              </button>
+              <div className="store-share-container" ref={shareMenuRef}>
+                <button
+                  className="store-action-btn store-action-btn--share"
+                  onClick={handleShareClick}
+                  aria-label="Compartilhar loja"
+                  aria-expanded={shareMenuOpen}
+                >
+                  <FiShare2 size={14} />
+                  {shareCopied ? 'Copiado!' : 'Compartilhar'}
+                </button>
+                {shareMenuOpen && (
+                  <div className="store-share-menu" role="menu">
+                    {(() => {
+                      const url = encodeURIComponent(window.location.href);
+                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify`);
+                      return (
+                        <>
+                          <a
+                            className="store-share-option store-share-option--whatsapp"
+                            href={`https://wa.me/?text=${text}%20${url}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            role="menuitem"
+                            onClick={() => setShareMenuOpen(false)}
+                          >
+                            <FaWhatsapp size={16} /> WhatsApp
+                          </a>
+                          <a
+                            className="store-share-option store-share-option--facebook"
+                            href={`https://www.facebook.com/sharer/sharer.php?u=${url}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            role="menuitem"
+                            onClick={() => setShareMenuOpen(false)}
+                          >
+                            <FaFacebook size={16} /> Facebook
+                          </a>
+                          <a
+                            className="store-share-option store-share-option--pinterest"
+                            href={`https://pinterest.com/pin/create/button/?url=${url}&description=${text}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            role="menuitem"
+                            onClick={() => setShareMenuOpen(false)}
+                          >
+                            <FaPinterest size={16} /> Pinterest
+                          </a>
+                          <a
+                            className="store-share-option store-share-option--twitter"
+                            href={`https://twitter.com/intent/tweet?text=${text}&url=${url}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            role="menuitem"
+                            onClick={() => setShareMenuOpen(false)}
+                          >
+                            <FaXTwitter size={16} /> X (Twitter)
+                          </a>
+                          <button
+                            className="store-share-option store-share-option--copy"
+                            onClick={handleCopyLink}
+                            role="menuitem"
+                          >
+                            <FiLink size={16} /> {shareCopied ? 'Copiado!' : 'Copiar link'}
+                          </button>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
