@@ -173,7 +173,9 @@
       "Bash(ls:*)",
       "mcp__ide__getDiagnostics",
       "Bash(curl:*)",
-      "Bash(echo \"exit: $?\")"
+      "Bash(echo \"exit: $?\")",
+      "Bash(git push:*)",
+      "Bash(gh auth:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
