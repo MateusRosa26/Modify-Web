@@ -536,13 +536,13 @@
 
 .section-type-badge.badge-auto {
   background: #eff6ff;
-  color: #3b82f6;
+  color: #ffffff;
   border: 1px solid #bfdbfe;
 }
 
 .section-type-badge.badge-custom {
   background: #fdf4ff;
-  color: #a855f7;
+  color: #ffffff;
   border: 1px solid #e9d5ff;
 }
 
@@ -991,12 +991,12 @@
 
 .section-badge.auto {
   background: #e3f2fd;
-  color: #1976d2;
+  color: #ffffff;
 }
 
 .section-badge.manual {
   background: #e8f5e9;
-  color: #388e3c;
+  color: #ffffff;
 }
 
 .section-actions {
