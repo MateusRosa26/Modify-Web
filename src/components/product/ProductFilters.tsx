@@ -10,7 +10,8 @@ import {
   PRICE_RANGE_CONFIG
 } from './ProductFilters.constants';
 import { useExpandedSections } from './ProductFilters.hooks';
-import { sortSizesAscending } from '@utils/sortSizes';
+import { sortSizesAscending, groupSizesByType } from '@utils/sortSizes';
+import type { SizeGroup } from '@utils/sortSizes';
 import { getColorDisplayName } from '@lib/colors';
 import './ProductFilters.css';
 
@@ -63,6 +64,11 @@ interface ProductFiltersProps {
 interface Brand {
   id: string;
   brand_name: string;
+}
+
+interface SizesData {
+  sizes: string[];
+  footwearSizes: string[];
 }
 
 export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange, hideBrandFilter = false, variant, sellerId }) => {
@@ -433,13 +439,13 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     staleTime: 10 * 60 * 1000,
   });
 
-  // Buscar tamanhos únicos dos produtos
-  const { data: availableSizes = [] } = useQuery({
+  // Buscar tamanhos únicos dos produtos, com detecção de categoria para calçados
+  const { data: sizesData } = useQuery<SizesData>({
     queryKey: ['product-sizes', sellerId],
-    queryFn: async (): Promise<string[]> => {
+    queryFn: async (): Promise<SizesData> => {
       let sizesQuery = supabase
         .from('products')
-        .select('size_data')
+        .select('size_data, category_id')
         .eq('status', 'ACTIVE')
         .eq('is_in_stock', true)
         .not('size_data', 'is', null);
@@ -448,23 +454,50 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
       if (error) {
         console.error('Erro ao buscar tamanhos:', error);
-        return [];
+        return { sizes: [], footwearSizes: [] };
+      }
+
+      // Detectar categorias de calçado para classificar tamanhos numéricos corretamente
+      const categoryIds = [...new Set((data || []).map((p: any) => p.category_id).filter(Boolean))];
+      const footwearCategoryIds = new Set<string>();
+      if (categoryIds.length > 0) {
+        const { data: cats } = await supabase
+          .from('product_categories')
+          .select('id, name')
+          .in('id', categoryIds);
+        const FOOTWEAR_TERMS = /calcad|sapato|tenis|bota|sandal|chinelo/i;
+        (cats || []).forEach((cat: any) => {
+          if (FOOTWEAR_TERMS.test(cat.name || '')) footwearCategoryIds.add(cat.id);
+        });
       }
 
       const sizesSet = new Set<string>();
+      const footwearSizesSet = new Set<string>();
       (data || []).forEach((product: any) => {
         if (product.size_data && Array.isArray(product.size_data)) {
+          const isFootwear = footwearCategoryIds.has(product.category_id);
           product.size_data.forEach((size: string) => {
-            if (size) sizesSet.add(size);
+            if (size) {
+              sizesSet.add(size);
+              if (isFootwear) footwearSizesSet.add(size);
+            }
           });
         }
       });
 
-      const sizesArray = Array.from(sizesSet);
-      return sortSizesAscending(sizesArray);
+      return {
+        sizes: sortSizesAscending(Array.from(sizesSet)),
+        footwearSizes: Array.from(footwearSizesSet),
+      };
     },
     staleTime: 10 * 60 * 1000,
   });
+
+  const availableSizes = sizesData?.sizes ?? [];
+  const sizeGroups = useMemo<SizeGroup[]>(
+    () => groupSizesByType(availableSizes, new Set(sizesData?.footwearSizes ?? [])),
+    [sizesData]
+  );
 
   // Buscar cores únicas dos produtos (com nomes)
   const { data: availableColors = [] } = useQuery({
@@ -2113,17 +2146,24 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             <div className="filter-section">
               {renderSectionHeader(FILTER_SECTION_KEYS.SIZE, 'Tamanho')}
               <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.SIZE) ? 'collapsed' : ''}`}>
-                <div className="filter-checkboxes filter-sizes">
-                {availableSizes.map((size) => (
-                  <label key={size} className="filter-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={localFilters.sizes?.includes(size) || false}
-                      onChange={() => handleSizeToggle(size)}
-                    />
-                    <span>{size}</span>
-                  </label>
-                ))}
+                <div className="filter-sizes-grouped">
+                  {sizeGroups.map((group) => (
+                    <div key={group.key} className="filter-size-group">
+                      <span className="filter-size-group-label">{group.label}</span>
+                      <div className="filter-sizes">
+                        {group.sizes.map((size) => (
+                          <label key={size} className="filter-checkbox">
+                            <input
+                              type="checkbox"
+                              checked={localFilters.sizes?.includes(size) || false}
+                              onChange={() => handleSizeToggle(size)}
+                            />
+                            <span>{size}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
