@@ -28,119 +28,81 @@ function detectCarrier(serviceName: string | null, serviceId: string | null): {
   const id = serviceId ? String(serviceId).trim() : "";
   const idNum = parseInt(id, 10);
 
-  // Jadlog ANTES de Correios — "Jadlog Package" contém "pac" e casaria com Correios se não checado primeiro
-  // (IDs 8, 9, 18, 27, 31; nomes: .Package, .Com, Express)
-  if (
-    name.includes("jadlog") ||
-    [8, 9, 18, 27, 31].includes(idNum)
-  ) {
-    return {
-      companyId: 2,
-      companyName: "Jadlog",
-      searchUrl: "https://www.jadlog.com.br/site/conteudo/filiais",
-      fallbackLabel: "Buscar filial da Jadlog",
-    };
+  // ─── PASSO 1: Detecção por NOME (prioridade — o nome é confiável) ─────────
+  // IDs do Melhor Envio podem ser reutilizados entre transportadoras;
+  // ex: ID 31 já foi Jadlog e agora é Loggi Express.
+  // O nome (salvo como "Empresa — Serviço") é a fonte mais confiável.
+
+  if (name.includes("loggi")) {
+    return { companyId: 6, companyName: "Loggi", searchUrl: "https://www.loggi.com/rastreamento", fallbackLabel: "Buscar ponto Loggi" };
+  }
+  if (name.includes("jadlog")) {
+    return { companyId: 2, companyName: "Jadlog", searchUrl: "https://www.jadlog.com.br/site/conteudo/filiais", fallbackLabel: "Buscar filial da Jadlog" };
+  }
+  if (name.includes("correio") || name.includes("sedex") || name.includes("mini envios") || name.includes("carta registrada")) {
+    return { companyId: 1, companyName: "Correios", searchUrl: "https://www.correios.com.br/localize-sua-agencia", fallbackLabel: "Buscar agência dos Correios" };
+  }
+  // "pac" sozinho pode conflitar com "Jadlog Package", então checar que NÃO é jadlog
+  if (name.includes("pac") && !name.includes("jadlog") && !name.includes("package")) {
+    return { companyId: 1, companyName: "Correios", searchUrl: "https://www.correios.com.br/localize-sua-agencia", fallbackLabel: "Buscar agência dos Correios" };
+  }
+  if (name.includes("azul")) {
+    return { companyId: 7, companyName: "Azul Cargo", searchUrl: "https://www.voeazul.com.br/cargo/rastreamento", fallbackLabel: "Buscar ponto Azul Cargo" };
+  }
+  if (name.includes("latam")) {
+    return { companyId: 14, companyName: "LATAM Cargo", searchUrl: "https://cargo.latam.com/br/rastreio", fallbackLabel: "Buscar ponto LATAM Cargo" };
+  }
+  if (name.includes("sequoia")) {
+    return { companyId: 20, companyName: "Sequoia", searchUrl: "https://www.sequoialog.com.br/rastreio", fallbackLabel: "Buscar ponto Sequoia" };
+  }
+  if (name.includes("j&t") || name.includes("jet")) {
+    return { companyId: null, companyName: "J&T Express", searchUrl: "https://www.jtexpress.com.br/rastreamento", fallbackLabel: "Buscar ponto J&T Express" };
+  }
+  if (name.includes("buslog")) {
+    return { companyId: null, companyName: "Buslog", searchUrl: "https://www.buslog.com.br", fallbackLabel: "Buscar ponto Buslog" };
+  }
+  if (name.includes("tnt")) {
+    return { companyId: null, companyName: "TNT", searchUrl: "https://www.tnt.com/express/pt_br/site/home.html", fallbackLabel: "Buscar ponto TNT" };
+  }
+  if (name.includes("via brasil")) {
+    return { companyId: null, companyName: "Via Brasil", searchUrl: "https://www.viabrasiltransportes.com.br", fallbackLabel: "Buscar ponto Via Brasil" };
   }
 
-  // Correios (IDs 1-7, 19; nomes: PAC, SEDEX, Mini Envios, Carta Registrada)
-  if (
-    name.includes("correio") ||
-    name.includes("pac") ||
-    name.includes("sedex") ||
-    name.includes("carta registrada") ||
-    name.includes("mini envios") ||
-    (idNum >= 1 && idNum <= 7) ||
-    idNum === 19
-  ) {
-    return {
-      companyId: 1,
-      companyName: "Correios",
-      searchUrl: "https://www.correios.com.br/localize-sua-agencia",
-      fallbackLabel: "Buscar agência dos Correios",
-    };
+  // ─── PASSO 2: Fallback por ID (só se o nome não identificou) ──────────────
+  // Usado para pedidos antigos que não têm me_service_name salvo.
+
+  if ([1, 2, 3, 4, 5, 6, 7, 19].includes(idNum)) {
+    return { companyId: 1, companyName: "Correios", searchUrl: "https://www.correios.com.br/localize-sua-agencia", fallbackLabel: "Buscar agência dos Correios" };
+  }
+  if ([8, 9, 18, 27].includes(idNum)) {
+    return { companyId: 2, companyName: "Jadlog", searchUrl: "https://www.jadlog.com.br/site/conteudo/filiais", fallbackLabel: "Buscar filial da Jadlog" };
+  }
+  if ([17, 23, 31].includes(idNum)) {
+    return { companyId: 6, companyName: "Loggi", searchUrl: "https://www.loggi.com/rastreamento", fallbackLabel: "Buscar ponto Loggi" };
+  }
+  if ([12, 15].includes(idNum)) {
+    return { companyId: 7, companyName: "Azul Cargo", searchUrl: "https://www.voeazul.com.br/cargo/rastreamento", fallbackLabel: "Buscar ponto Azul Cargo" };
+  }
+  if ([13, 16].includes(idNum)) {
+    return { companyId: 14, companyName: "LATAM Cargo", searchUrl: "https://cargo.latam.com/br/rastreio", fallbackLabel: "Buscar ponto LATAM Cargo" };
+  }
+  if ([20, 21].includes(idNum)) {
+    return { companyId: 20, companyName: "Sequoia", searchUrl: "https://www.sequoialog.com.br/rastreio", fallbackLabel: "Buscar ponto Sequoia" };
+  }
+  if ([24, 25, 26].includes(idNum)) {
+    return { companyId: null, companyName: "J&T Express", searchUrl: "https://www.jtexpress.com.br/rastreamento", fallbackLabel: "Buscar ponto J&T Express" };
+  }
+  if ([29, 30].includes(idNum)) {
+    return { companyId: null, companyName: "Buslog", searchUrl: "https://www.buslog.com.br", fallbackLabel: "Buscar ponto Buslog" };
+  }
+  if (idNum === 22) {
+    return { companyId: null, companyName: "TNT", searchUrl: "https://www.tnt.com/express/pt_br/site/home.html", fallbackLabel: "Buscar ponto TNT" };
+  }
+  if ([10, 11, 14].includes(idNum)) {
+    return { companyId: null, companyName: "Via Brasil", searchUrl: "https://www.viabrasiltransportes.com.br", fallbackLabel: "Buscar ponto Via Brasil" };
   }
 
-  // Loggi (IDs 17, 23)
-  if (name.includes("loggi") || [17, 23].includes(idNum)) {
-    return {
-      companyId: 6,
-      companyName: "Loggi",
-      searchUrl: "https://www.loggi.com/rastreamento",
-      fallbackLabel: "Buscar ponto Loggi",
-    };
-  }
-
-  // Azul Cargo (IDs 12, 15)
-  if (name.includes("azul") || [12, 15].includes(idNum)) {
-    return {
-      companyId: 7,
-      companyName: "Azul Cargo",
-      searchUrl: "https://www.voeazul.com.br/cargo/rastreamento",
-      fallbackLabel: "Buscar ponto Azul Cargo",
-    };
-  }
-
-  // LATAM Cargo (IDs 13, 16)
-  if (name.includes("latam") || [13, 16].includes(idNum)) {
-    return {
-      companyId: 14,
-      companyName: "LATAM Cargo",
-      searchUrl: "https://cargo.latam.com/br/rastreio",
-      fallbackLabel: "Buscar ponto LATAM Cargo",
-    };
-  }
-
-  // Sequoia (IDs 20, 21)
-  if (name.includes("sequoia") || [20, 21].includes(idNum)) {
-    return {
-      companyId: 20,
-      companyName: "Sequoia",
-      searchUrl: "https://www.sequoialog.com.br/rastreio",
-      fallbackLabel: "Buscar ponto Sequoia",
-    };
-  }
-
-  // J&T Express (IDs 24, 25, 26)
-  if (name.includes("j&t") || name.includes("jet") || [24, 25, 26].includes(idNum)) {
-    return {
-      companyId: null,
-      companyName: "J&T Express",
-      searchUrl: "https://www.jtexpress.com.br/rastreamento",
-      fallbackLabel: "Buscar ponto J&T Express",
-    };
-  }
-
-  // Buslog (IDs 29, 30)
-  if (name.includes("buslog") || [29, 30].includes(idNum)) {
-    return {
-      companyId: null,
-      companyName: "Buslog",
-      searchUrl: "https://www.buslog.com.br",
-      fallbackLabel: "Buscar ponto Buslog",
-    };
-  }
-
-  // TNT (ID 22)
-  if (name.includes("tnt") || idNum === 22) {
-    return {
-      companyId: null,
-      companyName: "TNT",
-      searchUrl: "https://www.tnt.com/express/pt_br/site/home.html",
-      fallbackLabel: "Buscar ponto TNT",
-    };
-  }
-
-  // Via Brasil (IDs 10, 11, 14)
-  if (name.includes("via brasil") || [10, 11, 14].includes(idNum)) {
-    return {
-      companyId: null,
-      companyName: "Via Brasil",
-      searchUrl: "https://www.viabrasiltransportes.com.br",
-      fallbackLabel: "Buscar ponto Via Brasil",
-    };
-  }
-
-  // Genérico/desconhecido — logar para identificar transportadoras novas
+  // Genérico/desconhecido
   console.warn(
     `[me-pickup-points] Transportadora não mapeada: service_id="${id}" service_name="${serviceName}"`,
   );
@@ -384,14 +346,28 @@ Deno.serve(async (req) => {
       console.warn("[me-pickup-points] Erro inesperado ao chamar ME agencies API:", err);
     }
 
-    // 8. Retornar resultado
+    // 7.1. Ordenar agências por proximidade ao CEP do vendedor
+    // CEPs brasileiros: os primeiros dígitos indicam região/cidade.
+    // Quanto mais dígitos iniciais em comum, mais próximo.
+    if (agencies.length > 1) {
+      agencies.sort((a, b) => {
+        const cepA = extractAgencyCep(a);
+        const cepB = extractAgencyCep(b);
+        const distA = cepDistance(originCep!, cepA);
+        const distB = cepDistance(originCep!, cepB);
+        return distA - distB;
+      });
+      console.log(`[me-pickup-points] Agências reordenadas por proximidade ao CEP ${originCep}`);
+    }
+
+    // 8. Retornar resultado (já ordenado, frontend pega os 3 primeiros)
     return jsonResponse({
       success: true,
       data: {
         carrier_name: carrier.companyName,
         service_name: serviceName,
         origin_cep: originCep,
-        agencies, // lista de agências da ME (pode ser vazia)
+        agencies,
         fallback_url: carrier.searchUrl || buildCarrierSearchUrl(carrier.companyName, originCep),
         fallback_label: carrier.fallbackLabel,
         maps_search_url: buildMapsSearchUrl(carrier.companyName, originCep),
@@ -420,11 +396,42 @@ function buildMapsSearchUrl(carrierName: string, cep: string): string {
 function buildCarrierSearchUrl(carrierName: string, cep: string): string {
   switch (carrierName) {
     case "Correios":
-      // Usar Google Maps com CEP pré-formatado — mais confiável que URL legada dos Correios
       return buildMapsSearchUrl("agência dos Correios", cep);
     case "Jadlog":
       return buildMapsSearchUrl("Jadlog Filial", cep);
     default:
       return buildMapsSearchUrl(carrierName, cep);
   }
+}
+
+/** Extrai o CEP de um objeto de agência retornado pela API do ME */
+function extractAgencyCep(agency: object): string {
+  const a = agency as Record<string, unknown>;
+  // Formato ME: agency.address.postal_code ou agency.postal_code
+  const addr = (a.address as Record<string, unknown>) ?? {};
+  const cep = addr.postal_code ?? a.postal_code ?? "";
+  return String(cep).replace(/\D/g, "");
+}
+
+/**
+ * Calcula "distância" entre dois CEPs brasileiros baseado nos dígitos em comum.
+ * CEPs com mais dígitos iniciais iguais são mais próximos geograficamente.
+ * Retorna um número menor = mais próximo.
+ */
+function cepDistance(originCep: string, agencyCep: string): number {
+  if (!agencyCep || agencyCep.length < 5) return 99999999; // CEP inválido → vai pro final
+  // Quantos dígitos iniciais são iguais?
+  let matching = 0;
+  const len = Math.min(originCep.length, agencyCep.length);
+  for (let i = 0; i < len; i++) {
+    if (originCep[i] === agencyCep[i]) {
+      matching++;
+    } else {
+      break;
+    }
+  }
+  // Diferença numérica absoluta como desempate
+  const numDiff = Math.abs(parseInt(originCep, 10) - parseInt(agencyCep, 10));
+  // Priorizar mais dígitos em comum (8 - matching → menor = melhor), com numDiff como tiebreaker
+  return (8 - matching) * 10000000 + numDiff;
 }
