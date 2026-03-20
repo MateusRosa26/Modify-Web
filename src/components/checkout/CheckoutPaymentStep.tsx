@@ -90,6 +90,7 @@ export const CheckoutPaymentStep: React.FC = () => {
         shippingCost: state.shippingCost,
         shippingOptionId: state.selectedShippingId,
         shippingOptionName: state.selectedShippingName,
+        shippingEstimatedDays: state.shippingEstimatedDays,
         couponCode: state.couponCode,
         discountAmount: state.discountAmount,
         couponSubsidyType: state.couponSubsidyType,

@@ -10,6 +10,7 @@ import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel'
 import { supabase } from '@lib/supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { useValidateCoupon } from '@hooks/checkout/useValidateCoupon';
+import { CheckoutUpsellBanner } from '@components/recommendations/CheckoutUpsellBanner/CheckoutUpsellBanner';
 import './CheckoutReviewStep.css';
 
 interface CheckoutReviewStepProps {
@@ -123,7 +124,10 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
   return (
     <div className="checkout-review-step">
       <CheckoutOrderReview />
-      
+
+      {/* Aproveite o Frete — mostra produtos da mesma loja antes do endereço */}
+      <CheckoutUpsellBanner cartItems={cartItems} />
+
       <CheckoutAddressSection
         selectedAddressId={state.selectedAddressId}
         onAddressSelect={setAddress}

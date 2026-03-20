@@ -35,6 +35,8 @@ import { USER_GUIDE_DATA } from '@/data/user-guide-data';
 import { mapSubcategoryNameToClothingType } from '@/utils/grammage-clothing-type';
 import { sortSizesAscending } from '@utils/sortSizes';
 import { getColorDisplayName, getColorHexByName } from '@lib/colors';
+import { trackRecentlyViewed } from '@hooks/product/use-recently-viewed';
+import { ProductUpsellSection } from '@components/recommendations/ProductUpsellSection/ProductUpsellSection';
 import './ProductDetailsPage.css';
 
 const CARE_GUIDE_TOPIC = USER_GUIDE_DATA.find(t => t.id === 'guia-cuidados');
@@ -332,6 +334,8 @@ export const ProductDetailsPage: React.FC = () => {
       };
 
       trackView();
+      // Registrar no histórico local de produtos vistos (para upsell "Vistos Recentemente")
+      trackRecentlyViewed(product.id);
     }
   }, [product, trackProductView, canTrackMetaPixel]);
 
@@ -984,6 +988,16 @@ export const ProductDetailsPage: React.FC = () => {
           </div>
           </div>
           </div>
+        </div>
+
+        {/* Recomendações: Você Também Pode Gostar + Complete o Look */}
+        <div className="product-upsell-wrapper">
+          <ProductUpsellSection
+            productId={product.id}
+            categoryId={product.category_id}
+            gender={product.gender}
+            price={currentPrice}
+          />
         </div>
       </div>
 

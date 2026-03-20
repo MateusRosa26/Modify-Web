@@ -4,21 +4,17 @@ import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationCircle } from 'reac
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { supabase } from '@lib/supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
+import { PostPurchaseRecommendations } from '@components/recommendations/PostPurchaseRecommendations/PostPurchaseRecommendations';
 import './UserOrderStatus.css';
 
 const META_PURCHASE_SENT_KEY = 'meta_purchase_sent_';
-
-const NEXT_STEPS_APPROVED = [
-  { icon: '📦', label: 'Vendedor prepara seu pedido', detail: 'O vendedor será notificado e iniciará a preparação.' },
-  { icon: '🚚', label: 'Envio da encomenda', detail: 'Você receberá o código de rastreio por e-mail.' },
-  { icon: '🏠', label: 'Entrega na sua casa', detail: 'Acompanhe o status do pedido a qualquer momento.' },
-];
 
 export const UserOrderStatus: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(true);
+  const [deliveryDays, setDeliveryDays] = useState<number | null>(null);
   const canTrackMetaPixel = useCanTrackMetaPixel();
 
   const paymentId = searchParams.get('payment_id');
@@ -32,6 +28,18 @@ export const UserOrderStatus: React.FC = () => {
     }, 1500);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!id) return;
+    supabase
+      .from('order_shipments')
+      .select('delivery_days')
+      .eq('order_id', id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.delivery_days) setDeliveryDays(data.delivery_days);
+      });
+  }, [id]);
 
   useEffect(() => {
     if (isLoading || statusValue !== 'approved' || !id) return;
@@ -154,15 +162,31 @@ export const UserOrderStatus: React.FC = () => {
           <div className="next-steps">
             <h2 className="next-steps-title">Próximos Passos</h2>
             <ol className="next-steps-list">
-              {NEXT_STEPS_APPROVED.map((step, i) => (
-                <li key={i} className="next-step-item">
-                  <span className="next-step-icon" aria-hidden="true">{step.icon}</span>
-                  <div className="next-step-text">
-                    <strong>{step.label}</strong>
-                    <span>{step.detail}</span>
-                  </div>
-                </li>
-              ))}
+              <li className="next-step-item">
+                <span className="next-step-icon" aria-hidden="true">📦</span>
+                <div className="next-step-text">
+                  <strong>Vendedor prepara seu pedido</strong>
+                  <span>O vendedor será notificado e iniciará a preparação.</span>
+                </div>
+              </li>
+              <li className="next-step-item">
+                <span className="next-step-icon" aria-hidden="true">🚚</span>
+                <div className="next-step-text">
+                  <strong>Envio da encomenda</strong>
+                  <span>Você receberá o código de rastreio por e-mail.</span>
+                </div>
+              </li>
+              <li className="next-step-item">
+                <span className="next-step-icon" aria-hidden="true">🏠</span>
+                <div className="next-step-text">
+                  <strong>Entrega na sua casa</strong>
+                  <span>
+                    {deliveryDays
+                      ? `Previsão: até ${deliveryDays} dias úteis após o envio.`
+                      : 'Acompanhe o status do pedido a qualquer momento.'}
+                  </span>
+                </div>
+              </li>
             </ol>
           </div>
         )}
@@ -183,6 +207,11 @@ export const UserOrderStatus: React.FC = () => {
               </div>
             )}
           </div>
+        )}
+
+        {/* Descubra Mais — recomendações pós-compra */}
+        {statusConfig.showNextSteps && id && (
+          <PostPurchaseRecommendations orderId={id} />
         )}
 
         {/* Ações */}

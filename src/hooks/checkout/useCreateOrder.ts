@@ -10,6 +10,7 @@ export interface CreateOrderData {
   shippingCost: number;
   shippingOptionId: string;
   shippingOptionName?: string | null;
+  shippingEstimatedDays?: number | null;
   couponCode?: string | null;
   discountAmount: number;
   couponSubsidyType?: 'seller' | 'platform' | null;
@@ -240,6 +241,7 @@ export const useCreateOrder = () => {
               width_cm: maxWidth,
               length_cm: maxLength,
               shipping_cost: data.shippingCost,
+              delivery_days: data.shippingEstimatedDays ?? null,
               status: 'QUOTED',
             });
 

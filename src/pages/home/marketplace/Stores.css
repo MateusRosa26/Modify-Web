@@ -20,11 +20,46 @@
   width: 100%;
 }
 
-.store-image-wrapper .favorite-button.store-favorite-left {
+.store-card-marketplace .favorite-button {
+  position: absolute;
   top: 10px;
-  right: auto;
-  left: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.2s ease, background 0.2s ease;
+  color: #666;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  touch-action: manipulation;
 }
+
+@media (hover: hover) {
+  .store-card-marketplace .favorite-button:hover {
+    transform: scale(1.1);
+    background: #fff;
+  }
+}
+
+.store-card-marketplace .favorite-button.active {
+  color: #e31b23;
+}
+
+.store-card-marketplace .favorite-button svg {
+  transition: transform 0.2s ease;
+  pointer-events: none;
+}
+
+.store-card-marketplace .favorite-button:active svg {
+  transform: scale(0.8);
+}
+
 
 /* Nome à esquerda; rating + tags empilhados à direita */
 .store-cover-meta {
@@ -220,9 +255,28 @@
 }
 
 @media (max-width: 768px) {
+  /* Carrossel horizontal em mobile */
   .stores-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.25rem;
+    grid-auto-flow: column;
+    grid-template-columns: unset;
+    grid-auto-columns: calc((100% - 0.75rem) / 1.2);
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 0.5rem;
+  }
+
+  .stores-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stores-grid > .store-card-marketplace,
+  .stores-grid > .store-skeleton-card {
+    scroll-snap-align: start;
   }
 
   .store-cover,
@@ -252,8 +306,9 @@
 
 @media (max-width: 480px) {
   .stores-grid {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    grid-template-columns: unset;
+    grid-auto-columns: calc((100% - 0.625rem) / 1.15);
+    gap: 0.625rem;
   }
 
   .store-cover,
@@ -288,7 +343,9 @@
 
 @media (max-width: 320px) {
   .stores-grid {
-    gap: 1rem;
+    grid-template-columns: unset;
+    grid-auto-columns: calc((100% - 0.5rem) / 1.1);
+    gap: 0.5rem;
   }
 
   .store-cover,

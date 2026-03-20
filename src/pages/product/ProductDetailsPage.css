@@ -63,23 +63,23 @@
 /* Main Layout */
 .product-main {
   display: grid;
-  grid-template-columns: 1fr 1fr; /* Desktop padrão: 50% : 50% - mais equilíbrio */
+  grid-template-columns: 1.06fr 0.94fr;
   gap: 1rem;
   margin-bottom: 4rem;
-  align-items: start; /* Alinha ambas as colunas ao topo */
+  align-items: start;
 }
 
-/* Desktop grande: leve vantagem para coluna de informações - 52% : 48% */
+/* Desktop grande */
 @media (min-width: 1280px) {
   .product-main {
-    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-columns: 1.06fr 0.94fr;
   }
 }
 
-/* Telas muito grandes: mais espaço para informações - 55% : 45% */
+/* Telas muito grandes */
 @media (min-width: 1920px) {
   .product-main {
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: 1.08fr 0.92fr;
   }
 }
 
@@ -1331,5 +1331,19 @@
   max-width: 80%;
   flex: 0 0 auto;
   margin: 0 auto;
+}
+
+/* Upsell wrapper — dentro do .container, alinha com o product-main */
+.product-upsell-wrapper {
+  border-top: 1px solid #f0f0f0;
+  padding-top: 2.5rem;
+  margin-bottom: 3rem;
+}
+
+@media (max-width: 768px) {
+  .product-upsell-wrapper {
+    padding-top: 2rem;
+    margin-bottom: 2rem;
+  }
 }
 

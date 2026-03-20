@@ -8,7 +8,7 @@ interface CheckoutShippingSectionProps {
   selectedAddressId: string | null;
   selectedShippingId: string | null;
   subtotal: number;
-  onShippingSelect: (shippingId: string, price: number, name?: string) => void;
+  onShippingSelect: (shippingId: string, price: number, name?: string, estimatedDays?: number) => void;
 }
 
 export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = ({
@@ -24,10 +24,10 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
 
   const isFreeShipping = rule.enabled && subtotal >= rule.minAmount;
 
-  const handleSelect = (optionId: string, originalPrice: number, name?: string, company?: string) => {
+  const handleSelect = (optionId: string, originalPrice: number, name?: string, company?: string, estimatedDays?: number) => {
     // Salvar "Empresa — Serviço" (ex: "Jadlog — Express") para identificação da transportadora
     const fullName = company && name ? `${company} — ${name}` : (company || name);
-    onShippingSelect(optionId, isFreeShipping ? 0 : originalPrice, fullName);
+    onShippingSelect(optionId, isFreeShipping ? 0 : originalPrice, fullName, estimatedDays);
   };
 
   if (!selectedAddressId) {
@@ -69,14 +69,14 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
             <div
               key={option.id}
               className={`shipping-option ${selectedShippingId === option.id ? 'selected' : ''}`}
-              onClick={() => handleSelect(option.id, option.price, option.name, option.company)}
+              onClick={() => handleSelect(option.id, option.price, option.name, option.company, option.estimatedDays)}
             >
               <div className="shipping-radio">
                 <input
                   type="radio"
                   name="shipping-option"
                   checked={selectedShippingId === option.id}
-                  onChange={() => handleSelect(option.id, option.price, option.name, option.company)}
+                  onChange={() => handleSelect(option.id, option.price, option.name, option.company, option.estimatedDays)}
                 />
               </div>
               <div className="shipping-content">

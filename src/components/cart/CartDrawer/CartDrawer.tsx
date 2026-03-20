@@ -7,6 +7,10 @@ import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
 import { ROUTES } from '@constants/routes';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
+import { FreeShippingProgressBar } from '@components/recommendations/FreeShippingProgressBar/FreeShippingProgressBar';
+import { RecentlyViewedEmpty } from '@components/recommendations/RecentlyViewedEmpty/RecentlyViewedEmpty';
+import { useRecentlyViewed } from '@hooks/product/use-recently-viewed';
+import { ProductRecommendationStrip } from '@components/recommendations/ProductRecommendationStrip/ProductRecommendationStrip';
 import './CartDrawer.css';
 
 function groupCartBySeller(items: CartItem[]): { sellerName: string; items: CartItem[] }[] {
@@ -34,6 +38,7 @@ export const CartDrawer: React.FC = () => {
   const navigate = useNavigate();
 
   const sellerGroups = useMemo(() => groupCartBySeller(cartItems), [cartItems]);
+  const { recentlyViewed, isLoading: isRecentlyViewedLoading, hasViewed } = useRecentlyViewed({ limit: 6 });
 
   const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
   const [editingQuantityValue, setEditingQuantityValue] = useState<string>('');
@@ -158,12 +163,7 @@ export const CartDrawer: React.FC = () => {
 
         <div className="cart-body">
           {cartItems.length === 0 ? (
-            <div className="empty-cart">
-              <p>Seu carrinho está vazio.</p>
-              <button className="btn-continue" onClick={() => setIsCartOpen(false)}>
-                Continuar Comprando
-              </button>
-            </div>
+            <RecentlyViewedEmpty onClose={() => setIsCartOpen(false)} />
           ) : (
             <div className="cart-items-list">
               {sellerGroups.map(({ sellerName, items }) => {
@@ -237,6 +237,7 @@ export const CartDrawer: React.FC = () => {
                         </div>
                       </div>
                     ))}
+                    <FreeShippingProgressBar totalPrice={sectionTotal} />
                     <button
                       type="button"
                       className="btn-checkout-seller"
@@ -251,6 +252,17 @@ export const CartDrawer: React.FC = () => {
             </div>
           )}
         </div>
+
+        {cartItems.length === 0 && hasViewed && (
+          <div className="cart-recently-viewed">
+            <ProductRecommendationStrip
+              title="Vistos Recentemente"
+              products={recentlyViewed}
+              isLoading={isRecentlyViewedLoading}
+              skeletonCount={4}
+            />
+          </div>
+        )}
 
         {cartItems.length > 0 && (
           <div className="cart-footer">

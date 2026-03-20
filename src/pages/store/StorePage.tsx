@@ -1,10 +1,9 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback, memo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreReviewsModal } from '@components/store/StoreReviewsModal';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
-import { PRICE_RANGE_CONFIG } from '@components/product/ProductFilters.constants';
+import { PRICE_RANGE_CONFIG, LOCAL_STORAGE_EXPANDED_KEY } from '@components/product/ProductFilters.constants';
 import { usePublicStore } from '@hooks/store/use-public-store';
 import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
@@ -12,17 +11,17 @@ import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
-import { supabase } from '@lib/supabase';
-import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag } from 'react-icons/fi';
+import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2 } from 'react-icons/fi';
+import { FaWhatsapp, FaFacebook, FaPinterest, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import './StorePage.css';
 
-// Limite inicial de produtos por seção
-const INITIAL_PRODUCT_LIMIT = 8;
+// Mostrar todos os produtos por seção (sem paginação)
+const INITIAL_PRODUCT_LIMIT = 9999;
 
-// Limite de caracteres da bio antes de mostrar "Ver mais"
-const BIO_TRUNCATE_LENGTH = 300;
+const SIDEBAR_COLLAPSED_KEY = 'store-sidebar-collapsed';
+
 
 // Ler filtros da URL (mesma lógica do Explorar Produtos)
 function getStoreFiltersFromURL(search: string): ProductFiltersData {
@@ -65,6 +64,59 @@ function getStoreFiltersFromURL(search: string): ProductFiltersData {
   return filters;
 }
 
+// ==========================================
+// SIDEBAR ICON STRIP
+// ==========================================
+
+function isFilterActive(key: string, filters: ProductFiltersData): boolean {
+  switch (key) {
+    case 'gender':   return !!filters.gender;
+    case 'price':    return (filters.priceRanges?.length ?? 0) > 0
+                       || filters.minPrice !== undefined
+                       || filters.maxPrice !== undefined;
+    case 'category': return (filters.categoryIds?.length ?? 0) > 0
+                       || (filters.subcategoryIds?.length ?? 0) > 0;
+    case 'size':     return (filters.sizes?.length ?? 0) > 0;
+    case 'material': return (filters.fabricIds?.length ?? 0) > 0;
+    case 'quality':  return (filters.qualityLevels?.length ?? 0) > 0;
+    default:         return false;
+  }
+}
+
+const SIDEBAR_ICONS: Array<{ key: string; icon: React.ComponentType<{ size?: number }>; label: string }> = [
+  { key: 'gender',   icon: FiUsers,      label: 'Gênero' },
+  { key: 'price',    icon: FiDollarSign, label: 'Preço' },
+  { key: 'category', icon: FiTag,        label: 'Categoria' },
+  { key: 'size',     icon: FiMaximize2,  label: 'Tamanho' },
+  // 'color' omitido — não existe em ProductFiltersData
+  // 'subcategory' omitido — coberto pela lógica do key 'category'
+  { key: 'material', icon: FiLayers,     label: 'Material' },
+  { key: 'quality',  icon: FiAward,      label: 'Qualidade' },
+];
+
+interface SidebarIconStripProps {
+  filters: ProductFiltersData;
+  onExpand: () => void;
+}
+
+const SidebarIconStrip: React.FC<SidebarIconStripProps> = ({ filters, onExpand }) => (
+  <div className="store-sidebar-icon-strip">
+    {SIDEBAR_ICONS.map(({ key, icon: Icon, label }) => (
+      <button
+        key={key}
+        className={`sidebar-icon-btn${isFilterActive(key, filters) ? ' is-active' : ''}`}
+        onClick={onExpand}
+        aria-label={`${label}${isFilterActive(key, filters) ? ' (filtro ativo)' : ''}`}
+        title={label}
+      >
+        <Icon size={18} />
+      </button>
+    ))}
+  </div>
+);
+
+SidebarIconStrip.displayName = 'SidebarIconStrip';
+
 export const StorePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -80,6 +132,35 @@ export const StorePage: React.FC = () => {
   const [isFiltersSheetOpen, setIsFiltersSheetOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [bioExpanded, setBioExpanded] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    // Inicializar filtros abertos por padrão (gênero + preço) na primeira visita.
+    // Executado SINCRONAMENTE antes de qualquer filho montar — ProductFilters
+    // lê o localStorage no seu próprio lazy initializer. Um useEffect chegaria
+    // tarde demais (pós-montagem).
+    if (!localStorage.getItem(LOCAL_STORAGE_EXPANDED_KEY)) {
+      localStorage.setItem(LOCAL_STORAGE_EXPANDED_KEY, JSON.stringify(['gender', 'price']));
+    }
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+  });
+
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarCollapsed(prev => {
+      const next = !prev;
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      return next;
+    });
+  }, []);
+
+  // Expandir sidebar (sempre abre, nunca alterna) — persiste no localStorage
+  const expandSidebar = useCallback(() => {
+    setIsSidebarCollapsed(false);
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'false');
+  }, []);
+
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement>(null);
   const [sectionFilteredCounts, setSectionFilteredCounts] = useState<Record<string, number>>({});
   const { trackStoreView } = useAnalyticsUnified();
   const hasTrackedView = useRef(false);
@@ -87,47 +168,57 @@ export const StorePage: React.FC = () => {
   const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
 
-  const [couponsPopupOpen, setCouponsPopupOpen] = useState(false);
-  const couponsPopupRef = useRef<HTMLDivElement>(null);
 
-  // Buscar cupons públicos ativos da loja
-  const { data: publicCoupons = [] } = useQuery({
-    queryKey: ['store-public-coupons', store?.id],
-    enabled: !!store?.id,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('coupons')
-        .select('id, code, discount_type, discount_value, max_discount_amount, min_purchase_amount, valid_until')
-        .eq('seller_id', store!.id)
-        .eq('is_active', true)
-        .eq('is_public', true);
-      if (error) return [];
-      const now = new Date();
-      return (data ?? []).filter(c =>
-        !c.valid_until || new Date(c.valid_until) > now
-      );
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-
+  // Fecha o menu ao clicar fora ou pressionar ESC
   useEffect(() => {
-    if (!couponsPopupOpen) return;
-    const handleClick = (e: MouseEvent) => {
-      if (couponsPopupRef.current && !couponsPopupRef.current.contains(e.target as Node)) {
-        setCouponsPopupOpen(false);
+    if (!shareMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (shareMenuRef.current && !shareMenuRef.current.contains(e.target as Node)) {
+        setShareMenuOpen(false);
       }
     };
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setCouponsPopupOpen(false);
+      if (e.key === 'Escape') setShareMenuOpen(false);
     };
-    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleEsc);
     return () => {
-      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleEsc);
     };
-  }, [couponsPopupOpen]);
-  
+  }, [shareMenuOpen]);
+
+  const handleShareClick = useCallback(async () => {
+    // Mobile touch: usar Web Share API nativa (inclui WhatsApp, Instagram, etc.)
+    const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (isTouchDevice && navigator.share) {
+      const url = window.location.href;
+      const title = store?.brand_name || 'Loja';
+      try {
+        await navigator.share({ title, url });
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        console.error('Erro ao compartilhar:', err);
+      }
+      return;
+    }
+    // Desktop (ou mobile sem suporte nativo): abrir popover com redes sociais
+    setShareMenuOpen(prev => !prev);
+  }, [store?.brand_name]);
+
+  const handleCopyLink = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    } catch {
+      // fallback silencioso
+    }
+    setShareMenuOpen(false);
+  }, []);
+
+
+
   // SEO Meta Tags (dinâmico baseado na loja)
   const brandName = store?.brand_name || 'Loja';
   const storeDescription = store?.bio 
@@ -247,18 +338,9 @@ export const StorePage: React.FC = () => {
     if (store && store.id && !hasTrackedView.current) {
       const trackView = async () => {
         try {
-          const { data: sellerProfile, error } = await supabase
-            .from('seller_profiles')
-            .select('user_id')
-            .eq('id', store.id)
-            .single();
+          const sellerId = store.user_id || store.id;
 
-          if (error || !sellerProfile) {
-            console.warn('⚠️ Erro ao buscar seller_profile para store_view:', error);
-            return;
-          }
-
-          await trackStoreView(sellerProfile.user_id, {
+          await trackStoreView(sellerId, {
             store_name: store.brand_name || 'Loja',
             store_id: store.id,
             is_verified: store.is_verified || false,
@@ -355,12 +437,6 @@ export const StorePage: React.FC = () => {
                     <span className="rating-value">{rating.toFixed(1)}</span>
                     <span className="rating-count">({reviews})</span>
                   </button>
-                  {(store.completed_orders || 0) > 0 && (
-                    <span className="store-orders">
-                      <FiShoppingBag />
-                      {store.completed_orders} pedidos
-                    </span>
-                  )}
                 </div>
                 {/* Style Badges - à direita do rating (com tooltip explicativo) */}
                 {styleTags && styleTags.length > 0 && (
@@ -380,112 +456,193 @@ export const StorePage: React.FC = () => {
                   </div>
                 )}
 
-                {/* Cupons públicos da loja */}
-                {publicCoupons.length > 0 && (
-                  <div className="store-coupons-wrapper" ref={couponsPopupRef}>
-                    <button
-                      className="store-coupons-badge"
-                      onClick={() => setCouponsPopupOpen(v => !v)}
-                      aria-label={`Ver ${publicCoupons.length} cupons da loja`}
-                    >
-                      <FiTag size={13} />
-                      {publicCoupons.length} {publicCoupons.length === 1 ? 'cupom' : 'cupons'}
-                    </button>
-                    {couponsPopupOpen && (
-                      <div className="store-coupons-popup">
-                        <p className="popup-title">Cupons disponíveis</p>
-                        {publicCoupons.map(c => (
-                          <div key={c.id} className="popup-coupon-row">
-                            <div>
-                              <span className="popup-coupon-code">{c.code}</span>
-                              <span className="popup-coupon-desc">
-                                {c.discount_type === 'percentage'
-                                  ? `${c.discount_value}% off`
-                                  : `R$ ${Number(c.discount_value).toFixed(2).replace('.', ',')} off`}
-                                {c.min_purchase_amount
-                                  ? ` · Mín. R$ ${Number(c.min_purchase_amount).toFixed(2).replace('.', ',')}`
-                                  : ' · sem mínimo'}
-                              </span>
-                            </div>
-                            <button
-                              className="popup-copy-btn"
-                              onClick={() => {
-                                navigator.clipboard.writeText(c.code);
-                              }}
-                            >
-                              Copiar
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
 
               {/* Bio */}
               {store.bio && (
                 <div className="store-bio-wrapper">
-                  <p
-                    className={`store-bio ${store.bio.length > BIO_TRUNCATE_LENGTH && !bioExpanded ? 'store-bio--collapsed' : ''}`}
-                  >
-                    {store.bio.length > BIO_TRUNCATE_LENGTH && !bioExpanded
-                      ? `${store.bio.slice(0, BIO_TRUNCATE_LENGTH).trim()}...`
-                      : store.bio}
+                  <p className={`store-bio ${bioExpanded ? 'store-bio--expanded' : 'store-bio--collapsed'}`}>
+                    {store.bio}
                   </p>
-                  {store.bio.length > BIO_TRUNCATE_LENGTH && (
-                    <button
-                      type="button"
-                      className="store-bio-expand-btn"
-                      onClick={() => setBioExpanded((prev) => !prev)}
-                      aria-expanded={bioExpanded}
-                    >
-                      {bioExpanded ? 'Ver menos' : 'Ver mais'}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="store-bio-expand-btn"
+                    onClick={() => setBioExpanded((prev) => !prev)}
+                    aria-expanded={bioExpanded}
+                  >
+                    {bioExpanded ? 'Ver menos' : 'Ver mais'}
+                  </button>
                 </div>
               )}
             </div>
-          </div>
 
-          {/* Barra de busca e ordenação (dentro da store-info-section) */}
-          <section className="store-search-section">
-            <div className="store-filters-row">
-              <div className="store-search-wrapper">
-                <FiSearch className="search-icon" />
-                <input
-                  type="text"
-                  className="store-search-input"
-                  placeholder="Buscar produtos na loja..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-                {searchQuery && (
-                  <button 
-                    className="search-clear"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="Limpar busca"
-                  >
-                    ×
-                  </button>
+            {/* CTAs + Busca — coluna à direita, dentro do card de info */}
+            <div className="store-info-actions">
+              <div className="store-info-actions-btns">
+              <button
+                className={`store-action-btn store-action-btn--follow${isFollowing ? ' is-following' : ''}`}
+                onClick={() => setIsFollowing(prev => !prev)}
+                aria-pressed={isFollowing}
+              >
+                {isFollowing ? 'Seguindo' : 'Seguir'}
+              </button>
+              <div className="store-share-container" ref={shareMenuRef}>
+                <button
+                  className="store-action-btn store-action-btn--share"
+                  onClick={handleShareClick}
+                  aria-label="Compartilhar loja"
+                  aria-expanded={shareMenuOpen}
+                >
+                  <FiShare2 size={14} />
+                  {shareCopied ? 'Copiado!' : 'Compartilhar'}
+                </button>
+                {shareMenuOpen && (
+                  <div className="store-share-menu" role="menu">
+                    {(() => {
+                      const url = encodeURIComponent(window.location.href);
+                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify`);
+                      return (
+                        <>
+                          <a
+                            className="store-share-option store-share-option--whatsapp"
+                            href={`https://wa.me/?text=${text}%20${url}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            role="menuitem"
+                            onClick={() => setShareMenuOpen(false)}
+                          >
+                            <FaWhatsapp size={16} /> WhatsApp
+                          </a>
+                          <a
+                            className="store-share-option store-share-option--facebook"
+                            href={`https://www.facebook.com/sharer/sharer.php?u=${url}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            role="menuitem"
+                            onClick={() => setShareMenuOpen(false)}
+                          >
+                            <FaFacebook size={16} /> Facebook
+                          </a>
+                          <a
+                            className="store-share-option store-share-option--pinterest"
+                            href={`https://pinterest.com/pin/create/button/?url=${url}&description=${text}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            role="menuitem"
+                            onClick={() => setShareMenuOpen(false)}
+                          >
+                            <FaPinterest size={16} /> Pinterest
+                          </a>
+                          <a
+                            className="store-share-option store-share-option--twitter"
+                            href={`https://twitter.com/intent/tweet?text=${text}&url=${url}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            role="menuitem"
+                            onClick={() => setShareMenuOpen(false)}
+                          >
+                            <FaXTwitter size={16} /> X (Twitter)
+                          </a>
+                          <button
+                            className="store-share-option store-share-option--copy"
+                            onClick={handleCopyLink}
+                            role="menuitem"
+                          >
+                            <FiLink size={16} /> {shareCopied ? 'Copiado!' : 'Copiar link'}
+                          </button>
+                        </>
+                      );
+                    })()}
+                  </div>
                 )}
               </div>
-              <div className="store-sort-wrapper">
-                <ProductSort 
-                  sortOrder={filters.sortOrder ?? 'trending'}
-                  onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
-                />
+              </div>
+              {/* Busca + ordenação — abaixo dos botões, alinhado à direita */}
+              <div className="store-info-search">
+                <div className="store-search-wrapper">
+                  <FiSearch className="search-icon" />
+                  <input
+                    type="text"
+                    className="store-search-input"
+                    placeholder="Buscar produtos..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  {searchQuery && (
+                    <button
+                      className="search-clear"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Limpar busca"
+                    >×</button>
+                  )}
+                </div>
+                <div className="store-sort-wrapper">
+                  <ProductSort
+                    sortOrder={filters.sortOrder ?? 'trending'}
+                    onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
+                  />
+                </div>
               </div>
             </div>
-          </section>
+          </div>
         </div>
       </section>
 
       {/* Layout: Sidebar de Filtros + Conteúdo (seções de produtos) */}
       <main className="store-main">
         <div className="store-products-layout">
-          <aside className="store-filters-sidebar">
-            <ProductFilters filters={filters} onFiltersChange={handleFiltersChange} hideBrandFilter sellerId={store?.id} />
+          <aside className={`store-filters-sidebar${isSidebarCollapsed ? ' store-filters-sidebar--collapsed' : ''}`}>
+            {isSidebarCollapsed ? (
+              <>
+                <button
+                  className="store-sidebar-toggle"
+                  onClick={toggleSidebar}
+                  aria-label="Expandir filtros"
+                  title="Expandir filtros"
+                >
+                  <FiChevronRight size={18} />
+                </button>
+                <SidebarIconStrip filters={filters} onExpand={expandSidebar} />
+              </>
+            ) : (
+              <div className="store-sidebar-expanded-wrapper">
+                <div className="store-sidebar-filters-header">
+                  <button
+                    className="store-sidebar-toggle"
+                    onClick={toggleSidebar}
+                    aria-label="Recolher filtros"
+                    title="Recolher filtros"
+                  >
+                    <FiChevronLeft size={18} />
+                  </button>
+                  <span className="store-sidebar-filters-title">
+                    Filtros
+                    {activeStoreFiltersCount > 0 && (
+                      <span className="store-sidebar-filters-badge">{activeStoreFiltersCount}</span>
+                    )}
+                  </span>
+                  {activeStoreFiltersCount > 0 ? (
+                    <button
+                      className="store-sidebar-clear-btn"
+                      onClick={clearStoreFilters}
+                      aria-label="Limpar filtros"
+                      title="Limpar filtros"
+                    >
+                      Limpar
+                    </button>
+                  ) : (
+                    <span aria-hidden="true" />
+                  )}
+                </div>
+                <ProductFilters
+                  filters={filters}
+                  onFiltersChange={handleFiltersChange}
+                  hideBrandFilter
+                  sellerId={store?.id}
+                  variant="sheet"
+                />
+              </div>
+            )}
           </aside>
 
           <div className="store-products-content">
@@ -517,7 +674,7 @@ export const StorePage: React.FC = () => {
               </div>
             ) : sections.length === 0 ? (
               <div className="store-empty">
-                <div className="store-empty-icon" aria-hidden>🛍️</div>
+                <div className="store-empty-icon" aria-hidden><FiShoppingBag size={48} /></div>
                 <h2 className="store-empty-title">Esta loja ainda está sendo preparada</h2>
                 <p className="store-empty-description">
                   O vendedor ainda não adicionou produtos. Volte em breve ou explore outras lojas da Modify.
@@ -645,6 +802,7 @@ interface StoreSectionProps {
   onProductClick: (product: { id: string; slug: string | null }) => void;
   onFilteredCount: (sectionId: string, count: number) => void;
   initialLimit: number;
+  headerControls?: React.ReactNode;
 }
 
 // Função para ordenar produtos
@@ -712,7 +870,8 @@ const StoreSection = memo<StoreSectionProps>(({
   onToggleExpand,
   onProductClick,
   onFilteredCount,
-  initialLimit
+  initialLimit,
+  headerControls
 }) => {
   const { products, isLoading } = usePublicSectionProducts(section.id, sellerId);
   const sortOrder = filters.sortOrder ?? 'trending';
@@ -829,7 +988,12 @@ const StoreSection = memo<StoreSectionProps>(({
     return (
       <section className="store-section">
         <div className="section-header">
-          <h2 className="section-title">{section.name}</h2>
+          <div className="section-title-group">
+            <h2 className="section-title-sr-only">{section.name}</h2>
+            <span className="section-title-pill" aria-hidden="true">{section.name}</span>
+            <div className="section-title-line" aria-hidden="true" />
+          </div>
+          {headerControls && <div className="section-header-controls">{headerControls}</div>}
         </div>
         <div className="section-loading">
           <div className="loading-spinner-small"></div>
@@ -849,10 +1013,15 @@ const StoreSection = memo<StoreSectionProps>(({
   return (
     <section className="store-section">
       <div className="section-header">
-        <h2 className="section-title">{section.name}</h2>
+        <div className="section-title-group">
+          <h2 className="section-title-sr-only">{section.name}</h2>
+          <span className="section-title-pill" aria-hidden="true">{section.name}</span>
+          <div className="section-title-line" aria-hidden="true" />
+        </div>
+        {headerControls && <div className="section-header-controls">{headerControls}</div>}
         {hasMore && (
           <span className="section-product-count" aria-live="polite">
-            {Math.min(visibleCount, total)} de {total} produtos
+            {Math.min(visibleCount, total)} de {total}
           </span>
         )}
       </div>

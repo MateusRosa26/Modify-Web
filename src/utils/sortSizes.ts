@@ -60,3 +60,74 @@ export function compareSizes(a: string, b: string): number {
 export function sortSizesAscending(sizes: string[]): string[] {
   return [...sizes].sort(compareSizes);
 }
+
+/**
+ * Normaliza uma string de tamanho para comparação consistente:
+ * uppercase → remove acentos → remove pontuação → colapsa espaços
+ */
+export function normalizeSize(size: string): string {
+  return size
+    .toUpperCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[.\-_]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export type SizeGroupKey = 'LETRAS' | 'NUMERICO' | 'CALCADO' | 'SOCIAL' | 'UNICO' | 'OUTROS';
+
+const UNICO_VARIANTS = new Set([
+  'TU', 'U', 'OS', 'UNICO', 'TAMANHO UNICO', 'ONE SIZE', 'ONESIZE',
+]);
+
+/**
+ * Classifica um tamanho em seu grupo visual.
+ * @param size - valor original do tamanho
+ * @param isFootwear - true se o tamanho pertence a produtos de calçado
+ */
+export function classifySizeGroup(size: string, isFootwear: boolean): SizeGroupKey {
+  const norm = normalizeSize(size);
+
+  if (UNICO_VARIANTS.has(norm)) return 'UNICO';
+  if (norm in LETTER_SIZE_ORDER) return 'LETRAS';
+  if (/^N[1-8]$/.test(norm)) return 'SOCIAL';
+  if (/^\d+$/.test(norm)) return isFootwear ? 'CALCADO' : 'NUMERICO';
+  return 'OUTROS';
+}
+
+export interface SizeGroup {
+  key: SizeGroupKey;
+  label: string;
+  sizes: string[];
+}
+
+const GROUP_LABELS: Record<SizeGroupKey, string> = {
+  LETRAS: 'Letras',
+  NUMERICO: 'Numérico',
+  CALCADO: 'Calçados',
+  SOCIAL: 'Social',
+  UNICO: 'Único',
+  OUTROS: 'Outros',
+};
+
+const GROUP_ORDER: SizeGroupKey[] = ['LETRAS', 'NUMERICO', 'CALCADO', 'SOCIAL', 'UNICO', 'OUTROS'];
+
+/**
+ * Agrupa tamanhos por tipo para exibição no filtro.
+ * Grupos vazios são omitidos.
+ */
+export function groupSizesByType(sizes: string[], footwearSizes: Set<string>): SizeGroup[] {
+  const groups: Record<SizeGroupKey, string[]> = {
+    LETRAS: [], NUMERICO: [], CALCADO: [], SOCIAL: [], UNICO: [], OUTROS: [],
+  };
+
+  for (const size of sizes) {
+    const group = classifySizeGroup(size, footwearSizes.has(size));
+    groups[group].push(size);
+  }
+
+  return GROUP_ORDER
+    .filter(key => groups[key].length > 0)
+    .map(key => ({ key, label: GROUP_LABELS[key], sizes: groups[key] }));
+}

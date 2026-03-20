@@ -957,3 +957,15 @@ div.banner-carousel {
     bottom: 0.5rem;
   }
 }
+
+@media (min-width: 1025px) {
+  .banner-carousel {
+    aspect-ratio: 5 / 1;
+  }
+}
+
+@media (min-width: 1600px) {
+  .banner-carousel {
+    aspect-ratio: 6 / 1;
+  }
+}

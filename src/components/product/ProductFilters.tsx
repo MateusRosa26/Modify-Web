@@ -10,7 +10,8 @@ import {
   PRICE_RANGE_CONFIG
 } from './ProductFilters.constants';
 import { useExpandedSections } from './ProductFilters.hooks';
-import { sortSizesAscending } from '@utils/sortSizes';
+import { sortSizesAscending, groupSizesByType } from '@utils/sortSizes';
+import type { SizeGroup } from '@utils/sortSizes';
 import { getColorDisplayName } from '@lib/colors';
 import './ProductFilters.css';
 
@@ -65,6 +66,11 @@ interface Brand {
   brand_name: string;
 }
 
+interface SizesData {
+  sizes: string[];
+  footwearSizes: string[];
+}
+
 export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange, hideBrandFilter = false, variant, sellerId }) => {
   const [localFilters, setLocalFilters] = useState<ProductFiltersData>(filters);
   const [isCollapsed, setIsCollapsed] = useState(variant !== 'sheet'); // sheet = sempre expandido
@@ -95,12 +101,12 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return [];
       }
 
-      // Extrair IDs únicos de categorias
-      const categoryIds = [...new Set(
-        (productsData || [])
-          .map((p: any) => p.category_id)
-          .filter((id: any) => id !== null)
-      )];
+      // Contar produtos por categoria
+      const countByCategory = (productsData || []).reduce((acc: Record<string, number>, p: any) => {
+        if (p.category_id) acc[p.category_id] = (acc[p.category_id] || 0) + 1;
+        return acc;
+      }, {});
+      const categoryIds = Object.keys(countByCategory);
 
       if (categoryIds.length === 0) {
         return [];
@@ -119,7 +125,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return [];
       }
 
-      return data || [];
+      return (data || []).map((cat: any) => ({ ...cat, count: countByCategory[cat.id] || 0 }));
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -148,12 +154,12 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return [];
       }
 
-      // Extrair IDs únicos de subcategorias
-      const subcategoryIds = [...new Set(
-        (productsData || [])
-          .map((p: any) => p.subcategory_id)
-          .filter((id: any) => id !== null)
-      )];
+      // Contar produtos por subcategoria
+      const countBySubcategory = (productsData || []).reduce((acc: Record<string, number>, p: any) => {
+        if (p.subcategory_id) acc[p.subcategory_id] = (acc[p.subcategory_id] || 0) + 1;
+        return acc;
+      }, {});
+      const subcategoryIds = Object.keys(countBySubcategory);
 
       if (subcategoryIds.length === 0) {
         return [];
@@ -173,7 +179,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         return [];
       }
 
-      return data || [];
+      return (data || []).map((sub: any) => ({ ...sub, count: countBySubcategory[sub.id] || 0 }));
     },
     enabled: !!localFilters.categoryIds && localFilters.categoryIds.length > 0,
     staleTime: 5 * 60 * 1000,
@@ -433,13 +439,13 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     staleTime: 10 * 60 * 1000,
   });
 
-  // Buscar tamanhos únicos dos produtos
-  const { data: availableSizes = [] } = useQuery({
+  // Buscar tamanhos únicos dos produtos, com detecção de categoria para calçados
+  const { data: sizesData } = useQuery<SizesData>({
     queryKey: ['product-sizes', sellerId],
-    queryFn: async (): Promise<string[]> => {
+    queryFn: async (): Promise<SizesData> => {
       let sizesQuery = supabase
         .from('products')
-        .select('size_data')
+        .select('size_data, category_id')
         .eq('status', 'ACTIVE')
         .eq('is_in_stock', true)
         .not('size_data', 'is', null);
@@ -448,23 +454,50 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
       if (error) {
         console.error('Erro ao buscar tamanhos:', error);
-        return [];
+        return { sizes: [], footwearSizes: [] };
+      }
+
+      // Detectar categorias de calçado para classificar tamanhos numéricos corretamente
+      const categoryIds = [...new Set((data || []).map((p: any) => p.category_id).filter(Boolean))];
+      const footwearCategoryIds = new Set<string>();
+      if (categoryIds.length > 0) {
+        const { data: cats } = await supabase
+          .from('product_categories')
+          .select('id, name')
+          .in('id', categoryIds);
+        const FOOTWEAR_TERMS = /calcad|sapato|tenis|bota|sandal|chinelo/i;
+        (cats || []).forEach((cat: any) => {
+          if (FOOTWEAR_TERMS.test(cat.name || '')) footwearCategoryIds.add(cat.id);
+        });
       }
 
       const sizesSet = new Set<string>();
+      const footwearSizesSet = new Set<string>();
       (data || []).forEach((product: any) => {
         if (product.size_data && Array.isArray(product.size_data)) {
+          const isFootwear = footwearCategoryIds.has(product.category_id);
           product.size_data.forEach((size: string) => {
-            if (size) sizesSet.add(size);
+            if (size) {
+              sizesSet.add(size);
+              if (isFootwear) footwearSizesSet.add(size);
+            }
           });
         }
       });
 
-      const sizesArray = Array.from(sizesSet);
-      return sortSizesAscending(sizesArray);
+      return {
+        sizes: sortSizesAscending(Array.from(sizesSet)),
+        footwearSizes: Array.from(footwearSizesSet),
+      };
     },
     staleTime: 10 * 60 * 1000,
   });
+
+  const availableSizes = sizesData?.sizes ?? [];
+  const sizeGroups = useMemo<SizeGroup[]>(
+    () => groupSizesByType(availableSizes, new Set(sizesData?.footwearSizes ?? [])),
+    [sizesData]
+  );
 
   // Buscar cores únicas dos produtos (com nomes)
   const { data: availableColors = [] } = useQuery({
@@ -759,20 +792,25 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   };
 
   const handlePriceRangeToggle = (rangeId: string) => {
-    const currentRange = localFilters.priceRanges?.[0] ?? null;
-    const selecting = currentRange !== rangeId;
+    const currentRanges = localFilters.priceRanges ?? [];
+    const isSelected = currentRanges.includes(rangeId);
 
     const newFilters = { ...localFilters };
-    if (selecting) {
-      newFilters.priceRanges = [rangeId];
+    if (isSelected) {
+      const updated = currentRanges.filter(id => id !== rangeId);
+      if (updated.length > 0) {
+        newFilters.priceRanges = updated;
+      } else {
+        delete newFilters.priceRanges;
+      }
+    } else {
+      newFilters.priceRanges = [...currentRanges, rangeId];
       // Limpar inputs manuais ao selecionar faixa predefinida
       delete newFilters.minPrice;
       delete newFilters.maxPrice;
       setMinPriceInput('');
       setMaxPriceInput('');
       setPriceErrors({});
-    } else {
-      delete newFilters.priceRanges;
     }
     setLocalFilters(newFilters);
     onFiltersChange(newFilters);
@@ -1933,18 +1971,16 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             {renderSectionHeader(FILTER_SECTION_KEYS.PRICE, 'Preço')}
             <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.PRICE) ? 'collapsed' : ''}`}>
               {/* Faixas de preço */}
-              <div className="filter-checkboxes">
+              <div className="price-range-grid">
                 {PRICE_RANGE_CONFIG.map((range) => (
                   <label
                     key={range.id}
-                    className="filter-checkbox"
-                    onClick={() => handlePriceRangeToggle(range.id)}
+                    className={`price-range-pill${localFilters.priceRanges?.includes(range.id) ? ' selected' : ''}`}
                   >
                     <input
-                      type="radio"
-                      name="price-range"
-                      checked={(localFilters.priceRanges && localFilters.priceRanges.length > 0 && localFilters.priceRanges[0] === range.id) || false}
-                      onChange={() => {/* controlado pelo onClick do label */}}
+                      type="checkbox"
+                      checked={localFilters.priceRanges?.includes(range.id) || false}
+                      onChange={() => handlePriceRangeToggle(range.id)}
                     />
                     <span>{range.label}</span>
                   </label>
@@ -2009,7 +2045,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                       checked={localFilters.categoryIds?.includes(category.id) || false}
                       onChange={() => handleCategoryToggle(category.id)}
                     />
-                    <span>{category.name}</span>
+                    <span>{category.name}<span className="filter-count">{category.count}</span></span>
                   </label>
                 ))
               )}
@@ -2032,7 +2068,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                         checked={localFilters.subcategoryIds?.includes(subcategory.id) || false}
                         onChange={() => handleSubcategoryToggle(subcategory.id)}
                       />
-                      <span>{subcategory.name}</span>
+                      <span>{subcategory.name}<span className="filter-count">{subcategory.count}</span></span>
                     </label>
                   ))}
                 </div>
@@ -2110,17 +2146,24 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             <div className="filter-section">
               {renderSectionHeader(FILTER_SECTION_KEYS.SIZE, 'Tamanho')}
               <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.SIZE) ? 'collapsed' : ''}`}>
-                <div className="filter-checkboxes filter-sizes">
-                {availableSizes.map((size) => (
-                  <label key={size} className="filter-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={localFilters.sizes?.includes(size) || false}
-                      onChange={() => handleSizeToggle(size)}
-                    />
-                    <span>{size}</span>
-                  </label>
-                ))}
+                <div className="filter-sizes-grouped">
+                  {sizeGroups.map((group) => (
+                    <div key={group.key} className="filter-size-group">
+                      <span className="filter-size-group-label">{group.label}</span>
+                      <div className="filter-sizes">
+                        {group.sizes.map((size) => (
+                          <label key={size} className="filter-checkbox">
+                            <input
+                              type="checkbox"
+                              checked={localFilters.sizes?.includes(size) || false}
+                              onChange={() => handleSizeToggle(size)}
+                            />
+                            <span>{size}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -2202,31 +2245,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             </div>
           )}
 
-          {/* Filtro de Qualidade */}
-          <div className="filter-section">
-            {renderSectionHeader(FILTER_SECTION_KEYS.QUALITY, 'Qualidade')}
-            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.QUALITY) ? 'collapsed' : ''}`}>
-              <div className="filter-checkboxes">
-                {isLoadingQuality ? (
-                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando níveis de qualidade...</p>
-                ) : qualityLevels.length === 0 ? (
-                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum nível de qualidade disponível</p>
-                ) : (
-                  sortQualityLevelsByFixedOrder(qualityLevels).map((level) => (
-                    <label key={level.id} className="filter-checkbox">
-                      <input
-                        type="checkbox"
-                        checked={localFilters.qualityLevels?.includes(level.id) || false}
-                        onChange={() => handleQualityLevelToggle(level.id)}
-                      />
-                      <span>{level.display_name || level.name}</span>
-                    </label>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-
           {/* Filtro de Materiais */}
           {availableFabrics.length > 0 && (
             <div className="filter-section">
@@ -2238,14 +2256,14 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                   <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum material disponível</p>
                 ) : (() => {
                   const groupedFabrics = groupFabricsByType(availableFabrics);
-                  
+
                   // Renderizar apenas os tipos na ordem fixa (apenas os que têm materiais)
                   return fabricTypeOrder.map(typeName => {
                     const fabricsInType = groupedFabrics[typeName] || [];
-                    
+
                     // Se não houver materiais neste tipo, não renderizar
                     if (fabricsInType.length === 0) return null;
-                    
+
                     return (
                       <div key={typeName} className="filter-material-subsection">
                         <div className="filter-material-subsection-header">
@@ -2270,6 +2288,31 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
               </div>
             </div>
           )}
+
+          {/* Filtro de Qualidade */}
+          <div className="filter-section">
+            {renderSectionHeader(FILTER_SECTION_KEYS.QUALITY, 'Qualidade')}
+            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.QUALITY) ? 'collapsed' : ''}`}>
+              <div className="filter-checkboxes">
+                {isLoadingQuality ? (
+                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando níveis de qualidade...</p>
+                ) : qualityLevels.length === 0 ? (
+                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum nível de qualidade disponível</p>
+                ) : (
+                  sortQualityLevelsByFixedOrder(qualityLevels).map((level) => (
+                    <label key={level.id} className="filter-checkbox">
+                      <input
+                        type="checkbox"
+                        checked={localFilters.qualityLevels?.includes(level.id) || false}
+                        onChange={() => handleQualityLevelToggle(level.id)}
+                      />
+                      <span>{level.display_name || level.name}</span>
+                    </label>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
       </div>
     </div>
   );
