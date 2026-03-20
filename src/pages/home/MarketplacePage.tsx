@@ -368,6 +368,48 @@ export const MarketplacePage = () => {
               </div>
             </section>
 
+            {/* Barra de Benefícios */}
+            <div className="benefits-bar">
+              <div className="benefits-bar-inner">
+                <div className="benefit-item">
+                  <span className="benefit-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                      <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                  </span>
+                  <span>Marcas Verificadas</span>
+                </div>
+                <div className="benefit-item">
+                  <span className="benefit-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 10H7"/><path d="M11 6L7 10l4 4"/>
+                      <path d="M3 14h14"/><path d="M13 18l4-4-4-4"/>
+                    </svg>
+                  </span>
+                  <span>Guia de Medidas por Peça</span>
+                </div>
+                <div className="benefit-item">
+                  <span className="benefit-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>
+                    </svg>
+                  </span>
+                  <span>Transparência de Materiais</span>
+                </div>
+                <div className="benefit-item">
+                  <span className="benefit-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </span>
+                  <span>Pagamento 100% Seguro</span>
+                </div>
+              </div>
+            </div>
+
             {/* Explorar Lojas */}
             <section className="marketplace-section">
               <div className="container">
