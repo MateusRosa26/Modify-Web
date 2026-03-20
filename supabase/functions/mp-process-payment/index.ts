@@ -215,10 +215,22 @@ Deno.serve(async (req) => {
     // 6. Chamar API do MercadoPago
     console.log("Criando pagamento no MP:", {
       payment_type,
+      payment_method_id: paymentPayload.payment_method_id,
+      issuer_id: paymentPayload.issuer_id,
+      token: paymentPayload.token ? `${paymentPayload.token.substring(0, 8)}...` : null,
       total_amount: totalAmount,
       marketplace_fee: marketplaceFee,
       order_id,
     });
+
+    // Defesa extra: garantir que payment_method_id nunca chega como null/undefined no payload do MP
+    if ((payment_type === "credit_card" || payment_type === "debit_card") && !paymentPayload.payment_method_id) {
+      return jsonResponse({ error: `payment_method_id resolveu para ${paymentPayload.payment_method_id} — cartão não suportado` }, 400);
+    }
+
+    // Remover campos com valor undefined/null — MP rejeita campos nulos explícitos (422)
+    if (paymentPayload.issuer_id == null) delete paymentPayload.issuer_id;
+    if (paymentPayload.payment_method_id == null) delete paymentPayload.payment_method_id;
 
     const mpResponse = await fetch(MP_PAYMENTS_URL, {
       method: "POST",

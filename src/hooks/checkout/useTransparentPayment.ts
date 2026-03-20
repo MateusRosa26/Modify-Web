@@ -195,6 +195,16 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
 
       if (!method || !method.id) throw new Error('Cartão não reconhecido ou não suporta este tipo de pagamento. Verifique o número.');
 
+      console.log('[Checkout] Payment method resolved:', {
+        payment_method_id: method.id,
+        payment_type_id: method.payment_type_id,
+        issuer_id: method.issuer?.id,
+        isDebit,
+        bin: rawNumber.slice(0, 6),
+        results_count: pm.results.length,
+        results_types: pm.results.map((r: { id: string; payment_type_id: string }) => `${r.id}:${r.payment_type_id}`),
+      });
+
       const [expiryMonth, expiryRaw] = cardInputs.expiry.split('/');
       const expiryYear = expiryRaw?.length === 2 ? `20${expiryRaw}` : expiryRaw;
       if (!expiryMonth || !expiryYear) throw new Error('Validade inválida.');
@@ -209,15 +219,19 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
         identificationNumber: cardInputs.cpf.replace(/\D/g, ''),
       });
 
-      return await invokeEdgeFunction({
+      const payload: Record<string, unknown> = {
         order_id: orderId,
-        payment_type: method.payment_type_id, // 'credit_card' ou 'debit_card' conforme BIN
+        payment_type: method.payment_type_id,
         token: tokenResponse.id,
         payment_method_id: method.id,
-        issuer_id: method.issuer?.id,
         installments: 1,
         payer_email: payerEmail,
-      });
+      };
+      // Só incluir issuer_id se existir — MP rejeita null explícito (422)
+      if (method.issuer?.id) {
+        payload.issuer_id = method.issuer.id;
+      }
+      return await invokeEdgeFunction(payload);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao processar cartão';
       setError(msg);
