@@ -12,7 +12,7 @@ import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2 } from 'react-icons/fi';
-import { FaWhatsapp, FaFacebook, FaPinterest, FaXTwitter } from 'react-icons/fa6';
+import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import './StorePage.css';
@@ -522,16 +522,6 @@ export const StorePage: React.FC = () => {
                             onClick={() => setShareMenuOpen(false)}
                           >
                             <FaFacebook size={16} /> Facebook
-                          </a>
-                          <a
-                            className="store-share-option store-share-option--pinterest"
-                            href={`https://pinterest.com/pin/create/button/?url=${url}&description=${text}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            role="menuitem"
-                            onClick={() => setShareMenuOpen(false)}
-                          >
-                            <FaPinterest size={16} /> Pinterest
                           </a>
                           <a
                             className="store-share-option store-share-option--twitter"
