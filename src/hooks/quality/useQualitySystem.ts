@@ -405,14 +405,14 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
 
     // Regra de ascenção:
     // - Subir 2 níveis: total >= 6 e pelo menos 3 pontos vindos de confecção
-    // - Senão, subir 1 nível: total >= 4 e pelo menos 2 pontos vindos de (confecção + performance)
+    // - Senão, subir 1 nível: total >= 4 e pelo menos 2 pontos vindos de (confecção + performance + gramatura)
     // - Caso contrário: permanece no nível base
     let deltaLevels = 0;
-    const perfPlusConstruction = performancePoints + constructionPoints;
+    const qualityContribution = constructionPoints + performancePoints + grammagePoints;
 
     if (totalPoints >= 6 && constructionPoints >= 3) {
       deltaLevels = 2;
-    } else if (totalPoints >= 4 && perfPlusConstruction >= 2) {
+    } else if (totalPoints >= 4 && qualityContribution >= 2) {
       deltaLevels = 1;
     }
 
@@ -436,13 +436,14 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
     };
   }, [allData, selection, getFabricById, getQualityLevelById, getQualityParameterById, getGrammageRuleBySubcategory, subcategoryName]);
 
-  // ✅ CORREÇÃO: Remover loop infinito - não incluir calculateQualityPoints nas dependências
-  // Recalcular apenas quando as seleções mudarem, não quando a função mudar
+  // Recalcular quando as seleções mudarem OU quando allData carregar.
+  // Sem allData o cálculo retorna null — precisamos re-executar quando os dados ficarem disponíveis.
+  // A comparação de valores calculados dentro do setSelection evita loops infinitos.
+  const allDataReady = !!allData;
   useEffect(() => {
     const calculated = calculateQualityPoints();
     if (calculated) {
       setSelection(prev => {
-        // ✅ Evitar atualização desnecessária se os valores não mudaram
         if (
           prev.totalPoints === calculated.totalPoints &&
           prev.finalQualityLevelName === calculated.finalLevelName &&
@@ -458,7 +459,7 @@ export function useQualitySystem({ categoryId, subcategoryName, initialSelection
         };
       });
     }
-  }, [selection.fabricId, selection.finishingIds, selection.performanceIds, selection.constructionIds, selection.grammageWeight, selection.grammageUnit]);
+  }, [selection.fabricId, selection.finishingIds, selection.performanceIds, selection.constructionIds, selection.grammageWeight, selection.grammageUnit, allDataReady]);
 
   const validatePerformanceSelection = useCallback((selectedIds: string[]): { isValid: boolean; error?: string } => {
     const impermeavel = selectedIds.some(id => getQualityParameterById('performance', id)?.name === 'impermeavel');

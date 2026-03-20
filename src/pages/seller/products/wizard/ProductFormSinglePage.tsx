@@ -632,15 +632,43 @@ export const ProductFormSinglePage: React.FC = () => {
             }
 
             if (!qualityLevelId) {
-              // Fallback absoluto: derivar nível apenas pelos pontos (mesma regra do useQualitySystem, sem considerar limite de ascenção)
-              const levelNameByPoints = totalPoints >= 7 ? 'luxo' : totalPoints >= 5 ? 'alta_qualidade' : totalPoints >= 3 ? 'premium' : totalPoints >= 1 ? 'qualidade' : 'basico';
-              const { data: qualityLevelByPoints } = await supabase
+              // Fallback: aplicar a mesma lógica de ascensão do useQualitySystem
+              // (nível base do tecido + delta baseado em pontos)
+              const LEVEL_ORDER = ['basico', 'qualidade', 'premium', 'alta_qualidade', 'luxo'];
+
+              // Buscar o nível base do tecido selecionado
+              let baseLevelName = 'basico';
+              if (qualitySelection.fabricId) {
+                const { data: fabricData } = await supabase
+                  .from('fabric_matrix')
+                  .select('quality_level_id, quality_levels(name)')
+                  .eq('id', qualitySelection.fabricId)
+                  .single();
+                if (fabricData?.quality_levels) {
+                  baseLevelName = (fabricData.quality_levels as unknown as { name: string }).name || 'basico';
+                }
+              }
+
+              const baseIndex = Math.max(0, LEVEL_ORDER.indexOf(baseLevelName));
+              let deltaLevels = 0;
+              const qualityContribution = constructionPoints + performancePoints + grammagePoints;
+
+              if (totalPoints >= 6 && constructionPoints >= 3) {
+                deltaLevels = 2;
+              } else if (totalPoints >= 4 && qualityContribution >= 2) {
+                deltaLevels = 1;
+              }
+
+              const targetIndex = Math.min(baseIndex + deltaLevels, LEVEL_ORDER.length - 1);
+              const levelNameByAscension = LEVEL_ORDER[targetIndex];
+
+              const { data: qualityLevelByAscension } = await supabase
                 .from('quality_levels')
                 .select('id')
-                .eq('name', levelNameByPoints)
+                .eq('name', levelNameByAscension)
                 .eq('is_active', true)
                 .single();
-              qualityLevelId = qualityLevelByPoints?.id ?? null;
+              qualityLevelId = qualityLevelByAscension?.id ?? null;
             }
             if (!qualityLevelId) {
               const { data: defaultLevel } = await supabase
