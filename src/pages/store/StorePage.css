@@ -1634,11 +1634,6 @@
   margin-bottom: 0;
 }
 
-/* Destaque leve quando filtro dentro do card está em foco */
-.store-filters-sidebar .filter-section:focus-within {
-  border-color: rgba(230, 165, 126, 0.5);
-  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
-}
 
 /* ── 5. Header clicável (título + chevron) ── */
 .store-filters-sidebar .filter-section-header {
