@@ -246,9 +246,56 @@ Deno.serve(async (req) => {
 
     const serviceId: string | null = shipment?.me_service_id ?? null;
     const serviceName: string | null = shipment?.me_service_name ?? null;
-    const originCep: string | null = shipment?.origin_postal_code
-      ? String(shipment.origin_postal_code).replace(/\D/g, "")
-      : null;
+
+    // Buscar CEP ATUAL do vendedor cadastrado no nosso site (prioridade sobre order_shipments)
+    // Isso garante que os pontos de coleta reflitam o endereço real do vendedor,
+    // não o endereço da conta do Melhor Envio ou um CEP desatualizado.
+    let originCep: string | null = null;
+    const sellerId = (finalOrder as Record<string, unknown>).seller_id as string | null;
+
+    if (sellerId) {
+      // 1ª prioridade: seller_addresses (endereço comercial do vendedor no nosso site)
+      const { data: sellerAddr } = await supabaseAdmin
+        .from("seller_addresses")
+        .select("postal_code")
+        .eq("seller_id", sellerId)
+        .eq("is_default", true)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (sellerAddr?.postal_code) {
+        originCep = String(sellerAddr.postal_code).replace(/\D/g, "");
+        console.log(`[me-pickup-points] Usando CEP do seller_addresses: ${originCep}`);
+      } else {
+        // 2ª prioridade: endereço pessoal do usuário vendedor
+        const { data: sellerProfile } = await supabaseAdmin
+          .from("seller_profiles")
+          .select("user_id")
+          .eq("id", sellerId)
+          .maybeSingle();
+
+        if (sellerProfile?.user_id) {
+          const { data: userAddr } = await supabaseAdmin
+            .from("addresses")
+            .select("postal_code")
+            .eq("user_id", sellerProfile.user_id)
+            .eq("is_default", true)
+            .eq("is_active", true)
+            .maybeSingle();
+
+          if (userAddr?.postal_code) {
+            originCep = String(userAddr.postal_code).replace(/\D/g, "");
+            console.log(`[me-pickup-points] Usando CEP do addresses do vendedor: ${originCep}`);
+          }
+        }
+      }
+    }
+
+    // 3ª prioridade (fallback): CEP salvo no order_shipments na criação do pedido
+    if (!originCep && shipment?.origin_postal_code) {
+      originCep = String(shipment.origin_postal_code).replace(/\D/g, "");
+      console.log(`[me-pickup-points] Fallback: usando CEP do order_shipments: ${originCep}`);
+    }
 
     if (!originCep) {
       return jsonResponse({

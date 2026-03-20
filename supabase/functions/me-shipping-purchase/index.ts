@@ -381,12 +381,38 @@ Deno.serve(async (req) => {
     let originPostalCode: string = ''
     let destinationAddressId: string = ''
 
-    if (shipment && shipment.me_service_id && shipment.origin_postal_code && shipment.destination_address_id) {
+    if (shipment && shipment.me_service_id && shipment.destination_address_id) {
       // Usar dados do order_shipments existente
       service_id = shipment.me_service_id
-      originPostalCode = shipment.origin_postal_code
       destinationAddressId = shipment.destination_address_id
-      console.log('âœ… Usando dados do order_shipments existente:', {
+
+      // Priorizar endereço ATUAL do vendedor no nosso site
+      const { data: sellerAddr } = await supabaseAdmin
+        .from('seller_addresses')
+        .select('postal_code')
+        .eq('seller_id', sellerProfile.id)
+        .eq('is_default', true)
+        .eq('is_active', true)
+        .maybeSingle()
+
+      if (sellerAddr?.postal_code) {
+        originPostalCode = sellerAddr.postal_code.replace(/\D/g, '')
+      } else {
+        // Fallback: endereço pessoal do vendedor
+        const { data: userAddr } = await supabaseAdmin
+          .from('addresses')
+          .select('postal_code')
+          .eq('user_id', sellerProfile.user_id)
+          .eq('is_default', true)
+          .eq('is_active', true)
+          .maybeSingle()
+
+        originPostalCode = userAddr?.postal_code
+          ? userAddr.postal_code.replace(/\D/g, '')
+          : (shipment.origin_postal_code || '')
+      }
+
+      console.log('✅ Usando dados do order_shipments com CEP atualizado do vendedor:', {
         service_id,
         origin_postal_code: originPostalCode,
         destination_address_id: destinationAddressId
@@ -421,30 +447,45 @@ Deno.serve(async (req) => {
         )
       }
 
-      // Se nÃ£o tiver CEP de origem, buscar do endereÃ§o padrÃ£o do seller
+      // Se nÃ£o tiver CEP de origem, buscar do endereÃ§o do seller cadastrado no site
       if (!originPostalCode) {
-        // Buscar CEP do endereÃ§o padrÃ£o do seller (via addresses usando user_id)
-        const { data: sellerAddress } = await supabaseAdmin
-          .from('addresses')
+        // 1ª prioridade: seller_addresses (endereço comercial do vendedor no nosso site)
+        const { data: sellerAddr } = await supabaseAdmin
+          .from('seller_addresses')
           .select('postal_code')
-          .eq('user_id', sellerProfile.user_id)
+          .eq('seller_id', sellerProfile.id)
           .eq('is_default', true)
           .eq('is_active', true)
-          .single()
+          .maybeSingle()
 
-        if (!sellerAddress || !sellerAddress.postal_code) {
-          return new Response(
-            JSON.stringify({
-              error: 'Seller postal code not found',
-              message: 'Seller does not have a default address with postal code registered'
-            }),
-            {
-              status: 404,
-              headers: getCorsHeaders(origin)
-            }
-          )
+        if (sellerAddr?.postal_code) {
+          originPostalCode = sellerAddr.postal_code.replace(/\D/g, '')
+          console.log('✅ Usando CEP do seller_addresses:', originPostalCode)
+        } else {
+          // 2ª prioridade: endereço pessoal do usuário vendedor
+          const { data: sellerAddress } = await supabaseAdmin
+            .from('addresses')
+            .select('postal_code')
+            .eq('user_id', sellerProfile.user_id)
+            .eq('is_default', true)
+            .eq('is_active', true)
+            .single()
+
+          if (!sellerAddress || !sellerAddress.postal_code) {
+            return new Response(
+              JSON.stringify({
+                error: 'Seller postal code not found',
+                message: 'Seller does not have a default address with postal code registered'
+              }),
+              {
+                status: 404,
+                headers: getCorsHeaders(origin)
+              }
+            )
+          }
+          originPostalCode = sellerAddress.postal_code.replace(/\D/g, '')
+          console.log('✅ Usando CEP do addresses do vendedor:', originPostalCode)
         }
-        originPostalCode = sellerAddress.postal_code.replace(/\D/g, '')
       }
 
       if (!destinationAddressId) {

@@ -131,19 +131,12 @@ section.marketplace-banners::after {
   border-radius: 0;
   overflow: hidden;
   margin: 0;
-  margin-top: 0;
-  margin-bottom: 0;
   padding: 0;
-  /* aspect-ratio mantém o banner proporcional — 4:1 equilibra altura e largura */
-  aspect-ratio: 4 / 1;
-  min-height: 180px;
-  max-height: 380px; /* teto para telas ultrawide */
+  /* Altura fluida: escala com viewport, nunca salta entre breakpoints */
+  /* 25vw = ~360px em 1440px, ~256px em 1024px, ~192px em 768px, ~120px em 480px */
+  height: clamp(130px, 25vw, 400px);
   z-index: 1;
   border: none;
-  border-top: none;
-  border-bottom: none;
-  border-left: none;
-  border-right: none;
   box-shadow: none;
   outline: none;
   background: transparent;
@@ -191,7 +184,7 @@ div.banner-carousel {
 }
 
 .banner-item {
-  padding: 5rem 0;
+  padding: 0;
   color: white;
   overflow: hidden;
   height: 100%;
@@ -207,10 +200,6 @@ div.banner-carousel {
   left: 0;
   border-radius: 0;
   border: none;
-  border-top: none;
-  border-bottom: none;
-  border-left: none;
-  border-right: none;
   box-shadow: none;
   outline: none;
 }
