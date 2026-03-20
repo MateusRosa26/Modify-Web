@@ -759,20 +759,25 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   };
 
   const handlePriceRangeToggle = (rangeId: string) => {
-    const currentRange = localFilters.priceRanges?.[0] ?? null;
-    const selecting = currentRange !== rangeId;
+    const currentRanges = localFilters.priceRanges ?? [];
+    const isSelected = currentRanges.includes(rangeId);
 
     const newFilters = { ...localFilters };
-    if (selecting) {
-      newFilters.priceRanges = [rangeId];
+    if (isSelected) {
+      const updated = currentRanges.filter(id => id !== rangeId);
+      if (updated.length > 0) {
+        newFilters.priceRanges = updated;
+      } else {
+        delete newFilters.priceRanges;
+      }
+    } else {
+      newFilters.priceRanges = [...currentRanges, rangeId];
       // Limpar inputs manuais ao selecionar faixa predefinida
       delete newFilters.minPrice;
       delete newFilters.maxPrice;
       setMinPriceInput('');
       setMaxPriceInput('');
       setPriceErrors({});
-    } else {
-      delete newFilters.priceRanges;
     }
     setLocalFilters(newFilters);
     onFiltersChange(newFilters);
@@ -1933,18 +1938,16 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             {renderSectionHeader(FILTER_SECTION_KEYS.PRICE, 'Preço')}
             <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.PRICE) ? 'collapsed' : ''}`}>
               {/* Faixas de preço */}
-              <div className="filter-checkboxes">
+              <div className="price-range-grid">
                 {PRICE_RANGE_CONFIG.map((range) => (
                   <label
                     key={range.id}
-                    className="filter-checkbox"
-                    onClick={() => handlePriceRangeToggle(range.id)}
+                    className={`price-range-pill${localFilters.priceRanges?.includes(range.id) ? ' selected' : ''}`}
                   >
                     <input
-                      type="radio"
-                      name="price-range"
-                      checked={(localFilters.priceRanges && localFilters.priceRanges.length > 0 && localFilters.priceRanges[0] === range.id) || false}
-                      onChange={() => {/* controlado pelo onClick do label */}}
+                      type="checkbox"
+                      checked={localFilters.priceRanges?.includes(range.id) || false}
+                      onChange={() => handlePriceRangeToggle(range.id)}
                     />
                     <span>{range.label}</span>
                   </label>
@@ -2202,31 +2205,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             </div>
           )}
 
-          {/* Filtro de Qualidade */}
-          <div className="filter-section">
-            {renderSectionHeader(FILTER_SECTION_KEYS.QUALITY, 'Qualidade')}
-            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.QUALITY) ? 'collapsed' : ''}`}>
-              <div className="filter-checkboxes">
-                {isLoadingQuality ? (
-                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando níveis de qualidade...</p>
-                ) : qualityLevels.length === 0 ? (
-                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum nível de qualidade disponível</p>
-                ) : (
-                  sortQualityLevelsByFixedOrder(qualityLevels).map((level) => (
-                    <label key={level.id} className="filter-checkbox">
-                      <input
-                        type="checkbox"
-                        checked={localFilters.qualityLevels?.includes(level.id) || false}
-                        onChange={() => handleQualityLevelToggle(level.id)}
-                      />
-                      <span>{level.display_name || level.name}</span>
-                    </label>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-
           {/* Filtro de Materiais */}
           {availableFabrics.length > 0 && (
             <div className="filter-section">
@@ -2238,14 +2216,14 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                   <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum material disponível</p>
                 ) : (() => {
                   const groupedFabrics = groupFabricsByType(availableFabrics);
-                  
+
                   // Renderizar apenas os tipos na ordem fixa (apenas os que têm materiais)
                   return fabricTypeOrder.map(typeName => {
                     const fabricsInType = groupedFabrics[typeName] || [];
-                    
+
                     // Se não houver materiais neste tipo, não renderizar
                     if (fabricsInType.length === 0) return null;
-                    
+
                     return (
                       <div key={typeName} className="filter-material-subsection">
                         <div className="filter-material-subsection-header">
@@ -2270,6 +2248,31 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
               </div>
             </div>
           )}
+
+          {/* Filtro de Qualidade */}
+          <div className="filter-section">
+            {renderSectionHeader(FILTER_SECTION_KEYS.QUALITY, 'Qualidade')}
+            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.QUALITY) ? 'collapsed' : ''}`}>
+              <div className="filter-checkboxes">
+                {isLoadingQuality ? (
+                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando níveis de qualidade...</p>
+                ) : qualityLevels.length === 0 ? (
+                  <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum nível de qualidade disponível</p>
+                ) : (
+                  sortQualityLevelsByFixedOrder(qualityLevels).map((level) => (
+                    <label key={level.id} className="filter-checkbox">
+                      <input
+                        type="checkbox"
+                        checked={localFilters.qualityLevels?.includes(level.id) || false}
+                        onChange={() => handleQualityLevelToggle(level.id)}
+                      />
+                      <span>{level.display_name || level.name}</span>
+                    </label>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
       </div>
     </div>
   );
