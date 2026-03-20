@@ -73,7 +73,7 @@ export const Footer: React.FC = () => {
               <div className="footer-column">
                 <h5>Suporte</h5>
                 <Link to={ROUTES.FAQ} aria-label="Perguntas frequentes">FAQ</Link>
-                <a href="https://wa.me/5521936182394" target="_blank" rel="noopener noreferrer" aria-label="Entre em contato conosco pelo WhatsApp">Contato</a>
+                <Link to={ROUTES.CONTACT} aria-label="Entre em contato conosco">Contato</Link>
               </div>
               
               <div className="footer-column">
@@ -165,7 +165,7 @@ export const Footer: React.FC = () => {
                 >
                   Política de Privacidade
                 </button>
-                <a href="#" aria-label="Política de trocas e devoluções">Política de Trocas</a>
+                <Link to={ROUTES.EXCHANGE_POLICY} aria-label="Política de trocas e devoluções">Política de Trocas</Link>
               </div>
               
               <div className="footer-column">

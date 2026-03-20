@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUserPersonalData } from '@hooks/user/use-user-personal-data';
 import { useDeleteAccount } from '@hooks/user/use-delete-account';
 import { supabase } from '@lib/supabase';
-import { FiSave, FiUser, FiLogOut, FiTrash2 } from 'react-icons/fi';
+import { FiSave, FiUser, FiLogOut, FiTrash2, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import './UserPersonalData.css';
 
 export const UserPersonalData: React.FC = () => {
@@ -21,7 +21,14 @@ export const UserPersonalData: React.FC = () => {
     gender: '',
     instagram: '',
     marketing_emails: true,
+    altura_cm: '',
+    peso_kg: '',
+    busto_cm: '',
+    cintura_cm: '',
+    quadril_cm: '',
   });
+
+  const [measurementsOpen, setMeasurementsOpen] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -50,7 +57,17 @@ export const UserPersonalData: React.FC = () => {
         gender: personalData.gender || '',
         instagram: personalData.instagram_handle || '',
         marketing_emails: personalData.marketing_emails ?? true,
+        altura_cm: personalData.altura_cm != null ? String(personalData.altura_cm) : '',
+        peso_kg: personalData.peso_kg != null ? String(personalData.peso_kg) : '',
+        busto_cm: personalData.busto_cm != null ? String(personalData.busto_cm) : '',
+        cintura_cm: personalData.cintura_cm != null ? String(personalData.cintura_cm) : '',
+        quadril_cm: personalData.quadril_cm != null ? String(personalData.quadril_cm) : '',
       });
+
+      // Auto-expand measurements section if any measurement is filled
+      if (personalData.altura_cm || personalData.peso_kg || personalData.busto_cm || personalData.cintura_cm || personalData.quadril_cm) {
+        setMeasurementsOpen(true);
+      }
     }
   }, [personalData]);
 
@@ -157,6 +174,11 @@ export const UserPersonalData: React.FC = () => {
     try {
       const cleanPhone = formData.phone.replace(/\D/g, '');
 
+      const parseOptionalNumber = (val: string): number | null => {
+        const num = parseFloat(val);
+        return isNaN(num) ? null : num;
+      };
+
       await updatePersonalData.mutateAsync({
         first_name: formData.first_name.trim(),
         last_name: formData.last_name.trim(),
@@ -165,6 +187,11 @@ export const UserPersonalData: React.FC = () => {
         gender: (formData.gender === 'FEMININO' || formData.gender === 'MASCULINO' || formData.gender === 'PREFIRO_NAO_INFORMAR') ? formData.gender : null,
         instagram_handle: formData.instagram?.trim() || null,
         marketing_emails: formData.marketing_emails,
+        altura_cm: parseOptionalNumber(formData.altura_cm),
+        peso_kg: parseOptionalNumber(formData.peso_kg),
+        busto_cm: parseOptionalNumber(formData.busto_cm),
+        cintura_cm: parseOptionalNumber(formData.cintura_cm),
+        quadril_cm: parseOptionalNumber(formData.quadril_cm),
       });
 
       setMessage({ type: 'success', text: 'Dados pessoais salvos com sucesso!' });
@@ -451,6 +478,132 @@ export const UserPersonalData: React.FC = () => {
               placeholder="@seuusuario"
             />
           </div>
+        </div>
+
+        {/* Measurements Section */}
+        <div className="form-section measurements-section">
+          <button
+            type="button"
+            className="measurements-toggle"
+            onClick={() => setMeasurementsOpen(!measurementsOpen)}
+          >
+            <div className="section-header" style={{ marginBottom: 0, paddingBottom: measurementsOpen ? 16 : 0, borderBottom: measurementsOpen ? '1px solid #e2e8f0' : 'none' }}>
+              <span className="section-icon" style={{ fontSize: 22 }}>📏</span>
+              <h2 className="section-title">Minhas Medidas</h2>
+              <span className="measurements-chevron">
+                {measurementsOpen ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
+              </span>
+            </div>
+          </button>
+
+          {measurementsOpen && (
+            <div className="measurements-content">
+              <p className="measurements-hint">
+                Suas medidas ajudam a encontrar o tamanho ideal. Todas as medidas são opcionais.
+              </p>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="altura_cm" className="form-label">
+                    Altura (cm)
+                  </label>
+                  <input
+                    type="number"
+                    id="altura_cm"
+                    name="altura_cm"
+                    value={formData.altura_cm}
+                    onChange={handleChange}
+                    className="form-input"
+                    placeholder="170"
+                    min="100"
+                    max="250"
+                    step="1"
+                  />
+                  <p className="field-hint">Fique em pé, sem sapatos, e meça do topo da cabeça até o chão.</p>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="peso_kg" className="form-label">
+                    Peso (kg)
+                  </label>
+                  <input
+                    type="number"
+                    id="peso_kg"
+                    name="peso_kg"
+                    value={formData.peso_kg}
+                    onChange={handleChange}
+                    className="form-input"
+                    placeholder="65"
+                    min="30"
+                    max="300"
+                    step="0.1"
+                  />
+                  <p className="field-hint">Peso aproximado atual, em quilogramas.</p>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="busto_cm" className="form-label">
+                    Busto (cm)
+                  </label>
+                  <input
+                    type="number"
+                    id="busto_cm"
+                    name="busto_cm"
+                    value={formData.busto_cm}
+                    onChange={handleChange}
+                    className="form-input"
+                    placeholder="90"
+                    min="50"
+                    max="200"
+                    step="1"
+                  />
+                  <p className="field-hint">Meça ao redor da parte mais larga do peito.</p>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="cintura_cm" className="form-label">
+                    Cintura (cm)
+                  </label>
+                  <input
+                    type="number"
+                    id="cintura_cm"
+                    name="cintura_cm"
+                    value={formData.cintura_cm}
+                    onChange={handleChange}
+                    className="form-input"
+                    placeholder="70"
+                    min="40"
+                    max="200"
+                    step="1"
+                  />
+                  <p className="field-hint">Meça na parte mais fina da cintura, acima do umbigo.</p>
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="quadril_cm" className="form-label">
+                    Quadril (cm)
+                  </label>
+                  <input
+                    type="number"
+                    id="quadril_cm"
+                    name="quadril_cm"
+                    value={formData.quadril_cm}
+                    onChange={handleChange}
+                    className="form-input"
+                    placeholder="95"
+                    min="60"
+                    max="200"
+                    step="1"
+                  />
+                  <p className="field-hint">Meça ao redor da parte mais larga do quadril.</p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Preferences Section */}

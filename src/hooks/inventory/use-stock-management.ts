@@ -529,24 +529,56 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
     }
   }, [bulkUpdateStock]);
 
-  // Exportar estoque para CSV
+  // Exportar estoque para CSV (formato compatível com Excel pt-BR)
   const exportStock = useCallback(async (): Promise<string> => {
     try {
-      const csvHeader = 'Produto,Categoria,Subcategoria,Tamanho,Cor,Quantidade,Qtd Reservada,Qtd Disponível,Status,Última Atualização\n';
+      // BOM UTF-8 para Excel interpretar acentos corretamente
+      const BOM = '\uFEFF';
+      // Separador ponto-e-vírgula para locale pt-BR do Excel
+      const SEP = ';';
+      const csvHeader = [
+        'Produto',
+        'Código do Produto',
+        'Categoria',
+        'Subcategoria',
+        'Tamanho',
+        'Cor',
+        'Quantidade',
+        'Qtd Reservada',
+        'Qtd Disponível',
+        'Status',
+        'Ativo',
+        'Última Atualização'
+      ].join(SEP) + '\n';
+
       const statusLabels: Record<string, string> = {
         ACTIVE: 'Ativo',
-        DISCONTINUED: 'Inativo',
+        DISCONTINUED: 'Descontinuado',
         SOLD_OUT: 'Esgotado',
         DRAFT: 'Rascunho',
         ARCHIVED: 'Arquivado'
       };
+
+      // Escapar campos com ponto-e-vírgula, aspas ou quebra de linha
+      const escape = (val: string) => {
+        if (val.includes(SEP) || val.includes('"') || val.includes('\n')) {
+          return `"${val.replace(/"/g, '""')}"`;
+        }
+        return val;
+      };
+
       const csvRows = inventory.map(item => {
-        const updatedAt = new Date(item.lastUpdated).toLocaleDateString('pt-BR');
+        const updatedAt = new Date(item.lastUpdated).toLocaleDateString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
         const status = statusLabels[item.productStatus] || item.productStatus;
-        // Escapar campos com vírgula ou aspas
-        const escape = (val: string) => val.includes(',') || val.includes('"') ? `"${val.replace(/"/g, '""')}"` : val;
         return [
           escape(item.productName),
+          item.productId,
           escape(item.categoryName),
           escape(item.subcategoryName),
           escape(item.sizeName),
@@ -554,12 +586,13 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
           item.quantity,
           item.reservedQuantity,
           item.availableQuantity,
-          status,
+          escape(status),
+          item.isActive ? 'Sim' : 'Não',
           updatedAt
-        ].join(',');
+        ].join(SEP);
       }).join('\n');
 
-      return csvHeader + csvRows;
+      return BOM + csvHeader + csvRows;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao exportar estoque');
       return '';

@@ -19,6 +19,8 @@ export const ROUTES = {
   BLOG: '/blog',
   BLOG_POST: '/blog/:slug',
   FAQ: '/faq',
+  EXCHANGE_POLICY: '/politica-de-trocas',
+  CONTACT: '/contato',
 
   // Rotas de autenticação do seller
   SELLER_SIGNUP: '/seller/signup',

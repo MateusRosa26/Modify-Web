@@ -223,34 +223,32 @@ export function exportToCSV(analytics: SellerAnalyticsPro, period: string): void
 }
 
 /**
- * Exporta dados de analytics para Excel (formato CSV com extensão .xlsx)
- * Nota: Para verdadeiro Excel, seria necessário uma biblioteca como xlsx
+ * Exporta dados de analytics para CSV (formato compatível com Excel)
+ * Usa separador ponto-e-vírgula para melhor compatibilidade com Excel em pt-BR
  */
 export function exportToExcel(analytics: SellerAnalyticsPro, period: string): void {
-  // Por enquanto, vamos usar CSV com extensão .xlsx
-  // Em produção, considere usar uma biblioteca como 'xlsx'
   try {
     const rows: string[][] = [];
-    
+
     // Mesma estrutura do CSV, mas com formatação melhorada
     rows.push(['ANÁLISE DE ANALYTICS PRO']);
     rows.push([`Período: ${period}`]);
     rows.push([`Data de exportação: ${new Date().toLocaleString('pt-BR')}`]);
     rows.push([]);
-    
+
     // Métricas principais
     rows.push(['=== MÉTRICAS PRINCIPAIS ===']);
     rows.push(['Métrica', 'Valor']);
-    rows.push(['Receita Total', analytics.sales_revenue.toString()]);
+    rows.push(['Receita Total', formatCurrency(analytics.sales_revenue)]);
     rows.push(['Vendas', analytics.sales_count.toString()]);
     rows.push(['Visualizações de Produtos', analytics.product_views.toString()]);
     rows.push(['Visualizações de Loja', analytics.store_views.toString()]);
-    rows.push(['Taxa de Conversão', (analytics.conversion_rate * 100).toFixed(2) + '%']);
-    rows.push(['Ticket Médio', analytics.avg_ticket.toString()]);
+    rows.push(['Taxa de Conversão', formatPercentage(analytics.conversion_rate)]);
+    rows.push(['Ticket Médio', formatCurrency(analytics.avg_ticket)]);
     rows.push(['Avaliação Média', analytics.customer_rating.toFixed(2)]);
-    rows.push(['Saldo a Receber', analytics.pending_balance.toString()]);
+    rows.push(['Saldo a Receber', formatCurrency(analytics.pending_balance)]);
     rows.push([]);
-    
+
     // Funil de vendas
     rows.push(['=== FUNIL DE VENDAS ===']);
     rows.push(['Etapa', 'Quantidade', 'Percentual']);
@@ -258,40 +256,40 @@ export function exportToExcel(analytics: SellerAnalyticsPro, period: string): vo
     rows.push([
       'Produtos Visualizados',
       analytics.sales_funnel.product_views.toString(),
-      (analytics.sales_funnel.funnel_percentages.store_to_product).toFixed(2) + '%'
+      formatPercentage(analytics.sales_funnel.funnel_percentages.store_to_product)
     ]);
     rows.push([
       'Adicionados ao Carrinho',
       analytics.sales_funnel.cart_adds.toString(),
-      (analytics.sales_funnel.funnel_percentages.product_to_cart).toFixed(2) + '%'
+      formatPercentage(analytics.sales_funnel.funnel_percentages.product_to_cart)
     ]);
     rows.push([
       'Revisões de Pedidos',
       analytics.sales_funnel.order_reviews.toString(),
-      (analytics.sales_funnel.funnel_percentages.cart_to_review).toFixed(2) + '%'
+      formatPercentage(analytics.sales_funnel.funnel_percentages.cart_to_review)
     ]);
     rows.push([
       'Vendas Concluídas',
       analytics.sales_funnel.sales_completed.toString(),
-      (analytics.sales_funnel.funnel_percentages.review_to_sale).toFixed(2) + '%'
+      formatPercentage(analytics.sales_funnel.funnel_percentages.review_to_sale)
     ]);
     rows.push([]);
-    
+
     // Performance por categoria
     rows.push(['=== PERFORMANCE POR CATEGORIA ===']);
     rows.push(['Categoria', 'Receita', 'Vendas', 'Ticket Médio', 'Visualizações', 'Adições ao Carrinho']);
     analytics.category_performance.forEach(category => {
       rows.push([
         category.category,
-        category.revenue.toString(),
+        formatCurrency(category.revenue),
         category.sales_count.toString(),
-        category.avg_ticket.toString(),
+        formatCurrency(category.avg_ticket),
         category.views.toString(),
         category.cart_adds.toString()
       ]);
     });
     rows.push([]);
-    
+
     // Produtos mais vendidos
     rows.push(['=== PRODUTOS MAIS VENDIDOS ===']);
     rows.push(['Ranking', 'Produto', 'Vendas', 'Receita', 'Visualizações', 'Taxa de Conversão']);
@@ -300,36 +298,36 @@ export function exportToExcel(analytics: SellerAnalyticsPro, period: string): vo
         (index + 1).toString(),
         product.name,
         product.sales.toString(),
-        product.revenue.toString(),
+        formatCurrency(product.revenue),
         product.views.toString(),
-        (product.conversion_rate * 100).toFixed(2) + '%'
+        formatPercentage(product.conversion_rate)
       ]);
     });
-    
-    // Converter para CSV (Excel aceita CSV)
-    const csvContent = rows.map(row => 
+
+    // Converter para CSV com separador ponto-e-vírgula (padrão Excel pt-BR)
+    const csvContent = rows.map(row =>
       row.map(cell => {
         const cellStr = String(cell || '');
-        if (cellStr.includes(',') || cellStr.includes('\n') || cellStr.includes('"')) {
+        if (cellStr.includes(';') || cellStr.includes('\n') || cellStr.includes('"')) {
           return `"${cellStr.replace(/"/g, '""')}"`;
         }
         return cellStr;
-      }).join(',')
+      }).join(';')
     ).join('\n');
-    
-    // Criar blob e fazer download
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8;' });
+
+    // Criar blob e fazer download como .csv com MIME type correto
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `analytics-pro-${period}-${new Date().toISOString().split('T')[0]}.xlsx`;
+    link.download = `analytics-pro-${period}-${new Date().toISOString().split('T')[0]}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   } catch (error) {
-    console.error('Erro ao exportar para Excel:', error);
-    throw new Error('Erro ao exportar dados para Excel');
+    console.error('Erro ao exportar para CSV:', error);
+    throw new Error('Erro ao exportar dados para CSV');
   }
 }
 

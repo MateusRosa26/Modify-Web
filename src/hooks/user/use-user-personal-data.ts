@@ -16,6 +16,11 @@ export interface UserPersonalData {
   is_email_verified: boolean;
   username: string;
   cpf: string;
+  altura_cm?: number | null;
+  peso_kg?: number | null;
+  busto_cm?: number | null;
+  cintura_cm?: number | null;
+  quadril_cm?: number | null;
 }
 
 export interface UpdateUserPersonalData {
@@ -28,6 +33,11 @@ export interface UpdateUserPersonalData {
   marketing_emails?: boolean;
   email_notifications?: boolean;
   cpf?: string;
+  altura_cm?: number | null;
+  peso_kg?: number | null;
+  busto_cm?: number | null;
+  cintura_cm?: number | null;
+  quadril_cm?: number | null;
 }
 
 export function useUserPersonalData() {
@@ -50,7 +60,7 @@ export function useUserPersonalData() {
       const { data, error: dataError } = await supabase
         .from("users")
         .select(
-          "id, first_name, last_name, email, phone, birth_date, gender, instagram_handle, marketing_emails, email_notifications, is_email_verified, username, cpf"
+          "id, first_name, last_name, email, phone, birth_date, gender, instagram_handle, marketing_emails, email_notifications, is_email_verified, username, cpf, altura_cm, peso_kg, busto_cm, cintura_cm, quadril_cm"
         )
         .eq("id", user.id)
         .single();

@@ -240,10 +240,11 @@ export const InventoryManagement: React.FC = () => {
     }
   };
 
-  // Exportar CSV
+  // Exportar CSV (compatível com Excel pt-BR)
   const handleExport = async () => {
     try {
       const csv = await exportStock();
+      if (!csv) return;
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       const url = URL.createObjectURL(blob);
@@ -253,6 +254,7 @@ export const InventoryManagement: React.FC = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Erro ao exportar:', error);
       alert('Erro ao exportar estoque. Tente novamente.');

@@ -9,6 +9,8 @@ import { EmailPreviewPage } from '@pages/dev/EmailPreviewPage'
 import { MarketplaceLayout } from '@components/layout/MarketplaceLayout'
 import { BlogErrorBoundary } from '@components/blog/BlogErrorBoundary'
 import { FAQPage } from '@pages/faq/FAQPage'
+import { ExchangePolicyPage } from '@pages/legal/ExchangePolicyPage'
+import { ContactPage } from '@pages/contact/ContactPage'
 
 const PageFallback = () => <div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>
 
@@ -92,6 +94,8 @@ export const publicRoutes = (
       <Route path="/blog" element={<BlogErrorBoundary><Suspense fallback={<PageFallback />}><BlogListPage /></Suspense></BlogErrorBoundary>} />
       <Route path="/blog/:slug" element={<BlogErrorBoundary><Suspense fallback={<PageFallback />}><BlogPostPage /></Suspense></BlogErrorBoundary>} />
       <Route path="/faq" element={<FAQPage />} />
+      <Route path="/politica-de-trocas" element={<ExchangePolicyPage />} />
+      <Route path="/contato" element={<ContactPage />} />
     </Route>
     
     {/* Rotas sem MarketplaceLayout */}

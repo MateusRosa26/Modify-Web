@@ -4,16 +4,109 @@ import { useUserOrders, type OrderItem } from '@hooks/user/use-user-orders';
 import { useOrderReviewsStatus } from '@hooks/user/use-order-reviews-status';
 import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
-import { FiPackage, FiCreditCard, FiMapPin, FiStar, FiArrowLeft } from 'react-icons/fi';
+import { FiPackage, FiCreditCard, FiMapPin, FiStar, FiArrowLeft, FiTruck, FiCopy, FiCheck, FiClock, FiHome, FiXCircle } from 'react-icons/fi';
 import { ReviewFormModal } from '@components/reviews/ReviewFormModal';
 import { ROUTES } from '@constants/routes';
 import './UserOrderDetail.css';
+
+/* ── Status Timeline ── */
+const TIMELINE_STEPS = [
+  { key: 'PENDING_PAYMENT', label: 'Aguardando Pagamento', icon: FiClock },
+  { key: 'PAYMENT_CONFIRMED', label: 'Pagamento Confirmado', icon: FiCreditCard },
+  { key: 'IN_PRODUCTION', label: 'Em Preparação', icon: FiPackage },
+  { key: 'READY_TO_SHIP', label: 'Pronto para Envio', icon: FiPackage },
+  { key: 'SHIPPED', label: 'Enviado', icon: FiTruck },
+  { key: 'DELIVERED', label: 'Entregue', icon: FiHome },
+  { key: 'COMPLETED', label: 'Concluído', icon: FiStar },
+] as const;
+
+const SPECIAL_STATUSES: Record<string, string> = {
+  CANCELLED: 'Cancelado',
+  REFUNDED: 'Reembolsado',
+  DISPUTED: 'Em Disputa',
+};
+
+interface StatusTimelineProps {
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+const StatusTimeline: React.FC<StatusTimelineProps> = ({ status, createdAt, updatedAt }) => {
+  const isSpecial = status in SPECIAL_STATUSES;
+  const currentIndex = TIMELINE_STEPS.findIndex(s => s.key === status);
+  // For special statuses, figure out how far along the order got.
+  // We treat CANCELLED/REFUNDED/DISPUTED as interrupting right after PAYMENT_CONFIRMED at minimum.
+  const activeIndex = isSpecial ? 1 : currentIndex;
+
+  const formatShortDate = (dateString: string) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  };
+
+  return (
+    <div className="detail-section">
+      <h3 className="section-title">
+        <FiTruck size={20} />
+        Acompanhamento do Pedido
+      </h3>
+      <div className="status-timeline">
+        {TIMELINE_STEPS.map((step, index) => {
+          const isActive = index <= activeIndex;
+          const isCurrent = index === activeIndex;
+          const StepIcon = step.icon;
+
+          return (
+            <div
+              key={step.key}
+              className={`timeline-step ${isActive ? 'timeline-step--active' : ''} ${isCurrent ? 'timeline-step--current' : ''}`}
+            >
+              {index > 0 && (
+                <div className={`timeline-line ${isActive ? 'timeline-line--active' : ''}`} />
+              )}
+              <div className={`timeline-dot ${isActive ? 'timeline-dot--active' : ''} ${isCurrent ? 'timeline-dot--current' : ''}`}>
+                <StepIcon size={16} />
+              </div>
+              <div className="timeline-content">
+                <span className="timeline-label">{step.label}</span>
+                {index === 0 && createdAt && (
+                  <span className="timeline-date">{formatShortDate(createdAt)}</span>
+                )}
+                {isCurrent && index > 0 && updatedAt && (
+                  <span className="timeline-date">{formatShortDate(updatedAt)}</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Special status indicator */}
+        {isSpecial && (
+          <div className="timeline-step timeline-step--special">
+            <div className="timeline-line" />
+            <div className="timeline-dot timeline-dot--special">
+              <FiXCircle size={16} />
+            </div>
+            <div className="timeline-content">
+              <span className="timeline-label timeline-label--special">{SPECIAL_STATUSES[status]}</span>
+              {updatedAt && (
+                <span className="timeline-date">{formatShortDate(updatedAt)}</span>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
 
 export const UserOrderDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { orders, isLoading, error } = useUserOrders();
   const [itemToReview, setItemToReview] = useState<OrderItem | null>(null);
+  const [trackingCopied, setTrackingCopied] = useState(false);
 
   // Encontrar o pedido específico
   const order = orders.find(o => o.id === id);
@@ -155,6 +248,49 @@ export const UserOrderDetail: React.FC = () => {
           </span>
         </div>
       </div>
+
+      {/* Status Timeline */}
+      <StatusTimeline
+        status={order.status}
+        createdAt={order.created_at}
+        updatedAt={order.updated_at}
+      />
+
+      {/* Rastreio */}
+      {order.shipment?.me_tracking_code && (
+        <div className="detail-section">
+          <h3 className="section-title">
+            <FiTruck size={20} />
+            Rastreio
+          </h3>
+          <div className="tracking-card">
+            {order.shipment.me_service_name && (
+              <div className="tracking-carrier">
+                <label>Transportadora:</label>
+                <span>{order.shipment.me_service_name}</span>
+              </div>
+            )}
+            <div className="tracking-code-row">
+              <div className="tracking-code-info">
+                <label>Código de rastreio:</label>
+                <span className="tracking-code-value">{order.shipment.me_tracking_code}</span>
+              </div>
+              <button
+                type="button"
+                className={`tracking-copy-btn ${trackingCopied ? 'copied' : ''}`}
+                onClick={() => {
+                  navigator.clipboard.writeText(order.shipment!.me_tracking_code!);
+                  setTrackingCopied(true);
+                  setTimeout(() => setTrackingCopied(false), 2000);
+                }}
+              >
+                {trackingCopied ? <FiCheck size={16} /> : <FiCopy size={16} />}
+                {trackingCopied ? 'Copiado!' : 'Copiar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Order Items */}
       <div className="detail-section">

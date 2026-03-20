@@ -161,6 +161,63 @@
   margin-bottom: 0;
 }
 
+/* Measurements Section */
+.measurements-section {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 24px;
+}
+
+.measurements-toggle {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.measurements-toggle .section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: padding-bottom 0.2s, border-bottom 0.2s;
+}
+
+.measurements-chevron {
+  margin-left: auto;
+  color: #718096;
+  display: flex;
+  align-items: center;
+}
+
+.measurements-content {
+  padding-top: 16px;
+}
+
+.measurements-hint {
+  font-size: 14px;
+  color: #718096;
+  margin: 0 0 20px 0;
+  line-height: 1.5;
+  background: #f7fafc;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+/* Hide number input spinners for cleaner look */
+.measurements-content .form-input[type="number"]::-webkit-outer-spin-button,
+.measurements-content .form-input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.measurements-content .form-input[type="number"] {
+  -moz-appearance: textfield;
+}
+
 /* Checkbox Group */
 .checkbox-group {
   margin-bottom: 0;

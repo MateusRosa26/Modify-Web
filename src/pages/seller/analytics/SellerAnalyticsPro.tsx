@@ -1650,20 +1650,20 @@ export const SellerAnalyticsPro: React.FC = () => {
                   >
                     CSV
                   </button>
-                  <button 
-                    className="export-btn excel" 
+                  <button
+                    className="export-btn excel"
                     onClick={() => {
                       if (analytics) {
                         try {
                           exportToExcel(analytics, periodLabels[selectedPeriod]);
                         } catch (error) {
-                          console.error('Erro ao exportar Excel:', error);
-                          alert('Erro ao exportar dados para Excel. Por favor, tente novamente.');
+                          console.error('Erro ao exportar CSV para Excel:', error);
+                          alert('Erro ao exportar dados. Por favor, tente novamente.');
                         }
                       }
                     }}
                   >
-                    Excel
+                    CSV (Excel)
                   </button>
                   <button 
                     className="export-btn pdf" 

@@ -61,6 +61,11 @@ export interface UserOrder {
     brand_name?: string | null;
     profile_image?: string | null;
   } | null;
+  shipment?: {
+    me_tracking_code: string | null;
+    me_service_name: string | null;
+    status: string | null;
+  } | null;
 }
 
 export interface OrderItem {
@@ -145,6 +150,11 @@ export function useUserOrders() {
             id,
             brand_name,
             profile_image
+          ),
+          shipment:order_shipments(
+            me_tracking_code,
+            me_service_name,
+            status
           ),
           items:order_items(
             id,
@@ -234,9 +244,14 @@ export function useUserOrders() {
             }
           }
 
+          // order_shipments retorna array; pegar o primeiro registro
+          const shipmentRaw = order.shipment;
+          const shipment = Array.isArray(shipmentRaw) ? shipmentRaw[0] ?? null : shipmentRaw ?? null;
+
           return {
             ...order,
             shipping_address: shippingAddress,
+            shipment,
           };
         })
       );

@@ -209,8 +209,12 @@ Deno.serve(async (req: Request) => {
 
     if (event === 'order.posted') {
       await supabase.from('orders').update({ status: 'SHIPPED', updated_at: new Date().toISOString() }).eq('id', order.id);
-      const { error: shipErr } = await supabase.from('order_shipments').update({ status: 'POSTED', updated_at: new Date().toISOString() }).eq('order_id', order.id);
-      if (shipErr) console.warn('[melhor-envio-webhook] order_shipments.status POSTED update (pode exigir enum):', shipErr.message);
+      const shipmentUpdate: Record<string, unknown> = { status: 'POSTED', updated_at: new Date().toISOString() };
+      if (trackingCode) {
+        shipmentUpdate.me_tracking_code = trackingCode;
+      }
+      const { error: shipErr } = await supabase.from('order_shipments').update(shipmentUpdate).eq('order_id', order.id);
+      if (shipErr) console.warn('[melhor-envio-webhook] order_shipments update error:', shipErr.message);
 
       const codigo_rastreio = trackingCode || 'N/A';
       const trackUrl = codigo_rastreio !== 'N/A' ? `https://www.melhorenvio.com.br/rastreio/${codigo_rastreio}` : `${APP_URL}/user/orders`;
@@ -255,6 +259,12 @@ Deno.serve(async (req: Request) => {
       const deliveredAt = data.delivered_at ?? data.delivery_date ?? data.data_entrega ?? new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
       const dataEntrega = typeof deliveredAt === 'string' ? deliveredAt : new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
       await supabase.from('orders').update({ status: 'DELIVERED', updated_at: new Date().toISOString() }).eq('id', order.id);
+      // Atualizar shipment status e garantir que tracking code esteja salvo
+      const deliveredShipmentUpdate: Record<string, unknown> = { status: 'DELIVERED', updated_at: new Date().toISOString() };
+      if (trackingCode) {
+        deliveredShipmentUpdate.me_tracking_code = trackingCode;
+      }
+      await supabase.from('order_shipments').update(deliveredShipmentUpdate).eq('order_id', order.id);
 
       const reviewUrl = `${APP_URL}/user/orders/${order.id}`;
       const b8 = buildB8Email({ nome_cliente, numero_pedido: order.order_number, nome_marca, reviewUrl });

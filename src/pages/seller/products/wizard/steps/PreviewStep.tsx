@@ -8,6 +8,7 @@ import { supabase } from '@lib/supabase';
 import { useProductColors } from '@hooks/product/use-product-colors';
 import { getColorDisplayName } from '@lib/colors';
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
+import { AlertModal } from '@components/common/AlertModal';
 import '../ProductWizard.css';
 
 interface PreviewStepProps {
@@ -63,6 +64,12 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [scheduleDate, setScheduleDate] = useState<string>('');
   const [scheduleTime, setScheduleTime] = useState<string>('');
+  const [successModal, setSuccessModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: 'success' | 'warning';
+  }>({ isOpen: false, title: '', message: '', type: 'success' });
 
   // Buscar nome do tecido
   const fabricName = useMemo(() => {
@@ -325,6 +332,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
       );
 
       if (result.success && result.productId) {
+        let hadWarning = false;
+
         // Fazer upload das imagens se houver
         if (data.productImages && data.productImages.length > 0) {
           try {
@@ -359,7 +368,13 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
           } catch (imageError) {
             console.error('❌ Erro ao fazer upload de imagens:', imageError);
             // Não falhar o produto por causa das imagens, mas logar o erro
-            alert('Produto criado com sucesso, mas houve um erro ao fazer upload das imagens. Você pode adicionar imagens depois editando o produto.');
+            hadWarning = true;
+            setSuccessModal({
+              isOpen: true,
+              title: 'Produto criado com ressalva',
+              message: 'Produto criado com sucesso, mas houve um erro ao fazer upload das imagens. Você pode adicionar imagens depois editando o produto.',
+              type: 'warning',
+            });
           }
         }
 
@@ -570,22 +585,30 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
           } catch (qualityError) {
             console.error('❌ Erro ao salvar qualidade:', qualityError);
             // Não bloquear criação do produto se qualidade falhar
-            alert('Produto criado com sucesso, mas houve um erro ao salvar informações de qualidade. Você pode adicionar depois editando o produto.');
+            hadWarning = true;
+            setSuccessModal({
+              isOpen: true,
+              title: 'Produto criado com ressalva',
+              message: 'Produto criado com sucesso, mas houve um erro ao salvar informações de qualidade. Você pode adicionar depois editando o produto.',
+              type: 'warning',
+            });
           }
         }
         
-        const messages = {
-          'draft': 'salvo como rascunho',
-          'publish': 'publicado',
-          'schedule': 'agendado para publicação'
-        };
-        
-        alert(`Produto ${messages[publishAction]} com sucesso! ID: ${result.productId}`);
-        
-        // Redirecionar para dashboard
-        setTimeout(() => {
-          navigate('/area-do-vendedor');
-        }, 2000);
+        if (!hadWarning) {
+          const statusLabels: Record<string, string> = {
+            'draft': 'salvo como rascunho',
+            'publish': 'publicado',
+            'schedule': 'agendado para publicação',
+          };
+
+          setSuccessModal({
+            isOpen: true,
+            title: 'Produto criado com sucesso!',
+            message: `"${data.name}" foi ${statusLabels[publishAction]}.`,
+            type: 'success',
+          });
+        }
       } else {
         setSubmitError(result.error || 'Erro ao salvar produto');
       }
@@ -879,6 +902,27 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Modal de sucesso / aviso após criação do produto */}
+      <AlertModal
+        isOpen={successModal.isOpen}
+        type={successModal.type}
+        title={successModal.title}
+        message={successModal.message}
+        onClose={() => {
+          setSuccessModal(prev => ({ ...prev, isOpen: false }));
+          navigate('/seller/products');
+        }}
+        buttonText="Ver meus produtos"
+        onAction={() => {
+          setSuccessModal(prev => ({ ...prev, isOpen: false }));
+          navigate('/seller/products');
+        }}
+        secondaryButtonText="Criar outro produto"
+        onSecondaryAction={() => {
+          window.location.reload();
+        }}
+      />
     </div>
   );
 };

@@ -51,7 +51,6 @@ export const MarketplacePage = () => {
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
   const [shouldLoadBelowFold, setShouldLoadBelowFold] = useState(false);
   const belowFoldSentinelRef = useRef<HTMLDivElement>(null);
-  const [banner2Src, setBanner2Src] = useState<string | null>(null);
   const [bannerSemTextoSrc, setBannerSemTextoSrc] = useState<string | null>(null);
   const [bannerComTextoSrc, setBannerComTextoSrc] = useState<string | null>(null);
 
@@ -60,14 +59,12 @@ export const MarketplacePage = () => {
     let cancelled = false;
 
     const load = async () => {
-      const [banner2, bannerSemTexto, bannerComTexto] = await Promise.all([
-        import('@assets/Logos/Banner primeira compra VF (1).png').then((m) => m.default),
+      const [bannerSemTexto, bannerComTexto] = await Promise.all([
         import('@assets/Banner sem texto.png').then((m) => m.default),
         import('@assets/Bom banner com texto.png').then((m) => m.default),
       ]);
 
       if (cancelled) return;
-      setBanner2Src(banner2);
       setBannerSemTextoSrc(bannerSemTexto);
       setBannerComTextoSrc(bannerComTexto);
     };
@@ -82,23 +79,12 @@ export const MarketplacePage = () => {
   }, []);
 
   const getBannerImage = (bannerId: number): string | null => {
-    if (bannerId === 2) return banner2Src;
     if (bannerId === 4) return bannerSemTextoSrc;
     if (bannerId === 5) return bannerComTextoSrc;
     return null;
   };
 
   const banners = [
-    {
-      id: 2,
-      title: 'Peças Únicas',
-      subtitle: 'Feitas com propósito',
-      cta: 'Explorar >',
-      hideContent: true,
-      customContent: false,
-      customCTAs: false,
-      couponContent: false,
-    },
     {
       id: 4,
       title: '',
