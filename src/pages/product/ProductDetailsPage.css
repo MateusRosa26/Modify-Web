@@ -1379,3 +1379,27 @@
   color: #dc2626;
 }
 
+/* ── Badge Frete Grátis (#4) ───────────────────────────────────────────── */
+
+.shipping-free-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #15803d;
+  line-height: 1.4;
+}
+
+@media (max-width: 480px) {
+  .shipping-free-badge {
+    align-items: flex-start;
+    font-size: 0.8125rem;
+  }
+}
+

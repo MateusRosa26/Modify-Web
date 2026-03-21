@@ -759,10 +759,20 @@ export const ProductDetailsPage: React.FC = () => {
               )}
               {shippingResult && (
                 <div className="shipping-result">
-                  <p className="shipping-result-item">
-                    <strong>Econômico:</strong> {formatCurrency(shippingResult.cheapest.price)} — até {shippingResult.cheapest.delivery_time} {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
-                    {shippingResult.cheapest.name && ` (${shippingResult.cheapest.name})`}
-                  </p>
+                  {shippingResult.cheapest.price === 0 ? (
+                    <p className="shipping-free-badge">
+                      ✓ Frete grátis — até {shippingResult.cheapest.delivery_time}{' '}
+                      {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                      {shippingResult.cheapest.name && ` (${shippingResult.cheapest.name})`}
+                    </p>
+                  ) : (
+                    <p className="shipping-result-item">
+                      <strong>Econômico:</strong> {formatCurrency(shippingResult.cheapest.price)} — até{' '}
+                      {shippingResult.cheapest.delivery_time}{' '}
+                      {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                      {shippingResult.cheapest.name && ` (${shippingResult.cheapest.name})`}
+                    </p>
+                  )}
                   {shippingResult.fastest && (
                     <p className="shipping-result-item">
                       <strong>Rápido:</strong> {formatCurrency(shippingResult.fastest.price)} — até {shippingResult.fastest.delivery_time} {shippingResult.fastest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}

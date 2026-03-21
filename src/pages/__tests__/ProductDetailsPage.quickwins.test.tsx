@@ -55,7 +55,7 @@ vi.mock('@contexts/AuthContext', () => ({
 }));
 
 vi.mock('@hooks/shipment/use-melhor-envio', () => ({
-  default: () => ({ getShippingQuotes: vi.fn() }),
+  default: vi.fn(() => ({ getShippingQuotes: vi.fn() })),
 }));
 
 vi.mock('@hooks/analytics/use-analytics-unified', () => ({
@@ -157,6 +157,7 @@ export const renderPage = () =>
 
 import { useProductDetails, useProductReviews } from '@hooks/product';
 import { useCart } from '@contexts/CartContext';
+import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
 
 const mockedUseProductDetails = vi.mocked(useProductDetails);
 const mockedUseProductReviews = vi.mocked(useProductReviews);
@@ -231,6 +232,34 @@ describe('ProductDetailsPage — Quick Wins', () => {
       // AiFillStar renderiza um SVG — verificar que o componente renderiza sem erros após a mudança de import.
       // A presença do rating visível é suficiente (conteúdo: "0.0")
       expect(screen.getByText('0.0')).toBeInTheDocument();
+    });
+
+  });
+
+  describe('#4 — Badge Frete Grátis', () => {
+
+    it('exibe badge de frete grátis quando o resultado é R$0,00', async () => {
+      // Configurar mock de useMelhorEnvio para retornar frete grátis
+      vi.mocked(useMelhorEnvio).mockReturnValue({
+        getShippingQuotes: vi.fn().mockResolvedValue({
+          success: true,
+          data: {
+            cheapest: { name: 'Correios PAC', price: 0, delivery_time: 5 },
+            fastest: null,
+          },
+        }),
+      } as any);
+
+      renderPage();
+
+      // Preencher CEP e calcular
+      const cepInput = screen.getByPlaceholderText('00000-000');
+      fireEvent.change(cepInput, { target: { value: '01310100' } });
+      fireEvent.click(screen.getByRole('button', { name: /calcular/i }));
+
+      // Aguardar o resultado aparecer
+      const badge = await screen.findByText(/frete grátis/i);
+      expect(badge).toBeInTheDocument();
     });
 
   });
