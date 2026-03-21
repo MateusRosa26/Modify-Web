@@ -10,8 +10,8 @@
 
 .explore-products-container {
   max-width: 100%;
-  margin-left: 3rem;
-  margin-right: 4rem;
+  margin-left: 1.5rem;
+  margin-right: 1.5rem;
   margin-top: 0;
   margin-bottom: 0;
   padding: 0 0.5rem;
@@ -184,8 +184,8 @@
   .explore-products-container {
     max-width: 100%;
     padding: 0 0.625rem;
-    margin-left: 4rem;
-    margin-right: 5rem;
+    margin-left: 2rem;
+    margin-right: 2rem;
   }
 }
 
@@ -193,8 +193,8 @@
   .explore-products-container {
     max-width: 100%;
     padding: 0 0.75rem;
-    margin-left: 5.5rem;
-    margin-right: 6.5rem;
+    margin-left: 3rem;
+    margin-right: 3rem;
   }
 }
 
@@ -238,12 +238,17 @@
     display: none; /* Oculto no mobile — filtros aparecem no bottom sheet */
   }
 
-  /* Barra de controles: botão filtros + ordenação */
+  /* Barra de controles mobile: botão filtros + ordenação */
   .products-controls-bar {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     margin-bottom: 0.75rem;
+  }
+
+  /* Campo de busca oculto no mobile */
+  .explore-search-wrapper {
+    display: none;
   }
 
   .filters-trigger-btn {
@@ -525,6 +530,7 @@
   margin-bottom: 4px;
 }
 
+
 /* Botão toggle (seta recolher/expandir) */
 .explore-sidebar-toggle {
   display: flex;
@@ -555,7 +561,7 @@
   gap: 0;
   padding: 12px 0 0.875rem;
   border-bottom: 1px solid #e5e5e5;
-  margin-bottom: 0;
+  margin-bottom: 0.875rem;
 }
 
 .explore-sidebar-filters-title {
@@ -1021,7 +1027,7 @@
   color: #6b7280;
 }
 
-/* No desktop, o botão trigger fica oculto e a controls-bar segue o padrão da StorePage */
+/* No desktop: controls bar com busca + ordenação; oculta botão mobile */
 @media (min-width: 769px) {
   .filters-trigger-btn {
     display: none;

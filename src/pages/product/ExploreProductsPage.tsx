@@ -317,7 +317,7 @@ export const ExploreProductsPage: React.FC = () => {
 
             {/* Área de Produtos */}
             <div className="products-content">
-              {/* Barra de controles: botão de filtros (mobile) + ordenação */}
+              {/* Barra de controles: busca + ordenação */}
               <div className="products-controls-bar">
                 <button
                   type="button"
