@@ -218,25 +218,6 @@ export const ProductDetailsPage: React.FC = () => {
     }
   };
 
-  const handleShare = async () => {
-    const url = window.location.href;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: product?.name, url });
-      } catch {
-        // Usuário cancelou o share nativo — não fazer nada
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(url);
-        setShareCopied(true);
-        setTimeout(() => setShareCopied(false), 2000);
-      } catch {
-        // Clipboard não disponível — ignorar silenciosamente
-      }
-    }
-  };
-
   const {
     categoryTable,
     subcategoryTable
@@ -245,6 +226,7 @@ export const ProductDetailsPage: React.FC = () => {
   
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [sizeError, setSizeError] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
   const [showCareGuideModal, setShowCareGuideModal] = useState(false);
@@ -259,7 +241,6 @@ export const ProductDetailsPage: React.FC = () => {
     cheapest: { name: string; price: number; delivery_time: number; company?: string };
     fastest?: { name: string; price: number; delivery_time: number; company?: string };
   } | null>(null);
-  const [shareCopied, setShareCopied] = useState(false);
   const { getShippingQuotes } = useMelhorEnvio();
 
   // Helper function to capitalize first letter
@@ -465,6 +446,25 @@ export const ProductDetailsPage: React.FC = () => {
     selectedItemStock !== null &&
     selectedItemStock > 0 &&
     selectedItemStock <= LOW_STOCK_THRESHOLD;
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: product?.name, url });
+      } catch {
+        // Usuário cancelou o share nativo — não fazer nada
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(url);
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2000);
+      } catch {
+        // Clipboard não disponível — ignorar silenciosamente
+      }
+    }
+  };
 
   const handleAddToCart = (): boolean => {
     if (!selectedSize) {
