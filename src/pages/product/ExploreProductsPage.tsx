@@ -54,6 +54,7 @@ const ExploreIconStrip: React.FC<ExploreIconStripProps> = ({ filters, onExpand }
     {EXPLORE_SIDEBAR_ICONS.map(({ key, icon: Icon, label }) => (
       <button
         key={key}
+        type="button"
         className={`explore-sidebar-icon-btn${isExploreFilterActive(key, filters) ? ' is-active' : ''}`}
         onClick={onExpand}
         aria-label={`${label}${isExploreFilterActive(key, filters) ? ' (filtro ativo)' : ''}`}
@@ -254,6 +255,7 @@ export const ExploreProductsPage: React.FC = () => {
               {isSidebarCollapsed ? (
                 <>
                   <button
+                    type="button"
                     className="explore-sidebar-toggle"
                     onClick={toggleSidebar}
                     aria-label="Expandir filtros"
@@ -267,6 +269,7 @@ export const ExploreProductsPage: React.FC = () => {
                 <div className="explore-sidebar-expanded-wrapper">
                   <div className="explore-sidebar-filters-header">
                     <button
+                      type="button"
                       className="explore-sidebar-toggle"
                       onClick={toggleSidebar}
                       aria-label="Recolher filtros"
@@ -282,6 +285,7 @@ export const ExploreProductsPage: React.FC = () => {
                     </span>
                     {activeFiltersCount > 0 ? (
                       <button
+                        type="button"
                         className="explore-sidebar-clear-btn"
                         onClick={clearAllFilters}
                         aria-label="Limpar filtros"

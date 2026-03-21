@@ -47,7 +47,7 @@ A `ExploreProductsPage` atualmente tem uma sidebar estática sempre expandida co
 | `color` | `FiDroplet` | Cor | `colors.length > 0` |
 | `material` | `FiLayers` | Mat. | `fabricIds.length > 0` |
 | `quality` | `FiAward` | Qual. | `qualityLevels.length > 0` |
-| `brand` | `FiGrid` | Marca | `brandIds.length > 0` |
+| `brand` | `FiBriefcase` | Marca | `brandIds.length > 0` |
 
 ---
 
