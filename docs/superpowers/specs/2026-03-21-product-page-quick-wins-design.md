@@ -156,13 +156,12 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 **Problema:** Após clicar "Adicionar ao Carrinho", não há nenhum feedback visual. O usuário não sabe se funcionou.
 
 **Solução:**
-- Criar componente simples `<Toast />` inline no `ProductDetailsPage` (ou reusar se já existir)
+- **Abordagem:** criar lógica de toast diretamente no `ProductDetailsPage` (estado local + posição fixed). Não criar componente separado; não depende de infraestrutura global.
 - Estado `showCartToast: boolean` + `useEffect` com timeout de 2.5s para auto-dismiss
 - Ativado em `handleAddToCart` ao sucesso
-- Renderizado no canto superior direito (posição fixed): fundo `#000`, texto branco, ícone de check verde
+- Renderizado no canto superior direito (posição `fixed`, `top: 1.5rem`, `right: 1.5rem`, `z-index: 9999`): fundo `#000`, texto branco, ícone de check verde (`#4ade80`)
 - Texto: "Adicionado ao carrinho!"
-- Animação: `fadeIn` + `slideDown` (keyframe simples, sem lib de animação)
-- Verificar se existe infraestrutura de toast global no projeto antes de criar novo — se sim, usar
+- Animação: `fadeIn` keyframe simples — sem lib de animação
 
 **Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductDetailsPage.css`
 
@@ -188,7 +187,7 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 | Arquivo | Itens |
 |---------|-------|
 | `src/pages/product/ProductDetailsPage.tsx` | #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11 |
-| `src/pages/product/ProductDetailsPage.css` | #1, #4, #5, #6 (sticky), #9, #10 |
+| `src/pages/product/ProductDetailsPage.css` | #1, #4, #5, #9, #10 |
 | `src/components/product/StickyCTABar/StickyCTABar.tsx` | #6 |
 | `src/components/product/StickyCTABar/StickyCTABar.css` | #6 |
 | `src/components/product/ProductReviews/ReviewCard.tsx` | #3 |
