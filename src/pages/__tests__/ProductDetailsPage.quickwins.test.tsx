@@ -421,6 +421,27 @@ describe('ProductDetailsPage — Quick Wins', () => {
 
   });
 
+  describe('#11 — Tooltip em tamanhos esgotados', () => {
+
+    it('tamanho esgotado NÃO tem atributo title nativo', () => {
+      // mockProduct tem G com available_quantity: 0 → out-of-stock
+      renderPage();
+      const btn = screen.getByRole('button', { name: 'G' });
+      // Antes da mudança: title="Tamanho esgotado"
+      // Depois da mudança: sem title (o Tooltip é visual, sem title no button)
+      expect(btn).not.toHaveAttribute('title', 'Tamanho esgotado');
+    });
+
+    it('tamanho esgotado está dentro de um elemento com tooltip content', () => {
+      renderPage();
+      // O Tooltip renderiza um .tooltip-trigger wrapper
+      // Verificar que o botão G está dentro de um tooltip-trigger
+      const btn = screen.getByRole('button', { name: 'G' });
+      expect(btn.closest('.tooltip-trigger')).toBeInTheDocument();
+    });
+
+  });
+
   describe('#2 — "Comprar Agora" navega para checkout', () => {
 
     it('não navega para /checkout se nenhum tamanho está selecionado', () => {

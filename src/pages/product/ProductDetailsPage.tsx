@@ -812,19 +812,40 @@ export const ProductDetailsPage: React.FC = () => {
                 {sizesToShow.map((size: string) => {
                   const isAvailable = availableSizes.includes(size);
                   const isOutOfStock = outOfStockSizes.includes(size);
+
+                  if (isOutOfStock) {
+                    return (
+                      <Tooltip key={size} content="Esgotado no momento" placement="top">
+                        <button
+                          className="size-btn out-of-stock"
+                          disabled
+                          onClick={undefined}
+                        >
+                          {size}
+                        </button>
+                      </Tooltip>
+                    );
+                  }
+
                   return (
                     <button
                       key={size}
-                      className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''} ${isOutOfStock ? 'out-of-stock' : ''}`}
+                      className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''}`}
                       disabled={!isAvailable}
                       onClick={() => { setSizeError(false); setSelectedSize(size); }}
-                      title={isOutOfStock ? 'Tamanho esgotado' : isAvailable ? 'Disponível' : 'Indisponível'}
+                      title={isAvailable ? undefined : 'Indisponível'}
                     >
                       {size}
                     </button>
                   );
                 })}
               </div>
+              {/* Hint estático para dispositivos touch onde o Tooltip não dispara */}
+              {outOfStockSizes.length > 0 && (
+                <p className="out-of-stock-hint">
+                  Tamanhos riscados estão esgotados no momento
+                </p>
+              )}
               {sizeError && (
                 <p className="size-error-message" role="alert">
                   ⚠ Selecione um tamanho para continuar
