@@ -499,9 +499,8 @@ export const ProductDetailsPage: React.FC = () => {
   };
 
   const handleBuy = () => {
-    handleAddToCart();
-    // In a real app, you might want to wait for addToCart or just navigate
-    // navigate('/checkout'); 
+    const success = handleAddToCart();
+    if (success) navigate('/checkout');
   };
 
   return (

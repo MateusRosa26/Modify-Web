@@ -224,4 +224,27 @@ describe('ProductDetailsPage — Quick Wins', () => {
 
   });
 
+  describe('#2 — "Comprar Agora" navega para checkout', () => {
+
+    it('não navega para /checkout se nenhum tamanho está selecionado', () => {
+      renderPage();
+      fireEvent.click(screen.getByRole('button', { name: /comprar agora/i }));
+      // Verificar que ainda está na rota do produto (não navegou)
+      // MemoryRouter mantém a URL; verificamos que o componente ainda renderiza
+      expect(screen.getByRole('button', { name: /comprar agora/i })).toBeInTheDocument();
+    });
+
+    it('chama addToCart quando seleciona tamanho e clica em Comprar Agora', () => {
+      const addToCartMock = vi.fn();
+      mockedUseCart.mockReturnValue({ addToCart: addToCartMock, items: [], removeFromCart: vi.fn(), updateQuantity: vi.fn(), clearCart: vi.fn(), totalItems: 0, totalPrice: 0 } as any);
+
+      renderPage();
+      // Selecionar tamanho M (disponível no mockProduct)
+      fireEvent.click(screen.getByRole('button', { name: 'M' }));
+      fireEvent.click(screen.getByRole('button', { name: /comprar agora/i }));
+      expect(addToCartMock).toHaveBeenCalledTimes(1);
+    });
+
+  });
+
 });
