@@ -110,12 +110,13 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 - Antes do componente `<ProductReviews />` dentro do acordeão, renderizar um bloco de summary com:
   - Nota média grande (ex: "4.3") + estrelas + total de avaliações
   - Barras horizontais para cada nota (5★ a 1★) com percentual relativo
-- Dados via `reviewsData.summary` (já disponível no hook `useProductReviews`)
-  - O summary precisa incluir `ratingDistribution: { 1: n, 2: n, 3: n, 4: n, 5: n }` — verificar se o hook já retorna isso; se não, adicionar ao hook
+- Dados via `reviewsData` (já disponível no hook `useProductReviews`)
+  - **Abordagem preferida: agregação no frontend.** Calcular a distribuição a partir de `reviewsData.reviews` (array de reviews já retornado pelo hook), fazendo `reduce` para contar reviews por nota (1–5). Não modificar o hook.
+  - Se `reviewsData.reviews` não estiver disponível ou vier vazio, omitir o histograma silenciosamente
 - Barras: CSS puro (sem lib de charts), `background: #f59e0b`, `border-radius: 100px`
 - Só renderiza se `productReviewsCount > 0`
 
-**Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductDetailsPage.css`, possivelmente `hooks/product/use-product-reviews.ts`
+**Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductDetailsPage.css`
 
 ---
 
@@ -191,7 +192,7 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 | `src/components/product/StickyCTABar/StickyCTABar.tsx` | #6 |
 | `src/components/product/StickyCTABar/StickyCTABar.css` | #6 |
 | `src/components/product/ProductReviews/ReviewCard.tsx` | #3 |
-| `src/hooks/product/use-product-reviews.ts` | #7 (verificar se ratingDistribution já existe) |
+| `src/hooks/product/use-product-reviews.ts` | — (sem alteração; histograma calculado no frontend) |
 
 ---
 
@@ -199,7 +200,7 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 
 | Item | Risco | Mitigação |
 |------|-------|-----------|
-| #7 Histograma | `ratingDistribution` pode não existir no hook | Verificar hook antes; se ausente, agregar no frontend a partir de `reviewsData.reviews` |
+| #7 Histograma | `reviewsData.reviews` pode vir vazio no primeiro carregamento | Omitir histograma silenciosamente se array estiver vazio; sem fallback necessário |
 | #8 Web Share API | Não disponível em todos os browsers (desktop antigo, Firefox 75-) | Fallback para clipboard implementado |
 | #10 Toast | Pode haver infraestrutura global de toast no projeto | Verificar `src/components/` antes de criar novo |
 | #2 Checkout | Verificar se `navigate('/checkout')` requer items no carrinho ou pode ser chamado diretamente | Testar fluxo completo |
