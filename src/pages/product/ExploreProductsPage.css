@@ -168,7 +168,8 @@
 .explore-filters-sidebar::-webkit-scrollbar-thumb:hover { background: #555; }
 
 .explore-filters-sidebar--collapsed {
-  overflow: visible;
+  overflow-x: visible;
+  overflow-y: visible;
 }
 
 .products-content {
