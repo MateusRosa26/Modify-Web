@@ -37,6 +37,10 @@ import { sortSizesAscending } from '@utils/sortSizes';
 import { getColorDisplayName, getColorHexByName } from '@lib/colors';
 import { trackRecentlyViewed } from '@hooks/product/use-recently-viewed';
 import { ProductUpsellSection } from '@components/recommendations/ProductUpsellSection/ProductUpsellSection';
+import { VirtualFittingModal } from '@components/fitting/VirtualFittingModal';
+import { useVirtualFitting } from '@hooks/fitting/useVirtualFitting';
+import type { FitResult } from '@hooks/fitting/useVirtualFitting';
+import { useUserPersonalData } from '@hooks/user/use-user-personal-data';
 import './ProductDetailsPage.css';
 
 const CARE_GUIDE_TOPIC = USER_GUIDE_DATA.find(t => t.id === 'guia-cuidados');
@@ -261,6 +265,25 @@ export const ProductDetailsPage: React.FC = () => {
     }
     return table;
   }, [subcategoryTable, categoryTable]);
+
+  // Virtual fitting
+  const [isFittingModalOpen, setIsFittingModalOpen] = useState(false);
+  const [fittingResult, setFittingResult] = useState<FitResult | null>(null);
+  const { personalData: fittingUserData } = useUserPersonalData();
+
+  // Auto-calculate recommendation if user has saved measurements
+  const autoFitResult = useVirtualFitting(
+    {
+      busto_cm: fittingUserData?.busto_cm,
+      cintura_cm: fittingUserData?.cintura_cm,
+      quadril_cm: fittingUserData?.quadril_cm,
+    },
+    primarySizeTable?.sizes || [],
+    (fittingUserData?.fit_preference as 'justo' | 'regular' | 'folgado') || 'regular'
+  );
+
+  // Use modal result if available, otherwise use auto-calculated result
+  const activeRecommendation = fittingResult || (autoFitResult.hasUserMeasurements ? autoFitResult : null);
 
   useEffect(() => {
     if (product?.inventory && product.inventory.length > 0) {
@@ -695,26 +718,37 @@ export const ProductDetailsPage: React.FC = () => {
             <div className="selection-group">
               <div className="selection-header">
                 <label>Tamanho</label>
-                {primarySizeTable && (
-                  <button className="btn-link btn-size-guide-link" onClick={() => setIsSizeModalOpen(true)}>
-                    Guia de tamanhos
-                  </button>
-                )}
+                <div className="size-guide-links">
+                  {primarySizeTable && (
+                    <button className="btn-link btn-size-guide-link" onClick={() => setIsSizeModalOpen(true)}>
+                      Guia de tamanhos
+                    </button>
+                  )}
+                  {primarySizeTable && (
+                    <button className="btn-link btn-size-guide-link" onClick={() => setIsFittingModalOpen(true)}>
+                      Qual meu tamanho?
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="size-buttons">
                 {sizesToShow.map((size: string) => {
                   const isAvailable = availableSizes.includes(size);
                   const isOutOfStock = outOfStockSizes.includes(size);
                   return (
-                    <button
-                      key={size}
-                      className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''} ${isOutOfStock ? 'out-of-stock' : ''}`}
-                      disabled={!isAvailable}
-                      onClick={() => setSelectedSize(size)}
-                      title={isOutOfStock ? 'Tamanho esgotado' : isAvailable ? 'Disponível' : 'Indisponível'}
-                    >
-                      {size}
-                    </button>
+                    <div key={size} className="size-btn-wrapper">
+                      <button
+                        className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''} ${isOutOfStock ? 'out-of-stock' : ''} ${activeRecommendation?.recommendedSize === size ? 'recommended' : ''}`}
+                        disabled={!isAvailable}
+                        onClick={() => setSelectedSize(size)}
+                        title={isOutOfStock ? 'Tamanho esgotado' : isAvailable ? 'Disponível' : 'Indisponível'}
+                      >
+                        {size}
+                      </button>
+                      {activeRecommendation?.recommendedSize === size && (
+                        <span className="size-btn-ideal-label">Ideal</span>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -1162,6 +1196,13 @@ export const ProductDetailsPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <VirtualFittingModal
+        isOpen={isFittingModalOpen}
+        onClose={() => setIsFittingModalOpen(false)}
+        sizeTable={primarySizeTable?.sizes || []}
+        onRecommendation={setFittingResult}
+      />
 
       {/* Modal: Guia rápido de cuidados (quando o produto não tem cuidados cadastrados) */}
       {showCareGuideModal && CARE_GUIDE_TOPIC && (

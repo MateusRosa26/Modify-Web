@@ -480,7 +480,7 @@
 
 .size-buttons {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
   gap: 0.5rem;
 }
 
@@ -558,6 +558,12 @@
   text-decoration: underline;
   cursor: pointer;
   padding: 0;
+}
+
+.size-guide-links {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
 }
 
 .btn-link.btn-size-guide-link {
