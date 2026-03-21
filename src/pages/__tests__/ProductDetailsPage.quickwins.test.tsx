@@ -394,6 +394,32 @@ describe('ProductDetailsPage — Quick Wins', () => {
 
   });
 
+  describe('#10 — Toast de confirmação', () => {
+
+    it('exibe toast "Adicionado ao carrinho!" após adicionar com tamanho selecionado', async () => {
+      const addToCartMock = vi.fn();
+      mockedUseCart.mockReturnValue({
+        addToCart: addToCartMock, items: [], removeFromCart: vi.fn(),
+        updateQuantity: vi.fn(), clearCart: vi.fn(), totalItems: 0, totalPrice: 0,
+      } as any);
+
+      renderPage();
+      // Selecionar tamanho M
+      fireEvent.click(screen.getByRole('button', { name: 'M' }));
+      // Clicar em adicionar ao carrinho
+      fireEvent.click(screen.getByRole('button', { name: /adicionar ao carrinho/i }));
+
+      expect(await screen.findByText(/adicionado ao carrinho/i)).toBeInTheDocument();
+    });
+
+    it('NÃO exibe toast quando clica sem selecionar tamanho', () => {
+      renderPage();
+      fireEvent.click(screen.getByRole('button', { name: /adicionar ao carrinho/i }));
+      expect(screen.queryByText(/adicionado ao carrinho/i)).not.toBeInTheDocument();
+    });
+
+  });
+
   describe('#2 — "Comprar Agora" navega para checkout', () => {
 
     it('não navega para /checkout se nenhum tamanho está selecionado', () => {

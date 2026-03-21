@@ -1531,3 +1531,46 @@
   100% { background-position: 200% 0; }
 }
 
+/* ── Toast de confirmação (#10) ─────────────────────────────────────────── */
+
+.cart-toast {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  background: #111;
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  animation: toast-in 0.25s ease;
+  pointer-events: none;
+}
+
+.cart-toast-icon {
+  color: #4ade80;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile: posicionar acima da StickyCTABar (~56px de altura + 1rem padding = ~72px) */
+@media (max-width: 767px) {
+  .cart-toast {
+    top: auto;
+    bottom: 5.5rem;
+    left: 1rem;
+    right: 1rem;
+    justify-content: center;
+  }
+}
+

@@ -227,6 +227,7 @@ export const ProductDetailsPage: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [sizeError, setSizeError] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [showCartToast, setShowCartToast] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
   const [showCareGuideModal, setShowCareGuideModal] = useState(false);
@@ -344,6 +345,11 @@ export const ProductDetailsPage: React.FC = () => {
     }
   }, [product, trackProductView, canTrackMetaPixel]);
 
+  useEffect(() => {
+    if (!showCartToast) return;
+    const t = setTimeout(() => setShowCartToast(false), 2500);
+    return () => clearTimeout(t);
+  }, [showCartToast]);
 
   if (isLoadingProduct) {
     return (
@@ -541,6 +547,7 @@ export const ProductDetailsPage: React.FC = () => {
       size: selectedSize,
       sellerName: product.seller?.brand_name || 'Loja Parceira'
     });
+    setShowCartToast(true);
     return true;
     // Tracking de cart_add agora é feito automaticamente pelo CartContext
   };
@@ -1370,6 +1377,13 @@ export const ProductDetailsPage: React.FC = () => {
         />
       )}
     </div>
+      {/* Toast de confirmação de carrinho (#10) */}
+      {showCartToast && (
+        <div className="cart-toast" role="status" aria-live="polite">
+          <span className="cart-toast-icon">✓</span>
+          <span>Adicionado ao carrinho!</span>
+        </div>
+      )}
     </>
   );
 };
