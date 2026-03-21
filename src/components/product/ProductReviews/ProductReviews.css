@@ -143,15 +143,6 @@
   gap: 0.25rem;
 }
 
-.star {
-  color: #ddd;
-}
-
-.star.filled {
-  color: #fbbf24;
-  fill: #fbbf24;
-}
-
 .review-content {
   margin-top: 0.75rem;
   line-height: 1.6;
