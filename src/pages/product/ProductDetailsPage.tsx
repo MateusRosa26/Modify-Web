@@ -23,7 +23,7 @@ import { ImageGallery } from '@components/product/ImageGallery';
 import { ProductReviews } from '@components/product/ProductReviews';
 import { StickyCTABar } from '@components/product/StickyCTABar';
 import { FiHeart } from 'react-icons/fi';
-import { AiOutlineStar } from 'react-icons/ai';
+import { AiFillStar } from 'react-icons/ai';
 import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
 import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
 import ConfeccaoIcon from '@assets/Icons/Qualidade/thread and needle.svg?url';
@@ -666,7 +666,7 @@ export const ProductDetailsPage: React.FC = () => {
                 style={{ cursor: 'pointer' }}
               >
                 <span className="stars">
-                  <AiOutlineStar size={16} />
+                  <AiFillStar size={16} color="#f59e0b" />
                   {productAverageRating.toFixed(1)}
                 </span>
                 <span className="reviews">({formatReviewsText(productReviewsCount)})</span>

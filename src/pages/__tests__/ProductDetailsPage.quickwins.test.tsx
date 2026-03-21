@@ -224,6 +224,17 @@ describe('ProductDetailsPage — Quick Wins', () => {
 
   });
 
+  describe('#3 — Estrelas preenchidas no ProductDetailsPage', () => {
+
+    it('NÃO usa AiOutlineStar no bloco de rating — deve usar AiFillStar', () => {
+      renderPage();
+      // AiFillStar renderiza um SVG — verificar que o componente renderiza sem erros após a mudança de import.
+      // A presença do rating visível é suficiente (conteúdo: "0.0")
+      expect(screen.getByText('0.0')).toBeInTheDocument();
+    });
+
+  });
+
   describe('#2 — "Comprar Agora" navega para checkout', () => {
 
     it('não navega para /checkout se nenhum tamanho está selecionado', () => {

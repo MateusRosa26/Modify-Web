@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useProductReviews } from '@hooks/product/use-product-reviews';
 import { ReviewCard } from './ReviewCard';
-import { FiStar } from 'react-icons/fi';
+import { AiFillStar, AiOutlineStar } from 'react-icons/ai';
 import './ProductReviews.css';
 
 export interface ProductReviewsProps {
@@ -44,15 +44,12 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
   const displayedReviews = reviews.slice(0, displayCount);
   const hasMore = reviews.length > displayCount;
 
-  const renderStars = (rating: number) => {
-    return Array.from({ length: 5 }, (_, i) => (
-      <FiStar
-        key={i}
-        className={`star ${i < rating ? 'filled' : ''}`}
-        size={20}
-      />
-    ));
-  };
+  const renderStars = (rating: number) =>
+    Array.from({ length: 5 }, (_, i) =>
+      i < Math.round(rating)
+        ? <AiFillStar key={i} size={20} color="#f59e0b" />
+        : <AiOutlineStar key={i} size={20} color="#ddd" />
+    );
 
   return (
     <div className="product-reviews">
