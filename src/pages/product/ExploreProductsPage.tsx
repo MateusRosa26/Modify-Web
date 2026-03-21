@@ -1,4 +1,8 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import {
+  FiUsers, FiDollarSign, FiTag, FiMaximize2, FiDroplet,
+  FiLayers, FiAward, FiBriefcase, FiChevronLeft, FiChevronRight
+} from 'react-icons/fi';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
@@ -9,6 +13,60 @@ import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
 import './ExploreProductsPage.css';
+
+const EXPLORE_SIDEBAR_COLLAPSED_KEY = 'explore-sidebar-collapsed';
+
+function isExploreFilterActive(key: string, filters: ProductFiltersData): boolean {
+  switch (key) {
+    case 'gender':   return !!filters.gender;
+    case 'price':    return (filters.priceRanges?.length ?? 0) > 0
+                       || filters.minPrice !== undefined
+                       || filters.maxPrice !== undefined;
+    case 'category': return (filters.categoryIds?.length ?? 0) > 0
+                       || (filters.subcategoryIds?.length ?? 0) > 0;
+    case 'size':     return (filters.sizes?.length ?? 0) > 0;
+    case 'color':    return (filters.colors?.length ?? 0) > 0;
+    case 'material': return (filters.fabricIds?.length ?? 0) > 0;
+    case 'quality':  return (filters.qualityLevels?.length ?? 0) > 0;
+    case 'brand':    return (filters.brandIds?.length ?? 0) > 0;
+    default:         return false;
+  }
+}
+
+const EXPLORE_SIDEBAR_ICONS: Array<{ key: string; icon: React.ComponentType<{ size?: number }>; label: string }> = [
+  { key: 'gender',   icon: FiUsers,      label: 'Gênero' },
+  { key: 'price',    icon: FiDollarSign, label: 'Preço' },
+  { key: 'category', icon: FiTag,        label: 'Categ.' },
+  { key: 'size',     icon: FiMaximize2,  label: 'Tam.' },
+  { key: 'color',    icon: FiDroplet,    label: 'Cor' },
+  { key: 'material', icon: FiLayers,     label: 'Mat.' },
+  { key: 'quality',  icon: FiAward,      label: 'Qual.' },
+  { key: 'brand',    icon: FiBriefcase,  label: 'Marca' },
+];
+
+interface ExploreIconStripProps {
+  filters: ProductFiltersData;
+  onExpand: () => void;
+}
+
+const ExploreIconStrip: React.FC<ExploreIconStripProps> = ({ filters, onExpand }) => (
+  <div className="explore-sidebar-icon-strip">
+    {EXPLORE_SIDEBAR_ICONS.map(({ key, icon: Icon, label }) => (
+      <button
+        key={key}
+        className={`explore-sidebar-icon-btn${isExploreFilterActive(key, filters) ? ' is-active' : ''}`}
+        onClick={onExpand}
+        aria-label={`${label}${isExploreFilterActive(key, filters) ? ' (filtro ativo)' : ''}`}
+        title={label}
+      >
+        <Icon size={16} />
+        <span className="explore-sidebar-icon-label">{label}</span>
+      </button>
+    ))}
+  </div>
+);
+
+ExploreIconStrip.displayName = 'ExploreIconStrip';
 
 export const ExploreProductsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -81,6 +139,27 @@ export const ExploreProductsPage: React.FC = () => {
   const { products, isLoading } = useProductsExplore({ filters });
 
   const [isFiltersSheetOpen, setIsFiltersSheetOpen] = useState(false);
+
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    // Garantir que na primeira visita as seções Gênero e Preço estejam abertas
+    if (!localStorage.getItem(LOCAL_STORAGE_EXPANDED_KEY)) {
+      localStorage.setItem(LOCAL_STORAGE_EXPANDED_KEY, JSON.stringify(['gender', 'price']));
+    }
+    return localStorage.getItem(EXPLORE_SIDEBAR_COLLAPSED_KEY) === 'true';
+  });
+
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarCollapsed(prev => {
+      const next = !prev;
+      localStorage.setItem(EXPLORE_SIDEBAR_COLLAPSED_KEY, String(next));
+      return next;
+    });
+  }, []);
+
+  const expandSidebar = useCallback(() => {
+    setIsSidebarCollapsed(false);
+    localStorage.setItem(EXPLORE_SIDEBAR_COLLAPSED_KEY, 'false');
+  }, []);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
@@ -170,9 +249,57 @@ export const ExploreProductsPage: React.FC = () => {
 
         <div className="explore-products-container explore-products-container--below-banner">
           <div className="explore-products-layout">
-            {/* Sidebar de Filtros */}
-            <aside className="filters-sidebar">
-              <ProductFilters filters={filters} onFiltersChange={handleFiltersChange} />
+            {/* Sidebar de Filtros — recolhível */}
+            <aside className={`explore-filters-sidebar${isSidebarCollapsed ? ' explore-filters-sidebar--collapsed' : ''}`}>
+              {isSidebarCollapsed ? (
+                <>
+                  <button
+                    className="explore-sidebar-toggle"
+                    onClick={toggleSidebar}
+                    aria-label="Expandir filtros"
+                    title="Expandir filtros"
+                  >
+                    <FiChevronRight size={18} />
+                  </button>
+                  <ExploreIconStrip filters={filters} onExpand={expandSidebar} />
+                </>
+              ) : (
+                <div className="explore-sidebar-expanded-wrapper">
+                  <div className="explore-sidebar-filters-header">
+                    <button
+                      className="explore-sidebar-toggle"
+                      onClick={toggleSidebar}
+                      aria-label="Recolher filtros"
+                      title="Recolher filtros"
+                    >
+                      <FiChevronLeft size={18} />
+                    </button>
+                    <span className="explore-sidebar-filters-title">
+                      Filtros
+                      {activeFiltersCount > 0 && (
+                        <span className="explore-sidebar-filters-badge">{activeFiltersCount}</span>
+                      )}
+                    </span>
+                    {activeFiltersCount > 0 ? (
+                      <button
+                        className="explore-sidebar-clear-btn"
+                        onClick={clearAllFilters}
+                        aria-label="Limpar filtros"
+                        title="Limpar filtros"
+                      >
+                        Limpar
+                      </button>
+                    ) : (
+                      <span aria-hidden="true" />
+                    )}
+                  </div>
+                  <ProductFilters
+                    filters={filters}
+                    onFiltersChange={handleFiltersChange}
+                    variant="sheet"
+                  />
+                </div>
+              )}
             </aside>
 
             {/* Área de Produtos */}
