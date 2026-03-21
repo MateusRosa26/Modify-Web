@@ -119,43 +119,6 @@
   color: #374151;
 }
 
-.btn-primary,
-.btn-secondary {
-  padding: 0.75rem 2rem;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: none;
-}
-
-.btn-primary {
-  background: #3b82f6;
-  color: #fff;
-  margin-left: auto;
-}
-
-.btn-primary:hover {
-  background: #2563eb;
-}
-
-.btn-primary:disabled {
-  background: #9ca3af;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background: #fff;
-  color: #374151;
-  border: 1px solid #d1d5db;
-}
-
-.btn-secondary:hover {
-  background: #f9fafb;
-  border-color: #9ca3af;
-}
-
 .checkout-sidebar {
   position: sticky;
   top: 2rem;
@@ -248,8 +211,6 @@
     gap: 0.75rem;
   }
 
-  .btn-primary,
-  .btn-secondary,
   .btn-cancel {
     width: 100%;
   }

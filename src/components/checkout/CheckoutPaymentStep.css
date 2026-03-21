@@ -147,8 +147,8 @@
   border-top: 1px solid var(--border-color, #e0e0e0);
 }
 
-.btn-secondary,
-.btn-primary {
+.payment-navigation .btn-secondary,
+.payment-navigation .btn-primary {
   padding: 0.875rem 1.5rem;
   border-radius: 8px;
   font-size: 1rem;
@@ -156,23 +156,25 @@
   cursor: pointer;
   transition: all 0.2s;
   border: none;
+  text-align: center;
 }
 
-.btn-secondary {
+.payment-navigation .btn-secondary {
   background-color: var(--bg-secondary, #f5f5f5);
   color: var(--text-primary, #1a1a1a);
+  flex-shrink: 0;
 }
 
-.btn-secondary:hover:not(:disabled) {
+.payment-navigation .btn-secondary:hover:not(:disabled) {
   background-color: var(--bg-tertiary, #e9e9e9);
 }
 
-.btn-secondary:disabled {
+.payment-navigation .btn-secondary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.btn-primary {
+.payment-navigation .btn-primary {
   background-color: var(--primary-color, #007bff);
   color: white;
   flex: 1;
@@ -180,15 +182,16 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-width: 0;
 }
 
-.btn-primary:hover:not(:disabled) {
+.payment-navigation .btn-primary:hover:not(:disabled) {
   background-color: var(--primary-color-dark, #0056b3);
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
 }
 
-.btn-primary:disabled {
+.payment-navigation .btn-primary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   transform: none;
@@ -242,12 +245,14 @@
   }
 
   .payment-navigation {
-    flex-direction: column;
+    flex-direction: column-reverse;
+    gap: 0.75rem;
   }
 
-  .btn-secondary,
-  .btn-primary {
+  .payment-navigation .btn-secondary,
+  .payment-navigation .btn-primary {
     width: 100%;
+    flex: none;
   }
 
   .step-title {

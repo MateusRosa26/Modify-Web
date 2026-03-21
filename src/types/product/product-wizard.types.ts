@@ -123,6 +123,7 @@ export interface WizardData {
   }>;
   selectedSizeTable?: string;
   selectedSizeTableType?: 'category' | 'subcategory';
+  selectedSizeTableName?: string;
   
   // Cover Image
   coverImageIndex: number;        // Índice da imagem escolhida como capa

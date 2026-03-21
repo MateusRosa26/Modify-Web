@@ -46,10 +46,11 @@ export const SizeStep: React.FC<StepProps> = ({
       onUpdate({
         selectedSizeTable: null,
         selectedSizeTableType: undefined,
+        selectedSizeTableName: undefined,
         selectedSizes: []
       });
     }
-    
+
     // Atualizar refs
     prevCategoryRef.current = data.categoryId;
     prevSubcategoryRef.current = data.subcategoryId;
@@ -76,11 +77,14 @@ export const SizeStep: React.FC<StepProps> = ({
     
     // Se já tem seleção no data, verificar se ainda é válida
     if (data.selectedSizeTable) {
-      const tableExists = allTables.some(t => t.id === data.selectedSizeTable);
-      
-      if (tableExists) {
-        // Tabela ainda existe, usar ela
+      const matchedTable = allTables.find(t => t.id === data.selectedSizeTable);
+
+      if (matchedTable) {
+        // Tabela ainda existe, usar ela e sincronizar o nome
         setSelectedTable(data.selectedSizeTable);
+        if (!data.selectedSizeTableName || data.selectedSizeTableName !== matchedTable.name) {
+          onUpdate({ selectedSizeTableName: matchedTable.name });
+        }
         return;
       } else {
         // Tabela não encontrada nas tabelas disponíveis.
@@ -97,6 +101,7 @@ export const SizeStep: React.FC<StepProps> = ({
         onUpdate({
           selectedSizeTable: null,
           selectedSizeTableType: undefined,
+          selectedSizeTableName: undefined,
           selectedSizes: []
         });
         return;
@@ -112,6 +117,7 @@ export const SizeStep: React.FC<StepProps> = ({
         onUpdate({
           selectedSizeTable: firstTable.id,
           selectedSizeTableType: 'subcategory',
+          selectedSizeTableName: firstTable.name,
           selectedSizes: []
         });
       } else if (sizeTablesData.categoryTables.length > 0) {
@@ -120,6 +126,7 @@ export const SizeStep: React.FC<StepProps> = ({
         onUpdate({
           selectedSizeTable: firstTable.id,
           selectedSizeTableType: 'category',
+          selectedSizeTableName: firstTable.name,
           selectedSizes: []
         });
       }
@@ -152,16 +159,19 @@ export const SizeStep: React.FC<StepProps> = ({
 
   const handleTableChange = (tableId: string) => {
     if (!sizeTablesData) return; // Proteção: não executar se dados não carregaram
-    
+
+    const allTables = [...sizeTablesData.subcategoryTables, ...sizeTablesData.categoryTables];
+    const table = allTables.find(t => t.id === tableId);
     const isSubcategory = sizeTablesData.subcategoryTables.some(t => t.id === tableId);
     const tableType = isSubcategory ? 'subcategory' : 'category';
     setSelectedTable(tableId);
     setSelectedSizes([]); // Resetar seleções
-    
-    // Atualizar dados automaticamente
+
+    // Atualizar dados automaticamente (incluir nome da tabela para exibição em outros componentes)
     onUpdate({
       selectedSizeTable: tableId,
       selectedSizeTableType: tableType,
+      selectedSizeTableName: table?.name || '',
       selectedSizes: []
     });
   };
@@ -290,6 +300,18 @@ export const SizeStep: React.FC<StepProps> = ({
               </label>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Nome da tabela selecionada (sempre visível) */}
+      {currentTable && (
+        <div className="selected-table-info" style={{ marginBottom: '1rem' }}>
+          <span style={{ fontSize: '0.95rem', color: '#6b7280' }}>
+            Tabela: <strong style={{ color: '#374151' }}>{currentTable.name}</strong>
+            {currentTable.is_custom && (
+              <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: '#9ca3af' }}>(customizada)</span>
+            )}
+          </span>
         </div>
       )}
 

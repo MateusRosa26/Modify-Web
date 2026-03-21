@@ -25,6 +25,7 @@ const INITIAL_DATA: WizardData = {
   
   // Passo 5: Tamanhos
   selectedSizeTable: undefined,
+  selectedSizeTableName: undefined,
   selectedSizes: [],
   
   // Passo 6: Cores
