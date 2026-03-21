@@ -356,6 +356,27 @@ describe('ProductDetailsPage — Quick Wins', () => {
 
   });
 
+  describe('#9 — Skeleton loading', () => {
+
+    it('exibe skeleton (não spinner) enquanto produto carrega', () => {
+      mockedUseProductDetails.mockReturnValue({
+        data: undefined,
+        isLoading: true,
+        error: null,
+      } as any);
+
+      renderPage();
+
+      // Skeleton: NÃO deve exibir o texto do spinner antigo
+      expect(screen.queryByText(/carregando detalhes do produto/i)).not.toBeInTheDocument();
+      // NÃO deve exibir a galeria real
+      expect(screen.queryByTestId('image-gallery')).not.toBeInTheDocument();
+      // Deve exibir elementos skeleton (verificar pela presença do container)
+      expect(document.querySelector('.skeleton-box')).toBeInTheDocument();
+    });
+
+  });
+
   describe('#6 — Sticky CTA com contexto de produto', () => {
 
     it('passa productName e selectedSize para StickyCTABar quando visível', () => {

@@ -347,9 +347,64 @@ export const ProductDetailsPage: React.FC = () => {
 
   if (isLoadingProduct) {
     return (
-      <div className="product-details-loading">
-        <div className="loader"></div>
-        <p>Carregando detalhes do produto...</p>
+      <div className="product-details-page">
+        <div className="container">
+          {/* Breadcrumb skeleton */}
+          <div className="skeleton-box" style={{ height: 12, width: 280, marginTop: '1.5rem', marginBottom: '2rem' }} />
+
+          <div className="product-main">
+            {/* Coluna esquerda — galeria */}
+            <div>
+              <div className="skeleton-box" style={{ width: '100%', aspectRatio: '3/4', borderRadius: 6 }} />
+              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
+                {[1, 2, 3, 4].map(i => (
+                  <div key={i} className="skeleton-box" style={{ width: 60, height: 60, borderRadius: 4, flexShrink: 0 }} />
+                ))}
+              </div>
+            </div>
+
+            {/* Coluna direita — info */}
+            <div className="skeleton-info-col">
+              {/* Brand + badge */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div className="skeleton-box" style={{ height: 14, width: 120 }} />
+                <div className="skeleton-box" style={{ height: 24, width: 80, borderRadius: 100 }} />
+              </div>
+              {/* Título (2 linhas) */}
+              <div className="skeleton-box" style={{ height: 22, width: '85%' }} />
+              <div className="skeleton-box" style={{ height: 22, width: '60%' }} />
+              {/* Preço */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: 4 }}>
+                <div className="skeleton-box" style={{ height: 14, width: 80 }} />
+                <div className="skeleton-box" style={{ height: 26, width: 130 }} />
+              </div>
+              {/* Avaliação */}
+              <div className="skeleton-box" style={{ height: 14, width: 160, marginTop: 4 }} />
+              {/* Cor label + swatches */}
+              <div className="skeleton-box" style={{ height: 14, width: 80, marginTop: 8 }} />
+              <div style={{ display: 'flex', gap: '0.75rem' }}>
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="skeleton-box" style={{ width: 32, height: 32, borderRadius: '50%' }} />
+                ))}
+              </div>
+              {/* Tamanho label + botões */}
+              <div className="skeleton-box" style={{ height: 14, width: 70, marginTop: 8 }} />
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                {[1, 2, 3, 4].map(i => (
+                  <div key={i} className="skeleton-box" style={{ width: 45, height: 45 }} />
+                ))}
+              </div>
+              {/* Bloco de frete */}
+              <div className="skeleton-box" style={{ height: 90, borderRadius: 8, marginTop: 8 }} />
+              {/* Botões de CTA */}
+              <div style={{ display: 'flex', gap: '1rem', marginTop: 8 }}>
+                <div className="skeleton-box" style={{ flex: 2, height: 56, borderRadius: 2 }} />
+                <div className="skeleton-box" style={{ flex: 2, height: 56, borderRadius: 2 }} />
+                <div className="skeleton-box" style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 2 }} />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
