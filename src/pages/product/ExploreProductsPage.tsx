@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   FiUsers, FiDollarSign, FiTag, FiMaximize2, FiDroplet,
-  FiLayers, FiAward, FiBriefcase, FiChevronLeft, FiChevronRight
+  FiLayers, FiAward, FiBriefcase, FiChevronLeft, FiChevronRight,
+  FiSearch, FiX
 } from 'react-icons/fi';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
@@ -138,6 +139,14 @@ export const ExploreProductsPage: React.FC = () => {
   });
   
   const { products, isLoading } = useProductsExplore({ filters });
+
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredProducts = useMemo(() => {
+    if (!searchQuery.trim()) return products;
+    const q = searchQuery.toLowerCase().trim();
+    return products.filter(p => p.name.toLowerCase().includes(q));
+  }, [products, searchQuery]);
 
   const [isFiltersSheetOpen, setIsFiltersSheetOpen] = useState(false);
 
@@ -326,6 +335,27 @@ export const ExploreProductsPage: React.FC = () => {
                     <span className="filters-trigger-badge">{activeFiltersCount}</span>
                   )}
                 </button>
+                <div className="explore-search-wrapper">
+                  <FiSearch className="explore-search-icon" size={15} aria-hidden="true" />
+                  <input
+                    type="text"
+                    className="explore-search-input"
+                    placeholder="Buscar produtos..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    aria-label="Buscar produtos"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      className="explore-search-clear"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Limpar busca"
+                    >
+                      <FiX size={14} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
                 <ProductSort
                   sortOrder={filters.sortOrder ?? 'trending'}
                   onSortChange={(sortOrder) => {
@@ -339,7 +369,7 @@ export const ExploreProductsPage: React.FC = () => {
                   <div className="loader"></div>
                   <p>Carregando produtos...</p>
                 </div>
-              ) : products.length === 0 ? (
+              ) : filteredProducts.length === 0 ? (
                 <div className="explore-products-empty">
                   <div className="empty-icon">📦</div>
                   <h2>Nenhum produto encontrado</h2>
@@ -347,7 +377,7 @@ export const ExploreProductsPage: React.FC = () => {
                 </div>
               ) : (
                 <div className="explore-products-grid">
-                  {products.map((product) => (
+                  {filteredProducts.map((product) => (
                     <ProductCard
                       key={product.id}
                       product={product}

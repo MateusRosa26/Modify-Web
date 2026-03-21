@@ -961,13 +961,101 @@
   transform: rotate(45deg);
 }
 
-/* No desktop, o botão trigger fica oculto e a controls-bar volta ao layout padrão */
+/* Campo de busca da controls bar */
+.explore-search-wrapper {
+  position: relative;
+  flex: 0 1 320px;
+  min-width: 160px;
+}
+
+.explore-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.explore-search-input {
+  width: 100%;
+  padding: 0.5rem 2.25rem 0.5rem 2.125rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  background: #f9fafb;
+  transition: all 0.2s;
+}
+
+.explore-search-input:focus {
+  outline: none;
+  border-color: #e6a57e;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
+}
+
+.explore-search-input::placeholder {
+  color: #9ca3af;
+}
+
+.explore-search-clear {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.explore-search-clear:hover {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* No desktop, o botão trigger fica oculto e a controls-bar segue o padrão da StorePage */
 @media (min-width: 769px) {
   .filters-trigger-btn {
     display: none;
   }
 
   .products-controls-bar {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 0.5rem 0 0.875rem;
+    border-bottom: 1px solid #f3f4f6;
+    margin-bottom: 0.875rem;
+  }
+
+  .products-controls-bar .product-sort {
+    margin-bottom: 0;
+    padding: 0;
+    gap: 0.375rem;
+  }
+
+  .products-controls-bar .product-sort-label {
+    display: none;
+  }
+
+  .products-controls-bar .product-sort-select-wrapper {
+    max-width: 200px;
+    flex: none;
+  }
+
+  .products-controls-bar .product-sort-select {
+    font-size: 0.8125rem;
+    padding: 0.5rem 2rem 0.5rem 0.625rem;
+    background: #f9fafb;
+    height: 36px;
   }
 }
