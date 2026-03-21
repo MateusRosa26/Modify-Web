@@ -21,6 +21,7 @@ export interface UserPersonalData {
   busto_cm?: number | null;
   cintura_cm?: number | null;
   quadril_cm?: number | null;
+  fit_preference?: 'justo' | 'regular' | 'folgado' | null;
 }
 
 export interface UpdateUserPersonalData {
@@ -38,6 +39,7 @@ export interface UpdateUserPersonalData {
   busto_cm?: number | null;
   cintura_cm?: number | null;
   quadril_cm?: number | null;
+  fit_preference?: 'justo' | 'regular' | 'folgado' | null;
 }
 
 export function useUserPersonalData() {
@@ -60,7 +62,7 @@ export function useUserPersonalData() {
       const { data, error: dataError } = await supabase
         .from("users")
         .select(
-          "id, first_name, last_name, email, phone, birth_date, gender, instagram_handle, marketing_emails, email_notifications, is_email_verified, username, cpf, altura_cm, peso_kg, busto_cm, cintura_cm, quadril_cm"
+          "id, first_name, last_name, email, phone, birth_date, gender, instagram_handle, marketing_emails, email_notifications, is_email_verified, username, cpf, altura_cm, peso_kg, busto_cm, cintura_cm, quadril_cm, fit_preference"
         )
         .eq("id", user.id)
         .single();
