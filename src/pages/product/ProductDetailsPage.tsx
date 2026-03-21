@@ -88,6 +88,8 @@ function subcategoryRequiresGrammage(subcategoryName: string | null | undefined)
   return mapSubcategoryNameToClothingType(subcategoryName) !== null;
 }
 
+const LOW_STOCK_THRESHOLD = 5;
+
 export const ProductDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -421,9 +423,27 @@ export const ProductDetailsPage: React.FC = () => {
     : sortSizesAscending(allInventorySizes);
 
   // Get sizes that exist in inventory but are out of stock (for the selected color or all if no color selected)
-  const outOfStockSizes = sizesToShow.filter((size: string) => 
+  const outOfStockSizes = sizesToShow.filter((size: string) =>
     allInventorySizes.includes(size) && !availableSizes.includes(size)
   );
+
+  // ── Urgência de estoque baixo (#5) ──────────────────────────────────────
+  const selectedInventoryItem =
+    selectedSize && selectedColor
+      ? product.inventory?.find(
+          (item: any) =>
+            item.size_name === selectedSize &&
+            capitalizeFirstLetter(item.color_name) === selectedColor
+        ) ?? null
+      : null;
+
+  const selectedItemStock: number | null =
+    selectedInventoryItem?.available_quantity ?? null;
+
+  const showLowStock =
+    selectedItemStock !== null &&
+    selectedItemStock > 0 &&
+    selectedItemStock <= LOW_STOCK_THRESHOLD;
 
   const handleAddToCart = (): boolean => {
     if (!selectedSize) {
@@ -727,6 +747,12 @@ export const ProductDetailsPage: React.FC = () => {
                   ⚠ Selecione um tamanho para continuar
                 </p>
               )}
+              {showLowStock && selectedItemStock !== null && (
+                <p className="low-stock-badge">
+                  ⚡ Apenas {selectedItemStock}{' '}
+                  {selectedItemStock === 1 ? 'unidade restante' : 'unidades disponíveis'} no tamanho {selectedSize}
+                </p>
+              )}
             </div>
 
             {/* Calcular frete */}
@@ -753,7 +779,7 @@ export const ProductDetailsPage: React.FC = () => {
                   {shippingLoading ? 'Calculando...' : 'Calcular'}
                 </button>
               </div>
-              <span className="shipping-cep-hint">Digite seu CEP (apenas números) e clique em Calcular.</span>
+              <span className="shipping-cep-hint">Digite seu CEP (somente números) e clique em Calcular.</span>
               {shippingError && (
                 <p className="shipping-error" role="alert">{shippingError}</p>
               )}

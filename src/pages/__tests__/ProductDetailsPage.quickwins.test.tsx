@@ -285,6 +285,45 @@ describe('ProductDetailsPage — Quick Wins', () => {
 
   });
 
+  describe('#5 — Badge de estoque baixo', () => {
+
+    it('exibe badge de estoque baixo quando item selecionado tem ≤ 5 unidades', () => {
+      mockedUseProductDetails.mockReturnValue({
+        data: {
+          ...mockProduct,
+          inventory: [
+            { id: 'inv-1', size_name: 'M', color_name: 'preto', available_quantity: 3, standard_colors: null, seller_custom_colors: null },
+          ],
+        },
+        isLoading: false,
+        error: null,
+      } as any);
+
+      renderPage();
+      fireEvent.click(screen.getByRole('button', { name: 'M' }));
+
+      expect(screen.getByText(/apenas 3 unidades/i)).toBeInTheDocument();
+      expect(screen.getByText(/no tamanho M/i)).toBeInTheDocument();
+    });
+
+    it('NÃO exibe badge quando estoque é maior que 5', () => {
+      renderPage(); // mockProduct tem M com quantity: 10
+      fireEvent.click(screen.getByRole('button', { name: 'M' }));
+      expect(screen.queryByText(/apenas/i)).not.toBeInTheDocument();
+    });
+
+    it('NÃO exibe badge quando nenhum tamanho está selecionado', () => {
+      mockedUseProductDetails.mockReturnValue({
+        data: { ...mockProduct, inventory: [{ id: 'inv-1', size_name: 'M', color_name: 'preto', available_quantity: 2, standard_colors: null, seller_custom_colors: null }] },
+        isLoading: false, error: null,
+      } as any);
+      renderPage();
+      // Não clica em nenhum tamanho
+      expect(screen.queryByText(/apenas/i)).not.toBeInTheDocument();
+    });
+
+  });
+
   describe('#2 — "Comprar Agora" navega para checkout', () => {
 
     it('não navega para /checkout se nenhum tamanho está selecionado', () => {
