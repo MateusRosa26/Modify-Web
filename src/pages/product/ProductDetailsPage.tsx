@@ -222,6 +222,7 @@ export const ProductDetailsPage: React.FC = () => {
   } = useProductSizeCharts(product?.id);
   
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [sizeError, setSizeError] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
   const [showCareGuideModal, setShowCareGuideModal] = useState(false);
@@ -424,15 +425,14 @@ export const ProductDetailsPage: React.FC = () => {
     allInventorySizes.includes(size) && !availableSizes.includes(size)
   );
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = (): boolean => {
     if (!selectedSize) {
-      alert('Por favor, selecione um tamanho.');
-      return;
+      setSizeError(true);
+      return false;
     }
-
+    setSizeError(false);
     const selectedColorData = colors.find(c => c.name === selectedColor);
     const primaryImage = product.images?.find(img => img.is_primary) || product.images?.[0];
-
     addToCart({
       productId: product.id,
       name: product.name,
@@ -445,6 +445,7 @@ export const ProductDetailsPage: React.FC = () => {
       size: selectedSize,
       sellerName: product.seller?.brand_name || 'Loja Parceira'
     });
+    return true;
     // Tracking de cart_add agora é feito automaticamente pelo CartContext
   };
 
@@ -694,14 +695,18 @@ export const ProductDetailsPage: React.FC = () => {
             {/* Sizes */}
             <div className="selection-group">
               <div className="selection-header">
-                <label>Tamanho</label>
+                <label style={sizeError ? { color: '#dc2626' } : undefined}>
+                  Tamanho{sizeError && (
+                    <span style={{ fontWeight: 400 }}> — selecione para continuar</span>
+                  )}
+                </label>
                 {primarySizeTable && (
                   <button className="btn-link btn-size-guide-link" onClick={() => setIsSizeModalOpen(true)}>
                     Guia de tamanhos
                   </button>
                 )}
               </div>
-              <div className="size-buttons">
+              <div className={`size-buttons${sizeError ? ' has-error' : ''}`}>
                 {sizesToShow.map((size: string) => {
                   const isAvailable = availableSizes.includes(size);
                   const isOutOfStock = outOfStockSizes.includes(size);
@@ -710,7 +715,7 @@ export const ProductDetailsPage: React.FC = () => {
                       key={size}
                       className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''} ${isOutOfStock ? 'out-of-stock' : ''}`}
                       disabled={!isAvailable}
-                      onClick={() => setSelectedSize(size)}
+                      onClick={() => { setSizeError(false); setSelectedSize(size); }}
                       title={isOutOfStock ? 'Tamanho esgotado' : isAvailable ? 'Disponível' : 'Indisponível'}
                     >
                       {size}
@@ -718,6 +723,11 @@ export const ProductDetailsPage: React.FC = () => {
                   );
                 })}
               </div>
+              {sizeError && (
+                <p className="size-error-message">
+                  ⚠ Selecione um tamanho para continuar
+                </p>
+              )}
             </div>
 
             {/* Calcular frete */}

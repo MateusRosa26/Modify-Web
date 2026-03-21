@@ -1,0 +1,227 @@
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { ProductDetailsPage } from '@pages/product/ProductDetailsPage';
+
+// ─── Stub de variável global __DEV__ (usada em console.log condicionais) ───
+vi.stubGlobal('__DEV__', false);
+
+// ─── Mocks de hooks e contextos pesados ───────────────────────────────────
+
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: () => ({ data: false, isLoading: false }),
+}));
+
+vi.mock('react-helmet-async', () => ({
+  Helmet: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  HelmetProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+
+vi.mock('@hooks/product', () => ({
+  useProductDetails: vi.fn(),
+  useProductReviews: vi.fn(),
+}));
+
+vi.mock('@hooks/product/use-sticky-cta', () => ({
+  useStickyCTA: () => ({ shouldShow: false }),
+}));
+
+vi.mock('@hooks/size-tables', () => ({
+  useProductSizeCharts: () => ({ categoryTable: null, subcategoryTable: null }),
+}));
+
+vi.mock('@hooks/seo', () => ({
+  usePageSEO: () => ({}),
+}));
+
+vi.mock('@components/seo', () => ({
+  PageHelmet: () => null,
+  StructuredData: () => null,
+  createProductSchema: () => null,
+  createBreadcrumbSchema: () => null,
+}));
+
+vi.mock('@contexts/CartContext', () => ({
+  useCart: vi.fn(),
+}));
+
+vi.mock('@contexts/WishlistContext', () => ({
+  useWishlist: () => ({ toggleFavorite: vi.fn(), isFavorited: () => false }),
+}));
+
+vi.mock('@contexts/AuthContext', () => ({
+  useAuth: () => ({ user: null }),
+}));
+
+vi.mock('@hooks/shipment/use-melhor-envio', () => ({
+  default: () => ({ getShippingQuotes: vi.fn() }),
+}));
+
+vi.mock('@hooks/analytics/use-analytics-unified', () => ({
+  useAnalyticsUnified: () => ({ trackProductView: vi.fn() }),
+}));
+
+vi.mock('@hooks/analytics/use-can-track-meta-pixel', () => ({
+  useCanTrackMetaPixel: () => false,
+}));
+
+vi.mock('@utils/analytics/seller-id-converter', () => ({
+  convertSellerIdForAnalytics: vi.fn(),
+}));
+
+vi.mock('@utils/meta-pixel', () => ({
+  trackMetaPixelEvent: vi.fn(),
+}));
+
+vi.mock('@lib/supabase', () => ({
+  supabase: { from: vi.fn() },
+}));
+
+vi.mock('@components/product/ImageGallery', () => ({
+  ImageGallery: () => <div data-testid="image-gallery" />,
+}));
+
+vi.mock('@components/product/ProductReviews', () => ({
+  ProductReviews: () => <div data-testid="product-reviews" />,
+}));
+
+vi.mock('@components/product/StickyCTABar', () => ({
+  StickyCTABar: (props: any) => (
+    <div data-testid="sticky-cta-bar" data-product-name={props.productName} data-selected-size={props.selectedSize} />
+  ),
+}));
+
+vi.mock('@hooks/product/use-recently-viewed', () => ({
+  trackRecentlyViewed: vi.fn(),
+}));
+
+vi.mock('@components/recommendations/ProductUpsellSection/ProductUpsellSection', () => ({
+  ProductUpsellSection: () => null,
+}));
+
+vi.mock('@config/seo', () => ({
+  KEYWORDS_BY_PAGE: { product: [] },
+  BASE_URL: 'https://modifybr.com.br',
+}));
+
+// ─── Produto de teste ──────────────────────────────────────────────────────
+
+export const mockProduct = {
+  id: 'prod-1',
+  name: 'Camiseta Premium',
+  description: 'Uma camiseta muito boa',
+  price: 150,
+  sale_price: null,
+  slug: 'camiseta-premium',
+  seller_id: 'seller-1',
+  category_id: 'cat-1',
+  subcategory_id: 'subcat-1',
+  seller: { brand_name: 'Marca Top' },
+  categories: { id: 'cat-1', name: 'Roupas' },
+  subcategories: { id: 'subcat-1', name: 'Camisetas' },
+  images: [{ image: 'https://example.com/img.jpg', is_primary: true }],
+  quality: null,
+  inventory: [
+    {
+      id: 'inv-1',
+      size_name: 'M',
+      color_name: 'preto',
+      available_quantity: 10,
+      standard_colors: null,
+      seller_custom_colors: null,
+    },
+    {
+      id: 'inv-2',
+      size_name: 'G',
+      color_name: 'preto',
+      available_quantity: 0,
+      standard_colors: null,
+      seller_custom_colors: null,
+    },
+  ],
+};
+
+// ─── Helper de render ──────────────────────────────────────────────────────
+
+export const renderPage = () =>
+  render(
+    <MemoryRouter initialEntries={['/product/prod-1']}>
+      <Routes>
+        <Route path="/product/:id" element={<ProductDetailsPage />} />
+      </Routes>
+    </MemoryRouter>
+  );
+
+// ─── Import dos hooks mockados para controle nos testes ──────────────────
+
+import { useProductDetails, useProductReviews } from '@hooks/product';
+import { useCart } from '@contexts/CartContext';
+
+const mockedUseProductDetails = vi.mocked(useProductDetails);
+const mockedUseProductReviews = vi.mocked(useProductReviews);
+const mockedUseCart = vi.mocked(useCart);
+
+// ─── beforeEach padrão ────────────────────────────────────────────────────
+
+beforeEach(() => {
+  mockedUseProductDetails.mockReturnValue({
+    data: mockProduct,
+    isLoading: false,
+    error: null,
+  } as any);
+
+  mockedUseProductReviews.mockReturnValue({
+    data: { reviews: [], summary: { totalReviews: 0, averageRating: 0, ratingDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } } },
+  } as any);
+
+  mockedUseCart.mockReturnValue({
+    addToCart: vi.fn(),
+    items: [],
+    removeFromCart: vi.fn(),
+    updateQuantity: vi.fn(),
+    clearCart: vi.fn(),
+    totalItems: 0,
+    totalPrice: 0,
+  } as any);
+});
+
+describe('ProductDetailsPage — Quick Wins', () => {
+
+  describe('#1 — Validação inline de tamanho', () => {
+
+    it('não usa window.alert ao tentar adicionar sem tamanho selecionado', () => {
+      const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+      renderPage();
+      const btnAddCart = screen.getByRole('button', { name: /adicionar ao carrinho/i });
+      fireEvent.click(btnAddCart);
+      expect(alertSpy).not.toHaveBeenCalled();
+      alertSpy.mockRestore();
+    });
+
+    it('exibe mensagem de erro inline quando clica em adicionar sem selecionar tamanho', () => {
+      renderPage();
+      const btnAddCart = screen.getByRole('button', { name: /adicionar ao carrinho/i });
+      fireEvent.click(btnAddCart);
+      expect(screen.getByText(/selecione um tamanho para continuar/i)).toBeInTheDocument();
+    });
+
+    it('exibe label de tamanho com texto de erro quando sizeError é true', () => {
+      renderPage();
+      fireEvent.click(screen.getByRole('button', { name: /adicionar ao carrinho/i }));
+      expect(screen.getByText(/selecione para continuar/i)).toBeInTheDocument();
+    });
+
+    it('remove a mensagem de erro quando um tamanho é selecionado', () => {
+      renderPage();
+      // Trigger error
+      fireEvent.click(screen.getByRole('button', { name: /adicionar ao carrinho/i }));
+      expect(screen.getByText(/selecione um tamanho para continuar/i)).toBeInTheDocument();
+      // Select a size (M is available in mockProduct)
+      fireEvent.click(screen.getByRole('button', { name: 'M' }));
+      expect(screen.queryByText(/selecione um tamanho para continuar/i)).not.toBeInTheDocument();
+    });
+
+  });
+
+});

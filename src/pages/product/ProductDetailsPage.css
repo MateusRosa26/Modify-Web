@@ -1347,3 +1347,35 @@
   }
 }
 
+/* ── Validação inline de tamanho (#1) ─────────────────────────────────── */
+
+@keyframes size-shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.size-buttons.has-error {
+  animation: size-shake 0.35s ease-in-out;
+}
+
+.size-buttons.has-error .size-btn:not(.active):not(.disabled):not(.out-of-stock) {
+  border-color: #fca5a5;
+}
+
+.size-buttons.has-error .size-btn:not(.active):not(.disabled):not(.out-of-stock):hover {
+  border-color: #ef4444;
+}
+
+.size-error-message {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
