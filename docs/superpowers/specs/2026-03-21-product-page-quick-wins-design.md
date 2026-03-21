@@ -8,24 +8,93 @@
 
 ## Contexto
 
-A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma fundação sólida — layout em grid, galeria, seleção de cor/tamanho, calculadora de frete, accordeão de detalhes, sticky CTA e upsell. No entanto, contém bugs reais que prejudicam conversão, e carece de sinais de urgência, feedback visual e polish de marca premium. Este documento especifica 11 melhorias pontuais aprovadas.
+A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma fundação sólida — layout em grid, galeria, seleção de cor/tamanho, calculadora de frete, acordeão de detalhes, sticky CTA e upsell. Contém bugs reais que prejudicam conversão e carece de sinais de urgência, feedback visual e polish de marca premium.
+
+**Paleta de cores do projeto (referência):**
+- Brand peach: `#e6a57e`
+- Preto: `#000` / `#111` / `#1a1a1a`
+- Verde sucesso: `#15803d` (green-700 — já usado em `.price-discounted`)
+- Âmbar urgência: `#b45309` (texto) / `#fffbeb` (fundo) / `#fde68a` (borda)
+- Vermelho erro: `#dc2626` (red-600) / `#fca5a5` (red-300 — borda suave)
+- Verde feedback: `#4ade80` (ícone de check em contexto escuro)
+- Estrela: `#f59e0b` (amber-400) — padrão de mercado, diferente do `#fbbf24` atual do `.star.filled`
 
 ---
 
 ## Itens de Melhoria
 
+---
+
 ### #1 — Validação Inline de Tamanho (substitui `alert`)
 
-**Problema:** `handleAddToCart` usa `alert('Por favor, selecione um tamanho.')` (linha 429), bloqueando a UI com uma janela nativa do sistema operacional.
+**Problema:** `handleAddToCart` usa `alert('Por favor, selecione um tamanho.')` (linha 429), bloqueando a UI com janela nativa do SO.
 
-**Solução:**
-- Adicionar estado `sizeError: boolean` no componente
-- `handleAddToCart` e `handleBuy` não chamam mais `alert`; em vez disso, fazem `setSizeError(true)` e retornam cedo
-- O bloco `.selection-group` dos tamanhos recebe classe condicional `.has-error` quando `sizeError === true`
-- CSS: borda vermelha nos botões de tamanho + label "Selecione um tamanho" em vermelho abaixo do grupo
-- Animação de shake (`@keyframes shake`) aplicada ao `.size-buttons.has-error`
-- `sizeError` volta a `false` no `onClick` de qualquer botão de tamanho válido
-- `handleAddToCart` passa a retornar `boolean` (true = sucesso, false = erro) para uso em `handleBuy`
+**Lógica:**
+- Novo estado: `const [sizeError, setSizeError] = useState(false);`
+- Em `handleAddToCart`: remover o `alert`; substituir por `setSizeError(true); return false;` quando `!selectedSize`
+- Quando `selectedSize` existe: `setSizeError(false)` antes de prosseguir; retornar `true`
+- No `onClick` de cada `size-btn` disponível (não `disabled`, não `out-of-stock`): chamar `setSizeError(false)` antes de `setSelectedSize(size)`
+- `handleAddToCart` passa a retornar `boolean` (necessário para o item #2)
+
+**Visual — label do grupo de tamanho:**
+```tsx
+// Estado normal:
+<label>Tamanho</label>
+
+// Estado de erro (sizeError === true):
+<label style={{ color: '#dc2626' }}>
+  Tamanho — <span style={{ fontWeight: 400 }}>selecione para continuar</span>
+</label>
+```
+
+**Visual — botões de tamanho com erro:**
+- Adicionar classe `has-error` ao `div.size-buttons` quando `sizeError === true`
+- Botões disponíveis (não `.active`, não `.disabled`, não `.out-of-stock`) recebem `border-color: #fca5a5` via CSS
+- Botão com `:hover` no estado de erro: `border-color: #ef4444`
+
+**Visual — mensagem abaixo dos botões:**
+```tsx
+{sizeError && (
+  <p className="size-error-message">
+    ⚠ Selecione um tamanho para continuar
+  </p>
+)}
+```
+
+**CSS a adicionar em `ProductDetailsPage.css`:**
+```css
+/* Shake animation ao tentar comprar sem tamanho */
+@keyframes size-shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.size-buttons.has-error {
+  animation: size-shake 0.35s ease-in-out;
+}
+
+.size-buttons.has-error .size-btn:not(.active):not(.disabled):not(.out-of-stock) {
+  border-color: #fca5a5;
+}
+
+.size-buttons.has-error .size-btn:not(.active):not(.disabled):not(.out-of-stock):hover {
+  border-color: #ef4444;
+}
+
+/* Mensagem de erro inline */
+.size-error-message {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+```
 
 **Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductDetailsPage.css`
 
@@ -33,12 +102,18 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 
 ### #2 — "Comprar Agora" Navega para o Checkout
 
-**Problema:** `handleBuy` (linha 500–504) adiciona ao carrinho mas o `navigate('/checkout')` está comentado. O botão não cumpre o que promete.
+**Problema:** `handleBuy` (linhas 500–504) chama `handleAddToCart()` mas o `navigate('/checkout')` está comentado.
 
-**Solução:**
-- `handleBuy` refatorado: chama `handleAddToCart()` (que agora retorna `boolean`) e, se `true`, chama `navigate('/checkout')`
-- Se `handleAddToCart` retornar `false` (tamanho não selecionado), apenas o erro inline é mostrado, sem navegar
-- A rota `/checkout` já existe no router do projeto
+**Lógica:**
+```tsx
+const handleBuy = () => {
+  const success = handleAddToCart();
+  if (success) navigate('/checkout');
+};
+```
+
+- Depende diretamente do retorno `boolean` de `handleAddToCart` (item #1)
+- Nenhuma mudança visual nos botões
 
 **Arquivos afetados:** `ProductDetailsPage.tsx`
 
@@ -46,26 +121,91 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 
 ### #3 — Estrela Preenchida nas Avaliações
 
-**Problema:** `AiOutlineStar` (ícone outline) é visualmente fraco para representar avaliação positiva — pouco contraste e percepção de "vazio".
+**Problema:** Três lugares usam estrelas outline/fraca:
+1. `ProductDetailsPage.tsx` usa `AiOutlineStar` no bloco `.product-meta` (nota + count)
+2. `ReviewCard.tsx` usa `FiStar` (stroke icon) com CSS `.star.filled { fill: #fbbf24 }` — o Feather star usa stroke, resultando em star com contorno visível mesmo "preenchida"
+3. `ProductReviews.tsx` usa `FiStar` da mesma forma no `renderStars` do summary
 
-**Solução:**
-- Substituir import de `AiOutlineStar` por `AiFillStar` de `react-icons/ai`
-- Cor: `#f59e0b` (amarelo âmbar — padrão de mercado)
-- Aplicado no bloco `.product-meta` (estrela ao lado da nota) e no `ReviewCard` se aplicável
+**Solução — substituição de ícones:**
 
-**Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductReviews/ReviewCard.tsx`
+**`ProductDetailsPage.tsx`:**
+- Trocar import: `import { AiOutlineStar } from 'react-icons/ai'` → `import { AiFillStar } from 'react-icons/ai'`
+- No JSX do `.product-meta`: `<AiOutlineStar size={16} />` → `<AiFillStar size={16} color="#f59e0b" />`
+- O `color="#f59e0b"` é passado como prop diretamente no ícone (não via CSS)
+
+**`ReviewCard.tsx`:**
+- Trocar import: `import { FiStar } from 'react-icons/fi'` → `import { AiFillStar, AiOutlineStar } from 'react-icons/ai'`
+- Novo `renderStars`:
+  ```tsx
+  const renderStars = (rating: number) =>
+    Array.from({ length: 5 }, (_, i) =>
+      i < rating
+        ? <AiFillStar key={i} size={16} color="#f59e0b" />
+        : <AiOutlineStar key={i} size={16} color="#ddd" />
+    );
+  ```
+- Remover as classes `star` e `star filled` dos ícones (não são mais necessárias)
+
+**`ProductReviews.tsx`:**
+- Trocar import: `import { FiStar } from 'react-icons/fi'` → `import { AiFillStar, AiOutlineStar } from 'react-icons/ai'`
+- Novo `renderStars` (size 20 neste componente):
+  ```tsx
+  const renderStars = (rating: number) =>
+    Array.from({ length: 5 }, (_, i) =>
+      i < Math.round(rating)
+        ? <AiFillStar key={i} size={20} color="#f59e0b" />
+        : <AiOutlineStar key={i} size={20} color="#ddd" />
+    );
+  ```
+
+**`ProductReviews.css`:**
+- As classes `.star` e `.star.filled` ficam obsoletas mas não precisam ser removidas (não causam dano)
+
+**Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductReviews/ReviewCard.tsx`, `ProductReviews/ProductReviews.tsx`, `ProductReviews/ProductReviews.css` (limpeza opcional)
 
 ---
 
 ### #4 — Badge "Frete Grátis"
 
-**Problema:** Quando o resultado da cotação retorna frete = R$0,00, a UI mostra apenas "Econômico: R$ 0,00 — X dias úteis", sem destaque.
+**Problema:** Quando frete = R$0,00, a UI exibe texto genérico "Econômico: R$ 0,00..." sem nenhum destaque visual.
 
-**Solução:**
-- No bloco de renderização de `shippingResult`, verificar `cheapest.price === 0`
-- Se verdadeiro, substituir o texto padrão por: `✓ Frete grátis! — até X dias úteis (nome_transportadora)`
-- Estilo: cor `#15803d` (green-700, já usado em `.price-discounted`), fonte bold
-- O ícone de check (✓) reforça o sinal positivo
+**Lógica — dentro do bloco `{shippingResult && ...}`:**
+```tsx
+// Substituir apenas o item "cheapest" quando price === 0:
+{shippingResult.cheapest.price === 0 ? (
+  <p className="shipping-free-badge">
+    ✓ Frete grátis — até {shippingResult.cheapest.delivery_time}{' '}
+    {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+    {shippingResult.cheapest.name && ` (${shippingResult.cheapest.name})`}
+  </p>
+) : (
+  <p className="shipping-result-item">
+    <strong>Econômico:</strong> {formatCurrency(shippingResult.cheapest.price)} — até{' '}
+    {shippingResult.cheapest.delivery_time}{' '}
+    {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+    {shippingResult.cheapest.name && ` (${shippingResult.cheapest.name})`}
+  </p>
+)}
+```
+- O item `fastest` mantém o comportamento atual (sem badge especial, mesmo se gratuito)
+
+**CSS a adicionar em `ProductDetailsPage.css`:**
+```css
+.shipping-free-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #15803d;
+  line-height: 1.4;
+}
+```
 
 **Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductDetailsPage.css`
 
@@ -73,15 +213,60 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 
 ### #5 — Urgência de Estoque Baixo
 
-**Problema:** Produtos com pouco estoque não comunicam escassez, reduzindo o senso de urgência para finalizar a compra.
+**Problema:** Produtos com pouco estoque não comunicam escassez.
 
-**Solução:**
-- Constante `LOW_STOCK_THRESHOLD = 5` definida no topo do componente
-- Ao selecionar tamanho, calcular quantidade disponível: `product.inventory.find(item => item.size_name === selectedSize && capitalizeFirstLetter(item.color_name) === selectedColor)?.available_quantity`
-- Se `quantity > 0 && quantity <= LOW_STOCK_THRESHOLD`: exibir badge de urgência abaixo de `.size-buttons`
-- Texto: `"Apenas X unidades disponíveis"`
-- Estilo: fundo amarelo-âmbar (`#fef9c3`), borda `#fde68a`, texto `#b45309`, ícone de raio (⚡)
-- Badge desaparece ao trocar de tamanho; reaparece se o novo tamanho também for baixo
+**Constante (no topo do componente, fora do JSX, após os hooks):**
+```tsx
+const LOW_STOCK_THRESHOLD = 5;
+```
+
+**Valores derivados (useMemo ou cálculo direto, colocado após a definição dos estados e antes do `return`):**
+```tsx
+const selectedInventoryItem =
+  selectedSize && selectedColor
+    ? product.inventory?.find(
+        (item: any) =>
+          item.size_name === selectedSize &&
+          capitalizeFirstLetter(item.color_name) === selectedColor
+      ) ?? null
+    : null;
+
+const selectedItemStock: number | null =
+  selectedInventoryItem?.available_quantity ?? null;
+
+const showLowStock =
+  selectedItemStock !== null &&
+  selectedItemStock > 0 &&
+  selectedItemStock <= LOW_STOCK_THRESHOLD;
+```
+
+**JSX — posicionado imediatamente após o `div.size-buttons`, antes do bloco de frete:**
+```tsx
+{showLowStock && selectedItemStock !== null && (
+  <p className="low-stock-badge">
+    ⚡ Apenas {selectedItemStock}{' '}
+    {selectedItemStock === 1 ? 'unidade restante' : 'unidades disponíveis'} no tamanho {selectedSize}
+  </p>
+)}
+```
+
+**CSS a adicionar em `ProductDetailsPage.css`:**
+```css
+.low-stock-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.5rem 0 0;
+  padding: 0.4rem 0.75rem;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #b45309;
+  animation: fadeIn 0.2s ease; /* keyframe fadeIn já existe no CSS */
+}
+```
 
 **Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductDetailsPage.css`
 
@@ -89,63 +274,330 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 
 ### #6 — Sticky CTA com Contexto de Produto
 
-**Problema:** `StickyCTABar` exibe apenas preço + botão genérico. O usuário ao rolar não sabe o que está comprando.
+**Contexto:** A `StickyCTABar` é exibida **apenas em mobile** (`@media (min-width: 768px) { display: none }`). Todas as mudanças desta seção são, portanto, visíveis apenas em telas `< 768px`.
 
-**Solução:**
-- Adicionar props em `StickyCTABarProps`: `productName?: string`, `selectedSize?: string`, `selectedColor?: string`
-- Renderizar no bar: nome do produto (truncado em 30 chars com `...`) + variante (ex: "Azul · M")
-- Layout: `[nome + variante] | [preço] | [botão]`
-- Se tamanho não selecionado, manter o estado atual de disabled
-- `StickyCTABar` recebe `productName={product.name}`, `selectedSize={selectedSize}`, `selectedColor={selectedColor}` na chamada em `ProductDetailsPage`
+**Novas props em `StickyCTABarProps`:**
+```tsx
+productName?: string;
+selectedSize?: string;
+selectedColor?: string;
+```
+
+**Novo JSX em `StickyCTABar.tsx` — layout atualizado:**
+```tsx
+<div className={`sticky-cta-bar ${className}`}>
+  <div className="sticky-cta-content">
+
+    {/* NOVO: bloco de info do produto */}
+    {productName && (
+      <div className="sticky-cta-info">
+        <span className="sticky-cta-name">
+          {productName.length > 28 ? productName.slice(0, 28) + '…' : productName}
+        </span>
+        {(selectedColor || selectedSize) && (
+          <span className="sticky-cta-variant">
+            {[selectedColor, selectedSize].filter(Boolean).join(' · ')}
+          </span>
+        )}
+      </div>
+    )}
+
+    {/* bloco de preço — sem alteração */}
+    <div className="sticky-cta-price">
+      {hasDiscount && originalPrice ? (
+        <>
+          <span className="sticky-cta-original-price">{formatCurrency(originalPrice)}</span>
+          <span className="sticky-cta-current-price price-discounted">{formatCurrency(price)}</span>
+        </>
+      ) : (
+        <span className="sticky-cta-current-price">{formatCurrency(price)}</span>
+      )}
+    </div>
+
+    {/* botão — sem alteração */}
+    <button ...>...</button>
+
+  </div>
+</div>
+```
+
+**CSS a adicionar em `StickyCTABar.css`:**
+```css
+/* Info block do produto */
+.sticky-cta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  margin-right: 0.5rem;
+}
+
+.sticky-cta-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.sticky-cta-variant {
+  font-size: 0.6875rem;
+  color: #888;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+```
+
+**CSS a alterar em `StickyCTABar.css`:**
+```css
+/* Preço não deve esticar — ajustar para flex-shrink: 0 */
+.sticky-cta-price {
+  /* manter estilos existentes; adicionar: */
+  flex-shrink: 0;
+}
+
+/* Botão não deve esticar — remover flex: 1 */
+.sticky-cta-button {
+  /* trocar flex: 1 por: */
+  flex: 0 0 auto;
+  min-width: 120px;
+}
+```
+
+**Chamada atualizada em `ProductDetailsPage.tsx`:**
+```tsx
+{shouldShowStickyCTA && (
+  <StickyCTABar
+    price={currentPrice}
+    originalPrice={hasDiscount ? product.price : undefined}
+    onAddToCart={handleAddToCart}
+    disabled={!selectedSize || isSeller}
+    disabledMessage={isSeller ? 'Indisponível para vendedores' : 'Selecione um tamanho'}
+    productName={product.name}
+    selectedSize={selectedSize || undefined}
+    selectedColor={selectedColor || undefined}
+  />
+)}
+```
+*(Verificar onde `StickyCTABar` é chamado no TSX atual e adicionar as novas props)*
 
 **Arquivos afetados:** `StickyCTABar.tsx`, `StickyCTABar.css`, `ProductDetailsPage.tsx`
 
 ---
 
-### #7 — Histograma de Avaliações
+### #7 — Barras do Histograma de Avaliações (cor)
 
-**Problema:** A seção de avaliações só mostra a nota média com estrela, sem distribuição. Usuários confiam mais quando veem a distribuição de notas.
+**Descoberta importante:** O histograma de avaliações **já existe** em `ProductReviews.tsx` (componente `<ProductReviews />`) com a estrutura `.reviews-summary` + `.rating-distribution`. O hook `useProductReviews` já retorna `summary.ratingDistribution`. Nenhuma lógica nova é necessária.
 
-**Solução:**
-- Antes do componente `<ProductReviews />` dentro do acordeão, renderizar um bloco de summary com:
-  - Nota média grande (ex: "4.3") + estrelas + total de avaliações
-  - Barras horizontais para cada nota (5★ a 1★) com percentual relativo
-- Dados via `reviewsData` (já disponível no hook `useProductReviews`)
-  - **Abordagem preferida: agregação no frontend.** Calcular a distribuição a partir de `reviewsData.reviews` (array de reviews já retornado pelo hook), fazendo `reduce` para contar reviews por nota (1–5). Não modificar o hook.
-  - Se `reviewsData.reviews` não estiver disponível ou vier vazio, omitir o histograma silenciosamente
-- Barras: CSS puro (sem lib de charts), `background: #f59e0b`, `border-radius: 100px`
-- Só renderiza se `productReviewsCount > 0`
+**O único problema visual:** `.rating-bar-fill` usa `background-color: #000` (preto), que é austero e não comunica positividade.
 
-**Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductDetailsPage.css`
+**CSS a alterar em `ProductReviews.css`:**
+```css
+/* Antes: */
+.rating-bar-fill {
+  height: 100%;
+  background-color: #000;
+  transition: width 0.3s ease;
+}
+
+/* Depois: */
+.rating-bar-fill {
+  height: 100%;
+  background-color: #f59e0b; /* âmbar — cor das estrelas */
+  border-radius: 4px;        /* adicionar arredondamento nas barras */
+  transition: width 0.3s ease;
+}
+```
+
+**Nenhuma outra mudança é necessária no #7.** As estrelas do summary serão atualizadas pelo item #3.
+
+**Arquivos afetados:** `ProductReviews/ProductReviews.css`
 
 ---
 
 ### #8 — Botão de Compartilhar (Web Share API)
 
-**Problema:** Não há forma de compartilhar o produto, perdendo engajamento orgânico.
+**Lógica — novo estado e handler:**
+```tsx
+const [shareCopied, setShareCopied] = useState(false);
 
-**Solução:**
-- Adicionar botão de compartilhar ao lado do `.btn-wishlist` no `.actions-group`
-- Ao clicar, chamar `navigator.share({ title: product.name, url: window.location.href })`
-- Fallback se Web Share API não disponível: copiar URL para clipboard com `navigator.clipboard.writeText` + feedback "Link copiado!"
-- Ícone: `FiShare2` de `react-icons/fi` (já usada no projeto)
-- Mesmo estilo visual do `.btn-wishlist` (56×56px, borda sutil)
+const handleShare = async () => {
+  const url = window.location.href;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: product.name, url });
+    } catch {
+      // Usuário cancelou o share nativo — não fazer nada
+    }
+  } else {
+    // Fallback: copiar URL para clipboard
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    } catch {
+      // Clipboard não disponível — ignorar silenciosamente
+    }
+  }
+};
+```
 
-**Arquivos afetados:** `ProductDetailsPage.tsx`
+**Novos imports necessários:**
+```tsx
+import { FiHeart, FiShare2, FiCheck } from 'react-icons/fi';
+// FiShare2 e FiCheck adicionados ao import existente de FiHeart
+```
+
+**JSX — adicionar após `.btn-wishlist` no `.actions-group`:**
+```tsx
+<button
+  className={`btn-share ${shareCopied ? 'copied' : ''}`}
+  onClick={handleShare}
+  aria-label={shareCopied ? 'Link copiado!' : 'Compartilhar produto'}
+  title={shareCopied ? 'Link copiado!' : 'Compartilhar'}
+  type="button"
+>
+  {shareCopied
+    ? <FiCheck size={22} />
+    : <FiShare2 size={22} />
+  }
+</button>
+```
+
+**CSS a adicionar em `ProductDetailsPage.css`:**
+```css
+/* Idêntico ao .btn-wishlist em dimensões e comportamento base */
+.btn-share {
+  width: 56px;
+  height: 56px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.btn-share:hover {
+  border-color: #000;
+  background-color: #f9f9f9;
+  color: #000;
+}
+
+/* Estado "link copiado" — verde por 2 segundos */
+.btn-share.copied {
+  color: #15803d;
+  border-color: #bbf7d0;
+  background-color: #f0fdf4;
+}
+```
+
+**Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductDetailsPage.css`
 
 ---
 
 ### #9 — Skeleton Loading (substitui spinner)
 
-**Problema:** O estado de loading usa um spinner genérico + texto, que não comunica a estrutura da página e parece baixo nível.
+**Problema:** O bloco `if (isLoadingProduct)` retorna um spinner genérico centralizado, que não comunica estrutura da página.
 
-**Solução:**
-- Substituir o bloco `isLoadingProduct` por um skeleton que imita o layout real da página:
-  - Coluna esquerda: retângulo grande (imagem principal) + tiras horizontais (thumbnails)
-  - Coluna direita: tiras de larguras variadas (brand, título, preço, botões de tamanho, CTAs)
-- Animação: `shimmer` via `background: linear-gradient(90deg, #f0f0f0, #e0e0e0, #f0f0f0)` com `background-size: 200%` e `animation: shimmer 1.5s infinite`
-- Estrutura HTML idêntica ao layout real (mesmo grid) para evitar layout shift
-- Sem biblioteca externa
+**Solução:** substituir inteiramente por um skeleton que replica o layout real da página.
+
+**JSX — estrutura completa do skeleton (substitui o return do `isLoadingProduct`):**
+
+```tsx
+if (isLoadingProduct) {
+  return (
+    <div className="product-details-page">
+      <div className="container">
+        {/* Breadcrumb skeleton */}
+        <div className="skeleton-box" style={{ height: 12, width: 280, marginTop: '1.5rem', marginBottom: '2rem' }} />
+
+        <div className="product-main">
+          {/* Coluna esquerda — galeria */}
+          <div>
+            <div className="skeleton-box" style={{ width: '100%', aspectRatio: '3/4', borderRadius: 6 }} />
+            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
+              {[1,2,3,4].map(i => (
+                <div key={i} className="skeleton-box" style={{ width: 60, height: 60, borderRadius: 4, flexShrink: 0 }} />
+              ))}
+            </div>
+          </div>
+
+          {/* Coluna direita — info */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', paddingTop: 28 }}>
+            {/* Brand + badge */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="skeleton-box" style={{ height: 14, width: 120 }} />
+              <div className="skeleton-box" style={{ height: 24, width: 80, borderRadius: 100 }} />
+            </div>
+            {/* Título */}
+            <div className="skeleton-box" style={{ height: 22, width: '85%' }} />
+            <div className="skeleton-box" style={{ height: 22, width: '60%' }} />
+            {/* Preço */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: 4 }}>
+              <div className="skeleton-box" style={{ height: 14, width: 80 }} />
+              <div className="skeleton-box" style={{ height: 26, width: 130 }} />
+            </div>
+            {/* Avaliação */}
+            <div className="skeleton-box" style={{ height: 14, width: 160, marginTop: 4 }} />
+            {/* Cor label + swatches */}
+            <div className="skeleton-box" style={{ height: 14, width: 80, marginTop: 8 }} />
+            <div style={{ display: 'flex', gap: '0.75rem' }}>
+              {[1,2,3].map(i => (
+                <div key={i} className="skeleton-box" style={{ width: 32, height: 32, borderRadius: '50%' }} />
+              ))}
+            </div>
+            {/* Tamanho label + botões */}
+            <div className="skeleton-box" style={{ height: 14, width: 70, marginTop: 8 }} />
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              {[1,2,3,4].map(i => (
+                <div key={i} className="skeleton-box" style={{ width: 45, height: 45 }} />
+              ))}
+            </div>
+            {/* Bloco de frete */}
+            <div className="skeleton-box" style={{ height: 90, borderRadius: 8, marginTop: 8 }} />
+            {/* Botões de CTA */}
+            <div style={{ display: 'flex', gap: '1rem', marginTop: 8 }}>
+              <div className="skeleton-box" style={{ flex: 2, height: 56, borderRadius: 2 }} />
+              <div className="skeleton-box" style={{ flex: 2, height: 56, borderRadius: 2 }} />
+              <div className="skeleton-box" style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 2 }} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+**CSS a adicionar em `ProductDetailsPage.css`:**
+```css
+/* Skeleton shimmer */
+.skeleton-box {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e8e8e8 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: 4px;
+  display: block;
+}
+
+@keyframes skeleton-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+```
 
 **Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductDetailsPage.css`
 
@@ -153,15 +605,75 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 
 ### #10 — Toast de Confirmação ao Adicionar ao Carrinho
 
-**Problema:** Após clicar "Adicionar ao Carrinho", não há nenhum feedback visual. O usuário não sabe se funcionou.
+**Lógica:**
+```tsx
+// Novo estado:
+const [showCartToast, setShowCartToast] = useState(false);
 
-**Solução:**
-- **Abordagem:** criar lógica de toast diretamente no `ProductDetailsPage` (estado local + posição fixed). Não criar componente separado; não depende de infraestrutura global.
-- Estado `showCartToast: boolean` + `useEffect` com timeout de 2.5s para auto-dismiss
-- Ativado em `handleAddToCart` ao sucesso
-- Renderizado no canto superior direito (posição `fixed`, `top: 1.5rem`, `right: 1.5rem`, `z-index: 9999`): fundo `#000`, texto branco, ícone de check verde (`#4ade80`)
-- Texto: "Adicionado ao carrinho!"
-- Animação: `fadeIn` keyframe simples — sem lib de animação
+// useEffect para auto-dismiss:
+useEffect(() => {
+  if (!showCartToast) return;
+  const t = setTimeout(() => setShowCartToast(false), 2500);
+  return () => clearTimeout(t);
+}, [showCartToast]);
+
+// Em handleAddToCart, após addToCart(...):
+setShowCartToast(true);
+```
+
+**JSX — renderizado como último filho dentro do `<>` externo, antes do fechamento:**
+```tsx
+{showCartToast && (
+  <div className="cart-toast" role="status" aria-live="polite">
+    <span className="cart-toast-icon">✓</span>
+    <span>Adicionado ao carrinho!</span>
+  </div>
+)}
+```
+
+**CSS a adicionar em `ProductDetailsPage.css`:**
+```css
+.cart-toast {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  background: #111;
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  animation: toast-in 0.25s ease;
+  pointer-events: none;
+}
+
+.cart-toast-icon {
+  color: #4ade80;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile: posicionar acima da StickyCTABar (que tem ~56px + padding) */
+@media (max-width: 767px) {
+  .cart-toast {
+    top: auto;
+    bottom: 5.5rem;
+    left: 1rem;
+    right: 1rem;
+    justify-content: center;
+  }
+}
+```
 
 **Arquivos afetados:** `ProductDetailsPage.tsx`, `ProductDetailsPage.css`
 
@@ -169,14 +681,50 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 
 ### #11 — Tooltip Customizado nos Tamanhos Esgotados
 
-**Problema:** Tamanhos esgotados usam `title="Tamanho esgotado"` (atributo HTML nativo), que renderiza um tooltip com estilo do SO, sem controle visual.
+**Problema:** Tamanhos esgotados usam `title="Tamanho esgotado"` (atributo nativo), que renderiza tooltip estilo OS sem controle visual.
 
-**Solução:**
-- Remover `title` dos botões `.size-btn.out-of-stock`
-- Envolver cada botão esgotado com o componente `<Tooltip>` já existente no projeto (`@components/common/Tooltip`)
-- Conteúdo do tooltip: `"Esgotado no momento"`
-- Placement: `"top"` (padrão)
-- Sem novos pacotes — reutiliza componente existente
+**Solução:** Usar o componente `<Tooltip>` já existente em `@components/common/Tooltip`.
+
+**Import a adicionar em `ProductDetailsPage.tsx`:**
+```tsx
+// Já existe: import { Tooltip } from '@components/common/Tooltip';
+// (verificar se já está importado; se não, adicionar)
+```
+
+**JSX — alterar o mapeamento de `sizesToShow`:**
+```tsx
+// Antes (tamanho out-of-stock):
+<button
+  key={size}
+  className={`size-btn ... out-of-stock`}
+  disabled={!isAvailable}
+  title="Tamanho esgotado"
+  ...
+>
+  {size}
+</button>
+
+// Depois:
+{isOutOfStock ? (
+  <Tooltip key={size} content="Esgotado no momento" placement="top">
+    <button
+      className="size-btn out-of-stock"
+      disabled
+      onClick={undefined}
+    >
+      {size}
+    </button>
+  </Tooltip>
+) : (
+  <button key={size} className={`size-btn ${selectedSize === size ? 'active' : ''}`} ...>
+    {size}
+  </button>
+)}
+```
+
+**Importante:** O `<Tooltip>` envolve o botão em um `<span className="tooltip-trigger">`. O botão preserva seus estilos normalmente pois o span não interfere no layout. Remover o atributo `title` dos botões `out-of-stock`.
+
+**Nenhum CSS novo necessário** — o `Tooltip` usa seus próprios estilos de `Tooltip.css` (portal, `z-index: 10000`).
 
 **Arquivos afetados:** `ProductDetailsPage.tsx`
 
@@ -187,22 +735,34 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 | Arquivo | Itens |
 |---------|-------|
 | `src/pages/product/ProductDetailsPage.tsx` | #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11 |
-| `src/pages/product/ProductDetailsPage.css` | #1, #4, #5, #7, #9, #10 |
+| `src/pages/product/ProductDetailsPage.css` | #1, #4, #5, #8, #9, #10 |
 | `src/components/product/StickyCTABar/StickyCTABar.tsx` | #6 |
 | `src/components/product/StickyCTABar/StickyCTABar.css` | #6 |
 | `src/components/product/ProductReviews/ReviewCard.tsx` | #3 |
-| `src/hooks/product/use-product-reviews.ts` | — (sem alteração; histograma calculado no frontend) |
+| `src/components/product/ProductReviews/ProductReviews.tsx` | #3 |
+| `src/components/product/ProductReviews/ProductReviews.css` | #3 (limpeza), #7 |
 
 ---
 
-## Dependências e Riscos
+## Dependências entre itens
+
+| Dependência | Descrição |
+|-------------|-----------|
+| #2 depende de #1 | `handleBuy` usa o retorno `boolean` de `handleAddToCart`; implementar #1 primeiro |
+| #6 depende de nenhum | Independente; pode ser feito em qualquer ordem |
+| #3 e #7 coordenados | Ambos tocam `ProductReviews.tsx`/`ProductReviews.css`; fazer no mesmo passo evita conflito |
+| Demais | Independentes entre si |
+
+---
+
+## Riscos
 
 | Item | Risco | Mitigação |
 |------|-------|-----------|
-| #7 Histograma | `reviewsData.reviews` pode vir vazio no primeiro carregamento | Omitir histograma silenciosamente se array estiver vazio; sem fallback necessário |
-| #8 Web Share API | Não disponível em todos os browsers (desktop antigo, Firefox 75-) | Fallback para clipboard implementado |
-| #10 Toast | — | Implementação local decidida: estado + `position: fixed`. Sem dependência externa. |
-| #2 Checkout | Verificar se `navigate('/checkout')` requer items no carrinho ou pode ser chamado diretamente | Testar fluxo completo |
+| #8 Web Share API | Não disponível em desktop antigo e Firefox < 75 | Fallback via `navigator.clipboard.writeText` implementado |
+| #10 Toast mobile | Pode sobrepor StickyCTABar em mobile | CSS `@media` posiciona toast acima da bar (bottom: 5.5rem) |
+| #2 Checkout | `navigate('/checkout')` requer que o cart tenha items | `handleAddToCart` é chamado antes; itens estarão no CartContext ao navegar |
+| #9 Skeleton | `aspect-ratio: 3/4` pode não ser suportado em browsers muito antigos | Projeto já usa React 19 + vite; target moderno, sem preocupação |
 
 ---
 
@@ -210,5 +770,5 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 
 - Galeria filtrada por cor (imagens não estão vinculadas a variantes de cor no banco)
 - Redesenho de layout ou estrutura da página
-- Novas integrações de API
-- Alterações no fluxo de checkout em si
+- Novas integrações de API ou alterações no fluxo de checkout
+- Modificação do hook `useProductReviews`
