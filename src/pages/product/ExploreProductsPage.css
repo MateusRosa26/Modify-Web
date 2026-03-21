@@ -516,6 +516,12 @@
   overscroll-behavior: contain;
 }
 
+/* Wrapper da sidebar expandida */
+.explore-sidebar-expanded-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
 /* Botão toggle (seta recolher/expandir) */
 .explore-sidebar-toggle {
   display: flex;
