@@ -77,31 +77,46 @@ describe('calculateFitRecommendation', () => {
     expect(result.recommendedSize).toBe('M');
   });
 
-  it('justo recommends one size DOWN if adjacent has score > 0', () => {
-    // Best match is M (score 3). P has partial score via tolerance → justo goes to P
+  it('justo recommends one size DOWN if adjacent has score >= 1.5', () => {
+    // Best match is M (score 3). P score needs >= 1.5 for justo to shift.
+    // busto=88 vs P max 86 → 2cm over, tolerance → 0.5
+    // cintura=72 vs P max 70 → 2cm over, tolerance → 0.5
+    // quadril=96 vs P max 94 → 2cm over, tolerance → 0.5
+    // P score = 1.5 → meets threshold, justo shifts to P
     const result = calculateFitRecommendation(
       { busto_cm: 88, cintura_cm: 72, quadril_cm: 96 },
       SIZE_TABLE,
       'justo'
     );
-    // P: bust 88 > P max 86 → 2cm over, within tolerance → 0.5
-    //    waist 72 > P max 70 → 2cm over, within tolerance → 0.5
-    //    hips 96 > P max 94 → 2cm over, within tolerance → 0.5
-    // P score = 1.5 > 0, so justo shifts down to P
     expect(result.recommendedSize).toBe('P');
   });
 
-  it('justo stays at best match if smaller size has score 0', () => {
-    // Best match is G (score 3). M score for these measurements would be 0
-    // busto=97, cintura=81, quadril=105 — all in G range
-    // M: bust 97 > M max 92 by 5cm (outside tolerance), waist 81 > M max 76 by 5cm, hips 105 > M max 100 by 5cm
-    // M score = 0 → justo can't go down, stays at G
+  it('justo stays at best match if smaller size has score < 1.5', () => {
+    // busto=90 vs P max 86 → 4cm over, outside tolerance → 0
+    // cintura=74 vs P max 70 → 4cm over, outside tolerance → 0
+    // quadril=98 vs P max 94 → 4cm over, outside tolerance → 0
+    // P score = 0 < 1.5 → justo can't go down, stays at M
     const result = calculateFitRecommendation(
-      { busto_cm: 97, cintura_cm: 81, quadril_cm: 105 },
+      { busto_cm: 90, cintura_cm: 74, quadril_cm: 98 },
       SIZE_TABLE,
       'justo'
     );
-    expect(result.recommendedSize).toBe('G');
+    expect(result.recommendedSize).toBe('M');
+  });
+
+  it('justo stays at best match when smaller size only has tolerance matches (score 1)', () => {
+    // busto=89 vs P max 86 → 3cm over, tolerance → 0.5
+    // cintura=73 vs P max 70 → 3cm over, tolerance → 0.5
+    // quadril=97 vs P max 94 → 3cm over, tolerance → 0.5
+    // P score = 1.5 → meets threshold. But let's test with score=1:
+    // busto=89 vs P max 86 → 3cm → 0.5, cintura=74 vs P max 70 → 4cm → 0, quadril=96 vs P max 94 → 2cm → 0.5
+    // P score = 1.0 < 1.5 → justo stays at M
+    const result = calculateFitRecommendation(
+      { busto_cm: 89, cintura_cm: 74, quadril_cm: 96 },
+      SIZE_TABLE,
+      'justo'
+    );
+    expect(result.recommendedSize).toBe('M');
   });
 
   it('folgado recommends one size UP if adjacent has score > 0', () => {

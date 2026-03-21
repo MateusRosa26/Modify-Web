@@ -137,8 +137,10 @@ export function calculateFitRecommendation(
       : bestSizes[bestSizes.length - 1];
 
   // Justo/Folgado: shift one size down/up from best match if the adjacent
-  // size has score > 0 (at least one measurement within tolerance).
-  // This prevents recommending a size that won't physically fit.
+  // size meets the minimum score threshold.
+  // Folgado is forgiving (score > 0): loose clothing still works even with partial fit.
+  // Justo is strict (score >= 1.5): tight clothing that doesn't fit is unwearable,
+  // so we require at least one full match + one tolerance match.
   let recommended = bestMatch;
   const bestIndex = fitDetails.findIndex((d) => d.size === bestMatch.size);
 
@@ -149,7 +151,7 @@ export function calculateFitRecommendation(
     }
   } else if (preference === 'justo' && bestIndex > 0) {
     const nextDown = fitDetails[bestIndex - 1];
-    if (nextDown.score > 0) {
+    if (nextDown.score >= 1.5) {
       recommended = nextDown;
     }
   }
