@@ -187,7 +187,7 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 | Arquivo | Itens |
 |---------|-------|
 | `src/pages/product/ProductDetailsPage.tsx` | #1, #2, #3, #4, #5, #6, #7, #8, #9, #10, #11 |
-| `src/pages/product/ProductDetailsPage.css` | #1, #4, #5, #9, #10 |
+| `src/pages/product/ProductDetailsPage.css` | #1, #4, #5, #7, #9, #10 |
 | `src/components/product/StickyCTABar/StickyCTABar.tsx` | #6 |
 | `src/components/product/StickyCTABar/StickyCTABar.css` | #6 |
 | `src/components/product/ProductReviews/ReviewCard.tsx` | #3 |
@@ -201,7 +201,7 @@ A página de produto (`src/pages/product/ProductDetailsPage.tsx`) tem uma funda�
 |------|-------|-----------|
 | #7 Histograma | `reviewsData.reviews` pode vir vazio no primeiro carregamento | Omitir histograma silenciosamente se array estiver vazio; sem fallback necessário |
 | #8 Web Share API | Não disponível em todos os browsers (desktop antigo, Firefox 75-) | Fallback para clipboard implementado |
-| #10 Toast | Pode haver infraestrutura global de toast no projeto | Verificar `src/components/` antes de criar novo |
+| #10 Toast | — | Implementação local decidida: estado + `position: fixed`. Sem dependência externa. |
 | #2 Checkout | Verificar se `navigate('/checkout')` requer items no carrinho ou pode ser chamado diretamente | Testar fluxo completo |
 
 ---
