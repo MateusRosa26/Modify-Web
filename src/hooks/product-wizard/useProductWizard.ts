@@ -166,11 +166,16 @@ export function useProductWizard() {
     setState({
       currentStep: 1,
       totalSteps: TOTAL_STEPS,
-      data: INITIAL_DATA,
+      data: {
+        ...INITIAL_DATA,
+        // Preservar sellerId ao resetar — evita perder o ID do vendedor
+        // que é necessário para carregar tabelas de tamanho e cores customizadas
+        sellerId: sellerProfile?.id || null
+      },
       isValid: false,
       errors: {},
     });
-  }, []);
+  }, [sellerProfile?.id]);
 
   const validateStep = useCallback((step: number): boolean => {
     switch (step) {

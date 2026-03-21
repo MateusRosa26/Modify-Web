@@ -98,7 +98,7 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
           {
             id: 'o-que-define-tag',
             title: 'O que define a tag?',
-            content: 'O vendedor informa até 5 variáveis por peça:\n\nMaterial (ex: algodão pima, lyocell, lã merino e poliéster)|Acabamento (ex: mercerizado, sanforizado, escovado e anti-bolinhas)|Performance (ex: elástico, impermeável e corta-vento)|Confecção (ex: costura reforçada, forro e aviamentos)|Gramatura (GSM/oz) (Impacta qualidade somente em alguns itens)'
+            content: 'O vendedor informa até 5 variáveis por peça:\n\nMaterial (ex: algodão pima, lyocell, lã merino e poliéster)|Acabamento (ex: mercerizado, pré-lavado, escovado e anti-bolinhas)|Performance (ex: elástico, impermeável e corta-vento)|Confecção (ex: costura reforçada, forro e aviamentos)|Gramatura (GSM/oz) (Impacta qualidade somente em alguns itens)'
           },
           {
             id: 'classificacao-pontuacao',
@@ -142,7 +142,7 @@ export const USER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'acabamentos',
         title: 'Acabamentos',
-        content: 'Mercerizado: Tratamento no algodão que dá leve brilho e fixa melhor a cor.|Sanforizado: Reduz encolhimento após lavar.|Escovado/Peletizado: Confere toque aveludado e macio (como em moletons e flanelas), melhorando o conforto.|Anti-bolinhas: Minimiza formação de bolinhas.|Lavagem com Efeito: Processos elaborados (stone, acid, enzyme, etc) que realmente diferenciam.|Construção Especial: Tecidos com estrutura trabalhada que adicionam textura ou relevo simples ao tecido. (Ex: Matelassê, Tweed, Jacquard, Piqué).|Construção Premium: Tecidos de alta complexidade, transparência ou tridimensionalidade, que exigem técnica mais cara e elaborada. (Ex: Renda, Tule bordado, Brocado, Crochê, Tricot rendado).|Tingimento na peça: Peça tingida pronta; cor mais viva/estonal e toque macio.|Tratamento anti-amassado: Reduz a necessidade de passar e mantém aparência arrumada.'
+        content: 'Mercerizado: Tratamento no algodão que dá leve brilho e fixa melhor a cor.|Pré-lavado: Reduz encolhimento após lavar.|Escovado/Peletizado: Confere toque aveludado e macio (como em moletons e flanelas), melhorando o conforto.|Anti-bolinhas: Minimiza formação de bolinhas.|Lavagem com Efeito: Processos elaborados (stone, acid, enzyme, etc) que realmente diferenciam.|Construção Especial: Tecidos com estrutura trabalhada que adicionam textura ou relevo simples ao tecido. (Ex: Matelassê, Tweed, Jacquard, Piqué).|Construção Premium: Tecidos de alta complexidade, transparência ou tridimensionalidade, que exigem técnica mais cara e elaborada. (Ex: Renda, Tule bordado, Brocado, Crochê, Tricot rendado).|Tingimento na peça: Peça tingida pronta; cor mais viva/estonal e toque macio.|Tratamento anti-amassado: Reduz a necessidade de passar e mantém aparência arrumada.'
       },
       {
         id: 'performance',

@@ -7,7 +7,7 @@
 const raw: Array<{ key: string; text: string }> = [
   // --- Acabamentos ---
   { key: 'Mercerizado', text: 'Tratamento no algodão que dá leve brilho e fixa melhor a cor.' },
-  { key: 'Sanforizado', text: 'Reduz encolhimento após lavar.' },
+  { key: 'Pré-lavado', text: 'Reduz encolhimento após lavar.' },
   { key: 'Escovado/Peletizado', text: 'Confere toque aveludado e macio (como em moletons e flanelas), melhorando o conforto.' },
   { key: 'Anti-bolinhas', text: 'Minimiza formação de bolinhas.' },
   { key: 'Lavagem com Efeito', text: 'Processos elaborados (stone, acid, enzyme, etc) que realmente diferenciam.' },

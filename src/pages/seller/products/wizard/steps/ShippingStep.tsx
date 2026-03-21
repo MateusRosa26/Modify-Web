@@ -17,10 +17,10 @@ interface ShippingStepProps {
 }
 
 interface ShippingData {
-  weight: number;
-  packageLength: number;
-  packageWidth: number;
-  packageHeight: number;
+  weight: number | null;
+  packageLength: number | null;
+  packageWidth: number | null;
+  packageHeight: number | null;
 }
 
 
@@ -28,9 +28,10 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
   data, 
   onUpdate
 }) => {
-  // Função auxiliar para obter valor numérico (null/undefined vira 0 apenas para exibição)
-  const getNumericValue = (value: number | null | undefined): number => {
-    return value ?? 0;
+  // Função auxiliar: converte 0/null/undefined para null (campo vazio), mantém valores reais
+  const toNullableNumber = (value: number | null | undefined): number | null => {
+    if (value === null || value === undefined || value === 0) return null;
+    return value;
   };
 
   // Inicializar estado com valores do data, priorizando shippingData
@@ -39,12 +40,12 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
     const packageLength = data.shippingData?.packageLength ?? data.packageLength;
     const packageWidth = data.shippingData?.packageWidth ?? data.packageWidth;
     const packageHeight = data.shippingData?.packageHeight ?? data.packageHeight;
-    
+
     return {
-      weight: getNumericValue(weight),
-      packageLength: getNumericValue(packageLength),
-      packageWidth: getNumericValue(packageWidth),
-      packageHeight: getNumericValue(packageHeight)
+      weight: toNullableNumber(weight),
+      packageLength: toNullableNumber(packageLength),
+      packageWidth: toNullableNumber(packageWidth),
+      packageHeight: toNullableNumber(packageHeight)
     };
   };
 
@@ -59,51 +60,51 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
     const packageLength = data.shippingData?.packageLength ?? data.packageLength;
     const packageWidth = data.shippingData?.packageWidth ?? data.packageWidth;
     const packageHeight = data.shippingData?.packageHeight ?? data.packageHeight;
-    
-    // Converter para números (null/undefined vira 0)
-    const numericWeight = getNumericValue(weight);
-    const numericLength = getNumericValue(packageLength);
-    const numericWidth = getNumericValue(packageWidth);
-    const numericHeight = getNumericValue(packageHeight);
-    
-    // Sempre atualizar quando data mudar (garantir que valores do banco sejam carregados)
-    // Usar comparação mais robusta que considera null/undefined
+
+    const nullableWeight = toNullableNumber(weight);
+    const nullableLength = toNullableNumber(packageLength);
+    const nullableWidth = toNullableNumber(packageWidth);
+    const nullableHeight = toNullableNumber(packageHeight);
+
     setShippingData(prev => {
-      const hasChanged = 
-        (prev.weight !== numericWeight) ||
-        (prev.packageLength !== numericLength) ||
-        (prev.packageWidth !== numericWidth) ||
-        (prev.packageHeight !== numericHeight);
-      
+      const hasChanged =
+        (prev.weight !== nullableWeight) ||
+        (prev.packageLength !== nullableLength) ||
+        (prev.packageWidth !== nullableWidth) ||
+        (prev.packageHeight !== nullableHeight);
+
       if (hasChanged) {
         return {
-          weight: numericWeight,
-          packageLength: numericLength,
-          packageWidth: numericWidth,
-          packageHeight: numericHeight
+          weight: nullableWeight,
+          packageLength: nullableLength,
+          packageWidth: nullableWidth,
+          packageHeight: nullableHeight
         };
       }
       return prev;
     });
   }, [data.shippingData, data.weight, data.packageLength, data.packageWidth, data.packageHeight]);
 
-  const handleInputChange = (field: keyof ShippingData, value: string | number) => {
-    const numValue = typeof value === 'string' ? (parseFloat(value) || 0) : value;
-    
+  const handleInputChange = (field: keyof ShippingData, rawValue: string) => {
+    // Permitir campo vazio (usuário apagou tudo) — armazena null
+    const numValue = rawValue === '' ? null : parseFloat(rawValue);
+    // Ignorar valores inválidos (ex: "abc"), mas aceitar null (vazio)
+    if (numValue !== null && isNaN(numValue)) return;
+
     const newShippingData = {
       ...shippingData,
       [field]: numValue
     };
-    
+
     setShippingData(newShippingData);
 
-    // Atualizar wizard state quando usuário alterar valores
-    onUpdate({ 
+    // Atualizar wizard state — converter null para 0 para manter compatibilidade
+    onUpdate({
       shippingData: newShippingData,
-      weight: newShippingData.weight,
-      packageLength: newShippingData.packageLength,
-      packageWidth: newShippingData.packageWidth,
-      packageHeight: newShippingData.packageHeight
+      weight: newShippingData.weight ?? 0,
+      packageLength: newShippingData.packageLength ?? 0,
+      packageWidth: newShippingData.packageWidth ?? 0,
+      packageHeight: newShippingData.packageHeight ?? 0
     });
 
     // Limpar erro local quando usuário começar a digitar
@@ -118,8 +119,10 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
 
 
   const calculateVolume = (): number => {
-    const { packageLength, packageWidth, packageHeight } = shippingData;
-    return (packageLength * packageWidth * packageHeight) / 1000000; // Converter para m³
+    const l = shippingData.packageLength ?? 0;
+    const w = shippingData.packageWidth ?? 0;
+    const h = shippingData.packageHeight ?? 0;
+    return (l * w * h) / 1000000; // Converter para m³
   };
 
   const calculateVolumetricWeight = (): number => {
@@ -156,7 +159,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 id="package-length"
                 type="number"
                 value={shippingData.packageLength ?? ''}
-                onChange={(e) => handleInputChange('packageLength', parseFloat(e.target.value) || 0)}
+                onChange={(e) => handleInputChange('packageLength', e.target.value)}
                 min="0"
                 max="200"
                 step="0.1"
@@ -174,7 +177,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 id="package-width"
                 type="number"
                 value={shippingData.packageWidth ?? ''}
-                onChange={(e) => handleInputChange('packageWidth', parseFloat(e.target.value) || 0)}
+                onChange={(e) => handleInputChange('packageWidth', e.target.value)}
                 min="0"
                 max="200"
                 step="0.1"
@@ -192,7 +195,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 id="package-height"
                 type="number"
                 value={shippingData.packageHeight ?? ''}
-                onChange={(e) => handleInputChange('packageHeight', parseFloat(e.target.value) || 0)}
+                onChange={(e) => handleInputChange('packageHeight', e.target.value)}
                 min="0"
                 max="200"
                 step="0.1"
@@ -210,7 +213,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 id="weight"
                 type="number"
                 value={shippingData.weight ?? ''}
-                onChange={(e) => handleInputChange('weight', parseFloat(e.target.value) || 0)}
+                onChange={(e) => handleInputChange('weight', e.target.value)}
                 min="0"
                 max="50000"
                 step="1"
@@ -242,11 +245,11 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
             <div className="summary-content">
               <div className="summary-item">
                 <span className="label">Peso do Produto:</span>
-                <span className="value">{(shippingData.weight / 1000).toFixed(2)} kg</span>
+                <span className="value">{((shippingData.weight ?? 0) / 1000).toFixed(2)} kg</span>
               </div>
               <div className="summary-item">
                 <span className="label">Peso para Cálculo de Frete:</span>
-                <span className="value">{Math.max(shippingData.weight / 1000, volumetricWeight).toFixed(2)} kg</span>
+                <span className="value">{Math.max((shippingData.weight ?? 0) / 1000, volumetricWeight).toFixed(2)} kg</span>
               </div>
             </div>
             <div className="calculation-explanation">

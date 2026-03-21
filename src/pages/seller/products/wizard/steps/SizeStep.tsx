@@ -181,25 +181,19 @@ export const SizeStep: React.FC<StepProps> = ({
   };
 
 
-  // Se não há tabelas disponíveis, pular o passo
-  if (sizeTablesData && !sizeTablesData.hasTables) {
+  // Se categoria ou gênero ainda não foram selecionados, mostrar mensagem informativa
+  if (!data.categoryId || !data.gender) {
     return (
       <div className="size-step">
-      <div className="step-header">
-        <h3>Tamanhos</h3>
-        <p>Este produto não possui tabela de tamanhos disponível</p>
-      </div>
-
-        <div className="no-sizes-message">
-          <div className="message-icon">📏</div>
-          <h4>Produto sem tamanho</h4>
-          <p>Este tipo de produto não requer seleção de tamanhos.</p>
+        <div className="step-header">
+          <h3>Tamanhos</h3>
+          <p>Selecione o gênero e a categoria primeiro para ver as tabelas de tamanho disponíveis.</p>
         </div>
-
       </div>
     );
   }
 
+  // Se está carregando (query habilitada e em andamento)
   if (loadingTables) {
     return (
       <div className="size-step">
@@ -224,6 +218,25 @@ export const SizeStep: React.FC<StepProps> = ({
         <div className="error-message">
           <p>Erro: {error.message}</p>
         </div>
+      </div>
+    );
+  }
+
+  // Se não há tabelas disponíveis, pular o passo
+  if (sizeTablesData && !sizeTablesData.hasTables) {
+    return (
+      <div className="size-step">
+      <div className="step-header">
+        <h3>Tamanhos</h3>
+        <p>Este produto não possui tabela de tamanhos disponível</p>
+      </div>
+
+        <div className="no-sizes-message">
+          <div className="message-icon">📏</div>
+          <h4>Produto sem tamanho</h4>
+          <p>Este tipo de produto não requer seleção de tamanhos.</p>
+        </div>
+
       </div>
     );
   }

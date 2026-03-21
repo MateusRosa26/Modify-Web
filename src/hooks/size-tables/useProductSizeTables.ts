@@ -26,7 +26,8 @@ export function useProductSizeTables(
   return useQuery({
     queryKey: ['product-size-tables', subcategoryId, categoryId, gender, sellerId],
     queryFn: async (): Promise<SizeTablesResponse> => {
-      if (!subcategoryId || !categoryId || !gender) {
+      // categoryId e gender são obrigatórios; subcategoryId é opcional
+      if (!categoryId || !gender) {
         return {
           subcategoryTables: [],
           categoryTables: [],
@@ -36,26 +37,30 @@ export function useProductSizeTables(
 
       console.log('🔍 Buscando tabelas de tamanho:', { subcategoryId, categoryId, gender, sellerId });
 
-      // 1. Buscar tabelas da subcategoria (prioridade)
-      let subcategoryQuery = supabase
-        .from('subcategory_size_tables')
-        .select('*')
-        .eq('subcategory_id', subcategoryId)
-        .eq('gender', gender)
-        .eq('is_active', true);
-      
-      // Filtrar no SQL: apenas tabelas padrão (created_by is null) OU tabelas do vendedor
-      if (sellerId) {
-        subcategoryQuery = subcategoryQuery.or(`created_by.is.null,created_by.eq.${sellerId}`);
-      } else {
-        subcategoryQuery = subcategoryQuery.is('created_by', null);
-      }
-      
-      const { data: subcategoryData, error: subcategoryError } = await subcategoryQuery
-        .order('created_at', { ascending: false });
+      // 1. Buscar tabelas da subcategoria (prioridade) — só se subcategoryId existir
+      let subcategoryData: any[] | null = null;
+      if (subcategoryId) {
+        let subcategoryQuery = supabase
+          .from('subcategory_size_tables')
+          .select('*')
+          .eq('subcategory_id', subcategoryId)
+          .eq('gender', gender)
+          .eq('is_active', true);
 
-      if (subcategoryError) {
-        console.error('Erro ao buscar tabelas da subcategoria:', subcategoryError);
+        // Filtrar no SQL: apenas tabelas padrão (created_by is null) OU tabelas do vendedor
+        if (sellerId) {
+          subcategoryQuery = subcategoryQuery.or(`created_by.is.null,created_by.eq.${sellerId}`);
+        } else {
+          subcategoryQuery = subcategoryQuery.is('created_by', null);
+        }
+
+        const { data, error: subcategoryError } = await subcategoryQuery
+          .order('created_at', { ascending: false });
+
+        if (subcategoryError) {
+          console.error('Erro ao buscar tabelas da subcategoria:', subcategoryError);
+        }
+        subcategoryData = data;
       }
 
       // 2. Buscar tabelas da categoria (fallback)
@@ -65,14 +70,14 @@ export function useProductSizeTables(
         .eq('category_id', categoryId)
         .eq('gender', gender)
         .eq('is_active', true);
-      
+
       // Filtrar no SQL: apenas tabelas padrão (created_by is null) OU tabelas do vendedor
       if (sellerId) {
         categoryQuery = categoryQuery.or(`created_by.is.null,created_by.eq.${sellerId}`);
       } else {
         categoryQuery = categoryQuery.is('created_by', null);
       }
-      
+
       const { data: categoryData, error: categoryError } = await categoryQuery
         .order('created_at', { ascending: false });
 
@@ -117,7 +122,9 @@ export function useProductSizeTables(
         hasTables
       };
     },
-    enabled: !!(subcategoryId && categoryId && gender),
+    // Habilitar a query quando categoryId e gender estiverem disponíveis
+    // subcategoryId é opcional (algumas categorias não possuem subcategorias)
+    enabled: !!(categoryId && gender),
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
 }

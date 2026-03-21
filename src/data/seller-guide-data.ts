@@ -147,7 +147,7 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'como-pontuacao-funciona',
         title: 'Como a pontuação funciona',
-        content: 'Cada variável pontua de acordo com sua categoria.|Material tem peso maior na pontuação final.|Nenhuma peça perde pontos por deixar campos em branco.|A partir do preenchimento do material, a peça já recebe um selo equivalente.|Ao adicionar outras variáveis, a pontuação é recalculada e o selo pode melhorar.\n\nExemplo prático:\nPeça com apenas "Algodão Penteado" → recebe selo "Qualidade"|Mesma peça + "Mercerizado" + "Sanforizado" + "Costura Reforçada" e "Forro" → sobe para Premium'
+        content: 'Cada variável pontua de acordo com sua categoria.|Material tem peso maior na pontuação final.|Nenhuma peça perde pontos por deixar campos em branco.|A partir do preenchimento do material, a peça já recebe um selo equivalente.|Ao adicionar outras variáveis, a pontuação é recalculada e o selo pode melhorar.\n\nExemplo prático:\nPeça com apenas "Algodão Penteado" → recebe selo "Qualidade"|Mesma peça + "Mercerizado" + "Pré-lavado" + "Costura Reforçada" e "Forro" → sobe para Premium'
       },
       {
         id: 'como-preencher-corretamente',
@@ -184,7 +184,7 @@ export const SELLER_GUIDE_DATA: GuideTopic[] = [
       {
         id: 'acabamentos',
         title: 'Acabamentos',
-        content: 'Mercerizado: Tratamento para algodão que dá leve brilho e melhor fixação de cor.|Sanforizado: Processo que reduz encolhimento após lavagem.|Escovado/Peletizado: Tratamentos que dão toque aveludado e macio (como em moletons e flanela), aumentando conforto.|Anti-bolinhas: Acabamento que minimiza formação de bolinhas no tecido.|Lavagem com Efeito: Processos de lavagem elaborados (stone wash, acid wash, enzyme wash, etc.) que criam efeitos diferenciadores.|Construção Especial: Tecidos com estrutura trabalhada que adicionam textura ou relevo simples ao tecido. Exemplos: Matelassê, Tweed, Jacquard, Piqué.|Construção Premium: Tecidos altamente complexos, muitas vezes com transparência ou tridimensionalidade, que exigem técnicas mais caras e elaboradas. Exemplos: Lace, Tule Bordado, Brocado, Crochê, Renda Tricotada.|Tingimento na peça: Tingimento da peça pronta, resultando em cor mais vibrante/tonal e toque mais macio.|Tratamento anti-amassado: Tratamento que reduz necessidade de passar e ajuda a manter aparência arrumada.'
+        content: 'Mercerizado: Tratamento para algodão que dá leve brilho e melhor fixação de cor.|Pré-lavado: Processo que reduz encolhimento após lavagem.|Escovado/Peletizado: Tratamentos que dão toque aveludado e macio (como em moletons e flanela), aumentando conforto.|Anti-bolinhas: Acabamento que minimiza formação de bolinhas no tecido.|Lavagem com Efeito: Processos de lavagem elaborados (stone wash, acid wash, enzyme wash, etc.) que criam efeitos diferenciadores.|Construção Especial: Tecidos com estrutura trabalhada que adicionam textura ou relevo simples ao tecido. Exemplos: Matelassê, Tweed, Jacquard, Piqué.|Construção Premium: Tecidos altamente complexos, muitas vezes com transparência ou tridimensionalidade, que exigem técnicas mais caras e elaboradas. Exemplos: Lace, Tule Bordado, Brocado, Crochê, Renda Tricotada.|Tingimento na peça: Tingimento da peça pronta, resultando em cor mais vibrante/tonal e toque mais macio.|Tratamento anti-amassado: Tratamento que reduz necessidade de passar e ajuda a manter aparência arrumada.'
       },
       {
         id: 'performance',
