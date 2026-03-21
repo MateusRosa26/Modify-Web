@@ -22,7 +22,7 @@ import { useAuth } from '@contexts/AuthContext';
 import { ImageGallery } from '@components/product/ImageGallery';
 import { ProductReviews } from '@components/product/ProductReviews';
 import { StickyCTABar } from '@components/product/StickyCTABar';
-import { FiHeart } from 'react-icons/fi';
+import { FiHeart, FiShare2, FiCheck } from 'react-icons/fi';
 import { AiFillStar } from 'react-icons/ai';
 import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
 import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
@@ -217,7 +217,27 @@ export const ProductDetailsPage: React.FC = () => {
       toggleFavorite(product.id, 'product', product);
     }
   };
-  const { 
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: product?.name, url });
+      } catch {
+        // Usuário cancelou o share nativo — não fazer nada
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(url);
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2000);
+      } catch {
+        // Clipboard não disponível — ignorar silenciosamente
+      }
+    }
+  };
+
+  const {
     categoryTable,
     subcategoryTable
     // getPrimaryTable // Not used currently
@@ -239,6 +259,7 @@ export const ProductDetailsPage: React.FC = () => {
     cheapest: { name: string; price: number; delivery_time: number; company?: string };
     fastest?: { name: string; price: number; delivery_time: number; company?: string };
   } | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
   const { getShippingQuotes } = useMelhorEnvio();
 
   // Helper function to capitalize first letter
@@ -816,12 +837,24 @@ export const ProductDetailsPage: React.FC = () => {
               <button className="btn-add-cart" onClick={handleAddToCart} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
                 {isSeller ? 'INDISPONÍVEL PARA VENDEDORES' : 'ADICIONAR AO CARRINHO'}
               </button>
-              <button 
+              <button
                 className={`btn-wishlist ${favorited ? 'active' : ''}`}
                 onClick={handleFavoriteClick}
                 aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
               >
                 <FiHeart size={24} fill={favorited ? "currentColor" : "none"} />
+              </button>
+              <button
+                className={`btn-share${shareCopied ? ' copied' : ''}`}
+                onClick={handleShare}
+                aria-label={shareCopied ? 'Link copiado!' : 'Compartilhar produto'}
+                title={shareCopied ? 'Link copiado!' : 'Compartilhar'}
+                type="button"
+              >
+                {shareCopied
+                  ? <FiCheck size={22} />
+                  : <FiShare2 size={22} />
+                }
               </button>
             </div>
 

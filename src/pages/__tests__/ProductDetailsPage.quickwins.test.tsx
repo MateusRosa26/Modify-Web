@@ -324,6 +324,37 @@ describe('ProductDetailsPage — Quick Wins', () => {
 
   });
 
+  describe('#8 — Botão de compartilhar', () => {
+
+    it('exibe botão de compartilhar', () => {
+      renderPage();
+      expect(screen.getByRole('button', { name: /compartilhar produto/i })).toBeInTheDocument();
+    });
+
+    it('ao clicar, copia a URL para o clipboard quando navigator.share não está disponível', async () => {
+      Object.defineProperty(window.navigator, 'share', {
+        value: undefined,
+        writable: true,
+        configurable: true,
+      });
+
+      const writeTextMock = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(window.navigator, 'clipboard', {
+        value: { writeText: writeTextMock },
+        writable: true,
+        configurable: true,
+      });
+
+      renderPage();
+      const shareBtn = screen.getByRole('button', { name: /compartilhar produto/i });
+      fireEvent.click(shareBtn);
+
+      await screen.findByRole('button', { name: /link copiado/i });
+      expect(writeTextMock).toHaveBeenCalledWith(window.location.href);
+    });
+
+  });
+
   describe('#2 — "Comprar Agora" navega para checkout', () => {
 
     it('não navega para /checkout se nenhum tamanho está selecionado', () => {

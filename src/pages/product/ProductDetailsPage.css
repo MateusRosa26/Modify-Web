@@ -1427,3 +1427,74 @@
   }
 }
 
+/* ── Botão de Compartilhar (#8) ────────────────────────────────────────── */
+
+.btn-share {
+  width: 56px;
+  height: 56px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.btn-share:hover {
+  border-color: #000;
+  background-color: #f9f9f9;
+  color: #000;
+}
+
+.btn-share.copied {
+  color: #15803d;
+  border-color: #bbf7d0;
+  background-color: #f0fdf4;
+}
+
+/* ── Grid responsivo para o actions-group com 4 botões (#8) ────────────── */
+
+@media (max-width: 480px) {
+  .actions-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 0.5rem;
+  }
+
+  .btn-buy {
+    grid-column: 1;
+    grid-row: 1;
+    flex: unset;
+    height: 48px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-add-cart {
+    grid-column: 2;
+    grid-row: 1;
+    flex: unset;
+    height: 48px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-wishlist {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    height: 44px;
+  }
+
+  .btn-share {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    height: 44px;
+  }
+}
+
