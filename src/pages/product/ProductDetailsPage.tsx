@@ -819,7 +819,6 @@ export const ProductDetailsPage: React.FC = () => {
                         <button
                           className="size-btn out-of-stock"
                           disabled
-                          onClick={undefined}
                         >
                           {size}
                         </button>
