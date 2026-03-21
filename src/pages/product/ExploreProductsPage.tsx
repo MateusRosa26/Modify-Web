@@ -69,10 +69,54 @@ const ExploreIconStrip: React.FC<ExploreIconStripProps> = ({ filters, onExpand }
 
 ExploreIconStrip.displayName = 'ExploreIconStrip';
 
+function getFiltersFromURL(search: string): ProductFiltersData {
+  const searchParams = new URLSearchParams(search);
+  const filters: ProductFiltersData = {};
+
+  const sortParam = searchParams.get('sort');
+  if (sortParam && ['trending', 'newest', 'discount_desc', 'price_asc', 'price_desc', 'rating_desc', 'sales_desc'].includes(sortParam)) {
+    filters.sortOrder = sortParam as SortOrder;
+  }
+  const categoryId = searchParams.get('category');
+  if (categoryId) filters.categoryIds = [categoryId];
+  const subcategoryId = searchParams.get('subcategory');
+  if (subcategoryId) filters.subcategoryIds = [subcategoryId];
+  const brandIdsParam = searchParams.get('brandIds');
+  if (brandIdsParam) filters.brandIds = brandIdsParam.split(',').filter(Boolean);
+  const genderParam = searchParams.get('gender');
+  if (genderParam && ['FEMININO', 'MASCULINO', 'UNISEX'].includes(genderParam)) {
+    filters.gender = genderParam as 'FEMININO' | 'MASCULINO' | 'UNISEX';
+  }
+  const priceRangeParam = searchParams.get('priceRange');
+  if (priceRangeParam && PRICE_RANGE_CONFIG.some(r => r.id === priceRangeParam)) {
+    filters.priceRanges = [priceRangeParam];
+  }
+  const minPriceParam = searchParams.get('minPrice');
+  if (minPriceParam) {
+    const n = Number(minPriceParam);
+    if (!Number.isNaN(n) && n >= 0) filters.minPrice = n;
+  }
+  const maxPriceParam = searchParams.get('maxPrice');
+  if (maxPriceParam) {
+    const n = Number(maxPriceParam);
+    if (!Number.isNaN(n) && n >= 0) filters.maxPrice = n;
+  }
+  const sizesParam = searchParams.get('sizes');
+  if (sizesParam) filters.sizes = sizesParam.split(',').map(s => s.trim()).filter(Boolean);
+  const colorsParam = searchParams.get('colors');
+  if (colorsParam) filters.colors = colorsParam.split(',').map(s => s.trim()).filter(Boolean);
+  const fabricIdsParam = searchParams.get('fabricIds');
+  if (fabricIdsParam) filters.fabricIds = fabricIdsParam.split(',').map(s => s.trim()).filter(Boolean);
+  const qualityLevelsParam = searchParams.get('qualityLevels');
+  if (qualityLevelsParam) filters.qualityLevels = qualityLevelsParam.split(',').map(s => s.trim()).filter(Boolean);
+
+  return filters;
+}
+
 export const ExploreProductsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  
+
   // SEO Meta Tags
   const seoData = usePageSEO({
     title: 'Explorar Roupas e Moda Independente | Marketplace Modify',
@@ -80,51 +124,7 @@ export const ExploreProductsPage: React.FC = () => {
     keywords: KEYWORDS_BY_PAGE.explore,
     canonical: '/explore/products',
   });
-  
-  // Ler query params da URL
-  const getFiltersFromURL = (search: string): ProductFiltersData => {
-    const searchParams = new URLSearchParams(search);
-    const filters: ProductFiltersData = {};
 
-    const sortParam = searchParams.get('sort');
-    if (sortParam && ['trending', 'newest', 'discount_desc', 'price_asc', 'price_desc', 'rating_desc', 'sales_desc'].includes(sortParam)) {
-      filters.sortOrder = sortParam as SortOrder;
-    }
-    const categoryId = searchParams.get('category');
-    if (categoryId) filters.categoryIds = [categoryId];
-    const subcategoryId = searchParams.get('subcategory');
-    if (subcategoryId) filters.subcategoryIds = [subcategoryId];
-    const brandIdsParam = searchParams.get('brandIds');
-    if (brandIdsParam) filters.brandIds = brandIdsParam.split(',').filter(Boolean);
-    const genderParam = searchParams.get('gender');
-    if (genderParam && ['FEMININO', 'MASCULINO', 'UNISEX'].includes(genderParam)) {
-      filters.gender = genderParam as 'FEMININO' | 'MASCULINO' | 'UNISEX';
-    }
-    const priceRangeParam = searchParams.get('priceRange');
-    if (priceRangeParam && PRICE_RANGE_CONFIG.some(r => r.id === priceRangeParam)) {
-      filters.priceRanges = [priceRangeParam];
-    }
-    const minPriceParam = searchParams.get('minPrice');
-    if (minPriceParam) {
-      const n = Number(minPriceParam);
-      if (!Number.isNaN(n) && n >= 0) filters.minPrice = n;
-    }
-    const maxPriceParam = searchParams.get('maxPrice');
-    if (maxPriceParam) {
-      const n = Number(maxPriceParam);
-      if (!Number.isNaN(n) && n >= 0) filters.maxPrice = n;
-    }
-    const sizesParam = searchParams.get('sizes');
-    if (sizesParam) filters.sizes = sizesParam.split(',').map(s => s.trim()).filter(Boolean);
-    const colorsParam = searchParams.get('colors');
-    if (colorsParam) filters.colors = colorsParam.split(',').map(s => s.trim()).filter(Boolean);
-    const fabricIdsParam = searchParams.get('fabricIds');
-    if (fabricIdsParam) filters.fabricIds = fabricIdsParam.split(',').map(s => s.trim()).filter(Boolean);
-    const qualityLevelsParam = searchParams.get('qualityLevels');
-    if (qualityLevelsParam) filters.qualityLevels = qualityLevelsParam.split(',').map(s => s.trim()).filter(Boolean);
-
-    return filters;
-  };
   const isManualChange = useRef(false);
   
   // Inicializar filtros com a URL e query params
