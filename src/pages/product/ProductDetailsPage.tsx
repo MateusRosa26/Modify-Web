@@ -285,6 +285,13 @@ export const ProductDetailsPage: React.FC = () => {
   // Use modal result if available, otherwise use auto-calculated result
   const activeRecommendation = fittingResult || (autoFitResult.hasUserMeasurements ? autoFitResult : null);
 
+  // Auto-select recommended size when user has saved measurements
+  useEffect(() => {
+    if (activeRecommendation?.recommendedSize && !selectedSize) {
+      setSelectedSize(activeRecommendation.recommendedSize);
+    }
+  }, [activeRecommendation?.recommendedSize]);
+
   useEffect(() => {
     if (product?.inventory && product.inventory.length > 0) {
       const colorFromUrl = searchParams.get('color');
