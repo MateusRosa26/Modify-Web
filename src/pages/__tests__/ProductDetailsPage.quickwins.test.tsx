@@ -410,6 +410,7 @@ describe('ProductDetailsPage — Quick Wins', () => {
       fireEvent.click(screen.getByRole('button', { name: /adicionar ao carrinho/i }));
 
       expect(await screen.findByText(/adicionado ao carrinho/i)).toBeInTheDocument();
+      expect(addToCartMock).toHaveBeenCalledTimes(1);
     });
 
     it('NÃO exibe toast quando clica sem selecionar tamanho', () => {

@@ -1377,13 +1377,14 @@ export const ProductDetailsPage: React.FC = () => {
         />
       )}
     </div>
-      {/* Toast de confirmação de carrinho (#10) */}
-      {showCartToast && (
-        <div className="cart-toast" role="status" aria-live="polite">
-          <span className="cart-toast-icon">✓</span>
-          <span>Adicionado ao carrinho!</span>
-        </div>
-      )}
+
+    {/* Toast de confirmação de carrinho (#10) */}
+    {showCartToast && (
+      <div className="cart-toast" role="status" aria-live="polite">
+        <span className="cart-toast-icon">✓</span>
+        <span>Adicionado ao carrinho!</span>
+      </div>
+    )}
     </>
   );
 };
