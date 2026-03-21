@@ -347,7 +347,7 @@ export const ProductDetailsPage: React.FC = () => {
 
   if (isLoadingProduct) {
     return (
-      <div className="product-details-page">
+      <div className="product-details-page" aria-busy="true" aria-label="Carregando produto...">
         <div className="container">
           {/* Breadcrumb skeleton */}
           <div className="skeleton-box" style={{ height: 12, width: 280, marginTop: '1.5rem', marginBottom: '2rem' }} />
