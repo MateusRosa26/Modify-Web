@@ -33,9 +33,14 @@
 
 .explore-products-layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: minmax(260px, 320px) 1fr;
   gap: 2rem;
   align-items: start;
+  transition: grid-template-columns 0.25s ease;
+}
+
+.explore-products-layout:has(.explore-filters-sidebar--collapsed) {
+  grid-template-columns: 44px 1fr;
 }
 
 /* Banner padronizado com StorePage: 400px altura, full width, sem padding/margin */
@@ -144,7 +149,7 @@
   line-height: 1.5;
 }
 
-.filters-sidebar {
+.explore-filters-sidebar {
   position: sticky;
   top: 2rem;
   align-self: start;
@@ -152,25 +157,18 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  overflow-y: auto;
+  max-height: calc(100vh - 4rem);
 }
 
 /* Scrollbar personalizada para a sidebar */
-.filters-sidebar::-webkit-scrollbar {
-  width: 6px;
-}
+.explore-filters-sidebar::-webkit-scrollbar { width: 6px; }
+.explore-filters-sidebar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 3px; }
+.explore-filters-sidebar::-webkit-scrollbar-thumb { background: #888; border-radius: 3px; }
+.explore-filters-sidebar::-webkit-scrollbar-thumb:hover { background: #555; }
 
-.filters-sidebar::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
-
-.filters-sidebar::-webkit-scrollbar-thumb {
-  background: #888;
-  border-radius: 3px;
-}
-
-.filters-sidebar::-webkit-scrollbar-thumb:hover {
-  background: #555;
+.explore-filters-sidebar--collapsed {
+  overflow: visible;
 }
 
 .products-content {
@@ -211,8 +209,12 @@
   }
 
   .explore-products-layout {
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: minmax(240px, 280px) 1fr;
     gap: 1.5rem;
+  }
+
+  .explore-products-layout:has(.explore-filters-sidebar--collapsed) {
+    grid-template-columns: 44px 1fr;
   }
 
   .explore-products-grid {
@@ -234,7 +236,7 @@
     gap: 1.5rem;
   }
 
-  .filters-sidebar {
+  .explore-filters-sidebar {
     display: none; /* Oculto no mobile — filtros aparecem no bottom sheet */
   }
 
@@ -511,6 +513,120 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+}
+
+/* Botão toggle (seta recolher/expandir) */
+.explore-sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  background: #f1f5f9;
+  color: #374151;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.explore-sidebar-toggle:hover {
+  background: #e2e8f0;
+}
+
+/* Header da sidebar expandida */
+.explore-sidebar-filters-header {
+  display: grid;
+  grid-template-columns: 28px 1fr 28px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0 0.75rem 0;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.explore-sidebar-filters-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #111827;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.explore-sidebar-filters-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: #111827;
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 700;
+  padding: 0 4px;
+}
+
+.explore-sidebar-clear-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #e6a57e;
+  padding: 0;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.explore-sidebar-clear-btn:hover {
+  color: #d4834a;
+}
+
+/* Ícone strip — estado recolhido */
+.explore-sidebar-icon-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0;
+}
+
+.explore-sidebar-icon-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 40px;
+  padding: 6px 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.explore-sidebar-icon-btn:hover {
+  background: #f1f5f9;
+  color: #374151;
+}
+
+.explore-sidebar-icon-btn.is-active {
+  color: #e6a57e;
+  background: rgba(230, 165, 126, 0.1);
+}
+
+.explore-sidebar-icon-label {
+  font-size: 0.4rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
 
 /* No desktop, o botão trigger fica oculto e a controls-bar volta ao layout padrão */
