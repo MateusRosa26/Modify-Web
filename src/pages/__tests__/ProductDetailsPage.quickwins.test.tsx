@@ -262,6 +262,27 @@ describe('ProductDetailsPage — Quick Wins', () => {
       expect(badge).toBeInTheDocument();
     });
 
+    it('NÃO exibe badge de frete grátis quando preço é diferente de zero', async () => {
+      vi.mocked(useMelhorEnvio).mockReturnValue({
+        getShippingQuotes: vi.fn().mockResolvedValue({
+          success: true,
+          data: {
+            cheapest: { name: 'Correios PAC', price: 25.50, delivery_time: 5 },
+            fastest: null,
+          },
+        }),
+      } as any);
+
+      renderPage();
+
+      const cepInput = screen.getByPlaceholderText('00000-000');
+      fireEvent.change(cepInput, { target: { value: '01310100' } });
+      fireEvent.click(screen.getByRole('button', { name: /calcular/i }));
+
+      await screen.findByText(/econômico/i);
+      expect(screen.queryByText(/frete grátis/i)).not.toBeInTheDocument();
+    });
+
   });
 
   describe('#2 — "Comprar Agora" navega para checkout', () => {
