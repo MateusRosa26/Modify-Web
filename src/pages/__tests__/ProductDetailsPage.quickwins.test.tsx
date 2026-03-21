@@ -24,7 +24,7 @@ vi.mock('@hooks/product', () => ({
 }));
 
 vi.mock('@hooks/product/use-sticky-cta', () => ({
-  useStickyCTA: () => ({ shouldShow: false }),
+  useStickyCTA: vi.fn(() => ({ shouldShow: false })),
 }));
 
 vi.mock('@hooks/size-tables', () => ({
@@ -158,6 +158,7 @@ export const renderPage = () =>
 import { useProductDetails, useProductReviews } from '@hooks/product';
 import { useCart } from '@contexts/CartContext';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
+import { useStickyCTA } from '@hooks/product/use-sticky-cta';
 
 const mockedUseProductDetails = vi.mocked(useProductDetails);
 const mockedUseProductReviews = vi.mocked(useProductReviews);
@@ -351,6 +352,23 @@ describe('ProductDetailsPage — Quick Wins', () => {
 
       await screen.findByRole('button', { name: /link copiado/i });
       expect(writeTextMock).toHaveBeenCalledWith(window.location.href);
+    });
+
+  });
+
+  describe('#6 — Sticky CTA com contexto de produto', () => {
+
+    it('passa productName e selectedSize para StickyCTABar quando visível', () => {
+      // Override do shouldShow para true
+      vi.mocked(useStickyCTA).mockReturnValue({ shouldShow: true } as any);
+
+      renderPage();
+      // Selecionar tamanho M
+      fireEvent.click(screen.getByRole('button', { name: 'M' }));
+
+      const bar = screen.getByTestId('sticky-cta-bar');
+      expect(bar).toHaveAttribute('data-product-name', 'Camiseta Premium');
+      expect(bar).toHaveAttribute('data-selected-size', 'M');
     });
 
   });

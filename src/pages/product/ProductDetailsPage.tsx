@@ -1309,6 +1309,9 @@ export const ProductDetailsPage: React.FC = () => {
           onAddToCart={handleAddToCart}
           disabled={!selectedSize || isSeller}
           disabledMessage={isSeller ? 'Indisponível para vendedores' : !selectedSize ? 'Selecione um tamanho' : undefined}
+          productName={product.name}
+          selectedSize={selectedSize || undefined}
+          selectedColor={selectedColor || undefined}
         />
       )}
     </div>
