@@ -67,23 +67,40 @@ describe('calculateFitRecommendation', () => {
     expect(mDetail?.score).toBe(2.5); // bust=0.5 + waist=1 + hips=1
   });
 
-  // --- Preference only affects tiebreaker ---
-  it('same measurements give same score regardless of preference', () => {
+  // --- Preference behavior ---
+  it('justo and regular recommend the best match (M)', () => {
     const justo = calculateFitRecommendation(
       { busto_cm: 88, cintura_cm: 72, quadril_cm: 96 },
       SIZE_TABLE,
       'justo'
     );
-    const folgado = calculateFitRecommendation(
+    const regular = calculateFitRecommendation(
+      { busto_cm: 88, cintura_cm: 72, quadril_cm: 96 },
+      SIZE_TABLE,
+      'regular'
+    );
+    expect(justo.recommendedSize).toBe('M');
+    expect(regular.recommendedSize).toBe('M');
+  });
+
+  it('folgado recommends one size UP from the best match', () => {
+    // Best match is M (score 3), folgado bumps to G for extra room
+    const result = calculateFitRecommendation(
       { busto_cm: 88, cintura_cm: 72, quadril_cm: 96 },
       SIZE_TABLE,
       'folgado'
     );
-    // Both should recommend M with score 3 (clear winner, no tie)
-    expect(justo.recommendedSize).toBe('M');
-    expect(folgado.recommendedSize).toBe('M');
-    expect(justo.fitDetails.find(d => d.size === 'M')?.score)
-      .toBe(folgado.fitDetails.find(d => d.size === 'M')?.score);
+    expect(result.recommendedSize).toBe('G');
+  });
+
+  it('folgado stays at largest size when best match is already the largest', () => {
+    // Best match is G — can't go higher
+    const result = calculateFitRecommendation(
+      { busto_cm: 95, cintura_cm: 79, quadril_cm: 103 },
+      SIZE_TABLE,
+      'folgado'
+    );
+    expect(result.recommendedSize).toBe('G');
   });
 
   // --- Tiebreaker ---
@@ -100,30 +117,23 @@ describe('calculateFitRecommendation', () => {
     expect(pScore).toBe(mScore);
   });
 
-  it('tiebreak folgado: picks larger size when both match equally', () => {
+  it('tiebreak regular: picks larger size when both match equally', () => {
+    const result = calculateFitRecommendation(
+      { busto_cm: 86, cintura_cm: 70, quadril_cm: 94 },
+      SIZE_TABLE,
+      'regular'
+    );
+    expect(result.recommendedSize).toBe('M');
+  });
+
+  it('tiebreak folgado at boundary: picks size above the larger tie', () => {
+    // P and M both score 3 at boundary, folgado tiebreaks to M, then bumps to G
     const result = calculateFitRecommendation(
       { busto_cm: 86, cintura_cm: 70, quadril_cm: 94 },
       SIZE_TABLE,
       'folgado'
     );
-    expect(result.recommendedSize).toBe('M');
-  });
-
-  // --- Near-boundary with preference ---
-  it('user near upper boundary of M: justo still picks M, folgado picks M too (no tie)', () => {
-    // busto=91, cintura=75, quadril=99 — all solidly in M range
-    const justo = calculateFitRecommendation(
-      { busto_cm: 91, cintura_cm: 75, quadril_cm: 99 },
-      SIZE_TABLE,
-      'justo'
-    );
-    const folgado = calculateFitRecommendation(
-      { busto_cm: 91, cintura_cm: 75, quadril_cm: 99 },
-      SIZE_TABLE,
-      'folgado'
-    );
-    expect(justo.recommendedSize).toBe('M');
-    expect(folgado.recommendedSize).toBe('M');
+    expect(result.recommendedSize).toBe('G');
   });
 
   // --- Always recommends (even with low score) ---
@@ -139,7 +149,7 @@ describe('calculateFitRecommendation', () => {
     expect(result.hasUserMeasurements).toBe(true);
   });
 
-  it('far-outside with justo picks smallest, with folgado picks largest', () => {
+  it('far-outside with justo picks smallest, with folgado bumps up from largest fallback', () => {
     const justo = calculateFitRecommendation(
       { busto_cm: 50, cintura_cm: 40, quadril_cm: 55 },
       SIZE_TABLE,
@@ -151,6 +161,7 @@ describe('calculateFitRecommendation', () => {
       'folgado'
     );
     expect(justo.recommendedSize).toBe('P');
+    // Folgado fallback picks largest (G), can't bump further → stays G
     expect(folgado.recommendedSize).toBe('G');
   });
 

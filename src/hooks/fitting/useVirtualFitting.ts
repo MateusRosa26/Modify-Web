@@ -131,10 +131,20 @@ export function calculateFitRecommendation(
   const bestSizes = fitDetails.filter((d) => d.score === maxScore);
 
   // Tiebreaker: justo → first (smaller), regular/folgado → last (larger)
-  const recommended =
+  const bestMatch =
     preference === 'justo'
       ? bestSizes[0]
       : bestSizes[bestSizes.length - 1];
+
+  // Folgado: recommend one size UP from the best match (for extra room)
+  // If the best match is already the largest size, keep it
+  let recommended = bestMatch;
+  if (preference === 'folgado') {
+    const bestIndex = fitDetails.findIndex((d) => d.size === bestMatch.size);
+    if (bestIndex < fitDetails.length - 1) {
+      recommended = fitDetails[bestIndex + 1];
+    }
+  }
 
   return {
     recommendedSize: recommended.size,
