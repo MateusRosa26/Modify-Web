@@ -136,13 +136,21 @@ export function calculateFitRecommendation(
       ? bestSizes[0]
       : bestSizes[bestSizes.length - 1];
 
-  // Folgado: recommend one size UP from the best match (for extra room)
-  // If the best match is already the largest size, keep it
+  // Justo/Folgado: shift one size down/up from best match if the adjacent
+  // size has score > 0 (at least one measurement within tolerance).
+  // This prevents recommending a size that won't physically fit.
   let recommended = bestMatch;
-  if (preference === 'folgado') {
-    const bestIndex = fitDetails.findIndex((d) => d.size === bestMatch.size);
-    if (bestIndex < fitDetails.length - 1) {
-      recommended = fitDetails[bestIndex + 1];
+  const bestIndex = fitDetails.findIndex((d) => d.size === bestMatch.size);
+
+  if (preference === 'folgado' && bestIndex < fitDetails.length - 1) {
+    const nextUp = fitDetails[bestIndex + 1];
+    if (nextUp.score > 0) {
+      recommended = nextUp;
+    }
+  } else if (preference === 'justo' && bestIndex > 0) {
+    const nextDown = fitDetails[bestIndex - 1];
+    if (nextDown.score > 0) {
+      recommended = nextDown;
     }
   }
 

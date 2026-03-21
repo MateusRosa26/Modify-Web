@@ -10,12 +10,12 @@ const SIZE_TABLE: SizeData[] = [
 ];
 
 describe('calculateFitRecommendation', () => {
-  // --- Basic matching ---
+  // --- Basic matching (use regular to test pure matching without shift) ---
   it('recommends M when measurements fall in M range (score 3)', () => {
     const result = calculateFitRecommendation(
       { busto_cm: 88, cintura_cm: 72, quadril_cm: 96 },
       SIZE_TABLE,
-      'justo'
+      'regular'
     );
     expect(result.recommendedSize).toBe('M');
     expect(result.fitDetails.find(d => d.size === 'M')?.score).toBe(3);
@@ -68,33 +68,83 @@ describe('calculateFitRecommendation', () => {
   });
 
   // --- Preference behavior ---
-  it('justo and regular recommend the best match (M)', () => {
-    const justo = calculateFitRecommendation(
-      { busto_cm: 88, cintura_cm: 72, quadril_cm: 96 },
-      SIZE_TABLE,
-      'justo'
-    );
-    const regular = calculateFitRecommendation(
+  it('regular recommends the best match directly', () => {
+    const result = calculateFitRecommendation(
       { busto_cm: 88, cintura_cm: 72, quadril_cm: 96 },
       SIZE_TABLE,
       'regular'
     );
-    expect(justo.recommendedSize).toBe('M');
-    expect(regular.recommendedSize).toBe('M');
+    expect(result.recommendedSize).toBe('M');
   });
 
-  it('folgado recommends one size UP from the best match', () => {
-    // Best match is M (score 3), folgado bumps to G for extra room
+  it('justo recommends one size DOWN if adjacent has score > 0', () => {
+    // Best match is M (score 3). P has partial score via tolerance → justo goes to P
     const result = calculateFitRecommendation(
       { busto_cm: 88, cintura_cm: 72, quadril_cm: 96 },
+      SIZE_TABLE,
+      'justo'
+    );
+    // P: bust 88 > P max 86 → 2cm over, within tolerance → 0.5
+    //    waist 72 > P max 70 → 2cm over, within tolerance → 0.5
+    //    hips 96 > P max 94 → 2cm over, within tolerance → 0.5
+    // P score = 1.5 > 0, so justo shifts down to P
+    expect(result.recommendedSize).toBe('P');
+  });
+
+  it('justo stays at best match if smaller size has score 0', () => {
+    // Best match is G (score 3). M score for these measurements would be 0
+    // busto=97, cintura=81, quadril=105 — all in G range
+    // M: bust 97 > M max 92 by 5cm (outside tolerance), waist 81 > M max 76 by 5cm, hips 105 > M max 100 by 5cm
+    // M score = 0 → justo can't go down, stays at G
+    const result = calculateFitRecommendation(
+      { busto_cm: 97, cintura_cm: 81, quadril_cm: 105 },
+      SIZE_TABLE,
+      'justo'
+    );
+    expect(result.recommendedSize).toBe('G');
+  });
+
+  it('folgado recommends one size UP if adjacent has score > 0', () => {
+    // busto=90, cintura=74, quadril=98 — in M range but near upper boundary
+    // G: bust 90 vs 92-98 → 2cm away (tolerance) → 0.5
+    //    waist 74 vs 76-82 → 2cm away → 0.5
+    //    hips 98 vs 100-106 → 2cm away → 0.5
+    // G score = 1.5 > 0 → folgado shifts to G
+    const result = calculateFitRecommendation(
+      { busto_cm: 90, cintura_cm: 74, quadril_cm: 98 },
       SIZE_TABLE,
       'folgado'
     );
     expect(result.recommendedSize).toBe('G');
   });
 
+  it('folgado stays at best match when next size is too far (score 0)', () => {
+    // busto=88, cintura=72, quadril=96 — solidly in M, G is 4cm+ away
+    // G: bust 88 vs 92 → 4cm > 3cm tolerance → 0
+    // G score = 0 → folgado can't shift up, stays at M
+    const result = calculateFitRecommendation(
+      { busto_cm: 88, cintura_cm: 72, quadril_cm: 96 },
+      SIZE_TABLE,
+      'folgado'
+    );
+    expect(result.recommendedSize).toBe('M');
+  });
+
+  it('folgado stays at best match if larger size has score 0', () => {
+    // Best match is P. G score should be 0 for small measurements
+    // busto=81, cintura=65, quadril=89 — all in P range
+    // M: bust 81 < M min 86 by 5cm (outside tolerance) → 0
+    // M score = 0? Actually waist 65 < M min 70 by 5cm → 0, hips 89 < M min 94 by 5cm → 0
+    // So M score = 0 → folgado can't go up, stays at P
+    const result = calculateFitRecommendation(
+      { busto_cm: 81, cintura_cm: 65, quadril_cm: 89 },
+      SIZE_TABLE,
+      'folgado'
+    );
+    expect(result.recommendedSize).toBe('P');
+  });
+
   it('folgado stays at largest size when best match is already the largest', () => {
-    // Best match is G — can't go higher
     const result = calculateFitRecommendation(
       { busto_cm: 95, cintura_cm: 79, quadril_cm: 103 },
       SIZE_TABLE,
@@ -126,10 +176,11 @@ describe('calculateFitRecommendation', () => {
     expect(result.recommendedSize).toBe('M');
   });
 
-  it('tiebreak folgado at boundary: picks size above the larger tie', () => {
-    // P and M both score 3 at boundary, folgado tiebreaks to M, then bumps to G
+  it('tiebreak folgado at boundary: picks larger tie then bumps if possible', () => {
+    // busto=92, cintura=76, quadril=100 — at boundary between M and G, both score 3
+    // Folgado tiebreaks to G (larger), then tries to bump further — no size after G
     const result = calculateFitRecommendation(
-      { busto_cm: 86, cintura_cm: 70, quadril_cm: 94 },
+      { busto_cm: 92, cintura_cm: 76, quadril_cm: 100 },
       SIZE_TABLE,
       'folgado'
     );
