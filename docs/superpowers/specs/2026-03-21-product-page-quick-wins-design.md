@@ -744,6 +744,252 @@ setShowCartToast(true);
 
 ---
 
+## Responsividade
+
+Breakpoints do projeto (referência dos arquivos existentes):
+
+| Nome | Regra CSS | Contexto |
+|------|-----------|----------|
+| Mobile pequeno | `max-width: 480px` | Telas 320–480px (iPhone SE, Android compacto) |
+| Mobile | `max-width: 767px` | Telas até 767px |
+| Tablet | `768px–992px` | iPad portrait, tablets Android |
+| Desktop | `min-width: 993px` | Laptop, monitor |
+| Desktop grande | `min-width: 1280px` | Monitor HD |
+
+O `product-main` já passa para 1 coluna em `≤ 992px` (CSS existente).
+A `StickyCTABar` já oculta em `≥ 768px` (CSS existente).
+
+---
+
+### #1 — Validação Inline: sem ajuste necessário
+A mensagem de erro (`.size-error-message`) e os botões de tamanho são elementos de largura natural — sem largura fixa — e se adaptam a qualquer viewport sem CSS adicional.
+
+---
+
+### #4 — Badge Frete Grátis: texto longo em mobile
+
+O texto "Frete grátis — até 5 dias úteis (Correios PAC)" pode ser longo em telas estreitas. Adicionar `flex-wrap: wrap` e ajustar `align-items`:
+
+```css
+/* Adicionar ao bloco existente de .shipping-free-badge */
+@media (max-width: 480px) {
+  .shipping-free-badge {
+    align-items: flex-start; /* ícone alinha ao topo quando texto quebra linha */
+    font-size: 0.8125rem;
+  }
+}
+```
+
+---
+
+### #5 — Urgência de Estoque: texto longo em mobile
+
+Idem ao #4 — o texto "Apenas X unidades disponíveis no tamanho GG" pode ser longo:
+
+```css
+@media (max-width: 480px) {
+  .low-stock-badge {
+    align-items: flex-start;
+    font-size: 0.75rem;
+  }
+}
+```
+
+---
+
+### #6 — Sticky CTA: layout em telas muito estreitas
+
+A barra é visível apenas em `< 768px`. Com o novo bloco de info, a linha `[info] [preço] [botão]` precisa caber em 320px.
+
+**Cálculo para 320px:**
+- Padding do bar: `1rem` cada lado → área útil = 288px
+- Gap entre elementos: `1rem` × 2 = 32px
+- Preço: ~70px fixo (`flex-shrink: 0`)
+- Botão: `min-width: 120px`
+- Info restante: `288 - 32 - 70 - 120 = 66px` → OK com `overflow: hidden` + `text-overflow: ellipsis`
+
+Para garantir no extremo (320px), adicionar ao `StickyCTABar.css`:
+
+```css
+/* Telas muito estreitas: reduzir padding e gaps */
+@media (max-width: 380px) {
+  .sticky-cta-bar {
+    padding: 0.75rem;
+  }
+  .sticky-cta-content {
+    gap: 0.5rem;
+  }
+  .sticky-cta-button {
+    min-width: 90px;
+    padding: 0.75rem 0.625rem;
+    font-size: 0.6875rem;
+  }
+}
+```
+
+---
+
+### #8 — Share Button: 4 botões no `.actions-group`
+
+**O problema:** com 4 botões (`btn-buy flex:2`, `btn-add-cart flex:2`, `btn-wishlist 56px`, `btn-share 56px`) em telas < 480px, os botões de ação ficam estreitos demais para o texto uppercase.
+
+**Cálculo para 360px (sem ajuste):**
+- Área útil: ~328px, gap `1rem` × 3 = 48px, 2 × 56px = 112px
+- Sobra para 2 × flex:2: `328 - 48 - 112 = 168px` → 84px cada
+- `"ADICIONAR AO CARRINHO"` a `0.875rem` uppercase ≈ 147px → **não cabe**
+
+**Solução — grid de 2 linhas em mobile ≤ 480px:**
+
+```css
+/* Adicionar em ProductDetailsPage.css */
+@media (max-width: 480px) {
+  .actions-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 0.5rem;
+  }
+
+  /* Linha 1: os dois botões principais (1 coluna cada) */
+  .btn-buy {
+    grid-column: 1;
+    grid-row: 1;
+    flex: unset;
+    height: 48px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-add-cart {
+    grid-column: 2;
+    grid-row: 1;
+    flex: unset;
+    height: 48px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  /* Linha 2: wishlist e share lado a lado, largura total da coluna */
+  .btn-wishlist {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    height: 44px;
+  }
+
+  .btn-share {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    height: 44px;
+  }
+}
+```
+
+**Resultado visual em 360px:**
+```
+┌─────────────────┬──────────────────┐
+│  COMPRAR AGORA  │ ADICIONAR AO     │  ← linha 1: cada célula ~164px
+│                 │ CARRINHO         │
+├─────────────────┼──────────────────┤
+│       ♡         │       ⬆          │  ← linha 2: ícones espaçosos
+└─────────────────┴──────────────────┘
+```
+
+**Entre 481px e 767px (tablet portrait):** layout original em flex funciona bem, sem ajuste necessário. A área útil de ~430–700px distribui 4 botões confortavelmente.
+
+---
+
+### #9 — Skeleton: `paddingTop` condicional por breakpoint
+
+O `paddingTop: 28` da coluna de info serve para alinhar com o topo da galeria de imagens no desktop (onde a galeria tem um offset causado pelos thumbnails laterais). Em mobile (1 coluna), esse padding não faz sentido.
+
+**Substituir** o `style={{ paddingTop: 28 }}` inline por uma classe CSS:
+
+```tsx
+// No JSX do skeleton, trocar:
+// style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', paddingTop: 28 }}
+// por:
+className="skeleton-info-col"
+// (manter os outros filhos do div normalmente)
+```
+
+```css
+/* Adicionar em ProductDetailsPage.css */
+.skeleton-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 28px; /* alinha com o topo da galeria no desktop */
+}
+
+/* Em mobile (1 coluna), remover padding extra */
+@media (max-width: 992px) {
+  .skeleton-info-col {
+    padding-top: 0;
+  }
+}
+```
+
+---
+
+### #10 — Toast: posicionamento por breakpoint
+
+Já especificado no item #10:
+- **Desktop / tablet** (`≥ 768px`): `position: fixed; top: 1.5rem; right: 1.5rem` — canto superior direito
+- **Mobile** (`≤ 767px`): `bottom: 5.5rem; left: 1rem; right: 1rem` — acima da `StickyCTABar`, centralizado
+
+---
+
+### #11 — Tooltip em touch (mobile/tablet)
+
+O componente `<Tooltip>` usa `onMouseEnter`/`onMouseLeave` — eventos que **não disparam em dispositivos touch**. Em mobile/tablet, o usuário não verá o tooltip ao tentar tocar em um tamanho esgotado.
+
+**Decisão:** aceitar como está. O visual do tamanho esgotado (`.size-btn.out-of-stock`: cor `#999`, fundo `#f5f5f5`, linha diagonal cruzando) já é um padrão universalmente reconhecido no e-commerce para "indisponível". O tooltip é uma melhoria incremental para desktop.
+
+**Para não deixar o usuário sem feedback em touch:** adicionar um pequeno texto estático abaixo do grupo de tamanhos que aparece **apenas quando há tamanhos esgotados** e o usuário está em mobile. Isso é feito via CSS + elemento sempre presente no DOM (sem lógica JS adicional):
+
+```tsx
+{/* JSX: após o div.size-buttons, visível apenas em mobile via CSS */}
+{outOfStockSizes.length > 0 && (
+  <p className="out-of-stock-hint">
+    Tamanhos riscados estão esgotados no momento
+  </p>
+)}
+```
+
+```css
+/* Desktop: ocultar (tooltip já cobre isso) */
+.out-of-stock-hint {
+  display: none;
+}
+
+/* Mobile/tablet: exibir hint estático */
+@media (max-width: 992px) {
+  .out-of-stock-hint {
+    display: block;
+    font-size: 0.6875rem;
+    color: #999;
+    margin-top: 0.375rem;
+    margin-bottom: 0;
+  }
+}
+```
+
+---
+
+### Itens sem ajuste de responsividade necessário
+
+| Item | Motivo |
+|------|--------|
+| #1 Validação inline | Elementos inline/flex naturais, sem largura fixa |
+| #2 Comprar Agora | Lógica pura, sem visual |
+| #3 Estrelas | Ícones inline, seguem o fluxo natural do texto |
+| #7 Barras do histograma | `.rating-distribution` já tem `@media (max-width: 768px)` no CSS existente |
+| #8 Share (tablet+desktop) | Com `≥ 481px` a área é suficiente; ajuste só para `≤ 480px` |
+
+---
+
 ## Dependências entre itens
 
 | Dependência | Descrição |
