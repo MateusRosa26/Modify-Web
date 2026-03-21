@@ -327,7 +327,7 @@ export const ExploreProductsPage: React.FC = () => {
                   )}
                 </button>
                 <ProductSort
-                  sortOrder={filters.sortOrder}
+                  sortOrder={filters.sortOrder ?? 'trending'}
                   onSortChange={(sortOrder) => {
                     handleFiltersChange({ ...filters, sortOrder });
                   }}
