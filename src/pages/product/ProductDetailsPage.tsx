@@ -724,7 +724,7 @@ export const ProductDetailsPage: React.FC = () => {
                 })}
               </div>
               {sizeError && (
-                <p className="size-error-message">
+                <p className="size-error-message" role="alert">
                   ⚠ Selecione um tamanho para continuar
                 </p>
               )}
