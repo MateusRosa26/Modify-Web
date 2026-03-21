@@ -777,6 +777,88 @@
   max-height: 180px;
 }
 
+/* 12. Busca de marcas — compacta na sidebar */
+.explore-filters-sidebar .filter-search-wrapper {
+  margin-bottom: 0.75rem;
+}
+
+.explore-filters-sidebar .filter-search-input {
+  min-height: 32px;
+  padding: 0.3125rem 0.5rem 0.3125rem 1.875rem;
+  font-size: 0.75rem;
+}
+
+.explore-filters-sidebar .filter-search-icon {
+  left: 0.5625rem;
+  width: 14px;
+  height: 14px;
+}
+
+/* 13. Marcas como chips compactos — muito mais denso e elegante */
+.explore-filters-sidebar .filter-checkboxes-scrollable {
+  gap: 0;
+  max-height: 140px;
+}
+
+.explore-filters-sidebar .filter-checkboxes-scrollable .filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  gap: 0.25rem;
+  padding: 0.125rem 0;
+}
+
+.explore-filters-sidebar .filter-checkboxes-scrollable .filter-group-header {
+  width: 100%;
+  font-size: 0.5625rem;
+  padding: 0.3rem 0 0.2rem;
+  margin-top: 0.2rem;
+}
+
+.explore-filters-sidebar .filter-checkboxes-scrollable .filter-group:first-child .filter-group-header {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.explore-filters-sidebar .filter-checkboxes-scrollable .filter-group .filter-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.1875rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  line-height: 1.4;
+  color: #374151;
+}
+
+.explore-filters-sidebar .filter-checkboxes-scrollable .filter-group .filter-checkbox:hover {
+  border-color: #e6a57e;
+  color: #e6a57e;
+}
+
+.explore-filters-sidebar .filter-checkboxes-scrollable .filter-group .filter-checkbox:has(input:checked) {
+  background: #e6a57e;
+  border-color: #e6a57e;
+  color: #fff;
+}
+
+/* Chip é o indicador visual — checkbox fica oculto */
+.explore-filters-sidebar .filter-checkboxes-scrollable .filter-group .filter-checkbox input[type="checkbox"] {
+  display: none;
+}
+
+/* Reset do span dentro do chip */
+.explore-filters-sidebar .filter-checkboxes-scrollable .filter-group .filter-checkbox span {
+  flex: none;
+  padding-top: 0;
+  line-height: inherit;
+}
+
 /* =============================================
    Gênero: botões pill em vez de radio buttons
    (primeiro .filter-section)
