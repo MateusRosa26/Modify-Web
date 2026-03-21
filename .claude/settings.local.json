@@ -175,7 +175,8 @@
       "Bash(curl:*)",
       "Bash(echo \"exit: $?\")",
       "Bash(git push:*)",
-      "Bash(gh auth:*)"
+      "Bash(gh auth:*)",
+      "Bash(git log:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
