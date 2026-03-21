@@ -168,7 +168,7 @@ export function VirtualFittingModal({ isOpen, onClose, sizeTable, onRecommendati
               <>
                 <div className="fitting-result-size">{result.recommendedSize}</div>
                 <div className="fitting-result-score">
-                  Compatibilidade: {recommendedDetail?.score || 0}/{maxPossibleScore}
+                  Compatibilidade: {maxPossibleScore > 0 ? Math.round(((recommendedDetail?.score || 0) / maxPossibleScore) * 100) : 0}%
                 </div>
                 <div className="fitting-result-preference">
                   Caimento: {PREFERENCE_LABELS[preference]}

@@ -27,29 +27,38 @@ export interface FitResult {
   needsMeasurements: string[];
 }
 
-// --- Offset per fit preference ---
-
-const FIT_OFFSET: Record<FitPreference, number> = {
-  justo: 0,
-  regular: 1,
-  folgado: 2,
-};
+// Tolerance in cm — measurements within this distance of a range boundary
+// still count as a partial match (0.5 points instead of 1)
+const TOLERANCE_CM = 3;
 
 // --- Pure calculation function (exported for testing) ---
 
-// Fit status semantics (from garment's perspective):
-// tight = user measurement below garment range — garment may feel loose
-// loose = user measurement above garment range — garment may feel tight
+// Fit status semantics:
+// ok = within range
+// tight = measurement below range min (user is smaller than garment expects)
+// loose = measurement above range max (user is larger than garment expects)
+// no-data = missing measurement or missing range
 function evaluateMeasurement(
   userValue: number | null | undefined,
   min: number | undefined,
   max: number | undefined
-): { fit: FitStatus; matches: boolean } {
-  if (userValue == null) return { fit: 'no-data', matches: false };
-  if (min == null || max == null) return { fit: 'no-data', matches: false };
-  if (userValue < min) return { fit: 'tight', matches: false };
-  if (userValue > max) return { fit: 'loose', matches: false };
-  return { fit: 'ok', matches: true };
+): { fit: FitStatus; score: number } {
+  if (userValue == null) return { fit: 'no-data', score: 0 };
+  if (min == null || max == null) return { fit: 'no-data', score: 0 };
+
+  if (userValue >= min && userValue <= max) {
+    return { fit: 'ok', score: 1 };
+  }
+
+  if (userValue < min) {
+    // Within tolerance? Partial match
+    const distance = min - userValue;
+    return { fit: 'tight', score: distance <= TOLERANCE_CM ? 0.5 : 0 };
+  }
+
+  // userValue > max
+  const distance = userValue - max;
+  return { fit: 'loose', score: distance <= TOLERANCE_CM ? 0.5 : 0 };
 }
 
 export function calculateFitRecommendation(
@@ -75,18 +84,14 @@ export function calculateFitRecommendation(
     };
   }
 
-  // Apply fit offset to user measurements (simulates larger body → tends toward bigger size)
-  const offset = FIT_OFFSET[preference];
-  const adjustedBusto = busto_cm ? busto_cm + offset : null;
-  const adjustedCintura = cintura_cm ? cintura_cm + offset : null;
-  const adjustedQuadril = quadril_cm ? quadril_cm + offset : null;
-
+  // No offset applied — measurements are used as-is
+  // Preference only affects tiebreaker (justo→smaller, folgado→larger)
   const fitDetails: FitDetail[] = sizeTable.map((sizeData) => {
-    const bust = evaluateMeasurement(adjustedBusto, sizeData.bust_min, sizeData.bust_max);
-    const waist = evaluateMeasurement(adjustedCintura, sizeData.waist_min, sizeData.waist_max);
-    const hips = evaluateMeasurement(adjustedQuadril, sizeData.hips_min, sizeData.hips_max);
+    const bust = evaluateMeasurement(busto_cm, sizeData.bust_min, sizeData.bust_max);
+    const waist = evaluateMeasurement(cintura_cm, sizeData.waist_min, sizeData.waist_max);
+    const hips = evaluateMeasurement(quadril_cm, sizeData.hips_min, sizeData.hips_max);
 
-    const score = [bust, waist, hips].filter((m) => m.matches).length;
+    const score = bust.score + waist.score + hips.score;
 
     return {
       size: sizeData.size,
@@ -107,8 +112,20 @@ export function calculateFitRecommendation(
 
   const maxScore = Math.max(...fitDetails.map((d) => d.score));
 
+  // Always recommend something if there are numeric ranges,
+  // even with low score — the user can see the compatibility percentage
   if (maxScore === 0) {
-    return { recommendedSize: null, fitDetails, hasUserMeasurements, needsMeasurements };
+    // All scores are 0 — pick by preference direction
+    // justo → first (smallest), folgado → last (largest)
+    const fallback = preference === 'justo'
+      ? fitDetails[0]
+      : fitDetails[fitDetails.length - 1];
+    return {
+      recommendedSize: fallback.size,
+      fitDetails,
+      hasUserMeasurements,
+      needsMeasurements,
+    };
   }
 
   const bestSizes = fitDetails.filter((d) => d.score === maxScore);
