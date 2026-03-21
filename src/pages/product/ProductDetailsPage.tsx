@@ -736,19 +736,15 @@ export const ProductDetailsPage: React.FC = () => {
                   const isAvailable = availableSizes.includes(size);
                   const isOutOfStock = outOfStockSizes.includes(size);
                   return (
-                    <div key={size} className="size-btn-wrapper">
-                      <button
-                        className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''} ${isOutOfStock ? 'out-of-stock' : ''} ${activeRecommendation?.recommendedSize === size ? 'recommended' : ''}`}
-                        disabled={!isAvailable}
-                        onClick={() => setSelectedSize(size)}
-                        title={isOutOfStock ? 'Tamanho esgotado' : isAvailable ? 'Disponível' : 'Indisponível'}
-                      >
-                        {size}
-                      </button>
-                      {activeRecommendation?.recommendedSize === size && (
-                        <span className="size-btn-ideal-label">Ideal</span>
-                      )}
-                    </div>
+                    <button
+                      key={size}
+                      className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''} ${isOutOfStock ? 'out-of-stock' : ''} ${activeRecommendation?.recommendedSize === size ? 'recommended' : ''}`}
+                      disabled={!isAvailable}
+                      onClick={() => setSelectedSize(size)}
+                      title={isOutOfStock ? 'Tamanho esgotado' : isAvailable ? 'Disponível' : 'Indisponível'}
+                    >
+                      {size}
+                    </button>
                   );
                 })}
               </div>

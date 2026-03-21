@@ -309,16 +309,10 @@
 }
 
 /* Size badge on ProductDetailsPage */
-.size-btn-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-
 .size-btn.recommended {
   border-color: #e6a57e;
-  border-width: 2px;
+  position: relative;
+  overflow: visible;
 }
 
 .size-btn.recommended.active {
@@ -327,10 +321,15 @@
   border-color: #000;
 }
 
-.size-btn-ideal-label {
-  font-size: 0.5625rem;
+.size-btn.recommended::before {
+  content: 'Ideal';
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.625rem;
   color: #e6a57e;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
 }
