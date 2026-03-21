@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   FiUsers, FiDollarSign, FiTag, FiMaximize2, FiDroplet,
-  FiLayers, FiAward, FiBriefcase, FiChevronLeft, FiChevronRight,
+  FiLayers, FiAward, FiStar, FiChevronLeft, FiChevronRight,
   FiSearch, FiX
 } from 'react-icons/fi';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -42,7 +42,7 @@ const EXPLORE_SIDEBAR_ICONS: Array<{ key: string; icon: React.ComponentType<{ si
   { key: 'color',    icon: FiDroplet,    label: 'Cor' },
   { key: 'material', icon: FiLayers,     label: 'Mat.' },
   { key: 'quality',  icon: FiAward,      label: 'Qual.' },
-  { key: 'brand',    icon: FiBriefcase,  label: 'Marca' },
+  { key: 'brand',    icon: FiStar,       label: 'Marca' },
 ];
 
 interface ExploreIconStripProps {
