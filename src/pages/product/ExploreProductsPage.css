@@ -168,8 +168,11 @@
 .explore-filters-sidebar::-webkit-scrollbar-thumb:hover { background: #555; }
 
 .explore-filters-sidebar--collapsed {
-  overflow-x: visible;
-  overflow-y: visible;
+  width: 44px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .products-content {
@@ -522,6 +525,12 @@
   flex-direction: column;
 }
 
+/* Toggle no estado recolhido: margem topo + separador visual abaixo */
+.explore-filters-sidebar--collapsed .explore-sidebar-toggle {
+  margin-top: 8px;
+  margin-bottom: 4px;
+}
+
 /* Botão toggle (seta recolher/expandir) */
 .explore-sidebar-toggle {
   display: flex;
@@ -530,16 +539,18 @@
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  border: none;
-  background: #f1f5f9;
-  color: #374151;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #6b7280;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.15s;
+  transition: background 0.15s, border-color 0.15s;
 }
 
 .explore-sidebar-toggle:hover {
-  background: #e2e8f0;
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  color: #374151;
 }
 
 /* Header da sidebar expandida */
@@ -547,51 +558,52 @@
   display: grid;
   grid-template-columns: 28px 1fr 28px;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0 0 0.75rem 0;
-  margin-bottom: 0.5rem;
-  border-bottom: 1px solid #e5e7eb;
+  gap: 0;
+  padding: 12px 0 0.875rem;
+  border-bottom: 1px solid #e5e5e5;
+  margin-bottom: 0;
 }
 
 .explore-sidebar-filters-title {
-  font-size: 0.875rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  color: #111827;
-  text-align: center;
+  color: #1a1a1a;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.375rem;
+  justify-self: center;
+  text-align: center;
 }
 
 .explore-sidebar-filters-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  border-radius: 9px;
-  background: #111827;
+  background: #000;
   color: #fff;
-  font-size: 0.625rem;
-  font-weight: 700;
-  padding: 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  min-width: 20px;
+  text-align: center;
+  line-height: 1;
 }
 
 .explore-sidebar-clear-btn {
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #e6a57e;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: #9ca3af;
   padding: 0;
+  font-family: inherit;
   white-space: nowrap;
-  text-align: right;
+  justify-self: end;
+  transition: color 0.15s ease;
 }
 
 .explore-sidebar-clear-btn:hover {
-  color: #d4834a;
+  color: #e6a57e;
 }
 
 /* Ícone strip — estado recolhido */
@@ -599,7 +611,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 0.25rem;
   padding: 4px 0;
 }
 
@@ -608,9 +620,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   width: 40px;
-  padding: 6px 4px;
+  padding: 7px 4px;
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -620,17 +632,17 @@
 }
 
 .explore-sidebar-icon-btn:hover {
-  background: #f1f5f9;
+  background: #f3f4f6;
   color: #374151;
 }
 
 .explore-sidebar-icon-btn.is-active {
+  background: rgba(230, 165, 126, 0.15);
   color: #e6a57e;
-  background: rgba(230, 165, 126, 0.1);
 }
 
 .explore-sidebar-icon-label {
-  font-size: 0.4rem;
+  font-size: 0.5rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
