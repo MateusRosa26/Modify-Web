@@ -261,7 +261,7 @@ export const Header: React.FC = () => {
   }, []);
 
   return (
-    <header className="marketplace-header">
+    <header className="marketplace-header" role="banner">
 
       {/* ── NÍVEL 1: Promo bar — NÃO sticky ── */}
       <div className="header-promo-bar">

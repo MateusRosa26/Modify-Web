@@ -15,10 +15,13 @@
    10005 — mobile category sheet (topmost)
    ================================================================ */
 
-/* ── Top-level container ── */
+/* ── Top-level container ──
+   display: contents remove a caixa do <header> do fluxo de layout,
+   fazendo .header-promo-bar e .header-sticky-wrapper participarem
+   diretamente do contêiner raiz da página — isso é necessário para
+   que position: sticky funcione por toda a extensão do scroll. */
 .marketplace-header {
-  background: #ffffff;
-  position: relative;
+  display: contents;
 }
 
 /* ================================================================
@@ -77,6 +80,13 @@
 
 .header-sticky-wrapper.is-stuck {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Comprime o padding da linha principal quando o header está colado */
+.header-sticky-wrapper.is-stuck .header-main-row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  transition: padding 0.2s ease;
 }
 
 /* ================================================================
