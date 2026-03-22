@@ -53,11 +53,23 @@ export const Header: React.FC = () => {
       if (!user?.id) return null;
       const { data, error } = await supabase
         .from('users')
-        .select('first_name, last_name, username, user_type, brand_name')
+        .select('first_name, last_name, user_type')
         .eq('id', user.id)
         .single();
       if (error) throw error;
-      return data;
+
+      // brand_name fica em seller_profiles, não em users
+      let brand_name: string | null = null;
+      if (data?.user_type === 'SELLER') {
+        const { data: sp } = await supabase
+          .from('seller_profiles')
+          .select('brand_name')
+          .eq('user_id', user.id)
+          .single();
+        brand_name = sp?.brand_name ?? null;
+      }
+
+      return { ...data, brand_name };
     },
     enabled: !!user?.id,
   });
