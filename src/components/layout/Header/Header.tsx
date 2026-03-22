@@ -14,7 +14,7 @@ import { useAuth } from '@hooks/auth';
 import {
   FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
   FiUser, FiLogOut, FiBell, FiHeart,
-  FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown
+  FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown, FiBarChart2
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import { BsGenderFemale, BsGenderMale } from 'react-icons/bs';
@@ -159,6 +159,11 @@ export const Header: React.FC = () => {
   // Handlers de navegação para vendedor
   const handleNavigateToSellerDashboard = () => {
     navigate(ROUTES.SELLER_DASHBOARD);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const handleNavigateToSellerAnalytics = () => {
+    navigate(ROUTES.SELLER_ANALYTICS_PRO);
     setIsProfileDropdownOpen(false);
   };
 
@@ -465,6 +470,10 @@ export const Header: React.FC = () => {
                             <button className="dropdown-item" onClick={handleNavigateToSellerDashboard}>
                               <FiHome size={18} />
                               <span>Início</span>
+                            </button>
+                            <button className="dropdown-item" onClick={handleNavigateToSellerAnalytics}>
+                              <FiBarChart2 size={18} />
+                              <span>Dashboard</span>
                             </button>
                             <button className="dropdown-item" onClick={handleNavigateToSellerOrders}>
                               <FiShoppingBag size={18} />
