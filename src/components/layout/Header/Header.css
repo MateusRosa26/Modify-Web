@@ -182,7 +182,8 @@
 
 /* ── Spacer (empurra CTAs para a direita) ── */
 .header-spacer {
-  flex: 1;
+  flex: 0 0 8px;
+  min-width: 8px;
 }
 
 /* ── Grupo de CTAs ── */

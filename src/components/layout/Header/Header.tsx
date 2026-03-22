@@ -295,7 +295,7 @@ export const Header: React.FC = () => {
         <div className="header-main-row">
 
           {/* Logo */}
-          <h1 className="marketplace-logo">
+          <div className="marketplace-logo">
             <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>
               <img
                 src={modifyLogo}
@@ -314,7 +314,7 @@ export const Header: React.FC = () => {
                 }}
               />
             </Link>
-          </h1>
+          </div>
 
           {/* Barra de busca (pill) */}
           <form className="header-search-pill" onSubmit={handleSearch} role="search">
