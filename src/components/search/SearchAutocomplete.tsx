@@ -121,6 +121,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
       <form
         className={`search-pill${showDropdown ? ' search-pill--open' : ''}`}
         onSubmit={handleSubmit}
+        onClick={() => inputRef.current?.focus()}
         role="search"
       >
         <input
