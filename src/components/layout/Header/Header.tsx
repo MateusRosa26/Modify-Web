@@ -343,8 +343,8 @@ export const Header: React.FC = () => {
 
           {/* Direita — CTAs + hamburguer */}
           <div className="header-main-right">
-          {/* CTAs — desktop */}
-          <div className="header-cta-group">
+            {/* CTAs — desktop */}
+            <div className="header-cta-group">
             {!user ? (
               /* ── A) Visitante deslogado ── */
               <>
@@ -550,17 +550,17 @@ export const Header: React.FC = () => {
                 </div>
               </>
             )}
-          </div>
+            </div>
 
-          {/* Hamburguer — visível apenas em ≤1024px */}
-          <button
-            type="button"
-            className="header-hamburger"
-            onClick={() => setIsMobileMenuOpen(true)}
-            aria-label="Abrir menu"
-          >
-            <FiMenu size={24} />
-          </button>
+            {/* Hamburguer — visível apenas em ≤1024px */}
+            <button
+              type="button"
+              className="header-hamburger"
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Abrir menu"
+            >
+              <FiMenu size={24} />
+            </button>
           </div>{/* fim header-main-right */}
         </div>
 

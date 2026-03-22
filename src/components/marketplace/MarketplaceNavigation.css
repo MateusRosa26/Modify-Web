@@ -193,10 +193,9 @@
   }
 }
 
-/* Tablet (≤1024px): alinha à esquerda e scroll horizontal */
+/* Tablet (≤1024px): scroll horizontal mantendo centralizado */
 @media (max-width: 1024px) {
   .marketplace-nav-container {
-    justify-content: flex-start;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -218,5 +217,14 @@
   .marketplace-nav-item {
     padding: 0 0.5rem;
     font-size: 11px;
+  }
+}
+
+/* Mobile (≤768px): flex-start evita o corte do primeiro item
+   (justify-content: center + overflow-x: auto oculta o overflow à esquerda) */
+@media (max-width: 768px) {
+  .marketplace-nav-container {
+    justify-content: flex-start;
+    padding: 0 12px;
   }
 }
