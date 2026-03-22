@@ -112,6 +112,7 @@ interface AutocompleteData {
 async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
   const q = query.trim();
 
+  try {
   // Run 3 independent queries in parallel
   const [storesByName, storesByTag, productsResult] = await Promise.all([
     // 1. Stores matching by brand name
@@ -257,6 +258,10 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
   });
 
   return { stores, products };
+  } catch (err) {
+    console.error('[useSearchAutocomplete] fetchAutocomplete error:', err);
+    return { stores: [], products: [] };
+  }
 }
 
 export function useSearchAutocomplete(query: string) {
@@ -582,6 +587,12 @@ Create `src/components/search/SearchAutocomplete.css`:
   100% { background-position: -200% 0; }
 }
 
+/* ── Dropdown max-height (desktop) ── */
+.search-dropdown {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
 /* ── Mobile: full-width fixed dropdown ── */
 @media (max-width: 768px) {
   .search-autocomplete {
@@ -596,6 +607,8 @@ Create `src/components/search/SearchAutocomplete.css`:
     border-left: none;
     border-right: none;
     border-radius: 0 0 14px 14px;
+    max-height: 60vh;
+    overflow-y: auto;
     /* top is set inline via JS (container bottom edge) */
   }
 }
@@ -1488,6 +1501,35 @@ describe('SearchAutocomplete', () => {
     fireEvent.change(input, { target: { value: 'vestido' } });
     fireEvent.submit(input.closest('form')!);
     expect(mockNavigate).toHaveBeenCalledWith('/search?q=vestido');
+  });
+
+  it('shows store results when hook returns stores', async () => {
+    const { useSearchAutocomplete } = await import('@hooks/search/use-search-autocomplete');
+    (useSearchAutocomplete as ReturnType<typeof vi.fn>).mockReturnValue({
+      stores: [{ id: 'store-1', brand_name: 'Framboesa Studio', first_style_tag: 'Streetwear', product_count: 12 }],
+      products: [],
+      isLoading: false,
+    });
+    renderComponent();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'frambo' } });
+    await waitFor(() => {
+      expect(screen.getByText('Lojas')).toBeInTheDocument();
+      expect(screen.getByText(/Framboesa/i)).toBeInTheDocument();
+    });
+  });
+
+  it('shows empty state when no results', async () => {
+    const { useSearchAutocomplete } = await import('@hooks/search/use-search-autocomplete');
+    (useSearchAutocomplete as ReturnType<typeof vi.fn>).mockReturnValue({
+      stores: [],
+      products: [],
+      isLoading: false,
+    });
+    renderComponent();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'xyzabc' } });
+    await waitFor(() => {
+      expect(screen.getByText(/Nenhum resultado/i)).toBeInTheDocument();
+    });
   });
 });
 ```
