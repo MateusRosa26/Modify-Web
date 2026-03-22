@@ -36,7 +36,6 @@ export const Header: React.FC<HeaderProps> = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isStuck, setIsStuck] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const stickyWrapperRef = useRef<HTMLDivElement>(null);
   const [mobileSheetCategory, setMobileSheetCategory] = useState<{ id: string; name: string; slug: string; gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' } | null>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -261,9 +260,6 @@ export const Header: React.FC<HeaderProps> = () => {
   return (
     <header className="marketplace-header">
 
-      {/* Sentinela de 1px — quando sai da viewport, o sticky wrapper ganha sombra */}
-      <div ref={sentinelRef} style={{ height: 1, pointerEvents: 'none' }} aria-hidden="true" />
-
       {/* ── NÍVEL 1: Promo bar — NÃO sticky ── */}
       <div className="header-promo-bar">
         <div className="promo-items">
@@ -284,9 +280,11 @@ export const Header: React.FC<HeaderProps> = () => {
         </div>
       </div>
 
+      {/* Sentinela de 1px — quando sai da viewport, o sticky wrapper ganha sombra */}
+      <div ref={sentinelRef} style={{ height: 1, pointerEvents: 'none' }} aria-hidden="true" />
+
       {/* ── NÍVEIS 2+3: Sticky wrapper ── */}
       <div
-        ref={stickyWrapperRef}
         className={`header-sticky-wrapper${isStuck ? ' is-stuck' : ''}`}
       >
 
@@ -452,6 +450,8 @@ export const Header: React.FC<HeaderProps> = () => {
                     className="header-profile-chip"
                     onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
                     aria-label="Abrir menu do perfil"
+                    aria-expanded={isProfileDropdownOpen}
+                    aria-haspopup="menu"
                   >
                     {/* Avatar: peach para comprador, escuro com FiHome para vendedor */}
                     <div className={`header-profile-avatar${isSeller ? ' header-profile-avatar--seller' : ''}`}>
