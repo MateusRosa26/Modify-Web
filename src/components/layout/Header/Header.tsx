@@ -58,18 +58,20 @@ export const Header: React.FC = () => {
         .single();
       if (error) throw error;
 
-      // brand_name fica em seller_profiles, não em users
+      // brand_name e profile_image ficam em seller_profiles, não em users
       let brand_name: string | null = null;
+      let profile_image: string | null = null;
       if (data?.user_type === 'SELLER') {
         const { data: sp } = await supabase
           .from('seller_profiles')
-          .select('brand_name')
+          .select('brand_name, profile_image')
           .eq('user_id', user.id)
           .single();
         brand_name = sp?.brand_name ?? null;
+        profile_image = sp?.profile_image ?? null;
       }
 
-      return { ...data, brand_name };
+      return { ...data, brand_name, profile_image };
     },
     enabled: !!user?.id,
   });
@@ -436,10 +438,14 @@ export const Header: React.FC = () => {
                     aria-expanded={isProfileDropdownOpen}
                     aria-haspopup="menu"
                   >
-                    {/* Avatar: peach para comprador, escuro com FiHome para vendedor */}
-                    <div className={`header-profile-avatar${isSeller ? ' header-profile-avatar--seller' : ''}`}>
+                    {/* Avatar: logo do vendedor (ou ícone fallback), inicial para comprador */}
+                    <div className={`header-profile-avatar${isSeller ? ' header-profile-avatar--seller' : ''}${isSeller && userData?.profile_image ? ' header-profile-avatar--logo' : ''}`}>
                       {isSeller ? (
-                        <FiHome size={14} color="#ffffff" />
+                        userData?.profile_image ? (
+                          <img src={userData.profile_image} alt={chipName} className="header-profile-avatar__img" />
+                        ) : (
+                          <FiHome size={14} color="#ffffff" />
+                        )
                       ) : (
                         chipInitial
                       )}
