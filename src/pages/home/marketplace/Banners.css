@@ -685,6 +685,11 @@ div.banner-carousel {
 }
 
 @media (max-width: 768px) {
+  /* Setas desnecessárias em touch — usuário desliza */
+  .banner-arrow {
+    display: none;
+  }
+
   .banner-item {
     padding: 3rem 0;
   }
