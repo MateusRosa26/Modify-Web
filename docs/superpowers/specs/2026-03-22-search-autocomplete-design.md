@@ -31,22 +31,73 @@ Two isolated new units + one new page, integrated into the existing Header form.
 ## Hook: `use-search-autocomplete.ts`
 
 ```ts
+interface AutocompleteStore {
+  id: string;
+  brand_name: string;
+  first_style_tag: string | null; // first tag label for subtitle, e.g. "Streetwear"
+  product_count: number;          // active + in-stock products only
+}
+
+interface AutocompleteProduct {
+  id: string;
+  name: string;
+  price: number;
+  sale_price?: number | null;
+  slug?: string | null;
+  image_url?: string | null;      // primary image URL; null if none
+  brand_name: string;
+}
+
 interface AutocompleteResult {
-  stores: Array<{ id: string; brand_name: string; style_tags: string[]; product_count: number }>;
-  products: Array<{ id: string; name: string; price: number; sale_price?: number | null; slug?: string; image_url?: string; brand_name: string }>;
+  stores: AutocompleteStore[];
+  products: AutocompleteProduct[];
   isLoading: boolean;
 }
 ```
 
-**Behavior:**
-- Accepts `query: string`
-- Returns empty result (no fetch) when `query.trim().length < 2`
-- Debounce: 300ms via `setTimeout` + cleanup on effect — a pending debounce is cancelled if the user types again before it fires (standard cleanup pattern)
-- Two parallel Supabase queries on each fetch:
-  1. **Stores** — `seller_profiles` where `brand_name ilike %q%` OR `id in (seller_profile_tags where tag_value ilike %q%)`, filtered by `is_active=true` and `is_accepting_orders=true`, limit 3. The `product_count` shown in the dropdown is the count of `products` with `status=ACTIVE` and `is_in_stock=true` for that seller — so it always reflects purchasable products.
-  2. **Products** — `products` where `name ilike %q%`, `status=ACTIVE`, `is_in_stock=true`, joined with primary `product_image` (the one where `is_primary=true`), limit 4. If no primary image exists, `image_url` is `undefined`.
-- `staleTime: 30s` — autocomplete results don't need to be fresh for long
-- Returns `{ stores, products, isLoading }`
+**Debounce pattern (consistent with codebase React Query style):**
+
+Use two hooks in sequence:
+1. A plain `useEffect` + `useState` to produce `debouncedQuery` (delayed 300ms, cancelled on cleanup)
+2. A React Query `useQuery` with `queryKey: ['search-autocomplete', debouncedQuery]` and `enabled: debouncedQuery.trim().length >= 2`
+
+```ts
+// Inside the hook
+const [debouncedQuery, setDebouncedQuery] = useState('');
+
+useEffect(() => {
+  const timer = setTimeout(() => setDebouncedQuery(query), 300);
+  return () => clearTimeout(timer);
+}, [query]);
+
+const { data, isLoading } = useQuery({
+  queryKey: ['search-autocomplete', debouncedQuery],
+  queryFn: fetchAutocomplete,
+  enabled: debouncedQuery.trim().length >= 2,
+  staleTime: 30_000,
+});
+```
+
+**Query function (`fetchAutocomplete`) — all queries run in parallel:**
+
+```
+Step 1 — Stores by name: seller_profiles WHERE brand_name ilike %q% AND is_active=true AND is_accepting_orders=true LIMIT 3
+
+Step 2 — Stores by tag: seller_profile_tags WHERE tag_value ilike %q% → get seller_profile_ids → seller_profiles WHERE id IN [...] AND is_active=true AND is_accepting_orders=true LIMIT 3
+
+Step 3 — Merge store results (deduplicate by id), keep up to 3
+
+Step 4 (one batch, not N+1) — For the merged store ids:
+  - product_counts: products WHERE seller_id IN [ids] AND status='ACTIVE' AND is_in_stock=true → group by seller_id in JS
+  - style tags: seller_profile_tags WHERE seller_profile_id IN [ids] → join to seller_tags for label → group by seller_profile_id in JS → take first label per store
+
+Step 5 — Products: products WHERE name ilike %q% AND status='ACTIVE' AND is_in_stock=true
+  LEFT JOIN product_images ON is_primary=true LIMIT 4
+
+Run Steps 1+2+5 in parallel (Promise.all). Steps 3+4 are sequential after 1+2 resolve.
+```
+
+**Returns:** `{ stores, products, isLoading }` where `isLoading` reflects the React Query loading state.
 
 ---
 
@@ -101,20 +152,24 @@ interface SearchAutocompleteProps {
 
 **Item interactions:**
 - Store click → `navigate(/store/:id)` + close
-- Product click → `navigate(/produto/:slug)` → close
+- Product click → `navigate(/produto/:slug)` if slug is non-null, else `navigate(/produto/:id)` — close either way
 - "Ver todos" click → `navigate(/search?q=query)` + close
 
 **Visual details:**
-- Store avatar: circular 34px, initial letter, gradient peach background
-- Product thumbnail: 34px square, border-radius 7px, `object-fit: cover`, primary image from Supabase. If `image_url` is undefined (no image), render a neutral peach placeholder div with the same dimensions — no broken image icon.
-- Matched text highlighted in `#e6a57e` (bold, not italic) — only the exact matched substring is highlighted, not the whole name. Implemented via a simple split on the query string (case-insensitive) and wrapping matches in `<mark>` or `<strong>` with inline color. No regex complexity needed.
-- Price right-aligned on product rows
-- Section labels: 9px uppercase `#c4824f`
-- Dropdown attached flush below the search pill (border-radius `0 0 14px 14px`)
-- Border: `1px solid #e6a57e` on left/right/bottom (matches focused pill border)
+- Store avatar: circular 34px, initial letter (first char of brand_name), gradient peach background (`#f0ddd0` → `#c4824f`)
+- Store subtitle: `"{first_style_tag} · {product_count} produtos"` — if no style tag, just `"{product_count} produtos"`
+- Product thumbnail: 34px square, border-radius 7px, `object-fit: cover`, primary image from Supabase. If `image_url` is null/undefined, render a `<div>` placeholder with `background: #f3ede8` and same dimensions — no `<img>` element, no broken icon.
+- Matched text highlighted in `#e6a57e` (bold, not italic) — only the exact matched substring is highlighted. Use a helper `highlightMatch(text, query)` that splits by the query substring (case-insensitive) and returns a React element wrapping matches in `<strong style={{ color: '#e6a57e' }}>`. No regex complexity.
+- Price right-aligned on product rows (`margin-left: auto`)
+- Section labels: 9px uppercase `#c4824f`, letter-spacing 0.8px
+- Dropdown attached flush below the search pill — same left/right border as the pill when focused: `1px solid #e6a57e`, top border none, `border-radius: 0 0 14px 14px`
 - Box shadow: `0 14px 36px -8px rgba(0,0,0,0.14)`
-- Animation: `dropdownFadeIn` 180ms `cubic-bezier(0.16, 1, 0.3, 1)` (same as navbar dropdowns)
+- Animation: `dropdownFadeIn` 180ms `cubic-bezier(0.16, 1, 0.3, 1)` (reuse keyframe already defined in `MarketplaceNavigation.css` — copy into `SearchAutocomplete.css`, don't share)
 - `z-index: 10010` (above navbar dropdowns at 10005)
+
+**CSS ownership:** `SearchAutocomplete.css` owns ALL styles for this component — including the search pill input styles. Do NOT import from or depend on `Header.css`. The pill styles should be self-contained in `SearchAutocomplete.css` so the component is portable.
+
+**Mobile dropdown behavior (≤768px):** The dropdown switches to `position: fixed` with `left: 0; right: 0; width: 100%` so it is never clipped by the header's overflow. Top is calculated from the container's bottom edge (same `getBoundingClientRect` pattern used in `MarketplaceNavigation`). `border-radius: 0 0 14px 14px` maintained.
 
 ---
 
@@ -139,12 +194,13 @@ interface SearchAutocompleteProps {
 ```
 
 **Tab behavior:**
-- Clicking a tab updates URL (`?q=frambo&tab=stores`) without full page reload
-- Active tab preserved on back/forward navigation
+- Clicking a tab updates URL (`?q=frambo&tab=stores`) via `navigate` with `replace: false` — so back/forward navigation preserves the selected tab
+- Tab label shows count of results returned by the hook: `products.length` and `stores.length` — these reflect the hook's limit, not a total database count. Display as `"Produtos (12)"` while loading or `"Produtos"` until data arrives.
 
 **Data:**
 - Products tab: `useProductSearch({ searchQuery: q })` — existing hook, unchanged
 - Stores tab: `useExploreStores({ search: q })` — existing hook, unchanged
+- Both hooks are always active (not just when tab is active) so switching tabs is instant — no re-fetch on tab change
 
 **Product grid CSS:**
 ```css
