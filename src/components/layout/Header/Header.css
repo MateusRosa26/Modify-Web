@@ -29,8 +29,8 @@
   align-items: center;
   justify-content: center;
   padding: 0 20px;
-  height: 36px;
-  background: #e6a57e;
+  height: 30px;
+  background: #f5ede6;
   overflow: hidden;
 }
 
@@ -42,24 +42,24 @@
 .promo-item {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 18px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #ffffff;
-  letter-spacing: 0.3px;
+  gap: 5px;
+  padding: 0 16px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #a0673a;
+  letter-spacing: 0.2px;
   white-space: nowrap;
 }
 
 .promo-item svg {
-  color: rgba(255, 255, 255, 0.9);
+  color: #c0845a;
   flex-shrink: 0;
 }
 
 .promo-sep {
   width: 1px;
-  height: 12px;
-  background: rgba(255, 255, 255, 0.4);
+  height: 10px;
+  background: #e0c4b0;
   flex-shrink: 0;
 }
 
