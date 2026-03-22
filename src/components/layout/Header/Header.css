@@ -5,6 +5,16 @@
    Level 3: MarketplaceNavigation (inside sticky wrapper)
    ================================================================ */
 
+/* ================================================================
+   Z-Index Strategy
+   10000 — sticky header wrapper
+   10001 — profile dropdown (above sticky)
+   10002 — mobile drawer overlay (above dropdown)
+   10003 — mobile drawer (above overlay)
+   10004 — mobile category sheet overlay (above drawer)
+   10005 — mobile category sheet (topmost)
+   ================================================================ */
+
 /* ── Top-level container ── */
 .marketplace-header {
   background: #ffffff;
@@ -353,6 +363,36 @@
 
 .header-hamburger:hover {
   background: #f0f0f0;
+}
+
+/* ── Focus-visible states for keyboard navigation (WCAG 2.1 AA) ── */
+.header-cta-btn:focus-visible {
+  outline: 2px solid #e6a57e;
+  outline-offset: 2px;
+}
+
+.header-search-icon-btn:focus-visible {
+  outline: 2px solid #e6a57e;
+  outline-offset: 2px;
+}
+
+.header-btn-sell:focus-visible {
+  outline: 2px solid #d4936a;
+  outline-offset: 2px;
+}
+
+.header-profile-chip:focus-visible {
+  outline: 2px solid #e6a57e;
+  outline-offset: 2px;
+}
+
+.header-hamburger:focus-visible {
+  outline: 2px solid #e6a57e;
+  outline-offset: 2px;
+}
+
+.header-search-input:focus-visible {
+  outline: none;
 }
 
 /* ── Favoritos preenchido (quando há itens) ── */
