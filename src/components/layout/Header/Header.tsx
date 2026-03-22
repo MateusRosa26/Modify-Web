@@ -5,21 +5,26 @@ import { useQuery } from '@tanstack/react-query';
 import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { ROUTES } from '@constants/routes';
 import { LoginModal } from '@components/auth/LoginModal';
+import { MarketplaceNavigation } from '@components/marketplace/MarketplaceNavigation';
 import { supabase } from '@lib/supabase';
 import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-login';
 import { useCart } from '@contexts/CartContext';
 import { useWishlistActiveCount } from '@hooks/user/use-wishlist-active-count';
 import { useAuth } from '@hooks/auth';
-import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart, FiSearch, FiHome, FiStar, FiMenu } from 'react-icons/fi';
+import {
+  FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
+  FiUser, FiLogOut, FiBell, FiHeart, FiSearch,
+  FiHome, FiStar, FiMenu, FiTruck, FiZap, FiStore, FiChevronDown
+} from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import './Header.css';
 
 interface HeaderProps {
-  centerSlot?: React.ReactNode;
+  // sem props públicas nesta fase
 }
 
-export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
+export const Header: React.FC<HeaderProps> = () => {
   const navigate = useNavigate();
   const { totalItems, setIsCartOpen } = useCart();
   const wishlistCount = useWishlistActiveCount();
@@ -28,13 +33,13 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
   const [pendingRedirectAfterLogin, setPendingRedirectAfterLogin] = useState<string | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isStuck, setIsStuck] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const stickyWrapperRef = useRef<HTMLDivElement>(null);
   const [mobileSheetCategory, setMobileSheetCategory] = useState<{ id: string; name: string; slug: string; gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' } | null>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const openLoginModal = (redirectTo?: string) => {
     if (redirectTo) setPendingRedirectAfterLogin(redirectTo);
@@ -54,7 +59,7 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
       if (!user?.id) return null;
       const { data, error } = await supabase
         .from('users')
-        .select('first_name, last_name, username, user_type')
+        .select('first_name, last_name, username, user_type, brand_name')
         .eq('id', user.id)
         .single();
       if (error) throw error;
@@ -66,6 +71,12 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
   // Verificar se é vendedor ou admin
   const isSeller = userData?.user_type === 'SELLER';
   const isAdmin = userData?.user_type === 'ADMIN';
+
+  const chipName = isSeller
+    ? (userData?.brand_name || userData?.first_name || 'Loja')
+    : (userData?.first_name || 'Você');
+
+  const chipInitial = (userData?.first_name?.[0] || '?').toUpperCase();
 
   // Formatar nome do usuário
   const userName = userData?.first_name && userData?.last_name
@@ -185,16 +196,8 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
     if (searchQuery.trim()) {
       navigate(`/marketplace?search=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery('');
-      setIsSearchExpanded(false);
     }
   };
-
-  // Focar no input quando a busca expandir
-  useEffect(() => {
-    if (isSearchExpanded) {
-      searchInputRef.current?.focus();
-    }
-  }, [isSearchExpanded]);
 
   // Travar scroll do body enquanto o drawer mobile estiver aberto
   useEffect(() => {
@@ -207,25 +210,6 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
       document.body.style.overflow = '';
     };
   }, [isMobileMenuOpen]);
-
-  // Fechar busca ao clicar fora ou tecla Escape
-  useEffect(() => {
-    if (!isSearchExpanded) return;
-    const handleClickOutside = (event: MouseEvent) => {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
-        setIsSearchExpanded(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsSearchExpanded(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [isSearchExpanded]);
 
   const handleLoginSuccess = async () => {
     await new Promise(resolve => setTimeout(resolve, 500));
@@ -262,6 +246,22 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isProfileDropdownOpen]);
+
+  // IntersectionObserver: adiciona sombra quando sticky wrapper está colado no topo
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsStuck(!entry.isIntersecting);
+      },
+      { threshold: 0, rootMargin: '0px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <header className="marketplace-header">
