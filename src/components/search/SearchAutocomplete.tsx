@@ -168,7 +168,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
                       className="search-dropdown__item"
                       onClick={() => handleStoreClick(store.id)}
                     >
-                      <div className="search-dropdown__store-avatar">
+                      <div className={`search-dropdown__store-avatar${store.profile_image ? ' search-dropdown__store-avatar--has-logo' : ''}`}>
                         {store.profile_image ? (
                           <img
                             src={store.profile_image}
