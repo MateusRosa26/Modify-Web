@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { ROUTES } from '@constants/routes';
 import { LoginModal } from '@components/auth/LoginModal';
 import { MarketplaceNavigation } from '@components/marketplace/MarketplaceNavigation';
@@ -21,13 +20,6 @@ import { BsGenderFemale, BsGenderMale } from 'react-icons/bs';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import './Header.css';
 
-interface Subcategory {
-  id: string;
-  name: string;
-  slug: string;
-  gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
-}
-
 export const Header: React.FC = () => {
   const navigate = useNavigate();
   const { totalItems, setIsCartOpen } = useCart();
@@ -41,7 +33,6 @@ export const Header: React.FC = () => {
   const [isStuck, setIsStuck] = useState(false);
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches);
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const [mobileSheetCategory, setMobileSheetCategory] = useState<{ id: string; name: string; slug: string; gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' } | null>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -682,14 +673,6 @@ export const Header: React.FC = () => {
         document.body
       )}
 
-      {/* MobileCategorySheet — sem alterações */}
-      {mobileSheetCategory && (
-        <MobileCategorySheet
-          category={mobileSheetCategory}
-          onClose={() => setMobileSheetCategory(null)}
-        />
-      )}
-
       {/* LoginModal — sem alterações */}
       <LoginModal
         isOpen={isLoginModalOpen}
@@ -701,104 +684,3 @@ export const Header: React.FC = () => {
   );
 };
 
-interface Category {
-  id: string;
-  name: string;
-  slug: string;
-  gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
-}
-
-interface MobileCategorySheetProps {
-  category: Category;
-  onClose: () => void;
-}
-
-const MobileCategorySheet: React.FC<MobileCategorySheetProps> = ({ category, onClose }) => {
-  const { data: subcategories = [] } = useProductSubcategories(category.id);
-
-  const subcategoriesByGender = {
-    FEMININO: (subcategories as Subcategory[]).filter((sub: Subcategory) => {
-      const subGender = sub.gender || category.gender;
-      return subGender === 'FEMININO' || subGender === 'UNISEX';
-    }),
-    MASCULINO: (subcategories as Subcategory[]).filter((sub: Subcategory) => {
-      const subGender = sub.gender || category.gender;
-      return subGender === 'MASCULINO' || subGender === 'UNISEX';
-    }),
-  };
-
-  return (
-    <>
-      <div
-        className="mobile-cat-overlay"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div
-        className="mobile-cat-sheet"
-        role="dialog"
-        aria-label={`Subcategorias de ${category.name}`}
-      >
-        <div className="mobile-cat-sheet-handle" />
-        <div className="mobile-cat-sheet-header">
-          <span className="mobile-cat-sheet-title">{category.name}</span>
-          <button
-            type="button"
-            className="mobile-cat-sheet-close"
-            onClick={onClose}
-            aria-label="Fechar"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        <div className="mobile-cat-sheet-body">
-          <Link
-            to={`/category/${category.slug}`}
-            className="mobile-cat-sheet-all"
-            onClick={onClose}
-          >
-            Ver todos em {category.name}
-          </Link>
-          {subcategoriesByGender.FEMININO.length > 0 && (
-            <div className="mobile-cat-sheet-section">
-              <h4 className="mobile-cat-sheet-section-title">Feminino</h4>
-              <ul className="mobile-cat-sheet-list">
-                {subcategoriesByGender.FEMININO.map((sub: Subcategory) => (
-                  <li key={sub.id}>
-                    <Link
-                      to={`/category/${category.slug}/${sub.slug}`}
-                      className="mobile-cat-sheet-link"
-                      onClick={onClose}
-                    >
-                      {sub.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {subcategoriesByGender.MASCULINO.length > 0 && (
-            <div className="mobile-cat-sheet-section">
-              <h4 className="mobile-cat-sheet-section-title">Masculino</h4>
-              <ul className="mobile-cat-sheet-list">
-                {subcategoriesByGender.MASCULINO.map((sub: Subcategory) => (
-                  <li key={sub.id}>
-                    <Link
-                      to={`/category/${category.slug}/${sub.slug}`}
-                      className="mobile-cat-sheet-link"
-                      onClick={onClose}
-                    >
-                      {sub.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      </div>
-    </>
-  );
-};
