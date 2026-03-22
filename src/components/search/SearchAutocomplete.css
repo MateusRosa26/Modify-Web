@@ -300,6 +300,7 @@
   .search-autocomplete {
     flex: 1;
     width: auto;
+    max-width: 160px;
   }
 
   .search-dropdown {
