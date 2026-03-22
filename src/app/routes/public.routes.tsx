@@ -27,6 +27,9 @@ const ExploreStoresPage = lazy(() =>
 const StorePage = lazy(() =>
   import('@pages/store/StorePage').then(m => ({ default: m.StorePage }))
 )
+const SearchPage = lazy(() =>
+  import('@pages/search/SearchPage').then(m => ({ default: m.SearchPage }))
+)
 
 // Lazy load das páginas do blog
 const BlogListPage = lazy(() =>
@@ -91,6 +94,7 @@ export const publicRoutes = (
       <Route path="/explore/products/promotions" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
       <Route path="/explore/stores" element={<Suspense fallback={<PageFallback />}><ExploreStoresPage /></Suspense>} />
       <Route path="/store/:id" element={<Suspense fallback={<PageFallback />}><StorePage /></Suspense>} />
+      <Route path="/search" element={<Suspense fallback={<PageFallback />}><SearchPage /></Suspense>} />
       <Route path="/blog" element={<BlogErrorBoundary><Suspense fallback={<PageFallback />}><BlogListPage /></Suspense></BlogErrorBoundary>} />
       <Route path="/blog/:slug" element={<BlogErrorBoundary><Suspense fallback={<PageFallback />}><BlogPostPage /></Suspense></BlogErrorBoundary>} />
       <Route path="/faq" element={<FAQPage />} />
