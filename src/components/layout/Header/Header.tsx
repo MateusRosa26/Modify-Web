@@ -14,7 +14,7 @@ import { useAuth } from '@hooks/auth';
 import {
   FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
   FiUser, FiLogOut, FiBell, FiHeart, FiSearch,
-  FiHome, FiStar, FiMenu, FiTruck, FiZap, FiStore, FiChevronDown
+  FiHome, FiStar, FiMenu, FiTruck, FiTag, FiChevronDown
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
@@ -268,17 +268,12 @@ export const Header: React.FC = () => {
         <div className="promo-items">
           <div className="promo-item">
             <FiTruck size={13} />
-            Frete grátis acima de R$200
+            Frete grátis acima de R$400
           </div>
           <div className="promo-sep" aria-hidden="true" />
           <div className="promo-item">
-            <FiStar size={13} />
-            Nova coleção chegou
-          </div>
-          <div className="promo-sep" aria-hidden="true" />
-          <div className="promo-item">
-            <FiZap size={13} />
-            Até 50% OFF
+            <FiTag size={13} />
+            Cupom BEMVINDO10 — 10% na 1ª compra
           </div>
         </div>
       </div>
@@ -294,29 +289,31 @@ export const Header: React.FC = () => {
         {/* ── NÍVEL 2: Linha principal ── */}
         <div className="header-main-row">
 
-          {/* Logo */}
-          <div className="marketplace-logo">
-            <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>
-              <img
-                src={modifyLogo}
-                alt="MODIFY"
-                className="logo-image"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.style.display = 'none';
-                  const parent = target.parentElement;
-                  if (parent && !parent.querySelector('.logo-text')) {
-                    const fallback = document.createElement('span');
-                    fallback.className = 'logo-text';
-                    fallback.textContent = 'MODIFY';
-                    parent.appendChild(fallback);
-                  }
-                }}
-              />
-            </Link>
+          {/* Esquerda — logo */}
+          <div className="header-main-left">
+            <div className="marketplace-logo">
+              <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>
+                <img
+                  src={modifyLogo}
+                  alt="MODIFY"
+                  className="logo-image"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    const parent = target.parentElement;
+                    if (parent && !parent.querySelector('.logo-text')) {
+                      const fallback = document.createElement('span');
+                      fallback.className = 'logo-text';
+                      fallback.textContent = 'MODIFY';
+                      parent.appendChild(fallback);
+                    }
+                  }}
+                />
+              </Link>
+            </div>
           </div>
 
-          {/* Barra de busca (pill) */}
+          {/* Centro — barra de busca */}
           <form className="header-search-pill" onSubmit={handleSearch} role="search">
             <input
               type="text"
@@ -335,9 +332,8 @@ export const Header: React.FC = () => {
             </button>
           </form>
 
-          {/* Spacer — empurra CTAs para a direita */}
-          <div className="header-spacer" aria-hidden="true" />
-
+          {/* Direita — CTAs + hamburguer */}
+          <div className="header-main-right">
           {/* CTAs — desktop */}
           <div className="header-cta-group">
             {!user ? (
@@ -390,7 +386,7 @@ export const Header: React.FC = () => {
                   className="header-btn-sell"
                   onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
                 >
-                  <FiStore size={15} />
+                  <FiTag size={15} />
                   Vender
                 </button>
               </>
@@ -557,6 +553,7 @@ export const Header: React.FC = () => {
           >
             <FiMenu size={24} />
           </button>
+          </div>{/* fim header-main-right */}
         </div>
 
         {/* ── NÍVEL 3: Navbar de categorias ── */}

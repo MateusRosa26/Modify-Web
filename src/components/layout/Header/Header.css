@@ -124,10 +124,24 @@
   letter-spacing: 2px;
 }
 
-/* ── Barra de busca (pill) ── */
-.header-search-pill {
+/* ── Colunas esquerda / direita da linha principal ── */
+.header-main-left {
   flex: 1;
-  max-width: 520px;
+  display: flex;
+  align-items: center;
+}
+
+.header-main-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* ── Barra de busca (pill) — centralizada ── */
+.header-search-pill {
+  flex: 0 0 480px;
+  width: 480px;
   height: 40px;
   border-radius: 22px;
   background: #f4f4f2;
@@ -641,9 +655,11 @@
     display: flex;
   }
 
-  /* Barra de busca ocupa mais espaço */
+  /* Barra de busca: volta a ser fluida em tablet */
   .header-search-pill {
-    max-width: 100%;
+    flex: 1;
+    width: auto;
+    min-width: 0;
   }
 
   /* Padding reduzido */

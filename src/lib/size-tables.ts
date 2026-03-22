@@ -736,7 +736,7 @@ export async function updateCategorySizeTable(
       throw new Error('Esta tabela foi criada por outro vendedor. Você só pode editar tabelas que você criou.');
     }
 
-    let updateQuery = supabase
+    const updateQuery = supabase
       .from('category_size_tables')
       .update(cleanUpdates)
       .eq('id', id)
@@ -876,7 +876,7 @@ export async function updateSubcategorySizeTable(
       throw new Error('Esta tabela foi criada por outro vendedor. Você só pode editar tabelas que você criou.');
     }
 
-    let updateQuery = supabase
+    const updateQuery = supabase
       .from('subcategory_size_tables')
       .update(cleanUpdates)
       .eq('id', id)
