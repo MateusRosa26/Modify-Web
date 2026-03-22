@@ -148,13 +148,15 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
     }
   }
 
-  const stores: AutocompleteStore[] = mergedStoreBase.map(s => ({
-    id: s.id,
-    brand_name: s.brand_name,
-    profile_image: s.profile_image ?? null,
-    first_style_tag: firstTagMap[s.id] ?? null,
-    product_count: productCountMap[s.id] ?? 0,
-  }));
+  const stores: AutocompleteStore[] = mergedStoreBase
+    .map(s => ({
+      id: s.id,
+      brand_name: s.brand_name,
+      profile_image: s.profile_image ?? null,
+      first_style_tag: firstTagMap[s.id] ?? null,
+      product_count: productCountMap[s.id] ?? 0,
+    }))
+    .filter(s => s.product_count > 0);
 
   // Process products
   const products: AutocompleteProduct[] = (productsResult.data ?? []).map((p: any) => {
