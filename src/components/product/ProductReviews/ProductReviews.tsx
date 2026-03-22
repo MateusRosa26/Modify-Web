@@ -46,7 +46,7 @@ export const ProductReviews: React.FC<ProductReviewsProps> = ({
 
   const renderStars = (rating: number) =>
     Array.from({ length: 5 }, (_, i) =>
-      i < Math.round(rating)
+      i < rating
         ? <AiFillStar key={i} size={20} color="#f59e0b" />
         : <AiOutlineStar key={i} size={20} color="#ddd" />
     );

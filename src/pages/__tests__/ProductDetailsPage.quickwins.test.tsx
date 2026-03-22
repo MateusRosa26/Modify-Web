@@ -87,7 +87,7 @@ vi.mock('@components/product/ProductReviews', () => ({
 }));
 
 vi.mock('@components/product/StickyCTABar', () => ({
-  StickyCTABar: (props: any) => (
+  StickyCTABar: (props: { productName?: string; selectedSize?: string }) => (
     <div data-testid="sticky-cta-bar" data-product-name={props.productName} data-selected-size={props.selectedSize} />
   ),
 }));
@@ -149,6 +149,7 @@ export const renderPage = () =>
     <MemoryRouter initialEntries={['/product/prod-1']}>
       <Routes>
         <Route path="/product/:id" element={<ProductDetailsPage />} />
+        <Route path="/checkout" element={<div data-testid="checkout-page">Checkout</div>} />
       </Routes>
     </MemoryRouter>
   );
@@ -167,11 +168,8 @@ const mockedUseCart = vi.mocked(useCart);
 // ─── beforeEach padrão ────────────────────────────────────────────────────
 
 beforeEach(() => {
-  mockedUseProductDetails.mockReturnValue({
-    data: mockProduct,
-    isLoading: false,
-    error: null,
-  } as any);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  mockedUseProductDetails.mockReturnValue({ data: mockProduct, isLoading: false, error: null } as any);
 
   mockedUseProductReviews.mockReturnValue({
     data: { reviews: [], summary: { totalReviews: 0, averageRating: 0, ratingDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } } },
@@ -452,7 +450,7 @@ describe('ProductDetailsPage — Quick Wins', () => {
       expect(screen.getByRole('button', { name: /comprar agora/i })).toBeInTheDocument();
     });
 
-    it('chama addToCart quando seleciona tamanho e clica em Comprar Agora', () => {
+    it('chama addToCart e navega para /checkout ao selecionar tamanho e clicar em Comprar Agora', () => {
       const addToCartMock = vi.fn();
       mockedUseCart.mockReturnValue({ addToCart: addToCartMock, items: [], removeFromCart: vi.fn(), updateQuantity: vi.fn(), clearCart: vi.fn(), totalItems: 0, totalPrice: 0 } as any);
 
@@ -461,6 +459,26 @@ describe('ProductDetailsPage — Quick Wins', () => {
       fireEvent.click(screen.getByRole('button', { name: 'M' }));
       fireEvent.click(screen.getByRole('button', { name: /comprar agora/i }));
       expect(addToCartMock).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('checkout-page')).toBeInTheDocument();
+    });
+
+  });
+
+  describe('#5 fix — low-stock badge em produtos sem variante de cor', () => {
+
+    it('exibe badge de estoque baixo ao selecionar tamanho em produto sem color_name', () => {
+      const noColorProduct = {
+        ...mockProduct,
+        inventory: [
+          { id: 'inv-nc', size_name: 'M', color_name: null, available_quantity: 3, standard_colors: null, seller_custom_colors: null },
+        ],
+      };
+      mockedUseProductDetails.mockReturnValue({ data: noColorProduct, isLoading: false, error: null } as any);
+
+      renderPage();
+      fireEvent.click(screen.getByRole('button', { name: 'M' }));
+
+      expect(screen.getByText(/apenas 3/i)).toBeInTheDocument();
     });
 
   });

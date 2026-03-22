@@ -90,6 +90,11 @@ function subcategoryRequiresGrammage(subcategoryName: string | null | undefined)
 
 const LOW_STOCK_THRESHOLD = 5;
 
+function capitalizeFirstLetter(str: string): string {
+  if (!str) return str;
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
 export const ProductDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -244,12 +249,6 @@ export const ProductDetailsPage: React.FC = () => {
   } | null>(null);
   const { getShippingQuotes } = useMelhorEnvio();
 
-  // Helper function to capitalize first letter
-  const capitalizeFirstLetter = (str: string): string => {
-    if (!str) return str;
-    return str.charAt(0).toUpperCase() + str.slice(1);
-  };
-
   // Get primary size table - recalcula sempre que as tabelas mudarem
   const primarySizeTable = React.useMemo(() => {
     const table = subcategoryTable || categoryTable;
@@ -350,6 +349,12 @@ export const ProductDetailsPage: React.FC = () => {
     const t = setTimeout(() => setShowCartToast(false), 2500);
     return () => clearTimeout(t);
   }, [showCartToast]);
+
+  useEffect(() => {
+    if (!shareCopied) return;
+    const t = setTimeout(() => setShareCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [shareCopied]);
 
   if (isLoadingProduct) {
     return (
@@ -492,11 +497,11 @@ export const ProductDetailsPage: React.FC = () => {
 
   // ── Urgência de estoque baixo (#5) ──────────────────────────────────────
   const selectedInventoryItem =
-    selectedSize && selectedColor
+    selectedSize
       ? product.inventory?.find(
           (item: any) =>
             item.size_name === selectedSize &&
-            capitalizeFirstLetter(item.color_name) === selectedColor
+            (!selectedColor || capitalizeFirstLetter(item.color_name) === selectedColor)
         ) ?? null
       : null;
 
@@ -520,7 +525,6 @@ export const ProductDetailsPage: React.FC = () => {
       try {
         await navigator.clipboard.writeText(url);
         setShareCopied(true);
-        setTimeout(() => setShareCopied(false), 2000);
       } catch {
         // Clipboard não disponível — ignorar silenciosamente
       }
@@ -548,8 +552,8 @@ export const ProductDetailsPage: React.FC = () => {
       sellerName: product.seller?.brand_name || 'Loja Parceira'
     });
     setShowCartToast(true);
-    return true;
     // Tracking de cart_add agora é feito automaticamente pelo CartContext
+    return true;
   };
 
   const handleCalculateShipping = async () => {

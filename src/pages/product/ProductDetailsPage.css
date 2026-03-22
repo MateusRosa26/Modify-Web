@@ -1576,19 +1576,19 @@
 
 /* ── Out-of-stock hint para mobile (#11) ──────────────────────────────── */
 
-/* Desktop: ocultar — o Tooltip já cobre */
+/* Hint estático visível em todos os tamanhos de tela como fallback para teclado e touch */
 .out-of-stock-hint {
-  display: none;
+  display: block;
+  font-size: 0.6875rem;
+  color: #999;
+  margin-top: 0.375rem;
+  margin-bottom: 0;
 }
 
-/* Mobile/tablet (≤ 992px): exibir hint estático abaixo dos botões */
-@media (max-width: 992px) {
+/* Desktop: manter visível — também serve de fallback para usuários de teclado */
+@media (min-width: 993px) {
   .out-of-stock-hint {
     display: block;
-    font-size: 0.6875rem;
-    color: #999;
-    margin-top: 0.375rem;
-    margin-bottom: 0;
   }
 }
 

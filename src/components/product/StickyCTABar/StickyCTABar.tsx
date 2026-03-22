@@ -36,7 +36,7 @@ export const StickyCTABar: React.FC<StickyCTABarProps> = React.memo(({
         {productName && (
           <div className="sticky-cta-info">
             <span className="sticky-cta-name">
-              {productName.length > 28 ? productName.slice(0, 28) + '…' : productName}
+              {productName}
             </span>
             {(selectedColor || selectedSize) && (
               <span className="sticky-cta-variant">
