@@ -41,10 +41,10 @@ interface AutocompleteResult {
 **Behavior:**
 - Accepts `query: string`
 - Returns empty result (no fetch) when `query.trim().length < 2`
-- Debounce: 300ms via `setTimeout` + cleanup on effect
+- Debounce: 300ms via `setTimeout` + cleanup on effect — a pending debounce is cancelled if the user types again before it fires (standard cleanup pattern)
 - Two parallel Supabase queries on each fetch:
-  1. **Stores** — `seller_profiles` where `brand_name ilike %q%` OR `id in (seller_profile_tags where tag_value ilike %q%)`, filtered by `is_active=true` and `is_accepting_orders=true`, limit 3
-  2. **Products** — `products` where `name ilike %q%`, `status=ACTIVE`, `is_in_stock=true`, joined with primary `product_image`, limit 4
+  1. **Stores** — `seller_profiles` where `brand_name ilike %q%` OR `id in (seller_profile_tags where tag_value ilike %q%)`, filtered by `is_active=true` and `is_accepting_orders=true`, limit 3. The `product_count` shown in the dropdown is the count of `products` with `status=ACTIVE` and `is_in_stock=true` for that seller — so it always reflects purchasable products.
+  2. **Products** — `products` where `name ilike %q%`, `status=ACTIVE`, `is_in_stock=true`, joined with primary `product_image` (the one where `is_primary=true`), limit 4. If no primary image exists, `image_url` is `undefined`.
 - `staleTime: 30s` — autocomplete results don't need to be fresh for long
 - Returns `{ stores, products, isLoading }`
 
@@ -70,8 +70,9 @@ interface SearchAutocompleteProps {
 - On input change: updates `query`, calls hook
 - Opens dropdown when `query.length >= 2` and hook returns results or `isLoading`
 - Closes on: ESC key, click outside, navigation
-- On Enter (form submit): navigates to `/search?q=<query>`, closes dropdown
+- On Enter (form submit): navigates to `/search?q=<query>`, closes dropdown, clears input
 - On "Ver todos" click: same as Enter
+- After any navigation (store click, product click, Enter, "Ver todos"): input is always cleared and dropdown closed
 
 **Dropdown layout (Opção A — vertical categories):**
 
@@ -88,7 +89,7 @@ interface SearchAutocompleteProps {
 │  [img] Calça Frambo Cargo      R$ 159   │
 │  [img] Camiseta Frambo         R$ 69    │
 │                                         │
-│  > Ver todos os resultados para "X"     │
+│  > Ver todos os resultados para "frambo" │  ← interpolates query
 └─────────────────────────────────────────┘
 ```
 
@@ -105,8 +106,8 @@ interface SearchAutocompleteProps {
 
 **Visual details:**
 - Store avatar: circular 34px, initial letter, gradient peach background
-- Product thumbnail: 34px square, border-radius 7px, `object-fit: cover`, primary image from Supabase
-- Matched text highlighted in `#e6a57e` (bold, not italic)
+- Product thumbnail: 34px square, border-radius 7px, `object-fit: cover`, primary image from Supabase. If `image_url` is undefined (no image), render a neutral peach placeholder div with the same dimensions — no broken image icon.
+- Matched text highlighted in `#e6a57e` (bold, not italic) — only the exact matched substring is highlighted, not the whole name. Implemented via a simple split on the query string (case-insensitive) and wrapping matches in `<mark>` or `<strong>` with inline color. No regex complexity needed.
 - Price right-aligned on product rows
 - Section labels: 9px uppercase `#c4824f`
 - Dropdown attached flush below the search pill (border-radius `0 0 14px 14px`)
@@ -120,7 +121,7 @@ interface SearchAutocompleteProps {
 ## Page: `SearchPage.tsx` — `/search?q=...`
 
 **URL params:**
-- `q` — search query (required; redirect to `/` if empty)
+- `q` — search query. Redirect to `/` on initial load if `q` is missing, an empty string, or whitespace-only (`q.trim().length === 0`). Tab changes do not re-validate `q`.
 - `tab` — `"products"` (default) | `"stores"`
 
 **Layout:**
