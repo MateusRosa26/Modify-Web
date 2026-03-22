@@ -108,42 +108,7 @@ export default function SearchPage() {
             {storesLoading ? (
               <div className="search-page__store-list" aria-busy="true" aria-label="Carregando lojas">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="search-page__store-row"
-                    style={{ borderBottom: '1px solid #f4f4f4', padding: '14px 0' }}
-                  >
-                    <div
-                      className="search-page__store-avatar"
-                      style={{
-                        background: 'linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%)',
-                        backgroundSize: '200% 100%',
-                        animation: 'searchSkeletonShimmer 1.2s infinite',
-                      }}
-                    />
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      <div
-                        style={{
-                          height: 14,
-                          width: '40%',
-                          borderRadius: 6,
-                          background: 'linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%)',
-                          backgroundSize: '200% 100%',
-                          animation: 'searchSkeletonShimmer 1.2s infinite',
-                        }}
-                      />
-                      <div
-                        style={{
-                          height: 11,
-                          width: '25%',
-                          borderRadius: 6,
-                          background: 'linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%)',
-                          backgroundSize: '200% 100%',
-                          animation: 'searchSkeletonShimmer 1.2s infinite',
-                        }}
-                      />
-                    </div>
-                  </div>
+                  <div key={i} className="search-page__skeleton-row" />
                 ))}
               </div>
             ) : stores.length > 0 ? (

@@ -27,9 +27,7 @@ const ExploreStoresPage = lazy(() =>
 const StorePage = lazy(() =>
   import('@pages/store/StorePage').then(m => ({ default: m.StorePage }))
 )
-const SearchPage = lazy(() =>
-  import('@pages/search/SearchPage').then(m => ({ default: m.SearchPage }))
-)
+const SearchPage = lazy(() => import('@pages/search/SearchPage'))
 
 // Lazy load das páginas do blog
 const BlogListPage = lazy(() =>

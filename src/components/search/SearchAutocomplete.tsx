@@ -35,6 +35,9 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const isMobileRef = useRef(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches
+  );
 
   const { stores, products, isLoading } = useSearchAutocomplete(query);
 
@@ -45,7 +48,10 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)');
     isMobileRef.current = mq.matches;
-    const handler = (e: MediaQueryListEvent) => { isMobileRef.current = e.matches; };
+    const handler = (e: MediaQueryListEvent) => {
+      isMobileRef.current = e.matches;
+      setIsMobile(e.matches);
+    };
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
   }, []);
@@ -109,8 +115,6 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
     close(true);
     onNavigate?.();
   };
-
-  const isMobile = isMobileRef.current;
 
   return (
     <div className="search-autocomplete" ref={containerRef}>
