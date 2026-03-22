@@ -179,7 +179,18 @@
       "Bash(bash \"/c/Users/Administrator/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.5/skills/brainstorming/scripts/start-server.sh\" --project-dir \"/c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\")",
       "Bash(py -3 skills/ui-ux-pro-max/scripts/search.py \"fashion ecommerce marketplace sidebar filter elegant minimal\" --design-system -p \"Modify Marketplace\")",
       "Bash(bash \"C:\\\\Users\\\\Administrator\\\\.claude\\\\plugins\\\\cache\\\\claude-plugins-official\\\\superpowers\\\\5.0.5\\\\scripts\\\\start-server.sh\" --project-dir \"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\")",
-      "Bash(bash \"C:/Users/Administrator/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.5/skills/brainstorming/scripts/start-server.sh\" --project-dir \"C:/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\")"
+      "Bash(bash \"C:/Users/Administrator/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.5/skills/brainstorming/scripts/start-server.sh\" --project-dir \"C:/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\")",
+      "Bash(scripts/start-server.sh --project-dir \"/c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\")",
+      "Bash(cat \"/c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/.superpowers/brainstorm\"/*/ .server-info)",
+      "Bash(xargs -I{} cat '/c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/.superpowers/brainstorm/{}/.server-info')",
+      "Bash(xargs -I{} cat {})",
+      "Bash(xargs cat:*)",
+      "Bash(while read:*)",
+      "Bash(do echo:*)",
+      "Read(//c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/**)",
+      "Bash(done)",
+      "Bash(PROJ=\"/c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\")",
+      "Bash(/c/Users/Administrator/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.5/skills/brainstorming/scripts/start-server.sh --project-dir \"$PROJ\")"
     ]
   },
   "enableAllProjectMcpServers": true,

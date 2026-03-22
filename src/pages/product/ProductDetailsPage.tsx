@@ -856,8 +856,12 @@ export const ProductDetailsPage: React.FC = () => {
               )}
               {showLowStock && selectedItemStock !== null && (
                 <p className="low-stock-badge">
-                  ⚡ Apenas {selectedItemStock}{' '}
-                  {selectedItemStock === 1 ? 'unidade restante' : 'unidades disponíveis'} no tamanho {selectedSize}
+                  <span className="low-stock-bar" aria-hidden="true" />
+                  <span>
+                    <strong>Apenas {selectedItemStock}{' '}
+                    {selectedItemStock === 1 ? 'unidade disponível' : 'unidades disponíveis'}</strong>{' '}
+                    no tamanho {selectedSize}
+                  </span>
                 </p>
               )}
             </div>
