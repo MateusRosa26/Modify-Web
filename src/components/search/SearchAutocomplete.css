@@ -63,8 +63,8 @@
 .search-dropdown {
   position: absolute;
   top: 100%;
-  left: -1.5px;
-  right: -1.5px;
+  left: 0;
+  right: 0;
   background: #ffffff;
   border: 1.5px solid #e6a57e;
   border-top: none;
