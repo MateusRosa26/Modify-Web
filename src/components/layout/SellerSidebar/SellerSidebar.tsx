@@ -79,13 +79,13 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
       items: [
         {
           id: 'dashboard',
-          label: 'Dashboard',
+          label: 'Início',
           icon: <FiHome size={20} />,
           path: '/area-do-vendedor'
         },
         {
           id: 'analytics',
-          label: 'Insights',
+          label: 'Dashboard',
           icon: <FiBarChart2 size={20} />,
           path: '/seller/analytics-pro',
         }

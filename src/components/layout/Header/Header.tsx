@@ -464,7 +464,7 @@ export const Header: React.FC = () => {
                           <>
                             <button className="dropdown-item" onClick={handleNavigateToSellerDashboard}>
                               <FiHome size={18} />
-                              <span>Dashboard</span>
+                              <span>Início</span>
                             </button>
                             <button className="dropdown-item" onClick={handleNavigateToSellerOrders}>
                               <FiShoppingBag size={18} />
@@ -610,7 +610,7 @@ export const Header: React.FC = () => {
                   {isSeller && (
                     <>
                       <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerDashboard(); }}>
-                        <FiHome size={20} /> Dashboard
+                        <FiHome size={20} /> Início
                       </button>
                       <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerOrders(); }}>
                         <FiShoppingBag size={20} /> Pedidos

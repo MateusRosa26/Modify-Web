@@ -434,7 +434,7 @@ export const SellerAnalyticsPro: React.FC = () => {
       <div className="analytics-pro-error">
         <h2>Erro ao carregar analytics</h2>
         <p>{error?.message || 'Erro desconhecido'}</p>
-        <button onClick={() => navigate('/area-do-vendedor')}>Voltar ao Dashboard</button>
+        <button onClick={() => navigate('/area-do-vendedor')}>Voltar ao Início</button>
       </div>
     );
   }

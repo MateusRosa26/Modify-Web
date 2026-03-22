@@ -81,7 +81,7 @@ export const SellerDashboard: React.FC = () => {
       <div className="dashboard-header-simple">
         <div className="dashboard-header-left">
           <div className="dashboard-title-wrapper">
-            <h1>Dashboard</h1>
+            <h1>Início</h1>
           </div>
         </div>
         <div className="dashboard-header-actions">
