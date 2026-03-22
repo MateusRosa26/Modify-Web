@@ -20,11 +20,14 @@ import { RiShirtLine } from 'react-icons/ri';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import './Header.css';
 
-interface HeaderProps {
-  // sem props públicas nesta fase
+interface Subcategory {
+  id: string;
+  name: string;
+  slug: string;
+  gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
 }
 
-export const Header: React.FC<HeaderProps> = () => {
+export const Header: React.FC = () => {
   const navigate = useNavigate();
   const { totalItems, setIsCartOpen } = useCart();
   const wishlistCount = useWishlistActiveCount();
@@ -672,13 +675,15 @@ export const Header: React.FC<HeaderProps> = () => {
   );
 };
 
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
+}
+
 interface MobileCategorySheetProps {
-  category: {
-    id: string;
-    name: string;
-    slug: string;
-    gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
-  };
+  category: Category;
   onClose: () => void;
 }
 
@@ -686,11 +691,11 @@ const MobileCategorySheet: React.FC<MobileCategorySheetProps> = ({ category, onC
   const { data: subcategories = [] } = useProductSubcategories(category.id);
 
   const subcategoriesByGender = {
-    FEMININO: subcategories.filter((sub: any) => {
+    FEMININO: (subcategories as Subcategory[]).filter((sub: Subcategory) => {
       const subGender = sub.gender || category.gender;
       return subGender === 'FEMININO' || subGender === 'UNISEX';
     }),
-    MASCULINO: subcategories.filter((sub: any) => {
+    MASCULINO: (subcategories as Subcategory[]).filter((sub: Subcategory) => {
       const subGender = sub.gender || category.gender;
       return subGender === 'MASCULINO' || subGender === 'UNISEX';
     }),
@@ -734,7 +739,7 @@ const MobileCategorySheet: React.FC<MobileCategorySheetProps> = ({ category, onC
             <div className="mobile-cat-sheet-section">
               <h4 className="mobile-cat-sheet-section-title">Feminino</h4>
               <ul className="mobile-cat-sheet-list">
-                {subcategoriesByGender.FEMININO.map((sub: any) => (
+                {subcategoriesByGender.FEMININO.map((sub: Subcategory) => (
                   <li key={sub.id}>
                     <Link
                       to={`/category/${category.slug}/${sub.slug}`}
@@ -752,7 +757,7 @@ const MobileCategorySheet: React.FC<MobileCategorySheetProps> = ({ category, onC
             <div className="mobile-cat-sheet-section">
               <h4 className="mobile-cat-sheet-section-title">Masculino</h4>
               <ul className="mobile-cat-sheet-list">
-                {subcategoriesByGender.MASCULINO.map((sub: any) => (
+                {subcategoriesByGender.MASCULINO.map((sub: Subcategory) => (
                   <li key={sub.id}>
                     <Link
                       to={`/category/${category.slug}/${sub.slug}`}
