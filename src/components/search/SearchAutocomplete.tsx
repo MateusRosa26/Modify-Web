@@ -169,7 +169,15 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
                       onClick={() => handleStoreClick(store.id)}
                     >
                       <div className="search-dropdown__store-avatar">
-                        {(store.brand_name?.[0] ?? '?').toUpperCase()}
+                        {store.profile_image ? (
+                          <img
+                            src={store.profile_image}
+                            alt={store.brand_name}
+                            className="search-dropdown__store-avatar-img"
+                          />
+                        ) : (
+                          (store.brand_name?.[0] ?? '?').toUpperCase()
+                        )}
                       </div>
                       <div className="search-dropdown__item-info">
                         <div className="search-dropdown__item-name">
