@@ -17,6 +17,7 @@ import {
   FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
+import { BsGenderFemale, BsGenderMale } from 'react-icons/bs';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import './Header.css';
 
@@ -38,6 +39,7 @@ export const Header: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isStuck, setIsStuck] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [mobileSheetCategory, setMobileSheetCategory] = useState<{ id: string; name: string; slug: string; gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' } | null>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
@@ -260,6 +262,13 @@ export const Header: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)');
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
   return (
     <header className="marketplace-header" role="banner">
 
@@ -318,7 +327,7 @@ export const Header: React.FC = () => {
             <input
               type="text"
               className="header-search-input"
-              placeholder="Buscar por peça, marca ou estilo..."
+              placeholder={isMobile ? 'Buscar' : 'Buscar por peça, marca ou estilo...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Campo de busca"
@@ -603,17 +612,20 @@ export const Header: React.FC = () => {
 
                   {/* Navegação */}
                   <p className="header-drawer-section-label">Explorar</p>
-                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.EXPLORE_PRODUCTS); }}>
-                    <FiShoppingBag size={16} /> Todos os produtos
+                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?gender=MASCULINO`); }}>
+                    <BsGenderMale size={15} /><span>Masculino</span><FiChevronDown size={14} className="header-drawer-nav-chevron" />
+                  </button>
+                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?gender=FEMININO`); }}>
+                    <BsGenderFemale size={15} /><span>Feminino</span><FiChevronDown size={14} className="header-drawer-nav-chevron" />
                   </button>
                   <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`); }}>
-                    <FiStar size={16} /> Recomendados
+                    <FiStar size={15} /><span>Recomendados</span><FiChevronDown size={14} className="header-drawer-nav-chevron" />
                   </button>
                   <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`); }}>
-                    <FiZap size={16} /> Promoções
+                    <FiZap size={15} /><span>Promoções</span><FiChevronDown size={14} className="header-drawer-nav-chevron" />
                   </button>
                   <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.EXPLORE_STORES); }}>
-                    <FiUser size={16} /> Lojas
+                    <FiUser size={15} /><span>Lojas</span><FiChevronDown size={14} className="header-drawer-nav-chevron" />
                   </button>
                 </>
               ) : (

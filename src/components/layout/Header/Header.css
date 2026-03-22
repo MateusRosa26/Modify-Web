@@ -665,6 +665,16 @@
   color: #1a1a1a;
 }
 
+.header-drawer-nav-item span {
+  flex: 1;
+}
+
+.header-drawer-nav-chevron {
+  transform: rotate(-90deg);
+  color: #d1d5db;
+  flex-shrink: 0;
+}
+
 /* ── Itens do menu logado ── */
 .header-drawer-item {
   display: flex;
