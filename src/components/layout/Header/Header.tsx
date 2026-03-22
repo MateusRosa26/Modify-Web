@@ -339,6 +339,19 @@ export const Header: React.FC = () => {
             {!user ? (
               /* ── A) Visitante deslogado ── */
               <>
+                {/* Botão Vender */}
+                <button
+                  type="button"
+                  className="header-btn-sell"
+                  onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
+                >
+                  <FiTag size={15} />
+                  Vender
+                </button>
+
+                {/* Divider */}
+                <div className="header-cta-divider" aria-hidden="true" />
+
                 {/* Favoritos */}
                 <button
                   type="button"
@@ -375,19 +388,6 @@ export const Header: React.FC = () => {
                 >
                   <FiUser size={20} />
                   <span className="cta-label">Entrar</span>
-                </button>
-
-                {/* Divider */}
-                <div className="header-cta-divider" aria-hidden="true" />
-
-                {/* Botão Vender */}
-                <button
-                  type="button"
-                  className="header-btn-sell"
-                  onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
-                >
-                  <FiTag size={15} />
-                  Vender
                 </button>
               </>
             ) : (
