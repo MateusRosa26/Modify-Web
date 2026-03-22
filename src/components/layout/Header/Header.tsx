@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ROUTES } from '@constants/routes';
 import { LoginModal } from '@components/auth/LoginModal';
 import { MarketplaceNavigation } from '@components/marketplace/MarketplaceNavigation';
+import { SearchAutocomplete } from '@components/search/SearchAutocomplete';
 import { supabase } from '@lib/supabase';
 import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-login';
 import { useCart } from '@contexts/CartContext';
@@ -12,7 +13,7 @@ import { useWishlistActiveCount } from '@hooks/user/use-wishlist-active-count';
 import { useAuth } from '@hooks/auth';
 import {
   FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
-  FiUser, FiLogOut, FiBell, FiHeart, FiSearch,
+  FiUser, FiLogOut, FiBell, FiHeart,
   FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
@@ -28,10 +29,8 @@ export const Header: React.FC = () => {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [pendingRedirectAfterLogin, setPendingRedirectAfterLogin] = useState<string | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isStuck, setIsStuck] = useState(false);
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 768px)').matches);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -181,14 +180,6 @@ export const Header: React.FC = () => {
     navigate('/');
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/marketplace?search=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchQuery('');
-    }
-  };
-
   // Travar scroll do body enquanto o drawer mobile estiver aberto
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -253,13 +244,6 @@ export const Header: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)');
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
   return (
     <header className="marketplace-header" role="banner">
 
@@ -313,24 +297,8 @@ export const Header: React.FC = () => {
             </div>
           </div>
 
-          {/* Centro — barra de busca */}
-          <form className="header-search-pill" onSubmit={handleSearch} role="search">
-            <input
-              type="text"
-              className="header-search-input"
-              placeholder={isMobile ? 'Buscar' : 'Buscar por peça, marca ou estilo...'}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Campo de busca"
-            />
-            <button
-              type="submit"
-              className="header-search-icon-btn"
-              aria-label="Buscar"
-            >
-              <FiSearch size={20} />
-            </button>
-          </form>
+          {/* Centro — barra de busca com autocomplete */}
+          <SearchAutocomplete onNavigate={() => setIsMobileMenuOpen(false)} />
 
           {/* Direita — CTAs + hamburguer */}
           <div className="header-main-right">
