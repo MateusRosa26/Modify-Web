@@ -14,7 +14,7 @@ import { useAuth } from '@hooks/auth';
 import {
   FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
   FiUser, FiLogOut, FiBell, FiHeart, FiSearch,
-  FiHome, FiStar, FiMenu, FiTruck, FiTag, FiChevronDown
+  FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
@@ -585,17 +585,35 @@ export const Header: React.FC = () => {
             <div className="header-drawer-body">
               {!user ? (
                 <>
-                  <button
-                    className="header-drawer-item primary"
-                    onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELLER_SIGNUP); }}
-                  >
-                    Vender
+                  {/* CTAs compactos */}
+                  <div className="header-drawer-cta-row">
+                    <button
+                      className="header-drawer-cta header-drawer-cta--enter"
+                      onClick={() => { setIsMobileMenuOpen(false); openLoginModal(); }}
+                    >
+                      Entrar
+                    </button>
+                    <button
+                      className="header-drawer-cta header-drawer-cta--sell"
+                      onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELLER_SIGNUP); }}
+                    >
+                      Vender
+                    </button>
+                  </div>
+
+                  {/* Navegação */}
+                  <p className="header-drawer-section-label">Explorar</p>
+                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.EXPLORE_PRODUCTS); }}>
+                    <FiShoppingBag size={16} /> Todos os produtos
                   </button>
-                  <button
-                    className="header-drawer-item primary"
-                    onClick={() => { setIsMobileMenuOpen(false); openLoginModal(); }}
-                  >
-                    Entrar
+                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`); }}>
+                    <FiStar size={16} /> Recomendados
+                  </button>
+                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`); }}>
+                    <FiZap size={16} /> Promoções
+                  </button>
+                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.EXPLORE_STORES); }}>
+                    <FiUser size={16} /> Lojas
                   </button>
                 </>
               ) : (
