@@ -1,5 +1,5 @@
-import React from 'react';
-import { useSearchParams, useNavigate, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { FiChevronRight } from 'react-icons/fi';
 import { useProductSearch } from '@hooks/homepage/use-product-search';
@@ -20,13 +20,19 @@ export default function SearchPage() {
   const tabParam = searchParams.get('tab');
   const activeTab: SearchTab = tabParam === 'lojas' ? 'lojas' : 'produtos';
 
-  // Redirect home if query is empty
-  if (!q) {
-    return <Navigate to={ROUTES.HOME} replace />;
-  }
-
-  const { products, isLoading: productsLoading } = useProductSearch({ searchQuery: q });
+  // Hooks always called unconditionally — rules of hooks
+  const { products, isLoading: productsLoading } = useProductSearch({
+    searchQuery: q,
+    enabled: q.length > 0,
+  });
   const { stores, isLoading: storesLoading } = useExploreStores({ search: q });
+
+  // Redirect home if query is empty (via effect, not early return before hooks)
+  useEffect(() => {
+    if (!q) navigate(ROUTES.HOME, { replace: true });
+  }, [q, navigate]);
+
+  if (!q) return null;
 
   function handleTabChange(tab: SearchTab) {
     setSearchParams({ q, tab }, { replace: false });
@@ -134,7 +140,7 @@ export default function SearchPage() {
                       }}
                       aria-label={`Ver loja ${store.brand_name ?? 'Loja'}`}
                     >
-                      <div className="search-page__store-avatar">
+                      <div className={`search-page__store-avatar${store.profile_image ? ' search-page__store-avatar--has-logo' : ''}`}>
                         {store.profile_image ? (
                           <img
                             src={store.profile_image}

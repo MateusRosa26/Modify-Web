@@ -88,7 +88,7 @@ describe('SearchAutocomplete', () => {
   it('shows store results when hook returns stores', async () => {
     const { useSearchAutocomplete } = await import('@hooks/search/use-search-autocomplete');
     (useSearchAutocomplete as ReturnType<typeof vi.fn>).mockReturnValue({
-      stores: [{ id: 'store-1', brand_name: 'Framboesa Studio', first_style_tag: 'Streetwear', product_count: 12 }],
+      stores: [{ id: 'store-1', brand_name: 'Framboesa Studio', profile_image: null, first_style_tag: 'Streetwear', product_count: 12 }],
       products: [],
       isLoading: false,
     });
