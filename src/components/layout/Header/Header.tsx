@@ -345,7 +345,6 @@ export const Header: React.FC = () => {
                   className="header-btn-sell"
                   onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
                 >
-                  <FiTag size={15} />
                   Vender
                 </button>
 

@@ -291,23 +291,23 @@
 .header-btn-sell {
   display: flex;
   align-items: center;
-  gap: 7px;
-  background: #e6a57e;
-  color: #ffffff;
+  background: transparent;
+  color: #c4824f;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  padding: 9px 18px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  padding: 8px 18px;
   border-radius: 22px;
-  border: none;
+  border: 1.5px solid #e6a57e;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .header-btn-sell:hover {
-  background: #d4936a;
+  background: #fdf2ec;
+  color: #b07040;
 }
 
 /* Chip de perfil (comprador/vendedor logado) */
