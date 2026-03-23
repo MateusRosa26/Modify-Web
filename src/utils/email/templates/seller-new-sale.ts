@@ -2,7 +2,9 @@
  * Template de email para notificação de nova venda ao vendedor (usa layout base)
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
+import { wrapEmailLayout, buildCtaButton, buildInfoGrid, APP_URL } from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface SellerNewSaleEmailData {
   orderNumber: string;
@@ -24,55 +26,58 @@ export interface SellerNewSaleEmailData {
   orderUrl?: string;
 }
 
-export interface SellerNewSaleEmailTemplate {
-  subject: string;
-  html: string;
-  text: string;
+function buildItemsTableHtml(items: SellerNewSaleEmailData['items']): string {
+  if (!items?.length) return '';
+  const displayItems = items.slice(0, 5);
+  const rows = displayItems
+    .map((item) => {
+      const itemPrice = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(item.price);
+      const itemTotal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
+        item.price * item.quantity
+      );
+      return `<tr>
+        <td style="padding:8px 6px;border-bottom:1px solid #f0f0f0;font-size:12px;color:#1a1a1a;">${escapeHtml(item.productName)}</td>
+        <td style="padding:8px 6px;border-bottom:1px solid #f0f0f0;font-size:12px;color:#1a1a1a;text-align:center;">${item.quantity}</td>
+        <td style="padding:8px 6px;border-bottom:1px solid #f0f0f0;font-size:12px;color:#1a1a1a;text-align:right;">${escapeHtml(itemPrice)}</td>
+        <td style="padding:8px 6px;border-bottom:1px solid #f0f0f0;font-size:12px;color:#1a1a1a;text-align:right;">${escapeHtml(itemTotal)}</td>
+      </tr>`;
+    })
+    .join('');
+
+  return `
+<p style="font-size:12px;font-weight:600;color:#1a1a1a;margin:20px 0 8px 0;">Itens do pedido:</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:1px solid #f0f0f0;border-radius:8px;overflow:hidden;">
+  <thead>
+    <tr style="background:#f9f9f9;">
+      <th style="padding:8px 6px;text-align:left;font-size:10px;color:#737373;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Produto</th>
+      <th style="padding:8px 6px;text-align:center;font-size:10px;color:#737373;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Qtd</th>
+      <th style="padding:8px 6px;text-align:right;font-size:10px;color:#737373;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Preço unit.</th>
+      <th style="padding:8px 6px;text-align:right;font-size:10px;color:#737373;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Total</th>
+    </tr>
+  </thead>
+  <tbody>${rows}</tbody>
+</table>`;
 }
 
-const CUSTOM_STYLES = `
-  .highlight-box {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    color: white;
-    padding: 20px;
-    border-radius: 8px;
-    text-align: center;
-    margin: 20px 0;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  }
-  .highlight-box .amount { font-size: 36px; font-weight: bold; margin: 10px 0; }
-  .order-info {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    margin: 20px 0;
-    border-left: 4px solid #059669;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  }
-  .order-info p { margin: 8px 0; }
-  .order-info strong { color: #059669; }
-  .items-list {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    margin: 20px 0;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  }
-  .items-list h3 { margin-top: 0; color: #059669; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
-  .item { padding: 12px; border-bottom: 1px solid #e5e7eb; margin: 0; }
-  .item:last-child { border-bottom: none; }
-  .item p { margin: 4px 0; }
-  .summary { background: #f3f4f6; padding: 15px; border-radius: 6px; margin: 20px 0; }
-  .summary p { margin: 8px 0; display: flex; justify-content: space-between; }
-  .summary .total { font-size: 20px; font-weight: bold; color: #059669; border-top: 2px solid #059669; padding-top: 10px; margin-top: 10px; }
-  .alert { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; border-radius: 6px; margin: 20px 0; }
-  .badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
-  .badge-success { background: #d1fae5; color: #065f46; }
-  .badge-warning { background: #fef3c7; color: #92400e; }
-  .badge-info { background: #dbeafe; color: #1e40af; }
-`;
+function buildItemsText(items: SellerNewSaleEmailData['items']): string {
+  if (!items?.length) return '';
+  return (
+    'Itens do pedido:\n' +
+    items
+      .slice(0, 5)
+      .map((item) => {
+        const itemPrice = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(item.price);
+        const itemTotal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
+          item.price * item.quantity
+        );
+        return `- ${item.productName} | Qtd: ${item.quantity} x ${itemPrice} = ${itemTotal}`;
+      })
+      .join('\n') +
+    '\n\n'
+  );
+}
 
-export function sellerNewSaleTemplate(data: SellerNewSaleEmailData): SellerNewSaleEmailTemplate {
+export function sellerNewSaleTemplate(data: SellerNewSaleEmailData): EmailTemplate {
   const {
     orderNumber,
     sellerName,
@@ -91,185 +96,153 @@ export function sellerNewSaleTemplate(data: SellerNewSaleEmailData): SellerNewSa
 
   const displaySellerName = sellerName || 'Vendedor';
   const displayCustomerName = customerName || 'Cliente';
+
   const formattedTotal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(totalAmount);
   const formattedSubtotal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(subtotal);
-  const formattedShipping = shippingCost
+  const formattedShipping = shippingCost != null
     ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(shippingCost)
     : null;
-  const formattedDiscount = discountAmount
+  const formattedDiscount = discountAmount != null && discountAmount > 0
     ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(discountAmount)
     : null;
 
-  const itemsHtml =
-    items && items.length > 0
-      ? `
-    <div class="items-list">
-      <h3>Itens do Pedido:</h3>
-      ${items
-        .map((item) => {
-          const itemTotal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-            item.price * item.quantity
-          );
-          const itemPrice = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(item.price);
-          return `
-          <div class="item">
-            <p><strong>${item.productName}</strong></p>
-            <p>Quantidade: ${item.quantity} x ${itemPrice} = ${itemTotal}</p>
-          </div>
-        `;
-        })
-        .join('')}
-    </div>
-  `
-      : '';
-
-  const orderLink =
-    orderUrl || `https://www.modifybr.com/seller/orders`;
-  const badgeStatus =
-    paymentStatus === 'PAID' || paymentStatus === 'paid' ? 'badge-success' : 'badge-warning';
-
-  const contentHtml = `
-    <h2>Olá, ${displaySellerName}!</h2>
-    <p>Temos ótimas notícias! Você acabou de receber um novo pedido na Modify.</p>
-    <div class="highlight-box">
-      <p style="margin: 0; font-size: 16px;">Valor Total</p>
-      <div class="amount">${formattedTotal}</div>
-      <p style="margin: 0; opacity: 0.9;">Pedido #${orderNumber}</p>
-    </div>
-    <div class="order-info">
-      <h3 style="margin-top: 0; color: #059669;">Detalhes do Pedido</h3>
-      <p><strong>Número do Pedido:</strong> #${orderNumber}</p>
-      <p><strong>Data:</strong> ${new Date(orderDate).toLocaleString('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      })}</p>
-      <p><strong>Cliente:</strong> ${displayCustomerName}</p>
-      <p><strong>Forma de Pagamento:</strong> <span class="badge badge-info">${paymentMethod}</span></p>
-      <p><strong>Status do Pagamento:</strong> <span class="badge ${badgeStatus}">${paymentStatus}</span></p>
-    </div>
-    ${itemsHtml}
-    <div class="summary">
-      <h3 style="margin-top: 0; color: #059669;">Resumo Financeiro</h3>
-      <p><span>Subtotal:</span><span>${formattedSubtotal}</span></p>
-      ${formattedShipping ? `<p><span>Frete:</span><span>${formattedShipping}</span></p>` : ''}
-      ${formattedDiscount ? `<p><span>Desconto:</span><span>-${formattedDiscount}</span></p>` : ''}
-      <p class="total"><span>Total:</span><span>${formattedTotal}</span></p>
-    </div>
-    ${
-      customerNotes
-        ? `
-    <div class="alert">
-      <h4 style="margin-top: 0; color: #92400e;">📝 Observações do Cliente:</h4>
-      <p style="margin-bottom: 0;">${customerNotes}</p>
-    </div>
-    `
-        : ''
-    }
-    <div style="text-align: center; margin: 30px 0;">
-      <a href="${orderLink}" class="button">Ver Pedido Completo</a>
-    </div>
-    <div class="order-info" style="border-left-color: #3b82f6;">
-      <h4 style="margin-top: 0; color: #3b82f6;">📦 Próximos Passos:</h4>
-      <ol style="margin: 10px 0; padding-left: 20px;">
-        <li>Confirme o pedido no painel do vendedor</li>
-        <li>Prepare os itens para envio</li>
-        <li>Atualize o status do pedido conforme o progresso</li>
-        <li>Mantenha o cliente informado sobre o andamento</li>
-      </ol>
-    </div>
-    <p style="text-align: center; color: #666; margin-top: 30px;">💚 Obrigado por vender na Modify!</p>
-  `;
-
-  const html = wrapEmailLayout({
-    title: 'Nova Venda - Modify',
-    headerTitle: 'Parabéns!',
-    headerSubtitle: 'Você realizou uma nova venda!',
-    contentHtml,
-    accentColor: '#059669',
-    footerDisclaimer:
-      'Modify - Sua plataforma de vendas\n© 2024 Modify. Todos os direitos reservados.\nEste é um email automático, não responda.',
-    customStyles: CUSTOM_STYLES,
+  const formattedDate = new Date(orderDate).toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 
-  const itemsText =
-    items && items.length > 0
-      ? `
-Itens do Pedido:
-${items
-  .map((item) => {
-    const itemTotal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-      item.price * item.quantity
-    );
-    const itemPrice = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(item.price);
-    return `- ${item.productName}\n  Quantidade: ${item.quantity} x ${itemPrice} = ${itemTotal}`;
-  })
-  .join('\n')}
-  `
-      : '';
+  const rawUrl = orderUrl || `${APP_URL}/seller/orders`;
+  const url = sanitizeUrl(rawUrl);
+
+  // Value highlight using buildInfoGrid (single item = 100% width)
+  const valueHighlight = buildInfoGrid([
+    { label: 'Valor Total', value: formattedTotal },
+  ]);
+
+  // Order info grid
+  const orderInfoGrid = buildInfoGrid([
+    { label: 'Pedido', value: `#${orderNumber}` },
+    { label: 'Data', value: formattedDate },
+    { label: 'Cliente', value: displayCustomerName },
+  ]);
+
+  const paymentGrid = buildInfoGrid([
+    { label: 'Forma de pagamento', value: paymentMethod },
+    { label: 'Status do pagamento', value: paymentStatus },
+  ]);
+
+  const itemsTableBlock = buildItemsTableHtml(items);
+
+  // Financial summary block
+  const summaryRows = [
+    `<tr>
+      <td style="padding:6px 0;font-size:12px;color:#404040;">Subtotal</td>
+      <td style="padding:6px 0;font-size:12px;color:#404040;text-align:right;">${escapeHtml(formattedSubtotal)}</td>
+    </tr>`,
+    formattedShipping
+      ? `<tr>
+          <td style="padding:6px 0;font-size:12px;color:#404040;">Frete</td>
+          <td style="padding:6px 0;font-size:12px;color:#404040;text-align:right;">${escapeHtml(formattedShipping)}</td>
+        </tr>`
+      : '',
+    formattedDiscount
+      ? `<tr>
+          <td style="padding:6px 0;font-size:12px;color:#404040;">Desconto</td>
+          <td style="padding:6px 0;font-size:12px;color:#404040;text-align:right;">-${escapeHtml(formattedDiscount)}</td>
+        </tr>`
+      : '',
+    `<tr style="border-top:1px solid #e5e7eb;">
+      <td style="padding:8px 0 4px 0;font-size:13px;font-weight:700;color:#1a1a1a;">Total</td>
+      <td style="padding:8px 0 4px 0;font-size:13px;font-weight:700;color:#059669;text-align:right;">${escapeHtml(formattedTotal)}</td>
+    </tr>`,
+  ]
+    .filter(Boolean)
+    .join('');
+
+  const financialSummary = `
+<p style="font-size:12px;font-weight:600;color:#1a1a1a;margin:20px 0 8px 0;">Resumo financeiro:</p>
+<div style="background:#f9f9f9;border-radius:8px;padding:12px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    ${summaryRows}
+  </table>
+</div>`;
+
+  const notesBlock = customerNotes
+    ? `<div style="background:#FFF8E1;border-left:3px solid #F57F17;border-radius:0 8px 8px 0;padding:12px 16px;margin:20px 0;">
+        <p style="font-size:12px;font-weight:600;color:#F57F17;margin:0 0 6px 0;text-transform:uppercase;letter-spacing:1px;">Observações do cliente</p>
+        <p style="font-size:13px;color:#1a1a1a;margin:0;">${escapeHtml(customerNotes)}</p>
+      </div>`
+    : '';
+
+  const nextSteps = `<p style="font-size:12px;font-weight:600;color:#1a1a1a;margin:20px 0 8px 0;text-transform:uppercase;letter-spacing:1px;">Próximos passos:</p>
+<ol style="font-size:13px;color:#404040;margin:0 0 20px 0;padding-left:20px;line-height:1.6;">
+  <li>Confirme o pedido no painel do vendedor.</li>
+  <li>Prepare os itens para envio.</li>
+  <li>Gere a etiqueta e poste em até 48 horas.</li>
+  <li>Mantenha o cliente informado sobre o andamento.</li>
+</ol>`;
+
+  const contentHtml = `
+<p style="font-size:18px;font-weight:700;color:#1a1a1a;margin:0 0 4px 0;">Ol&aacute;, ${escapeHtml(displaySellerName)}!</p>
+<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Voc&ecirc; acaba de receber um novo pedido na Modify.</p>
+${valueHighlight}
+${orderInfoGrid}
+<div style="margin-top:4px;">
+${paymentGrid}
+</div>
+${itemsTableBlock}
+${financialSummary}
+${notesBlock}
+${nextSteps}
+<div style="text-align:center;margin:24px 0 8px 0;">
+${buildCtaButton('Ver pedido', url)}
+</div>`;
+
+  const html = wrapEmailLayout({
+    title: `Nova venda — pedido #${orderNumber}`,
+    preheader: `Pedido #${orderNumber} — ${formattedTotal}. Prepare o envio.`,
+    categoryTag: 'Vendas',
+    badge: { text: 'NOVA VENDA', bgColor: '#E8F5E9', textColor: '#2E7D32' },
+    contentHtml,
+    footerContext: 'seller',
+    isMarketing: false,
+  });
+
+  const itemsText = buildItemsText(items);
+  const notesText = customerNotes ? `Observações do cliente:\n${customerNotes}\n\n` : '';
+
+  const text = `Olá, ${displaySellerName}!
+
+Você acaba de receber um novo pedido na Modify.
+
+Valor Total: ${formattedTotal}
+
+Pedido: #${orderNumber}
+Data: ${formattedDate}
+Cliente: ${displayCustomerName}
+Forma de pagamento: ${paymentMethod}
+Status do pagamento: ${paymentStatus}
+
+${itemsText}Resumo financeiro:
+Subtotal: ${formattedSubtotal}
+${formattedShipping ? `Frete: ${formattedShipping}\n` : ''}${formattedDiscount ? `Desconto: -${formattedDiscount}\n` : ''}Total: ${formattedTotal}
+
+${notesText}Próximos passos:
+1. Confirme o pedido no painel do vendedor.
+2. Prepare os itens para envio.
+3. Gere a etiqueta e poste em até 48 horas.
+4. Mantenha o cliente informado sobre o andamento.
+
+Ver pedido: ${rawUrl}
+
+Equipe Modify`;
 
   return {
-    subject: `🎉 Nova Venda! Pedido #${orderNumber} - ${formattedTotal}`,
+    subject: `Nova venda! Pedido #${orderNumber}`,
     html,
-    text: `
-🎉 NOVA VENDA! - Modify
-
-Olá, ${displaySellerName}!
-
-Parabéns! Você acabou de receber um novo pedido na Modify.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-VALOR TOTAL: ${formattedTotal}
-Pedido #${orderNumber}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-DETALHES DO PEDIDO:
-
-Número do Pedido: #${orderNumber}
-Data: ${new Date(orderDate).toLocaleString('pt-BR')}
-Cliente: ${displayCustomerName}
-Forma de Pagamento: ${paymentMethod}
-Status do Pagamento: ${paymentStatus}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-${itemsText}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-RESUMO FINANCEIRO:
-
-Subtotal: ${formattedSubtotal}
-${formattedShipping ? `Frete: ${formattedShipping}` : ''}
-${formattedDiscount ? `Desconto: -${formattedDiscount}` : ''}
-─────────────────────────────────────────
-Total: ${formattedTotal}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-${customerNotes ? `📝 OBSERVAÇÕES DO CLIENTE:\n${customerNotes}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n` : ''}
-
-📦 PRÓXIMOS PASSOS:
-
-1. Confirme o pedido no painel do vendedor
-2. Prepare os itens para envio
-3. Atualize o status do pedido conforme o progresso
-4. Mantenha o cliente informado sobre o andamento
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Acesse o pedido completo em: ${orderLink}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-💚 Obrigado por vender na Modify!
-
-© 2024 Modify. Todos os direitos reservados.
-Este é um email automático, não responda.
-    `,
+    text,
   };
 }
