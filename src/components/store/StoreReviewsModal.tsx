@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { FiStar, FiX, FiCheckCircle } from 'react-icons/fi';
 import { useStoreReviews } from '@hooks/store/use-store-reviews';
-import './StoreReviewsModal.css';
+import s from './StoreReviewsModal.module.css';
 
 interface StoreReviewsModalProps {
   isOpen: boolean;
@@ -41,7 +41,7 @@ export const StoreReviewsModal: React.FC<StoreReviewsModalProps> = ({
     return Array.from({ length: 5 }, (_, i) => (
       <FiStar
         key={i}
-        className={`store-review-star ${i < rating ? 'filled' : ''}`}
+        className={`${s['store-review-star']} ${i < rating ? s.filled : ''}`}
         size={18}
       />
     ));
@@ -57,16 +57,16 @@ export const StoreReviewsModal: React.FC<StoreReviewsModalProps> = ({
   };
 
   return (
-    <div className="store-reviews-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className={s['store-reviews-modal-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
-        className="store-reviews-modal-content"
+        className={s['store-reviews-modal-content']}
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="store-reviews-modal-header">
-          <h2 className="store-reviews-modal-title">Avaliações da Loja</h2>
+        <div className={s['store-reviews-modal-header']}>
+          <h2 className={s['store-reviews-modal-title']}>Avaliações da Loja</h2>
           <button
-            className="store-reviews-modal-close"
+            className={s['store-reviews-modal-close']}
             onClick={onClose}
             aria-label="Fechar"
           >
@@ -75,60 +75,60 @@ export const StoreReviewsModal: React.FC<StoreReviewsModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="store-reviews-modal-body">
+        <div className={s['store-reviews-modal-body']}>
           {isLoading ? (
-            <div className="store-reviews-loading">
-              <div className="loading-spinner"></div>
+            <div className={s['store-reviews-loading']}>
+              <div className={s['loading-spinner']}></div>
               <p>Carregando avaliações...</p>
             </div>
           ) : error ? (
-            <div className="store-reviews-error">
+            <div className={s['store-reviews-error']}>
               <p>Erro ao carregar avaliações. Tente novamente mais tarde.</p>
             </div>
           ) : reviews.length === 0 ? (
-            <div className="store-reviews-empty">
+            <div className={s['store-reviews-empty']}>
               <p>Esta loja ainda não possui avaliações.</p>
             </div>
           ) : (
-            <div className="store-reviews-list">
+            <div className={s['store-reviews-list']}>
               {reviews.map((review) => (
-                <div key={review.id} className="store-review-item">
+                <div key={review.id} className={s['store-review-item']}>
                   {/* Review Header */}
-                  <div className="store-review-header">
-                    <div className="store-review-user-info">
-                      <div className="store-review-avatar">
+                  <div className={s['store-review-header']}>
+                    <div className={s['store-review-user-info']}>
+                      <div className={s['store-review-avatar']}>
                         {review.user_name.charAt(0).toUpperCase()}
                       </div>
-                      <div className="store-review-user-details">
-                        <div className="store-review-user-name">
+                      <div className={s['store-review-user-details']}>
+                        <div className={s['store-review-user-name']}>
                           {review.user_name}
                           {review.is_verified_purchase && (
-                            <span className="store-review-verified" title="Compra verificada">
+                            <span className={s['store-review-verified']} title="Compra verificada">
                               <FiCheckCircle size={14} />
                             </span>
                           )}
                         </div>
-                        <div className="store-review-date">
+                        <div className={s['store-review-date']}>
                           {formatDate(review.created_at)}
                         </div>
                       </div>
                     </div>
-                    <div className="store-review-rating">
+                    <div className={s['store-review-rating']}>
                       {renderStars(review.rating)}
                     </div>
                   </div>
 
                   {/* Product Info */}
-                  <div className="store-review-product">
-                    <div className="store-review-product-info">
+                  <div className={s['store-review-product']}>
+                    <div className={s['store-review-product-info']}>
                       {review.product_image && (
                         <img
                           src={review.product_image}
                           alt={review.product_name}
-                          className="store-review-product-image"
+                          className={s['store-review-product-image']}
                         />
                       )}
-                      <span className="store-review-product-name">
+                      <span className={s['store-review-product-name']}>
                         {review.product_name}
                       </span>
                     </div>
@@ -136,45 +136,45 @@ export const StoreReviewsModal: React.FC<StoreReviewsModalProps> = ({
 
                   {/* Review Content */}
                   {review.content && (
-                    <div className="store-review-content">
+                    <div className={s['store-review-content']}>
                       {review.content}
                     </div>
                   )}
 
                   {/* Review Image */}
                   {review.review_image && (
-                    <div className="store-review-image-container">
+                    <div className={s['store-review-image-container']}>
                       <img
                         src={review.review_image}
                         alt="Imagem da avaliação"
-                        className="store-review-image"
+                        className={s['store-review-image']}
                       />
                     </div>
                   )}
 
                   {/* Additional Ratings */}
                   {(review.quality_rating || review.fit_rating || review.satisfaction_rating) && (
-                    <div className="store-review-details">
+                    <div className={s['store-review-details']}>
                       {review.quality_rating && (
-                        <div className="store-review-detail-item">
-                          <span className="store-review-detail-label">Qualidade:</span>
-                          <span className="store-review-detail-value">
+                        <div className={s['store-review-detail-item']}>
+                          <span className={s['store-review-detail-label']}>Qualidade:</span>
+                          <span className={s['store-review-detail-value']}>
                             {renderStars(review.quality_rating)}
                           </span>
                         </div>
                       )}
                       {review.fit_rating && (
-                        <div className="store-review-detail-item">
-                          <span className="store-review-detail-label">Caimento:</span>
-                          <span className="store-review-detail-value">
+                        <div className={s['store-review-detail-item']}>
+                          <span className={s['store-review-detail-label']}>Caimento:</span>
+                          <span className={s['store-review-detail-value']}>
                             {renderStars(review.fit_rating)}
                           </span>
                         </div>
                       )}
                       {review.satisfaction_rating && (
-                        <div className="store-review-detail-item">
-                          <span className="store-review-detail-label">Satisfação:</span>
-                          <span className="store-review-detail-value">
+                        <div className={s['store-review-detail-item']}>
+                          <span className={s['store-review-detail-label']}>Satisfação:</span>
+                          <span className={s['store-review-detail-value']}>
                             {renderStars(review.satisfaction_rating)}
                           </span>
                         </div>
