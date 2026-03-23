@@ -185,7 +185,11 @@
       "Bash(bash \"C:/Users/Administrator/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.5/skills/brainstorming/scripts/start-server.sh\" --project-dir \"C:/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\")",
       "Read(//c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/src/pages/store/**)",
       "Read(//c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/src/pages/__tests__/**)",
-      "Bash(npm test:*)"
+      "Bash(npm test:*)",
+      "Bash(vercel env:*)",
+      "Bash(vercel project:*)",
+      "Bash(vercel link:*)",
+      "Bash(printf 'https://ubbihsxoyvkprmtaqile.supabase.co')"
     ]
   },
   "enableAllProjectMcpServers": true,
