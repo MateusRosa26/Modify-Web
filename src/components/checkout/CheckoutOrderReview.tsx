@@ -3,7 +3,7 @@ import { useCart } from '@contexts/CartContext';
 import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
 import { useStockValidation } from '@hooks/checkout/useStockValidation';
-import './CheckoutOrderReview.css';
+import s from './CheckoutOrderReview.module.css';
 
 export const CheckoutOrderReview: React.FC = () => {
   const { checkoutItems: cartItems, updateQuantity, removeFromCart } = useCart();
@@ -22,24 +22,24 @@ export const CheckoutOrderReview: React.FC = () => {
 
   if (cartItems.length === 0) {
     return (
-      <div className="checkout-order-review-empty">
+      <div className={s['checkout-order-review-empty']}>
         <p>Seu carrinho está vazio.</p>
       </div>
     );
   }
 
   return (
-    <div className="checkout-order-review">
-      <h3 className="section-title">Revisão do Pedido</h3>
-      
+    <div className={s['checkout-order-review']}>
+      <h3 className={s['section-title']}>Revisão do Pedido</h3>
+
       {isValidating && (
-        <div className="validation-loading">
+        <div className={s['validation-loading']}>
           <p>Verificando estoque...</p>
         </div>
       )}
 
       {!validationResult.isValid && validationResult.errors.length > 0 && (
-        <div className="stock-errors">
+        <div className={s['stock-errors']}>
           <h4>⚠️ Problemas com o estoque:</h4>
           <ul>
             {validationResult.errors.map((error, index) => (
@@ -51,30 +51,30 @@ export const CheckoutOrderReview: React.FC = () => {
         </div>
       )}
 
-      <div className="order-items-list">
+      <div className={s['order-items-list']}>
         {cartItems.map((item) => {
           const itemError = validationResult.errors.find(e => e.itemId === item.id);
-          
+
           return (
-            <div key={item.id} className={`order-item ${itemError ? 'has-error' : ''}`}>
-              <div className="item-image">
+            <div key={item.id} className={`${s['order-item']} ${itemError ? s['has-error'] : ''}`}>
+              <div className={s['item-image']}>
                 <img src={item.image} alt={item.name} />
               </div>
-              
-              <div className="item-info">
-                <h4 className="item-name">{item.name}</h4>
-                <p className="item-seller">Loja: {item.sellerName}</p>
-                <p className="item-variant">
+
+              <div className={s['item-info']}>
+                <h4 className={s['item-name']}>{item.name}</h4>
+                <p className={s['item-seller']}>Loja: {item.sellerName}</p>
+                <p className={s['item-variant']}>
                   {getColorDisplayName(item.color.name)} / {item.size}
                 </p>
                 {itemError && (
-                  <p className="item-error">{itemError.message}</p>
+                  <p className={s['item-error']}>{itemError.message}</p>
                 )}
               </div>
 
-              <div className="item-quantity">
+              <div className={s['item-quantity']}>
                 <label>Quantidade:</label>
-                <div className="quantity-controls">
+                <div className={s['quantity-controls']}>
                   <button
                     onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
                     disabled={item.quantity <= 1}
@@ -90,15 +90,15 @@ export const CheckoutOrderReview: React.FC = () => {
                 </div>
               </div>
 
-              <div className="item-price">
-                <span className="price-label">Preço:</span>
-                <span className="price-value">
+              <div className={s['item-price']}>
+                <span className={s['price-label']}>Preço:</span>
+                <span className={s['price-value']}>
                   {formatCurrency(item.price * item.quantity)}
                 </span>
               </div>
 
               <button
-                className="item-remove"
+                className={s['item-remove']}
                 onClick={() => handleRemove(item.id)}
                 aria-label="Remover item"
               >
