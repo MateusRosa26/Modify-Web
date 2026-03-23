@@ -9,7 +9,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@lib/supabase';
 import { FiMail, FiCheckCircle, FiAlertCircle, FiRefreshCw } from 'react-icons/fi';
 import { ROUTES } from '@constants/routes';
-import './VerifyEmailPage.css';
+import s from './VerifyEmailPage.module.css';
 
 const USER_VERIFY_EMAIL_KEY = 'user_verify_email';
 
@@ -160,42 +160,42 @@ export const UserVerifyEmailPage: React.FC = () => {
   };
 
   return (
-    <div className="user-verify-email-page">
-      <div className="user-verify-email-card">
-        <h1 className="user-verify-email-title">Verificar Email</h1>
-        <p className="user-verify-email-subtitle">Confirme seu endereço de email para ativar sua conta</p>
+    <div className={s['user-verify-email-page']}>
+      <div className={s['user-verify-email-card']}>
+        <h1 className={s['user-verify-email-title']}>Verificar Email</h1>
+        <p className={s['user-verify-email-subtitle']}>Confirme seu endereço de email para ativar sua conta</p>
 
         {status === 'success' && (
-          <div className="user-verify-email-alert user-verify-email-alert-success">
+          <div className={`${s['user-verify-email-alert']} ${s['user-verify-email-alert-success']}`}>
             <FiCheckCircle />
             <p>{successMessage}</p>
           </div>
         )}
 
         {status === 'error' && (
-          <div className="user-verify-email-alert user-verify-email-alert-error">
+          <div className={`${s['user-verify-email-alert']} ${s['user-verify-email-alert-error']}`}>
             <FiAlertCircle />
             <p>{errorMessage}</p>
           </div>
         )}
 
         {successMessage && status !== 'success' && (
-          <div className="user-verify-email-alert user-verify-email-alert-info">
+          <div className={`${s['user-verify-email-alert']} ${s['user-verify-email-alert-info']}`}>
             <p>{successMessage}</p>
           </div>
         )}
 
         {(status === 'code-required' || (!token && status !== 'success')) && (
-          <div className="user-verify-email-form">
-            <div className="user-verify-email-info">
+          <div className={s['user-verify-email-form']}>
+            <div className={s['user-verify-email-info']}>
               <FiMail />
               <p>Digite o código de 6 dígitos que enviamos para <strong>{email || 'seu email'}</strong></p>
             </div>
 
-            <label className="user-verify-email-label">Código de Verificação</label>
+            <label className={s['user-verify-email-label']}>Código de Verificação</label>
             <input
               type="text"
-              className="user-verify-email-input"
+              className={s['user-verify-email-input']}
               placeholder="000000"
               value={verificationCode}
               onChange={(e) => {
@@ -208,7 +208,7 @@ export const UserVerifyEmailPage: React.FC = () => {
 
             <button
               type="button"
-              className="user-verify-email-btn-primary"
+              className={s['user-verify-email-btn-primary']}
               onClick={handleCodeVerification}
               disabled={isVerifying || verificationCode.length !== 6}
             >
@@ -218,18 +218,18 @@ export const UserVerifyEmailPage: React.FC = () => {
         )}
 
         {status === 'verifying' && (
-          <div className="user-verify-email-alert user-verify-email-alert-info">
-            <FiRefreshCw className="user-verify-email-spin" />
+          <div className={`${s['user-verify-email-alert']} ${s['user-verify-email-alert-info']}`}>
+            <FiRefreshCw className={s['user-verify-email-spin']} />
             <p>Verificando seu email...</p>
           </div>
         )}
 
         {status !== 'success' && (
-          <div className="user-verify-email-resend">
+          <div className={s['user-verify-email-resend']}>
             <p>Não recebeu o email?</p>
             <button
               type="button"
-              className="user-verify-email-btn-secondary"
+              className={s['user-verify-email-btn-secondary']}
               onClick={handleResendEmail}
               disabled={isResending || !email}
             >
@@ -238,17 +238,17 @@ export const UserVerifyEmailPage: React.FC = () => {
           </div>
         )}
 
-        <div className="user-verify-email-footer">
+        <div className={s['user-verify-email-footer']}>
           <button
             type="button"
-            className="user-verify-email-link"
+            className={s['user-verify-email-link']}
             onClick={() => navigate(ROUTES.HOME)}
           >
             ← Voltar ao início
           </button>
           <button
             type="button"
-            className="user-verify-email-link"
+            className={s['user-verify-email-link']}
             onClick={() => navigate(ROUTES.USER_LOGIN)}
           >
             Já tenho conta - Entrar
