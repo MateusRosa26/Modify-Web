@@ -8,7 +8,7 @@ import { supabase } from '@lib/supabase';
 import { formatCurrency } from '@utils/formatters';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { ROUTES } from '@constants/routes';
-import './CheckoutPaymentStep.css';
+import s from './CheckoutPaymentStep.module.css';
 
 interface MPItem {
   id?: string;
@@ -187,42 +187,42 @@ export const CheckoutPaymentStep: React.FC = () => {
   const total = subtotal + state.shippingCost - state.discountAmount;
 
   return (
-    <div className="checkout-payment-step">
-      <div className="payment-step-header">
-        <h2 className="step-title">Revisão Final e Pagamento</h2>
-        <p className="step-description">
+    <div className={s['checkout-payment-step']}>
+      <div className={s['payment-step-header']}>
+        <h2 className={s['step-title']}>Revisão Final e Pagamento</h2>
+        <p className={s['step-description']}>
           Revise seus dados e finalize o pagamento
         </p>
       </div>
 
       {/* Mensagem de erro */}
       {(error || paymentError) && (
-        <div className="payment-error">
+        <div className={s['payment-error']}>
           <p>❌ {error?.message || paymentError}</p>
-          <p className="error-hint">
+          <p className={s['error-hint']}>
             Por favor, verifique os dados e tente novamente.
           </p>
         </div>
       )}
 
       {/* Resumo do pedido */}
-      <div className="payment-order-summary">
-        <h3 className="summary-section-title">Resumo do Pedido</h3>
-        <div className="summary-details">
-          <div className="summary-row">
+      <div className={s['payment-order-summary']}>
+        <h3 className={s['summary-section-title']}>Resumo do Pedido</h3>
+        <div className={s['summary-details']}>
+          <div className={s['summary-row']}>
             <span>Subtotal ({cartItems.length} {cartItems.length === 1 ? 'item' : 'itens'})</span>
             <span>{formatCurrency(subtotal)}</span>
           </div>
-          
+
           {state.shippingCost > 0 && (
-            <div className="summary-row">
+            <div className={s['summary-row']}>
               <span>Frete</span>
               <span>{formatCurrency(state.shippingCost)}</span>
             </div>
           )}
 
           {state.discountAmount > 0 && (
-            <div className="summary-row discount">
+            <div className={`${s['summary-row']} ${s.discount}`}>
               <span>
                 Desconto {state.couponCode && `(${state.couponCode})`}
               </span>
@@ -230,68 +230,68 @@ export const CheckoutPaymentStep: React.FC = () => {
             </div>
           )}
 
-          <div className="summary-divider"></div>
+          <div className={s['summary-divider']}></div>
 
-          <div className="summary-total-row">
-            <span className="total-label">Total</span>
-            <span className="total-value">{formatCurrency(total)}</span>
+          <div className={s['summary-total-row']}>
+            <span className={s['total-label']}>Total</span>
+            <span className={s['total-value']}>{formatCurrency(total)}</span>
           </div>
         </div>
       </div>
 
       {/* Campo de observações */}
-      <div className="payment-notes-section">
-        <label htmlFor="customer-notes" className="notes-label">
+      <div className={s['payment-notes-section']}>
+        <label htmlFor="customer-notes" className={s['notes-label']}>
           Observações (opcional)
         </label>
         <textarea
           id="customer-notes"
-          className="notes-textarea"
+          className={s['notes-textarea']}
           value={customerNotes}
           onChange={(e) => setCustomerNotes(e.target.value)}
           placeholder="Alguma observação sobre seu pedido? (ex: horário de entrega, instruções especiais, etc.)"
           rows={4}
           maxLength={500}
         />
-        <span className="notes-counter">
+        <span className={s['notes-counter']}>
           {customerNotes.length}/500 caracteres
         </span>
       </div>
 
       {/* Botões de navegação */}
-      <div className="payment-navigation">
+      <div className={s['payment-navigation']}>
         <button
           type="button"
-          className="btn-secondary"
+          className={s['btn-secondary']}
           onClick={previousStep}
           disabled={isLoading || isProcessingPayment}
         >
           Voltar
         </button>
-        
+
         <button
           type="button"
-          className="btn-primary btn-payment"
+          className={`${s['btn-primary']} ${s['btn-payment']}`}
           onClick={handlePayment}
           disabled={isLoading || isProcessingPayment || !state.selectedAddressId || !state.selectedShippingId}
         >
           {isLoading || isProcessingPayment ? (
             <>
-              <span className="spinner"></span>
+              <span className={s.spinner}></span>
               Processando...
             </>
           ) : (
             <>
               Finalizar Pagamento
-              <span className="payment-total">{formatCurrency(total)}</span>
+              <span className={s['payment-total']}>{formatCurrency(total)}</span>
             </>
           )}
         </button>
       </div>
 
       {/* Informações de segurança */}
-      <div className="payment-security-info">
-        <p className="security-text">
+      <div className={s['payment-security-info']}>
+        <p className={s['security-text']}>
           🔒 Seus dados estão protegidos. O pagamento será processado pelo Mercado Pago.
         </p>
       </div>
