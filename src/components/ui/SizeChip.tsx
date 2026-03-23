@@ -1,5 +1,5 @@
 import React from 'react';
-import './ui-chips.css';
+import s from './ui-chips.module.css';
 
 interface SizeChipProps {
   size: string;
@@ -17,7 +17,7 @@ export const SizeChip: React.FC<SizeChipProps> = ({
   return (
     <button
       type="button"
-      className={`size-chip ${isSelected ? 'size-chip--selected' : ''} ${isDisabled ? 'size-chip--disabled' : ''}`}
+      className={`${s['size-chip']} ${isSelected ? s['size-chip--selected'] : ''} ${isDisabled ? s['size-chip--disabled'] : ''}`}
       aria-label={`Tamanho ${size}${isSelected ? ', selecionado' : ''}`}
       aria-pressed={isSelected}
       onClick={() => !isDisabled && onClick(size)}

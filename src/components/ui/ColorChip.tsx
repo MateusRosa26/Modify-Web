@@ -1,5 +1,5 @@
 import React from 'react';
-import './ui-chips.css';
+import s from './ui-chips.module.css';
 
 interface ColorChipProps {
   id: string;
@@ -23,10 +23,10 @@ export const ColorChip: React.FC<ColorChipProps> = ({
   isDisabled = false,
 }) => {
   return (
-    <div className="color-chip-wrapper">
+    <div className={s['color-chip-wrapper']}>
       <button
         type="button"
-        className={`color-chip ${isSelected ? 'color-chip--selected' : ''} ${isDisabled ? 'color-chip--disabled' : ''}`}
+        className={`${s['color-chip']} ${isSelected ? s['color-chip--selected'] : ''} ${isDisabled ? s['color-chip--disabled'] : ''}`}
         style={{ backgroundColor: hexCode }}
         title={displayName}
         aria-label={`${isSelected ? 'Remover' : 'Selecionar'} ${displayName}`}
@@ -35,20 +35,20 @@ export const ColorChip: React.FC<ColorChipProps> = ({
         disabled={isDisabled}
       >
         {isSelected && (
-          <span className="color-chip__checkmark" aria-hidden="true">✓</span>
+          <span className={s['color-chip__checkmark']} aria-hidden="true">✓</span>
         )}
       </button>
       {isDeletable && onDelete && (
         <button
           type="button"
-          className="color-chip__delete"
+          className={s['color-chip__delete']}
           aria-label={`Remover ${displayName}`}
           onClick={(e) => { e.stopPropagation(); onDelete(id); }}
         >
           ×
         </button>
       )}
-      <span className="color-chip__name">{displayName}</span>
+      <span className={s['color-chip__name']}>{displayName}</span>
     </div>
   );
 };
