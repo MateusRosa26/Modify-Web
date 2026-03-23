@@ -1,7 +1,7 @@
 import React from 'react';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import type { RecommendedProduct } from '@hooks/product/recommended-products';
-import './ProductRecommendationStrip.css';
+import s from './ProductRecommendationStrip.module.css';
 
 interface ProductRecommendationStripProps {
   title?: string;
@@ -23,15 +23,15 @@ export const ProductRecommendationStrip: React.FC<ProductRecommendationStripProp
   if (!isLoading && products.length === 0) return null;
 
   return (
-    <div className={`recommendation-strip${grid ? ' recommendation-strip--grid' : ''}`}>
-      {title && <h3 className="recommendation-strip__title">{title}</h3>}
-      <div className="recommendation-strip__scroll">
+    <div className={`${s['recommendation-strip']}${grid ? ` ${s['recommendation-strip--grid']}` : ''}`}>
+      {title && <h3 className={s['recommendation-strip__title']}>{title}</h3>}
+      <div className={s['recommendation-strip__scroll']}>
         {isLoading
           ? Array.from({ length: skeletonCount }).map((_, i) => (
-              <div key={i} className="recommendation-strip__skeleton" aria-hidden="true" />
+              <div key={i} className={s['recommendation-strip__skeleton']} aria-hidden="true" />
             ))
           : products.map((product) => (
-              <div key={product.id} className="recommendation-strip__item">
+              <div key={product.id} className={s['recommendation-strip__item']}>
                 <ProductCard
                   product={product}
                   onClick={onProductClick ? () => onProductClick(product.id) : undefined}
