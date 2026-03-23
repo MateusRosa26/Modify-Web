@@ -77,7 +77,7 @@ export const MarketplacePage = () => {
   });
 
   // Banners dos vendedores: embaralhados na queryFn, todas as lojas ativas com banner
-  const { banners } = useStoreBanners();
+  const { banners, isLoading: isBannersLoading } = useStoreBanners();
 
   // Busca de produtos
   const { products: searchResults, isLoading: isLoadingSearch } = useProductSearch({
@@ -195,10 +195,13 @@ export const MarketplacePage = () => {
         {!showSearchResults && (
           <>
             {/* Banners dos vendedores */}
-            {banners.length > 0 && (
+            {(isBannersLoading || banners.length > 0) && (
               <section className="marketplace-banners">
                 <div className="banner-carousel has-image-only">
-                  <SellerBannerCarousel banners={banners} />
+                  {isBannersLoading
+                    ? <div className="banner-skeleton" aria-hidden="true" />
+                    : <SellerBannerCarousel banners={banners} />
+                  }
                 </div>
               </section>
             )}
