@@ -1,5 +1,5 @@
 // src/pages/store/StoreSectionChips.tsx
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 
 interface StoreSectionChipsProps {
   sections: Array<{ id: string; name: string }>;
@@ -7,10 +7,10 @@ interface StoreSectionChipsProps {
 
 export const StoreSectionChips: React.FC<StoreSectionChipsProps> = ({ sections }) => {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? '');
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const elements: Element[] = [];
+    if (sections.length <= 1) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         // O primeiro entry visível com intersectionRatio ≥ 0.3 vira o ativo
@@ -27,7 +27,6 @@ export const StoreSectionChips: React.FC<StoreSectionChipsProps> = ({ sections }
       const el = document.querySelector(`[data-section-id="${id}"]`);
       if (el) {
         observer.observe(el);
-        elements.push(el);
       }
     });
 
@@ -43,7 +42,7 @@ export const StoreSectionChips: React.FC<StoreSectionChipsProps> = ({ sections }
   };
 
   return (
-    <div className="store-section-chips" ref={scrollRef} role="navigation" aria-label="Seções da loja">
+    <div className="store-section-chips" role="navigation" aria-label="Seções da loja">
       {sections.map(({ id, name }) => (
         <button
           key={id}
