@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { FiCheckCircle, FiAlertCircle, FiInfo, FiX } from 'react-icons/fi';
-import './AlertModal.css';
+import s from './AlertModal.module.css';
 
 export type AlertType = 'success' | 'error' | 'info' | 'warning';
 
@@ -66,47 +66,47 @@ export const AlertModal: React.FC<AlertModalProps> = ({
   const getIcon = () => {
     switch (type) {
       case 'success':
-        return <FiCheckCircle className="alert-icon" />;
+        return <FiCheckCircle className={s['alert-icon']} />;
       case 'error':
-        return <FiAlertCircle className="alert-icon" />;
+        return <FiAlertCircle className={s['alert-icon']} />;
       case 'warning':
-        return <FiAlertCircle className="alert-icon" />;
+        return <FiAlertCircle className={s['alert-icon']} />;
       case 'info':
-        return <FiInfo className="alert-icon" />;
+        return <FiInfo className={s['alert-icon']} />;
       default:
-        return <FiInfo className="alert-icon" />;
+        return <FiInfo className={s['alert-icon']} />;
     }
   };
 
   return (
-    <div className="alert-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div 
-        className={`alert-modal-content alert-modal-${type}`}
+    <div className={s['alert-modal-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div
+        className={`${s['alert-modal-content']} ${s[`alert-modal-${type}`]}`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <button 
-          className="alert-modal-close"
+        <button
+          className={s['alert-modal-close']}
           onClick={onClose}
           aria-label="Fechar"
         >
           <FiX />
         </button>
-        
-        <div className="alert-modal-icon-wrapper">
+
+        <div className={s['alert-modal-icon-wrapper']}>
           {getIcon()}
         </div>
-        
-        <div className="alert-modal-text">
-          <h3 className="alert-modal-title">{title}</h3>
-          <p className="alert-modal-message">{message}</p>
+
+        <div className={s['alert-modal-text']}>
+          <h3 className={s['alert-modal-title']}>{title}</h3>
+          <p className={s['alert-modal-message']}>{message}</p>
         </div>
-        
-        <div className="alert-modal-buttons">
+
+        <div className={s['alert-modal-buttons']}>
           {secondaryButtonText && onSecondaryAction ? (
             <>
               <button
                 type="button"
-                className="alert-modal-button alert-modal-button-secondary"
+                className={`${s['alert-modal-button']} ${s['alert-modal-button-secondary']}`}
                 onClick={() => {
                   onClose();
                   onSecondaryAction();
@@ -116,7 +116,7 @@ export const AlertModal: React.FC<AlertModalProps> = ({
               </button>
               <button
                 type="button"
-                className="alert-modal-button"
+                className={s['alert-modal-button']}
                 onClick={() => {
                   if (onAction) {
                     onAction();
@@ -131,7 +131,7 @@ export const AlertModal: React.FC<AlertModalProps> = ({
           ) : (
             <button
               type="button"
-              className="alert-modal-button"
+              className={s['alert-modal-button']}
               onClick={() => {
                 if (onAction) {
                   onAction();
@@ -148,4 +148,3 @@ export const AlertModal: React.FC<AlertModalProps> = ({
     </div>
   );
 };
-
