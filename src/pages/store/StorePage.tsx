@@ -495,7 +495,7 @@ export const StorePage: React.FC = () => {
                   aria-expanded={shareMenuOpen}
                 >
                   <FiShare2 size={14} />
-                  {shareCopied ? 'Copiado!' : 'Compartilhar'}
+                  {shareCopied ? 'Copiado!' : <span className="share-btn-text">Compartilhar</span>}
                 </button>
                 {shareMenuOpen && (
                   <div className="store-share-menu" role="menu">
@@ -644,8 +644,9 @@ export const StorePage: React.FC = () => {
           </aside>
 
           <div className="store-products-content">
-            {/* Botão de filtros — visível apenas em mobile */}
+            {/* Barra de filtros/busca/sort — visível em tablet e mobile */}
             <div className="store-products-bar">
+              {/* Botão filtros */}
               <button
                 type="button"
                 className={`store-filters-trigger${activeStoreFiltersCount > 0 ? ' has-active' : ''}`}
@@ -662,6 +663,31 @@ export const StorePage: React.FC = () => {
                   <span className="store-filters-trigger-badge">{activeStoreFiltersCount}</span>
                 )}
               </button>
+
+              {/* Busca — oculta em desktop via CSS (≥1025px) */}
+              <div className="store-search-wrapper store-bar-search">
+                <FiSearch className="search-icon" />
+                <input
+                  type="text"
+                  className="store-search-input"
+                  placeholder="Buscar produtos..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {searchQuery && (
+                  <button className="search-clear" onClick={() => setSearchQuery('')} aria-label="Limpar busca">
+                    ×
+                  </button>
+                )}
+              </div>
+
+              {/* Sort — oculto em desktop via CSS (≥1025px) */}
+              <div className="store-bar-sort">
+                <ProductSort
+                  sortOrder={filters.sortOrder ?? 'trending'}
+                  onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
+                />
+              </div>
             </div>
 
             {/* Seções de produtos */}
