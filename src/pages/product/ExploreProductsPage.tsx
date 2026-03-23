@@ -13,6 +13,8 @@ import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
+import { useStoreBanners } from '@hooks/store/use-store-banners';
+import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import './ExploreProductsPage.css';
 
 const EXPLORE_SIDEBAR_COLLAPSED_KEY = 'explore-sidebar-collapsed';
@@ -117,6 +119,7 @@ function getFiltersFromURL(search: string): ProductFiltersData {
 export const ExploreProductsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { banners: productPageBanners } = useStoreBanners();
 
   // SEO Meta Tags
   const seoData = usePageSEO({
@@ -250,12 +253,17 @@ export const ExploreProductsPage: React.FC = () => {
           </h1>
           
           <div className="explore-products-banner">
-          <img
-            src={bannerVitrine}
-            alt=""
-            className="explore-products-banner-img"
-          />
-        </div>
+            {productPageBanners.length > 0 ? (
+              <SellerBannerCarousel banners={productPageBanners} />
+            ) : (
+              <img
+                src={bannerVitrine}
+                alt=""
+                aria-hidden="true"
+                className="explore-products-banner-img"
+              />
+            )}
+          </div>
 
         <div className="explore-products-container explore-products-container--below-banner">
           <div className="explore-products-layout">

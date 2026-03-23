@@ -10,6 +10,8 @@ import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
+import { useStoreBanners } from '@hooks/store/use-store-banners';
+import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import { ROUTES } from '@constants/routes';
 import logoModifyBranco from '@assets/Logos/LOGO_MODIFAY_FINAL_BRANCO.png';
 // Ícones SVG das categorias
@@ -48,64 +50,8 @@ export const MarketplacePage = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const searchQuery = searchParams.get('search') || '';
-  const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
   const [shouldLoadBelowFold, setShouldLoadBelowFold] = useState(false);
   const belowFoldSentinelRef = useRef<HTMLDivElement>(null);
-  const [bannerSemTextoSrc, setBannerSemTextoSrc] = useState<string | null>(null);
-  const [bannerComTextoSrc, setBannerComTextoSrc] = useState<string | null>(null);
-
-  // Imagem do banner carregada sob demanda (reduz bundle inicial e melhora LCP)
-  useEffect(() => {
-    let cancelled = false;
-
-    const load = async () => {
-      const [bannerSemTexto, bannerComTexto] = await Promise.all([
-        import('@assets/Banner sem texto.png').then((m) => m.default),
-        import('@assets/Bom banner com texto.png').then((m) => m.default),
-      ]);
-
-      if (cancelled) return;
-      setBannerSemTextoSrc(bannerSemTexto);
-      setBannerComTextoSrc(bannerComTexto);
-    };
-
-    load().catch(() => {
-      // Mantém placeholders caso algum banner falhe ao carregar.
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const getBannerImage = (bannerId: number): string | null => {
-    if (bannerId === 4) return bannerSemTextoSrc;
-    if (bannerId === 5) return bannerComTextoSrc;
-    return null;
-  };
-
-  const banners = [
-    {
-      id: 4,
-      title: '',
-      subtitle: '',
-      cta: '',
-      hideContent: true,
-      customContent: false,
-      customCTAs: false,
-      couponContent: false,
-    },
-    {
-      id: 5,
-      title: '',
-      subtitle: '',
-      cta: '',
-      hideContent: true,
-      customContent: false,
-      customCTAs: false,
-      couponContent: false,
-    },
-  ];
 
   // Buscar produtos por seção
   const { products: trendingProducts, isLoading: isLoadingTrending } = useHomepageProducts({
@@ -133,6 +79,9 @@ export const MarketplacePage = () => {
     limit: 10,
     featured: true,
   });
+
+  // Banners dos vendedores: embaralhados na queryFn, todas as lojas ativas com banner
+  const { banners } = useStoreBanners();
 
   // Busca de produtos
   const { products: searchResults, isLoading: isLoadingSearch } = useProductSearch({
@@ -171,14 +120,6 @@ export const MarketplacePage = () => {
   const handleStoreClick = (storeId: string) => {
     navigate(`/store/${storeId}`);
   };
-
-  // Auto-rotate banners
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentBannerIndex((prev) => (prev + 1) % banners.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [banners.length]);
 
   // Carregar seções below-the-fold quando o usuário rolar até perto delas (Intersection Observer)
   useEffect(() => {
@@ -276,124 +217,14 @@ export const MarketplacePage = () => {
         {/* Seções normais quando não há busca */}
         {!showSearchResults && (
           <>
-            {/* Banners */}
-            <section className="marketplace-banners">
-              <div className={`banner-carousel ${banners[currentBannerIndex]?.hideContent ? 'has-image-only' : ''}`}>
-                {banners.map((banner, index) => {
-                  const imageSrc = getBannerImage(banner.id);
-                  return (
-                  <div
-                    key={banner.id}
-                    className={`banner-item ${index === currentBannerIndex ? 'active' : ''} ${banner.hideContent ? 'banner-image-only' : ''} ${banner.id === 3 ? 'banner-explorar-lojas' : ''}`}
-                    style={!imageSrc ? { backgroundColor: 'var(--color-neutral-100, #f0eeeb)' } : undefined}
-                  >
-                    {imageSrc && (
-                      <img
-                        src={imageSrc}
-                        alt=""
-                        aria-hidden="true"
-                        className="banner-img"
-                        loading={banner.id <= 2 ? 'eager' : 'lazy'}
-                        fetchPriority={banner.id === 1 ? 'high' : undefined}
-                        decoding="async"
-                      />
-                    )}
-                    <div className="banner-overlay"></div>
-                    {!banner.hideContent && (
-                      <div className="banner-content">
-                        <h2>{banner.title}</h2>
-                        <p>{banner.subtitle}</p>
-                        <button className="banner-cta">{banner.cta}</button>
-                      </div>
-                    )}
-                    {banner.customCTAs && (
-                      <div className="banner-custom-ctas">
-                        {banner.id === 1 ? (
-                          <>
-                            <button
-                              type="button"
-                              className="banner-custom-cta banner-cta-primary"
-                              onClick={() =>
-                                isSeller
-                                  ? navigate('/seller/products/new')
-                                  : navigate(ROUTES.SELLER_SIGNUP)
-                              }
-                            >
-                              QUERO VENDER
-                            </button>
-                            <button
-                              type="button"
-                              className="banner-custom-cta banner-cta-secondary"
-                              onClick={() => navigate(ROUTES.SOBRE)}
-                            >
-                              SAIBA MAIS
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            className="banner-custom-cta banner-cta-primary banner-cta-explorar-lojas"
-                            onClick={() => navigate(ROUTES.EXPLORE_STORES)}
-                          >
-                            EXPLORAR LOJAS
-                          </button>
-                        )}
-                      </div>
-                    )}
-                    {banner.customContent && (
-                      <div className="banner-custom-content">
-                        <div className="banner-custom-line"></div>
-                        <h2 className="banner-custom-title">
-                          <span className="title-line-1">Peças únicas, feitas</span>
-                          <span className="title-line-2">com propósito</span>
-                        </h2>
-                        <button
-                          type="button"
-                          className="banner-custom-content-cta"
-                          onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
-                        >
-                          Explorar agora
-                        </button>
-                        <div className="banner-custom-logo">
-                          <img src={logoModifyBranco} alt="Modify" />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  );
-                })}
-                {banners.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      className="banner-arrow banner-arrow-left"
-                      onClick={() => setCurrentBannerIndex((prev) => (prev - 1 + banners.length) % banners.length)}
-                      aria-label="Banner anterior"
-                    >
-                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-                    </button>
-                    <button
-                      type="button"
-                      className="banner-arrow banner-arrow-right"
-                      onClick={() => setCurrentBannerIndex((prev) => (prev + 1) % banners.length)}
-                      aria-label="Próximo banner"
-                    >
-                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                    </button>
-                    <div className="banner-dots">
-                      {banners.map((_, index) => (
-                        <button
-                          key={index}
-                          className={`banner-dot ${index === currentBannerIndex ? 'active' : ''}`}
-                          onClick={() => setCurrentBannerIndex(index)}
-                          aria-label={`Ir para banner ${index + 1}`}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-            </section>
+            {/* Banners dos vendedores */}
+            {banners.length > 0 && (
+              <section className="marketplace-banners">
+                <div className="banner-carousel has-image-only">
+                  <SellerBannerCarousel banners={banners} />
+                </div>
+              </section>
+            )}
 
             {/* Explorar Lojas */}
             <section className="marketplace-section">
