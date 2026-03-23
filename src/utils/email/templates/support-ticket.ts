@@ -1,8 +1,11 @@
 /**
- * Template de email para tickets de suporte (usa layout base)
+ * Template de email para tickets de suporte (email interno para a equipe).
+ * Gatilho: abertura de novo ticket de suporte por qualquer usuário.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml } from '@utils/email/escape-html';
+import { wrapEmailLayout, buildCtaButton, buildInfoGrid, APP_URL } from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface SupportTicketEmailData {
   ticketNumber: string;
@@ -15,83 +18,113 @@ export interface SupportTicketEmailData {
   orderId?: string;
 }
 
-export interface SupportTicketEmailTemplate {
-  subject: string;
-  html: string;
-  text: string;
-}
+export function supportTicketTemplate(data: SupportTicketEmailData): EmailTemplate {
+  const ticketNumber = escapeHtml(data.ticketNumber ?? '');
+  const subject = escapeHtml(data.subject ?? '');
+  const category = escapeHtml(data.category ?? '');
+  const userName = escapeHtml(data.userName ?? '');
+  const userEmail = escapeHtml(data.userEmail ?? '');
+  const userType = escapeHtml(data.userType ?? '');
+  const description = escapeHtml(data.description ?? '');
+  const orderId = data.orderId ? escapeHtml(data.orderId) : null;
 
-const CUSTOM_STYLES = `
-  .ticket-info { background: #e5e7eb; padding: 15px; border-radius: 6px; margin: 20px 0; }
-  .ticket-number { font-size: 18px; font-weight: bold; color: #DC2626; }
-  .user-info { background: #f3f4f6; padding: 15px; border-radius: 6px; margin: 20px 0; }
-  .description { background: white; padding: 15px; border-left: 4px solid #DC2626; margin: 20px 0; }
-`;
+  const gridItems: Array<{ label: string; value: string }> = [
+    { label: 'Ticket', value: `#${ticketNumber}` },
+    { label: 'Categoria', value: category },
+    { label: 'Nome', value: userName },
+    { label: 'Tipo', value: userType },
+  ];
 
-export function supportTicketTemplate(data: SupportTicketEmailData): SupportTicketEmailTemplate {
   const contentHtml = `
-    <h2>Novo ticket recebido!</h2>
-    <p>Um novo ticket de suporte foi criado e precisa de atenção.</p>
-    <div class="ticket-info">
-      <div class="ticket-number">Ticket #${data.ticketNumber}</div>
-      <p><strong>Assunto:</strong> ${data.subject}</p>
-      <p><strong>Categoria:</strong> ${data.category}</p>
-      <p><strong>Data:</strong> ${new Date().toLocaleString('pt-BR')}</p>
-    </div>
-    <div class="user-info">
-      <h3>Informações do Usuário:</h3>
-      <p><strong>Nome:</strong> ${data.userName}</p>
-      <p><strong>Email:</strong> ${data.userEmail}</p>
-      <p><strong>Tipo:</strong> ${data.userType}</p>
-      ${data.orderId ? `<p><strong>Pedido relacionado:</strong> ${data.orderId}</p>` : ''}
-    </div>
-    <div class="description">
-      <h3>Descrição do Problema:</h3>
-      <p>${data.description}</p>
-    </div>
-    <p><strong>Próximos passos:</strong></p>
-    <ul>
-      <li>Acesse o painel administrativo para responder</li>
-      <li>Entre em contato com o usuário se necessário</li>
-      <li>Atualize o status do ticket conforme o progresso</li>
-    </ul>
-  `;
+<p style="font-size:15px;font-weight:600;color:#1a1a1a;margin:0 0 8px 0;">Novo ticket recebido!</p>
+<p style="font-size:14px;color:#525252;line-height:1.6;margin:0 0 20px 0;">
+  Um novo ticket de suporte foi criado e precisa de atenção.
+</p>
+
+<div style="margin:0 0 20px 0;">
+  ${buildInfoGrid(gridItems)}
+</div>
+
+<p style="font-size:11px;font-weight:600;color:#737373;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px 0;">Descrição do problema</p>
+<div style="background:#f9f9f9;border-left:4px solid #DC2626;padding:15px;border-radius:0 4px 4px 0;margin:0 0 20px 0;">
+  <p style="font-size:14px;color:#1a1a1a;line-height:1.6;margin:0;">${description}</p>
+</div>
+
+${orderId ? `<p style="font-size:14px;color:#525252;line-height:1.6;margin:0 0 16px 0;"><strong>Pedido relacionado:</strong> ${orderId}</p>` : ''}
+
+<p style="font-size:11px;font-weight:600;color:#737373;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px 0;">Próximos passos</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;">
+  <tr>
+    <td style="padding:3px 0;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+        <tr>
+          <td width="16" valign="top" style="font-size:14px;color:#737373;">•</td>
+          <td style="font-size:14px;color:#525252;line-height:1.6;">Acesse o painel administrativo para responder</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:3px 0;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+        <tr>
+          <td width="16" valign="top" style="font-size:14px;color:#737373;">•</td>
+          <td style="font-size:14px;color:#525252;line-height:1.6;">Entre em contato com o usuário se necessário</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:3px 0;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+        <tr>
+          <td width="16" valign="top" style="font-size:14px;color:#737373;">•</td>
+          <td style="font-size:14px;color:#525252;line-height:1.6;">Atualize o status do ticket conforme o progresso</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<div style="text-align:center;margin:24px 0;">
+  ${buildCtaButton('Ver ticket', `${APP_URL}/admin/support`)}
+</div>`;
 
   const html = wrapEmailLayout({
-    title: 'Novo Ticket de Suporte - Modify',
-    headerTitle: 'Novo Ticket de Suporte',
-    headerSubtitle: 'Novo Ticket de Suporte',
+    title: `Ticket #${data.ticketNumber} — ${data.subject}`,
+    preheader: `Ticket #${data.ticketNumber}: ${data.subject}`,
+    categoryTag: 'Suporte',
     contentHtml,
-    accentColor: '#DC2626',
-    footerDisclaimer: '© 2024 Modify. Todos os direitos reservados.\nEste é um email automático do sistema de suporte.',
-    customStyles: CUSTOM_STYLES,
+    footerContext: 'internal',
+    isMarketing: false,
   });
 
   return {
-    subject: `Novo Ticket de Suporte #${data.ticketNumber} - ${data.subject}`,
+    subject: `Ticket #${data.ticketNumber} — ${data.subject}`,
     html,
-    text: `
-      Novo Ticket de Suporte - Modify
-      
-      Ticket #${data.ticketNumber}
-      Assunto: ${data.subject}
-      Categoria: ${data.category}
-      
-      Informações do Usuário:
-      Nome: ${data.userName}
-      Email: ${data.userEmail}
-      Tipo: ${data.userType}
-      ${data.orderId ? `Pedido relacionado: ${data.orderId}` : ''}
-      
-      Descrição do Problema:
-      ${data.description}
-      
-      Próximos passos:
-      - Acesse o painel administrativo para responder
-      - Entre em contato com o usuário se necessário
-      - Atualize o status do ticket conforme o progresso
-      
-      © 2024 Modify. Todos os direitos reservados.
-    `,
+    text: `Ticket #${data.ticketNumber} — ${data.subject}
+
+Novo ticket recebido!
+
+Um novo ticket de suporte foi criado e precisa de atenção.
+
+Ticket: #${data.ticketNumber}
+Categoria: ${data.category}
+Nome: ${data.userName}
+Email: ${data.userEmail}
+Tipo: ${data.userType}
+${data.orderId ? `Pedido relacionado: ${data.orderId}\n` : ''}
+Descrição do problema:
+${data.description}
+
+Próximos passos:
+• Acesse o painel administrativo para responder
+• Entre em contato com o usuário se necessário
+• Atualize o status do ticket conforme o progresso
+
+Ver ticket: ${APP_URL}/admin/support
+
+---
+Modify — modifybr.com.br`,
   };
 }
