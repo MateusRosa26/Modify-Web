@@ -1357,6 +1357,63 @@
 }
 
 /* ==========================================
+   RESPONSIVE - TABLET (641px – 1024px)
+   Sem sidebar. 3 colunas. Controles na barra.
+   ========================================== */
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* Barra de controles: filtros + busca + sort em linha */
+  .store-products-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Busca ocupa o espaço restante */
+  .store-bar-search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Sort fixo */
+  .store-bar-sort .product-sort-select-wrapper {
+    max-width: 160px;
+  }
+
+  .store-bar-sort .product-sort-label {
+    display: none;
+  }
+
+  .store-bar-sort .product-sort {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Ocultar busca/sort do header — migrou para a barra */
+  .store-info-search {
+    display: none;
+  }
+
+  /* Ocultar texto "Compartilhar" — só ícone */
+  .share-btn-text {
+    display: none;
+  }
+
+  .store-action-btn--share {
+    padding: 0 0.75rem;
+    min-width: 38px;
+    justify-content: center;
+  }
+
+  /* 3 colunas de produto sem sidebar */
+  .section-products {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* ==========================================
    RESPONSIVE - MOBILE
    ========================================== */
 
