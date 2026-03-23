@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { FiStar, FiX } from 'react-icons/fi';
 import { useSubmitProductReview } from '@hooks/user/use-submit-product-review';
 import { useImageUpload } from '@hooks/utils/use-image-upload';
-import './ReviewFormModal.css';
+import s from './ReviewFormModal.module.css';
 
 export interface ReviewFormModalProps {
   isOpen: boolean;
@@ -79,12 +79,12 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
   }, [canSubmit, ratingForSubmit, content, qualityRating, fitRating, satisfactionRating, imageFile, orderId, productId, sellerId, uploadImage, submitReview, onSuccess, onClose]);
 
   const renderStars = (value: number, setValue: ((n: number) => void) | null, size = 24) => (
-    <div className={`review-form-stars ${setValue ? '' : 'review-form-stars-readonly'}`}>
+    <div className={`${s['review-form-stars']} ${setValue ? '' : s['review-form-stars-readonly']}`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           type="button"
-          className={`review-form-star ${n <= value ? 'filled' : ''}`}
+          className={`${s['review-form-star']} ${n <= value ? s.filled : ''}`}
           onClick={setValue ? () => setValue(n) : undefined}
           disabled={!setValue}
           aria-label={setValue ? `${n} estrela${n > 1 ? 's' : ''}` : undefined}
@@ -101,44 +101,44 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
 
   return (
     <div
-      className="review-form-modal-overlay"
+      className={s['review-form-modal-overlay']}
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="review-form-modal-content" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="review-form-modal-header">
-          <h2 className="review-form-modal-title">Avaliar {productName}</h2>
-          <button type="button" className="review-form-modal-close" onClick={onClose} aria-label="Fechar">
+      <div className={s['review-form-modal-content']} onMouseDown={(e) => e.stopPropagation()}>
+        <div className={s['review-form-modal-header']}>
+          <h2 className={s['review-form-modal-title']}>Avaliar {productName}</h2>
+          <button type="button" className={s['review-form-modal-close']} onClick={onClose} aria-label="Fechar">
             <FiX size={24} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="review-form-modal-body">
-          <div className="review-form-field">
+        <form onSubmit={handleSubmit} className={s['review-form-modal-body']}>
+          <div className={s['review-form-field']}>
             <label>Qualidade</label>
             {renderStars(qualityRating ?? 0, (n) => setQualityRating(n === qualityRating ? null : n), 20)}
           </div>
-          <div className="review-form-field">
+          <div className={s['review-form-field']}>
             <label>Caimento</label>
             {renderStars(fitRating ?? 0, (n) => setFitRating(n === fitRating ? null : n), 20)}
           </div>
-          <div className="review-form-field">
+          <div className={s['review-form-field']}>
             <label>Satisfação</label>
             {renderStars(satisfactionRating ?? 0, (n) => setSatisfactionRating(n === satisfactionRating ? null : n), 20)}
           </div>
 
-          <div className="review-form-field review-form-field-computed">
+          <div className={`${s['review-form-field']} ${s['review-form-field-computed']}`}>
             <label>Sua nota geral</label>
-            <p className="review-form-computed-hint">Média dos critérios acima (não editável)</p>
+            <p className={s['review-form-computed-hint']}>Média dos critérios acima (não editável)</p>
             {renderStarsReadOnly(values.length > 0 ? ratingForSubmit : 0, 20)}
             {values.length > 0 && (
-              <span className="review-form-computed-value">{computedRating.toFixed(1)}</span>
+              <span className={s['review-form-computed-value']}>{computedRating.toFixed(1)}</span>
             )}
           </div>
 
-          <div className="review-form-field">
+          <div className={s['review-form-field']}>
             <label>Comentário (opcional)</label>
             <textarea
-              className="review-form-textarea"
+              className={s['review-form-textarea']}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Conte sua experiência com o produto..."
@@ -146,30 +146,30 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
             />
           </div>
 
-          <div className="review-form-field">
+          <div className={s['review-form-field']}>
             <label>Foto (opcional)</label>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
               onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-              className="review-form-file"
+              className={s['review-form-file']}
             />
-            {isUploadingImage && <p className="review-form-uploading">Enviando imagem...</p>}
+            {isUploadingImage && <p className={s['review-form-uploading']}>Enviando imagem...</p>}
           </div>
 
           {submitReview.isError && (
-            <p className="review-form-error">
+            <p className={s['review-form-error']}>
               Não foi possível enviar a avaliação. Tente novamente.
             </p>
           )}
 
-          <div className="review-form-actions">
-            <button type="button" className="review-form-btn review-form-btn-secondary" onClick={onClose}>
+          <div className={s['review-form-actions']}>
+            <button type="button" className={`${s['review-form-btn']} ${s['review-form-btn-secondary']}`} onClick={onClose}>
               Cancelar
             </button>
             <button
               type="submit"
-              className="review-form-btn review-form-btn-primary"
+              className={`${s['review-form-btn']} ${s['review-form-btn-primary']}`}
               disabled={!canSubmit || submitReview.isPending || isUploadingImage}
             >
               {submitReview.isPending ? 'Enviando...' : 'Enviar avaliação'}
