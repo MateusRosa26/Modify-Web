@@ -1,0 +1,213 @@
+/* Marketplace Navigation — inline no header (linha única) */
+.marketplace-navigation {
+  background-color: transparent;
+  border: none;
+  position: relative;
+  z-index: auto;
+  box-shadow: none;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+
+.marketplace-nav-container {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.marketplace-nav-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.marketplace-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.35rem 1rem;
+  margin-top: 0;
+  background: none;
+  border: none;
+  color: #374151;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  position: relative;
+  border-radius: 6px;
+}
+
+.marketplace-nav-item:hover {
+  color: #111827;
+  background-color: #f9fafb;
+}
+
+.marketplace-nav-item:active {
+  transform: scale(0.98);
+}
+
+.marketplace-nav-item-dropdown {
+  position: relative;
+  display: inline-block;
+  overflow: visible;
+}
+
+.dropdown-arrow {
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.dropdown-arrow.open {
+  transform: rotate(180deg);
+}
+
+/* Dropdown Menu — integrado ao header, estética refinada */
+.marketplace-dropdown {
+  background-color: #ffffff;
+  border: none;
+  border-left: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 0;
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.06), 0 4px 10px -4px rgba(0, 0, 0, 0.04);
+  min-width: 200px;
+  max-width: 300px;
+  max-height: 500px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 10005;
+  animation: dropdownFadeIn 0.2s ease-out;
+  pointer-events: auto;
+  visibility: visible;
+  opacity: 1;
+  display: block !important;
+  padding-top: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}
+
+.marketplace-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.marketplace-dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.marketplace-dropdown::-webkit-scrollbar-thumb {
+  background-color: #d1d5db;
+  border-radius: 3px;
+}
+
+.marketplace-dropdown::-webkit-scrollbar-thumb:hover {
+  background-color: #9ca3af;
+}
+
+/* Dropdown específico para marcas - mais largo e alto */
+.marketplace-dropdown-brands {
+  min-width: 250px;
+  max-width: 350px;
+  max-height: 600px;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.marketplace-dropdown-content {
+  padding: 0.5rem 0.25rem 0.75rem;
+}
+
+.marketplace-dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 0.625rem 1rem;
+  margin: 0 0.25rem;
+  background: none;
+  border: none;
+  text-align: left;
+  color: #374151;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.marketplace-dropdown-item:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.marketplace-dropdown-item:active {
+  background-color: #e2e8f0;
+}
+
+.marketplace-dropdown-item.active {
+  background-color: #eff6ff;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.marketplace-dropdown-empty {
+  padding: 1.25rem 1rem;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Laptop (≤1280px): itens um pouco mais compactos */
+@media (max-width: 1280px) {
+  .marketplace-nav-item {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Tablet (≤1024px): mais compacto, alinha à esquerda e scroll horizontal */
+@media (max-width: 1024px) {
+  .marketplace-nav-container {
+    gap: 0;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .marketplace-nav-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .marketplace-nav-item {
+    padding: 0.35rem 0.625rem;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+}
+
+/* Tablet estreito (≤900px) */
+@media (max-width: 900px) {
+  .marketplace-nav-item {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.7rem;
+  }
+}
