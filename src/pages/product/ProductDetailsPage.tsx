@@ -518,15 +518,29 @@ export const ProductDetailsPage: React.FC = () => {
     if (navigator.share) {
       try {
         await navigator.share({ title: product?.name, url });
-      } catch {
-        // Usuário cancelou o share nativo — não fazer nada
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        // Share falhou por outro motivo — cair no fallback de clipboard
       }
-    } else {
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+    } catch {
+      // Fallback para browsers sem Clipboard API
+      const el = document.createElement('textarea');
+      el.value = url;
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.focus();
+      el.select();
       try {
-        await navigator.clipboard.writeText(url);
+        document.execCommand('copy');
         setShareCopied(true);
-      } catch {
-        // Clipboard não disponível — ignorar silenciosamente
+      } finally {
+        document.body.removeChild(el);
       }
     }
   };

@@ -276,7 +276,7 @@ export const Header: React.FC = () => {
           <div className="promo-sep" aria-hidden="true" />
           <div className="promo-item">
             <FiTag size={13} />
-            Cupom BEMVINDO10 — 10% na 1ª compra
+            Cupom BEMVINDO10 — 10% na primeira compra
           </div>
         </div>
       </div>
