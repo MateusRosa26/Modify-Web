@@ -1,163 +1,14 @@
+// src/utils/email/templates.ts
 /**
- * Templates de Email - Sistema Próprio Modify
- * Templates HTML para diferentes tipos de email
+ * Mapa central de templates de email — apenas imports e re-exports.
+ * Cada template vive em seu próprio arquivo em ./templates/
  */
 
-import { wrapEmailLayout } from './layout';
+export type { EmailTemplate } from './layout';
 
-export interface EmailTemplate {
-  subject: string;
-  html: string;
-  text: string;
-}
-
-export interface TemplateData {
-  email: string;
-  token?: string;
-  fallbackCode?: string;
-  code?: string;
-  name?: string;
-  [key: string]: any;
-}
-
-const APP_URL = import.meta.env.VITE_APP_URL || (import.meta.env.DEV ? 'http://localhost:5173' : 'https://www.modifybr.com');
-
-/**
- * Template de verificação de email (usa layout base)
- */
-export function verificationTemplate(data: TemplateData): EmailTemplate {
-  const { token, fallbackCode } = data;
-  const verifyUrl = `${APP_URL}/seller/verify-email?token=${token}`;
-  const contentHtml = `
-    <h2>Olá!</h2>
-    <p>Obrigado por se cadastrar no Modify. Para ativar sua conta, verifique seu email clicando no botão abaixo:</p>
-    <div style="text-align: center;">
-      <a href="${verifyUrl}" class="button">Verificar Email</a>
-    </div>
-    <p>Ou use este código de verificação:</p>
-    <div class="code">${fallbackCode}</div>
-    <p>Este link e código expiram em 10 minutos.</p>
-    <p>Se você não criou uma conta no Modify, ignore este email.</p>
-  `;
-  const html = wrapEmailLayout({
-    title: 'Verificação de Email - Modify',
-    headerTitle: 'Verificação de Email',
-    headerSubtitle: 'Verificação de Email',
-    contentHtml,
-    accentColor: '#4F46E5',
-  });
-  return {
-    subject: 'Verifique seu email - Modify',
-    html,
-    text: `
-      Verificação de Email - Modify
-      
-      Olá!
-      
-      Obrigado por se cadastrar no Modify. Para ativar sua conta, acesse:
-      ${verifyUrl}
-      
-      Ou use este código de verificação: ${fallbackCode}
-      
-      Este link e código expiram em 10 minutos.
-      Se você não criou uma conta no Modify, ignore este email.
-      
-      © 2024 Modify. Todos os direitos reservados.
-    `
-  };
-}
-
-/**
- * Template de recuperação de senha (usa layout base)
- */
-export function passwordResetTemplate(data: TemplateData): EmailTemplate {
-  const { code } = data;
-  const contentHtml = `
-    <h2>Recuperação de Senha</h2>
-    <p>Você solicitou a recuperação de senha para sua conta no Modify.</p>
-    <p>Use este código para redefinir sua senha:</p>
-    <div class="code">${code}</div>
-    <p>Este código expira em 15 minutos.</p>
-    <p>Se você não solicitou esta recuperação, ignore este email.</p>
-  `;
-  const html = wrapEmailLayout({
-    title: 'Recuperação de Senha - Modify',
-    headerTitle: 'Recuperação de Senha',
-    headerSubtitle: 'Recuperação de Senha',
-    contentHtml,
-    accentColor: '#DC2626',
-  });
-  return {
-    subject: 'Recuperação de Senha - Modify',
-    html,
-    text: `
-      Recuperação de Senha - Modify
-      
-      Você solicitou a recuperação de senha para sua conta no Modify.
-      
-      Use este código para redefinir sua senha: ${code}
-      
-      Este código expira em 15 minutos.
-      Se você não solicitou esta recuperação, ignore este email.
-      
-      © 2024 Modify. Todos os direitos reservados.
-    `
-  };
-}
-
-/**
- * Template de boas-vindas (usa layout base)
- */
-export function welcomeTemplate(data: TemplateData): EmailTemplate {
-  const { name } = data;
-  const displayName = name || 'Usuário';
-  const contentHtml = `
-    <h2>Olá, ${displayName}!</h2>
-    <p>Bem-vindo ao Modify! Sua conta foi criada com sucesso.</p>
-    <p>Você pode começar a usar nossa plataforma agora mesmo:</p>
-    <ul>
-      <li>Explorar produtos</li>
-      <li>Criar sua loja</li>
-      <li>Conectar-se com outros usuários</li>
-    </ul>
-    <div style="text-align: center;">
-      <a href="https://www.modifybr.com" class="button">Começar a Usar</a>
-    </div>
-    <p>Se você tiver alguma dúvida, nossa equipe está aqui para ajudar!</p>
-  `;
-  const html = wrapEmailLayout({
-    title: 'Bem-vindo ao Modify',
-    headerTitle: 'Bem-vindo!',
-    headerSubtitle: 'Bem-vindo!',
-    contentHtml,
-  });
-  return {
-    subject: 'Bem-vindo ao Modify!',
-    html,
-    text: `
-      Bem-vindo ao Modify!
-      
-      Olá, ${name || 'Usuário'}!
-      
-      Bem-vindo ao Modify! Sua conta foi criada com sucesso.
-      
-      Você pode começar a usar nossa plataforma agora mesmo:
-      - Explorar produtos
-      - Criar sua loja
-      - Conectar-se com outros usuários
-      
-      Acesse: https://www.modifybr.com
-      
-      Se você tiver alguma dúvida, nossa equipe está aqui para ajudar!
-      
-      © 2024 Modify. Todos os direitos reservados.
-    `
-  };
-}
-
-/**
- * Mapa de templates
- */
+import { verificationTemplate } from './templates/verification';
+import { passwordResetTemplate } from './templates/password-reset';
+import { welcomeTemplate } from './templates/welcome';
 import { supportTicketTemplate } from './templates/support-ticket';
 import { sellerNewSaleTemplate } from './templates/seller-new-sale';
 import { orderInvoiceTemplate } from './templates/order-invoice';
@@ -185,26 +36,26 @@ export const templates = {
   verification: verificationTemplate,
   password_reset: passwordResetTemplate,
   welcome: welcomeTemplate,
-  support_ticket: supportTicketTemplate as (data: any) => EmailTemplate,
-  seller_new_sale: sellerNewSaleTemplate as (data: any) => EmailTemplate,
-  order_invoice: orderInvoiceTemplate as (data: any) => EmailTemplate,
-  seller_welcome: sellerWelcomeTemplate as (data: any) => EmailTemplate,
-  buyer_order_confirmation: buyerOrderConfirmationTemplate as (data: any) => EmailTemplate,
-  buyer_order_shipped: buyerOrderShippedTemplate as (data: any) => EmailTemplate,
-  buyer_order_delivered: buyerOrderDeliveredTemplate as (data: any) => EmailTemplate,
-  seller_shipping_label_reminder: sellerShippingLabelReminderTemplate as (data: any) => EmailTemplate,
-  seller_post_reminder: sellerPostReminderTemplate as (data: any) => EmailTemplate,
-  seller_post_reminder_urgent: sellerPostReminderUrgentTemplate as (data: any) => EmailTemplate,
-  seller_shipment_confirmed: sellerShipmentConfirmedTemplate as (data: any) => EmailTemplate,
-  seller_order_delivered: sellerOrderDeliveredTemplate as (data: any) => EmailTemplate,
-  seller_order_cancellation: sellerOrderCancellationTemplate as (data: any) => EmailTemplate,
-  buyer_order_update_cancellation: buyerOrderUpdateCancellationTemplate as (data: any) => EmailTemplate,
-  buyer_review_reminder: buyerReviewReminderTemplate as (data: any) => EmailTemplate,
-  seller_activation_nudge: sellerActivationNudgeTemplate as (data: any) => EmailTemplate,
-  seller_first_product: sellerFirstProductTemplate as (data: any) => EmailTemplate,
-  seller_payment_failed: sellerPaymentFailedTemplate as (data: any) => EmailTemplate,
-  seller_reengagement: sellerReengagementTemplate as (data: any) => EmailTemplate,
-  seller_ticket_resolved: sellerTicketResolvedTemplate as (data: any) => EmailTemplate,
-  buyer_ticket_resolved: buyerTicketResolvedTemplate as (data: any) => EmailTemplate,
-  buyer_reengagement: buyerReengagementTemplate as (data: any) => EmailTemplate,
+  support_ticket: supportTicketTemplate,
+  seller_new_sale: sellerNewSaleTemplate,
+  order_invoice: orderInvoiceTemplate,
+  seller_welcome: sellerWelcomeTemplate,
+  buyer_order_confirmation: buyerOrderConfirmationTemplate,
+  buyer_order_shipped: buyerOrderShippedTemplate,
+  buyer_order_delivered: buyerOrderDeliveredTemplate,
+  seller_shipping_label_reminder: sellerShippingLabelReminderTemplate,
+  seller_post_reminder: sellerPostReminderTemplate,
+  seller_post_reminder_urgent: sellerPostReminderUrgentTemplate,
+  seller_shipment_confirmed: sellerShipmentConfirmedTemplate,
+  seller_order_delivered: sellerOrderDeliveredTemplate,
+  seller_order_cancellation: sellerOrderCancellationTemplate,
+  buyer_order_update_cancellation: buyerOrderUpdateCancellationTemplate,
+  buyer_review_reminder: buyerReviewReminderTemplate,
+  seller_activation_nudge: sellerActivationNudgeTemplate,
+  seller_first_product: sellerFirstProductTemplate,
+  seller_payment_failed: sellerPaymentFailedTemplate,
+  seller_reengagement: sellerReengagementTemplate,
+  seller_ticket_resolved: sellerTicketResolvedTemplate,
+  buyer_ticket_resolved: buyerTicketResolvedTemplate,
+  buyer_reengagement: buyerReengagementTemplate,
 };

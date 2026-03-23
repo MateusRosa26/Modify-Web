@@ -3,6 +3,8 @@
  * Serviço de envio de emails sem dependências externas
  */
 
+import type { EmailTemplate } from './layout';
+
 export interface EmailData {
   to: string;
   template: string;
@@ -12,12 +14,6 @@ export interface EmailData {
     fallbackCode?: string;
     [key: string]: any;
   };
-}
-
-export interface EmailTemplate {
-  subject: string;
-  html: string;
-  text: string;
 }
 
 export class EmailService {
@@ -204,7 +200,7 @@ export class EmailService {
    */
   async sendEmail(emailData: EmailData): Promise<boolean> {
     try {
-      console.log('📧 [EmailService] Iniciando envio de email:', {
+      console.log('[EmailService] Iniciando envio de email:', {
         to: emailData.to,
         template: emailData.template,
         hasData: !!emailData.data
@@ -216,7 +212,7 @@ export class EmailService {
       // Processar template localmente
       const templateFn = templates[emailData.template as keyof typeof templates];
       if (!templateFn) {
-        console.error(`❌ [EmailService] Template '${emailData.template}' não encontrado`);
+        console.error(`[EmailService] ERROR: Template '${emailData.template}' não encontrado`);
         return false;
       }
 
@@ -229,7 +225,7 @@ export class EmailService {
       // Gerar conteúdo do email usando o template
       const emailContent = templateFn(templateData);
       
-      console.log('📧 [EmailService] Template processado:', {
+      console.log('[EmailService] Template processado:', {
         subject: emailContent.subject,
         htmlLength: emailContent.html.length,
         textLength: emailContent.text.length
@@ -238,7 +234,7 @@ export class EmailService {
       // Usar o cliente Supabase existente
       const { supabase } = await import('../../lib/supabase');
 
-      console.log('📧 [EmailService] Invocando Edge Function send-email com conteúdo processado...');
+      console.log('[EmailService] Invocando Edge Function send-email com conteúdo processado...');
       const { data, error } = await supabase.functions.invoke('send-email', {
         body: {
           to: emailData.to,
@@ -249,7 +245,7 @@ export class EmailService {
       });
 
       if (error) {
-        console.error('❌ [EmailService] Erro na Edge Function:', {
+        console.error('[EmailService] ERROR: Erro na Edge Function:', {
           error,
           message: error.message,
           details: error.details,
@@ -259,23 +255,23 @@ export class EmailService {
         return false;
       }
 
-      console.log('📧 [EmailService] Resposta da Edge Function:', {
+      console.log('[EmailService] Resposta da Edge Function:', {
         data,
         success: data?.success
       });
 
       const success = data?.success || false;
       if (!success) {
-        console.warn('⚠️ [EmailService] Edge Function retornou success=false:', data);
+        console.warn('[EmailService] WARN: Edge Function retornou success=false:', data);
         if (data?.error) {
-          console.error('❌ [EmailService] Erro detalhado:', data.error);
-          console.error('❌ [EmailService] Detalhes:', data.details);
+          console.error('[EmailService] ERROR: Erro detalhado:', data.error);
+          console.error('[EmailService] ERROR: Detalhes:', data.details);
         }
       }
 
       return success;
     } catch (error) {
-      console.error('❌ [EmailService] Erro ao enviar email (catch):', {
+      console.error('[EmailService] ERROR: Erro ao enviar email (catch):', {
         error,
         message: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined
