@@ -11,7 +11,7 @@ import { BlogCard } from '@components/blog/BlogCard';
 import { StructuredData } from '@components/seo';
 import { ROUTES } from '@constants/routes';
 import { BASE_URL } from '@config/seo';
-import './BlogPostPage.css';
+import s from './BlogPostPage.module.css';
 
 export const BlogPostPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -103,9 +103,9 @@ export const BlogPostPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="blog-page">
-        <main className="blog-main">
-          <section className="marketplace-section blog-post-section">
+      <div className={s['blog-page']}>
+        <main className={s['blog-main']}>
+          <section className={`marketplace-section ${s['blog-post-section']}`}>
             <div className="container">
               <div className="loading-state">
                 <p>Carregando post...</p>
@@ -125,11 +125,11 @@ export const BlogPostPage: React.FC = () => {
     if (!post && !isLoading) {
       console.warn('[BlogPostPage] Post não encontrado. Slug:', slug, 'Error:', error);
     }
-    
+
     return (
-      <div className="blog-page">
-        <main className="blog-main">
-          <section className="marketplace-section blog-post-section">
+      <div className={s['blog-page']}>
+        <main className={s['blog-main']}>
+          <section className={`marketplace-section ${s['blog-post-section']}`}>
             <div className="container">
               <div className="empty-state">
                 <p>Post não encontrado ou erro ao carregar.</p>
@@ -138,7 +138,7 @@ export const BlogPostPage: React.FC = () => {
                     Erro: {error instanceof Error ? error.message : String(error)}
                   </p>
                 )}
-                <Link to={ROUTES.BLOG} className="back-link">
+                <Link to={ROUTES.BLOG} className={s['back-link']}>
                   Voltar para o blog
                 </Link>
               </div>
@@ -150,41 +150,41 @@ export const BlogPostPage: React.FC = () => {
   }
 
   return (
-    <div className="blog-page">
+    <div className={s['blog-page']}>
       <StructuredData data={[...(structuredData ? [structuredData] : []), breadcrumbData]} />
-      <main className="blog-main">
-        <section className="marketplace-section blog-post-section">
+      <main className={s['blog-main']}>
+        <section className={`marketplace-section ${s['blog-post-section']}`}>
           <div className="container">
             {/* Breadcrumbs */}
-            <nav aria-label="Breadcrumb" className="breadcrumbs">
+            <nav aria-label="Breadcrumb" className={s.breadcrumbs}>
               <Link to={ROUTES.HOME}>Home</Link>
-              <span className="separator">/</span>
+              <span className={s.separator}>/</span>
               <Link to={ROUTES.BLOG}>Blog</Link>
-              <span className="separator">/</span>
-              <span className="current">{post.title}</span>
+              <span className={s.separator}>/</span>
+              <span className={s.current}>{post.title}</span>
             </nav>
 
             {/* Artigo */}
-            <article className="blog-content">
+            <article className={s['blog-content']}>
               {post.category && (
-                <span className="blog-category">{post.category}</span>
+                <span className={s['blog-category']}>{post.category}</span>
               )}
-              <h1 className="blog-title">{post.title}</h1>
-              <div className="blog-meta">
-                <time dateTime={post.date} className="blog-date">
+              <h1 className={s['blog-title']}>{post.title}</h1>
+              <div className={s['blog-meta']}>
+                <time dateTime={post.date} className={s['blog-date']}>
                   {formatDate(post.date)}
                 </time>
-                <span className="blog-author">Por {post.author}</span>
+                <span className={s['blog-author']}>Por {post.author}</span>
                 {post.updated && post.updated !== post.date && (
-                  <time dateTime={post.updated} className="blog-updated">
+                  <time dateTime={post.updated} className={s['blog-updated']}>
                     Atualizado em {formatDate(post.updated)}
                   </time>
                 )}
               </div>
               {post.image && (
-                <div className="blog-featured-image">
-                  <img 
-                    src={encodeURI(post.image)} 
+                <div className={s['blog-featured-image']}>
+                  <img
+                    src={encodeURI(post.image)}
                     alt={post.imageAlt ?? `Imagem de destaque: ${post.title}`}
                     width={1200}
                     height={630}
@@ -195,16 +195,16 @@ export const BlogPostPage: React.FC = () => {
                 </div>
               )}
               <div
-                className="blog-body"
+                className={s['blog-body']}
                 dangerouslySetInnerHTML={{ __html: post.content }}
               />
             </article>
 
             {/* Posts Relacionados */}
             {relatedPosts && relatedPosts.length > 0 && (
-              <section className="related-posts">
-                <h2 className="related-posts-title">Posts Relacionados</h2>
-                <div className="blog-grid">
+              <section className={s['related-posts']}>
+                <h2 className={s['related-posts-title']}>Posts Relacionados</h2>
+                <div className={s['blog-grid']}>
                   {relatedPosts.map((relatedPost) => (
                     <BlogCard key={relatedPost.slug} post={relatedPost} />
                   ))}

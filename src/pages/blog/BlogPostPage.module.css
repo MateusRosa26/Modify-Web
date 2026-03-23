@@ -7,7 +7,7 @@
   padding: 3rem 0;
 }
 
-.blog-post-section .container {
+.blog-post-section :global(.container) {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
@@ -15,7 +15,7 @@
 
 /* Desktop grande */
 @media (min-width: 1280px) {
-  .blog-post-section .container {
+  .blog-post-section :global(.container) {
     max-width: 1400px;
     padding: 0 1.5rem;
   }
@@ -23,7 +23,7 @@
 
 /* Telas muito grandes */
 @media (min-width: 1920px) {
-  .blog-post-section .container {
+  .blog-post-section :global(.container) {
     max-width: 1600px;
     padding: 0 1.75rem;
   }
@@ -260,7 +260,7 @@
 
 /* Responsive */
 @media (max-width: 1024px) {
-  .blog-post-section .container {
+  .blog-post-section :global(.container) {
     padding: 0 1.5rem;
   }
 
