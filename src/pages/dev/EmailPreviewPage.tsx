@@ -201,35 +201,36 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
 };
 
 const TEMPLATE_LABELS: Record<string, string> = {
-  verification: 'Verificação de email',
-  password_reset: 'Recuperação de senha',
-  welcome: 'Boas-vindas',
-  support_ticket: 'Ticket de suporte',
-  seller_new_sale: 'Nova venda (vendedor)',
-  order_invoice: 'NF-e (comprador)',
-  seller_welcome: 'Welcome Seller (S3)',
-  buyer_order_confirmation: 'Confirmação pedido (B4)',
-  buyer_order_shipped: 'Pedido enviado + rastreio (B6)',
-  buyer_order_delivered: 'Pedido entregue + avaliar (B8)',
-  seller_shipping_label_reminder: 'Lembrete etiqueta (S8)',
-  seller_post_reminder: 'Falta postar 30h (S9)',
-  seller_post_reminder_urgent: 'Último aviso 44h (S10)',
-  seller_shipment_confirmed: 'Envio confirmado (S11)',
-  seller_order_delivered: 'Pedido entregue seller (S12)',
-  seller_order_cancellation: 'Cancelamento/devolução seller (S13)',
-  buyer_order_update_cancellation: 'Atualização pedido buyer (B9)',
-  buyer_review_reminder: 'Lembrete avaliar (B10)',
-  seller_activation_nudge: 'Nudge ativação 3 dias (S4)',
-  seller_first_product: 'Primeiro produto (S5)',
-  seller_payment_failed: 'Pagamento pendente (S15)',
-  seller_reengagement: 'Reengajamento seller 30d (S17)',
-  seller_ticket_resolved: 'Ticket resolvido seller (S19)',
-  buyer_ticket_resolved: 'Ticket resolvido buyer (B12)',
-  buyer_reengagement: 'Reengajamento buyer 45d (B13)',
+  verification: '[Conta] Verificação de email',
+  password_reset: '[Conta] Recuperação de senha',
+  welcome: '[Conta] Boas-vindas',
+  support_ticket: '[Suporte] Ticket de suporte',
+  seller_new_sale: '[Vendas] Nova venda',
+  order_invoice: '[Pedido] NF-e',
+  seller_welcome: '[Sua Loja] Welcome Seller',
+  buyer_order_confirmation: '[Pedido] Confirmação pedido',
+  buyer_order_shipped: '[Envio] Pedido enviado + rastreio',
+  buyer_order_delivered: '[Pedido] Pedido entregue',
+  seller_shipping_label_reminder: '[Envio] Lembrete etiqueta (12h)',
+  seller_post_reminder: '[Envio] Falta postar (30h)',
+  seller_post_reminder_urgent: '[Envio] Último aviso (44h)',
+  seller_shipment_confirmed: '[Envio] Envio confirmado',
+  seller_order_delivered: '[Vendas] Pedido entregue seller',
+  seller_order_cancellation: '[Vendas] Cancelamento seller',
+  buyer_order_update_cancellation: '[Pedido] Cancelamento buyer',
+  buyer_review_reminder: '[Novidades] Lembrete avaliar',
+  seller_activation_nudge: '[Sua Loja] Nudge ativação (3d)',
+  seller_first_product: '[Sua Loja] Primeiro produto',
+  seller_payment_failed: '[Pagamento] Pagamento pendente',
+  seller_reengagement: '[Sua Loja] Reengajamento (30d)',
+  seller_ticket_resolved: '[Suporte] Ticket resolvido seller',
+  buyer_ticket_resolved: '[Suporte] Ticket resolvido buyer',
+  buyer_reengagement: '[Novidades] Reengajamento (45d)',
 };
 
 export function EmailPreviewPage() {
   const [selected, setSelected] = useState<string>(TEMPLATE_KEYS[0]);
+  const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
 
   const preview = useMemo(() => {
     const fn = templates[selected as keyof typeof templates];
@@ -304,9 +305,44 @@ export function EmailPreviewPage() {
             borderBottom: '1px solid #e5e5e5',
             background: '#f5f5f5',
             fontSize: 14,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
           }}
         >
-          Visualização (como no cliente de email)
+          <span>Visualização (como no cliente de email)</span>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              onClick={() => setViewMode('desktop')}
+              style={{
+                padding: '6px 12px',
+                border: viewMode === 'desktop' ? '2px solid #e6a57e' : '1px solid #d0d0d0',
+                borderRadius: 4,
+                background: viewMode === 'desktop' ? '#FFF8F4' : 'white',
+                cursor: 'pointer',
+                fontWeight: viewMode === 'desktop' ? 600 : 400,
+                fontSize: 13,
+              }}
+            >
+              Desktop (600px)
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('mobile')}
+              style={{
+                padding: '6px 12px',
+                border: viewMode === 'mobile' ? '2px solid #e6a57e' : '1px solid #d0d0d0',
+                borderRadius: 4,
+                background: viewMode === 'mobile' ? '#FFF8F4' : 'white',
+                cursor: 'pointer',
+                fontWeight: viewMode === 'mobile' ? 600 : 400,
+                fontSize: 13,
+              }}
+            >
+              Mobile (375px)
+            </button>
+          </div>
         </div>
         <div style={{ flex: 1, padding: 24, background: '#e5e5e5', overflow: 'auto' }}>
           {preview ? (
@@ -314,8 +350,7 @@ export function EmailPreviewPage() {
               title="Preview do email"
               srcDoc={preview.html}
               style={{
-                width: '100%',
-                maxWidth: 640,
+                width: viewMode === 'desktop' ? 600 : 375,
                 height: 720,
                 border: '1px solid #ccc',
                 borderRadius: 8,
