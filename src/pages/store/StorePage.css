@@ -1546,21 +1546,7 @@
   }
 
   .store-logo {
-    width: 64px;
-    height: 64px;
     border-radius: 12px;
-  }
-
-  .store-logo-placeholder {
-    font-size: 1.5rem;
-  }
-
-  .store-name {
-    font-size: 1.1rem;
-  }
-
-  .store-page .store-bio {
-    text-align: center;
   }
 
   .container {
