@@ -6,11 +6,11 @@
 import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
 import {
   APP_URL,
-  EmailTemplate,
   buildCtaButton,
   buildInfoGrid,
   wrapEmailLayout,
 } from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface SellerOrderCancellationData {
   nome_seller: string;

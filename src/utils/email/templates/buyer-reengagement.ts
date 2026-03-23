@@ -7,10 +7,10 @@
 import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
 import {
   APP_URL,
-  EmailTemplate,
   buildCtaButton,
   wrapEmailLayout,
 } from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface BuyerReengagementData {
   nome_cliente: string;
