@@ -13,7 +13,7 @@ import {
   FiClock
 } from 'react-icons/fi';
 import { SELLER_FAQ_DATA } from '@/data/seller-faq-data';
-import './SellerFAQSection.css';
+import s from './SellerFAQSection.module.css';
 
 interface SellerFAQSectionProps {
   searchQuery?: string;
@@ -116,7 +116,7 @@ export const SellerFAQSection: React.FC<SellerFAQSectionProps> = ({ searchQuery 
         setIsDeadlinesExpanded(true);
         // Scroll para o card de prazos
         setTimeout(() => {
-          const element = document.querySelector('.faq-category:first-child');
+          const element = document.querySelector('[data-category-id="deadlines"]');
           if (element) {
             element.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
@@ -226,13 +226,13 @@ export const SellerFAQSection: React.FC<SellerFAQSectionProps> = ({ searchQuery 
       // Adiciona o link
       if (matchInfo.type === 'email') {
         parts.push(
-          <a key={matchInfo.index} href={`mailto:${matchInfo.value}`} className="faq-link">
+          <a key={matchInfo.index} href={`mailto:${matchInfo.value}`} className={s['faq-link']}>
             {matchInfo.value}
           </a>
         );
       } else {
         parts.push(
-          <a key={matchInfo.index} href={`tel:${matchInfo.value.replace(/\D/g, '')}`} className="faq-link">
+          <a key={matchInfo.index} href={`tel:${matchInfo.value.replace(/\D/g, '')}`} className={s['faq-link']}>
             {matchInfo.value}
           </a>
         );
@@ -273,29 +273,29 @@ export const SellerFAQSection: React.FC<SellerFAQSectionProps> = ({ searchQuery 
   ];
 
   return (
-    <div className="seller-faq-section">
-      <h2 className="faq-title">Perguntas Frequentes</h2>
-      
-      <div className="faq-categories">
+    <div className={s['seller-faq-section']}>
+      <h2 className={s['faq-title']}>Perguntas Frequentes</h2>
+
+      <div className={s['faq-categories']}>
         {/* Card de Prazos Importantes */}
-        <div className="faq-category" data-category-id="deadlines">
+        <div className={s['faq-category']} data-category-id="deadlines">
           <button
-            className="faq-category-header"
+            className={s['faq-category-header']}
             onClick={() => setIsDeadlinesExpanded(!isDeadlinesExpanded)}
             aria-expanded={isDeadlinesExpanded}
           >
-            <div className="faq-category-icon">
+            <div className={s['faq-category-icon']}>
               <FiClock size={24} />
             </div>
-            <span className="faq-category-name">Prazos importantes</span>
-            <div className="faq-chevron">
+            <span className={s['faq-category-name']}>Prazos importantes</span>
+            <div className={s['faq-chevron']}>
               {isDeadlinesExpanded ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
             </div>
           </button>
           {isDeadlinesExpanded && (
-            <div className="faq-questions">
-              <div className="deadlines-table-wrapper">
-                <table className="deadlines-table">
+            <div className={s['faq-questions']}>
+              <div className={s['deadlines-table-wrapper']}>
+                <table className={s['deadlines-table']}>
                   <thead>
                     <tr>
                       <th>Ação</th>
@@ -305,8 +305,8 @@ export const SellerFAQSection: React.FC<SellerFAQSectionProps> = ({ searchQuery 
                   <tbody>
                     {importantDeadlines.map((item, index) => (
                       <tr key={index}>
-                        <td className="deadline-action">{item.action}</td>
-                        <td className="deadline-time">{item.deadline}</td>
+                        <td className={s['deadline-action']}>{item.action}</td>
+                        <td className={s['deadline-time']}>{item.deadline}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -317,7 +317,7 @@ export const SellerFAQSection: React.FC<SellerFAQSectionProps> = ({ searchQuery 
         </div>
         {SELLER_FAQ_DATA.map((category) => {
           const isCategoryExpanded = expandedCategories.has(category.id);
-          
+
           // Filtrar perguntas se houver busca
           const filteredQuestions = debouncedSearchQuery.trim()
             ? category.questions.filter(q => {
@@ -334,53 +334,53 @@ export const SellerFAQSection: React.FC<SellerFAQSectionProps> = ({ searchQuery 
           if (debouncedSearchQuery.trim() && filteredQuestions.length === 0 && !category.name.toLowerCase().includes(debouncedSearchQuery.toLowerCase())) {
             return null;
           }
-          
+
           return (
-            <div key={category.id} className="faq-category" data-category-id={category.id}>
+            <div key={category.id} className={s['faq-category']} data-category-id={category.id}>
               <button
-                className="faq-category-header"
+                className={s['faq-category-header']}
                 onClick={() => toggleCategory(category.id)}
                 aria-expanded={isCategoryExpanded}
               >
-                <div className="faq-category-icon">
+                <div className={s['faq-category-icon']}>
                   {getCategoryIcon(category.icon)}
                 </div>
-                <span className="faq-category-name">{category.name}</span>
-                <div className="faq-chevron">
+                <span className={s['faq-category-name']}>{category.name}</span>
+                <div className={s['faq-chevron']}>
                   {isCategoryExpanded ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
                 </div>
               </button>
-              
+
               {isCategoryExpanded && (
-                <div className="faq-questions">
+                <div className={s['faq-questions']}>
                   {filteredQuestions.length === 0 ? (
-                    <div className="faq-empty">
+                    <div className={s['faq-empty']}>
                       <p>Nenhuma pergunta cadastrada nesta categoria ainda.</p>
                     </div>
                   ) : (
                     filteredQuestions.map((question) => {
                       const isQuestionExpanded = expandedQuestions.has(question.id);
-                      
+
                       return (
-                        <div 
-                          key={question.id} 
-                          className="faq-question-item"
+                        <div
+                          key={question.id}
+                          className={s['faq-question-item']}
                           data-question-id={question.id}
                           ref={firstMatchRef.current === null && searchQuery.trim() && (question.question.toLowerCase().includes(searchQuery.toLowerCase()) || question.answer.toLowerCase().includes(searchQuery.toLowerCase())) ? (el) => { firstMatchRef.current = el; } : undefined}
                         >
                           <button
-                            className="faq-question-header"
+                            className={s['faq-question-header']}
                             onClick={() => toggleQuestion(question.id)}
                             aria-expanded={isQuestionExpanded}
                           >
-                            <span className="faq-question-text">{question.question}</span>
-                            <div className="faq-chevron">
+                            <span className={s['faq-question-text']}>{question.question}</span>
+                            <div className={s['faq-chevron']}>
                               {isQuestionExpanded ? <FiChevronUp size={18} /> : <FiChevronDown size={18} />}
                             </div>
                           </button>
-                          
+
                           {isQuestionExpanded && (
-                            <div className="faq-answer">
+                            <div className={s['faq-answer']}>
                               {formatAnswer(question.answer)}
                             </div>
                           )}
