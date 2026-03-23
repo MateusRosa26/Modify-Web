@@ -6,10 +6,11 @@
  */
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import { buyerReengagementTemplate } from '../_shared/email/templates/buyer-reengagement.ts';
+import { APP_URL } from '../_shared/email/layout.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const APP_URL = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com';
 
 function getCorsHeaders() {
   return {
@@ -20,25 +21,7 @@ function getCorsHeaders() {
   };
 }
 
-const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 const EXPLORE_NEWEST = '/explore/products?sort=newest';
-
-function buildB13Html(data: { nome_cliente: string; exploreUrl: string }) {
-  return `
-    <h2>Olá, ${esc(data.nome_cliente)}!</h2>
-    <p>Faz um tempo que você não passa pela Modify. Enquanto isso, novas marcas e peças chegaram à plataforma.</p>
-    <p>A Modify reúne marcas independentes com peças únicas que você dificilmente encontra em outro lugar. Cada visita é uma chance de descobrir algo novo.</p>
-    <div style="text-align: center;">
-      <a href="${esc(data.exploreUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Explorar novidades</a>
-    </div>
-    <p>Até logo!</p>
-    <p>Equipe Modify</p>
-  `;
-}
-
-const LAYOUT = (title: string, header: string, subtitle: string, content: string) =>
-  `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p>${esc(header)}</p><p style="margin:4px 0 0 0;font-size:14px;color:#404040">${esc(subtitle)}</p></div><div class="content">${content}</div><div class="footer"><p>© 2024 Modify. Todos os direitos reservados.</p><p>Este é um email automático, não responda.</p></div></div></body></html>`;
 
 const MS_45_DAYS = 45 * 24 * 60 * 60 * 1000;
 const MS_46_DAYS = 46 * 24 * 60 * 60 * 1000;
@@ -123,21 +106,10 @@ Deno.serve(async (req: Request) => {
       if (!user?.email) continue;
 
       const nome_cliente = (user as { user_metadata?: { name?: string } }).user_metadata?.name || user.email?.split('@')[0] || 'Cliente';
-      const html = LAYOUT(
-        'Tem novidades esperando por você na Modify',
-        'Sentimos sua falta',
-        `${nome_cliente}, tem novidades por aqui`,
-        buildB13Html({ nome_cliente, exploreUrl })
-      );
-      const text = `Olá, ${nome_cliente}!\n\nFaz um tempo que você não passa pela Modify. Novas marcas e peças chegaram. Explorar: ${exploreUrl}\n\nEquipe Modify`;
+      const email = buyerReengagementTemplate({ nome_cliente, exploreUrl });
 
       const { error: emailError } = await supabase.functions.invoke('send-email', {
-        body: {
-          to: user.email,
-          subject: `${nome_cliente}, tem novidades esperando por você na Modify`,
-          html,
-          text,
-        },
+        body: { to: user.email, subject: email.subject, html: email.html, text: email.text },
       });
 
       if (emailError) {

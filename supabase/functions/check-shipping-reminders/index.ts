@@ -6,10 +6,13 @@
  */
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import { sellerShippingLabelReminderTemplate } from '../_shared/email/templates/seller-shipping-label-reminder.ts';
+import { sellerPostReminderTemplate } from '../_shared/email/templates/seller-post-reminder.ts';
+import { sellerPostReminderUrgentTemplate } from '../_shared/email/templates/seller-post-reminder-urgent.ts';
+import { APP_URL } from '../_shared/email/layout.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const APP_URL = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com';
 
 function getCorsHeaders() {
   return {
@@ -19,53 +22,6 @@ function getCorsHeaders() {
     'Content-Type': 'application/json',
   };
 }
-
-const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-function buildS8Html(data: { nome_seller: string; numero_pedido: string; orderUrl: string }) {
-  return `
-    <h2>Olá, ${esc(data.nome_seller)}!</h2>
-    <p>O pedido #${esc(data.numero_pedido)} foi confirmado há 12 horas. O próximo passo é gerar a etiqueta de envio para que o produto chegue ao seu cliente.</p>
-    <p>Lembre-se: a meta é que o pedido seja postado em até 48 horas após a compra.</p>
-    <div style="text-align: center;">
-      <a href="${esc(data.orderUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Gerar etiqueta de envio</a>
-    </div>
-    <p>Equipe Modify</p>
-  `;
-}
-
-function buildS9Html(data: { nome_seller: string; numero_pedido: string; status_etiqueta: string; orderUrl: string }) {
-  return `
-    <h2>Olá, ${esc(data.nome_seller)}.</h2>
-    <p>O pedido #${esc(data.numero_pedido)} ainda não foi postado. O prazo recomendado de 48 horas está se aproximando.</p>
-    <p>Envios dentro do prazo são essenciais para boas avaliações e para a visibilidade da sua loja na Modify.</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Pedido:</strong> #${esc(data.numero_pedido)}</p>
-      <p style="margin:8px 0;">Etiqueta: ${esc(data.status_etiqueta)}</p>
-      <p style="margin:8px 0;">Postagem: Pendente</p>
-    </div>
-    <div style="text-align: center;">
-      <a href="${esc(data.orderUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Ir para o pedido</a>
-    </div>
-    <p>Equipe Modify</p>
-  `;
-}
-
-function buildS10Html(data: { nome_seller: string; numero_pedido: string; orderUrl: string }) {
-  return `
-    <h2>${esc(data.nome_seller)},</h2>
-    <p>O pedido #${esc(data.numero_pedido)} está próximo de ultrapassar o prazo recomendado de 48 horas para postagem.</p>
-    <p>Pedimos que você priorize o envio deste pedido o mais rápido possível. Atrasos afetam diretamente a experiência do cliente e podem resultar em avaliações negativas para sua loja.</p>
-    <div style="text-align: center;">
-      <a href="${esc(data.orderUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Resolver agora</a>
-    </div>
-    <p>Se você está enfrentando alguma dificuldade com este pedido, entre em contato conosco para que possamos ajudar.</p>
-    <p>Equipe Modify</p>
-  `;
-}
-
-const LAYOUT = (title: string, header: string, content: string) =>
-  `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p>${esc(header)}</p></div><div class="content">${content}</div><div class="footer"><p>© 2024 Modify.</p></div></div></body></html>`;
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders() });
@@ -141,19 +97,9 @@ Deno.serve(async (req: Request) => {
       const orderUrl = `${orderUrlBase}?orderId=${order.id}`;
 
       if (updatedAt <= t12max && updatedAt > t12min) {
-        const html = LAYOUT(
-          `Próximo passo do pedido #${order.order_number}`,
-          'Gerar etiqueta de envio',
-          buildS8Html({ nome_seller, numero_pedido: order.order_number, orderUrl })
-        );
-        const text = `Olá, ${nome_seller}!\n\nO pedido #${order.order_number} foi confirmado há 12 horas. Próximo passo: gerar a etiqueta de envio.\n\n${orderUrl}\n\nEquipe Modify`;
+        const email = sellerShippingLabelReminderTemplate({ nome_seller, numero_pedido: order.order_number, orderUrl });
         const { error: e } = await supabase.functions.invoke('send-email', {
-          body: {
-            to: user.email,
-            subject: `Próximo passo do pedido #${order.order_number}: gerar etiqueta de envio`,
-            html,
-            text,
-          },
+          body: { to: user.email, subject: email.subject, html: email.html, text: email.text },
         });
         if (!e) s8Sent++;
       }
@@ -161,36 +107,16 @@ Deno.serve(async (req: Request) => {
       if (!hasLabel.has(order.id)) {
         if (updatedAt <= t30max && updatedAt > t30min) {
           const status_etiqueta = hasLabel.has(order.id) ? 'Gerada' : 'Pendente';
-          const html = LAYOUT(
-            `Pedido #${order.order_number} — prazo de envio`,
-            'Prazo de envio se aproximando',
-            buildS9Html({ nome_seller, numero_pedido: order.order_number, status_etiqueta, orderUrl })
-          );
-          const text = `Olá, ${nome_seller}. O pedido #${order.order_number} ainda não foi postado. Ir para o pedido: ${orderUrl}\n\nEquipe Modify`;
+          const email = sellerPostReminderTemplate({ nome_seller, numero_pedido: order.order_number, status_etiqueta, orderUrl });
           const { error: e } = await supabase.functions.invoke('send-email', {
-            body: {
-              to: user.email,
-              subject: `Pedido #${order.order_number} — o prazo de envio está se aproximando`,
-              html,
-              text,
-            },
+            body: { to: user.email, subject: email.subject, html: email.html, text: email.text },
           });
           if (!e) s9Sent++;
         }
         if (updatedAt <= t44max && updatedAt > t44min) {
-          const html = LAYOUT(
-            `Urgente: pedido #${order.order_number}`,
-            'Prazo de envio expirando',
-            buildS10Html({ nome_seller, numero_pedido: order.order_number, orderUrl })
-          );
-          const text = `${nome_seller}, o pedido #${order.order_number} precisa ser postado nas próximas horas. Resolver: ${orderUrl}\n\nEquipe Modify`;
+          const email = sellerPostReminderUrgentTemplate({ nome_seller, numero_pedido: order.order_number, orderUrl });
           const { error: e } = await supabase.functions.invoke('send-email', {
-            body: {
-              to: user.email,
-              subject: `Urgente: pedido #${order.order_number} precisa ser postado nas próximas horas`,
-              html,
-              text,
-            },
+            body: { to: user.email, subject: email.subject, html: email.html, text: email.text },
           });
           if (!e) s10Sent++;
         }
