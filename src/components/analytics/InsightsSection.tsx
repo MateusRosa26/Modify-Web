@@ -8,7 +8,7 @@ import type { Period } from '../../types/insights';
 import { generateInsights } from '@utils/insights/generate-insights';
 import { shouldGenerateNewInsights } from '@utils/insights/cycle';
 import { shouldCleanupHistory, cleanupInsightsHistory, saveLastGeneration, getLastGeneration, getCachedInsights, saveCachedInsights, clearCachedInsights } from '@utils/insights/localStorage';
-import './InsightsSection.css';
+import s from './InsightsSection.module.css';
 
 interface InsightsSectionProps {
   analytics: SellerAnalyticsPro;
@@ -94,14 +94,14 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
             <span>Recomendações Estratégicas</span>
           </div>
         </div>
-        <div className="insights-loading">
-          <div className="loading-spinner-small"></div>
+        <div className={s['insights-loading']}>
+          <div className={s['loading-spinner-small']}></div>
           <p>Analisando seus dados...</p>
         </div>
       </div>
     );
   }
-  
+
   if (!hasInsights) {
     return (
       <div className="analytics-section">
@@ -111,10 +111,10 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
             <span>Recomendações Estratégicas</span>
           </div>
         </div>
-        <div className="insights-empty">
+        <div className={s['insights-empty']}>
           <p>Não há insights disponíveis no momento.</p>
           {analytics.store_views < 50 && (
-            <p className="insights-empty-hint">
+            <p className={s['insights-empty-hint']}>
               Insights serão exibidos quando você tiver pelo menos 50 visitas à loja.
             </p>
           )}
@@ -122,7 +122,7 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
       </div>
     );
   }
-  
+
   return (
     <div className="analytics-section">
       <div className="section-header">
@@ -131,7 +131,7 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
           <span>Recomendações Estratégicas</span>
         </div>
       </div>
-      <div className="insights-grid">
+      <div className={s['insights-grid']}>
         {insights.map(insight => (
           <InsightCard key={insight.id} insight={insight} />
         ))}
@@ -153,17 +153,17 @@ const InsightCard: React.FC<InsightCardProps> = ({ insight }) => {
   };
   
   return (
-    <div className={`insight-card insight-${insight.type}`}>
-      <div className="insight-header">
-        <span className="insight-type">{typeLabels[insight.type]}</span>
+    <div className={`${s['insight-card']} ${s[`insight-${insight.type}`] || ''}`}>
+      <div className={s['insight-header']}>
+        <span className={s['insight-type']}>{typeLabels[insight.type]}</span>
       </div>
-      <div className="insight-content">
-        <h3 className="insight-title">{insight.title}</h3>
-        <p className="insight-description">{insight.description}</p>
+      <div className={s['insight-content']}>
+        <h3 className={s['insight-title']}>{insight.title}</h3>
+        <p className={s['insight-description']}>{insight.description}</p>
         {insight.trigger && (
-          <div className="insight-trigger">
-            <span className="trigger-label">Gatilho:</span>
-            <span className="trigger-value">{insight.trigger}</span>
+          <div className={s['insight-trigger']}>
+            <span className={s['trigger-label']}>Gatilho:</span>
+            <span className={s['trigger-value']}>{insight.trigger}</span>
           </div>
         )}
       </div>
