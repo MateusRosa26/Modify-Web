@@ -13,7 +13,7 @@ import { useAuth } from '@hooks/auth';
 import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart, FiSearch, FiHome, FiStar, FiMenu } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
-import './Header.css';
+import s from './Header.module.css';
 
 interface HeaderProps {
   centerSlot?: React.ReactNode;
@@ -77,17 +77,17 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
     try {
       // Verificar se há sessão válida
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       // Se houver sessão, tentar logout no servidor
       if (session) {
         await supabase.auth.signOut({ scope: 'global' }).catch(() => {
           // Ignorar erros 403 (sessão já invalidada)
         });
       }
-      
+
       // Sempre fazer logout local
       await supabase.auth.signOut({ scope: 'local' });
-      
+
       // Limpar dados locais
       const keys = Object.keys(localStorage);
       keys.forEach(key => {
@@ -96,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
         }
       });
       sessionStorage.clear();
-      
+
       setIsProfileDropdownOpen(false);
       navigate('/');
       setTimeout(() => window.location.reload(), 100);
@@ -264,14 +264,14 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
   }, [isProfileDropdownOpen]);
 
   return (
-    <header className="marketplace-header">
+    <header className={s['marketplace-header']}>
       {/* Logo */}
-      <h1 className="marketplace-logo">
-        <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>
+      <h1 className={s['marketplace-logo']}>
+        <Link to="/" className={s['marketplace-logo-link']} onClick={handleLogoClick}>
           <img
             src={modifyLogo}
             alt="MODIFY"
-            className="logo-image"
+            className={s['logo-image']}
             onError={(e) => {
               // Fallback para texto se a imagem não carregar
               const target = e.target as HTMLImageElement;
@@ -290,15 +290,15 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
 
       {/* Navigation - center slot */}
       {centerSlot && (
-        <div className="marketplace-header-center">
+        <div className={s['marketplace-header-center']}>
           {centerSlot}
         </div>
       )}
 
-      <div className="marketplace-auth">
+      <div className={s['marketplace-auth']}>
           {user && (
-            <button 
-              className="notification-button"
+            <button
+              className={s['notification-button']}
               aria-label="Notificações"
             >
               <FiBell size={24} />
@@ -306,22 +306,22 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
           )}
 
           {/* Busca: lupa que expande para a esquerda na mesma linha (estilo underline) */}
-          <div ref={searchContainerRef} className={`marketplace-search-toggle-wrap ${isSearchExpanded ? 'marketplace-search-toggle-wrap--expanded' : ''}`}>
+          <div ref={searchContainerRef} className={`${s['marketplace-search-toggle-wrap']} ${isSearchExpanded ? s['marketplace-search-toggle-wrap--expanded'] : ''}`}>
             {!isSearchExpanded ? (
               <button
                 type="button"
-                className="search-toggle-button"
+                className={s['search-toggle-button']}
                 onClick={() => setIsSearchExpanded(true)}
                 aria-label="Abrir busca"
               >
                 <FiSearch size={24} />
               </button>
             ) : (
-              <form className="marketplace-search-inline" onSubmit={handleSearch}>
+              <form className={s['marketplace-search-inline']} onSubmit={handleSearch}>
                 <input
                   ref={searchInputRef}
                   type="text"
-                  className="search-input-inline"
+                  className={s['search-input-inline']}
                   placeholder="O que você está procurando?"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -329,7 +329,7 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
                 />
                 <button
                   type="button"
-                  className="search-submit-inline"
+                  className={s['search-submit-inline']}
                   onClick={() => setIsSearchExpanded(false)}
                   aria-label="Fechar busca"
                 >
@@ -340,28 +340,28 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
           </div>
 
           {user ? (
-            <Link 
-              to="/wishlist" 
-              className="wishlist-button"
+            <Link
+              to="/wishlist"
+              className={s['wishlist-button']}
               aria-label="Ver favoritos"
             >
               <FiHeart size={24} />
-              {wishlistCount > 0 && <span className="wishlist-badge">{wishlistCount}</span>}
+              {wishlistCount > 0 && <span className={s['wishlist-badge']}>{wishlistCount}</span>}
             </Link>
           ) : (
-            <button 
+            <button
               type="button"
-              className="wishlist-button"
+              className={s['wishlist-button']}
               aria-label="Ver favoritos"
               onClick={() => openLoginModal('/wishlist')}
             >
               <FiHeart size={24} />
-              {wishlistCount > 0 && <span className="wishlist-badge">{wishlistCount}</span>}
+              {wishlistCount > 0 && <span className={s['wishlist-badge']}>{wishlistCount}</span>}
             </button>
           )}
 
-          <button 
-            className="cart-button"
+          <button
+            className={s['cart-button']}
             onClick={() => setIsCartOpen(true)}
             aria-label="Ver carrinho"
           >
@@ -370,21 +370,21 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
               <circle cx="20" cy="21" r="1"></circle>
               <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
             </svg>
-            {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
+            {totalItems > 0 && <span className={s['cart-badge']}>{totalItems}</span>}
           </button>
 
           {/* Desktop: botões Vender / Cadastrar / Entrar ou Perfil (ocultos no mobile) */}
-          <div className="marketplace-auth--desktop">
+          <div className={s['marketplace-auth--desktop']}>
             {!user ? (
               <>
-                <button 
-                  className="auth-button primary"
+                <button
+                  className={`${s['auth-button']} ${s.primary}`}
                   onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
                 >
                   Vender
                 </button>
                 <button
-                  className="auth-button outline"
+                  className={`${s['auth-button']} ${s.outline}`}
                   onClick={() => openLoginModal()}
                 >
                   Entrar
@@ -392,9 +392,9 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
               </>
             ) : (
               <div style={{ position: 'relative' }}>
-                <button 
+                <button
                   ref={profileButtonRef}
-                  className="auth-button profile-button"
+                  className={`${s['auth-button']} ${s['profile-button']}`}
                   onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
                   aria-label="Abrir menu do perfil"
                 >
@@ -407,70 +407,70 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
 
                 {/* Profile Dropdown */}
                 {user && isProfileDropdownOpen && (
-                  <div className="profile-dropdown" ref={dropdownRef}>
-                    <div className="dropdown-header">
+                  <div className={s['profile-dropdown']} ref={dropdownRef}>
+                    <div className={s['dropdown-header']}>
                       <h3>Olá, {userName}</h3>
                     </div>
-                    <div className="dropdown-menu">
+                    <div className={s['dropdown-menu']}>
                       {isAdmin ? (
                         <>
-                          <button className="dropdown-item" onClick={handleNavigateToAdminDashboard}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToAdminDashboard}>
                             <FiHome size={18} />
                             <span>Painel admin</span>
                           </button>
                         </>
                       ) : isSeller ? (
                         <>
-                          <button className="dropdown-item" onClick={handleNavigateToSellerDashboard}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerDashboard}>
                             <FiHome size={18} />
                             <span>Dashboard</span>
                           </button>
-                          <button className="dropdown-item" onClick={handleNavigateToSellerOrders}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerOrders}>
                             <FiShoppingBag size={18} />
                             <span>Pedidos</span>
                           </button>
-                          <button className="dropdown-item" onClick={handleNavigateToSellerReviews}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerReviews}>
                             <FiStar size={18} />
                             <span>Avaliações</span>
                           </button>
-                          <button className="dropdown-item" onClick={handleNavigateToSellerProducts}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerProducts}>
                             <RiShirtLine size={18} />
                             <span>Produtos</span>
                           </button>
-                          <button className="dropdown-item" onClick={handleNavigateToSellerGuide}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerGuide}>
                             <FiBook size={18} />
                             <span>Guia</span>
                           </button>
-                          <button className="dropdown-item" onClick={handleNavigateToSellerSupport}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerSupport}>
                             <FiHelpCircle size={18} />
                             <span>Suporte</span>
                           </button>
                         </>
                       ) : (
                         <>
-                          <button className="dropdown-item" onClick={handleNavigateToPersonalData}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToPersonalData}>
                             <FiUser size={18} />
                             <span>Meus dados</span>
                           </button>
-                          <button className="dropdown-item" onClick={handleNavigateToOrders}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToOrders}>
                             <FiShoppingBag size={18} />
                             <span>Pedidos</span>
                           </button>
-                          <button className="dropdown-item" onClick={handleNavigateToAddresses}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToAddresses}>
                             <FiMapPin size={18} />
                             <span>Endereços</span>
                           </button>
-                          <button className="dropdown-item" onClick={handleNavigateToGuide}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToGuide}>
                             <FiBook size={18} />
                             <span>Guia</span>
                           </button>
-                          <button className="dropdown-item" onClick={handleNavigateToSupport}>
+                          <button className={s['dropdown-item']} onClick={handleNavigateToSupport}>
                             <FiHelpCircle size={18} />
                             <span>Ajuda</span>
                           </button>
                         </>
                       )}
-                      <button className="dropdown-item dropdown-item-logout" onClick={handleLogout}>
+                      <button className={`${s['dropdown-item']} ${s['dropdown-item-logout']}`} onClick={handleLogout}>
                         <FiLogOut size={18} />
                         <span>Sair</span>
                       </button>
@@ -484,7 +484,7 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
           {/* Mobile: menu hambúrguer (visível só em telas pequenas) */}
           <button
             type="button"
-            className="header-hamburger"
+            className={s['header-hamburger']}
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label="Abrir menu"
           >
@@ -497,33 +497,33 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
       {isMobileMenuOpen && createPortal(
         <>
           <div
-            className="header-drawer-overlay"
+            className={s['header-drawer-overlay']}
             onClick={() => setIsMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="header-drawer" role="dialog" aria-label="Menu">
-            <div className="header-drawer-header">
-              <span className="header-drawer-title">Menu</span>
+          <div className={s['header-drawer']} role="dialog" aria-label="Menu">
+            <div className={s['header-drawer-header']}>
+              <span className={s['header-drawer-title']}>Menu</span>
               <button
                 type="button"
-                className="header-drawer-close"
+                className={s['header-drawer-close']}
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label="Fechar menu"
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
               </button>
             </div>
-            <div className="header-drawer-body">
+            <div className={s['header-drawer-body']}>
               {!user ? (
                 <>
                   <button
-                    className="header-drawer-item primary"
+                    className={`${s['header-drawer-item']} ${s.primary}`}
                     onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELLER_SIGNUP); }}
                   >
                     Vender
                   </button>
                   <button
-                    className="header-drawer-item primary"
+                    className={`${s['header-drawer-item']} ${s.primary}`}
                     onClick={() => { setIsMobileMenuOpen(false); openLoginModal(); }}
                   >
                     Entrar
@@ -531,48 +531,48 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
                 </>
               ) : (
                 <>
-                  <div className="header-drawer-user">Olá, {userName}</div>
+                  <div className={s['header-drawer-user']}>Olá, {userName}</div>
                   {isAdmin && (
-                    <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToAdminDashboard(); }}>
+                    <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToAdminDashboard(); }}>
                       <FiHome size={20} /> Painel admin
                     </button>
                   )}
                   {isSeller && (
                     <>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerDashboard(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerDashboard(); }}>
                         <FiHome size={20} /> Dashboard
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerOrders(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerOrders(); }}>
                         <FiShoppingBag size={20} /> Pedidos
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerProducts(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerProducts(); }}>
                         <RiShirtLine size={20} /> Produtos
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerGuide(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerGuide(); }}>
                         <FiBook size={20} /> Guia
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerSupport(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerSupport(); }}>
                         <FiHelpCircle size={20} /> Suporte
                       </button>
                     </>
                   )}
                   {!isAdmin && !isSeller && (
                     <>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToPersonalData(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToPersonalData(); }}>
                         <FiUser size={20} /> Meus dados
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToOrders(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToOrders(); }}>
                         <FiShoppingBag size={20} /> Pedidos
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToGuide(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToGuide(); }}>
                         <FiBook size={20} /> Guia
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSupport(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSupport(); }}>
                         <FiHelpCircle size={20} /> Ajuda
                       </button>
                     </>
                   )}
-                  <button className="header-drawer-item logout" onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}>
+                  <button className={`${s['header-drawer-item']} ${s.logout}`} onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}>
                     <FiLogOut size={20} /> Sair
                   </button>
                 </>
@@ -626,21 +626,21 @@ const MobileCategorySheet: React.FC<MobileCategorySheetProps> = ({ category, onC
   return (
     <>
       <div
-        className="mobile-cat-overlay"
+        className={s['mobile-cat-overlay']}
         onClick={onClose}
         aria-hidden="true"
       />
       <div
-        className="mobile-cat-sheet"
+        className={s['mobile-cat-sheet']}
         role="dialog"
         aria-label={`Subcategorias de ${category.name}`}
       >
-        <div className="mobile-cat-sheet-handle" />
-        <div className="mobile-cat-sheet-header">
-          <span className="mobile-cat-sheet-title">{category.name}</span>
+        <div className={s['mobile-cat-sheet-handle']} />
+        <div className={s['mobile-cat-sheet-header']}>
+          <span className={s['mobile-cat-sheet-title']}>{category.name}</span>
           <button
             type="button"
-            className="mobile-cat-sheet-close"
+            className={s['mobile-cat-sheet-close']}
             onClick={onClose}
             aria-label="Fechar"
           >
@@ -649,23 +649,23 @@ const MobileCategorySheet: React.FC<MobileCategorySheetProps> = ({ category, onC
             </svg>
           </button>
         </div>
-        <div className="mobile-cat-sheet-body">
+        <div className={s['mobile-cat-sheet-body']}>
           <Link
             to={`/category/${category.slug}`}
-            className="mobile-cat-sheet-all"
+            className={s['mobile-cat-sheet-all']}
             onClick={onClose}
           >
             Ver todos em {category.name}
           </Link>
           {subcategoriesByGender.FEMININO.length > 0 && (
-            <div className="mobile-cat-sheet-section">
-              <h4 className="mobile-cat-sheet-section-title">Feminino</h4>
-              <ul className="mobile-cat-sheet-list">
+            <div className={s['mobile-cat-sheet-section']}>
+              <h4 className={s['mobile-cat-sheet-section-title']}>Feminino</h4>
+              <ul className={s['mobile-cat-sheet-list']}>
                 {subcategoriesByGender.FEMININO.map((sub: any) => (
                   <li key={sub.id}>
                     <Link
                       to={`/category/${category.slug}/${sub.slug}`}
-                      className="mobile-cat-sheet-link"
+                      className={s['mobile-cat-sheet-link']}
                       onClick={onClose}
                     >
                       {sub.name}
@@ -676,14 +676,14 @@ const MobileCategorySheet: React.FC<MobileCategorySheetProps> = ({ category, onC
             </div>
           )}
           {subcategoriesByGender.MASCULINO.length > 0 && (
-            <div className="mobile-cat-sheet-section">
-              <h4 className="mobile-cat-sheet-section-title">Masculino</h4>
-              <ul className="mobile-cat-sheet-list">
+            <div className={s['mobile-cat-sheet-section']}>
+              <h4 className={s['mobile-cat-sheet-section-title']}>Masculino</h4>
+              <ul className={s['mobile-cat-sheet-list']}>
                 {subcategoriesByGender.MASCULINO.map((sub: any) => (
                   <li key={sub.id}>
                     <Link
                       to={`/category/${category.slug}/${sub.slug}`}
-                      className="mobile-cat-sheet-link"
+                      className={s['mobile-cat-sheet-link']}
                       onClick={onClose}
                     >
                       {sub.name}
