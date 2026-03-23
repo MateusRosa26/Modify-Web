@@ -5,7 +5,7 @@ import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatter
 import { InsightsSection } from '@components/analytics/InsightsSection';
 import { exportToCSV, exportToExcel, exportToPDF } from '@utils/analytics/export-analytics';
 import { FiArrowLeft, FiTrendingUp, FiTrendingDown, FiDownload, FiBarChart2, FiEye, FiShoppingCart, FiCheckCircle, FiClock, FiUsers, FiDollarSign, FiPackage, FiTag, FiPercent, FiStar, FiXCircle, FiRotateCcw, FiSearch } from 'react-icons/fi';
-import './SellerAnalyticsPro.css';
+import s from './SellerAnalyticsPro.module.css';
 
 // Imports dos ícones de categorias
 import ModaPetIcon from '@assets/Icons/Categorias/moda pet.svg?url';
@@ -169,7 +169,7 @@ const SegmentationPieChart: React.FC<SegmentationPieChartProps> = ({ data }) => 
   
   if (filteredData.length === 0) {
     return (
-      <div className="pie-chart-empty">
+      <div className={s['pie-chart-empty']}>
         <p>Sem dados para exibir</p>
       </div>
     );
@@ -178,7 +178,7 @@ const SegmentationPieChart: React.FC<SegmentationPieChartProps> = ({ data }) => 
   const hoveredSegment = hoveredIndex !== null ? segments[hoveredIndex] : null;
   
   return (
-    <div className="pie-chart-wrapper">
+    <div className={s['pie-chart-wrapper']}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         {segments.map((segment, index) => (
           <path
@@ -187,7 +187,7 @@ const SegmentationPieChart: React.FC<SegmentationPieChartProps> = ({ data }) => 
             fill={segment.color}
             stroke="#FFFFFF"
             strokeWidth="2"
-            className="pie-segment"
+            className={s['pie-segment']}
             style={{
               opacity: hoveredIndex === null ? 1 : hoveredIndex === index ? 1 : 0.5,
               transition: 'opacity 0.2s ease'
@@ -200,14 +200,14 @@ const SegmentationPieChart: React.FC<SegmentationPieChartProps> = ({ data }) => 
       </svg>
       {hoveredSegment && tooltipPosition && (
         <div
-          className="pie-chart-tooltip"
+          className={s['pie-chart-tooltip']}
           style={{
             left: `${tooltipPosition.x}px`,
             top: `${tooltipPosition.y}px`
           }}
         >
-          <div className="tooltip-label">{hoveredSegment.label}</div>
-          <div className="tooltip-value">{formatPercentage(hoveredSegment.percentage)}</div>
+          <div className={s['tooltip-label']}>{hoveredSegment.label}</div>
+          <div className={s['tooltip-value']}>{formatPercentage(hoveredSegment.percentage)}</div>
         </div>
       )}
     </div>
@@ -240,16 +240,16 @@ const ProductImageRow: React.FC<ProductImageRowProps> = ({ product, rank }) => {
   };
 
   return (
-    <div className="product-row">
+    <div className={s['product-row']}>
       {/* Ranking */}
-      <div className="product-rank">{rank}º</div>
+      <div className={s['product-rank']}>{rank}º</div>
       
       {/* Imagem */}
-      <div className="product-image">
+      <div className={s['product-image']}>
         {product.image_url && !imageError ? (
           <>
             {imageLoading && (
-              <div className="no-image product-image-placeholder">📦</div>
+              <div className={`${s['no-image']} ${s['product-image-placeholder']}`}>📦</div>
             )}
             <img
               src={product.image_url}
@@ -259,26 +259,26 @@ const ProductImageRow: React.FC<ProductImageRowProps> = ({ product, rank }) => {
               loading="lazy"
               onError={handleImageError}
               onLoad={handleImageLoad}
-              className={imageLoading ? 'product-image-loading' : 'product-image-loaded'}
+              className={imageLoading ? s['product-image-loading'] : s['product-image-loaded']}
             />
           </>
         ) : (
-          <div className="no-image">📦</div>
+          <div className={s['no-image']}>📦</div>
         )}
       </div>
       
       {/* Nome */}
-      <div className="product-info">
+      <div className={s['product-info']}>
         <h3>{product.name}</h3>
       </div>
       
       {/* Vendas */}
-      <div className="product-sales">
+      <div className={s['product-sales']}>
         {formatNumber(product.sales)}
       </div>
       
       {/* Total Vendas */}
-      <div className="product-revenue">
+      <div className={s['product-revenue']}>
         {formatCurrency(product.revenue)}
       </div>
     </div>
@@ -422,8 +422,8 @@ export const SellerAnalyticsPro: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="analytics-pro-loading">
-        <div className="loading-spinner"></div>
+      <div className={s['analytics-pro-loading']}>
+        <div className={s['loading-spinner']}></div>
         <h2>Carregando Analytics PRO...</h2>
       </div>
     );
@@ -431,7 +431,7 @@ export const SellerAnalyticsPro: React.FC = () => {
 
   if (error || !analytics) {
     return (
-      <div className="analytics-pro-error">
+      <div className={s['analytics-pro-error']}>
         <h2>Erro ao carregar analytics</h2>
         <p>{error?.message || 'Erro desconhecido'}</p>
         <button onClick={() => navigate('/area-do-vendedor')}>Voltar ao Dashboard</button>
@@ -447,7 +447,7 @@ export const SellerAnalyticsPro: React.FC = () => {
   };
 
   const getTrendIcon = (value: number) => {
-    return value >= 0 ? <FiTrendingUp className="trend-up" /> : <FiTrendingDown className="trend-down" />;
+    return value >= 0 ? <FiTrendingUp className={s['trend-up']} /> : <FiTrendingDown className={s['trend-down']} />;
   };
 
 
@@ -461,25 +461,25 @@ export const SellerAnalyticsPro: React.FC = () => {
   };
 
   return (
-    <div className="analytics-pro">
-      <div className="analytics-pro-container">
+    <div className={s['analytics-pro']}>
+      <div className={s['analytics-pro-container']}>
       {/* Header */}
-      <div className="analytics-pro-header">
-        <button className="btn-back" onClick={() => navigate('/area-do-vendedor')}>
+      <div className={s['analytics-pro-header']}>
+        <button className={s['btn-back']} onClick={() => navigate('/area-do-vendedor')}>
           <FiArrowLeft /> Voltar
         </button>
-        <div className="header-content">
-          <div className="header-title-group">
+        <div className={s['header-content']}>
+          <div className={s['header-title-group']}>
             <h1>Analytics Pro</h1>
             <p>Insights detalhados para impulsionar suas vendas</p>
           </div>
         </div>
-        <div className="header-actions">
-          <div className="period-selector">
+        <div className={s['header-actions']}>
+          <div className={s['period-selector']}>
             {(['7d', '30d', '60d', '90d'] as const).map(period => (
               <button
                 key={period}
-                className={`period-btn ${selectedPeriod === period ? 'active' : ''}`}
+                className={`${s['period-btn']} ${selectedPeriod === period ? ` ${s.active}` : ''}`}
                 onClick={() => setSelectedPeriod(period)}
               >
                 {periodLabels[period]}
@@ -490,38 +490,38 @@ export const SellerAnalyticsPro: React.FC = () => {
       </div>
 
       {/* Content */}
-      <div className="analytics-content">
+      <div className={s['analytics-content']}>
         {/* 1. Visão Geral - KPIs Principais (SEMPRE 30 dias fixos - apenas header) */}
-        <div className="analytics-section">
-          <div className="overview-section">
-            <div className="section-header">
+        <div className={s['analytics-section']}>
+          <div className={s['overview-section']}>
+            <div className={s['section-header']}>
               <div>
                 <h2>Visão Geral</h2>
                 <span>Últimos 30 dias</span>
               </div>
             </div>
-            <div className="metrics-grid">
-              <div className="metric-card">
-                <div className="metric-header">
+            <div className={s['metrics-grid']}>
+              <div className={s['metric-card']}>
+                <div className={s['metric-header']}>
                   <h3>Receita</h3>
                 </div>
-                <div className="metric-value">{formatCurrency(headerAnalytics?.sales_revenue || 0)}</div>
-                <div className={`metric-trend ${headerAnalytics && headerAnalytics.period_comparison.growth_percentage >= 0 ? 'positive' : 'negative'}`}>
+                <div className={s['metric-value']}>{formatCurrency(headerAnalytics?.sales_revenue || 0)}</div>
+                <div className={`${s['metric-trend']} ${headerAnalytics && headerAnalytics.period_comparison.growth_percentage >= 0 ? s.positive : s.negative}`}>
                   {headerAnalytics && getTrendIcon(headerAnalytics.period_comparison.growth_percentage)}
                   <span>{headerAnalytics ? formatPercentage(Math.abs(headerAnalytics.period_comparison.growth_percentage)) : '0,00%'}</span>
-                  <span className="trend-label">vs período anterior</span>
+                  <span className={s['trend-label']}>vs período anterior</span>
                 </div>
               </div>
 
-              <div className="metric-card">
-                <div className="metric-header">
+              <div className={s['metric-card']}>
+                <div className={s['metric-header']}>
                   <h3>Vendas</h3>
                 </div>
-                <div className="metric-value">{headerAnalytics?.sales_count || 0}</div>
-                <div className={`metric-trend ${
+                <div className={s['metric-value']}>{headerAnalytics?.sales_count || 0}</div>
+                <div className={`${s['metric-trend']} ${
                   headerAnalytics && headerAnalytics.period_comparison.previous_period.sales_count > 0
-                    ? ((headerAnalytics.period_comparison.current_period.sales_count - headerAnalytics.period_comparison.previous_period.sales_count) / headerAnalytics.period_comparison.previous_period.sales_count) * 100 >= 0 ? 'positive' : 'negative'
-                    : 'neutral'
+                    ? ((headerAnalytics.period_comparison.current_period.sales_count - headerAnalytics.period_comparison.previous_period.sales_count) / headerAnalytics.period_comparison.previous_period.sales_count) * 100 >= 0 ? s.positive : s.negative
+                    : s.neutral
                 }`}>
                   {headerAnalytics && getTrendIcon(
                     headerAnalytics.period_comparison.previous_period.sales_count > 0
@@ -533,19 +533,19 @@ export const SellerAnalyticsPro: React.FC = () => {
                       ? formatPercentage(Math.abs(((headerAnalytics.period_comparison.current_period.sales_count - headerAnalytics.period_comparison.previous_period.sales_count) / headerAnalytics.period_comparison.previous_period.sales_count) * 100))
                       : '0,00%'}
                   </span>
-                  <span className="trend-label">vs período anterior</span>
+                  <span className={s['trend-label']}>vs período anterior</span>
                 </div>
               </div>
 
-              <div className="metric-card">
-                <div className="metric-header">
+              <div className={s['metric-card']}>
+                <div className={s['metric-header']}>
                   <h3>Visualizações</h3>
                 </div>
-                <div className="metric-value">{formatNumber(headerAnalytics?.product_views || 0)}</div>
-                <div className={`metric-trend ${
+                <div className={s['metric-value']}>{formatNumber(headerAnalytics?.product_views || 0)}</div>
+                <div className={`${s['metric-trend']} ${
                   headerAnalytics && headerAnalytics.period_comparison.previous_period.product_views > 0
-                    ? ((headerAnalytics.period_comparison.current_period.product_views - headerAnalytics.period_comparison.previous_period.product_views) / headerAnalytics.period_comparison.previous_period.product_views) * 100 >= 0 ? 'positive' : 'negative'
-                    : 'neutral'
+                    ? ((headerAnalytics.period_comparison.current_period.product_views - headerAnalytics.period_comparison.previous_period.product_views) / headerAnalytics.period_comparison.previous_period.product_views) * 100 >= 0 ? s.positive : s.negative
+                    : s.neutral
                 }`}>
                   {headerAnalytics && getTrendIcon(
                     headerAnalytics.period_comparison.previous_period.product_views > 0
@@ -557,19 +557,19 @@ export const SellerAnalyticsPro: React.FC = () => {
                       ? formatPercentage(Math.abs(((headerAnalytics.period_comparison.current_period.product_views - headerAnalytics.period_comparison.previous_period.product_views) / headerAnalytics.period_comparison.previous_period.product_views) * 100))
                       : '0,00%'}
                   </span>
-                  <span className="trend-label">vs período anterior</span>
+                  <span className={s['trend-label']}>vs período anterior</span>
                 </div>
               </div>
 
-              <div className="metric-card">
-                <div className="metric-header">
+              <div className={s['metric-card']}>
+                <div className={s['metric-header']}>
                   <h3>Conversão</h3>
                 </div>
-                <div className="metric-value">{formatPercentage(headerAnalytics?.conversion_rate || 0)}</div>
-                <div className={`metric-trend ${
+                <div className={s['metric-value']}>{formatPercentage(headerAnalytics?.conversion_rate || 0)}</div>
+                <div className={`${s['metric-trend']} ${
                   headerAnalytics && headerAnalytics.period_comparison.previous_period.conversion_rate > 0
-                    ? (headerAnalytics.period_comparison.current_period.conversion_rate - headerAnalytics.period_comparison.previous_period.conversion_rate) >= 0 ? 'positive' : 'negative'
-                    : 'neutral'
+                    ? (headerAnalytics.period_comparison.current_period.conversion_rate - headerAnalytics.period_comparison.previous_period.conversion_rate) >= 0 ? s.positive : s.negative
+                    : s.neutral
                 }`}>
                   {headerAnalytics && getTrendIcon(
                     headerAnalytics.period_comparison.previous_period.conversion_rate > 0
@@ -581,7 +581,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                       ? formatPercentage(Math.abs(headerAnalytics.period_comparison.current_period.conversion_rate - headerAnalytics.period_comparison.previous_period.conversion_rate))
                       : '0,00%'}
                   </span>
-                  <span className="trend-label">vs período anterior</span>
+                  <span className={s['trend-label']}>vs período anterior</span>
                 </div>
               </div>
             </div>
@@ -589,48 +589,48 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 2. Evolução do Período - 6 métricas em grid 3x2 */}
-        <div className="analytics-section">
-          <div className="comparison-section">
-            <div className="section-header">
+        <div className={s['analytics-section']}>
+          <div className={s['comparison-section']}>
+            <div className={s['section-header']}>
               <div>
                 <h2>Evolução do Período</h2>
                 <span>Análise comparativa dos últimos {periodLabels[selectedPeriod]}</span>
               </div>
             </div>
 
-            <div className="evolution-grid">
+            <div className={s['evolution-grid']}>
               {/* Linha 1 - Card Receita */}
-              <div className="evolution-card">
-                <div className="evolution-icon-wrapper">
-                  <FiDollarSign className="evolution-react-icon" />
+              <div className={s['evolution-card']}>
+                <div className={s['evolution-icon-wrapper']}>
+                  <FiDollarSign className={s['evolution-react-icon']} />
                 </div>
-                <div className="evolution-content">
+                <div className={s['evolution-content']}>
                   <h4>Receita Total</h4>
-                  <div className="evolution-value">{formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</div>
-                  <div className={`evolution-trend ${analytics.period_comparison.growth_percentage >= 0 ? 'positive' : 'negative'}`}>
+                  <div className={s['evolution-value']}>{formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</div>
+                  <div className={`${s['evolution-trend']} ${analytics.period_comparison.growth_percentage >= 0 ? s.positive : s.negative}`}>
                     {getTrendIcon(analytics.period_comparison.growth_percentage)}
                     <span>{formatPercentage(Math.abs(analytics.period_comparison.growth_percentage))}</span>
                   </div>
-                  <div className="evolution-transition">
-                    <span className="evolution-previous">{formatCurrency(analytics.period_comparison.previous_period.sales_revenue)}</span>
-                    <span className="evolution-arrow">→</span>
-                    <span className="evolution-current">{formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</span>
+                  <div className={s['evolution-transition']}>
+                    <span className={s['evolution-previous']}>{formatCurrency(analytics.period_comparison.previous_period.sales_revenue)}</span>
+                    <span className={s['evolution-arrow']}>→</span>
+                    <span className={s['evolution-current']}>{formatCurrency(analytics.period_comparison.current_period.sales_revenue)}</span>
                   </div>
                 </div>
               </div>
 
               {/* Linha 1 - Card Vendas */}
-              <div className="evolution-card">
-                <div className="evolution-icon-wrapper">
-                  <FiPackage className="evolution-react-icon" />
+              <div className={s['evolution-card']}>
+                <div className={s['evolution-icon-wrapper']}>
+                  <FiPackage className={s['evolution-react-icon']} />
                 </div>
-                <div className="evolution-content">
+                <div className={s['evolution-content']}>
                   <h4>Total de Vendas</h4>
-                  <div className="evolution-value">{analytics.period_comparison.current_period.sales_count}</div>
-                  <div className={`evolution-trend ${
+                  <div className={s['evolution-value']}>{analytics.period_comparison.current_period.sales_count}</div>
+                  <div className={`${s['evolution-trend']} ${
                     analytics.period_comparison.previous_period.sales_count > 0
-                      ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100 >= 0 ? 'positive' : 'negative'
-                      : 'neutral'
+                      ? ((analytics.period_comparison.current_period.sales_count - analytics.period_comparison.previous_period.sales_count) / analytics.period_comparison.previous_period.sales_count) * 100 >= 0 ? s.positive : s.negative
+                      : s.neutral
                   }`}>
                     {getTrendIcon(
                       analytics.period_comparison.previous_period.sales_count > 0
@@ -643,26 +643,26 @@ export const SellerAnalyticsPro: React.FC = () => {
                         : '0,00%'}
                     </span>
                   </div>
-                  <div className="evolution-transition">
-                    <span className="evolution-previous">{analytics.period_comparison.previous_period.sales_count}</span>
-                    <span className="evolution-arrow">→</span>
-                    <span className="evolution-current">{analytics.period_comparison.current_period.sales_count}</span>
+                  <div className={s['evolution-transition']}>
+                    <span className={s['evolution-previous']}>{analytics.period_comparison.previous_period.sales_count}</span>
+                    <span className={s['evolution-arrow']}>→</span>
+                    <span className={s['evolution-current']}>{analytics.period_comparison.current_period.sales_count}</span>
                   </div>
                 </div>
               </div>
 
               {/* Linha 1 - Card Ticket Médio */}
-              <div className="evolution-card">
-                <div className="evolution-icon-wrapper">
-                  <FiTag className="evolution-react-icon" />
+              <div className={s['evolution-card']}>
+                <div className={s['evolution-icon-wrapper']}>
+                  <FiTag className={s['evolution-react-icon']} />
                 </div>
-                <div className="evolution-content">
+                <div className={s['evolution-content']}>
                   <h4>Ticket Médio</h4>
-                  <div className="evolution-value">{formatCurrency(analytics.period_comparison.current_period.avg_ticket)}</div>
-                  <div className={`evolution-trend ${
+                  <div className={s['evolution-value']}>{formatCurrency(analytics.period_comparison.current_period.avg_ticket)}</div>
+                  <div className={`${s['evolution-trend']} ${
                     analytics.period_comparison.previous_period.avg_ticket > 0
-                      ? ((analytics.period_comparison.current_period.avg_ticket - analytics.period_comparison.previous_period.avg_ticket) / analytics.period_comparison.previous_period.avg_ticket) * 100 >= 0 ? 'positive' : 'negative'
-                      : 'neutral'
+                      ? ((analytics.period_comparison.current_period.avg_ticket - analytics.period_comparison.previous_period.avg_ticket) / analytics.period_comparison.previous_period.avg_ticket) * 100 >= 0 ? s.positive : s.negative
+                      : s.neutral
                   }`}>
                     {getTrendIcon(
                       analytics.period_comparison.previous_period.avg_ticket > 0
@@ -675,26 +675,26 @@ export const SellerAnalyticsPro: React.FC = () => {
                         : '0,00%'}
                     </span>
                   </div>
-                  <div className="evolution-transition">
-                    <span className="evolution-previous">{formatCurrency(analytics.period_comparison.previous_period.avg_ticket)}</span>
-                    <span className="evolution-arrow">→</span>
-                    <span className="evolution-current">{formatCurrency(analytics.period_comparison.current_period.avg_ticket)}</span>
+                  <div className={s['evolution-transition']}>
+                    <span className={s['evolution-previous']}>{formatCurrency(analytics.period_comparison.previous_period.avg_ticket)}</span>
+                    <span className={s['evolution-arrow']}>→</span>
+                    <span className={s['evolution-current']}>{formatCurrency(analytics.period_comparison.current_period.avg_ticket)}</span>
                   </div>
                 </div>
               </div>
 
               {/* Linha 2 - Card Visualizações */}
-              <div className="evolution-card">
-                <div className="evolution-icon-wrapper">
-                  <FiEye className="evolution-react-icon" />
+              <div className={s['evolution-card']}>
+                <div className={s['evolution-icon-wrapper']}>
+                  <FiEye className={s['evolution-react-icon']} />
                 </div>
-                <div className="evolution-content">
+                <div className={s['evolution-content']}>
                   <h4>Visualizações</h4>
-                  <div className="evolution-value">{formatNumber(analytics.period_comparison.current_period.product_views)}</div>
-                  <div className={`evolution-trend ${
+                  <div className={s['evolution-value']}>{formatNumber(analytics.period_comparison.current_period.product_views)}</div>
+                  <div className={`${s['evolution-trend']} ${
                     analytics.period_comparison.previous_period.product_views > 0
-                      ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100 >= 0 ? 'positive' : 'negative'
-                      : 'neutral'
+                      ? ((analytics.period_comparison.current_period.product_views - analytics.period_comparison.previous_period.product_views) / analytics.period_comparison.previous_period.product_views) * 100 >= 0 ? s.positive : s.negative
+                      : s.neutral
                   }`}>
                     {getTrendIcon(
                       analytics.period_comparison.previous_period.product_views > 0
@@ -707,26 +707,26 @@ export const SellerAnalyticsPro: React.FC = () => {
                         : '0,00%'}
                     </span>
                   </div>
-                  <div className="evolution-transition">
-                    <span className="evolution-previous">{formatNumber(analytics.period_comparison.previous_period.product_views)}</span>
-                    <span className="evolution-arrow">→</span>
-                    <span className="evolution-current">{formatNumber(analytics.period_comparison.current_period.product_views)}</span>
+                  <div className={s['evolution-transition']}>
+                    <span className={s['evolution-previous']}>{formatNumber(analytics.period_comparison.previous_period.product_views)}</span>
+                    <span className={s['evolution-arrow']}>→</span>
+                    <span className={s['evolution-current']}>{formatNumber(analytics.period_comparison.current_period.product_views)}</span>
                   </div>
                 </div>
               </div>
 
               {/* Linha 2 - Card Conversão */}
-              <div className="evolution-card">
-                <div className="evolution-icon-wrapper">
-                  <FiPercent className="evolution-react-icon" />
+              <div className={s['evolution-card']}>
+                <div className={s['evolution-icon-wrapper']}>
+                  <FiPercent className={s['evolution-react-icon']} />
                 </div>
-                <div className="evolution-content">
+                <div className={s['evolution-content']}>
                   <h4>Taxa de Conversão</h4>
-                  <div className="evolution-value">{formatPercentage(analytics.period_comparison.current_period.conversion_rate)}</div>
-                  <div className={`evolution-trend ${
+                  <div className={s['evolution-value']}>{formatPercentage(analytics.period_comparison.current_period.conversion_rate)}</div>
+                  <div className={`${s['evolution-trend']} ${
                     analytics.period_comparison.previous_period.conversion_rate > 0
-                      ? (analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) >= 0 ? 'positive' : 'negative'
-                      : 'neutral'
+                      ? (analytics.period_comparison.current_period.conversion_rate - analytics.period_comparison.previous_period.conversion_rate) >= 0 ? s.positive : s.negative
+                      : s.neutral
                   }`}>
                     {getTrendIcon(
                       analytics.period_comparison.previous_period.conversion_rate > 0
@@ -739,26 +739,26 @@ export const SellerAnalyticsPro: React.FC = () => {
                         : '0,00%'}
                     </span>
                   </div>
-                  <div className="evolution-transition">
-                    <span className="evolution-previous">{formatPercentage(analytics.period_comparison.previous_period.conversion_rate)}</span>
-                    <span className="evolution-arrow">→</span>
-                    <span className="evolution-current">{formatPercentage(analytics.period_comparison.current_period.conversion_rate)}</span>
+                  <div className={s['evolution-transition']}>
+                    <span className={s['evolution-previous']}>{formatPercentage(analytics.period_comparison.previous_period.conversion_rate)}</span>
+                    <span className={s['evolution-arrow']}>→</span>
+                    <span className={s['evolution-current']}>{formatPercentage(analytics.period_comparison.current_period.conversion_rate)}</span>
                   </div>
                 </div>
               </div>
 
               {/* Linha 2 - Card Avaliações */}
-              <div className="evolution-card">
-                <div className="evolution-icon-wrapper">
-                  <FiStar className="evolution-react-icon" />
+              <div className={s['evolution-card']}>
+                <div className={s['evolution-icon-wrapper']}>
+                  <FiStar className={s['evolution-react-icon']} />
                 </div>
-                <div className="evolution-content">
+                <div className={s['evolution-content']}>
                   <h4>Avaliação Média</h4>
-                  <div className="evolution-value">{analytics.period_comparison.current_period.customer_rating.toFixed(1)}</div>
-                  <div className={`evolution-trend ${
+                  <div className={s['evolution-value']}>{analytics.period_comparison.current_period.customer_rating.toFixed(1)}</div>
+                  <div className={`${s['evolution-trend']} ${
                     analytics.period_comparison.previous_period.customer_rating > 0
-                      ? (analytics.period_comparison.current_period.customer_rating - analytics.period_comparison.previous_period.customer_rating) >= 0 ? 'positive' : 'negative'
-                      : 'neutral'
+                      ? (analytics.period_comparison.current_period.customer_rating - analytics.period_comparison.previous_period.customer_rating) >= 0 ? s.positive : s.negative
+                      : s.neutral
                   }`}>
                     {getTrendIcon(
                       analytics.period_comparison.previous_period.customer_rating > 0
@@ -771,47 +771,47 @@ export const SellerAnalyticsPro: React.FC = () => {
                         : '0,0'}
                     </span>
                   </div>
-                  <div className="evolution-transition">
-                    <span className="evolution-previous">{analytics.period_comparison.previous_period.customer_rating.toFixed(1)}</span>
-                    <span className="evolution-arrow">→</span>
-                    <span className="evolution-current">{analytics.period_comparison.current_period.customer_rating.toFixed(1)}</span>
+                  <div className={s['evolution-transition']}>
+                    <span className={s['evolution-previous']}>{analytics.period_comparison.previous_period.customer_rating.toFixed(1)}</span>
+                    <span className={s['evolution-arrow']}>→</span>
+                    <span className={s['evolution-current']}>{analytics.period_comparison.current_period.customer_rating.toFixed(1)}</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <p className="evolution-footer">Período anterior → Período atual</p>
+            <p className={s['evolution-footer']}>Período anterior → Período atual</p>
           </div>
         </div>
 
         {/* 3. Analytics Avançadas - Métricas de retenção/abandono */}
-        <div className="analytics-section">
-          <div className="advanced-section">
-            <div className="section-header">
+        <div className={s['analytics-section']}>
+          <div className={s['advanced-section']}>
+            <div className={s['section-header']}>
               <div>
                 <h2>Analytics Avançadas</h2>
                 <span>Métricas PRO</span>
               </div>
-              <p className="section-note">
+              <p className={s['section-note']}>
                 Dados calculados desde a abertura da loja ({formatStoreDate(analytics.store_created_at)})
               </p>
             </div>
 
-            <div className="advanced-metrics-grid">
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiPackage /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+            <div className={s['advanced-metrics-grid']}>
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiPackage /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Valor em Estoque</h3>
                     <p>Valor total dos produtos ativos em estoque</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {analytics.total_stock_value > 0
                         ? formatCurrency(analytics.total_stock_value)
                         : formatCurrency(0)}
                     </div>
-                    <div className="metric-change">
+                    <div className={s['metric-change']}>
                       {analytics.total_stock_value > 0
                         ? 'Valor avaliado considerando descontos ativos'
                         : 'Sem produtos em estoque'}
@@ -820,20 +820,20 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiDollarSign /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiDollarSign /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Receita de Clientes Recorrentes</h3>
                     <p>Receita gerada por clientes que compraram 2+ vezes</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {analytics.loyal_customers_revenue > 0
                         ? formatCurrency(analytics.loyal_customers_revenue)
                         : formatCurrency(0)}
                     </div>
-                    <div className="metric-change">
+                    <div className={s['metric-change']}>
                       {analytics.loyal_customers_percentage > 0
                         ? `${formatPercentage(analytics.loyal_customers_percentage)} da receita total`
                         : 'Sem receita de clientes recorrentes'}
@@ -842,20 +842,20 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiUsers /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiUsers /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Clientes Recorrentes</h3>
                     <p>Percentual de clientes que compraram 2+ vezes</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {analytics.total_customers > 0 
                         ? formatPercentage(analytics.repeat_customers)
                         : '0,00%'}
                     </div>
-                    <div className="metric-change">
+                    <div className={s['metric-change']}>
                       {analytics.total_customers > 0
                         ? `${formatNumber(analytics.repeat_customers_count)} de ${formatNumber(analytics.total_customers)} clientes`
                         : 'Sem dados suficientes'}
@@ -864,20 +864,20 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiShoppingCart /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiShoppingCart /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Abandono de Carrinho</h3>
                     <p>Carrinhos iniciados que não viraram compra</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {analytics.cart_abandonment_data && analytics.cart_abandonment_data.total_unique_carts > 0 
                         ? formatPercentage(analytics.cart_abandonment)
                         : '0,00%'}
                     </div>
-                    <div className="metric-change">
+                    <div className={s['metric-change']}>
                       {analytics.cart_abandonment_data && analytics.cart_abandonment_data.total_unique_carts > 0 
                         ? `${analytics.cart_abandonment_data.abandoned_carts} carrinhos abandonados`
                         : 'Sem dados suficientes'}
@@ -886,20 +886,20 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiXCircle /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiXCircle /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Pedidos Cancelados</h3>
                     <p>Pedidos cancelados desde a abertura da loja</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {analytics.cancelled_orders_count > 0
                         ? `${formatNumber(analytics.cancelled_orders_count)} pedidos`
                         : '0 pedidos'}
                     </div>
-                    <div className="metric-change">
+                    <div className={s['metric-change']}>
                       {analytics.cancelled_orders_percentage > 0
                         ? `${formatPercentage(analytics.cancelled_orders_percentage)} do total`
                         : 'Sem cancelamentos'}
@@ -908,20 +908,20 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiRotateCcw /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiRotateCcw /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Devoluções</h3>
                     <p>Devoluções desde a abertura da loja</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {analytics.refunded_orders_count > 0
                         ? `${formatNumber(analytics.refunded_orders_count)} devoluções`
                         : '0 devoluções'}
                     </div>
-                    <div className="metric-change">
+                    <div className={s['metric-change']}>
                       {analytics.refunded_orders_percentage > 0
                         ? `${formatPercentage(analytics.refunded_orders_percentage)} das vendas`
                         : 'Sem devoluções'}
@@ -934,32 +934,32 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 4. Funil de Vendas - Jornada do cliente */}
-        <div className="analytics-section">
-          <div className="funnel-section">
-            <div className="section-header">
+        <div className={s['analytics-section']}>
+          <div className={s['funnel-section']}>
+            <div className={s['section-header']}>
               <div>
                 <h2>Funil de Vendas</h2>
                 <span>Jornada completa do cliente</span>
               </div>
-              <p className="section-note">
+              <p className={s['section-note']}>
                 Dados dos últimos {periodLabels[selectedPeriod]}
               </p>
             </div>
             
-            <div className="advanced-metrics-grid">
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiEye /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+            <div className={s['advanced-metrics-grid']}>
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiEye /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Visitas à loja</h3>
                     <p>Total de acessos à sua loja</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {formatNumber(analytics.sales_funnel.store_views)}
                     </div>
-                    <div className={`metric-change ${
-                      (analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0)) >= 0 ? 'positive' : 'negative'
+                    <div className={`${s['metric-change']} ${
+                      (analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0)) >= 0 ? s.positive : s.negative
                     }`}>
                       {(analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0)) >= 0 ? '+' : ''}
                       {formatNumber(analytics.sales_funnel.store_views - (analytics.period_comparison.previous_period.store_views || 0))} vs período anterior
@@ -968,19 +968,19 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiBarChart2 /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiBarChart2 /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Produtos visualizados</h3>
                     <p>Acessos aos seus produtos na plataforma</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {formatNumber(analytics.sales_funnel.product_views)}
                     </div>
-                    <div className={`metric-change ${
-                      (analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0)) >= 0 ? 'positive' : 'negative'
+                    <div className={`${s['metric-change']} ${
+                      (analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0)) >= 0 ? s.positive : s.negative
                     }`}>
                       {(analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0)) >= 0 ? '+' : ''}
                       {formatNumber(analytics.product_views - (analytics.period_comparison.previous_period.product_views || 0))} vs período anterior
@@ -989,19 +989,19 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiShoppingCart /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiShoppingCart /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Adicionados ao carrinho</h3>
                     <p>Carrinhos iniciados (sessões únicas)</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {formatNumber(analytics.sales_funnel.cart_adds)}
                     </div>
-                    <div className={`metric-change ${
-                      (analytics.sales_funnel.cart_adds - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.cart_adds || 0)) >= 0 ? 'positive' : 'negative'
+                    <div className={`${s['metric-change']} ${
+                      (analytics.sales_funnel.cart_adds - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.cart_adds || 0)) >= 0 ? s.positive : s.negative
                     }`}>
                       {(analytics.sales_funnel.cart_adds - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.cart_adds || 0)) >= 0 ? '+' : ''}
                       {formatNumber(analytics.sales_funnel.cart_adds - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.cart_adds || 0))} vs período anterior
@@ -1010,19 +1010,19 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiClock /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiClock /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Revisões de pedidos</h3>
                     <p>Clientes que começaram a finalizar</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {formatNumber(analytics.sales_funnel.order_reviews)}
                     </div>
-                    <div className={`metric-change ${
-                      (analytics.sales_funnel.order_reviews - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.order_reviews || 0)) >= 0 ? 'positive' : 'negative'
+                    <div className={`${s['metric-change']} ${
+                      (analytics.sales_funnel.order_reviews - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.order_reviews || 0)) >= 0 ? s.positive : s.negative
                     }`}>
                       {(analytics.sales_funnel.order_reviews - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.order_reviews || 0)) >= 0 ? '+' : ''}
                       {formatNumber(analytics.sales_funnel.order_reviews - ((analytics.period_comparison?.previous_period as any)?.sales_funnel?.order_reviews || 0))} vs período anterior
@@ -1031,19 +1031,19 @@ export const SellerAnalyticsPro: React.FC = () => {
                 </div>
               </div>
 
-              <div className="advanced-metric-card">
-                <div className="metric-icon"><FiCheckCircle /></div>
-                <div className="advanced-metric-card-content">
-                  <div className="advanced-metric-card-info">
+              <div className={s['advanced-metric-card']}>
+                <div className={s['metric-icon']}><FiCheckCircle /></div>
+                <div className={s['advanced-metric-card-content']}>
+                  <div className={s['advanced-metric-card-info']}>
                     <h3>Vendas concluídas</h3>
                     <p>Pedidos finalizados com sucesso</p>
                   </div>
-                  <div className="advanced-metric-card-values">
-                    <div className="metric-value-large">
+                  <div className={s['advanced-metric-card-values']}>
+                    <div className={s['metric-value-large']}>
                       {formatNumber(analytics.sales_funnel.sales_completed)}
                     </div>
-                    <div className={`metric-change ${
-                      (analytics.sales_funnel.sales_completed - (analytics.period_comparison.previous_period.sales_count || 0)) >= 0 ? 'positive' : 'negative'
+                    <div className={`${s['metric-change']} ${
+                      (analytics.sales_funnel.sales_completed - (analytics.period_comparison.previous_period.sales_count || 0)) >= 0 ? s.positive : s.negative
                     }`}>
                       {(analytics.sales_funnel.sales_completed - (analytics.period_comparison.previous_period.sales_count || 0)) >= 0 ? '+' : ''}
                       {formatNumber(analytics.sales_funnel.sales_completed - (analytics.period_comparison.previous_period.sales_count || 0))} vs período anterior
@@ -1056,111 +1056,111 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 5. Segmentação de Clientes - Análise por recência */}
-        <div className="analytics-section">
-          <div className="segmentation-section">
-            <div className="section-header">
+        <div className={s['analytics-section']}>
+          <div className={s['segmentation-section']}>
+            <div className={s['section-header']}>
               <div>
                 <h2>Segmentação de Clientes</h2>
                 <span>Análise por recência de compra</span>
               </div>
-              <p className="section-note">
+              <p className={s['section-note']}>
                 Dados calculados desde a abertura da loja ({formatStoreDate(analytics.store_created_at)})
               </p>
             </div>
 
-            <div className="segmentation-grid">
-              <div className="segmentation-card">
-                <div className="segmentation-card-header">
+            <div className={s['segmentation-grid']}>
+              <div className={s['segmentation-card']}>
+                <div className={s['segmentation-card-header']}>
                   <h3>Ativos</h3>
-                  <span className="segmentation-days">{analytics.customer_segmentation.ativo.days_range}</span>
+                  <span className={s['segmentation-days']}>{analytics.customer_segmentation.ativo.days_range}</span>
                 </div>
-                <p className="segmentation-justification">{analytics.customer_segmentation.ativo.justification}</p>
-                <div className="segmentation-stats">
-                  <div className="segmentation-count">
-                    <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.ativo.count)}</span>
-                    <span className="segmentation-label">{analytics.customer_segmentation.ativo.count === 1 ? 'cliente' : 'clientes'}</span>
+                <p className={s['segmentation-justification']}>{analytics.customer_segmentation.ativo.justification}</p>
+                <div className={s['segmentation-stats']}>
+                  <div className={s['segmentation-count']}>
+                    <span className={s['segmentation-number']}>{formatNumber(analytics.customer_segmentation.ativo.count)}</span>
+                    <span className={s['segmentation-label']}>{analytics.customer_segmentation.ativo.count === 1 ? 'cliente' : 'clientes'}</span>
                   </div>
-                  <div className="segmentation-percentage">
+                  <div className={s['segmentation-percentage']}>
                     {formatPercentage(analytics.customer_segmentation.ativo.percentage)}
                   </div>
                 </div>
               </div>
 
-              <div className="segmentation-card">
-                <div className="segmentation-card-header">
+              <div className={s['segmentation-card']}>
+                <div className={s['segmentation-card-header']}>
                   <h3>Esfriando</h3>
-                  <span className="segmentation-days">{analytics.customer_segmentation.precisa_atencao.days_range}</span>
+                  <span className={s['segmentation-days']}>{analytics.customer_segmentation.precisa_atencao.days_range}</span>
                 </div>
-                <p className="segmentation-justification">{analytics.customer_segmentation.precisa_atencao.justification}</p>
-                <div className="segmentation-stats">
-                  <div className="segmentation-count">
-                    <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.precisa_atencao.count)}</span>
-                    <span className="segmentation-label">{analytics.customer_segmentation.precisa_atencao.count === 1 ? 'cliente' : 'clientes'}</span>
+                <p className={s['segmentation-justification']}>{analytics.customer_segmentation.precisa_atencao.justification}</p>
+                <div className={s['segmentation-stats']}>
+                  <div className={s['segmentation-count']}>
+                    <span className={s['segmentation-number']}>{formatNumber(analytics.customer_segmentation.precisa_atencao.count)}</span>
+                    <span className={s['segmentation-label']}>{analytics.customer_segmentation.precisa_atencao.count === 1 ? 'cliente' : 'clientes'}</span>
                   </div>
-                  <div className="segmentation-percentage">
+                  <div className={s['segmentation-percentage']}>
                     {formatPercentage(analytics.customer_segmentation.precisa_atencao.percentage)}
                   </div>
                 </div>
               </div>
 
-              <div className="segmentation-card">
-                <div className="segmentation-card-header">
+              <div className={s['segmentation-card']}>
+                <div className={s['segmentation-card-header']}>
                   <h3>Em Risco</h3>
-                  <span className="segmentation-days">{analytics.customer_segmentation.em_risco.days_range}</span>
+                  <span className={s['segmentation-days']}>{analytics.customer_segmentation.em_risco.days_range}</span>
                 </div>
-                <p className="segmentation-justification">{analytics.customer_segmentation.em_risco.justification}</p>
-                <div className="segmentation-stats">
-                  <div className="segmentation-count">
-                    <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.em_risco.count)}</span>
-                    <span className="segmentation-label">{analytics.customer_segmentation.em_risco.count === 1 ? 'cliente' : 'clientes'}</span>
+                <p className={s['segmentation-justification']}>{analytics.customer_segmentation.em_risco.justification}</p>
+                <div className={s['segmentation-stats']}>
+                  <div className={s['segmentation-count']}>
+                    <span className={s['segmentation-number']}>{formatNumber(analytics.customer_segmentation.em_risco.count)}</span>
+                    <span className={s['segmentation-label']}>{analytics.customer_segmentation.em_risco.count === 1 ? 'cliente' : 'clientes'}</span>
                   </div>
-                  <div className="segmentation-percentage">
+                  <div className={s['segmentation-percentage']}>
                     {formatPercentage(analytics.customer_segmentation.em_risco.percentage)}
                   </div>
                 </div>
               </div>
 
-              <div className="segmentation-card">
-                <div className="segmentation-card-header">
+              <div className={s['segmentation-card']}>
+                <div className={s['segmentation-card-header']}>
                   <h3>Dormentes</h3>
-                  <span className="segmentation-days">{analytics.customer_segmentation.dormente.days_range}</span>
+                  <span className={s['segmentation-days']}>{analytics.customer_segmentation.dormente.days_range}</span>
                 </div>
-                <p className="segmentation-justification">{analytics.customer_segmentation.dormente.justification}</p>
-                <div className="segmentation-stats">
-                  <div className="segmentation-count">
-                    <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.dormente.count)}</span>
-                    <span className="segmentation-label">{analytics.customer_segmentation.dormente.count === 1 ? 'cliente' : 'clientes'}</span>
+                <p className={s['segmentation-justification']}>{analytics.customer_segmentation.dormente.justification}</p>
+                <div className={s['segmentation-stats']}>
+                  <div className={s['segmentation-count']}>
+                    <span className={s['segmentation-number']}>{formatNumber(analytics.customer_segmentation.dormente.count)}</span>
+                    <span className={s['segmentation-label']}>{analytics.customer_segmentation.dormente.count === 1 ? 'cliente' : 'clientes'}</span>
                   </div>
-                  <div className="segmentation-percentage">
+                  <div className={s['segmentation-percentage']}>
                     {formatPercentage(analytics.customer_segmentation.dormente.percentage)}
                   </div>
                 </div>
               </div>
 
-              <div className="segmentation-card">
-                <div className="segmentation-card-header">
+              <div className={s['segmentation-card']}>
+                <div className={s['segmentation-card-header']}>
                   <h3>Inativos</h3>
-                  <span className="segmentation-days">{analytics.customer_segmentation.inativo.days_range}</span>
+                  <span className={s['segmentation-days']}>{analytics.customer_segmentation.inativo.days_range}</span>
                 </div>
-                <p className="segmentation-justification">{analytics.customer_segmentation.inativo.justification}</p>
-                <div className="segmentation-stats">
-                  <div className="segmentation-count">
-                    <span className="segmentation-number">{formatNumber(analytics.customer_segmentation.inativo.count)}</span>
-                    <span className="segmentation-label">{analytics.customer_segmentation.inativo.count === 1 ? 'cliente' : 'clientes'}</span>
+                <p className={s['segmentation-justification']}>{analytics.customer_segmentation.inativo.justification}</p>
+                <div className={s['segmentation-stats']}>
+                  <div className={s['segmentation-count']}>
+                    <span className={s['segmentation-number']}>{formatNumber(analytics.customer_segmentation.inativo.count)}</span>
+                    <span className={s['segmentation-label']}>{analytics.customer_segmentation.inativo.count === 1 ? 'cliente' : 'clientes'}</span>
                   </div>
-                  <div className="segmentation-percentage">
+                  <div className={s['segmentation-percentage']}>
                     {formatPercentage(analytics.customer_segmentation.inativo.percentage)}
                   </div>
                 </div>
               </div>
 
               {/* Gráfico de Pizza - Distribuição dos Segmentos */}
-              <div className="segmentation-card segmentation-chart-card">
-                <div className="segmentation-chart-header">
+              <div className={`${s['segmentation-card']} ${s['segmentation-chart-card']}`}>
+                <div className={s['segmentation-chart-header']}>
                   <h3>Saúde da base de clientes</h3>
                 </div>
-                <div className="segmentation-chart-content">
-                  <div className="segmentation-chart-container">
+                <div className={s['segmentation-chart-content']}>
+                  <div className={s['segmentation-chart-container']}>
                     <SegmentationPieChart 
                       data={[
                         { label: 'Ativos', value: analytics.customer_segmentation.ativo.percentage, color: '#10b981' },
@@ -1171,26 +1171,26 @@ export const SellerAnalyticsPro: React.FC = () => {
                       ]}
                     />
                   </div>
-                  <div className="segmentation-chart-legend">
-                    <div className="chart-legend-item">
-                      <span className="legend-color" style={{ backgroundColor: '#10b981' }}></span>
-                      <span className="legend-label">Ativos</span>
+                  <div className={s['segmentation-chart-legend']}>
+                    <div className={s['chart-legend-item']}>
+                      <span className={s['legend-color']} style={{ backgroundColor: '#10b981' }}></span>
+                      <span className={s['legend-label']}>Ativos</span>
                     </div>
-                    <div className="chart-legend-item">
-                      <span className="legend-color" style={{ backgroundColor: '#f59e0b' }}></span>
-                      <span className="legend-label">Esfriando</span>
+                    <div className={s['chart-legend-item']}>
+                      <span className={s['legend-color']} style={{ backgroundColor: '#f59e0b' }}></span>
+                      <span className={s['legend-label']}>Esfriando</span>
                     </div>
-                    <div className="chart-legend-item">
-                      <span className="legend-color" style={{ backgroundColor: '#f97316' }}></span>
-                      <span className="legend-label">Em Risco</span>
+                    <div className={s['chart-legend-item']}>
+                      <span className={s['legend-color']} style={{ backgroundColor: '#f97316' }}></span>
+                      <span className={s['legend-label']}>Em Risco</span>
                     </div>
-                    <div className="chart-legend-item">
-                      <span className="legend-color" style={{ backgroundColor: '#ef4444' }}></span>
-                      <span className="legend-label">Dormentes</span>
+                    <div className={s['chart-legend-item']}>
+                      <span className={s['legend-color']} style={{ backgroundColor: '#ef4444' }}></span>
+                      <span className={s['legend-label']}>Dormentes</span>
                     </div>
-                    <div className="chart-legend-item">
-                      <span className="legend-color" style={{ backgroundColor: '#991b1b' }}></span>
-                      <span className="legend-label">Inativos</span>
+                    <div className={s['chart-legend-item']}>
+                      <span className={s['legend-color']} style={{ backgroundColor: '#991b1b' }}></span>
+                      <span className={s['legend-label']}>Inativos</span>
                     </div>
                   </div>
                 </div>
@@ -1208,49 +1208,49 @@ export const SellerAnalyticsPro: React.FC = () => {
         )}
 
         {/* 6. Análise por Categoria - Performance por categoria */}
-        <div className="analytics-section">
-          <div className="category-section">
-            <div className="section-header">
+        <div className={s['analytics-section']}>
+          <div className={s['category-section']}>
+            <div className={s['section-header']}>
               <div>
                 <h2>Análise por Categoria</h2>
                 <span>Performance</span>
               </div>
             </div>
 
-            <div className="category-tabs">
+            <div className={s['category-tabs']}>
               <button 
-                className={`category-tab ${categoryView === 'revenue' ? 'active' : ''}`}
+                className={`${s['category-tab']} ${categoryView === 'revenue' ? ` ${s.active}` : ''}`}
                 onClick={() => setCategoryView('revenue')}
               >
                 Receita
               </button>
-              <button 
-                className={`category-tab ${categoryView === 'sales' ? 'active' : ''}`}
+              <button
+                className={`${s['category-tab']} ${categoryView === 'sales' ? ` ${s.active}` : ''}`}
                 onClick={() => setCategoryView('sales')}
               >
                 Vendas
               </button>
-              <button 
-                className={`category-tab ${categoryView === 'ticket' ? 'active' : ''}`}
+              <button
+                className={`${s['category-tab']} ${categoryView === 'ticket' ? ` ${s.active}` : ''}`}
                 onClick={() => setCategoryView('ticket')}
               >
                 Ticket
               </button>
-              <button 
-                className={`category-tab ${categoryView === 'views' ? 'active' : ''}`}
+              <button
+                className={`${s['category-tab']} ${categoryView === 'views' ? ` ${s.active}` : ''}`}
                 onClick={() => setCategoryView('views')}
               >
                 Visualizações
               </button>
-              <button 
-                className={`category-tab ${categoryView === 'cart' ? 'active' : ''}`}
+              <button
+                className={`${s['category-tab']} ${categoryView === 'cart' ? ` ${s.active}` : ''}`}
                 onClick={() => setCategoryView('cart')}
               >
                 Adições ao Carrinho
               </button>
             </div>
 
-            <div className="category-list">
+            <div className={s['category-list']}>
               {(() => {
                 // Ordenar categorias baseado no filtro selecionado
                 const sortedCategories = [...analytics.category_performance].sort((a, b) => {
@@ -1308,13 +1308,13 @@ export const SellerAnalyticsPro: React.FC = () => {
                 const categoryIconPath = getCategoryIcon(category.category);
                 
                 return (
-                  <div key={index} className="category-item">
-                    <div className="category-info">
-                      <div className="category-icon-wrapper">
+                  <div key={index} className={s['category-item']}>
+                    <div className={s['category-info']}>
+                      <div className={s['category-icon-wrapper']}>
                         <img 
                           src={categoryIconPath} 
                           alt={category.category}
-                          className="category-icon-img"
+                          className={s['category-icon-img']}
                           onError={(e) => {
                             // Fallback caso o ícone não seja encontrado
                             const target = e.target as HTMLImageElement;
@@ -1322,18 +1322,18 @@ export const SellerAnalyticsPro: React.FC = () => {
                           }}
                         />
                       </div>
-                      <div className="category-details">
+                      <div className={s['category-details']}>
                         <h3>{category.category}</h3>
-                        <div className="category-progress">
-                          <div className="progress-bar">
-                            <div className="progress-fill" style={{ width: `${percentage}%` }}></div>
+                        <div className={s['category-progress']}>
+                          <div className={s['progress-bar']}>
+                            <div className={s['progress-fill']} style={{ width: `${percentage}%` }}></div>
                           </div>
                           <span>{formatPercentage(percentage)} do total</span>
                         </div>
                       </div>
                     </div>
-                    <div className="category-value">
-                      <div className="value-amount">{displayValue}</div>
+                    <div className={s['category-value']}>
+                      <div className={s['value-amount']}>{displayValue}</div>
                       <span>{formatPercentage(percentage)} do total</span>
                     </div>
                   </div>
@@ -1345,24 +1345,24 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 7. Produtos Mais Vendidos - O que está vendendo bem */}
-        <div className="analytics-section">
-          <div className="products-section">
-            <div className="section-header">
+        <div className={s['analytics-section']}>
+          <div className={s['products-section']}>
+            <div className={s['section-header']}>
               <h2>Produtos Mais Vendidos</h2>
             </div>
 
             {/* Barra de Filtros */}
-            <div className="products-filters">
+            <div className={s['products-filters']}>
               {/* Tabs de Ordenação */}
-              <div className="products-filter-tabs">
+              <div className={s['products-filter-tabs']}>
                 <button
-                  className={`products-filter-tab ${productsSortOrder === 'most' ? 'active' : ''}`}
+                  className={`${s['products-filter-tab']} ${productsSortOrder === 'most' ? s.active : ''}`}
                   onClick={() => setProductsSortOrder('most')}
                 >
                   Mais vendidos
                 </button>
                 <button
-                  className={`products-filter-tab ${productsSortOrder === 'least' ? 'active' : ''}`}
+                  className={`${s['products-filter-tab']} ${productsSortOrder === 'least' ? s.active : ''}`}
                   onClick={() => setProductsSortOrder('least')}
                 >
                   Menos vendidos
@@ -1371,7 +1371,7 @@ export const SellerAnalyticsPro: React.FC = () => {
 
               {/* Filtro de Categoria */}
               <select
-                className="products-category-filter"
+                className={s['products-category-filter']}
                 value={productsSelectedCategory}
                 onChange={(e) => setProductsSelectedCategory(e.target.value)}
               >
@@ -1382,7 +1382,7 @@ export const SellerAnalyticsPro: React.FC = () => {
               </select>
 
               {/* Campo de Busca */}
-              <div className="products-search-input">
+              <div className={s['products-search-input']}>
                 <FiSearch />
                 <input
                   type="text"
@@ -1394,13 +1394,13 @@ export const SellerAnalyticsPro: React.FC = () => {
             </div>
 
             {/* Lista de Produtos */}
-            <div className="products-table">
+            <div className={s['products-table']}>
               {/* Cabeçalho da tabela */}
-              <div className="products-table-header">
-                <div className="product-header-rank">Item</div>
-                <div className="product-header-name"></div>
-                <div className="product-header-sales">Vendas</div>
-                <div className="product-header-revenue">Total vendas</div>
+              <div className={s['products-table-header']}>
+                <div className={s['product-header-rank']}>Item</div>
+                <div className={s['product-header-name']}></div>
+                <div className={s['product-header-sales']}>Vendas</div>
+                <div className={s['product-header-revenue']}>Total vendas</div>
               </div>
 
               {paginatedProducts.length > 0 ? (
@@ -1415,7 +1415,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                   );
                 })
               ) : (
-                <div className="products-empty">
+                <div className={s['products-empty']}>
                   <p>Nenhum produto encontrado</p>
                 </div>
               )}
@@ -1423,14 +1423,14 @@ export const SellerAnalyticsPro: React.FC = () => {
 
             {/* Paginação */}
             {filteredProducts.length > 0 && (
-              <div className="products-pagination">
-                <span className="products-pagination-info">
+              <div className={s['products-pagination']}>
+                <span className={s['products-pagination-info']}>
                   Exibindo {paginatedProducts.length} de {filteredProducts.length}
                 </span>
                 
-                <div className="products-pagination-controls">
+                <div className={s['products-pagination-controls']}>
                   <button
-                    className="products-pagination-btn"
+                    className={s['products-pagination-btn']}
                     disabled={productsCurrentPage === 1}
                     onClick={() => setProductsCurrentPage(p => p - 1)}
                   >
@@ -1441,7 +1441,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                   {generatePageNumbers(productsTotalPages, productsCurrentPage).map((page, idx) => (
                     <button
                       key={idx}
-                      className={`products-pagination-btn ${page === productsCurrentPage ? 'active' : ''}`}
+                      className={`${s['products-pagination-btn']} ${page === productsCurrentPage ? s.active : ''}`}
                       onClick={() => typeof page === 'number' && setProductsCurrentPage(page)}
                       disabled={page === '...'}
                     >
@@ -1450,7 +1450,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                   ))}
                   
                   <button
-                    className="products-pagination-btn"
+                    className={s['products-pagination-btn']}
                     disabled={productsCurrentPage === productsTotalPages}
                     onClick={() => setProductsCurrentPage(p => p + 1)}
                   >
@@ -1463,47 +1463,47 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 8. Horários de Pico - Dados operacionais */}
-        <div className="analytics-section">
-          <div className="peak-hours-section">
-            <div className="section-header">
+        <div className={s['analytics-section']}>
+          <div className={s['peak-hours-section']}>
+            <div className={s['section-header']}>
               <div>
                 <h2>Horários de Pico</h2>
                 <span>Análise Temporal</span>
               </div>
             </div>
 
-            <div className="peak-tabs">
+            <div className={s['peak-tabs']}>
               <button 
-                className={`peak-tab ${peakHoursView === 'views' ? 'active' : ''}`}
+                className={`${s['peak-tab']} ${peakHoursView === 'views' ? s.active : ''}`}
                 onClick={() => setPeakHoursView('views')}
               >
                 Visualizações
               </button>
               <button 
-                className={`peak-tab ${peakHoursView === 'sales' ? 'active' : ''}`}
+                className={`${s['peak-tab']} ${peakHoursView === 'sales' ? s.active : ''}`}
                 onClick={() => setPeakHoursView('sales')}
               >
                 Vendas
               </button>
               <button 
-                className={`peak-tab ${peakHoursView === 'conversion' ? 'active' : ''}`}
+                className={`${s['peak-tab']} ${peakHoursView === 'conversion' ? s.active : ''}`}
                 onClick={() => setPeakHoursView('conversion')}
               >
                 Conversão
               </button>
             </div>
 
-            <div className="peak-hours-chart">
+            <div className={s['peak-hours-chart']}>
               {analytics.peak_hours.length === 0 || 
                (peakHoursView === 'views' && analytics.peak_hours.every(h => h.views === 0)) ||
                (peakHoursView === 'sales' && analytics.peak_hours.every(h => h.sales === 0)) ||
                (peakHoursView === 'conversion' && analytics.peak_hours.every(h => h.conversion_rate === 0)) ? (
-                <div className="no-data-message">
+                <div className={s['no-data-message']}>
                   <p>Não há dados suficientes para exibir {peakHoursView === 'views' ? 'visualizações' : peakHoursView === 'sales' ? 'vendas' : 'conversão'} por horário.</p>
-                  <p className="no-data-hint">Os dados serão exibidos conforme mais eventos forem registrados.</p>
+                  <p className={s['no-data-hint']}>Os dados serão exibidos conforme mais eventos forem registrados.</p>
                 </div>
               ) : (
-                <div className="chart-bars">
+                <div className={s['chart-bars']}>
                   {analytics.peak_hours
                     .sort((a, b) => a.hour - b.hour)
                     .slice(0, 24)
@@ -1531,20 +1531,20 @@ export const SellerAnalyticsPro: React.FC = () => {
                         : 0;
                       
                       return (
-                        <div key={hour.hour} className="chart-bar-container">
+                        <div key={hour.hour} className={s['chart-bar-container']}>
                           <div 
-                            className="chart-bar" 
+                            className={s['chart-bar']} 
                             style={{ 
                               height: `${barHeightPx}px`
                             }}
                           >
                             {value > 0 && (
-                              <span className="bar-value">
+                              <span className={s['bar-value']}>
                                 {peakHoursView === 'conversion' ? formatPercentage(value) : formatNumber(value)}
                               </span>
                             )}
                           </div>
-                          <span className="bar-label">{String(hour.hour).padStart(2, '0')}:00</span>
+                          <span className={s['bar-label']}>{String(hour.hour).padStart(2, '0')}:00</span>
                         </div>
                       );
                     })}
@@ -1552,8 +1552,8 @@ export const SellerAnalyticsPro: React.FC = () => {
               )}
             </div>
 
-            <div className="peak-hours-lists">
-              <div className="peak-list">
+            <div className={s['peak-hours-lists']}>
+              <div className={s['peak-list']}>
                 <h3>Horários de Pico</h3>
                 <ul>
                   {analytics.peak_hours
@@ -1586,7 +1586,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                     })}
                 </ul>
               </div>
-              <div className="low-list">
+              <div className={s['low-list']}>
                 <h3>Horários de Baixa</h3>
                 <ul>
                   {analytics.peak_hours
@@ -1624,19 +1624,19 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 9. Exportar Dados - Ação final */}
-        <div className="analytics-section">
-          <div className="export-section">
-            <div className="section-header">
+        <div className={s['analytics-section']}>
+          <div className={s['export-section']}>
+            <div className={s['section-header']}>
               <h2>Exportar Dados</h2>
             </div>
 
-            <div className="export-card">
-              <div className="export-icon"><FiDownload /></div>
-              <div className="export-content">
+            <div className={s['export-card']}>
+              <div className={s['export-icon']}><FiDownload /></div>
+              <div className={s['export-content']}>
                 <h3>Baixe seus dados em diferentes formatos</h3>
-                <div className="export-buttons">
+                <div className={s['export-buttons']}>
                   <button 
-                    className="export-btn csv" 
+                    className={`${s['export-btn']} ${s.csv}`}
                     onClick={() => {
                       if (analytics) {
                         try {
@@ -1651,7 +1651,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                     CSV
                   </button>
                   <button
-                    className="export-btn excel"
+                    className={`${s['export-btn']} ${s.excel}`}
                     onClick={() => {
                       if (analytics) {
                         try {
@@ -1666,7 +1666,7 @@ export const SellerAnalyticsPro: React.FC = () => {
                     CSV (Excel)
                   </button>
                   <button 
-                    className="export-btn pdf" 
+                    className={`${s['export-btn']} ${s.pdf}`}
                     onClick={() => {
                       if (analytics) {
                         try {
