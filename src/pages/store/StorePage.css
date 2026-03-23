@@ -1324,18 +1324,20 @@
     padding: 0 1.5rem;
   }
 
+  /* store-products-layout sem sidebar: 1 coluna full width */
   .store-products-layout {
-    grid-template-columns: minmax(240px, 280px) 1fr;
+    grid-template-columns: 1fr;
     gap: 1.5rem;
     padding: 0 1rem;
   }
 
+  /* Sidebar oculta — filtros via bottom sheet */
   .store-filters-sidebar {
-    max-height: none;
+    display: none;
   }
 
   .store-hero-banner {
-    aspect-ratio: 4 / 1;
+    aspect-ratio: 3.5 / 1;
     max-height: none;
   }
 
@@ -1345,17 +1347,12 @@
   }
 
   .store-logo {
-    width: 92px;
-    height: 92px;
+    width: 76px;
+    height: 76px;
   }
 
   .store-name {
     font-size: 1.5rem;
-  }
-
-  .section-products {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
   }
 }
 
@@ -1816,9 +1813,15 @@
   }
 }
 
-/* No desktop/tablet, esconder o trigger e a barra mobile */
-@media (min-width: 769px) {
+/* Ocultar barra de controles no desktop */
+@media (min-width: 1025px) {
   .store-products-bar {
+    display: none;
+  }
+
+  /* Ocultar busca/sort duplicados no desktop */
+  .store-bar-search,
+  .store-bar-sort {
     display: none;
   }
 }
