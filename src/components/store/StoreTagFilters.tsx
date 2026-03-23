@@ -4,7 +4,7 @@ import { useStoreTagsFilter } from '@hooks/store/use-store-tags-filter';
 import { useDebounce } from '@hooks/utils/useDebounce';
 import './StoreTagFilters.css';
 
-export type StoreSortOption = 'recommended' | 'rating' | 'az';
+export type StoreSortOption = 'recommended' | 'rating' | 'rating-asc' | 'az' | 'za';
 
 export interface StoreTagFiltersData {
   tags?: string[];
@@ -19,15 +19,19 @@ interface StoreTagFiltersProps {
 
 const SORT_OPTIONS: { value: StoreSortOption; label: string }[] = [
   { value: 'recommended', label: 'Recomendados' },
-  { value: 'rating', label: 'Avaliação' },
+  { value: 'rating', label: 'Melhor avaliados' },
+  { value: 'rating-asc', label: 'Menor avaliação' },
   { value: 'az', label: 'A–Z' },
+  { value: 'za', label: 'Z–A' },
 ];
 
 export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFiltersChange }) => {
   const [localFilters, setLocalFilters] = useState<StoreTagFiltersData>(filters);
   const [searchInput, setSearchInput] = useState(filters.search ?? '');
   const [estiloOpen, setEstiloOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
   const estiloRef = useRef<HTMLDivElement>(null);
+  const sortRef = useRef<HTMLDivElement>(null);
   const debouncedSearch = useDebounce(searchInput.trim(), 400);
   const { tags, isLoading } = useStoreTagsFilter();
 
@@ -54,6 +58,18 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
   }, [estiloOpen]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
+        setSortOpen(false);
+      }
+    };
+    if (sortOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [sortOpen]);
 
   const handleTagToggle = (tagValue: string) => {
     const currentTags = localFilters.tags || [];
@@ -87,6 +103,7 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
   const hasActiveFilters = activeTagCount > 0 || hasSearch || !!hasNonDefaultSort;
 
   const estiloLabel = activeTagCount > 0 ? `Estilos (${activeTagCount})` : 'Estilos';
+  const currentSortLabel = SORT_OPTIONS.find((o) => o.value === (localFilters.sort ?? 'recommended'))?.label ?? 'Ordenar';
 
   return (
     <div className="store-filters store-filters-inline">
@@ -105,7 +122,8 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
       </div>
 
       <div className="store-filters-right">
-      <div className="store-filters-sort">
+      {/* Desktop: pills de ordenação */}
+      <div className="store-filters-sort store-filters-sort--desktop">
         {SORT_OPTIONS.map((opt) => {
           const isSelected = (localFilters.sort ?? 'recommended') === opt.value;
           return (
@@ -121,12 +139,46 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
         })}
       </div>
 
+      {/* Mobile: dropdown de ordenação */}
+      <div className="store-filters-sort-mobile" ref={sortRef}>
+        <button
+          type="button"
+          className={`store-filters-sort-trigger${sortOpen ? ' open' : ''}${hasNonDefaultSort ? ' has-selection' : ''}`}
+          onClick={() => { setSortOpen((v) => !v); setEstiloOpen(false); }}
+          aria-expanded={sortOpen}
+          aria-haspopup="true"
+        >
+          <span>{currentSortLabel}</span>
+          <FiChevronDown size={14} className="store-filters-sort-chevron" />
+        </button>
+        {sortOpen && (
+          <div className="store-filters-sort-panel" role="listbox" aria-label="Ordenar por">
+            {SORT_OPTIONS.map((opt) => {
+              const isSelected = (localFilters.sort ?? 'recommended') === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  className={`store-filters-sort-option${isSelected ? ' active' : ''}`}
+                  onClick={() => { handleSortChange(opt.value); setSortOpen(false); }}
+                >
+                  {opt.label}
+                  {isSelected && <span className="store-filters-sort-check" aria-hidden>&#10003;</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
       {!isLoading && tags.length > 0 && (
         <div className="store-filters-estilo-wrap" ref={estiloRef}>
           <button
             type="button"
             className={`store-filters-estilo-trigger ${estiloOpen ? 'open' : ''} ${activeTagCount > 0 ? 'has-selection' : ''}`}
-            onClick={() => setEstiloOpen((v) => !v)}
+            onClick={() => { setEstiloOpen((v) => !v); setSortOpen(false); }}
             aria-expanded={estiloOpen}
             aria-haspopup="true"
           >
@@ -144,7 +196,7 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
                       checked={isSelected}
                       onChange={() => handleTagToggle(tag.value)}
                     />
-                    <span>{tag.label}</span>
+                    <span>{tag.label.split(' - ')[0]}</span>
                   </label>
                 );
               })}

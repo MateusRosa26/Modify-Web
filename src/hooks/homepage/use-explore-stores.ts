@@ -113,10 +113,18 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
         query = query
           .order('brand_name', { ascending: true, nullsFirst: false })
           .order('average_rating', { ascending: false });
+      } else if (sort === 'za') {
+        query = query
+          .order('brand_name', { ascending: false, nullsFirst: false })
+          .order('average_rating', { ascending: false });
       } else if (sort === 'rating') {
         query = query
           .order('average_rating', { ascending: false })
           .order('total_reviews', { ascending: false });
+      } else if (sort === 'rating-asc') {
+        query = query
+          .order('average_rating', { ascending: true })
+          .order('total_reviews', { ascending: true });
       } else {
         query = query
           .order('average_rating', { ascending: false })
