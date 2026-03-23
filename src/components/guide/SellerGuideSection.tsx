@@ -20,7 +20,7 @@ import {
 } from 'react-icons/fi';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
 import { SELLER_GUIDE_DATA } from '@/data/seller-guide-data';
-import './SellerGuideSection.css';
+import s from './SellerGuideSection.module.css';
 
 interface SellerGuideSectionProps {
   searchQuery?: string;
@@ -186,7 +186,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
       const isForbidden = sectionId?.includes('conteudo-proibido') || sectionId?.includes('condutas-proibidas');
       const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas') || sectionId?.includes('boas-praticas-reduzir-devolucoes') || sectionId?.includes('nota-fisica-pacote');
       return (
-        <ul className={isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : ''}>
+        <ul className={isForbidden ? s['guide-forbidden-list'] : isPositive ? s['guide-positive-list'] : ''}>
           {items.map((item, index) => (
             <li key={index}>{formatTextWithLinks(item)}</li>
           ))}
@@ -261,7 +261,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
         // Cria lista aninhada
         if (subItems.length > 0) {
           parts.push(
-            <ul key={parts.length} className="guide-nested-list">
+            <ul key={parts.length} className={s['guide-nested-list']}>
               {subItems.map((item, index) => (
                 <li key={index}>{formatTextWithLinks(item)}</li>
               ))}
@@ -288,15 +288,15 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
           
           if (isComoPreencherCorretamente) {
             // Primeira lista (índice 0) = checkmarks, segunda lista (índice 1) = X
-            listClassName = listCount === 0 ? 'guide-positive-list' : 'guide-forbidden-list';
+            listClassName = listCount === 0 ? s['guide-positive-list'] : s['guide-forbidden-list'];
             listCount++;
           } else {
             // Lógica padrão para outras seções
             const isForbidden = sectionId?.includes('conteudo-proibido') || sectionId?.includes('condutas-proibidas');
             const isPositive = sectionId?.includes('precisao-tolerancia') || sectionId?.includes('beneficios-preencher-corretamente') || sectionId?.includes('como-usar') || sectionId?.includes('boas-praticas') || sectionId?.includes('boas-praticas-reduzir-devolucoes') || sectionId?.includes('nota-fisica-pacote');
-            listClassName = isForbidden ? 'guide-forbidden-list' : isPositive ? 'guide-positive-list' : '';
+            listClassName = isForbidden ? s['guide-forbidden-list'] : isPositive ? s['guide-positive-list'] : '';
           }
-          
+
           parts.push(
             <ul key={parts.length} className={listClassName}>
               {items.map((item, index) => (
@@ -323,8 +323,8 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
         
         // Adiciona parágrafo com ícone de lâmpada
         parts.push(
-          <p key={parts.length} className="guide-tip-with-icon">
-            <img src={DicaIcon} alt="Dica" className="guide-tip-icon" />
+          <p key={parts.length} className={s['guide-tip-with-icon']}>
+            <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} />
             {formatTextWithLinks(tipMatch[1])}
           </p>
         );
@@ -345,8 +345,8 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
         
         // Adiciona parágrafo com ícone de alerta
         parts.push(
-          <p key={parts.length} className="guide-alert-title">
-            <FiAlertOctagon className="guide-alert-icon" />
+          <p key={parts.length} className={s['guide-alert-title']}>
+            <FiAlertOctagon className={s['guide-alert-icon']} />
             {formatTextWithLinks(alertMatch[1])}
           </p>
         );
@@ -367,8 +367,8 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
         
         // Adiciona título com ícone de alerta
         parts.push(
-          <p key={parts.length} className="guide-alert-title">
-            <FiAlertOctagon className="guide-alert-icon" />
+          <p key={parts.length} className={s['guide-alert-title']}>
+            <FiAlertOctagon className={s['guide-alert-icon']} />
             <span style={{ fontWeight: 'bold' }}>{trimmed}</span>
           </p>
         );
@@ -461,13 +461,13 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
       
       if (matchInfo.type === 'email') {
         parts.push(
-          <a key={matchInfo.index} href={`mailto:${matchInfo.value}`} className="guide-link">
+          <a key={matchInfo.index} href={`mailto:${matchInfo.value}`} className={s['guide-link']}>
             {matchInfo.value}
           </a>
         );
       } else {
         parts.push(
-          <a key={matchInfo.index} href={`tel:${matchInfo.value.replace(/\D/g, '')}`} className="guide-link">
+          <a key={matchInfo.index} href={`tel:${matchInfo.value.replace(/\D/g, '')}`} className={s['guide-link']}>
             {matchInfo.value}
           </a>
         );
@@ -510,8 +510,8 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
 
   if (SELLER_GUIDE_DATA.length === 0) {
     return (
-      <div className="seller-guide-section">
-        <p className="guide-empty-message">
+      <div className={s['seller-guide-section']}>
+        <p className={s['guide-empty-message']}>
           O guia está sendo organizado. Em breve você encontrará todas as informações aqui.
         </p>
       </div>
@@ -519,90 +519,90 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
   }
 
   return (
-    <div className="seller-guide-section">
-      <div className="guide-topics">
+    <div className={s['seller-guide-section']}>
+      <div className={s['guide-topics']}>
         {filteredTopics.map((topic) => {
           const isTopicExpanded = expandedTopics.has(topic.id);
-          
+
           return (
-            <div key={topic.id} className="guide-topic">
+            <div key={topic.id} className={s['guide-topic']}>
               <button
-                className="guide-topic-header"
+                className={s['guide-topic-header']}
                 onClick={() => toggleTopic(topic.id)}
                 aria-expanded={isTopicExpanded}
               >
-                <div className="guide-topic-icon">
+                <div className={s['guide-topic-icon']}>
                   {getTopicIcon(topic.icon)}
                 </div>
-                <span className="guide-topic-title">
-                  {searchQuery.trim() 
+                <span className={s['guide-topic-title']}>
+                  {searchQuery.trim()
                     ? <>{highlightSearchTerm(topic.title, searchQuery.trim(), `topic-${topic.id}`)}</>
                     : topic.title}
                 </span>
-                <div className="guide-chevron">
+                <div className={s['guide-chevron']}>
                   {isTopicExpanded ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
                 </div>
               </button>
-              
+
               {isTopicExpanded && (
-                <div className="guide-sections">
+                <div className={s['guide-sections']}>
                   {topic.sections.length === 0 ? (
-                    <div className="guide-empty">
+                    <div className={s['guide-empty']}>
                       <p>Nenhuma seção cadastrada neste tópico ainda.</p>
                     </div>
                   ) : (
                     topic.sections.map((section) => {
                       const sectionId = `${topic.id}-${section.id}`;
                       const isSectionExpanded = expandedSections.has(sectionId);
-                      
+
                       return (
                         <React.Fragment key={section.id}>
-                          <div className="guide-section-item">
+                          <div className={s['guide-section-item']}>
                             <button
-                              className="guide-section-header"
+                              className={s['guide-section-header']}
                               onClick={() => toggleSection(sectionId)}
                               aria-expanded={isSectionExpanded}
                             >
-                              <span className="guide-section-title">
-                                {searchQuery.trim() 
+                              <span className={s['guide-section-title']}>
+                                {searchQuery.trim()
                                   ? <>{highlightSearchTerm(section.title, searchQuery.trim(), `section-${section.id}`)}</>
                                   : section.title}
                               </span>
-                              <div className="guide-chevron">
+                              <div className={s['guide-chevron']}>
                                 {isSectionExpanded ? <FiChevronUp size={18} /> : <FiChevronDown size={18} />}
                               </div>
                             </button>
-                            
+
                             {isSectionExpanded && (
                               <>
-                                <div className="guide-section-content">
+                                <div className={s['guide-section-content']}>
                                   {formatContent(section.content, sectionId)}
-                                  
+
                                   {section.subsections && section.subsections.length > 0 && (
-                                    <div className="guide-subsections">
+                                    <div className={s['guide-subsections']}>
                                       {section.subsections.map((subsection) => {
                                         const subsectionId = `${sectionId}-${subsection.id}`;
                                         const isSubsectionExpanded = expandedSubsections.has(subsectionId);
-                                        
+
                                         return (
-                                          <div key={subsection.id} className="guide-subsection-item">
+                                          <div key={subsection.id} className={s['guide-subsection-item']}>
                                             <button
-                                              className="guide-subsection-header"
+                                              className={s['guide-subsection-header']}
                                               onClick={() => toggleSubsection(subsectionId)}
                                               aria-expanded={isSubsectionExpanded}
                                             >
-                                              <span className="guide-subsection-title">
-                                                {searchQuery.trim() 
+                                              <span className={s['guide-subsection-title']}>
+                                                {searchQuery.trim()
                                                   ? <>{highlightSearchTerm(subsection.title, searchQuery.trim(), `subsection-${subsection.id}`)}</>
                                                   : subsection.title}
                                               </span>
-                                              <div className="guide-chevron">
+                                              <div className={s['guide-chevron']}>
                                                 {isSubsectionExpanded ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
                                               </div>
                                             </button>
-                                            
+
                                             {isSubsectionExpanded && (
-                                              <div className="guide-subsection-content">
+                                              <div className={s['guide-subsection-content']}>
                                                 {formatContent(subsection.content, subsectionId)}
                                               </div>
                                             )}
@@ -613,12 +613,12 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
                                   )}
                                 </div>
                                 {section.note && (
-                                  <div className="guide-section-note">
-                                    <div className="guide-section-note-content">
-                                      <div className="guide-section-note-icon"></div>
+                                  <div className={s['guide-section-note']}>
+                                    <div className={s['guide-section-note-content']}>
+                                      <div className={s['guide-section-note-icon']}></div>
                                       {section.note.match(/^\[TIP\]\s*(.+)$/i) ? (
-                                        <p className="guide-tip-with-icon">
-                                          <img src={DicaIcon} alt="Dica" className="guide-tip-icon" />
+                                        <p className={s['guide-tip-with-icon']}>
+                                          <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} />
                                           {formatTextWithLinks(section.note.replace(/^\[TIP\]\s*/i, ''))}
                                         </p>
                                       ) : (
@@ -634,11 +634,11 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
                       );
                     })
                   )}
-                  
+
                   {topic.tip && (
-                    <div className="guide-topic-tip">
-                      <div className="guide-topic-tip-content">
-                        <div className="guide-topic-tip-icon"></div>
+                    <div className={s['guide-topic-tip']}>
+                      <div className={s['guide-topic-tip-content']}>
+                        <div className={s['guide-topic-tip-icon']}></div>
                         <p>{topic.tip}</p>
                       </div>
                     </div>
