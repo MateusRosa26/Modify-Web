@@ -1,5 +1,5 @@
 // src/pages/store/StoreSectionChips.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 interface StoreSectionChipsProps {
   sections: Array<{ id: string; name: string }>;
@@ -7,13 +7,12 @@ interface StoreSectionChipsProps {
 
 export const StoreSectionChips: React.FC<StoreSectionChipsProps> = ({ sections }) => {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? '');
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (sections.length <= 1) return;
-
     const observer = new IntersectionObserver(
       (entries) => {
-        // O primeiro entry visível com intersectionRatio ≥ 0.3 vira o ativo
         const visible = entries.find(e => e.isIntersecting);
         if (visible) {
           const id = (visible.target as HTMLElement).dataset.sectionId ?? '';
@@ -25,13 +24,21 @@ export const StoreSectionChips: React.FC<StoreSectionChipsProps> = ({ sections }
 
     sections.forEach(({ id }) => {
       const el = document.querySelector(`[data-section-id="${id}"]`);
-      if (el) {
-        observer.observe(el);
-      }
+      if (el) observer.observe(el);
     });
 
     return () => observer.disconnect();
   }, [sections]);
+
+  useEffect(() => {
+    if (!containerRef.current || !activeId) return;
+    const activeBtn = containerRef.current.querySelector<HTMLElement>(
+      `[data-chip-id="${activeId}"]`
+    );
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    }
+  }, [activeId]);
 
   if (sections.length <= 1) return null;
 
@@ -42,11 +49,12 @@ export const StoreSectionChips: React.FC<StoreSectionChipsProps> = ({ sections }
   };
 
   return (
-    <div className="store-section-chips" role="navigation" aria-label="Seções da loja">
+    <div className="store-section-chips" ref={containerRef} role="navigation" aria-label="Seções da loja">
       {sections.map(({ id, name }) => (
         <button
           key={id}
           type="button"
+          data-chip-id={id}
           className={`section-chip ${id === activeId ? 'section-chip--active' : 'section-chip--inactive'}`}
           onClick={() => handleChipClick(id)}
           aria-current={id === activeId ? 'true' : undefined}

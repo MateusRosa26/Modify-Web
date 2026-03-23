@@ -14,6 +14,8 @@ beforeEach(() => {
     disconnect: mockDisconnect,
     unobserve: mockUnobserve,
   })));
+  // jsdom não implementa scrollIntoView — mock global necessário
+  window.HTMLElement.prototype.scrollIntoView = vi.fn();
   mockObserve.mockClear();
   mockDisconnect.mockClear();
 });
