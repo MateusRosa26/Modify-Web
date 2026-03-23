@@ -19,14 +19,14 @@
   padding: 3rem 0;
 }
 
-.blog-list-section .container {
+.blog-list-section :global(.container) {
   max-width: 100%;
   margin-left: 4rem;
   margin-right: 4rem;
   padding: 0 0.5rem;
 }
 
-.blog-list-section .section-title {
+.blog-list-section :global(.section-title) {
   font-size: 2.5rem;
   font-weight: 700;
   color: #343434;
@@ -42,7 +42,7 @@
 
 /* Tablet */
 @media (max-width: 1024px) {
-  .blog-list-section .container {
+  .blog-list-section :global(.container) {
     margin-left: 0;
     margin-right: 0;
     padding: 0 1.5rem;
@@ -60,7 +60,7 @@
     padding: 2rem 0;
   }
 
-  .blog-list-section .section-title {
+  .blog-list-section :global(.section-title) {
     font-size: 2rem;
     margin-bottom: 2rem;
   }
