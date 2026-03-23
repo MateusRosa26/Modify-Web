@@ -330,7 +330,10 @@ describe('ProductDetailsPage — Quick Wins', () => {
       expect(screen.getByRole('button', { name: /compartilhar produto/i })).toBeInTheDocument();
     });
 
-    it('ao clicar, copia a URL para o clipboard quando navigator.share não está disponível', async () => {
+    it('ao clicar, abre menu de compartilhamento e permite copiar link', async () => {
+      // Mock matchMedia para simular desktop (não touch)
+      window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+
       Object.defineProperty(window.navigator, 'share', {
         value: undefined,
         writable: true,
@@ -348,7 +351,10 @@ describe('ProductDetailsPage — Quick Wins', () => {
       const shareBtn = screen.getByRole('button', { name: /compartilhar produto/i });
       fireEvent.click(shareBtn);
 
-      await screen.findByRole('button', { name: /link copiado/i });
+      // Menu abre com opção de copiar link
+      const copyBtn = await screen.findByRole('menuitem', { name: /copiar link/i });
+      fireEvent.click(copyBtn);
+
       expect(writeTextMock).toHaveBeenCalledWith(window.location.href);
     });
 

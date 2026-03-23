@@ -984,7 +984,13 @@ export const ProductDetailsPage: React.FC = () => {
                   <div className="product-share-menu" role="menu">
                     {(() => {
                       const url = encodeURIComponent(window.location.href);
-                      const text = encodeURIComponent(`Confira ${product?.name || 'este produto'} na Modify`);
+                      const displayPrice = product?.sale_price && product.sale_price > 0 && product.sale_price < (product?.price || 0)
+                        ? product.sale_price
+                        : product?.price;
+                      const priceText = displayPrice
+                        ? ` por R$ ${displayPrice.toFixed(2).replace('.', ',')}`
+                        : '';
+                      const text = encodeURIComponent(`Confira ${product?.name || 'este produto'}${priceText} na Modify!`);
                       return (
                         <>
                           <a className="product-share-option product-share-option--whatsapp" href={`https://wa.me/?text=${text}%20${url}`} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => setShareMenuOpen(false)}>
