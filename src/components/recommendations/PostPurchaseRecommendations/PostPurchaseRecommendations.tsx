@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useRecommendedProducts } from '@hooks/product/recommended-products';
 import { ProductRecommendationStrip } from '../ProductRecommendationStrip/ProductRecommendationStrip';
-import './PostPurchaseRecommendations.css';
+import s from './PostPurchaseRecommendations.module.css';
 
 interface PostPurchaseRecommendationsProps {
   orderId: string;
@@ -56,7 +56,7 @@ export const PostPurchaseRecommendations: React.FC<PostPurchaseRecommendationsPr
   if (!isLoading && products.length === 0) return null;
 
   return (
-    <div className="post-purchase-recommendations">
+    <div className={s['post-purchase-recommendations']}>
       <ProductRecommendationStrip
         title="Descubra Mais"
         products={products}
