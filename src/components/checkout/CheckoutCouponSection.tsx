@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './CheckoutCouponSection.css';
+import s from './CheckoutCouponSection.module.css';
 
 interface CheckoutCouponSectionProps {
   appliedCoupon: string | null;
@@ -39,17 +39,17 @@ export const CheckoutCouponSection: React.FC<CheckoutCouponSectionProps> = ({
 
   if (appliedCoupon) {
     return (
-      <div className="checkout-coupon-section">
-        <h3 className="section-title">Cupom de Desconto</h3>
-        <div className="coupon-applied">
-          <div className="coupon-info">
-            <span className="coupon-code">{appliedCoupon}</span>
-            <span className="coupon-discount">
+      <div className={s['checkout-coupon-section']}>
+        <h3 className={s['section-title']}>Cupom de Desconto</h3>
+        <div className={s['coupon-applied']}>
+          <div className={s['coupon-info']}>
+            <span className={s['coupon-code']}>{appliedCoupon}</span>
+            <span className={s['coupon-discount']}>
               Desconto: R$ {discountAmount.toFixed(2).replace('.', ',')}
             </span>
           </div>
           <button
-            className="btn-remove-coupon"
+            className={s['btn-remove-coupon']}
             onClick={onCouponRemove}
           >
             Remover
@@ -60,9 +60,9 @@ export const CheckoutCouponSection: React.FC<CheckoutCouponSectionProps> = ({
   }
 
   return (
-    <div className="checkout-coupon-section">
-      <h3 className="section-title">Cupom de Desconto</h3>
-      <div className="coupon-input-group">
+    <div className={s['checkout-coupon-section']}>
+      <h3 className={s['section-title']}>Cupom de Desconto</h3>
+      <div className={s['coupon-input-group']}>
         <input
           type="text"
           placeholder="Digite o código do cupom"
@@ -76,11 +76,11 @@ export const CheckoutCouponSection: React.FC<CheckoutCouponSectionProps> = ({
               handleApply();
             }
           }}
-          className="coupon-input"
+          className={s['coupon-input']}
           disabled={isLoading}
         />
         <button
-          className="btn-apply-coupon"
+          className={s['btn-apply-coupon']}
           onClick={handleApply}
           disabled={isLoading || !couponCode.trim()}
         >
@@ -88,7 +88,7 @@ export const CheckoutCouponSection: React.FC<CheckoutCouponSectionProps> = ({
         </button>
       </div>
       {error && (
-        <p className="coupon-error">{error}</p>
+        <p className={s['coupon-error']}>{error}</p>
       )}
     </div>
   );
