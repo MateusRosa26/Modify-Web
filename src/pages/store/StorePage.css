@@ -1471,10 +1471,6 @@
     padding: 0 1rem;
   }
 
-  .store-filters-sidebar {
-    display: none; /* Oculto em mobile — filtros aparecem no bottom sheet */
-  }
-
   /* Barra de trigger (só visível em mobile, escondida via min-width no final) */
   .store-products-bar {
     display: flex;
@@ -1526,11 +1522,6 @@
 
   .store-sections {
     gap: 2.5rem;
-  }
-
-  .section-products {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
   }
 
   .section-expand-btn {
