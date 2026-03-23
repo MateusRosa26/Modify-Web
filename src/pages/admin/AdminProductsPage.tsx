@@ -5,7 +5,7 @@ import { ROUTES } from '@constants/routes';
 import { useAdminAllProducts } from '@hooks/admin/use-admin-all-products';
 import type { AdminProduct } from '@hooks/admin/use-admin-all-products';
 import { AlertModal } from '@components/common/AlertModal';
-import './AdminProductsPage.css';
+import s from './AdminProductsPage.module.css';
 
 const STATUS_LABELS: Record<string, string> = {
   ACTIVE: 'Ativo',
@@ -73,7 +73,7 @@ export const AdminProductsPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="admin-products">
+      <div className={s['admin-products']}>
         <Helmet>
           <title>Produtos — Admin | Modify</title>
         </Helmet>
@@ -82,17 +82,17 @@ export const AdminProductsPage: React.FC = () => {
           <span className="admin-breadcrumb-sep">/</span>
           <span>Produtos</span>
         </nav>
-        <div className="admin-products-header">
+        <div className={s['admin-products-header']}>
           <h1>Gestão de produtos</h1>
         </div>
-        <p className="admin-products-loading">Carregando produtos...</p>
+        <p className={s['admin-products-loading']}>Carregando produtos...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="admin-products">
+      <div className={s['admin-products']}>
         <Helmet>
           <title>Produtos — Admin | Modify</title>
         </Helmet>
@@ -101,11 +101,11 @@ export const AdminProductsPage: React.FC = () => {
           <span className="admin-breadcrumb-sep">/</span>
           <span>Produtos</span>
         </nav>
-        <div className="admin-products-header">
+        <div className={s['admin-products-header']}>
           <h1>Gestão de produtos</h1>
         </div>
-        <p className="admin-products-error">Erro ao carregar: {String(error)}</p>
-        <button type="button" className="admin-products-refresh" onClick={() => refetch()}>
+        <p className={s['admin-products-error']}>Erro ao carregar: {String(error)}</p>
+        <button type="button" className={s['admin-products-refresh']} onClick={() => refetch()}>
           Tentar novamente
         </button>
       </div>
@@ -113,7 +113,7 @@ export const AdminProductsPage: React.FC = () => {
   }
 
   return (
-    <div className="admin-products">
+    <div className={s['admin-products']}>
       <Helmet>
         <title>Produtos — Admin | Modify</title>
       </Helmet>
@@ -122,21 +122,21 @@ export const AdminProductsPage: React.FC = () => {
         <span className="admin-breadcrumb-sep">/</span>
         <span>Produtos</span>
       </nav>
-      <div className="admin-products-header">
+      <div className={s['admin-products-header']}>
         <h1>Gestão de produtos</h1>
-        <button type="button" className="admin-products-refresh" onClick={() => refetch()}>
+        <button type="button" className={s['admin-products-refresh']} onClick={() => refetch()}>
           Atualizar
         </button>
       </div>
 
-      <div className="admin-products-filters">
-        <div className="admin-products-filter-group">
+      <div className={s['admin-products-filters']}>
+        <div className={s['admin-products-filter-group']}>
           <label htmlFor="admin-products-status">Status</label>
           <select
             id="admin-products-status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="admin-products-select"
+            className={s['admin-products-select']}
           >
             <option value="">Todos</option>
             <option value="ACTIVE">Ativo</option>
@@ -146,9 +146,9 @@ export const AdminProductsPage: React.FC = () => {
             <option value="SOLD_OUT">Esgotado</option>
           </select>
         </div>
-        <div className="admin-products-filter-group">
+        <div className={s['admin-products-filter-group']}>
           <label htmlFor="admin-products-search">Buscar por nome</label>
-          <div className="admin-products-search-row">
+          <div className={s['admin-products-search-row']}>
             <input
               id="admin-products-search"
               type="text"
@@ -156,24 +156,24 @@ export const AdminProductsPage: React.FC = () => {
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleApplySearch()}
               placeholder="Nome do produto"
-              className="admin-products-input"
+              className={s['admin-products-input']}
             />
-            <button type="button" className="admin-products-btn" onClick={handleApplySearch}>
+            <button type="button" className={s['admin-products-btn']} onClick={handleApplySearch}>
               Buscar
             </button>
           </div>
         </div>
       </div>
 
-      <div className="admin-products-stats">
-        <div className="admin-products-stat">
-          <span className="admin-products-stat-value">{products.length}</span>
-          <span className="admin-products-stat-label">Produtos</span>
+      <div className={s['admin-products-stats']}>
+        <div className={s['admin-products-stat']}>
+          <span className={s['admin-products-stat-value']}>{products.length}</span>
+          <span className={s['admin-products-stat-label']}>Produtos</span>
         </div>
       </div>
 
-      <div className="admin-products-table-wrap">
-        <table className="admin-products-table">
+      <div className={s['admin-products-table-wrap']}>
+        <table className={s['admin-products-table']}>
           <thead>
             <tr>
               <th>Nome</th>
@@ -187,7 +187,7 @@ export const AdminProductsPage: React.FC = () => {
           <tbody>
             {products.length === 0 ? (
               <tr>
-                <td colSpan={6} className="admin-products-empty">
+                <td colSpan={6} className={s['admin-products-empty']}>
                   Nenhum produto encontrado.
                 </td>
               </tr>
@@ -197,17 +197,17 @@ export const AdminProductsPage: React.FC = () => {
                   <td>
                     <Link
                       to={`/product/${product.slug || product.id}`}
-                      className="admin-products-link"
+                      className={s['admin-products-link']}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
                       {product.name}
                     </Link>
                   </td>
-                  <td className="admin-products-cell-money">
+                  <td className={s['admin-products-cell-money']}>
                     {formatMoney(Number(product.price))}
                     {product.sale_price != null && (
-                      <span className="admin-products-sale">
+                      <span className={s['admin-products-sale']}>
                         {' '}
                         (promo: {formatMoney(Number(product.sale_price))})
                       </span>
@@ -217,16 +217,16 @@ export const AdminProductsPage: React.FC = () => {
                     {product.seller_store?.brand_name ?? product.seller_id ?? '—'}
                   </td>
                   <td>
-                    <span className="admin-products-badge admin-products-badge--status">
+                    <span className={`${s['admin-products-badge']} ${s['admin-products-badge--status']}`}>
                       {STATUS_LABELS[product.status] ?? product.status}
                     </span>
                   </td>
                   <td>{formatDate(product.created_at)}</td>
                   <td>
-                    <div className="admin-products-actions">
+                    <div className={s['admin-products-actions']}>
                       <Link
                         to={`/product/${product.slug || product.id}`}
-                        className="admin-products-btn admin-products-btn--small"
+                        className={`${s['admin-products-btn']} ${s['admin-products-btn--small']}`}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -236,8 +236,8 @@ export const AdminProductsPage: React.FC = () => {
                         type="button"
                         className={
                           product.status === 'ACTIVE'
-                            ? 'admin-products-btn admin-products-btn--danger admin-products-btn--small'
-                            : 'admin-products-btn admin-products-btn--success admin-products-btn--small'
+                            ? `${s['admin-products-btn']} ${s['admin-products-btn--danger']} ${s['admin-products-btn--small']}`
+                            : `${s['admin-products-btn']} ${s['admin-products-btn--success']} ${s['admin-products-btn--small']}`
                         }
                         onClick={() => setProductToToggle(product)}
                         disabled={isUpdatingStatus}
