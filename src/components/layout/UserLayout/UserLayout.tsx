@@ -3,8 +3,8 @@ import { Helmet } from 'react-helmet-async';
 import { Header } from '../Header/Header';
 import { Footer } from '../Footer';
 import { MarketplaceNavigation } from '@components/marketplace/MarketplaceNavigation';
-import './UserLayout.css';
-import '../MarketplaceLayout/MarketplaceLayout.css';
+import s from './UserLayout.module.css';
+import ms from '../MarketplaceLayout/MarketplaceLayout.module.css';
 
 interface UserLayoutProps {
   children: React.ReactNode;
@@ -16,12 +16,12 @@ export const UserLayout: React.FC<UserLayoutProps> = ({ children }) => {
       <Helmet>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <div className="user-layout">
-      <div className="marketplace-header-wrapper">
+      <div className={s['user-layout']}>
+      <div className={ms['marketplace-header-wrapper']}>
         <Header />
         <MarketplaceNavigation />
       </div>
-      <main className="user-layout-content">
+      <main className={s['user-layout-content']}>
         {children}
       </main>
       <Footer />
