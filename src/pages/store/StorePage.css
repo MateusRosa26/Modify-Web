@@ -1549,7 +1549,7 @@
   }
 
   .container {
-    padding: 0 0.75rem;
+    padding: 0 0.5rem;
   }
 
   .section-expand-btn {
@@ -1865,20 +1865,28 @@
     display: none;
   }
 
-  /* Section header compacto */
+  /* Section header compacto e centralizado */
+  .section-title-group {
+    justify-content: center;
+  }
+
   .section-title-pill {
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     padding: 0.1875rem 0.625rem;
+  }
+
+  .section-title-line {
+    display: none;
   }
 
   .store-page .store-section .section-header {
     margin-bottom: 0.5rem;
   }
 
-  /* 2 colunas de produto com gap menor */
+  /* 2 colunas de produto — gap menor, cards maiores */
   .section-products {
     grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
 
   .section-expand-btn {
