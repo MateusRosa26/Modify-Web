@@ -561,6 +561,7 @@ export const StorePage: React.FC = () => {
                   />
                   {searchQuery && (
                     <button
+                      type="button"
                       className="search-clear"
                       onClick={() => setSearchQuery('')}
                       aria-label="Limpar busca"
@@ -675,7 +676,7 @@ export const StorePage: React.FC = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
                 {searchQuery && (
-                  <button className="search-clear" onClick={() => setSearchQuery('')} aria-label="Limpar busca">
+                  <button type="button" className="search-clear" onClick={() => setSearchQuery('')} aria-label="Limpar busca">
                     ×
                   </button>
                 )}
