@@ -500,7 +500,7 @@ export const StorePage: React.FC = () => {
                   <div className="store-share-menu" role="menu">
                     {(() => {
                       const url = encodeURIComponent(window.location.href);
-                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify`);
+                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify! Moda independente brasileira`);
                       return (
                         <>
                           <a
