@@ -11,7 +11,7 @@ import { supabase } from '@lib/supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { useValidateCoupon } from '@hooks/checkout/useValidateCoupon';
 import { CheckoutUpsellBanner } from '@components/recommendations/CheckoutUpsellBanner/CheckoutUpsellBanner';
-import './CheckoutReviewStep.css';
+import s from './CheckoutReviewStep.module.css';
 
 interface CheckoutReviewStepProps {
   onContinue: () => void;
@@ -122,7 +122,7 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
   const canContinue = isStep1Valid();
 
   return (
-    <div className="checkout-review-step">
+    <div className={s['checkout-review-step']}>
       <CheckoutOrderReview />
 
       {/* Aproveite o Frete — mostra produtos da mesma loja antes do endereço */}
@@ -147,16 +147,16 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
         onCouponRemove={removeCoupon}
       />
 
-      <div className="step-actions">
+      <div className={s['step-actions']}>
         <button
-          className="btn-continue"
+          className={s['btn-continue']}
           onClick={onContinue}
           disabled={!canContinue}
         >
           Continuar para Pagamento
         </button>
         {!canContinue && (
-          <p className="validation-message">
+          <p className={s['validation-message']}>
             Por favor, selecione um endereço e uma opção de frete para continuar.
           </p>
         )}
