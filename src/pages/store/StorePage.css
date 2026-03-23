@@ -1911,6 +1911,109 @@
 }
 
 /* ==========================================
+   STORE SECTION CHIPS — mobile only
+   ========================================== */
+
+/* Oculto em tablet e desktop */
+.store-section-chips {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .store-section-chips {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    background: #fff;
+    border-bottom: 1px solid #f3f4f6;
+    /* Sem scrollbar visível */
+    scrollbar-width: none;
+  }
+
+  .store-section-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .section-chip {
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 0.875rem;
+    border-radius: 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .section-chip--inactive {
+    background: #f3f4f6;
+    color: #6b7280;
+  }
+
+  .section-chip--inactive:hover {
+    background: #e5e7eb;
+    color: #374151;
+  }
+
+  .section-chip--active {
+    background: #1a1a1a;
+    color: #fff;
+  }
+}
+
+/* ==========================================
+   STORE PRODUCTS BAR — busca e sort (tablet + mobile)
+   ========================================== */
+
+/* Wrapper de busca dentro da barra */
+.store-bar-search {
+  position: relative;
+}
+
+.store-bar-search .search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.store-bar-search .store-search-input {
+  padding: 0.4375rem 2rem 0.4375rem 2rem;
+  height: 36px;
+  font-size: 0.8125rem;
+  width: 100%;
+}
+
+/* Sort dentro da barra */
+.store-bar-sort .product-sort {
+  margin: 0;
+  padding: 0;
+}
+
+.store-bar-sort .product-sort-label {
+  display: none;
+}
+
+.store-bar-sort .product-sort-select-wrapper {
+  max-width: 140px;
+}
+
+.store-bar-sort .product-sort-select {
+  height: 36px;
+  font-size: 0.8125rem;
+  padding: 0.4375rem 1.75rem 0.4375rem 0.5rem;
+}
+
+/* ==========================================
    BOTTOM SHEET DE FILTROS — StorePage
    ========================================== */
 
