@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { supabase } from '@lib/supabase';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
 import { useProductCategories } from '@hooks/product/use-product-categories';
 import { usePageSEO } from '@hooks/seo';
