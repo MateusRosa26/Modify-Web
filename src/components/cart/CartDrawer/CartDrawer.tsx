@@ -11,7 +11,7 @@ import { FreeShippingProgressBar } from '@components/recommendations/FreeShippin
 import { RecentlyViewedEmpty } from '@components/recommendations/RecentlyViewedEmpty/RecentlyViewedEmpty';
 import { useRecentlyViewed } from '@hooks/product/use-recently-viewed';
 import { ProductRecommendationStrip } from '@components/recommendations/ProductRecommendationStrip/ProductRecommendationStrip';
-import './CartDrawer.css';
+import s from './CartDrawer.module.css';
 
 function groupCartBySeller(items: CartItem[]): { sellerName: string; items: CartItem[] }[] {
   const map = new Map<string, CartItem[]>();
@@ -154,37 +154,37 @@ export const CartDrawer: React.FC = () => {
   if (!isCartOpen) return null;
 
   return (
-    <div className="cart-drawer-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsCartOpen(false); }}>
-      <div className="cart-drawer" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="cart-header">
+    <div className={s['cart-drawer-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) setIsCartOpen(false); }}>
+      <div className={s['cart-drawer']} onMouseDown={(e) => e.stopPropagation()}>
+        <div className={s['cart-header']}>
           <h2>Seu Carrinho ({totalItems})</h2>
-          <button className="close-btn" onClick={() => setIsCartOpen(false)}>×</button>
+          <button className={s['close-btn']} onClick={() => setIsCartOpen(false)}>×</button>
         </div>
 
-        <div className="cart-body">
+        <div className={s['cart-body']}>
           {cartItems.length === 0 ? (
             <RecentlyViewedEmpty onClose={() => setIsCartOpen(false)} />
           ) : (
-            <div className="cart-items-list">
+            <div className={s['cart-items-list']}>
               {sellerGroups.map(({ sellerName, items }) => {
                 const sectionTotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
                 const itemIds = items.map((i) => i.id);
                 return (
-                  <div key={sellerName} className="cart-drawer-seller-section">
-                    <div className="cart-drawer-seller-header">
-                      <span className="cart-drawer-seller-name">{sellerName}</span>
-                      <span className="cart-drawer-seller-subtotal">{formatCurrency(sectionTotal)}</span>
+                  <div key={sellerName} className={s['cart-drawer-seller-section']}>
+                    <div className={s['cart-drawer-seller-header']}>
+                      <span className={s['cart-drawer-seller-name']}>{sellerName}</span>
+                      <span className={s['cart-drawer-seller-subtotal']}>{formatCurrency(sectionTotal)}</span>
                     </div>
                     {items.map((item) => (
-                      <div key={item.id} className="cart-item">
-                        <div className="item-image">
+                      <div key={item.id} className={s['cart-item']}>
+                        <div className={s['item-image']}>
                           <img src={item.image} alt={item.name} />
                         </div>
-                        <div className="item-details">
-                          <div className="item-header">
-                            <h3 className="item-name">{item.name}</h3>
-                            <button 
-                              className="remove-btn" 
+                        <div className={s['item-details']}>
+                          <div className={s['item-header']}>
+                            <h3 className={s['item-name']}>{item.name}</h3>
+                            <button
+                              className={s['remove-btn']}
                               onClick={() => removeFromCart(item.id)}
                               aria-label="Remover item"
                             >
@@ -193,11 +193,11 @@ export const CartDrawer: React.FC = () => {
                               </svg>
                             </button>
                           </div>
-                          <p className="item-variant">
+                          <p className={s['item-variant']}>
                             {getColorDisplayName(item.color.name)} / {item.size}
                           </p>
-                          <div className="item-footer">
-                            <div className="quantity-controls">
+                          <div className={s['item-footer']}>
+                            <div className={s['quantity-controls']}>
                               <button
                                 type="button"
                                 onClick={() => updateQuantity(item.id, item.quantity - 1)}
@@ -210,7 +210,7 @@ export const CartDrawer: React.FC = () => {
                                 type="number"
                                 min={1}
                                 max={999}
-                                className="quantity-input"
+                                className={s['quantity-input']}
                                 value={editingQuantityId === item.id ? editingQuantityValue : item.quantity}
                                 onChange={(e) => {
                                   if (editingQuantityId === item.id) {
@@ -230,7 +230,7 @@ export const CartDrawer: React.FC = () => {
                                 +
                               </button>
                             </div>
-                            <span className="item-price">
+                            <span className={s['item-price']}>
                               {formatCurrency(item.price * item.quantity)}
                             </span>
                           </div>
@@ -240,7 +240,7 @@ export const CartDrawer: React.FC = () => {
                     <FreeShippingProgressBar totalPrice={sectionTotal} />
                     <button
                       type="button"
-                      className="btn-checkout-seller"
+                      className={s['btn-checkout-seller']}
                       onClick={() => handleCheckoutSeller(itemIds)}
                       aria-label={`Comprar itens de ${sellerName}`}
                     >
@@ -254,7 +254,7 @@ export const CartDrawer: React.FC = () => {
         </div>
 
         {cartItems.length === 0 && hasViewed && (
-          <div className="cart-recently-viewed">
+          <div className={s['cart-recently-viewed']}>
             <ProductRecommendationStrip
               title="Vistos Recentemente"
               products={recentlyViewed}
@@ -265,13 +265,13 @@ export const CartDrawer: React.FC = () => {
         )}
 
         {cartItems.length > 0 && (
-          <div className="cart-footer">
-            <div className="cart-drawer-shipping">
-              <label className="cart-drawer-shipping-label">Calcular frete</label>
-              <div className="cart-drawer-shipping-row">
+          <div className={s['cart-footer']}>
+            <div className={s['cart-drawer-shipping']}>
+              <label className={s['cart-drawer-shipping-label']}>Calcular frete</label>
+              <div className={s['cart-drawer-shipping-row']}>
                 <input
                   type="text"
-                  className="cart-drawer-shipping-cep"
+                  className={s['cart-drawer-shipping-cep']}
                   placeholder="00000-000"
                   value={shippingCep.length === 8 ? shippingCep.replace(/(\d{5})(\d{3})/, '$1-$2') : shippingCep}
                   onChange={(e) => setShippingCep(e.target.value.replace(/\D/g, '').slice(0, 8))}
@@ -281,7 +281,7 @@ export const CartDrawer: React.FC = () => {
                 />
                 <button
                   type="button"
-                  className="cart-drawer-shipping-btn"
+                  className={s['cart-drawer-shipping-btn']}
                   onClick={handleCalculateShipping}
                   disabled={shippingLoading}
                   aria-label="Calcular frete"
@@ -289,20 +289,20 @@ export const CartDrawer: React.FC = () => {
                   {shippingLoading ? '...' : 'Calcular'}
                 </button>
               </div>
-              <span className="cart-drawer-shipping-hint">Digite seu CEP e clique em Calcular.</span>
+              <span className={s['cart-drawer-shipping-hint']}>Digite seu CEP e clique em Calcular.</span>
               {shippingError && (
-                <p className="cart-drawer-shipping-error" role="alert">{shippingError}</p>
+                <p className={s['cart-drawer-shipping-error']} role="alert">{shippingError}</p>
               )}
               {shippingResultBySeller.length > 0 && (
-                <div className="cart-drawer-shipping-results">
+                <div className={s['cart-drawer-shipping-results']}>
                   {shippingResultBySeller.map(({ sellerName, cheapest, fastest }) => (
-                    <div key={sellerName} className="cart-drawer-shipping-result">
-                      <p className="cart-drawer-shipping-seller">{sellerName}</p>
-                      <p className="cart-drawer-shipping-line">
+                    <div key={sellerName} className={s['cart-drawer-shipping-result']}>
+                      <p className={s['cart-drawer-shipping-seller']}>{sellerName}</p>
+                      <p className={s['cart-drawer-shipping-line']}>
                         <strong>Econômico:</strong> {formatCurrency(cheapest.price)} — até {cheapest.delivery_time} {cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
                       </p>
                       {fastest && (
-                        <p className="cart-drawer-shipping-line">
+                        <p className={s['cart-drawer-shipping-line']}>
                           <strong>Rápido:</strong> {formatCurrency(fastest.price)} — até {fastest.delivery_time} {fastest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
                         </p>
                       )}
@@ -311,12 +311,12 @@ export const CartDrawer: React.FC = () => {
                 </div>
               )}
             </div>
-            <p className="cart-drawer-multi-note">
+            <p className={s['cart-drawer-multi-note']}>
               Cada loja é finalizada separadamente. Use o botão &quot;Comprar desta loja&quot; na seção desejada.
             </p>
-            <div className="total-row">
+            <div className={s['total-row']}>
               <span>Subtotal (todos os itens)</span>
-              <span className="total-amount">{formatCurrency(totalPrice)}</span>
+              <span className={s['total-amount']}>{formatCurrency(totalPrice)}</span>
             </div>
           </div>
         )}
