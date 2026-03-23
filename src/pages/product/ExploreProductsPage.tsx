@@ -7,7 +7,7 @@ import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
-import './ExploreProductsPage.css';
+import s from './ExploreProductsPage.module.css';
 
 export const ExploreProductsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -162,35 +162,35 @@ export const ExploreProductsPage: React.FC = () => {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <div className="explore-products-page">
-        <main className="explore-products-main">
+      <div className={s['explore-products-page']}>
+        <main className={s['explore-products-main']}>
           {/* H1 visualmente oculto para SEO */}
           <h1 style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
             Explorar Roupas e Moda Independente Brasileira
           </h1>
-          
-          <div className="explore-products-banner">
+
+          <div className={s['explore-products-banner']}>
           <img
             src={bannerVitrine}
             alt=""
-            className="explore-products-banner-img"
+            className={s['explore-products-banner-img']}
           />
         </div>
 
-        <div className="explore-products-container explore-products-container--below-banner">
-          <div className="explore-products-layout">
+        <div className={`${s['explore-products-container']} ${s['explore-products-container--below-banner']}`}>
+          <div className={s['explore-products-layout']}>
             {/* Sidebar de Filtros */}
-            <aside className="filters-sidebar">
+            <aside className={s['filters-sidebar']}>
               <ProductFilters filters={filters} onFiltersChange={handleFiltersChange} />
             </aside>
 
             {/* Área de Produtos */}
-            <div className="products-content">
+            <div className={s['products-content']}>
               {/* Barra de controles: botão de filtros (mobile) + ordenação */}
-              <div className="products-controls-bar">
+              <div className={s['products-controls-bar']}>
                 <button
                   type="button"
-                  className={`filters-trigger-btn${activeFiltersCount > 0 ? ' has-active' : ''}`}
+                  className={activeFiltersCount > 0 ? `${s['filters-trigger-btn']} ${s['has-active']}` : s['filters-trigger-btn']}
                   onClick={() => setIsFiltersSheetOpen(true)}
                   aria-label="Abrir filtros"
                 >
@@ -201,7 +201,7 @@ export const ExploreProductsPage: React.FC = () => {
                   </svg>
                   Filtros
                   {activeFiltersCount > 0 && (
-                    <span className="filters-trigger-badge">{activeFiltersCount}</span>
+                    <span className={s['filters-trigger-badge']}>{activeFiltersCount}</span>
                   )}
                 </button>
                 <ProductSort
@@ -213,18 +213,18 @@ export const ExploreProductsPage: React.FC = () => {
               </div>
 
               {isLoading ? (
-                <div className="explore-products-loading">
-                  <div className="loader"></div>
+                <div className={s['explore-products-loading']}>
+                  <div className={s.loader}></div>
                   <p>Carregando produtos...</p>
                 </div>
               ) : products.length === 0 ? (
-                <div className="explore-products-empty">
-                  <div className="empty-icon">📦</div>
+                <div className={s['explore-products-empty']}>
+                  <div className={s['empty-icon']}>📦</div>
                   <h2>Nenhum produto encontrado</h2>
                   <p>Não há produtos disponíveis com os filtros selecionados.</p>
                 </div>
               ) : (
-                <div className="explore-products-grid">
+                <div className={s['explore-products-grid']}>
                   {products.map((product) => (
                     <ProductCard
                       key={product.id}
@@ -242,29 +242,29 @@ export const ExploreProductsPage: React.FC = () => {
         {isFiltersSheetOpen && (
           <>
             <div
-              className="explore-filters-overlay"
+              className={s['explore-filters-overlay']}
               onClick={() => setIsFiltersSheetOpen(false)}
               aria-hidden="true"
             />
             <div
-              className="explore-filters-sheet"
+              className={s['explore-filters-sheet']}
               role="dialog"
               aria-modal="true"
               aria-label="Filtros de produtos"
             >
-              <div className="explore-filters-sheet-handle" aria-hidden="true" />
-              <div className="explore-filters-sheet-header">
-                <div className="explore-filters-sheet-title">
+              <div className={s['explore-filters-sheet-handle']} aria-hidden="true" />
+              <div className={s['explore-filters-sheet-header']}>
+                <div className={s['explore-filters-sheet-title']}>
                   Filtros
                   {activeFiltersCount > 0 && (
-                    <span className="explore-filters-sheet-badge">{activeFiltersCount}</span>
+                    <span className={s['explore-filters-sheet-badge']}>{activeFiltersCount}</span>
                   )}
                 </div>
-                <div className="explore-filters-sheet-actions">
+                <div className={s['explore-filters-sheet-actions']}>
                   {activeFiltersCount > 0 && (
                     <button
                       type="button"
-                      className="explore-filters-sheet-clear"
+                      className={s['explore-filters-sheet-clear']}
                       onClick={clearAllFilters}
                     >
                       Limpar
@@ -272,7 +272,7 @@ export const ExploreProductsPage: React.FC = () => {
                   )}
                   <button
                     type="button"
-                    className="explore-filters-sheet-close"
+                    className={s['explore-filters-sheet-close']}
                     onClick={() => setIsFiltersSheetOpen(false)}
                     aria-label="Fechar filtros"
                   >
@@ -283,7 +283,7 @@ export const ExploreProductsPage: React.FC = () => {
                   </button>
                 </div>
               </div>
-              <div className="explore-filters-sheet-body">
+              <div className={s['explore-filters-sheet-body']}>
                 <ProductFilters
                   filters={filters}
                   onFiltersChange={handleFiltersChange}
