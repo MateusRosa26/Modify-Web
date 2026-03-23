@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@lib/supabase";
 import { FiCheckCircle, FiXCircle, FiLoader } from "react-icons/fi";
-import "../signup/styles/index.css";
+import s from "../signup/styles/SellerSignup.module.css";
 
 export default function SellerSignupCallback() {
   const navigate = useNavigate();
@@ -237,12 +237,12 @@ export default function SellerSignupCallback() {
   }, [searchParams, navigate]);
 
   return (
-    <div className="seller-signup-container">
-      <div className="seller-signup-content" style={{ textAlign: 'center' }}>
+    <div className={s['seller-signup-container']}>
+      <div className={s['seller-signup-content']} style={{ textAlign: 'center' }}>
         <div style={{ padding: '40px 20px' }}>
           {status === 'loading' && (
             <>
-              <FiLoader className="spinner" style={{ fontSize: '48px', color: '#e6a57e', marginBottom: '16px', animation: 'spin 1s linear infinite' }} />
+              <FiLoader style={{ fontSize: '48px', color: '#e6a57e', marginBottom: '16px', animation: 'spin 1s linear infinite' }} />
               <h2 style={{ marginBottom: '12px', color: '#2d3748' }}>Processando autorização...</h2>
               <p style={{ color: '#718096' }}>{message}</p>
             </>
@@ -262,7 +262,7 @@ export default function SellerSignupCallback() {
               <h2 style={{ marginBottom: '12px', color: '#c53030' }}>Erro</h2>
               <p style={{ color: '#742a2a' }}>{message}</p>
               <button
-                className="btn-primary"
+                className={s['btn-primary']}
                 onClick={() => navigate('/seller/signup?step=3')}
                 style={{ marginTop: '24px' }}
               >

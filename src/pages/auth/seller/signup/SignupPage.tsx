@@ -40,7 +40,7 @@ import { safeCreateUser } from "@utils/auth/safe-signup";
 import type { SignupData } from "@utils/auth/signup-validation";
 import { AlertModal } from "@components/common/AlertModal";
 import { useAlert } from "@hooks/common/useAlert";
-import "./styles/index.css";
+import s from "./styles/SellerSignup.module.css";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {
@@ -810,138 +810,138 @@ export default function SellerSignUp() {
 
   // Renderizar Passo 1: Email e Senha
   const renderStep1 = () => (
-    <div className="seller-signup-step">
-      <h2 className="step-title">Passo 1: Email e Senha</h2>
-      <p className="step-description">Vamos começar criando sua conta de vendedor</p>
-      
+    <div className={s['seller-signup-step']}>
+      <h2 className={s['step-title']}>Passo 1: Email e Senha</h2>
+      <p className={s['step-description']}>Vamos começar criando sua conta de vendedor</p>
+
       {/* E-mail */}
-      <div className="form-group">
-        <label className="form-label">
-          E-mail de Cadastro <span className="required">*</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          E-mail de Cadastro <span className={s.required}>*</span>
         </label>
         <input
           type="email"
-          className={`form-input ${errors.email ? 'error' : ''}`}
+          className={`${s['form-input']}${errors.email ? ` ${s.error}` : ''}`}
           placeholder="exemplo@email.com"
           value={formData.email}
           onChange={(e) => handleInputChange('email', e.target.value)}
         />
-        {errors.email && <span className="error-message">{errors.email}</span>}
+        {errors.email && <span className={s['error-message']}>{errors.email}</span>}
       </div>
 
       {/* Senha */}
-      <div className="form-group">
-        <label className="form-label">
-          Senha <span className="required">*</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Senha <span className={s.required}>*</span>
         </label>
-        <div className="input-with-icon">
+        <div className={s['input-with-icon']}>
           <input
             type={showPassword ? "text" : "password"}
-            className={`form-input ${errors.password ? 'error' : ''}`}
+            className={`${s['form-input']}${errors.password ? ` ${s.error}` : ''}`}
             placeholder="Mínimo 8 caracteres"
             value={formData.password}
             onChange={(e) => handleInputChange('password', e.target.value)}
           />
           <button
             type="button"
-            className="input-icon-btn"
+            className={s['input-icon-btn']}
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
           >
             {showPassword ? <FiEyeOff /> : <FiEye />}
           </button>
         </div>
-        {errors.password && <span className="error-message">{errors.password}</span>}
+        {errors.password && <span className={s['error-message']}>{errors.password}</span>}
       </div>
 
       {/* Confirmar Senha */}
-      <div className="form-group">
-        <label className="form-label">
-          Confirmar Senha <span className="required">*</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Confirmar Senha <span className={s.required}>*</span>
         </label>
-        <div className="input-with-icon">
+        <div className={s['input-with-icon']}>
           <input
             type={showConfirmPassword ? "text" : "password"}
-            className={`form-input ${errors.confirmPassword ? 'error' : ''}`}
+            className={`${s['form-input']}${errors.confirmPassword ? ` ${s.error}` : ''}`}
             placeholder="Digite a senha novamente"
             value={formData.confirmPassword}
             onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
           />
           <button
             type="button"
-            className="input-icon-btn"
+            className={s['input-icon-btn']}
             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
             aria-label={showConfirmPassword ? "Ocultar senha" : "Mostrar senha"}
           >
             {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
           </button>
         </div>
-        {errors.confirmPassword && <span className="error-message">{errors.confirmPassword}</span>}
+        {errors.confirmPassword && <span className={s['error-message']}>{errors.confirmPassword}</span>}
       </div>
     </div>
   );
 
   // Renderizar Passo 2: Dados Completos
   const renderStep2 = () => (
-    <div className="seller-signup-step">
-      <h2 className="step-title">Passo 2: Dados Completos</h2>
-      <p className="step-description">Agora vamos completar suas informações</p>
+    <div className={s['seller-signup-step']}>
+      <h2 className={s['step-title']}>Passo 2: Dados Completos</h2>
+      <p className={s['step-description']}>Agora vamos completar suas informações</p>
 
       {/* Razão Social */}
-      <div className="form-group">
-        <label className="form-label">
-          Razão Social <span className="required">*</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Razão Social <span className={s.required}>*</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.fullName ? 'error' : ''}`}
+          className={`${s['form-input']}${errors.fullName ? ` ${s.error}` : ''}`}
           placeholder="Razão social da empresa"
           value={formData.fullName}
           onChange={(e) => handleInputChange('fullName', e.target.value)}
         />
-        {errors.fullName && <span className="error-message">{errors.fullName}</span>}
+        {errors.fullName && <span className={s['error-message']}>{errors.fullName}</span>}
       </div>
 
       {/* CNPJ */}
-      <div className="form-group">
-        <label className="form-label">
-          CNPJ <span className="required">*</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          CNPJ <span className={s.required}>*</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.cnpj ? 'error' : ''}`}
+          className={`${s['form-input']}${errors.cnpj ? ` ${s.error}` : ''}`}
           placeholder="00.000.000/0000-00"
           value={formData.cnpj}
           onChange={(e) => handleInputChange('cnpj', e.target.value)}
           maxLength={18}
         />
-        {errors.cnpj && <span className="error-message">{errors.cnpj}</span>}
+        {errors.cnpj && <span className={s['error-message']}>{errors.cnpj}</span>}
       </div>
 
       {/* CPF do Responsável */}
-      <div className="form-group">
-        <label className="form-label">
-          CPF do Responsável <span className="required">*</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          CPF do Responsável <span className={s.required}>*</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.cpfResponsavel ? 'error' : ''}`}
+          className={`${s['form-input']}${errors.cpfResponsavel ? ` ${s.error}` : ''}`}
           placeholder="000.000.000-00"
           value={formData.cpfResponsavel}
           onChange={(e) => handleInputChange('cpfResponsavel', e.target.value)}
           maxLength={14}
         />
-        {errors.cpfResponsavel && <span className="error-message">{errors.cpfResponsavel}</span>}
+        {errors.cpfResponsavel && <span className={s['error-message']}>{errors.cpfResponsavel}</span>}
       </div>
 
       {/* Nome Fantasia */}
-      <div className="form-group">
-        <label className="form-label">
-          Nome Fantasia <span className="optional">(Opcional)</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Nome Fantasia <span className={s.optional}>(Opcional)</span>
         </label>
         <input
           type="text"
-          className="form-input"
+          className={s['form-input']}
           placeholder="Nome fantasia da empresa"
           value={formData.nomeFantasia}
           onChange={(e) => handleInputChange('nomeFantasia', e.target.value)}
@@ -949,63 +949,63 @@ export default function SellerSignUp() {
       </div>
 
       {/* Inscrição Estadual */}
-      <div className="form-group">
-        <label className="form-label">
-          Inscrição Estadual <span className="optional">(Opcional)</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Inscrição Estadual <span className={s.optional}>(Opcional)</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.inscricao_estadual_municipal ? 'error' : ''}`}
+          className={`${s['form-input']}${errors.inscricao_estadual_municipal ? ` ${s.error}` : ''}`}
           placeholder="Inscrição estadual (opcional)"
           value={formData.inscricao_estadual_municipal}
           onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
         />
-        {errors.inscricao_estadual_municipal && <span className="error-message">{errors.inscricao_estadual_municipal}</span>}
+        {errors.inscricao_estadual_municipal && <span className={s['error-message']}>{errors.inscricao_estadual_municipal}</span>}
       </div>
 
       {/* Telefone */}
-      <div className="form-group">
-        <label className="form-label">
-          Telefone Celular <span className="required">*</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Telefone Celular <span className={s.required}>*</span>
         </label>
         <input
           type="tel"
-          className={`form-input ${errors.phone ? 'error' : ''}`}
+          className={`${s['form-input']}${errors.phone ? ` ${s.error}` : ''}`}
           placeholder="(11) 99999-9999"
           value={formData.phone}
           onChange={(e) => handleInputChange('phone', e.target.value)}
           maxLength={15}
         />
-        {errors.phone && <span className="error-message">{errors.phone}</span>}
+        {errors.phone && <span className={s['error-message']}>{errors.phone}</span>}
       </div>
 
       {/* Data de Nascimento */}
-      <div className="form-group">
-        <label className="form-label">
-          Data de Nascimento <span className="required">*</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Data de Nascimento <span className={s.required}>*</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.birthDate ? 'error' : ''}`}
+          className={`${s['form-input']}${errors.birthDate ? ` ${s.error}` : ''}`}
           placeholder="DD/MM/AAAA"
           value={formData.birthDate}
           onChange={(e) => handleInputChange('birthDate', e.target.value)}
           maxLength={10}
         />
-        {errors.birthDate && <span className="error-message">{errors.birthDate}</span>}
-        <p className="form-hint">Você deve ter pelo menos 18 anos para se cadastrar</p>
+        {errors.birthDate && <span className={s['error-message']}>{errors.birthDate}</span>}
+        <p className={s['form-hint']}>Você deve ter pelo menos 18 anos para se cadastrar</p>
       </div>
 
       {/* CEP */}
-      <div className="form-group">
-        <label className="form-label">
-          CEP <span className="required">*</span>
-          {isLoadingCEP && <span className="loading-indicator" style={{ marginLeft: '8px', fontSize: '12px', color: '#666' }}>Buscando...</span>}
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          CEP <span className={s.required}>*</span>
+          {isLoadingCEP && <span style={{ marginLeft: '8px', fontSize: '12px', color: '#666' }}>Buscando...</span>}
         </label>
-        <div className="input-with-button">
+        <div className={s['input-with-button']}>
           <input
             type="text"
-            className={`form-input ${errors.cep ? 'error' : ''} ${isLoadingCEP ? 'loading' : ''}`}
+            className={`${s['form-input']}${errors.cep ? ` ${s.error}` : ''}`}
             placeholder="00000-000"
             value={formData.cep}
             onChange={(e) => handleInputChange('cep', e.target.value)}
@@ -1020,7 +1020,7 @@ export default function SellerSignUp() {
           />
           <button
             type="button"
-            className="btn-secondary"
+            className={s['btn-secondary']}
             onClick={() => fetchCEP(formData.cep)}
             disabled={isLoadingCEP || formData.cep.replace(/\D/g, '').length !== 8}
             title="Buscar CEP manualmente (busca automática ao digitar 8 dígitos)"
@@ -1028,67 +1028,67 @@ export default function SellerSignUp() {
             {isLoadingCEP ? 'Buscando...' : 'Buscar'}
           </button>
         </div>
-        {errors.cep && <span className="error-message">{errors.cep}</span>}
+        {errors.cep && <span className={s['error-message']}>{errors.cep}</span>}
         {!errors.cep && formData.endereco && (
-          <span className="success-message" style={{ fontSize: '12px', color: '#059669', marginTop: '4px', display: 'block' }}>
+          <span style={{ fontSize: '12px', color: '#059669', marginTop: '4px', display: 'block' }}>
             ✓ Endereço preenchido automaticamente
           </span>
         )}
       </div>
 
       {/* Endereço */}
-      <div className="form-group">
-        <label className="form-label">
-          Endereço <span className="required">*</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Endereço <span className={s.required}>*</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.endereco ? 'error' : ''}`}
+          className={`${s['form-input']}${errors.endereco ? ` ${s.error}` : ''}`}
           placeholder="Rua, Avenida, etc."
           value={formData.endereco}
           onChange={(e) => handleInputChange('endereco', e.target.value)}
         />
-        {errors.endereco && <span className="error-message">{errors.endereco}</span>}
+        {errors.endereco && <span className={s['error-message']}>{errors.endereco}</span>}
       </div>
 
       {/* Número */}
-      <div className="form-group">
-        <label className="form-label">
-          Número <span className="required">*</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Número <span className={s.required}>*</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.numero ? 'error' : ''}`}
+          className={`${s['form-input']}${errors.numero ? ` ${s.error}` : ''}`}
           placeholder="123"
           value={formData.numero}
           onChange={(e) => handleInputChange('numero', e.target.value)}
         />
-        {errors.numero && <span className="error-message">{errors.numero}</span>}
+        {errors.numero && <span className={s['error-message']}>{errors.numero}</span>}
       </div>
 
       {/* Complemento */}
-      <div className="form-group">
-        <label className="form-label">
-          Complemento <span className="optional">(Opcional)</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Complemento <span className={s.optional}>(Opcional)</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.complemento ? 'error' : ''}`}
+          className={`${s['form-input']}${errors.complemento ? ` ${s.error}` : ''}`}
           placeholder="Apto, Bloco, etc. (opcional)"
           value={formData.complemento}
           onChange={(e) => handleInputChange('complemento', e.target.value)}
         />
-        {errors.complemento && <span className="error-message">{errors.complemento}</span>}
+        {errors.complemento && <span className={s['error-message']}>{errors.complemento}</span>}
       </div>
 
       {/* Instagram (opcional) */}
-      <div className="form-group">
-        <label className="form-label">
-          Instagram <span className="optional">(Opcional - uso interno)</span>
+      <div className={s['form-group']}>
+        <label className={s['form-label']}>
+          Instagram <span className={s.optional}>(Opcional - uso interno)</span>
         </label>
         <input
           type="text"
-          className="form-input"
+          className={s['form-input']}
           placeholder="@seuusuario"
           value={formData.instagram}
           onChange={(e) => handleInputChange('instagram', e.target.value)}
@@ -1096,7 +1096,7 @@ export default function SellerSignUp() {
       </div>
 
       {/* Checkbox de Termos de Uso - OBRIGATÓRIO */}
-      <div className="terms-checkbox-group">
+      <div className={s['terms-checkbox-group']}>
         <input
           type="checkbox"
           checked={formData.acceptedTerms}
@@ -1106,16 +1106,16 @@ export default function SellerSignUp() {
               setErrors(prev => ({ ...prev, acceptedTerms: '' }));
             }
           }}
-          style={{ 
+          style={{
             accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
           }}
           required
         />
-        <span className="terms-text" onClick={() => setFormData(prev => ({ ...prev, acceptedTerms: !prev.acceptedTerms }))}>
+        <span className={s['terms-text']} onClick={() => setFormData(prev => ({ ...prev, acceptedTerms: !prev.acceptedTerms }))}>
           Eu aceito os{' '}
           <button
             type="button"
-            className="terms-link"
+            className={s['terms-link']}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -1124,15 +1124,15 @@ export default function SellerSignUp() {
           >
             Termos de Uso do Vendedor
           </button>
-          {' '}<span className="required">*</span>
+          {' '}<span className={s.required}>*</span>
         </span>
         {errors.acceptedTerms && (
-          <span className="error-message">{errors.acceptedTerms}</span>
+          <span className={s['error-message']}>{errors.acceptedTerms}</span>
         )}
       </div>
 
       {/* Checkbox de Política de Privacidade - OBRIGATÓRIO */}
-      <div className="terms-checkbox-group">
+      <div className={s['terms-checkbox-group']}>
         <input
           type="checkbox"
           checked={formData.acceptedPrivacy}
@@ -1142,16 +1142,16 @@ export default function SellerSignUp() {
               setErrors(prev => ({ ...prev, acceptedPrivacy: '' }));
             }
           }}
-          style={{ 
+          style={{
             accentColor: errors.acceptedPrivacy ? '#ef4444' : '#e6a57e'
           }}
           required
         />
-        <span className="terms-text" onClick={() => setFormData(prev => ({ ...prev, acceptedPrivacy: !prev.acceptedPrivacy }))}>
+        <span className={s['terms-text']} onClick={() => setFormData(prev => ({ ...prev, acceptedPrivacy: !prev.acceptedPrivacy }))}>
           Eu aceito a{' '}
           <button
             type="button"
-            className="terms-link"
+            className={s['terms-link']}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -1160,10 +1160,10 @@ export default function SellerSignUp() {
           >
             Política de Privacidade
           </button>
-          {' '}<span className="required">*</span>
+          {' '}<span className={s.required}>*</span>
         </span>
         {errors.acceptedPrivacy && (
-          <span className="error-message">{errors.acceptedPrivacy}</span>
+          <span className={s['error-message']}>{errors.acceptedPrivacy}</span>
         )}
       </div>
     </div>
@@ -1171,58 +1171,58 @@ export default function SellerSignUp() {
 
   // Renderizar Passo 3: Mercado Pago
   const renderStep3 = () => (
-    <div className="seller-signup-step">
-      <h2 className="step-title">Integração com Mercado Pago</h2>
-      
+    <div className={s['seller-signup-step']}>
+      <h2 className={s['step-title']}>Integração com Mercado Pago</h2>
+
       {/* Explicação dos benefícios */}
-      <div className="info-box info-primary">
-        <div className="info-header">
-          <FiCreditCard className="info-icon" />
-          <h3 className="info-title">Receba pagamentos automaticamente</h3>
+      <div className={`${s['info-box']} ${s['info-primary']}`}>
+        <div className={s['info-header']}>
+          <FiCreditCard className={s['info-icon']} />
+          <h3 className={s['info-title']}>Receba pagamentos automaticamente</h3>
         </div>
-        <p className="info-text">Conecte sua conta do Mercado Pago para:</p>
-        <ul className="info-list">
-          <li><FiCheckCircle className="check-icon" /> Receber pagamentos automaticamente</li>
-          <li><FiCheckCircle className="check-icon" /> Relatórios financeiros integrados</li>
-          <li><FiCheckCircle className="check-icon" /> Processamento automático de comissões</li>
-          <li><FiCheckCircle className="check-icon" /> Split de pagamentos seguro</li>
+        <p className={s['info-text']}>Conecte sua conta do Mercado Pago para:</p>
+        <ul className={s['info-list']}>
+          <li><FiCheckCircle className={s['check-icon']} /> Receber pagamentos automaticamente</li>
+          <li><FiCheckCircle className={s['check-icon']} /> Relatórios financeiros integrados</li>
+          <li><FiCheckCircle className={s['check-icon']} /> Processamento automático de comissões</li>
+          <li><FiCheckCircle className={s['check-icon']} /> Split de pagamentos seguro</li>
         </ul>
       </div>
 
       {/* Status da autorização */}
       {mercadoPagoAuthorized ? (
-        <div className="info-box info-success">
-          <div className="info-header">
-            <FiCheckCircle className="info-icon" />
-            <h3 className="info-title">Mercado Pago Autorizado</h3>
+        <div className={`${s['info-box']} ${s['info-success']}`}>
+          <div className={s['info-header']}>
+            <FiCheckCircle className={s['info-icon']} />
+            <h3 className={s['info-title']}>Mercado Pago Autorizado</h3>
           </div>
-          <p className="info-text">Sua conta está conectada e pronta para receber pagamentos!</p>
+          <p className={s['info-text']}>Sua conta está conectada e pronta para receber pagamentos!</p>
         </div>
       ) : (
-        <div className="info-box info-warning">
-          <div className="info-header">
-            <FiAlertCircle className="info-icon" />
-            <h3 className="info-title">Autorização Necessária</h3>
+        <div className={`${s['info-box']} ${s['info-warning']}`}>
+          <div className={s['info-header']}>
+            <FiAlertCircle className={s['info-icon']} />
+            <h3 className={s['info-title']}>Autorização Necessária</h3>
           </div>
-          <p className="info-text">É obrigatório conectar sua conta do Mercado Pago para finalizar o cadastro.</p>
+          <p className={s['info-text']}>É obrigatório conectar sua conta do Mercado Pago para finalizar o cadastro.</p>
         </div>
       )}
 
       {/* Informações de segurança */}
-      <div className="info-box info-neutral">
-        <div className="info-header">
-          <FiShield className="info-icon" />
-          <h3 className="info-title">Segurança Garantida</h3>
+      <div className={`${s['info-box']} ${s['info-neutral']}`}>
+        <div className={s['info-header']}>
+          <FiShield className={s['info-icon']} />
+          <h3 className={s['info-title']}>Segurança Garantida</h3>
         </div>
-        <p className="info-text">
-          Suas informações são protegidas com criptografia de ponta a ponta. 
+        <p className={s['info-text']}>
+          Suas informações são protegidas com criptografia de ponta a ponta.
           O Mercado Pago é uma plataforma segura e confiável para processamento de pagamentos.
         </p>
       </div>
 
       {/* Erro de validação */}
       {errors.mercadoPago && (
-        <div className="error-message">{errors.mercadoPago}</div>
+        <div className={s['error-message']}>{errors.mercadoPago}</div>
       )}
     </div>
   );
@@ -1230,57 +1230,57 @@ export default function SellerSignUp() {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <div className="seller-signup-container">
-      <div className="seller-signup-content">
+      <div className={s['seller-signup-container']}>
+      <div className={s['seller-signup-content']}>
         {/* Header */}
-        <div className="signup-header">
+        <div className={s['signup-header']}>
           <button
             type="button"
-            className="signup-header-back"
+            className={s['signup-header-back']}
             onClick={() => navigate('/')}
             disabled={isRegisterLoading}
           >
             <FiChevronLeft /> Voltar
           </button>
-          <h1 className="signup-title">Criar Conta de Vendedor</h1>
-          <p className="signup-subtitle">Etapa {currentStep} de 3</p>
+          <h1 className={s['signup-title']}>Criar Conta de Vendedor</h1>
+          <p className={s['signup-subtitle']}>Etapa {currentStep} de 3</p>
         </div>
 
         {/* Indicador de Progresso */}
-        <div className="progress-indicator">
+        <div className={s['progress-indicator']}>
           {[1, 2, 3].map((step) => (
-            <div key={step} className="progress-step-wrapper">
-              <div className={`progress-step ${step <= currentStep ? 'active' : ''}`}>
+            <div key={step} className={s['progress-step-wrapper']}>
+              <div className={`${s['progress-step']}${step <= currentStep ? ` ${s.active}` : ''}`}>
                 {step}
               </div>
               {step < 3 && (
-                <div className={`progress-line ${step < currentStep ? 'active' : ''}`} />
+                <div className={`${s['progress-line']}${step < currentStep ? ` ${s.active}` : ''}`} />
               )}
             </div>
           ))}
         </div>
 
         {/* Formulário da Etapa Atual */}
-        <div className="step-container">
+        <div className={s['step-container']}>
           {renderStep()}
         </div>
 
         {/* Botões de Navegação */}
-        <div className="step-actions">
+        <div className={s['step-actions']}>
           {currentStep > 1 && (
             <button
               type="button"
-              className="btn-secondary"
+              className={s['btn-secondary']}
               onClick={prevStep}
               disabled={isRegisterLoading}
             >
               <FiChevronLeft /> Anterior
             </button>
           )}
-          
+
           <button
             type="button"
-            className="btn-primary"
+            className={s['btn-primary']}
             onClick={handleStepAction}
             disabled={isRegisterLoading}
           >
@@ -1288,8 +1288,8 @@ export default function SellerSignUp() {
               <>⏳ {currentStep === 1 ? 'Criando Conta' : currentStep === 2 ? 'Atualizando Dados' : 'Conectando Mercado Pago'}...</>
             ) : (
               <>
-                {currentStep === 1 ? 'Criar Conta' : 
-                 currentStep === 2 ? 'Atualizar Dados' : 
+                {currentStep === 1 ? 'Criar Conta' :
+                 currentStep === 2 ? 'Atualizar Dados' :
                  'Conectar Mercado Pago'}
               </>
             )}
@@ -1297,11 +1297,11 @@ export default function SellerSignUp() {
         </div>
 
         {/* Link para Login */}
-        <div className="signup-footer">
-          <span className="footer-text">Já tem uma conta?</span>
+        <div className={s['signup-footer']}>
+          <span className={s['footer-text']}>Já tem uma conta?</span>
           <button
             type="button"
-            className="footer-link"
+            className={s['footer-link']}
             onClick={() => navigate('/')}
           >
             Fazer login
@@ -1311,8 +1311,8 @@ export default function SellerSignUp() {
 
       {/* Modal de Termos de Uso */}
       {showTermsModal && (
-        <div 
-          className="modal-overlay" 
+        <div
+          className={s['modal-overlay']}
           onMouseDown={(e) => { if (e.target === e.currentTarget) setShowTermsModal(false); }}
           style={{
             position: 'fixed',
@@ -1328,8 +1328,8 @@ export default function SellerSignUp() {
             padding: '1rem'
           }}
         >
-          <div 
-            className="modal-content" 
+          <div
+            className={s['modal-content']}
             onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
@@ -1342,7 +1342,7 @@ export default function SellerSignUp() {
               boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
             }}
           >
-            <div className="modal-header" style={{
+            <div className={s['modal-header']} style={{
               padding: '1.5rem',
               borderBottom: '1px solid #e5e7eb',
               display: 'flex',
@@ -1376,12 +1376,12 @@ export default function SellerSignUp() {
                 ×
               </button>
             </div>
-            <div className="modal-body" style={{
+            <div className={s['modal-body']} style={{
               padding: '1.5rem',
               overflowY: 'auto',
               flex: 1
             }}>
-              <div style={{ 
+              <div style={{
                 color: '#343434',
                 lineHeight: '1.6',
                 fontSize: '14px',
@@ -1401,7 +1401,7 @@ export default function SellerSignUp() {
                 })}
               </div>
             </div>
-            <div className="modal-footer" style={{
+            <div className={s['modal-footer']} style={{
               padding: '1rem 1.5rem',
               borderTop: '1px solid #e5e7eb',
               display: 'flex',
@@ -1442,8 +1442,8 @@ export default function SellerSignUp() {
 
       {/* Modal de Política de Privacidade */}
       {showPrivacyModal && (
-        <div 
-          className="modal-overlay" 
+        <div
+          className={s['modal-overlay']}
           onMouseDown={(e) => { if (e.target === e.currentTarget) setShowPrivacyModal(false); }}
           style={{
             position: 'fixed',
@@ -1459,8 +1459,8 @@ export default function SellerSignUp() {
             padding: '1rem'
           }}
         >
-          <div 
-            className="modal-content" 
+          <div
+            className={s['modal-content']}
             onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
