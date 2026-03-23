@@ -1399,6 +1399,11 @@ export const ProductDetailsPage: React.FC = () => {
                 </div>
               )}
             </div>
+            <div className="modal-footer size-modal-footer">
+              <button className="btn-close-modal" onClick={() => setIsSizeModalOpen(false)}>
+                Fechar
+              </button>
+            </div>
           </div>
         </div>
       )}
