@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { formatCurrency } from '@utils/formatters';
-import './StickyCTABar.css';
+import s from './StickyCTABar.module.css';
 
 export interface StickyCTABarProps {
   price: number;
@@ -25,32 +25,32 @@ export const StickyCTABar: React.FC<StickyCTABarProps> = React.memo(({
   );
 
   return (
-    <div className={`sticky-cta-bar ${className}`}>
-      <div className="sticky-cta-content">
-        <div className="sticky-cta-price">
+    <div className={`${s['sticky-cta-bar']} ${className}`}>
+      <div className={s['sticky-cta-content']}>
+        <div className={s['sticky-cta-price']}>
           {hasDiscount && originalPrice ? (
             <>
-              <span className="sticky-cta-original-price">{formatCurrency(originalPrice)}</span>
-              <span className="sticky-cta-current-price price-discounted">{formatCurrency(price)}</span>
+              <span className={s['sticky-cta-original-price']}>{formatCurrency(originalPrice)}</span>
+              <span className={`${s['sticky-cta-current-price']} ${s['price-discounted']}`}>{formatCurrency(price)}</span>
             </>
           ) : (
-            <span className="sticky-cta-current-price">{formatCurrency(price)}</span>
+            <span className={s['sticky-cta-current-price']}>{formatCurrency(price)}</span>
           )}
         </div>
-        
+
         <button
-          className={`sticky-cta-button ${disabled ? 'disabled' : ''}`}
+          className={`${s['sticky-cta-button']} ${disabled ? s.disabled : ''}`}
           onClick={onAddToCart}
           disabled={disabled}
           aria-label={disabled ? disabledMessage || 'Selecione um tamanho' : 'Adicionar ao carrinho'}
           type="button"
         >
           {disabled ? (
-            <span className="sticky-cta-button-text">{disabledMessage || 'Selecione um tamanho'}</span>
+            <span className={s['sticky-cta-button-text']}>{disabledMessage || 'Selecione um tamanho'}</span>
           ) : (
             <>
-              <span className="sticky-cta-button-icon">🛒</span>
-              <span className="sticky-cta-button-text">Adicionar ao Carrinho</span>
+              <span className={s['sticky-cta-button-icon']}>🛒</span>
+              <span className={s['sticky-cta-button-text']}>Adicionar ao Carrinho</span>
             </>
           )}
         </button>
