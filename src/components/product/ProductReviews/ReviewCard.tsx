@@ -1,5 +1,5 @@
 import React from 'react';
-import { FiStar } from 'react-icons/fi';
+import { AiFillStar, AiOutlineStar } from 'react-icons/ai';
 import type { ProductReview } from '@hooks/product/use-product-reviews';
 import './ProductReviews.css';
 
@@ -12,15 +12,12 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
     ? `${review.user.first_name || ''} ${review.user.last_name || ''}`.trim() || 'Usuário'
     : 'Usuário';
 
-  const renderStars = (rating: number) => {
-    return Array.from({ length: 5 }, (_, i) => (
-      <FiStar
-        key={i}
-        className={`star ${i < rating ? 'filled' : ''}`}
-        size={16}
-      />
-    ));
-  };
+  const renderStars = (rating: number) =>
+    Array.from({ length: 5 }, (_, i) =>
+      i < rating
+        ? <AiFillStar key={i} size={16} color="#f59e0b" />
+        : <AiOutlineStar key={i} size={16} color="#ddd" />
+    );
 
   return (
     <div className="review-card">
