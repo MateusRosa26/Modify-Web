@@ -30,10 +30,10 @@ export function buyerOrderShippedTemplate(data: BuyerOrderShippedEmailData): Ema
   ]);
 
   const contentHtml = `
-<p style="font-size:18px;font-weight:700;color:#1a1a1a;margin:0 0 4px 0;">Ol&aacute;, ${escapeHtml(nome_cliente)}!</p>
-<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Seu pedido da ${escapeHtml(nome_marca)} acabou de ser enviado e j&aacute; est&aacute; a caminho.</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Seu pedido está a caminho!</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_cliente)}, a ${escapeHtml(nome_marca)} acabou de enviar seu pedido e ele já está a caminho.</p>
 ${infoGrid}
-<p style="font-size:13px;color:#404040;margin:20px 0;">Quando seu pedido chegar, adorar&iacute;amos saber o que achou. Voc&ecirc; receber&aacute; um convite para avaliar sua experi&ecirc;ncia.</p>
+<p style="font-size:13px;color:#404040;margin:20px 0;">Quando seu pedido chegar, adoraríamos saber o que achou. Você receberá um convite para avaliar sua experiência.</p>
 <div style="text-align:center;margin:24px 0 8px 0;">
 ${buildCtaButton('Rastrear pedido', url)}
 </div>`;
@@ -58,9 +58,7 @@ Previsão de entrega: ${previsao_entrega}
 
 Rastrear pedido: ${rawUrl}
 
-Quando seu pedido chegar, adoraríamos saber o que achou. Você receberá um convite para avaliar sua experiência.
-
-Equipe Modify`;
+Quando seu pedido chegar, adoraríamos saber o que achou. Você receberá um convite para avaliar sua experiência.`;
 
   return {
     subject: `Pedido #${numero_pedido} enviado!`,

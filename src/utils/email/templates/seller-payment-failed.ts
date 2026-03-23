@@ -32,12 +32,12 @@ export function sellerPaymentFailedTemplate(data: SellerPaymentFailedData): Emai
   ]);
 
   const contentHtml = `
-<p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">Pagamento pendente do seu plano Modify</p>
-<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 20px;">Olá, ${escapeHtml(nome_seller)}. Não conseguimos processar o pagamento da mensalidade do plano abaixo:</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Pagamento não processado</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_seller)}, não conseguimos processar o pagamento da mensalidade do plano abaixo:</p>
 ${infoGrid}
-<p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 8px;"><strong>O que isso significa:</strong></p>
-<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">Sua loja continua ativa, mas se o pagamento não for regularizado, seu plano poderá ser rebaixado para o plano Free — o que aumenta a comissão por venda de ${escapeHtml(comissao_atual)} para 15%.</p>
-<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 24px;">Acesse seu painel e atualize seu método de pagamento. A cobrança será tentada novamente automaticamente.</p>
+<p style="font-size:13px;font-weight:600;color:#404040;line-height:1.6;margin:20px 0 8px;">O que isso significa:</p>
+<p style="font-size:13px;color:#404040;line-height:1.6;margin:0 0 16px;">Sua loja continua ativa, mas se o pagamento não for regularizado, seu plano poderá ser rebaixado para o plano Free — o que aumenta a comissão por venda de ${escapeHtml(comissao_atual)} para 15%.</p>
+<p style="font-size:13px;color:#404040;line-height:1.6;margin:0 0 24px;">Acesse seu painel e atualize seu método de pagamento. A cobrança será tentada novamente automaticamente.</p>
 ${buildCtaButton('Atualizar pagamento', url, '#DC2626')}
 `;
 
@@ -69,9 +69,7 @@ Acesse seu painel e atualize seu método de pagamento. A cobrança será tentada
 
 Atualizar pagamento: ${url}
 
-Se você já resolveu ou se isso foi um engano, desconsidere este aviso.
-
-Equipe Modify`;
+Se você já resolveu ou se isso foi um engano, desconsidere este aviso.`;
 
   return { subject, html, text };
 }

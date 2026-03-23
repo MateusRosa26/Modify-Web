@@ -30,15 +30,15 @@ export function orderInvoiceTemplate(data: OrderInvoiceEmailData): EmailTemplate
     : '';
 
   const contentHtml = `
-<p style="font-size:18px;font-weight:700;color:#1a1a1a;margin:0 0 4px 0;">Ol&aacute;, ${escapeHtml(displayName)}!</p>
-<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">O vendedor disponibilizou a Nota Fiscal Eletr&ocirc;nica (NF-e) referente ao seu pedido.</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Sua NF-e está disponível</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(displayName)}, a nota fiscal eletrônica (NF-e) do seu pedido foi disponibilizada pelo vendedor.</p>
 ${infoGrid}
 ${fileNameBlock}
-<p style="font-size:13px;color:#404040;margin:20px 0;">Sua NF-e est&aacute; dispon&iacute;vel para visualiza&ccedil;&atilde;o ou download:</p>
+<p style="font-size:13px;color:#404040;margin:20px 0;">Clique abaixo para visualizar ou baixar sua NF-e:</p>
 <div style="text-align:center;margin:24px 0 8px 0;">
 ${buildCtaButton('Ver NF-e', safeInvoiceUrl, '#059669')}
 </div>
-<p style="font-size:12px;color:#737373;text-align:center;margin:16px 0 0 0;">Em caso de d&uacute;vidas, entre em contato com o vendedor ou com nosso suporte.</p>`;
+<p style="font-size:12px;color:#737373;text-align:center;margin:16px 0 0 0;">Em caso de dúvidas, entre em contato com o vendedor ou com nosso suporte.</p>`;
 
   const html = wrapEmailLayout({
     title: `NF-e do pedido #${orderNumber}`,
@@ -59,9 +59,7 @@ ${invoiceFileName ? `Arquivo: ${invoiceFileName}\n` : ''}
 Para visualizar ou baixar a NF-e, acesse:
 ${invoiceUrl}
 
-Em caso de dúvidas, entre em contato com o vendedor ou com nosso suporte.
-
-Equipe Modify`;
+Em caso de dúvidas, entre em contato com o vendedor ou com nosso suporte.`;
 
   return {
     subject: `NF-e do pedido #${orderNumber}`,

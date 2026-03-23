@@ -60,9 +60,7 @@ O que você pode fazer agora:
 
 Acessar minha loja: ${url}
 
-Se você está enfrentando alguma dificuldade ou tem sugestões, é só responder este e-mail.
-
-Equipe Modify`;
+Se você está enfrentando alguma dificuldade ou tem sugestões, é só responder este e-mail.`;
 
   return { subject, html, text };
 }

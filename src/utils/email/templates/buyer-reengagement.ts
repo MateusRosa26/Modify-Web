@@ -47,9 +47,7 @@ A Modify reúne marcas independentes com peças únicas que você dificilmente e
 
 Explorar novidades: ${url}
 
-Até logo!
-
-Equipe Modify`;
+Até logo!`;
 
   return { subject, html, text };
 }

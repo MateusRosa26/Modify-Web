@@ -15,10 +15,8 @@ export function welcomeTemplate(data: WelcomeEmailData): EmailTemplate {
   const name = escapeHtml(data.name ?? 'visitante');
 
   const contentHtml = `
-<p style="font-size:15px;font-weight:600;color:#1a1a1a;margin:0 0 8px 0;">Olá, ${name}!</p>
-<p style="font-size:14px;color:#525252;line-height:1.6;margin:0 0 20px 0;">
-  Seja bem-vindo à Modify, o marketplace de moda autoral brasileira. Estamos felizes em ter você aqui.
-</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Bem-vindo à Modify, ${name}!</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Seja bem-vindo ao marketplace de moda autoral brasileira. Estamos felizes em ter você aqui.</p>
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;">
   <tr>

@@ -29,8 +29,8 @@ export function buyerReviewReminderTemplate(data: BuyerReviewReminderData): Emai
   ]);
 
   const contentHtml = `
-<p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">${escapeHtml(nome_cliente)}, avalie sua compra</p>
-<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 20px;">Seu pedido foi entregue há alguns dias. Gostaríamos de saber o que você achou!</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Como foi sua experiência?</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_cliente)}, avalie sua compra — seu pedido foi entregue há alguns dias e gostaríamos de saber o que você achou!</p>
 ${infoGrid}
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 8px;">Sua avaliação ajuda outros clientes a descobrirem peças incríveis e ajuda a ${escapeHtml(nome_marca)} a continuar evoluindo. Leva menos de um minuto.</p>
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 24px;">A comunidade Modify cresce com a opinião de cada comprador — a sua faz diferença.</p>
@@ -60,9 +60,7 @@ Sua avaliação ajuda outros clientes a descobrirem peças incríveis e ajuda a 
 
 A comunidade Modify cresce com a opinião de cada comprador — a sua faz diferença.
 
-Avaliar minha compra: ${url}
-
-Equipe Modify`;
+Avaliar minha compra: ${url}`;
 
   return { subject, html, text };
 }

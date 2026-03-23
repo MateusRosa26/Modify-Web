@@ -31,8 +31,8 @@ export function sellerOrderDeliveredTemplate(data: SellerOrderDeliveredData): Em
   ]);
 
   const contentHtml = `
-<p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">Pedido #${escapeHtml(numero_pedido)} entregue!</p>
-<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 20px;">Olá, ${escapeHtml(nome_seller)}! O pedido abaixo foi entregue com sucesso ao cliente. Mais uma venda concluída na Modify!</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Pedido entregue ao cliente!</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_seller)}, o pedido #${escapeHtml(numero_pedido)} foi entregue com sucesso. Mais uma venda concluída na Modify!</p>
 ${infoGrid}
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">O cliente receberá um convite para avaliar a compra. Boas avaliações ajudam sua loja a ganhar mais destaque na plataforma.</p>
 ${buildCtaButton('Ver minhas vendas', url)}
@@ -60,9 +60,7 @@ Data de entrega: ${data_entrega}
 
 O cliente receberá um convite para avaliar a compra. Boas avaliações ajudam sua loja a ganhar mais destaque na plataforma.
 
-Ver minhas vendas: ${url}
-
-Equipe Modify`;
+Ver minhas vendas: ${url}`;
 
   return { subject, html, text };
 }

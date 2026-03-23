@@ -15,10 +15,8 @@ export function passwordResetTemplate(data: PasswordResetEmailData): EmailTempla
   const code = escapeHtml(data.code ?? '');
 
   const contentHtml = `
-<p style="font-size:15px;font-weight:600;color:#1a1a1a;margin:0 0 8px 0;">Recuperação de Senha</p>
-<p style="font-size:14px;color:#525252;line-height:1.6;margin:0 0 20px 0;">
-  Recebemos uma solicitação para redefinir a senha da sua conta Modify. Use o código abaixo para continuar.
-</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Recuperação de senha</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Recebemos uma solicitação para redefinir a senha da sua conta Modify. Use o código abaixo para continuar.</p>
 
 <div style="margin:20px 0;">
   ${buildInfoGrid([{ label: 'Código de recuperação', value: code || '—' }])}

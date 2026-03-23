@@ -27,9 +27,9 @@ export function sellerPostReminderTemplate(data: SellerPostReminderData): EmailT
   ]);
 
   const contentHtml = `
-<p style="font-size:18px;font-weight:700;color:#1a1a1a;margin:0 0 4px 0;">Ol&aacute;, ${escapeHtml(nome_seller)}.</p>
-<p style="font-size:13px;color:#404040;margin:0 0 12px 0;">O pedido #${escapeHtml(numero_pedido)} ainda n&atilde;o foi postado. O prazo recomendado de 48 horas est&aacute; se aproximando.</p>
-<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Envios dentro do prazo s&atilde;o essenciais para boas avalia&ccedil;&otilde;es e para a visibilidade da sua loja na Modify.</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Prazo de envio se aproximando</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_seller)}, o pedido #${escapeHtml(numero_pedido)} ainda não foi postado e o prazo recomendado de 48 horas está se aproximando.</p>
+<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Envios dentro do prazo são essenciais para boas avaliações e para a visibilidade da sua loja na Modify.</p>
 ${infoGrid}
 <div style="text-align:center;margin:24px 0 8px 0;">
 ${buildCtaButton('Ir para o pedido', url)}
@@ -55,9 +55,7 @@ Pedido: #${numero_pedido}
 Etiqueta: ${status_etiqueta}
 Postagem: Pendente
 
-Ir para o pedido: ${rawUrl}
-
-Equipe Modify`;
+Ir para o pedido: ${rawUrl}`;
 
   return {
     subject: `Pedido #${numero_pedido} — prazo de envio`,

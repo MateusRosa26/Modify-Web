@@ -20,10 +20,10 @@ export function sellerPostReminderUrgentTemplate(data: SellerPostReminderUrgentD
   const url = sanitizeUrl(rawUrl);
 
   const contentHtml = `
-<p style="font-size:18px;font-weight:700;color:#1a1a1a;margin:0 0 4px 0;">${escapeHtml(nome_seller)},</p>
-<p style="font-size:13px;color:#404040;margin:0 0 12px 0;">O pedido #${escapeHtml(numero_pedido)} est&aacute; nas &uacute;ltimas horas antes de ultrapassar o prazo recomendado de 48 horas para postagem.</p>
-<p style="font-size:13px;color:#404040;margin:0 0 12px 0;">Pedimos que voc&ecirc; priorize o envio deste pedido o mais r&aacute;pido poss&iacute;vel. Atrasos afetam diretamente a experi&ecirc;ncia do cliente e podem resultar em avalia&ccedil;&otilde;es negativas para sua loja.</p>
-<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Se voc&ecirc; est&aacute; enfrentando alguma dificuldade com este pedido, entre em contato conosco para que possamos ajudar.</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Últimas horas para postar!</p>
+<p style="font-size:13px;color:#666;margin:0 0 12px;">Olá ${escapeHtml(nome_seller)}, o pedido #${escapeHtml(numero_pedido)} está nas últimas horas antes de ultrapassar o prazo recomendado de 48 horas para postagem.</p>
+<p style="font-size:13px;color:#404040;margin:0 0 12px 0;">Pedimos que você priorize o envio deste pedido o mais rápido possível. Atrasos afetam diretamente a experiência do cliente e podem resultar em avaliações negativas para sua loja.</p>
+<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Se você está enfrentando alguma dificuldade com este pedido, entre em contato conosco para que possamos ajudar.</p>
 <div style="text-align:center;margin:24px 0 8px 0;">
 ${buildCtaButton('Resolver agora', url, '#DC2626')}
 </div>`;
@@ -47,9 +47,7 @@ Pedimos que você priorize o envio deste pedido o mais rápido possível. Atraso
 
 Se você está enfrentando alguma dificuldade com este pedido, entre em contato conosco para que possamos ajudar.
 
-Resolver agora: ${rawUrl}
-
-Equipe Modify`;
+Resolver agora: ${rawUrl}`;
 
   return {
     subject: `Pedido #${numero_pedido} — urgente`,

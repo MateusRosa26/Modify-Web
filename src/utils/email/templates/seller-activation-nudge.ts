@@ -29,7 +29,8 @@ export function sellerActivationNudgeTemplate(data: SellerActivationNudgeData): 
   ]);
 
   const contentHtml = `
-<p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">${escapeHtml(nome_seller)}, sua loja está quase pronta</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Sua loja está quase pronta!</p>
+<p style="font-size:13px;color:#666;margin:0 0 16px;">Olá ${escapeHtml(nome_seller)}, falta pouco para sua loja entrar no ar.</p>
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">Vimos que você criou sua conta na Modify, mas ainda não cadastrou seu primeiro produto. Sabemos que dar o primeiro passo pode parecer trabalhoso — mas é mais simples do que parece.</p>
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 20px;">O cadastro do primeiro produto costuma levar <strong>menos de 10 minutos</strong>. Veja como:</p>
 ${stepsGrid}
@@ -62,9 +63,7 @@ Pronto — sua loja já estará visível para compradores.
 
 Cadastrar meu primeiro produto: ${url}
 
-Estamos aqui para ajudar no que precisar.
-
-Equipe Modify`;
+Estamos aqui para ajudar no que precisar.`;
 
   return { subject, html, text };
 }

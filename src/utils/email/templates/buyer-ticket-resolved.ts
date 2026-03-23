@@ -17,10 +17,8 @@ export function buyerTicketResolvedTemplate(data: BuyerTicketResolvedData): Emai
   const nomeClienteEsc = escapeHtml(data.nome_cliente ?? '');
 
   const contentHtml = `
-<p style="font-size:15px;font-weight:600;color:#1a1a1a;margin:0 0 8px 0;">Olá, ${nomeClienteEsc}!</p>
-<p style="font-size:14px;color:#525252;line-height:1.6;margin:0 0 20px 0;">
-  O seu ticket de suporte foi resolvido. Ficamos felizes em poder ajudar.
-</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Ticket resolvido!</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${nomeClienteEsc}, seu ticket de suporte foi resolvido. Ficamos felizes em poder ajudar.</p>
 
 <div style="margin:0 0 20px 0;">
   ${buildInfoGrid([
@@ -29,7 +27,7 @@ export function buyerTicketResolvedTemplate(data: BuyerTicketResolvedData): Emai
   ])}
 </div>
 
-<p style="font-size:14px;color:#525252;line-height:1.6;margin:0 0 16px 0;">
+<p style="font-size:13px;color:#525252;line-height:1.6;margin:0 0 16px 0;">
   Se precisar de mais ajuda, pode reabrir entrando em contato com nossa equipe de suporte.
 </p>
 

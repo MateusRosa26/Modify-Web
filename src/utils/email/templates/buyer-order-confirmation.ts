@@ -98,19 +98,19 @@ export function buyerOrderConfirmationTemplate(data: BuyerOrderConfirmationEmail
   ]);
 
   const addressBlock = `<div style="background:#f9f9f9;border-radius:8px;padding:12px;margin:4px 0 16px 0;">
-  <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Endere&ccedil;o de entrega</div>
+  <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Endereço de entrega</div>
   <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(endereco_entrega).replace(/\n/g, '<br>')}</div>
 </div>`;
 
   const nextSteps = `<p style="font-size:13px;font-weight:600;color:#1a1a1a;margin:20px 0 8px 0;">O que acontece agora?</p>
 <ol style="font-size:13px;color:#404040;margin:0 0 20px 0;padding-left:20px;line-height:1.6;">
   <li>O vendedor vai preparar e enviar seu pedido.</li>
-  <li>Quando o pedido for enviado, voc&ecirc; receber&aacute; o c&oacute;digo de rastreio.</li>
+  <li>Quando o pedido for enviado, você receberá o código de rastreio.</li>
 </ol>`;
 
   const contentHtml = `
-<p style="font-size:18px;font-weight:700;color:#1a1a1a;margin:0 0 4px 0;">Ol&aacute;, ${escapeHtml(nome_cliente)}!</p>
-<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Seu pedido foi confirmado com sucesso. Aqui est&aacute; o resumo:</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Pedido confirmado!</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_cliente)}, seu pedido foi confirmado com sucesso. Aqui está o resumo:</p>
 ${infoGrid}
 ${addressBlock}
 ${produtoFallback}
@@ -149,9 +149,7 @@ ${itemsTextBlock}O que acontece agora?
 
 Acompanhar pedido: ${url}
 
-Obrigado por escolher a Modify e apoiar marcas independentes.
-
-Equipe Modify`;
+Obrigado por escolher a Modify e apoiar marcas independentes.`;
 
   return {
     subject: `Pedido #${numero_pedido} confirmado!`,

@@ -17,10 +17,8 @@ export function sellerTicketResolvedTemplate(data: SellerTicketResolvedData): Em
   const nomeSellerEsc = escapeHtml(data.nome_seller ?? '');
 
   const contentHtml = `
-<p style="font-size:15px;font-weight:600;color:#1a1a1a;margin:0 0 8px 0;">Olá, ${nomeSellerEsc}!</p>
-<p style="font-size:14px;color:#525252;line-height:1.6;margin:0 0 20px 0;">
-  Informamos que o seu ticket de suporte foi marcado como resolvido.
-</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Ticket resolvido!</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${nomeSellerEsc}, seu ticket de suporte foi marcado como resolvido.</p>
 
 <div style="margin:0 0 20px 0;">
   ${buildInfoGrid([
@@ -29,7 +27,7 @@ export function sellerTicketResolvedTemplate(data: SellerTicketResolvedData): Em
   ])}
 </div>
 
-<p style="font-size:14px;color:#525252;line-height:1.6;margin:0 0 16px 0;">
+<p style="font-size:13px;color:#525252;line-height:1.6;margin:0 0 16px 0;">
   Se precisar, pode reabrir entrando em contato com nossa equipe de suporte.
 </p>
 

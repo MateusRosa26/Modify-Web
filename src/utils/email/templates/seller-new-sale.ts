@@ -186,8 +186,8 @@ export function sellerNewSaleTemplate(data: SellerNewSaleEmailData): EmailTempla
 </ol>`;
 
   const contentHtml = `
-<p style="font-size:18px;font-weight:700;color:#1a1a1a;margin:0 0 4px 0;">Ol&aacute;, ${escapeHtml(displaySellerName)}!</p>
-<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Voc&ecirc; acaba de receber um novo pedido na Modify.</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Nova venda recebida!</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(displaySellerName)}, você acabou de receber um novo pedido na Modify.</p>
 ${valueHighlight}
 ${orderInfoGrid}
 <div style="margin-top:4px;">
@@ -236,9 +236,7 @@ ${notesText}Próximos passos:
 3. Gere a etiqueta e poste em até 48 horas.
 4. Mantenha o cliente informado sobre o andamento.
 
-Ver pedido: ${rawUrl}
-
-Equipe Modify`;
+Ver pedido: ${rawUrl}`;
 
   return {
     subject: `Nova venda! Pedido #${orderNumber}`,

@@ -29,8 +29,8 @@ export function sellerFirstProductTemplate(data: SellerFirstProductData): EmailT
   ]);
 
   const contentHtml = `
-<p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">Sua loja está no ar, ${escapeHtml(nome_seller)}!</p>
-<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">Seu primeiro produto já está publicado e visível para compradores na Modify. Esse é um grande passo — parabéns!</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Sua loja está no ar!</p>
+<p style="font-size:13px;color:#666;margin:0 0 16px;">Parabéns ${escapeHtml(nome_seller)}! Seu primeiro produto já está publicado e visível para compradores na Modify.</p>
 <p style="font-size:14px;font-weight:600;color:#1a1a1a;margin:0 0 12px;">Dicas para aumentar suas vendas:</p>
 ${tipsGrid}
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">Continue cadastrando produtos e construindo sua vitrine. Estamos torcendo pelo sucesso da sua marca.</p>
@@ -62,9 +62,7 @@ Continue cadastrando produtos e construindo sua vitrine.
 
 Cadastrar mais produtos: ${url}
 
-Estamos torcendo pelo sucesso da sua marca.
-
-Equipe Modify`;
+Estamos torcendo pelo sucesso da sua marca.`;
 
   return { subject, html, text };
 }

@@ -62,9 +62,7 @@ Preparamos um guia completo no seu painel para te ajudar em cada etapa.
 
 Acessar minha loja: ${url}
 
-Qualquer dúvida, é só entrar em contato.
-
-Equipe Modify`;
+Qualquer dúvida, é só entrar em contato.`;
 
   return { subject, html, text };
 }

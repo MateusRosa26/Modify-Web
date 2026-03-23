@@ -27,10 +27,10 @@ export function sellerShipmentConfirmedTemplate(data: SellerShipmentConfirmedDat
   ]);
 
   const contentHtml = `
-<p style="font-size:18px;font-weight:700;color:#1a1a1a;margin:0 0 4px 0;">Ol&aacute;, ${escapeHtml(nome_seller)}!</p>
-<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">O envio do pedido #${escapeHtml(numero_pedido)} foi confirmado com sucesso. O produto j&aacute; est&aacute; a caminho do cliente.</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Envio confirmado!</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_seller)}, o pedido #${escapeHtml(numero_pedido)} foi enviado com sucesso e já está a caminho do cliente.</p>
 ${infoGrid}
-<p style="font-size:13px;color:#404040;margin:20px 0;">Avisaremos voc&ecirc; quando o pedido for entregue.</p>
+<p style="font-size:13px;color:#404040;margin:20px 0;">Avisaremos você quando o pedido for entregue.</p>
 <div style="text-align:center;margin:24px 0 8px 0;">
 ${buildCtaButton('Ver detalhes', url)}
 </div>`;
@@ -54,9 +54,7 @@ Previsão de entrega: ${previsao_entrega}
 
 Avisaremos você quando o pedido for entregue.
 
-Ver detalhes: ${rawUrl}
-
-Equipe Modify`;
+Ver detalhes: ${rawUrl}`;
 
   return {
     subject: `Envio confirmado — pedido #${numero_pedido}`,

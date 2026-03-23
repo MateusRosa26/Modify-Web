@@ -19,10 +19,8 @@ export function verificationTemplate(data: VerificationEmailData): EmailTemplate
   const verifyUrl = sanitizeUrl(`${APP_URL}/seller/verify-email?token=${data.token ?? ''}`);
 
   const contentHtml = `
-<p style="font-size:15px;font-weight:600;color:#1a1a1a;margin:0 0 8px 0;">Olá!</p>
-<p style="font-size:14px;color:#525252;line-height:1.6;margin:0 0 20px 0;">
-  Para confirmar seu cadastro no Modify, clique no botão abaixo ou use o código de verificação.
-</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Verifique seu email</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá! Para confirmar seu cadastro no Modify, clique no botão abaixo ou use o código de verificação.</p>
 
 <div style="text-align:center;margin:24px 0;">
   ${buildCtaButton('Verificar Email', verifyUrl)}
