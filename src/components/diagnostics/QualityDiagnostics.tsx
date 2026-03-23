@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { supabase } from '@lib/supabase';
-import './QualityDiagnostics.css';
+import s from './QualityDiagnostics.module.css';
 
 interface TestResult {
   testName: string;
@@ -311,14 +311,14 @@ export const QualityDiagnostics: React.FC = () => {
   };
 
   return (
-    <div className="quality-diagnostics">
-      <div className="diagnostics-header">
+    <div className={s['quality-diagnostics']}>
+      <div className={s['diagnostics-header']}>
         <h2>🔍 Diagnóstico de Qualidade</h2>
         <p>Teste as queries de qualidade de forma isolada para identificar problemas</p>
       </div>
 
-      <div className="diagnostics-controls">
-        <div className="control-group">
+      <div className={s['diagnostics-controls']}>
+        <div className={s['control-group']}>
           <label htmlFor="product-id">Product ID:</label>
           <input
             id="product-id"
@@ -332,44 +332,44 @@ export const QualityDiagnostics: React.FC = () => {
         <button
           onClick={runDiagnostics}
           disabled={isRunning || !productId}
-          className="run-button"
+          className={s['run-button']}
         >
           {isRunning ? '🔄 Executando...' : '▶️ Executar Diagnóstico'}
         </button>
       </div>
 
       {sessionInfo && (
-        <div className="session-info">
+        <div className={s['session-info']}>
           <h3>📋 Informações de Sessão</h3>
           <pre>{JSON.stringify(sessionInfo, null, 2)}</pre>
         </div>
       )}
 
       {results.length > 0 && (
-        <div className="diagnostics-results">
+        <div className={s['diagnostics-results']}>
           <h3>📊 Resultados dos Testes</h3>
           {results.map((result, index) => (
             <div
               key={index}
-              className={`test-result ${result.success ? 'success' : 'error'}`}
+              className={`${s['test-result']} ${result.success ? s.success : s.error}`}
             >
-              <div className="test-header">
-                <span className="test-status">
+              <div className={s['test-header']}>
+                <span className={s['test-status']}>
                   {result.success ? '✅' : '❌'}
                 </span>
-                <span className="test-name">{result.testName}</span>
-                <span className="test-duration">{result.duration}ms</span>
+                <span className={s['test-name']}>{result.testName}</span>
+                <span className={s['test-duration']}>{result.duration}ms</span>
               </div>
-              
+
               {result.data && (
-                <div className="test-data">
+                <div className={s['test-data']}>
                   <strong>Dados:</strong>
                   <pre>{JSON.stringify(result.data, null, 2)}</pre>
                 </div>
               )}
-              
+
               {result.error && (
-                <div className="test-error">
+                <div className={s['test-error']}>
                   <strong>Erro:</strong>
                   <pre>{JSON.stringify(result.error, null, 2)}</pre>
                 </div>
@@ -379,30 +379,30 @@ export const QualityDiagnostics: React.FC = () => {
         </div>
       )}
 
-      <div className="diagnostics-summary">
+      <div className={s['diagnostics-summary']}>
         {results.length > 0 && (
           <>
             <h3>📈 Resumo</h3>
-            <div className="summary-stats">
-              <div className="stat">
-                <span className="stat-label">Total de Testes:</span>
-                <span className="stat-value">{results.length}</span>
+            <div className={s['summary-stats']}>
+              <div className={s.stat}>
+                <span className={s['stat-label']}>Total de Testes:</span>
+                <span className={s['stat-value']}>{results.length}</span>
               </div>
-              <div className="stat">
-                <span className="stat-label">Sucessos:</span>
-                <span className="stat-value success">
+              <div className={s.stat}>
+                <span className={s['stat-label']}>Sucessos:</span>
+                <span className={`${s['stat-value']} ${s.success}`}>
                   {results.filter(r => r.success).length}
                 </span>
               </div>
-              <div className="stat">
-                <span className="stat-label">Falhas:</span>
-                <span className="stat-value error">
+              <div className={s.stat}>
+                <span className={s['stat-label']}>Falhas:</span>
+                <span className={`${s['stat-value']} ${s.error}`}>
                   {results.filter(r => !r.success).length}
                 </span>
               </div>
-              <div className="stat">
-                <span className="stat-label">Tempo Total:</span>
-                <span className="stat-value">
+              <div className={s.stat}>
+                <span className={s['stat-label']}>Tempo Total:</span>
+                <span className={s['stat-value']}>
                   {results.reduce((sum, r) => sum + r.duration, 0)}ms
                 </span>
               </div>
