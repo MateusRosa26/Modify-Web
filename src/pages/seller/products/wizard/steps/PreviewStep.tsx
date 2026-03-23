@@ -9,7 +9,7 @@ import { useProductColors } from '@hooks/product/use-product-colors';
 import { getColorDisplayName } from '@lib/colors';
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
 import { AlertModal } from '@components/common/AlertModal';
-import '../ProductWizard.css';
+import s from '../ProductWizard.module.css';
 
 interface PreviewStepProps {
   data: WizardData;
@@ -622,76 +622,76 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
   };
 
   return (
-    <div className="step-content">
-      <div className="step-header">
+    <div className={s['step-content']}>
+      <div className={s['step-header']}>
         <h3>Preview e Confirmação</h3>
         <p>Revise os dados do seu produto antes de salvar</p>
       </div>
 
-      <div className="preview-container">
-        <div className="preview-section">
+      <div className={s['preview-container']}>
+        <div className={s['preview-section']}>
           <h3>Informações Básicas</h3>
-          <div className="preview-grid">
-            <div className="preview-item">
-              <span className="label">Nome:</span>
-              <span className="value">{productPreview.name}</span>
+          <div className={s['preview-grid']}>
+            <div className={s['preview-item']}>
+              <span className={s.label}>Nome:</span>
+              <span className={s.value}>{productPreview.name}</span>
             </div>
-            <div className="preview-item">
-              <span className="label">Preço:</span>
-              <span className="value">R$ {productPreview.price.toFixed(2)}</span>
+            <div className={s['preview-item']}>
+              <span className={s.label}>Preço:</span>
+              <span className={s.value}>R$ {productPreview.price.toFixed(2)}</span>
             </div>
-            <div className="preview-item">
-              <span className="label">Categoria:</span>
-              <span className="value">{productPreview.category}</span>
+            <div className={s['preview-item']}>
+              <span className={s.label}>Categoria:</span>
+              <span className={s.value}>{productPreview.category}</span>
             </div>
-            <div className="preview-item">
-              <span className="label">Subcategoria:</span>
-              <span className="value">{productPreview.subcategory}</span>
+            <div className={s['preview-item']}>
+              <span className={s.label}>Subcategoria:</span>
+              <span className={s.value}>{productPreview.subcategory}</span>
             </div>
-            <div className="preview-item">
-              <span className="label">Gênero:</span>
-              <span className="value">{productPreview.gender}</span>
+            <div className={s['preview-item']}>
+              <span className={s.label}>Gênero:</span>
+              <span className={s.value}>{productPreview.gender}</span>
             </div>
-            <div className="preview-item">
-              <span className="label">Descrição:</span>
-              <span className="value">{productPreview.description}</span>
+            <div className={s['preview-item']}>
+              <span className={s.label}>Descrição:</span>
+              <span className={s.value}>{productPreview.description}</span>
             </div>
           </div>
         </div>
 
-        <div className="preview-section">
+        <div className={s['preview-section']}>
           <h3>Imagens ({productPreview.images.length})</h3>
-          <div className="images-preview">
+          <div className={s['images-preview']}>
             {productPreview.images.slice(0, 6).map((image, index) => (
-              <div key={image.id} className="image-preview">
+              <div key={image.id} className={s['image-preview']}>
                 <img src={image.preview} alt={`Produto ${index + 1}`} />
-                <div className="image-info">
-                  <span className="image-type">{image.isMain ? 'Principal' : 'Secundária'}</span>
+                <div className={s['image-info']}>
+                  <span className={s['image-type']}>{image.isMain ? 'Principal' : 'Secundária'}</span>
                 </div>
               </div>
             ))}
             {productPreview.images.length > 6 && (
-              <div className="image-preview more-images">
-                <div className="more-count">+{productPreview.images.length - 6}</div>
-                <div className="image-info">
-                  <span className="image-type">Mais imagens</span>
+              <div className={`${s['image-preview']} ${s['more-images']}`}>
+                <div className={s['more-count']}>+{productPreview.images.length - 6}</div>
+                <div className={s['image-info']}>
+                  <span className={s['image-type']}>Mais imagens</span>
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        <div className="preview-section">
+        <div className={s['preview-section']}>
           <h3>Especificações</h3>
-          <div className="preview-grid">
-            <div className="preview-item">
-              <span className="label">Tamanhos:</span>
-              <span className="value">{productPreview.sizes.join(', ')}</span>
+          <div className={s['preview-grid']}>
+            <div className={s['preview-item']}>
+              <span className={s.label}>Tamanhos:</span>
+              <span className={s.value}>{productPreview.sizes.join(', ')}</span>
             </div>
-            <div className="preview-item">
-              <span className="label">Cores:</span>
-              <div className="value">
-                <div className="colors-preview" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div className={s['preview-item']}>
+              <span className={s.label}>Cores:</span>
+              <div className={s.value}>
+                <div className={s['colors-preview']} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                   {colorDisplayList.length > 0 ? (
                     colorDisplayList.map((color) => (
                       <div
@@ -726,39 +726,39 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 </div>
               </div>
             </div>
-            <div className="preview-item">
-              <span className="label">Estoque Total:</span>
-              <span className="value">{productPreview.stock} unidades</span>
+            <div className={s['preview-item']}>
+              <span className={s.label}>Estoque Total:</span>
+              <span className={s.value}>{productPreview.stock} unidades</span>
             </div>
           </div>
         </div>
 
         {data.qualitySelection && (
-          <div className="preview-section">
+          <div className={s['preview-section']}>
             <h3>Sistema de Qualidade</h3>
-            <div className="preview-grid">
+            <div className={s['preview-grid']}>
               {productPreview.quality.fabric !== 'N/A' && (
-                <div className="preview-item">
-                  <span className="label">Tecido:</span>
-                  <span className="value">{productPreview.quality.fabric}</span>
+                <div className={s['preview-item']}>
+                  <span className={s.label}>Tecido:</span>
+                  <span className={s.value}>{productPreview.quality.fabric}</span>
                 </div>
               )}
               {productPreview.quality.finishing.length > 0 && (
-                <div className="preview-item">
-                  <span className="label">Acabamentos:</span>
-                  <span className="value">{productPreview.quality.finishing.join(', ')}</span>
+                <div className={s['preview-item']}>
+                  <span className={s.label}>Acabamentos:</span>
+                  <span className={s.value}>{productPreview.quality.finishing.join(', ')}</span>
                 </div>
               )}
               {productPreview.quality.performance.length > 0 && (
-                <div className="preview-item">
-                  <span className="label">Performance:</span>
-                  <span className="value">{productPreview.quality.performance.join(', ')}</span>
+                <div className={s['preview-item']}>
+                  <span className={s.label}>Performance:</span>
+                  <span className={s.value}>{productPreview.quality.performance.join(', ')}</span>
                 </div>
               )}
               {productPreview.quality.construction.length > 0 && (
-                <div className="preview-item">
-                  <span className="label">Confecção:</span>
-                  <span className="value">{productPreview.quality.construction.join(', ')}</span>
+                <div className={s['preview-item']}>
+                  <span className={s.label}>Confecção:</span>
+                  <span className={s.value}>{productPreview.quality.construction.join(', ')}</span>
                 </div>
               )}
             </div>
@@ -766,26 +766,26 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         )}
 
         {data.shippingData && (
-          <div className="preview-section">
+          <div className={s['preview-section']}>
             <h3>Medidas de Envio</h3>
-            <div className="preview-grid">
-              <div className="preview-item">
-                <span className="label">Peso:</span>
-                <span className="value">{(productPreview.shipping.weight / 1000).toFixed(2)} kg</span>
+            <div className={s['preview-grid']}>
+              <div className={s['preview-item']}>
+                <span className={s.label}>Peso:</span>
+                <span className={s.value}>{(productPreview.shipping.weight / 1000).toFixed(2)} kg</span>
               </div>
-              <div className="preview-item">
-                <span className="label">Dimensões:</span>
-                <span className="value">{productPreview.shipping.dimensions}</span>
+              <div className={s['preview-item']}>
+                <span className={s.label}>Dimensões:</span>
+                <span className={s.value}>{productPreview.shipping.dimensions}</span>
               </div>
             </div>
           </div>
         )}
 
-        <div className="preview-section">
+        <div className={s['preview-section']}>
           <h3>Ações de Publicação</h3>
-          <div className="publish-actions">
-            <div className="action-options">
-              <label className={`action-option ${publishAction === 'draft' ? 'selected' : ''}`}>
+          <div className={s['publish-actions']}>
+            <div className={s['action-options']}>
+              <label className={`${s['action-option']}${publishAction === s.draft ? s.selected : ''}`}>
                 <input
                   type="radio"
                   name="publishAction"
@@ -793,16 +793,16 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                   checked={publishAction === 'draft'}
                   onChange={() => handlePublishAction('draft')}
                 />
-                <div className="action-content">
-                  <span className="icon">💾</span>
-                  <div className="text">
-                    <span className="title">Salvar como Rascunho</span>
-                    <span className="description">Salva o produto para editar depois</span>
+                <div className={s['action-content']}>
+                  <span className={s.icon}>💾</span>
+                  <div className={s.text}>
+                    <span className={s.title}>Salvar como Rascunho</span>
+                    <span className={s.description}>Salva o produto para editar depois</span>
                   </div>
                 </div>
               </label>
 
-              <label className={`action-option ${publishAction === 'publish' ? 'selected' : ''}`}>
+              <label className={`${s['action-option']}${publishAction === s.publish ? s.selected : ''}`}>
                 <input
                   type="radio"
                   name="publishAction"
@@ -810,16 +810,16 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                   checked={publishAction === 'publish'}
                   onChange={() => handlePublishAction('publish')}
                 />
-                <div className="action-content">
-                  <span className="icon">🚀</span>
-                  <div className="text">
-                    <span className="title">Publicar Agora</span>
-                    <span className="description">Torna o produto visível para clientes</span>
+                <div className={s['action-content']}>
+                  <span className={s.icon}>🚀</span>
+                  <div className={s.text}>
+                    <span className={s.title}>Publicar Agora</span>
+                    <span className={s.description}>Torna o produto visível para clientes</span>
                   </div>
                 </div>
               </label>
 
-              <label className={`action-option ${publishAction === 'schedule' ? 'selected' : ''}`}>
+              <label className={`${s['action-option']}${publishAction === s.schedule ? s.selected : ''}`}>
                 <input
                   type="radio"
                   name="publishAction"
@@ -827,19 +827,19 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                   checked={publishAction === 'schedule'}
                   onChange={() => handlePublishAction('schedule')}
                 />
-                <div className="action-content">
-                  <span className="icon">⏰</span>
-                  <div className="text">
-                    <span className="title">Agendar Publicação</span>
-                    <span className="description">Define quando o produto será publicado</span>
+                <div className={s['action-content']}>
+                  <span className={s.icon}>⏰</span>
+                  <div className={s.text}>
+                    <span className={s.title}>Agendar Publicação</span>
+                    <span className={s.description}>Define quando o produto será publicado</span>
                   </div>
                 </div>
               </label>
             </div>
 
             {publishAction === 'schedule' && (
-              <div className="schedule-options">
-                <div className="form-group">
+              <div className={s['schedule-options']}>
+                <div className={s['form-group']}>
                   <label htmlFor="scheduleDate">Data de Publicação:</label>
                   <input
                     type="date"
@@ -847,32 +847,32 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                     value={scheduleDate}
                     onChange={(e) => setScheduleDate(e.target.value)}
                     min={new Date().toISOString().split('T')[0]}
-                    className="form-input"
+                    className={s['form-input']}
                   />
                 </div>
-                <div className="form-group">
+                <div className={s['form-group']}>
                   <label htmlFor="scheduleTime">Hora de Publicação:</label>
                   <input
                     type="time"
                     id="scheduleTime"
                     value={scheduleTime}
                     onChange={(e) => setScheduleTime(e.target.value)}
-                    className="form-input"
+                    className={s['form-input']}
                   />
                 </div>
               </div>
             )}
 
             {submitError && (
-              <div className="error-message">
+              <div className={s['error-message']}>
                 <p>{submitError}</p>
               </div>
             )}
 
-            <div className="action-buttons">
+            <div className={s['action-buttons']}>
               <button
                 type="button"
-                className="btn btn-secondary"
+                className={`${s.btn} ${s['btn-secondary']}`}
                 onClick={onPrevious}
                 disabled={isSubmitting}
               >
@@ -881,13 +881,13 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
 
               <button
                 type="button"
-                className="btn btn-primary"
+                className={`${s.btn} ${s['btn-primary']}`}
                 onClick={handleSubmit}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
                   <>
-                    <span className="spinner"></span>
+                    <span className={s.spinner}></span>
                     {publishAction === 'draft' ? 'Salvando...' : 
                      publishAction === 'publish' ? 'Publicando...' : 'Agendando...'}
                   </>
