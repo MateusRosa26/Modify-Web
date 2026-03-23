@@ -194,8 +194,9 @@ export const StorePage: React.FC = () => {
     if (isTouchDevice && navigator.share) {
       const url = window.location.href;
       const title = store?.brand_name || 'Loja';
+      const text = `Confira a loja ${store?.brand_name || ''} na Modify! Moda independente brasileira`;
       try {
-        await navigator.share({ title, url });
+        await navigator.share({ title, text, url });
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         console.error('Erro ao compartilhar:', err);

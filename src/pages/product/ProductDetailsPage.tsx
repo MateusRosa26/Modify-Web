@@ -538,8 +538,15 @@ export const ProductDetailsPage: React.FC = () => {
     const url = window.location.href;
     const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     if (isMobile && navigator.share) {
+      const displayPrice = product?.sale_price && product.sale_price > 0 && product.sale_price < (product?.price || 0)
+        ? product.sale_price
+        : product?.price;
+      const priceText = displayPrice
+        ? ` por R$ ${displayPrice.toFixed(2).replace('.', ',')}`
+        : '';
+      const text = `Confira ${product?.name || 'este produto'}${priceText} na Modify!`;
       try {
-        await navigator.share({ title: product?.name, url });
+        await navigator.share({ title: product?.name, text, url });
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
       }
