@@ -13,7 +13,7 @@ import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
 import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
-import './ExploreStoresPage.css';
+import s from './ExploreStoresPage.module.css';
 
 function getInitialTagFiltersFromUrl(): StoreTagFiltersData {
   if (typeof window === 'undefined') return {};
@@ -72,58 +72,58 @@ export const ExploreStoresPage: React.FC = () => {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <div className="explore-stores-page">
-        <div className="explore-stores-banner">
+      <div className={s['explore-stores-page']}>
+        <div className={s['explore-stores-banner']}>
           <img
           src={bannerVitrine}
           alt="Marcas e lojas de moda independente brasileira na Modify"
-          className="explore-stores-banner-img"
+          className={s['explore-stores-banner-img']}
           loading="eager"
           fetchPriority="high"
           decoding="async"
         />
       </div>
 
-      <main className="explore-stores-main">
+      <main className={s['explore-stores-main']}>
         {/* H1 visualmente oculto para SEO */}
         <h1 style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
           Lojas e Marcas de Roupa Independentes Brasileiras
         </h1>
-        
-        <div className="explore-stores-container">
+
+        <div className={s['explore-stores-container']}>
           <StoreTagFilters
             filters={tagFilters}
             onFiltersChange={setTagFilters}
           />
 
           {isLoading ? (
-            <div className="explore-stores-loading">
-              <div className="loader"></div>
+            <div className={s['explore-stores-loading']}>
+              <div className={s.loader}></div>
               <p>Carregando lojas...</p>
             </div>
           ) : stores.length === 0 ? (
-            <div className="explore-stores-empty">
-              <div className="empty-icon">
+            <div className={s['explore-stores-empty']}>
+              <div className={s['empty-icon']}>
                 <HiOutlineBuildingStorefront size={48} aria-hidden="true" />
               </div>
               <h2>Nenhuma loja encontrada</h2>
               <p>Não há lojas disponíveis no momento.</p>
             </div>
           ) : (
-            <div className="stores-list">
+            <div className={s['stores-list']}>
               {stores.map((store) => (
-                <div 
-                  key={store.id} 
-                  className="store-card-horizontal"
+                <div
+                  key={store.id}
+                  className={s['store-card-horizontal']}
                   onClick={() => handleStoreClick(store.id)}
                 >
                   {/* Store Image - Left Side */}
-                  <div className="store-image-section">
+                  <div className={s['store-image-section']}>
                     {store.vertical_banner ? (
                       <img
                         src={store.vertical_banner}
                         alt={`${store.brand_name || 'Loja'} — moda independente brasileira`}
-                        className="store-vertical-banner"
+                        className={s['store-vertical-banner']}
                         loading="lazy"
                         decoding="async"
                       />
@@ -131,52 +131,52 @@ export const ExploreStoresPage: React.FC = () => {
                       <img
                         src={store.cover_image}
                         alt={`${store.brand_name || 'Loja'} — moda independente brasileira`}
-                        className="store-main-image"
+                        className={s['store-main-image']}
                         loading="lazy"
                         decoding="async"
                       />
                     ) : (
-                      <div className="store-image-placeholder">
+                      <div className={s['store-image-placeholder']}>
                         <HiOutlineBuildingStorefront size={56} aria-hidden="true" />
                       </div>
                     )}
                   </div>
 
                   {/* Store Content - Right Side */}
-                  <div className="store-content-section">
-                    <div className="store-header-info">
-                      <div className="store-title-row">
+                  <div className={s['store-content-section']}>
+                    <div className={s['store-header-info']}>
+                      <div className={s['store-title-row']}>
                         {store.profile_image && (
                           <img
                             src={store.profile_image}
                             alt={`Logo ${store.brand_name || 'Loja'}`}
-                            className="store-avatar-small"
+                            className={s['store-avatar-small']}
                             loading="lazy"
                             decoding="async"
                           />
                         )}
-                        <div className="store-title-group">
-                          <div className="store-name-row">
-                            <h3 className="store-name">{store.brand_name || 'Loja'}</h3>
-                            <div className="store-rating-row">
-                              <span className="rating-icon">
+                        <div className={s['store-title-group']}>
+                          <div className={s['store-name-row']}>
+                            <h3 className={s['store-name']}>{store.brand_name || 'Loja'}</h3>
+                            <div className={s['store-rating-row']}>
+                              <span className={s['rating-icon']}>
                                 <AiOutlineStar size={16} />
                               </span>
-                              <span className="rating-value">{store.average_rating.toFixed(1)}</span>
-                              <span className="rating-count">({store.total_reviews})</span>
+                              <span className={s['rating-value']}>{store.average_rating.toFixed(1)}</span>
+                              <span className={s['rating-count']}>({store.total_reviews})</span>
                               {store.category && (
-                                <span className="store-category-dot">•</span>
+                                <span className={s['store-category-dot']}>•</span>
                               )}
                               {store.category && (
-                                <span className="store-category-text">{store.category.label}</span>
+                                <span className={s['store-category-text']}>{store.category.label}</span>
                               )}
                             </div>
                             {store.style_tags && store.style_tags.length > 0 && (
-                              <div className="store-style-tags">
+                              <div className={s['store-style-tags']}>
                                 {store.style_tags.slice(0, 3).map((tag, index) => {
                                   const displayLabel = getStyleTagDisplayLabel(tag);
                                   const tooltipText = getStyleTooltip(displayLabel);
-                                  const tagEl = <span className="store-style-tag">{displayLabel}</span>;
+                                  const tagEl = <span className={s['store-style-tag']}>{displayLabel}</span>;
                                   return tooltipText ? (
                                     <Tooltip key={index} content={tooltipText} placement="top">
                                       {tagEl}
@@ -192,7 +192,7 @@ export const ExploreStoresPage: React.FC = () => {
                       </div>
                       <button
                         type="button"
-                        className={`store-favorite-button ${isFavorited(store.id) ? 'active' : ''}`}
+                        className={isFavorited(store.id) ? `${s['store-favorite-button']} ${s.active}` : s['store-favorite-button']}
                         onClick={(e) => handleFavoriteStore(e, store.id, store)}
                         aria-label={isFavorited(store.id) ? 'Remover dos favoritos' : 'Favoritar loja'}
                       >
@@ -201,12 +201,12 @@ export const ExploreStoresPage: React.FC = () => {
                     </div>
 
                     {store.bio && (
-                      <p className="store-bio">{store.bio}</p>
+                      <p className={s['store-bio']}>{store.bio}</p>
                     )}
 
                     {/* Products Preview - Horizontal */}
                     {store.products && store.products.length > 0 && (
-                      <div className="store-products-row">
+                      <div className={s['store-products-row']}>
                         {store.products.map((product) => {
                           const primaryImage = product.images.find(img => img.is_primary) || product.images[0];
                           const displayPrice = product.sale_price || product.price;
@@ -215,36 +215,36 @@ export const ExploreStoresPage: React.FC = () => {
                           return (
                             <div
                               key={product.id}
-                              className="product-preview-item"
+                              className={s['product-preview-item']}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleProductClick(product.id, product.slug);
                               }}
                             >
                               {primaryImage ? (
-                                <div className="product-preview-img">
+                                <div className={s['product-preview-img']}>
                                   <img src={primaryImage.image} alt={product.name} />
                                   {hasDiscount && (
-                                    <span className="product-discount-tag">
+                                    <span className={s['product-discount-tag']}>
                                       -{Math.round(((product.price - product.sale_price!) / product.price) * 100)}%
                                     </span>
                                   )}
                                 </div>
                               ) : (
-                                <div className="product-preview-placeholder">
+                                <div className={s['product-preview-placeholder']}>
                                   <span>📦</span>
                                 </div>
                               )}
-                              <div className="product-preview-details">
-                                <p className="product-preview-title" title={product.name}>
+                              <div className={s['product-preview-details']}>
+                                <p className={s['product-preview-title']} title={product.name}>
                                   {product.name}
                                 </p>
-                                <div className="product-preview-pricing">
-                                  <span className="product-new-price">
+                                <div className={s['product-preview-pricing']}>
+                                  <span className={s['product-new-price']}>
                                     {formatCurrency(displayPrice)}
                                   </span>
                                   {hasDiscount && (
-                                    <span className="product-old-price">
+                                    <span className={s['product-old-price']}>
                                       {formatCurrency(product.price)}
                                     </span>
                                   )}
