@@ -6,10 +6,14 @@
  */
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import { buyerOrderShippedTemplate } from '../_shared/email/templates/buyer-order-shipped.ts';
+import { sellerShipmentConfirmedTemplate } from '../_shared/email/templates/seller-shipment-confirmed.ts';
+import { buyerOrderDeliveredTemplate } from '../_shared/email/templates/buyer-order-delivered.ts';
+import { sellerOrderDeliveredTemplate } from '../_shared/email/templates/seller-order-delivered.ts';
+import { APP_URL } from '../_shared/email/layout.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const APP_URL = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com';
 
 function getCorsHeaders() {
   return {
@@ -18,97 +22,6 @@ function getCorsHeaders() {
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Content-Type': 'application/json',
   };
-}
-
-/** Monta email B6 (pedido enviado + rastreio) */
-function buildB6Email(data: {
-  nome_cliente: string;
-  numero_pedido: string;
-  nome_marca: string;
-  transportadora: string;
-  codigo_rastreio: string;
-  previsao_entrega: string;
-  trackUrl: string;
-}) {
-  const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const contentHtml = `
-    <h2>Olá, ${esc(data.nome_cliente)}!</h2>
-    <p>Seu pedido da ${esc(data.nome_marca)} acabou de ser enviado e já está a caminho.</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Pedido:</strong> #${esc(data.numero_pedido)}</p>
-      <p style="margin:8px 0;"><strong>Transportadora:</strong> ${esc(data.transportadora)}</p>
-      <p style="margin:8px 0;"><strong>Código de rastreio:</strong> ${esc(data.codigo_rastreio)}</p>
-      <p style="margin:8px 0;"><strong>Previsão de entrega:</strong> ${esc(data.previsao_entrega)}</p>
-    </div>
-    <div style="text-align: center;">
-      <a href="${esc(data.trackUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Rastrear meu pedido</a>
-    </div>
-    <p>Quando seu pedido chegar, adoraríamos saber o que achou.</p>
-  `;
-  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pedido enviado</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p>Pedido enviado!</p></div><div class="content">${contentHtml}</div><div class="footer"><p>© 2024 Modify.</p></div></div></body></html>`;
-  const text = `Olá, ${data.nome_cliente}!\n\nSeu pedido da ${data.nome_marca} foi enviado.\n\nPedido: #${data.numero_pedido}\nTransportadora: ${data.transportadora}\nRastreio: ${data.codigo_rastreio}\nPrevisão: ${data.previsao_entrega}\n\nRastrear: ${data.trackUrl}\n\nEquipe Modify`;
-  return { subject: `Seu pedido #${data.numero_pedido} foi enviado!`, html, text };
-}
-
-/** Monta email B8 (pedido entregue + avaliar) */
-function buildB8Email(data: { nome_cliente: string; numero_pedido: string; nome_marca: string; reviewUrl: string }) {
-  const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const contentHtml = `
-    <h2>Olá, ${esc(data.nome_cliente)}!</h2>
-    <p>Seu pedido #${esc(data.numero_pedido)} da ${esc(data.nome_marca)} foi entregue com sucesso.</p>
-    <p>Esperamos que você tenha gostado! Sua opinião é muito importante.</p>
-    <div style="text-align: center;">
-      <a href="${esc(data.reviewUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Avaliar minha compra</a>
-    </div>
-    <p>Obrigado por fazer parte da Modify.</p>
-  `;
-  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pedido entregue</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p>Pedido entregue!</p></div><div class="content">${contentHtml}</div><div class="footer"><p>© 2024 Modify.</p></div></div></body></html>`;
-  const text = `Olá, ${data.nome_cliente}!\n\nSeu pedido #${data.numero_pedido} da ${data.nome_marca} foi entregue.\n\nAvaliar: ${data.reviewUrl}\n\nEquipe Modify`;
-  return { subject: `Seu pedido chegou! Como foi sua experiência, ${data.nome_cliente}?`, html, text };
-}
-
-/** S11: Envio confirmado (seller). Previsão: usar dado do webhook; se não vier, ver nota em docs/MENSAGERIA_ONDA2_SPEC.md */
-function buildS11Email(data: { nome_seller: string; numero_pedido: string; codigo_rastreio: string; previsao_entrega: string; orderUrl: string }) {
-  const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const contentHtml = `
-    <h2>Olá, ${esc(data.nome_seller)}!</h2>
-    <p>O envio do pedido #${esc(data.numero_pedido)} foi confirmado com sucesso. O produto já está a caminho do cliente.</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Pedido:</strong> #${esc(data.numero_pedido)}</p>
-      <p style="margin:8px 0;"><strong>Código de rastreio:</strong> ${esc(data.codigo_rastreio)}</p>
-      <p style="margin:8px 0;"><strong>Previsão de entrega:</strong> ${esc(data.previsao_entrega)}</p>
-    </div>
-    <p>Você será notificado quando o pedido for entregue.</p>
-    <div style="text-align: center;">
-      <a href="${esc(data.orderUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Ver detalhes do pedido</a>
-    </div>
-    <p>Equipe Modify</p>
-  `;
-  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Envio confirmado</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p>Envio confirmado!</p></div><div class="content">${contentHtml}</div><div class="footer"><p>© 2024 Modify.</p></div></div></body></html>`;
-  const text = `Olá, ${data.nome_seller}!\n\nO envio do pedido #${data.numero_pedido} foi confirmado. Rastreio: ${data.codigo_rastreio}. Previsão: ${data.previsao_entrega}.\n\n${data.orderUrl}\n\nEquipe Modify`;
-  return { subject: `Envio confirmado! Pedido #${data.numero_pedido} está a caminho`, html, text };
-}
-
-/** S12: Pedido entregue (seller). data_entrega: do webhook quando existir; senão data do processamento (ver spec). */
-function buildS12Email(data: { nome_seller: string; numero_pedido: string; nome_cliente: string; data_entrega: string; salesUrl: string }) {
-  const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const contentHtml = `
-    <h2>Olá, ${esc(data.nome_seller)}!</h2>
-    <p>O pedido #${esc(data.numero_pedido)} foi entregue com sucesso ao cliente. Mais uma venda concluída na Modify!</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Pedido:</strong> #${esc(data.numero_pedido)}</p>
-      <p style="margin:8px 0;"><strong>Cliente:</strong> ${esc(data.nome_cliente)}</p>
-      <p style="margin:8px 0;"><strong>Entregue em:</strong> ${esc(data.data_entrega)}</p>
-    </div>
-    <p>O cliente receberá um convite para avaliar a compra. Boas avaliações ajudam sua loja a se destacar na plataforma.</p>
-    <div style="text-align: center;">
-      <a href="${esc(data.salesUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Ver minhas vendas</a>
-    </div>
-    <p>Equipe Modify</p>
-  `;
-  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pedido entregue</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p>Pedido entregue ao cliente!</p></div><div class="content">${contentHtml}</div><div class="footer"><p>© 2024 Modify.</p></div></div></body></html>`;
-  const text = `Olá, ${data.nome_seller}!\n\nO pedido #${data.numero_pedido} foi entregue ao cliente ${data.nome_cliente} em ${data.data_entrega}.\n\n${data.salesUrl}\n\nEquipe Modify`;
-  return { subject: `Pedido #${data.numero_pedido} entregue ao cliente!`, html, text };
 }
 
 Deno.serve(async (req: Request) => {
@@ -219,7 +132,8 @@ Deno.serve(async (req: Request) => {
       const codigo_rastreio = trackingCode || 'N/A';
       const trackUrl = codigo_rastreio !== 'N/A' ? `https://www.melhorenvio.com.br/rastreio/${codigo_rastreio}` : `${APP_URL}/user/orders`;
       const transportadora = (shipmentRow?.me_service_name || carrier) || 'Transportadora';
-      const b6 = buildB6Email({
+
+      const b6 = buyerOrderShippedTemplate({
         nome_cliente,
         numero_pedido: order.order_number,
         nome_marca,
@@ -239,7 +153,7 @@ Deno.serve(async (req: Request) => {
           const nome_seller = sellerUser.user_metadata?.name || sellerUser.email?.split('@')[0] || 'Vendedor';
           const orderUrl = `${APP_URL.replace(/\/$/, '')}/seller/orders?orderId=${order.id}`;
           const previsao = estimatedDelivery || 'Consulte o rastreio';
-          const s11 = buildS11Email({
+          const s11 = sellerShipmentConfirmedTemplate({
             nome_seller,
             numero_pedido: order.order_number,
             codigo_rastreio,
@@ -267,7 +181,7 @@ Deno.serve(async (req: Request) => {
       await supabase.from('order_shipments').update(deliveredShipmentUpdate).eq('order_id', order.id);
 
       const reviewUrl = `${APP_URL}/user/orders/${order.id}`;
-      const b8 = buildB8Email({ nome_cliente, numero_pedido: order.order_number, nome_marca, reviewUrl });
+      const b8 = buyerOrderDeliveredTemplate({ nome_cliente, numero_pedido: order.order_number, nome_marca, reviewUrl });
       const { error: sendErr } = await supabase.functions.invoke('send-email', {
         body: { to: buyer.email, subject: b8.subject, html: b8.html, text: b8.text },
       });
@@ -278,7 +192,7 @@ Deno.serve(async (req: Request) => {
         if (sellerUser?.email) {
           const nome_seller = sellerUser.user_metadata?.name || sellerUser.email?.split('@')[0] || 'Vendedor';
           const salesUrl = `${APP_URL.replace(/\/$/, '')}/area-do-vendedor`;
-          const s12 = buildS12Email({
+          const s12 = sellerOrderDeliveredTemplate({
             nome_seller,
             numero_pedido: order.order_number,
             nome_cliente,

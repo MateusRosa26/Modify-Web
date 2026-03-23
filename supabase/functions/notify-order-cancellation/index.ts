@@ -7,10 +7,12 @@
  */
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import { sellerOrderCancellationTemplate } from '../_shared/email/templates/seller-order-cancellation.ts';
+import { buyerOrderUpdateCancellationTemplate } from '../_shared/email/templates/buyer-order-update-cancellation.ts';
+import { APP_URL } from '../_shared/email/layout.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const APP_URL = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com';
 
 function getCorsHeaders() {
   return {
@@ -20,46 +22,6 @@ function getCorsHeaders() {
     'Content-Type': 'application/json',
   };
 }
-
-const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-function buildS13Html(data: { nome_seller: string; numero_pedido: string; tipo_evento: string; motivo: string; orderUrl: string }) {
-  const motivoBlock = data.motivo ? `<p style="margin:8px 0;"><strong>Motivo:</strong> ${esc(data.motivo)}</p>` : '';
-  return `
-    <h2>Olá, ${esc(data.nome_seller)}.</h2>
-    <p>Informamos que o pedido #${esc(data.numero_pedido)} teve uma atualização:</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Status:</strong> ${esc(data.tipo_evento)}</p>
-      ${motivoBlock}
-    </div>
-    <p>Você pode consultar todos os detalhes e acompanhar o processo pelo seu painel.</p>
-    <div style="text-align: center;">
-      <a href="${esc(data.orderUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Ver detalhes do pedido</a>
-    </div>
-    <p>Se tiver dúvidas sobre o processo, entre em contato conosco.</p>
-    <p>Equipe Modify</p>
-  `;
-}
-
-function buildB9Html(data: { nome_cliente: string; numero_pedido: string; tipo_evento: string; trackUrl: string }) {
-  return `
-    <h2>Olá, ${esc(data.nome_cliente)}.</h2>
-    <p>Temos uma atualização sobre o seu pedido #${esc(data.numero_pedido)}:</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Status:</strong> ${esc(data.tipo_evento)}</p>
-    </div>
-    <p>O reembolso será processado conforme a política da forma de pagamento utilizada. O prazo pode variar de acordo com a sua instituição financeira.</p>
-    <p>Você pode acompanhar todos os detalhes pela sua área de pedidos:</p>
-    <div style="text-align: center;">
-      <a href="${esc(data.trackUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Acompanhar meu pedido</a>
-    </div>
-    <p>Se precisar de qualquer ajuda, estamos à disposição.</p>
-    <p>Equipe Modify</p>
-  `;
-}
-
-const LAYOUT = (title: string, header: string, content: string) =>
-  `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p>${esc(header)}</p></div><div class="content">${content}</div><div class="footer"><p>© 2024 Modify.</p></div></div></body></html>`;
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders() });
@@ -102,8 +64,8 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const tipo_evento_seller = isCancelled ? 'Cancelado' : 'Devolução solicitada';
-    const tipo_evento_buyer = isCancelled ? 'Cancelado' : 'Devolução em andamento';
+    const tipo_evento_seller: 'Cancelado' | 'Devolução solicitada' = isCancelled ? 'Cancelado' : 'Devolução solicitada';
+    const tipo_evento_buyer: 'Cancelado' | 'Devolução em andamento' = isCancelled ? 'Cancelado' : 'Devolução em andamento';
     const motivo = ''; // Campo motivo ainda não existe na plataforma — ver spec.
 
     const { data: seller } = await supabase
@@ -117,18 +79,19 @@ Deno.serve(async (req: Request) => {
       if (sellerUser?.email) {
         const nome_seller = sellerUser.user_metadata?.name || sellerUser.email?.split('@')[0] || 'Vendedor';
         const orderUrl = `${APP_URL.replace(/\/$/, '')}/seller/orders?orderId=${order.id}`;
-        const html = LAYOUT(
-          `Atualização sobre o pedido #${order.order_number}`,
-          'Atualização do pedido',
-          buildS13Html({ nome_seller, numero_pedido: order.order_number, tipo_evento: tipo_evento_seller, motivo, orderUrl })
-        );
-        const text = `Olá, ${nome_seller}. O pedido #${order.order_number} teve uma atualização: ${tipo_evento_seller}. Ver detalhes: ${orderUrl}\n\nEquipe Modify`;
+        const s13 = sellerOrderCancellationTemplate({
+          nome_seller,
+          numero_pedido: order.order_number,
+          tipo_evento: tipo_evento_seller,
+          motivo: motivo || undefined,
+          orderUrl,
+        });
         await supabase.functions.invoke('send-email', {
           body: {
             to: sellerUser.email,
-            subject: `Atualização sobre o pedido #${order.order_number}`,
-            html,
-            text,
+            subject: s13.subject,
+            html: s13.html,
+            text: s13.text,
           },
         });
       }
@@ -137,19 +100,19 @@ Deno.serve(async (req: Request) => {
     const { data: { user: buyer } } = await supabase.auth.admin.getUserById(order.user_id);
     if (buyer?.email) {
       const nome_cliente = buyer.user_metadata?.name || buyer.email?.split('@')[0] || 'Cliente';
-      const trackUrl = `${APP_URL.replace(/\/$/, '')}/user/orders/${order.id}`;
-      const html = LAYOUT(
-        `Atualização sobre seu pedido #${order.order_number}`,
-        'Atualização do pedido',
-        buildB9Html({ nome_cliente, numero_pedido: order.order_number, tipo_evento: tipo_evento_buyer, trackUrl })
-      );
-      const text = `Olá, ${nome_cliente}. Atualização sobre o pedido #${order.order_number}: ${tipo_evento_buyer}. Acompanhar: ${trackUrl}\n\nEquipe Modify`;
+      const trackOrderUrl = `${APP_URL.replace(/\/$/, '')}/user/orders/${order.id}`;
+      const b9 = buyerOrderUpdateCancellationTemplate({
+        nome_cliente,
+        numero_pedido: order.order_number,
+        tipo_evento: tipo_evento_buyer,
+        trackOrderUrl,
+      });
       await supabase.functions.invoke('send-email', {
         body: {
           to: buyer.email,
-          subject: `Atualização sobre seu pedido #${order.order_number}`,
-          html,
-          text,
+          subject: b9.subject,
+          html: b9.html,
+          text: b9.text,
         },
       });
     }
