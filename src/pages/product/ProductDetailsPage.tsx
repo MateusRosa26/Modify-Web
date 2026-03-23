@@ -22,7 +22,8 @@ import { useAuth } from '@contexts/AuthContext';
 import { ImageGallery } from '@components/product/ImageGallery';
 import { ProductReviews } from '@components/product/ProductReviews';
 import { StickyCTABar } from '@components/product/StickyCTABar';
-import { FiHeart, FiShare2, FiCheck } from 'react-icons/fi';
+import { FiHeart, FiShare2, FiCheck, FiLink } from 'react-icons/fi';
+import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
 import { AiFillStar } from 'react-icons/ai';
 import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
 import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
@@ -232,6 +233,8 @@ export const ProductDetailsPage: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [sizeError, setSizeError] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement>(null);
   const [showCartToast, setShowCartToast] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
@@ -355,6 +358,24 @@ export const ProductDetailsPage: React.FC = () => {
     const t = setTimeout(() => setShareCopied(false), 2000);
     return () => clearTimeout(t);
   }, [shareCopied]);
+
+  useEffect(() => {
+    if (!shareMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (shareMenuRef.current && !shareMenuRef.current.contains(e.target as Node)) {
+        setShareMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShareMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [shareMenuOpen]);
 
   if (isLoadingProduct) {
     return (
@@ -515,15 +536,20 @@ export const ProductDetailsPage: React.FC = () => {
 
   const handleShare = async () => {
     const url = window.location.href;
-    const isTouchDevice = navigator.maxTouchPoints > 0;
-    if (isTouchDevice && navigator.share) {
+    const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (isMobile && navigator.share) {
       try {
         await navigator.share({ title: product?.name, url });
-        return;
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
       }
+      return;
     }
+    setShareMenuOpen(prev => !prev);
+  };
+
+  const handleCopyLink = async () => {
+    const url = window.location.href;
     try {
       await navigator.clipboard.writeText(url);
       setShareCopied(true);
@@ -535,13 +561,9 @@ export const ProductDetailsPage: React.FC = () => {
       document.body.appendChild(el);
       el.focus();
       el.select();
-      try {
-        document.execCommand('copy');
-        setShareCopied(true);
-      } finally {
-        document.body.removeChild(el);
-      }
+      try { document.execCommand('copy'); setShareCopied(true); } finally { document.body.removeChild(el); }
     }
+    setShareMenuOpen(false);
   };
 
   const handleAddToCart = (): boolean => {
@@ -947,18 +969,42 @@ export const ProductDetailsPage: React.FC = () => {
               >
                 <FiHeart size={24} fill={favorited ? "currentColor" : "none"} />
               </button>
-              <button
-                className={`btn-share${shareCopied ? ' copied' : ''}`}
-                onClick={handleShare}
-                aria-label={shareCopied ? 'Link copiado!' : 'Compartilhar produto'}
-                title={shareCopied ? 'Link copiado!' : 'Compartilhar'}
-                type="button"
-              >
-                {shareCopied
-                  ? <FiCheck size={22} />
-                  : <FiShare2 size={22} />
-                }
-              </button>
+              <div className="product-share-container" ref={shareMenuRef}>
+                <button
+                  className={`btn-share${shareCopied ? ' copied' : ''}`}
+                  onClick={handleShare}
+                  aria-label={shareCopied ? 'Link copiado!' : 'Compartilhar produto'}
+                  title={shareCopied ? 'Link copiado!' : 'Compartilhar'}
+                  type="button"
+                  aria-expanded={shareMenuOpen}
+                >
+                  {shareCopied ? <FiCheck size={22} /> : <FiShare2 size={22} />}
+                </button>
+                {shareMenuOpen && (
+                  <div className="product-share-menu" role="menu">
+                    {(() => {
+                      const url = encodeURIComponent(window.location.href);
+                      const text = encodeURIComponent(`Confira ${product?.name || 'este produto'} na Modify`);
+                      return (
+                        <>
+                          <a className="product-share-option product-share-option--whatsapp" href={`https://wa.me/?text=${text}%20${url}`} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => setShareMenuOpen(false)}>
+                            <FaWhatsapp size={16} /> WhatsApp
+                          </a>
+                          <a className="product-share-option product-share-option--facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${url}`} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => setShareMenuOpen(false)}>
+                            <FaFacebook size={16} /> Facebook
+                          </a>
+                          <a className="product-share-option product-share-option--twitter" href={`https://twitter.com/intent/tweet?text=${text}&url=${url}`} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => setShareMenuOpen(false)}>
+                            <FaXTwitter size={16} /> X (Twitter)
+                          </a>
+                          <button className="product-share-option product-share-option--copy" onClick={handleCopyLink} role="menuitem">
+                            <FiLink size={16} /> {shareCopied ? 'Copiado!' : 'Copiar link'}
+                          </button>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Product Details Accordion */}
