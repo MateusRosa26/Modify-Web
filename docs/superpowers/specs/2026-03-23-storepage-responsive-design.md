@@ -137,6 +137,8 @@ interface StoreSectionChipsProps {
 ### 1. Expandir `store-products-bar` com busca e sort
 Adicionar busca e sort dentro de `store-products-bar` (já existe no TSX). Os novos elementos ficam ocultos em `≥1025px` via CSS.
 
+> **Nota:** os controles de busca/sort no header (`store-info-search`) e os da barra (`store-products-bar`) compartilham o mesmo estado (`searchQuery`, `filters.sortOrder`) e os mesmos handlers — não há estado duplicado, apenas dois elementos de UI que controlam o mesmo state. Apenas um deles é visível por vez (CSS show/hide).
+
 ```tsx
 <div className="store-products-bar">
   {/* Filtros — já existente */}
@@ -154,7 +156,10 @@ Adicionar busca e sort dentro de `store-products-bar` (já existe no TSX). Os no
 ### 2. Ocultar texto do botão Compartilhar em ≤1024px
 Envolver o texto "Compartilhar" em `<span className="share-btn-text">Compartilhar</span>` para ocultar via CSS no tablet/mobile.
 
-### 3. Adicionar `StoreSectionChips` no render
+### 3. Criar e adicionar `StoreSectionChips`
+**Arquivo:** `src/pages/store/StoreSectionChips.tsx` (co-localizado com StorePage)
+
+Adicionar no render:
 ```tsx
 {/* Entre </section> (store-info) e <main> (store-main) */}
 {sections.length > 1 && (
