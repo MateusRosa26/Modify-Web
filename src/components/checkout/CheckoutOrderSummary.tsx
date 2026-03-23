@@ -2,7 +2,7 @@ import React from 'react';
 import { useCart } from '@contexts/CartContext';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
 import { formatCurrency } from '@utils/formatters';
-import './CheckoutOrderSummary.css';
+import s from './CheckoutOrderSummary.module.css';
 
 export const CheckoutOrderSummary: React.FC = () => {
   const { state } = useCheckoutContext();
@@ -12,30 +12,30 @@ export const CheckoutOrderSummary: React.FC = () => {
   const total = subtotal + state.shippingCost - state.discountAmount;
 
   return (
-    <div className="checkout-order-summary">
-      <h3 className="summary-title">Resumo do Pedido</h3>
+    <div className={s['checkout-order-summary']}>
+      <h3 className={s['summary-title']}>Resumo do Pedido</h3>
 
-      <div className="summary-items">
-        <div className="summary-item">
+      <div className={s['summary-items']}>
+        <div className={s['summary-item']}>
           <span>Itens ({cartItems.length})</span>
           <span>{formatCurrency(subtotal)}</span>
         </div>
 
         {state.selectedShippingId && state.shippingCost === 0 && (
-          <div className="summary-item summary-item-free-shipping">
+          <div className={`${s['summary-item']} ${s['summary-item-free-shipping']}`}>
             <span>Frete</span>
-            <span className="summary-free-label">Grátis</span>
+            <span className={s['summary-free-label']}>Grátis</span>
           </div>
         )}
         {state.shippingCost > 0 && (
-          <div className="summary-item">
+          <div className={s['summary-item']}>
             <span>Frete</span>
             <span>{formatCurrency(state.shippingCost)}</span>
           </div>
         )}
 
         {state.discountAmount > 0 && (
-          <div className="summary-item discount">
+          <div className={`${s['summary-item']} ${s.discount}`}>
             <span>
               Desconto {state.couponCode && `(${state.couponCode})`}
             </span>
@@ -44,11 +44,11 @@ export const CheckoutOrderSummary: React.FC = () => {
         )}
       </div>
 
-      <div className="summary-divider"></div>
+      <div className={s['summary-divider']}></div>
 
-      <div className="summary-total">
-        <span className="total-label">Total</span>
-        <span className="total-value">{formatCurrency(total)}</span>
+      <div className={s['summary-total']}>
+        <span className={s['total-label']}>Total</span>
+        <span className={s['total-value']}>{formatCurrency(total)}</span>
       </div>
     </div>
   );
