@@ -29,7 +29,7 @@ export function sellerPostReminderTemplate(data: SellerPostReminderData): EmailT
   const contentHtml = `
 <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Prazo de envio se aproximando</p>
 <p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_seller)}, o pedido #${escapeHtml(numero_pedido)} ainda não foi postado e o prazo recomendado de 48 horas está se aproximando.</p>
-<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Envios dentro do prazo são essenciais para boas avaliações e para a visibilidade da sua loja na Modify.</p>
+<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">O prazo de 48 horas está perto de expirar. Priorize o envio deste pedido para manter boas avaliações e a visibilidade da sua loja.</p>
 ${infoGrid}
 <div style="text-align:center;margin:24px 0 8px 0;">
 ${buildCtaButton('Ir para o pedido', url)}
@@ -49,7 +49,7 @@ ${buildCtaButton('Ir para o pedido', url)}
 
 O pedido #${numero_pedido} ainda não foi postado. O prazo recomendado de 48 horas está se aproximando.
 
-Envios dentro do prazo são essenciais para boas avaliações e para a visibilidade da sua loja na Modify.
+O prazo de 48 horas está perto de expirar. Priorize o envio deste pedido para manter boas avaliações e a visibilidade da sua loja.
 
 Pedido: #${numero_pedido}
 Etiqueta: ${status_etiqueta}

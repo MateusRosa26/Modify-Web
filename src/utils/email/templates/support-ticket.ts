@@ -32,6 +32,7 @@ export function supportTicketTemplate(data: SupportTicketEmailData): EmailTempla
     { label: 'Ticket', value: `#${ticketNumber}` },
     { label: 'Categoria', value: category },
     { label: 'Nome', value: userName },
+    { label: 'Email', value: userEmail },
     { label: 'Tipo', value: userType },
   ];
 

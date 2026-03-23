@@ -32,7 +32,7 @@ export function sellerShipmentConfirmedTemplate(data: SellerShipmentConfirmedDat
 ${infoGrid}
 <p style="font-size:13px;color:#404040;margin:20px 0;">Avisaremos você quando o pedido for entregue.</p>
 <div style="text-align:center;margin:24px 0 8px 0;">
-${buildCtaButton('Ver detalhes', url)}
+${buildCtaButton('Acompanhar envio', url)}
 </div>`;
 
   const html = wrapEmailLayout({
@@ -54,7 +54,7 @@ Previsão de entrega: ${previsao_entrega}
 
 Avisaremos você quando o pedido for entregue.
 
-Ver detalhes: ${rawUrl}`;
+Acompanhar envio: ${rawUrl}`;
 
   return {
     subject: `Envio confirmado — pedido #${numero_pedido}`,

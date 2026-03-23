@@ -36,6 +36,7 @@ export function sellerOrderCancellationTemplate(data: SellerOrderCancellationDat
   const contentHtml = `
 <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Atualização do pedido #${escapeHtml(numero_pedido)}</p>
 <p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_seller)}, o pedido abaixo teve uma atualização de status:</p>
+<p style="font-size:13px;color:#666;margin:0 0 16px;">Sabemos que cancelamentos podem ser frustrantes. Estamos aqui se precisar de ajuda.</p>
 ${buildInfoGrid(gridItems)}
 <p style="font-size:13px;color:#404040;line-height:1.6;margin:20px 0 24px;">Você pode consultar todos os detalhes e acompanhar o processo pelo seu painel. Se tiver dúvidas, entre em contato com nosso suporte.</p>
 ${buildCtaButton('Ver detalhes do pedido', url)}
@@ -60,6 +61,8 @@ ${buildCtaButton('Ver detalhes do pedido', url)}
   const text = `Pedido #${numero_pedido} — atualização
 
 Olá, ${nome_seller}. O pedido abaixo teve uma atualização de status:
+
+Sabemos que cancelamentos podem ser frustrantes. Estamos aqui se precisar de ajuda.
 
 Pedido: #${numero_pedido}
 Evento: ${tipo_evento}${motivo ? `\nMotivo: ${motivo}` : ''}

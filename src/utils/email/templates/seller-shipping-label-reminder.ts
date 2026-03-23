@@ -29,7 +29,7 @@ ${buildCtaButton('Gerar etiqueta', url)}
 
   const html = wrapEmailLayout({
     title: `Pedido #${numero_pedido}: gere a etiqueta de envio`,
-    preheader: `Pedido #${numero_pedido}: gere a etiqueta de envio.`,
+    preheader: 'Postagem recomendada até amanhã. Gere a etiqueta agora.',
     categoryTag: 'Envio',
     badge: { text: 'LEMBRETE', bgColor: '#FFF8E1', textColor: '#F57F17' },
     contentHtml,

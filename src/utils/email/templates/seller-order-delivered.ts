@@ -22,7 +22,7 @@ export interface SellerOrderDeliveredData {
 
 export function sellerOrderDeliveredTemplate(data: SellerOrderDeliveredData): EmailTemplate {
   const { nome_seller, numero_pedido, nome_cliente, data_entrega, salesUrl } = data;
-  const url = sanitizeUrl(salesUrl || `${APP_URL}/area-do-vendedor`);
+  const url = sanitizeUrl(salesUrl || `${APP_URL}/seller/orders`);
 
   const infoGrid = buildInfoGrid([
     { label: 'Pedido', value: `#${numero_pedido}` },
@@ -35,7 +35,7 @@ export function sellerOrderDeliveredTemplate(data: SellerOrderDeliveredData): Em
 <p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_seller)}, o pedido #${escapeHtml(numero_pedido)} foi entregue com sucesso. Mais uma venda concluída na Modify!</p>
 ${infoGrid}
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">O cliente receberá um convite para avaliar a compra. Boas avaliações ajudam sua loja a ganhar mais destaque na plataforma.</p>
-${buildCtaButton('Ver minhas vendas', url)}
+${buildCtaButton('Ver detalhes do pedido', url)}
 `;
 
   const subject = `Pedido #${numero_pedido} entregue!`;
@@ -60,7 +60,7 @@ Data de entrega: ${data_entrega}
 
 O cliente receberá um convite para avaliar a compra. Boas avaliações ajudam sua loja a ganhar mais destaque na plataforma.
 
-Ver minhas vendas: ${url}`;
+Ver detalhes do pedido: ${url}`;
 
   return { subject, html, text };
 }

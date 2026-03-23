@@ -44,6 +44,10 @@ function buildItemsTableHtml(items: SellerNewSaleEmailData['items']): string {
     })
     .join('');
 
+  const truncatedNote = items.length > 5
+    ? `\n<p style="font-size:11px;color:#737373;margin:8px 0 0 0;">e mais ${items.length - 5} ${items.length - 5 === 1 ? 'item' : 'itens'}</p>`
+    : '';
+
   return `
 <p style="font-size:12px;font-weight:600;color:#1a1a1a;margin:20px 0 8px 0;">Itens do pedido:</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:1px solid #f0f0f0;border-radius:8px;overflow:hidden;">
@@ -56,11 +60,14 @@ function buildItemsTableHtml(items: SellerNewSaleEmailData['items']): string {
     </tr>
   </thead>
   <tbody>${rows}</tbody>
-</table>`;
+</table>${truncatedNote}`;
 }
 
 function buildItemsText(items: SellerNewSaleEmailData['items']): string {
   if (!items?.length) return '';
+  const truncatedNote = items.length > 5
+    ? `\ne mais ${items.length - 5} ${items.length - 5 === 1 ? 'item' : 'itens'}`
+    : '';
   return (
     'Itens do pedido:\n' +
     items
@@ -73,6 +80,7 @@ function buildItemsText(items: SellerNewSaleEmailData['items']): string {
         return `- ${item.productName} | Qtd: ${item.quantity} x ${itemPrice} = ${itemTotal}`;
       })
       .join('\n') +
+    truncatedNote +
     '\n\n'
   );
 }

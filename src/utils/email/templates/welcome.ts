@@ -12,10 +12,10 @@ export interface WelcomeEmailData {
 }
 
 export function welcomeTemplate(data: WelcomeEmailData): EmailTemplate {
-  const name = escapeHtml(data.name ?? 'visitante');
+  const displayName = data.name ? escapeHtml(data.name) : '';
 
   const contentHtml = `
-<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Bem-vindo à Modify, ${name}!</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">${displayName ? `Bem-vindo à Modify, ${displayName}!` : 'Bem-vindo à Modify!'}</p>
 <p style="font-size:13px;color:#666;margin:0 0 20px;">Seja bem-vindo ao marketplace de moda autoral brasileira. Estamos felizes em ter você aqui.</p>
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;">
@@ -34,7 +34,7 @@ export function welcomeTemplate(data: WelcomeEmailData): EmailTemplate {
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
         <tr>
           <td width="20" valign="top" style="font-size:14px;color:#e6a57e;font-weight:700;padding-top:1px;">—</td>
-          <td style="font-size:14px;color:#525252;line-height:1.6;">Criar sua própria loja e vender para todo o Brasil</td>
+          <td style="font-size:14px;color:#525252;line-height:1.6;">Conhecer a história por trás de cada marca</td>
         </tr>
       </table>
     </td>
@@ -44,7 +44,7 @@ export function welcomeTemplate(data: WelcomeEmailData): EmailTemplate {
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
         <tr>
           <td width="20" valign="top" style="font-size:14px;color:#e6a57e;font-weight:700;padding-top:1px;">—</td>
-          <td style="font-size:14px;color:#525252;line-height:1.6;">Descobrir marcas autorais e peças únicas</td>
+          <td style="font-size:14px;color:#525252;line-height:1.6;">Comprar com segurança e frete facilitado</td>
         </tr>
       </table>
     </td>
@@ -59,8 +59,10 @@ export function welcomeTemplate(data: WelcomeEmailData): EmailTemplate {
   Se tiver qualquer dúvida, nossa equipe de suporte está pronta para ajudar.
 </p>`;
 
+  const subjectLine = data.name ? `Bem-vindo à Modify, ${data.name}!` : 'Bem-vindo à Modify!';
+
   const html = wrapEmailLayout({
-    title: `Bem-vindo à Modify, ${data.name ?? 'visitante'}!`,
+    title: subjectLine,
     preheader: 'Explore moda autoral de marcas independentes.',
     categoryTag: 'Conta',
     contentHtml,
@@ -69,18 +71,18 @@ export function welcomeTemplate(data: WelcomeEmailData): EmailTemplate {
   });
 
   return {
-    subject: `Bem-vindo à Modify, ${data.name ?? 'visitante'}!`,
+    subject: subjectLine,
     html,
-    text: `Bem-vindo à Modify, ${data.name ?? 'visitante'}!
+    text: `${subjectLine}
 
-Olá, ${data.name ?? 'visitante'}!
+Olá${data.name ? `, ${data.name}` : ''}!
 
 Seja bem-vindo à Modify, o marketplace de moda autoral brasileira. Estamos felizes em ter você aqui.
 
 O que você pode fazer:
 — Explorar produtos de designers independentes
-— Criar sua própria loja e vender para todo o Brasil
-— Descobrir marcas autorais e peças únicas
+— Conhecer a história por trás de cada marca
+— Comprar com segurança e frete facilitado
 
 Acesse agora: ${APP_URL}
 

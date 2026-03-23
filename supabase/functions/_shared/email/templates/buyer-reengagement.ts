@@ -22,7 +22,7 @@ export function buyerReengagementTemplate(data: BuyerReengagementData): EmailTem
   const url = sanitizeUrl(exploreUrl || `${APP_URL}/explore/products?sort=newest`);
 
   const contentHtml = `
-<p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">${escapeHtml(nome_cliente)}, tem novidades na Modify</p>
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">${escapeHtml(nome_cliente)}, tem novidades na Modify</p>
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">Faz um tempo que você não passa por aqui. Enquanto isso, novas marcas e peças chegaram à plataforma — e vale a pena conferir.</p>
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 24px;">A Modify reúne marcas independentes com peças únicas que você dificilmente encontra em outro lugar. Cada visita é uma chance de descobrir algo novo.</p>
 ${buildCtaButton('Explorar novidades', url)}

@@ -94,7 +94,7 @@ export function buyerOrderConfirmationTemplate(data: BuyerOrderConfirmationEmail
   const infoGrid = buildInfoGrid([
     { label: 'Pedido', value: `#${numero_pedido}` },
     { label: 'Marca', value: nome_marca },
-    { label: 'Valor total', value: `R$ ${valor_total}` },
+    { label: 'Valor total', value: escapeHtml(valor_total) },
   ]);
 
   const addressBlock = `<div style="background:#f9f9f9;border-radius:8px;padding:12px;margin:4px 0 16px 0;">
@@ -140,7 +140,7 @@ Pedido #${numero_pedido} confirmado. A marca já está preparando.
 
 Pedido: #${numero_pedido}
 Marca: ${nome_marca}
-Valor total: R$ ${valor_total}
+Valor total: ${valor_total}
 Endereço de entrega: ${endereco_entrega}
 ${produtoTextFallback}
 ${itemsTextBlock}O que acontece agora?
