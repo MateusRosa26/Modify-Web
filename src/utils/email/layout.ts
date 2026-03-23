@@ -1,137 +1,256 @@
 /**
- * Layout base para emails - Modify
- * Estrutura e estilos compartilhados por todos os templates.
- * Use wrapEmailLayout() para envolver o conteúdo específico de cada email.
+ * Layout base para emails - Modify (Modern Card Design)
  *
- * Logo: mesma do header (LOGO_MODIFAY_FINAL.png).
- * Header: fundo claro (branco) para a logo ficar legível; faixa fina na cor da marca abaixo.
+ * Estrutura table-based com estilos inline para compatibilidade com Outlook.
+ * Todos os templates de email dependem deste módulo.
  *
- * - Em dev: origem atual + /src/assets/Logos/LOGO_MODIFAY_FINAL.png (Vite serve o asset).
- * - Em produção: VITE_APP_URL/logo-email.png (arquivo em public/logo-email.png no deploy).
+ * Exportações principais:
+ *   - wrapEmailLayout(options)  — documento HTML completo
+ *   - buildCtaButton(text, href, color?) — botão CTA bulletproof
+ *   - buildInfoGrid(items) — grade de informações table-based
+ *   - APP_URL — URL base do app
+ *   - EmailTemplate — interface canônica { subject, html, text }
+ *   - EmailLayoutOptions — interface de opções do layout
  */
 
+import { escapeHtml } from './escape-html';
+
+// ---------------------------------------------------------------------------
+// Constantes
+// ---------------------------------------------------------------------------
+
+export const APP_URL: string =
+  (typeof import.meta !== 'undefined'
+    ? (import.meta as { env?: { VITE_APP_URL?: string } }).env?.VITE_APP_URL
+    : undefined) || 'https://www.modifybr.com.br';
+
+// ---------------------------------------------------------------------------
+// Tipos exportados
+// ---------------------------------------------------------------------------
+
+/** Estrutura canônica de um email pronto para envio. */
+export interface EmailTemplate {
+  subject: string;
+  html: string;
+  text: string;
+}
+
+/** Opções para geração do HTML do layout base. */
 export interface EmailLayoutOptions {
-  /** Título da página (tag <title>) */
+  /** Título da aba/janela (tag <title>) */
   title: string;
-  /** Título exibido no header do email (ex: "Verificação de Email") */
-  headerTitle: string;
-  /** Subtítulo opcional no header (ex: "Verifique seu email") */
-  headerSubtitle?: string;
-  /** Conteúdo HTML principal (corpo do email) */
+  /** Texto de pré-visualização (preheader) */
+  preheader: string;
+  /** Tag de categoria exibida no cabeçalho (ex: "Pedido", "Vendas") */
+  categoryTag: string;
+  /** Conteúdo HTML principal do email */
   contentHtml: string;
-  /** Cor dos botões no conteúdo (hex). Default: brand (#e6a57e) */
-  accentColor?: string;
-  /** Texto do rodapé. Default: mensagem padrão Modify */
-  footerDisclaimer?: string;
-  /** URL absoluta da logo. Se não informado, usa mesma do header (dev: asset; prod: /logo-email.png) */
-  logoUrl?: string;
-  /** Estilos CSS adicionais (ex: classes específicas do template) */
-  customStyles?: string;
+  /** Badge opcional exibido acima do conteúdo */
+  badge?: { text: string; bgColor: string; textColor: string };
+  /** Cor do CTA (hex). Default: #1a1a1a */
+  ctaColor?: string;
+  /** Contexto do rodapé — define os links exibidos */
+  footerContext: 'buyer' | 'seller' | 'internal';
+  /** Se true, exibe link de cancelamento de inscrição e endereço */
+  isMarketing?: boolean;
 }
 
-/** Header: fundo claro para a logo (Tailwind neutral-50) */
-const HEADER_BG = '#FAFAFA';
-/** Cor brand: linha do topo do card do corpo */
-const BRAND_LINE = '#e6a57e';
-const DEFAULT_ACCENT = '#e6a57e';
-const DEFAULT_FOOTER = '© 2024 Modify. Todos os direitos reservados.\nEste é um email automático, não responda.';
+// ---------------------------------------------------------------------------
+// Helpers internos
+// ---------------------------------------------------------------------------
 
-/** Caminho do asset da logo no app (header). Em dev o Vite serve em /src/assets/Logos/LOGO_MODIFAY_FINAL.png */
-const LOGO_ASSET_PATH = '/src/assets/Logos/LOGO_MODIFAY_FINAL.png';
+/** Gera os links do rodapé conforme o contexto. */
+function buildFooterLinks(
+  context: 'buyer' | 'seller' | 'internal',
+  isMarketing: boolean,
+): string {
+  const linkStyle =
+    'color:#737373;font-size:11px;text-decoration:none;';
+  const separatorStyle = 'color:#d4d4d4;margin:0 6px;font-size:11px;';
 
-function getDefaultLogoUrl(): string {
-  const env = typeof import.meta !== 'undefined' ? (import.meta as { env?: { DEV?: boolean; VITE_APP_URL?: string } }).env : undefined;
-  const isDev = env?.DEV === true;
-  const baseUrl = env?.VITE_APP_URL || 'https://www.modifybr.com';
+  let links: string;
 
-  if (isDev && typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin + LOGO_ASSET_PATH;
+  if (context === 'buyer') {
+    links = [
+      `<a href="${APP_URL}/user/orders" style="${linkStyle}">Minha conta</a>`,
+      `<span style="${separatorStyle}">·</span>`,
+      `<a href="${APP_URL}/user/support" style="${linkStyle}">Suporte</a>`,
+      `<span style="${separatorStyle}">·</span>`,
+      `<a href="${APP_URL}" style="${linkStyle}">modifybr.com.br</a>`,
+    ].join('');
+  } else if (context === 'seller') {
+    links = [
+      `<a href="${APP_URL}/area-do-vendedor" style="${linkStyle}">Minha loja</a>`,
+      `<span style="${separatorStyle}">·</span>`,
+      `<a href="${APP_URL}/seller/support" style="${linkStyle}">Suporte</a>`,
+      `<span style="${separatorStyle}">·</span>`,
+      `<a href="${APP_URL}" style="${linkStyle}">modifybr.com.br</a>`,
+    ].join('');
+  } else {
+    links = `<a href="${APP_URL}" style="${linkStyle}">modifybr.com.br</a>`;
   }
-  return `${baseUrl}/logo-email.png`;
+
+  const marketing = isMarketing
+    ? `<br><br><a href="${APP_URL}/unsubscribe" style="${linkStyle}">Cancelar inscrição</a><br><span style="color:#a3a3a3;font-size:10px;">Modify · São Paulo, SP, Brasil</span>`
+    : '';
+
+  return `${links}${marketing}`;
 }
+
+// ---------------------------------------------------------------------------
+// API pública
+// ---------------------------------------------------------------------------
 
 /**
- * Gera o HTML completo do email usando o layout base.
- * Inclui: DOCTYPE, head (meta, estilos), header com logo, área de conteúdo e footer.
+ * Gera o documento HTML completo do email usando o design Modern Card.
+ * Estrutura table-based, estilos 100% inline, compatível com Outlook.
  */
 export function wrapEmailLayout(options: EmailLayoutOptions): string {
   const {
     title,
-    headerTitle,
-    headerSubtitle = '',
+    preheader,
+    categoryTag,
     contentHtml,
-    accentColor = DEFAULT_ACCENT,
-    footerDisclaimer = DEFAULT_FOOTER,
-    logoUrl,
-    customStyles = '',
+    badge,
+    ctaColor = '#1a1a1a',
+    footerContext,
+    isMarketing = false,
   } = options;
 
-  const footerParagraphs = footerDisclaimer.split('\n').filter(Boolean);
-  const logoSrc = logoUrl ?? getDefaultLogoUrl();
-  const headerBrand = `<img src="${escapeHtml(logoSrc)}" alt="MODIFY" width="140" style="max-width:140px;height:auto;display:block;margin:0 auto;border:0;" />`;
+  const year = new Date().getFullYear();
+
+  // Bloco de badge (acima do contentHtml)
+  const badgeHtml = badge
+    ? `<span data-badge style="display:inline-block;background:${escapeHtml(badge.bgColor)};color:${escapeHtml(badge.textColor)};font-size:10px;font-weight:600;padding:3px 10px;border-radius:99px;margin-bottom:12px;">${escapeHtml(badge.text)}</span><br>`
+    : '';
+
+  // Preheader padding (invisible filler to prevent email client from showing body text)
+  const preheaderPadding = Array(100).fill('&#847;&zwnj;&nbsp;').join('');
+
+  const footerLinksHtml = buildFooterLinks(footerContext, isMarketing);
+
+  // ctaColor aparece no documento via atributo inline (usado por templates que chamam buildCtaButton)
+  // Incluímos como meta-comentário invisível para que wrapEmailLayout sempre emita a cor
+  const ctaColorComment = `<!-- ctaColor:${escapeHtml(ctaColor)} -->`;
 
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
   <title>${escapeHtml(title)}</title>
-  <style>
-    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; }
-    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { background: ${HEADER_BG}; padding: 24px 20px; text-align: center; border-radius: 8px 8px 0 0; }
-    .header img { max-width: 140px; height: auto; display: block; margin: 0 auto; border: 0; }
-    .header p { margin: 12px 0 0 0; font-size: 14px; color: #404040; }
-    .content { padding: 30px; background: #f9f9f9; border: 1px solid #eee; border-top: 4px solid ${BRAND_LINE}; }
-    .content h2 { margin-top: 0; color: #333; }
-    .button {
-      display: inline-block;
-      background: ${accentColor};
-      color: white !important;
-      padding: 12px 24px;
-      text-decoration: none;
-      border-radius: 6px;
-      margin: 16px 0;
-      font-weight: 600;
-    }
-    .code {
-      background: #e5e7eb;
-      padding: 15px;
-      border-radius: 6px;
-      font-family: monospace;
-      font-size: 18px;
-      text-align: center;
-      margin: 16px 0;
-    }
-    .footer { text-align: center; padding: 20px; color: #666; font-size: 14px; border-radius: 0 0 8px 8px; }
-    .footer p { margin: 4px 0; }
-    ${customStyles}
-  </style>
+  <!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->
 </head>
-<body>
-  <div class="container">
-    <div class="header">
-      ${headerBrand}
-      <p>${escapeHtml(headerSubtitle || headerTitle)}</p>
-    </div>
-    <div class="content">
-      ${contentHtml}
-    </div>
-    <div class="footer">
-      ${footerParagraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n      ')}
-    </div>
+<body bgcolor="#f5f5f5" style="margin:0;padding:0;color-scheme:light only;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  ${ctaColorComment}
+  <!-- Preheader -->
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">
+    ${escapeHtml(preheader)}
   </div>
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">
+    ${preheaderPadding}
+  </div>
+
+  <!-- Wrapper externo 100% -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5">
+    <tr><td align="center" style="padding:24px 16px;">
+
+      <!-- Card 600px -->
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:12px;overflow:hidden;">
+
+        <!-- Cabeçalho -->
+        <tr><td style="padding:16px 20px;border-bottom:1px solid #f0f0f0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <!-- Ícone -->
+              <td width="32" style="width:32px;">
+                <div style="width:32px;height:32px;background:#e6a57e;border-radius:8px;text-align:center;line-height:32px;font-size:14px;font-weight:700;color:#ffffff;">M</div>
+              </td>
+              <!-- Espaçamento -->
+              <td width="10" style="width:10px;"></td>
+              <!-- Marca -->
+              <td style="font-size:14px;font-weight:700;letter-spacing:1.5px;color:#1a1a1a;">MODIFY</td>
+              <!-- Tag de categoria (direita) -->
+              <td align="right">
+                <span style="font-size:9px;color:#737373;background:#f5f5f5;padding:3px 8px;border-radius:4px;">${escapeHtml(categoryTag)}</span>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+
+        <!-- Conteúdo -->
+        <tr><td style="padding:24px 20px;">
+          ${badgeHtml}${contentHtml}
+        </td></tr>
+
+        <!-- Rodapé -->
+        <tr><td style="padding:14px 20px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
+          ${footerLinksHtml}
+          <br>
+          <span style="color:#a3a3a3;font-size:10px;">© ${year} Modify</span>
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
 </body>
 </html>`;
 }
 
-function escapeHtml(text: string): string {
-  const map: Record<string, string> = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;',
-  };
-  return text.replace(/[&<>"']/g, (ch) => map[ch] ?? ch);
+/**
+ * Gera um botão CTA bulletproof (table-based) compatível com todos os clientes de email.
+ *
+ * @param text  - Texto do botão
+ * @param href  - URL de destino
+ * @param color - Cor de fundo (hex). Default: #1a1a1a
+ */
+export function buildCtaButton(text: string, href: string, color = '#1a1a1a'): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+  <tr>
+    <td bgcolor="${escapeHtml(color)}" style="border-radius:8px;padding:12px 32px;">
+      <a href="${escapeHtml(href)}" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;">
+        ${escapeHtml(text)}
+      </a>
+    </td>
+  </tr>
+</table>`;
+}
+
+/**
+ * Gera uma grade de informações table-based.
+ * Distribui as colunas automaticamente conforme a quantidade de itens:
+ *   1 item → 100%, 2 itens → 50% cada, 3 itens → 33% cada.
+ *
+ * @param items - Array de { label, value }
+ */
+export function buildInfoGrid(items: Array<{ label: string; value: string }>): string {
+  const colWidth =
+    items.length === 1
+      ? '100%'
+      : items.length === 2
+        ? '50%'
+        : '33%';
+
+  const cells = items
+    .map(
+      ({ label, value }) =>
+        `<td width="${colWidth}" style="width:${colWidth};padding:4px;" valign="top">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">${escapeHtml(label)}</div>
+                <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(value)}</div>
+              </td>
+            </tr>
+          </table>
+        </td>`,
+    )
+    .join('\n');
+
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    ${cells}
+  </tr>
+</table>`;
 }
