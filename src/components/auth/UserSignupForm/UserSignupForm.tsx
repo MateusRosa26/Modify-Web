@@ -10,7 +10,7 @@ import {
   validateCEP,
 } from '@utils/validation';
 import { PasswordStrengthIndicator } from '@components/auth/PasswordStrengthIndicator/PasswordStrengthIndicator';
-import './UserSignupForm.css';
+import s from './UserSignupForm.module.css';
 
 const USER_VERIFY_EMAIL_KEY = 'user_verify_email';
 
@@ -364,136 +364,136 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
   };
 
   return (
-    <form onSubmit={handleSubmit} className="user-signup-form">
+    <form onSubmit={handleSubmit} className={s['user-signup-form']}>
       <h2>Criar Conta</h2>
 
       {errors.general && (
-        <div className="error-message general-error">{errors.general}</div>
+        <div className={`${s['error-message']} ${s['general-error']}`}>{errors.general}</div>
       )}
 
       {/* Dados Pessoais */}
-      <div className="form-section">
+      <div className={s['form-section']}>
         <h3>Dados Pessoais</h3>
 
-        <div className="form-row">
-          <div className="form-group">
+        <div className={s['form-row']}>
+          <div className={s['form-group']}>
             <label htmlFor="firstName">Nome *</label>
             <input
               type="text"
               id="firstName"
               value={formData.firstName}
               onChange={(e) => handleInputChange('firstName', e.target.value)}
-              className={errors.firstName ? 'error' : ''}
+              className={errors.firstName ? s.error : ''}
               placeholder="Seu nome"
               required
             />
-            {errors.firstName && <span className="error-message">{errors.firstName}</span>}
+            {errors.firstName && <span className={s['error-message']}>{errors.firstName}</span>}
           </div>
 
-          <div className="form-group">
+          <div className={s['form-group']}>
             <label htmlFor="lastName">Sobrenome *</label>
             <input
               type="text"
               id="lastName"
               value={formData.lastName}
               onChange={(e) => handleInputChange('lastName', e.target.value)}
-              className={errors.lastName ? 'error' : ''}
+              className={errors.lastName ? s.error : ''}
               placeholder="Seu sobrenome"
               required
             />
-            {errors.lastName && <span className="error-message">{errors.lastName}</span>}
+            {errors.lastName && <span className={s['error-message']}>{errors.lastName}</span>}
           </div>
         </div>
 
-        <div className="form-group">
+        <div className={s['form-group']}>
           <label htmlFor="email">Email *</label>
           <input
             type="email"
             id="email"
             value={formData.email}
             onChange={(e) => handleInputChange('email', e.target.value)}
-            className={errors.email ? 'error' : ''}
+            className={errors.email ? s.error : ''}
             placeholder="seu@email.com"
             required
           />
-          {errors.email && <span className="error-message">{errors.email}</span>}
+          {errors.email && <span className={s['error-message']}>{errors.email}</span>}
         </div>
 
-        <div className="form-group">
+        <div className={s['form-group']}>
           <label htmlFor="password">Senha *</label>
           <input
             type="password"
             id="password"
             value={formData.password}
             onChange={(e) => handleInputChange('password', e.target.value)}
-            className={errors.password ? 'error' : ''}
+            className={errors.password ? s.error : ''}
             placeholder="Sua senha"
             required
           />
-          {errors.password && <span className="error-message">{errors.password}</span>}
+          {errors.password && <span className={s['error-message']}>{errors.password}</span>}
           <PasswordStrengthIndicator password={formData.password} />
         </div>
 
-        <div className="form-group">
+        <div className={s['form-group']}>
           <label htmlFor="confirmPassword">Confirmar Senha *</label>
           <input
             type="password"
             id="confirmPassword"
             value={formData.confirmPassword}
             onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-            className={errors.confirmPassword ? 'error' : ''}
+            className={errors.confirmPassword ? s.error : ''}
             placeholder="Confirme sua senha"
             required
           />
-          {errors.confirmPassword && <span className="error-message">{errors.confirmPassword}</span>}
+          {errors.confirmPassword && <span className={s['error-message']}>{errors.confirmPassword}</span>}
         </div>
 
-        <div className="form-row">
-          <div className="form-group">
+        <div className={s['form-row']}>
+          <div className={s['form-group']}>
             <label htmlFor="phone">Telefone *</label>
             <input
               type="tel"
               id="phone"
               value={formData.phone}
               onChange={(e) => handleInputChange('phone', e.target.value)}
-              className={errors.phone ? 'error' : ''}
+              className={errors.phone ? s.error : ''}
               placeholder="(00) 00000-0000"
               required
             />
-            {errors.phone && <span className="error-message">{errors.phone}</span>}
+            {errors.phone && <span className={s['error-message']}>{errors.phone}</span>}
           </div>
 
-          <div className="form-group">
+          <div className={s['form-group']}>
             <label htmlFor="cpf">CPF *</label>
             <input
               type="text"
               id="cpf"
               value={formData.cpf}
               onChange={(e) => handleInputChange('cpf', e.target.value)}
-              className={errors.cpf ? 'error' : ''}
+              className={errors.cpf ? s.error : ''}
               placeholder="000.000.000-00"
               maxLength={14}
               required
             />
-            {errors.cpf && <span className="error-message">{errors.cpf}</span>}
+            {errors.cpf && <span className={s['error-message']}>{errors.cpf}</span>}
           </div>
         </div>
 
-        <div className="form-row">
-          <div className="form-group">
+        <div className={s['form-row']}>
+          <div className={s['form-group']}>
             <label htmlFor="birthDate">Data de Nascimento *</label>
             <input
               type="date"
               id="birthDate"
               value={formData.birthDate}
               onChange={(e) => handleInputChange('birthDate', e.target.value)}
-              className={errors.birthDate ? 'error' : ''}
+              className={errors.birthDate ? s.error : ''}
               required
             />
-            {errors.birthDate && <span className="error-message">{errors.birthDate}</span>}
+            {errors.birthDate && <span className={s['error-message']}>{errors.birthDate}</span>}
           </div>
 
-          <div className="form-group">
+          <div className={s['form-group']}>
             <label htmlFor="gender">Gênero</label>
             <select
               id="gender"
@@ -508,7 +508,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           </div>
         </div>
 
-        <div className="form-group">
+        <div className={s['form-group']}>
           <label htmlFor="instagram">Instagram <span style={{ fontSize: '0.85em', color: '#666' }}>(Opcional)</span></label>
           <input
             type="text"
@@ -521,10 +521,10 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
       </div>
 
       {/* Endereço */}
-      <div className="form-section">
+      <div className={s['form-section']}>
         <h3>Endereço</h3>
 
-        <div className="form-group">
+        <div className={s['form-group']}>
           <label htmlFor="cep">CEP *</label>
           <input
             type="text"
@@ -537,45 +537,45 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               e.preventDefault();
               handleInputChange('cep', formatted);
             }}
-            className={errors.cep ? 'error' : ''}
+            className={errors.cep ? s.error : ''}
             placeholder="00000-000"
             maxLength={9}
             required
           />
-          {isLoadingCEP && <span className="loading-indicator">Buscando...</span>}
-          {errors.cep && <span className="error-message">{errors.cep}</span>}
+          {isLoadingCEP && <span className={s['loading-indicator']}>Buscando...</span>}
+          {errors.cep && <span className={s['error-message']}>{errors.cep}</span>}
         </div>
 
-        <div className="form-group">
+        <div className={s['form-group']}>
           <label htmlFor="address">Endereço *</label>
           <input
             type="text"
             id="address"
             value={formData.address}
             onChange={(e) => handleInputChange('address', e.target.value)}
-            className={errors.address ? 'error' : ''}
+            className={errors.address ? s.error : ''}
             placeholder="Rua, Avenida, etc."
             required
           />
-          {errors.address && <span className="error-message">{errors.address}</span>}
+          {errors.address && <span className={s['error-message']}>{errors.address}</span>}
         </div>
 
-        <div className="form-row">
-          <div className="form-group">
+        <div className={s['form-row']}>
+          <div className={s['form-group']}>
             <label htmlFor="number">Número *</label>
             <input
               type="text"
               id="number"
               value={formData.number}
               onChange={(e) => handleInputChange('number', e.target.value)}
-              className={errors.number ? 'error' : ''}
+              className={errors.number ? s.error : ''}
               placeholder="123"
               required
             />
-            {errors.number && <span className="error-message">{errors.number}</span>}
+            {errors.number && <span className={s['error-message']}>{errors.number}</span>}
           </div>
 
-          <div className="form-group">
+          <div className={s['form-group']}>
             <label htmlFor="complement">Complemento</label>
             <input
               type="text"
@@ -587,40 +587,40 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           </div>
         </div>
 
-        <div className="form-row">
-          <div className="form-group">
+        <div className={s['form-row']}>
+          <div className={s['form-group']}>
             <label htmlFor="city">Cidade *</label>
             <input
               type="text"
               id="city"
               value={formData.city}
               onChange={(e) => handleInputChange('city', e.target.value)}
-              className={errors.city ? 'error' : ''}
+              className={errors.city ? s.error : ''}
               placeholder="Sua cidade"
               required
             />
-            {errors.city && <span className="error-message">{errors.city}</span>}
+            {errors.city && <span className={s['error-message']}>{errors.city}</span>}
           </div>
 
-          <div className="form-group">
+          <div className={s['form-group']}>
             <label htmlFor="state">Estado *</label>
             <input
               type="text"
               id="state"
               value={formData.state}
               onChange={(e) => handleInputChange('state', e.target.value.toUpperCase())}
-              className={errors.state ? 'error' : ''}
+              className={errors.state ? s.error : ''}
               placeholder="SP"
               maxLength={2}
               required
             />
-            {errors.state && <span className="error-message">{errors.state}</span>}
+            {errors.state && <span className={s['error-message']}>{errors.state}</span>}
           </div>
         </div>
       </div>
 
       {/* Checkbox de Termos de Uso - OBRIGATÓRIO */}
-      <div className="terms-checkbox-group">
+      <div className={s['terms-checkbox-group']}>
         <input
           type="checkbox"
           id="acceptedTerms"
@@ -628,19 +628,19 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           onChange={(e) => {
             handleInputChange('acceptedTerms', e.target.checked);
           }}
-          style={{ 
+          style={{
             accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
           }}
           required
         />
-        <span 
-          className="terms-text" 
+        <span
+          className={s['terms-text']}
           onClick={() => handleInputChange('acceptedTerms', !formData.acceptedTerms)}
         >
           Eu aceito os{' '}
           <button
             type="button"
-            className="terms-link"
+            className={s['terms-link']}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -649,15 +649,15 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           >
             Termos de Uso do Consumidor
           </button>
-          {' '}<span className="required">*</span>
+          {' '}<span className={s.required}>*</span>
         </span>
         {errors.acceptedTerms && (
-          <span className="error-message">{errors.acceptedTerms}</span>
+          <span className={s['error-message']}>{errors.acceptedTerms}</span>
         )}
       </div>
 
       {/* Checkbox de Política de Privacidade - OBRIGATÓRIO */}
-      <div className="terms-checkbox-group">
+      <div className={s['terms-checkbox-group']}>
         <input
           type="checkbox"
           id="acceptedPrivacy"
@@ -665,19 +665,19 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           onChange={(e) => {
             handleInputChange('acceptedPrivacy', e.target.checked);
           }}
-          style={{ 
+          style={{
             accentColor: errors.acceptedPrivacy ? '#ef4444' : '#e6a57e'
           }}
           required
         />
-        <span 
-          className="terms-text" 
+        <span
+          className={s['terms-text']}
           onClick={() => handleInputChange('acceptedPrivacy', !formData.acceptedPrivacy)}
         >
           Eu aceito a{' '}
           <button
             type="button"
-            className="terms-link"
+            className={s['terms-link']}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -686,14 +686,14 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           >
             Política de Privacidade
           </button>
-          {' '}<span className="required">*</span>
+          {' '}<span className={s.required}>*</span>
         </span>
         {errors.acceptedPrivacy && (
-          <span className="error-message">{errors.acceptedPrivacy}</span>
+          <span className={s['error-message']}>{errors.acceptedPrivacy}</span>
         )}
       </div>
 
-      <button type="submit" disabled={loading} className="submit-button">
+      <button type="submit" disabled={loading} className={s['submit-button']}>
         {loading ? 'Criando conta...' : 'Criar Conta'}
       </button>
 
