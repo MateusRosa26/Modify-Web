@@ -16,7 +16,7 @@ import { CheckoutStepIndicator, CheckoutReviewStep, CheckoutOrderSummary } from 
 import { CheckoutPaymentStepV2 } from '@components/checkout/CheckoutPaymentStepV2';
 import { AlertModal } from '@components/common/AlertModal';
 import { ROUTES } from '@constants/routes';
-import './CheckoutPage.css'; // reutiliza estilos do checkout pro
+import s from './CheckoutPage.module.css'; // reutiliza estilos do checkout pro
 
 function getSellerGroupsCount(cartItems: { sellerName: string }[]): number {
   const names = new Set(cartItems.map((i) => i.sellerName || 'Loja'));
@@ -104,7 +104,7 @@ const CheckoutPageV2Content: React.FC = () => {
     }
   }, [authLoading, user, checkoutItems, totalPrice, totalItems, trackEvent]);
 
-  if (authLoading) return <div className="checkout-loading"><p>Carregando...</p></div>;
+  if (authLoading) return <div className={s['checkout-loading']}><p>Carregando...</p></div>;
   if (!user) return null;
 
   if (isSeller) {
@@ -125,27 +125,27 @@ const CheckoutPageV2Content: React.FC = () => {
   if (checkoutItems.length === 0) return null;
 
   return (
-    <div className="checkout-page">
+    <div className={s['checkout-page']}>
       <PageHelmet seoData={seoData} />
-      <div className="checkout-container">
-        <div className="checkout-header">
-          <button className="btn-cancel-checkout" onClick={() => { setCheckoutScope(null); navigate(ROUTES.HOME); }}>
+      <div className={s['checkout-container']}>
+        <div className={s['checkout-header']}>
+          <button className={s['btn-cancel-checkout']} onClick={() => { setCheckoutScope(null); navigate(ROUTES.HOME); }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
             </svg>
             Cancelar
           </button>
-          <h1 className="checkout-title">Finalizar Compra</h1>
+          <h1 className={s['checkout-title']}>Finalizar Compra</h1>
         </div>
 
         <CheckoutStepIndicator currentStep={currentStep} totalSteps={totalSteps} />
 
-        <div className="checkout-content">
-          <div className="checkout-main">
+        <div className={s['checkout-content']}>
+          <div className={s['checkout-main']}>
             {currentStep === 1 && <CheckoutReviewStep onContinue={nextStep} />}
             {currentStep === 2 && <CheckoutPaymentStepV2 />}
           </div>
-          <div className="checkout-sidebar">
+          <div className={s['checkout-sidebar']}>
             <CheckoutOrderSummary />
           </div>
         </div>
