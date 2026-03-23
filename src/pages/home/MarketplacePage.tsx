@@ -13,7 +13,6 @@ import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { useStoreBanners } from '@hooks/store/use-store-banners';
 import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import { ROUTES } from '@constants/routes';
-import logoModifyBranco from '@assets/Logos/LOGO_MODIFAY_FINAL_BRANCO.png';
 // Ícones SVG das categorias
 import iconVestidos from '@assets/Icons/Categorias/Vestidos.svg?url';
 import iconSaias from '@assets/Icons/Categorias/Saias.svg?url';
@@ -107,8 +106,6 @@ export const MarketplacePage = () => {
     enabled: !!user?.id,
     staleTime: 5 * 60 * 1000,
   });
-  const isSeller = userType === 'SELLER';
-
   const handleProductClick = (productId: string, slug?: string) => {
     if (slug) {
       navigate(`/product/${slug}`);
