@@ -277,9 +277,9 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
               const target = e.target as HTMLImageElement;
               target.style.display = 'none';
               const parent = target.parentElement;
-              if (parent && !parent.querySelector('.logo-text')) {
+              if (parent && !parent.querySelector(`.${s['logo-text']}`)) {
                 const fallback = document.createElement('span');
-                fallback.className = 'logo-text';
+                fallback.className = s['logo-text'];
                 fallback.textContent = 'MODIFY';
                 parent.appendChild(fallback);
               }
