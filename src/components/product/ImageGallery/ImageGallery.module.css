@@ -1,0 +1,427 @@
+/* Container principal da galeria - thumbnails à esquerda, imagem principal à direita */
+/* Duplicando o seletor para aumentar especificidade (0,2,0) */
+.image-gallery.image-gallery {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
+/* Coluna de thumbnails - esquerda */
+.image-gallery.image-gallery .thumbnails {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 80px;
+  min-width: 80px;
+  max-width: 80px;
+  flex-shrink: 0;
+  flex-grow: 0;
+}
+
+.image-gallery.image-gallery .thumbnail {
+  width: 80px;
+  height: 106px;
+  border: 1px solid #e5e5e5;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.2s;
+  border-radius: 4px;
+  background: none;
+  padding: 0;
+}
+
+.image-gallery.image-gallery .thumbnail.active {
+  border-color: #000;
+  border-width: 2px;
+}
+
+.image-gallery.image-gallery .thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Wrapper da imagem principal - direita */
+.image-gallery.image-gallery .main-image-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 80px - 0.75rem);
+  position: relative;
+  padding-left: 0.75rem;
+}
+
+.image-gallery.image-gallery .main-image {
+  position: relative;
+  cursor: pointer;
+  width: 100%;
+  aspect-ratio: 3/4; /* Proporção ideal para roupas (retrato) */
+  background-color: #f9f9f9; /* Fundo sutil caso a imagem não preencha todo o espaço */
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.image-gallery.image-gallery .main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+/* Fullscreen Modal - Como YouTube/PowerPoint: acima de TUDO (header, nav, etc.) */
+.fullscreen-modal {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+  animation: fadeIn 0.3s ease;
+  isolation: isolate;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fullscreen-image-wrapper {
+  max-width: 90vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: zoom-in;
+  transition: all 0.3s ease;
+  background-color: transparent;
+  border-radius: 8px;
+  padding: 1rem;
+  overflow: visible;
+}
+
+.fullscreen-image-wrapper.zoomed {
+  cursor: move;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: visible;
+  background-color: transparent;
+  padding: 0;
+}
+
+.fullscreen-image {
+  max-width: min(90vw, 600px);
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.3s ease, opacity 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: imageZoomIn 0.3s ease;
+  display: block;
+}
+
+@keyframes imageZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.fullscreen-image.zoomed {
+  max-width: none;
+  max-height: none;
+  cursor: move;
+}
+
+/* Botão Fechar - Melhorado */
+.fullscreen-close {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.75rem;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  z-index: 10001;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.fullscreen-close:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: rotate(90deg) scale(1.1);
+}
+
+.fullscreen-close:active {
+  transform: rotate(90deg) scale(0.95);
+}
+
+/* Botões de Navegação - Melhorados */
+.fullscreen-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 2.5rem;
+  font-weight: 300;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  z-index: 10001;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.fullscreen-prev {
+  left: 2rem;
+}
+
+.fullscreen-next {
+  right: 2rem;
+}
+
+.fullscreen-nav:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.fullscreen-nav:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.fullscreen-nav:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.fullscreen-nav:disabled:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-50%) scale(1);
+}
+
+/* Indicador de Posição - Melhorado */
+.fullscreen-indicator {
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 0.75rem 1.5rem;
+  border-radius: 24px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  z-index: 10001;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Thumbnails do Modal */
+.fullscreen-thumbnails {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.75rem;
+  max-width: 90vw;
+  overflow-x: auto;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 16px;
+  z-index: 10001;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+.fullscreen-thumbnails::-webkit-scrollbar {
+  height: 6px;
+}
+
+.fullscreen-thumbnails::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fullscreen-thumbnails::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.fullscreen-thumbnails::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.fullscreen-thumbnail {
+  width: 60px;
+  height: 80px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.fullscreen-thumbnail:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-4px);
+}
+
+.fullscreen-thumbnail.active {
+  border-color: white;
+  transform: scale(1.05);
+}
+
+.fullscreen-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Zoom Hint */
+.zoom-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeInOut 2s ease;
+}
+
+@keyframes fadeInOut {
+  0%, 100% {
+    opacity: 0;
+  }
+  10%, 90% {
+    opacity: 1;
+  }
+}
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+  .fullscreen-close {
+    top: 1rem;
+    right: 1rem;
+    width: 44px;
+    height: 44px;
+    font-size: 1.5rem;
+  }
+
+  .fullscreen-nav {
+    width: 48px;
+    height: 48px;
+    font-size: 2rem;
+  }
+
+  .fullscreen-prev {
+    left: 1rem;
+  }
+
+  .fullscreen-next {
+    right: 1rem;
+  }
+
+  .fullscreen-thumbnails {
+    bottom: 1rem;
+    padding: 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .fullscreen-thumbnail {
+    width: 50px;
+    height: 66px;
+  }
+
+  .fullscreen-indicator {
+    top: 1rem;
+    font-size: 0.8125rem;
+    padding: 0.5rem 1rem;
+  }
+}
+
+/* Mobile - main image em cima, thumbnails horizontais abaixo */
+@media (max-width: 768px) {
+  .image-gallery.image-gallery {
+    flex-direction: column-reverse; /* main image no topo, thumbnails abaixo */
+    gap: 0.75rem; /* espaçamento entre imagem principal e tira de thumbnails */
+  }
+
+  .image-gallery.image-gallery .main-image-wrapper {
+    max-width: 100%;
+    padding-left: 0;
+  }
+
+  .image-gallery.image-gallery .thumbnails {
+    flex-direction: row;
+    width: 100%;
+    overflow-x: auto;
+    min-width: 100%;
+    scrollbar-width: none;
+  }
+
+  .image-gallery.image-gallery .thumbnails::-webkit-scrollbar {
+    display: none;
+  }
+
+  .image-gallery.image-gallery .thumbnail {
+    flex-shrink: 0;
+  }
+
+  .image-gallery.image-gallery .main-image img {
+    max-width: 100%;
+  }
+}

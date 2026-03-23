@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import './ImageGallery.css';
+import s from './ImageGallery.module.css';
 
 export interface ProductImage {
   id: string;
@@ -158,21 +158,21 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
 
   if (sortedImages.length === 0) {
     return (
-      <div className="image-gallery">
-        <div className="no-image-placeholder">Sem imagem disponível</div>
+      <div className={s['image-gallery']}>
+        <div className={s['no-image-placeholder']}>Sem imagem disponível</div>
       </div>
     );
   }
 
   return (
     <>
-      <div className="image-gallery">
+      <div className={s['image-gallery']}>
         {/* Thumbnails */}
-        <div className="thumbnails">
+        <div className={s['thumbnails']}>
           {sortedImages.map((img, index) => (
             <button
               key={img.id}
-              className={`thumbnail ${selectedIndex === index ? 'active' : ''}`}
+              className={`${s['thumbnail']} ${selectedIndex === index ? s['active'] : ''}`}
               onClick={() => setSelectedIndex(index)}
               aria-label={`Ver imagem ${index + 1} de ${sortedImages.length}`}
               type="button"
@@ -183,9 +183,9 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         </div>
 
         {/* Main Image */}
-        <div className="main-image-wrapper">
+        <div className={s['main-image-wrapper']}>
           <div
-            className="main-image"
+            className={s['main-image']}
             onClick={handleMainImageClick}
           >
             {selectedImage && (
@@ -202,9 +202,9 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
       {/* Fullscreen Modal - Portal no body para ficar acima de TUDO (header, nav, etc.) */}
       {isFullscreenOpen &&
         createPortal(
-          <div className="fullscreen-modal" onClick={handleOverlayClick} role="dialog" aria-modal="true" aria-label="Visualização em tela cheia da imagem">
+          <div className={s['fullscreen-modal']} onClick={handleOverlayClick} role="dialog" aria-modal="true" aria-label="Visualização em tela cheia da imagem">
             <button
-              className="fullscreen-close"
+              className={s['fullscreen-close']}
               onClick={() => setIsFullscreenOpen(false)}
               aria-label="Fechar visualização em tela cheia"
               type="button"
@@ -213,7 +213,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             </button>
 
             <button
-              className="fullscreen-nav fullscreen-prev"
+              className={`${s['fullscreen-nav']} ${s['fullscreen-prev']}`}
               onClick={handlePrevious}
               aria-label="Imagem anterior"
               type="button"
@@ -223,7 +223,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             </button>
 
             <button
-              className="fullscreen-nav fullscreen-next"
+              className={`${s['fullscreen-nav']} ${s['fullscreen-next']}`}
               onClick={handleNext}
               aria-label="Próxima imagem"
               type="button"
@@ -232,12 +232,12 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               ›
             </button>
 
-            <div className="fullscreen-indicator">
+            <div className={s['fullscreen-indicator']}>
               {selectedIndex + 1} / {sortedImages.length}
             </div>
 
             <div
-              className={`fullscreen-image-wrapper ${isZoomed ? 'zoomed' : ''}`}
+              className={`${s['fullscreen-image-wrapper']} ${isZoomed ? s['zoomed'] : ''}`}
               onClick={handleImageZoomClick}
               onWheel={handleWheel}
               onMouseDown={handleMouseDown}
@@ -248,7 +248,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               <img
                 src={selectedImage.image}
                 alt={selectedImage.alt_text || productName}
-                className={`fullscreen-image ${isZoomed ? 'zoomed' : ''}`}
+                className={`${s['fullscreen-image']} ${isZoomed ? s['zoomed'] : ''}`}
                 style={{
                   transform: `scale(${zoomLevel}) translate(${imagePosition.x / zoomLevel}px, ${imagePosition.y / zoomLevel}px)`,
                   cursor: isZoomed ? 'move' : 'zoom-in'
@@ -258,11 +258,11 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             </div>
 
             {sortedImages.length > 1 && (
-              <div className="fullscreen-thumbnails">
+              <div className={s['fullscreen-thumbnails']}>
                 {sortedImages.map((img, index) => (
                   <button
                     key={img.id}
-                    className={`fullscreen-thumbnail ${selectedIndex === index ? 'active' : ''}`}
+                    className={`${s['fullscreen-thumbnail']} ${selectedIndex === index ? s['active'] : ''}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelectedIndex(index);
