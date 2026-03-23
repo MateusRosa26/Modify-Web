@@ -12,7 +12,7 @@ import { supabase } from '@lib/supabase';
 import { CheckoutStepIndicator, CheckoutReviewStep, CheckoutOrderSummary, CheckoutPaymentStep } from '@components/checkout';
 import { AlertModal } from '@components/common/AlertModal';
 import { ROUTES } from '@constants/routes';
-import './CheckoutPage.css';
+import s from './CheckoutPage.module.css';
 
 function getSellerGroupsCount(cartItems: { sellerName: string }[]): number {
   const names = new Set(cartItems.map((i) => i.sellerName || 'Loja'));
@@ -128,7 +128,7 @@ const CheckoutPageContent: React.FC = () => {
 
   if (authLoading) {
     return (
-      <div className="checkout-loading">
+      <div className={s['checkout-loading']}>
         <p>Carregando...</p>
       </div>
     );
@@ -164,12 +164,12 @@ const CheckoutPageContent: React.FC = () => {
   };
 
   return (
-    <div className="checkout-page">
+    <div className={s['checkout-page']}>
       <PageHelmet seoData={seoData} />
-      <div className="checkout-container">
-        <div className="checkout-header">
-          <button 
-            className="btn-cancel-checkout"
+      <div className={s['checkout-container']}>
+        <div className={s['checkout-header']}>
+          <button
+            className={s['btn-cancel-checkout']}
             onClick={handleCancel}
             aria-label="Cancelar compra e voltar"
           >
@@ -179,16 +179,16 @@ const CheckoutPageContent: React.FC = () => {
             </svg>
             Cancelar
           </button>
-          <h1 className="checkout-title">Finalizar Compra</h1>
+          <h1 className={s['checkout-title']}>Finalizar Compra</h1>
         </div>
-        
-        <CheckoutStepIndicator 
-          currentStep={currentStep} 
-          totalSteps={totalSteps} 
+
+        <CheckoutStepIndicator
+          currentStep={currentStep}
+          totalSteps={totalSteps}
         />
 
-        <div className="checkout-content">
-          <div className="checkout-main">
+        <div className={s['checkout-content']}>
+          <div className={s['checkout-main']}>
             {currentStep === 1 && (
               <CheckoutReviewStep onContinue={nextStep} />
             )}
@@ -197,7 +197,7 @@ const CheckoutPageContent: React.FC = () => {
             )}
           </div>
 
-          <div className="checkout-sidebar">
+          <div className={s['checkout-sidebar']}>
             <CheckoutOrderSummary />
           </div>
         </div>
