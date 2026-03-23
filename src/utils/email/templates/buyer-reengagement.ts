@@ -4,61 +4,44 @@
  * Envio: apenas 1 vez. Respeitar opt-out de marketing (marketing_emails).
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
+import {
+  APP_URL,
+  EmailTemplate,
+  buildCtaButton,
+  wrapEmailLayout,
+} from '@utils/email/layout';
 
 export interface BuyerReengagementData {
   nome_cliente: string;
   exploreUrl?: string;
 }
 
-export interface BuyerReengagementTemplate {
-  subject: string;
-  html: string;
-  text: string;
-}
-
-const escapeHtml = (s: string) =>
-  String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-/** URL de novidades (recém-chegados) conforme definido no planejamento Onda 4. */
-const DEFAULT_EXPLORE_NEWEST =
-  (import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com') + '/explore/products?sort=newest';
-
-export function buyerReengagementTemplate(
-  data: BuyerReengagementData
-): BuyerReengagementTemplate {
+export function buyerReengagementTemplate(data: BuyerReengagementData): EmailTemplate {
   const { nome_cliente, exploreUrl } = data;
-  const url = exploreUrl || DEFAULT_EXPLORE_NEWEST;
+  const url = sanitizeUrl(exploreUrl || `${APP_URL}/explore/products?sort=newest`);
 
   const contentHtml = `
-    <h2>Olá, ${escapeHtml(nome_cliente)}!</h2>
-    <p>Faz um tempo que você não passa pela Modify. Enquanto isso, novas marcas e peças chegaram à plataforma.</p>
-    <p>A Modify reúne marcas independentes com peças únicas que você dificilmente encontra em outro lugar. Cada visita é uma chance de descobrir algo novo.</p>
-    <div style="text-align: center;">
-      <a href="${url}" class="button">Explorar novidades</a>
-    </div>
-    <p>Até logo!</p>
-    <p>Equipe Modify</p>
-  `;
+<p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">${escapeHtml(nome_cliente)}, tem novidades na Modify</p>
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">Faz um tempo que você não passa por aqui. Enquanto isso, novas marcas e peças chegaram à plataforma — e vale a pena conferir.</p>
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 24px;">A Modify reúne marcas independentes com peças únicas que você dificilmente encontra em outro lugar. Cada visita é uma chance de descobrir algo novo.</p>
+${buildCtaButton('Explorar novidades', url)}
+`;
+
+  const subject = `${nome_cliente}, tem novidades na Modify`;
 
   const html = wrapEmailLayout({
-    title: 'Tem novidades esperando por você na Modify',
-    headerTitle: 'Sentimos sua falta',
-    headerSubtitle: `${escapeHtml(nome_cliente)}, tem novidades por aqui`,
+    title: subject,
+    preheader: 'Novas marcas e produtos esperando por você.',
+    categoryTag: 'Novidades',
     contentHtml,
+    footerContext: 'buyer',
+    isMarketing: true,
   });
 
-  return {
-    subject: `${nome_cliente}, tem novidades esperando por você na Modify`,
-    html,
-    text: `
-Olá, ${nome_cliente}!
+  const text = `${nome_cliente}, tem novidades na Modify
 
-Faz um tempo que você não passa pela Modify. Enquanto isso, novas marcas e peças chegaram à plataforma.
+Faz um tempo que você não passa por aqui. Enquanto isso, novas marcas e peças chegaram à plataforma — e vale a pena conferir.
 
 A Modify reúne marcas independentes com peças únicas que você dificilmente encontra em outro lugar. Cada visita é uma chance de descobrir algo novo.
 
@@ -66,7 +49,7 @@ Explorar novidades: ${url}
 
 Até logo!
 
-Equipe Modify
-    `.trim(),
-  };
+Equipe Modify`;
+
+  return { subject, html, text };
 }

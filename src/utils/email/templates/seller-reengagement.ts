@@ -4,74 +4,65 @@
  * Envio: apenas 1 vez.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
+import {
+  APP_URL,
+  EmailTemplate,
+  buildCtaButton,
+  buildInfoGrid,
+  wrapEmailLayout,
+} from '@utils/email/layout';
 
 export interface SellerReengagementData {
   nome_seller: string;
   dashboardUrl?: string;
 }
 
-export interface SellerReengagementTemplate {
-  subject: string;
-  html: string;
-  text: string;
-}
-
-const escapeHtml = (s: string) =>
-  String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-export function sellerReengagementTemplate(
-  data: SellerReengagementData
-): SellerReengagementTemplate {
+export function sellerReengagementTemplate(data: SellerReengagementData): EmailTemplate {
   const { nome_seller, dashboardUrl } = data;
-  const appUrl = import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com';
-  const url = dashboardUrl || `${appUrl}/seller/dashboard`;
+  const url = sanitizeUrl(dashboardUrl || `${APP_URL}/area-do-vendedor`);
+
+  const actionsGrid = buildInfoGrid([
+    { label: 'Vitrine', value: 'Adicione novos produtos para renovar sua vitrine' },
+    { label: 'Conteúdo', value: 'Atualize fotos e descrições dos produtos existentes' },
+    { label: 'Pedidos', value: 'Verifique se há mensagens ou pedidos pendentes' },
+  ]);
 
   const contentHtml = `
-    <h2>Olá, ${escapeHtml(nome_seller)}!</h2>
-    <p>Faz um tempo que você não acessa sua loja na Modify. Sua marca continua publicada e visível para compradores — mas lojas ativas têm muito mais destaque.</p>
-    <p><strong>O que você pode fazer agora:</strong></p>
-    <ul>
-      <li>Adicionar novos produtos para renovar sua vitrine.</li>
-      <li>Atualizar fotos e descrições dos produtos existentes.</li>
-      <li>Conferir se há mensagens ou pedidos pendentes.</li>
-    </ul>
-    <div style="text-align: center;">
-      <a href="${url}" class="button">Acessar minha loja</a>
-    </div>
-    <p>Se você está enfrentando alguma dificuldade ou tem sugestões, adoraríamos ouvir. É só responder este e-mail.</p>
-    <p>Equipe Modify</p>
-  `;
+<p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">${escapeHtml(nome_seller)}, sua loja te espera</p>
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">Faz um tempo que você não acessa sua loja na Modify. Sua marca continua publicada e visível para compradores — mas lojas ativas têm muito mais destaque na plataforma.</p>
+<p style="font-size:14px;font-weight:600;color:#1a1a1a;margin:0 0 12px;">O que você pode fazer agora:</p>
+${actionsGrid}
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">Se você está enfrentando alguma dificuldade ou tem sugestões, adoraríamos ouvir. É só responder este e-mail.</p>
+${buildCtaButton('Acessar minha loja', url)}
+`;
+
+  const subject = `${nome_seller}, sua loja te espera`;
 
   const html = wrapEmailLayout({
-    title: 'Sua loja na Modify está te esperando',
-    headerTitle: 'Sentimos sua falta',
-    headerSubtitle: `${escapeHtml(nome_seller)}, sua loja está te esperando`,
+    title: subject,
+    preheader: 'Sua loja na Modify está esperando por você.',
+    categoryTag: 'Sua Loja',
     contentHtml,
+    footerContext: 'seller',
+    isMarketing: true,
   });
 
-  return {
-    subject: `${nome_seller}, sua loja na Modify está te esperando`,
-    html,
-    text: `
-Olá, ${nome_seller}!
+  const text = `${nome_seller}, sua loja te espera
 
-Faz um tempo que você não acessa sua loja na Modify. Sua marca continua publicada e visível para compradores — mas lojas ativas têm muito mais destaque.
+Faz um tempo que você não acessa sua loja na Modify. Sua marca continua publicada e visível para compradores — mas lojas ativas têm muito mais destaque na plataforma.
 
 O que você pode fazer agora:
-- Adicionar novos produtos para renovar sua vitrine
-- Atualizar fotos e descrições dos produtos existentes
-- Conferir se há mensagens ou pedidos pendentes
+
+- Vitrine: adicione novos produtos para renovar sua vitrine.
+- Conteúdo: atualize fotos e descrições dos produtos existentes.
+- Pedidos: verifique se há mensagens ou pedidos pendentes.
 
 Acessar minha loja: ${url}
 
 Se você está enfrentando alguma dificuldade ou tem sugestões, é só responder este e-mail.
 
-Equipe Modify
-    `.trim(),
-  };
+Equipe Modify`;
+
+  return { subject, html, text };
 }

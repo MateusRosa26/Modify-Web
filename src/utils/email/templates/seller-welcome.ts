@@ -4,66 +4,67 @@
  * Enviar apenas se seller ainda não tiver cadastrado nenhum produto.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
+import {
+  APP_URL,
+  EmailTemplate,
+  buildCtaButton,
+  buildInfoGrid,
+  wrapEmailLayout,
+} from '@utils/email/layout';
 
 export interface SellerWelcomeEmailData {
   nome_seller: string;
   dashboardUrl?: string;
 }
 
-export interface SellerWelcomeEmailTemplate {
-  subject: string;
-  html: string;
-  text: string;
-}
-
-export function sellerWelcomeTemplate(data: SellerWelcomeEmailData): SellerWelcomeEmailTemplate {
+export function sellerWelcomeTemplate(data: SellerWelcomeEmailData): EmailTemplate {
   const { nome_seller, dashboardUrl } = data;
-  const url = dashboardUrl || `${import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com'}/area-do-vendedor`;
+  const url = sanitizeUrl(dashboardUrl || `${APP_URL}/area-do-vendedor`);
+
+  const stepsGrid = buildInfoGrid([
+    { label: 'Passo 1', value: 'Cadastrar seus produtos' },
+    { label: 'Passo 2', value: 'Configurar o frete' },
+    { label: 'Passo 3', value: 'Sua loja vai ao ar' },
+  ]);
 
   const contentHtml = `
-    <h2>Olá, ${nome_seller}!</h2>
-    <p>Que bom ter você com a gente. A Modify é um espaço feito para marcas independentes como a sua encontrarem clientes que valorizam peças únicas e com história.</p>
-    <p>Para sua loja começar a vender, você precisa:</p>
-    <ol>
-      <li>Cadastrar seus produtos com fotos e descrições</li>
-      <li>Configurar suas opções de envio</li>
-      <li>Revisar os dados da sua loja</li>
-    </ol>
-    <p>Preparamos um guia completo para te ajudar nesse processo. Ele está disponível no seu painel.</p>
-    <div style="text-align: center;">
-      <a href="${url}" class="button">Acessar minha loja</a>
-    </div>
-    <p>Se tiver qualquer dúvida, é só responder este e-mail ou abrir um ticket pelo painel.</p>
-  `;
+<p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">Bem-vindo à Modify, ${escapeHtml(nome_seller)}!</p>
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">É um prazer ter você aqui. A Modify é um espaço feito para marcas independentes como a sua encontrarem clientes que valorizam peças únicas e com história.</p>
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 20px;">Sua loja está criada. Para começar a vender, siga estes três passos:</p>
+${stepsGrid}
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">Preparamos um guia completo no seu painel para te ajudar em cada etapa. Qualquer dúvida, é só entrar em contato — estamos aqui.</p>
+${buildCtaButton('Acessar minha loja', url)}
+`;
+
+  const subject = `Bem-vindo à Modify, ${nome_seller}!`;
 
   const html = wrapEmailLayout({
-    title: 'Bem-vindo à Modify',
-    headerTitle: 'Bem-vindo! Veja como começar',
-    headerSubtitle: 'Bem-vindo à Modify',
+    title: subject,
+    preheader: '3 passos para colocar sua loja no ar.',
+    categoryTag: 'Sua Loja',
     contentHtml,
+    footerContext: 'seller',
+    isMarketing: false,
   });
 
-  return {
-    subject: `Bem-vindo à Modify, ${nome_seller}! Veja como começar`,
-    html,
-    text: `
-Olá, ${nome_seller}!
+  const text = `Bem-vindo à Modify, ${nome_seller}!
 
-Que bom ter você com a gente. A Modify é um espaço feito para marcas independentes como a sua encontrarem clientes que valorizam peças únicas e com história.
+É um prazer ter você aqui. A Modify é um espaço feito para marcas independentes como a sua encontrarem clientes que valorizam peças únicas e com história.
 
-Para sua loja começar a vender, você precisa:
-1. Cadastrar seus produtos com fotos e descrições
-2. Configurar suas opções de envio
-3. Revisar os dados da sua loja
+Sua loja está criada. Para começar a vender, siga estes três passos:
 
-Preparamos um guia completo para te ajudar nesse processo. Ele está disponível no seu painel.
+1. Cadastrar seus produtos
+2. Configurar o frete
+3. Sua loja vai ao ar
 
-Acesse: ${url}
+Preparamos um guia completo no seu painel para te ajudar em cada etapa.
 
-Se tiver qualquer dúvida, é só responder este e-mail ou abrir um ticket pelo painel.
+Acessar minha loja: ${url}
 
-Equipe Modify
-    `.trim(),
-  };
+Qualquer dúvida, é só entrar em contato.
+
+Equipe Modify`;
+
+  return { subject, html, text };
 }

@@ -4,77 +4,67 @@
  * Envio: apenas 1 vez na vida por seller.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
+import {
+  APP_URL,
+  EmailTemplate,
+  buildCtaButton,
+  buildInfoGrid,
+  wrapEmailLayout,
+} from '@utils/email/layout';
 
 export interface SellerActivationNudgeData {
   nome_seller: string;
   addProductUrl?: string;
 }
 
-export interface SellerActivationNudgeTemplate {
-  subject: string;
-  html: string;
-  text: string;
-}
-
-const escapeHtml = (s: string) =>
-  String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-export function sellerActivationNudgeTemplate(
-  data: SellerActivationNudgeData
-): SellerActivationNudgeTemplate {
+export function sellerActivationNudgeTemplate(data: SellerActivationNudgeData): EmailTemplate {
   const { nome_seller, addProductUrl } = data;
-  const appUrl = import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com';
-  const url = addProductUrl || `${appUrl}/seller/products/new`;
+  const url = sanitizeUrl(addProductUrl || `${APP_URL}/seller/products/new`);
+
+  const stepsGrid = buildInfoGrid([
+    { label: 'Passo 1', value: 'Adicionar fotos e descrição' },
+    { label: 'Passo 2', value: 'Configurar envio' },
+    { label: 'Passo 3', value: 'Publicar e vender' },
+  ]);
 
   const contentHtml = `
-    <h2>Olá, ${escapeHtml(nome_seller)}!</h2>
-    <p>Vimos que você criou sua conta na Modify, mas ainda não cadastrou seu primeiro produto. Sabemos que dar o primeiro passo pode parecer trabalhoso, mas é mais simples do que parece.</p>
-    <p>Para começar a vender, você só precisa:</p>
-    <ol>
-      <li>Cadastrar pelo menos um produto com fotos e descrição</li>
-      <li>Configurar seu método de envio</li>
-      <li>Pronto — sua loja já estará visível para compradores</li>
-    </ol>
-    <p>O primeiro produto costuma levar menos de 10 minutos para cadastrar. E se precisar de ajuda, nosso guia de onboarding cobre tudo passo a passo.</p>
-    <div style="text-align: center;">
-      <a href="${url}" class="button">Cadastrar meu primeiro produto</a>
-    </div>
-    <p>Estamos aqui para ajudar no que precisar.</p>
-    <p>Equipe Modify</p>
-  `;
+<p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">${escapeHtml(nome_seller)}, sua loja está quase pronta</p>
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">Vimos que você criou sua conta na Modify, mas ainda não cadastrou seu primeiro produto. Sabemos que dar o primeiro passo pode parecer trabalhoso — mas é mais simples do que parece.</p>
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 20px;">O cadastro do primeiro produto costuma levar <strong>menos de 10 minutos</strong>. Veja como:</p>
+${stepsGrid}
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">Pronto — sua loja já estará visível para compradores. Nosso guia de onboarding cobre cada etapa em detalhes e está disponível no painel.</p>
+${buildCtaButton('Cadastrar meu primeiro produto', url)}
+`;
+
+  const subject = `${nome_seller}, sua loja está quase pronta`;
 
   const html = wrapEmailLayout({
-    title: 'Sua loja na Modify está quase pronta',
-    headerTitle: 'Sua loja está quase pronta',
-    headerSubtitle: `${escapeHtml(nome_seller)}, falta pouco!`,
+    title: subject,
+    preheader: 'Seu primeiro produto leva menos de 10 minutos.',
+    categoryTag: 'Sua Loja',
     contentHtml,
+    footerContext: 'seller',
+    isMarketing: true,
   });
 
-  return {
-    subject: `${nome_seller}, sua loja na Modify está quase pronta`,
-    html,
-    text: `
-Olá, ${nome_seller}!
+  const text = `${nome_seller}, sua loja está quase pronta
 
-Vimos que você criou sua conta na Modify, mas ainda não cadastrou seu primeiro produto. Sabemos que dar o primeiro passo pode parecer trabalhoso, mas é mais simples do que parece.
+Vimos que você criou sua conta na Modify, mas ainda não cadastrou seu primeiro produto. Sabemos que dar o primeiro passo pode parecer trabalhoso — mas é mais simples do que parece.
 
-Para começar a vender, você só precisa:
-1. Cadastrar pelo menos um produto com fotos e descrição
-2. Configurar seu método de envio
-3. Pronto — sua loja já estará visível para compradores
+O cadastro do primeiro produto costuma levar menos de 10 minutos:
 
-O primeiro produto costuma levar menos de 10 minutos para cadastrar. E se precisar de ajuda, nosso guia de onboarding cobre tudo passo a passo.
+1. Adicionar fotos e descrição
+2. Configurar envio
+3. Publicar e vender
+
+Pronto — sua loja já estará visível para compradores.
 
 Cadastrar meu primeiro produto: ${url}
 
 Estamos aqui para ajudar no que precisar.
 
-Equipe Modify
-    `.trim(),
-  };
+Equipe Modify`;
+
+  return { subject, html, text };
 }
