@@ -16,7 +16,6 @@ import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import './StorePage.css';
-import { StoreSectionChips } from './StoreSectionChips';
 
 // Mostrar todos os produtos por seção (sem paginação)
 const INITIAL_PRODUCT_LIMIT = 9999;
@@ -580,13 +579,6 @@ export const StorePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Chips de seção — mobile only (oculto via CSS em ≥641px) */}
-      {sections.length > 1 && (
-        <StoreSectionChips
-          sections={sections.map(s => ({ id: s.id, name: s.name }))}
-        />
-      )}
-
       {/* Layout: Sidebar de Filtros + Conteúdo (seções de produtos) */}
       <main className="store-main">
         <div className="store-products-layout">
@@ -726,8 +718,6 @@ export const StorePage: React.FC = () => {
                 {sections.map((section) => (
                   <div
                     key={section.id}
-                    id={`section-${section.id}`}
-                    data-section-id={section.id}
                   >
                     <StoreSection
                       section={section}

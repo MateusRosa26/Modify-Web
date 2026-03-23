@@ -1831,25 +1831,27 @@
   .store-info-actions {
     align-self: flex-start;
     padding-top: 0;
-    align-items: flex-end;
+    align-items: flex-start;
     flex-shrink: 0;
     gap: 4px;
   }
 
   .store-info-actions-btns {
-    flex-direction: column;
+    flex-direction: row;
     gap: 4px;
+    align-items: center;
   }
 
   .store-action-btn {
-    height: 32px;
-    padding: 0 0.75rem;
-    font-size: 0.8125rem;
+    height: 28px;
+    padding: 0 0.625rem;
+    font-size: 0.75rem;
   }
 
   .store-action-btn--share {
-    padding: 0 0.625rem;
-    min-width: 32px;
+    padding: 0;
+    width: 28px;
+    min-width: 28px;
     justify-content: center;
   }
 
@@ -1861,12 +1863,6 @@
   /* Busca e sort estão na store-products-bar — ocultar do header */
   .store-info-search {
     display: none;
-  }
-
-  /* Menu de share abre para a esquerda (evita sair da tela) */
-  .store-share-menu {
-    right: auto;
-    left: 0;
   }
 
   /* Section header compacto */
@@ -1906,6 +1902,27 @@
     color: #fff;
     font-weight: 600;
   }
+
+  /* Sort na barra: ícone apenas, mobile */
+  .store-bar-sort .product-sort-select-wrapper {
+    width: 36px;
+    max-width: 36px;
+    height: 32px;
+    flex: none;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+  }
+
+  .store-bar-sort .product-sort-select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    padding: 0;
+  }
 }
 
 /* Ocultar barra de controles no desktop */
@@ -1918,62 +1935,6 @@
   .store-bar-search,
   .store-bar-sort {
     display: none;
-  }
-}
-
-/* ==========================================
-   STORE SECTION CHIPS — mobile only
-   ========================================== */
-
-/* Oculto em tablet e desktop */
-.store-section-chips {
-  display: none;
-}
-
-@media (max-width: 640px) {
-  .store-section-chips {
-    display: flex;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    gap: 0.5rem;
-    padding: 0.625rem 1rem;
-    background: #fff;
-    border-bottom: 1px solid #f3f4f6;
-    /* Sem scrollbar visível */
-    scrollbar-width: none;
-  }
-
-  .store-section-chips::-webkit-scrollbar {
-    display: none;
-  }
-
-  .section-chip {
-    flex-shrink: 0;
-    height: 28px;
-    padding: 0 0.875rem;
-    border-radius: 14px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    border: none;
-    cursor: pointer;
-    white-space: nowrap;
-    font-family: inherit;
-    transition: background 0.15s, color 0.15s;
-  }
-
-  .section-chip--inactive {
-    background: #f3f4f6;
-    color: #6b7280;
-  }
-
-  .section-chip--inactive:hover {
-    background: #e5e7eb;
-    color: #374151;
-  }
-
-  .section-chip--active {
-    background: #1a1a1a;
-    color: #fff;
   }
 }
 
