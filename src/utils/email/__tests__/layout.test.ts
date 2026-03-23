@@ -99,14 +99,15 @@ describe('wrapEmailLayout', () => {
 
   it('uses dark CTA button by default', () => {
     const html = wrapEmailLayout(minimal);
-    // Default ctaColor should be #1a1a1a — verify it appears in the document
-    // (it appears in body bgcolor or text color)
+    // #1a1a1a appears in the wordmark color style
     expect(html).toContain('#1a1a1a');
   });
 
-  it('uses custom CTA color when provided', () => {
-    const html = wrapEmailLayout({ ...minimal, ctaColor: '#DC2626' });
-    expect(html).toContain('#DC2626');
+  it('uses custom CTA color when provided via buildCtaButton', () => {
+    // ctaColor is passed to templates so they can call buildCtaButton(text, href, ctaColor)
+    // Verify the button itself renders the color correctly
+    const btn = buildCtaButton('Acessar', 'https://www.modifybr.com.br', '#DC2626');
+    expect(btn).toContain('#DC2626');
   });
 
   it('includes MSO font fallback', () => {

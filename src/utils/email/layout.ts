@@ -97,6 +97,30 @@ function buildFooterLinks(
   return `${links}${marketing}`;
 }
 
+/** Gera o bloco de rodapé completo do email. */
+function buildFooterHtml(
+  context: 'buyer' | 'seller' | 'internal',
+  isMarketing: boolean,
+  year: number,
+): string {
+  const footerLinksHtml = buildFooterLinks(context, isMarketing);
+
+  const marketingExtra = isMarketing
+    ? `<p style="font-size:10px;color:#a3a3a3;margin-top:8px;margin-bottom:0;">
+        <a href="${APP_URL}/unsubscribe" style="color:#a3a3a3;text-decoration:underline;">Cancelar inscrição</a>
+        &nbsp;·&nbsp; Modify · São Paulo, SP, Brasil
+      </p>`
+    : '';
+
+  return `<!-- Links de navegação -->
+          ${footerLinksHtml}
+          <!-- Aviso automático -->
+          <p style="font-size:10px;color:#a3a3a3;margin-top:8px;margin-bottom:0;">Este é um email automático — não responda diretamente.</p>
+          ${marketingExtra}
+          <!-- Copyright -->
+          <p style="font-size:10px;color:#a3a3a3;margin-top:4px;margin-bottom:0;">© ${year} Modify</p>`;
+}
+
 // ---------------------------------------------------------------------------
 // API pública
 // ---------------------------------------------------------------------------
@@ -127,11 +151,10 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
   // Preheader padding (invisible filler to prevent email client from showing body text)
   const preheaderPadding = Array(100).fill('&#847;&zwnj;&nbsp;').join('');
 
-  const footerLinksHtml = buildFooterLinks(footerContext, isMarketing);
+  const footerBlockHtml = buildFooterHtml(footerContext, isMarketing, year);
 
-  // ctaColor aparece no documento via atributo inline (usado por templates que chamam buildCtaButton)
-  // Incluímos como meta-comentário invisível para que wrapEmailLayout sempre emita a cor
-  const ctaColorComment = `<!-- ctaColor:${escapeHtml(ctaColor)} -->`;
+  // Suppress unused variable warning — ctaColor is part of the public API for templates
+  void ctaColor;
 
   return `<!DOCTYPE html>
 <html lang="pt-BR" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -143,7 +166,6 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
   <!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->
 </head>
 <body bgcolor="#f5f5f5" style="margin:0;padding:0;color-scheme:light only;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
-  ${ctaColorComment}
   <!-- Preheader -->
   <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">
     ${escapeHtml(preheader)}
@@ -157,10 +179,13 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
     <tr><td align="center" style="padding:24px 16px;">
 
       <!-- Card 600px -->
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:12px;overflow:hidden;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+
+        <!-- Linha de destaque da marca -->
+        <tr><td style="height:3px;background:linear-gradient(90deg,#e6a57e,#d4956e);font-size:0;line-height:0;" height="3">&nbsp;</td></tr>
 
         <!-- Cabeçalho -->
-        <tr><td style="padding:16px 20px;border-bottom:1px solid #f0f0f0;">
+        <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
             <tr>
               <!-- Ícone -->
@@ -180,15 +205,17 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
         </td></tr>
 
         <!-- Conteúdo -->
-        <tr><td style="padding:24px 20px;">
+        <tr><td style="padding:28px 24px;">
           ${badgeHtml}${contentHtml}
+          <!-- Sign-off -->
+          <div style="border-top:1px solid #f0f0f0;padding-top:16px;margin-top:24px;">
+            <p style="font-size:13px;color:#a3a3a3;margin:0;">Equipe Modify</p>
+          </div>
         </td></tr>
 
         <!-- Rodapé -->
-        <tr><td style="padding:14px 20px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
-          ${footerLinksHtml}
-          <br>
-          <span style="color:#a3a3a3;font-size:10px;">© ${year} Modify</span>
+        <tr><td style="padding:16px 24px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
+          ${footerBlockHtml}
         </td></tr>
 
       </table>
@@ -206,7 +233,7 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
  * @param color - Cor de fundo (hex). Default: #1a1a1a
  */
 export function buildCtaButton(text: string, href: string, color = '#1a1a1a'): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;text-align:center;">
   <tr>
     <td bgcolor="${escapeHtml(color)}" style="border-radius:8px;padding:12px 32px;">
       <a href="${escapeHtml(href)}" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;">

@@ -350,7 +350,7 @@ export function EmailPreviewPage() {
               title="Preview do email"
               srcDoc={preview.html}
               style={{
-                width: viewMode === 'desktop' ? 600 : 375,
+                width: viewMode === 'desktop' ? 660 : 375,
                 height: 720,
                 border: '1px solid #ccc',
                 borderRadius: 8,
