@@ -15,7 +15,7 @@ import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiU
 import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
-import './StorePage.css';
+import s from './StorePage.module.css';
 
 // Mostrar todos os produtos por seção (sem paginação)
 const INITIAL_PRODUCT_LIMIT = 9999;
@@ -100,11 +100,11 @@ interface SidebarIconStripProps {
 }
 
 const SidebarIconStrip: React.FC<SidebarIconStripProps> = ({ filters, onExpand }) => (
-  <div className="store-sidebar-icon-strip">
+  <div className={s['store-sidebar-icon-strip']}>
     {SIDEBAR_ICONS.map(({ key, icon: Icon, label }) => (
       <button
         key={key}
-        className={`sidebar-icon-btn${isFilterActive(key, filters) ? ' is-active' : ''}`}
+        className={isFilterActive(key, filters) ? `${s['sidebar-icon-btn']} ${s['is-active']}` : s['sidebar-icon-btn']}
         onClick={onExpand}
         aria-label={`${label}${isFilterActive(key, filters) ? ' (filtro ativo)' : ''}`}
         title={label}
@@ -359,9 +359,9 @@ export const StorePage: React.FC = () => {
 
   if (isLoadingStore) {
     return (
-      <div className="store-page">
-        <div className="store-loading">
-          <div className="loading-spinner"></div>
+      <div className={s['store-page']}>
+        <div className={s['store-loading']}>
+          <div className={s['loading-spinner']}></div>
           <p>Carregando loja...</p>
         </div>
       </div>
@@ -372,11 +372,11 @@ export const StorePage: React.FC = () => {
     return (
       <>
         <PageHelmet seoData={seoData} />
-        <div className="store-page">
-          <div className="store-error">
+        <div className={s['store-page']}>
+          <div className={s['store-error']}>
             <h2>Loja não encontrada</h2>
             <p>Esta loja não está disponível no momento.</p>
-            <button onClick={() => navigate('/marketplace')} className="btn-primary">
+            <button onClick={() => navigate('/marketplace')} className={s['btn-primary']}>
               Voltar ao Marketplace
             </button>
           </div>
@@ -397,54 +397,54 @@ export const StorePage: React.FC = () => {
       {(storeSchema || storeBreadcrumbSchema) && (
         <StructuredData data={[storeSchema, storeBreadcrumbSchema].filter(Boolean)} />
       )}
-      <div className="store-page">
+      <div className={s['store-page']}>
         {/* Hero Banner - Carrossel rotativo com até 3 banners */}
         {banners.length > 0 && (
           <BannerCarousel banners={banners} displayName={displayName} />
         )}
 
       {/* Store Info (inclui barra de busca e ordenação) */}
-      <section className={`store-info-section ${banners.length > 0 ? 'with-banner' : 'no-banner'}`}>
-        <div className="container">
-          <div className="store-info-content">
+      <section className={banners.length > 0 ? `${s['store-info-section']} ${s['with-banner']}` : `${s['store-info-section']} ${s['no-banner']}`}>
+        <div className={s.container}>
+          <div className={s['store-info-content']}>
             {/* Logo */}
-            <div className="store-logo-wrapper">
+            <div className={s['store-logo-wrapper']}>
               {store.profile_image ? (
-                <img 
-                  src={store.profile_image} 
-                  alt={displayName} 
-                  className="store-logo"
+                <img
+                  src={store.profile_image}
+                  alt={displayName}
+                  className={s['store-logo']}
                 />
               ) : (
-                <div className="store-logo store-logo-placeholder">
+                <div className={`${s['store-logo']} ${s['store-logo-placeholder']}`}>
                   <span>{displayName.charAt(0).toUpperCase()}</span>
                 </div>
               )}
             </div>
 
             {/* Details */}
-            <div className="store-details">
-              <div className="store-details-header">
-                <h1 className="store-name">{displayName}</h1>
-                <div className="store-stats">
-                  <button 
-                    className="store-rating"
+            <div className={s['store-details']}>
+              <div className={s['store-details-header']}>
+                <h1 className={s['store-name']}>{displayName}</h1>
+                <div className={s['store-stats']}>
+                  <button
+                    className={s['store-rating']}
                     onClick={() => setIsReviewsModalOpen(true)}
                     aria-label="Ver todas as avaliações"
                     title="Clique para ver todas as avaliações"
                   >
-                    <FiStar className="star-icon" />
-                    <span className="rating-value">{rating.toFixed(1)}</span>
-                    <span className="rating-count">({reviews})</span>
+                    <FiStar className={s['star-icon']} />
+                    <span className={s['rating-value']}>{rating.toFixed(1)}</span>
+                    <span className={s['rating-count']}>({reviews})</span>
                   </button>
                 </div>
                 {/* Style Badges - à direita do rating (com tooltip explicativo) */}
                 {styleTags && styleTags.length > 0 && (
-                  <div className="store-style-badges">
+                  <div className={s['store-style-badges']}>
                     {styleTags.map((tag, index) => {
                       const displayLabel = getStyleTagDisplayLabel(tag);
                       const tooltipText = getStyleTooltip(displayLabel);
-                      const badge = <span className="store-style-badge">{displayLabel}</span>;
+                      const badge = <span className={s['store-style-badge']}>{displayLabel}</span>;
                       return tooltipText ? (
                         <Tooltip key={index} content={tooltipText} placement="top">
                           {badge}
@@ -460,13 +460,13 @@ export const StorePage: React.FC = () => {
 
               {/* Bio */}
               {store.bio && (
-                <div className="store-bio-wrapper">
-                  <p className={`store-bio ${bioExpanded ? 'store-bio--expanded' : 'store-bio--collapsed'}`}>
+                <div className={s['store-bio-wrapper']}>
+                  <p className={bioExpanded ? `${s['store-bio']} ${s['store-bio--expanded']}` : `${s['store-bio']} ${s['store-bio--collapsed']}`}>
                     {store.bio}
                   </p>
                   <button
                     type="button"
-                    className="store-bio-expand-btn"
+                    className={s['store-bio-expand-btn']}
                     onClick={() => setBioExpanded((prev) => !prev)}
                     aria-expanded={bioExpanded}
                   >
@@ -477,18 +477,18 @@ export const StorePage: React.FC = () => {
             </div>
 
             {/* CTAs + Busca — coluna à direita, dentro do card de info */}
-            <div className="store-info-actions">
-              <div className="store-info-actions-btns">
+            <div className={s['store-info-actions']}>
+              <div className={s['store-info-actions-btns']}>
               <button
-                className={`store-action-btn store-action-btn--follow${isFollowing ? ' is-following' : ''}`}
+                className={isFollowing ? `${s['store-action-btn']} ${s['store-action-btn--follow']} ${s['is-following']}` : `${s['store-action-btn']} ${s['store-action-btn--follow']}`}
                 onClick={() => setIsFollowing(prev => !prev)}
                 aria-pressed={isFollowing}
               >
                 {isFollowing ? 'Seguindo' : 'Seguir'}
               </button>
-              <div className="store-share-container" ref={shareMenuRef}>
+              <div className={s['store-share-container']} ref={shareMenuRef}>
                 <button
-                  className="store-action-btn store-action-btn--share"
+                  className={`${s['store-action-btn']} ${s['store-action-btn--share']}`}
                   onClick={handleShareClick}
                   aria-label="Compartilhar loja"
                   aria-expanded={shareMenuOpen}
@@ -497,14 +497,14 @@ export const StorePage: React.FC = () => {
                   {shareCopied ? 'Copiado!' : 'Compartilhar'}
                 </button>
                 {shareMenuOpen && (
-                  <div className="store-share-menu" role="menu">
+                  <div className={s['store-share-menu']} role="menu">
                     {(() => {
                       const url = encodeURIComponent(window.location.href);
                       const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify`);
                       return (
                         <>
                           <a
-                            className="store-share-option store-share-option--whatsapp"
+                            className={`${s['store-share-option']} ${s['store-share-option--whatsapp']}`}
                             href={`https://wa.me/?text=${text}%20${url}`}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -514,7 +514,7 @@ export const StorePage: React.FC = () => {
                             <FaWhatsapp size={16} /> WhatsApp
                           </a>
                           <a
-                            className="store-share-option store-share-option--facebook"
+                            className={`${s['store-share-option']} ${s['store-share-option--facebook']}`}
                             href={`https://www.facebook.com/sharer/sharer.php?u=${url}`}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -524,7 +524,7 @@ export const StorePage: React.FC = () => {
                             <FaFacebook size={16} /> Facebook
                           </a>
                           <a
-                            className="store-share-option store-share-option--twitter"
+                            className={`${s['store-share-option']} ${s['store-share-option--twitter']}`}
                             href={`https://twitter.com/intent/tweet?text=${text}&url=${url}`}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -534,7 +534,7 @@ export const StorePage: React.FC = () => {
                             <FaXTwitter size={16} /> X (Twitter)
                           </a>
                           <button
-                            className="store-share-option store-share-option--copy"
+                            className={`${s['store-share-option']} ${s['store-share-option--copy']}`}
                             onClick={handleCopyLink}
                             role="menuitem"
                           >
@@ -548,25 +548,25 @@ export const StorePage: React.FC = () => {
               </div>
               </div>
               {/* Busca + ordenação — abaixo dos botões, alinhado à direita */}
-              <div className="store-info-search">
-                <div className="store-search-wrapper">
-                  <FiSearch className="search-icon" />
+              <div className={s['store-info-search']}>
+                <div className={s['store-search-wrapper']}>
+                  <FiSearch className={s['search-icon']} />
                   <input
                     type="text"
-                    className="store-search-input"
+                    className={s['store-search-input']}
                     placeholder="Buscar produtos..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                   {searchQuery && (
                     <button
-                      className="search-clear"
+                      className={s['search-clear']}
                       onClick={() => setSearchQuery('')}
                       aria-label="Limpar busca"
                     >×</button>
                   )}
                 </div>
-                <div className="store-sort-wrapper">
+                <div className={s['store-sort-wrapper']}>
                   <ProductSort
                     sortOrder={filters.sortOrder ?? 'trending'}
                     onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
@@ -579,13 +579,13 @@ export const StorePage: React.FC = () => {
       </section>
 
       {/* Layout: Sidebar de Filtros + Conteúdo (seções de produtos) */}
-      <main className="store-main">
-        <div className="store-products-layout">
-          <aside className={`store-filters-sidebar${isSidebarCollapsed ? ' store-filters-sidebar--collapsed' : ''}`}>
+      <main className={s['store-main']}>
+        <div className={s['store-products-layout']}>
+          <aside className={isSidebarCollapsed ? `${s['store-filters-sidebar']} ${s['store-filters-sidebar--collapsed']}` : s['store-filters-sidebar']}>
             {isSidebarCollapsed ? (
               <>
                 <button
-                  className="store-sidebar-toggle"
+                  className={s['store-sidebar-toggle']}
                   onClick={toggleSidebar}
                   aria-label="Expandir filtros"
                   title="Expandir filtros"
@@ -596,24 +596,24 @@ export const StorePage: React.FC = () => {
               </>
             ) : (
               <div className="store-sidebar-expanded-wrapper">
-                <div className="store-sidebar-filters-header">
+                <div className={s['store-sidebar-filters-header']}>
                   <button
-                    className="store-sidebar-toggle"
+                    className={s['store-sidebar-toggle']}
                     onClick={toggleSidebar}
                     aria-label="Recolher filtros"
                     title="Recolher filtros"
                   >
                     <FiChevronLeft size={18} />
                   </button>
-                  <span className="store-sidebar-filters-title">
+                  <span className={s['store-sidebar-filters-title']}>
                     Filtros
                     {activeStoreFiltersCount > 0 && (
-                      <span className="store-sidebar-filters-badge">{activeStoreFiltersCount}</span>
+                      <span className={s['store-sidebar-filters-badge']}>{activeStoreFiltersCount}</span>
                     )}
                   </span>
                   {activeStoreFiltersCount > 0 ? (
                     <button
-                      className="store-sidebar-clear-btn"
+                      className={s['store-sidebar-clear-btn']}
                       onClick={clearStoreFilters}
                       aria-label="Limpar filtros"
                       title="Limpar filtros"
@@ -635,12 +635,12 @@ export const StorePage: React.FC = () => {
             )}
           </aside>
 
-          <div className="store-products-content">
+          <div className={s['store-products-content']}>
             {/* Botão de filtros — visível apenas em mobile */}
-            <div className="store-products-bar">
+            <div className={s['store-products-bar']}>
               <button
                 type="button"
-                className={`store-filters-trigger${activeStoreFiltersCount > 0 ? ' has-active' : ''}`}
+                className={activeStoreFiltersCount > 0 ? `${s['store-filters-trigger']} ${s['has-active']}` : s['store-filters-trigger']}
                 onClick={() => setIsFiltersSheetOpen(true)}
                 aria-label="Abrir filtros"
               >
@@ -651,38 +651,38 @@ export const StorePage: React.FC = () => {
                 </svg>
                 Filtros
                 {activeStoreFiltersCount > 0 && (
-                  <span className="store-filters-trigger-badge">{activeStoreFiltersCount}</span>
+                  <span className={s['store-filters-trigger-badge']}>{activeStoreFiltersCount}</span>
                 )}
               </button>
             </div>
 
             {/* Seções de produtos */}
             {isLoadingSections ? (
-              <div className="sections-loading">
-                <div className="loading-spinner"></div>
+              <div className={s['sections-loading']}>
+                <div className={s['loading-spinner']}></div>
                 <p>Carregando seções...</p>
               </div>
             ) : sections.length === 0 ? (
-              <div className="store-empty">
-                <div className="store-empty-icon" aria-hidden><FiShoppingBag size={48} /></div>
-                <h2 className="store-empty-title">Esta loja ainda está sendo preparada</h2>
-                <p className="store-empty-description">
+              <div className={s['store-empty']}>
+                <div className={s['store-empty-icon']} aria-hidden><FiShoppingBag size={48} /></div>
+                <h2 className={s['store-empty-title']}>Esta loja ainda está sendo preparada</h2>
+                <p className={s['store-empty-description']}>
                   O vendedor ainda não adicionou produtos. Volte em breve ou explore outras lojas da Modify.
                 </p>
-                <a href="/explore/stores" className="store-empty-link">
+                <a href="/explore/stores" className={s['store-empty-link']}>
                   Explorar outras lojas →
                 </a>
               </div>
             ) : (
-              <div className="store-sections">
+              <div className={s['store-sections']}>
                 {(() => {
                   const totalFiltered = Object.values(sectionFilteredCounts).reduce((a, b) => a + b, 0);
                   const hasAllReports = sections.length > 0 && Object.keys(sectionFilteredCounts).length === sections.length;
                   if (hasAllReports && totalFiltered === 0) {
                     return (
-                      <div className="store-no-results" role="status">
-                        <h2 className="store-no-results-title">Nenhum produto encontrado</h2>
-                        <p className="store-no-results-message">Troque os filtros para ver outros produtos</p>
+                      <div className={s['store-no-results']} role="status">
+                        <h2 className={s['store-no-results-title']}>Nenhum produto encontrado</h2>
+                        <p className={s['store-no-results-message']}>Troque os filtros para ver outros produtos</p>
                       </div>
                     );
                   }
@@ -713,29 +713,29 @@ export const StorePage: React.FC = () => {
       {isFiltersSheetOpen && (
         <>
           <div
-            className="store-filters-overlay"
+            className={s['store-filters-overlay']}
             onClick={() => setIsFiltersSheetOpen(false)}
             aria-hidden="true"
           />
           <div
-            className="store-filters-sheet"
+            className={s['store-filters-sheet']}
             role="dialog"
             aria-modal="true"
             aria-label="Filtros da loja"
           >
-            <div className="store-filters-sheet-handle" aria-hidden="true" />
-            <div className="store-filters-sheet-header">
-              <div className="store-filters-sheet-title">
+            <div className={s['store-filters-sheet-handle']} aria-hidden="true" />
+            <div className={s['store-filters-sheet-header']}>
+              <div className={s['store-filters-sheet-title']}>
                 Filtros
                 {activeStoreFiltersCount > 0 && (
-                  <span className="store-filters-sheet-badge">{activeStoreFiltersCount}</span>
+                  <span className={s['store-filters-sheet-badge']}>{activeStoreFiltersCount}</span>
                 )}
               </div>
-              <div className="store-filters-sheet-actions">
+              <div className={s['store-filters-sheet-actions']}>
                 {activeStoreFiltersCount > 0 && (
                   <button
                     type="button"
-                    className="store-filters-sheet-clear"
+                    className={s['store-filters-sheet-clear']}
                     onClick={clearStoreFilters}
                   >
                     Limpar
@@ -743,7 +743,7 @@ export const StorePage: React.FC = () => {
                 )}
                 <button
                   type="button"
-                  className="store-filters-sheet-close"
+                  className={s['store-filters-sheet-close']}
                   onClick={() => setIsFiltersSheetOpen(false)}
                   aria-label="Fechar filtros"
                 >
@@ -754,7 +754,7 @@ export const StorePage: React.FC = () => {
                 </button>
               </div>
             </div>
-            <div className="store-filters-sheet-body">
+            <div className={s['store-filters-sheet-body']}>
               <ProductFilters
                 filters={filters}
                 onFiltersChange={handleFiltersChange}
@@ -976,17 +976,17 @@ const StoreSection = memo<StoreSectionProps>(({
 
   if (isLoading) {
     return (
-      <section className="store-section">
-        <div className="section-header">
-          <div className="section-title-group">
-            <h2 className="section-title-sr-only">{section.name}</h2>
-            <span className="section-title-pill" aria-hidden="true">{section.name}</span>
-            <div className="section-title-line" aria-hidden="true" />
+      <section className={s['store-section']}>
+        <div className={s['section-header']}>
+          <div className={s['section-title-group']}>
+            <h2 className={s['section-title-sr-only']}>{section.name}</h2>
+            <span className={s['section-title-pill']} aria-hidden="true">{section.name}</span>
+            <div className={s['section-title-line']} aria-hidden="true" />
           </div>
           {headerControls && <div className="section-header-controls">{headerControls}</div>}
         </div>
-        <div className="section-loading">
-          <div className="loading-spinner-small"></div>
+        <div className={s['section-loading']}>
+          <div className={s['loading-spinner-small']}></div>
         </div>
       </section>
     );
@@ -1001,22 +1001,22 @@ const StoreSection = memo<StoreSectionProps>(({
   const progressPercent = Math.round((Math.min(visibleCount, total) / total) * 100);
 
   return (
-    <section className="store-section">
-      <div className="section-header">
-        <div className="section-title-group">
-          <h2 className="section-title-sr-only">{section.name}</h2>
-          <span className="section-title-pill" aria-hidden="true">{section.name}</span>
-          <div className="section-title-line" aria-hidden="true" />
+    <section className={s['store-section']}>
+      <div className={s['section-header']}>
+        <div className={s['section-title-group']}>
+          <h2 className={s['section-title-sr-only']}>{section.name}</h2>
+          <span className={s['section-title-pill']} aria-hidden="true">{section.name}</span>
+          <div className={s['section-title-line']} aria-hidden="true" />
         </div>
         {headerControls && <div className="section-header-controls">{headerControls}</div>}
         {hasMore && (
-          <span className="section-product-count" aria-live="polite">
+          <span className={s['section-product-count']} aria-live="polite">
             {Math.min(visibleCount, total)} de {total}
           </span>
         )}
       </div>
 
-      <div className="section-products">
+      <div className={s['section-products']}>
         {displayedProducts.map((product) => (
           <ProductCard
             key={product.id}
@@ -1046,18 +1046,18 @@ const StoreSection = memo<StoreSectionProps>(({
       </div>
 
       {hasMore && (
-        <div className="section-expand-actions">
-          <div className="section-progress-bar" aria-hidden="true">
+        <div className={s['section-expand-actions']}>
+          <div className={s['section-progress-bar']} aria-hidden="true">
             <div
-              className="section-progress-fill"
+              className={s['section-progress-fill']}
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
-          <div className="section-expand-buttons">
+          <div className={s['section-expand-buttons']}>
             {!allShown && (
               <button
-                className="section-expand-btn"
+                className={s['section-expand-btn']}
                 onClick={() => {
                   setVisibleCount(prev => prev + initialLimit);
                   if (!isExpanded) onToggleExpand();
@@ -1070,7 +1070,7 @@ const StoreSection = memo<StoreSectionProps>(({
             )}
             {visibleCount > initialLimit && (
               <button
-                className="section-expand-btn section-collapse-btn"
+                className={`${s['section-expand-btn']} ${s['section-collapse-btn']}`}
                 onClick={() => {
                   setVisibleCount(initialLimit);
                   if (isExpanded) onToggleExpand();
@@ -1120,7 +1120,7 @@ const BannerCarousel = memo<BannerCarouselProps>(({ banners, displayName }) => {
 
   return (
     <section
-      className="store-hero-banner"
+      className={s['store-hero-banner']}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -1129,7 +1129,7 @@ const BannerCarousel = memo<BannerCarouselProps>(({ banners, displayName }) => {
           key={i}
           src={src}
           alt={`${displayName} — banner ${i + 1}`}
-          className={`banner-slide${i === current ? ' banner-slide--active' : ''}`}
+          className={i === current ? `${s['banner-slide']} ${s['banner-slide--active']}` : s['banner-slide']}
           aria-hidden={i !== current}
         />
       ))}
@@ -1137,24 +1137,24 @@ const BannerCarousel = memo<BannerCarouselProps>(({ banners, displayName }) => {
       {count > 1 && (
         <>
           <button
-            className="banner-arrow banner-arrow--prev"
+            className={`${s['banner-arrow']} ${s['banner-arrow--prev']}`}
             onClick={() => goTo(current - 1)}
             aria-label="Banner anterior"
           >
             ‹
           </button>
           <button
-            className="banner-arrow banner-arrow--next"
+            className={`${s['banner-arrow']} ${s['banner-arrow--next']}`}
             onClick={() => goTo(current + 1)}
             aria-label="Próximo banner"
           >
             ›
           </button>
-          <div className="banner-dots" role="tablist" aria-label="Navegação de banners">
+          <div className={s['banner-dots']} role="tablist" aria-label="Navegação de banners">
             {banners.map((_, i) => (
               <button
                 key={i}
-                className={`banner-dot${i === current ? ' banner-dot--active' : ''}`}
+                className={i === current ? `${s['banner-dot']} ${s['banner-dot--active']}` : s['banner-dot']}
                 onClick={() => goTo(i)}
                 role="tab"
                 aria-selected={i === current}
