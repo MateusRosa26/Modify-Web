@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { FiPlus, FiEdit2, FiTrash2, FiTag, FiX } from 'react-icons/fi';
 import { useSellerCoupons, type SellerCoupon, type CreateCouponData } from '@hooks/seller/use-seller-coupons';
-import './CouponsManagement.css';
+import s from './CouponsManagement.module.css';
 
 type FilterKey = 'all' | 'active' | 'inactive' | 'public' | 'private';
 
@@ -156,26 +156,26 @@ export const CouponsManagement: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="coupons-page">
-        <div className="coupons-loading">Carregando cupons...</div>
+      <div className={s['coupons-page']}>
+        <div className={s['coupons-loading']}>Carregando cupons...</div>
       </div>
     );
   }
 
   return (
-    <div className="coupons-page">
-      <div className="coupons-header">
+    <div className={s['coupons-page']}>
+      <div className={s['coupons-header']}>
         <h1>Meus Cupons</h1>
-        <button className="btn-new-coupon" onClick={openCreate}>
+        <button className={s['btn-new-coupon']} onClick={openCreate}>
           <FiPlus size={16} /> Novo Cupom
         </button>
       </div>
 
-      <div className="coupons-filters">
+      <div className={s['coupons-filters']}>
         {FILTERS.map(f => (
           <button
             key={f.key}
-            className={`filter-btn ${filter === f.key ? 'active' : ''}`}
+            className={`${s['filter-btn']}${filter === f.key ? ` ${s.active}` : ''}`}
             onClick={() => setFilter(f.key)}
           >
             {f.label}
@@ -184,28 +184,28 @@ export const CouponsManagement: React.FC = () => {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="coupons-empty">
+        <div className={s['coupons-empty']}>
           <FiTag size={40} color="#e6a57e" />
           <h3>Nenhum cupom encontrado</h3>
           <p>Crie seu primeiro cupom para oferecer descontos aos seus clientes.</p>
         </div>
       ) : (
-        <div className="coupons-grid">
+        <div className={s['coupons-grid']}>
           {filtered.map(coupon => (
-            <div key={coupon.id} className={`coupon-card ${!coupon.is_active ? 'inactive' : ''}`}>
-              <div className="coupon-card-top">
-                <div className="coupon-code">{coupon.code}</div>
-                <div className="coupon-badges">
-                  <span className={`badge ${coupon.is_active ? 'badge-active' : 'badge-inactive'}`}>
+            <div key={coupon.id} className={`${s['coupon-card']}${!coupon.is_active ? ` ${s.inactive}` : ''}`}>
+              <div className={s['coupon-card-top']}>
+                <div className={s['coupon-code']}>{coupon.code}</div>
+                <div className={s['coupon-badges']}>
+                  <span className={`${s.badge} ${coupon.is_active ? s['badge-active'] : s['badge-inactive']}`}>
                     {coupon.is_active ? 'Ativo' : 'Inativo'}
                   </span>
-                  <span className={`badge ${coupon.is_public ? 'badge-public' : 'badge-private'}`}>
+                  <span className={`${s.badge} ${coupon.is_public ? s['badge-public'] : s['badge-private']}`}>
                     {coupon.is_public ? 'Público' : 'Privado'}
                   </span>
                 </div>
               </div>
-              <div className="coupon-discount">{formatDiscount(coupon)}</div>
-              <div className="coupon-meta">
+              <div className={s['coupon-discount']}>{formatDiscount(coupon)}</div>
+              <div className={s['coupon-meta']}>
                 <span>{coupon.current_uses} usos{coupon.max_uses ? ` / máx. ${coupon.max_uses}` : ''}</span>
                 {coupon.min_purchase_amount && (
                   <span>Mín. R$ {Number(coupon.min_purchase_amount).toFixed(2).replace('.', ',')}</span>
@@ -214,14 +214,14 @@ export const CouponsManagement: React.FC = () => {
                   <span>Válido até {new Date(coupon.valid_until).toLocaleDateString('pt-BR')}</span>
                 )}
               </div>
-              <div className="coupon-actions">
-                <button className="btn-action" onClick={() => openEdit(coupon)}>
+              <div className={s['coupon-actions']}>
+                <button className={s['btn-action']} onClick={() => openEdit(coupon)}>
                   <FiEdit2 size={13} /> Editar
                 </button>
-                <button className="btn-action toggle-active" onClick={() => toggleActive(coupon)}>
+                <button className={`${s['btn-action']} ${s['toggle-active']}`} onClick={() => toggleActive(coupon)}>
                   {coupon.is_active ? 'Desativar' : 'Ativar'}
                 </button>
-                <button className="btn-action danger" onClick={() => handleDelete(coupon)}>
+                <button className={`${s['btn-action']} ${s.danger}`} onClick={() => handleDelete(coupon)}>
                   <FiTrash2 size={13} />
                 </button>
               </div>
@@ -231,19 +231,19 @@ export const CouponsManagement: React.FC = () => {
       )}
 
       {modalOpen && (
-        <div className="coupon-modal-overlay" onClick={e => { if (e.target === e.currentTarget) setModalOpen(false); }}>
-          <div className="coupon-modal">
-            <div className="coupon-modal-header">
+        <div className={s['coupon-modal-overlay']} onClick={e => { if (e.target === e.currentTarget) setModalOpen(false); }}>
+          <div className={s['coupon-modal']}>
+            <div className={s['coupon-modal-header']}>
               <h2>{modalMode === 'create' ? 'Novo Cupom' : 'Editar Cupom'}</h2>
-              <button className="modal-close-btn" onClick={() => setModalOpen(false)} aria-label="Fechar">
+              <button className={s['modal-close-btn']} onClick={() => setModalOpen(false)} aria-label="Fechar">
                 <FiX />
               </button>
             </div>
-            <div className="modal-form">
+            <div className={s['modal-form']}>
               {/* Código */}
-              <div className="form-field">
+              <div className={s['form-field']}>
                 <label>Código do cupom *</label>
-                <div className="code-row">
+                <div className={s['code-row']}>
                   <input
                     value={form.code}
                     onChange={e => { setForm(p => ({ ...p, code: e.target.value.toUpperCase() })); setCodeError(null); }}
@@ -251,17 +251,17 @@ export const CouponsManagement: React.FC = () => {
                     disabled={modalMode === 'edit'}
                   />
                   {modalMode === 'create' && (
-                    <button type="button" className="btn-generate" onClick={handleGenerate}>
+                    <button type="button" className={s['btn-generate']} onClick={handleGenerate}>
                       Gerar
                     </button>
                   )}
                 </div>
-                {codeError && <span className="field-error">{codeError}</span>}
+                {codeError && <span className={s['field-error']}>{codeError}</span>}
               </div>
 
               {/* Tipo + Valor */}
-              <div className="form-row">
-                <div className="form-field">
+              <div className={s['form-row']}>
+                <div className={s['form-field']}>
                   <label>Tipo de desconto *</label>
                   <select
                     value={form.discount_type}
@@ -271,7 +271,7 @@ export const CouponsManagement: React.FC = () => {
                     <option value="fixed">Fixo (R$)</option>
                   </select>
                 </div>
-                <div className="form-field">
+                <div className={s['form-field']}>
                   <label>Valor *</label>
                   <input
                     type="number"
@@ -285,8 +285,8 @@ export const CouponsManagement: React.FC = () => {
               </div>
 
               {/* Mínimo + Teto */}
-              <div className="form-row">
-                <div className="form-field">
+              <div className={s['form-row']}>
+                <div className={s['form-field']}>
                   <label>Compra mínima (R$)</label>
                   <input
                     type="number" min="0" step="0.01" placeholder="0"
@@ -294,7 +294,7 @@ export const CouponsManagement: React.FC = () => {
                     onChange={e => setForm(p => ({ ...p, min_purchase_amount: e.target.value }))}
                   />
                 </div>
-                <div className="form-field">
+                <div className={s['form-field']}>
                   <label>Desconto máximo (R$)</label>
                   <input
                     type="number" min="0" step="0.01" placeholder="sem limite"
@@ -305,8 +305,8 @@ export const CouponsManagement: React.FC = () => {
               </div>
 
               {/* Usos */}
-              <div className="form-row">
-                <div className="form-field">
+              <div className={s['form-row']}>
+                <div className={s['form-field']}>
                   <label>Limite total de usos</label>
                   <input
                     type="number" min="1" step="1" placeholder="ilimitado"
@@ -314,7 +314,7 @@ export const CouponsManagement: React.FC = () => {
                     onChange={e => setForm(p => ({ ...p, max_uses: e.target.value }))}
                   />
                 </div>
-                <div className="form-field">
+                <div className={s['form-field']}>
                   <label>Usos por comprador</label>
                   <input
                     type="number" min="1" step="1"
@@ -325,8 +325,8 @@ export const CouponsManagement: React.FC = () => {
               </div>
 
               {/* Validade */}
-              <div className="form-row">
-                <div className="form-field">
+              <div className={s['form-row']}>
+                <div className={s['form-field']}>
                   <label>Válido a partir de</label>
                   <input
                     type="date"
@@ -334,7 +334,7 @@ export const CouponsManagement: React.FC = () => {
                     onChange={e => setForm(p => ({ ...p, valid_from: e.target.value }))}
                   />
                 </div>
-                <div className="form-field">
+                <div className={s['form-field']}>
                   <label>Válido até</label>
                   <input
                     type="date"
@@ -345,18 +345,18 @@ export const CouponsManagement: React.FC = () => {
               </div>
 
               {/* Visibilidade */}
-              <div className="form-field">
+              <div className={s['form-field']}>
                 <label>Visibilidade</label>
-                <div className="visibility-options">
+                <div className={s['visibility-options']}>
                   <div
-                    className={`visibility-option ${!form.is_public ? 'selected' : ''}`}
+                    className={`${s['visibility-option']}${!form.is_public ? ` ${s.selected}` : ''}`}
                     onClick={() => setForm(p => ({ ...p, is_public: false }))}
                   >
                     <strong>Privado</strong>
                     <p>Apenas quem receber o código pode usar</p>
                   </div>
                   <div
-                    className={`visibility-option ${form.is_public ? 'selected' : ''}`}
+                    className={`${s['visibility-option']}${form.is_public ? ` ${s.selected}` : ''}`}
                     onClick={() => setForm(p => ({ ...p, is_public: true }))}
                   >
                     <strong>Público</strong>
@@ -366,7 +366,7 @@ export const CouponsManagement: React.FC = () => {
               </div>
 
               {/* Restrição de produtos (opcional) */}
-              <div className="form-field">
+              <div className={s['form-field']}>
                 <label>Restringir a produtos específicos (opcional)</label>
                 <input
                   placeholder="IDs dos produtos separados por vírgula (deixe vazio para todos)"
@@ -380,7 +380,7 @@ export const CouponsManagement: React.FC = () => {
 
               {/* Status */}
               {modalMode === 'edit' && (
-                <div className="form-field">
+                <div className={s['form-field']}>
                   <label>
                     <input
                       type="checkbox"
@@ -393,9 +393,9 @@ export const CouponsManagement: React.FC = () => {
                 </div>
               )}
 
-              <div className="modal-actions">
-                <button className="btn-cancel" onClick={() => setModalOpen(false)}>Cancelar</button>
-                <button className="btn-save" onClick={handleSave} disabled={saving || !form.code || !form.discount_value}>
+              <div className={s['modal-actions']}>
+                <button className={s['btn-cancel']} onClick={() => setModalOpen(false)}>Cancelar</button>
+                <button className={s['btn-save']} onClick={handleSave} disabled={saving || !form.code || !form.discount_value}>
                   {saving ? 'Salvando...' : 'Salvar Cupom'}
                 </button>
               </div>
