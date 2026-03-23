@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
 import { useProductCategories } from '@hooks/product/use-product-categories';
-import { useAuth } from '@hooks/auth';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
@@ -89,23 +87,6 @@ export const MarketplacePage = () => {
     enabled: searchQuery.trim().length > 0,
   });
 
-  // Verificar se o usuário está logado como vendedor (mesmo critério do SellerProtectedRoute)
-  const { user } = useAuth();
-  const { data: userType } = useQuery({
-    queryKey: ['user-type', user?.id],
-    queryFn: async () => {
-      if (!user?.id) return null;
-      const { data, error } = await supabase
-        .from('users')
-        .select('user_type')
-        .eq('id', user.id)
-        .single();
-      if (error) return null;
-      return data?.user_type ?? null;
-    },
-    enabled: !!user?.id,
-    staleTime: 5 * 60 * 1000,
-  });
   const handleProductClick = (productId: string, slug?: string) => {
     if (slug) {
       navigate(`/product/${slug}`);
