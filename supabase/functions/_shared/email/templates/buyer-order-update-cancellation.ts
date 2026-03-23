@@ -19,17 +19,22 @@ export function buyerOrderUpdateCancellationTemplate(data: BuyerOrderUpdateCance
 
   const rawUrl = trackOrderUrl || `${APP_URL}/user/orders`;
   const url = sanitizeUrl(rawUrl);
+  const isCancellation = tipo_evento === 'Cancelado';
 
   const infoGrid = buildInfoGrid([
     { label: 'Pedido', value: `#${numero_pedido}` },
     { label: 'Status', value: tipo_evento },
   ]);
 
+  const refundParagraph = isCancellation
+    ? `<p style="font-size:13px;color:#404040;margin:20px 0 12px 0;">O reembolso será processado conforme a política da forma de pagamento utilizada. O prazo pode variar de acordo com a sua instituição financeira.</p>`
+    : `<p style="font-size:13px;color:#404040;margin:20px 0 12px 0;">O reembolso será processado após a devolução ser concluída.</p>`;
+
   const contentHtml = `
 <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Atualização do pedido #${escapeHtml(numero_pedido)}</p>
 <p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_cliente)}, temos uma atualização sobre o seu pedido:</p>
 ${infoGrid}
-<p style="font-size:13px;color:#404040;margin:20px 0 12px 0;">O reembolso será processado conforme a política da forma de pagamento utilizada. O prazo pode variar de acordo com a sua instituição financeira.</p>
+${refundParagraph}
 <p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Você pode acompanhar todos os detalhes pela sua área de pedidos:</p>
 <div style="text-align:center;margin:24px 0 8px 0;">
 ${buildCtaButton('Acompanhar pedido', url)}
@@ -40,17 +45,25 @@ ${buildCtaButton('Acompanhar pedido', url)}
     title: `Atualização sobre seu pedido #${numero_pedido}`,
     preheader: `Atualização sobre seu pedido #${numero_pedido}.`,
     categoryTag: 'Pedido',
-    badge: { text: 'CANCELADO', bgColor: '#FFEBEE', textColor: '#C62828' },
+    badge: {
+      text: isCancellation ? 'CANCELADO' : 'DEVOLUÇÃO',
+      bgColor: isCancellation ? '#FFEBEE' : '#FFF3E0',
+      textColor: isCancellation ? '#C62828' : '#E65100',
+    },
     contentHtml,
     footerContext: 'buyer',
     isMarketing: false,
   });
 
+  const refundText = isCancellation
+    ? 'O reembolso será processado conforme a política da forma de pagamento utilizada. O prazo pode variar de acordo com a sua instituição financeira.'
+    : 'O reembolso será processado após a devolução ser concluída.';
+
   const text = `Olá, ${nome_cliente}.
 
 Atualização sobre o pedido #${numero_pedido}: ${tipo_evento}.
 
-O reembolso será processado conforme a política da forma de pagamento utilizada. O prazo pode variar de acordo com a sua instituição financeira.
+${refundText}
 
 Você pode acompanhar todos os detalhes pela sua área de pedidos:
 ${rawUrl}

@@ -39,6 +39,7 @@ ${infoGrid}
 <p style="font-size:13px;color:#404040;line-height:1.6;margin:0 0 16px;">Sua loja continua ativa, mas se o pagamento não for regularizado, seu plano poderá ser rebaixado para o plano Free — o que aumenta a comissão por venda de ${escapeHtml(comissao_atual)} para 15%.</p>
 <p style="font-size:13px;color:#404040;line-height:1.6;margin:0 0 24px;">Acesse seu painel e atualize seu método de pagamento. A cobrança será tentada novamente automaticamente.</p>
 ${buildCtaButton('Atualizar pagamento', url, '#DC2626')}
+<p style="font-size:12px;color:#a3a3a3;margin:20px 0 0 0;">Se você já resolveu ou se isso foi um engano, desconsidere este aviso.</p>
 `;
 
   const subject = 'Pagamento pendente do seu plano Modify';

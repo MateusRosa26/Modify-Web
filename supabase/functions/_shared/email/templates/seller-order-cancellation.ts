@@ -23,6 +23,7 @@ export interface SellerOrderCancellationData {
 export function sellerOrderCancellationTemplate(data: SellerOrderCancellationData): EmailTemplate {
   const { nome_seller, numero_pedido, tipo_evento, motivo, orderUrl } = data;
   const url = sanitizeUrl(orderUrl || `${APP_URL}/seller/orders`);
+  const isCancellation = tipo_evento === 'Cancelado';
 
   const gridItems: Array<{ label: string; value: string }> = [
     { label: 'Pedido', value: `#${numero_pedido}` },
@@ -46,7 +47,11 @@ ${buildCtaButton('Ver detalhes do pedido', url)}
     title: subject,
     preheader: `Atualização sobre o pedido #${numero_pedido}.`,
     categoryTag: 'Vendas',
-    badge: { text: 'CANCELADO', bgColor: '#FFEBEE', textColor: '#C62828' },
+    badge: {
+      text: isCancellation ? 'CANCELADO' : 'DEVOLUÇÃO',
+      bgColor: isCancellation ? '#FFEBEE' : '#FFF3E0',
+      textColor: isCancellation ? '#C62828' : '#E65100',
+    },
     contentHtml,
     footerContext: 'seller',
     isMarketing: false,

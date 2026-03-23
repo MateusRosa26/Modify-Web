@@ -33,7 +33,7 @@ export function sellerReengagementTemplate(data: SellerReengagementData): EmailT
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">Faz um tempo que você não acessa sua loja na Modify. Sua marca continua publicada e visível para compradores — mas lojas ativas têm muito mais destaque na plataforma.</p>
 <p style="font-size:14px;font-weight:600;color:#1a1a1a;margin:0 0 12px;">O que você pode fazer agora:</p>
 ${actionsGrid}
-<p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">Se você está enfrentando alguma dificuldade ou tem sugestões, adoraríamos ouvir. É só responder este e-mail.</p>
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">Se você está enfrentando alguma dificuldade ou tem sugestões, adoraríamos ouvir. <a href="${APP_URL}/suporte" style="color:#e6a57e;text-decoration:underline;">Entre em contato pelo nosso suporte</a>.</p>
 ${buildCtaButton('Acessar minha loja', url)}
 `;
 
@@ -60,7 +60,7 @@ O que você pode fazer agora:
 
 Acessar minha loja: ${url}
 
-Se você está enfrentando alguma dificuldade ou tem sugestões, é só responder este e-mail.`;
+Se você está enfrentando alguma dificuldade ou tem sugestões, entre em contato pelo nosso suporte: ${APP_URL}/suporte`;
 
   return { subject, html, text };
 }

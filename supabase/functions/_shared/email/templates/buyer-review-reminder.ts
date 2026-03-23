@@ -42,11 +42,11 @@ ${buildCtaButton('Avaliar minha compra', url)}
   const html = wrapEmailLayout({
     title: subject,
     preheader: `Como foi sua experiência com a ${nome_marca}?`,
-    categoryTag: 'Novidades',
+    categoryTag: 'Pedido',
     badge: { text: 'LEMBRETE', bgColor: '#FFF8E1', textColor: '#F57F17' },
     contentHtml,
     footerContext: 'buyer',
-    isMarketing: true,
+    isMarketing: false,
   });
 
   const text = `${nome_cliente}, avalie sua compra

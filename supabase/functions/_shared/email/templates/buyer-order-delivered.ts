@@ -28,7 +28,7 @@ export function buyerOrderDeliveredTemplate(data: BuyerOrderDeliveredEmailData):
 <div style="text-align:center;margin:24px 0 16px 0;">
 ${buildCtaButton('Avaliar minha compra', url)}
 </div>
-<p style="font-size:12px;color:#737373;text-align:center;margin:16px 0 0 0;">Se algo não saiu como esperado, estamos aqui para ajudar. É só responder este e-mail ou abrir um ticket pelo site.</p>`;
+<p style="font-size:12px;color:#737373;text-align:center;margin:16px 0 0 0;">Se algo não saiu como esperado, estamos aqui para ajudar. <a href="${APP_URL}/suporte" style="color:#e6a57e;text-decoration:underline;">Abra um ticket pelo nosso suporte</a>.</p>`;
 
   const html = wrapEmailLayout({
     title: `Pedido #${numero_pedido} entregue`,
@@ -48,7 +48,7 @@ Esperamos que você tenha gostado! Sua opinião é muito importante — tanto pa
 
 Avaliar minha compra: ${rawUrl}
 
-Se algo não saiu como esperado, estamos aqui para ajudar. É só responder este e-mail ou abrir um ticket pelo site.
+Se algo não saiu como esperado, estamos aqui para ajudar. Abra um ticket pelo nosso suporte: ${APP_URL}/suporte
 
 Obrigado por fazer parte da Modify.`;
 
