@@ -1325,7 +1325,9 @@
   }
 
   /* store-products-layout sem sidebar: 1 coluna full width */
-  .store-products-layout {
+  /* Sobrescreve o :has() de alta especificidade do desktop */
+  .store-products-layout,
+  .store-products-layout:has(.store-filters-sidebar--collapsed) {
     grid-template-columns: 1fr;
     gap: 1.5rem;
     padding: 0 1rem;
