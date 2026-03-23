@@ -40,7 +40,7 @@ import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { QualityDiagnostics } from '@components/diagnostics/QualityDiagnostics';
 import type { ProductQualitySelection } from '@/types/product/quality-system.types';
 import './ProductWizard.css'; // Base styles dos steps (gender-option, color-option, etc.)
-import './ProductFormSinglePage.css'; // Overrides responsivos — carrega depois, maior especificidade
+import s from './ProductFormSinglePage.module.css'; // Overrides responsivos — carrega depois, maior especificidade
 
 const queryClient = new QueryClient();
 
@@ -973,33 +973,33 @@ export const ProductFormSinglePage: React.FC = () => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="product-form-single-page">
+      <div className={s['product-form-single-page']}>
         {/* Header Fixo */}
-        <header className="form-header-fixed">
-          <div className="form-header-content">
+        <header className={s['form-header-fixed']}>
+          <div className={s['form-header-content']}>
             <button 
               onClick={handleBackToSite}
-              className="btn-back"
+              className={s['btn-back']}
             >
               ← Voltar
             </button>
-            <h1 className="form-header-title">Novo Produto</h1>
-            <div className="form-header-right">
+            <h1 className={s['form-header-title']}>Novo Produto</h1>
+            <div className={s['form-header-right']}>
               {saveError && (
-                <div className="save-error-message">
+                <div className={s['save-error-message']}>
                   {saveError}
                 </div>
               )}
               {saveSuccess && (
-                <div className="save-success-message">
+                <div className={s['save-success-message']}>
                   Produto salvo com sucesso!
                 </div>
               )}
-              <div className="form-header-actions">
+              <div className={s['form-header-actions']}>
                 {(!editingProductId || state.data.status === 'DRAFT') && (
                   <button
                     onClick={handleSaveDraft}
-                    className="btn btn-secondary"
+                    className={`${s.btn} ${s['btn-secondary']}`}
                     disabled={isSaving}
                   >
                     {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
@@ -1007,7 +1007,7 @@ export const ProductFormSinglePage: React.FC = () => {
                 )}
                 <button
                   onClick={handlePublish}
-                  className="btn btn-primary"
+                  className={`${s.btn} ${s['btn-primary']}`}
                   disabled={isSaving}
                 >
                   {isSaving
@@ -1018,32 +1018,32 @@ export const ProductFormSinglePage: React.FC = () => {
             </div>
           </div>
           {/* Barra de progresso compacta — visível apenas em tablet/mobile */}
-          <div className="form-progress-compact">
-            <span className="progress-compact-label">
+          <div className={s['form-progress-compact']}>
+            <span className={s['progress-compact-label']}>
               {SECTIONS.find(s => s.id === activeSection)?.label ?? ''}
             </span>
-            <div className="progress-compact-track">
+            <div className={s['progress-compact-track']}>
               <div
-                className="progress-compact-fill"
+                className={s['progress-compact-fill']}
                 style={{ width: `${Math.round((completedSections.size / (SECTIONS.length - 1)) * 100)}%` }}
               />
             </div>
-            <span className="progress-compact-pct">
+            <span className={s['progress-compact-pct']}>
               {Math.round((completedSections.size / (SECTIONS.length - 1)) * 100)}%
             </span>
           </div>
         </header>
 
-        <div className="form-layout">
+        <div className={s['form-layout']}>
           {/* Menu Lateral Fixo */}
-          <aside className="form-sidebar">
-            <div className="sidebar-content">
-              <div className="sidebar-progress">
-                <div className="progress-info">
-                  <span className="progress-text">{completedCount} de {totalSections} seções</span>
-                  <div className="progress-bar-mini">
+          <aside className={s['form-sidebar']}>
+            <div className={s['sidebar-content']}>
+              <div className={s['sidebar-progress']}>
+                <div className={s['progress-info']}>
+                  <span className={s['progress-text']}>{completedCount} de {totalSections} seções</span>
+                  <div className={s['progress-bar-mini']}>
                     <div 
-                      className="progress-bar-fill"
+                      className={s['progress-bar-fill']}
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -1052,7 +1052,7 @@ export const ProductFormSinglePage: React.FC = () => {
 
               {/* Botão toggle - visível apenas em tablet/mobile via CSS */}
               <button
-                className="sidebar-toggle-btn"
+                className={s['sidebar-toggle-btn']}
                 onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
                 aria-expanded={isSidebarExpanded}
               >
@@ -1060,8 +1060,8 @@ export const ProductFormSinglePage: React.FC = () => {
                 <span>{isSidebarExpanded ? '▲' : '▼'}</span>
               </button>
 
-              <nav className={`sidebar-nav${!isSidebarExpanded ? ' is-collapsed' : ''}`}>
-                <ul className="sidebar-nav-list">
+              <nav className={`${s['sidebar-nav']}${!isSidebarExpanded ? ` ${s['is-collapsed']}` : ''}`}>
+                <ul className={s['sidebar-nav-list']}>
                   {SECTIONS.map((section) => {
                     const isCompleted = completedSections.has(section.id);
                     const isActive = activeSection === section.id;
@@ -1071,16 +1071,16 @@ export const ProductFormSinglePage: React.FC = () => {
                       <li key={section.id}>
                         <button
                           onClick={() => scrollToSection(section.id)}
-                          className={`sidebar-nav-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`}
+                          className={`${s['sidebar-nav-item']}${isActive ? ` ${s.active}` : ''} ${isCompleted ? s.completed : ''}`}
                         >
-                          <span className="nav-icon">
+                          <span className={s['nav-icon']}>
                             <IconComponent size={18} />
                           </span>
-                          <span className="nav-label">{section.label}</span>
+                          <span className={s['nav-label']}>{section.label}</span>
                           {isCompleted ? (
-                            <span className="nav-check">✓</span>
+                            <span className={s['nav-check']}>✓</span>
                           ) : section.required ? (
-                            <span className="nav-required">*</span>
+                            <span className={s['nav-required']}>*</span>
                           ) : null}
                         </button>
                       </li>
@@ -1092,14 +1092,14 @@ export const ProductFormSinglePage: React.FC = () => {
           </aside>
 
           {/* Conteúdo Principal */}
-          <main className="form-main-content">
+          <main className={s['form-main-content']}>
             {/* Seção: Gênero */}
             <section 
               id="gender"
               ref={(el: HTMLDivElement | null) => { sectionRefs.current['gender'] = el; }}
-              className="form-section form-section-gender"
+              className={`${s['form-section']} ${s['form-section-gender']}`}
             >
-              <div className="section-content">
+              <div className={s['section-content']}>
                 <GenderStep
                   data={state.data}
                   onUpdate={updateData}
@@ -1115,9 +1115,9 @@ export const ProductFormSinglePage: React.FC = () => {
             <section 
               id="category"
               ref={(el: HTMLDivElement | null) => { sectionRefs.current['category'] = el; }}
-              className="form-section"
+              className={s['form-section']}
             >
-              <div className="section-content">
+              <div className={s['section-content']}>
                 <CategoryStep
                   data={state.data}
                   onUpdate={updateData}
@@ -1133,9 +1133,9 @@ export const ProductFormSinglePage: React.FC = () => {
             <section 
               id="subcategory"
               ref={(el: HTMLDivElement | null) => { sectionRefs.current['subcategory'] = el; }}
-              className="form-section"
+              className={s['form-section']}
             >
-              <div className="section-content">
+              <div className={s['section-content']}>
                 <SubcategoryStep
                   data={state.data}
                   onUpdate={updateData}
@@ -1151,9 +1151,9 @@ export const ProductFormSinglePage: React.FC = () => {
             <section 
               id="name-description"
               ref={(el: HTMLDivElement | null) => { sectionRefs.current['name-description'] = el; }}
-              className="form-section"
+              className={s['form-section']}
             >
-              <div className="section-content">
+              <div className={s['section-content']}>
                 <BasicInfoStep
                   data={state.data}
                   onUpdate={updateData}
@@ -1169,11 +1169,11 @@ export const ProductFormSinglePage: React.FC = () => {
             <section 
               id="variations"
               ref={(el: HTMLDivElement | null) => { sectionRefs.current['variations'] = el; }}
-              className="form-section"
+              className={s['form-section']}
             >
-              <div className="section-content">
-                <div className="variations-grid">
-                  <div className="variation-item">
+              <div className={s['section-content']}>
+                <div className={s['variations-grid']}>
+                  <div className={s['variation-item']}>
                     <SizeStep
                       data={state.data}
                       onUpdate={updateData}
@@ -1183,7 +1183,7 @@ export const ProductFormSinglePage: React.FC = () => {
                       isLoading={false}
                     />
                   </div>
-                  <div className="variation-item">
+                  <div className={s['variation-item']}>
                     <ColorStep
                       data={state.data}
                       onUpdate={updateData}
@@ -1201,9 +1201,9 @@ export const ProductFormSinglePage: React.FC = () => {
             <section 
               id="stock"
               ref={(el: HTMLDivElement | null) => { sectionRefs.current['stock'] = el; }}
-              className="form-section"
+              className={s['form-section']}
             >
-              <div className="section-content">
+              <div className={s['section-content']}>
                 <StockStep
                   data={state.data}
                   onUpdate={updateData}
@@ -1219,9 +1219,9 @@ export const ProductFormSinglePage: React.FC = () => {
             <section 
               id="photos"
               ref={(el: HTMLDivElement | null) => { sectionRefs.current['photos'] = el; }}
-              className="form-section"
+              className={s['form-section']}
             >
-              <div className="section-content">
+              <div className={s['section-content']}>
                 <ImageUploadStep
                   data={state.data}
                   onUpdate={updateData}
@@ -1237,9 +1237,9 @@ export const ProductFormSinglePage: React.FC = () => {
             <section 
               id="dimensions"
               ref={(el: HTMLDivElement | null) => { sectionRefs.current['dimensions'] = el; }}
-              className="form-section"
+              className={s['form-section']}
             >
-              <div className="section-content">
+              <div className={s['section-content']}>
                 <ShippingStep
                   data={state.data}
                   onUpdate={updateData}
@@ -1255,9 +1255,9 @@ export const ProductFormSinglePage: React.FC = () => {
             <section 
               id="quality"
               ref={(el: HTMLDivElement | null) => { sectionRefs.current['quality'] = el; }}
-              className="form-section"
+              className={s['form-section']}
             >
-              <div className="section-content">
+              <div className={s['section-content']}>
                 {editingProductId && (
                   <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
                     <button
@@ -1307,11 +1307,11 @@ export const ProductFormSinglePage: React.FC = () => {
 
         {/* Footer Fixo - só aparece no step Qualidade (final do formulário) */}
         {activeSection === 'quality' && (
-          <footer className="form-footer-fixed">
-            <div className="form-footer-content">
+          <footer className={s['form-footer-fixed']}>
+            <div className={s['form-footer-content']}>
               <button 
                 onClick={handleCancel}
-                className="btn btn-secondary"
+                className={`${s.btn} ${s['btn-secondary']}`}
                 disabled={isSaving}
               >
                 Cancelar
@@ -1319,7 +1319,7 @@ export const ProductFormSinglePage: React.FC = () => {
               {(!editingProductId || state.data.status === 'DRAFT') && (
                 <button
                   onClick={handleSaveDraft}
-                  className="btn btn-secondary"
+                  className={`${s.btn} ${s['btn-secondary']}`}
                   disabled={isSaving}
                 >
                   {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
@@ -1327,7 +1327,7 @@ export const ProductFormSinglePage: React.FC = () => {
               )}
               <button
                 onClick={handlePublish}
-                className="btn btn-primary"
+                className={`${s.btn} ${s['btn-primary']}`}
                 disabled={isSaving}
               >
                 {isSaving
