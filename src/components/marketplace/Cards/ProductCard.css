@@ -266,6 +266,19 @@
    ========================================== */
 
 @media (max-width: 768px) {
+  .product-card-marketplace .favorite-button {
+    width: 32px;
+    height: 32px;
+    top: 8px;
+    right: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .product-card-marketplace .favorite-button svg {
+    width: 16px;
+    height: 16px;
+  }
+
   .product-card-marketplace .product-info .product-name {
     font-size: 0.75rem;
   }
