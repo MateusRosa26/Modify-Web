@@ -145,7 +145,7 @@ async function handleProduct(
         supabaseUrl,
         supabaseKey,
         'products',
-        `${filter}&select=name,price,sale_price,description,seller_id,seller:seller_profiles(brand_name)`,
+        `${filter}&select=id,name,price,sale_price,description,seller_id,seller:seller_profiles(brand_name)`,
         controller.signal
       );
       const data = await resp.json();
