@@ -11,154 +11,207 @@
 
 A `StorePage` é a página pública de cada loja do marketplace Modify, acessada por consumidores para navegar e comprar produtos. Atualmente apresenta dois problemas de responsividade:
 
-1. **Mobile (≤640px / iPhone SE):** O header da loja (banner + info + CTAs) consome quase toda a altura da tela antes do fold, deixando os produtos invisíveis sem scroll. Além disso, a bio, os 4 CTAs empilhados e o nome de seção muito grande prejudicam a experiência de compra.
+1. **Mobile (≤640px / iPhone SE):** O header (banner + info + CTAs) consome quase toda a altura da tela antes do fold, deixando os produtos invisíveis sem scroll. Bio, 4 CTAs empilhados e section headers proporcionalmente grandes pioram o problema.
 
 2. **Tablet (641–1024px / iPad Mini):** Dois bugs estruturais:
-   - Entre 769–1024px, a sidebar (240px mínimo) + 3 colunas de produto resulta em cards de ~140px — inutilizáveis.
-   - Entre 641–768px, `store-info-actions` tem `flex-shrink:0` e pode atingir ~388px, espremendo o nome da loja para ~180px.
+   - Entre 769–1024px: sidebar (240px) + 3 colunas = cards de ~140px inutilizáveis.
+   - Entre 641–768px: `store-info-actions` tem `flex-shrink:0` e pode atingir ~388px, espremendo o nome da loja.
 
 **Desktop (≥1025px) não é alterado.**
 
 ---
 
-## Sistema de Breakpoints Proposto
+## Princípio de design
+
+**Separação de responsabilidades:**
+- `store-info-section` = identidade da loja (logo, nome, avaliação, badges, seguir, compartilhar)
+- `store-products-bar` = controles do produto (filtros, busca, ordenação)
+
+Em desktop (≥1025px), a busca e ordenação ficam no header por questão de layout. Em tablet e mobile, elas migram para o `store-products-bar`, ficando próximas dos produtos onde fazem mais sentido contextualmente.
+
+---
+
+## Sistema de breakpoints
 
 ```
-≥1025px  → Desktop    : comportamento atual, sem alteração
-641–1024px → Tablet   : sidebar oculta, bottom sheet, 3 colunas, barra unificada
-≤640px   → Mobile     : sidebar oculta, bottom sheet, 2 colunas, layout compacto
+≥1025px    Desktop  : sidebar visível, busca no header, 4+ colunas   [sem alteração]
+641–1024px Tablet   : sidebar oculta, controles na barra, 3 colunas  [novo]
+≤640px     Mobile   : sidebar oculta, controles na barra, 2 colunas  [novo]
 ```
 
 ---
 
-## Breakpoint Tablet — 641px a 1024px
+## Tablet — 641px a 1024px
 
-### Objetivo
-Aproveitar a largura disponível sem sidebar, com cards de produto em tamanho adequado (~220px+).
-
-### Mudanças no layout
-
-**Store info section:**
-- Layout permanece horizontal (logo esquerda + detalhes direita)
-- `store-info-search` (busca + ordenar) fica **oculto** nesse range — migra para a barra de produtos
-- Store-info-actions mostra apenas: botão "Seguir" + ícone "Compartilhar" (sem texto)
+### Store info section
+- Layout horizontal mantido: logo (esquerda) + detalhes (flex:1) + CTAs (direita)
+- `store-info-search` oculto (`display: none`) — busca e sort migram para a barra de produtos
+- CTAs: botão "Seguir" + ícone compartilhar sem texto (`store-action-btn--share-text` oculto)
 - Logo: 76px
 
-**Sidebar de filtros:**
-- `display: none` em ≤1024px (extensão do comportamento mobile atual de 768px para 1024px)
-- Bottom sheet de filtros já existente passa a ser usado também em tablet
+### Sidebar de filtros
+- Oculta (`display: none`) em ≤1024px — estende o comportamento atual de 768px para 1024px
+- Bottom sheet já existente é usado para filtros em tablet também
 
-**Barra acima dos produtos (nova, substituindo `store-products-bar` apenas em mobile):**
+### Barra de controles (`store-products-bar`)
 - Visível em ≤1024px (atual: só ≤768px)
-- Contém: botão "Filtros" (abre bottom sheet) + campo de busca (flex:1) + seletor de ordenação
-- Substitui funcionalmente o `store-info-search` que fica oculto no header
+- Conteúdo expandido: botão Filtros + campo de busca (`flex: 1`) + seletor de ordenação
+- Elementos de busca e sort adicionados ao TSX dentro de `store-products-bar`, ocultos em ≥1025px via CSS
 
-**Grid de produtos:**
+### Grid de produtos
 - `section-products`: `repeat(3, 1fr)` em 641–1024px
-- Com padding lateral de 1.5rem, cards ficam ~220px em iPad Mini portrait (~720px útil ÷ 3)
+- A regra `repeat(2, 1fr)` do breakpoint ≤768px existente precisa ser sobrescrita com `min-width: 641px` para evitar conflito de cascade
 
-**Banner:**
-- `aspect-ratio: 3.5 / 1` em 641–1024px (levemente mais baixo que o desktop 4:1 atual nesse range)
+### Banner
+- `aspect-ratio: 3.5 / 1` em 641–1024px
 
-### Classes CSS afetadas
-- `.store-filters-sidebar` — `display: none` extendido para `max-width: 1024px`
-- `.store-products-bar` — visível em `max-width: 1024px` (atual: 768px)
-- `.store-info-search` — `display: none` em `max-width: 1024px`
-- `.store-action-btn--share` — texto oculto, só ícone em ≤1024px
-- `.section-products` — `repeat(3, 1fr)` em range 641–1024px
-- `.store-products-layout` — `grid-template-columns: 1fr` em ≤1024px
-- `.store-hero-banner` — `aspect-ratio: 3.5 / 1` em range 641–1024px
+### Mudanças na store-products-layout
+- `grid-template-columns: 1fr` em ≤1024px (atual: ≤768px)
 
 ---
 
-## Breakpoint Mobile — máx. 640px
+## Mobile — máx. 640px
 
-### Objetivo
-Mostrar pelo menos 1.5 linhas de produtos acima do fold no iPhone SE (375×667px).
+### Store info section — layout compacto horizontal
 
-### Mudanças no layout
-
-**Banner:**
-- `aspect-ratio: 2.5 / 1` — reduz de 3:1 atual para ~94px de altura em 375px
-
-**Store info section — nova estrutura horizontal:**
 ```
-[ Logo 38px ] [ Nome da Loja        ] [ + Seguir  ]
-              [ ★ 4.8 (120)         ] [  ⬆ Part.  ]
-              [ badge de estilo     ]
-[ Buscar produtos...          ] [ ↑↓ Ord. ]
+[ Logo 38px ] [ Nome da Loja         ] [ + Seguir   ]
+              [ ★ 4.8 (120)          ] [ ⬆ (ícone)  ]
+              [ badge de estilo      ]
 ```
-- `store-info-content`: permanece `flex-direction: row` em ≤640px (reversão do empilhamento atual)
+
+- `store-info-content`: `flex-direction: row`, `align-items: flex-start` (reverte o `column` atual)
 - Logo: 38×38px, `border-radius: 8px`
-- Store details: `flex: 1`, nome em `0.875rem` (14px) bold, rating em `0.75rem` (12px), badge em destaque
-- Bio: `display: none` — completamente oculta no mobile
-- CTAs: "Seguir" (`height: 32px`) + ícone share (`32×32px`) em coluna à direita (`flex-shrink: 0`)
-- Busca + Ordem: linha única abaixo da primeira linha, `width: 100%`; input com `height: 32px`, padding interno `0.375rem 0.75rem`; o container da linha se adapta à altura dos inputs (`align-items: center`)
+- `store-details`: `flex: 1`, `align-items: flex-start`
+- Nome: `font-size: 0.875rem` (14px), `text-align: left`
+- Rating: `font-size: 0.75rem` (12px)
+- Style badges: alinhados à esquerda
+- Bio: `display: none` — completamente oculta
+- CTAs: "Seguir" (`height: 32px`) + ícone compartilhar (`32×32px`), em coluna (`flex-direction: column`, `gap: 4px`), `flex-shrink: 0`
+- `store-info-search`: `display: none` — busca está na barra de produtos
 
-**Chips de seção (novo componente `StoreSectionChips`):**
-- Barra horizontal com scroll (`overflow-x: auto`, `scroll-behavior: smooth`, sem scrollbar visível)
-- Cada chip: pill preto/laranja (ativo) com nome da seção
-- Chip ativo: `background: #1a1a1a; color: #fff`
-- Chip inativo: `background: #f3f4f6; color: #6b7280`
-- Ao clicar: `element.scrollIntoView({ behavior: 'smooth', block: 'start' })` na seção correspondente
-- O chip ativo atualiza conforme o usuário scrolla (IntersectionObserver)
-- Posição: logo abaixo do store-info-section, acima dos produtos
-- Visível apenas em `max-width: 640px`
+### Barra de controles (`store-products-bar`)
+- Mesma estrutura do tablet: Filtros + Busca + Sort em linha
 
-**Section headers:**
-- Fonte: `0.6875rem` (era `1.125rem`) — redução de ~40%
-- `text-transform: uppercase`
-- `letter-spacing: 0.8px`
-- Contagem de produtos: exibida ao lado (`font-size: 0.625rem; color: #9ca3af`)
+### Chips de navegação de seção (novo componente `StoreSectionChips`)
 
-**Grid de produtos:**
-- `section-products`: `repeat(2, 1fr)` — sem alteração
-- `gap: 0.5rem` (era 0.75rem) — leve compactação
+Barra horizontal com scroll posicionada entre `store-info-section` e `store-main`.
 
-### Classes CSS afetadas
-- `.store-info-content` — reverter de `flex-direction: column` para `row`, `align-items: flex-start`
-- `.store-details` — `align-items: flex-start` (era `center`)
-- `.store-details-header` — `justify-content: flex-start` (era `center`)
-- `.store-name` — `text-align: left` (era `center`), `font-size: 0.875rem`
-- `.store-stats` — `justify-content: flex-start`
-- `.store-style-badges` — `justify-content: flex-start`
-- `.store-page .store-bio-wrapper` — `display: none`
-- `.store-info-actions` — `align-self: flex-start`, `padding-top: 0`
-- `.store-action-btn--share` — texto oculto, só ícone
-- `.store-action-btn` — `height: 32px`, `padding: 0 0.75rem`, `font-size: 0.8125rem`
-- `.store-info-search` — reorganizado em linha fina de 24px
-- `.store-hero-banner` — `aspect-ratio: 2.5 / 1` (já existe em 480px; mover/ajustar para 640px)
-- `.section-title-pill` — font-size reduzido, padding reduzido
-- `.store-page .store-section .section-header` — margin-bottom reduzido
+**Comportamento:**
+- Clique em chip → `scrollIntoView({ behavior: 'smooth', block: 'start' })` na seção correspondente
+- Chip ativo atualiza automaticamente conforme o usuário rola a página (IntersectionObserver)
 
-### Novo componente: `StoreSectionChips`
-- **Localização no TSX:** entre `</section>` (store-info) e `<main>` (store-main)
-- **Props:** `sections: Array<{id: string; name: string}>`, `activeId: string | null`
-- **Lógica de scroll ativo:** `IntersectionObserver` com threshold 0.3 nos elementos `.store-section[data-section-id]`
-- **IDs:** cada `<div className="store-section">` recebe `data-section-id={section.id}` + `id={`section-${section.id}`}`
-- **Renderização condicional:** visível apenas em ≤640px via CSS (`display: none` em `@media (min-width: 641px)`)
+**Estado interno do componente** (não prop externo):
+```tsx
+// Gerenciado dentro de StoreSectionChips com useState + useEffect
+const [activeId, setActiveId] = useState<string | null>(sections[0]?.id ?? null);
+```
+
+**IntersectionObserver:** threshold `0.3`, observa elementos `[data-section-id]`
+
+**IDs nas seções:** cada `<div className="store-section">` recebe `id={`section-${section.id}`}` e `data-section-id={section.id}` para permitir scroll âncora e observação.
+
+**Visibilidade:** `display: none` em `@media (min-width: 641px)` — apenas mobile.
+
+**Props do componente:**
+```tsx
+interface StoreSectionChipsProps {
+  sections: Array<{ id: string; name: string }>;
+}
+```
+
+### Section headers
+- `section-title-pill`: `font-size: 0.6875rem`, padding `0.1875rem 0.625rem` (era `0.3125rem 1rem`)
+- `.store-page .store-section .section-header`: `margin-bottom: 0.5rem` (era `0.875rem`)
+
+### Grid de produtos
+- `section-products`: `repeat(2, 1fr)`, `gap: 0.5rem` (era `0.75rem`)
+
+### Banner
+- `aspect-ratio: 2.5 / 1` — reduz de 3:1 para ~94px de altura em 375px
+
+---
+
+## Mudanças no TSX
+
+### 1. Expandir `store-products-bar` com busca e sort
+Adicionar busca e sort dentro de `store-products-bar` (já existe no TSX). Os novos elementos ficam ocultos em `≥1025px` via CSS.
+
+```tsx
+<div className="store-products-bar">
+  {/* Filtros — já existente */}
+  <button className="store-filters-trigger" ...>Filtros</button>
+
+  {/* Busca e sort — novos, ocultos em desktop via CSS */}
+  <div className="store-search-wrapper store-products-search">
+    <FiSearch className="search-icon" />
+    <input ... value={searchQuery} onChange={...} />
+  </div>
+  <ProductSort ... className="store-products-sort" />
+</div>
+```
+
+### 2. Ocultar texto do botão Compartilhar em ≤1024px
+Envolver o texto "Compartilhar" em `<span className="share-btn-text">Compartilhar</span>` para ocultar via CSS no tablet/mobile.
+
+### 3. Adicionar `StoreSectionChips` no render
+```tsx
+{/* Entre </section> (store-info) e <main> (store-main) */}
+{sections.length > 1 && (
+  <StoreSectionChips sections={sections.map(s => ({ id: s.id, name: s.name }))} />
+)}
+```
+
+### 4. Adicionar `id` e `data-section-id` nas seções
+```tsx
+<div
+  className="store-section"
+  id={`section-${section.id}`}
+  data-section-id={section.id}
+>
+```
+
+---
+
+## Gestão do cascade CSS
+
+O breakpoint existente `@media (max-width: 768px)` define `section-products: repeat(2, 1fr)`. Isso conflita com o novo tablet que quer 3 colunas em 641–1024px.
+
+**Solução:** Substituir a regra de `section-products` no bloco 768px por um range explícito:
+
+```css
+/* Remover do bloco max-width: 768px: */
+/* section-products { grid-template-columns: repeat(2, 1fr); } */
+
+/* Adicionar como regras independentes: */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .section-products { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 640px) {
+  .section-products { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+}
+```
 
 ---
 
 ## O que NÃO muda
 
-- Desktop (≥1025px): zero alterações
-- Lógica de filtros, ordenação, busca — apenas a posição visual dos controles muda
-- Bottom sheet de filtros: mantido sem alteração
-- Cards de produto (`ProductCard`): mantidos sem alteração
-- Carrossel de banners: mantido sem alteração
-- Share menu (popover): mantido sem alteração
-- Comportamento de "Seguir" (toggle UI): mantido
-- Toda a lógica TypeScript de estado, hooks, URL params: mantida
+- Desktop (≥1025px): zero alterações visuais ou comportamentais
+- Lógica de filtros, ordenação, busca (hooks, state, URL params): intacta
+- Bottom sheet de filtros: reutilizado sem modificação
+- `ProductCard`, `ProductFilters`, `ProductSort`: sem alteração
+- Carrossel de banners: sem alteração
+- Share menu (popover + Web Share API): sem alteração
+- Comportamento de "Seguir" (toggle UI): sem alteração
 
 ---
 
 ## Critérios de aceitação
 
-1. **iPhone SE (375px):** Pelo menos 1 linha completa de produtos visível acima do fold (667px), sem scroll
-2. **iPad Mini portrait (744–768px):** Cards de produto com largura ≥200px; nome da loja não truncado por overflow
-3. **iPad Mini landscape (~1024px):** Cards de produto com largura ≥200px; sem sidebar ocupando espaço
-4. **Desktop (1280px+):** Layout idêntico ao atual — nenhuma regressão
-5. **Chips de seção:** Clique em qualquer chip faz scroll suave até a seção correspondente
-6. **Bio oculta no mobile:** Não aparece em nenhuma tela ≤640px
-7. **Filtros tablet:** Botão "Filtros" abre o bottom sheet existente em ≤1024px
+1. **iPhone SE (375px):** Pelo menos 1 linha completa de produtos visível acima do fold (667px) sem scroll
+2. **iPad Mini portrait (744–768px):** Cards ≥200px de largura; nome da loja legível sem overflow
+3. **iPad Mini landscape (1024px):** Cards ≥200px de largura; sem sidebar; barra com filtros+busca+sort visível
+4. **Desktop (1280px+):** Layout idêntico ao atual — zero regressão
+5. **Chips:** Clique scroll suave até a seção; chip ativo atualiza durante o scroll
+6. **Bio:** Não aparece em nenhuma tela ≤640px
+7. **Busca/Sort:** Funcionalmente idênticos (mesmo estado) em qualquer breakpoint
