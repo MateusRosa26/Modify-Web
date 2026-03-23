@@ -28,12 +28,12 @@ import iconPraia from '@assets/Icons/Categorias/Praia.svg?url';
 import iconInfantil from '@assets/Icons/Categorias/infantil.svg?url';
 import iconModaPet from '@assets/Icons/Categorias/moda pet.svg?url';
 import styles from './MarketplacePage.module.css';
-import './marketplace/Banners.css';
-import './marketplace/Sections.css';
+import './marketplace/Banners.module.css';
+import './marketplace/Sections.module.css';
 import './marketplace/Products.css';
-import './marketplace/Stores.css';
-import './marketplace/SearchResults.css';
-import './marketplace/Categories.css';
+import './marketplace/Stores.module.css';
+import './marketplace/SearchResults.module.css';
+import './marketplace/Categories.module.css';
 
 export const MarketplacePage = () => {
   // SEO Meta Tags

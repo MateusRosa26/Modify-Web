@@ -1,3 +1,4 @@
+:global {
 /* Wrapper para Header e MarketplaceNavigation */
 .marketplace-header-wrapper {
   position: sticky;
@@ -9,4 +10,5 @@
   transform: translateZ(0);
   will-change: transform;
   isolation: isolate;
+}
 }
