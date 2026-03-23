@@ -90,10 +90,10 @@ Mostrar pelo menos 1.5 linhas de produtos acima do fold no iPhone SE (375×667px
 ```
 - `store-info-content`: permanece `flex-direction: row` em ≤640px (reversão do empilhamento atual)
 - Logo: 38×38px, `border-radius: 8px`
-- Store details: `flex: 1`, nome em 10px bold, rating em 7.5px, badge em destaque
+- Store details: `flex: 1`, nome em `0.875rem` (14px) bold, rating em `0.75rem` (12px), badge em destaque
 - Bio: `display: none` — completamente oculta no mobile
-- CTAs: "Seguir" (38px height) + ícone share (38×38px) em coluna à direita (`flex-shrink: 0`)
-- Busca + Ordem: linha única de 24px de altura abaixo da primeira linha, `width: 100%`
+- CTAs: "Seguir" (`height: 32px`) + ícone share (`32×32px`) em coluna à direita (`flex-shrink: 0`)
+- Busca + Ordem: linha única abaixo da primeira linha, `width: 100%`; input com `height: 32px`, padding interno `0.375rem 0.75rem`; o container da linha se adapta à altura dos inputs (`align-items: center`)
 
 **Chips de seção (novo componente `StoreSectionChips`):**
 - Barra horizontal com scroll (`overflow-x: auto`, `scroll-behavior: smooth`, sem scrollbar visível)
@@ -119,7 +119,7 @@ Mostrar pelo menos 1.5 linhas de produtos acima do fold no iPhone SE (375×667px
 - `.store-info-content` — reverter de `flex-direction: column` para `row`, `align-items: flex-start`
 - `.store-details` — `align-items: flex-start` (era `center`)
 - `.store-details-header` — `justify-content: flex-start` (era `center`)
-- `.store-name` — `text-align: left` (era `center`), `font-size: 0.625rem`
+- `.store-name` — `text-align: left` (era `center`), `font-size: 0.875rem`
 - `.store-stats` — `justify-content: flex-start`
 - `.store-style-badges` — `justify-content: flex-start`
 - `.store-page .store-bio-wrapper` — `display: none`
