@@ -1245,12 +1245,12 @@ export const ProductDetailsPage: React.FC = () => {
       {isSizeModalOpen && primarySizeTable && (
         <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsSizeModalOpen(false); }}>
           <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
+            <button className="close-btn" onClick={() => setIsSizeModalOpen(false)} aria-label="Fechar">×</button>
             <div className="modal-header">
               <div className="modal-title-group">
                 <h2>Tabela de Medidas</h2>
                 <span className="table-name">{primarySizeTable.name}</span>
               </div>
-              <button className="close-btn" onClick={() => setIsSizeModalOpen(false)}>×</button>
             </div>
             <div className="modal-body">
               {primarySizeTable.sizes && primarySizeTable.sizes.length > 0 ? (
@@ -1398,11 +1398,6 @@ export const ProductDetailsPage: React.FC = () => {
                   <p>{primarySizeTable.description}</p>
                 </div>
               )}
-            </div>
-            <div className="modal-footer size-modal-footer">
-              <button className="btn-close-modal" onClick={() => setIsSizeModalOpen(false)}>
-                Fechar
-              </button>
             </div>
           </div>
         </div>
