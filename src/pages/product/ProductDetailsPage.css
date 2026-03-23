@@ -479,13 +479,15 @@
 }
 
 .size-buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 .size-btn {
-  height: 45px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
   border: 1px solid #e5e5e5;
   background: #fff;
   font-size: 0.875rem;
