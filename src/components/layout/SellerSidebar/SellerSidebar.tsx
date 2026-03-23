@@ -19,7 +19,7 @@ import {
   FiTruck
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
-import './SellerSidebar.css';
+import s from './SellerSidebar.module.css';
 
 interface SellerSidebarProps {
   isOpen?: boolean;
@@ -187,10 +187,10 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
   };
 
   return (
-    <aside className={`seller-sidebar ${isOpen ? 'open' : ''}`}>
-      <div className="sidebar-header">
+    <aside className={`${s['seller-sidebar']} ${isOpen ? s.open : ''}`}>
+      <div className={s['sidebar-header']}>
         <button
-          className="sidebar-logo"
+          className={s['sidebar-logo']}
           onClick={() => {
             navigate('/');
             if (onClose) {
@@ -202,7 +202,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           <img
             src={modifyLogo}
             alt="MODIFY"
-            className="logo-image"
+            className={s['logo-image']}
             onError={(e) => {
               // Fallback para texto se a imagem não carregar
               const target = e.target as HTMLImageElement;
@@ -219,24 +219,24 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
         </button>
       </div>
 
-      <nav className="sidebar-nav">
+      <nav className={s['sidebar-nav']}>
         {menuSections.map((section) => (
-          <div key={section.title} className="nav-section">
-            <h3 className="nav-section-title">{section.title}</h3>
-            <div className="nav-items">
+          <div key={section.title} className={s['nav-section']}>
+            <h3 className={s['nav-section-title']}>{section.title}</h3>
+            <div className={s['nav-items']}>
               {section.items.map((item) => {
                 const isActive = isActiveRoute(item.path);
 
                 return (
                   <button
                     key={item.id}
-                    className={`nav-item ${isActive ? 'active' : ''}`}
+                    className={`${s['nav-item']} ${isActive ? s.active : ''}`}
                     onClick={() => handleNavClick(item.path)}
                   >
-                  <span className="nav-item-icon">{item.icon}</span>
-                  <span className="nav-item-label">{item.label}</span>
+                  <span className={s['nav-item-icon']}>{item.icon}</span>
+                  <span className={s['nav-item-label']}>{item.label}</span>
                   {'badge' in item && item.badge && typeof item.badge === 'string' ? (
-                    <span className="nav-item-badge">{item.badge}</span>
+                    <span className={s['nav-item-badge']}>{item.badge}</span>
                   ) : null}
                   </button>
                 );
@@ -246,8 +246,8 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
         ))}
       </nav>
 
-      <div className="sidebar-footer">
-        <button className="btn-logout-sidebar" onClick={handleLogout}>
+      <div className={s['sidebar-footer']}>
+        <button className={s['btn-logout-sidebar']} onClick={handleLogout}>
           <FiLogOut size={20} />
           <span>Sair</span>
         </button>
@@ -255,4 +255,3 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
     </aside>
   );
 };
-
