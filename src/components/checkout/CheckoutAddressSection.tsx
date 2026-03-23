@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useUserAddresses, type UserAddress, type CreateAddressData } from '@hooks/user/use-user-addresses';
-import './CheckoutAddressSection.css';
+import s from './CheckoutAddressSection.module.css';
 
 interface CheckoutAddressSectionProps {
   selectedAddressId: string | null;
@@ -137,34 +137,34 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
 
   if (isLoading) {
     return (
-      <div className="checkout-address-section">
-        <h3 className="section-title">Endereço de Entrega</h3>
+      <div className={s['checkout-address-section']}>
+        <h3 className={s['section-title']}>Endereço de Entrega</h3>
         <p>Carregando endereços...</p>
       </div>
     );
   }
 
   return (
-    <div className="checkout-address-section">
-      <h3 className="section-title">Endereço de Entrega</h3>
+    <div className={s['checkout-address-section']}>
+      <h3 className={s['section-title']}>Endereço de Entrega</h3>
 
       {addresses.length === 0 ? (
-        <div className="no-addresses">
+        <div className={s['no-addresses']}>
           <p>Você ainda não tem endereços cadastrados.</p>
-          <button className="btn-add-address-primary" onClick={handleOpenModal}>
+          <button className={s['btn-add-address-primary']} onClick={handleOpenModal}>
             Adicionar Endereço
           </button>
         </div>
       ) : (
         <>
-          <div className="addresses-list">
+          <div className={s['addresses-list']}>
             {addresses.map((address) => (
               <div
                 key={address.id}
-                className={`address-card ${selectedAddressId === address.id ? 'selected' : ''}`}
+                className={`${s['address-card']} ${selectedAddressId === address.id ? s.selected : ''}`}
                 onClick={() => onAddressSelect(address.id)}
               >
-                <div className="address-radio">
+                <div className={s['address-radio']}>
                   <input
                     type="radio"
                     name="delivery-address"
@@ -172,16 +172,16 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
                     onChange={() => onAddressSelect(address.id)}
                   />
                 </div>
-                <div className="address-content">
-                  <div className="address-header">
+                <div className={s['address-content']}>
+                  <div className={s['address-header']}>
                     <h4>{address.label || address.address_type}</h4>
                     {address.is_default && (
-                      <span className="default-badge">Padrão</span>
+                      <span className={s['default-badge']}>Padrão</span>
                     )}
                   </div>
-                  <p className="address-text">{formatAddress(address)}</p>
+                  <p className={s['address-text']}>{formatAddress(address)}</p>
                   {address.recipient_name && (
-                    <p className="address-recipient">
+                    <p className={s['address-recipient']}>
                       Recebedor: {address.recipient_name}
                     </p>
                   )}
@@ -190,7 +190,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
             ))}
           </div>
 
-          <button className="btn-add-address" onClick={handleOpenModal}>
+          <button className={s['btn-add-address']} onClick={handleOpenModal}>
             + Adicionar Novo Endereço
           </button>
         </>
@@ -199,16 +199,16 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
       {/* Modal de novo endereço */}
       {showModal && (
         <div
-          className="address-modal-overlay"
+          className={s['address-modal-overlay']}
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) handleCloseModal();
           }}
         >
-          <div className="address-modal">
-            <div className="address-modal-header">
+          <div className={s['address-modal']}>
+            <div className={s['address-modal-header']}>
               <h3>Novo Endereço</h3>
               <button
-                className="address-modal-close"
+                className={s['address-modal-close']}
                 onClick={handleCloseModal}
                 aria-label="Fechar modal"
                 disabled={createAddress.isPending}
@@ -217,10 +217,10 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               </button>
             </div>
 
-            <form className="address-modal-form" onSubmit={handleSubmit} noValidate>
+            <form className={s['address-modal-form']} onSubmit={handleSubmit} noValidate>
               {/* Nome do endereço */}
-              <div className="address-form-row">
-                <div className="address-form-group address-form-group--full">
+              <div className={s['address-form-row']}>
+                <div className={`${s['address-form-group']} ${s['address-form-group--full']}`}>
                   <label htmlFor="addr-label">Nome do endereço *</label>
                   <input
                     id="addr-label"
@@ -235,8 +235,8 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               </div>
 
               {/* Recebedor */}
-              <div className="address-form-row">
-                <div className="address-form-group address-form-group--full">
+              <div className={s['address-form-row']}>
+                <div className={`${s['address-form-group']} ${s['address-form-group--full']}`}>
                   <label htmlFor="addr-recipient">Nome do recebedor</label>
                   <input
                     id="addr-recipient"
@@ -250,10 +250,10 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               </div>
 
               {/* CEP + Tipo */}
-              <div className="address-form-row">
-                <div className="address-form-group">
+              <div className={s['address-form-row']}>
+                <div className={s['address-form-group']}>
                   <label htmlFor="addr-cep">CEP *</label>
-                  <div className="address-cep-row">
+                  <div className={s['address-cep-row']}>
                     <input
                       id="addr-cep"
                       type="text"
@@ -266,16 +266,16 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
                     />
                     <button
                       type="button"
-                      className="btn-cep-lookup"
+                      className={s['btn-cep-lookup']}
                       onClick={handleCepLookup}
                       disabled={cepLoading}
                     >
                       {cepLoading ? '...' : 'Buscar'}
                     </button>
                   </div>
-                  {cepError && <span className="address-field-error">{cepError}</span>}
+                  {cepError && <span className={s['address-field-error']}>{cepError}</span>}
                 </div>
-                <div className="address-form-group">
+                <div className={s['address-form-group']}>
                   <label htmlFor="addr-type">Tipo</label>
                   <select
                     id="addr-type"
@@ -293,8 +293,8 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               </div>
 
               {/* Logradouro */}
-              <div className="address-form-row">
-                <div className="address-form-group address-form-group--full">
+              <div className={s['address-form-row']}>
+                <div className={`${s['address-form-group']} ${s['address-form-group--full']}`}>
                   <label htmlFor="addr-street">Logradouro e número *</label>
                   <input
                     id="addr-street"
@@ -308,8 +308,8 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               </div>
 
               {/* Complemento */}
-              <div className="address-form-row">
-                <div className="address-form-group address-form-group--full">
+              <div className={s['address-form-row']}>
+                <div className={`${s['address-form-group']} ${s['address-form-group--full']}`}>
                   <label htmlFor="addr-line2">Complemento</label>
                   <input
                     id="addr-line2"
@@ -323,8 +323,8 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               </div>
 
               {/* Cidade + Estado */}
-              <div className="address-form-row">
-                <div className="address-form-group">
+              <div className={s['address-form-row']}>
+                <div className={s['address-form-group']}>
                   <label htmlFor="addr-city">Cidade *</label>
                   <input
                     id="addr-city"
@@ -335,7 +335,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
                     autoComplete="address-level2"
                   />
                 </div>
-                <div className="address-form-group address-form-group--sm">
+                <div className={`${s['address-form-group']} ${s['address-form-group--sm']}`}>
                   <label htmlFor="addr-state">UF *</label>
                   <input
                     id="addr-state"
@@ -350,8 +350,8 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               </div>
 
               {/* Padrão */}
-              <div className="address-form-row">
-                <label className="address-form-checkbox">
+              <div className={s['address-form-row']}>
+                <label className={s['address-form-checkbox']}>
                   <input
                     type="checkbox"
                     checked={form.is_default}
@@ -362,13 +362,13 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               </div>
 
               {formError && (
-                <div className="address-form-error-banner">{formError}</div>
+                <div className={s['address-form-error-banner']}>{formError}</div>
               )}
 
-              <div className="address-modal-actions">
+              <div className={s['address-modal-actions']}>
                 <button
                   type="button"
-                  className="btn-modal-cancel"
+                  className={s['btn-modal-cancel']}
                   onClick={handleCloseModal}
                   disabled={createAddress.isPending}
                 >
@@ -376,7 +376,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="btn-save-address"
+                  className={s['btn-save-address']}
                   disabled={createAddress.isPending}
                 >
                   {createAddress.isPending ? 'Salvando...' : 'Salvar Endereço'}
