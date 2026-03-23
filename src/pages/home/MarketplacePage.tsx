@@ -27,7 +27,7 @@ import iconIntimaEHomewear from '@assets/Icons/Categorias/Intima e Homewear.svg?
 import iconPraia from '@assets/Icons/Categorias/Praia.svg?url';
 import iconInfantil from '@assets/Icons/Categorias/infantil.svg?url';
 import iconModaPet from '@assets/Icons/Categorias/moda pet.svg?url';
-import './MarketplacePage.css';
+import styles from './MarketplacePage.module.css';
 import './marketplace/Banners.css';
 import './marketplace/Sections.css';
 import './marketplace/Products.css';
@@ -202,8 +202,8 @@ export const MarketplacePage = () => {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <div className="marketplace-page">
-      <main className="marketplace-main">
+      <div className={styles['marketplace-page']}>
+      <main className={styles['marketplace-main']}>
         {/* H1 visualmente oculto para SEO */}
         <h1 style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
           Marketplace de Moda Independente - Comprar Roupas Online de Marcas Brasileiras
