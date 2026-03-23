@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { FiAlertTriangle, FiX } from 'react-icons/fi';
 import type { Gender, GenderDefaults } from '../../../lib/size-tables/types';
-import './GenderConflictModal.css';
+import s from './GenderConflictModal.module.css';
 
 export interface GenderConflictModalProps {
   isOpen: boolean;
@@ -78,35 +78,35 @@ export const GenderConflictModal: React.FC<GenderConflictModalProps> = ({
   };
 
   return (
-    <div className="gender-conflict-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div 
-        className="gender-conflict-content"
+    <div className={s['gender-conflict-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div
+        className={s['gender-conflict-content']}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <button 
-          className="gender-conflict-close"
+        <button
+          className={s['gender-conflict-close']}
           onClick={onClose}
           aria-label="Fechar"
         >
           <FiX />
         </button>
-        
-        <div className="gender-conflict-icon-wrapper">
-          <FiAlertTriangle className="gender-conflict-icon" />
+
+        <div className={s['gender-conflict-icon-wrapper']}>
+          <FiAlertTriangle className={s['gender-conflict-icon']} />
         </div>
-        
-        <div className="gender-conflict-text">
-          <h3 className="gender-conflict-title">Conflito de Gênero</h3>
-          <p className="gender-conflict-message">
-            Você selecionou múltiplos gêneros para a categoria <strong>"{categoryName}"</strong>, 
+
+        <div className={s['gender-conflict-text']}>
+          <h3 className={s['gender-conflict-title']}>Conflito de Gênero</h3>
+          <p className={s['gender-conflict-message']}>
+            Você selecionou múltiplos gêneros para a categoria <strong>"{categoryName}"</strong>,
             que possui tabelas de tamanhos diferentes por gênero.
           </p>
-          <p className="gender-conflict-question">
+          <p className={s['gender-conflict-question']}>
             Qual padrão deseja usar como base?
           </p>
         </div>
 
-        <div className="gender-conflict-options">
+        <div className={s['gender-conflict-options']}>
           {conflictingGenders.map((gender) => {
             const defaults = defaultsPerGender[gender];
             if (!defaults) return null;
@@ -117,20 +117,20 @@ export const GenderConflictModal: React.FC<GenderConflictModalProps> = ({
               <button
                 key={gender}
                 type="button"
-                className={`gender-conflict-option ${isSelected ? 'selected' : ''}`}
+                className={`${s['gender-conflict-option']} ${isSelected ? s.selected : ''}`}
                 onClick={() => setSelectedGender(gender)}
               >
-                <div className="gender-option-radio">
-                  <div className={`gender-option-radio-inner ${isSelected ? 'checked' : ''}`} />
+                <div className={s['gender-option-radio']}>
+                  <div className={`${s['gender-option-radio-inner']} ${isSelected ? s.checked : ''}`} />
                 </div>
-                <div className="gender-option-info">
-                  <span className="gender-option-label">
+                <div className={s['gender-option-info']}>
+                  <span className={s['gender-option-label']}>
                     {GENDER_LABELS[gender]}
                   </span>
-                  <span className="gender-option-details">
+                  <span className={s['gender-option-details']}>
                     Tamanhos: {formatSizes(defaults.sizes)}
                   </span>
-                  <span className="gender-option-measurements">
+                  <span className={s['gender-option-measurements']}>
                     Medidas: {defaults.measurements.join(', ')}
                   </span>
                 </div>
@@ -139,19 +139,19 @@ export const GenderConflictModal: React.FC<GenderConflictModalProps> = ({
           })}
         </div>
 
-        <p className="gender-conflict-note">
+        <p className={s['gender-conflict-note']}>
           Você poderá personalizar a tabela após escolher o padrão base.
         </p>
 
-        <div className="gender-conflict-buttons">
-          <button 
-            className="gender-conflict-button secondary"
+        <div className={s['gender-conflict-buttons']}>
+          <button
+            className={`${s['gender-conflict-button']} ${s.secondary}`}
             onClick={onClose}
           >
             Cancelar
           </button>
-          <button 
-            className="gender-conflict-button primary"
+          <button
+            className={`${s['gender-conflict-button']} ${s.primary}`}
             onClick={handleConfirm}
             disabled={!selectedGender}
           >
