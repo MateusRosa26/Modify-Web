@@ -41,17 +41,53 @@ Todos os emails seguem a estrutura de **card flutuante sobre fundo cinza**:
 
 ### Compatibilidade com Clientes de Email
 
-**Estratégia: inline styles obrigatório.** O `wrapEmailLayout` gera HTML com todos os estilos inline (atributo `style=""` em cada elemento). Não usar blocos `<style>` no `<head>` — Gmail os remove. Estilos são aplicados diretamente nos elementos.
+**Estratégia: inline styles obrigatório.** O `wrapEmailLayout` gera HTML com todos os estilos inline (atributo `style=""` em cada elemento). Inline styles garantem máxima compatibilidade entre todos os clientes de email, incluindo webmails antigos que removem blocos `<style>`.
 
-**Estrutura via `<table>`.** O layout estrutural (card, header, body, footer, info grid) usa `<table>` para garantir compatibilidade com Outlook (que usa o Word rendering engine). Elementos visuais internos (badges, textos) podem usar `<div>`/`<span>` com inline styles.
+**Font stack:** Não usar Inter (web font — não carrega em email). Usar fallback que aproxima o feel geométrico:
+`font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;`
+Para Outlook, incluir `<!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->`.
+
+**Estrutura via `<table>` com wrapper duplo.** O layout usa a estrutura padrão de email:
+
+```html
+<body bgcolor="#f5f5f5" style="margin:0;padding:0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5">
+  <tr><td align="center" style="padding:24px 16px;">
+    <!-- Card principal com largura fixa -->
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+           style="background:#ffffff;border-radius:12px;overflow:hidden;">
+      <!-- Header row -->
+      <!-- Content row -->
+      <!-- Footer row -->
+    </table>
+  </td></tr>
+</table>
+</body>
+```
+
+Atributos HTML `width="600"` e `bgcolor` são obrigatórios (Outlook ignora `max-width` CSS e `background-color` em muitos contextos).
+
+**Botão CTA bulletproof (Outlook-safe):**
+
+```html
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+  <tr>
+    <td bgcolor="#1a1a1a" style="border-radius:8px;padding:12px 32px;">
+      <a href="URL" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;">
+        Texto do CTA
+      </a>
+    </td>
+  </tr>
+</table>
+```
+
+Para Outlook, `bgcolor` no `<td>` garante a cor mesmo sem suporte a `background`. `text-decoration:none` é obrigatório no `<a>`.
 
 **Degradação graciosa:**
 - `border-radius` é ignorado no Outlook — aceitável, o card fica retangular mas funcional
-- Fundo externo `#f5f5f5` aparece corretamente em todos os clients via `bgcolor` no `<body>` e `<table>`
 - Info cards em grid: usar `<table>` com `<td>` lado a lado (não flexbox). Largura fixa por coluna (ex: `width="50%"`)
-- Botões: usar abordagem "bulletproof button" com `<table>` + `<td bgcolor>` + `<a>` para Outlook
 
-**Dark mode:** Incluir `<meta name="color-scheme" content="light only">` e `<meta name="supported-color-schemes" content="light only">` no `<head>`. Isso instrui clientes de email a NÃO inverter as cores automaticamente — o design é explicitamente claro.
+**Dark mode:** Incluir `<meta name="color-scheme" content="light only">` no `<head>` e `style="color-scheme:light only;"` no `<body>`. Funciona em Apple Mail; Gmail/Outlook podem ainda inverter via seus algoritmos próprios. Aceitar que badges e ícone brand podem ter cores levemente alteradas em dark mode — o texto e layout permanecerão legíveis.
 
 **Tamanho máximo:** Gmail recorta emails com mais de 102KB. Manter o HTML total abaixo de 80KB. Templates com tabelas longas (seller_new_sale com muitos itens) devem limitar a exibição a ~5 itens e usar "Ver todos no site".
 
@@ -64,12 +100,17 @@ O preheader é o texto que aparece ao lado do subject na caixa de entrada (Gmail
 Implementação no layout: texto oculto logo após a abertura do `<body>`, antes do conteúdo visível:
 
 ```html
-<div style="display:none;font-size:1px;color:#f5f5f5;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-  [preheader text aqui]
-  <!-- padding com espaços para evitar que o client puxe texto do body -->
-  &zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp; (repetido ~50x)
+<!-- Preheader visível na inbox, oculto no corpo -->
+<div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">
+  [preheader text aqui — mínimo 80 caracteres, padded se necessário]
+</div>
+<!-- Padding para evitar que o client puxe texto do body -->
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">
+  &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp; (repetido 100x)
 </div>
 ```
+
+`mso-hide:all` garante que Outlook não renderize o preheader no corpo. O padding usa `&#847;` (combining grapheme joiner) + `&zwnj;` + `&nbsp;` para prevenir que clientes como Samsung Mail colapsem o espaço. Preheaders curtos (<40 chars) devem ser complementados com texto útil até atingir ~80 chars.
 
 Novo campo na interface: `preheader: string`.
 
@@ -207,6 +248,7 @@ Emails disparados por uma ação direta do usuário ou evento crítico do sistem
 - seller_shipment_confirmed
 - seller_shipping_label_reminder, seller_post_reminder, seller_post_reminder_urgent
 - seller_payment_failed
+- seller_welcome (disparado por verificação de email — ação direta do usuário)
 
 ### Marketing/Engajamento (precisam de opt-out)
 Emails iniciados pelo sistema sem ação direta do usuário:
@@ -214,22 +256,34 @@ Emails iniciados pelo sistema sem ação direta do usuário:
 - **seller_first_product** — congratulação automática
 - **seller_reengagement** — 30 dias inativo
 - **buyer_reengagement** — 45 dias inativo
-- **buyer_review_reminder** — 5 dias após entrega
-- **seller_welcome** — boas-vindas automáticas
+- **buyer_review_reminder** — 5 dias após entrega (nota: enviado dentro de 5 dias do evento, pode ser argumentado como transacional, mas classificamos como marketing por precaução)
+
+**Nota:** `seller_welcome` é **transacional** — disparado diretamente pela ação de verificar email e contém informações de onboarding essenciais para a conta. Não deve ser suprimível por opt-out.
 
 **Requisitos para emails marketing:**
-1. Footer deve incluir link "Cancelar inscrição" que leva a uma página de preferências ou desativa `marketing_emails` no perfil
-2. Edge Function `send-email` deve incluir header `List-Unsubscribe` com link mailto ou URL (Resend suporta nativamente via campo `headers`)
-3. Respeitar a flag `marketing_emails` do perfil do usuário (buyer_reengagement já faz isso — estender para todos os marketing)
 
-**Impacto no layout:** O footer de emails marketing adiciona uma linha abaixo dos links:
+1. **Footer com unsubscribe:** link "Cancelar inscrição" que desativa `marketing_emails` no perfil do usuário
+2. **Headers obrigatórios (via Resend):**
+   - `List-Unsubscribe: <https://www.modifybr.com.br/unsubscribe?token=...>`
+   - `List-Unsubscribe-Post: List-Unsubscribe=One-Click` — **obrigatório** desde fev/2024 para remetentes com 5k+ emails/dia (requisito Gmail/Yahoo)
+3. **Respeitar opt-out:** checar flag `marketing_emails` do perfil antes de enviar (buyer_reengagement já faz isso — estender para todos os marketing)
+4. **Endereço físico no footer:** exigido por CAN-SPAM e boa prática LGPD. Incluir razão social e cidade:
+
+**Footer de emails marketing:**
 ```
 Minha conta · Suporte · modifybr.com.br
 Cancelar inscrição
-© 2026 Modify. Este é um email automático.
+Modify · São Paulo, SP, Brasil
+© 2026 Modify
 ```
 
-Novo campo na interface: `isMarketing?: boolean` — quando `true`, adiciona link de unsubscribe no footer.
+**Footer de emails transacionais** (sem unsubscribe, sem endereço):
+```
+Minha conta · Suporte · modifybr.com.br
+© 2026 Modify
+```
+
+Novo campo na interface: `isMarketing?: boolean` — quando `true`, adiciona link de unsubscribe e endereço no footer.
 
 ---
 
@@ -317,6 +371,10 @@ export function sanitizeUrl(url: string): string {
 ```
 
 Exportada de `escape-html.ts` junto com `escapeHtml`. Usar em todo `href` que receba dados dinâmicos (ex: `invoiceUrl`, `trackUrl`).
+
+**URLs devem ser sempre absolutas nos templates.** `sanitizeUrl` rejeita URLs relativas (new URL() falha sem base). Cada template que recebe URLs externas (invoiceUrl, trackUrl, etc.) deve garantir que são absolutas. URLs internas da Modify devem ser construídas com `APP_URL + path`.
+
+**Ano do copyright:** gerar dinamicamente com `new Date().getFullYear()` no `wrapEmailLayout` em vez de hardcodar.
 
 ---
 
