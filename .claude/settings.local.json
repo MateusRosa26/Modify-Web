@@ -184,7 +184,8 @@
       "Bash(bash .claude/plugins/cache/claude-plugins-official/superpowers/5.0.5/skills/brainstorming/scripts/start-server.sh --project-dir \"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\")",
       "Bash(bash \"C:/Users/Administrator/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.5/skills/brainstorming/scripts/start-server.sh\" --project-dir \"C:/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\")",
       "Read(//c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/src/pages/store/**)",
-      "Read(//c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/src/pages/__tests__/**)"
+      "Read(//c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/src/pages/__tests__/**)",
+      "Bash(npm test:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
