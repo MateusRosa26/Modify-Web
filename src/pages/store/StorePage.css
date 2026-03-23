@@ -1889,6 +1889,23 @@
     padding: 0.5rem 1.125rem;
     font-size: 0.8125rem;
   }
+
+  /* Botão Filtros — menor e mais sutil no mobile */
+  .store-filters-trigger {
+    height: 32px;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-color: #e5e7eb;
+    color: #6b7280;
+  }
+
+  .store-filters-trigger.has-active {
+    background: #1a1a1a;
+    border-color: #1a1a1a;
+    color: #fff;
+    font-weight: 600;
+  }
 }
 
 /* Ocultar barra de controles no desktop */
