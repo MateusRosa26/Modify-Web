@@ -1,5 +1,17 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(xargs grep:*)",
+      "Bash(git show:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(git diff:*)",
+      "Bash(bash scripts/start-server.sh --project-dir \"/c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\")",
+      "Bash(cat \"/c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/.superpowers/brainstorm/\"*/.server-info)",
+      "Bash(npx vitest:*)",
+      "Bash(npx tsc:*)",
+      "Bash(sort -t- -k2 -n)",
+      "Bash(ls -la \"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\\\\supabase\\\\functions\\\\check-\"*.ts)"
+    ],
     "deny": [
       "mcp__supabase__execute_sql",
       "mcp__supabase__apply_migration",
