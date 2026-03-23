@@ -515,20 +515,19 @@ export const ProductDetailsPage: React.FC = () => {
 
   const handleShare = async () => {
     const url = window.location.href;
-    if (navigator.share) {
+    const isTouchDevice = navigator.maxTouchPoints > 0;
+    if (isTouchDevice && navigator.share) {
       try {
         await navigator.share({ title: product?.name, url });
         return;
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
-        // Share falhou por outro motivo — cair no fallback de clipboard
       }
     }
     try {
       await navigator.clipboard.writeText(url);
       setShareCopied(true);
     } catch {
-      // Fallback para browsers sem Clipboard API
       const el = document.createElement('textarea');
       el.value = url;
       el.style.position = 'fixed';
