@@ -13,7 +13,7 @@ import { useExpandedSections } from './ProductFilters.hooks';
 import { sortSizesAscending, groupSizesByType } from '@utils/sortSizes';
 import type { SizeGroup } from '@utils/sortSizes';
 import { getColorDisplayName } from '@lib/colors';
-import './ProductFilters.css';
+import s from './ProductFilters.module.css';
 
 const FILTER_COLOR_GROUP_LABELS: Record<string, string> = {
   'preto': 'Preto', 'branco': 'Branco & Off-white', 'cinza': 'Cinza & Grafite',
@@ -1824,7 +1824,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     const IconComponent = FILTER_SECTION_ICONS[sectionKey as keyof typeof FILTER_SECTION_ICONS];
     return (
       <div 
-        className="filter-section-header"
+        className={s['filter-section-header']}
         onClick={() => toggleSection(sectionKey)}
         role="button"
         tabIndex={0}
@@ -1837,12 +1837,12 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           }
         }}
       >
-        <h3 className="filter-title">
+        <h3 className={s['filter-title']}>
           {IconComponent && <IconComponent size={16} aria-hidden="true" />}
           {title}
         </h3>
         <button
-          className={`filter-section-toggle ${expanded ? 'expanded' : ''}`}
+          className={`${s['filter-section-toggle']} ${expanded ? s['expanded'] : ''}`}
           onClick={(e) => {
             e.stopPropagation();
             toggleSection(sectionKey);
@@ -1857,18 +1857,18 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
   }, [isExpanded, toggleSection]);
 
   return (
-    <div className="product-filters">
-      {variant !== 'sheet' && <div className={`filters-header ${!hasActiveFilters ? 'filters-header--title-centered' : ''}`}>
-        <h2 className="filters-title">
+    <div className={s['product-filters']}>
+      {variant !== 'sheet' && <div className={`${s['filters-header']} ${!hasActiveFilters ? s['filters-header--title-centered'] : ''}`}>
+        <h2 className={s['filters-title']}>
           Filtros
           {hasActiveFilters && activeFiltersCount > 0 && (
-            <span className="active-filters-badge">{activeFiltersCount}</span>
+            <span className={s['active-filters-badge']}>{activeFiltersCount}</span>
           )}
         </h2>
-        <div className="filters-header-actions">
+        <div className={s['filters-header-actions']}>
           {hasActiveFilters && (
             <button 
-              className="clear-filters" 
+              className={s['clear-filters']} 
               onClick={clearFilters}
               aria-label="Limpar todos os filtros"
             >
@@ -1877,7 +1877,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
             </button>
           )}
           <button 
-            className="filters-toggle-mobile" 
+            className={s['filters-toggle-mobile']} 
             onClick={() => setIsCollapsed(!isCollapsed)}
             aria-label={isCollapsed ? "Expandir filtros" : "Colapsar filtros"}
             aria-expanded={!isCollapsed}
@@ -1903,12 +1903,12 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
       {/* Chips de filtros ativos */}
       {activeFilterChips.length > 0 && (
-        <div className="active-filters-chips">
+        <div className={s['active-filters-chips']}>
           {activeFilterChips.map((chip) => (
-            <div key={chip.key} className="filter-chip">
-              <span className="filter-chip-label">{chip.label}</span>
+            <div key={chip.key} className={s['filter-chip']}>
+              <span className={s['filter-chip-label']}>{chip.label}</span>
               <button
-                className="filter-chip-remove"
+                className={s['filter-chip-remove']}
                 onClick={() => removeFilter(chip.filterKey, chip.value)}
                 aria-label={`Remover filtro ${chip.label}`}
                 type="button"
@@ -1920,13 +1920,13 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         </div>
       )}
 
-      <div className={`filters-content ${isCollapsed ? 'filters-collapsed' : ''}`}>
+      <div className={`${s['filters-content']} ${isCollapsed ? s['filters-collapsed'] : ''}`}>
           {/* Filtro de Gênero */}
-          <div className="filter-section">
+          <div className={s['filter-section']}>
             {renderSectionHeader(FILTER_SECTION_KEYS.GENDER, 'Gênero')}
-            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.GENDER) ? 'collapsed' : ''}`}>
-              <div className="filter-options">
-              <label className="filter-option">
+            <div className={`${s['filter-section-content']} ${!isExpanded(FILTER_SECTION_KEYS.GENDER) ? s['collapsed'] : ''}`}>
+              <div className={s['filter-options']}>
+              <label className={s['filter-option']}>
                 <input
                   type="radio"
                   name="gender"
@@ -1935,7 +1935,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 />
                 <span>Todos</span>
               </label>
-              <label className="filter-option">
+              <label className={s['filter-option']}>
                 <input
                   type="radio"
                   name="gender"
@@ -1944,7 +1944,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 />
                 <span>Unissex</span>
               </label>
-              <label className="filter-option">
+              <label className={s['filter-option']}>
                 <input
                   type="radio"
                   name="gender"
@@ -1953,7 +1953,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 />
                 <span>Feminino</span>
               </label>
-              <label className="filter-option">
+              <label className={s['filter-option']}>
                 <input
                   type="radio"
                   name="gender"
@@ -1967,15 +1967,15 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           </div>
 
           {/* Filtro de Preço */}
-          <div className="filter-section">
+          <div className={s['filter-section']}>
             {renderSectionHeader(FILTER_SECTION_KEYS.PRICE, 'Preço')}
-            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.PRICE) ? 'collapsed' : ''}`}>
+            <div className={`${s['filter-section-content']} ${!isExpanded(FILTER_SECTION_KEYS.PRICE) ? s['collapsed'] : ''}`}>
               {/* Faixas de preço */}
-              <div className="price-range-grid">
+              <div className={s['price-range-grid']}>
                 {PRICE_RANGE_CONFIG.map((range) => (
                   <label
                     key={range.id}
-                    className={`price-range-pill${localFilters.priceRanges?.includes(range.id) ? ' selected' : ''}`}
+                    className={`${s['price-range-pill']}${localFilters.priceRanges?.includes(range.id) ? ' ' + s['selected'] : ''}`}
                   >
                     <input
                       type="checkbox"
@@ -1988,12 +1988,12 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
               </div>
               
               {/* Inputs de preço */}
-              <div className="price-inputs" style={{ marginTop: '1rem' }}>
-                <div className="price-input-wrapper">
-                  <span className="price-input-prefix">R$</span>
+              <div className={s['price-inputs']} style={{ marginTop: '1rem' }}>
+                <div className={s['price-input-wrapper']}>
+                  <span className={s['price-input-prefix']}>R$</span>
                   <input
                     type="text"
-                    className={`price-input ${priceErrors.min ? 'price-input-error' : ''}`}
+                    className={`${s['price-input']} ${priceErrors.min ? s['price-input-error'] : ''}`}
                     placeholder="Mínimo"
                     value={minPriceInput}
                     onChange={(e) => handlePriceChange('min', e.target.value)}
@@ -2002,17 +2002,17 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                     aria-invalid={priceErrors.min}
                   />
                   {priceErrors.min && (
-                    <span className="price-input-error-message" role="alert">
+                    <span className={s['price-input-error-message']} role="alert">
                       Valor inválido ou maior que o máximo
                     </span>
                   )}
                 </div>
-                <span className="price-input-separator">até</span>
-                <div className="price-input-wrapper">
-                  <span className="price-input-prefix">R$</span>
+                <span className={s['price-input-separator']}>até</span>
+                <div className={s['price-input-wrapper']}>
+                  <span className={s['price-input-prefix']}>R$</span>
                   <input
                     type="text"
-                    className={`price-input ${priceErrors.max ? 'price-input-error' : ''}`}
+                    className={`${s['price-input']} ${priceErrors.max ? s['price-input-error'] : ''}`}
                     placeholder="Máximo"
                     value={maxPriceInput}
                     onChange={(e) => handlePriceChange('max', e.target.value)}
@@ -2021,7 +2021,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                     aria-invalid={priceErrors.max}
                   />
                   {priceErrors.max && (
-                    <span className="price-input-error-message" role="alert">
+                    <span className={s['price-input-error-message']} role="alert">
                       Valor inválido ou menor que o mínimo
                     </span>
                   )}
@@ -2031,21 +2031,21 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           </div>
 
           {/* Filtro de Categoria */}
-          <div className="filter-section">
+          <div className={s['filter-section']}>
             {renderSectionHeader(FILTER_SECTION_KEYS.CATEGORY, 'Categoria')}
-            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.CATEGORY) ? 'collapsed' : ''}`}>
-              <div className="filter-checkboxes">
+            <div className={`${s['filter-section-content']} ${!isExpanded(FILTER_SECTION_KEYS.CATEGORY) ? s['collapsed'] : ''}`}>
+              <div className={s['filter-checkboxes']}>
               {categories.length === 0 ? (
                 <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando categorias...</p>
               ) : (
                 sortCategoriesByFixedOrder(categories).map((category: any) => (
-                  <label key={category.id} className="filter-checkbox">
+                  <label key={category.id} className={s['filter-checkbox']}>
                     <input
                       type="checkbox"
                       checked={localFilters.categoryIds?.includes(category.id) || false}
                       onChange={() => handleCategoryToggle(category.id)}
                     />
-                    <span>{category.name}<span className="filter-count">{category.count}</span></span>
+                    <span>{category.name}<span className={s['filter-count']}>{category.count}</span></span>
                   </label>
                 ))
               )}
@@ -2054,41 +2054,41 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           </div>
 
           {/* Filtro de Subcategoria — sempre visível; mensagem quando nenhuma categoria selecionada */}
-          <div className="filter-section">
+          <div className={s['filter-section']}>
             {renderSectionHeader(FILTER_SECTION_KEYS.SUBCATEGORY, 'Subcategoria')}
-            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.SUBCATEGORY) ? 'collapsed' : ''}`}>
+            <div className={`${s['filter-section-content']} ${!isExpanded(FILTER_SECTION_KEYS.SUBCATEGORY) ? s['collapsed'] : ''}`}>
               {!localFilters.categoryIds || localFilters.categoryIds.length === 0 ? (
-                <p className="filter-subcategory-placeholder">Selecione uma categoria primeiro</p>
+                <p className={s['filter-subcategory-placeholder']}>Selecione uma categoria primeiro</p>
               ) : subcategories.length > 0 ? (
-                <div className="filter-checkboxes">
+                <div className={s['filter-checkboxes']}>
                   {subcategories.map((subcategory: any) => (
-                    <label key={subcategory.id} className="filter-checkbox">
+                    <label key={subcategory.id} className={s['filter-checkbox']}>
                       <input
                         type="checkbox"
                         checked={localFilters.subcategoryIds?.includes(subcategory.id) || false}
                         onChange={() => handleSubcategoryToggle(subcategory.id)}
                       />
-                      <span>{subcategory.name}<span className="filter-count">{subcategory.count}</span></span>
+                      <span>{subcategory.name}<span className={s['filter-count']}>{subcategory.count}</span></span>
                     </label>
                   ))}
                 </div>
               ) : (
-                <p className="filter-subcategory-placeholder">Nenhuma subcategoria encontrada para a(s) categoria(s) selecionada(s).</p>
+                <p className={s['filter-subcategory-placeholder']}>Nenhuma subcategoria encontrada para a(s) categoria(s) selecionada(s).</p>
               )}
             </div>
           </div>
 
           {/* Filtro de Marca (oculto na página da loja do vendedor) */}
           {!hideBrandFilter && (
-            <div className="filter-section">
+            <div className={s['filter-section']}>
               {renderSectionHeader(FILTER_SECTION_KEYS.BRAND, 'Marca')}
-              <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.BRAND) ? 'collapsed' : ''}`}>
+              <div className={`${s['filter-section-content']} ${!isExpanded(FILTER_SECTION_KEYS.BRAND) ? s['collapsed'] : ''}`}>
                 {/* Input de busca de marcas */}
-                <div className="filter-search-wrapper">
-                  <FILTER_ICONS.SEARCH className="filter-search-icon" size={16} aria-hidden="true" />
+                <div className={s['filter-search-wrapper']}>
+                  <FILTER_ICONS.SEARCH className={s['filter-search-icon']} size={16} aria-hidden="true" />
                   <input
                     type="text"
-                    className="filter-search-input"
+                    className={s['filter-search-input']}
                     placeholder="Buscar marca..."
                     value={brandSearch}
                     onChange={(e) => setBrandSearch(e.target.value)}
@@ -2096,7 +2096,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                   />
                   {brandSearch && (
                     <button
-                      className="filter-search-clear"
+                      className={s['filter-search-clear']}
                       onClick={() => setBrandSearch('')}
                       aria-label="Limpar busca"
                       type="button"
@@ -2107,9 +2107,9 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 </div>
                 
                 {/* Lista de marcas filtradas */}
-                <div className="filter-checkboxes filter-checkboxes-scrollable">
+                <div className={`${s['filter-checkboxes']} ${s['filter-checkboxes-scrollable']}`}>
                   {hasNoBrandResults ? (
-                    <p className="filter-no-results">
+                    <p className={s['filter-no-results']}>
                       Nenhuma marca encontrada para "{debouncedBrandSearch}"
                     </p>
                   ) : (() => {
@@ -2117,14 +2117,14 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                     const hasMultipleGroups = Object.keys(groupedBrands).length > 1;
                     
                     return Object.entries(groupedBrands).map(([letter, items]) => (
-                      <div key={letter} className="filter-group">
+                      <div key={letter} className={s['filter-group']}>
                         {hasMultipleGroups && (
-                          <div className="filter-group-header" aria-label={`Marcas começando com ${letter}`}>
+                          <div className={s['filter-group-header']} aria-label={`Marcas começando com ${letter}`}>
                             {letter}
                           </div>
                         )}
                         {items.map((brand) => (
-                          <label key={brand.id} className="filter-checkbox">
+                          <label key={brand.id} className={s['filter-checkbox']}>
                             <input
                               type="checkbox"
                               checked={localFilters.brandIds?.includes(brand.id) || false}
@@ -2143,16 +2143,16 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
           {/* Filtro de Tamanho */}
           {availableSizes.length > 0 && (
-            <div className="filter-section">
+            <div className={s['filter-section']}>
               {renderSectionHeader(FILTER_SECTION_KEYS.SIZE, 'Tamanho')}
-              <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.SIZE) ? 'collapsed' : ''}`}>
-                <div className="filter-sizes-grouped">
+              <div className={`${s['filter-section-content']} ${!isExpanded(FILTER_SECTION_KEYS.SIZE) ? s['collapsed'] : ''}`}>
+                <div className={s['filter-sizes-grouped']}>
                   {sizeGroups.map((group) => (
-                    <div key={group.key} className="filter-size-group">
-                      <span className="filter-size-group-label">{group.label}</span>
-                      <div className="filter-sizes">
+                    <div key={group.key} className={s['filter-size-group']}>
+                      <span className={s['filter-size-group-label']}>{group.label}</span>
+                      <div className={s['filter-sizes']}>
                         {group.sizes.map((size) => (
-                          <label key={size} className="filter-checkbox">
+                          <label key={size} className={s['filter-checkbox']}>
                             <input
                               type="checkbox"
                               checked={localFilters.sizes?.includes(size) || false}
@@ -2171,9 +2171,9 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
           {/* Filtro de Cor */}
           {availableColors.length > 0 && (
-            <div className="filter-section">
+            <div className={s['filter-section']}>
               {renderSectionHeader(FILTER_SECTION_KEYS.COLOR, 'Cor')}
-              <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.COLOR) ? 'collapsed' : ''}`}>
+              <div className={`${s['filter-section-content']} ${!isExpanded(FILTER_SECTION_KEYS.COLOR) ? s['collapsed'] : ''}`}>
                 {(() => {
                   const grouped: Record<string, typeof availableColors> = {};
                   const ungrouped: typeof availableColors = [];
@@ -2194,19 +2194,19 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                         const colors = grouped[group];
                         if (!colors?.length) return null;
                         return (
-                          <div key={group} className="filter-color-group">
-                            <span className="filter-color-group__label">{FILTER_COLOR_GROUP_LABELS[group]}</span>
-                            <div className="filter-color-group__swatches">
+                          <div key={group} className={s['filter-color-group']}>
+                            <span className={s['filter-color-group__label']}>{FILTER_COLOR_GROUP_LABELS[group]}</span>
+                            <div className={s['filter-color-group__swatches']}>
                               {colors.map(color => (
-                                <label key={color.id} className={`filter-color-swatch ${(localFilters.colors || []).includes(color.id) ? 'active' : ''}`}>
+                                <label key={color.id} className={`${s['filter-color-swatch']} ${(localFilters.colors || []).includes(color.id) ? s['active'] : ''}`}>
                                   <input
                                     type="checkbox"
-                                    className="sr-only"
+                                    className={s['sr-only']}
                                     checked={(localFilters.colors || []).includes(color.id)}
                                     onChange={() => handleColorToggle(color.id)}
                                   />
                                   <span
-                                    className="swatch-circle"
+                                    className={s['swatch-circle']}
                                     style={{ backgroundColor: color.hex_code || '#808080' }}
                                     title={getColorDisplayName(color.name)}
                                   />
@@ -2217,19 +2217,19 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                         );
                       })}
                       {ungrouped.length > 0 && (
-                        <div className="filter-color-group">
-                          <span className="filter-color-group__label">Outras</span>
-                          <div className="filter-color-group__swatches">
+                        <div className={s['filter-color-group']}>
+                          <span className={s['filter-color-group__label']}>Outras</span>
+                          <div className={s['filter-color-group__swatches']}>
                             {ungrouped.map(color => (
-                              <label key={color.id} className={`filter-color-swatch ${(localFilters.colors || []).includes(color.id) ? 'active' : ''}`}>
+                              <label key={color.id} className={`${s['filter-color-swatch']} ${(localFilters.colors || []).includes(color.id) ? s['active'] : ''}`}>
                                 <input
                                   type="checkbox"
-                                  className="sr-only"
+                                  className={s['sr-only']}
                                   checked={(localFilters.colors || []).includes(color.id)}
                                   onChange={() => handleColorToggle(color.id)}
                                 />
                                 <span
-                                  className="swatch-circle"
+                                  className={s['swatch-circle']}
                                   style={{ backgroundColor: color.hex_code || '#808080' }}
                                   title={getColorDisplayName(color.name)}
                                 />
@@ -2247,9 +2247,9 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
 
           {/* Filtro de Materiais */}
           {availableFabrics.length > 0 && (
-            <div className="filter-section">
+            <div className={s['filter-section']}>
               {renderSectionHeader(FILTER_SECTION_KEYS.MATERIAL, 'Material')}
-              <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.MATERIAL) ? 'collapsed' : ''}`}>
+              <div className={`${s['filter-section-content']} ${!isExpanded(FILTER_SECTION_KEYS.MATERIAL) ? s['collapsed'] : ''}`}>
                 {isLoadingFabrics ? (
                   <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando materiais...</p>
                 ) : availableFabrics.length === 0 ? (
@@ -2265,13 +2265,13 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                     if (fabricsInType.length === 0) return null;
 
                     return (
-                      <div key={typeName} className="filter-material-subsection">
-                        <div className="filter-material-subsection-header">
+                      <div key={typeName} className={s['filter-material-subsection']}>
+                        <div className={s['filter-material-subsection-header']}>
                           {typeName}
                         </div>
-                        <div className="filter-checkboxes">
+                        <div className={s['filter-checkboxes']}>
                           {fabricsInType.map((fabric) => (
-                            <label key={fabric.id} className="filter-checkbox">
+                            <label key={fabric.id} className={s['filter-checkbox']}>
                               <input
                                 type="checkbox"
                                 checked={localFilters.fabricIds?.includes(fabric.id) || false}
@@ -2290,17 +2290,17 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           )}
 
           {/* Filtro de Qualidade */}
-          <div className="filter-section">
+          <div className={s['filter-section']}>
             {renderSectionHeader(FILTER_SECTION_KEYS.QUALITY, 'Qualidade')}
-            <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.QUALITY) ? 'collapsed' : ''}`}>
-              <div className="filter-checkboxes">
+            <div className={`${s['filter-section-content']} ${!isExpanded(FILTER_SECTION_KEYS.QUALITY) ? s['collapsed'] : ''}`}>
+              <div className={s['filter-checkboxes']}>
                 {isLoadingQuality ? (
                   <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando níveis de qualidade...</p>
                 ) : qualityLevels.length === 0 ? (
                   <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Nenhum nível de qualidade disponível</p>
                 ) : (
                   sortQualityLevelsByFixedOrder(qualityLevels).map((level) => (
-                    <label key={level.id} className="filter-checkbox">
+                    <label key={level.id} className={s['filter-checkbox']}>
                       <input
                         type="checkbox"
                         checked={localFilters.qualityLevels?.includes(level.id) || false}
