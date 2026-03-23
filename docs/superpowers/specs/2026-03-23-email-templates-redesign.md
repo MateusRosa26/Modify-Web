@@ -51,13 +51,50 @@ Todos os emails seguem a estrutura de **card flutuante sobre fundo cinza**:
 - Info cards em grid: usar `<table>` com `<td>` lado a lado (não flexbox). Largura fixa por coluna (ex: `width="50%"`)
 - Botões: usar abordagem "bulletproof button" com `<table>` + `<td bgcolor>` + `<a>` para Outlook
 
+**Dark mode:** Incluir `<meta name="color-scheme" content="light only">` e `<meta name="supported-color-schemes" content="light only">` no `<head>`. Isso instrui clientes de email a NÃO inverter as cores automaticamente — o design é explicitamente claro.
+
+**Tamanho máximo:** Gmail recorta emails com mais de 102KB. Manter o HTML total abaixo de 80KB. Templates com tabelas longas (seller_new_sale com muitos itens) devem limitar a exibição a ~5 itens e usar "Ver todos no site".
+
 **Testes:** Validar visualmente na EmailPreviewPage (iframe) e, antes de deploy em produção, testar manualmente em Gmail (web), Apple Mail e Outlook (web) como mínimo.
+
+### Preheader (Texto de Preview)
+
+O preheader é o texto que aparece ao lado do subject na caixa de entrada (Gmail, Outlook, Apple Mail). É um dos elementos com maior impacto na taxa de abertura. **Todo template deve definir um preheader.**
+
+Implementação no layout: texto oculto logo após a abertura do `<body>`, antes do conteúdo visível:
+
+```html
+<div style="display:none;font-size:1px;color:#f5f5f5;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+  [preheader text aqui]
+  <!-- padding com espaços para evitar que o client puxe texto do body -->
+  &zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp; (repetido ~50x)
+</div>
+```
+
+Novo campo na interface: `preheader: string`.
+
+Exemplos por template:
+
+| Template | Preheader |
+|---|---|
+| verification | Seu código: [code]. Expira em 10 minutos. |
+| password_reset | Código de recuperação: [code]. Não compartilhe. |
+| welcome | Explore moda autoral de marcas independentes. |
+| buyer_order_confirmation | Pedido #[num] confirmado. A marca já está preparando. |
+| buyer_order_shipped | Código de rastreio: [code]. Previsão: [dias] dias úteis. |
+| buyer_order_delivered | Conta pra gente como foi sua experiência. |
+| seller_new_sale | Pedido #[num] — R$ [valor]. Prepare o envio. |
+| seller_post_reminder_urgent | Prazo de envio se esgotando. Acesse agora. |
+| seller_welcome | 3 passos para colocar sua loja no ar. |
+| buyer_reengagement | Novas marcas e produtos esperando por você. |
+
+(Demais templates seguem o mesmo padrão: resumo do conteúdo principal em 1 frase, ~80 caracteres.)
 
 ### Header
 
 - **Ícone:** quadrado 32x32, background `#e6a57e`, border-radius 8px, letra "M" branca bold
 - **Wordmark:** "MODIFY" em 14px, font-weight 700, letter-spacing 1.5px, color `#1a1a1a`
-- **Tag de categoria:** alinhada à direita, font-size 9px, color `#999`, background `#f5f5f5`, padding 3px 8px, border-radius 4px
+- **Tag de categoria:** alinhada à direita, font-size 9px, color `#737373`, background `#f5f5f5`, padding 3px 8px, border-radius 4px
 
 ### Tags de Categoria
 
@@ -104,7 +141,7 @@ Para dados estruturados (rastreio, valor, data, etc.):
 - Background: `#f9f9f9`
 - Border-radius: 8px
 - Padding: 12px
-- Label: 9px, color `#999`, uppercase
+- Label: 9px, color `#737373`, uppercase
 - Valor: 12px, font-weight 600, color `#1a1a1a`
 - Layout: `<table>` com `<td>` lado a lado, `width="50%"` para 2 itens ou `width="33%"` para 3 itens (compatível com Outlook)
 
@@ -117,7 +154,7 @@ Minha conta · Suporte · modifybr.com.br
 ```
 
 - Links: `Minha conta` → /user/orders (buyer) ou /area-do-vendedor (seller), `Suporte` → /user/support ou /seller/support, `modifybr.com.br` → homepage
-- Font-size: 10px, color `#999`
+- Font-size: 10px, color `#737373`
 - Separador: `·` (middle dot)
 - Background: `#fafafa`, border-top: 1px solid `#f0f0f0`, border-radius 0 0 12px 12px
 
@@ -128,7 +165,7 @@ Minha conta · Suporte · modifybr.com.br
 | Brand / ícone header | `#e6a57e` |
 | Texto principal | `#1a1a1a` |
 | Texto secundário | `#666666` |
-| Texto terciário / labels | `#999999` |
+| Texto terciário / labels | `#737373` (WCAG AA compliant) |
 | Fundo externo | `#f5f5f5` |
 | Fundo card | `#ffffff` |
 | Fundo info cards | `#f9f9f9` |
@@ -144,6 +181,58 @@ Minha conta · Suporte · modifybr.com.br
 
 ---
 
+## Acessibilidade
+
+- `<html lang="pt-BR">` em todo email
+- Todas as `<table>` de layout devem ter `role="presentation"` para que screen readers não as anunciem como tabelas de dados
+- **Contraste mínimo WCAG AA (4.5:1 para texto pequeno):** o label `#999` em fundo branco tem apenas 2.85:1 — insuficiente. Usar `#737373` (4.85:1) para labels e texto terciário em vez de `#999`
+- Botões CTA devem ter texto descritivo (evitar "Clique aqui" genérico — usar "Rastrear pedido", "Ver detalhes", etc.)
+- Links no footer devem ser `<a>` com texto legível, não apenas URLs
+
+**Atualização na tabela de cores:** `#999999` → `#737373` para texto terciário/labels.
+
+---
+
+## Classificação: Transacional vs Marketing
+
+Emails transacionais e de marketing têm regras diferentes de entrega e compliance (LGPD + requisitos Gmail/Yahoo 2024).
+
+### Transacionais (não precisam de opt-out)
+Emails disparados por uma ação direta do usuário ou evento crítico do sistema:
+- verification, password_reset, welcome
+- support_ticket, seller_ticket_resolved, buyer_ticket_resolved
+- buyer_order_confirmation, buyer_order_shipped, buyer_order_delivered, buyer_order_update_cancellation
+- order_invoice
+- seller_new_sale, seller_order_delivered, seller_order_cancellation
+- seller_shipment_confirmed
+- seller_shipping_label_reminder, seller_post_reminder, seller_post_reminder_urgent
+- seller_payment_failed
+
+### Marketing/Engajamento (precisam de opt-out)
+Emails iniciados pelo sistema sem ação direta do usuário:
+- **seller_activation_nudge** — nudge 3 dias após verificação
+- **seller_first_product** — congratulação automática
+- **seller_reengagement** — 30 dias inativo
+- **buyer_reengagement** — 45 dias inativo
+- **buyer_review_reminder** — 5 dias após entrega
+- **seller_welcome** — boas-vindas automáticas
+
+**Requisitos para emails marketing:**
+1. Footer deve incluir link "Cancelar inscrição" que leva a uma página de preferências ou desativa `marketing_emails` no perfil
+2. Edge Function `send-email` deve incluir header `List-Unsubscribe` com link mailto ou URL (Resend suporta nativamente via campo `headers`)
+3. Respeitar a flag `marketing_emails` do perfil do usuário (buyer_reengagement já faz isso — estender para todos os marketing)
+
+**Impacto no layout:** O footer de emails marketing adiciona uma linha abaixo dos links:
+```
+Minha conta · Suporte · modifybr.com.br
+Cancelar inscrição
+© 2026 Modify. Este é um email automático.
+```
+
+Novo campo na interface: `isMarketing?: boolean` — quando `true`, adiciona link de unsubscribe no footer.
+
+---
+
 ## Nova Interface do Layout
 
 O `wrapEmailLayout` atual recebe `EmailLayoutOptions` com campos genéricos (`headerTitle`, `headerSubtitle`, `accentColor`). A nova interface reflete o design system:
@@ -152,6 +241,8 @@ O `wrapEmailLayout` atual recebe `EmailLayoutOptions` com campos genéricos (`he
 export interface EmailLayoutOptions {
   /** Título da página (tag <title>) */
   title: string;
+  /** Texto de preview na caixa de entrada (preheader). ~80 caracteres. */
+  preheader: string;
   /** Tag de categoria exibida no header ("Pedido", "Envio", "Conta", etc.) */
   categoryTag: string;
   /** Conteúdo HTML principal (corpo do email) */
@@ -166,8 +257,8 @@ export interface EmailLayoutOptions {
   ctaColor?: string;
   /** Contexto do destinatário — determina os links do footer */
   footerContext: 'buyer' | 'seller' | 'internal';
-  /** Estilos inline adicionais para o content wrapper (raro) */
-  extraContentStyles?: string;
+  /** Email de marketing? Se true, adiciona link de unsubscribe no footer. Default: false */
+  isMarketing?: boolean;
 }
 ```
 
@@ -177,7 +268,7 @@ Mudanças em relação à interface atual:
 - `footerDisclaimer` → **removido** (footer é padronizado por `footerContext`)
 - `logoUrl` → **removido** (ícone M é gerado inline, não depende de imagem externa)
 - `customStyles` → **removido** (todos os estilos são inline)
-- **Novos:** `categoryTag`, `badge`, `footerContext`
+- **Novos:** `preheader`, `categoryTag`, `badge`, `footerContext`, `isMarketing`
 
 Os 3 templates inline em `templates.ts` (verification, password_reset, welcome) devem ser extraídos para arquivos próprios em `templates/` para consistência. Total: 25 arquivos em `templates/`, zero templates inline em `templates.ts`.
 
@@ -333,6 +424,22 @@ Suporte: https://...
 
 ---
 
+## Subject Lines — Boas Práticas
+
+- **Máximo 50 caracteres** para não ser cortado em mobile (o preheader complementa)
+- **Dado mais relevante primeiro** — número do pedido, nome do cliente, código de rastreio
+- **Sem emojis** (regra do projeto)
+- **Sem ALL CAPS** (exceto "MODIFY" na wordmark)
+- **Personalizar quando possível** — incluir nome do destinatário ou número do pedido
+- Transacionais: objetivos e informativos ("Pedido #001 enviado", "Código de verificação")
+- Marketing: curiosidade leve, sem clickbait ("Tem novidades na Modify", "Sua loja está quase pronta")
+
+Subjects que precisam ser encurtados na migração:
+- `seller_payment_failed`: "Atenção: não conseguimos processar o pagamento do seu plano Modify" (64 chars) → "Pagamento pendente do seu plano Modify" (38 chars)
+- `seller_shipping_label_reminder`: "Próximo passo do pedido #X: gerar etiqueta de envio" (52 chars) → "Pedido #X: gere a etiqueta de envio" (35 chars)
+
+---
+
 ## Remoção de Emojis
 
 O template `seller_new_sale` usa emojis no subject e corpo (🎉📝📦💚). Todos devem ser removidos, substituídos por texto claro ou badges visuais do novo design system.
@@ -374,10 +481,18 @@ src/utils/email/
 ## Ondas de Implementação
 
 ### Onda 0 — Fundação
-- Criar `escape-html.ts`
-- Reescrever `layout.ts` com novo design system (Modern Card, header com ícone+categoria, footer com links, badges)
+- Criar `escape-html.ts` (escapeHtml + sanitizeUrl)
+- Reescrever `layout.ts` com novo design system:
+  - Estrutura table-based com inline styles
+  - Header (ícone + MODIFY + categoryTag)
+  - Preheader oculto
+  - Suporte a badge
+  - Footer com links contextuais (buyer/seller/internal) + unsubscribe para marketing
+  - Meta tags: color-scheme, lang="pt-BR", role="presentation" em tables de layout
+  - Cores acessíveis (#737373 em vez de #999)
 - Atualizar `EmailPreviewPage` com toggle desktop/mobile
 - Remover emojis dos logs do `EmailService.ts`
+- Atualizar `templates.ts`: remover templates inline, atualizar tipos com nova interface
 
 ### Onda 1 — Conta e Suporte (6 templates)
 - verification
