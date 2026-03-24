@@ -9,7 +9,7 @@ import {
   useCreateSupportMessage
 } from '@hooks/support/use-support-tickets';
 import { FiArrowLeft, FiPlus, FiSearch, FiCheck, FiTrash2, FiSend, FiEye, FiMessageCircle } from 'react-icons/fi';
-import './SellerSupportTickets.css';
+import s from './SellerSupportTickets.module.css';
 
 export const SellerSupportTickets: React.FC = () => {
   const navigate = useNavigate();
@@ -122,73 +122,73 @@ export const SellerSupportTickets: React.FC = () => {
   // Obter classe CSS do status
   const getStatusClass = (status: string) => {
     const statusClassMap: Record<string, string> = {
-      'open': 'status-open',
-      'in_progress': 'status-progress',
-      'waiting_user': 'status-waiting',
-      'resolved': 'status-resolved',
-      'closed': 'status-closed',
+      'open': s['status-open'],
+      'in_progress': s['status-progress'],
+      'waiting_user': s['status-waiting'],
+      'resolved': s['status-resolved'],
+      'closed': s['status-closed'],
     };
-    return statusClassMap[status] || 'status-default';
+    return statusClassMap[status] || s['status-default'];
   };
 
   // Se um ticket está selecionado, mostrar detalhes
   if (selectedTicket && ticket) {
     return (
-      <div className="seller-support-tickets">
-        <div className="tickets-container">
+      <div className={s['seller-support-tickets']}>
+        <div className={s['tickets-container']}>
           {/* Header */}
-          <div className="tickets-header">
+          <div className={s['tickets-header']}>
             <button 
-              className="btn-back"
+              className={s['btn-back']}
               onClick={() => setSelectedTicket(null)}
             >
               <FiArrowLeft size={20} />
               Voltar
             </button>
-            <div className="header-content">
-              <h1 className="tickets-title">Ticket #{ticket.ticket_number}</h1>
-              <p className="tickets-subtitle">{ticket.subject}</p>
+            <div className={s['header-content']}>
+              <h1 className={s['tickets-title']}>Ticket #{ticket.ticket_number}</h1>
+              <p className={s['tickets-subtitle']}>{ticket.subject}</p>
             </div>
           </div>
 
           {/* Ticket Details - mesmo layout do UserSupportTickets */}
-          <div className="ticket-detail-card">
-            <div className="ticket-detail-top-row">
-              <div className="ticket-detail-meta">
-                <div className="ticket-detail-meta-row">
-                  <span className="ticket-detail-label">Status</span>
-                  <span className={`ticket-status ${getStatusClass(ticket.status)}`}>
+          <div className={s['ticket-detail-card']}>
+            <div className={s['ticket-detail-top-row']}>
+              <div className={s['ticket-detail-meta']}>
+                <div className={s['ticket-detail-meta-row']}>
+                  <span className={s['ticket-detail-label']}>Status</span>
+                  <span className={`${s['ticket-status']} ${getStatusClass(ticket.status)}`}>
                     {getStatusLabel(ticket.status)}
                   </span>
                 </div>
                 {ticket.category && (
-                  <div className="ticket-detail-meta-row">
-                    <span className="ticket-detail-label">Categoria</span>
-                    <span className="ticket-category">{ticket.category.name}</span>
+                  <div className={s['ticket-detail-meta-row']}>
+                    <span className={s['ticket-detail-label']}>Categoria</span>
+                    <span className={s['ticket-category']}>{ticket.category.name}</span>
                   </div>
                 )}
-                <div className="ticket-detail-meta-row">
-                  <span className="ticket-detail-label">Criado em</span>
-                  <span className="ticket-detail-value">{formatDate(ticket.created_at)}</span>
+                <div className={s['ticket-detail-meta-row']}>
+                  <span className={s['ticket-detail-label']}>Criado em</span>
+                  <span className={s['ticket-detail-value']}>{formatDate(ticket.created_at)}</span>
                 </div>
                 {ticket.resolved_at && (
-                  <div className="ticket-detail-meta-row">
-                    <span className="ticket-detail-label">Resolvido em</span>
-                    <span className="ticket-detail-value">{formatDate(ticket.resolved_at)}</span>
+                  <div className={s['ticket-detail-meta-row']}>
+                    <span className={s['ticket-detail-label']}>Resolvido em</span>
+                    <span className={s['ticket-detail-value']}>{formatDate(ticket.resolved_at)}</span>
                   </div>
                 )}
                 {ticket.closed_at && (
-                  <div className="ticket-detail-meta-row">
-                    <span className="ticket-detail-label">Fechado em</span>
-                    <span className="ticket-detail-value">{formatDate(ticket.closed_at)}</span>
+                  <div className={s['ticket-detail-meta-row']}>
+                    <span className={s['ticket-detail-label']}>Fechado em</span>
+                    <span className={s['ticket-detail-value']}>{formatDate(ticket.closed_at)}</span>
                   </div>
                 )}
               </div>
 
-              <div className="ticket-detail-actions">
+              <div className={s['ticket-detail-actions']}>
                 {ticket.status !== 'resolved' && ticket.status !== 'closed' && (
                   <button
-                    className="btn-resolved"
+                    className={s['btn-resolved']}
                     onClick={() => handleMarkResolved(ticket.id)}
                   >
                     <FiCheck size={16} />
@@ -196,7 +196,7 @@ export const SellerSupportTickets: React.FC = () => {
                   </button>
                 )}
                 <button
-                  className="btn-delete"
+                  className={s['btn-delete']}
                   onClick={() => handleDelete(ticket.id)}
                 >
                   <FiTrash2 size={16} />
@@ -205,17 +205,17 @@ export const SellerSupportTickets: React.FC = () => {
               </div>
             </div>
 
-            <div className="ticket-description-section">
-              <h3 className="ticket-detail-section-title">Descrição</h3>
-              <div className="ticket-description-content">
+            <div className={s['ticket-description-section']}>
+              <h3 className={s['ticket-detail-section-title']}>Descrição</h3>
+              <div className={s['ticket-description-content']}>
                 <p>{ticket.description}</p>
               </div>
             </div>
 
             {ticket.resolution && (
-              <div className="ticket-resolution-section">
-                <h3 className="ticket-detail-section-title">Resolução</h3>
-                <div className="ticket-resolution-content">
+              <div className={s['ticket-resolution-section']}>
+                <h3 className={s['ticket-detail-section-title']}>Resolução</h3>
+                <div className={s['ticket-resolution-content']}>
                   <p>{ticket.resolution}</p>
                 </div>
               </div>
@@ -223,28 +223,28 @@ export const SellerSupportTickets: React.FC = () => {
           </div>
 
           {/* Messages Section */}
-          <div className="messages-section">
+          <div className={s['messages-section']}>
             <h3>Mensagens</h3>
-            <div className="messages-list">
+            <div className={s['messages-list']}>
               {messages.length === 0 ? (
-                <p className="no-messages">Nenhuma mensagem ainda.</p>
+                <p className={s['no-messages']}>Nenhuma mensagem ainda.</p>
               ) : (
                 messages.map((message) => (
                   <div 
                     key={message.id} 
-                    className={`message ${message.sender_type === 'user' ? 'user-message' : 'support-message'}`}
+                    className={`${s.message} ${message.sender_type === 'user' ? s['user-message'] : s['support-message']}`}
                   >
-                    <div className="message-header">
+                    <div className={s['message-header']}>
                       <strong>{message.sender_type === 'user' ? 'Você' : 'Suporte'}</strong>
                       <span>{formatDate(message.created_at)}</span>
                     </div>
-                    <div className="message-content">{message.message}</div>
+                    <div className={s['message-content']}>{message.message}</div>
                   </div>
                 ))
               )}
             </div>
 
-            <div className="new-message-form">
+            <div className={s['new-message-form']}>
               <textarea
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
@@ -252,7 +252,7 @@ export const SellerSupportTickets: React.FC = () => {
                 rows={4}
               />
               <button 
-                className="btn-send"
+                className={s['btn-send']}
                 onClick={handleSendMessage}
                 disabled={!newMessage.trim() || createMessage.isPending}
               >
@@ -268,9 +268,9 @@ export const SellerSupportTickets: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="seller-support-tickets">
-        <div className="loading-state">
-          <div className="loading-spinner"></div>
+      <div className={s['seller-support-tickets']}>
+        <div className={s['loading-state']}>
+          <div className={s['loading-spinner']}></div>
           <p>Carregando tickets...</p>
         </div>
       </div>
@@ -278,80 +278,80 @@ export const SellerSupportTickets: React.FC = () => {
   }
 
   return (
-    <div className="seller-support-tickets">
-      <div className="tickets-container">
+    <div className={s['seller-support-tickets']}>
+      <div className={s['tickets-container']}>
         {/* Header */}
-        <div className="tickets-header">
+        <div className={s['tickets-header']}>
           <button 
-            className="btn-back"
+            className={s['btn-back']}
             onClick={() => navigate('/seller/support')}
           >
             <FiArrowLeft size={20} />
             Voltar
           </button>
-          <div className="header-content">
-            <h1 className="tickets-title">Todos os Tickets</h1>
-            <p className="tickets-subtitle">
+          <div className={s['header-content']}>
+            <h1 className={s['tickets-title']}>Todos os Tickets</h1>
+            <p className={s['tickets-subtitle']}>
               Visualize e gerencie todos os seus tickets de suporte
             </p>
           </div>
         </div>
 
         {/* Statistics Cards */}
-        <div className="stats-grid">
-          <div className="stat-card">Ativos: {stats.active}</div>
-          <div className="stat-card">Resolvidos: {stats.resolved}</div>
-          <div className="stat-card">Cancelados: {stats.cancelled}</div>
-          <div className="stat-card">Total: {stats.total}</div>
+        <div className={s['stats-grid']}>
+          <div className={s['stat-card']}>Ativos: {stats.active}</div>
+          <div className={s['stat-card']}>Resolvidos: {stats.resolved}</div>
+          <div className={s['stat-card']}>Cancelados: {stats.cancelled}</div>
+          <div className={s['stat-card']}>Total: {stats.total}</div>
         </div>
 
         {/* Filters + Search */}
-        <div className="filters-section">
-          <div className="search-input-wrapper">
-            <FiSearch size={14} className="search-icon" />
+        <div className={s['filters-section']}>
+          <div className={s['search-input-wrapper']}>
+            <FiSearch size={14} className={s['search-icon']} />
             <input
               type="text"
               placeholder="Buscar por assunto, descrição ou número..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input"
+              className={s['search-input']}
             />
           </div>
-          <div className="filter-group">
-            <span className="filter-label">Status:</span>
-            <div className="filter-tabs">
+          <div className={s['filter-group']}>
+            <span className={s['filter-label']}>Status:</span>
+            <div className={s['filter-tabs']}>
               <button
-                className={`filter-tab ${statusFilter === 'all' ? 'active' : ''}`}
+                className={`${s['filter-tab']}${statusFilter === 'all' ? ` ${s.active}` : ''}`}
                 onClick={() => setStatusFilter('all')}
               >
                 Todos
               </button>
               <button
-                className={`filter-tab ${statusFilter === 'open' ? 'active' : ''}`}
+                className={`${s['filter-tab']}${statusFilter === 'open' ? ` ${s.active}` : ''}`}
                 onClick={() => setStatusFilter('open')}
               >
                 Abertos
               </button>
               <button
-                className={`filter-tab ${statusFilter === 'in_progress' ? 'active' : ''}`}
+                className={`${s['filter-tab']}${statusFilter === 'in_progress' ? ` ${s.active}` : ''}`}
                 onClick={() => setStatusFilter('in_progress')}
               >
                 Em Andamento
               </button>
               <button
-                className={`filter-tab ${statusFilter === 'waiting_user' ? 'active' : ''}`}
+                className={`${s['filter-tab']}${statusFilter === 'waiting_user' ? ` ${s.active}` : ''}`}
                 onClick={() => setStatusFilter('waiting_user')}
               >
                 Aguardando
               </button>
               <button
-                className={`filter-tab ${statusFilter === 'resolved' ? 'active' : ''}`}
+                className={`${s['filter-tab']}${statusFilter === 'resolved' ? ` ${s.active}` : ''}`}
                 onClick={() => setStatusFilter('resolved')}
               >
                 Resolvidos
               </button>
               <button
-                className={`filter-tab ${statusFilter === 'closed' ? 'active' : ''}`}
+                className={`${s['filter-tab']}${statusFilter === 'closed' ? ` ${s.active}` : ''}`}
                 onClick={() => setStatusFilter('closed')}
               >
                 Fechados
@@ -362,31 +362,31 @@ export const SellerSupportTickets: React.FC = () => {
 
         {/* Tickets List */}
         {filteredTickets.length > 0 ? (
-          <div className="tickets-list">
+          <div className={s['tickets-list']}>
             {filteredTickets.map((ticket) => (
-              <div key={ticket.id} className="ticket-card">
-                <div className="ticket-header">
-                  <div className="ticket-info">
-                    <h3 className="ticket-subject">{ticket.subject}</h3>
-                    <p className="ticket-number">#{ticket.ticket_number}</p>
+              <div key={ticket.id} className={s['ticket-card']}>
+                <div className={s['ticket-header']}>
+                  <div className={s['ticket-info']}>
+                    <h3 className={s['ticket-subject']}>{ticket.subject}</h3>
+                    <p className={s['ticket-number']}>#{ticket.ticket_number}</p>
                   </div>
-                  <span className={`ticket-status ${getStatusClass(ticket.status)}`}>
+                  <span className={`${s['ticket-status']} ${getStatusClass(ticket.status)}`}>
                     {getStatusLabel(ticket.status)}
                   </span>
                 </div>
-                <p className="ticket-description">{ticket.description}</p>
-                <div className="ticket-footer">
-                  <div className="ticket-meta">
-                    <span className="ticket-date">{formatDate(ticket.created_at)}</span>
+                <p className={s['ticket-description']}>{ticket.description}</p>
+                <div className={s['ticket-footer']}>
+                  <div className={s['ticket-meta']}>
+                    <span className={s['ticket-date']}>{formatDate(ticket.created_at)}</span>
                     {ticket.category && (
-                      <span className="ticket-category">
+                      <span className={s['ticket-category']}>
                         {ticket.category.name}
                       </span>
                     )}
                   </div>
-                  <div className="ticket-actions">
+                  <div className={s['ticket-actions']}>
                     <button
-                      className="btn-view"
+                      className={s['btn-view']}
                       onClick={() => setSelectedTicket(ticket.id)}
                     >
                       <FiEye size={16} />
@@ -394,7 +394,7 @@ export const SellerSupportTickets: React.FC = () => {
                     </button>
                     {ticket.status !== 'resolved' && ticket.status !== 'closed' && (
                       <button
-                        className="btn-resolved"
+                        className={s['btn-resolved']}
                         onClick={() => handleMarkResolved(ticket.id)}
                       >
                         <FiCheck size={16} />
@@ -402,7 +402,7 @@ export const SellerSupportTickets: React.FC = () => {
                       </button>
                     )}
                     <button
-                      className="btn-delete"
+                      className={s['btn-delete']}
                       onClick={() => handleDelete(ticket.id)}
                     >
                       <FiTrash2 size={16} />
@@ -414,21 +414,21 @@ export const SellerSupportTickets: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="empty-state">
-            <div className="empty-state-content">
-              <div className="empty-state-icon" aria-hidden>
+          <div className={s['empty-state']}>
+            <div className={s['empty-state-content']}>
+              <div className={s['empty-state-icon']} aria-hidden>
                 <FiMessageCircle size={48} />
               </div>
-              <p className="empty-state-message">Nenhum ticket encontrado.</p>
-              <p className="empty-state-hint">Crie um ticket para obter suporte.</p>
+              <p className={s['empty-state-message']}>Nenhum ticket encontrado.</p>
+              <p className={s['empty-state-hint']}>Crie um ticket para obter suporte.</p>
               <button
-                className="btn-primary empty-state-cta"
+                className={`${s['btn-primary']} ${s['empty-state-cta']}`}
                 onClick={() => navigate('/seller/support')}
               >
-                <span className="btn-primary-icon" aria-hidden>
+                <span className={s['btn-primary-icon']} aria-hidden>
                   <FiPlus size={20} />
                 </span>
-                <span className="btn-primary-text">Criar Novo Ticket</span>
+                <span className={s['btn-primary-text']}>Criar Novo Ticket</span>
               </button>
             </div>
           </div>
