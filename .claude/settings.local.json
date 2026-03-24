@@ -181,7 +181,9 @@
       "Bash(xargs cat:*)",
       "Bash(jq \".[] | select\\(.name | contains\\(\"\"cart_items\"\"\\)\\) | .columns[] | {name, data_type}\" /home/mateus/.claude/projects/-mnt-c-Users-mateu-OneDrive-Desktop-ModifyWeb-Modify-Web/f8a6590e-77af-4fbd-80e5-02698a9f7b0d/tool-results/mcp-supabase-list_tables-1774377627206.txt)",
       "Bash(jq \".[] | select\\(.name | test\\(\"\"cart|order\"\"\\)\\) | {name, column_count: \\(.columns | length\\)}\")",
-      "Bash(git:*)"
+      "Bash(git:*)",
+      "mcp__supabase__get_project_url",
+      "mcp__supabase__get_publishable_keys"
     ]
   },
   "enableAllProjectMcpServers": true,
