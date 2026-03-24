@@ -34,7 +34,14 @@ export function sellerActivationNudgeTemplate(data: SellerActivationNudgeData): 
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">Vimos que você criou sua conta na Modify, mas ainda não cadastrou seu primeiro produto. Sabemos que dar o primeiro passo pode parecer trabalhoso — mas é mais simples do que parece.</p>
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 20px;">O cadastro do primeiro produto costuma levar <strong>menos de 10 minutos</strong>. Veja como:</p>
 ${stepsGrid}
-<p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">Pronto — sua loja já estará visível para compradores. Nosso guia de onboarding cobre cada etapa em detalhes e está disponível no painel.</p>
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 0;">Pronto — sua loja já estará visível para compradores.</p>
+
+<div style="background:#FDF5F0;border-radius:8px;padding:16px;margin:16px 0 24px 0;">
+  <p style="font-size:14px;font-weight:600;color:#1a1a1a;margin:0 0 6px;">Precisa de ajuda?</p>
+  <p style="font-size:13px;color:#666;line-height:1.5;margin:0 0 12px;">Preparamos um guia completo com o passo a passo para cadastrar produtos, configurar frete e fazer suas primeiras vendas.</p>
+  <a href="https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/Documentos/Onboarding_Modify.pdf" style="font-size:13px;color:#B8885E;font-weight:600;text-decoration:underline;">Baixar Guia de Onboarding (PDF)</a>
+</div>
+
 ${buildCtaButton('Cadastrar meu primeiro produto', url)}
 `;
 
@@ -61,9 +68,10 @@ O cadastro do primeiro produto costuma levar menos de 10 minutos:
 
 Pronto — sua loja já estará visível para compradores.
 
-Cadastrar meu primeiro produto: ${url}
+Precisa de ajuda? Baixe nosso Guia de Onboarding com o passo a passo completo:
+https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/Documentos/Onboarding_Modify.pdf
 
-Estamos aqui para ajudar no que precisar.`;
+Cadastrar meu primeiro produto: ${url}`;
 
   return { subject, html, text };
 }
