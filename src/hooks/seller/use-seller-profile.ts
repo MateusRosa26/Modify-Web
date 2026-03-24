@@ -148,6 +148,8 @@ export const useSellerProfile = () => {
       if (updates.lead_time_days !== undefined) updateData.lead_time_days = updates.lead_time_days;
       if (updates.specializations !== undefined) updateData.specializations = updates.specializations;
       if (updates.blocked_carriers !== undefined) updateData.blocked_carriers = updates.blocked_carriers;
+      if (updates.abandoned_cart_coupon_enabled !== undefined) updateData.abandoned_cart_coupon_enabled = updates.abandoned_cart_coupon_enabled;
+      if (updates.abandoned_cart_coupon_id !== undefined) updateData.abandoned_cart_coupon_id = updates.abandoned_cart_coupon_id;
 
       console.log("📝 [UPDATE PROFILE] Dados que serão enviados ao banco:", updateData);
 
