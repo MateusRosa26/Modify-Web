@@ -102,24 +102,45 @@ export function buyerOrderConfirmationTemplate(data: BuyerOrderConfirmationEmail
   <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(endereco_entrega).replace(/\n/g, '<br>')}</div>
 </div>`;
 
-  const nextSteps = `<p style="font-size:13px;font-weight:600;color:#1a1a1a;margin:20px 0 8px 0;">O que acontece agora?</p>
-<ol style="font-size:13px;color:#404040;margin:0 0 20px 0;padding-left:20px;line-height:1.6;">
-  <li>O vendedor vai preparar e enviar seu pedido.</li>
-  <li>Quando o pedido for enviado, você receberá o código de rastreio.</li>
-</ol>`;
-
   const contentHtml = `
-<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Pedido confirmado!</p>
-<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_cliente)}, seu pedido foi confirmado com sucesso. Aqui está o resumo:</p>
+<div style="text-align:center;margin:0 0 24px 0;">
+  <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Pedido confirmado!</p>
+  <p style="font-size:13px;color:#666;margin:0;">Olá ${escapeHtml(nome_cliente)}, seu pedido foi confirmado com sucesso.</p>
+</div>
+
 ${infoGrid}
 ${addressBlock}
 ${produtoFallback}
 ${itemsBlock}
-${nextSteps}
-<div style="text-align:center;margin:24px 0 8px 0;">
-${buildCtaButton('Acompanhar pedido', url)}
+
+<p style="font-size:13px;font-weight:600;color:#1a1a1a;margin:20px 0 8px 0;">O que acontece agora?</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+  <tr>
+    <td style="padding:4px 0;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+        <tr>
+          <td width="24" valign="top" style="font-size:13px;color:#e6a57e;font-weight:700;padding-top:2px;">1.</td>
+          <td style="font-size:13px;color:#404040;line-height:1.6;">O vendedor vai preparar e enviar seu pedido.</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:4px 0;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+        <tr>
+          <td width="24" valign="top" style="font-size:13px;color:#e6a57e;font-weight:700;padding-top:2px;">2.</td>
+          <td style="font-size:13px;color:#404040;line-height:1.6;">Quando for enviado, você receberá o código de rastreio por email.</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<div style="text-align:center;margin:0 0 16px 0;">
+  ${buildCtaButton('Acompanhar pedido', url)}
 </div>
-<p style="font-size:12px;color:#737373;text-align:center;margin:16px 0 0 0;">Obrigado por escolher a Modify e apoiar marcas autorais.</p>`;
+<p style="font-size:12px;color:#737373;text-align:center;margin:0;">Obrigado por escolher a Modify e apoiar marcas autorais.</p>`;
 
   const html = wrapEmailLayout({
     title: `Pedido #${numero_pedido} confirmado`,
