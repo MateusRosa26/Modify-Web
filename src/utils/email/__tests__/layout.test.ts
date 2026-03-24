@@ -202,22 +202,50 @@ describe('buildInfoGrid', () => {
     expect(grid).toContain('Enviado');
   });
 
-  it('generates stacked layout for 3+ items (mobile-friendly)', () => {
+  it('generates 2+1 layout for 3 items', () => {
     const grid = buildInfoGrid([
       { label: 'Pedido', value: '#1' },
       { label: 'Total', value: 'R$ 10' },
       { label: 'Status', value: 'OK' },
     ]);
-    // 3+ items stack vertically — no fixed percentage columns
+    // First 2 items side by side at 50%
+    expect(grid).toContain('width="50%"');
+    // No 33% columns
     expect(grid).not.toContain('width="33%"');
-    // Each item should be in its own row
-    expect(grid).toContain('padding:3px 0');
-    // All items still rendered
+    // All items rendered
     expect(grid).toContain('Pedido');
     expect(grid).toContain('#1');
     expect(grid).toContain('Total');
     expect(grid).toContain('R$ 10');
     expect(grid).toContain('Status');
     expect(grid).toContain('OK');
+    // Last item is full width
+    const lastTableIndex = grid.lastIndexOf('width="100%"');
+    expect(lastTableIndex).toBeGreaterThan(0);
+  });
+
+  it('generates 2+2 layout for 4 items', () => {
+    const grid = buildInfoGrid([
+      { label: 'A', value: '1' },
+      { label: 'B', value: '2' },
+      { label: 'C', value: '3' },
+      { label: 'D', value: '4' },
+    ]);
+    expect(grid).toContain('width="50%"');
+    expect(grid).toContain('A');
+    expect(grid).toContain('D');
+  });
+
+  it('generates stacked layout for 5+ items', () => {
+    const grid = buildInfoGrid([
+      { label: 'A', value: '1' },
+      { label: 'B', value: '2' },
+      { label: 'C', value: '3' },
+      { label: 'D', value: '4' },
+      { label: 'E', value: '5' },
+    ]);
+    expect(grid).toContain('width="100%"');
+    expect(grid).toContain('A');
+    expect(grid).toContain('E');
   });
 });

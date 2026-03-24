@@ -249,50 +249,73 @@ export function buildCtaButton(text: string, href: string, color = '#1a1a1a'): s
  *
  * @param items - Array de { label, value }
  */
+/**
+ * Gera uma grade de informações table-based.
+ * Layout responsivo:
+ *   1 item  → largura total
+ *   2 items → lado a lado (50% / 50%)
+ *   3 items → 2 lado a lado + 1 largura total abaixo
+ *   4 items → 2 + 2 (duas linhas de 50%)
+ *   5+ items → empilhados verticalmente
+ */
 export function buildInfoGrid(items: Array<{ label: string; value: string }>): string {
-  // For 1-2 items: side by side. For 3+: stacked vertically.
-  if (items.length <= 2) {
-    const colWidth = items.length === 1 ? '100%' : '50%';
-    const cells = items
-      .map(
-        ({ label, value }) =>
-          `<td width="${colWidth}" style="width:${colWidth};padding:4px;" valign="top">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
-                  <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">${escapeHtml(label)}</div>
-                  <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(value)}</div>
-                </td>
-              </tr>
-            </table>
-          </td>`,
-      )
-      .join('\n');
+  const cell = ({ label, value }: { label: string; value: string }, width: string, padStyle = 'padding:3px;') =>
+    `<td width="${width}" style="width:${width};${padStyle}" valign="top">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+            <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">${escapeHtml(label)}</div>
+            <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(value)}</div>
+          </td>
+        </tr>
+      </table>
+    </td>`;
 
+  if (items.length === 1) {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>${cell(items[0], '100%', 'padding:3px 0;')}</tr>
+</table>`;
+  }
+
+  if (items.length === 2) {
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
   <tr>
-    ${cells}
+    ${cell(items[0], '50%', 'padding:3px 3px 3px 0;')}
+    ${cell(items[1], '50%', 'padding:3px 0 3px 3px;')}
   </tr>
 </table>`;
   }
 
-  // 3+ items: stack vertically (one per row, full width)
+  if (items.length === 3) {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    ${cell(items[0], '50%', 'padding:3px 3px 3px 0;')}
+    ${cell(items[1], '50%', 'padding:3px 0 3px 3px;')}
+  </tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:2px;">
+  <tr>${cell(items[2], '100%', 'padding:3px 0;')}</tr>
+</table>`;
+  }
+
+  if (items.length === 4) {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    ${cell(items[0], '50%', 'padding:3px 3px 3px 0;')}
+    ${cell(items[1], '50%', 'padding:3px 0 3px 3px;')}
+  </tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:2px;">
+  <tr>
+    ${cell(items[2], '50%', 'padding:3px 3px 3px 0;')}
+    ${cell(items[3], '50%', 'padding:3px 0 3px 3px;')}
+  </tr>
+</table>`;
+  }
+
+  // 5+ items: stacked
   const rows = items
-    .map(
-      ({ label, value }) =>
-        `<tr>
-          <td style="padding:3px 0;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
-                  <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">${escapeHtml(label)}</div>
-                  <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(value)}</div>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>`,
-    )
+    .map((item) => `<tr>${cell(item, '100%', 'padding:3px 0;')}</tr>`)
     .join('\n');
 
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
