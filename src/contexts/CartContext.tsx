@@ -17,6 +17,7 @@ export interface CartItem {
   size: string;
   quantity: number;
   sellerName: string;
+  sellerId: string;
 }
 
 interface CartContextType {

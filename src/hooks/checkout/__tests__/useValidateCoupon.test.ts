@@ -41,6 +41,7 @@ const cartItem = (productId: string, price = 100, quantity = 1) => ({
   size: 'M',
   image: '',
   sellerName: 'Loja Teste',
+  sellerId: 'seller-1',
 });
 
 const baseCoupon = {
