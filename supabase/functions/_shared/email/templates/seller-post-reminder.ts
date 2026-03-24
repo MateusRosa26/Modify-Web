@@ -39,7 +39,7 @@ ${buildCtaButton('Ir para o pedido', url)}
     title: `Pedido #${numero_pedido} — prazo de envio`,
     preheader: `O prazo de envio do pedido #${numero_pedido} está se aproximando.`,
     categoryTag: 'Envio',
-    badge: { text: 'LEMBRETE', bgColor: '#FFF8E1', textColor: '#F57F17' },
+    badge: { text: 'LEMBRETE', bgColor: '#FDF5F0', textColor: '#B8885E' },
     contentHtml,
     footerContext: 'seller',
     isMarketing: false,

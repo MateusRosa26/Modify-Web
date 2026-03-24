@@ -25,16 +25,15 @@ export function sellerPostReminderUrgentTemplate(data: SellerPostReminderUrgentD
 <p style="font-size:13px;color:#404040;margin:0 0 12px 0;">Pedimos que você priorize o envio deste pedido o mais rápido possível. Atrasos afetam diretamente a experiência do cliente e podem resultar em avaliações negativas para sua loja.</p>
 <p style="font-size:13px;color:#404040;margin:0 0 20px 0;">Se você está enfrentando alguma dificuldade com este pedido, entre em contato conosco para que possamos ajudar.</p>
 <div style="text-align:center;margin:24px 0 8px 0;">
-${buildCtaButton('Resolver agora', url, '#DC2626')}
+${buildCtaButton('Resolver agora', url)}
 </div>`;
 
   const html = wrapEmailLayout({
     title: `Pedido #${numero_pedido} — urgente`,
     preheader: 'Prazo de envio se esgotando. Acesse agora.',
     categoryTag: 'Envio',
-    badge: { text: 'URGENTE', bgColor: '#FFF3E0', textColor: '#E65100' },
+    badge: { text: 'URGENTE', bgColor: '#F5EFEB', textColor: '#8B5E3C' },
     contentHtml,
-    ctaColor: '#DC2626',
     footerContext: 'seller',
     isMarketing: false,
   });

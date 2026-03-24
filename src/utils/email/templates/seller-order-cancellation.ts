@@ -50,8 +50,8 @@ ${buildCtaButton('Ver detalhes do pedido', url)}
     categoryTag: 'Vendas',
     badge: {
       text: isCancellation ? 'CANCELADO' : 'DEVOLUÇÃO',
-      bgColor: isCancellation ? '#FFEBEE' : '#FFF3E0',
-      textColor: isCancellation ? '#C62828' : '#E65100',
+      bgColor: isCancellation ? '#F5F0F0' : '#F5F2EF',
+      textColor: isCancellation ? '#7A6565' : '#7A6B5E',
     },
     contentHtml,
     footerContext: 'seller',

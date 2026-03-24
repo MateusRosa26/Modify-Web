@@ -38,7 +38,7 @@ ${infoGrid}
 <p style="font-size:13px;font-weight:600;color:#404040;line-height:1.6;margin:20px 0 8px;">O que isso significa:</p>
 <p style="font-size:13px;color:#404040;line-height:1.6;margin:0 0 16px;">Sua loja continua ativa, mas se o pagamento não for regularizado, seu plano poderá ser rebaixado para o plano Free — o que aumenta a comissão por venda de ${escapeHtml(comissao_atual)} para 15%.</p>
 <p style="font-size:13px;color:#404040;line-height:1.6;margin:0 0 24px;">Acesse seu painel e atualize seu método de pagamento. A cobrança será tentada novamente automaticamente.</p>
-${buildCtaButton('Atualizar pagamento', url, '#DC2626')}
+${buildCtaButton('Atualizar pagamento', url)}
 <p style="font-size:12px;color:#a3a3a3;margin:20px 0 0 0;">Se você já resolveu ou se isso foi um engano, desconsidere este aviso.</p>
 `;
 
@@ -48,8 +48,7 @@ ${buildCtaButton('Atualizar pagamento', url, '#DC2626')}
     title: subject,
     preheader: 'Atualize seu pagamento para manter seu plano.',
     categoryTag: 'Pagamento',
-    badge: { text: 'URGENTE', bgColor: '#FFF3E0', textColor: '#E65100' },
-    ctaColor: '#DC2626',
+    badge: { text: 'URGENTE', bgColor: '#F5EFEB', textColor: '#8B5E3C' },
     contentHtml,
     footerContext: 'seller',
     isMarketing: false,

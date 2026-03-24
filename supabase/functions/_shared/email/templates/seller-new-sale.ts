@@ -179,8 +179,8 @@ export function sellerNewSaleTemplate(data: SellerNewSaleEmailData): EmailTempla
 </div>`;
 
   const notesBlock = customerNotes
-    ? `<div style="background:#FFF8E1;border-left:3px solid #F57F17;border-radius:0 8px 8px 0;padding:12px 16px;margin:20px 0;">
-        <p style="font-size:12px;font-weight:600;color:#F57F17;margin:0 0 6px 0;text-transform:uppercase;letter-spacing:1px;">Observações do cliente</p>
+    ? `<div style="background:#FDF5F0;border-left:3px solid #e6a57e;border-radius:0 8px 8px 0;padding:12px 16px;margin:20px 0;">
+        <p style="font-size:12px;font-weight:600;color:#B8885E;margin:0 0 6px 0;text-transform:uppercase;letter-spacing:1px;">Observações do cliente</p>
         <p style="font-size:13px;color:#1a1a1a;margin:0;">${escapeHtml(customerNotes)}</p>
       </div>`
     : '';

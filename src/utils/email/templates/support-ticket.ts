@@ -45,7 +45,7 @@ export function supportTicketTemplate(data: SupportTicketEmailData): EmailTempla
 </div>
 
 <p style="font-size:11px;font-weight:600;color:#737373;text-transform:uppercase;letter-spacing:1px;margin:0 0 8px 0;">Descrição do problema</p>
-<div style="background:#f9f9f9;border-left:4px solid #DC2626;padding:15px;border-radius:0 4px 4px 0;margin:0 0 20px 0;">
+<div style="background:#f9f9f9;border-left:4px solid #e6a57e;padding:15px;border-radius:0 4px 4px 0;margin:0 0 20px 0;">
   <p style="font-size:14px;color:#1a1a1a;line-height:1.6;margin:0;">${description}</p>
 </div>
 

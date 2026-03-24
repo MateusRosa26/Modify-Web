@@ -31,7 +31,7 @@ ${buildCtaButton('Gerar etiqueta', url)}
     title: `Pedido #${numero_pedido}: gere a etiqueta de envio`,
     preheader: 'Postagem recomendada até amanhã. Gere a etiqueta agora.',
     categoryTag: 'Envio',
-    badge: { text: 'LEMBRETE', bgColor: '#FFF8E1', textColor: '#F57F17' },
+    badge: { text: 'LEMBRETE', bgColor: '#FDF5F0', textColor: '#B8885E' },
     contentHtml,
     footerContext: 'seller',
     isMarketing: false,

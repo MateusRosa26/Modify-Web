@@ -43,7 +43,7 @@ ${buildCtaButton('Avaliar minha compra', url)}
     title: subject,
     preheader: `Como foi sua experiência com a ${nome_marca}?`,
     categoryTag: 'Pedido',
-    badge: { text: 'LEMBRETE', bgColor: '#FFF8E1', textColor: '#F57F17' },
+    badge: { text: 'LEMBRETE', bgColor: '#FDF5F0', textColor: '#B8885E' },
     contentHtml,
     footerContext: 'buyer',
     isMarketing: false,
