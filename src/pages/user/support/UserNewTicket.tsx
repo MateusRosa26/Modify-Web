@@ -7,7 +7,7 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { useProfile } from '@hooks/profile/use-profile';
 import { formatCurrency } from '@utils/formatters';
 import { FiShoppingBag, FiUser, FiCreditCard, FiRotateCcw, FiAlertCircle, FiHelpCircle, FiArrowLeft } from 'react-icons/fi';
-import './UserNewTicket.css';
+import s from './UserNewTicket.module.css';
 
 export const UserNewTicket: React.FC = () => {
   const navigate = useNavigate();
@@ -195,10 +195,10 @@ export const UserNewTicket: React.FC = () => {
   const cameFromOrders = !!(orderIdFromUrl || productIdFromUrl);
 
   return (
-    <div className="user-new-ticket">
+    <div className={s['user-new-ticket']}>
       {cameFromOrders && (
         <button
-          className="btn-back-to-orders"
+          className={s['btn-back-to-orders']}
           onClick={() => navigate('/user/orders')}
         >
           <FiArrowLeft size={18} />
@@ -208,69 +208,69 @@ export const UserNewTicket: React.FC = () => {
       <h1>Novo Ticket</h1>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="new-ticket-form">
+      <form onSubmit={handleSubmit} className={s['new-ticket-form']}>
         <h2>Criar Novo Ticket</h2>
 
         {/* User Data Section */}
-        <div className="form-group">
+        <div className={s['form-group']}>
           <label>Seus dados (preenchidos automaticamente)</label>
-          <div className="user-data-display">
-            <div className="user-data-item">
-              <span className="data-label">Nome:</span>
-              <span className="data-value">{userName}</span>
+          <div className={s['user-data-display']}>
+            <div className={s['user-data-item']}>
+              <span className={s['data-label']}>Nome:</span>
+              <span className={s['data-value']}>{userName}</span>
             </div>
-            <div className="user-data-item">
-              <span className="data-label">Email:</span>
-              <span className="data-value">{userEmail}</span>
+            <div className={s['user-data-item']}>
+              <span className={s['data-label']}>Email:</span>
+              <span className={s['data-value']}>{userEmail}</span>
             </div>
           </div>
         </div>
 
         {/* Category Section */}
-        <div className="form-group">
+        <div className={s['form-group']}>
           <label>
-            Categoria <span className="required">*</span>
+            Categoria <span className={s.required}>*</span>
           </label>
-          <div className="category-buttons">
+          <div className={s['category-buttons']}>
             {categories.map((category) => (
               <button
                 key={category.id}
                 type="button"
-                className={`category-button ${formData.category_id === category.id ? 'selected' : ''}`}
+                className={`${s['category-button']} ${formData.category_id === category.id ? s.selected : ''}`}
                 onClick={() => handleCategorySelect(category.id)}
                 style={{
                   borderColor: formData.category_id === category.id ? category.color : '#e2e8f0',
                   backgroundColor: formData.category_id === category.id ? `${category.color}10` : '#ffffff',
                 }}
               >
-                <span className="category-icon" style={{ color: category.color }}>
+                <span className={s['category-icon']} style={{ color: category.color }}>
                   {getCategoryIcon(category.icon || 'help-circle-outline')}
                 </span>
-                <span className="category-name">{category.name}</span>
+                <span className={s['category-name']}>{category.name}</span>
               </button>
             ))}
           </div>
-          {errors.category_id && <span className="error-message">{errors.category_id}</span>}
+          {errors.category_id && <span className={s['error-message']}>{errors.category_id}</span>}
         </div>
 
         {/* Related Order Section */}
         {orders.length > 0 && (
-          <div className="form-group">
+          <div className={s['form-group']}>
             <label>
-              Pedido relacionado <span className="optional">(opcional)</span>
+              Pedido relacionado <span className={s.optional}>(opcional)</span>
             </label>
-            <div className="orders-scroll">
+            <div className={s['orders-scroll']}>
               {orders.map((order) => (
                 <button
                   key={order.id}
                   type="button"
-                  className={`order-card-select ${selectedOrderId === order.id ? 'selected' : ''}`}
+                  className={`${s['order-card-select']} ${selectedOrderId === order.id ? s.selected : ''}`}
                   onClick={() => handleOrderSelect(order.id)}
                 >
-                  <div className="order-card-info">
-                    <span className="order-id">#{formatOrderNumber(order.order_number, order.id)}</span>
-                    <span className="order-date">{formatDate(order.created_at)}</span>
-                    <span className="order-total">{formatCurrency(order.total_amount)}</span>
+                  <div className={s['order-card-info']}>
+                    <span className={s['order-id']}>#{formatOrderNumber(order.order_number, order.id)}</span>
+                    <span className={s['order-date']}>{formatDate(order.created_at)}</span>
+                    <span className={s['order-total']}>{formatCurrency(order.total_amount)}</span>
                   </div>
                 </button>
               ))}
@@ -279,9 +279,9 @@ export const UserNewTicket: React.FC = () => {
         )}
 
         {/* Subject Field */}
-        <div className="form-group">
+        <div className={s['form-group']}>
           <label htmlFor="subject">
-            Assunto <span className="required">*</span>
+            Assunto <span className={s.required}>*</span>
           </label>
           <input
             type="text"
@@ -290,16 +290,16 @@ export const UserNewTicket: React.FC = () => {
             value={formData.subject}
             onChange={handleChange}
             placeholder="Descreva brevemente o problema"
-            className={errors.subject ? 'error' : ''}
+            className={errors.subject ? s.error : ''}
             required
           />
-          {errors.subject && <span className="error-message">{errors.subject}</span>}
+          {errors.subject && <span className={s['error-message']}>{errors.subject}</span>}
         </div>
 
         {/* Description Field */}
-        <div className="form-group">
+        <div className={s['form-group']}>
           <label htmlFor="description">
-            Descrição <span className="required">*</span>
+            Descrição <span className={s.required}>*</span>
           </label>
           <textarea
             id="description"
@@ -308,24 +308,24 @@ export const UserNewTicket: React.FC = () => {
             onChange={handleChange}
             placeholder="Descreva detalhadamente o problema"
             rows={6}
-            className={errors.description ? 'error' : ''}
+            className={errors.description ? s.error : ''}
             required
           />
-          {errors.description && <span className="error-message">{errors.description}</span>}
+          {errors.description && <span className={s['error-message']}>{errors.description}</span>}
         </div>
 
         {/* Form Actions */}
-        <div className="form-actions">
+        <div className={s['form-actions']}>
           <button
             type="button"
-            className="btn-cancel"
+            className={s['btn-cancel']}
             onClick={() => navigate('/user/support')}
           >
             Cancelar
           </button>
           <button
             type="submit"
-            className="btn-submit"
+            className={s['btn-submit']}
             disabled={createTicket.isPending}
           >
             {createTicket.isPending ? 'Enviando...' : 'Enviar Ticket'}
@@ -333,7 +333,7 @@ export const UserNewTicket: React.FC = () => {
         </div>
 
         {/* Email Response Info */}
-        <div className="email-info">
+        <div className={s['email-info']}>
           <p>📧 <strong>Resposta por Email</strong></p>
           <p>Você receberá a resposta do nosso suporte no email cadastrado: {userEmail}</p>
         </div>
