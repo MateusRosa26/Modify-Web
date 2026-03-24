@@ -19,7 +19,7 @@ export interface CartItem {
   size: string;
   quantity: number;
   sellerName: string;
-  sellerId: string;
+  sellerId: string; // seller_profiles.id (NOT auth.users.id)
 }
 
 interface CartContextType {
@@ -276,15 +276,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addToCart = useCallback((item: Omit<CartItem, 'quantity' | 'id'>) => {
     const itemId = `${item.productId}-${item.color.name}-${item.size}`;
     let isNewItem = true;
+    let finalQuantity = 1;
 
     setCartItems(prevItems => {
       const existingItem = prevItems.find(i => i.id === itemId);
       if (existingItem) {
         isNewItem = false;
+        finalQuantity = existingItem.quantity + 1;
         return prevItems.map(i =>
           i.id === itemId ? { ...i, quantity: i.quantity + 1 } : i
         );
       }
+      finalQuantity = 1;
       return [...prevItems, { ...item, id: itemId, quantity: 1 }];
     });
 
@@ -298,14 +301,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       num_items: 1,
     });
 
-    // Server sync (fire-and-forget)
+    // Server sync (fire-and-forget) — quantity captured inside setCartItems updater
     if (user) {
-      const newQuantity = isNewItem ? 1 : (cartItems.find(i => i.id === itemId)?.quantity || 0) + 1;
-      upsertItem({ ...item, id: itemId, quantity: newQuantity }).catch(console.error);
+      upsertItem({ ...item, id: itemId, quantity: finalQuantity }).catch(console.error);
     }
 
     setIsCartOpen(true);
-  }, [trackCartAdd, canTrackMetaPixel, user, cartItems, upsertItem]);
+  }, [trackCartAdd, canTrackMetaPixel, user, upsertItem]);
 
   const removeFromCart = useCallback((itemId: string) => {
     let itemToRemove: CartItem | undefined;
