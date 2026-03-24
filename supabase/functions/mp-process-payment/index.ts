@@ -332,11 +332,11 @@ Deno.serve(async (req) => {
         const appUrl = Deno.env.get("VITE_APP_URL") || Deno.env.get("APP_URL") || "https://www.modifybr.com.br";
 
         const [buyerResult, orderDataResult] = await Promise.all([
-          supabaseAdmin.from("users").select("full_name").eq("id", user.id).single(),
+          supabaseAdmin.from("users").select("first_name, last_name").eq("id", user.id).single(),
           supabaseAdmin.from("orders").select("order_number, total_amount, pix_access_token").eq("id", order_id).single(),
         ]);
 
-        const buyerName = buyerResult.data?.full_name || "Cliente";
+        const buyerName = [buyerResult.data?.first_name, buyerResult.data?.last_name].filter(Boolean).join(" ") || "Cliente";
         const orderNumber = orderDataResult.data?.order_number || order_id.substring(0, 8);
         const orderTotal = Number(orderDataResult.data?.total_amount || totalAmount);
         const pixAccessToken = orderDataResult.data?.pix_access_token || "";

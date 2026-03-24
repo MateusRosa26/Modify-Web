@@ -175,7 +175,7 @@ serve(async (req) => {
         }
 
         // 5. Build email HTML inline
-        const recoveryUrl = `${APP_URL}/cart?recover=${cart.cart_recovery_token}`;
+        const recoveryUrl = `${APP_URL}/?recover=${cart.cart_recovery_token}`;
         const userName = cart.user_name || 'Cliente';
         const subject = 'Você esqueceu algo no carrinho 👀';
         const html = buildEmailHtml(userName, items, coupons, recoveryUrl);

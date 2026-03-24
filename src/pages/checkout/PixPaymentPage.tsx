@@ -72,7 +72,7 @@ export function PixPaymentPage() {
         return
       }
 
-      setOrderData(data as PixOrderData)
+      setOrderData(data.order as PixOrderData)
       setLoadingState('ok')
     } catch {
       setErrorMessage('Erro ao carregar o pedido. Tente novamente mais tarde.')
@@ -84,9 +84,20 @@ export function PixPaymentPage() {
     fetchOrder()
   }, [fetchOrder])
 
+  // Poll for payment status updates (webhook may confirm payment while user is on page)
+  useEffect(() => {
+    if (!orderData || orderData.payment_status === 'PAID') return
+
+    const interval = setInterval(() => {
+      fetchOrder()
+    }, 10000)
+
+    return () => clearInterval(interval)
+  }, [fetchOrder, orderData?.payment_status])
+
   // Countdown ticker
   useEffect(() => {
-    if (!orderData?.pix_expires_at || orderData.payment_status === 'approved') return
+    if (!orderData?.pix_expires_at || orderData.payment_status === 'PAID') return
 
     const tick = () => {
       const result = formatCountdown(orderData.pix_expires_at!)
@@ -183,7 +194,7 @@ export function PixPaymentPage() {
   if (!orderData) return null
 
   // Paid
-  if (orderData.payment_status === 'approved') {
+  if (orderData.payment_status === 'PAID') {
     return (
       <div className="pix-page">
         <div className="pix-page__card">

@@ -183,7 +183,7 @@ Deno.serve(async (req) => {
       try {
         const { data: buyer } = await supabaseAdmin
           .from("users")
-          .select("full_name, email")
+          .select("first_name, last_name, email")
           .eq("id", order.user_id)
           .single();
 
@@ -195,7 +195,7 @@ Deno.serve(async (req) => {
             .single();
 
           const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          const nome = buyer.full_name || "Cliente";
+          const nome = [buyer.first_name, buyer.last_name].filter(Boolean).join(" ") || "Cliente";
           const numPedido = order.order_number;
           const marca = sellerProfile?.store_name || "Modify";
           const valor = Number(order.total_amount).toFixed(2).replace(".", ",");
@@ -227,13 +227,13 @@ Deno.serve(async (req) => {
       try {
         const { data: buyer } = await supabaseAdmin
           .from("users")
-          .select("full_name, email")
+          .select("first_name, last_name, email")
           .eq("id", order.user_id)
           .single();
 
         if (buyer?.email) {
           const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          const nome = buyer.full_name || "Cliente";
+          const nome = [buyer.first_name, buyer.last_name].filter(Boolean).join(" ") || "Cliente";
           const numPedido = order.order_number;
           const valor = Number(order.total_amount).toFixed(2).replace(".", ",");
           const pixPageUrl = `${appUrl}/pedido/${order.id}/pix?token=${order.pix_access_token}`;
