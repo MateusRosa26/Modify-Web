@@ -97,9 +97,20 @@ export function buyerOrderConfirmationTemplate(data: BuyerOrderConfirmationEmail
     { label: 'Valor total', value: escapeHtml(valor_total) },
   ]);
 
+  // Junta endereço em 2 linhas: "Rua, Num — Bairro" + "Cidade — CEP"
+  const addressParts = endereco_entrega.split('\n').map(p => p.trim()).filter(Boolean);
+  let addressFormatted: string;
+  if (addressParts.length >= 4) {
+    addressFormatted = `${escapeHtml(addressParts[0])} — ${escapeHtml(addressParts[1])}<br>${escapeHtml(addressParts[2])} — ${escapeHtml(addressParts[3])}`;
+  } else if (addressParts.length >= 2) {
+    addressFormatted = `${escapeHtml(addressParts[0])}<br>${escapeHtml(addressParts.slice(1).join(' — '))}`;
+  } else {
+    addressFormatted = escapeHtml(endereco_entrega);
+  }
+
   const addressBlock = `<div style="background:#f9f9f9;border-radius:8px;padding:12px;margin:4px 0 16px 0;">
   <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Endereço de entrega</div>
-  <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(endereco_entrega).replace(/\n/g, '<br>')}</div>
+  <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;line-height:1.5;">${addressFormatted}</div>
 </div>`;
 
   const contentHtml = `
