@@ -1,0 +1,214 @@
+import { useCallback, useRef } from 'react';
+import { supabase } from '@lib/supabase';
+import type { CartItem } from '@contexts/CartContext';
+
+// --- Pure merge function (exported for testing) ---
+
+export function mergeCartItems(
+  localItems: CartItem[],
+  serverItems: CartItem[]
+): CartItem[] {
+  const localMap = new Map(localItems.map(item => [item.id, item]));
+  const merged = new Map<string, CartItem>();
+
+  // Local items take priority (all fields)
+  for (const item of localItems) {
+    merged.set(item.id, item);
+  }
+
+  // Add server-only items
+  for (const item of serverItems) {
+    if (!localMap.has(item.id)) {
+      merged.set(item.id, item);
+    }
+  }
+
+  return Array.from(merged.values());
+}
+
+// --- DB row <-> CartItem converters ---
+
+interface CartItemRow {
+  product_id: string;
+  product_name: string;
+  product_image: string | null;
+  price: number;
+  color_name: string | null;
+  color_hex: string | null;
+  size: string | null;
+  quantity: number;
+  seller_id: string;
+  seller_name: string;
+}
+
+function rowToCartItem(row: CartItemRow): CartItem {
+  return {
+    id: `${row.product_id}-${row.color_name || ''}-${row.size || ''}`,
+    productId: row.product_id,
+    name: row.product_name,
+    price: Number(row.price),
+    image: row.product_image || '',
+    color: { name: row.color_name || '', hex: row.color_hex || '' },
+    size: row.size || '',
+    quantity: row.quantity,
+    sellerName: row.seller_name,
+    sellerId: row.seller_id,
+  };
+}
+
+function cartItemToRow(item: CartItem, cartId: string) {
+  return {
+    cart_id: cartId,
+    product_id: item.productId,
+    product_name: item.name,
+    product_image: item.image,
+    price: item.price,
+    color_name: item.color.name,
+    color_hex: item.color.hex,
+    size: item.size,
+    quantity: item.quantity,
+    seller_id: item.sellerId,
+    seller_name: item.sellerName,
+  };
+}
+
+// --- Hook ---
+
+export function useCartSync(userId: string | undefined) {
+  const cartIdRef = useRef<string | null>(null);
+
+  // Ensure a cart row exists for this user, return cart_id
+  // Uses upsert to avoid race conditions between concurrent tabs/calls
+  const ensureCart = useCallback(async (): Promise<string | null> => {
+    if (!userId) return null;
+    if (cartIdRef.current) return cartIdRef.current;
+
+    const { data } = await supabase
+      .from('shopping_carts')
+      .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
+      .select('id')
+      .single();
+
+    if (data) {
+      cartIdRef.current = data.id;
+      return data.id;
+    }
+
+    // Fallback: if upsert returned nothing (ignoreDuplicates), fetch existing
+    const { data: existing } = await supabase
+      .from('shopping_carts')
+      .select('id')
+      .eq('user_id', userId)
+      .single();
+
+    if (existing) {
+      cartIdRef.current = existing.id;
+      return existing.id;
+    }
+
+    return null;
+  }, [userId]);
+
+  // Fetch server cart items
+  const fetchServerItems = useCallback(async (): Promise<CartItem[]> => {
+    const cartId = await ensureCart();
+    if (!cartId) return [];
+
+    const { data } = await supabase
+      .from('shopping_cart_items')
+      .select('*')
+      .eq('cart_id', cartId);
+
+    return (data || []).map(rowToCartItem);
+  }, [ensureCart]);
+
+  // Full sync: replace server items with current local state
+  // Note: delete+insert is not atomic, but localStorage is the source of truth.
+  // If this fails mid-way, the next login merge will reconcile.
+  const syncToServer = useCallback(async (items: CartItem[]) => {
+    const cartId = await ensureCart();
+    if (!cartId) return;
+
+    await supabase
+      .from('shopping_cart_items')
+      .delete()
+      .eq('cart_id', cartId);
+
+    if (items.length > 0) {
+      await supabase
+        .from('shopping_cart_items')
+        .insert(items.map(item => cartItemToRow(item, cartId)));
+    }
+  }, [ensureCart]);
+
+  // Upsert a single item
+  const upsertItem = useCallback(async (item: CartItem) => {
+    const cartId = await ensureCart();
+    if (!cartId) return;
+
+    // Delete existing with same product+color+size, then insert
+    await supabase
+      .from('shopping_cart_items')
+      .delete()
+      .eq('cart_id', cartId)
+      .eq('product_id', item.productId)
+      .eq('color_name', item.color.name)
+      .eq('size', item.size);
+
+    await supabase
+      .from('shopping_cart_items')
+      .insert(cartItemToRow(item, cartId));
+  }, [ensureCart]);
+
+  // Remove a single item
+  const removeItem = useCallback(async (item: CartItem) => {
+    const cartId = await ensureCart();
+    if (!cartId) return;
+
+    await supabase
+      .from('shopping_cart_items')
+      .delete()
+      .eq('cart_id', cartId)
+      .eq('product_id', item.productId)
+      .eq('color_name', item.color.name)
+      .eq('size', item.size);
+  }, [ensureCart]);
+
+  // Clear all items
+  const clearServerCart = useCallback(async () => {
+    const cartId = await ensureCart();
+    if (!cartId) return;
+
+    await supabase
+      .from('shopping_cart_items')
+      .delete()
+      .eq('cart_id', cartId);
+  }, [ensureCart]);
+
+  // Recovery: fetch items by token
+  const recoverCart = useCallback(async (token: string): Promise<{
+    items: CartItem[];
+    userId: string | null;
+  }> => {
+    const { data, error } = await supabase
+      .rpc('get_cart_by_recovery_token', { p_token: token });
+
+    if (error || !data || data.length === 0) {
+      return { items: [], userId: null };
+    }
+
+    return {
+      items: data.map(rowToCartItem),
+      userId: data[0].user_id,
+    };
+  }, []);
+
+  return {
+    fetchServerItems,
+    syncToServer,
+    upsertItem,
+    removeItem,
+    clearServerCart,
+    recoverCart,
+  };
+}
