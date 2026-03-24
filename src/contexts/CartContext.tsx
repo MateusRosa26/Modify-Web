@@ -1,8 +1,10 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAnalyticsUnified } from '../hooks/analytics/use-analytics-unified';
 import { useCanTrackMetaPixel } from '../hooks/analytics/use-can-track-meta-pixel';
 import { supabase } from '../lib/supabase';
 import { trackMetaPixelEvent } from '../utils/meta-pixel';
+import { useAuth } from './AuthContext';
+import { useCartSync, mergeCartItems } from '@hooks/cart/use-cart-sync';
 
 export interface CartItem {
   id: string; // unique identifier: productId-color-size
@@ -17,6 +19,7 @@ export interface CartItem {
   size: string;
   quantity: number;
   sellerName: string;
+  sellerId: string; // seller_profiles.id (NOT auth.users.id)
 }
 
 interface CartContextType {
@@ -61,7 +64,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isCartOpen, setIsCartOpen] = useState(false);
   /** IDs dos itens que estão no fluxo de checkout (uma loja por vez). null = todo o carrinho. */
   const [checkoutScope, setCheckoutScopeState] = useState<string[] | null>(null);
-  
+
+  const { user } = useAuth();
+  const {
+    fetchServerItems,
+    syncToServer,
+    upsertItem,
+    removeItem: removeServerItem,
+    clearServerCart,
+    recoverCart,
+  } = useCartSync(user?.id);
+
   // Hook de analytics unificado
   // IMPORTANTE: Hook deve ser sempre chamado (regra dos hooks do React)
   // Se falhar, as funções que usam trackEvent terão fallback
@@ -169,6 +182,65 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [trackEvent, getSellerIdFromProduct]);
 
+  const hasRunMerge = useRef(false);
+
+  // Reset merge flag on logout so re-login triggers merge again
+  useEffect(() => {
+    if (!user) {
+      hasRunMerge.current = false;
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (!user || hasRunMerge.current) return;
+    hasRunMerge.current = true;
+
+    const runMerge = async () => {
+      try {
+        const serverItems = await fetchServerItems();
+        const merged = mergeCartItems(cartItems, serverItems);
+        setCartItems(merged);
+        // localStorage is updated by the existing effect on cartItems change
+        await syncToServer(merged);
+      } catch (err) {
+        console.error('Cart merge failed:', err);
+      }
+    };
+
+    runMerge();
+  }, [user]);
+
+  // Recovery flow: restore cart from recovery token in URL
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const recoveryToken = params.get('recover');
+    if (!recoveryToken) return;
+
+    const recover = async () => {
+      const { items: recoveredItems, userId: cartOwnerId } = await recoverCart(recoveryToken);
+
+      if (recoveredItems.length === 0) {
+        window.history.replaceState({}, '', window.location.pathname);
+        return;
+      }
+
+      if (!user) {
+        window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+        return;
+      }
+
+      if (user.id !== cartOwnerId) {
+        window.history.replaceState({}, '', window.location.pathname);
+        return;
+      }
+
+      setCartItems(recoveredItems);
+      window.history.replaceState({}, '', window.location.pathname);
+    };
+
+    recover();
+  }, [user, recoverCart]);
+
   // Sincronizar com localStorage quando outras abas mudarem o carrinho
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
@@ -204,15 +276,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addToCart = useCallback((item: Omit<CartItem, 'quantity' | 'id'>) => {
     const itemId = `${item.productId}-${item.color.name}-${item.size}`;
     let isNewItem = true;
+    let finalQuantity = 1;
 
     setCartItems(prevItems => {
       const existingItem = prevItems.find(i => i.id === itemId);
       if (existingItem) {
         isNewItem = false;
+        finalQuantity = existingItem.quantity + 1;
         return prevItems.map(i =>
           i.id === itemId ? { ...i, quantity: i.quantity + 1 } : i
         );
       }
+      finalQuantity = 1;
       return [...prevItems, { ...item, id: itemId, quantity: 1 }];
     });
 
@@ -226,8 +301,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       num_items: 1,
     });
 
+    // Server sync (fire-and-forget) — quantity captured inside setCartItems updater
+    if (user) {
+      upsertItem({ ...item, id: itemId, quantity: finalQuantity }).catch(console.error);
+    }
+
     setIsCartOpen(true);
-  }, [trackCartAdd, canTrackMetaPixel]);
+  }, [trackCartAdd, canTrackMetaPixel, user, upsertItem]);
 
   const removeFromCart = useCallback((itemId: string) => {
     let itemToRemove: CartItem | undefined;
@@ -241,7 +321,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (itemToRemove) {
       trackCartRemove(itemToRemove, 'removed');
     }
-  }, [trackCartRemove]);
+
+    // Server sync (fire-and-forget)
+    if (user && itemToRemove) {
+      removeServerItem(itemToRemove).catch(console.error);
+    }
+  }, [trackCartRemove, user, removeServerItem]);
 
   const updateQuantity = useCallback((itemId: string, quantity: number) => {
     if (quantity < 1) return;
@@ -264,12 +349,23 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (removedItem) {
       trackCartRemove(removedItem, 'quantity_decreased');
     }
-  }, [trackCartRemove]);
+
+    // Server sync (fire-and-forget)
+    if (user) {
+      const item = cartItems.find(i => i.id === itemId);
+      if (item) {
+        upsertItem({ ...item, quantity }).catch(console.error);
+      }
+    }
+  }, [trackCartRemove, user, cartItems, upsertItem]);
 
   const clearCart = useCallback(() => {
     setCartItems([]);
     setCheckoutScopeState(null);
-  }, []);
+    if (user) {
+      clearServerCart().catch(console.error);
+    }
+  }, [user, clearServerCart]);
 
   const setCheckoutScope = useCallback((itemIds: string[] | null) => {
     setCheckoutScopeState(itemIds);

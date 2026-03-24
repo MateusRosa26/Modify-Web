@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { FiPlus, FiEdit2, FiTrash2, FiTag, FiX } from 'react-icons/fi';
+import React, { useState, useEffect } from 'react';
+import { FiPlus, FiEdit2, FiTrash2, FiTag, FiX, FiShoppingCart } from 'react-icons/fi';
 import { useSellerCoupons, type SellerCoupon, type CreateCouponData } from '@hooks/seller/use-seller-coupons';
+import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import './CouponsManagement.css';
 
 type FilterKey = 'all' | 'active' | 'inactive' | 'public' | 'private';
@@ -55,6 +56,17 @@ function formatDiscount(coupon: SellerCoupon): string {
 export const CouponsManagement: React.FC = () => {
   const { coupons, isLoading, createCoupon, updateCoupon, deleteCoupon, toggleActive, generateCode } =
     useSellerCoupons();
+
+  const { sellerProfile, updateSellerProfileAsync } = useSellerProfile();
+  const [abandonedCartEnabled, setAbandonedCartEnabled] = useState(false);
+  const [selectedCouponId, setSelectedCouponId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (sellerProfile) {
+      setAbandonedCartEnabled(sellerProfile.abandoned_cart_coupon_enabled);
+      setSelectedCouponId(sellerProfile.abandoned_cart_coupon_id);
+    }
+  }, [sellerProfile]);
 
   const [filter, setFilter] = useState<FilterKey>('all');
   const [modalOpen, setModalOpen] = useState(false);
@@ -169,6 +181,107 @@ export const CouponsManagement: React.FC = () => {
         <button className="btn-new-coupon" onClick={openCreate}>
           <FiPlus size={16} /> Novo Cupom
         </button>
+      </div>
+
+      {/* Recuperação de Carrinho Abandonado */}
+      <div className="bg-[#fdf4ee] border border-[#e6a57e]/30 rounded-xl p-6 mb-6">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-[#e6a57e]/20 rounded-lg flex items-center justify-center">
+              <FiShoppingCart className="w-5 h-5 text-[#e6a57e]" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-semibold text-gray-800">Recuperação de Carrinho Abandonado</h3>
+                {!sellerProfile?.abandoned_cart_coupon_enabled && (
+                  <span className="text-xs bg-[#e6a57e] text-white px-2 py-0.5 rounded-full">Novo</span>
+                )}
+              </div>
+              <p className="text-sm text-gray-500 mt-1">
+                Recupere vendas enviando cupons automáticos para clientes que deixaram produtos no carrinho
+              </p>
+            </div>
+          </div>
+          <label className="relative inline-flex items-center cursor-pointer">
+            <input
+              type="checkbox"
+              checked={abandonedCartEnabled}
+              onChange={async (e) => {
+                const enabled = e.target.checked;
+                if (enabled && !selectedCouponId) {
+                  setAbandonedCartEnabled(true);
+                  return;
+                }
+                setAbandonedCartEnabled(enabled);
+                await updateSellerProfileAsync({
+                  abandoned_cart_coupon_enabled: enabled,
+                  abandoned_cart_coupon_id: enabled ? selectedCouponId : null,
+                });
+              }}
+              className="sr-only peer"
+            />
+            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:bg-[#e6a57e] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full" />
+          </label>
+        </div>
+
+        {abandonedCartEnabled && (
+          <div className="mt-4 ml-13">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Cupom para enviar automaticamente:
+            </label>
+            <div className="flex gap-3">
+              <select
+                value={selectedCouponId || ''}
+                onChange={async (e) => {
+                  const couponId = e.target.value || null;
+                  setSelectedCouponId(couponId);
+                  if (couponId) {
+                    await updateSellerProfileAsync({
+                      abandoned_cart_coupon_enabled: true,
+                      abandoned_cart_coupon_id: couponId,
+                    });
+                  }
+                }}
+                className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-[#e6a57e] focus:border-[#e6a57e]"
+              >
+                <option value="">Selecione um cupom...</option>
+                {coupons?.filter(c => c.is_active).map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.code} — {c.discount_type === 'percentage' ? `${c.discount_value}%` : `R$ ${c.discount_value}`}
+                    {c.valid_until ? ` (até ${new Date(c.valid_until).toLocaleDateString('pt-BR')})` : ''}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => { setModalOpen(true); setModalMode('create'); }}
+                className="text-sm text-[#e6a57e] hover:text-[#d4945e] font-medium whitespace-nowrap"
+              >
+                + Criar novo cupom
+              </button>
+            </div>
+            {abandonedCartEnabled && !selectedCouponId && (
+              <p className="text-sm text-amber-600 mt-2">Selecione um cupom para ativar a recuperação de carrinho</p>
+            )}
+            {selectedCouponId && (() => {
+              const selected = coupons?.find(c => c.id === selectedCouponId);
+              if (!selected) return null;
+              const isExpired = selected.valid_until && new Date(selected.valid_until) < new Date();
+              return (
+                <div className={`mt-3 p-3 rounded-lg border ${isExpired ? 'bg-red-50 border-red-200' : 'bg-white border-gray-200'}`}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium">{selected.code}</span>
+                    <span className="text-sm text-gray-500">
+                      {selected.discount_type === 'percentage' ? `${selected.discount_value}% de desconto` : `R$ ${selected.discount_value} de desconto`}
+                    </span>
+                  </div>
+                  {isExpired && (
+                    <p className="text-xs text-red-600 mt-1">Este cupom está expirado. O email será enviado sem cupom.</p>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+        )}
       </div>
 
       <div className="coupons-filters">

@@ -302,7 +302,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                 </button>
               </div>
             )}
-            <p className="ct-result__hint">O Pix expira em 30 minutos.</p>
+            <p className="ct-result__hint">O Pix expira em 1 hora.</p>
             <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/user/orders')}>
               Meus Pedidos
             </button>

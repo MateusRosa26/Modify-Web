@@ -443,7 +443,8 @@ export const ProductDetailsPage: React.FC = () => {
         hex: selectedColorData?.hex || '#000'
       },
       size: selectedSize,
-      sellerName: product.seller?.brand_name || 'Loja Parceira'
+      sellerName: product.seller?.brand_name || 'Loja Parceira',
+      sellerId: product.seller_id || ''
     });
     // Tracking de cart_add agora é feito automaticamente pelo CartContext
   };

@@ -169,7 +169,9 @@ Deno.serve(async (req) => {
 
     // 5. Montar payload do pagamento
     // Idempotency key derivada do order_id para que retries não criem pagamentos duplicados (M-2)
-    const idempotencyKey = `${order_id}-${payment_type}`;
+    const idempotencyKey = payment_type === "pix"
+      ? `${order_id}-pix-0`
+      : `${order_id}-${payment_type}`;
     const notificationUrl = Deno.env.get("MP_WEBHOOK_URL");
     if (!notificationUrl) {
       console.error("MP_WEBHOOK_URL não configurada — notificações de status não chegarão");
@@ -205,6 +207,7 @@ Deno.serve(async (req) => {
     } else if (payment_type === "pix") {
       paymentPayload.payment_method_id = "pix";
       paymentPayload.payer.identification = { type: "CPF", number: payer_cpf!.replace(/\D/g, "") };
+      paymentPayload.date_of_expiration = new Date(Date.now() + 60 * 60 * 1000).toISOString();
     } else if (payment_type === "boleto") {
       paymentPayload.payment_method_id = "bolbradesco";
       paymentPayload.payer.first_name = payer_first_name ?? "";
@@ -303,6 +306,115 @@ Deno.serve(async (req) => {
     if (updateError) {
       console.error("Erro ao atualizar pedido:", updateError);
       // Não falhar o request — o webhook vai atualizar depois
+    }
+
+    // 7b. Salvar dados PIX no pedido (se aplicável)
+    if (payment_type === "pix" && mpData.point_of_interaction?.transaction_data) {
+      const txData = mpData.point_of_interaction.transaction_data;
+      const pixExpiresAt = paymentPayload.date_of_expiration;
+
+      const { error: pixUpdateError } = await supabaseAdmin
+        .from("orders")
+        .update({
+          pix_qr_code: txData.qr_code,
+          pix_qr_code_base64: txData.qr_code_base64,
+          pix_ticket_url: txData.ticket_url,
+          pix_expires_at: pixExpiresAt,
+        })
+        .eq("id", order_id);
+
+      if (pixUpdateError) {
+        console.error("Erro ao salvar dados PIX:", pixUpdateError);
+      }
+
+      // 7c. Enviar e-mail de PIX pendente ao comprador
+      try {
+        const appUrl = Deno.env.get("VITE_APP_URL") || Deno.env.get("APP_URL") || "https://www.modifybr.com.br";
+
+        const [buyerResult, orderDataResult] = await Promise.all([
+          supabaseAdmin.from("users").select("full_name").eq("id", user.id).single(),
+          supabaseAdmin.from("orders").select("order_number, total_amount, pix_access_token").eq("id", order_id).single(),
+        ]);
+
+        const buyerName = buyerResult.data?.full_name || "Cliente";
+        const orderNumber = orderDataResult.data?.order_number || order_id.substring(0, 8);
+        const orderTotal = Number(orderDataResult.data?.total_amount || totalAmount);
+        const pixAccessToken = orderDataResult.data?.pix_access_token || "";
+
+        const expiresDate = new Date(pixExpiresAt);
+        const expiresFormatted = expiresDate.toLocaleString("pt-BR", {
+          timeZone: "America/Sao_Paulo",
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        const totalFormatted = orderTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        const pixCode = txData.qr_code || "";
+        const ticketUrl = txData.ticket_url || "";
+        const pixPageUrl = `${appUrl}/pedido/${order_id}/pix?token=${pixAccessToken}`;
+
+        const subject = `Modify — PIX pendente para o pedido #${orderNumber}`;
+
+        const html = `
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f7f7f7;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f7;padding:32px 0;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+        <!-- Header -->
+        <tr><td style="background:#e6a57e;padding:28px 32px;text-align:center;">
+          <h1 style="margin:0;color:#ffffff;font-size:24px;font-weight:700;">Modify</h1>
+        </td></tr>
+        <!-- Body -->
+        <tr><td style="padding:32px;">
+          <p style="margin:0 0 16px;font-size:16px;color:#333;">Olá, <strong>${buyerName}</strong>!</p>
+          <p style="margin:0 0 16px;font-size:16px;color:#333;">Seu pedido <strong>#${orderNumber}</strong> no valor de <strong>${totalFormatted}</strong> está aguardando pagamento via PIX.</p>
+          <p style="margin:0 0 8px;font-size:14px;color:#666;">⏰ Expira em: <strong>${expiresFormatted}</strong> (horário de Brasília)</p>
+
+          <!-- PIX Code Box -->
+          <div style="background:#f5f5f5;border:1px solid #e0e0e0;border-radius:8px;padding:16px;margin:24px 0;word-break:break-all;">
+            <p style="margin:0 0 8px;font-size:13px;color:#666;font-weight:600;">PIX Copia e Cola:</p>
+            <p style="margin:0;font-size:13px;color:#333;font-family:'Courier New',Courier,monospace;line-height:1.5;">${pixCode}</p>
+          </div>
+
+          <!-- Buttons -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;">
+            ${ticketUrl ? `<tr><td align="center" style="padding-bottom:12px;">
+              <a href="${ticketUrl}" target="_blank" style="display:inline-block;background:#e6a57e;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;">Ver QR Code no Mercado Pago</a>
+            </td></tr>` : ""}
+            ${pixAccessToken ? `<tr><td align="center">
+              <a href="${pixPageUrl}" target="_blank" style="display:inline-block;background:#ffffff;color:#e6a57e;text-decoration:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:600;border:2px solid #e6a57e;">Acompanhar pagamento PIX</a>
+            </td></tr>` : ""}
+          </table>
+
+          <p style="margin:24px 0 0;font-size:13px;color:#999;">Se você já realizou o pagamento, aguarde alguns instantes para a confirmação automática.</p>
+        </td></tr>
+        <!-- Footer -->
+        <tr><td style="padding:20px 32px;background:#fafafa;border-top:1px solid #eee;text-align:center;">
+          <p style="margin:0;font-size:12px;color:#aaa;">Modify — Moda independente brasileira</p>
+          <p style="margin:4px 0 0;font-size:12px;color:#aaa;"><a href="${appUrl}" style="color:#e6a57e;text-decoration:none;">${appUrl.replace("https://", "")}</a></p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`.trim();
+
+        const text = `Olá, ${buyerName}!\n\nSeu pedido #${orderNumber} no valor de ${totalFormatted} está aguardando pagamento via PIX.\n\nExpira em: ${expiresFormatted} (horário de Brasília)\n\nPIX Copia e Cola:\n${pixCode}\n\n${ticketUrl ? `Ver QR Code: ${ticketUrl}\n` : ""}${pixAccessToken ? `Acompanhar pagamento: ${pixPageUrl}\n` : ""}\nSe você já realizou o pagamento, aguarde alguns instantes para a confirmação automática.\n\nModify — Moda independente brasileira\n${appUrl}`;
+
+        await supabaseAdmin.functions.invoke("send-email", {
+          body: { to: payer_email, subject, html, text },
+        });
+
+        console.log("E-mail PIX pendente enviado para:", payer_email);
+      } catch (emailError) {
+        console.error("Erro ao enviar e-mail PIX pendente (não-bloqueante):", emailError);
+      }
     }
 
     // 8. Montar resposta por tipo de pagamento

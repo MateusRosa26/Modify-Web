@@ -180,6 +180,8 @@ import { sellerReengagementTemplate } from './templates/seller-reengagement';
 import { sellerTicketResolvedTemplate } from './templates/seller-ticket-resolved';
 import { buyerTicketResolvedTemplate } from './templates/buyer-ticket-resolved';
 import { buyerReengagementTemplate } from './templates/buyer-reengagement';
+import { buyerPixPendingTemplate } from './templates/buyer-pix-pending';
+import { buyerPixExpiredTemplate } from './templates/buyer-pix-expired';
 
 export const templates = {
   verification: verificationTemplate,
@@ -207,4 +209,6 @@ export const templates = {
   seller_ticket_resolved: sellerTicketResolvedTemplate as (data: any) => EmailTemplate,
   buyer_ticket_resolved: buyerTicketResolvedTemplate as (data: any) => EmailTemplate,
   buyer_reengagement: buyerReengagementTemplate as (data: any) => EmailTemplate,
+  buyer_pix_pending: buyerPixPendingTemplate as (data: any) => EmailTemplate,
+  buyer_pix_expired: buyerPixExpiredTemplate as (data: any) => EmailTemplate,
 };

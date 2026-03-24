@@ -22,6 +22,8 @@ export interface SellerProfile {
   is_active: boolean;
   is_accepting_orders: boolean;
   blocked_carriers: string[];
+  abandoned_cart_coupon_enabled: boolean;
+  abandoned_cart_coupon_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -37,6 +39,8 @@ export interface UpdateSellerProfileData {
   lead_time_days?: number;
   specializations?: string[];
   blocked_carriers?: string[];
+  abandoned_cart_coupon_enabled?: boolean;
+  abandoned_cart_coupon_id?: string | null;
 }
 
 export const useSellerProfile = () => {
@@ -144,6 +148,8 @@ export const useSellerProfile = () => {
       if (updates.lead_time_days !== undefined) updateData.lead_time_days = updates.lead_time_days;
       if (updates.specializations !== undefined) updateData.specializations = updates.specializations;
       if (updates.blocked_carriers !== undefined) updateData.blocked_carriers = updates.blocked_carriers;
+      if (updates.abandoned_cart_coupon_enabled !== undefined) updateData.abandoned_cart_coupon_enabled = updates.abandoned_cart_coupon_enabled;
+      if (updates.abandoned_cart_coupon_id !== undefined) updateData.abandoned_cart_coupon_id = updates.abandoned_cart_coupon_id;
 
       console.log("📝 [UPDATE PROFILE] Dados que serão enviados ao banco:", updateData);
 
