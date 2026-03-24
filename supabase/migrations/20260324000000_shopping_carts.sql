@@ -124,37 +124,38 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- RPC: find abandoned carts (>24h, has items, no email this cycle, no recent order, marketing opt-in)
+-- Uses public.users table (not auth.users) — columns: email, first_name, last_name, username, marketing_emails
 CREATE OR REPLACE FUNCTION find_abandoned_carts()
 RETURNS TABLE (
-  id              UUID,
-  user_id         UUID,
-  recovery_token  UUID,
-  updated_at      TIMESTAMPTZ,
-  email           TEXT,
+  cart_id         UUID,
+  cart_user_id    UUID,
+  cart_recovery_token UUID,
+  cart_updated_at TIMESTAMPTZ,
+  user_email      TEXT,
   user_name       TEXT
 ) AS $$
 BEGIN
   RETURN QUERY
   SELECT
-    sc.id,
-    sc.user_id,
-    sc.recovery_token,
-    sc.updated_at,
-    u.email::TEXT,
-    (u.raw_user_meta_data->>'full_name')::TEXT AS user_name
+    sc.id AS cart_id,
+    sc.user_id AS cart_user_id,
+    sc.recovery_token AS cart_recovery_token,
+    sc.updated_at AS cart_updated_at,
+    u.email::TEXT AS user_email,
+    COALESCE(u.first_name || ' ' || u.last_name, u.first_name, u.username, '')::TEXT AS user_name
   FROM shopping_carts sc
   JOIN users u ON u.id = sc.user_id
   WHERE sc.updated_at < now() - interval '24 hours'
-    AND EXISTS (SELECT 1 FROM shopping_cart_items WHERE cart_id = sc.id)
+    AND EXISTS (SELECT 1 FROM shopping_cart_items sci WHERE sci.cart_id = sc.id)
     AND NOT EXISTS (
-      SELECT 1 FROM abandoned_cart_emails
-      WHERE cart_id = sc.id AND cart_updated_at = sc.updated_at
+      SELECT 1 FROM abandoned_cart_emails ace
+      WHERE ace.cart_id = sc.id AND ace.cart_updated_at = sc.updated_at
     )
     AND NOT EXISTS (
-      SELECT 1 FROM orders
-      WHERE user_id = sc.user_id AND created_at > sc.updated_at
+      SELECT 1 FROM orders o
+      WHERE o.user_id = sc.user_id AND o.created_at > sc.updated_at
     )
-    AND COALESCE((u.raw_user_meta_data->>'marketing_emails')::boolean, true) = true;
+    AND COALESCE(u.marketing_emails, true) = true;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 

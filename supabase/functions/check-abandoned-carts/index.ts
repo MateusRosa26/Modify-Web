@@ -136,7 +136,7 @@ serve(async (req) => {
         const { data: items } = await supabase
           .from('shopping_cart_items')
           .select('*')
-          .eq('cart_id', cart.id);
+          .eq('cart_id', cart.cart_id);
 
         if (!items || items.length === 0) continue;
 
@@ -175,7 +175,7 @@ serve(async (req) => {
         }
 
         // 5. Build email HTML inline
-        const recoveryUrl = `${APP_URL}/cart?recover=${cart.recovery_token}`;
+        const recoveryUrl = `${APP_URL}/cart?recover=${cart.cart_recovery_token}`;
         const userName = cart.user_name || 'Cliente';
         const subject = 'Você esqueceu algo no carrinho 👀';
         const html = buildEmailHtml(userName, items, coupons, recoveryUrl);
@@ -183,25 +183,25 @@ serve(async (req) => {
 
         // 6. Send via send-email edge function
         const { error: emailError } = await supabase.functions.invoke('send-email', {
-          body: { to: cart.email, subject, html, text },
+          body: { to: cart.user_email, subject, html, text },
         });
 
         if (emailError) {
-          console.error(`Failed to send email for cart ${cart.id}:`, emailError);
+          console.error(`Failed to send email for cart ${cart.cart_id}:`, emailError);
           continue;
         }
 
         // 7. Record sent email
         await supabase.from('abandoned_cart_emails').insert({
-          cart_id: cart.id,
-          user_id: cart.user_id,
-          cart_updated_at: cart.updated_at,
+          cart_id: cart.cart_id,
+          user_id: cart.cart_user_id,
+          cart_updated_at: cart.cart_updated_at,
           coupon_code: coupons.length > 0 ? coupons.map((c: any) => c.code).join(',') : null,
         });
 
         sent++;
       } catch (innerErr) {
-        console.error(`Error processing cart ${cart.id}:`, innerErr);
+        console.error(`Error processing cart ${cart.cart_id}:`, innerErr);
       }
     }
 
