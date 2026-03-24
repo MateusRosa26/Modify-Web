@@ -6,7 +6,7 @@ import { supabase } from '@lib/supabase';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { CreateSizeTableModal } from '@components/product-wizard/CreateSizeTableModal';
 import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiArrowLeft, FiAlertCircle } from 'react-icons/fi';
-import './SizeTablesManagement.css';
+import s from './SizeTablesManagement.module.css';
 
 export const SizeTablesManagement: React.FC = () => {
   const navigate = useNavigate();
@@ -595,9 +595,9 @@ export const SizeTablesManagement: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="size-tables-management">
-        <div className="loading-container">
-          <div className="loading-spinner"></div>
+      <div className={s['size-tables-management']}>
+        <div className={s['loading-container']}>
+          <div className={s['loading-spinner']}></div>
           <p>Carregando tabelas de tamanho...</p>
         </div>
       </div>
@@ -606,32 +606,32 @@ export const SizeTablesManagement: React.FC = () => {
 
   if (error) {
     return (
-      <div className="size-tables-management">
-        <div className="error-container">
+      <div className={s['size-tables-management']}>
+        <div className={s['error-container']}>
           <p>Erro ao carregar tabelas: {error instanceof Error ? error.message : 'Erro desconhecido'}</p>
-          <button onClick={() => refetch()} className="btn-primary">Tentar novamente</button>
+          <button onClick={() => refetch()} className={s['btn-primary']}>Tentar novamente</button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="size-tables-management">
-      <div className="page-header">
+    <div className={s['size-tables-management']}>
+      <div className={s['page-header']}>
         <button 
-          className="btn-back"
+          className={s['btn-back']}
           onClick={() => navigate('/area-do-vendedor')}
         >
           <FiArrowLeft /> Voltar
         </button>
-        <div className="header-content">
-          <div className="header-title-group">
+        <div className={s['header-content']}>
+          <div className={s['header-title-group']}>
             <h1>Tabelas de Tamanho</h1>
             <p>Gerencie suas tabelas de medidas e ajude seus clientes a encontrar o caimento perfeito</p>
           </div>
         </div>
-        <div className="header-actions">
-          <button onClick={handleCreateTable} className="btn-primary">
+        <div className={s['header-actions']}>
+          <button onClick={handleCreateTable} className={s['btn-primary']}>
             <FiPlus size={20} />
             Nova Tabela
           </button>
@@ -639,53 +639,53 @@ export const SizeTablesManagement: React.FC = () => {
       </div>
 
       {/* Estatísticas */}
-      <div className="stats-section">
-        <div className="stat-card">
-          <div className="stat-label">Total de Tabelas</div>
-          <div className="stat-value">{stats.total}</div>
+      <div className={s['stats-section']}>
+        <div className={s['stat-card']}>
+          <div className={s['stat-label']}>Total de Tabelas</div>
+          <div className={s['stat-value']}>{stats.total}</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-label">Tabelas em Uso</div>
-          <div className="stat-value">{stats.inUse}</div>
+        <div className={s['stat-card']}>
+          <div className={s['stat-label']}>Tabelas em Uso</div>
+          <div className={s['stat-value']}>{stats.inUse}</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-label">Tabelas não Utilizadas</div>
-          <div className="stat-value">{stats.notInUse}</div>
+        <div className={s['stat-card']}>
+          <div className={s['stat-label']}>Tabelas não Utilizadas</div>
+          <div className={s['stat-value']}>{stats.notInUse}</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-label">Produtos usando Tabelas</div>
-          <div className="stat-value">{stats.totalProductsUsingTables}</div>
+        <div className={s['stat-card']}>
+          <div className={s['stat-label']}>Produtos usando Tabelas</div>
+          <div className={s['stat-value']}>{stats.totalProductsUsingTables}</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-label">Produtos sem Tabela Personalizada</div>
-          <div className="stat-value">{stats.productsWithoutCustomTables}</div>
+        <div className={s['stat-card']}>
+          <div className={s['stat-label']}>Produtos sem Tabela Personalizada</div>
+          <div className={s['stat-value']}>{stats.productsWithoutCustomTables}</div>
         </div>
       </div>
 
       {/* Filtros */}
-      <div className="filters-section">
-        <div className="filters-grid">
+      <div className={s['filters-section']}>
+        <div className={s['filters-grid']}>
           {/* Busca */}
-          <div className="filter-group">
-            <div className="search-input-wrapper">
-              <FiSearch size={18} className="search-icon" />
+          <div className={s['filter-group']}>
+            <div className={s['search-input-wrapper']}>
+              <FiSearch size={18} className={s['search-icon']} />
               <input
                 type="text"
                 placeholder="Nome, descrição, categoria..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="search-input"
+                className={s['search-input']}
               />
             </div>
           </div>
 
           {/* Status */}
-          <div className="filter-group">
+          <div className={s['filter-group']}>
             <label>Status</label>
             <select
               value={filterActive}
               onChange={(e) => setFilterActive(e.target.value as any)}
-              className="filter-select"
+              className={s['filter-select']}
             >
               <option value="all">Todos</option>
               <option value="active">Ativas</option>
@@ -694,12 +694,12 @@ export const SizeTablesManagement: React.FC = () => {
           </div>
 
           {/* Gênero */}
-          <div className="filter-group">
+          <div className={s['filter-group']}>
             <label>Gênero</label>
             <select
               value={filterGender}
               onChange={(e) => setFilterGender(e.target.value as any)}
-              className="filter-select"
+              className={s['filter-select']}
             >
               <option value="all">Todos</option>
               <option value="MASCULINO">Masculino</option>
@@ -709,7 +709,7 @@ export const SizeTablesManagement: React.FC = () => {
           </div>
 
           {/* Categoria */}
-          <div className="filter-group">
+          <div className={s['filter-group']}>
             <label>Categoria</label>
             <select
               value={filterCategory}
@@ -717,7 +717,7 @@ export const SizeTablesManagement: React.FC = () => {
                 setFilterCategory(e.target.value);
                 setFilterSubcategory(''); // Reset subcategoria quando categoria muda
               }}
-              className="filter-select"
+              className={s['filter-select']}
             >
               <option value="">Todas</option>
               {categories.map(cat => (
@@ -727,12 +727,12 @@ export const SizeTablesManagement: React.FC = () => {
           </div>
 
           {/* Subcategoria */}
-          <div className="filter-group">
+          <div className={s['filter-group']}>
             <label>Subcategoria</label>
             <select
               value={filterSubcategory}
               onChange={(e) => setFilterSubcategory(e.target.value)}
-              className="filter-select"
+              className={s['filter-select']}
               disabled={!filterCategory}
             >
               <option value="">Todas</option>
@@ -745,29 +745,29 @@ export const SizeTablesManagement: React.FC = () => {
       </div>
 
       {/* Lista de Tabelas */}
-      <div className="tables-section">
+      <div className={s['tables-section']}>
         {filteredTables.length === 0 ? (
-          <div className="empty-state">
+          <div className={s['empty-state']}>
             <p>{tables.length === 0 ? 'Você ainda não criou nenhuma tabela de tamanho.' : 'Nenhuma tabela encontrada com os filtros aplicados.'}</p>
             {tables.length === 0 && (
-              <button onClick={handleCreateTable} className="btn-primary">
+              <button onClick={handleCreateTable} className={s['btn-primary']}>
                 <FiPlus size={20} />
                 Criar Primeira Tabela
               </button>
             )}
           </div>
         ) : (
-          <div className="tables-grid">
+          <div className={s['tables-grid']}>
             {filteredTables.map(table => (
-              <div key={table.id} className={`table-card ${!table.is_active ? 'inactive' : ''}`}>
-                <div className="table-card-header">
+              <div key={table.id} className={`${s['table-card']}${!table.is_active ? ` ${s.inactive}` : ''}`}>
+                <div className={s['table-card-header']}>
                   <div>
                     <h3>{table.name}</h3>
                   </div>
-                  <div className="table-actions">
+                  <div className={s['table-actions']}>
                     <button
                       onClick={() => handleEditTable(table)}
-                      className="btn-icon"
+                      className={s['btn-icon']}
                       title="Editar"
                     >
                       <FiEdit2 size={18} />
@@ -778,12 +778,12 @@ export const SizeTablesManagement: React.FC = () => {
                         e.stopPropagation();
                         handleDeleteTable(table);
                       }}
-                      className="btn-icon btn-danger"
+                      className={`${s['btn-icon']} ${s['btn-danger']}`}
                       title="Deletar"
                       disabled={deleteTable.isPending}
                     >
                       {deleteTable.isPending ? (
-                        <div className="loading-spinner-small"></div>
+                        <div className={s['loading-spinner-small']}></div>
                       ) : (
                         <FiTrash2 size={18} />
                       )}
@@ -791,47 +791,47 @@ export const SizeTablesManagement: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="table-info">
-                  <div className="info-row">
-                    <span className="info-label">Tipo de tabela:</span>
-                    <span className="info-value">
+                <div className={s['table-info']}>
+                  <div className={s['info-row']}>
+                    <span className={s['info-label']}>Tipo de tabela:</span>
+                    <span className={s['info-value']}>
                       {table.table_type === 'category' ? 'Categoria' : 'Subcategoria'}
                     </span>
                   </div>
-                  <div className="info-row">
-                    <span className="info-label">Categoria:</span>
-                    <span className="info-value">{table.category_name}</span>
+                  <div className={s['info-row']}>
+                    <span className={s['info-label']}>Categoria:</span>
+                    <span className={s['info-value']}>{table.category_name}</span>
                   </div>
                   {table.subcategory_name && (
-                    <div className="info-row">
-                      <span className="info-label">Subcategoria:</span>
-                      <span className="info-value">{table.subcategory_name}</span>
+                    <div className={s['info-row']}>
+                      <span className={s['info-label']}>Subcategoria:</span>
+                      <span className={s['info-value']}>{table.subcategory_name}</span>
                     </div>
                   )}
-                  <div className="info-row">
-                    <span className="info-label">Tamanhos:</span>
-                    <span className="info-value">{table.sizes.length} tamanho(s)</span>
+                  <div className={s['info-row']}>
+                    <span className={s['info-label']}>Tamanhos:</span>
+                    <span className={s['info-value']}>{table.sizes.length} tamanho(s)</span>
                   </div>
                 </div>
 
                 {/* Preview dos tamanhos */}
                 {table.sizes.length > 0 && (
-                  <div className="table-sizes-preview">
-                    <div className="sizes-preview-header">
+                  <div className={s['table-sizes-preview']}>
+                    <div className={s['sizes-preview-header']}>
                       <span>Tamanhos:</span>
-                      <span className="sizes-count">{table.sizes.length}</span>
+                      <span className={s['sizes-count']}>{table.sizes.length}</span>
                     </div>
                     <div
-                      className="sizes-list"
+                      className={s['sizes-list']}
                       ref={el => { sizeListRefs.current[table.id] = el; }}
                     >
                       {table.sizes.slice(0, 5).map((size, idx) => (
-                        <span key={idx} className="size-tag">
+                        <span key={idx} className={s['size-tag']}>
                           {size.size || `Tamanho ${idx + 1}`}
                         </span>
                       ))}
                       {table.sizes.length > 5 && overflowedSizeListIds[table.id] && (
-                        <span className="size-tag-more">+{table.sizes.length - 5}</span>
+                        <span className={s['size-tag-more']}>+{table.sizes.length - 5}</span>
                       )}
                     </div>
                   </div>
@@ -869,18 +869,18 @@ export const SizeTablesManagement: React.FC = () => {
       {/* Modal de Confirmação de Exclusão */}
       {tableToDelete && (
         <div 
-          className="modal-overlay"
+          className={s['modal-overlay']}
           onMouseDown={(e) => { if (e.target === e.currentTarget) cancelDeleteTable(); }}
         >
           <div 
-            className="modal-content"
+            className={s['modal-content']}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ maxWidth: '450px' }}
           >
-            <div className="modal-header">
+            <div className={s['modal-header']}>
               <h3>Confirmar Exclusão</h3>
               <button 
-                className="modal-close" 
+                className={s['modal-close']} 
                 onClick={cancelDeleteTable}
                 type="button"
                 aria-label="Fechar modal"
@@ -889,7 +889,7 @@ export const SizeTablesManagement: React.FC = () => {
                 ×
               </button>
             </div>
-            <div className="modal-body">
+            <div className={s['modal-body']}>
               <p style={{ 
                 fontSize: '1rem', 
                 color: '#374151', 
@@ -898,10 +898,10 @@ export const SizeTablesManagement: React.FC = () => {
               }}>
                 Tem certeza que deseja deletar a tabela <strong>"{tableToDelete.name}"</strong>? Esta ação não pode ser desfeita.
               </p>
-              <div className="modal-actions" style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+              <div className={s['modal-actions']} style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
                 <button
                   type="button"
-                  className="btn-outline"
+                  className={s['btn-outline']}
                   onClick={cancelDeleteTable}
                   disabled={deleteTable.isPending}
                 >
@@ -909,7 +909,7 @@ export const SizeTablesManagement: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  className="btn-danger"
+                  className={s['btn-danger']}
                   onClick={confirmDeleteTable}
                   disabled={deleteTable.isPending}
                 >
@@ -924,21 +924,21 @@ export const SizeTablesManagement: React.FC = () => {
       {/* Modal de Erro - Tabela em uso */}
       {errorModal.show && (
         <div 
-          className="modal-overlay"
+          className={s['modal-overlay']}
           onMouseDown={(e) => { if (e.target === e.currentTarget) setErrorModal({ show: false, message: '' }); }}
         >
           <div 
-            className="modal-content modal-warning"
+            className={`${s['modal-content']} ${s['modal-warning']}`}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ maxWidth: '500px' }}
           >
-            <div className="modal-header">
+            <div className={s['modal-header']}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <FiAlertCircle size={24} style={{ color: '#F59E0B' }} />
                 <h3>Aviso</h3>
               </div>
               <button 
-                className="modal-close" 
+                className={s['modal-close']} 
                 onClick={() => setErrorModal({ show: false, message: '' })}
                 type="button"
                 aria-label="Fechar modal"
@@ -946,7 +946,7 @@ export const SizeTablesManagement: React.FC = () => {
                 ×
               </button>
             </div>
-            <div className="modal-body">
+            <div className={s['modal-body']}>
               <p style={{ 
                 fontSize: '1rem', 
                 color: '#374151', 
@@ -955,10 +955,10 @@ export const SizeTablesManagement: React.FC = () => {
               }}>
                 {errorModal.message}
               </p>
-              <div className="modal-actions" style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+              <div className={s['modal-actions']} style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
                 <button
                   type="button"
-                  className="btn-primary"
+                  className={s['btn-primary']}
                   onClick={() => setErrorModal({ show: false, message: '' })}
                 >
                   Entendi

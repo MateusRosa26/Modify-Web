@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { WizardData } from '@/types/product/product-wizard.types';
-import '../ShippingStep.css';
+import s from '../ShippingStep.module.css';
 
 // Import dos ícones
 import DimensoesIcon from '@assets/Icons/Cadastro de Produto/Dimensoes do pacote.svg?url';
@@ -134,26 +134,26 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
   const volumetricWeight = calculateVolumetricWeight();
 
   return (
-    <div className="shipping-step">
-      <div className="step-header">
+    <div className={s['shipping-step']}>
+      <div className={s['step-header']}>
         <h3>Informações de Envio</h3>
         <p>Essas informações calculam o frete para seus clientes</p>
       </div>
 
-      <div className="shipping-form">
+      <div className={s['shipping-form']}>
         {/* Card único com Dimensões e Peso */}
-        <div className="form-section form-section--dimensions">
-          <div className="form-section__header">
-            <img src={DimensoesIcon} alt="Dimensões" className="form-section__icon" />
-            <div className="form-section__header-text">
-              <h3>Peso e Dimensões do Pacote <span className="required">*</span></h3>
+        <div className={`${s['form-section']} ${s['form-section--dimensions']}`}>
+          <div className={s['form-section__header']}>
+            <img src={DimensoesIcon} alt="Dimensões" className={s['form-section__icon']} />
+            <div className={s['form-section__header-text']}>
+              <h3>Peso e Dimensões do Pacote <span className={s.required}>*</span></h3>
               <p>Meça a caixa ou envelope que você vai usar (em cm) e informe o peso</p>
             </div>
           </div>
           
           {/* Grid: 4 campos lado a lado */}
-          <div className="dimensions-form-grid">
-            <div className="input-group">
+          <div className={s['dimensions-form-grid']}>
+            <div className={s['input-group']}>
               <label htmlFor="package-length">Comprimento (cm)</label>
               <input
                 id="package-length"
@@ -167,11 +167,11 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 placeholder="Ex: 30"
               />
               {localErrors.packageLength && (
-                <span className="error-message">{localErrors.packageLength}</span>
+                <span className={s['error-message']}>{localErrors.packageLength}</span>
               )}
             </div>
 
-            <div className="input-group">
+            <div className={s['input-group']}>
               <label htmlFor="package-width">Largura (cm)</label>
               <input
                 id="package-width"
@@ -185,11 +185,11 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 placeholder="Ex: 20"
               />
               {localErrors.packageWidth && (
-                <span className="error-message">{localErrors.packageWidth}</span>
+                <span className={s['error-message']}>{localErrors.packageWidth}</span>
               )}
             </div>
 
-            <div className="input-group">
+            <div className={s['input-group']}>
               <label htmlFor="package-height">Altura (cm)</label>
               <input
                 id="package-height"
@@ -203,12 +203,12 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 placeholder="Ex: 10"
               />
               {localErrors.packageHeight && (
-                <span className="error-message">{localErrors.packageHeight}</span>
+                <span className={s['error-message']}>{localErrors.packageHeight}</span>
               )}
             </div>
 
-            <div className="input-group">
-              <label htmlFor="weight">Peso (gramas) <span className="required">*</span></label>
+            <div className={s['input-group']}>
+              <label htmlFor="weight">Peso (gramas) <span className={s.required}>*</span></label>
               <input
                 id="weight"
                 type="number"
@@ -221,38 +221,38 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 placeholder="Ex: 500"
               />
               {localErrors.weight && (
-                <span className="error-message">{localErrors.weight}</span>
+                <span className={s['error-message']}>{localErrors.weight}</span>
               )}
             </div>
           </div>
 
           {/* Cálculo de Volume - exibido quando preenchido */}
           {shippingData.packageLength > 0 && shippingData.packageWidth > 0 && shippingData.packageHeight > 0 && (
-            <div className="volume-calculation">
-              <span className="volume-calculation__label">Volume da embalagem:</span>
-              <span className="volume-calculation__value">{volume.toFixed(4)} m³</span>
+            <div className={s['volume-calculation']}>
+              <span className={s['volume-calculation__label']}>Volume da embalagem:</span>
+              <span className={s['volume-calculation__value']}>{volume.toFixed(4)} m³</span>
             </div>
           )}
         </div>
 
         {/* Resumo de Cálculo */}
         {shippingData.weight > 0 && shippingData.packageLength > 0 && shippingData.packageWidth > 0 && shippingData.packageHeight > 0 && (
-          <div className="shipping-summary">
+          <div className={s['shipping-summary']}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
               <img src={ACaminhoIcon} alt="Envio" style={{ width: '24px', height: '24px' }} />
               <h3 style={{ margin: 0 }}>Informações de Envio</h3>
             </div>
-            <div className="summary-content">
-              <div className="summary-item">
-                <span className="label">Peso do Produto:</span>
-                <span className="value">{((shippingData.weight ?? 0) / 1000).toFixed(2)} kg</span>
+            <div className={s['summary-content']}>
+              <div className={s['summary-item']}>
+                <span className={s.label}>Peso do Produto:</span>
+                <span className={s.value}>{((shippingData.weight ?? 0) / 1000).toFixed(2)} kg</span>
               </div>
-              <div className="summary-item">
-                <span className="label">Peso para Cálculo de Frete:</span>
-                <span className="value">{Math.max((shippingData.weight ?? 0) / 1000, volumetricWeight).toFixed(2)} kg</span>
+              <div className={s['summary-item']}>
+                <span className={s.label}>Peso para Cálculo de Frete:</span>
+                <span className={s.value}>{Math.max((shippingData.weight ?? 0) / 1000, volumetricWeight).toFixed(2)} kg</span>
               </div>
             </div>
-            <div className="calculation-explanation">
+            <div className={s['calculation-explanation']}>
               <p><strong>Como funciona o cálculo de frete:</strong></p>
               <ul>
                 <li>• <strong>Peso do Produto:</strong> Peso real (produto + embalagem)</li>
@@ -260,7 +260,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 <li>• <strong>Objetivo:</strong> Garantir que o frete seja calculado corretamente pela transportadora</li>
               </ul>
             </div>
-            <p className="disclaimer">
+            <p className={s.disclaimer}>
               * O frete será calculado pelo Melhor Envio no momento da compra.
             </p>
           </div>
@@ -268,13 +268,13 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
       </div>
 
       {/* Dica */}
-      <div className="step-tip">
-        <div className="tip-icon">
+      <div className={s['step-tip']}>
+        <div className={s['tip-icon']}>
           <img src={DicaIcon} alt="Dica" />
         </div>
-        <div className="tip-content">
+        <div className={s['tip-content']}>
           <strong>Dica: Como medir corretamente</strong>
-          <ol className="tip-list">
+          <ol className={s['tip-list']}>
             <li>Embale o produto como se fosse enviar</li>
             <li>Meça o comprimento, largura e altura da embalagem</li>
             <li>Pese tudo junto (produto+embalagem)</li>

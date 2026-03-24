@@ -4,7 +4,7 @@ import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
 import { useDeleteSellerAccount } from '@hooks/seller/use-delete-seller-account';
 import { validateStrongPassword } from '@utils/validation';
 import { FiEye, FiEyeOff, FiX, FiArrowLeft } from 'react-icons/fi';
-import './PersonalDataSettings.css';
+import s from './PersonalDataSettings.module.css';
 
 export const PersonalDataSettings: React.FC = () => {
   const navigate = useNavigate();
@@ -438,26 +438,26 @@ export const PersonalDataSettings: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="personal-data-loading">
-        <div className="loading-spinner"></div>
+      <div className={s['personal-data-loading']}>
+        <div className={s['loading-spinner']}></div>
         <p>Carregando dados pessoais...</p>
       </div>
     );
   }
 
   return (
-    <div className="personal-data-settings">
-      <div className="personal-data-container">
+    <div className={s['personal-data-settings']}>
+      <div className={s['personal-data-container']}>
         {/* Header */}
-        <div className="personal-data-header">
+        <div className={s['personal-data-header']}>
           <button 
-            className="btn-back"
+            className={s['btn-back']}
             onClick={() => navigate('/area-do-vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>
-          <div className="header-content">
-            <div className="header-title-group">
+          <div className={s['header-content']}>
+            <div className={s['header-title-group']}>
               <h1>Informações Gerais</h1>
             </div>
           </div>
@@ -469,7 +469,7 @@ export const PersonalDataSettings: React.FC = () => {
             ref={messageRef}
             id="personal-data-feedback"
             role="alert"
-            className={`message ${message.type}`}
+            className={`${s.message}${message.type}`}
             aria-live="polite"
           >
             {message.text}
@@ -477,15 +477,15 @@ export const PersonalDataSettings: React.FC = () => {
         )}
 
         {/* Conteúdo Principal */}
-        <div className="personal-data-content">
+        <div className={s['personal-data-content']}>
           {/* Seção: Informações Gerais */}
-          <section className="personal-info-section">
+          <section className={s['personal-info-section']}>
             <h2>Dados Pessoais</h2>
 
-            <div className="form-row">
-              <div className="form-group">
+            <div className={s['form-row']}>
+              <div className={s['form-group']}>
                 <label htmlFor="firstName">
-                  Nome <span className="required">*</span>
+                  Nome <span className={s.required}>*</span>
                 </label>
                 <input
                   id="firstName"
@@ -496,7 +496,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className="form-group">
+              <div className={s['form-group']}>
                 <label htmlFor="lastName">Sobrenome</label>
                 <input
                   id="lastName"
@@ -508,21 +508,21 @@ export const PersonalDataSettings: React.FC = () => {
               </div>
             </div>
 
-            <div className="form-row">
-              <div className="form-group">
+            <div className={s['form-row']}>
+              <div className={s['form-group']}>
                 <label htmlFor="email">E-mail</label>
                 <input
                   id="email"
                   type="email"
                   value={personalData?.email || 'Não informado'}
                   readOnly
-                  className="readonly-field"
+                  className={s['readonly-field']}
                 />
               </div>
 
-              <div className="form-group">
+              <div className={s['form-group']}>
                 <label htmlFor="phone">
-                  Telefone <span className="required">*</span>
+                  Telefone <span className={s.required}>*</span>
                 </label>
                 <input
                   id="phone"
@@ -534,26 +534,26 @@ export const PersonalDataSettings: React.FC = () => {
               </div>
             </div>
 
-            <div className="form-row">
-              <div className="form-group">
+            <div className={s['form-row']}>
+              <div className={s['form-group']}>
                 <label htmlFor="birthDate">Data de Nascimento</label>
                 <input
                   id="birthDate"
                   type="text"
                   value={personalData?.birth_date ? formatBirthDate(personalData.birth_date) : 'Não informado'}
                   readOnly
-                  className="readonly-field"
+                  className={s['readonly-field']}
                 />
               </div>
-              <div className="form-group">
+              <div className={s['form-group']}>
                 {/* Espaço vazio para manter o layout em duas colunas */}
               </div>
             </div>
 
-            <div className="section-actions">
+            <div className={s['section-actions']}>
               <button
                 type="button"
-                className="save-button"
+                className={s['save-button']}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -567,11 +567,11 @@ export const PersonalDataSettings: React.FC = () => {
           </section>
 
           {/* Seção: Dados da Empresa */}
-          <section className="personal-info-section">
+          <section className={s['personal-info-section']}>
             <h2>Dados da Empresa</h2>
 
-            <div className="form-row">
-              <div className="form-group">
+            <div className={s['form-row']}>
+              <div className={s['form-group']}>
                 <label htmlFor="brandName">Nome Fantasia</label>
                 <input
                   id="brandName"
@@ -582,7 +582,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className="form-group">
+              <div className={s['form-group']}>
                 <label htmlFor="razaoSocial">Razão Social</label>
                 <input
                   id="razaoSocial"
@@ -593,37 +593,37 @@ export const PersonalDataSettings: React.FC = () => {
                       : personalData?.first_name || personalData?.last_name || 'Não informado'
                   }
                   readOnly
-                  className="readonly-field"
+                  className={s['readonly-field']}
                 />
               </div>
             </div>
 
-            <div className="form-row">
-              <div className="form-group">
+            <div className={s['form-row']}>
+              <div className={s['form-group']}>
                 <label htmlFor="cnpj">CNPJ</label>
                 <input
                   id="cnpj"
                   type="text"
                   value={personalData?.cnpj ? formatCNPJ(personalData.cnpj) : 'Não informado'}
                   readOnly
-                  className="readonly-field"
+                  className={s['readonly-field']}
                 />
               </div>
 
-              <div className="form-group">
+              <div className={s['form-group']}>
                 <label htmlFor="cpf">CPF do Responsável</label>
                 <input
                   id="cpf"
                   type="text"
                   value={personalData?.cpf ? formatCPF(personalData.cpf) : 'Não informado'}
                   readOnly
-                  className="readonly-field"
+                  className={s['readonly-field']}
                 />
               </div>
             </div>
 
-            <div className="form-row">
-              <div className="form-group">
+            <div className={s['form-row']}>
+              <div className={s['form-group']}>
                 <label htmlFor="stateRegistration">Inscrição estadual</label>
                 <input
                   id="stateRegistration"
@@ -634,7 +634,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className="form-group">
+              <div className={s['form-group']}>
                 <label htmlFor="instagram">Instagram</label>
                 <input
                   id="instagram"
@@ -682,10 +682,10 @@ export const PersonalDataSettings: React.FC = () => {
               </div>
             </div>
 
-            <div className="section-actions">
+            <div className={s['section-actions']}>
               <button
                 type="button"
-                className="save-button"
+                className={s['save-button']}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -699,12 +699,12 @@ export const PersonalDataSettings: React.FC = () => {
           </section>
 
           {/* Seção: Endereço */}
-          <section className="address-section">
+          <section className={s['address-section']}>
             <h2>Endereço</h2>
 
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label htmlFor="cep">
-                CEP <span className="required">*</span>
+                CEP <span className={s.required}>*</span>
                 {isLoadingCEP && <span style={{ marginLeft: '8px', color: '#e6a57e', fontSize: '14px' }}>Buscando...</span>}
               </label>
               <input
@@ -728,10 +728,10 @@ export const PersonalDataSettings: React.FC = () => {
               />
             </div>
 
-            <div className="form-row">
-              <div className="form-group flex-2">
+            <div className={s['form-row']}>
+              <div className={`${s['form-group']} ${s['flex-2']}`}>
                 <label htmlFor="street">
-                  Rua <span className="required">*</span>
+                  Rua <span className={s.required}>*</span>
                 </label>
                 <input
                   id="street"
@@ -742,9 +742,9 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className="form-group flex-1">
+              <div className={`${s['form-group']} ${s['flex-1']}`}>
                 <label htmlFor="number">
-                  Número <span className="required">*</span>
+                  Número <span className={s.required}>*</span>
                 </label>
                 <input
                   id="number"
@@ -756,7 +756,7 @@ export const PersonalDataSettings: React.FC = () => {
               </div>
             </div>
 
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label htmlFor="complement">Complemento</label>
               <input
                 id="complement"
@@ -767,9 +767,9 @@ export const PersonalDataSettings: React.FC = () => {
               />
             </div>
 
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label htmlFor="neighborhood">
-                Bairro <span className="required">*</span>
+                Bairro <span className={s.required}>*</span>
               </label>
               <input
                 id="neighborhood"
@@ -780,10 +780,10 @@ export const PersonalDataSettings: React.FC = () => {
               />
             </div>
 
-            <div className="form-row">
-              <div className="form-group flex-2">
+            <div className={s['form-row']}>
+              <div className={`${s['form-group']} ${s['flex-2']}`}>
                 <label htmlFor="city">
-                  Cidade <span className="required">*</span>
+                  Cidade <span className={s.required}>*</span>
                 </label>
                 <input
                   id="city"
@@ -794,9 +794,9 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className="form-group flex-1">
+              <div className={`${s['form-group']} ${s['flex-1']}`}>
                 <label htmlFor="state">
-                  UF <span className="required">*</span>
+                  UF <span className={s.required}>*</span>
                 </label>
                 <input
                   id="state"
@@ -809,10 +809,10 @@ export const PersonalDataSettings: React.FC = () => {
               </div>
             </div>
 
-            <div className="section-actions">
+            <div className={s['section-actions']}>
               <button
                 type="button"
-                className="save-button"
+                className={s['save-button']}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -826,14 +826,14 @@ export const PersonalDataSettings: React.FC = () => {
           </section>
 
           {/* Seção: Segurança da Conta */}
-          <section className="security-section">
+          <section className={s['security-section']}>
             <h2>Segurança da Conta</h2>
 
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label htmlFor="currentPassword">
-                Senha Atual <span className="required">*</span>
+                Senha Atual <span className={s.required}>*</span>
               </label>
-              <div className="password-input-wrapper">
+              <div className={s['password-input-wrapper']}>
                 <input
                   id="currentPassword"
                   type={showPasswords.current ? 'text' : 'password'}
@@ -847,7 +847,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
                 <button
                   type="button"
-                  className="toggle-password"
+                  className={s['toggle-password']}
                   onClick={() => setShowPasswords(prev => ({ ...prev, current: !prev.current }))}
                   aria-label={showPasswords.current ? 'Ocultar senha' : 'Mostrar senha'}
                 >
@@ -855,15 +855,15 @@ export const PersonalDataSettings: React.FC = () => {
                 </button>
               </div>
               {passwordErrors.currentPassword && (
-                <span className="field-error">{passwordErrors.currentPassword}</span>
+                <span className={s['field-error']}>{passwordErrors.currentPassword}</span>
               )}
             </div>
 
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label htmlFor="newPassword">
-                Nova Senha <span className="required">*</span>
+                Nova Senha <span className={s.required}>*</span>
               </label>
-              <div className="password-input-wrapper">
+              <div className={s['password-input-wrapper']}>
                 <input
                   id="newPassword"
                   type={showPasswords.new ? 'text' : 'password'}
@@ -888,7 +888,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
                 <button
                   type="button"
-                  className="toggle-password"
+                  className={s['toggle-password']}
                   onClick={() => setShowPasswords(prev => ({ ...prev, new: !prev.new }))}
                   aria-label={showPasswords.new ? 'Ocultar senha' : 'Mostrar senha'}
                 >
@@ -896,15 +896,15 @@ export const PersonalDataSettings: React.FC = () => {
                 </button>
               </div>
               {passwordErrors.newPassword && (
-                <span className="field-error">{passwordErrors.newPassword}</span>
+                <span className={s['field-error']}>{passwordErrors.newPassword}</span>
               )}
             </div>
 
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label htmlFor="confirmPassword">
-                Confirmar Nova Senha <span className="required">*</span>
+                Confirmar Nova Senha <span className={s.required}>*</span>
               </label>
-              <div className="password-input-wrapper">
+              <div className={s['password-input-wrapper']}>
                 <input
                   id="confirmPassword"
                   type={showPasswords.confirm ? 'text' : 'password'}
@@ -922,7 +922,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
                 <button
                   type="button"
-                  className="toggle-password"
+                  className={s['toggle-password']}
                   onClick={() => setShowPasswords(prev => ({ ...prev, confirm: !prev.confirm }))}
                   aria-label={showPasswords.confirm ? 'Ocultar senha' : 'Mostrar senha'}
                 >
@@ -930,14 +930,14 @@ export const PersonalDataSettings: React.FC = () => {
                 </button>
               </div>
               {passwordErrors.confirmPassword && (
-                <span className="field-error">{passwordErrors.confirmPassword}</span>
+                <span className={s['field-error']}>{passwordErrors.confirmPassword}</span>
               )}
             </div>
 
-            <div className="section-actions">
+            <div className={s['section-actions']}>
               <button
                 type="button"
-                className="save-button"
+                className={s['save-button']}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -952,9 +952,9 @@ export const PersonalDataSettings: React.FC = () => {
         </div>
 
         {/* Botão de deletar conta - sem card */}
-        <div className="delete-account-section">
+        <div className={s['delete-account-section']}>
           <button
-            className="delete-account-button"
+            className={s['delete-account-button']}
             onClick={() => setShowDeleteModal(true)}
             type="button"
           >
@@ -965,12 +965,12 @@ export const PersonalDataSettings: React.FC = () => {
 
       {/* Modal de confirmação */}
       {showDeleteModal && (
-        <div className="delete-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowDeleteModal(false); }}>
-          <div className="delete-modal-content" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="delete-modal-header">
+        <div className={s['delete-modal-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) setShowDeleteModal(false); }}>
+          <div className={s['delete-modal-content']} onMouseDown={(e) => e.stopPropagation()}>
+            <div className={s['delete-modal-header']}>
               <h2>Confirmar Exclusão de Conta</h2>
               <button
-                className="delete-modal-close"
+                className={s['delete-modal-close']}
                 onClick={() => setShowDeleteModal(false)}
                 type="button"
                 aria-label="Fechar modal"
@@ -979,13 +979,13 @@ export const PersonalDataSettings: React.FC = () => {
               </button>
             </div>
             
-            <div className="delete-modal-body">
-              <div className="delete-warning">
-                <p className="delete-warning-title">⚠️ Atenção: Esta ação é irreversível!</p>
-                <p className="delete-warning-text">
+            <div className={s['delete-modal-body']}>
+              <div className={s['delete-warning']}>
+                <p className={s['delete-warning-title']}>⚠️ Atenção: Esta ação é irreversível!</p>
+                <p className={s['delete-warning-text']}>
                   Ao confirmar a exclusão da sua conta, todos os seus dados serão permanentemente deletados, incluindo:
                 </p>
-                <ul className="delete-warning-list">
+                <ul className={s['delete-warning-list']}>
                   <li>Seu perfil de vendedor e informações pessoais</li>
                   <li>Todos os seus produtos cadastrados</li>
                   <li>Histórico de pedidos e vendas</li>
@@ -993,15 +993,15 @@ export const PersonalDataSettings: React.FC = () => {
                   <li>Imagens e arquivos enviados</li>
                   <li>Configurações e preferências</li>
                 </ul>
-                <p className="delete-warning-text">
+                <p className={s['delete-warning-text']}>
                   <strong>Esta ação não pode ser desfeita.</strong> Se você tem certeza que deseja prosseguir, clique em "Confirmar Exclusão".
                 </p>
               </div>
             </div>
 
-            <div className="delete-modal-footer">
+            <div className={s['delete-modal-footer']}>
               <button
-                className="delete-modal-cancel"
+                className={s['delete-modal-cancel']}
                 onClick={() => setShowDeleteModal(false)}
                 type="button"
                 disabled={deleteAccount.isPending}
@@ -1009,7 +1009,7 @@ export const PersonalDataSettings: React.FC = () => {
                 Cancelar
               </button>
               <button
-                className="delete-modal-confirm"
+                className={s['delete-modal-confirm']}
                 onClick={handleDeleteAccount}
                 type="button"
                 disabled={deleteAccount.isPending}

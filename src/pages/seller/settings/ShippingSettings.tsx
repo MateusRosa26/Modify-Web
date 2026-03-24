@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
-import './ShippingSettings.css';
+import s from './ShippingSettings.module.css';
 
 const CARRIERS = [
   { label: 'Correios', value: 'correios' },
@@ -53,44 +53,44 @@ export const ShippingSettings: React.FC = () => {
   };
 
   if (isLoading) {
-    return <div className="shipping-settings"><p>Carregando...</p></div>;
+    return <div className={s['shipping-settings']}><p>Carregando...</p></div>;
   }
 
   return (
-    <div className="shipping-settings">
-      <h1 className="shipping-settings__title">Configurações de Frete</h1>
-      <p className="shipping-settings__subtitle">
+    <div className={s['shipping-settings']}>
+      <h1 className={s['shipping-settings__title']}>Configurações de Frete</h1>
+      <p className={s['shipping-settings__subtitle']}>
         Escolha quais transportadoras você aceita para envio dos seus pedidos.
       </p>
 
-      <div className="shipping-settings__warning">
+      <div className={s['shipping-settings__warning']}>
         Se você bloquear muitas transportadoras, alguns compradores podem não ter opção de frete disponível para o endereço deles.
       </div>
 
-      <div className="shipping-settings__list">
+      <div className={s['shipping-settings__list']}>
         {CARRIERS.map(carrier => {
           const isEnabled = !blocked.has(carrier.value);
           const isLastEnabled = isEnabled && enabledCount <= 1;
           return (
-            <div key={carrier.value} className="carrier-row">
-              <span className="carrier-row__name">{carrier.label}</span>
+            <div key={carrier.value} className={s['carrier-row']}>
+              <span className={s['carrier-row__name']}>{carrier.label}</span>
               <button
                 type="button"
-                className={`carrier-row__toggle carrier-row__toggle--${isEnabled ? 'on' : 'off'}${isLastEnabled ? ' carrier-row__toggle--disabled' : ''}`}
+                className={`${s['carrier-row__toggle']} ${isEnabled ? s['carrier-row__toggle--on'] : s['carrier-row__toggle--off']}${isLastEnabled ? ` ${s['carrier-row__toggle--disabled']}` : ''}`}
                 onClick={() => handleToggle(carrier.value)}
                 disabled={isLastEnabled}
                 title={isLastEnabled ? 'É necessário manter ao menos uma transportadora habilitada' : ''}
               >
-                <span className="carrier-row__toggle-knob" />
+                <span className={s['carrier-row__toggle-knob']} />
               </button>
             </div>
           );
         })}
       </div>
 
-      <div className="shipping-settings__actions">
+      <div className={s['shipping-settings__actions']}>
         <button
-          className="btn-primary"
+          className={s['btn-primary']}
           onClick={handleSave}
           disabled={isUpdating}
         >
@@ -99,7 +99,7 @@ export const ShippingSettings: React.FC = () => {
       </div>
 
       {message && (
-        <div className={`shipping-settings__msg shipping-settings__msg--${message.type}`}>
+        <div className={`${s['shipping-settings__msg']} ${s[`shipping-settings__msg--${message.type}`]}`}>
           {message.text}
         </div>
       )}

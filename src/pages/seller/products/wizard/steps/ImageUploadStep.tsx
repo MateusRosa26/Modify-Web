@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { compressProductImage, needsCompression, formatFileSize } from '@utils/image-compressor';
-import './ImageUploadStep.css';
+import s from './ImageUploadStep.module.css';
 
 // Import dos ícones
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
@@ -398,36 +398,36 @@ export const ImageUploadStep: React.FC<StepProps> = ({
 
 
   return (
-    <div className="image-upload-step">
+    <div className={s['image-upload-step']}>
       {/* Cabeçalho */}
-      <div className="step-header">
+      <div className={s['step-header']}>
         <h3>Fotos do Produto</h3>
-        <p className="step-subtitle">Selecione suas melhores imagens para destacar seu produto</p>
+        <p className={s['step-subtitle']}>Selecione suas melhores imagens para destacar seu produto</p>
       </div>
 
       {/* Card único com requisitos e dicas */}
-      <div className="info-card-unified">
-        <div className="info-card-unified__item">
-          <span className="info-card-unified__label">Quantidade</span>
-          <span className="info-card-unified__value">
+      <div className={s['info-card-unified']}>
+        <div className={s['info-card-unified__item']}>
+          <span className={s['info-card-unified__label']}>Quantidade</span>
+          <span className={s['info-card-unified__value']}>
             Mín. {calculateMinImages()} • Máx. {calculateMaxImages()} fotos
           </span>
         </div>
-        <div className="info-card-unified__item">
-          <span className="info-card-unified__label">Foto de capa</span>
-          <span className="info-card-unified__value">Escolha uma imagem como principal</span>
+        <div className={s['info-card-unified__item']}>
+          <span className={s['info-card-unified__label']}>Foto de capa</span>
+          <span className={s['info-card-unified__value']}>Escolha uma imagem como principal</span>
         </div>
-        <div className="info-card-unified__item">
-          <span className="info-card-unified__label">Limite por arquivo</span>
-          <span className="info-card-unified__value">50MB por imagem</span>
+        <div className={s['info-card-unified__item']}>
+          <span className={s['info-card-unified__label']}>Limite por arquivo</span>
+          <span className={s['info-card-unified__value']}>50MB por imagem</span>
         </div>
       </div>
 
       {/* Indicador de Compressão */}
       {isCompressing && (
-        <div className="compression-indicator">
-          <div className="compression-indicator__spinner" />
-          <span className="compression-indicator__text">
+        <div className={s['compression-indicator']}>
+          <div className={s['compression-indicator__spinner']} />
+          <span className={s['compression-indicator__text']}>
             {compressionProgress || 'Otimizando imagens...'}
           </span>
         </div>
@@ -435,15 +435,15 @@ export const ImageUploadStep: React.FC<StepProps> = ({
 
       {/* Área de Upload */}
       <div 
-        className={`upload-area ${dragActive ? 'drag-active' : ''}`}
+        className={`${s['upload-area']}${dragActive ? ` ${s['drag-active']}` : ''}`}
         onClick={handleUploadAreaClick}
         onDragEnter={handleDrag}
         onDragLeave={handleDrag}
         onDragOver={handleDrag}
         onDrop={handleDrop}
       >
-        <div className="upload-content">
-          <div className="upload-icon">
+        <div className={s['upload-content']}>
+          <div className={s['upload-icon']}>
             <img src={ImagensProdutoIcon} alt="Upload de Imagens" />
           </div>
           <h4>Arraste e solte suas imagens aqui</h4>
@@ -454,7 +454,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
             multiple
             accept="image/*"
             onChange={handleFileInput}
-            className="file-input"
+            className={s['file-input']}
             style={{ display: 'none' }}
           />
         </div>
@@ -463,24 +463,24 @@ export const ImageUploadStep: React.FC<StepProps> = ({
 
       {/* Galeria de Imagens */}
       {uploadedImages.length > 0 && (
-        <div className="image-gallery">
-          <div className="gallery-grid">
+        <div className={s['image-gallery']}>
+          <div className={s['gallery-grid']}>
             {uploadedImages.map((image, index) => (
-              <div key={image.id} className="image-item">
-                <div className="image-preview">
+              <div key={image.id} className={s['image-item']}>
+                <div className={s['image-preview']}>
                   <img src={image.preview} alt={`Produto ${index + 1}`} />
                 </div>
-                <div className="image-actions">
+                <div className={s['image-actions']}>
                   <button
                     type="button"
-                    className={`btn-secondary small ${image.isMain ? 'active' : ''}`}
+                    className={`${s['btn-secondary']} ${s.small}${image.isMain ? s.active : ''}`}
                     onClick={() => handleSetMainImage(image.id)}
                   >
                     {image.isMain ? '✓ Principal' : 'Definir como Principal'}
                   </button>
                   <button
                     type="button"
-                    className="btn-danger small"
+                    className={`${s['btn-danger']} ${s.small}`}
                     onClick={() => handleRemoveImage(image.id)}
                   >
                     Remover
@@ -494,7 +494,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
 
       {/* Validação */}
       {!canProceed && uploadedImages.length > 0 && (
-        <div className="validation-message">
+        <div className={s['validation-message']}>
           <p>
             Adicione pelo menos {calculateMinImages()} imagens para continuar. 
             Atual: {uploadedImages.length} imagens.
@@ -503,13 +503,13 @@ export const ImageUploadStep: React.FC<StepProps> = ({
       )}
 
       {/* Dicas visuais */}
-      <div className="step-tip">
-        <div className="tip-icon">
+      <div className={s['step-tip']}>
+        <div className={s['tip-icon']}>
           <img src={DicaIcon} alt="Dica" />
         </div>
-        <div className="tip-content">
+        <div className={s['tip-content']}>
           <strong>Dicas para fotos que vendem</strong>
-          <ul className="tip-list">
+          <ul className={s['tip-list']}>
             <li>Use luz natural ou ambiente bem iluminado</li>
             <li>Mostre detalhes, texturas e acabamentos</li>
             <li>Fotos nítidas vendem mais (mín. 600×800px)</li>
