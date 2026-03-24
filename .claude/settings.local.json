@@ -10,7 +10,13 @@
       "Bash(npx vitest:*)",
       "Bash(npx tsc:*)",
       "Bash(sort -t- -k2 -n)",
-      "Bash(ls -la \"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\\\\supabase\\\\functions\\\\check-\"*.ts)"
+      "Bash(ls -la \"C:\\\\Users\\\\Administrator\\\\Documents\\\\Modify\\\\Programacao\\\\Modify Web\\\\Modify-Web\\\\supabase\\\\functions\\\\check-\"*.ts)",
+      "WebFetch(domain:ubbihsxoyvkprmtaqile.supabase.co)",
+      "Bash(curl -sI \"https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/documentos/Onboarding_Modify.pdf\")",
+      "Bash(curl:*)",
+      "Bash(for name:*)",
+      "Bash(do echo:*)",
+      "Bash(done)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
