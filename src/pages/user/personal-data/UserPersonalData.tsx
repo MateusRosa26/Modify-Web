@@ -4,7 +4,7 @@ import { useUserPersonalData } from '@hooks/user/use-user-personal-data';
 import { useDeleteAccount } from '@hooks/user/use-delete-account';
 import { supabase } from '@lib/supabase';
 import { FiSave, FiUser, FiLogOut, FiTrash2, FiChevronDown, FiChevronUp } from 'react-icons/fi';
-import './UserPersonalData.css';
+import s from './UserPersonalData.module.css';
 
 export const UserPersonalData: React.FC = () => {
   const navigate = useNavigate();
@@ -313,9 +313,9 @@ export const UserPersonalData: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="user-personal-data">
-        <div className="loading-state">
-          <div className="loading-spinner"></div>
+      <div className={s['user-personal-data']}>
+        <div className={s['loading-state']}>
+          <div className={s['loading-spinner']}></div>
           <p>Carregando dados pessoais...</p>
         </div>
       </div>
@@ -323,23 +323,23 @@ export const UserPersonalData: React.FC = () => {
   }
 
   return (
-    <div className="user-personal-data">
+    <div className={s['user-personal-data']}>
       <h1>Dados Pessoais</h1>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="personal-data-form">
+      <form onSubmit={handleSubmit} className={s['personal-data-form']}>
         {/* Personal Information Section */}
-        <div className="form-section">
-          <div className="section-header">
-            <FiUser size={28} className="section-icon" />
-            <h2 className="section-title">Informações Pessoais</h2>
+        <div className={s['form-section']}>
+          <div className={s['section-header']}>
+            <FiUser size={28} className={s['section-icon']} />
+            <h2 className={s['section-title']}>Informações Pessoais</h2>
           </div>
 
           {/* Nome e Sobrenome - 2 colunas */}
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="first_name" className="form-label">
-                Nome <span className="required">*</span>
+          <div className={s['form-row']}>
+            <div className={s['form-group']}>
+              <label htmlFor="first_name" className={s['form-label']}>
+                Nome <span className={s.required}>*</span>
               </label>
               <input
                 type="text"
@@ -347,15 +347,15 @@ export const UserPersonalData: React.FC = () => {
                 name="first_name"
                 value={formData.first_name}
                 onChange={handleChange}
-                className={`form-input ${errors.first_name ? 'error' : ''}`}
+                className={`${s['form-input']} ${errors.first_name ? s.error : ''}`}
                 placeholder="Seu nome"
               />
-              {errors.first_name && <span className="error-message">{errors.first_name}</span>}
+              {errors.first_name && <span className={s['error-message']}>{errors.first_name}</span>}
             </div>
 
-            <div className="form-group">
-              <label htmlFor="last_name" className="form-label">
-                Sobrenome <span className="required">*</span>
+            <div className={s['form-group']}>
+              <label htmlFor="last_name" className={s['form-label']}>
+                Sobrenome <span className={s.required}>*</span>
               </label>
               <input
                 type="text"
@@ -363,16 +363,16 @@ export const UserPersonalData: React.FC = () => {
                 name="last_name"
                 value={formData.last_name}
                 onChange={handleChange}
-                className={`form-input ${errors.last_name ? 'error' : ''}`}
+                className={`${s['form-input']} ${errors.last_name ? s.error : ''}`}
                 placeholder="Seu sobrenome"
               />
-              {errors.last_name && <span className="error-message">{errors.last_name}</span>}
+              {errors.last_name && <span className={s['error-message']}>{errors.last_name}</span>}
             </div>
           </div>
 
           {/* E-mail */}
-          <div className="form-group">
-            <label htmlFor="email" className="form-label">
+          <div className={s['form-group']}>
+            <label htmlFor="email" className={s['form-label']}>
               E-mail
             </label>
             <input
@@ -381,18 +381,18 @@ export const UserPersonalData: React.FC = () => {
               name="email"
               value={formData.email}
               readOnly
-              className="form-input readonly"
+              className={`${s['form-input']} ${s.readonly}`}
             />
-            <p className="field-hint">
+            <p className={s['field-hint']}>
               Para alterar o e-mail, entre em contato com o suporte
             </p>
           </div>
 
           {/* Telefone e Data de Nascimento - 2 colunas */}
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="phone" className="form-label">
-                Telefone <span className="required">*</span>
+          <div className={s['form-row']}>
+            <div className={s['form-group']}>
+              <label htmlFor="phone" className={s['form-label']}>
+                Telefone <span className={s.required}>*</span>
               </label>
               <input
                 type="text"
@@ -401,15 +401,15 @@ export const UserPersonalData: React.FC = () => {
                 value={formData.phone}
                 onChange={handleChange}
                 maxLength={15}
-                className={`form-input ${errors.phone ? 'error' : ''}`}
+                className={`${s['form-input']} ${errors.phone ? s.error : ''}`}
                 placeholder="(00) 00000-0000"
               />
-              {errors.phone && <span className="error-message">{errors.phone}</span>}
+              {errors.phone && <span className={s['error-message']}>{errors.phone}</span>}
             </div>
 
-            <div className="form-group">
-              <label htmlFor="birth_date" className="form-label">
-                Data de Nascimento <span className="required">*</span>
+            <div className={s['form-group']}>
+              <label htmlFor="birth_date" className={s['form-label']}>
+                Data de Nascimento <span className={s.required}>*</span>
               </label>
               <input
                 type="date"
@@ -417,16 +417,16 @@ export const UserPersonalData: React.FC = () => {
                 name="birth_date"
                 value={formData.birth_date}
                 onChange={handleChange}
-                className={`form-input ${errors.birth_date ? 'error' : ''}`}
+                className={`${s['form-input']} ${errors.birth_date ? s.error : ''}`}
                 max={new Date().toISOString().split('T')[0]}
               />
-              {errors.birth_date && <span className="error-message">{errors.birth_date}</span>}
+              {errors.birth_date && <span className={s['error-message']}>{errors.birth_date}</span>}
             </div>
           </div>
 
           {/* CPF */}
-          <div className="form-group">
-            <label htmlFor="cpf" className="form-label">
+          <div className={s['form-group']}>
+            <label htmlFor="cpf" className={s['form-label']}>
               CPF
             </label>
             <input
@@ -435,17 +435,17 @@ export const UserPersonalData: React.FC = () => {
               name="cpf"
               value={formData.cpf}
               readOnly
-              className="form-input readonly"
+              className={`${s['form-input']} ${s.readonly}`}
               placeholder="000.000.000-00"
             />
-            <p className="field-hint">
+            <p className={s['field-hint']}>
               CPF não pode ser alterado após o cadastro
             </p>
           </div>
 
           {/* Gênero */}
-          <div className="form-group">
-            <label htmlFor="gender" className="form-label">
+          <div className={s['form-group']}>
+            <label htmlFor="gender" className={s['form-label']}>
               Gênero
             </label>
             <select
@@ -453,19 +453,19 @@ export const UserPersonalData: React.FC = () => {
               name="gender"
               value={formData.gender}
               onChange={handleChange}
-              className={`form-input ${errors.gender ? 'error' : ''}`}
+              className={`${s['form-input']} ${errors.gender ? s.error : ''}`}
             >
               <option value="">Selecione</option>
               <option value="MASCULINO">Masculino</option>
               <option value="FEMININO">Feminino</option>
               <option value="PREFIRO_NAO_INFORMAR">Prefiro não informar</option>
             </select>
-            {errors.gender && <span className="error-message">{errors.gender}</span>}
+            {errors.gender && <span className={s['error-message']}>{errors.gender}</span>}
           </div>
 
           {/* Instagram */}
-          <div className="form-group">
-            <label htmlFor="instagram" className="form-label">
+          <div className={s['form-group']}>
+            <label htmlFor="instagram" className={s['form-label']}>
               Instagram <span style={{ fontSize: '0.85em', color: '#666', fontWeight: 'normal' }}>(Opcional)</span>
             </label>
             <input
@@ -474,37 +474,37 @@ export const UserPersonalData: React.FC = () => {
               name="instagram"
               value={formData.instagram}
               onChange={handleChange}
-              className="form-input"
+              className={s['form-input']}
               placeholder="@seuusuario"
             />
           </div>
         </div>
 
         {/* Measurements Section */}
-        <div className="form-section measurements-section">
+        <div className={`${s['form-section']} ${s['measurements-section']}`}>
           <button
             type="button"
-            className="measurements-toggle"
+            className={s['measurements-toggle']}
             onClick={() => setMeasurementsOpen(!measurementsOpen)}
           >
-            <div className="section-header" style={{ marginBottom: 0, paddingBottom: measurementsOpen ? 16 : 0, borderBottom: measurementsOpen ? '1px solid #e2e8f0' : 'none' }}>
-              <span className="section-icon" style={{ fontSize: 22 }}>📏</span>
-              <h2 className="section-title">Minhas Medidas</h2>
-              <span className="measurements-chevron">
+            <div className={s['section-header']} style={{ marginBottom: 0, paddingBottom: measurementsOpen ? 16 : 0, borderBottom: measurementsOpen ? '1px solid #e2e8f0' : 'none' }}>
+              <span className={s['section-icon']} style={{ fontSize: 22 }}>📏</span>
+              <h2 className={s['section-title']}>Minhas Medidas</h2>
+              <span className={s['measurements-chevron']}>
                 {measurementsOpen ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
               </span>
             </div>
           </button>
 
           {measurementsOpen && (
-            <div className="measurements-content">
-              <p className="measurements-hint">
+            <div className={s['measurements-content']}>
+              <p className={s['measurements-hint']}>
                 Suas medidas ajudam a encontrar o tamanho ideal. Todas as medidas são opcionais.
               </p>
 
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="altura_cm" className="form-label">
+              <div className={s['form-row']}>
+                <div className={s['form-group']}>
+                  <label htmlFor="altura_cm" className={s['form-label']}>
                     Altura (cm)
                   </label>
                   <input
@@ -513,17 +513,17 @@ export const UserPersonalData: React.FC = () => {
                     name="altura_cm"
                     value={formData.altura_cm}
                     onChange={handleChange}
-                    className="form-input"
+                    className={s['form-input']}
                     placeholder="170"
                     min="100"
                     max="250"
                     step="1"
                   />
-                  <p className="field-hint">Fique em pé, sem sapatos, e meça do topo da cabeça até o chão.</p>
+                  <p className={s['field-hint']}>Fique em pé, sem sapatos, e meça do topo da cabeça até o chão.</p>
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="peso_kg" className="form-label">
+                <div className={s['form-group']}>
+                  <label htmlFor="peso_kg" className={s['form-label']}>
                     Peso (kg)
                   </label>
                   <input
@@ -532,19 +532,19 @@ export const UserPersonalData: React.FC = () => {
                     name="peso_kg"
                     value={formData.peso_kg}
                     onChange={handleChange}
-                    className="form-input"
+                    className={s['form-input']}
                     placeholder="65"
                     min="30"
                     max="300"
                     step="0.1"
                   />
-                  <p className="field-hint">Peso aproximado atual, em quilogramas.</p>
+                  <p className={s['field-hint']}>Peso aproximado atual, em quilogramas.</p>
                 </div>
               </div>
 
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="busto_cm" className="form-label">
+              <div className={s['form-row']}>
+                <div className={s['form-group']}>
+                  <label htmlFor="busto_cm" className={s['form-label']}>
                     Busto (cm)
                   </label>
                   <input
@@ -553,17 +553,17 @@ export const UserPersonalData: React.FC = () => {
                     name="busto_cm"
                     value={formData.busto_cm}
                     onChange={handleChange}
-                    className="form-input"
+                    className={s['form-input']}
                     placeholder="90"
                     min="50"
                     max="200"
                     step="1"
                   />
-                  <p className="field-hint">Meça ao redor da parte mais larga do peito.</p>
+                  <p className={s['field-hint']}>Meça ao redor da parte mais larga do peito.</p>
                 </div>
 
-                <div className="form-group">
-                  <label htmlFor="cintura_cm" className="form-label">
+                <div className={s['form-group']}>
+                  <label htmlFor="cintura_cm" className={s['form-label']}>
                     Cintura (cm)
                   </label>
                   <input
@@ -572,19 +572,19 @@ export const UserPersonalData: React.FC = () => {
                     name="cintura_cm"
                     value={formData.cintura_cm}
                     onChange={handleChange}
-                    className="form-input"
+                    className={s['form-input']}
                     placeholder="70"
                     min="40"
                     max="200"
                     step="1"
                   />
-                  <p className="field-hint">Meça na parte mais fina da cintura, acima do umbigo.</p>
+                  <p className={s['field-hint']}>Meça na parte mais fina da cintura, acima do umbigo.</p>
                 </div>
               </div>
 
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="quadril_cm" className="form-label">
+              <div className={s['form-row']}>
+                <div className={s['form-group']}>
+                  <label htmlFor="quadril_cm" className={s['form-label']}>
                     Quadril (cm)
                   </label>
                   <input
@@ -593,13 +593,13 @@ export const UserPersonalData: React.FC = () => {
                     name="quadril_cm"
                     value={formData.quadril_cm}
                     onChange={handleChange}
-                    className="form-input"
+                    className={s['form-input']}
                     placeholder="95"
                     min="60"
                     max="200"
                     step="1"
                   />
-                  <p className="field-hint">Meça ao redor da parte mais larga do quadril.</p>
+                  <p className={s['field-hint']}>Meça ao redor da parte mais larga do quadril.</p>
                 </div>
               </div>
             </div>
@@ -607,15 +607,15 @@ export const UserPersonalData: React.FC = () => {
         </div>
 
         {/* Preferences Section */}
-        <div className="form-section">
-          <div className="form-group checkbox-group">
-            <label className="checkbox-label">
+        <div className={s['form-section']}>
+          <div className={`${s['form-group']} ${s['checkbox-group']}`}>
+            <label className={s['checkbox-label']}>
               <input
                 type="checkbox"
                 name="marketing_emails"
                 checked={formData.marketing_emails}
                 onChange={handleChange}
-                className="checkbox-input"
+                className={s['checkbox-input']}
               />
               <span>Receber e-mails promocionais</span>
             </label>
@@ -624,16 +624,16 @@ export const UserPersonalData: React.FC = () => {
 
         {/* Message */}
         {message && (
-          <div className={`message ${message.type}`}>
+          <div className={`${s.message} ${s[message.type]}`}>
             {message.text}
           </div>
         )}
 
         {/* Submit Button */}
-        <div className="form-actions">
+        <div className={s['form-actions']}>
           <button
             type="submit"
-            className="btn-submit"
+            className={s['btn-submit']}
             disabled={updatePersonalData.isPending}
           >
             <FiSave size={18} />
@@ -643,15 +643,15 @@ export const UserPersonalData: React.FC = () => {
       </form>
 
       {/* Account Actions Section */}
-      <div className="account-actions-section">
-        <div className="section-header">
-          <h2 className="section-title">Ações da Conta</h2>
+      <div className={s['account-actions-section']}>
+        <div className={s['section-header']}>
+          <h2 className={s['section-title']}>Ações da Conta</h2>
         </div>
 
-        <div className="account-actions">
+        <div className={s['account-actions']}>
           <button
             type="button"
-            className="btn-logout"
+            className={s['btn-logout']}
             onClick={handleLogout}
           >
             <FiLogOut size={18} />
@@ -660,7 +660,7 @@ export const UserPersonalData: React.FC = () => {
 
           <button
             type="button"
-            className="btn-delete-account"
+            className={s['btn-delete-account']}
             onClick={handleDeleteAccount}
             disabled={deleteAccount.isPending}
           >
@@ -669,9 +669,9 @@ export const UserPersonalData: React.FC = () => {
           </button>
         </div>
 
-        <div className="account-actions-warning">
-          <p className="warning-text">
-            <strong>Atenção:</strong> A ação de deletar conta é permanente e não pode ser desfeita. 
+        <div className={s['account-actions-warning']}>
+          <p className={s['warning-text']}>
+            <strong>Atenção:</strong> A ação de deletar conta é permanente e não pode ser desfeita.
             Todos os seus dados serão removidos permanentemente.
           </p>
         </div>
