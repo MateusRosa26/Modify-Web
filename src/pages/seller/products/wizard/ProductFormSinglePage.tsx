@@ -39,7 +39,6 @@ import { useProductSizeTables } from '@hooks/size-tables/useProductSizeTables';
 import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { QualityDiagnostics } from '@components/diagnostics/QualityDiagnostics';
 import type { ProductQualitySelection } from '@/types/product/quality-system.types';
-import './ProductWizard.css'; // Base styles dos steps (gender-option, color-option, etc.)
 import s from './ProductFormSinglePage.module.css'; // Overrides responsivos — carrega depois, maior especificidade
 
 const queryClient = new QueryClient();

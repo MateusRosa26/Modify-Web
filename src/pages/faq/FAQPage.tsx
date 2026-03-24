@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { FiSearch, FiShoppingBag, FiCreditCard, FiRotateCcw, FiHelpCircle, FiPackage } from 'react-icons/fi';
 import { FAQ_DATA } from '@/data/faq-data';
 import { FAQSection, type FAQCategory } from '@components/support/FAQSection';
-import '@pages/user/support/UserSupport.css';
+import s from '@pages/user/support/UserSupport.module.css';
 
 const PAGE_TITLE = 'Perguntas Frequentes';
 const PAGE_DESCRIPTION = 'Tire suas dúvidas sobre pedidos, pagamentos, devoluções e mais na Modify.';
@@ -33,19 +33,19 @@ export const FAQPage: React.FC = () => {
         <title>{PAGE_TITLE} | Modify</title>
         <meta name="description" content={PAGE_DESCRIPTION} />
       </Helmet>
-      <div className="user-support">
-        <div className="user-support-container">
+      <div className={s['user-support']}>
+        <div className={s['user-support-container']}>
           <h1>Central de Ajuda</h1>
 
-          <div className="search-section">
-            <div className="search-input-wrapper">
-              <FiSearch size={20} className="search-icon" />
+          <div className={s['search-section']}>
+            <div className={s['search-input-wrapper']}>
+              <FiSearch size={20} className={s['search-icon']} />
               <input
                 type="text"
                 placeholder="Como posso te ajudar hoje?"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="search-input"
+                className={s['search-input']}
               />
             </div>
           </div>

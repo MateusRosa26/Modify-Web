@@ -100,11 +100,16 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
 
     // Atualizar wizard state — converter null para 0 para manter compatibilidade
     onUpdate({
-      shippingData: newShippingData,
-      weight: newShippingData.weight ?? 0,
-      packageLength: newShippingData.packageLength ?? 0,
-      packageWidth: newShippingData.packageWidth ?? 0,
-      packageHeight: newShippingData.packageHeight ?? 0
+      shippingData: {
+        weight: newShippingData.weight ?? 0,
+        packageLength: newShippingData.packageLength ?? 0,
+        packageWidth: newShippingData.packageWidth ?? 0,
+        packageHeight: newShippingData.packageHeight ?? 0,
+      },
+      weight: (newShippingData.weight ?? 0) as number,
+      packageLength: (newShippingData.packageLength ?? 0) as number,
+      packageWidth: (newShippingData.packageWidth ?? 0) as number,
+      packageHeight: (newShippingData.packageHeight ?? 0) as number
     });
 
     // Limpar erro local quando usuário começar a digitar
@@ -227,7 +232,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
           </div>
 
           {/* Cálculo de Volume - exibido quando preenchido */}
-          {shippingData.packageLength > 0 && shippingData.packageWidth > 0 && shippingData.packageHeight > 0 && (
+          {(shippingData.packageLength ?? 0) > 0 && (shippingData.packageWidth ?? 0) > 0 && (shippingData.packageHeight ?? 0) > 0 && (
             <div className={s['volume-calculation']}>
               <span className={s['volume-calculation__label']}>Volume da embalagem:</span>
               <span className={s['volume-calculation__value']}>{volume.toFixed(4)} m³</span>
@@ -236,7 +241,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
         </div>
 
         {/* Resumo de Cálculo */}
-        {shippingData.weight > 0 && shippingData.packageLength > 0 && shippingData.packageWidth > 0 && shippingData.packageHeight > 0 && (
+        {(shippingData.weight ?? 0) > 0 && (shippingData.packageLength ?? 0) > 0 && (shippingData.packageWidth ?? 0) > 0 && (shippingData.packageHeight ?? 0) > 0 && (
           <div className={s['shipping-summary']}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
               <img src={ACaminhoIcon} alt="Envio" style={{ width: '24px', height: '24px' }} />
