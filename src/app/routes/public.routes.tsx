@@ -35,6 +35,9 @@ const BlogListPage = lazy(() =>
 const BlogPostPage = lazy(() =>
   import('@pages/blog/BlogPostPage').then(m => ({ default: m.BlogPostPage }))
 )
+const PixPaymentPage = lazy(() =>
+  import('@pages/checkout/PixPaymentPage').then(m => ({ default: m.PixPaymentPage }))
+)
 
 /**
  * Rotas públicas - acessíveis sem autenticação
@@ -104,6 +107,7 @@ export const publicRoutes = (
     <Route path="/user/verify-email" element={<UserVerifyEmailPage />} />
     <Route path="/login" element={<LoginPage />} />
     <Route path="/dev/email-preview" element={<EmailPreviewPage />} />
+    <Route path="/pedido/:orderId/pix" element={<Suspense fallback={<PageFallback />}><PixPaymentPage /></Suspense>} />
   </>
 )
 
