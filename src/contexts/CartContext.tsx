@@ -231,6 +231,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (user.id !== cartOwnerId) {
         window.history.replaceState({}, '', window.location.pathname);
+        alert('Este link de recuperação pertence a outra conta. Faça login com a conta correta para recuperar seu carrinho.');
         return;
       }
 

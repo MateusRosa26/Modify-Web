@@ -164,7 +164,7 @@ serve(async (req) => {
             if (coupon.valid_until && new Date(coupon.valid_until) < new Date()) continue;
 
             coupons.push({
-              seller_name: seller.brand_name,
+              seller_name: seller.brand_name || 'a loja',
               code: coupon.code,
               discount_type: coupon.discount_type,
               discount_value: coupon.discount_value,
