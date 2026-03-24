@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
 import { AlertModal } from '@components/common/AlertModal';
 import { FiPlus, FiEdit2, FiTrash2, FiMapPin } from 'react-icons/fi';
-import './UserAddresses.css';
+import s from './UserAddresses.module.css';
 
 export const UserAddresses: React.FC = () => {
   const navigate = useNavigate();
@@ -51,9 +51,9 @@ export const UserAddresses: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="user-addresses">
-        <div className="loading-state">
-          <div className="loading-spinner"></div>
+      <div className={s['user-addresses']}>
+        <div className={s['loading-state']}>
+          <div className={s['loading-spinner']}></div>
           <p>Carregando endereços...</p>
         </div>
       </div>
@@ -68,12 +68,12 @@ export const UserAddresses: React.FC = () => {
   });
 
   return (
-    <div className="user-addresses">
+    <div className={s['user-addresses']}>
       <h1>Meus Endereços</h1>
       {addresses.length > 0 && (
-        <div className="page-actions">
+        <div className={s['page-actions']}>
           <button
-            className="btn-add-address"
+            className={s['btn-add-address']}
             onClick={() => navigate('/user/addresses/new')}
           >
             <FiPlus size={18} />
@@ -84,41 +84,41 @@ export const UserAddresses: React.FC = () => {
 
       {/* Addresses List */}
       {addresses.length > 0 ? (
-        <div className="addresses-list">
+        <div className={s['addresses-list']}>
           {sortedAddresses.map((address) => (
             <div
               key={address.id}
-              className="address-card"
+              className={s['address-card']}
             >
-              <div className="address-header">
-                <div className="address-label-section">
-                  <FiMapPin size={20} className="address-icon" />
+              <div className={s['address-header']}>
+                <div className={s['address-label-section']}>
+                  <FiMapPin size={20} className={s['address-icon']} />
                   <div>
-                    <h3 className="address-label">{address.label || 'Endereço'}</h3>
+                    <h3 className={s['address-label']}>{address.label || 'Endereço'}</h3>
                   </div>
                 </div>
-                <div className="address-header-right">
+                <div className={s['address-header-right']}>
                   {address.is_default ? (
-                    <span className="default-badge">Endereço Padrão</span>
+                    <span className={s['default-badge']}>Endereço Padrão</span>
                   ) : (
                     <button
-                      className="btn-set-default-badge"
+                      className={s['btn-set-default-badge']}
                       onClick={() => handleSetDefault(address.id)}
                       title="Tornar Padrão"
                     >
                       Tornar Padrão
                     </button>
                   )}
-                  <div className="address-actions">
+                  <div className={s['address-actions']}>
                     <button
-                      className="btn-icon"
+                      className={s['btn-icon']}
                       onClick={() => navigate(`/user/addresses/edit/${address.id}`)}
                       title="Editar"
                     >
                       <FiEdit2 size={18} />
                     </button>
                     <button
-                      className="btn-icon btn-icon-danger"
+                      className={`${s['btn-icon']} ${s['btn-icon-danger']}`}
                       onClick={() => handleRequestDelete(address.id)}
                       title="Excluir"
                     >
@@ -128,22 +128,22 @@ export const UserAddresses: React.FC = () => {
                 </div>
               </div>
 
-              <div className="address-details">
-                <p className="address-text">{formatAddress(address)}</p>
+              <div className={s['address-details']}>
+                <p className={s['address-text']}>{formatAddress(address)}</p>
                 {address.recipient_name && (
-                  <p className="address-recipient">Destinatário: {address.recipient_name}</p>
+                  <p className={s['address-recipient']}>Destinatário: {address.recipient_name}</p>
                 )}
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="empty-state">
-          <FiMapPin size={48} className="empty-icon" />
+        <div className={s['empty-state']}>
+          <FiMapPin size={48} className={s['empty-icon']} />
           <h2>Nenhum endereço cadastrado</h2>
           <p>Adicione um endereço para facilitar suas compras</p>
           <button
-            className="btn-primary"
+            className={s['btn-primary']}
             onClick={() => navigate('/user/addresses/new')}
           >
             <FiPlus size={20} />
@@ -155,7 +155,7 @@ export const UserAddresses: React.FC = () => {
       {/* Floating Action Button */}
       {addresses.length > 0 && (
         <button
-          className="fab"
+          className={s.fab}
           onClick={() => navigate('/user/addresses/new')}
           title="Adicionar novo endereço"
         >
