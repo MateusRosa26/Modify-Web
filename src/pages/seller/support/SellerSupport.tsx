@@ -24,7 +24,7 @@ import {
   FiShield,
   FiHelpCircle,
 } from 'react-icons/fi';
-import './SellerSupport.css';
+import s from './SellerSupport.module.css';
 
 export const SellerSupport: React.FC = () => {
   const navigate = useNavigate();
@@ -162,44 +162,44 @@ export const SellerSupport: React.FC = () => {
 
   if (selectedTicket && ticket) {
     return (
-      <div className="seller-support">
-        <div className="seller-support-container">
-          <div className="support-header">
-            <button className="back-button" onClick={() => setSelectedTicket(null)}>
+      <div className={s['seller-support']}>
+        <div className={s['seller-support-container']}>
+          <div className={s['support-header']}>
+            <button className={s['back-button']} onClick={() => setSelectedTicket(null)}>
               <FiArrowLeft size={20} />
               Voltar
             </button>
             <h1>Ticket #{ticket.ticket_number}</h1>
-            <div className="header-spacer"></div>
+            <div className={s['header-spacer']}></div>
           </div>
 
-        <div className="ticket-detail">
-          <div className="ticket-info-card">
-            <div className="ticket-header-info">
+        <div className={s['ticket-detail']}>
+          <div className={s['ticket-info-card']}>
+            <div className={s['ticket-header-info']}>
               <div>
                 <h2>{ticket.subject}</h2>
-                <div className="ticket-meta">
-                  <span className="status-badge" style={{ backgroundColor: getStatusColor(ticket.status) }}>
+                <div className={s['ticket-meta']}>
+                  <span className={s['status-badge']} style={{ backgroundColor: getStatusColor(ticket.status) }}>
                     {getStatusLabel(ticket.status)}
                   </span>
                   {ticket.category && (
-                    <span className="category-badge" style={{ backgroundColor: ticket.category.color || '#E6A57E' }}>
+                    <span className={s['category-badge']} style={{ backgroundColor: ticket.category.color || '#E6A57E' }}>
                       {ticket.category.name}
                     </span>
                   )}
                 </div>
               </div>
-              <div className="ticket-actions">
+              <div className={s['ticket-actions']}>
                 {ticket.status !== 'resolved' && ticket.status !== 'closed' && (
                   <button 
-                    className="btn-resolved"
+                    className={s['btn-resolved']}
                     onClick={() => handleMarkResolved(ticket.id)}
                   >
                     <FiCheck /> Marcar como Resolvido
                   </button>
                 )}
                 <button 
-                  className="btn-delete"
+                  className={s['btn-delete']}
                   onClick={() => handleDeleteTicket(ticket.id)}
                 >
                   <FiTrash2 /> Deletar
@@ -207,18 +207,18 @@ export const SellerSupport: React.FC = () => {
               </div>
             </div>
 
-            <div className="ticket-description">
+            <div className={s['ticket-description']}>
               <h3>Descrição</h3>
               <p>{ticket.description}</p>
             </div>
 
-            <div className="ticket-dates">
+            <div className={s['ticket-dates']}>
               <p><strong>Criado em:</strong> {formatDate(ticket.created_at)}</p>
               {ticket.resolved_at && (
                 <p><strong>Resolvido em:</strong> {formatDate(ticket.resolved_at)}</p>
               )}
               {ticket.resolution && (
-                <div className="ticket-resolution">
+                <div className={s['ticket-resolution']}>
                   <h3>Resolução</h3>
                   <p>{ticket.resolution}</p>
                 </div>
@@ -226,30 +226,30 @@ export const SellerSupport: React.FC = () => {
             </div>
           </div>
 
-          <div className="messages-section">
+          <div className={s['messages-section']}>
             <h3>Mensagens</h3>
-            <div className="messages-list">
+            <div className={s['messages-list']}>
               {messagesLoading ? (
                 <p>Carregando mensagens...</p>
               ) : messages.length === 0 ? (
-                <p className="no-messages">Nenhuma mensagem ainda.</p>
+                <p className={s['no-messages']}>Nenhuma mensagem ainda.</p>
               ) : (
                 messages.map((message) => (
                   <div 
                     key={message.id} 
-                    className={`message ${message.sender_type === 'user' ? 'user-message' : 'support-message'}`}
+                    className={`${s.message} ${message.sender_type === 'user' ? s['user-message'] : s['support-message']}`}
                   >
-                    <div className="message-header">
+                    <div className={s['message-header']}>
                       <strong>{message.sender_type === 'user' ? 'Você' : 'Suporte'}</strong>
                       <span>{formatDate(message.created_at)}</span>
                     </div>
-                    <div className="message-content">{message.message}</div>
+                    <div className={s['message-content']}>{message.message}</div>
                   </div>
                 ))
               )}
             </div>
 
-            <div className="new-message-form">
+            <div className={s['new-message-form']}>
               <textarea
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
@@ -257,7 +257,7 @@ export const SellerSupport: React.FC = () => {
                 rows={4}
               />
               <button 
-                className="btn-send"
+                className={s['btn-send']}
                 onClick={handleSendMessage}
                 disabled={!newMessage.trim() || createMessage.isPending}
               >
@@ -272,31 +272,31 @@ export const SellerSupport: React.FC = () => {
   }
 
   return (
-    <div className="seller-support">
-      <div className="seller-support-container">
-        <div className="support-header">
-          <button className="btn-back" onClick={() => navigate('/area-do-vendedor')}>
+    <div className={s['seller-support']}>
+      <div className={s['seller-support-container']}>
+        <div className={s['support-header']}>
+          <button className={s['btn-back']} onClick={() => navigate('/area-do-vendedor')}>
             <FiArrowLeft /> Voltar
           </button>
-          <div className="header-content">
-            <div className="header-title-group">
+          <div className={s['header-content']}>
+            <div className={s['header-title-group']}>
               <h1>Central de Ajuda</h1>
             </div>
           </div>
-          <div className="header-actions">
+          <div className={s['header-actions']}>
             {/* Ações futuras podem ser adicionadas aqui */}
           </div>
         </div>
 
-        <div className="support-search">
-          <div className="search-input-wrapper seller-support-search">
-            <FiSearch className="search-icon" />
+        <div className={s['support-search']}>
+          <div className={`${s['search-input-wrapper']} ${s['seller-support-search']}`}>
+            <FiSearch className={s['search-icon']} />
             <input
               type="text"
               placeholder="Como posso te ajudar hoje?"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input seller-support-search-input"
+              className={`${s['search-input']} ${s['seller-support-search-input']}`}
             />
           </div>
         </div>
@@ -343,10 +343,10 @@ export const SellerSupport: React.FC = () => {
       />
 
       {showNewTicket ? (
-        <div className="new-ticket-form">
+        <div className={s['new-ticket-form']}>
           <h2>Criar Novo Ticket</h2>
           <form onSubmit={handleCreateTicket}>
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label>Categoria *</label>
               <select
                 value={newTicketForm.category_id}
@@ -362,7 +362,7 @@ export const SellerSupport: React.FC = () => {
               </select>
             </div>
 
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label>Assunto *</label>
               <input
                 type="text"
@@ -373,7 +373,7 @@ export const SellerSupport: React.FC = () => {
               />
             </div>
 
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label>Descrição *</label>
               <textarea
                 value={newTicketForm.description}
@@ -384,16 +384,16 @@ export const SellerSupport: React.FC = () => {
               />
             </div>
 
-            <div className="form-actions">
-              <button type="button" className="btn-cancel" onClick={() => setShowNewTicket(false)}>
+            <div className={s['form-actions']}>
+              <button type="button" className={s['btn-cancel']} onClick={() => setShowNewTicket(false)}>
                 Cancelar
               </button>
-              <button type="submit" className="btn-submit" disabled={createTicket.isPending}>
+              <button type="submit" className={s['btn-submit']} disabled={createTicket.isPending}>
                 {createTicket.isPending ? 'Enviando...' : 'Enviar Ticket'}
               </button>
             </div>
 
-            <div className="email-info">
+            <div className={s['email-info']}>
               <p>📧 <strong>Resposta por Email</strong></p>
               <p>Você receberá a resposta do nosso suporte no email cadastrado: {user?.email}</p>
             </div>
@@ -401,30 +401,30 @@ export const SellerSupport: React.FC = () => {
         </div>
       ) : (
         <>
-          <h2 className="tickets-section-title">Meus Tickets</h2>
+          <h2 className={s['tickets-section-title']}>Meus Tickets</h2>
 
-          <div className="status-filters">
-            <div className="status-filters-left">
+          <div className={s['status-filters']}>
+            <div className={s['status-filters-left']}>
               <button 
-                className={`filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
+                className={`${s['filter-btn']}${statusFilter === 'all' ? ` ${s.active}` : ''}`}
                 onClick={() => setStatusFilter('all')}
               >
                 Todos
               </button>
-              <button 
-                className={`filter-btn ${statusFilter === 'open' ? 'active' : ''}`}
+              <button
+                className={`${s['filter-btn']}${statusFilter === 'open' ? ` ${s.active}` : ''}`}
                 onClick={() => setStatusFilter('open')}
               >
                 Abertos
               </button>
-              <button 
-                className={`filter-btn ${statusFilter === 'in_progress' ? 'active' : ''}`}
+              <button
+                className={`${s['filter-btn']}${statusFilter === 'in_progress' ? ` ${s.active}` : ''}`}
                 onClick={() => setStatusFilter('in_progress')}
               >
                 Em Andamento
               </button>
-              <button 
-                className={`filter-btn ${statusFilter === 'resolved' ? 'active' : ''}`}
+              <button
+                className={`${s['filter-btn']}${statusFilter === 'resolved' ? ` ${s.active}` : ''}`}
                 onClick={() => setStatusFilter('resolved')}
               >
                 Resolvidos
@@ -432,55 +432,55 @@ export const SellerSupport: React.FC = () => {
             </div>
             {tickets.length > 0 && (
               <button 
-                className="btn-view-all"
+                className={s['btn-view-all']}
                 onClick={() => navigate('/seller/support/tickets')}
               >
                 <FiList size={16} />
                 Ver Todos
               </button>
             )}
-            <button className="btn-new-ticket" onClick={() => setShowNewTicket(true)}>
+            <button className={s['btn-new-ticket']} onClick={() => setShowNewTicket(true)}>
               <FiPlus size={16} />
               Criar Novo Ticket
             </button>
           </div>
 
           {ticketsLoading ? (
-            <div className="loading">Carregando tickets...</div>
+            <div className={s.loading}>Carregando tickets...</div>
           ) : filteredTickets.length === 0 ? (
-            <div className="no-tickets">
+            <div className={s['no-tickets']}>
               <p>Nenhum ticket encontrado.</p>
-              <button className="btn-new-ticket" onClick={() => setShowNewTicket(true)}>
+              <button className={s['btn-new-ticket']} onClick={() => setShowNewTicket(true)}>
                 <FiPlus /> Criar Primeiro Ticket
               </button>
             </div>
           ) : (
-            <div className="tickets-list">
+            <div className={s['tickets-list']}>
               {filteredTickets.map((ticket) => (
                 <div 
                   key={ticket.id} 
-                  className="ticket-card"
+                  className={s['ticket-card']}
                   onClick={() => setSelectedTicket(ticket.id)}
                 >
-                  <div className="ticket-card-header">
+                  <div className={s['ticket-card-header']}>
                     <div>
                       <h3>{ticket.subject}</h3>
-                      <p className="ticket-number">#{ticket.ticket_number}</p>
+                      <p className={s['ticket-number']}>#{ticket.ticket_number}</p>
                     </div>
-                    <span className="status-badge" style={{ backgroundColor: getStatusColor(ticket.status) }}>
+                    <span className={s['status-badge']} style={{ backgroundColor: getStatusColor(ticket.status) }}>
                       {getStatusLabel(ticket.status)}
                     </span>
                   </div>
-                  <p className="ticket-description-preview">{ticket.description}</p>
-                  <div className="ticket-card-footer">
-                    <div className="ticket-meta-info">
+                  <p className={s['ticket-description-preview']}>{ticket.description}</p>
+                  <div className={s['ticket-card-footer']}>
+                    <div className={s['ticket-meta-info']}>
                       {ticket.category && (
-                        <span className="category-tag" style={{ backgroundColor: ticket.category.color || '#E6A57E' }}>
+                        <span className={s['category-tag']} style={{ backgroundColor: ticket.category.color || '#E6A57E' }}>
                           {ticket.category.name}
                         </span>
                       )}
                     </div>
-                    <span className="ticket-date">{formatDate(ticket.created_at)}</span>
+                    <span className={s['ticket-date']}>{formatDate(ticket.created_at)}</span>
                   </div>
                 </div>
               ))}
