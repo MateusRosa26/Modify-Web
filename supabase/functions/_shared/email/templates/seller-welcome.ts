@@ -14,7 +14,7 @@ import {
 import type { EmailTemplate } from '../layout.ts';
 
 /** URL pública do PDF de onboarding no Supabase Storage */
-const ONBOARDING_PDF_URL = 'https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/Onboarding_modify/Onboarding_Modify.pdf';
+const ONBOARDING_PDF_URL = 'https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/Documentos/Onboarding_Modify.pdf';
 
 export interface SellerWelcomeEmailData {
   nome_seller: string;
