@@ -60,5 +60,3 @@ export type { SellerTicketResolvedData } from './templates/seller-ticket-resolve
 export { buyerTicketResolvedTemplate } from './templates/buyer-ticket-resolved.ts';
 export type { BuyerTicketResolvedData } from './templates/buyer-ticket-resolved.ts';
 
-export { sellerPaymentFailedTemplate } from './templates/seller-payment-failed.ts';
-export type { SellerPaymentFailedData } from './templates/seller-payment-failed.ts';

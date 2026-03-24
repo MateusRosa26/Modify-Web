@@ -140,13 +140,6 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     nome_seller: 'Maria',
     addProductUrl: 'https://www.modifybr.com/seller/products/new',
   },
-  seller_payment_failed: {
-    nome_seller: 'Maria',
-    nome_plano: 'Plus',
-    mes_referencia: 'março/2025',
-    comissao_atual: '12%',
-    paymentUrl: 'https://www.modifybr.com/seller/settings',
-  },
   seller_reengagement: {
     nome_seller: 'Maria',
     dashboardUrl: 'https://www.modifybr.com/seller/dashboard',
@@ -171,7 +164,7 @@ describe('Email templates smoke tests', () => {
   const templateKeys = Object.keys(templates);
 
   it('has exactly 25 templates', () => {
-    expect(templateKeys).toHaveLength(25);
+    expect(templateKeys).toHaveLength(24);
   });
 
   templateKeys.forEach((key) => {
@@ -199,7 +192,7 @@ describe('Email templates smoke tests', () => {
         const fn = templates[key as keyof typeof templates];
         const data = MOCK_DATA[key] ?? {};
         const result = fn(data as never);
-        const tags = ['Conta', 'Suporte', 'Pedido', 'Envio', 'Vendas', 'Pagamento', 'Sua Loja', 'Novidades'];
+        const tags = ['Conta', 'Suporte', 'Pedido', 'Envio', 'Vendas', 'Sua Loja', 'Novidades'];
         const hasTag = tags.some((tag) => result.html.includes(tag));
         expect(hasTag).toBe(true);
       });
