@@ -43,8 +43,21 @@ CREATE INDEX idx_shopping_carts_updated_at ON shopping_carts(updated_at);
 -- Trigger para atualizar updated_at automaticamente
 CREATE OR REPLACE FUNCTION update_shopping_cart_updated_at()
 RETURNS TRIGGER AS $$
+DECLARE
+  target_cart_id UUID;
 BEGIN
-  UPDATE shopping_carts SET updated_at = now() WHERE id = NEW.cart_id;
+  -- DELETE não tem NEW, só OLD
+  IF TG_OP = 'DELETE' THEN
+    target_cart_id := OLD.cart_id;
+  ELSE
+    target_cart_id := NEW.cart_id;
+  END IF;
+
+  UPDATE shopping_carts SET updated_at = now() WHERE id = target_cart_id;
+
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
