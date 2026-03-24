@@ -27,7 +27,7 @@ import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiChe
 import EditarIcon from '@assets/Icons/Icones Principais/Editar.svg?url';
 import LixeiraIcon from '@assets/Icons/Icones Principais/Lixeira.svg?url';
 import PriceTagIcon from '@assets/Icons/Icones Principais/Price tag.svg?url';
-import './StoreSections.css';
+import s from './StoreSections.module.css';
 
 // Componente para filtro de categoria (seleção múltipla)
 interface ProductCategoryFilterProps {
@@ -50,7 +50,7 @@ const ProductCategoryFilter: React.FC<ProductCategoryFilterProps> = ({
   return (
     <div style={{ position: 'relative', width: '100%' }}>
       <button
-        className="filter-select"
+        className={s['filter-select']}
         onClick={(e) => {
           e.stopPropagation();
           onToggleDropdown();
@@ -64,7 +64,7 @@ const ProductCategoryFilter: React.FC<ProductCategoryFilterProps> = ({
         </svg>
       </button>
       {showDropdown && (
-        <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+        <div className={s['multi-select-dropdown']} style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
           {categories.length > 0 ? (
             categories.map((category) => (
               <label
@@ -161,7 +161,7 @@ const ProductSubcategoryFilter: React.FC<ProductSubcategoryFilterProps> = ({
   return (
     <div style={{ position: 'relative', width: '100%' }}>
       <button
-        className="filter-select"
+        className={s['filter-select']}
         onClick={(e) => {
           e.stopPropagation();
           onToggleDropdown();
@@ -175,7 +175,7 @@ const ProductSubcategoryFilter: React.FC<ProductSubcategoryFilterProps> = ({
         </svg>
       </button>
       {showDropdown && selectedCategories.length > 0 && (
-        <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+        <div className={s['multi-select-dropdown']} style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
           {subcategoriesByCategory.length > 0 ? (
             subcategoriesByCategory.map((group, groupIndex) => (
               <div key={group.categoryId}>
@@ -412,10 +412,10 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`product-item-inline ${isDragging ? 'dragging' : ''}`}
+      className={`${s['product-item-inline']}${isDragging ? ` ${s.dragging}` : ''}`}
     >
       <button
-        className="drag-handle product-drag-handle"
+        className={`${s['drag-handle']} ${s['product-drag-handle']}`}
         {...attributes}
         {...listeners}
         aria-label="Arrastar para reordenar"
@@ -423,7 +423,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
       >
         <FiMove />
       </button>
-      <div className="product-image">
+      <div className={s['product-image']}>
         {(() => {
           const primaryImage = product.product?.product_images?.find((img: any) => img.is_primary);
           const imageUrl = primaryImage?.image;
@@ -437,20 +437,20 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
               }}
             />
           ) : (
-            <div className="no-image">Sem imagem</div>
+            <div className={s['no-image']}>Sem imagem</div>
           );
         })()}
       </div>
-      <div className="product-name">
+      <div className={s['product-name']}>
         {product.product?.name || 'Produto'}
       </div>
-      <div className="product-right-content">
-        <div className="product-prices-editable">
-          <div className="price-edit-container">
-            <div className="price-input-group">
+      <div className={s['product-right-content']}>
+        <div className={s['product-prices-editable']}>
+          <div className={s['price-edit-container']}>
+            <div className={s['price-input-group']}>
               <label>De:</label>
-              <div className={`price-input-wrapper ${hasDiscountValue ? 'has-strikethrough' : ''}`}>
-                <span className="price-currency">R$</span>
+              <div className={`${s['price-input-wrapper']}${hasDiscountValue ? ` ${s['has-strikethrough']}` : ''}`}>
+                <span className={s['price-currency']}>R$</span>
                 <input
                   ref={priceInputRef}
                   type="text"
@@ -458,17 +458,17 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
                   onChange={(e) => handlePriceChange(e.target.value, 'price')}
                   onBlur={() => handlePriceBlurWithFormat('price')}
                   onKeyDown={(e) => handlePriceKeyDown(e, 'price')}
-                  className={`price-input ${hasDiscountValue ? 'price-input-strikethrough' : ''}`}
+                  className={`${s['price-input']}${hasDiscountValue ? ` ${s['price-input-strikethrough']}` : ''}`}
                   disabled={isSaving || isDragging}
                   placeholder="0,00"
                   title="Clique para editar o preço"
                 />
               </div>
             </div>
-            <div className="price-input-group">
+            <div className={s['price-input-group']}>
               <label>Por:</label>
-              <div className={`price-input-wrapper ${isDiscountEmpty ? 'has-empty-discount' : 'has-discount'}`}>
-                <span className="price-currency">R$</span>
+              <div className={`${s['price-input-wrapper']}${isDiscountEmpty ? s['has-empty-discount'] : s['has-discount']}`}>
+                <span className={s['price-currency']}>R$</span>
                 <input
                   ref={salePriceInputRef}
                   type="text"
@@ -476,7 +476,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
                   onChange={(e) => handlePriceChange(e.target.value, 'salePrice')}
                   onBlur={() => handlePriceBlurWithFormat('salePrice')}
                   onKeyDown={(e) => handlePriceKeyDown(e, 'salePrice')}
-                  className={`price-input ${isDiscountEmpty ? 'price-input-empty-discount' : 'price-input-discount'} ${hasDiscountValue ? 'has-price-tag' : ''}`}
+                  className={`${s['price-input']}${isDiscountEmpty ? s['price-input-empty-discount'] : s['price-input-discount']} ${hasDiscountValue ? s['has-price-tag'] : ''}`}
                   disabled={isSaving || isDragging}
                   placeholder="0,00"
                   title="Clique para editar o desconto"
@@ -485,7 +485,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
                   <img 
                     src={PriceTagIcon} 
                     alt="Desconto" 
-                    className="price-tag-icon"
+                    className={s['price-tag-icon']}
                     title="Produto com desconto"
                   />
                 )}
@@ -493,16 +493,16 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
             </div>
           </div>
         </div>
-        <div className="product-actions">
+        <div className={s['product-actions']}>
           <button
-            className="btn-icon"
+            className={s['btn-icon']}
             onClick={() => onToggleProductStatus?.(product.product_id, product.product?.status || 'ACTIVE', sectionId)}
             title={isProductActive ? 'Desativar produto' : 'Ativar produto'}
           >
             {isProductActive ? <FiEye /> : <FiEyeOff />}
           </button>
           <button
-            className="btn-icon btn-delete-product"
+            className={`${s['btn-icon']} ${s['btn-delete-product']}`}
             onClick={() => onRemove(product.product_id)}
             title="Remover produto da seção"
           >
@@ -641,12 +641,12 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`section-row ${isDragging ? 'dragging' : ''}`}
+      className={`${s['section-row']}${isDragging ? s.dragging : ''}`}
     >
-      <div className="section-row-header">
-        <div className="section-title-row">
+      <div className={s['section-row-header']}>
+        <div className={s['section-title-row']}>
           <button
-            className="drag-handle"
+            className={s['drag-handle']}
             {...attributes}
             {...listeners}
             aria-label="Arrastar para reordenar"
@@ -662,19 +662,19 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
               onChange={(e) => setEditingName(e.target.value)}
               onBlur={handleNameBlur}
               onKeyDown={handleNameKeyDown}
-              className="section-title-input"
+              className={s['section-title-input']}
             />
           ) : (
-            <div className="section-title-wrapper">
+            <div className={s['section-title-wrapper']}>
               <h3
                 onClick={() => onStartEditingTitle?.(section.id)}
-                className="section-title-editable"
+                className={s['section-title-editable']}
                 title="Clique para editar"
               >
                 {section.name}
               </h3>
               <span
-                className={`section-type-badge ${section.section_type === 'AUTO' ? 'badge-auto' : 'badge-custom'}`}
+                className={`${s['section-type-badge']} ${section.section_type === 'AUTO' ? s['badge-auto'] : s['badge-custom']}`}
                 title={section.section_type === 'AUTO' ? 'Seção gerada automaticamente por categoria' : 'Seção criada manualmente'}
               >
                 {section.section_type === 'AUTO' ? 'Padrão' : 'Custom'}
@@ -682,23 +682,23 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
             </div>
           )}
         </div>
-        <div className="section-actions">
+        <div className={s['section-actions']}>
           <button
-            className="btn-icon"
+            className={s['btn-icon']}
             onClick={() => onAddProducts?.(section.id)}
             title="Adicionar produtos à seção"
           >
             <FiPlus />
           </button>
           <button
-            className="btn-icon"
+            className={s['btn-icon']}
             onClick={() => onToggleVisibility(section.id, section.is_active)}
             title={section.is_active ? 'Ocultar' : 'Mostrar'}
           >
             {section.is_active ? <FiEye /> : <FiEyeOff />}
           </button>
           <button
-            className="btn-icon btn-delete-section"
+            className={`${s['btn-icon']} ${s['btn-delete-section']}`}
             onClick={() => onDelete(section.id)}
             disabled={isDeleting}
             title="Excluir seção"
@@ -706,7 +706,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
             <img src={LixeiraIcon} alt="Excluir" />
           </button>
           <button
-            className="btn-icon btn-expand"
+            className={`${s['btn-icon']} ${s['btn-expand']}`}
             onClick={() => onToggleExpand(section.id)}
             title={isExpanded ? 'Recolher' : 'Expandir'}
           >
@@ -716,9 +716,9 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
       </div>
 
       {isExpanded && (
-        <div className="section-products-container">
+        <div className={s['section-products-container']}>
           {isLoadingProducts ? (
-            <div className="loading-products">Carregando produtos...</div>
+            <div className={s['loading-products']}>Carregando produtos...</div>
           ) : sectionProducts && sectionProducts.length > 0 ? (
             <DndContext
               sensors={sensors}
@@ -729,7 +729,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
                 items={sectionProducts.map((sp) => sp.product_id)}
                 strategy={verticalListSortingStrategy}
               >
-                <div className="products-list-inline">
+                <div className={s['products-list-inline']}>
                   {sectionProducts.map((sp) => (
                     <SortableProductItem
                       key={sp.id}
@@ -746,7 +746,7 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
               </SortableContext>
             </DndContext>
           ) : (
-            <div className="no-products">Nenhum produto nesta seção</div>
+            <div className={s['no-products']}>Nenhum produto nesta seção</div>
           )}
         </div>
       )}
@@ -1980,9 +1980,9 @@ export const StoreSections: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="store-sections">
-        <div className="store-sections-loading">
-          <div className="loading-spinner"></div>
+      <div className={s['store-sections']}>
+        <div className={s['store-sections-loading']}>
+          <div className={s['loading-spinner']}></div>
           <p>Carregando seções...</p>
         </div>
       </div>
@@ -1991,7 +1991,7 @@ export const StoreSections: React.FC = () => {
 
   if (error) {
     return (
-      <div className="store-sections-error">
+      <div className={s['store-sections-error']}>
         <h2>Erro ao carregar seções</h2>
         <p>{error.message}</p>
         <button onClick={() => navigate('/area-do-vendedor')}>Voltar ao Dashboard</button>
@@ -2002,10 +2002,10 @@ export const StoreSections: React.FC = () => {
   const selectedSectionData = sections.find((s) => s.id === selectedSection);
 
   return (
-    <div className="store-sections">
+    <div className={s['store-sections']}>
       {/* Status Notification */}
       {saveStatus.type && (
-          <div className={`status-notification ${saveStatus.type}`}>
+          <div className={`${s['status-notification']}${saveStatus.type}`}>
             <span>{saveStatus.message}</span>
             <button onClick={() => setSaveStatus({ type: null, message: '' })}>
               <FiX />
@@ -2015,28 +2015,28 @@ export const StoreSections: React.FC = () => {
 
         {/* Loading Overlay durante reordenação */}
         {(isReordering || isReorderingProducts) && (
-          <div className="loading-overlay">
-            <div className="loading-spinner"></div>
+          <div className={s['loading-overlay']}>
+            <div className={s['loading-spinner']}></div>
             <p>Salvando ordem...</p>
           </div>
         )}
 
         {/* Header */}
-        <div className="store-sections-header">
+        <div className={s['store-sections-header']}>
           <button 
-            className="btn-back"
+            className={s['btn-back']}
             onClick={() => navigate('/area-do-vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>
-          <div className="header-content">
-            <div className="header-title-group">
+          <div className={s['header-content']}>
+            <div className={s['header-title-group']}>
               <h1>Seções da loja</h1>
             </div>
           </div>
-          <div className="header-actions">
+          <div className={s['header-actions']}>
             <button 
-              className="btn-primary"
+              className={s['btn-primary']}
               onClick={() => setShowCreateForm(true)}
             >
               <FiPlus /> Nova Seção
@@ -2046,15 +2046,15 @@ export const StoreSections: React.FC = () => {
 
       {/* Create Section Form */}
       {showCreateForm && (
-        <div className="create-section-card">
-          <div className="card-header">
+        <div className={s['create-section-card']}>
+          <div className={s['card-header']}>
             <h2>Criar Nova Seção</h2>
-            <button className="btn-close" onClick={() => setShowCreateForm(false)}>
+            <button className={s['btn-close']} onClick={() => setShowCreateForm(false)}>
               <FiX />
             </button>
           </div>
           <form onSubmit={handleCreateSection}>
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label htmlFor="section-name">Nome da Seção *</label>
               <input
                 id="section-name"
@@ -2065,11 +2065,11 @@ export const StoreSections: React.FC = () => {
                 required
               />
             </div>
-            <div className="form-actions">
-              <button type="button" className="btn-secondary" onClick={() => setShowCreateForm(false)}>
+            <div className={s['form-actions']}>
+              <button type="button" className={s['btn-secondary']} onClick={() => setShowCreateForm(false)}>
                 Cancelar
               </button>
-              <button type="submit" className="btn-primary" disabled={isCreating}>
+              <button type="submit" className={s['btn-primary']} disabled={isCreating}>
                 {isCreating ? 'Criando...' : 'Criar'}
               </button>
             </div>
@@ -2078,19 +2078,19 @@ export const StoreSections: React.FC = () => {
       )}
 
       {/* Sections List */}
-      <div className="sections-content">
+      <div className={s['sections-content']}>
         {sections.length === 0 ? (
-          <div className="empty-state">
-            <div className="empty-state-icon" aria-hidden>
+          <div className={s['empty-state']}>
+            <div className={s['empty-state-icon']} aria-hidden>
               <FiPlus />
             </div>
-            <h3 className="empty-state-title">Nenhuma seção criada</h3>
-            <p className="empty-state-description">
+            <h3 className={s['empty-state-title']}>Nenhuma seção criada</h3>
+            <p className={s['empty-state-description']}>
               Organize seus produtos em seções para exibir na sua loja. Crie a primeira seção para começar.
             </p>
             <button
               type="button"
-              className="btn-primary empty-state-cta"
+              className={`${s['btn-primary']} ${s['empty-state-cta']}`}
               onClick={() => setShowCreateForm(true)}
             >
               <FiPlus aria-hidden /> Criar primeira seção
@@ -2106,7 +2106,7 @@ export const StoreSections: React.FC = () => {
               items={sections.map((s) => s.id)}
               strategy={verticalListSortingStrategy}
             >
-              <div className="sections-list">
+              <div className={s['sections-list']}>
                 {sections.map((section) => (
                   <SectionWithProducts
                     key={section.id}
@@ -2151,7 +2151,7 @@ export const StoreSections: React.FC = () => {
       {/* Section Detail Modal */}
       {selectedSection && selectedSectionData && (
         <div 
-          className="section-detail-modal"
+          className={s['section-detail-modal']}
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) {
               setSelectedSection(null);
@@ -2159,11 +2159,11 @@ export const StoreSections: React.FC = () => {
             }
           }}
         >
-          <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="modal-header">
+          <div className={s['modal-content']} onMouseDown={(e) => e.stopPropagation()}>
+            <div className={s['modal-header']}>
               <h2>{selectedSectionData.name}</h2>
               <button 
-                className="btn-close" 
+                className={s['btn-close']} 
                 onClick={() => {
                   setSelectedSection(null);
                   setEditingSection(null);
@@ -2176,14 +2176,14 @@ export const StoreSections: React.FC = () => {
               </button>
             </div>
 
-            <div className="modal-body">
+            <div className={s['modal-body']}>
               {/* Section Info */}
-              <div className="section-info-card">
-                <div className="info-header">
+              <div className={s['section-info-card']}>
+                <div className={s['info-header']}>
                   <h3>Informações</h3>
                   {editingSection === selectedSection ? (
                     <button
-                      className="btn-secondary btn-sm"
+                      className={`${s['btn-secondary']} ${s['btn-sm']}`}
                       onClick={() => {
                         setEditingSection(null);
                         // Restaurar valores originais
@@ -2200,7 +2200,7 @@ export const StoreSections: React.FC = () => {
                     </button>
                   ) : (
                     <button
-                      className="btn-secondary btn-sm"
+                      className={`${s['btn-secondary']} ${s['btn-sm']}`}
                       onClick={() => setEditingSection(selectedSection)}
                       title="Editar seção"
                     >
@@ -2210,7 +2210,7 @@ export const StoreSections: React.FC = () => {
                 </div>
                 {editingSection === selectedSection ? (
                   <form onSubmit={handleUpdateSection}>
-                    <div className="form-group">
+                    <div className={s['form-group']}>
                       <label htmlFor="edit-section-name">Nome</label>
                       <input
                         id="edit-section-name"
@@ -2220,10 +2220,10 @@ export const StoreSections: React.FC = () => {
                         required
                       />
                     </div>
-                    <div className="form-actions">
+                    <div className={s['form-actions']}>
                       <button
                         type="button"
-                        className="btn-secondary"
+                        className={s['btn-secondary']}
                         onClick={() => {
                           setEditingSection(null);
                           // Restaurar valores originais
@@ -2237,25 +2237,25 @@ export const StoreSections: React.FC = () => {
                       >
                         Cancelar
                       </button>
-                      <button type="submit" className="btn-primary" disabled={isUpdating}>
+                      <button type="submit" className={s['btn-primary']} disabled={isUpdating}>
                         {isUpdating ? 'Salvando...' : 'Salvar'}
                       </button>
                     </div>
                   </form>
                 ) : (
-                  <div className="info-content">
+                  <div className={s['info-content']}>
                     <p><strong>Produtos:</strong> {selectedSectionData.product_count || 0}</p>
                   </div>
                 )}
               </div>
 
               {/* Products List */}
-              <div className="products-section">
-                <div className="products-header">
+              <div className={s['products-section']}>
+                <div className={s['products-header']}>
                   <h3>Produtos ({sectionProducts.length})</h3>
                   {selectedSectionData.section_type === 'MANUAL' && (
                     <button
-                      className="btn-primary btn-sm"
+                      className={`${s['btn-primary']} ${s['btn-sm']}`}
                       onClick={() => setShowAddProducts(true)}
                     >
                       <FiPlus /> Adicionar Produtos
@@ -2264,13 +2264,13 @@ export const StoreSections: React.FC = () => {
                 </div>
 
                 {isLoadingProducts ? (
-                  <div className="loading-products">Carregando produtos...</div>
+                  <div className={s['loading-products']}>Carregando produtos...</div>
                 ) : sectionProducts.length === 0 ? (
-                  <div className="no-products">
+                  <div className={s['no-products']}>
                     <p>Nenhum produto nesta seção.</p>
                     {selectedSectionData.section_type === 'MANUAL' && (
                       <button
-                        className="btn-primary"
+                        className={s['btn-primary']}
                         onClick={() => setShowAddProducts(true)}
                       >
                         <FiPlus /> Adicionar Primeiro Produto
@@ -2287,7 +2287,7 @@ export const StoreSections: React.FC = () => {
                       items={sectionProducts.map((sp) => sp.product_id)}
                       strategy={verticalListSortingStrategy}
                     >
-                      <div className="products-list">
+                      <div className={s['products-list']}>
                         {sectionProducts.map((sp) => (
                           <SortableProductItem
                             key={sp.id}
@@ -2307,16 +2307,16 @@ export const StoreSections: React.FC = () => {
               </div>
 
               {/* Modal Actions */}
-              <div className="modal-actions">
+              <div className={s['modal-actions']}>
                 <button
-                  className="btn-danger"
+                  className={s['btn-danger']}
                   onClick={() => handleDeleteSection(selectedSection)}
                   disabled={isDeleting}
                 >
                   Excluir Seção
                 </button>
                 <button
-                  className="btn-primary"
+                  className={s['btn-primary']}
                   onClick={() => {
                     setSelectedSection(null);
                     setEditingSection(null);
@@ -2332,45 +2332,45 @@ export const StoreSections: React.FC = () => {
 
       {/* Add Products Modal */}
       {showAddProducts && sellerId && sectionToAddProducts && (
-        <div className="add-products-modal">
-          <div className="modal-content modal-content-large">
-            <div className="modal-header">
+        <div className={s['add-products-modal']}>
+          <div className={`${s['modal-content']} ${s['modal-content-large']}`}>
+            <div className={s['modal-header']}>
               <h2>Adicionar produtos à seção: {sections.find(s => s.id === sectionToAddProducts)?.name || ''}</h2>
-              <button className="btn-close" onClick={() => {
+              <button className={s['btn-close']} onClick={() => {
                 setShowAddProducts(false);
                 setSectionToAddProducts(null);
               }}>
                 <FiX />
               </button>
             </div>
-            <div className="modal-body">
+            <div className={s['modal-body']}>
               {/* Filtros */}
-              <div className="products-filters">
-                <div className="filter-group">
+              <div className={s['products-filters']}>
+                <div className={s['filter-group']}>
                   <input
                     type="text"
                     placeholder="Buscar por nome..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="filter-input"
+                    className={s['filter-input']}
                   />
                 </div>
-                <div className="filter-group">
+                <div className={s['filter-group']}>
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as 'ACTIVE' | 'INACTIVE' | 'ALL')}
-                    className="filter-select"
+                    className={s['filter-select']}
                   >
                     <option value="ALL">Todos</option>
                     <option value="ACTIVE">Ativos</option>
                     <option value="INACTIVE">Inativos</option>
                   </select>
                 </div>
-                <div className="filter-group">
+                <div className={s['filter-group']}>
                   <select
                     value={genderFilter}
                     onChange={(e) => setGenderFilter(e.target.value)}
-                    className="filter-select"
+                    className={s['filter-select']}
                   >
                     <option value="">Todos os gêneros</option>
                     <option value="FEMININO">Feminino</option>
@@ -2378,7 +2378,7 @@ export const StoreSections: React.FC = () => {
                     <option value="UNISEX">Unissex</option>
                   </select>
                 </div>
-                <div className="filter-group">
+                <div className={s['filter-group']}>
                   <ProductCategoryFilter
                     selectedCategories={selectedCategories}
                     onToggleCategory={(categoryId) => {
@@ -2395,7 +2395,7 @@ export const StoreSections: React.FC = () => {
                     genderFilter={genderFilter}
                   />
                 </div>
-                <div className="filter-group">
+                <div className={s['filter-group']}>
                   <ProductSubcategoryFilter
                     selectedCategories={selectedCategories}
                     selectedSubcategories={selectedSubcategories}
@@ -2410,7 +2410,7 @@ export const StoreSections: React.FC = () => {
                     onToggleDropdown={() => setShowSubcategoryFilter(!showSubcategoryFilter)}
                   />
                 </div>
-                <div className="filter-group" style={{ marginLeft: '20px' }}>
+                <div className={s['filter-group']} style={{ marginLeft: '20px' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '14px', color: '#374151', whiteSpace: 'nowrap' }}>
                     <input
                       type="checkbox"
@@ -2424,9 +2424,9 @@ export const StoreSections: React.FC = () => {
               </div>
 
               {/* Controles de seleção */}
-              <div className="selection-controls">
-                <div className="selection-info">
-                  <label className="select-all-checkbox">
+              <div className={s['selection-controls']}>
+                <div className={s['selection-info']}>
+                  <label className={s['select-all-checkbox']}>
                     <input
                       type="checkbox"
                       checked={filteredAvailableProducts.length > 0 && filteredAvailableProducts.every((p) => selectedProductIds.has(p.id))}
@@ -2437,7 +2437,7 @@ export const StoreSections: React.FC = () => {
                   </label>
                 </div>
                 <button
-                  className="btn-primary"
+                  className={s['btn-primary']}
                   onClick={handleAddMultipleProducts}
                   disabled={selectedProductIds.size === 0 || isSavingProducts}
                 >
@@ -2447,13 +2447,13 @@ export const StoreSections: React.FC = () => {
 
               {/* Lista de produtos */}
               {isLoadingAvailable ? (
-                <div className="loading-products">Carregando produtos...</div>
+                <div className={s['loading-products']}>Carregando produtos...</div>
               ) : filteredAvailableProducts.length === 0 ? (
-                <div className="no-products">
+                <div className={s['no-products']}>
                   <p>Nenhum produto encontrado com os filtros aplicados.</p>
                 </div>
               ) : (
-                <div className="available-products-list">
+                <div className={s['available-products-list']}>
                   {filteredAvailableProducts.map((product) => {
                     const isSelected = selectedProductIds.has(product.id);
                     const isInSection = productsInSection.has(product.id);
@@ -2463,7 +2463,7 @@ export const StoreSections: React.FC = () => {
                     return (
                       <div
                         key={product.id}
-                        className={`available-product-item ${isSelected ? 'selected' : ''} ${isInactive ? 'inactive' : ''}`}
+                        className={`${s['available-product-item']}${isSelected ? s.selected : ''} ${isInactive ? s.inactive : ''}`}
                         onClick={(e) => {
                           // Se clicou diretamente no checkbox visual, não fazer nada (o onClick do checkbox já trata)
                           const target = e.target as HTMLElement;
@@ -2478,49 +2478,49 @@ export const StoreSections: React.FC = () => {
                       >
                         {/* Badges no canto superior direito */}
                         {isInSection && (
-                          <span className="badge badge-info badge-top-right">Adicionado</span>
+                          <span className={`${s.badge} ${s['badge-info']} ${s['badge-top-right']}`}>Adicionado</span>
                         )}
                         {isWithoutSection && !isInSection && (
-                          <span className="badge badge-warning badge-top-right">Sem seção</span>
+                          <span className={`${s.badge} ${s['badge-warning']} ${s['badge-top-right']}`}>Sem seção</span>
                         )}
-                        <div className="product-image">
+                        <div className={s['product-image']}>
                           {product.product_images?.find((img: any) => img.is_primary)?.image ? (
                             <img
                               src={product.product_images.find((img: any) => img.is_primary)?.image}
                               alt={product.name}
                             />
                           ) : (
-                            <div className="no-image">Sem imagem</div>
+                            <div className={s['no-image']}>Sem imagem</div>
                           )}
                         </div>
-                        <div className="product-info">
-                          <div className="product-meta">
+                        <div className={s['product-info']}>
+                          <div className={s['product-meta']}>
                             {product.categories && (
-                              <span className="product-category">
+                              <span className={s['product-category']}>
                                 {product.categories.name}
                               </span>
                             )}
                             {product.subcategories && (
-                              <span className="product-subcategory">
+                              <span className={s['product-subcategory']}>
                                 {product.subcategories.name}
                               </span>
                             )}
                             {product.gender && (
-                              <span className="product-gender">
+                              <span className={s['product-gender']}>
                                 {product.gender.charAt(0).toUpperCase() + product.gender.slice(1).toLowerCase()}
                               </span>
                             )}
                           </div>
-                          <div className="product-header">
+                          <div className={s['product-header']}>
                             <h4>{product.name}</h4>
-                            <div className="product-badges">
+                            <div className={s['product-badges']}>
                               {isInactive && (
-                                <span className="badge badge-inactive">Inativo</span>
+                                <span className={`${s.badge} ${s['badge-inactive']}`}>Inativo</span>
                               )}
                             </div>
                           </div>
-                          <div className="product-price-container">
-                            <span className="product-price">
+                          <div className={s['product-price-container']}>
+                            <span className={s['product-price']}>
                               {formatCurrency(
                                 product.sale_price && product.sale_price < product.price
                                   ? product.sale_price
@@ -2531,7 +2531,7 @@ export const StoreSections: React.FC = () => {
                         </div>
                         {/* Checkbox visual à direita - funcional */}
                         <div 
-                          className="product-checkbox-right"
+                          className={s['product-checkbox-right']}
                           onClick={(e) => {
                             e.stopPropagation();
                             if (!isSavingProducts) {
@@ -2540,9 +2540,9 @@ export const StoreSections: React.FC = () => {
                           }}
                         >
                           {isSelected ? (
-                            <FiCheck className="checkbox-icon checked" />
+                            <FiCheck className={`${s['checkbox-icon']} ${s.checked}`} />
                           ) : (
-                            <FiSquare className="checkbox-icon unchecked" />
+                            <FiSquare className={`${s['checkbox-icon']} ${s.unchecked}`} />
                           )}
                         </div>
                       </div>
@@ -2557,32 +2557,32 @@ export const StoreSections: React.FC = () => {
 
       {/* Move Product Modal */}
       {productToMove && (
-        <div className="move-product-modal">
-          <div className="modal-content">
-            <div className="modal-header">
+        <div className={s['move-product-modal']}>
+          <div className={s['modal-content']}>
+            <div className={s['modal-header']}>
               <h2>Mover Produto</h2>
-              <button className="btn-close" onClick={() => setProductToMove(null)}>
+              <button className={s['btn-close']} onClick={() => setProductToMove(null)}>
                 <FiX />
               </button>
             </div>
-            <div className="modal-body">
-              <p className="move-product-info">
+            <div className={s['modal-body']}>
+              <p className={s['move-product-info']}>
                 Mover <strong>{productToMove.productName}</strong> para qual seção?
               </p>
-              <div className="sections-select-list">
+              <div className={s['sections-select-list']}>
                 {sections
                   .filter((section) => section.id !== selectedSection)
                   .map((section) => (
                     <button
                       key={section.id}
-                      className="section-select-item"
+                      className={s['section-select-item']}
                       onClick={() => handleMoveProduct(section.id)}
                       disabled={isMovingProduct}
                     >
-                      <div className="section-select-info">
+                      <div className={s['section-select-info']}>
                         <h4>{section.name}</h4>
                       </div>
-                      <span className="section-product-count">
+                      <span className={s['section-product-count']}>
                         {section.product_count || 0} {section.product_count === 1 ? 'produto' : 'produtos'}
                       </span>
                     </button>
@@ -2595,12 +2595,12 @@ export const StoreSections: React.FC = () => {
 
       {/* Confirm Remove Products Modal */}
       {confirmModal.show && (
-        <div className="confirm-remove-modal">
-          <div className="modal-content modal-content-small">
-            <div className="modal-header">
+        <div className={s['confirm-remove-modal']}>
+          <div className={`${s['modal-content']} ${s['modal-content-small']}`}>
+            <div className={s['modal-header']}>
               <h2>Produto(s) ficarão sem seção</h2>
               <button 
-                className="btn-close" 
+                className={s['btn-close']} 
                 onClick={() => {
                   if (confirmModal.onCancel) {
                     confirmModal.onCancel();
@@ -2610,22 +2610,22 @@ export const StoreSections: React.FC = () => {
                 <FiX />
               </button>
             </div>
-            <div className="modal-body">
-              <div className="confirm-message">
-                <p className="confirm-main-text">
+            <div className={s['modal-body']}>
+              <div className={s['confirm-message']}>
+                <p className={s['confirm-main-text']}>
                   O(s) produto(s) abaixo será(ão) removido(s) da seção e ficará(ão) como &quot;sem seção&quot;. Eles continuam ativos e podem ser adicionados a outra seção a qualquer momento.
                 </p>
-                <div className="product-list-simple">
+                <div className={s['product-list-simple']}>
                   {confirmModal.products.map((productName, index) => (
-                    <div key={index} className="product-item-simple">
+                    <div key={index} className={s['product-item-simple']}>
                       {productName}
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="modal-actions">
+              <div className={s['modal-actions']}>
                 <button
-                  className="btn-secondary"
+                  className={s['btn-secondary']}
                   onClick={() => {
                     if (confirmModal.onCancel) {
                       confirmModal.onCancel();
@@ -2635,7 +2635,7 @@ export const StoreSections: React.FC = () => {
                   Cancelar
                 </button>
                 <button
-                  className="btn-primary"
+                  className={s['btn-primary']}
                   onClick={() => {
                     if (confirmModal.onConfirm) {
                       confirmModal.onConfirm();
@@ -2652,12 +2652,12 @@ export const StoreSections: React.FC = () => {
 
       {/* Simple Confirm Modal */}
       {simpleConfirmModal.show && (
-        <div className="confirm-remove-modal">
-          <div className="modal-content modal-content-small">
-            <div className="modal-header">
+        <div className={s['confirm-remove-modal']}>
+          <div className={`${s['modal-content']} ${s['modal-content-small']}`}>
+            <div className={s['modal-header']}>
               <h2>Confirmar exclusão</h2>
               <button 
-                className="btn-close" 
+                className={s['btn-close']} 
                 onClick={() => {
                   if (simpleConfirmModal.onCancel) {
                     simpleConfirmModal.onCancel();
@@ -2667,15 +2667,15 @@ export const StoreSections: React.FC = () => {
                 <FiX />
               </button>
             </div>
-            <div className="modal-body">
-              <div className="confirm-message">
-                <p className="confirm-main-text">
+            <div className={s['modal-body']}>
+              <div className={s['confirm-message']}>
+                <p className={s['confirm-main-text']}>
                   {simpleConfirmModal.message}
                 </p>
               </div>
-              <div className="modal-actions">
+              <div className={s['modal-actions']}>
                 <button
-                  className="btn-secondary"
+                  className={s['btn-secondary']}
                   onClick={() => {
                     if (simpleConfirmModal.onCancel) {
                       simpleConfirmModal.onCancel();
@@ -2685,7 +2685,7 @@ export const StoreSections: React.FC = () => {
                   Cancelar
                 </button>
                 <button
-                  className="btn-primary"
+                  className={s['btn-primary']}
                   onClick={() => {
                     if (simpleConfirmModal.onConfirm) {
                       simpleConfirmModal.onConfirm();
