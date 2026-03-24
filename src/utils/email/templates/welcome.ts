@@ -24,7 +24,7 @@ export function welcomeTemplate(data: WelcomeEmailData): EmailTemplate {
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
         <tr>
           <td width="20" valign="top" style="font-size:14px;color:#e6a57e;font-weight:700;padding-top:1px;">—</td>
-          <td style="font-size:14px;color:#525252;line-height:1.6;">Explorar produtos de designers independentes</td>
+          <td style="font-size:14px;color:#525252;line-height:1.6;">Explorar produtos de marcas autorais</td>
         </tr>
       </table>
     </td>
@@ -63,7 +63,7 @@ export function welcomeTemplate(data: WelcomeEmailData): EmailTemplate {
 
   const html = wrapEmailLayout({
     title: subjectLine,
-    preheader: 'Explore moda autoral de marcas independentes.',
+    preheader: 'Explore moda autoral e peças únicas.',
     categoryTag: 'Conta',
     contentHtml,
     footerContext: 'buyer',
@@ -80,7 +80,7 @@ Olá${data.name ? `, ${data.name}` : ''}!
 Seja bem-vindo à Modify, o marketplace de moda autoral brasileira. Estamos felizes em ter você aqui.
 
 O que você pode fazer:
-— Explorar produtos de designers independentes
+— Explorar produtos de marcas autorais
 — Conhecer a história por trás de cada marca
 — Comprar com segurança e frete facilitado
 

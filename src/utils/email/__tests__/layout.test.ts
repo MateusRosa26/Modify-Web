@@ -202,12 +202,22 @@ describe('buildInfoGrid', () => {
     expect(grid).toContain('Enviado');
   });
 
-  it('generates 3-column table grid', () => {
+  it('generates stacked layout for 3+ items (mobile-friendly)', () => {
     const grid = buildInfoGrid([
       { label: 'Pedido', value: '#1' },
       { label: 'Total', value: 'R$ 10' },
       { label: 'Status', value: 'OK' },
     ]);
-    expect(grid).toContain('width="33%"');
+    // 3+ items stack vertically — no fixed percentage columns
+    expect(grid).not.toContain('width="33%"');
+    // Each item should be in its own row
+    expect(grid).toContain('padding:3px 0');
+    // All items still rendered
+    expect(grid).toContain('Pedido');
+    expect(grid).toContain('#1');
+    expect(grid).toContain('Total');
+    expect(grid).toContain('R$ 10');
+    expect(grid).toContain('Status');
+    expect(grid).toContain('OK');
   });
 });

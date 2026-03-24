@@ -30,7 +30,7 @@ export function sellerWelcomeTemplate(data: SellerWelcomeEmailData): EmailTempla
 
   const contentHtml = `
 <p style="font-size:22px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">Bem-vindo à Modify, ${escapeHtml(nome_seller)}!</p>
-<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">É um prazer ter você aqui. A Modify é um espaço feito para marcas independentes como a sua encontrarem clientes que valorizam peças únicas e com história.</p>
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 16px;">É um prazer ter você aqui. A Modify é um espaço feito para marcas como a sua encontrarem clientes que valorizam peças únicas e com história.</p>
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 20px;">Sua loja está criada. Para começar a vender, siga estes três passos:</p>
 ${stepsGrid}
 <p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">Preparamos um guia completo no seu painel para te ajudar em cada etapa. Qualquer dúvida, é só entrar em contato — estamos aqui.</p>
@@ -50,7 +50,7 @@ ${buildCtaButton('Acessar minha loja', url)}
 
   const text = `Bem-vindo à Modify, ${nome_seller}!
 
-É um prazer ter você aqui. A Modify é um espaço feito para marcas independentes como a sua encontrarem clientes que valorizam peças únicas e com história.
+É um prazer ter você aqui. A Modify é um espaço feito para marcas como a sua encontrarem clientes que valorizam peças únicas e com história.
 
 Sua loja está criada. Para começar a vender, siga estes três passos:
 

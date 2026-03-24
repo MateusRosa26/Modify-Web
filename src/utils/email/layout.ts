@@ -176,7 +176,7 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
 
   <!-- Wrapper externo 100% -->
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5">
-    <tr><td align="center" style="padding:24px 16px;">
+    <tr><td align="center" style="padding:24px 8px;">
 
       <!-- Card 600px -->
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
@@ -233,10 +233,10 @@ export function wrapEmailLayout(options: EmailLayoutOptions): string {
  * @param color - Cor de fundo (hex). Default: #1a1a1a
  */
 export function buildCtaButton(text: string, href: string, color = '#1a1a1a'): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;text-align:center;">
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
   <tr>
-    <td bgcolor="${escapeHtml(color)}" style="border-radius:8px;padding:12px 32px;">
-      <a href="${escapeHtml(href)}" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;">
+    <td align="center" bgcolor="${escapeHtml(color)}" style="border-radius:8px;padding:12px 32px;text-align:center;mso-padding-alt:12px 32px;">
+      <a href="${escapeHtml(href)}" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;text-align:center;line-height:100%;">
         ${escapeHtml(text)}
       </a>
     </td>
@@ -246,38 +246,58 @@ export function buildCtaButton(text: string, href: string, color = '#1a1a1a'): s
 
 /**
  * Gera uma grade de informações table-based.
- * Distribui as colunas automaticamente conforme a quantidade de itens:
- *   1 item → 100%, 2 itens → 50% cada, 3 itens → 33% cada.
+ * Para 1-2 itens: lado a lado. Para 3+: empilhados verticalmente (evita
+ * quebra de texto em colunas estreitas em dispositivos móveis).
  *
  * @param items - Array de { label, value }
  */
 export function buildInfoGrid(items: Array<{ label: string; value: string }>): string {
-  const colWidth =
-    items.length === 1
-      ? '100%'
-      : items.length === 2
-        ? '50%'
-        : '33%';
+  // For 1-2 items: side by side. For 3+: stacked vertically.
+  if (items.length <= 2) {
+    const colWidth = items.length === 1 ? '100%' : '50%';
+    const cells = items
+      .map(
+        ({ label, value }) =>
+          `<td width="${colWidth}" style="width:${colWidth};padding:4px;" valign="top">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                  <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">${escapeHtml(label)}</div>
+                  <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(value)}</div>
+                </td>
+              </tr>
+            </table>
+          </td>`,
+      )
+      .join('\n');
 
-  const cells = items
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    ${cells}
+  </tr>
+</table>`;
+  }
+
+  // 3+ items: stack vertically (one per row, full width)
+  const rows = items
     .map(
       ({ label, value }) =>
-        `<td width="${colWidth}" style="width:${colWidth};padding:4px;" valign="top">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-            <tr>
-              <td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
-                <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">${escapeHtml(label)}</div>
-                <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(value)}</div>
-              </td>
-            </tr>
-          </table>
-        </td>`,
+        `<tr>
+          <td style="padding:3px 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                  <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">${escapeHtml(label)}</div>
+                  <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(value)}</div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>`,
     )
     .join('\n');
 
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-  <tr>
-    ${cells}
-  </tr>
+  ${rows}
 </table>`;
 }

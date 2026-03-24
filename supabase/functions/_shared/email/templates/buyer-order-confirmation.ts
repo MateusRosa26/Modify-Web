@@ -119,7 +119,7 @@ ${nextSteps}
 <div style="text-align:center;margin:24px 0 8px 0;">
 ${buildCtaButton('Acompanhar pedido', url)}
 </div>
-<p style="font-size:12px;color:#737373;text-align:center;margin:16px 0 0 0;">Obrigado por escolher a Modify e apoiar marcas independentes.</p>`;
+<p style="font-size:12px;color:#737373;text-align:center;margin:16px 0 0 0;">Obrigado por escolher a Modify e apoiar marcas autorais.</p>`;
 
   const html = wrapEmailLayout({
     title: `Pedido #${numero_pedido} confirmado`,
@@ -149,7 +149,7 @@ ${itemsTextBlock}O que acontece agora?
 
 Acompanhar pedido: ${url}
 
-Obrigado por escolher a Modify e apoiar marcas independentes.`;
+Obrigado por escolher a Modify e apoiar marcas autorais.`;
 
   return {
     subject: `Pedido #${numero_pedido} confirmado!`,
