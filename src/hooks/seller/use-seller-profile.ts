@@ -22,6 +22,8 @@ export interface SellerProfile {
   is_active: boolean;
   is_accepting_orders: boolean;
   blocked_carriers: string[];
+  abandoned_cart_coupon_enabled: boolean;
+  abandoned_cart_coupon_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -37,6 +39,8 @@ export interface UpdateSellerProfileData {
   lead_time_days?: number;
   specializations?: string[];
   blocked_carriers?: string[];
+  abandoned_cart_coupon_enabled?: boolean;
+  abandoned_cart_coupon_id?: string | null;
 }
 
 export const useSellerProfile = () => {
