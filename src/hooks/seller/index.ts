@@ -12,6 +12,8 @@ export { useSellerProfile } from './use-seller-profile';
 export { useSellerReviewsCarousel } from './use-seller-reviews-carousel';
 export { useSellerStoreOptimized } from './use-seller-store-optimized';
 export { useSellerTags } from './use-seller-tags';
+export { useNuvemshopIntegration } from './use-nuvemshop-integration';
+export type { NuvemshopIntegration } from './use-nuvemshop-integration';
 
 export type { SellerStats, SellerOrder, SellerProduct } from './use-seller-dashboard';
 export type { SellerProfile } from './use-seller-profile';
