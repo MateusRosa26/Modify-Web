@@ -141,7 +141,7 @@ export const UserOrderStatus: React.FC = () => {
     return (
       <div className={s['order-status-page']}>
         <div className={`${s['status-container']} ${s['status-loading']}`}>
-          <div className={s['loading-spinner']}></div>
+          <div className="loading-spinner"></div>
           <p className={s['loading-text']}>Verificando status do pagamento...</p>
         </div>
       </div>
@@ -218,13 +218,13 @@ export const UserOrderStatus: React.FC = () => {
         <div className={s['status-actions']}>
           <button
             onClick={() => navigate(`/user/orders/${id}`)}
-            className={s['btn-primary']}
+            className="btn-primary"
           >
             Ver Detalhes do Pedido
           </button>
           <button
             onClick={() => navigate('/user/orders')}
-            className={s['btn-secondary']}
+            className="btn-secondary"
           >
             Meus Pedidos
           </button>

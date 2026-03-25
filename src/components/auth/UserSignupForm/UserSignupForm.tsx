@@ -368,7 +368,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
       <h2>Criar Conta</h2>
 
       {errors.general && (
-        <div className={`${s['error-message']} ${s['general-error']}`}>{errors.general}</div>
+        <div className={`error-message ${s['general-error']}`}>{errors.general}</div>
       )}
 
       {/* Dados Pessoais */}
@@ -376,7 +376,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         <h3>Dados Pessoais</h3>
 
         <div className={s['form-row']}>
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label htmlFor="firstName">Nome *</label>
             <input
               type="text"
@@ -387,10 +387,10 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               placeholder="Seu nome"
               required
             />
-            {errors.firstName && <span className={s['error-message']}>{errors.firstName}</span>}
+            {errors.firstName && <span className="error-message">{errors.firstName}</span>}
           </div>
 
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label htmlFor="lastName">Sobrenome *</label>
             <input
               type="text"
@@ -401,11 +401,11 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               placeholder="Seu sobrenome"
               required
             />
-            {errors.lastName && <span className={s['error-message']}>{errors.lastName}</span>}
+            {errors.lastName && <span className="error-message">{errors.lastName}</span>}
           </div>
         </div>
 
-        <div className={s['form-group']}>
+        <div className="form-group">
           <label htmlFor="email">Email *</label>
           <input
             type="email"
@@ -416,10 +416,10 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
             placeholder="seu@email.com"
             required
           />
-          {errors.email && <span className={s['error-message']}>{errors.email}</span>}
+          {errors.email && <span className="error-message">{errors.email}</span>}
         </div>
 
-        <div className={s['form-group']}>
+        <div className="form-group">
           <label htmlFor="password">Senha *</label>
           <input
             type="password"
@@ -430,11 +430,11 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
             placeholder="Sua senha"
             required
           />
-          {errors.password && <span className={s['error-message']}>{errors.password}</span>}
+          {errors.password && <span className="error-message">{errors.password}</span>}
           <PasswordStrengthIndicator password={formData.password} />
         </div>
 
-        <div className={s['form-group']}>
+        <div className="form-group">
           <label htmlFor="confirmPassword">Confirmar Senha *</label>
           <input
             type="password"
@@ -445,11 +445,11 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
             placeholder="Confirme sua senha"
             required
           />
-          {errors.confirmPassword && <span className={s['error-message']}>{errors.confirmPassword}</span>}
+          {errors.confirmPassword && <span className="error-message">{errors.confirmPassword}</span>}
         </div>
 
         <div className={s['form-row']}>
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label htmlFor="phone">Telefone *</label>
             <input
               type="tel"
@@ -460,10 +460,10 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               placeholder="(00) 00000-0000"
               required
             />
-            {errors.phone && <span className={s['error-message']}>{errors.phone}</span>}
+            {errors.phone && <span className="error-message">{errors.phone}</span>}
           </div>
 
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label htmlFor="cpf">CPF *</label>
             <input
               type="text"
@@ -475,12 +475,12 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               maxLength={14}
               required
             />
-            {errors.cpf && <span className={s['error-message']}>{errors.cpf}</span>}
+            {errors.cpf && <span className="error-message">{errors.cpf}</span>}
           </div>
         </div>
 
         <div className={s['form-row']}>
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label htmlFor="birthDate">Data de Nascimento *</label>
             <input
               type="date"
@@ -490,10 +490,10 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               className={errors.birthDate ? s.error : ''}
               required
             />
-            {errors.birthDate && <span className={s['error-message']}>{errors.birthDate}</span>}
+            {errors.birthDate && <span className="error-message">{errors.birthDate}</span>}
           </div>
 
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label htmlFor="gender">Gênero</label>
             <select
               id="gender"
@@ -508,7 +508,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           </div>
         </div>
 
-        <div className={s['form-group']}>
+        <div className="form-group">
           <label htmlFor="instagram">Instagram <span style={{ fontSize: '0.85em', color: '#666' }}>(Opcional)</span></label>
           <input
             type="text"
@@ -524,7 +524,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
       <div className={s['form-section']}>
         <h3>Endereço</h3>
 
-        <div className={s['form-group']}>
+        <div className="form-group">
           <label htmlFor="cep">CEP *</label>
           <input
             type="text"
@@ -543,10 +543,10 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
             required
           />
           {isLoadingCEP && <span className={s['loading-indicator']}>Buscando...</span>}
-          {errors.cep && <span className={s['error-message']}>{errors.cep}</span>}
+          {errors.cep && <span className="error-message">{errors.cep}</span>}
         </div>
 
-        <div className={s['form-group']}>
+        <div className="form-group">
           <label htmlFor="address">Endereço *</label>
           <input
             type="text"
@@ -557,11 +557,11 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
             placeholder="Rua, Avenida, etc."
             required
           />
-          {errors.address && <span className={s['error-message']}>{errors.address}</span>}
+          {errors.address && <span className="error-message">{errors.address}</span>}
         </div>
 
         <div className={s['form-row']}>
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label htmlFor="number">Número *</label>
             <input
               type="text"
@@ -572,10 +572,10 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               placeholder="123"
               required
             />
-            {errors.number && <span className={s['error-message']}>{errors.number}</span>}
+            {errors.number && <span className="error-message">{errors.number}</span>}
           </div>
 
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label htmlFor="complement">Complemento</label>
             <input
               type="text"
@@ -588,7 +588,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         </div>
 
         <div className={s['form-row']}>
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label htmlFor="city">Cidade *</label>
             <input
               type="text"
@@ -599,10 +599,10 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               placeholder="Sua cidade"
               required
             />
-            {errors.city && <span className={s['error-message']}>{errors.city}</span>}
+            {errors.city && <span className="error-message">{errors.city}</span>}
           </div>
 
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label htmlFor="state">Estado *</label>
             <input
               type="text"
@@ -614,7 +614,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               maxLength={2}
               required
             />
-            {errors.state && <span className={s['error-message']}>{errors.state}</span>}
+            {errors.state && <span className="error-message">{errors.state}</span>}
           </div>
         </div>
       </div>
@@ -652,7 +652,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           {' '}<span className={s.required}>*</span>
         </span>
         {errors.acceptedTerms && (
-          <span className={s['error-message']}>{errors.acceptedTerms}</span>
+          <span className="error-message">{errors.acceptedTerms}</span>
         )}
       </div>
 
@@ -689,7 +689,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
           {' '}<span className={s.required}>*</span>
         </span>
         {errors.acceptedPrivacy && (
-          <span className={s['error-message']}>{errors.acceptedPrivacy}</span>
+          <span className="error-message">{errors.acceptedPrivacy}</span>
         )}
       </div>
 

@@ -138,8 +138,8 @@ export const UserSupportTickets: React.FC = () => {
       return (
         <div className={s['user-support-tickets']}>
           <div className={s['tickets-container']}>
-            <div className={s['loading-state']}>
-              <div className={s['loading-spinner']}></div>
+            <div className="loading-state">
+              <div className="loading-spinner"></div>
               <p>Carregando detalhes do ticket...</p>
             </div>
           </div>
@@ -153,13 +153,13 @@ export const UserSupportTickets: React.FC = () => {
           {/* Header */}
           <div className={s['tickets-header']}>
             <button
-              className={s['btn-back']}
+              className="btn-back"
               onClick={() => setSelectedTicket(null)}
             >
               <FiArrowLeft size={20} />
               Voltar
             </button>
-            <div className={s['header-content']}>
+            <div className="header-content">
               <h1 className={s['tickets-title']}>Ticket #{ticket.ticket_number}</h1>
               <p className={s['tickets-subtitle']}>{ticket.subject}</p>
             </div>
@@ -284,8 +284,8 @@ export const UserSupportTickets: React.FC = () => {
     return (
       <div className={s['user-support-tickets']}>
         <div className={s['tickets-container']}>
-          <div className={s['loading-state']}>
-            <div className={s['loading-spinner']}></div>
+          <div className="loading-state">
+            <div className="loading-spinner"></div>
             <p>Carregando tickets...</p>
           </div>
         </div>
@@ -299,13 +299,13 @@ export const UserSupportTickets: React.FC = () => {
         {/* Header */}
         <div className={s['tickets-header']}>
           <button
-            className={s['btn-back']}
+            className="btn-back"
             onClick={() => navigate('/user/support')}
           >
             <FiArrowLeft size={20} />
             Voltar
           </button>
-          <div className={s['header-content']}>
+          <div className="header-content">
             <h1 className={s['tickets-title']}>Todos os Tickets</h1>
             <p className={s['tickets-subtitle']}>
               Visualize e gerencie todos os seus tickets de suporte
@@ -429,10 +429,10 @@ export const UserSupportTickets: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className={s['empty-state']}>
+          <div className="empty-state">
             <p>Nenhum ticket encontrado.</p>
             <button
-              className={s['btn-primary']}
+              className="btn-primary"
               onClick={() => navigate('/user/support/new')}
             >
               <FiPlus size={20} />

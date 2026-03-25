@@ -1982,7 +1982,7 @@ export const StoreSections: React.FC = () => {
     return (
       <div className={s['store-sections']}>
         <div className={s['store-sections-loading']}>
-          <div className={s['loading-spinner']}></div>
+          <div className="loading-spinner"></div>
           <p>Carregando seções...</p>
         </div>
       </div>
@@ -2016,7 +2016,7 @@ export const StoreSections: React.FC = () => {
         {/* Loading Overlay durante reordenação */}
         {(isReordering || isReorderingProducts) && (
           <div className={s['loading-overlay']}>
-            <div className={s['loading-spinner']}></div>
+            <div className="loading-spinner"></div>
             <p>Salvando ordem...</p>
           </div>
         )}
@@ -2024,19 +2024,19 @@ export const StoreSections: React.FC = () => {
         {/* Header */}
         <div className={s['store-sections-header']}>
           <button 
-            className={s['btn-back']}
+            className="btn-back"
             onClick={() => navigate('/area-do-vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>
-          <div className={s['header-content']}>
-            <div className={s['header-title-group']}>
+          <div className="header-content">
+            <div className="header-title-group">
               <h1>Seções da loja</h1>
             </div>
           </div>
-          <div className={s['header-actions']}>
+          <div className="header-actions">
             <button 
-              className={s['btn-primary']}
+              className="btn-primary"
               onClick={() => setShowCreateForm(true)}
             >
               <FiPlus /> Nova Seção
@@ -2054,7 +2054,7 @@ export const StoreSections: React.FC = () => {
             </button>
           </div>
           <form onSubmit={handleCreateSection}>
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label htmlFor="section-name">Nome da Seção *</label>
               <input
                 id="section-name"
@@ -2065,11 +2065,11 @@ export const StoreSections: React.FC = () => {
                 required
               />
             </div>
-            <div className={s['form-actions']}>
-              <button type="button" className={s['btn-secondary']} onClick={() => setShowCreateForm(false)}>
+            <div className="form-actions">
+              <button type="button" className="btn-secondary" onClick={() => setShowCreateForm(false)}>
                 Cancelar
               </button>
-              <button type="submit" className={s['btn-primary']} disabled={isCreating}>
+              <button type="submit" className="btn-primary" disabled={isCreating}>
                 {isCreating ? 'Criando...' : 'Criar'}
               </button>
             </div>
@@ -2080,7 +2080,7 @@ export const StoreSections: React.FC = () => {
       {/* Sections List */}
       <div className={s['sections-content']}>
         {sections.length === 0 ? (
-          <div className={s['empty-state']}>
+          <div className="empty-state">
             <div className={s['empty-state-icon']} aria-hidden>
               <FiPlus />
             </div>
@@ -2090,7 +2090,7 @@ export const StoreSections: React.FC = () => {
             </p>
             <button
               type="button"
-              className={`${s['btn-primary']} ${s['empty-state-cta']}`}
+              className={`btn-primary ${s['empty-state-cta']}`}
               onClick={() => setShowCreateForm(true)}
             >
               <FiPlus aria-hidden /> Criar primeira seção
@@ -2159,8 +2159,8 @@ export const StoreSections: React.FC = () => {
             }
           }}
         >
-          <div className={s['modal-content']} onMouseDown={(e) => e.stopPropagation()}>
-            <div className={s['modal-header']}>
+          <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="modal-header">
               <h2>{selectedSectionData.name}</h2>
               <button 
                 className={s['btn-close']} 
@@ -2176,14 +2176,14 @@ export const StoreSections: React.FC = () => {
               </button>
             </div>
 
-            <div className={s['modal-body']}>
+            <div className="modal-body">
               {/* Section Info */}
               <div className={s['section-info-card']}>
                 <div className={s['info-header']}>
                   <h3>Informações</h3>
                   {editingSection === selectedSection ? (
                     <button
-                      className={`${s['btn-secondary']} ${s['btn-sm']}`}
+                      className="btn-secondary btn-sm"
                       onClick={() => {
                         setEditingSection(null);
                         // Restaurar valores originais
@@ -2200,7 +2200,7 @@ export const StoreSections: React.FC = () => {
                     </button>
                   ) : (
                     <button
-                      className={`${s['btn-secondary']} ${s['btn-sm']}`}
+                      className="btn-secondary btn-sm"
                       onClick={() => setEditingSection(selectedSection)}
                       title="Editar seção"
                     >
@@ -2210,7 +2210,7 @@ export const StoreSections: React.FC = () => {
                 </div>
                 {editingSection === selectedSection ? (
                   <form onSubmit={handleUpdateSection}>
-                    <div className={s['form-group']}>
+                    <div className="form-group">
                       <label htmlFor="edit-section-name">Nome</label>
                       <input
                         id="edit-section-name"
@@ -2220,10 +2220,10 @@ export const StoreSections: React.FC = () => {
                         required
                       />
                     </div>
-                    <div className={s['form-actions']}>
+                    <div className="form-actions">
                       <button
                         type="button"
-                        className={s['btn-secondary']}
+                        className="btn-secondary"
                         onClick={() => {
                           setEditingSection(null);
                           // Restaurar valores originais
@@ -2237,7 +2237,7 @@ export const StoreSections: React.FC = () => {
                       >
                         Cancelar
                       </button>
-                      <button type="submit" className={s['btn-primary']} disabled={isUpdating}>
+                      <button type="submit" className="btn-primary" disabled={isUpdating}>
                         {isUpdating ? 'Salvando...' : 'Salvar'}
                       </button>
                     </div>
@@ -2255,7 +2255,7 @@ export const StoreSections: React.FC = () => {
                   <h3>Produtos ({sectionProducts.length})</h3>
                   {selectedSectionData.section_type === 'MANUAL' && (
                     <button
-                      className={`${s['btn-primary']} ${s['btn-sm']}`}
+                      className="btn-primary btn-sm"
                       onClick={() => setShowAddProducts(true)}
                     >
                       <FiPlus /> Adicionar Produtos
@@ -2270,7 +2270,7 @@ export const StoreSections: React.FC = () => {
                     <p>Nenhum produto nesta seção.</p>
                     {selectedSectionData.section_type === 'MANUAL' && (
                       <button
-                        className={s['btn-primary']}
+                        className="btn-primary"
                         onClick={() => setShowAddProducts(true)}
                       >
                         <FiPlus /> Adicionar Primeiro Produto
@@ -2307,16 +2307,16 @@ export const StoreSections: React.FC = () => {
               </div>
 
               {/* Modal Actions */}
-              <div className={s['modal-actions']}>
+              <div className="modal-actions">
                 <button
-                  className={s['btn-danger']}
+                  className="btn-danger"
                   onClick={() => handleDeleteSection(selectedSection)}
                   disabled={isDeleting}
                 >
                   Excluir Seção
                 </button>
                 <button
-                  className={s['btn-primary']}
+                  className="btn-primary"
                   onClick={() => {
                     setSelectedSection(null);
                     setEditingSection(null);
@@ -2333,8 +2333,8 @@ export const StoreSections: React.FC = () => {
       {/* Add Products Modal */}
       {showAddProducts && sellerId && sectionToAddProducts && (
         <div className={s['add-products-modal']}>
-          <div className={`${s['modal-content']} ${s['modal-content-large']}`}>
-            <div className={s['modal-header']}>
+          <div className={`modal-content ${s['modal-content-large']}`}>
+            <div className="modal-header">
               <h2>Adicionar produtos à seção: {sections.find(s => s.id === sectionToAddProducts)?.name || ''}</h2>
               <button className={s['btn-close']} onClick={() => {
                 setShowAddProducts(false);
@@ -2343,7 +2343,7 @@ export const StoreSections: React.FC = () => {
                 <FiX />
               </button>
             </div>
-            <div className={s['modal-body']}>
+            <div className="modal-body">
               {/* Filtros */}
               <div className={s['products-filters']}>
                 <div className={s['filter-group']}>
@@ -2437,7 +2437,7 @@ export const StoreSections: React.FC = () => {
                   </label>
                 </div>
                 <button
-                  className={s['btn-primary']}
+                  className="btn-primary"
                   onClick={handleAddMultipleProducts}
                   disabled={selectedProductIds.size === 0 || isSavingProducts}
                 >
@@ -2558,14 +2558,14 @@ export const StoreSections: React.FC = () => {
       {/* Move Product Modal */}
       {productToMove && (
         <div className={s['move-product-modal']}>
-          <div className={s['modal-content']}>
-            <div className={s['modal-header']}>
+          <div className="modal-content">
+            <div className="modal-header">
               <h2>Mover Produto</h2>
               <button className={s['btn-close']} onClick={() => setProductToMove(null)}>
                 <FiX />
               </button>
             </div>
-            <div className={s['modal-body']}>
+            <div className="modal-body">
               <p className={s['move-product-info']}>
                 Mover <strong>{productToMove.productName}</strong> para qual seção?
               </p>
@@ -2596,8 +2596,8 @@ export const StoreSections: React.FC = () => {
       {/* Confirm Remove Products Modal */}
       {confirmModal.show && (
         <div className={s['confirm-remove-modal']}>
-          <div className={`${s['modal-content']} ${s['modal-content-small']}`}>
-            <div className={s['modal-header']}>
+          <div className={`modal-content ${s['modal-content-small']}`}>
+            <div className="modal-header">
               <h2>Produto(s) ficarão sem seção</h2>
               <button 
                 className={s['btn-close']} 
@@ -2610,7 +2610,7 @@ export const StoreSections: React.FC = () => {
                 <FiX />
               </button>
             </div>
-            <div className={s['modal-body']}>
+            <div className="modal-body">
               <div className={s['confirm-message']}>
                 <p className={s['confirm-main-text']}>
                   O(s) produto(s) abaixo será(ão) removido(s) da seção e ficará(ão) como &quot;sem seção&quot;. Eles continuam ativos e podem ser adicionados a outra seção a qualquer momento.
@@ -2623,9 +2623,9 @@ export const StoreSections: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <div className={s['modal-actions']}>
+              <div className="modal-actions">
                 <button
-                  className={s['btn-secondary']}
+                  className="btn-secondary"
                   onClick={() => {
                     if (confirmModal.onCancel) {
                       confirmModal.onCancel();
@@ -2635,7 +2635,7 @@ export const StoreSections: React.FC = () => {
                   Cancelar
                 </button>
                 <button
-                  className={s['btn-primary']}
+                  className="btn-primary"
                   onClick={() => {
                     if (confirmModal.onConfirm) {
                       confirmModal.onConfirm();
@@ -2653,8 +2653,8 @@ export const StoreSections: React.FC = () => {
       {/* Simple Confirm Modal */}
       {simpleConfirmModal.show && (
         <div className={s['confirm-remove-modal']}>
-          <div className={`${s['modal-content']} ${s['modal-content-small']}`}>
-            <div className={s['modal-header']}>
+          <div className={`modal-content ${s['modal-content-small']}`}>
+            <div className="modal-header">
               <h2>Confirmar exclusão</h2>
               <button 
                 className={s['btn-close']} 
@@ -2667,15 +2667,15 @@ export const StoreSections: React.FC = () => {
                 <FiX />
               </button>
             </div>
-            <div className={s['modal-body']}>
+            <div className="modal-body">
               <div className={s['confirm-message']}>
                 <p className={s['confirm-main-text']}>
                   {simpleConfirmModal.message}
                 </p>
               </div>
-              <div className={s['modal-actions']}>
+              <div className="modal-actions">
                 <button
-                  className={s['btn-secondary']}
+                  className="btn-secondary"
                   onClick={() => {
                     if (simpleConfirmModal.onCancel) {
                       simpleConfirmModal.onCancel();
@@ -2685,7 +2685,7 @@ export const StoreSections: React.FC = () => {
                   Cancelar
                 </button>
                 <button
-                  className={s['btn-primary']}
+                  className="btn-primary"
                   onClick={() => {
                     if (simpleConfirmModal.onConfirm) {
                       simpleConfirmModal.onConfirm();

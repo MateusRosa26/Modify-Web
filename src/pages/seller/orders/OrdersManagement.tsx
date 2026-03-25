@@ -158,7 +158,7 @@ export const OrdersManagement: React.FC = () => {
   if (isLoading) {
     return (
       <div className={s['orders-loading']}>
-        <div className={s['loading-spinner']}></div>
+        <div className="loading-spinner"></div>
         <h2>Carregando pedidos...</h2>
       </div>
     );
@@ -178,13 +178,13 @@ export const OrdersManagement: React.FC = () => {
       {/* Header */}
       <div className={s['orders-header']}>
         <button 
-          className={s['btn-back']}
+          className="btn-back"
           onClick={() => navigate('/area-do-vendedor')}
         >
           <FiArrowLeft /> Voltar
         </button>
-        <div className={s['header-content']}>
-          <div className={s['header-title-group']}>
+        <div className="header-content">
+          <div className="header-title-group">
             <h1>Gerenciamento de Pedidos</h1>
             <p className={s['orders-header-subtitle']}>Anexe a NF-e do pedido para liberar a etiqueta de envio</p>
           </div>
@@ -300,7 +300,7 @@ export const OrdersManagement: React.FC = () => {
             />
           ))
         ) : (
-          <div className={s['empty-state']}>
+          <div className="empty-state">
             <div className={s['empty-state-icon']} aria-hidden="true">📦</div>
             <h2 className={s['empty-state-title']}>Nenhum pedido encontrado</h2>
             <p className={s['empty-state-desc']}>

@@ -78,7 +78,7 @@ export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
   if (isCheckingAuth) {
     return (
       <div className={s['seller-layout-loading']}>
-        <div className={s['loading-spinner']}></div>
+        <div className="loading-spinner"></div>
         <h2>Verificando conexão...</h2>
       </div>
     );

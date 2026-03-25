@@ -597,7 +597,7 @@ export const SizeTablesManagement: React.FC = () => {
     return (
       <div className={s['size-tables-management']}>
         <div className={s['loading-container']}>
-          <div className={s['loading-spinner']}></div>
+          <div className="loading-spinner"></div>
           <p>Carregando tabelas de tamanho...</p>
         </div>
       </div>
@@ -609,7 +609,7 @@ export const SizeTablesManagement: React.FC = () => {
       <div className={s['size-tables-management']}>
         <div className={s['error-container']}>
           <p>Erro ao carregar tabelas: {error instanceof Error ? error.message : 'Erro desconhecido'}</p>
-          <button onClick={() => refetch()} className={s['btn-primary']}>Tentar novamente</button>
+          <button onClick={() => refetch()} className="btn-primary">Tentar novamente</button>
         </div>
       </div>
     );
@@ -619,19 +619,19 @@ export const SizeTablesManagement: React.FC = () => {
     <div className={s['size-tables-management']}>
       <div className={s['page-header']}>
         <button 
-          className={s['btn-back']}
+          className="btn-back"
           onClick={() => navigate('/area-do-vendedor')}
         >
           <FiArrowLeft /> Voltar
         </button>
-        <div className={s['header-content']}>
-          <div className={s['header-title-group']}>
+        <div className="header-content">
+          <div className="header-title-group">
             <h1>Tabelas de Tamanho</h1>
             <p>Gerencie suas tabelas de medidas e ajude seus clientes a encontrar o caimento perfeito</p>
           </div>
         </div>
-        <div className={s['header-actions']}>
-          <button onClick={handleCreateTable} className={s['btn-primary']}>
+        <div className="header-actions">
+          <button onClick={handleCreateTable} className="btn-primary">
             <FiPlus size={20} />
             Nova Tabela
           </button>
@@ -747,10 +747,10 @@ export const SizeTablesManagement: React.FC = () => {
       {/* Lista de Tabelas */}
       <div className={s['tables-section']}>
         {filteredTables.length === 0 ? (
-          <div className={s['empty-state']}>
+          <div className="empty-state">
             <p>{tables.length === 0 ? 'Você ainda não criou nenhuma tabela de tamanho.' : 'Nenhuma tabela encontrada com os filtros aplicados.'}</p>
             {tables.length === 0 && (
-              <button onClick={handleCreateTable} className={s['btn-primary']}>
+              <button onClick={handleCreateTable} className="btn-primary">
                 <FiPlus size={20} />
                 Criar Primeira Tabela
               </button>
@@ -778,7 +778,7 @@ export const SizeTablesManagement: React.FC = () => {
                         e.stopPropagation();
                         handleDeleteTable(table);
                       }}
-                      className={`${s['btn-icon']} ${s['btn-danger']}`}
+                      className={`${s['btn-icon']} btn-danger`}
                       title="Deletar"
                       disabled={deleteTable.isPending}
                     >
@@ -869,18 +869,18 @@ export const SizeTablesManagement: React.FC = () => {
       {/* Modal de Confirmação de Exclusão */}
       {tableToDelete && (
         <div 
-          className={s['modal-overlay']}
+          className="modal-overlay"
           onMouseDown={(e) => { if (e.target === e.currentTarget) cancelDeleteTable(); }}
         >
           <div 
-            className={s['modal-content']}
+            className="modal-content"
             onMouseDown={(e) => e.stopPropagation()}
             style={{ maxWidth: '450px' }}
           >
-            <div className={s['modal-header']}>
+            <div className="modal-header">
               <h3>Confirmar Exclusão</h3>
               <button 
-                className={s['modal-close']} 
+                className="modal-close" 
                 onClick={cancelDeleteTable}
                 type="button"
                 aria-label="Fechar modal"
@@ -889,7 +889,7 @@ export const SizeTablesManagement: React.FC = () => {
                 ×
               </button>
             </div>
-            <div className={s['modal-body']}>
+            <div className="modal-body">
               <p style={{ 
                 fontSize: '1rem', 
                 color: '#374151', 
@@ -898,10 +898,10 @@ export const SizeTablesManagement: React.FC = () => {
               }}>
                 Tem certeza que deseja deletar a tabela <strong>"{tableToDelete.name}"</strong>? Esta ação não pode ser desfeita.
               </p>
-              <div className={s['modal-actions']} style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+              <div className="modal-actions" style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
                 <button
                   type="button"
-                  className={s['btn-outline']}
+                  className="btn-outline"
                   onClick={cancelDeleteTable}
                   disabled={deleteTable.isPending}
                 >
@@ -909,7 +909,7 @@ export const SizeTablesManagement: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  className={s['btn-danger']}
+                  className="btn-danger"
                   onClick={confirmDeleteTable}
                   disabled={deleteTable.isPending}
                 >
@@ -924,21 +924,21 @@ export const SizeTablesManagement: React.FC = () => {
       {/* Modal de Erro - Tabela em uso */}
       {errorModal.show && (
         <div 
-          className={s['modal-overlay']}
+          className="modal-overlay"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setErrorModal({ show: false, message: '' }); }}
         >
           <div 
-            className={`${s['modal-content']} ${s['modal-warning']}`}
+            className={`modal-content ${s['modal-warning']}`}
             onMouseDown={(e) => e.stopPropagation()}
             style={{ maxWidth: '500px' }}
           >
-            <div className={s['modal-header']}>
+            <div className="modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <FiAlertCircle size={24} style={{ color: '#F59E0B' }} />
                 <h3>Aviso</h3>
               </div>
               <button 
-                className={s['modal-close']} 
+                className="modal-close" 
                 onClick={() => setErrorModal({ show: false, message: '' })}
                 type="button"
                 aria-label="Fechar modal"
@@ -946,7 +946,7 @@ export const SizeTablesManagement: React.FC = () => {
                 ×
               </button>
             </div>
-            <div className={s['modal-body']}>
+            <div className="modal-body">
               <p style={{ 
                 fontSize: '1rem', 
                 color: '#374151', 
@@ -955,10 +955,10 @@ export const SizeTablesManagement: React.FC = () => {
               }}>
                 {errorModal.message}
               </p>
-              <div className={s['modal-actions']} style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+              <div className="modal-actions" style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
                 <button
                   type="button"
-                  className={s['btn-primary']}
+                  className="btn-primary"
                   onClick={() => setErrorModal({ show: false, message: '' })}
                 >
                   Entendi

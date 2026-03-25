@@ -52,8 +52,8 @@ export const UserAddresses: React.FC = () => {
   if (isLoading) {
     return (
       <div className={s['user-addresses']}>
-        <div className={s['loading-state']}>
-          <div className={s['loading-spinner']}></div>
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
           <p>Carregando endereços...</p>
         </div>
       </div>
@@ -138,12 +138,12 @@ export const UserAddresses: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className={s['empty-state']}>
+        <div className="empty-state">
           <FiMapPin size={48} className={s['empty-icon']} />
           <h2>Nenhum endereço cadastrado</h2>
           <p>Adicione um endereço para facilitar suas compras</p>
           <button
-            className={s['btn-primary']}
+            className="btn-primary"
             onClick={() => navigate('/user/addresses/new')}
           >
             <FiPlus size={20} />

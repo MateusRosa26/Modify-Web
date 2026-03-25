@@ -59,9 +59,9 @@ export const SellerDashboard: React.FC = () => {
   if (isLoading) {
     return (
       <div className={s['dashboard-loading']}>
-        <div className={s['loading-spinner']}></div>
+        <div className="loading-spinner"></div>
         <h2>Carregando dashboard...</h2>
-        {error && <p className={s['error-message']}>Erro: {error.message}</p>}
+        {error && <p className="error-message">Erro: {error.message}</p>}
       </div>
     );
   }
@@ -351,7 +351,7 @@ export const SellerDashboard: React.FC = () => {
             <h3>Pedidos Recentes</h3>
             <button
               type="button"
-              className={s['btn-link']}
+              className="btn-link"
               onClick={() => navigate('/seller/orders')}
             >
               Ver todos
@@ -392,7 +392,7 @@ export const SellerDashboard: React.FC = () => {
             <h3>Top 5 Produtos</h3>
             <button
               type="button"
-              className={s['btn-link']}
+              className="btn-link"
               onClick={() => navigate('/seller/products')}
             >
               Gerenciar

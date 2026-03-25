@@ -78,7 +78,7 @@ export const StoreReviewsModal: React.FC<StoreReviewsModalProps> = ({
         <div className={s['store-reviews-modal-body']}>
           {isLoading ? (
             <div className={s['store-reviews-loading']}>
-              <div className={s['loading-spinner']}></div>
+              <div className="loading-spinner"></div>
               <p>Carregando avaliações...</p>
             </div>
           ) : error ? (

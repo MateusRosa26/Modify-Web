@@ -63,7 +63,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
 
   return (
     <form onSubmit={handleSubmit} className={s['login-form']}>
-      <div className={s['form-group']}>
+      <div className="form-group">
         <label htmlFor="email">Email</label>
         <input
           type="email"
@@ -74,10 +74,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
           placeholder="seu@email.com"
           required
         />
-        {errors.email && <span className={s['error-message']}>{errors.email}</span>}
+        {errors.email && <span className="error-message">{errors.email}</span>}
       </div>
 
-      <div className={s['form-group']}>
+      <div className="form-group">
         <label htmlFor="password">Senha</label>
         <input
           type="password"
@@ -88,11 +88,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
           placeholder="Sua senha"
           required
         />
-        {errors.password && <span className={s['error-message']}>{errors.password}</span>}
+        {errors.password && <span className="error-message">{errors.password}</span>}
       </div>
 
       {errors.general && (
-        <div className={`${s['error-message']} ${s['general-error']}`}>
+        <div className={`error-message ${s['general-error']}`}>
           {errors.general}
         </div>
       )}

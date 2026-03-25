@@ -369,7 +369,7 @@ export const MyProducts: React.FC = () => {
       alignItems: 'center',
       justifyContent: 'center'
     }}>
-        <div className={s['loading-spinner']} style={{
+        <div className="loading-spinner" style={{
           width: '50px',
           height: '50px',
           border: '4px solid #f3f3f3',
@@ -394,7 +394,7 @@ export const MyProducts: React.FC = () => {
       <div className={s['my-products-error']} style={{ padding: '2rem', textAlign: 'center' }}>
         <h2>Erro ao carregar produtos</h2>
         <p>{error?.message || 'Erro desconhecido'}</p>
-        <button onClick={() => refetch?.()} className={s['btn-primary']}>
+        <button onClick={() => refetch?.()} className="btn-primary">
           Tentar novamente
         </button>
       </div>
@@ -406,19 +406,19 @@ export const MyProducts: React.FC = () => {
       {/* Header */}
       <div className={s['my-products-header']}>
         <button 
-          className={s['btn-back']}
+          className="btn-back"
           onClick={() => navigate('/area-do-vendedor')}
         >
           <FiArrowLeft /> Voltar
         </button>
-        <div className={s['header-content']}>
-          <div className={s['header-title-group']}>
+        <div className="header-content">
+          <div className="header-title-group">
             <h1>Meus Produtos</h1>
           </div>
         </div>
-        <div className={s['header-actions']}>
+        <div className="header-actions">
           <button 
-            className={s['btn-primary']}
+            className="btn-primary"
             onClick={() => {
               navigate('/seller/products/new');
             }}
@@ -743,7 +743,7 @@ export const MyProducts: React.FC = () => {
             )}
             <div className={s['products-actions']}>
               <button
-                className={s['btn-secondary']}
+                className="btn-secondary"
                 onClick={() => setShowDiscountModal(true)}
                 disabled={isApplyingDiscount || selectedProducts.length === 0}
                 title={selectedProducts.length === 0 ? 'Selecione produtos para aplicar desconto' : ''}
@@ -751,7 +751,7 @@ export const MyProducts: React.FC = () => {
                 {isApplyingDiscount ? 'Aplicando...' : 'Aplicar Desconto'}
               </button>
               <button
-                className={s['btn-danger']}
+                className="btn-danger"
                 onClick={() => handleRemoveDiscount(selectedProducts)}
                 disabled={isRemovingDiscount || selectedProducts.length === 0}
                 title={selectedProducts.length === 0 ? 'Selecione produtos para remover desconto' : ''}
@@ -760,7 +760,7 @@ export const MyProducts: React.FC = () => {
               </button>
               {selectedProducts.length > 0 && (
                 <button
-                  className={s['btn-outline']}
+                  className="btn-outline"
                   onClick={() => setSelectedProducts([])}
                 >
                   Cancelar
@@ -771,7 +771,7 @@ export const MyProducts: React.FC = () => {
         </div>
 
         {filteredProducts.length === 0 ? (
-          <div className={s['empty-state']}>
+          <div className="empty-state">
             <div className={s['empty-icon']}>
               <img src={CabideIcon} alt="" style={{ width: '80px', height: '80px', opacity: 0.5 }} />
             </div>
@@ -782,7 +782,7 @@ export const MyProducts: React.FC = () => {
                 : 'Comece criando seu primeiro produto.'}
             </p>
             <button
-              className={s['btn-primary']}
+              className="btn-primary"
               onClick={() => navigate('/seller/products/new')}
               style={{ margin: '0 auto' }}
             >
@@ -1094,8 +1094,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
             {product.hasDiscount ? (
               <>
                 <div className={s['product-pricing-discount']}>
-                  <span className={s['sale-price']}>{formatCurrency(product.currentPrice)}</span>
-                  <span className={s['original-price']}>{formatCurrency(product.originalPrice)}</span>
+                  <span className="sale-price">{formatCurrency(product.currentPrice)}</span>
+                  <span className="original-price">{formatCurrency(product.originalPrice)}</span>
                 </div>
                 <button 
                   className={s['remove-discount-icon']}
@@ -1109,7 +1109,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
                 </button>
               </>
             ) : (
-              <span className={s['regular-price']}>{formatCurrency(product.price)}</span>
+              <span className="regular-price">{formatCurrency(product.price)}</span>
             )}
           </div>
           
@@ -1196,7 +1196,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
           
           {/* Segunda fileira: Badges (status primeiro, depois estoque, depois qualidade) */}
           <div className={s['product-stats-row-status']}>
-            <span className={`${s['status-badge']} ${product.status === 'ACTIVE' ? s['status-active'] : product.status === 'DRAFT' ? s['status-draft'] : product.status === 'DISCONTINUED' ? s['status-discontinued'] : product.status === 'ARCHIVED' ? s['status-archived'] : product.status === 'SOLD_OUT' ? s['status-sold_out'] : ''}`}>
+            <span className={`status-badge ${product.status === 'ACTIVE' ? s['status-active'] : product.status === 'DRAFT' ? s['status-draft'] : product.status === 'DISCONTINUED' ? s['status-discontinued'] : product.status === 'ARCHIVED' ? s['status-archived'] : product.status === 'SOLD_OUT' ? s['status-sold_out'] : ''}`}>
               {product.status === 'ACTIVE' ? 'Ativo' :
                product.status === 'DISCONTINUED' ? 'Inativo' :
                product.status === 'DRAFT' ? 'Rascunho' :
@@ -1227,7 +1227,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
       <div className={s['product-actions']}>
         <button
-          className={`${s['btn-sm']} ${s['btn-outline']}`}
+          className="btn-sm btn-outline"
           onClick={(e) => {
             console.log('🔵 ProductCard: Botão Editar clicado, chamando onEdit');
             e.preventDefault();
@@ -1240,7 +1240,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
           {isPreparingEdit ? 'Carregando...' : 'Editar'}
         </button>
         <button
-          className={`${s['btn-sm']} ${s['btn-outline']}`}
+          className="btn-sm btn-outline"
           onClick={onDuplicate}
           style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
         >
@@ -1248,7 +1248,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </button>
         {(product.status === 'ACTIVE' || product.status === 'INACTIVE' || product.status === 'DISCONTINUED' || product.status === 'ARCHIVED') && (
           <button
-            className={`${s['btn-sm']} ${s['btn-outline']}`}
+            className="btn-sm btn-outline"
             onClick={onToggleStatus}
             disabled={isToggling}
             style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
@@ -1258,7 +1258,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
         )}
 
         <button
-          className={`${s['btn-sm']} ${s['btn-danger']}`}
+          className="btn-sm btn-danger"
           onClick={onDelete}
           disabled={isDeleting}
         >
@@ -1314,20 +1314,20 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
   };
 
   return (
-    <div className={s['modal-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={s['modal-content']} onMouseDown={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
-        <div className={s['modal-header']}>
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
+        <div className="modal-header">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             Duplicar Produto
           </h3>
-          <button className={s['modal-close']} onClick={onClose}>
+          <button className="modal-close" onClick={onClose}>
             <img src={FecharIcon} alt="Fechar" style={{ width: '20px', height: '20px' }} />
           </button>
         </div>
 
-        <div className={s['modal-body']}>
+        <div className="modal-body">
           <form onSubmit={handleSubmit}>
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label>Nome do Produto:</label>
               <input
                 type="text"
@@ -1340,7 +1340,7 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
               />
             </div>
 
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label>Preço (R$):</label>
               <input
                 type="text"
@@ -1359,7 +1359,7 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
               {priceError && <p style={{ fontSize: '12px', color: '#e53e3e', marginTop: '0.25rem' }}>{priceError}</p>}
             </div>
 
-            <div className={`${s['form-group']} ${s['checkbox-form-group']}`}>
+            <div className={`form-group ${s['checkbox-form-group']}`}>
               <label className={s['checkbox-label-modal']} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
@@ -1374,10 +1374,10 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
               </p>
             </div>
 
-            <div className={s['modal-footer']} style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
+            <div className="modal-footer" style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
               <button
                 type="button"
-                className={s['btn-outline']}
+                className="btn-outline"
                 onClick={onClose}
                 disabled={isDuplicating}
               >
@@ -1385,7 +1385,7 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
               </button>
               <button
                 type="submit"
-                className={s['btn-primary']}
+                className="btn-primary"
                 disabled={isDuplicating || !newName.trim()}
               >
                 {isDuplicating ? 'Duplicando...' : 'Duplicar Produto'}
@@ -1442,19 +1442,19 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
   };
 
   return (
-    <div className={s['modal-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={s['modal-content']} onMouseDown={(e) => e.stopPropagation()}>
-        <div className={s['modal-header']}>
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
+        <div className="modal-header">
           <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <img src={PriceTagIcon} alt="" style={{ width: '20px', height: '20px' }} />
             Aplicar Desconto
           </h3>
-          <button className={s['modal-close']} onClick={onClose}>
+          <button className="modal-close" onClick={onClose}>
             <img src={FecharIcon} alt="Fechar" style={{ width: '20px', height: '20px' }} />
           </button>
         </div>
 
-        <div className={s['modal-body']}>
+        <div className="modal-body">
           <form onSubmit={handleSubmit}>
             <div className={s['discount-info']}>
               <span className={s['discount-info-text']}>
@@ -1462,8 +1462,8 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               </span>
             </div>
 
-            <div className={s['form-group']}>
-              <label className={s['form-label']}>Tipo de desconto</label>
+            <div className="form-group">
+              <label className="form-label">Tipo de desconto</label>
               <div className={s['radio-group']}>
                 <label className={`${s['radio-option']}${discountType === 'percentage' ? ` ${s.active}` : ''}`}>
                   <input
@@ -1486,8 +1486,8 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               </div>
             </div>
 
-            <div className={s['form-group']}>
-              <label className={s['form-label']} htmlFor="discount-value">
+            <div className="form-group">
+              <label className="form-label" htmlFor="discount-value">
                 {discountType === 'percentage' ? 'Porcentagem' : 'Valor'}
               </label>
               <div className={s['input-with-suffix']}>
@@ -1511,8 +1511,8 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               )}
             </div>
 
-            <div className={s['form-group']}>
-              <label className={s['form-label']} htmlFor="valid-until">
+            <div className="form-group">
+              <label className="form-label" htmlFor="valid-until">
                 Válido até <span className={s.optional}>(opcional)</span>
               </label>
               <input
@@ -1524,10 +1524,10 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               />
             </div>
 
-            <div className={s['modal-actions']}>
+            <div className="modal-actions">
               <button
                 type="button"
-                className={`${s['btn-outline']} ${s['modal-btn-cancel']}`}
+                className={`btn-outline ${s['modal-btn-cancel']}`}
                 onClick={onClose}
                 disabled={isApplying}
               >
@@ -1535,7 +1535,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               </button>
               <button
                 type="submit"
-                className={`${s['btn-primary']} ${s['modal-btn-submit']}`}
+                className={`btn-primary ${s['modal-btn-submit']}`}
                 disabled={isApplying || !discountValue || !!fixedAmountError}
               >
                 {isApplying ? 'Aplicando...' : 'Aplicar Desconto'}
@@ -1561,16 +1561,16 @@ const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
   isDeleting
 }) => {
   return (
-    <div className={s['modal-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={s['modal-content']} onMouseDown={(e) => e.stopPropagation()} style={{ maxWidth: '450px' }}>
-        <div className={s['modal-header']}>
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-content" onMouseDown={(e) => e.stopPropagation()} style={{ maxWidth: '450px' }}>
+        <div className="modal-header">
           <h3>Confirmar Exclusão</h3>
-          <button className={s['modal-close']} onClick={onClose}>
+          <button className="modal-close" onClick={onClose}>
             <img src={FecharIcon} alt="Fechar" style={{ width: '20px', height: '20px' }} />
           </button>
         </div>
 
-        <div className={s['modal-body']}>
+        <div className="modal-body">
           <p style={{ 
             fontSize: '1rem', 
             color: '#374151', 
@@ -1580,10 +1580,10 @@ const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
             Tem certeza que deseja deletar este produto? Esta ação não pode ser desfeita.
           </p>
 
-          <div className={s['modal-actions']} style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
+          <div className="modal-actions" style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
             <button
               type="button"
-              className={s['btn-outline']}
+              className="btn-outline"
               onClick={onClose}
               disabled={isDeleting}
             >
@@ -1591,7 +1591,7 @@ const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
             </button>
             <button
               type="button"
-              className={s['btn-danger']}
+              className="btn-danger"
               onClick={onConfirm}
               disabled={isDeleting}
             >

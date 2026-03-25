@@ -355,7 +355,7 @@ export const StorePage: React.FC = () => {
     return (
       <div className={s['store-page']}>
         <div className={s['store-loading']}>
-          <div className={s['loading-spinner']}></div>
+          <div className="loading-spinner"></div>
           <p>Carregando loja...</p>
         </div>
       </div>
@@ -370,7 +370,7 @@ export const StorePage: React.FC = () => {
           <div className={s['store-error']}>
             <h2>Loja não encontrada</h2>
             <p>Esta loja não está disponível no momento.</p>
-            <button onClick={() => navigate('/marketplace')} className={s['btn-primary']}>
+            <button onClick={() => navigate('/marketplace')} className="btn-primary">
               Voltar ao Marketplace
             </button>
           </div>
@@ -399,7 +399,7 @@ export const StorePage: React.FC = () => {
 
       {/* Store Info (inclui barra de busca e ordenação) */}
       <section className={`${s['store-info-section']} ${banners.length > 0 ? s['with-banner'] : s['no-banner']}`}>
-        <div className={s['container']}>
+        <div className="container">
           <div className={s['store-info-content']}>
             {/* Logo */}
             <div className={s['store-logo-wrapper']}>
@@ -680,7 +680,7 @@ export const StorePage: React.FC = () => {
             {/* Seções de produtos */}
             {isLoadingSections ? (
               <div className={s['sections-loading']}>
-                <div className={s['loading-spinner']}></div>
+                <div className="loading-spinner"></div>
                 <p>Carregando seções...</p>
               </div>
             ) : sections.length === 0 ? (
@@ -988,7 +988,7 @@ const StoreSection = memo<StoreSectionProps>(({
   if (isLoading) {
     return (
       <section className={s['store-section']}>
-        <div className={s['section-header']}>
+        <div className="section-header">
           <div className={s['section-title-group']}>
             <h2 className={s['section-title-sr-only']}>{section.name}</h2>
             <span className={s['section-title-pill']} aria-hidden="true">{section.name}</span>
@@ -1012,7 +1012,7 @@ const StoreSection = memo<StoreSectionProps>(({
 
   return (
     <section className={s['store-section']}>
-      <div className={s['section-header']}>
+      <div className="section-header">
         <div className={s['section-title-group']}>
           <h2 className={s['section-title-sr-only']}>{section.name}</h2>
           <span className={s['section-title-pill']} aria-hidden="true">{section.name}</span>

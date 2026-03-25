@@ -155,7 +155,7 @@ export const ProductReviews: React.FC = () => {
   if (isLoading) {
     return (
       <div className={s['reviews-loading']}>
-        <div className={s['loading-spinner']}></div>
+        <div className="loading-spinner"></div>
         <h2>Carregando avaliações...</h2>
       </div>
     );
@@ -175,13 +175,13 @@ export const ProductReviews: React.FC = () => {
       {/* Header */}
       <div className={s['reviews-header']}>
         <button 
-          className={s['btn-back']}
+          className="btn-back"
           onClick={() => navigate('/area-do-vendedor')}
         >
           <FiArrowLeft /> Voltar
         </button>
-        <div className={s['header-content']}>
-          <div className={s['header-title-group']}>
+        <div className="header-content">
+          <div className="header-title-group">
             <h1>Minhas Avaliações</h1>
           </div>
         </div>
@@ -389,7 +389,7 @@ export const ProductReviews: React.FC = () => {
             </div>
           ))
         ) : (
-          <div className={s['empty-state']}>
+          <div className="empty-state">
             <p>Nenhuma avaliação encontrada.</p>
           </div>
         )}
@@ -397,19 +397,19 @@ export const ProductReviews: React.FC = () => {
 
       {/* Modal de Detalhes da Avaliação */}
       {showReviewDetails && selectedReview && (
-        <div className={s['modal-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) setShowReviewDetails(false); }}>
-          <div className={s['modal-content']} onMouseDown={(e) => e.stopPropagation()}>
-            <div className={s['modal-header']}>
+        <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowReviewDetails(false); }}>
+          <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="modal-header">
               <h2>Detalhes da Avaliação</h2>
               <button
-                className={s['modal-close']}
+                className="modal-close"
                 onClick={() => setShowReviewDetails(false)}
               >
                 ×
               </button>
             </div>
             
-            <div className={s['modal-body']}>
+            <div className="modal-body">
               <div className={s['review-detail-section']}>
                 <h3>Produto</h3>
                 <div className={s['detail-product']}>

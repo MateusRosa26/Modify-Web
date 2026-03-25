@@ -139,13 +139,13 @@ export const SellerSupportTickets: React.FC = () => {
           {/* Header */}
           <div className={s['tickets-header']}>
             <button 
-              className={s['btn-back']}
+              className="btn-back"
               onClick={() => setSelectedTicket(null)}
             >
               <FiArrowLeft size={20} />
               Voltar
             </button>
-            <div className={s['header-content']}>
+            <div className="header-content">
               <h1 className={s['tickets-title']}>Ticket #{ticket.ticket_number}</h1>
               <p className={s['tickets-subtitle']}>{ticket.subject}</p>
             </div>
@@ -269,8 +269,8 @@ export const SellerSupportTickets: React.FC = () => {
   if (isLoading) {
     return (
       <div className={s['seller-support-tickets']}>
-        <div className={s['loading-state']}>
-          <div className={s['loading-spinner']}></div>
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
           <p>Carregando tickets...</p>
         </div>
       </div>
@@ -283,13 +283,13 @@ export const SellerSupportTickets: React.FC = () => {
         {/* Header */}
         <div className={s['tickets-header']}>
           <button 
-            className={s['btn-back']}
+            className="btn-back"
             onClick={() => navigate('/seller/support')}
           >
             <FiArrowLeft size={20} />
             Voltar
           </button>
-          <div className={s['header-content']}>
+          <div className="header-content">
             <h1 className={s['tickets-title']}>Todos os Tickets</h1>
             <p className={s['tickets-subtitle']}>
               Visualize e gerencie todos os seus tickets de suporte
@@ -414,7 +414,7 @@ export const SellerSupportTickets: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className={s['empty-state']}>
+          <div className="empty-state">
             <div className={s['empty-state-content']}>
               <div className={s['empty-state-icon']} aria-hidden>
                 <FiMessageCircle size={48} />
@@ -422,7 +422,7 @@ export const SellerSupportTickets: React.FC = () => {
               <p className={s['empty-state-message']}>Nenhum ticket encontrado.</p>
               <p className={s['empty-state-hint']}>Crie um ticket para obter suporte.</p>
               <button
-                className={`${s['btn-primary']} ${s['empty-state-cta']}`}
+                className={`btn-primary ${s['empty-state-cta']}`}
                 onClick={() => navigate('/seller/support')}
               >
                 <span className={s['btn-primary-icon']} aria-hidden>

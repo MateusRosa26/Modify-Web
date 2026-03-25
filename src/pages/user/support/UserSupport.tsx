@@ -145,7 +145,7 @@ export const UserSupport: React.FC = () => {
                 <div>
                   <h2>{ticket.subject}</h2>
                   <div className={s['ticket-meta']}>
-                    <span className={s['status-badge']} style={{ backgroundColor: getStatusColor(ticket.status) }}>
+                    <span className="status-badge" style={{ backgroundColor: getStatusColor(ticket.status) }}>
                       {getStatusLabel(ticket.status)}
                     </span>
                     {ticket.category && (
@@ -283,7 +283,7 @@ export const UserSupport: React.FC = () => {
 
         {/* My Tickets Section */}
         <div className={s['tickets-section']}>
-          <h2 className={s['section-title']}>Meus Tickets</h2>
+          <h2 className="section-title">Meus Tickets</h2>
 
           {/* Status Filters */}
           <div className={s['status-filters']}>
@@ -336,8 +336,8 @@ export const UserSupport: React.FC = () => {
           </div>
 
             {ticketsLoading ? (
-            <div className={s['loading-state']}>
-              <div className={s['loading-spinner']}></div>
+            <div className="loading-state">
+              <div className="loading-spinner"></div>
               <p>Carregando tickets...</p>
             </div>
           ) : recentTickets.length > 0 ? (
@@ -376,10 +376,10 @@ export const UserSupport: React.FC = () => {
               ))}
             </div>
           ) : (
-              <div className={s['empty-state']}>
+              <div className="empty-state">
               <p>Você ainda não possui tickets de suporte.</p>
               <button
-                className={s['btn-primary']}
+                className="btn-primary"
                 onClick={() => navigate('/user/support/new')}
               >
                 <FiPlus size={20} />

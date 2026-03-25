@@ -190,7 +190,7 @@ export const CheckoutPaymentStep: React.FC = () => {
     <div className={s['checkout-payment-step']}>
       <div className={s['payment-step-header']}>
         <h2 className={s['step-title']}>Revisão Final e Pagamento</h2>
-        <p className={s['step-description']}>
+        <p className="step-description">
           Revise seus dados e finalize o pagamento
         </p>
       </div>
@@ -262,7 +262,7 @@ export const CheckoutPaymentStep: React.FC = () => {
       <div className={s['payment-navigation']}>
         <button
           type="button"
-          className={s['btn-secondary']}
+          className="btn-secondary"
           onClick={previousStep}
           disabled={isLoading || isProcessingPayment}
         >
@@ -271,7 +271,7 @@ export const CheckoutPaymentStep: React.FC = () => {
 
         <button
           type="button"
-          className={`${s['btn-primary']} ${s['btn-payment']}`}
+          className={`btn-primary ${s['btn-payment']}`}
           onClick={handlePayment}
           disabled={isLoading || isProcessingPayment || !state.selectedAddressId || !state.selectedShippingId}
         >
