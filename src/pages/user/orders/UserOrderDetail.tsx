@@ -47,7 +47,7 @@ const StatusTimeline: React.FC<StatusTimelineProps> = ({ status, createdAt, upda
 
   return (
     <div className={s['detail-section']}>
-      <h3 className={s['section-title']}>
+      <h3 className="section-title">
         <FiTruck size={20} />
         Acompanhamento do Pedido
       </h3>
@@ -206,8 +206,8 @@ export const UserOrderDetail: React.FC = () => {
   if (isLoading) {
     return (
       <div className={s['user-order-detail']}>
-        <div className={s['loading-state']}>
-          <div className={s['loading-spinner']}></div>
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
           <p>Carregando detalhes do pedido...</p>
         </div>
       </div>
@@ -259,7 +259,7 @@ export const UserOrderDetail: React.FC = () => {
       {/* Rastreio */}
       {order.shipment?.me_tracking_code && (
         <div className={s['detail-section']}>
-          <h3 className={s['section-title']}>
+          <h3 className="section-title">
             <FiTruck size={20} />
             Rastreio
           </h3>
@@ -294,7 +294,7 @@ export const UserOrderDetail: React.FC = () => {
 
       {/* Order Items */}
       <div className={s['detail-section']}>
-        <h3 className={s['section-title']}>
+        <h3 className="section-title">
           <FiPackage size={20} />
           Itens do Pedido
         </h3>
@@ -350,7 +350,7 @@ export const UserOrderDetail: React.FC = () => {
       {/* Avaliar itens - apenas para pedidos entregues/concluídos */}
       {canReview && uniqueItemsByProduct.length > 0 && (
         <div className={`${s['detail-section']} ${s['detail-section-review']}`}>
-          <h3 className={s['section-title']}>
+          <h3 className="section-title">
             <FiStar size={20} />
             Avaliar itens
           </h3>
@@ -386,7 +386,7 @@ export const UserOrderDetail: React.FC = () => {
 
       {/* Order Summary */}
       <div className={s['detail-section']}>
-        <h3 className={s['section-title']}>
+        <h3 className="section-title">
           <FiCreditCard size={20} />
           Resumo do Pedido
         </h3>
@@ -426,7 +426,7 @@ export const UserOrderDetail: React.FC = () => {
 
       {/* Endereço de Entrega - sempre exibir a seção */}
       <div className={s['detail-section']}>
-        <h3 className={s['section-title']}>
+        <h3 className="section-title">
           <FiMapPin size={20} />
           Endereço de Entrega
         </h3>
@@ -470,7 +470,7 @@ export const UserOrderDetail: React.FC = () => {
 
       {/* Payment Info */}
       <div className={s['detail-section']}>
-        <h3 className={s['section-title']}>
+        <h3 className="section-title">
           <FiCreditCard size={20} />
           Informações de Pagamento
         </h3>
@@ -497,7 +497,7 @@ export const UserOrderDetail: React.FC = () => {
       {/* Seller Info */}
       {order.seller && (
         <div className={s['detail-section']}>
-          <h3 className={s['section-title']}>
+          <h3 className="section-title">
             <FiPackage size={20} />
             Vendedor
           </h3>
@@ -531,7 +531,7 @@ export const UserOrderDetail: React.FC = () => {
       {/* Notes */}
       {(order.customer_notes || order.seller_notes) && (
         <div className={s['detail-section']}>
-          <h3 className={s['section-title']}>Observações</h3>
+          <h3 className="section-title">Observações</h3>
           {order.customer_notes && (
             <div className={s['notes-card']}>
               <h4>Suas Observações:</h4>

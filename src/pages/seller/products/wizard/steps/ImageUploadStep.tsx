@@ -400,7 +400,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   return (
     <div className={s['image-upload-step']}>
       {/* Cabeçalho */}
-      <div className={s['step-header']}>
+      <div className="step-header">
         <h3>Fotos do Produto</h3>
         <p className={s['step-subtitle']}>Selecione suas melhores imagens para destacar seu produto</p>
       </div>
@@ -473,14 +473,14 @@ export const ImageUploadStep: React.FC<StepProps> = ({
                 <div className={s['image-actions']}>
                   <button
                     type="button"
-                    className={`${s['btn-secondary']} ${s.small}${image.isMain ? s.active : ''}`}
+                    className={`btn-secondary ${s.small}${image.isMain ? s.active : ''}`}
                     onClick={() => handleSetMainImage(image.id)}
                   >
                     {image.isMain ? '✓ Principal' : 'Definir como Principal'}
                   </button>
                   <button
                     type="button"
-                    className={`${s['btn-danger']} ${s.small}`}
+                    className={`btn-danger ${s.small}`}
                     onClick={() => handleRemoveImage(image.id)}
                   >
                     Remover
@@ -494,7 +494,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
 
       {/* Validação */}
       {!canProceed && uploadedImages.length > 0 && (
-        <div className={s['validation-message']}>
+        <div className="validation-message">
           <p>
             Adicione pelo menos {calculateMinImages()} imagens para continuar. 
             Atual: {uploadedImages.length} imagens.
@@ -503,11 +503,11 @@ export const ImageUploadStep: React.FC<StepProps> = ({
       )}
 
       {/* Dicas visuais */}
-      <div className={s['step-tip']}>
-        <div className={s['tip-icon']}>
+      <div className="step-tip">
+        <div className="tip-icon">
           <img src={DicaIcon} alt="Dica" />
         </div>
-        <div className={s['tip-content']}>
+        <div className="tip-content">
           <strong>Dicas para fotos que vendem</strong>
           <ul className={s['tip-list']}>
             <li>Use luz natural ou ambiente bem iluminado</li>

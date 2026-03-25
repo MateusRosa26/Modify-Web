@@ -90,7 +90,7 @@ export const ShippingSettings: React.FC = () => {
 
       <div className={s['shipping-settings__actions']}>
         <button
-          className={s['btn-primary']}
+          className="btn-primary"
           onClick={handleSave}
           disabled={isUpdating}
         >

@@ -175,7 +175,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               <div className={`${s['detail-grid']} ${s['order-details-info-grid']}`}>
                 <div className={s['detail-item']}>
                   <label>Status</label>
-                  <span className={`${s['status-badge']} status-${getStatusClass(order.status || '')}`}>
+                  <span className={`status-badge status-${getStatusClass(order.status || '')}`}>
                     {statusLabels[order.status] || order.status}
                   </span>
                 </div>
@@ -414,7 +414,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
             </div>
           )}
 
-          <div className={s['modal-actions']}>
+          <div className="modal-actions">
             <h3>Ações Disponíveis</h3>
             <div className="actions-buttons">
               {availableActions.includes('generateLabel') && (

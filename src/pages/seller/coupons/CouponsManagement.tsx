@@ -196,10 +196,10 @@ export const CouponsManagement: React.FC = () => {
               <div className={s['coupon-card-top']}>
                 <div className={s['coupon-code']}>{coupon.code}</div>
                 <div className={s['coupon-badges']}>
-                  <span className={`${s['badge']} ${coupon.is_active ? s['badge-active'] : s['badge-inactive']}`}>
+                  <span className={`badge ${coupon.is_active ? s['badge-active'] : s['badge-inactive']}`}>
                     {coupon.is_active ? 'Ativo' : 'Inativo'}
                   </span>
-                  <span className={`${s['badge']} ${coupon.is_public ? s['badge-public'] : s['badge-private']}`}>
+                  <span className={`badge ${coupon.is_public ? s['badge-public'] : s['badge-private']}`}>
                     {coupon.is_public ? 'Público' : 'Privado'}
                   </span>
                 </div>
@@ -393,7 +393,7 @@ export const CouponsManagement: React.FC = () => {
                 </div>
               )}
 
-              <div className={s['modal-actions']}>
+              <div className="modal-actions">
                 <button className={s['btn-cancel']} onClick={() => setModalOpen(false)}>Cancelar</button>
                 <button className={s['btn-save']} onClick={handleSave} disabled={saving || !form.code || !form.discount_value}>
                   {saving ? 'Salvando...' : 'Salvar Cupom'}

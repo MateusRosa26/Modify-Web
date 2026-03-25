@@ -30,7 +30,7 @@ export const CheckoutOrderReview: React.FC = () => {
 
   return (
     <div className={s['checkout-order-review']}>
-      <h3 className={s['section-title']}>Revisão do Pedido</h3>
+      <h3 className="section-title">Revisão do Pedido</h3>
 
       {isValidating && (
         <div className={s['validation-loading']}>

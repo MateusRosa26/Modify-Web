@@ -179,7 +179,7 @@ export const SellerSupport: React.FC = () => {
               <div>
                 <h2>{ticket.subject}</h2>
                 <div className={s['ticket-meta']}>
-                  <span className={s['status-badge']} style={{ backgroundColor: getStatusColor(ticket.status) }}>
+                  <span className="status-badge" style={{ backgroundColor: getStatusColor(ticket.status) }}>
                     {getStatusLabel(ticket.status)}
                   </span>
                   {ticket.category && (
@@ -275,15 +275,15 @@ export const SellerSupport: React.FC = () => {
     <div className={s['seller-support']}>
       <div className={s['seller-support-container']}>
         <div className={s['support-header']}>
-          <button className={s['btn-back']} onClick={() => navigate('/area-do-vendedor')}>
+          <button className="btn-back" onClick={() => navigate('/area-do-vendedor')}>
             <FiArrowLeft /> Voltar
           </button>
-          <div className={s['header-content']}>
-            <div className={s['header-title-group']}>
+          <div className="header-content">
+            <div className="header-title-group">
               <h1>Central de Ajuda</h1>
             </div>
           </div>
-          <div className={s['header-actions']}>
+          <div className="header-actions">
             {/* Ações futuras podem ser adicionadas aqui */}
           </div>
         </div>
@@ -346,7 +346,7 @@ export const SellerSupport: React.FC = () => {
         <div className={s['new-ticket-form']}>
           <h2>Criar Novo Ticket</h2>
           <form onSubmit={handleCreateTicket}>
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label>Categoria *</label>
               <select
                 value={newTicketForm.category_id}
@@ -362,7 +362,7 @@ export const SellerSupport: React.FC = () => {
               </select>
             </div>
 
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label>Assunto *</label>
               <input
                 type="text"
@@ -373,7 +373,7 @@ export const SellerSupport: React.FC = () => {
               />
             </div>
 
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label>Descrição *</label>
               <textarea
                 value={newTicketForm.description}
@@ -384,7 +384,7 @@ export const SellerSupport: React.FC = () => {
               />
             </div>
 
-            <div className={s['form-actions']}>
+            <div className="form-actions">
               <button type="button" className={s['btn-cancel']} onClick={() => setShowNewTicket(false)}>
                 Cancelar
               </button>
@@ -467,7 +467,7 @@ export const SellerSupport: React.FC = () => {
                       <h3>{ticket.subject}</h3>
                       <p className={s['ticket-number']}>#{ticket.ticket_number}</p>
                     </div>
-                    <span className={s['status-badge']} style={{ backgroundColor: getStatusColor(ticket.status) }}>
+                    <span className="status-badge" style={{ backgroundColor: getStatusColor(ticket.status) }}>
                       {getStatusLabel(ticket.status)}
                     </span>
                   </div>

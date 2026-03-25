@@ -41,7 +41,7 @@ class WizardErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className={s['product-wizard']} style={{ padding: '20px' }}>
-          <div className={s['error-message']} style={{ 
+          <div className="error-message" style={{ 
             backgroundColor: '#fee', 
             border: '1px solid #fcc', 
             padding: '20px', 
@@ -194,11 +194,11 @@ export const ProductWizard: React.FC = () => {
                     });
                     return (
                       <div className={s['subcategory-step']}>
-                        <div className={s['step-header']}>
+                        <div className="step-header">
                           <h3>Subcategoria</h3>
                           <p>Por favor, selecione uma categoria primeiro</p>
                         </div>
-                        <div className={s['error-message']}>
+                        <div className="error-message">
                           <p>Nenhuma categoria foi selecionada. Por favor, volte e selecione uma categoria.</p>
                           <button
                             onClick={handlePrevious}
@@ -317,7 +317,7 @@ export const ProductWizard: React.FC = () => {
               } catch (error) {
                 console.error('❌ Erro ao renderizar step:', error);
                 return (
-                  <div className={s['error-message']} style={{ padding: '20px' }}>
+                  <div className="error-message" style={{ padding: '20px' }}>
                     <h3>Erro ao carregar o passo</h3>
                     <p>{error instanceof Error ? error.message : 'Erro desconhecido'}</p>
                     <button
@@ -346,7 +346,7 @@ export const ProductWizard: React.FC = () => {
           <div className={s['navigation-buttons']}>
             <button
               type="button"
-              className={`${s.btn} ${s['btn-secondary']}`}
+              className={`${s.btn} btn-secondary`}
               onClick={handlePrevious}
               disabled={state.currentStep === 1}
             >
@@ -355,7 +355,7 @@ export const ProductWizard: React.FC = () => {
 
             <button
               type="button"
-              className={`${s.btn} ${s['btn-outline']}`}
+              className={`${s.btn} btn-outline`}
               onClick={handleCancel}
             >
               Cancelar
@@ -363,7 +363,7 @@ export const ProductWizard: React.FC = () => {
 
             <button
               type="button"
-              className={`${s.btn} ${s['btn-primary']}`}
+              className={`${s.btn} btn-primary`}
               onClick={handleNext}
               disabled={!isStepValid(state.currentStep)}
             >

@@ -439,7 +439,7 @@ export const PersonalDataSettings: React.FC = () => {
   if (isLoading) {
     return (
       <div className={s['personal-data-loading']}>
-        <div className={s['loading-spinner']}></div>
+        <div className="loading-spinner"></div>
         <p>Carregando dados pessoais...</p>
       </div>
     );
@@ -451,13 +451,13 @@ export const PersonalDataSettings: React.FC = () => {
         {/* Header */}
         <div className={s['personal-data-header']}>
           <button 
-            className={s['btn-back']}
+            className="btn-back"
             onClick={() => navigate('/area-do-vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>
-          <div className={s['header-content']}>
-            <div className={s['header-title-group']}>
+          <div className="header-content">
+            <div className="header-title-group">
               <h1>Informações Gerais</h1>
             </div>
           </div>
@@ -483,7 +483,7 @@ export const PersonalDataSettings: React.FC = () => {
             <h2>Dados Pessoais</h2>
 
             <div className={s['form-row']}>
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="firstName">
                   Nome <span className={s.required}>*</span>
                 </label>
@@ -496,7 +496,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="lastName">Sobrenome</label>
                 <input
                   id="lastName"
@@ -509,7 +509,7 @@ export const PersonalDataSettings: React.FC = () => {
             </div>
 
             <div className={s['form-row']}>
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="email">E-mail</label>
                 <input
                   id="email"
@@ -520,7 +520,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="phone">
                   Telefone <span className={s.required}>*</span>
                 </label>
@@ -535,7 +535,7 @@ export const PersonalDataSettings: React.FC = () => {
             </div>
 
             <div className={s['form-row']}>
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="birthDate">Data de Nascimento</label>
                 <input
                   id="birthDate"
@@ -545,7 +545,7 @@ export const PersonalDataSettings: React.FC = () => {
                   className={s['readonly-field']}
                 />
               </div>
-              <div className={s['form-group']}>
+              <div className="form-group">
                 {/* Espaço vazio para manter o layout em duas colunas */}
               </div>
             </div>
@@ -571,7 +571,7 @@ export const PersonalDataSettings: React.FC = () => {
             <h2>Dados da Empresa</h2>
 
             <div className={s['form-row']}>
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="brandName">Nome Fantasia</label>
                 <input
                   id="brandName"
@@ -582,7 +582,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="razaoSocial">Razão Social</label>
                 <input
                   id="razaoSocial"
@@ -599,7 +599,7 @@ export const PersonalDataSettings: React.FC = () => {
             </div>
 
             <div className={s['form-row']}>
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="cnpj">CNPJ</label>
                 <input
                   id="cnpj"
@@ -610,7 +610,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="cpf">CPF do Responsável</label>
                 <input
                   id="cpf"
@@ -623,7 +623,7 @@ export const PersonalDataSettings: React.FC = () => {
             </div>
 
             <div className={s['form-row']}>
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="stateRegistration">Inscrição estadual</label>
                 <input
                   id="stateRegistration"
@@ -634,7 +634,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className={s['form-group']}>
+              <div className="form-group">
                 <label htmlFor="instagram">Instagram</label>
                 <input
                   id="instagram"
@@ -702,7 +702,7 @@ export const PersonalDataSettings: React.FC = () => {
           <section className={s['address-section']}>
             <h2>Endereço</h2>
 
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label htmlFor="cep">
                 CEP <span className={s.required}>*</span>
                 {isLoadingCEP && <span style={{ marginLeft: '8px', color: '#e6a57e', fontSize: '14px' }}>Buscando...</span>}
@@ -729,7 +729,7 @@ export const PersonalDataSettings: React.FC = () => {
             </div>
 
             <div className={s['form-row']}>
-              <div className={`${s['form-group']} ${s['flex-2']}`}>
+              <div className={`form-group ${s['flex-2']}`}>
                 <label htmlFor="street">
                   Rua <span className={s.required}>*</span>
                 </label>
@@ -742,7 +742,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className={`${s['form-group']} ${s['flex-1']}`}>
+              <div className={`form-group ${s['flex-1']}`}>
                 <label htmlFor="number">
                   Número <span className={s.required}>*</span>
                 </label>
@@ -756,7 +756,7 @@ export const PersonalDataSettings: React.FC = () => {
               </div>
             </div>
 
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label htmlFor="complement">Complemento</label>
               <input
                 id="complement"
@@ -767,7 +767,7 @@ export const PersonalDataSettings: React.FC = () => {
               />
             </div>
 
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label htmlFor="neighborhood">
                 Bairro <span className={s.required}>*</span>
               </label>
@@ -781,7 +781,7 @@ export const PersonalDataSettings: React.FC = () => {
             </div>
 
             <div className={s['form-row']}>
-              <div className={`${s['form-group']} ${s['flex-2']}`}>
+              <div className={`form-group ${s['flex-2']}`}>
                 <label htmlFor="city">
                   Cidade <span className={s.required}>*</span>
                 </label>
@@ -794,7 +794,7 @@ export const PersonalDataSettings: React.FC = () => {
                 />
               </div>
 
-              <div className={`${s['form-group']} ${s['flex-1']}`}>
+              <div className={`form-group ${s['flex-1']}`}>
                 <label htmlFor="state">
                   UF <span className={s.required}>*</span>
                 </label>
@@ -829,7 +829,7 @@ export const PersonalDataSettings: React.FC = () => {
           <section className={s['security-section']}>
             <h2>Segurança da Conta</h2>
 
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label htmlFor="currentPassword">
                 Senha Atual <span className={s.required}>*</span>
               </label>
@@ -859,7 +859,7 @@ export const PersonalDataSettings: React.FC = () => {
               )}
             </div>
 
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label htmlFor="newPassword">
                 Nova Senha <span className={s.required}>*</span>
               </label>
@@ -900,7 +900,7 @@ export const PersonalDataSettings: React.FC = () => {
               )}
             </div>
 
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label htmlFor="confirmPassword">
                 Confirmar Nova Senha <span className={s.required}>*</span>
               </label>

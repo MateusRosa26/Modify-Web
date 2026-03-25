@@ -262,7 +262,7 @@ export default function SellerSignupCallback() {
               <h2 style={{ marginBottom: '12px', color: '#c53030' }}>Erro</h2>
               <p style={{ color: '#742a2a' }}>{message}</p>
               <button
-                className={s['btn-primary']}
+                className="btn-primary"
                 onClick={() => navigate('/seller/signup?step=3')}
                 style={{ marginTop: '24px' }}
               >

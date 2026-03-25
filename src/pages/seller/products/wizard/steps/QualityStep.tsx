@@ -286,7 +286,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             <h4>{showAll.fabrics ? 'Todos os Tecidos' : 'Sugestões para sua categoria'}</h4>
             <button
               type="button"
-              className={`${s.btn} ${s['btn-primary']} ${s['btn-sm']}`}
+              className={`${s.btn} btn-primary btn-sm`}
               onClick={() => setShowAll(prev => ({ ...prev, fabrics: !prev.fabrics }))}
             >
               {showAll.fabrics ? 'Ver Sugestões' : 'Ver Todos'}
@@ -407,7 +407,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
         <p>Selecione as características que se aplicam ao seu produto.</p>
 
         {localErrors[type] && (
-          <div className={s['error-message']}>
+          <div className="error-message">
             {localErrors[type]}
           </div>
         )}
@@ -418,7 +418,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             {shortlist.length > 0 && allOptions.length > shortlist.length && (
               <button
                 type="button"
-                className={`${s.btn} ${s['btn-primary']} ${s['btn-sm']}`}
+                className={`${s.btn} btn-primary btn-sm`}
                 onClick={() => setShowAll(prev => ({ ...prev, [type]: !prev[type] }))}
               >
                 {showAll[type] ? 'Ver Sugestões' : 'Ver Todos'}
@@ -554,7 +554,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
   if (isLoading) {
     return (
       <div className={s['quality-step-container']}>
-        <div className={s['loading-state']}>
+        <div className="loading-state">
           <div className={s.spinner}></div>
           <p>Carregando sistema de qualidade...</p>
         </div>
@@ -574,7 +574,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
 
   return (
     <div className={s['quality-step-container']}>
-      <div className={s['step-header']}>
+      <div className="step-header">
         <h3>Sistema de Qualidade</h3>
         <p>Destaque a qualidade do seu produto com selos que educam e inspiram confiança nos compradores. Preenchimento opcional</p>
       </div>

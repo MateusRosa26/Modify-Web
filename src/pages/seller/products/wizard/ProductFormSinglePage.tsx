@@ -978,7 +978,7 @@ export const ProductFormSinglePage: React.FC = () => {
           <div className={s['form-header-content']}>
             <button 
               onClick={handleBackToSite}
-              className={s['btn-back']}
+              className="btn-back"
             >
               ← Voltar
             </button>
@@ -998,7 +998,7 @@ export const ProductFormSinglePage: React.FC = () => {
                 {(!editingProductId || state.data.status === 'DRAFT') && (
                   <button
                     onClick={handleSaveDraft}
-                    className={`${s.btn} ${s['btn-secondary']}`}
+                    className={`${s.btn} btn-secondary`}
                     disabled={isSaving}
                   >
                     {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
@@ -1006,7 +1006,7 @@ export const ProductFormSinglePage: React.FC = () => {
                 )}
                 <button
                   onClick={handlePublish}
-                  className={`${s.btn} ${s['btn-primary']}`}
+                  className={`${s.btn} btn-primary`}
                   disabled={isSaving}
                 >
                   {isSaving
@@ -1310,7 +1310,7 @@ export const ProductFormSinglePage: React.FC = () => {
             <div className={s['form-footer-content']}>
               <button 
                 onClick={handleCancel}
-                className={`${s.btn} ${s['btn-secondary']}`}
+                className={`${s.btn} btn-secondary`}
                 disabled={isSaving}
               >
                 Cancelar
@@ -1318,7 +1318,7 @@ export const ProductFormSinglePage: React.FC = () => {
               {(!editingProductId || state.data.status === 'DRAFT') && (
                 <button
                   onClick={handleSaveDraft}
-                  className={`${s.btn} ${s['btn-secondary']}`}
+                  className={`${s.btn} btn-secondary`}
                   disabled={isSaving}
                 >
                   {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
@@ -1326,7 +1326,7 @@ export const ProductFormSinglePage: React.FC = () => {
               )}
               <button
                 onClick={handlePublish}
-                className={`${s.btn} ${s['btn-primary']}`}
+                className={`${s.btn} btn-primary`}
                 disabled={isSaving}
               >
                 {isSaving

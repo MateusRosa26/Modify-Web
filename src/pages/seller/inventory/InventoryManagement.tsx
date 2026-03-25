@@ -265,7 +265,7 @@ export const InventoryManagement: React.FC = () => {
   if (isLoading) {
     return (
       <div className={s['inventory-loading']}>
-        <div className={s['loading-spinner']}></div>
+        <div className="loading-spinner"></div>
         <p>Carregando estoque...</p>
       </div>
     );
@@ -288,18 +288,18 @@ export const InventoryManagement: React.FC = () => {
       {/* Header */}
       <div className={s['inventory-header']}>
           <button 
-            className={s['btn-back']}
+            className="btn-back"
             onClick={() => navigate('/area-do-vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>
-          <div className={s['header-content']}>
-            <div className={s['header-title-group']}>
+          <div className="header-content">
+            <div className="header-title-group">
               <h1>Gestão de Estoque</h1>
               <p>Gerencie o estoque dos seus produtos de forma eficiente</p>
             </div>
           </div>
-          <div className={s['header-actions']}>
+          <div className="header-actions">
             <button onClick={refreshInventory} className={s['btn-icon']} title="Atualizar">
               <FiRefreshCw />
             </button>
@@ -520,11 +520,11 @@ export const InventoryManagement: React.FC = () => {
                       </td>
                       <td>
                         {item.availableQuantity === 0 ? (
-                          <span className={`${s['status-badge']} ${s.danger}`}>Sem estoque</span>
+                          <span className={`status-badge ${s.danger}`}>Sem estoque</span>
                         ) : item.availableQuantity <= 5 ? (
-                          <span className={`${s['status-badge']} ${s.warning}`}>Estoque baixo</span>
+                          <span className={`status-badge ${s.warning}`}>Estoque baixo</span>
                         ) : (
-                          <span className={`${s['status-badge']} ${s.success}`}>Em estoque</span>
+                          <span className={`status-badge ${s.success}`}>Em estoque</span>
                         )}
                       </td>
                     </tr>
@@ -536,7 +536,7 @@ export const InventoryManagement: React.FC = () => {
         ))}
 
         {filteredInventory.length === 0 && (
-          <div className={s['empty-state']}>
+          <div className="empty-state">
             <FiPackage size={48} />
             <p>Nenhum item encontrado</p>
             {filterLowStock && (

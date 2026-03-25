@@ -453,7 +453,7 @@ export const StoreSettings: React.FC = () => {
   if (isLoadingProfile && !sellerProfile) {
     return (
       <div className={s['store-settings-loading']}>
-        <div className={s['loading-spinner']}></div>
+        <div className="loading-spinner"></div>
         <p>Carregando...</p>
       </div>
     );
@@ -474,13 +474,13 @@ export const StoreSettings: React.FC = () => {
         {/* Header */}
         <div className={s['store-settings-header']}>
           <button 
-            className={s['btn-back']}
+            className="btn-back"
             onClick={() => navigate('/area-do-vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>
-          <div className={s['header-content']}>
-            <div className={s['header-title-group']}>
+          <div className="header-content">
+            <div className="header-title-group">
               <h1>Minha Loja</h1>
             </div>
           </div>
@@ -624,7 +624,7 @@ export const StoreSettings: React.FC = () => {
             <h2>Informações Básicas</h2>
 
             {/* Nome da Loja */}
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label htmlFor="brandName">
                 Nome da Loja <span className={s.required}>*</span>
               </label>
@@ -643,7 +643,7 @@ export const StoreSettings: React.FC = () => {
             </div>
 
             {/* Descrição da Loja */}
-            <div className={s['form-group']}>
+            <div className="form-group">
               <label htmlFor="bio">
                 Descrição da Loja <span className={s.required}>*</span>
               </label>

@@ -212,7 +212,7 @@ export const UserNewTicket: React.FC = () => {
         <h2>Criar Novo Ticket</h2>
 
         {/* User Data Section */}
-        <div className={s['form-group']}>
+        <div className="form-group">
           <label>Seus dados (preenchidos automaticamente)</label>
           <div className={s['user-data-display']}>
             <div className={s['user-data-item']}>
@@ -227,7 +227,7 @@ export const UserNewTicket: React.FC = () => {
         </div>
 
         {/* Category Section */}
-        <div className={s['form-group']}>
+        <div className="form-group">
           <label>
             Categoria <span className={s.required}>*</span>
           </label>
@@ -250,12 +250,12 @@ export const UserNewTicket: React.FC = () => {
               </button>
             ))}
           </div>
-          {errors.category_id && <span className={s['error-message']}>{errors.category_id}</span>}
+          {errors.category_id && <span className="error-message">{errors.category_id}</span>}
         </div>
 
         {/* Related Order Section */}
         {orders.length > 0 && (
-          <div className={s['form-group']}>
+          <div className="form-group">
             <label>
               Pedido relacionado <span className={s.optional}>(opcional)</span>
             </label>
@@ -279,7 +279,7 @@ export const UserNewTicket: React.FC = () => {
         )}
 
         {/* Subject Field */}
-        <div className={s['form-group']}>
+        <div className="form-group">
           <label htmlFor="subject">
             Assunto <span className={s.required}>*</span>
           </label>
@@ -293,11 +293,11 @@ export const UserNewTicket: React.FC = () => {
             className={errors.subject ? s.error : ''}
             required
           />
-          {errors.subject && <span className={s['error-message']}>{errors.subject}</span>}
+          {errors.subject && <span className="error-message">{errors.subject}</span>}
         </div>
 
         {/* Description Field */}
-        <div className={s['form-group']}>
+        <div className="form-group">
           <label htmlFor="description">
             Descrição <span className={s.required}>*</span>
           </label>
@@ -311,11 +311,11 @@ export const UserNewTicket: React.FC = () => {
             className={errors.description ? s.error : ''}
             required
           />
-          {errors.description && <span className={s['error-message']}>{errors.description}</span>}
+          {errors.description && <span className="error-message">{errors.description}</span>}
         </div>
 
         {/* Form Actions */}
-        <div className={s['form-actions']}>
+        <div className="form-actions">
           <button
             type="button"
             className={s['btn-cancel']}

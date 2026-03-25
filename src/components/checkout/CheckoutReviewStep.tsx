@@ -156,7 +156,7 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
           Continuar para Pagamento
         </button>
         {!canContinue && (
-          <p className={s['validation-message']}>
+          <p className="validation-message">
             Por favor, selecione um endereço e uma opção de frete para continuar.
           </p>
         )}

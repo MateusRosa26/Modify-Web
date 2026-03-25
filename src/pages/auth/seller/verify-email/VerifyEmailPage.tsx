@@ -273,11 +273,11 @@ export default function VerifyEmail() {
               </p>
             </div>
 
-            <div className={s['form-group']}>
-              <label className={s['form-label']}>Código de Verificação</label>
+            <div className="form-group">
+              <label className="form-label">Código de Verificação</label>
               <input
                 type="text"
-                className={s['form-input']}
+                className="form-input"
                 placeholder="000000"
                 value={verificationCode}
                 onChange={(e) => {
@@ -298,7 +298,7 @@ export default function VerifyEmail() {
             <div className={s['verify-email-step-actions']} style={{ marginTop: '20px' }}>
               <button
                 type="button"
-                className={s['btn-primary']}
+                className="btn-primary"
                 onClick={handleCodeVerification}
                 disabled={isVerifying || verificationCode.length !== 6}
               >
@@ -325,7 +325,7 @@ export default function VerifyEmail() {
             </p>
             <button
               type="button"
-              className={s['btn-secondary']}
+              className="btn-secondary"
               onClick={handleResendEmail}
               disabled={isResending || !email}
               style={{ width: '100%' }}

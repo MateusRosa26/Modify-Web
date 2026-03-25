@@ -140,7 +140,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
 
   return (
     <div className={s['shipping-step']}>
-      <div className={s['step-header']}>
+      <div className="step-header">
         <h3>Informações de Envio</h3>
         <p>Essas informações calculam o frete para seus clientes</p>
       </div>
@@ -172,7 +172,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 placeholder="Ex: 30"
               />
               {localErrors.packageLength && (
-                <span className={s['error-message']}>{localErrors.packageLength}</span>
+                <span className="error-message">{localErrors.packageLength}</span>
               )}
             </div>
 
@@ -190,7 +190,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 placeholder="Ex: 20"
               />
               {localErrors.packageWidth && (
-                <span className={s['error-message']}>{localErrors.packageWidth}</span>
+                <span className="error-message">{localErrors.packageWidth}</span>
               )}
             </div>
 
@@ -208,7 +208,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 placeholder="Ex: 10"
               />
               {localErrors.packageHeight && (
-                <span className={s['error-message']}>{localErrors.packageHeight}</span>
+                <span className="error-message">{localErrors.packageHeight}</span>
               )}
             </div>
 
@@ -226,7 +226,7 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
                 placeholder="Ex: 500"
               />
               {localErrors.weight && (
-                <span className={s['error-message']}>{localErrors.weight}</span>
+                <span className="error-message">{localErrors.weight}</span>
               )}
             </div>
           </div>
@@ -273,11 +273,11 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
       </div>
 
       {/* Dica */}
-      <div className={s['step-tip']}>
-        <div className={s['tip-icon']}>
+      <div className="step-tip">
+        <div className="tip-icon">
           <img src={DicaIcon} alt="Dica" />
         </div>
-        <div className={s['tip-content']}>
+        <div className="tip-content">
           <strong>Dica: Como medir corretamente</strong>
           <ol className={s['tip-list']}>
             <li>Embale o produto como se fosse enviar</li>

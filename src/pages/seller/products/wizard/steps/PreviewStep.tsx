@@ -623,7 +623,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
 
   return (
     <div className={s['step-content']}>
-      <div className={s['step-header']}>
+      <div className="step-header">
         <h3>Preview e Confirmação</h3>
         <p>Revise os dados do seu produto antes de salvar</p>
       </div>
@@ -839,7 +839,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
 
             {publishAction === 'schedule' && (
               <div className={s['schedule-options']}>
-                <div className={s['form-group']}>
+                <div className="form-group">
                   <label htmlFor="scheduleDate">Data de Publicação:</label>
                   <input
                     type="date"
@@ -847,24 +847,24 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                     value={scheduleDate}
                     onChange={(e) => setScheduleDate(e.target.value)}
                     min={new Date().toISOString().split('T')[0]}
-                    className={s['form-input']}
+                    className="form-input"
                   />
                 </div>
-                <div className={s['form-group']}>
+                <div className="form-group">
                   <label htmlFor="scheduleTime">Hora de Publicação:</label>
                   <input
                     type="time"
                     id="scheduleTime"
                     value={scheduleTime}
                     onChange={(e) => setScheduleTime(e.target.value)}
-                    className={s['form-input']}
+                    className="form-input"
                   />
                 </div>
               </div>
             )}
 
             {submitError && (
-              <div className={s['error-message']}>
+              <div className="error-message">
                 <p>{submitError}</p>
               </div>
             )}
@@ -872,7 +872,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
             <div className={s['action-buttons']}>
               <button
                 type="button"
-                className={`${s.btn} ${s['btn-secondary']}`}
+                className={`${s.btn} btn-secondary`}
                 onClick={onPrevious}
                 disabled={isSubmitting}
               >
@@ -881,7 +881,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
 
               <button
                 type="button"
-                className={`${s.btn} ${s['btn-primary']}`}
+                className={`${s.btn} btn-primary`}
                 onClick={handleSubmit}
                 disabled={isSubmitting}
               >

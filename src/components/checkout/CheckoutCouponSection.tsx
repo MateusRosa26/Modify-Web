@@ -40,7 +40,7 @@ export const CheckoutCouponSection: React.FC<CheckoutCouponSectionProps> = ({
   if (appliedCoupon) {
     return (
       <div className={s['checkout-coupon-section']}>
-        <h3 className={s['section-title']}>Cupom de Desconto</h3>
+        <h3 className="section-title">Cupom de Desconto</h3>
         <div className={s['coupon-applied']}>
           <div className={s['coupon-info']}>
             <span className={s['coupon-code']}>{appliedCoupon}</span>
@@ -61,7 +61,7 @@ export const CheckoutCouponSection: React.FC<CheckoutCouponSectionProps> = ({
 
   return (
     <div className={s['checkout-coupon-section']}>
-      <h3 className={s['section-title']}>Cupom de Desconto</h3>
+      <h3 className="section-title">Cupom de Desconto</h3>
       <div className={s['coupon-input-group']}>
         <input
           type="text"

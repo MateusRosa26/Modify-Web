@@ -138,7 +138,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
   if (isLoading) {
     return (
       <div className={s['checkout-address-section']}>
-        <h3 className={s['section-title']}>Endereço de Entrega</h3>
+        <h3 className="section-title">Endereço de Entrega</h3>
         <p>Carregando endereços...</p>
       </div>
     );
@@ -146,7 +146,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
 
   return (
     <div className={s['checkout-address-section']}>
-      <h3 className={s['section-title']}>Endereço de Entrega</h3>
+      <h3 className="section-title">Endereço de Entrega</h3>
 
       {addresses.length === 0 ? (
         <div className={s['no-addresses']}>

@@ -330,8 +330,8 @@ export const UserAddressForm: React.FC = () => {
   if (isLoading && isEditing) {
     return (
       <div className={s['user-address-form']}>
-        <div className={s['loading-state']}>
-          <div className={s['loading-spinner']}></div>
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
           <p>Carregando endereço...</p>
         </div>
       </div>
@@ -343,7 +343,7 @@ export const UserAddressForm: React.FC = () => {
       <div className={s['page-header']}>
         <button
           type="button"
-          className={s['btn-back']}
+          className="btn-back"
           onClick={handleCancel}
           title="Voltar para endereços"
         >
@@ -356,8 +356,8 @@ export const UserAddressForm: React.FC = () => {
       {/* Form */}
       <form onSubmit={handleSubmit} className={s['address-form']}>
         {/* Nome do Endereço */}
-        <div className={s['form-group']}>
-          <label htmlFor="label" className={s['form-label']}>
+        <div className="form-group">
+          <label htmlFor="label" className="form-label">
             Nome <span className={s.required}>*</span>
           </label>
           <input
@@ -367,14 +367,14 @@ export const UserAddressForm: React.FC = () => {
             value={formData.label}
             onChange={handleChange}
             placeholder="Ex: Casa, Trabalho, Faculdade..."
-            className={`${s['form-input']} ${errors.label ? s.error : ''}`}
+            className={`form-input ${errors.label ? s.error : ''}`}
           />
-          {errors.label && <span className={s['error-message']}>{errors.label}</span>}
+          {errors.label && <span className="error-message">{errors.label}</span>}
         </div>
 
         {/* CEP */}
-        <div className={s['form-group']}>
-          <label htmlFor="postal_code" className={s['form-label']}>
+        <div className="form-group">
+          <label htmlFor="postal_code" className="form-label">
             CEP <span className={s.required}>*</span>
           </label>
           <div className={s['cep-input-wrapper']}>
@@ -387,21 +387,21 @@ export const UserAddressForm: React.FC = () => {
               onBlur={handleCEPBlur}
               placeholder="00000-000"
               maxLength={9}
-              className={`${s['form-input']} ${errors.postal_code ? s.error : ''}`}
+              className={`form-input ${errors.postal_code ? s.error : ''}`}
             />
             {isLoadingCEP && (
               <FiLoader className={s['cep-loading-icon']} size={18} />
             )}
           </div>
-          {errors.postal_code && <span className={s['error-message']}>{errors.postal_code}</span>}
+          {errors.postal_code && <span className="error-message">{errors.postal_code}</span>}
           {!errors.postal_code && formData.postal_code.replace(/\D/g, '').length === 8 && !isLoadingCEP && (
             <span className={s['cep-hint']}>Digite o CEP para preencher automaticamente o endereço</span>
           )}
         </div>
 
         {/* Endereço */}
-        <div className={s['form-group']}>
-          <label htmlFor="street_address" className={s['form-label']}>
+        <div className="form-group">
+          <label htmlFor="street_address" className="form-label">
             Endereço <span className={s.required}>*</span>
           </label>
           <input
@@ -411,14 +411,14 @@ export const UserAddressForm: React.FC = () => {
             value={formData.street_address}
             onChange={handleChange}
             placeholder="Rua, número, bairro..."
-            className={`${s['form-input']} ${errors.street_address ? s.error : ''}`}
+            className={`form-input ${errors.street_address ? s.error : ''}`}
           />
-          {errors.street_address && <span className={s['error-message']}>{errors.street_address}</span>}
+          {errors.street_address && <span className="error-message">{errors.street_address}</span>}
         </div>
 
         {/* Complemento */}
-        <div className={s['form-group']}>
-          <label htmlFor="address_line_2" className={s['form-label']}>
+        <div className="form-group">
+          <label htmlFor="address_line_2" className="form-label">
             Complemento <span className={s.optional}>(opcional)</span>
           </label>
           <input
@@ -428,13 +428,13 @@ export const UserAddressForm: React.FC = () => {
             value={formData.address_line_2}
             onChange={handleChange}
             placeholder="Apartamento, sala, andar..."
-            className={s['form-input']}
+            className="form-input"
           />
         </div>
 
         {/* Estado */}
-        <div className={s['form-group']}>
-          <label htmlFor="state" className={s['form-label']}>
+        <div className="form-group">
+          <label htmlFor="state" className="form-label">
             Estado <span className={s.required}>*</span>
           </label>
           <select
@@ -451,12 +451,12 @@ export const UserAddressForm: React.FC = () => {
               </option>
             ))}
           </select>
-          {errors.state && <span className={s['error-message']}>{errors.state}</span>}
+          {errors.state && <span className="error-message">{errors.state}</span>}
         </div>
 
         {/* Cidade */}
-        <div className={s['form-group']}>
-          <label htmlFor="city" className={s['form-label']}>
+        <div className="form-group">
+          <label htmlFor="city" className="form-label">
             Cidade <span className={s.required}>*</span>
           </label>
           <select
@@ -476,12 +476,12 @@ export const UserAddressForm: React.FC = () => {
               </option>
             ))}
           </select>
-          {errors.city && <span className={s['error-message']}>{errors.city}</span>}
+          {errors.city && <span className="error-message">{errors.city}</span>}
         </div>
 
         {/* País */}
-        <div className={s['form-group']}>
-          <label htmlFor="country" className={s['form-label']}>
+        <div className="form-group">
+          <label htmlFor="country" className="form-label">
             País
           </label>
           <input
@@ -490,14 +490,14 @@ export const UserAddressForm: React.FC = () => {
             name="country"
             value={formData.country}
             onChange={handleChange}
-            className={s['form-input']}
+            className="form-input"
             readOnly
           />
         </div>
 
         {/* Nome do Destinatário */}
-        <div className={s['form-group']}>
-          <label htmlFor="recipient_name" className={s['form-label']}>
+        <div className="form-group">
+          <label htmlFor="recipient_name" className="form-label">
             Nome do Destinatário <span className={s.optional}>(opcional)</span>
           </label>
           <input
@@ -507,12 +507,12 @@ export const UserAddressForm: React.FC = () => {
             value={formData.recipient_name}
             onChange={handleChange}
             placeholder="Nome completo do destinatário"
-            className={s['form-input']}
+            className="form-input"
           />
         </div>
 
         {/* Endereço Padrão */}
-        <div className={`${s['form-group']} ${s['checkbox-group']}`}>
+        <div className={`form-group ${s['checkbox-group']}`}>
           <label className={s['checkbox-label']}>
             <input
               type="checkbox"
@@ -526,7 +526,7 @@ export const UserAddressForm: React.FC = () => {
         </div>
 
         {/* Form Actions */}
-        <div className={s['form-actions']}>
+        <div className="form-actions">
           <button
             type="button"
             className={s['btn-cancel']}

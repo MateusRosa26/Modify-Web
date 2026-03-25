@@ -12,15 +12,15 @@ export const SellerGuide: React.FC = () => {
     <div className={s['seller-guide']}>
       <div className={s['seller-guide-container']}>
         <div className={s['guide-header']}>
-          <button className={s['btn-back']} onClick={() => navigate('/area-do-vendedor')}>
+          <button className="btn-back" onClick={() => navigate('/area-do-vendedor')}>
             <FiArrowLeft /> Voltar
           </button>
-          <div className={s['header-content']}>
-            <div className={s['header-title-group']}>
+          <div className="header-content">
+            <div className="header-title-group">
               <h1>Guia do Vendedor</h1>
             </div>
           </div>
-          <div className={s['header-actions']}>
+          <div className="header-actions">
             {/* Ações futuras podem ser adicionadas aqui */}
           </div>
         </div>

@@ -33,7 +33,7 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
   if (!selectedAddressId) {
     return (
       <div className={s['checkout-shipping-section']}>
-        <h3 className={s['section-title']}>Frete</h3>
+        <h3 className="section-title">Frete</h3>
         <p className={s['shipping-message']}>
           Selecione um endereço de entrega para calcular o frete.
         </p>
@@ -43,7 +43,7 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
 
   return (
     <div className={s['checkout-shipping-section']}>
-      <h3 className={s['section-title']}>Frete</h3>
+      <h3 className="section-title">Frete</h3>
 
       {isFreeShipping && (
         <div className={s['shipping-free-banner']}>

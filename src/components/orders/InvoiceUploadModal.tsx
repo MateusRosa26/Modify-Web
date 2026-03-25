@@ -335,7 +335,7 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
                         <FiDownload />
                       </button>
                       <button
-                        className={`${s['btn-action-icon']} ${s['btn-danger']}`}
+                        className={`${s['btn-action-icon']} btn-danger`}
                         onClick={() => handleRemove(invoice.id)}
                         disabled={isRemoving}
                         title="Remover"

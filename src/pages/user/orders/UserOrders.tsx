@@ -152,8 +152,8 @@ export const UserOrders: React.FC = () => {
   if (isLoading) {
     return (
       <div className={s['user-orders']}>
-        <div className={s['loading-state']}>
-          <div className={s['loading-spinner']}></div>
+        <div className="loading-state">
+          <div className="loading-spinner"></div>
           <p>Carregando pedidos...</p>
         </div>
       </div>
@@ -345,7 +345,7 @@ export const UserOrders: React.FC = () => {
           </div>
         </>
       ) : (
-        <div className={s['empty-state']}>
+        <div className="empty-state">
           <p>Nenhum pedido encontrado{dateRange !== 'all' || selectedStatus !== 'all' ? ' para os filtros selecionados' : ''}.</p>
           {(dateRange !== 'all' || selectedStatus !== 'all') && (
             <button
