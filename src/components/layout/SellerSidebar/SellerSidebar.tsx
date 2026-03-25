@@ -16,7 +16,8 @@ import {
   FiBook,
   FiLayers,
   FiTag,
-  FiTruck
+  FiTruck,
+  FiLink
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import './SellerSidebar.css';
@@ -148,6 +149,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           path: '/seller/store-settings'
         },
         { id: 'shipping-settings', label: 'Configurações de Frete', icon: <FiTruck size={20} />, path: '/seller/shipping-settings' },
+        { id: 'integrations', label: 'Integrações', icon: <FiLink size={20} />, path: '/seller/integrations' },
       ]
     },
     {
