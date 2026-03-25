@@ -4,7 +4,9 @@
  * Conteúdo: aviso de expiração + link para gerar novo PIX.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml } from '@utils/email/escape-html';
+import { wrapEmailLayout, buildCtaButton } from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface BuyerPixExpiredEmailData {
   nome_cliente: string;
@@ -13,33 +15,29 @@ export interface BuyerPixExpiredEmailData {
   pix_page_url: string;
 }
 
-const esc = (s: string) =>
-  String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-export function buyerPixExpiredTemplate(data: BuyerPixExpiredEmailData) {
+export function buyerPixExpiredTemplate(data: BuyerPixExpiredEmailData): EmailTemplate {
   const { nome_cliente, numero_pedido, valor_total, pix_page_url } = data;
 
   const contentHtml = `
-    <h2 style="color:#333;">Olá, ${esc(nome_cliente)}!</h2>
-    <p>O prazo do PIX para o pedido <strong>#${esc(numero_pedido)}</strong> no valor de <strong>R$ ${esc(valor_total)}</strong> expirou.</p>
-    <p>Mas não se preocupe! Você pode gerar um novo código PIX e finalizar sua compra.</p>
+    <h2 style="color:#1a1a1a;font-size:20px;margin:0 0 8px;">Olá, ${escapeHtml(nome_cliente)}!</h2>
+    <p style="color:#525252;margin:0 0 16px;">O prazo do PIX para o pedido <strong>#${escapeHtml(numero_pedido)}</strong> no valor de <strong>R$ ${escapeHtml(valor_total)}</strong> expirou.</p>
+    <p style="color:#525252;margin:0 0 24px;">Mas não se preocupe! Você pode gerar um novo código PIX e finalizar sua compra.</p>
 
     <div style="text-align:center;margin:28px 0;">
-      <a href="${esc(pix_page_url)}" style="display:inline-block;background:#e6a57e;color:white !important;padding:14px 28px;text-decoration:none;border-radius:6px;font-weight:600;">Gerar novo PIX</a>
+      ${buildCtaButton('Gerar novo PIX', pix_page_url, '#e6a57e')}
     </div>
 
-    <p style="color:#666;font-size:14px;">Se você já realizou o pagamento por outro meio, desconsidere este email.</p>
+    <p style="color:#737373;font-size:14px;text-align:center;">Se você já realizou o pagamento por outro meio, desconsidere este email.</p>
   `;
 
   const html = wrapEmailLayout({
     title: `PIX Expirado — Pedido #${numero_pedido}`,
-    headerTitle: 'PIX Expirado',
-    headerSubtitle: `Pedido #${numero_pedido}`,
+    preheader: `O PIX do pedido #${numero_pedido} expirou. Gere um novo código.`,
+    categoryTag: 'Pagamento',
+    badge: { text: 'PIX EXPIRADO', bgColor: '#FBE9E7', textColor: '#BF360C' },
     contentHtml,
+    footerContext: 'buyer',
+    isMarketing: false,
   });
 
   const text = `Olá, ${nome_cliente}!\n\nO prazo do PIX para o pedido #${numero_pedido} (R$ ${valor_total}) expirou.\n\nGere um novo PIX: ${pix_page_url}\n\nSe já pagou por outro meio, desconsidere este email.\n\nEquipe Modify`;
