@@ -191,19 +191,6 @@
   align-items: center;
 }
 
-.btn-primary,
-.btn-secondary,
-.btn-text {
-  padding: 0.875rem 2rem;
-  border-radius: 10px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: none;
-  width: 100%;
-  max-width: 360px;
-}
 
 
 

@@ -1025,24 +1025,7 @@
 
 
 
-.form-input,
-.form-textarea,
-.form-select {
-  padding: 0.75rem;
-  border: 2px solid #e5e7eb;
-  border-radius: 8px;
-  font-size: 1rem;
-  transition: border-color 0.2s ease;
-  background: white;
-}
 
-.form-input:focus,
-.form-textarea:focus,
-.form-select:focus {
-  outline: none;
-  border-color: #7EBFE6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
 
 
 

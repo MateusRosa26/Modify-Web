@@ -157,7 +157,7 @@
   line-height: 1.5;
 }
 
-.filters-sidebar {
+.explore-filters-sidebar {
   position: sticky;
   top: 2rem;
   align-self: start;
@@ -230,7 +230,7 @@
     gap: 1.5rem;
   }
 
-  .filters-sidebar {
+  .explore-filters-sidebar {
     display: none; /* Oculto no mobile — filtros aparecem no bottom sheet */
   }
 

@@ -53,34 +53,10 @@
   font-size: 12px;
 }
 
-.form-input,
-.form-select {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 16px;
-  color: #1a202c;
-  background: #ffffff;
-  transition: all 0.2s;
-  font-family: inherit;
-}
-
-.form-input:focus,
-.form-select:focus {
-  outline: none;
-  border-color: #e6a57e;
-  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
-}
 
 
 
-.form-input:disabled,
-.form-select:disabled {
-  background: #f7fafc;
-  color: #718096;
-  cursor: not-allowed;
-}
+
 
 .form-input.error,
 .form-select.error {

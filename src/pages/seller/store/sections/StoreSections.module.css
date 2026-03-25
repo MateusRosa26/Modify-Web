@@ -2825,12 +2825,6 @@ button.btn-danger:not(.btn-icon):disabled {
   }
 
   /* Feedback visual melhorado para ações */
-  .btn-primary:focus-visible,
-  .btn-secondary:focus-visible,
-  .btn-icon:focus-visible {
-    outline: 3px solid rgba(230, 165, 126, 0.4);
-    outline-offset: 2px;
-  }
 
   /* Melhor contraste em mobile */
   .section-title-row h3 {
