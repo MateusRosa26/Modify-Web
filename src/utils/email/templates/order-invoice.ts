@@ -3,7 +3,9 @@
  * NF-e é opcional: este template é usado quando o vendedor opta por anexar e enviar a NF-e ao comprador.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
+import { wrapEmailLayout, buildCtaButton, buildInfoGrid } from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface OrderInvoiceEmailData {
   orderNumber: string;
@@ -12,64 +14,56 @@ export interface OrderInvoiceEmailData {
   invoiceFileName?: string;
 }
 
-export interface OrderInvoiceEmailTemplate {
-  subject: string;
-  html: string;
-  text: string;
-}
-
-const CUSTOM_STYLES = `
-  .order-info { background: #e5e7eb; padding: 15px; border-radius: 6px; margin: 20px 0; }
-`;
-
-export function orderInvoiceTemplate(data: OrderInvoiceEmailData): OrderInvoiceEmailTemplate {
+export function orderInvoiceTemplate(data: OrderInvoiceEmailData): EmailTemplate {
   const { orderNumber, customerName, invoiceUrl, invoiceFileName } = data;
+
   const displayName = customerName || 'Cliente';
+  // SECURITY: sanitize external URL before using in href
+  const safeInvoiceUrl = sanitizeUrl(invoiceUrl);
+
+  const infoGrid = buildInfoGrid([
+    { label: 'Pedido', value: `#${orderNumber}` },
+  ]);
+
+  const fileNameBlock = invoiceFileName
+    ? `<p style="font-size:13px;color:#404040;margin:12px 0 0 0;"><strong>Arquivo:</strong> ${escapeHtml(invoiceFileName)}</p>`
+    : '';
 
   const contentHtml = `
-    <h2>Olá, ${displayName}!</h2>
-    <p>O vendedor anexou a Nota Fiscal Eletrônica (NF-e) referente ao seu pedido.</p>
-    <div class="order-info">
-      <p><strong>Pedido:</strong> #${orderNumber}</p>
-      ${invoiceFileName ? `<p><strong>Arquivo:</strong> ${invoiceFileName}</p>` : ''}
-    </div>
-    <p>Clique no botão abaixo para visualizar ou baixar a NF-e:</p>
-    <div style="text-align: center;">
-      <a href="${invoiceUrl}" class="button" target="_blank" rel="noopener noreferrer">Ver / Baixar NF-e</a>
-    </div>
-    <p>Se o botão não funcionar, copie e cole este link no seu navegador:</p>
-    <p style="word-break: break-all; font-size: 12px; color: #666;">${invoiceUrl}</p>
-    <p>Em caso de dúvidas, entre em contato com o vendedor ou com nosso suporte.</p>
-  `;
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Sua NF-e está disponível</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(displayName)}, a nota fiscal eletrônica (NF-e) do seu pedido foi disponibilizada pelo vendedor.</p>
+${infoGrid}
+${fileNameBlock}
+<p style="font-size:13px;color:#404040;margin:20px 0;">Clique abaixo para visualizar ou baixar sua NF-e:</p>
+<div style="text-align:center;margin:24px 0 8px 0;">
+${buildCtaButton('Ver NF-e', safeInvoiceUrl, '#059669')}
+</div>
+<p style="font-size:12px;color:#737373;text-align:center;margin:16px 0 0 0;">Em caso de dúvidas, entre em contato com o vendedor ou com nosso suporte.</p>`;
 
   const html = wrapEmailLayout({
-    title: 'NF-e do Pedido - Modify',
-    headerTitle: 'Nota Fiscal do seu pedido',
-    headerSubtitle: 'Nota Fiscal do seu pedido',
+    title: `NF-e do pedido #${orderNumber}`,
+    preheader: `NF-e do pedido #${orderNumber} disponível.`,
+    categoryTag: 'Pedido',
     contentHtml,
-    accentColor: '#059669',
-    customStyles: CUSTOM_STYLES,
+    ctaColor: '#059669',
+    footerContext: 'buyer',
+    isMarketing: false,
   });
 
+  const text = `Olá, ${displayName}!
+
+O vendedor disponibilizou a Nota Fiscal Eletrônica (NF-e) referente ao seu pedido.
+
+Pedido: #${orderNumber}
+${invoiceFileName ? `Arquivo: ${invoiceFileName}\n` : ''}
+Para visualizar ou baixar a NF-e, acesse:
+${invoiceUrl}
+
+Em caso de dúvidas, entre em contato com o vendedor ou com nosso suporte.`;
+
   return {
-    subject: `Sua NF-e do Pedido #${orderNumber} - Modify`,
+    subject: `NF-e do pedido #${orderNumber}`,
     html,
-    text: `
-      NF-e do Pedido #${orderNumber} - Modify
-      
-      Olá, ${displayName}!
-      
-      O vendedor anexou a Nota Fiscal Eletrônica (NF-e) referente ao seu pedido.
-      
-      Pedido: #${orderNumber}
-      ${invoiceFileName ? `Arquivo: ${invoiceFileName}` : ''}
-      
-      Para visualizar ou baixar a NF-e, acesse:
-      ${invoiceUrl}
-      
-      Em caso de dúvidas, entre em contato com o vendedor ou com nosso suporte.
-      
-      © 2024 Modify. Todos os direitos reservados.
-    `,
+    text,
   };
 }

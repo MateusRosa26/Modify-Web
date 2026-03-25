@@ -7,10 +7,11 @@
  */
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import { sellerActivationNudgeTemplate } from '../_shared/email/templates/seller-activation-nudge.ts';
+import { APP_URL } from '../_shared/email/layout.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const APP_URL = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com';
 
 function getCorsHeaders() {
   return {
@@ -20,30 +21,6 @@ function getCorsHeaders() {
     'Content-Type': 'application/json',
   };
 }
-
-const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-function buildS4Html(data: { nome_seller: string; addProductUrl: string }) {
-  return `
-    <h2>Olá, ${esc(data.nome_seller)}!</h2>
-    <p>Vimos que você criou sua conta na Modify, mas ainda não cadastrou seu primeiro produto. Sabemos que dar o primeiro passo pode parecer trabalhoso, mas é mais simples do que parece.</p>
-    <p>Para começar a vender, você só precisa:</p>
-    <ol>
-      <li>Cadastrar pelo menos um produto com fotos e descrição</li>
-      <li>Configurar seu método de envio</li>
-      <li>Pronto — sua loja já estará visível para compradores</li>
-    </ol>
-    <p>O primeiro produto costuma levar menos de 10 minutos para cadastrar. E se precisar de ajuda, nosso guia de onboarding cobre tudo passo a passo.</p>
-    <div style="text-align: center;">
-      <a href="${esc(data.addProductUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Cadastrar meu primeiro produto</a>
-    </div>
-    <p>Estamos aqui para ajudar no que precisar.</p>
-    <p>Equipe Modify</p>
-  `;
-}
-
-const LAYOUT = (title: string, header: string, subtitle: string, content: string) =>
-  `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p>${esc(header)}</p><p style="margin:4px 0 0 0;font-size:14px;color:#404040">${esc(subtitle)}</p></div><div class="content">${content}</div><div class="footer"><p>© 2024 Modify. Todos os direitos reservados.</p><p>Este é um email automático, não responda.</p></div></div></body></html>`;
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: getCorsHeaders() });
@@ -119,21 +96,10 @@ Deno.serve(async (req: Request) => {
       if (!user?.email) continue;
 
       const nome_seller = user.user_metadata?.name || user.email?.split('@')[0] || 'Vendedor';
-      const html = LAYOUT(
-        'Sua loja na Modify está quase pronta',
-        'Sua loja está quase pronta',
-        `${nome_seller}, falta pouco!`,
-        buildS4Html({ nome_seller, addProductUrl })
-      );
-      const text = `Olá, ${nome_seller}!\n\nVimos que você criou sua conta na Modify, mas ainda não cadastrou seu primeiro produto. Para começar: 1) Cadastrar produto 2) Configurar envio 3) Pronto.\n\nCadastrar: ${addProductUrl}\n\nEquipe Modify`;
+      const email = sellerActivationNudgeTemplate({ nome_seller, addProductUrl });
 
       const { error: emailError } = await supabase.functions.invoke('send-email', {
-        body: {
-          to: user.email,
-          subject: `${nome_seller}, sua loja na Modify está quase pronta`,
-          html,
-          text,
-        },
+        body: { to: user.email, subject: email.subject, html: email.html, text: email.text },
       });
 
       if (emailError) {

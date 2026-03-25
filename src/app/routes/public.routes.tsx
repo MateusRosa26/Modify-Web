@@ -27,6 +27,7 @@ const ExploreStoresPage = lazy(() =>
 const StorePage = lazy(() =>
   import('@pages/store/StorePage').then(m => ({ default: m.StorePage }))
 )
+const SearchPage = lazy(() => import('@pages/search/SearchPage'))
 
 // Lazy load das páginas do blog
 const BlogListPage = lazy(() =>
@@ -47,13 +48,13 @@ export const PublicRoutes = () => {
     <>
       {/* Home - agora é o Marketplace */}
       <Route path="/" element={<MarketplacePage />} />
-      
+
       {/* Sobre - página institucional */}
       <Route path="/sobre" element={<HomePage />} />
-      
+
       {/* Marketplace - mantido para compatibilidade */}
       <Route path="/marketplace" element={<MarketplacePage />} />
-      
+
       {/* Product Details */}
       <Route path="/product/:id" element={<Suspense fallback={<PageFallback />}><ProductDetailsPage /></Suspense>} />
 
@@ -68,7 +69,7 @@ export const PublicRoutes = () => {
 
       {/* Store Page */}
       <Route path="/store/:id" element={<Suspense fallback={<PageFallback />}><StorePage /></Suspense>} />
-      
+
       {/* User Routes */}
       <Route path="/user/signup" element={<UserSignupPage />} />
       <Route path="/user/verify-email" element={<UserVerifyEmailPage />} />
@@ -94,13 +95,14 @@ export const publicRoutes = (
       <Route path="/explore/products/promotions" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
       <Route path="/explore/stores" element={<Suspense fallback={<PageFallback />}><ExploreStoresPage /></Suspense>} />
       <Route path="/store/:id" element={<Suspense fallback={<PageFallback />}><StorePage /></Suspense>} />
+      <Route path="/search" element={<Suspense fallback={<PageFallback />}><SearchPage /></Suspense>} />
       <Route path="/blog" element={<BlogErrorBoundary><Suspense fallback={<PageFallback />}><BlogListPage /></Suspense></BlogErrorBoundary>} />
       <Route path="/blog/:slug" element={<BlogErrorBoundary><Suspense fallback={<PageFallback />}><BlogPostPage /></Suspense></BlogErrorBoundary>} />
       <Route path="/faq" element={<FAQPage />} />
       <Route path="/politica-de-trocas" element={<ExchangePolicyPage />} />
       <Route path="/contato" element={<ContactPage />} />
     </Route>
-    
+
     {/* Rotas sem MarketplaceLayout */}
     <Route path="/sobre" element={<HomePage />} />
     <Route path="/user/signup" element={<UserSignupPage />} />
@@ -110,4 +112,3 @@ export const publicRoutes = (
     <Route path="/pedido/:orderId/pix" element={<Suspense fallback={<PageFallback />}><PixPaymentPage /></Suspense>} />
   </>
 )
-

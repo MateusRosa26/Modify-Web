@@ -1,10 +1,11 @@
 /**
  * Template S19: Ticket de suporte encerrado (Seller)
  * Gatilho: Ticket do seller marcado como resolvido.
- * Sem CTA de avaliação por enquanto.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml } from '@utils/email/escape-html';
+import { wrapEmailLayout, buildCtaButton, buildInfoGrid, APP_URL } from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface SellerTicketResolvedData {
   nome_seller: string;
@@ -12,60 +13,56 @@ export interface SellerTicketResolvedData {
   assunto_ticket: string;
 }
 
-export interface SellerTicketResolvedTemplate {
-  subject: string;
-  html: string;
-  text: string;
-}
-
-const escapeHtml = (s: string) =>
-  String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-export function sellerTicketResolvedTemplate(
-  data: SellerTicketResolvedData
-): SellerTicketResolvedTemplate {
-  const { nome_seller, numero_ticket, assunto_ticket } = data;
+export function sellerTicketResolvedTemplate(data: SellerTicketResolvedData): EmailTemplate {
+  const nomeSellerEsc = escapeHtml(data.nome_seller ?? '');
 
   const contentHtml = `
-    <h2>Olá, ${escapeHtml(nome_seller)}!</h2>
-    <p>Informamos que o seu ticket de suporte #${escapeHtml(numero_ticket)} foi resolvido.</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Resumo:</strong></p>
-      <p style="margin:8px 0;">Ticket: #${escapeHtml(numero_ticket)}</p>
-      <p style="margin:8px 0;">Assunto: ${escapeHtml(assunto_ticket)}</p>
-      <p style="margin:8px 0;">Status: Resolvido</p>
-    </div>
-    <p>Se o problema não foi resolvido ou se você precisa de mais ajuda, é só responder este e-mail que reabriremos o ticket.</p>
-    <p>Equipe Modify</p>
-  `;
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Ticket resolvido!</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${nomeSellerEsc}, seu ticket de suporte foi marcado como resolvido.</p>
+
+<div style="margin:0 0 20px 0;">
+  ${buildInfoGrid([
+    { label: 'Ticket', value: `#${data.numero_ticket ?? ''}` },
+    { label: 'Assunto', value: data.assunto_ticket ?? '' },
+  ])}
+</div>
+
+<p style="font-size:13px;color:#525252;line-height:1.6;margin:0 0 16px 0;">
+  Se precisar, pode reabrir entrando em contato com nossa equipe de suporte.
+</p>
+
+<div style="text-align:center;margin:24px 0;">
+  ${buildCtaButton('Ver detalhes', `${APP_URL}/seller/support`)}
+</div>`;
 
   const html = wrapEmailLayout({
-    title: `Ticket #${numero_ticket} resolvido`,
-    headerTitle: 'Ticket resolvido',
-    headerSubtitle: `#${escapeHtml(numero_ticket)}`,
+    title: `Ticket #${data.numero_ticket} resolvido`,
+    preheader: `Seu ticket #${data.numero_ticket} foi resolvido.`,
+    categoryTag: 'Suporte',
     contentHtml,
+    badge: { text: 'RESOLVIDO', bgColor: '#E8F5E9', textColor: '#2E7D32' },
+    footerContext: 'seller',
+    isMarketing: false,
   });
 
   return {
-    subject: `Seu ticket #${numero_ticket} foi resolvido`,
+    subject: `Ticket #${data.numero_ticket} resolvido`,
     html,
-    text: `
-Olá, ${nome_seller}!
+    text: `Ticket #${data.numero_ticket} resolvido
 
-Informamos que o seu ticket de suporte #${numero_ticket} foi resolvido.
+Olá, ${data.nome_seller}!
 
-Resumo:
-Ticket: #${numero_ticket}
-Assunto: ${assunto_ticket}
+Informamos que o seu ticket de suporte foi marcado como resolvido.
+
+Ticket: #${data.numero_ticket}
+Assunto: ${data.assunto_ticket}
 Status: Resolvido
 
-Se o problema não foi resolvido ou se você precisa de mais ajuda, é só responder este e-mail que reabriremos o ticket.
+Se precisar, pode reabrir entrando em contato com nossa equipe de suporte.
 
-Equipe Modify
-    `.trim(),
+Ver detalhes: ${APP_URL}/seller/support
+
+---
+Modify — modifybr.com.br`,
   };
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
 import { StoreTagFilters, type StoreTagFiltersData } from '@components/store/StoreTagFilters';
@@ -11,6 +11,8 @@ import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
 import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
 import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
+import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
+import type { StoreBannerItem } from '@hooks/store/use-store-banners';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import './ExploreStoresPage.css';
@@ -52,6 +54,23 @@ export const ExploreStoresPage: React.FC = () => {
     sort: tagFilters.sort ?? 'recommended',
   });
 
+  const storeBanners = useMemo((): StoreBannerItem[] => {
+    const items = stores
+      .filter((s) => s.cover_image)
+      .map((s) => ({
+        imageUrl: s.cover_image!,
+        storeId: s.id,
+        brandName: s.brand_name ?? 'Loja',
+        profileImage: s.profile_image ?? null,
+      }));
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }, [stores]);
+
   const handleStoreClick = (storeId: string) => {
     navigate(`/store/${storeId}`);
   };
@@ -74,14 +93,19 @@ export const ExploreStoresPage: React.FC = () => {
       <PageHelmet seoData={seoData} />
       <div className="explore-stores-page">
         <div className="explore-stores-banner">
+        {storeBanners.length > 0 ? (
+          <SellerBannerCarousel banners={storeBanners} />
+        ) : (
           <img
-          src={bannerVitrine}
-          alt="Marcas e lojas de moda independente brasileira na Modify"
-          className="explore-stores-banner-img"
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-        />
+            src={bannerVitrine}
+            alt=""
+            aria-hidden="true"
+            className="explore-stores-banner-img"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        )}
       </div>
 
       <main className="explore-stores-main">

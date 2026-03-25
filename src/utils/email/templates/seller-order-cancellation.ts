@@ -3,7 +3,14 @@
  * Gatilho: Status do pedido — cancelado ou devolução.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
+import {
+  APP_URL,
+  buildCtaButton,
+  buildInfoGrid,
+  wrapEmailLayout,
+} from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface SellerOrderCancellationData {
   nome_seller: string;
@@ -13,38 +20,56 @@ export interface SellerOrderCancellationData {
   orderUrl?: string;
 }
 
-export function sellerOrderCancellationTemplate(data: SellerOrderCancellationData) {
+export function sellerOrderCancellationTemplate(data: SellerOrderCancellationData): EmailTemplate {
   const { nome_seller, numero_pedido, tipo_evento, motivo, orderUrl } = data;
-  const appUrl = import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com';
-  const url = orderUrl || `${appUrl}/seller/orders`;
+  const url = sanitizeUrl(orderUrl || `${APP_URL}/seller/orders`);
+  const isCancellation = tipo_evento === 'Cancelado';
 
-  const motivoLine = motivo ? `<p style="margin:8px 0;"><strong>Motivo:</strong> ${motivo}</p>` : '';
+  const gridItems: Array<{ label: string; value: string }> = [
+    { label: 'Pedido', value: `#${numero_pedido}` },
+    { label: 'Evento', value: tipo_evento },
+  ];
+  if (motivo) {
+    gridItems.push({ label: 'Motivo', value: motivo });
+  }
 
   const contentHtml = `
-    <h2>Olá, ${nome_seller}.</h2>
-    <p>Informamos que o pedido #${numero_pedido} teve uma atualização:</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Status:</strong> ${tipo_evento}</p>
-      ${motivoLine}
-    </div>
-    <p>Você pode consultar todos os detalhes e acompanhar o processo pelo seu painel.</p>
-    <div style="text-align: center;">
-      <a href="${url}" class="button">Ver detalhes do pedido</a>
-    </div>
-    <p>Se tiver dúvidas sobre o processo, entre em contato conosco.</p>
-    <p>Equipe Modify</p>
-  `;
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Atualização do pedido #${escapeHtml(numero_pedido)}</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_seller)}, o pedido abaixo teve uma atualização de status:</p>
+<p style="font-size:13px;color:#666;margin:0 0 16px;">Sabemos que cancelamentos podem ser frustrantes. Estamos aqui se precisar de ajuda.</p>
+${buildInfoGrid(gridItems)}
+<p style="font-size:13px;color:#404040;line-height:1.6;margin:20px 0 24px;">Você pode consultar todos os detalhes e acompanhar o processo pelo seu painel. Se tiver dúvidas, entre em contato com nosso suporte.</p>
+${buildCtaButton('Ver detalhes do pedido', url)}
+`;
+
+  const subject = `Pedido #${numero_pedido} — atualização`;
 
   const html = wrapEmailLayout({
-    title: `Atualização sobre o pedido #${numero_pedido}`,
-    headerTitle: 'Atualização do pedido',
-    headerSubtitle: `Pedido #${numero_pedido}`,
+    title: subject,
+    preheader: `Atualização sobre o pedido #${numero_pedido}.`,
+    categoryTag: 'Vendas',
+    badge: {
+      text: isCancellation ? 'CANCELADO' : 'DEVOLUÇÃO',
+      bgColor: isCancellation ? '#F5F0F0' : '#F5F2EF',
+      textColor: isCancellation ? '#7A6565' : '#7A6B5E',
+    },
     contentHtml,
+    footerContext: 'seller',
+    isMarketing: false,
   });
 
-  return {
-    subject: `Atualização sobre o pedido #${numero_pedido}`,
-    html,
-    text: `Olá, ${nome_seller}.\n\nO pedido #${numero_pedido} teve uma atualização: ${tipo_evento}${motivo ? `. Motivo: ${motivo}` : ''}.\n\nVer detalhes: ${url}\n\nEquipe Modify`,
-  };
+  const text = `Pedido #${numero_pedido} — atualização
+
+Olá, ${nome_seller}. O pedido abaixo teve uma atualização de status:
+
+Sabemos que cancelamentos podem ser frustrantes. Estamos aqui se precisar de ajuda.
+
+Pedido: #${numero_pedido}
+Evento: ${tipo_evento}${motivo ? `\nMotivo: ${motivo}` : ''}
+
+Você pode consultar todos os detalhes e acompanhar o processo pelo seu painel.
+
+Ver detalhes do pedido: ${url}`;
+
+  return { subject, html, text };
 }

@@ -12,6 +12,7 @@ export const ROUTES = {
   EXPLORE_PRODUCTS_NEW: '/explore/products/new',
   EXPLORE_PRODUCTS_PROMOTIONS: '/explore/products/promotions',
   EXPLORE_STORES: '/explore/stores',
+  SEARCH: '/search',
   STORE: '/store/:id',
   USER_SIGNUP: '/user/signup',
   USER_VERIFY_EMAIL: '/user/verify-email',

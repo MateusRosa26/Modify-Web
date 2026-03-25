@@ -4,74 +4,65 @@
  * Disparar apenas uma vez por seller.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
+import {
+  APP_URL,
+  buildCtaButton,
+  buildInfoGrid,
+  wrapEmailLayout,
+} from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface SellerFirstProductData {
   nome_seller: string;
   addProductUrl?: string;
 }
 
-export interface SellerFirstProductTemplate {
-  subject: string;
-  html: string;
-  text: string;
-}
-
-const escapeHtml = (s: string) =>
-  String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-export function sellerFirstProductTemplate(
-  data: SellerFirstProductData
-): SellerFirstProductTemplate {
+export function sellerFirstProductTemplate(data: SellerFirstProductData): EmailTemplate {
   const { nome_seller, addProductUrl } = data;
-  const appUrl = import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com';
-  const url = addProductUrl || `${appUrl}/seller/products/new`;
+  const url = sanitizeUrl(addProductUrl || `${APP_URL}/seller/products/new`);
+
+  const tipsGrid = buildInfoGrid([
+    { label: 'Fotos', value: 'Fundo neutro e boa iluminação — pelo menos 3 fotos por produto' },
+    { label: 'Descrição', value: 'Material, medidas, cuidados e o que torna a peça especial' },
+    { label: 'Variedade', value: 'Lojas com 5+ produtos têm muito mais visibilidade' },
+  ]);
 
   const contentHtml = `
-    <h2>Olá, ${escapeHtml(nome_seller)}!</h2>
-    <p>Seu primeiro produto já está publicado e visível para compradores na Modify. Esse é um grande passo!</p>
-    <p><strong>Dicas para aumentar suas chances de venda:</strong></p>
-    <ul>
-      <li><strong>Fotos de qualidade:</strong> use fundo neutro, boa iluminação e mostre detalhes da peça. Pelo menos 3 fotos por produto fazem diferença.</li>
-      <li><strong>Descrições completas:</strong> inclua material, medidas, instruções de cuidado e o que torna a peça especial.</li>
-      <li><strong>Mais variedade:</strong> lojas com 5 ou mais produtos têm muito mais visibilidade. Quanto mais produtos, mais oportunidades de venda.</li>
-    </ul>
-    <div style="text-align: center;">
-      <a href="${url}" class="button">Cadastrar mais produtos</a>
-    </div>
-    <p>Continue assim. Estamos torcendo pelo sucesso da sua marca.</p>
-    <p>Equipe Modify</p>
-  `;
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Sua loja está no ar!</p>
+<p style="font-size:13px;color:#666;margin:0 0 16px;">Parabéns ${escapeHtml(nome_seller)}! Seu primeiro produto já está publicado e visível para compradores na Modify.</p>
+<p style="font-size:14px;font-weight:600;color:#1a1a1a;margin:0 0 12px;">Dicas para aumentar suas vendas:</p>
+${tipsGrid}
+<p style="font-size:14px;color:#404040;line-height:1.6;margin:20px 0 24px;">Continue cadastrando produtos e construindo sua vitrine. Estamos torcendo pelo sucesso da sua marca.</p>
+${buildCtaButton('Cadastrar mais produtos', url)}
+`;
+
+  const subject = `Sua loja está no ar, ${nome_seller}!`;
 
   const html = wrapEmailLayout({
-    title: 'Sua loja na Modify está no ar',
-    headerTitle: 'Sua loja está no ar!',
-    headerSubtitle: 'Primeiro produto publicado',
+    title: subject,
+    preheader: 'Dicas para aumentar suas vendas na Modify.',
+    categoryTag: 'Sua Loja',
     contentHtml,
+    footerContext: 'seller',
+    isMarketing: true,
   });
 
-  return {
-    subject: `Sua loja na Modify está no ar, ${nome_seller}!`,
-    html,
-    text: `
-Olá, ${nome_seller}!
+  const text = `Sua loja está no ar, ${nome_seller}!
 
-Seu primeiro produto já está publicado e visível para compradores na Modify. Esse é um grande passo!
+Seu primeiro produto já está publicado e visível para compradores na Modify. Esse é um grande passo — parabéns!
 
-Dicas para aumentar suas chances de venda:
-- Fotos de qualidade: use fundo neutro, boa iluminação e mostre detalhes da peça. Pelo menos 3 fotos por produto fazem diferença.
-- Descrições completas: inclua material, medidas, instruções de cuidado e o que torna a peça especial.
-- Mais variedade: lojas com 5 ou mais produtos têm muito mais visibilidade. Quanto mais produtos, mais oportunidades de venda.
+Dicas para aumentar suas vendas:
+
+- Fotos: fundo neutro e boa iluminação — pelo menos 3 fotos por produto.
+- Descrição: material, medidas, cuidados e o que torna a peça especial.
+- Variedade: lojas com 5 ou mais produtos têm muito mais visibilidade.
+
+Continue cadastrando produtos e construindo sua vitrine.
 
 Cadastrar mais produtos: ${url}
 
-Continue assim. Estamos torcendo pelo sucesso da sua marca.
+Estamos torcendo pelo sucesso da sua marca.`;
 
-Equipe Modify
-    `.trim(),
-  };
+  return { subject, html, text };
 }

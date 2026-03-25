@@ -22,8 +22,9 @@ import { useAuth } from '@contexts/AuthContext';
 import { ImageGallery } from '@components/product/ImageGallery';
 import { ProductReviews } from '@components/product/ProductReviews';
 import { StickyCTABar } from '@components/product/StickyCTABar';
-import { FiHeart } from 'react-icons/fi';
-import { AiOutlineStar } from 'react-icons/ai';
+import { FiHeart, FiShare2, FiCheck, FiLink } from 'react-icons/fi';
+import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
+import { AiFillStar } from 'react-icons/ai';
 import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
 import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
 import ConfeccaoIcon from '@assets/Icons/Qualidade/thread and needle.svg?url';
@@ -86,6 +87,13 @@ function renderSpecContent(text: string): React.ReactNode {
 /** Verifica se a subcategoria tem regra de gramatura (mesma fonte de verdade do wizard: quality_grammage_rules por slug). */
 function subcategoryRequiresGrammage(subcategoryName: string | null | undefined): boolean {
   return mapSubcategoryNameToClothingType(subcategoryName) !== null;
+}
+
+const LOW_STOCK_THRESHOLD = 5;
+
+function capitalizeFirstLetter(str: string): string {
+  if (!str) return str;
+  return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
 export const ProductDetailsPage: React.FC = () => {
@@ -215,13 +223,19 @@ export const ProductDetailsPage: React.FC = () => {
       toggleFavorite(product.id, 'product', product);
     }
   };
-  const { 
+
+  const {
     categoryTable,
     subcategoryTable
     // getPrimaryTable // Not used currently
   } = useProductSizeCharts(product?.id);
   
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [sizeError, setSizeError] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement>(null);
+  const [showCartToast, setShowCartToast] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
   const [showCareGuideModal, setShowCareGuideModal] = useState(false);
@@ -237,12 +251,6 @@ export const ProductDetailsPage: React.FC = () => {
     fastest?: { name: string; price: number; delivery_time: number; company?: string };
   } | null>(null);
   const { getShippingQuotes } = useMelhorEnvio();
-
-  // Helper function to capitalize first letter
-  const capitalizeFirstLetter = (str: string): string => {
-    if (!str) return str;
-    return str.charAt(0).toUpperCase() + str.slice(1);
-  };
 
   // Get primary size table - recalcula sempre que as tabelas mudarem
   const primarySizeTable = React.useMemo(() => {
@@ -339,12 +347,96 @@ export const ProductDetailsPage: React.FC = () => {
     }
   }, [product, trackProductView, canTrackMetaPixel]);
 
+  useEffect(() => {
+    if (!showCartToast) return;
+    const t = setTimeout(() => setShowCartToast(false), 2500);
+    return () => clearTimeout(t);
+  }, [showCartToast]);
+
+  useEffect(() => {
+    if (!shareCopied) return;
+    const t = setTimeout(() => setShareCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [shareCopied]);
+
+  useEffect(() => {
+    if (!shareMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (shareMenuRef.current && !shareMenuRef.current.contains(e.target as Node)) {
+        setShareMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShareMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [shareMenuOpen]);
 
   if (isLoadingProduct) {
     return (
-      <div className="product-details-loading">
-        <div className="loader"></div>
-        <p>Carregando detalhes do produto...</p>
+      <div className="product-details-page" aria-busy="true" aria-label="Carregando produto...">
+        <div className="container">
+          {/* Breadcrumb skeleton */}
+          <div className="skeleton-box" style={{ height: 12, width: 280, marginTop: '1.5rem', marginBottom: '2rem' }} />
+
+          <div className="product-main">
+            {/* Coluna esquerda — galeria */}
+            <div>
+              <div className="skeleton-box" style={{ width: '100%', aspectRatio: '3/4', borderRadius: 6 }} />
+              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
+                {[1, 2, 3, 4].map(i => (
+                  <div key={i} className="skeleton-box" style={{ width: 60, height: 60, borderRadius: 4, flexShrink: 0 }} />
+                ))}
+              </div>
+            </div>
+
+            {/* Coluna direita — info */}
+            <div className="skeleton-info-col">
+              {/* Brand + badge */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div className="skeleton-box" style={{ height: 14, width: 120 }} />
+                <div className="skeleton-box" style={{ height: 24, width: 80, borderRadius: 100 }} />
+              </div>
+              {/* Título (2 linhas) */}
+              <div className="skeleton-box" style={{ height: 22, width: '85%' }} />
+              <div className="skeleton-box" style={{ height: 22, width: '60%' }} />
+              {/* Preço */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: 4 }}>
+                <div className="skeleton-box" style={{ height: 14, width: 80 }} />
+                <div className="skeleton-box" style={{ height: 26, width: 130 }} />
+              </div>
+              {/* Avaliação */}
+              <div className="skeleton-box" style={{ height: 14, width: 160, marginTop: 4 }} />
+              {/* Cor label + swatches */}
+              <div className="skeleton-box" style={{ height: 14, width: 80, marginTop: 8 }} />
+              <div style={{ display: 'flex', gap: '0.75rem' }}>
+                {[1, 2, 3].map(i => (
+                  <div key={i} className="skeleton-box" style={{ width: 32, height: 32, borderRadius: '50%' }} />
+                ))}
+              </div>
+              {/* Tamanho label + botões */}
+              <div className="skeleton-box" style={{ height: 14, width: 70, marginTop: 8 }} />
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                {[1, 2, 3, 4].map(i => (
+                  <div key={i} className="skeleton-box" style={{ width: 45, height: 45 }} />
+                ))}
+              </div>
+              {/* Bloco de frete */}
+              <div className="skeleton-box" style={{ height: 90, borderRadius: 8, marginTop: 8 }} />
+              {/* Botões de CTA */}
+              <div style={{ display: 'flex', gap: '1rem', marginTop: 8 }}>
+                <div className="skeleton-box" style={{ flex: 2, height: 56, borderRadius: 2 }} />
+                <div className="skeleton-box" style={{ flex: 2, height: 56, borderRadius: 2 }} />
+                <div className="skeleton-box" style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 2 }} />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -420,19 +512,75 @@ export const ProductDetailsPage: React.FC = () => {
     : sortSizesAscending(allInventorySizes);
 
   // Get sizes that exist in inventory but are out of stock (for the selected color or all if no color selected)
-  const outOfStockSizes = sizesToShow.filter((size: string) => 
+  const outOfStockSizes = sizesToShow.filter((size: string) =>
     allInventorySizes.includes(size) && !availableSizes.includes(size)
   );
 
-  const handleAddToCart = async () => {
-    if (!selectedSize) {
-      alert('Por favor, selecione um tamanho.');
+  // ── Urgência de estoque baixo (#5) ──────────────────────────────────────
+  const selectedInventoryItem =
+    selectedSize
+      ? product.inventory?.find(
+          (item: any) =>
+            item.size_name === selectedSize &&
+            (!selectedColor || capitalizeFirstLetter(item.color_name) === selectedColor)
+        ) ?? null
+      : null;
+
+  const selectedItemStock: number | null =
+    selectedInventoryItem?.available_quantity ?? null;
+
+  const showLowStock =
+    selectedItemStock !== null &&
+    selectedItemStock > 0 &&
+    selectedItemStock <= LOW_STOCK_THRESHOLD;
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (isMobile && navigator.share) {
+      const displayPrice = product?.sale_price && product.sale_price > 0 && product.sale_price < (product?.price || 0)
+        ? product.sale_price
+        : product?.price;
+      const priceText = displayPrice
+        ? ` por R$ ${displayPrice.toFixed(2).replace('.', ',')}`
+        : '';
+      const text = `Confira ${product?.name || 'este produto'}${priceText} na Modify!`;
+      try {
+        await navigator.share({ title: product?.name, text, url });
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+      }
       return;
     }
+    setShareMenuOpen(prev => !prev);
+  };
 
+  const handleCopyLink = async () => {
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = url;
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.focus();
+      el.select();
+      try { document.execCommand('copy'); setShareCopied(true); } finally { document.body.removeChild(el); }
+    }
+    setShareMenuOpen(false);
+  };
+
+  const handleAddToCart = (): boolean => {
+    if (!selectedSize) {
+      setSizeError(true);
+      return false;
+    }
+    setSizeError(false);
     const selectedColorData = colors.find(c => c.name === selectedColor);
     const primaryImage = product.images?.find(img => img.is_primary) || product.images?.[0];
-
     addToCart({
       productId: product.id,
       name: product.name,
@@ -446,7 +594,9 @@ export const ProductDetailsPage: React.FC = () => {
       sellerName: product.seller?.brand_name || 'Loja Parceira',
       sellerId: product.seller_id || ''
     });
+    setShowCartToast(true);
     // Tracking de cart_add agora é feito automaticamente pelo CartContext
+    return true;
   };
 
   const handleCalculateShipping = async () => {
@@ -499,9 +649,8 @@ export const ProductDetailsPage: React.FC = () => {
   };
 
   const handleBuy = () => {
-    handleAddToCart();
-    // In a real app, you might want to wait for addToCart or just navigate
-    // navigate('/checkout'); 
+    const success = handleAddToCart();
+    if (success) navigate('/checkout');
   };
 
   return (
@@ -667,7 +816,7 @@ export const ProductDetailsPage: React.FC = () => {
                 style={{ cursor: 'pointer' }}
               >
                 <span className="stars">
-                  <AiOutlineStar size={16} />
+                  <AiFillStar size={16} color="#f59e0b" />
                   {productAverageRating.toFixed(1)}
                 </span>
                 <span className="reviews">({formatReviewsText(productReviewsCount)})</span>
@@ -695,30 +844,69 @@ export const ProductDetailsPage: React.FC = () => {
             {/* Sizes */}
             <div className="selection-group">
               <div className="selection-header">
-                <label>Tamanho</label>
+                <label style={sizeError ? { color: '#dc2626' } : undefined}>
+                  Tamanho{sizeError && (
+                    <span style={{ fontWeight: 400 }}> — selecione para continuar</span>
+                  )}
+                </label>
                 {primarySizeTable && (
                   <button className="btn-link btn-size-guide-link" onClick={() => setIsSizeModalOpen(true)}>
                     Guia de tamanhos
                   </button>
                 )}
               </div>
-              <div className="size-buttons">
+              <div className={`size-buttons${sizeError ? ' has-error' : ''}`}>
                 {sizesToShow.map((size: string) => {
                   const isAvailable = availableSizes.includes(size);
                   const isOutOfStock = outOfStockSizes.includes(size);
+
+                  if (isOutOfStock) {
+                    return (
+                      <Tooltip key={size} content="Esgotado no momento" placement="top">
+                        <button
+                          className="size-btn out-of-stock"
+                          disabled
+                        >
+                          {size}
+                        </button>
+                      </Tooltip>
+                    );
+                  }
+
                   return (
                     <button
                       key={size}
-                      className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''} ${isOutOfStock ? 'out-of-stock' : ''}`}
+                      className={`size-btn ${selectedSize === size ? 'active' : ''} ${!isAvailable ? 'disabled' : ''}`}
                       disabled={!isAvailable}
-                      onClick={() => setSelectedSize(size)}
-                      title={isOutOfStock ? 'Tamanho esgotado' : isAvailable ? 'Disponível' : 'Indisponível'}
+                      onClick={() => { setSizeError(false); setSelectedSize(size); }}
+                      title={isAvailable ? undefined : 'Indisponível'}
                     >
                       {size}
                     </button>
                   );
                 })}
               </div>
+              {/* Hint estático para dispositivos touch onde o Tooltip não dispara */}
+              {outOfStockSizes.length > 0 && (
+                <p className="out-of-stock-hint">
+                  Tamanhos riscados estão esgotados no momento
+                </p>
+              )}
+              {sizeError && (
+                <p className="size-error-message" role="alert">
+                  ⚠ Selecione um tamanho para continuar
+                </p>
+              )}
+              {showLowStock && selectedItemStock !== null && (
+                <p className="low-stock-badge">
+                  <span className="low-stock-bar" aria-hidden="true" />
+                  <span>
+                    <strong>Apenas {selectedItemStock}{' '}
+                    {selectedItemStock === 1 ? 'unidade disponível' : 'unidades disponíveis'}</strong>{' '}
+                    no tamanho {selectedSize}
+                  </span>
+                </p>
+              )}
             </div>
 
             {/* Calcular frete */}
@@ -745,16 +933,26 @@ export const ProductDetailsPage: React.FC = () => {
                   {shippingLoading ? 'Calculando...' : 'Calcular'}
                 </button>
               </div>
-              <span className="shipping-cep-hint">Digite seu CEP (apenas números) e clique em Calcular.</span>
+              <span className="shipping-cep-hint">Digite seu CEP (somente números) e clique em Calcular.</span>
               {shippingError && (
                 <p className="shipping-error" role="alert">{shippingError}</p>
               )}
               {shippingResult && (
                 <div className="shipping-result">
-                  <p className="shipping-result-item">
-                    <strong>Econômico:</strong> {formatCurrency(shippingResult.cheapest.price)} — até {shippingResult.cheapest.delivery_time} {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
-                    {shippingResult.cheapest.name && ` (${shippingResult.cheapest.name})`}
-                  </p>
+                  {shippingResult.cheapest.price === 0 ? (
+                    <p className="shipping-free-badge">
+                      ✓ Frete grátis — até {shippingResult.cheapest.delivery_time}{' '}
+                      {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                      {shippingResult.cheapest.name && ` (${shippingResult.cheapest.name})`}
+                    </p>
+                  ) : (
+                    <p className="shipping-result-item">
+                      <strong>Econômico:</strong> {formatCurrency(shippingResult.cheapest.price)} — até{' '}
+                      {shippingResult.cheapest.delivery_time}{' '}
+                      {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                      {shippingResult.cheapest.name && ` (${shippingResult.cheapest.name})`}
+                    </p>
+                  )}
                   {shippingResult.fastest && (
                     <p className="shipping-result-item">
                       <strong>Rápido:</strong> {formatCurrency(shippingResult.fastest.price)} — até {shippingResult.fastest.delivery_time} {shippingResult.fastest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
@@ -772,13 +970,55 @@ export const ProductDetailsPage: React.FC = () => {
               <button className="btn-add-cart" onClick={handleAddToCart} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
                 {isSeller ? 'INDISPONÍVEL PARA VENDEDORES' : 'ADICIONAR AO CARRINHO'}
               </button>
-              <button 
+              <button
                 className={`btn-wishlist ${favorited ? 'active' : ''}`}
                 onClick={handleFavoriteClick}
                 aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
               >
                 <FiHeart size={24} fill={favorited ? "currentColor" : "none"} />
               </button>
+              <div className="product-share-container" ref={shareMenuRef}>
+                <button
+                  className={`btn-share${shareCopied ? ' copied' : ''}`}
+                  onClick={handleShare}
+                  aria-label={shareCopied ? 'Link copiado!' : 'Compartilhar produto'}
+                  title={shareCopied ? 'Link copiado!' : 'Compartilhar'}
+                  type="button"
+                  aria-expanded={shareMenuOpen}
+                >
+                  {shareCopied ? <FiCheck size={22} /> : <FiShare2 size={22} />}
+                </button>
+                {shareMenuOpen && (
+                  <div className="product-share-menu" role="menu">
+                    {(() => {
+                      const url = encodeURIComponent(window.location.href);
+                      const displayPrice = product?.sale_price && product.sale_price > 0 && product.sale_price < (product?.price || 0)
+                        ? product.sale_price
+                        : product?.price;
+                      const priceText = displayPrice
+                        ? ` por R$ ${displayPrice.toFixed(2).replace('.', ',')}`
+                        : '';
+                      const text = encodeURIComponent(`Confira ${product?.name || 'este produto'}${priceText} na Modify!`);
+                      return (
+                        <>
+                          <a className="product-share-option product-share-option--whatsapp" href={`https://wa.me/?text=${text}%20${url}`} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => setShareMenuOpen(false)}>
+                            <FaWhatsapp size={16} /> WhatsApp
+                          </a>
+                          <a className="product-share-option product-share-option--facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${url}`} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => setShareMenuOpen(false)}>
+                            <FaFacebook size={16} /> Facebook
+                          </a>
+                          <a className="product-share-option product-share-option--twitter" href={`https://twitter.com/intent/tweet?text=${text}&url=${url}`} target="_blank" rel="noopener noreferrer" role="menuitem" onClick={() => setShareMenuOpen(false)}>
+                            <FaXTwitter size={16} /> X (Twitter)
+                          </a>
+                          <button className="product-share-option product-share-option--copy" onClick={handleCopyLink} role="menuitem">
+                            <FiLink size={16} /> {shareCopied ? 'Copiado!' : 'Copiar link'}
+                          </button>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Product Details Accordion */}
@@ -1006,12 +1246,12 @@ export const ProductDetailsPage: React.FC = () => {
       {isSizeModalOpen && primarySizeTable && (
         <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsSizeModalOpen(false); }}>
           <div className="modal-content" onMouseDown={(e) => e.stopPropagation()}>
+            <button className="close-btn" onClick={() => setIsSizeModalOpen(false)} aria-label="Fechar">×</button>
             <div className="modal-header">
               <div className="modal-title-group">
                 <h2>Tabela de Medidas</h2>
                 <span className="table-name">{primarySizeTable.name}</span>
               </div>
-              <button className="close-btn" onClick={() => setIsSizeModalOpen(false)}>×</button>
             </div>
             <div className="modal-body">
               {primarySizeTable.sizes && primarySizeTable.sizes.length > 0 ? (
@@ -1232,9 +1472,20 @@ export const ProductDetailsPage: React.FC = () => {
           onAddToCart={handleAddToCart}
           disabled={!selectedSize || isSeller}
           disabledMessage={isSeller ? 'Indisponível para vendedores' : !selectedSize ? 'Selecione um tamanho' : undefined}
+          productName={product.name}
+          selectedSize={selectedSize || undefined}
+          selectedColor={selectedColor || undefined}
         />
       )}
     </div>
+
+    {/* Toast de confirmação de carrinho (#10) */}
+    {showCartToast && (
+      <div className="cart-toast" role="status" aria-live="polite">
+        <span className="cart-toast-icon">✓</span>
+        <span>Adicionado ao carrinho!</span>
+      </div>
+    )}
     </>
   );
 };

@@ -194,8 +194,9 @@ export const StorePage: React.FC = () => {
     if (isTouchDevice && navigator.share) {
       const url = window.location.href;
       const title = store?.brand_name || 'Loja';
+      const text = `Confira a loja ${store?.brand_name || ''} na Modify! Moda independente brasileira`;
       try {
-        await navigator.share({ title, url });
+        await navigator.share({ title, text, url });
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         console.error('Erro ao compartilhar:', err);
@@ -494,13 +495,13 @@ export const StorePage: React.FC = () => {
                   aria-expanded={shareMenuOpen}
                 >
                   <FiShare2 size={14} />
-                  {shareCopied ? 'Copiado!' : 'Compartilhar'}
+                  {shareCopied ? 'Copiado!' : <span className="share-btn-text">Compartilhar</span>}
                 </button>
                 {shareMenuOpen && (
                   <div className="store-share-menu" role="menu">
                     {(() => {
                       const url = encodeURIComponent(window.location.href);
-                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify`);
+                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify! Moda independente brasileira`);
                       return (
                         <>
                           <a
@@ -560,6 +561,7 @@ export const StorePage: React.FC = () => {
                   />
                   {searchQuery && (
                     <button
+                      type="button"
                       className="search-clear"
                       onClick={() => setSearchQuery('')}
                       aria-label="Limpar busca"
@@ -636,8 +638,9 @@ export const StorePage: React.FC = () => {
           </aside>
 
           <div className="store-products-content">
-            {/* Botão de filtros — visível apenas em mobile */}
+            {/* Barra de filtros/busca/sort — visível em tablet e mobile */}
             <div className="store-products-bar">
+              {/* Botão filtros */}
               <button
                 type="button"
                 className={`store-filters-trigger${activeStoreFiltersCount > 0 ? ' has-active' : ''}`}
@@ -654,6 +657,31 @@ export const StorePage: React.FC = () => {
                   <span className="store-filters-trigger-badge">{activeStoreFiltersCount}</span>
                 )}
               </button>
+
+              {/* Busca — oculta em desktop via CSS (≥1025px) */}
+              <div className="store-search-wrapper store-bar-search">
+                <FiSearch className="search-icon" />
+                <input
+                  type="text"
+                  className="store-search-input"
+                  placeholder="Buscar produtos..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {searchQuery && (
+                  <button type="button" className="search-clear" onClick={() => setSearchQuery('')} aria-label="Limpar busca">
+                    ×
+                  </button>
+                )}
+              </div>
+
+              {/* Sort — oculto em desktop via CSS (≥1025px) */}
+              <div className="store-bar-sort">
+                <ProductSort
+                  sortOrder={filters.sortOrder ?? 'trending'}
+                  onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
+                />
+              </div>
             </div>
 
             {/* Seções de produtos */}
@@ -689,19 +717,22 @@ export const StorePage: React.FC = () => {
                   return null;
                 })()}
                 {sections.map((section) => (
-                  <StoreSection
+                  <div
                     key={section.id}
-                    section={section}
-                    sellerId={store.id}
-                    brandName={store.brand_name}
-                    searchQuery={searchQuery}
-                    filters={filters}
-                    isExpanded={expandedSections.has(section.id)}
-                    onToggleExpand={() => toggleSectionExpand(section.id)}
-                    onProductClick={handleProductClick}
-                    onFilteredCount={handleSectionFilteredCount}
-                    initialLimit={INITIAL_PRODUCT_LIMIT}
-                  />
+                  >
+                    <StoreSection
+                      section={section}
+                      sellerId={store.id}
+                      brandName={store.brand_name}
+                      searchQuery={searchQuery}
+                      filters={filters}
+                      isExpanded={expandedSections.has(section.id)}
+                      onToggleExpand={() => toggleSectionExpand(section.id)}
+                      onProductClick={handleProductClick}
+                      onFilteredCount={handleSectionFilteredCount}
+                      initialLimit={INITIAL_PRODUCT_LIMIT}
+                    />
+                  </div>
                 ))}
               </div>
             )}

@@ -1324,18 +1324,22 @@
     padding: 0 1.5rem;
   }
 
-  .store-products-layout {
-    grid-template-columns: minmax(240px, 280px) 1fr;
+  /* store-products-layout sem sidebar: 1 coluna full width */
+  /* Sobrescreve o :has() de alta especificidade do desktop */
+  .store-products-layout,
+  .store-products-layout:has(.store-filters-sidebar--collapsed) {
+    grid-template-columns: 1fr;
     gap: 1.5rem;
     padding: 0 1rem;
   }
 
+  /* Sidebar oculta — filtros via bottom sheet */
   .store-filters-sidebar {
-    max-height: none;
+    display: none;
   }
 
   .store-hero-banner {
-    aspect-ratio: 4 / 1;
+    aspect-ratio: 3.5 / 1;
     max-height: none;
   }
 
@@ -1345,14 +1349,62 @@
   }
 
   .store-logo {
-    width: 92px;
-    height: 92px;
+    width: 76px;
+    height: 76px;
   }
 
   .store-name {
     font-size: 1.5rem;
   }
+}
 
+/* ==========================================
+   RESPONSIVE - TABLET (641px – 1024px)
+   Sem sidebar. 3 colunas. Controles na barra.
+   ========================================== */
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* Barra de controles: filtros + busca + sort em linha */
+  .store-products-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Busca ocupa o espaço restante */
+  .store-bar-search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Sort fixo */
+  .store-bar-sort .product-sort-select-wrapper {
+    max-width: 160px;
+  }
+
+  .store-bar-sort .product-sort {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Ocultar busca/sort do header — migrou para a barra */
+  .store-info-search {
+    display: none;
+  }
+
+  /* Ocultar texto "Compartilhar" — só ícone */
+  .share-btn-text {
+    display: none;
+  }
+
+  .store-action-btn--share {
+    padding: 0 0.75rem;
+    min-width: 38px;
+    justify-content: center;
+  }
+
+  /* 3 colunas de produto sem sidebar */
   .section-products {
     grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
@@ -1417,14 +1469,11 @@
     padding: 0 1rem;
   }
 
-  .store-filters-sidebar {
-    display: none; /* Oculto em mobile — filtros aparecem no bottom sheet */
-  }
-
   /* Barra de trigger (só visível em mobile, escondida via min-width no final) */
   .store-products-bar {
     display: flex;
     align-items: center;
+    gap: 0.75rem;
     margin-bottom: 1rem;
   }
 
@@ -1474,11 +1523,6 @@
     gap: 2.5rem;
   }
 
-  .section-products {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
-  }
-
   .section-expand-btn {
     padding: 0.5rem 1.125rem;
     font-size: 0.8125rem;
@@ -1501,30 +1545,11 @@
   }
 
   .store-logo {
-    width: 64px;
-    height: 64px;
     border-radius: 12px;
   }
 
-  .store-logo-placeholder {
-    font-size: 1.5rem;
-  }
-
-  .store-name {
-    font-size: 1.1rem;
-  }
-
-  .store-page .store-bio {
-    text-align: center;
-  }
-
   .container {
-    padding: 0 0.75rem;
-  }
-
-  .section-products {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.5rem;
+    padding: 0 0.5rem;
   }
 
   .section-expand-btn {
@@ -1740,87 +1765,232 @@
 }
 
 /* ==========================================
-   RESPONSIVE - MOBILE MEDIUM (640px)
-   Empilha logo + detalhes verticalmente
+   RESPONSIVE - MOBILE COMPACTO (≤640px)
+   Layout horizontal: logo + info + CTAs
    ========================================== */
 
 @media (max-width: 640px) {
-  .store-info-content {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 0.875rem;
+  /* Banner menor para liberar espaço para os produtos */
+  .store-hero-banner {
+    aspect-ratio: 2.5 / 1;
   }
 
+  /* Store info: horizontal (reverte o column do 480px herdado) */
+  .store-info-content {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.75rem;
+  }
+
+  /* Logo compacta */
   .store-logo {
-    width: 72px;
-    height: 72px;
-    border-radius: 14px;
-    border-width: 3px;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border-width: 2px;
+    flex-shrink: 0;
   }
 
   .store-logo-placeholder {
-    font-size: 1.75rem;
+    font-size: 1rem;
   }
 
+  /* Detalhes alinhados à esquerda */
   .store-details {
-    align-items: center;
+    align-items: flex-start;
   }
 
   .store-details-header {
-    justify-content: center;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.375rem;
   }
 
   .store-name {
-    font-size: 1.25rem;
-    text-align: center;
+    font-size: 0.875rem;
+    text-align: left;
+    flex-shrink: 0;
   }
 
   .store-stats {
-    justify-content: center;
+    justify-content: flex-start;
   }
 
   .store-style-badges {
+    justify-content: flex-start;
+  }
+
+  /* Bio oculta — não há espaço no mobile */
+  .store-page .store-bio-wrapper {
+    display: none;
+  }
+
+  /* CTAs: coluna compacta à direita */
+  .store-info-actions {
+    align-self: flex-start;
+    padding-top: 0;
+    align-items: flex-start;
+    flex-shrink: 0;
+    gap: 4px;
+  }
+
+  .store-info-actions-btns {
+    flex-direction: row;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .store-action-btn {
+    height: 28px;
+    padding: 0 0.625rem;
+    font-size: 0.75rem;
+  }
+
+  .store-action-btn--share {
+    padding: 0;
+    width: 28px;
+    min-width: 28px;
     justify-content: center;
   }
 
-  .store-page .store-bio {
-    text-align: center;
-    font-size: 0.875rem;
+  /* Texto "Compartilhar" oculto no mobile — só ícone */
+  .share-btn-text {
+    display: none;
   }
 
-  .store-page .store-bio-expand-btn {
-    display: block;
-    margin: 0.25rem auto 0;
-  }
-
-  .store-info-actions {
-    align-self: center;
-    align-items: center;
-    width: 100%;
-  }
-
+  /* Busca e sort estão na store-products-bar — ocultar do header */
   .store-info-search {
+    display: none;
+  }
+
+  /* Section header compacto e centralizado */
+  .section-title-group {
+    justify-content: center;
+  }
+
+  .section-title-pill {
+    font-size: 0.625rem;
+    padding: 0.1875rem 0.625rem;
+  }
+
+  .section-title-line {
+    display: none;
+  }
+
+  .store-page .store-section .section-header {
+    margin-bottom: 0.5rem;
+  }
+
+  /* 2 colunas de produto — gap menor, cards maiores */
+  .section-products {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.375rem;
+  }
+
+  .section-expand-btn {
+    padding: 0.5rem 1.125rem;
+    font-size: 0.8125rem;
+  }
+
+  /* Botão Filtros — menor e mais sutil no mobile */
+  .store-filters-trigger {
+    height: 32px;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-color: #e5e7eb;
+    color: #6b7280;
+  }
+
+  .store-filters-trigger.has-active {
+    background: #1a1a1a;
+    border-color: #1a1a1a;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Sort na barra: ícone apenas, mobile */
+  .store-bar-sort .product-sort-select-wrapper {
+    width: 36px;
+    max-width: 36px;
+    height: 32px;
+    flex: none;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+  }
+
+  .store-bar-sort .product-sort-select {
+    position: absolute;
+    inset: 0;
     width: 100%;
-  }
-
-  .store-info-search .store-search-wrapper {
-    flex: 1;
-    min-width: 0;
-  }
-
-  /* No mobile o menu abre para a esquerda para não sair da tela */
-  .store-share-menu {
-    right: auto;
-    left: 0;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    padding: 0;
   }
 }
 
-/* No desktop/tablet, esconder o trigger e a barra mobile */
-@media (min-width: 769px) {
+/* Ocultar barra de controles no desktop */
+@media (min-width: 1025px) {
   .store-products-bar {
     display: none;
   }
+
+  /* Ocultar busca/sort duplicados no desktop */
+  .store-bar-search,
+  .store-bar-sort {
+    display: none;
+  }
+}
+
+/* ==========================================
+   STORE PRODUCTS BAR — busca e sort (tablet + mobile)
+   ========================================== */
+
+/* Wrapper de busca dentro da barra */
+.store-bar-search {
+  position: relative;
+}
+
+.store-bar-search .search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+.store-bar-search .store-search-input {
+  padding: 0.4375rem 2rem 0.4375rem 2rem;
+  height: 36px;
+  font-size: 0.8125rem;
+  width: 100%;
+}
+
+/* Sort dentro da barra */
+.store-bar-sort .product-sort {
+  margin: 0;
+  padding: 0;
+}
+
+.store-bar-sort .product-sort-label {
+  display: none;
+}
+
+.store-bar-sort .product-sort-select-wrapper {
+  max-width: 140px;
+}
+
+.store-bar-sort .product-sort-select {
+  height: 36px;
+  font-size: 0.8125rem;
+  padding: 0.4375rem 1.75rem 0.4375rem 0.5rem;
 }
 
 /* ==========================================

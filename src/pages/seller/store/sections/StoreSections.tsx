@@ -1994,7 +1994,7 @@ export const StoreSections: React.FC = () => {
       <div className="store-sections-error">
         <h2>Erro ao carregar seções</h2>
         <p>{error.message}</p>
-        <button onClick={() => navigate('/area-do-vendedor')}>Voltar ao Dashboard</button>
+        <button onClick={() => navigate('/area-do-vendedor')}>Voltar ao Início</button>
       </div>
     );
   }

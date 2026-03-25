@@ -1,18 +1,126 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import {
+  FiUsers, FiDollarSign, FiTag, FiMaximize2, FiDroplet,
+  FiLayers, FiAward, FiStar, FiChevronLeft, FiChevronRight,
+  FiSearch, FiX
+} from 'react-icons/fi';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
+import { PRICE_RANGE_CONFIG, LOCAL_STORAGE_EXPANDED_KEY } from '@components/product/ProductFilters.constants';
 import { useProductsExplore } from '@hooks/product/use-products-explore';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
+import { useStoreBanners } from '@hooks/store/use-store-banners';
+import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import './ExploreProductsPage.css';
+
+const EXPLORE_SIDEBAR_COLLAPSED_KEY = 'explore-sidebar-collapsed';
+
+function isExploreFilterActive(key: string, filters: ProductFiltersData): boolean {
+  switch (key) {
+    case 'gender':   return !!filters.gender;
+    case 'price':    return (filters.priceRanges?.length ?? 0) > 0
+                       || filters.minPrice !== undefined
+                       || filters.maxPrice !== undefined;
+    case 'category': return (filters.categoryIds?.length ?? 0) > 0
+                       || (filters.subcategoryIds?.length ?? 0) > 0;
+    case 'size':     return (filters.sizes?.length ?? 0) > 0;
+    case 'color':    return (filters.colors?.length ?? 0) > 0;
+    case 'material': return (filters.fabricIds?.length ?? 0) > 0;
+    case 'quality':  return (filters.qualityLevels?.length ?? 0) > 0;
+    case 'brand':    return (filters.brandIds?.length ?? 0) > 0;
+    default:         return false;
+  }
+}
+
+const EXPLORE_SIDEBAR_ICONS: Array<{ key: string; icon: React.ComponentType<{ size?: number }>; label: string }> = [
+  { key: 'gender',   icon: FiUsers,      label: 'Gênero' },
+  { key: 'price',    icon: FiDollarSign, label: 'Preço' },
+  { key: 'category', icon: FiTag,        label: 'Categ.' },
+  { key: 'size',     icon: FiMaximize2,  label: 'Tam.' },
+  { key: 'color',    icon: FiDroplet,    label: 'Cor' },
+  { key: 'material', icon: FiLayers,     label: 'Mat.' },
+  { key: 'quality',  icon: FiAward,      label: 'Qual.' },
+  { key: 'brand',    icon: FiStar,       label: 'Marca' },
+];
+
+interface ExploreIconStripProps {
+  filters: ProductFiltersData;
+  onExpand: () => void;
+}
+
+const ExploreIconStrip: React.FC<ExploreIconStripProps> = ({ filters, onExpand }) => (
+  <div className="explore-sidebar-icon-strip">
+    {EXPLORE_SIDEBAR_ICONS.map(({ key, icon: Icon, label }) => (
+      <button
+        key={key}
+        type="button"
+        className={`explore-sidebar-icon-btn${isExploreFilterActive(key, filters) ? ' is-active' : ''}`}
+        onClick={onExpand}
+        aria-label={`${label}${isExploreFilterActive(key, filters) ? ' (filtro ativo)' : ''}`}
+        title={label}
+      >
+        <Icon size={16} />
+        <span className="explore-sidebar-icon-label">{label}</span>
+      </button>
+    ))}
+  </div>
+);
+
+ExploreIconStrip.displayName = 'ExploreIconStrip';
+
+function getFiltersFromURL(search: string): ProductFiltersData {
+  const searchParams = new URLSearchParams(search);
+  const filters: ProductFiltersData = {};
+
+  const sortParam = searchParams.get('sort');
+  if (sortParam && ['trending', 'newest', 'discount_desc', 'price_asc', 'price_desc', 'rating_desc', 'sales_desc'].includes(sortParam)) {
+    filters.sortOrder = sortParam as SortOrder;
+  }
+  const categoryId = searchParams.get('category');
+  if (categoryId) filters.categoryIds = [categoryId];
+  const subcategoryId = searchParams.get('subcategory');
+  if (subcategoryId) filters.subcategoryIds = [subcategoryId];
+  const brandIdsParam = searchParams.get('brandIds');
+  if (brandIdsParam) filters.brandIds = brandIdsParam.split(',').filter(Boolean);
+  const genderParam = searchParams.get('gender');
+  if (genderParam && ['FEMININO', 'MASCULINO', 'UNISEX'].includes(genderParam)) {
+    filters.gender = genderParam as 'FEMININO' | 'MASCULINO' | 'UNISEX';
+  }
+  const priceRangeParam = searchParams.get('priceRange');
+  if (priceRangeParam && PRICE_RANGE_CONFIG.some(r => r.id === priceRangeParam)) {
+    filters.priceRanges = [priceRangeParam];
+  }
+  const minPriceParam = searchParams.get('minPrice');
+  if (minPriceParam) {
+    const n = Number(minPriceParam);
+    if (!Number.isNaN(n) && n >= 0) filters.minPrice = n;
+  }
+  const maxPriceParam = searchParams.get('maxPrice');
+  if (maxPriceParam) {
+    const n = Number(maxPriceParam);
+    if (!Number.isNaN(n) && n >= 0) filters.maxPrice = n;
+  }
+  const sizesParam = searchParams.get('sizes');
+  if (sizesParam) filters.sizes = sizesParam.split(',').map(s => s.trim()).filter(Boolean);
+  const colorsParam = searchParams.get('colors');
+  if (colorsParam) filters.colors = colorsParam.split(',').map(s => s.trim()).filter(Boolean);
+  const fabricIdsParam = searchParams.get('fabricIds');
+  if (fabricIdsParam) filters.fabricIds = fabricIdsParam.split(',').map(s => s.trim()).filter(Boolean);
+  const qualityLevelsParam = searchParams.get('qualityLevels');
+  if (qualityLevelsParam) filters.qualityLevels = qualityLevelsParam.split(',').map(s => s.trim()).filter(Boolean);
+
+  return filters;
+}
 
 export const ExploreProductsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  
+  const { banners: productPageBanners } = useStoreBanners();
+
   // SEO Meta Tags
   const seoData = usePageSEO({
     title: 'Explorar Roupas e Moda Independente | Marketplace Modify',
@@ -20,44 +128,7 @@ export const ExploreProductsPage: React.FC = () => {
     keywords: KEYWORDS_BY_PAGE.explore,
     canonical: '/explore/products',
   });
-  
-  // Ler query params da URL
-  const getFiltersFromURL = (search: string): ProductFiltersData => {
-    const searchParams = new URLSearchParams(search);
-    const filters: ProductFiltersData = {};
-    
-    // Ordenação da query string
-    const sortParam = searchParams.get('sort');
-    if (sortParam && ['trending', 'newest', 'discount_desc', 'price_asc', 'price_desc', 'rating_desc', 'sales_desc'].includes(sortParam)) {
-      filters.sortOrder = sortParam as SortOrder;
-    }
-    
-    // Categoria da query string
-    const categoryId = searchParams.get('category');
-    if (categoryId) {
-      filters.categoryIds = [categoryId];
-    }
-    
-    // Subcategoria da query string
-    const subcategoryId = searchParams.get('subcategory');
-    if (subcategoryId) {
-      filters.subcategoryIds = [subcategoryId];
-    }
-    
-    // Marca(s) da query string
-    const brandIdsParam = searchParams.get('brandIds');
-    if (brandIdsParam) {
-      filters.brandIds = brandIdsParam.split(',').filter(Boolean);
-    }
-    
-    // Gênero da query string
-    const genderParam = searchParams.get('gender');
-    if (genderParam && ['FEMININO', 'MASCULINO', 'UNISEX'].includes(genderParam)) {
-      filters.gender = genderParam as 'FEMININO' | 'MASCULINO' | 'UNISEX';
-    }
-    
-    return filters;
-  };
+
   const isManualChange = useRef(false);
   
   // Inicializar filtros com a URL e query params
@@ -72,7 +143,36 @@ export const ExploreProductsPage: React.FC = () => {
   
   const { products, isLoading } = useProductsExplore({ filters });
 
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredProducts = useMemo(() => {
+    if (!searchQuery.trim()) return products;
+    const q = searchQuery.toLowerCase().trim();
+    return products.filter(p => p.name.toLowerCase().includes(q));
+  }, [products, searchQuery]);
+
   const [isFiltersSheetOpen, setIsFiltersSheetOpen] = useState(false);
+
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    // Garantir que na primeira visita as seções Gênero e Preço estejam abertas
+    if (!localStorage.getItem(LOCAL_STORAGE_EXPANDED_KEY)) {
+      localStorage.setItem(LOCAL_STORAGE_EXPANDED_KEY, JSON.stringify(['gender', 'price']));
+    }
+    return localStorage.getItem(EXPLORE_SIDEBAR_COLLAPSED_KEY) === 'true';
+  });
+
+  const toggleSidebar = useCallback(() => {
+    setIsSidebarCollapsed(prev => {
+      const next = !prev;
+      localStorage.setItem(EXPLORE_SIDEBAR_COLLAPSED_KEY, String(next));
+      return next;
+    });
+  }, []);
+
+  const expandSidebar = useCallback(() => {
+    setIsSidebarCollapsed(false);
+    localStorage.setItem(EXPLORE_SIDEBAR_COLLAPSED_KEY, 'false');
+  }, []);
 
   const activeFiltersCount = useMemo(() => {
     let count = 0;
@@ -121,41 +221,24 @@ export const ExploreProductsPage: React.FC = () => {
   };
 
   const handleFiltersChange = (newFilters: ProductFiltersData) => {
-    isManualChange.current = true; // Marcar como mudança manual
-    
-    // Construir URL com base nos filtros
+    isManualChange.current = true;
     const searchParams = new URLSearchParams();
-    
-    // Adicionar ordenação se houver
-    if (newFilters.sortOrder) {
-      searchParams.set('sort', newFilters.sortOrder);
-    }
-    
-    // Adicionar categoria se houver
-    if (newFilters.categoryIds && newFilters.categoryIds.length > 0) {
-      searchParams.set('category', newFilters.categoryIds[0]);
-    }
-    
-    // Adicionar subcategoria se houver
-    if (newFilters.subcategoryIds && newFilters.subcategoryIds.length > 0) {
-      searchParams.set('subcategory', newFilters.subcategoryIds[0]);
-    }
-    
-    // Adicionar marca(s) se houver
-    if (newFilters.brandIds && newFilters.brandIds.length > 0) {
-      searchParams.set('brandIds', newFilters.brandIds.join(','));
-    }
-    
-    // Adicionar gênero se houver
-    if (newFilters.gender) {
-      searchParams.set('gender', newFilters.gender);
-    }
-    
-    // Navegar com query params
+
+    if (newFilters.sortOrder) searchParams.set('sort', newFilters.sortOrder);
+    if (newFilters.categoryIds?.length) searchParams.set('category', newFilters.categoryIds[0]);
+    if (newFilters.subcategoryIds?.length) searchParams.set('subcategory', newFilters.subcategoryIds[0]);
+    if (newFilters.brandIds?.length) searchParams.set('brandIds', newFilters.brandIds.join(','));
+    if (newFilters.gender) searchParams.set('gender', newFilters.gender);
+    if (newFilters.priceRanges?.length) searchParams.set('priceRange', newFilters.priceRanges[0]);
+    if (newFilters.minPrice !== undefined) searchParams.set('minPrice', String(newFilters.minPrice));
+    if (newFilters.maxPrice !== undefined) searchParams.set('maxPrice', String(newFilters.maxPrice));
+    if (newFilters.sizes?.length) searchParams.set('sizes', newFilters.sizes.join(','));
+    if (newFilters.colors?.length) searchParams.set('colors', newFilters.colors.join(','));
+    if (newFilters.fabricIds?.length) searchParams.set('fabricIds', newFilters.fabricIds.join(','));
+    if (newFilters.qualityLevels?.length) searchParams.set('qualityLevels', newFilters.qualityLevels.join(','));
+
     const queryString = searchParams.toString();
     navigate(`/explore/products${queryString ? `?${queryString}` : ''}`, { replace: true });
-    
-    // Atualizar os filtros
     setFilters(newFilters);
   };
 
@@ -170,23 +253,79 @@ export const ExploreProductsPage: React.FC = () => {
           </h1>
           
           <div className="explore-products-banner">
-          <img
-            src={bannerVitrine}
-            alt=""
-            className="explore-products-banner-img"
-          />
-        </div>
+            {productPageBanners.length > 0 ? (
+              <SellerBannerCarousel banners={productPageBanners} />
+            ) : (
+              <img
+                src={bannerVitrine}
+                alt=""
+                aria-hidden="true"
+                className="explore-products-banner-img"
+              />
+            )}
+          </div>
 
         <div className="explore-products-container explore-products-container--below-banner">
           <div className="explore-products-layout">
-            {/* Sidebar de Filtros */}
-            <aside className="filters-sidebar">
-              <ProductFilters filters={filters} onFiltersChange={handleFiltersChange} />
+            {/* Sidebar de Filtros — recolhível */}
+            <aside className={`explore-filters-sidebar${isSidebarCollapsed ? ' explore-filters-sidebar--collapsed' : ''}`}>
+              {isSidebarCollapsed ? (
+                <>
+                  <button
+                    type="button"
+                    className="explore-sidebar-toggle"
+                    onClick={toggleSidebar}
+                    aria-label="Expandir filtros"
+                    title="Expandir filtros"
+                  >
+                    <FiChevronRight size={18} />
+                  </button>
+                  <ExploreIconStrip filters={filters} onExpand={expandSidebar} />
+                </>
+              ) : (
+                <div className="explore-sidebar-expanded-wrapper">
+                  <div className="explore-sidebar-filters-header">
+                    <button
+                      type="button"
+                      className="explore-sidebar-toggle"
+                      onClick={toggleSidebar}
+                      aria-label="Recolher filtros"
+                      title="Recolher filtros"
+                    >
+                      <FiChevronLeft size={18} />
+                    </button>
+                    <span className="explore-sidebar-filters-title">
+                      Filtros
+                      {activeFiltersCount > 0 && (
+                        <span className="explore-sidebar-filters-badge">{activeFiltersCount}</span>
+                      )}
+                    </span>
+                    {activeFiltersCount > 0 ? (
+                      <button
+                        type="button"
+                        className="explore-sidebar-clear-btn"
+                        onClick={clearAllFilters}
+                        aria-label="Limpar filtros"
+                        title="Limpar filtros"
+                      >
+                        Limpar
+                      </button>
+                    ) : (
+                      <span aria-hidden="true" />
+                    )}
+                  </div>
+                  <ProductFilters
+                    filters={filters}
+                    onFiltersChange={handleFiltersChange}
+                    variant="sheet"
+                  />
+                </div>
+              )}
             </aside>
 
             {/* Área de Produtos */}
             <div className="products-content">
-              {/* Barra de controles: botão de filtros (mobile) + ordenação */}
+              {/* Barra de controles: busca + ordenação */}
               <div className="products-controls-bar">
                 <button
                   type="button"
@@ -204,8 +343,29 @@ export const ExploreProductsPage: React.FC = () => {
                     <span className="filters-trigger-badge">{activeFiltersCount}</span>
                   )}
                 </button>
+                <div className="explore-search-wrapper">
+                  <FiSearch className="explore-search-icon" size={15} aria-hidden="true" />
+                  <input
+                    type="text"
+                    className="explore-search-input"
+                    placeholder="Buscar produtos..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    aria-label="Buscar produtos"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      className="explore-search-clear"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Limpar busca"
+                    >
+                      <FiX size={14} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
                 <ProductSort
-                  sortOrder={filters.sortOrder}
+                  sortOrder={filters.sortOrder ?? 'trending'}
                   onSortChange={(sortOrder) => {
                     handleFiltersChange({ ...filters, sortOrder });
                   }}
@@ -217,7 +377,7 @@ export const ExploreProductsPage: React.FC = () => {
                   <div className="loader"></div>
                   <p>Carregando produtos...</p>
                 </div>
-              ) : products.length === 0 ? (
+              ) : filteredProducts.length === 0 ? (
                 <div className="explore-products-empty">
                   <div className="empty-icon">📦</div>
                   <h2>Nenhum produto encontrado</h2>
@@ -225,7 +385,7 @@ export const ExploreProductsPage: React.FC = () => {
                 </div>
               ) : (
                 <div className="explore-products-grid">
-                  {products.map((product) => (
+                  {filteredProducts.map((product) => (
                     <ProductCard
                       key={product.id}
                       product={product}

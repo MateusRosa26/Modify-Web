@@ -3,7 +3,9 @@
  * Gatilho: Pedido confirmado há 30h e não postado.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
+import { wrapEmailLayout, buildCtaButton, buildInfoGrid, APP_URL } from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface SellerPostReminderData {
   nome_seller: string;
@@ -12,36 +14,52 @@ export interface SellerPostReminderData {
   orderUrl?: string;
 }
 
-export function sellerPostReminderTemplate(data: SellerPostReminderData) {
+export function sellerPostReminderTemplate(data: SellerPostReminderData): EmailTemplate {
   const { nome_seller, numero_pedido, status_etiqueta, orderUrl } = data;
-  const appUrl = import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com';
-  const url = orderUrl || `${appUrl}/seller/orders`;
+
+  const rawUrl = orderUrl || `${APP_URL}/seller/orders`;
+  const url = sanitizeUrl(rawUrl);
+
+  const infoGrid = buildInfoGrid([
+    { label: 'Pedido', value: `#${numero_pedido}` },
+    { label: 'Etiqueta', value: status_etiqueta },
+    { label: 'Postagem', value: 'Pendente' },
+  ]);
 
   const contentHtml = `
-    <h2>Olá, ${nome_seller}.</h2>
-    <p>O pedido #${numero_pedido} ainda não foi postado. O prazo recomendado de 48 horas está se aproximando.</p>
-    <p>Envios dentro do prazo são essenciais para boas avaliações e para a visibilidade da sua loja na Modify.</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Pedido:</strong> #${numero_pedido}</p>
-      <p style="margin:8px 0;">Etiqueta: ${status_etiqueta}</p>
-      <p style="margin:8px 0;">Postagem: Pendente</p>
-    </div>
-    <div style="text-align: center;">
-      <a href="${url}" class="button">Ir para o pedido</a>
-    </div>
-    <p>Equipe Modify</p>
-  `;
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Prazo de envio se aproximando</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_seller)}, o pedido #${escapeHtml(numero_pedido)} ainda não foi postado e o prazo recomendado de 48 horas está se aproximando.</p>
+<p style="font-size:13px;color:#404040;margin:0 0 20px 0;">O prazo de 48 horas está perto de expirar. Priorize o envio deste pedido para manter boas avaliações e a visibilidade da sua loja.</p>
+${infoGrid}
+<div style="text-align:center;margin:24px 0 8px 0;">
+${buildCtaButton('Ir para o pedido', url)}
+</div>`;
 
   const html = wrapEmailLayout({
     title: `Pedido #${numero_pedido} — prazo de envio`,
-    headerTitle: 'Prazo de envio se aproximando',
-    headerSubtitle: `Pedido #${numero_pedido}`,
+    preheader: `O prazo de envio do pedido #${numero_pedido} está se aproximando.`,
+    categoryTag: 'Envio',
+    badge: { text: 'LEMBRETE', bgColor: '#FDF5F0', textColor: '#B8885E' },
     contentHtml,
+    footerContext: 'seller',
+    isMarketing: false,
   });
 
+  const text = `Olá, ${nome_seller}.
+
+O pedido #${numero_pedido} ainda não foi postado. O prazo recomendado de 48 horas está se aproximando.
+
+O prazo de 48 horas está perto de expirar. Priorize o envio deste pedido para manter boas avaliações e a visibilidade da sua loja.
+
+Pedido: #${numero_pedido}
+Etiqueta: ${status_etiqueta}
+Postagem: Pendente
+
+Ir para o pedido: ${rawUrl}`;
+
   return {
-    subject: `Pedido #${numero_pedido} — o prazo de envio está se aproximando`,
+    subject: `Pedido #${numero_pedido} — prazo de envio`,
     html,
-    text: `Olá, ${nome_seller}.\n\nO pedido #${numero_pedido} ainda não foi postado. O prazo recomendado de 48 horas está se aproximando.\n\nSituação: Etiqueta ${status_etiqueta}, Postagem Pendente.\n\nIr para o pedido: ${url}\n\nEquipe Modify`,
+    text,
   };
 }

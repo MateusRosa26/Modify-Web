@@ -6,6 +6,8 @@
  */
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import { sellerTicketResolvedTemplate } from '../_shared/email/templates/seller-ticket-resolved.ts';
+import { buyerTicketResolvedTemplate } from '../_shared/email/templates/buyer-ticket-resolved.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -17,42 +19,6 @@ function getCorsHeaders() {
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Content-Type': 'application/json',
   };
-}
-
-const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-const LAYOUT = (title: string, header: string, subtitle: string, content: string) =>
-  `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p>${esc(header)}</p><p style="margin:4px 0 0 0;font-size:14px;color:#404040">${esc(subtitle)}</p></div><div class="content">${content}</div><div class="footer"><p>© 2024 Modify. Todos os direitos reservados.</p><p>Este é um email automático, não responda.</p></div></div></body></html>`;
-
-function buildS19Html(nome_seller: string, numero_ticket: string, assunto_ticket: string) {
-  return `
-    <h2>Olá, ${esc(nome_seller)}!</h2>
-    <p>Informamos que o seu ticket de suporte #${esc(numero_ticket)} foi resolvido.</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Resumo:</strong></p>
-      <p style="margin:8px 0;">Ticket: #${esc(numero_ticket)}</p>
-      <p style="margin:8px 0;">Assunto: ${esc(assunto_ticket)}</p>
-      <p style="margin:8px 0;">Status: Resolvido</p>
-    </div>
-    <p>Se o problema não foi resolvido ou se você precisa de mais ajuda, é só responder este e-mail que reabriremos o ticket.</p>
-    <p>Equipe Modify</p>
-  `;
-}
-
-function buildB12Html(nome_cliente: string, numero_ticket: string, assunto_ticket: string) {
-  return `
-    <h2>Olá, ${esc(nome_cliente)}!</h2>
-    <p>Seu ticket de suporte #${esc(numero_ticket)} foi resolvido.</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Resumo:</strong></p>
-      <p style="margin:8px 0;">Ticket: #${esc(numero_ticket)}</p>
-      <p style="margin:8px 0;">Assunto: ${esc(assunto_ticket)}</p>
-      <p style="margin:8px 0;">Status: Resolvido</p>
-    </div>
-    <p>Se você ainda precisar de ajuda com este assunto, é só responder este e-mail e reabriremos seu ticket.</p>
-    <p>Obrigado por contar com a Modify.</p>
-    <p>Equipe Modify</p>
-  `;
 }
 
 Deno.serve(async (req: Request) => {
@@ -133,29 +99,13 @@ Deno.serve(async (req: Request) => {
     const assunto_ticket = t.subject || 'Suporte';
 
     const isSeller = userType === 'SELLER';
-    const subject = `Seu ticket #${numero_ticket} foi resolvido`;
-    let html: string;
 
-    if (isSeller) {
-      html = LAYOUT(
-        `Ticket #${numero_ticket} resolvido`,
-        'Ticket resolvido',
-        `#${numero_ticket}`,
-        buildS19Html(displayName, numero_ticket, assunto_ticket)
-      );
-    } else {
-      html = LAYOUT(
-        `Ticket #${numero_ticket} resolvido`,
-        'Ticket resolvido',
-        `#${numero_ticket}`,
-        buildB12Html(displayName, numero_ticket, assunto_ticket)
-      );
-    }
-
-    const text = `Seu ticket #${numero_ticket} foi resolvido. Assunto: ${assunto_ticket}. Se precisar de mais ajuda, responda este e-mail. Equipe Modify`;
+    const email = isSeller
+      ? sellerTicketResolvedTemplate({ nome_seller: displayName, numero_ticket, assunto_ticket })
+      : buyerTicketResolvedTemplate({ nome_cliente: displayName, numero_ticket, assunto_ticket });
 
     const { error: emailError } = await supabase.functions.invoke('send-email', {
-      body: { to: user.email, subject, html, text },
+      body: { to: user.email, subject: email.subject, html: email.html, text: email.text },
     });
 
     if (emailError) {

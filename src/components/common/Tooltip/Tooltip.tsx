@@ -62,6 +62,17 @@ export const Tooltip: React.FC<TooltipProps> = ({
     }, 120);
   };
 
+  const handleFocus = () => {
+    clearLeaveTimeout();
+    updatePosition();
+    setVisible(true);
+  };
+
+  const handleBlur = () => {
+    setVisible(false);
+    setPosition(null);
+  };
+
   useEffect(() => {
     return () => clearLeaveTimeout();
   }, []);
@@ -88,8 +99,11 @@ export const Tooltip: React.FC<TooltipProps> = ({
       <span
         ref={triggerRef}
         className="tooltip-trigger"
+        tabIndex={0}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
         aria-describedby={visible ? id : undefined}
       >
         {children}

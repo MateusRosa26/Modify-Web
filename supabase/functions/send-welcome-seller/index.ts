@@ -6,6 +6,8 @@
  */
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import { sellerWelcomeTemplate } from '../_shared/email/templates/seller-welcome.ts';
+import { APP_URL } from '../_shared/email/layout.ts';
 
 const ALLOWED_ORIGINS = [
   'http://localhost:5173',
@@ -84,40 +86,16 @@ Deno.serve(async (req: Request) => {
     }
 
     const nome_seller = userData.user.user_metadata?.name || userData.user.email?.split('@')[0] || 'Vendedor';
-    const appUrl = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com.br';
-    const dashboardUrl = `${appUrl}/area-do-vendedor`;
+    const dashboardUrl = `${APP_URL}/area-do-vendedor`;
 
-    const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const contentHtml = `
-    <h2>Olá, ${esc(nome_seller)}!</h2>
-    <p>Que bom ter você com a gente. A Modify é um espaço feito para marcas independentes como a sua encontrarem clientes que valorizam peças únicas e com história.</p>
-    <p>Para sua loja começar a vender, você precisa:</p>
-    <ol>
-      <li>Cadastrar seus produtos com fotos e descrições</li>
-      <li>Configurar suas opções de envio</li>
-      <li>Revisar os dados da sua loja</li>
-    </ol>
-    <p>Preparamos um guia completo para te ajudar nesse processo. Ele está disponível no seu painel.</p>
-    <div style="text-align: center;">
-      <a href="${esc(dashboardUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Acessar minha loja</a>
-    </div>
-    <p>Se tiver qualquer dúvida, é só responder este e-mail ou abrir um ticket pelo painel.</p>
-  `;
-    const html = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Bem-vindo à Modify</title>
-<style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style>
-</head>
-<body><div class="container"><div class="header"><p>Bem-vindo à Modify</p></div><div class="content">${contentHtml}</div><div class="footer"><p>© 2024 Modify. Todos os direitos reservados.</p><p>Este é um email automático, não responda.</p></div></div></body></html>`;
-
-    const text = `Olá, ${nome_seller}!\n\nQue bom ter você com a gente. A Modify é um espaço feito para marcas independentes como a sua.\n\nPara sua loja começar a vender: 1) Cadastrar produtos 2) Configurar envio 3) Revisar dados da loja.\n\nAcesse: ${dashboardUrl}\n\nEquipe Modify`;
+    const email = sellerWelcomeTemplate({ nome_seller, dashboardUrl });
 
     const { error: emailError } = await supabase.functions.invoke('send-email', {
       body: {
         to: userData.user.email,
-        subject: `Bem-vindo à Modify, ${nome_seller}! Veja como começar`,
-        html,
-        text,
+        subject: email.subject,
+        html: email.html,
+        text: email.text,
       },
     });
 

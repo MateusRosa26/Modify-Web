@@ -9,6 +9,9 @@ export interface StickyCTABarProps {
   disabled?: boolean;
   disabledMessage?: string;
   className?: string;
+  productName?: string;
+  selectedSize?: string;
+  selectedColor?: string;
 }
 
 export const StickyCTABar: React.FC<StickyCTABarProps> = React.memo(({
@@ -17,7 +20,10 @@ export const StickyCTABar: React.FC<StickyCTABarProps> = React.memo(({
   onAddToCart,
   disabled = false,
   disabledMessage,
-  className = ''
+  className = '',
+  productName,
+  selectedSize,
+  selectedColor,
 }) => {
   const hasDiscount = useMemo(
     () => originalPrice && originalPrice > price,
@@ -27,6 +33,18 @@ export const StickyCTABar: React.FC<StickyCTABarProps> = React.memo(({
   return (
     <div className={`sticky-cta-bar ${className}`}>
       <div className="sticky-cta-content">
+        {productName && (
+          <div className="sticky-cta-info">
+            <span className="sticky-cta-name">
+              {productName}
+            </span>
+            {(selectedColor || selectedSize) && (
+              <span className="sticky-cta-variant">
+                {[selectedColor, selectedSize].filter(Boolean).join(' · ')}
+              </span>
+            )}
+          </div>
+        )}
         <div className="sticky-cta-price">
           {hasDiscount && originalPrice ? (
             <>

@@ -1,3 +1,17 @@
+/* Banner skeleton — reserva espaço enquanto carrega para evitar CLS */
+.banner-skeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #1a1a1a 25%, #242424 50%, #1a1a1a 75%);
+  background-size: 200% 100%;
+  animation: banner-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes banner-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 /* Marketplace Banners */
 .marketplace-banners {
   margin-top: 0;
@@ -132,9 +146,8 @@ section.marketplace-banners::after {
   overflow: hidden;
   margin: 0;
   padding: 0;
-  /* Altura fluida: escala com viewport, nunca salta entre breakpoints */
-  /* 25vw = ~360px em 1440px, ~256px em 1024px, ~192px em 768px, ~120px em 480px */
-  height: clamp(130px, 25vw, 400px);
+  aspect-ratio: 5 / 1;
+  max-height: 500px;
   z-index: 1;
   border: none;
   box-shadow: none;
@@ -638,7 +651,7 @@ div.banner-carousel {
 /* Responsive - banner ponta a ponta em todas as larguras */
 @media (max-width: 1024px) {
   .banner-carousel {
-    aspect-ratio: 3.2 / 1; /* tablet: proporção adequada */
+    aspect-ratio: 4 / 1;
     min-height: 160px;
     max-height: none;
     margin: 0;
@@ -685,12 +698,17 @@ div.banner-carousel {
 }
 
 @media (max-width: 768px) {
+  /* Setas desnecessárias em touch — usuário desliza */
+  .banner-arrow {
+    display: none;
+  }
+
   .banner-item {
     padding: 3rem 0;
   }
 
   .banner-carousel {
-    aspect-ratio: 2.4 / 1; /* mobile: altura adequada para leitura e CTAs */
+    aspect-ratio: 3 / 1;
     min-height: 140px;
     max-height: none;
     margin: 0;
@@ -767,7 +785,7 @@ div.banner-carousel {
   }
 
   .banner-carousel {
-    aspect-ratio: 2.2 / 1; /* mobile pequeno: proporção adequada */
+    aspect-ratio: 2.5 / 1;
     min-height: 120px;
     margin: 0;
     padding: 0;

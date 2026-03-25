@@ -3,7 +3,9 @@
  * Gatilho: Webhook Melhor Envio — status postado.
  */
 
-import { wrapEmailLayout } from '../layout';
+import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
+import { wrapEmailLayout, buildCtaButton, buildInfoGrid, APP_URL } from '@utils/email/layout';
+import type { EmailTemplate } from '@utils/email/layout';
 
 export interface SellerShipmentConfirmedData {
   nome_seller: string;
@@ -13,36 +15,50 @@ export interface SellerShipmentConfirmedData {
   orderUrl?: string;
 }
 
-export function sellerShipmentConfirmedTemplate(data: SellerShipmentConfirmedData) {
+export function sellerShipmentConfirmedTemplate(data: SellerShipmentConfirmedData): EmailTemplate {
   const { nome_seller, numero_pedido, codigo_rastreio, previsao_entrega, orderUrl } = data;
-  const appUrl = import.meta.env?.VITE_APP_URL || 'https://www.modifybr.com';
-  const url = orderUrl || `${appUrl}/seller/orders`;
+
+  const rawUrl = orderUrl || `${APP_URL}/seller/orders`;
+  const url = sanitizeUrl(rawUrl);
+
+  const infoGrid = buildInfoGrid([
+    { label: 'Código de rastreio', value: codigo_rastreio },
+    { label: 'Previsão de entrega', value: previsao_entrega },
+  ]);
 
   const contentHtml = `
-    <h2>Olá, ${nome_seller}!</h2>
-    <p>O envio do pedido #${numero_pedido} foi confirmado com sucesso. O produto já está a caminho do cliente.</p>
-    <div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;">
-      <p style="margin:8px 0;"><strong>Pedido:</strong> #${numero_pedido}</p>
-      <p style="margin:8px 0;"><strong>Código de rastreio:</strong> ${codigo_rastreio}</p>
-      <p style="margin:8px 0;"><strong>Previsão de entrega:</strong> ${previsao_entrega}</p>
-    </div>
-    <p>Você será notificado quando o pedido for entregue.</p>
-    <div style="text-align: center;">
-      <a href="${url}" class="button">Ver detalhes do pedido</a>
-    </div>
-    <p>Equipe Modify</p>
-  `;
+<p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Envio confirmado!</p>
+<p style="font-size:13px;color:#666;margin:0 0 20px;">Olá ${escapeHtml(nome_seller)}, o pedido #${escapeHtml(numero_pedido)} foi enviado com sucesso e já está a caminho do cliente.</p>
+${infoGrid}
+<p style="font-size:13px;color:#404040;margin:20px 0;">Avisaremos você quando o pedido for entregue.</p>
+<div style="text-align:center;margin:24px 0 8px 0;">
+${buildCtaButton('Acompanhar envio', url)}
+</div>`;
 
   const html = wrapEmailLayout({
-    title: `Envio confirmado — Pedido #${numero_pedido}`,
-    headerTitle: 'Envio confirmado!',
-    headerSubtitle: `Pedido #${numero_pedido} está a caminho`,
+    title: `Envio confirmado — pedido #${numero_pedido}`,
+    preheader: `Envio do pedido #${numero_pedido} confirmado.`,
+    categoryTag: 'Envio',
+    badge: { text: 'CONFIRMADO', bgColor: '#E8F5E9', textColor: '#2E7D32' },
     contentHtml,
+    footerContext: 'seller',
+    isMarketing: false,
   });
 
+  const text = `Olá, ${nome_seller}!
+
+O envio do pedido #${numero_pedido} foi confirmado com sucesso. O produto já está a caminho do cliente.
+
+Código de rastreio: ${codigo_rastreio}
+Previsão de entrega: ${previsao_entrega}
+
+Avisaremos você quando o pedido for entregue.
+
+Acompanhar envio: ${rawUrl}`;
+
   return {
-    subject: `Envio confirmado! Pedido #${numero_pedido} está a caminho`,
+    subject: `Envio confirmado — pedido #${numero_pedido}`,
     html,
-    text: `Olá, ${nome_seller}!\n\nO envio do pedido #${numero_pedido} foi confirmado. Código de rastreio: ${codigo_rastreio}. Previsão: ${previsao_entrega}.\n\nVer detalhes: ${url}\n\nEquipe Modify`,
+    text,
   };
 }

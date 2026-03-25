@@ -6,10 +6,11 @@
  */
 
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import { sellerReengagementTemplate } from '../_shared/email/templates/seller-reengagement.ts';
+import { APP_URL } from '../_shared/email/layout.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const APP_URL = Deno.env.get('VITE_APP_URL') || Deno.env.get('APP_URL') || 'https://www.modifybr.com';
 
 function getCorsHeaders() {
   return {
@@ -19,29 +20,6 @@ function getCorsHeaders() {
     'Content-Type': 'application/json',
   };
 }
-
-const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-function buildS17Html(data: { nome_seller: string; dashboardUrl: string }) {
-  return `
-    <h2>Olá, ${esc(data.nome_seller)}!</h2>
-    <p>Faz um tempo que você não acessa sua loja na Modify. Sua marca continua publicada e visível para compradores — mas lojas ativas têm muito mais destaque.</p>
-    <p><strong>O que você pode fazer agora:</strong></p>
-    <ul>
-      <li>Adicionar novos produtos para renovar sua vitrine.</li>
-      <li>Atualizar fotos e descrições dos produtos existentes.</li>
-      <li>Conferir se há mensagens ou pedidos pendentes.</li>
-    </ul>
-    <div style="text-align: center;">
-      <a href="${esc(data.dashboardUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Acessar minha loja</a>
-    </div>
-    <p>Se você está enfrentando alguma dificuldade ou tem sugestões, adoraríamos ouvir. É só responder este e-mail.</p>
-    <p>Equipe Modify</p>
-  `;
-}
-
-const LAYOUT = (title: string, header: string, subtitle: string, content: string) =>
-  `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p>${esc(header)}</p><p style="margin:4px 0 0 0;font-size:14px;color:#404040">${esc(subtitle)}</p></div><div class="content">${content}</div><div class="footer"><p>© 2024 Modify. Todos os direitos reservados.</p><p>Este é um email automático, não responda.</p></div></div></body></html>`;
 
 const MS_30_DAYS = 30 * 24 * 60 * 60 * 1000;
 const MS_31_DAYS = 31 * 24 * 60 * 60 * 1000;
@@ -125,21 +103,10 @@ Deno.serve(async (req: Request) => {
       if (!user?.email) continue;
 
       const nome_seller = (user as { user_metadata?: { name?: string } }).user_metadata?.name || user.email?.split('@')[0] || 'Vendedor';
-      const html = LAYOUT(
-        'Sua loja na Modify está te esperando',
-        'Sentimos sua falta',
-        `${nome_seller}, sua loja está te esperando`,
-        buildS17Html({ nome_seller, dashboardUrl })
-      );
-      const text = `Olá, ${nome_seller}!\n\nFaz um tempo que você não acessa sua loja na Modify. Sua marca continua publicada. Acesse: ${dashboardUrl}\n\nEquipe Modify`;
+      const email = sellerReengagementTemplate({ nome_seller, dashboardUrl });
 
       const { error: emailError } = await supabase.functions.invoke('send-email', {
-        body: {
-          to: user.email,
-          subject: `${nome_seller}, sua loja na Modify está te esperando`,
-          html,
-          text,
-        },
+        body: { to: user.email, subject: email.subject, html: email.html, text: email.text },
       });
 
       if (emailError) {
