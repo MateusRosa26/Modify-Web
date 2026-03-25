@@ -104,7 +104,7 @@ const SidebarIconStrip: React.FC<SidebarIconStripProps> = ({ filters, onExpand }
     {SIDEBAR_ICONS.map(({ key, icon: Icon, label }) => (
       <button
         key={key}
-        className={isFilterActive(key, filters) ? `${s['sidebar-icon-btn']} ${s['is-active']}` : s['sidebar-icon-btn']}
+        className={`${s['sidebar-icon-btn']}${isFilterActive(key, filters) ? ` ${s['is-active']}` : ''}`}
         onClick={onExpand}
         aria-label={`${label}${isFilterActive(key, filters) ? ' (filtro ativo)' : ''}`}
         title={label}
@@ -133,10 +133,6 @@ export const StorePage: React.FC = () => {
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [bioExpanded, setBioExpanded] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
-    // Inicializar filtros abertos por padrão (gênero + preço) na primeira visita.
-    // Executado SINCRONAMENTE antes de qualquer filho montar — ProductFilters
-    // lê o localStorage no seu próprio lazy initializer. Um useEffect chegaria
-    // tarde demais (pós-montagem).
     if (!localStorage.getItem(LOCAL_STORAGE_EXPANDED_KEY)) {
       localStorage.setItem(LOCAL_STORAGE_EXPANDED_KEY, JSON.stringify(['gender', 'price']));
     }
@@ -151,7 +147,6 @@ export const StorePage: React.FC = () => {
     });
   }, []);
 
-  // Expandir sidebar (sempre abre, nunca alterna) — persiste no localStorage
   const expandSidebar = useCallback(() => {
     setIsSidebarCollapsed(false);
     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'false');
@@ -189,20 +184,19 @@ export const StorePage: React.FC = () => {
   }, [shareMenuOpen]);
 
   const handleShareClick = useCallback(async () => {
-    // Mobile touch: usar Web Share API nativa (inclui WhatsApp, Instagram, etc.)
     const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     if (isTouchDevice && navigator.share) {
       const url = window.location.href;
       const title = store?.brand_name || 'Loja';
+      const text = `Confira a loja ${store?.brand_name || ''} na Modify! Moda independente brasileira`;
       try {
-        await navigator.share({ title, url });
+        await navigator.share({ title, text, url });
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         console.error('Erro ao compartilhar:', err);
       }
       return;
     }
-    // Desktop (ou mobile sem suporte nativo): abrir popover com redes sociais
     setShareMenuOpen(prev => !prev);
   }, [store?.brand_name]);
 
@@ -221,11 +215,11 @@ export const StorePage: React.FC = () => {
 
   // SEO Meta Tags (dinâmico baseado na loja)
   const brandName = store?.brand_name || 'Loja';
-  const storeDescription = store?.bio 
+  const storeDescription = store?.bio
     ? `${store.bio.substring(0, 150)}...`
     : `Conheça ${brandName} no marketplace Modify. Moda independente brasileira com transparência em materiais e qualidade.`;
   const storeImage = store?.cover_image || store?.profile_image;
-  
+
   const showStoreNotFound = !isLoadingStore && (!store || !store.is_active || !store.is_accepting_orders);
   const seoData = usePageSEO({
     title: `${brandName} | Comprar Roupas na Modify`,
@@ -235,7 +229,7 @@ export const StorePage: React.FC = () => {
     image: storeImage != null ? storeImage : undefined,
     noIndex: showStoreNotFound,
   });
-  
+
   // JSON-LD Schema para Rich Results (LocalBusiness/Store)
   const storeSchema = store ? createLocalBusinessSchema(
     store.brand_name ?? 'Loja',
@@ -404,8 +398,8 @@ export const StorePage: React.FC = () => {
         )}
 
       {/* Store Info (inclui barra de busca e ordenação) */}
-      <section className={banners.length > 0 ? `${s['store-info-section']} ${s['with-banner']}` : `${s['store-info-section']} ${s['no-banner']}`}>
-        <div className={s.container}>
+      <section className={`${s['store-info-section']} ${banners.length > 0 ? s['with-banner'] : s['no-banner']}`}>
+        <div className={s['container']}>
           <div className={s['store-info-content']}>
             {/* Logo */}
             <div className={s['store-logo-wrapper']}>
@@ -461,7 +455,7 @@ export const StorePage: React.FC = () => {
               {/* Bio */}
               {store.bio && (
                 <div className={s['store-bio-wrapper']}>
-                  <p className={bioExpanded ? `${s['store-bio']} ${s['store-bio--expanded']}` : `${s['store-bio']} ${s['store-bio--collapsed']}`}>
+                  <p className={`${s['store-bio']} ${bioExpanded ? s['store-bio--expanded'] : s['store-bio--collapsed']}`}>
                     {store.bio}
                   </p>
                   <button
@@ -480,7 +474,7 @@ export const StorePage: React.FC = () => {
             <div className={s['store-info-actions']}>
               <div className={s['store-info-actions-btns']}>
               <button
-                className={isFollowing ? `${s['store-action-btn']} ${s['store-action-btn--follow']} ${s['is-following']}` : `${s['store-action-btn']} ${s['store-action-btn--follow']}`}
+                className={`${s['store-action-btn']} ${s['store-action-btn--follow']}${isFollowing ? ` ${s['is-following']}` : ''}`}
                 onClick={() => setIsFollowing(prev => !prev)}
                 aria-pressed={isFollowing}
               >
@@ -494,13 +488,13 @@ export const StorePage: React.FC = () => {
                   aria-expanded={shareMenuOpen}
                 >
                   <FiShare2 size={14} />
-                  {shareCopied ? 'Copiado!' : 'Compartilhar'}
+                  {shareCopied ? 'Copiado!' : <span className={s['share-btn-text']}>Compartilhar</span>}
                 </button>
                 {shareMenuOpen && (
                   <div className={s['store-share-menu']} role="menu">
                     {(() => {
                       const url = encodeURIComponent(window.location.href);
-                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify`);
+                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify! Moda independente brasileira`);
                       return (
                         <>
                           <a
@@ -560,6 +554,7 @@ export const StorePage: React.FC = () => {
                   />
                   {searchQuery && (
                     <button
+                      type="button"
                       className={s['search-clear']}
                       onClick={() => setSearchQuery('')}
                       aria-label="Limpar busca"
@@ -581,7 +576,7 @@ export const StorePage: React.FC = () => {
       {/* Layout: Sidebar de Filtros + Conteúdo (seções de produtos) */}
       <main className={s['store-main']}>
         <div className={s['store-products-layout']}>
-          <aside className={isSidebarCollapsed ? `${s['store-filters-sidebar']} ${s['store-filters-sidebar--collapsed']}` : s['store-filters-sidebar']}>
+          <aside className={`${s['store-filters-sidebar']}${isSidebarCollapsed ? ` ${s['store-filters-sidebar--collapsed']}` : ''}`}>
             {isSidebarCollapsed ? (
               <>
                 <button
@@ -595,7 +590,7 @@ export const StorePage: React.FC = () => {
                 <SidebarIconStrip filters={filters} onExpand={expandSidebar} />
               </>
             ) : (
-              <div className="store-sidebar-expanded-wrapper">
+              <div className={s['store-sidebar-expanded-wrapper']}>
                 <div className={s['store-sidebar-filters-header']}>
                   <button
                     className={s['store-sidebar-toggle']}
@@ -636,11 +631,12 @@ export const StorePage: React.FC = () => {
           </aside>
 
           <div className={s['store-products-content']}>
-            {/* Botão de filtros — visível apenas em mobile */}
+            {/* Barra de filtros/busca/sort — visível em tablet e mobile */}
             <div className={s['store-products-bar']}>
+              {/* Botão filtros */}
               <button
                 type="button"
-                className={activeStoreFiltersCount > 0 ? `${s['store-filters-trigger']} ${s['has-active']}` : s['store-filters-trigger']}
+                className={`${s['store-filters-trigger']}${activeStoreFiltersCount > 0 ? ` ${s['has-active']}` : ''}`}
                 onClick={() => setIsFiltersSheetOpen(true)}
                 aria-label="Abrir filtros"
               >
@@ -654,6 +650,31 @@ export const StorePage: React.FC = () => {
                   <span className={s['store-filters-trigger-badge']}>{activeStoreFiltersCount}</span>
                 )}
               </button>
+
+              {/* Busca — oculta em desktop via CSS (≥1025px) */}
+              <div className={`${s['store-search-wrapper']} ${s['store-bar-search']}`}>
+                <FiSearch className={s['search-icon']} />
+                <input
+                  type="text"
+                  className={s['store-search-input']}
+                  placeholder="Buscar produtos..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {searchQuery && (
+                  <button type="button" className={s['search-clear']} onClick={() => setSearchQuery('')} aria-label="Limpar busca">
+                    ×
+                  </button>
+                )}
+              </div>
+
+              {/* Sort — oculto em desktop via CSS (≥1025px) */}
+              <div className={s['store-bar-sort']}>
+                <ProductSort
+                  sortOrder={filters.sortOrder ?? 'trending'}
+                  onSortChange={(sortOrder) => handleFiltersChange({ ...filters, sortOrder })}
+                />
+              </div>
             </div>
 
             {/* Seções de produtos */}
@@ -689,19 +710,22 @@ export const StorePage: React.FC = () => {
                   return null;
                 })()}
                 {sections.map((section) => (
-                  <StoreSection
+                  <div
                     key={section.id}
-                    section={section}
-                    sellerId={store.id}
-                    brandName={store.brand_name}
-                    searchQuery={searchQuery}
-                    filters={filters}
-                    isExpanded={expandedSections.has(section.id)}
-                    onToggleExpand={() => toggleSectionExpand(section.id)}
-                    onProductClick={handleProductClick}
-                    onFilteredCount={handleSectionFilteredCount}
-                    initialLimit={INITIAL_PRODUCT_LIMIT}
-                  />
+                  >
+                    <StoreSection
+                      section={section}
+                      sellerId={store.id}
+                      brandName={store.brand_name}
+                      searchQuery={searchQuery}
+                      filters={filters}
+                      isExpanded={expandedSections.has(section.id)}
+                      onToggleExpand={() => toggleSectionExpand(section.id)}
+                      onProductClick={handleProductClick}
+                      onFilteredCount={handleSectionFilteredCount}
+                      initialLimit={INITIAL_PRODUCT_LIMIT}
+                    />
+                  </div>
                 ))}
               </div>
             )}
@@ -798,7 +822,7 @@ interface StoreSectionProps {
 // Função para ordenar produtos
 const sortProducts = (products: any[], sortOrder: SortOrder) => {
   const sorted = [...products];
-  
+
   switch (sortOrder) {
     case 'price_asc':
       return sorted.sort((a, b) => {
@@ -806,42 +830,42 @@ const sortProducts = (products: any[], sortOrder: SortOrder) => {
         const priceB = b.sale_price || b.price;
         return priceA - priceB;
       });
-    
+
     case 'price_desc':
       return sorted.sort((a, b) => {
         const priceA = a.sale_price || a.price;
         const priceB = b.sale_price || b.price;
         return priceB - priceA;
       });
-    
+
     case 'newest':
       return sorted.sort((a, b) => {
         const dateA = new Date(a.created_at || 0).getTime();
         const dateB = new Date(b.created_at || 0).getTime();
         return dateB - dateA;
       });
-    
+
     case 'discount_desc':
       return sorted.sort((a, b) => {
         const discountA = a.discount_value || 0;
         const discountB = b.discount_value || 0;
         return discountB - discountA;
       });
-    
+
     case 'rating_desc':
       return sorted.sort((a, b) => {
         const ratingA = a.rating || 0;
         const ratingB = b.rating || 0;
         return ratingB - ratingA;
       });
-    
+
     case 'sales_desc':
       return sorted.sort((a, b) => {
         const salesA = a.sales_count || 0;
         const salesB = b.sales_count || 0;
         return salesB - salesA;
       });
-    
+
     case 'trending':
     default:
       // Manter ordem original (ordem do vendedor)
@@ -867,26 +891,22 @@ const StoreSection = memo<StoreSectionProps>(({
   const sortOrder = filters.sortOrder ?? 'trending';
   const [visibleCount, setVisibleCount] = useState(initialLimit);
 
-  // Filtrar e ordenar produtos (memoizado) — mesmos critérios do Explorar Produtos + preço e tamanho
+  // Filtrar e ordenar produtos (memoizado)
   const filteredAndSortedProducts = useMemo(() => {
     let result = products;
 
-    // Filtro por marca: na loja do vendedor, se brandIds estiver definido e a loja não estiver incluída, não mostrar produtos
     if (filters.brandIds && filters.brandIds.length > 0 && !filters.brandIds.includes(sellerId)) {
       return [];
     }
 
-    // Filtro por categoria (comparação normalizada por tipo)
     if (filters.categoryIds && filters.categoryIds.length > 0) {
       const categoryIdsSet = new Set(filters.categoryIds.map(id => String(id)));
       result = result.filter(p => p.category_id && categoryIdsSet.has(String(p.category_id)));
     }
-    // Filtro por subcategoria (comparação normalizada por tipo)
     if (filters.subcategoryIds && filters.subcategoryIds.length > 0) {
       const subcategoryIdsSet = new Set(filters.subcategoryIds.map(id => String(id)));
       result = result.filter(p => p.subcategory_id && subcategoryIdsSet.has(String(p.subcategory_id)));
     }
-    // Filtro por gênero (Unissex aparece em Fem e Masc)
     if (filters.gender) {
       if (filters.gender === 'UNISEX') {
         result = result.filter(p => p.gender === 'UNISEX');
@@ -895,7 +915,6 @@ const StoreSection = memo<StoreSectionProps>(({
       }
     }
 
-    // Filtro por faixa(s) de preço (priceRanges)
     if (filters.priceRanges && filters.priceRanges.length > 0) {
       const rangeId = filters.priceRanges[0];
       const rangeConfig = PRICE_RANGE_CONFIG.find(r => r.id === rangeId);
@@ -906,7 +925,6 @@ const StoreSection = memo<StoreSectionProps>(({
         });
       }
     }
-    // Filtro por preço mínimo/máximo (inputs)
     if (filters.minPrice !== undefined) {
       result = result.filter(p => (p.sale_price ?? p.price) >= filters.minPrice!);
     }
@@ -914,7 +932,6 @@ const StoreSection = memo<StoreSectionProps>(({
       result = result.filter(p => (p.sale_price ?? p.price) <= filters.maxPrice!);
     }
 
-    // Filtro por tamanho
     if (filters.sizes && filters.sizes.length > 0) {
       result = result.filter(p => {
         const sizes = p.size_data;
@@ -923,7 +940,6 @@ const StoreSection = memo<StoreSectionProps>(({
       });
     }
 
-    // Filtro por material (fabric_id vem de product_quality; comparação normalizada)
     if (filters.fabricIds && filters.fabricIds.length > 0) {
       const fabricIdsSet = new Set(filters.fabricIds.map(id => String(id)));
       result = result.filter(p =>
@@ -931,7 +947,6 @@ const StoreSection = memo<StoreSectionProps>(({
       );
     }
 
-    // Filtro por qualidade (quality_level_id vem de product_quality; comparação normalizada)
     if (filters.qualityLevels && filters.qualityLevels.length > 0) {
       const qualityLevelsSet = new Set(filters.qualityLevels.map(id => String(id)));
       result = result.filter(p =>
@@ -939,21 +954,18 @@ const StoreSection = memo<StoreSectionProps>(({
       );
     }
 
-    // Filtrar pela busca
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
-      result = result.filter(product => 
+      result = result.filter(product =>
         product.name.toLowerCase().includes(query)
       );
     }
 
-    // Ordenar produtos
     result = sortProducts(result, sortOrder);
 
     return result;
   }, [products, searchQuery, sortOrder, filters.brandIds, filters.categoryIds, filters.subcategoryIds, filters.gender, filters.priceRanges, filters.minPrice, filters.maxPrice, filters.sizes, filters.fabricIds, filters.qualityLevels, sellerId]);
 
-  // Produtos a exibir (memoizado)
   const { displayedProducts, hasMore, allShown, nextBatchCount } = useMemo(() => {
     const total = filteredAndSortedProducts.length;
     const displayed = filteredAndSortedProducts.slice(0, visibleCount);
@@ -967,7 +979,6 @@ const StoreSection = memo<StoreSectionProps>(({
     };
   }, [filteredAndSortedProducts, visibleCount, initialLimit]);
 
-  // Reportar quantidade de produtos filtrados para a página exibir mensagem quando nenhum resultado
   useEffect(() => {
     if (!isLoading) {
       onFilteredCount(section.id, filteredAndSortedProducts.length);
@@ -983,7 +994,7 @@ const StoreSection = memo<StoreSectionProps>(({
             <span className={s['section-title-pill']} aria-hidden="true">{section.name}</span>
             <div className={s['section-title-line']} aria-hidden="true" />
           </div>
-          {headerControls && <div className="section-header-controls">{headerControls}</div>}
+          {headerControls && <div className={s['section-header-controls']}>{headerControls}</div>}
         </div>
         <div className={s['section-loading']}>
           <div className={s['loading-spinner-small']}></div>
@@ -992,7 +1003,6 @@ const StoreSection = memo<StoreSectionProps>(({
     );
   }
 
-  // Se não há produtos (ou nenhum produto corresponde à busca), não renderiza a seção
   if (filteredAndSortedProducts.length === 0) {
     return null;
   }
@@ -1008,7 +1018,7 @@ const StoreSection = memo<StoreSectionProps>(({
           <span className={s['section-title-pill']} aria-hidden="true">{section.name}</span>
           <div className={s['section-title-line']} aria-hidden="true" />
         </div>
-        {headerControls && <div className="section-header-controls">{headerControls}</div>}
+        {headerControls && <div className={s['section-header-controls']}>{headerControls}</div>}
         {hasMore && (
           <span className={s['section-product-count']} aria-live="polite">
             {Math.min(visibleCount, total)} de {total}
@@ -1129,7 +1139,7 @@ const BannerCarousel = memo<BannerCarouselProps>(({ banners, displayName }) => {
           key={i}
           src={src}
           alt={`${displayName} — banner ${i + 1}`}
-          className={i === current ? `${s['banner-slide']} ${s['banner-slide--active']}` : s['banner-slide']}
+          className={`${s['banner-slide']}${i === current ? ` ${s['banner-slide--active']}` : ''}`}
           aria-hidden={i !== current}
         />
       ))}
@@ -1154,7 +1164,7 @@ const BannerCarousel = memo<BannerCarouselProps>(({ banners, displayName }) => {
             {banners.map((_, i) => (
               <button
                 key={i}
-                className={i === current ? `${s['banner-dot']} ${s['banner-dot--active']}` : s['banner-dot']}
+                className={`${s['banner-dot']}${i === current ? ` ${s['banner-dot--active']}` : ''}`}
                 onClick={() => goTo(i)}
                 role="tab"
                 aria-selected={i === current}

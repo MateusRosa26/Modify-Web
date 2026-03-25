@@ -2,24 +2,26 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { ROUTES } from '@constants/routes';
 import { LoginModal } from '@components/auth/LoginModal';
+import { MarketplaceNavigation } from '@components/marketplace/MarketplaceNavigation';
+import { SearchAutocomplete } from '@components/search/SearchAutocomplete';
 import { supabase } from '@lib/supabase';
 import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-login';
 import { useCart } from '@contexts/CartContext';
 import { useWishlistActiveCount } from '@hooks/user/use-wishlist-active-count';
 import { useAuth } from '@hooks/auth';
-import { FiShoppingBag, FiMapPin, FiHelpCircle, FiBook, FiUser, FiLogOut, FiBell, FiHeart, FiSearch, FiHome, FiStar, FiMenu } from 'react-icons/fi';
+import {
+  FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
+  FiUser, FiLogOut, FiBell, FiHeart,
+  FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown, FiBarChart2
+} from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
+import { BsGenderFemale, BsGenderMale } from 'react-icons/bs';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import s from './Header.module.css';
 
-interface HeaderProps {
-  centerSlot?: React.ReactNode;
-}
-
-export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
+export const Header: React.FC = () => {
   const navigate = useNavigate();
   const { totalItems, setIsCartOpen } = useCart();
   const wishlistCount = useWishlistActiveCount();
@@ -27,14 +29,11 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [pendingRedirectAfterLogin, setPendingRedirectAfterLogin] = useState<string | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mobileSheetCategory, setMobileSheetCategory] = useState<{ id: string; name: string; slug: string; gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' } | null>(null);
+  const [isStuck, setIsStuck] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const openLoginModal = (redirectTo?: string) => {
     if (redirectTo) setPendingRedirectAfterLogin(redirectTo);
@@ -54,11 +53,25 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
       if (!user?.id) return null;
       const { data, error } = await supabase
         .from('users')
-        .select('first_name, last_name, username, user_type')
+        .select('first_name, last_name, user_type')
         .eq('id', user.id)
         .single();
       if (error) throw error;
-      return data;
+
+      // brand_name e profile_image ficam em seller_profiles, não em users
+      let brand_name: string | null = null;
+      let profile_image: string | null = null;
+      if (data?.user_type === 'SELLER') {
+        const { data: sp } = await supabase
+          .from('seller_profiles')
+          .select('brand_name, profile_image')
+          .eq('user_id', user.id)
+          .single();
+        brand_name = sp?.brand_name ?? null;
+        profile_image = sp?.profile_image ?? null;
+      }
+
+      return { ...data, brand_name, profile_image };
     },
     enabled: !!user?.id,
   });
@@ -67,10 +80,11 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
   const isSeller = userData?.user_type === 'SELLER';
   const isAdmin = userData?.user_type === 'ADMIN';
 
-  // Formatar nome do usuário
-  const userName = userData?.first_name && userData?.last_name
-    ? `${userData.first_name} ${userData.last_name}`
-    : userData?.username || 'Usuário';
+  const chipName = isSeller
+    ? (userData?.brand_name || userData?.first_name || 'Loja')
+    : (userData?.first_name || 'Você');
+
+  const chipInitial = (userData?.first_name?.[0] || '?').toUpperCase();
 
   // Handler de logout
   const handleLogout = async () => {
@@ -150,6 +164,11 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
     setIsProfileDropdownOpen(false);
   };
 
+  const handleNavigateToSellerAnalytics = () => {
+    navigate(ROUTES.SELLER_ANALYTICS_PRO);
+    setIsProfileDropdownOpen(false);
+  };
+
   const handleNavigateToSellerOrders = () => {
     navigate(ROUTES.SELLER_ORDERS);
     setIsProfileDropdownOpen(false);
@@ -180,22 +199,6 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
     navigate('/');
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/marketplace?search=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchQuery('');
-      setIsSearchExpanded(false);
-    }
-  };
-
-  // Focar no input quando a busca expandir
-  useEffect(() => {
-    if (isSearchExpanded) {
-      searchInputRef.current?.focus();
-    }
-  }, [isSearchExpanded]);
-
   // Travar scroll do body enquanto o drawer mobile estiver aberto
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -207,25 +210,6 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
       document.body.style.overflow = '';
     };
   }, [isMobileMenuOpen]);
-
-  // Fechar busca ao clicar fora ou tecla Escape
-  useEffect(() => {
-    if (!isSearchExpanded) return;
-    const handleClickOutside = (event: MouseEvent) => {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
-        setIsSearchExpanded(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsSearchExpanded(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [isSearchExpanded]);
 
   const handleLoginSuccess = async () => {
     await new Promise(resolve => setTimeout(resolve, 500));
@@ -263,237 +247,315 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
     };
   }, [isProfileDropdownOpen]);
 
+  // IntersectionObserver: adiciona sombra quando sticky wrapper está colado no topo
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsStuck(!entry.isIntersecting);
+      },
+      { threshold: 0, rootMargin: '0px' }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <header className={s['marketplace-header']}>
-      {/* Logo */}
-      <h1 className={s['marketplace-logo']}>
-        <Link to="/" className={s['marketplace-logo-link']} onClick={handleLogoClick}>
-          <img
-            src={modifyLogo}
-            alt="MODIFY"
-            className={s['logo-image']}
-            onError={(e) => {
-              // Fallback para texto se a imagem não carregar
-              const target = e.target as HTMLImageElement;
-              target.style.display = 'none';
-              const parent = target.parentElement;
-              if (parent && !parent.querySelector(`.${s['logo-text']}`)) {
-                const fallback = document.createElement('span');
-                fallback.className = s['logo-text'];
-                fallback.textContent = 'MODIFY';
-                parent.appendChild(fallback);
-              }
-            }}
-          />
-        </Link>
-      </h1>
+    <header className={s['marketplace-header']} role="banner">
 
-      {/* Navigation - center slot */}
-      {centerSlot && (
-        <div className={s['marketplace-header-center']}>
-          {centerSlot}
+      {/* ── NÍVEL 1: Promo bar — NÃO sticky ── */}
+      <div className={s['header-promo-bar']}>
+        <div className={s['promo-items']}>
+          <div className={s['promo-item']}>
+            <FiTruck size={13} />
+            Frete grátis acima de R$400
+          </div>
+          <div className={s['promo-sep']} aria-hidden="true" />
+          <div className={s['promo-item']}>
+            <FiTag size={13} />
+            Cupom BEMVINDO10 — 10% na primeira compra
+          </div>
         </div>
-      )}
+      </div>
 
-      <div className={s['marketplace-auth']}>
-          {user && (
-            <button
-              className={s['notification-button']}
-              aria-label="Notificações"
-            >
-              <FiBell size={24} />
-            </button>
-          )}
+      {/* Sentinela de 1px — quando sai da viewport, o sticky wrapper ganha sombra */}
+      <div ref={sentinelRef} style={{ height: 1, pointerEvents: 'none' }} aria-hidden="true" />
 
-          {/* Busca: lupa que expande para a esquerda na mesma linha (estilo underline) */}
-          <div ref={searchContainerRef} className={`${s['marketplace-search-toggle-wrap']} ${isSearchExpanded ? s['marketplace-search-toggle-wrap--expanded'] : ''}`}>
-            {!isSearchExpanded ? (
-              <button
-                type="button"
-                className={s['search-toggle-button']}
-                onClick={() => setIsSearchExpanded(true)}
-                aria-label="Abrir busca"
-              >
-                <FiSearch size={24} />
-              </button>
-            ) : (
-              <form className={s['marketplace-search-inline']} onSubmit={handleSearch}>
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  className={s['search-input-inline']}
-                  placeholder="O que você está procurando?"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label="Campo de busca"
+      {/* ── NÍVEIS 2+3: Sticky wrapper ── */}
+      <div
+        className={`${s['header-sticky-wrapper']}${isStuck ? ` ${s['is-stuck']}` : ''}`}
+      >
+
+        {/* ── NÍVEL 2: Linha principal ── */}
+        <div className={s['header-main-row']}>
+
+          {/* Esquerda — logo */}
+          <div className={s['header-main-left']}>
+            <div className={s['marketplace-logo']}>
+              <Link to="/" className={s['marketplace-logo-link']} onClick={handleLogoClick}>
+                <img
+                  src={modifyLogo}
+                  alt="MODIFY"
+                  className={s['logo-image']}
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    const parent = target.parentElement;
+                    if (parent && !parent.querySelector('.logo-text')) {
+                      const fallback = document.createElement('span');
+                      fallback.className = s['logo-text'];
+                      fallback.textContent = 'MODIFY';
+                      parent.appendChild(fallback);
+                    }
+                  }}
                 />
-                <button
-                  type="button"
-                  className={s['search-submit-inline']}
-                  onClick={() => setIsSearchExpanded(false)}
-                  aria-label="Fechar busca"
-                >
-                  <FiSearch size={20} />
-                </button>
-              </form>
-            )}
+              </Link>
+            </div>
           </div>
 
-          {user ? (
-            <Link
-              to="/wishlist"
-              className={s['wishlist-button']}
-              aria-label="Ver favoritos"
-            >
-              <FiHeart size={24} />
-              {wishlistCount > 0 && <span className={s['wishlist-badge']}>{wishlistCount}</span>}
-            </Link>
-          ) : (
-            <button
-              type="button"
-              className={s['wishlist-button']}
-              aria-label="Ver favoritos"
-              onClick={() => openLoginModal('/wishlist')}
-            >
-              <FiHeart size={24} />
-              {wishlistCount > 0 && <span className={s['wishlist-badge']}>{wishlistCount}</span>}
-            </button>
-          )}
+          {/* Centro — barra de busca com autocomplete */}
+          <SearchAutocomplete onNavigate={() => setIsMobileMenuOpen(false)} />
 
-          <button
-            className={s['cart-button']}
-            onClick={() => setIsCartOpen(true)}
-            aria-label="Ver carrinho"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="9" cy="21" r="1"></circle>
-              <circle cx="20" cy="21" r="1"></circle>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-            </svg>
-            {totalItems > 0 && <span className={s['cart-badge']}>{totalItems}</span>}
-          </button>
-
-          {/* Desktop: botões Vender / Cadastrar / Entrar ou Perfil (ocultos no mobile) */}
-          <div className={s['marketplace-auth--desktop']}>
+          {/* Direita — CTAs + hamburguer */}
+          <div className={s['header-main-right']}>
+            {/* CTAs — desktop */}
+            <div className={s['header-cta-group']}>
             {!user ? (
+              /* ── A) Visitante deslogado ── */
               <>
+                {/* Botão Vender */}
                 <button
-                  className={`${s['auth-button']} ${s.primary}`}
+                  type="button"
+                  className={s['header-btn-sell']}
                   onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
                 >
                   Vender
                 </button>
+
+                {/* Divider */}
+                <div className={s['header-cta-divider']} aria-hidden="true" />
+
+                {/* Favoritos */}
                 <button
-                  className={`${s['auth-button']} ${s.outline}`}
-                  onClick={() => openLoginModal()}
+                  type="button"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
+                  onClick={() => openLoginModal('/wishlist')}
+                  aria-label="Favoritos"
                 >
-                  Entrar
+                  <FiHeart size={20} />
+                  <span className={s['cta-label']}>Favoritos</span>
+                </button>
+
+                {/* Carrinho */}
+                <button
+                  type="button"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
+                  onClick={() => setIsCartOpen(true)}
+                  aria-label="Carrinho"
+                >
+                  <FiShoppingBag size={20} />
+                  <span className={s['cta-label']}>Carrinho</span>
+                  {totalItems > 0 && (
+                    <span className={`${s['header-cta-badge']} ${s['header-cta-badge--peach']}`}>
+                      {totalItems > 99 ? '99+' : totalItems}
+                    </span>
+                  )}
+                </button>
+
+                {/* Entrar */}
+                <button
+                  type="button"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
+                  onClick={() => openLoginModal()}
+                  aria-label="Entrar"
+                >
+                  <FiUser size={20} />
+                  <span className={s['cta-label']}>Entrar</span>
                 </button>
               </>
             ) : (
-              <div style={{ position: 'relative' }}>
+              /* ── B) Comprador logado  C) Vendedor logado (mesmo layout, avatar diferente) ── */
+              <>
+                {/* Avisos */}
                 <button
-                  ref={profileButtonRef}
-                  className={`${s['auth-button']} ${s['profile-button']}`}
-                  onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
-                  aria-label="Abrir menu do perfil"
+                  type="button"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
+                  aria-label="Avisos"
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                  PERFIL
+                  <FiBell size={20} />
+                  <span className={s['cta-label']}>Avisos</span>
                 </button>
 
-                {/* Profile Dropdown */}
-                {user && isProfileDropdownOpen && (
-                  <div className={s['profile-dropdown']} ref={dropdownRef}>
-                    <div className={s['dropdown-header']}>
-                      <h3>Olá, {userName}</h3>
-                    </div>
-                    <div className={s['dropdown-menu']}>
-                      {isAdmin ? (
-                        <>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToAdminDashboard}>
-                            <FiHome size={18} />
-                            <span>Painel admin</span>
-                          </button>
-                        </>
-                      ) : isSeller ? (
-                        <>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerDashboard}>
-                            <FiHome size={18} />
-                            <span>Dashboard</span>
-                          </button>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerOrders}>
-                            <FiShoppingBag size={18} />
-                            <span>Pedidos</span>
-                          </button>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerReviews}>
-                            <FiStar size={18} />
-                            <span>Avaliações</span>
-                          </button>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerProducts}>
-                            <RiShirtLine size={18} />
-                            <span>Produtos</span>
-                          </button>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerGuide}>
-                            <FiBook size={18} />
-                            <span>Guia</span>
-                          </button>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToSellerSupport}>
-                            <FiHelpCircle size={18} />
-                            <span>Suporte</span>
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToPersonalData}>
-                            <FiUser size={18} />
-                            <span>Meus dados</span>
-                          </button>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToOrders}>
-                            <FiShoppingBag size={18} />
-                            <span>Pedidos</span>
-                          </button>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToAddresses}>
-                            <FiMapPin size={18} />
-                            <span>Endereços</span>
-                          </button>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToGuide}>
-                            <FiBook size={18} />
-                            <span>Guia</span>
-                          </button>
-                          <button className={s['dropdown-item']} onClick={handleNavigateToSupport}>
-                            <FiHelpCircle size={18} />
-                            <span>Ajuda</span>
-                          </button>
-                        </>
-                      )}
-                      <button className={`${s['dropdown-item']} ${s['dropdown-item-logout']}`} onClick={handleLogout}>
-                        <FiLogOut size={18} />
-                        <span>Sair</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+                {/* Favoritos — ícone preenchido quando há itens */}
+                <Link
+                  to="/wishlist"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}${wishlistCount > 0 ? ` ${s['header-cta-btn--heart-active']}` : ''}`}
+                  aria-label="Favoritos"
+                >
+                  {wishlistCount > 0 ? (
+                    <FiHeart size={20} fill="#e6a57e" stroke="#e6a57e" />
+                  ) : (
+                    <FiHeart size={20} />
+                  )}
+                  <span className={s['cta-label']}>Favoritos</span>
+                  {wishlistCount > 0 && (
+                    <span className={`${s['header-cta-badge']} ${s['header-cta-badge--peach']}`}>
+                      {wishlistCount > 99 ? '99+' : wishlistCount}
+                    </span>
+                  )}
+                </Link>
 
-          {/* Mobile: menu hambúrguer (visível só em telas pequenas) */}
-          <button
-            type="button"
-            className={s['header-hamburger']}
-            onClick={() => setIsMobileMenuOpen(true)}
-            aria-label="Abrir menu"
-          >
-            <FiMenu size={24} />
-          </button>
+                {/* Carrinho */}
+                <button
+                  type="button"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
+                  onClick={() => setIsCartOpen(true)}
+                  aria-label="Carrinho"
+                >
+                  <FiShoppingBag size={20} />
+                  <span className={s['cta-label']}>Carrinho</span>
+                  {totalItems > 0 && (
+                    <span className={`${s['header-cta-badge']} ${s['header-cta-badge--peach']}`}>
+                      {totalItems > 99 ? '99+' : totalItems}
+                    </span>
+                  )}
+                </button>
+
+                {/* Divider */}
+                <div className={s['header-cta-divider']} aria-hidden="true" />
+
+                {/* Chip de perfil */}
+                <div style={{ position: 'relative' }}>
+                  <button
+                    ref={profileButtonRef}
+                    type="button"
+                    className={s['header-profile-chip']}
+                    onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+                    aria-label="Abrir menu do perfil"
+                    aria-expanded={isProfileDropdownOpen}
+                    aria-haspopup="menu"
+                  >
+                    {/* Avatar: logo do vendedor (ou ícone fallback), inicial para comprador */}
+                    <div className={`${s['header-profile-avatar']}${isSeller ? ` ${s['header-profile-avatar--seller']}` : ''}${isSeller && userData?.profile_image ? ` ${s['header-profile-avatar--logo']}` : ''}`}>
+                      {isSeller ? (
+                        userData?.profile_image ? (
+                          <img src={userData.profile_image} alt={chipName} className={s['header-profile-avatar__img']} />
+                        ) : (
+                          <FiHome size={14} color="#ffffff" />
+                        )
+                      ) : (
+                        chipInitial
+                      )}
+                    </div>
+                    <span className={s['header-profile-name']}>{chipName}</span>
+                    <FiChevronDown
+                      size={13}
+                      className={`${s['header-profile-chevron']}${isProfileDropdownOpen ? ` ${s['open']}` : ''}`}
+                    />
+                  </button>
+
+                  {/* Profile Dropdown — mantido sem alterações visuais */}
+                  {isProfileDropdownOpen && (
+                    <div className={s['profile-dropdown']} ref={dropdownRef}>
+                      <div className={s['dropdown-header']}>
+                        <h3>Olá, {chipName}</h3>
+                      </div>
+                      <div className={s['dropdown-menu']}>
+                        {isAdmin ? (
+                          <>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToAdminDashboard}>
+                              <FiHome size={18} />
+                              <span>Painel admin</span>
+                            </button>
+                          </>
+                        ) : isSeller ? (
+                          <>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerDashboard}>
+                              <FiHome size={18} />
+                              <span>Início</span>
+                            </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerAnalytics}>
+                              <FiBarChart2 size={18} />
+                              <span>Dashboard</span>
+                            </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerOrders}>
+                              <FiShoppingBag size={18} />
+                              <span>Pedidos</span>
+                            </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerReviews}>
+                              <FiStar size={18} />
+                              <span>Avaliações</span>
+                            </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerProducts}>
+                              <RiShirtLine size={18} />
+                              <span>Produtos</span>
+                            </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerGuide}>
+                              <FiBook size={18} />
+                              <span>Guia</span>
+                            </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerSupport}>
+                              <FiHelpCircle size={18} />
+                              <span>Suporte</span>
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToPersonalData}>
+                              <FiUser size={18} />
+                              <span>Meus dados</span>
+                            </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToOrders}>
+                              <FiShoppingBag size={18} />
+                              <span>Pedidos</span>
+                            </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToAddresses}>
+                              <FiMapPin size={18} />
+                              <span>Endereços</span>
+                            </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToGuide}>
+                              <FiBook size={18} />
+                              <span>Guia</span>
+                            </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSupport}>
+                              <FiHelpCircle size={18} />
+                              <span>Ajuda</span>
+                            </button>
+                          </>
+                        )}
+                        <button className={`${s['dropdown-item']} ${s['dropdown-item-logout']}`} onClick={handleLogout}>
+                          <FiLogOut size={18} />
+                          <span>Sair</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+            </div>
+
+            {/* Hamburguer — visível apenas em ≤1024px */}
+            <button
+              type="button"
+              className={s['header-hamburger']}
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Abrir menu"
+            >
+              <FiMenu size={24} />
+            </button>
+          </div>{/* fim header-main-right */}
         </div>
 
-      {/* Drawer mobile (overlay + painel) — renderizado via portal fora do header
-          para evitar o stacking context do <header z-index:10000> */}
+        {/* ── NÍVEL 3: Navbar de categorias ── */}
+        <MarketplaceNavigation />
+
+      </div>
+
+      {/* ── Drawer mobile (portal fora do header para evitar stacking context) ── */}
       {isMobileMenuOpen && createPortal(
         <>
           <div
@@ -510,28 +572,51 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label="Fechar menu"
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
               </button>
             </div>
             <div className={s['header-drawer-body']}>
               {!user ? (
                 <>
-                  <button
-                    className={`${s['header-drawer-item']} ${s.primary}`}
-                    onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELLER_SIGNUP); }}
-                  >
-                    Vender
+                  {/* CTAs compactos */}
+                  <div className={s['header-drawer-cta-row']}>
+                    <button
+                      className={`${s['header-drawer-cta']} ${s['header-drawer-cta--enter']}`}
+                      onClick={() => { setIsMobileMenuOpen(false); openLoginModal(); }}
+                    >
+                      Entrar
+                    </button>
+                    <button
+                      className={`${s['header-drawer-cta']} ${s['header-drawer-cta--sell']}`}
+                      onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELLER_SIGNUP); }}
+                    >
+                      Vender
+                    </button>
+                  </div>
+
+                  {/* Navegação */}
+                  <p className={s['header-drawer-section-label']}>Explorar</p>
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?gender=MASCULINO`); }}>
+                    <BsGenderMale size={15} /><span>Masculino</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
-                  <button
-                    className={`${s['header-drawer-item']} ${s.primary}`}
-                    onClick={() => { setIsMobileMenuOpen(false); openLoginModal(); }}
-                  >
-                    Entrar
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?gender=FEMININO`); }}>
+                    <BsGenderFemale size={15} /><span>Feminino</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
+                  </button>
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`); }}>
+                    <FiStar size={15} /><span>Recomendados</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
+                  </button>
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`); }}>
+                    <FiZap size={15} /><span>Promoções</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
+                  </button>
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.EXPLORE_STORES); }}>
+                    <FiUser size={15} /><span>Lojas</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
                 </>
               ) : (
                 <>
-                  <div className={s['header-drawer-user']}>Olá, {userName}</div>
+                  <div className={s['header-drawer-user']}>Olá, {chipName}</div>
                   {isAdmin && (
                     <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToAdminDashboard(); }}>
                       <FiHome size={20} /> Painel admin
@@ -540,7 +625,7 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
                   {isSeller && (
                     <>
                       <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerDashboard(); }}>
-                        <FiHome size={20} /> Dashboard
+                        <FiHome size={20} /> Início
                       </button>
                       <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerOrders(); }}>
                         <FiShoppingBag size={20} /> Pedidos
@@ -572,7 +657,7 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
                       </button>
                     </>
                   )}
-                  <button className={`${s['header-drawer-item']} ${s.logout}`} onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}>
+                  <button className={`${s['header-drawer-item']} ${s['logout']}`} onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}>
                     <FiLogOut size={20} /> Sair
                   </button>
                 </>
@@ -583,118 +668,13 @@ export const Header: React.FC<HeaderProps> = ({ centerSlot }) => {
         document.body
       )}
 
-      {mobileSheetCategory && (
-        <MobileCategorySheet
-          category={mobileSheetCategory}
-          onClose={() => setMobileSheetCategory(null)}
-        />
-      )}
-
+      {/* LoginModal — sem alterações */}
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={closeLoginModal}
         onSuccess={handleLoginSuccess}
       />
+
     </header>
-  );
-};
-
-interface MobileCategorySheetProps {
-  category: {
-    id: string;
-    name: string;
-    slug: string;
-    gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
-  };
-  onClose: () => void;
-}
-
-const MobileCategorySheet: React.FC<MobileCategorySheetProps> = ({ category, onClose }) => {
-  const { data: subcategories = [] } = useProductSubcategories(category.id);
-
-  const subcategoriesByGender = {
-    FEMININO: subcategories.filter((sub: any) => {
-      const subGender = sub.gender || category.gender;
-      return subGender === 'FEMININO' || subGender === 'UNISEX';
-    }),
-    MASCULINO: subcategories.filter((sub: any) => {
-      const subGender = sub.gender || category.gender;
-      return subGender === 'MASCULINO' || subGender === 'UNISEX';
-    }),
-  };
-
-  return (
-    <>
-      <div
-        className={s['mobile-cat-overlay']}
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div
-        className={s['mobile-cat-sheet']}
-        role="dialog"
-        aria-label={`Subcategorias de ${category.name}`}
-      >
-        <div className={s['mobile-cat-sheet-handle']} />
-        <div className={s['mobile-cat-sheet-header']}>
-          <span className={s['mobile-cat-sheet-title']}>{category.name}</span>
-          <button
-            type="button"
-            className={s['mobile-cat-sheet-close']}
-            onClick={onClose}
-            aria-label="Fechar"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        <div className={s['mobile-cat-sheet-body']}>
-          <Link
-            to={`/category/${category.slug}`}
-            className={s['mobile-cat-sheet-all']}
-            onClick={onClose}
-          >
-            Ver todos em {category.name}
-          </Link>
-          {subcategoriesByGender.FEMININO.length > 0 && (
-            <div className={s['mobile-cat-sheet-section']}>
-              <h4 className={s['mobile-cat-sheet-section-title']}>Feminino</h4>
-              <ul className={s['mobile-cat-sheet-list']}>
-                {subcategoriesByGender.FEMININO.map((sub: any) => (
-                  <li key={sub.id}>
-                    <Link
-                      to={`/category/${category.slug}/${sub.slug}`}
-                      className={s['mobile-cat-sheet-link']}
-                      onClick={onClose}
-                    >
-                      {sub.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {subcategoriesByGender.MASCULINO.length > 0 && (
-            <div className={s['mobile-cat-sheet-section']}>
-              <h4 className={s['mobile-cat-sheet-section-title']}>Masculino</h4>
-              <ul className={s['mobile-cat-sheet-list']}>
-                {subcategoriesByGender.MASCULINO.map((sub: any) => (
-                  <li key={sub.id}>
-                    <Link
-                      to={`/category/${category.slug}/${sub.slug}`}
-                      className={s['mobile-cat-sheet-link']}
-                      onClick={onClose}
-                    >
-                      {sub.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      </div>
-    </>
   );
 };

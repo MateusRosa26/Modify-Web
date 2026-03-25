@@ -56,6 +56,12 @@
   transform: scale(0.98);
 }
 
+.marketplace-nav-item.active {
+  color: #e6a57e;
+  border-bottom-color: #e6a57e;
+  background: none;
+}
+
 .marketplace-nav-item-dropdown {
   position: relative;
   display: inline-block;

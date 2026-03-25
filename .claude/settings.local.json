@@ -179,7 +179,15 @@
       "Bash(git log:*)",
       "Bash(git mv:*)",
       "Bash(sort find:*)",
-      "Bash(git rm:*)"
+      "Bash(git rm:*)",
+      "Bash(sed \"s/''''\\\\]//\")",
+      "Bash(sed 's/^\\\\.//g')",
+      "Bash(cat:*)",
+      "Read(//tmp/**)",
+      "Bash(2)",
+      "Bash(for pair:*)",
+      "Bash(do git:*)",
+      "Bash(grep -rn \"import ''''.*\\\\.css''''\" src/ --include=\"*.tsx\" --include=\"*.ts\")"
     ]
   },
   "enableAllProjectMcpServers": true,

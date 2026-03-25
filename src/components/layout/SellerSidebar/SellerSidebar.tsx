@@ -79,13 +79,13 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
       items: [
         {
           id: 'dashboard',
-          label: 'Dashboard',
+          label: 'Início',
           icon: <FiHome size={20} />,
           path: '/area-do-vendedor'
         },
         {
           id: 'analytics',
-          label: 'Insights',
+          label: 'Dashboard',
           icon: <FiBarChart2 size={20} />,
           path: '/seller/analytics-pro',
         }
@@ -187,7 +187,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
   };
 
   return (
-    <aside className={`${s['seller-sidebar']} ${isOpen ? s.open : ''}`}>
+    <aside className={`${s['seller-sidebar']} ${isOpen ? s['open'] : ''}`}>
       <div className={s['sidebar-header']}>
         <button
           className={s['sidebar-logo']}
@@ -208,7 +208,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
               const target = e.target as HTMLImageElement;
               target.style.display = 'none';
               const parent = target.parentElement;
-              if (parent && !parent.querySelector(`.${s['logo-text']}`)) {
+              if (parent && !parent.querySelector('.logo-text')) {
                 const fallback = document.createElement('span');
                 fallback.className = s['logo-text'];
                 fallback.textContent = 'MODIFY';
@@ -230,7 +230,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
                 return (
                   <button
                     key={item.id}
-                    className={`${s['nav-item']} ${isActive ? s.active : ''}`}
+                    className={`${s['nav-item']} ${isActive ? s['active'] : ''}`}
                     onClick={() => handleNavClick(item.path)}
                   >
                   <span className={s['nav-item-icon']}>{item.icon}</span>

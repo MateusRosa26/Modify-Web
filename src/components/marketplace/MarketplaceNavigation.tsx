@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useProductCategories } from '@hooks/product/use-product-categories';
@@ -10,7 +10,7 @@ import { ROUTES } from '@constants/routes';
 import s from './MarketplaceNavigation.module.css';
 
 const DROPDOWN_CLOSE_DELAY_MS = 280;
-/** Faixa (px) em que o painel sobrepõe o botão para evitar “vão” ao mover o mouse de baixo para cima */
+/** Faixa (px) em que o painel sobrepõe o botão para evitar "vão" ao mover o mouse de baixo para cima */
 const DROPDOWN_OVERLAP_PX = 10;
 /** Categorias ocultas no dropdown da nav (não exibidas na lista) */
 const HIDDEN_CATEGORY_NAMES = ['Moda Pet', 'Infantil'];
@@ -37,8 +37,22 @@ interface Brand {
 
 export const MarketplaceNavigation: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+
+  // Active states derivados da URL — sem estado manual
+  const isRecomendadosActive = searchParams.get('sort') === 'trending';
+  const isPromocoesActive    = searchParams.get('sort') === 'discount_desc';
+  const isMasculinoActive    = searchParams.get('gender') === 'MASCULINO';
+  const isFemininoActive     = searchParams.get('gender') === 'FEMININO';
+  const isCategoriasActive   = searchParams.has('category');
+  const isMarcasActive       = location.pathname.startsWith('/store/');
+  const isEstilosActive      = searchParams.has('tags');
+
+  // Gênero para filtrar categorias no dropdown — derivado da URL
+  const selectedGender = isMasculinoActive ? 'MASCULINO' : 'FEMININO';
+
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const [selectedGender, setSelectedGender] = useState<string>('FEMININO');
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number } | null>(null);
   const brandsRef = useRef<HTMLDivElement>(null);
   const categoriesRef = useRef<HTMLDivElement>(null);
@@ -104,7 +118,7 @@ export const MarketplaceNavigation: React.FC = () => {
     cancelCloseTimeout();
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
-      const headerWrapper = ref.current.closest('.marketplace-header-wrapper');
+      const headerWrapper = ref.current.closest('.header-sticky-wrapper');
       const headerBottom = headerWrapper
         ? (headerWrapper as HTMLElement).getBoundingClientRect().bottom
         : rect.bottom - DROPDOWN_OVERLAP_PX;
@@ -141,7 +155,6 @@ export const MarketplaceNavigation: React.FC = () => {
   };
 
   const handleGenderChange = (gender: string) => {
-    setSelectedGender(gender);
     navigate(`/explore/products?gender=${gender}`);
     setActiveDropdown(null);
   };
@@ -160,27 +173,27 @@ export const MarketplaceNavigation: React.FC = () => {
     <nav className={s['marketplace-navigation']}>
       <div className={s['marketplace-nav-container']}>
         <button
-          className={s['marketplace-nav-item']}
+          className={`${s['marketplace-nav-item']}${isRecomendadosActive ? ` ${s['active']}` : ''}`}
           onClick={handleRecomendadosClick}
         >
           Recomendados
         </button>
 
         <button
-          className={s['marketplace-nav-item']}
+          className={`${s['marketplace-nav-item']}${isPromocoesActive ? ` ${s['active']}` : ''}`}
           onClick={handlePromocoesClick}
         >
           Promoções
         </button>
 
         <button
-          className={`${s['marketplace-nav-item']} ${selectedGender === 'MASCULINO' ? s.active : ''}`}
+          className={`${s['marketplace-nav-item']}${isMasculinoActive ? ` ${s['active']}` : ''}`}
           onClick={() => handleGenderChange('MASCULINO')}
         >
           Masculino
         </button>
         <button
-          className={`${s['marketplace-nav-item']} ${selectedGender === 'FEMININO' ? s.active : ''}`}
+          className={`${s['marketplace-nav-item']}${isFemininoActive ? ` ${s['active']}` : ''}`}
           onClick={() => handleGenderChange('FEMININO')}
         >
           Feminino
@@ -193,7 +206,7 @@ export const MarketplaceNavigation: React.FC = () => {
           onMouseLeave={handleDropdownLeave}
         >
           <button
-            className={s['marketplace-nav-item']}
+            className={`${s['marketplace-nav-item']}${isCategoriasActive ? ` ${s['active']}` : ''}`}
             aria-expanded={activeDropdown === 'categories'}
             onMouseEnter={handleDropdownPanelEnter}
           >
@@ -205,7 +218,7 @@ export const MarketplaceNavigation: React.FC = () => {
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className={`${s['dropdown-arrow']} ${activeDropdown === 'categories' ? s.open : ''}`}
+              className={`${s['dropdown-arrow']} ${activeDropdown === 'categories' ? s['open'] : ''}`}
             >
               <path d="M3 4.5L6 7.5L9 4.5" />
             </svg>
@@ -258,7 +271,7 @@ export const MarketplaceNavigation: React.FC = () => {
           onMouseLeave={handleDropdownLeave}
         >
           <button
-            className={s['marketplace-nav-item']}
+            className={`${s['marketplace-nav-item']}${isMarcasActive ? ` ${s['active']}` : ''}`}
             aria-expanded={activeDropdown === 'brands'}
             onMouseEnter={handleDropdownPanelEnter}
           >
@@ -270,7 +283,7 @@ export const MarketplaceNavigation: React.FC = () => {
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className={`${s['dropdown-arrow']} ${activeDropdown === 'brands' ? s.open : ''}`}
+              className={`${s['dropdown-arrow']} ${activeDropdown === 'brands' ? s['open'] : ''}`}
             >
               <path d="M3 4.5L6 7.5L9 4.5" />
             </svg>
@@ -312,7 +325,7 @@ export const MarketplaceNavigation: React.FC = () => {
           onMouseLeave={handleDropdownLeave}
         >
           <button
-            className={s['marketplace-nav-item']}
+            className={`${s['marketplace-nav-item']}${isEstilosActive ? ` ${s['active']}` : ''}`}
             aria-expanded={activeDropdown === 'styles'}
             onMouseEnter={handleDropdownPanelEnter}
           >
@@ -324,7 +337,7 @@ export const MarketplaceNavigation: React.FC = () => {
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className={`${s['dropdown-arrow']} ${activeDropdown === 'styles' ? s.open : ''}`}
+              className={`${s['dropdown-arrow']} ${activeDropdown === 'styles' ? s['open'] : ''}`}
             >
               <path d="M3 4.5L6 7.5L9 4.5" />
             </svg>

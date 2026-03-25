@@ -116,9 +116,9 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
         ) : (
           <div className={s['product-image-placeholder']}><FiImage size={48} /></div>
         )}
-        
-        <button 
-          className={`${s['favorite-button']} ${favorited ? s.active : ''}`}
+
+        <button
+          className={`${s['favorite-button']} ${favorited ? s['active'] : ''}`}
           onClick={handleFavoriteClick}
           aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         >
@@ -170,7 +170,7 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
                 <button
                   key={`${swatch.hexCode}-${index}`}
                   type="button"
-                  className={`${s['product-color-swatch']} ${index === 0 ? s.selected : ''}`}
+                  className={`${s['product-color-swatch']} ${index === 0 ? s['selected'] : ''}`}
                   style={{ backgroundColor: swatch.hexCode }}
                   title={`Cor ${getColorDisplayName(swatch.name)} - ver produto`}
                   aria-label={`Selecionar cor ${getColorDisplayName(swatch.name)}`}

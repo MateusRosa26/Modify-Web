@@ -1,17 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@lib/supabase';
 import { useHomepageProducts, useHomepageStores, useProductSearch } from '@hooks/homepage';
 import { useProductCategories } from '@hooks/product/use-product-categories';
-import { useAuth } from '@hooks/auth';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
+import { useStoreBanners } from '@hooks/store/use-store-banners';
+import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import { ROUTES } from '@constants/routes';
-import logoModifyBranco from '@assets/Logos/LOGO_MODIFAY_FINAL_BRANCO.png';
 // Ícones SVG das categorias
 import iconVestidos from '@assets/Icons/Categorias/Vestidos.svg?url';
 import iconSaias from '@assets/Icons/Categorias/Saias.svg?url';
@@ -27,7 +25,7 @@ import iconIntimaEHomewear from '@assets/Icons/Categorias/Intima e Homewear.svg?
 import iconPraia from '@assets/Icons/Categorias/Praia.svg?url';
 import iconInfantil from '@assets/Icons/Categorias/infantil.svg?url';
 import iconModaPet from '@assets/Icons/Categorias/moda pet.svg?url';
-import styles from './MarketplacePage.module.css';
+import s from './MarketplacePage.module.css';
 import './marketplace/Banners.module.css';
 import './marketplace/Sections.module.css';
 import './marketplace/Products.css';
@@ -43,69 +41,13 @@ export const MarketplacePage = () => {
     keywords: KEYWORDS_BY_PAGE.home,
     canonical: '/',
   });
-  
+
   const navigate = useNavigate();
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const searchQuery = searchParams.get('search') || '';
-  const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
   const [shouldLoadBelowFold, setShouldLoadBelowFold] = useState(false);
   const belowFoldSentinelRef = useRef<HTMLDivElement>(null);
-  const [bannerSemTextoSrc, setBannerSemTextoSrc] = useState<string | null>(null);
-  const [bannerComTextoSrc, setBannerComTextoSrc] = useState<string | null>(null);
-
-  // Imagem do banner carregada sob demanda (reduz bundle inicial e melhora LCP)
-  useEffect(() => {
-    let cancelled = false;
-
-    const load = async () => {
-      const [bannerSemTexto, bannerComTexto] = await Promise.all([
-        import('@assets/Banner sem texto.png').then((m) => m.default),
-        import('@assets/Bom banner com texto.png').then((m) => m.default),
-      ]);
-
-      if (cancelled) return;
-      setBannerSemTextoSrc(bannerSemTexto);
-      setBannerComTextoSrc(bannerComTexto);
-    };
-
-    load().catch(() => {
-      // Mantém placeholders caso algum banner falhe ao carregar.
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const getBannerImage = (bannerId: number): string | null => {
-    if (bannerId === 4) return bannerSemTextoSrc;
-    if (bannerId === 5) return bannerComTextoSrc;
-    return null;
-  };
-
-  const banners = [
-    {
-      id: 4,
-      title: '',
-      subtitle: '',
-      cta: '',
-      hideContent: true,
-      customContent: false,
-      customCTAs: false,
-      couponContent: false,
-    },
-    {
-      id: 5,
-      title: '',
-      subtitle: '',
-      cta: '',
-      hideContent: true,
-      customContent: false,
-      customCTAs: false,
-      couponContent: false,
-    },
-  ];
 
   // Buscar produtos por seção
   const { products: trendingProducts, isLoading: isLoadingTrending } = useHomepageProducts({
@@ -134,31 +76,15 @@ export const MarketplacePage = () => {
     featured: true,
   });
 
+  // Banners dos vendedores: embaralhados na queryFn, todas as lojas ativas com banner
+  const { banners, isLoading: isBannersLoading } = useStoreBanners();
+
   // Busca de produtos
   const { products: searchResults, isLoading: isLoadingSearch } = useProductSearch({
     searchQuery,
     limit: 20,
     enabled: searchQuery.trim().length > 0,
   });
-
-  // Verificar se o usuário está logado como vendedor (mesmo critério do SellerProtectedRoute)
-  const { user } = useAuth();
-  const { data: userType } = useQuery({
-    queryKey: ['user-type', user?.id],
-    queryFn: async () => {
-      if (!user?.id) return null;
-      const { data, error } = await supabase
-        .from('users')
-        .select('user_type')
-        .eq('id', user.id)
-        .single();
-      if (error) return null;
-      return data?.user_type ?? null;
-    },
-    enabled: !!user?.id,
-    staleTime: 5 * 60 * 1000,
-  });
-  const isSeller = userType === 'SELLER';
 
   const handleProductClick = (productId: string, slug?: string) => {
     if (slug) {
@@ -171,14 +97,6 @@ export const MarketplacePage = () => {
   const handleStoreClick = (storeId: string) => {
     navigate(`/store/${storeId}`);
   };
-
-  // Auto-rotate banners
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentBannerIndex((prev) => (prev + 1) % banners.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [banners.length]);
 
   // Carregar seções below-the-fold quando o usuário rolar até perto delas (Intersection Observer)
   useEffect(() => {
@@ -202,13 +120,13 @@ export const MarketplacePage = () => {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <div className={styles['marketplace-page']}>
-      <main className={styles['marketplace-main']}>
+      <div className={s['marketplace-page']}>
+      <main className={s['marketplace-main']}>
         {/* H1 visualmente oculto para SEO */}
         <h1 style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
           Marketplace de Moda Independente - Comprar Roupas Online de Marcas Brasileiras
         </h1>
-        
+
         {/* Resultados da busca */}
         {showSearchResults && (
           <section className="marketplace-section search-results-section">
@@ -256,13 +174,13 @@ export const MarketplacePage = () => {
                   <div className="search-empty-suggestions">
                     <p>Sugestões:</p>
                     <div className="search-suggestion-tags">
-                      {['Vestidos', 'Camisetas', 'Jaquetas', 'Calças', 'Blusas'].map((s) => (
+                      {['Vestidos', 'Camisetas', 'Jaquetas', 'Calças', 'Blusas'].map((tag) => (
                         <button
-                          key={s}
+                          key={tag}
                           className="search-suggestion-tag"
-                          onClick={() => navigate(`/?search=${encodeURIComponent(s)}`)}
+                          onClick={() => navigate(`/?search=${encodeURIComponent(tag)}`)}
                         >
-                          {s}
+                          {tag}
                         </button>
                       ))}
                     </div>
@@ -276,124 +194,17 @@ export const MarketplacePage = () => {
         {/* Seções normais quando não há busca */}
         {!showSearchResults && (
           <>
-            {/* Banners */}
-            <section className="marketplace-banners">
-              <div className={`banner-carousel ${banners[currentBannerIndex]?.hideContent ? 'has-image-only' : ''}`}>
-                {banners.map((banner, index) => {
-                  const imageSrc = getBannerImage(banner.id);
-                  return (
-                  <div
-                    key={banner.id}
-                    className={`banner-item ${index === currentBannerIndex ? 'active' : ''} ${banner.hideContent ? 'banner-image-only' : ''} ${banner.id === 3 ? 'banner-explorar-lojas' : ''}`}
-                    style={!imageSrc ? { backgroundColor: 'var(--color-neutral-100, #f0eeeb)' } : undefined}
-                  >
-                    {imageSrc && (
-                      <img
-                        src={imageSrc}
-                        alt=""
-                        aria-hidden="true"
-                        className="banner-img"
-                        loading={banner.id <= 2 ? 'eager' : 'lazy'}
-                        fetchPriority={banner.id === 1 ? 'high' : undefined}
-                        decoding="async"
-                      />
-                    )}
-                    <div className="banner-overlay"></div>
-                    {!banner.hideContent && (
-                      <div className="banner-content">
-                        <h2>{banner.title}</h2>
-                        <p>{banner.subtitle}</p>
-                        <button className="banner-cta">{banner.cta}</button>
-                      </div>
-                    )}
-                    {banner.customCTAs && (
-                      <div className="banner-custom-ctas">
-                        {banner.id === 1 ? (
-                          <>
-                            <button
-                              type="button"
-                              className="banner-custom-cta banner-cta-primary"
-                              onClick={() =>
-                                isSeller
-                                  ? navigate('/seller/products/new')
-                                  : navigate(ROUTES.SELLER_SIGNUP)
-                              }
-                            >
-                              QUERO VENDER
-                            </button>
-                            <button
-                              type="button"
-                              className="banner-custom-cta banner-cta-secondary"
-                              onClick={() => navigate(ROUTES.SOBRE)}
-                            >
-                              SAIBA MAIS
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            className="banner-custom-cta banner-cta-primary banner-cta-explorar-lojas"
-                            onClick={() => navigate(ROUTES.EXPLORE_STORES)}
-                          >
-                            EXPLORAR LOJAS
-                          </button>
-                        )}
-                      </div>
-                    )}
-                    {banner.customContent && (
-                      <div className="banner-custom-content">
-                        <div className="banner-custom-line"></div>
-                        <h2 className="banner-custom-title">
-                          <span className="title-line-1">Peças únicas, feitas</span>
-                          <span className="title-line-2">com propósito</span>
-                        </h2>
-                        <button
-                          type="button"
-                          className="banner-custom-content-cta"
-                          onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
-                        >
-                          Explorar agora
-                        </button>
-                        <div className="banner-custom-logo">
-                          <img src={logoModifyBranco} alt="Modify" />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  );
-                })}
-                {banners.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      className="banner-arrow banner-arrow-left"
-                      onClick={() => setCurrentBannerIndex((prev) => (prev - 1 + banners.length) % banners.length)}
-                      aria-label="Banner anterior"
-                    >
-                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-                    </button>
-                    <button
-                      type="button"
-                      className="banner-arrow banner-arrow-right"
-                      onClick={() => setCurrentBannerIndex((prev) => (prev + 1) % banners.length)}
-                      aria-label="Próximo banner"
-                    >
-                      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-                    </button>
-                    <div className="banner-dots">
-                      {banners.map((_, index) => (
-                        <button
-                          key={index}
-                          className={`banner-dot ${index === currentBannerIndex ? 'active' : ''}`}
-                          onClick={() => setCurrentBannerIndex(index)}
-                          aria-label={`Ir para banner ${index + 1}`}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-            </section>
+            {/* Banners dos vendedores */}
+            {(isBannersLoading || banners.length > 0) && (
+              <section className="marketplace-banners">
+                <div className="banner-carousel has-image-only">
+                  {isBannersLoading
+                    ? <div className="banner-skeleton" aria-hidden="true" />
+                    : <SellerBannerCarousel banners={banners} />
+                  }
+                </div>
+              </section>
+            )}
 
             {/* Explorar Lojas */}
             <section className="marketplace-section">
@@ -428,7 +239,7 @@ export const MarketplacePage = () => {
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Favoritos</h2>
-                  <button 
+                  <button
                     className="section-link"
                     onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`)}
                   >
@@ -451,7 +262,7 @@ export const MarketplacePage = () => {
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Novo na Modify</h2>
-                  <button 
+                  <button
                     className="section-link"
                     onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=newest`)}
                   >
@@ -472,7 +283,7 @@ export const MarketplacePage = () => {
                 <div className="container">
                   <div className="section-header">
                     <h2 className="section-title">Promoções</h2>
-                    <button 
+                    <button
                       className="section-link"
                       onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`)}
                     >
@@ -606,7 +417,7 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
 
   const checkScrollButtons = React.useCallback(() => {
     if (!scrollRef.current) return;
-    
+
     const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
     setShowLeftArrow(scrollLeft > 10);
     setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 10);
@@ -616,7 +427,7 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
     const timer = setTimeout(() => {
       checkScrollButtons();
     }, 100);
-    
+
     const scrollElement = scrollRef.current;
     if (scrollElement) {
       scrollElement.addEventListener('scroll', checkScrollButtons);
@@ -633,7 +444,7 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
 
   const scroll = (direction: 'left' | 'right') => {
     if (!scrollRef.current) return;
-    
+
     // Determinar quantos produtos por linha baseado no tamanho da tela
     const getProductsPerRow = () => {
       const width = window.innerWidth;
@@ -641,22 +452,22 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
       if (width <= 1024) return 3; // Tablet
       return 5; // Desktop
     };
-    
+
     const productsPerRow = getProductsPerRow();
     const containerWidth = scrollRef.current.clientWidth;
-    
+
     // Calcular largura de um card (considerando gaps)
     // Gap é 0.75rem (12px) no desktop, 0.625rem (10px) no tablet, 0.5rem (8px) no mobile
     const gap = window.innerWidth <= 768 ? 8 : window.innerWidth <= 1024 ? 10 : 12;
     const totalGaps = gap * (productsPerRow - 1);
     const cardWidth = (containerWidth - totalGaps) / productsPerRow;
-    
+
     // Calcular scroll amount: largura de um grupo completo (productsPerRow cards + gaps)
     const scrollAmount = (cardWidth * productsPerRow) + totalGaps;
-    
-    const newScrollLeft = scrollRef.current.scrollLeft + 
+
+    const newScrollLeft = scrollRef.current.scrollLeft +
       (direction === 'right' ? scrollAmount : -scrollAmount);
-    
+
     scrollRef.current.scrollTo({
       left: newScrollLeft,
       behavior: 'smooth'

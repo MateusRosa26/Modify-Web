@@ -81,7 +81,7 @@ export const SellerDashboard: React.FC = () => {
       <div className={s['dashboard-header-simple']}>
         <div className={s['dashboard-header-left']}>
           <div className={s['dashboard-title-wrapper']}>
-            <h1>Dashboard</h1>
+            <h1>Início</h1>
           </div>
         </div>
         <div className={s['dashboard-header-actions']}>
@@ -89,21 +89,21 @@ export const SellerDashboard: React.FC = () => {
             <span className={s['period-label']}>Período:</span>
             <button
               type="button"
-              className={`${s['period-btn']}${period === '7d' ? ` ${s.active}` : ''}`}
+              className={`${s['period-btn']} ${period === '7d' ? s['active'] : ''}`}
               onClick={() => setPeriod('7d')}
             >
               7 dias
             </button>
             <button
               type="button"
-              className={`${s['period-btn']}${period === '30d' ? ` ${s.active}` : ''}`}
+              className={`${s['period-btn']} ${period === '30d' ? s['active'] : ''}`}
               onClick={() => setPeriod('30d')}
             >
               30 dias
             </button>
             <button
               type="button"
-              className={`${s['period-btn']}${period === '60d' ? ` ${s.active}` : ''}`}
+              className={`${s['period-btn']} ${period === '60d' ? s['active'] : ''}`}
               onClick={() => setPeriod('60d')}
             >
               60 dias
@@ -133,7 +133,7 @@ export const SellerDashboard: React.FC = () => {
             <div className={s['stat-content']}>
               <h3>Receita total</h3>
               <div className={s['evolution-value']}>{formatCurrency(stats?.totalSales)}</div>
-              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.salesRevenue >= 0 ? s.positive : s.negative) : s.neutral}`}>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.salesRevenue >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.salesRevenue)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.salesRevenue)) : '0,00%'}</span>
               </div>
@@ -152,7 +152,7 @@ export const SellerDashboard: React.FC = () => {
             <div className={s['stat-content']}>
               <h3>Vendas</h3>
               <div className={s['evolution-value']}>{formatNumber(stats?.totalOrders ?? 0)}</div>
-              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.salesCount >= 0 ? s.positive : s.negative) : s.neutral}`}>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.salesCount >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.salesCount)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.salesCount)) : '0,00%'}</span>
               </div>
@@ -171,7 +171,7 @@ export const SellerDashboard: React.FC = () => {
             <div className={s['stat-content']}>
               <h3>Taxa de Conversão</h3>
               <div className={s['evolution-value']}>{formatPercentage(stats?.conversion)}</div>
-              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.conversion >= 0 ? s.positive : s.negative) : s.neutral}`}>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.conversion >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.conversion)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.conversion)) : '0,00%'}</span>
               </div>
@@ -190,7 +190,7 @@ export const SellerDashboard: React.FC = () => {
             <div className={s['stat-content']}>
               <h3>Ticket Médio</h3>
               <div className={s['evolution-value']}>{formatCurrency(stats?.averageTicket)}</div>
-              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.avgTicket >= 0 ? s.positive : s.negative) : s.neutral}`}>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.avgTicket >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.avgTicket)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.avgTicket)) : '0,00%'}</span>
               </div>
@@ -209,7 +209,7 @@ export const SellerDashboard: React.FC = () => {
             <div className={s['stat-content']}>
               <h3>Avaliação</h3>
               <div className={s['evolution-value']}>{stats?.rating != null ? stats.rating.toFixed(1) : '—'}</div>
-              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.rating >= 0 ? s.positive : s.negative) : s.neutral}`}>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.rating >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.rating)}
                 <span>{periodComparison ? (periodComparison.growthPct.rating >= 0 ? '+' : '') + periodComparison.growthPct.rating.toFixed(1) : '0,0'}</span>
               </div>
@@ -228,7 +228,7 @@ export const SellerDashboard: React.FC = () => {
             <div className={s['stat-content']}>
               <h3>Favoritos</h3>
               <div className={s['evolution-value']}>{formatNumber(stats?.totalFavorites ?? 0)}</div>
-              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.favorites >= 0 ? s.positive : s.negative) : s.neutral}`}>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.favorites >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.favorites)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.favorites)) : '0,00%'}</span>
               </div>
@@ -247,7 +247,7 @@ export const SellerDashboard: React.FC = () => {
             <div className={s['stat-content']}>
               <h3>Visitas à Loja</h3>
               <div className={s['evolution-value']}>{formatNumber(stats?.storeViews ?? 0)}</div>
-              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.storeViews >= 0 ? s.positive : s.negative) : s.neutral}`}>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.storeViews >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.storeViews)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.storeViews)) : '0,00%'}</span>
               </div>
@@ -266,7 +266,7 @@ export const SellerDashboard: React.FC = () => {
             <div className={s['stat-content']}>
               <h3>Visitas a produtos</h3>
               <div className={s['evolution-value']}>{formatNumber(stats?.productViews ?? 0)}</div>
-              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.productViews >= 0 ? s.positive : s.negative) : s.neutral}`}>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.productViews >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.productViews)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.productViews)) : '0,00%'}</span>
               </div>
@@ -285,7 +285,7 @@ export const SellerDashboard: React.FC = () => {
             <div className={s['stat-content']}>
               <h3>Itens no Carrinho</h3>
               <div className={s['evolution-value']}>{formatNumber(stats?.cartAdds ?? 0)}</div>
-              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.cartAdds >= 0 ? s.positive : s.negative) : s.neutral}`}>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.cartAdds >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.cartAdds)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.cartAdds)) : '0,00%'}</span>
               </div>
@@ -459,7 +459,7 @@ export const SellerDashboard: React.FC = () => {
                             <FiShoppingCart size={14} />
                             {product.cartAdditionsThisMonth ?? 0}
                           </span>
-                          <span className={s['stock-status']}>
+                          <span className={`${s['stock-status']} ${s[product.stockStatus || 'in_stock'] || ''}`}>
                             {product.stockStatus === 'out_of_stock' ? 'Sem estoque' :
                              product.stockStatus === 'low_stock' ? 'Estoque baixo' :
                              'Em estoque'}

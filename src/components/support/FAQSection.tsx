@@ -25,21 +25,21 @@ export interface DeadlineItem {
 interface FAQSectionProps {
   // Dados do FAQ (genérico para ambos)
   faqData: FAQCategory[];
-  
+
   // Busca (controlado pelo componente pai)
   searchQuery?: string;
-  
+
   // Seção de prazos (apenas vendedor)
   showDeadlines?: boolean;
   deadlinesData?: DeadlineItem[];
-  
+
   // Função para renderizar ícones (diferente para cada tipo)
   getCategoryIcon?: (iconName: string) => React.ReactNode;
 }
 
-export const FAQSection: React.FC<FAQSectionProps> = ({ 
-  faqData, 
-  searchQuery = '', 
+export const FAQSection: React.FC<FAQSectionProps> = ({
+  faqData,
+  searchQuery = '',
   showDeadlines = false,
   deadlinesData = [],
   getCategoryIcon
@@ -136,13 +136,13 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
     }
 
     const match = searchInFAQ(debouncedSearchQuery);
-    
+
     if (match) {
       if (match.type === 'deadlines') {
         setIsDeadlinesExpanded(true);
         // Scroll para o card de prazos
         setTimeout(() => {
-          const element = document.querySelector('[data-category-id="deadlines"]');
+          const element = document.querySelector(`.${s['faq-category']}:first-child`);
           if (element) {
             element.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
@@ -219,31 +219,31 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
     const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/g;
     // Detecta telefones (formato brasileiro)
     const phoneRegex = /(\(?\d{2}\)?\s?\d{4,5}-?\d{4})/g;
-    
+
     const parts: (string | React.ReactElement)[] = [];
     let lastIndex = 0;
     let match;
-    
+
     // Busca emails e telefones
     const allMatches: Array<{ index: number; length: number; type: 'email' | 'phone'; value: string }> = [];
-    
+
     while ((match = emailRegex.exec(text)) !== null) {
       allMatches.push({ index: match.index, length: match[0].length, type: 'email', value: match[0] });
     }
-    
+
     while ((match = phoneRegex.exec(text)) !== null) {
       allMatches.push({ index: match.index, length: match[0].length, type: 'phone', value: match[0] });
     }
-    
+
     // Ordena por índice
     allMatches.sort((a, b) => a.index - b.index);
-    
+
     allMatches.forEach((matchInfo) => {
       // Adiciona texto antes do match
       if (matchInfo.index > lastIndex) {
         parts.push(text.substring(lastIndex, matchInfo.index));
       }
-      
+
       // Adiciona o link
       if (matchInfo.type === 'email') {
         parts.push(
@@ -258,15 +258,15 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
           </a>
         );
       }
-      
+
       lastIndex = matchInfo.index + matchInfo.length;
     });
-    
+
     // Adiciona texto restante
     if (lastIndex < text.length) {
       parts.push(text.substring(lastIndex));
     }
-    
+
     return parts.length > 0 ? <>{parts}</> : text;
   };
 

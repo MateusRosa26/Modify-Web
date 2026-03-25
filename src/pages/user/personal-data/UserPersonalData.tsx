@@ -195,16 +195,16 @@ export const UserPersonalData: React.FC = () => {
       });
 
       setMessage({ type: 'success', text: 'Dados pessoais salvos com sucesso!' });
-      
+
       // Limpar mensagem após 3 segundos
       setTimeout(() => {
         setMessage(null);
       }, 3000);
     } catch (error: any) {
       console.error('Erro ao salvar dados pessoais:', error);
-      setMessage({ 
-        type: 'error', 
-        text: error.message || 'Erro ao salvar dados pessoais. Tente novamente.' 
+      setMessage({
+        type: 'error',
+        text: error.message || 'Erro ao salvar dados pessoais. Tente novamente.'
       });
     }
   };
@@ -217,26 +217,26 @@ export const UserPersonalData: React.FC = () => {
     try {
       // 1. Verificar se há uma sessão válida antes de tentar logout
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      
+
       // 2. Se houver sessão válida, tentar fazer logout no servidor
       if (session && !sessionError) {
         // Tentar logout com escopo global primeiro (para invalidar no servidor)
         const { error: signOutError } = await supabase.auth.signOut({ scope: 'global' });
-        
+
         // Se der erro 403 (session not found), a sessão já foi invalidada
         // Isso é OK, apenas continuamos com a limpeza local
         if (signOutError && signOutError.status !== 403) {
           console.warn('Aviso ao fazer logout no servidor:', signOutError);
         }
       }
-      
+
       // 3. Sempre fazer logout local (limpa dados locais mesmo se servidor falhar)
       const { error: localSignOutError } = await supabase.auth.signOut({ scope: 'local' });
-      
+
       if (localSignOutError && localSignOutError.status !== 403) {
         console.warn('Aviso ao fazer logout local:', localSignOutError);
       }
-      
+
       // 4. Limpar dados locais manualmente como fallback
       try {
         // Limpar todas as chaves do Supabase do localStorage
@@ -246,13 +246,13 @@ export const UserPersonalData: React.FC = () => {
             localStorage.removeItem(key);
           }
         });
-        
+
         // Limpar sessionStorage também
         sessionStorage.clear();
       } catch (clearError) {
         console.warn('Erro ao limpar storage local:', clearError);
       }
-      
+
       // 5. Navegar e recarregar
       navigate('/');
       setTimeout(() => {
@@ -270,15 +270,15 @@ export const UserPersonalData: React.FC = () => {
           }
         });
         sessionStorage.clear();
-        
+
         navigate('/');
         setTimeout(() => {
           window.location.reload();
         }, 100);
       } catch (clearError) {
-        setMessage({ 
-          type: 'error', 
-          text: 'Erro ao fazer logout. Por favor, limpe os cookies do navegador manualmente.' 
+        setMessage({
+          type: 'error',
+          text: 'Erro ao fazer logout. Por favor, limpe os cookies do navegador manualmente.'
         });
       }
     }
@@ -286,9 +286,9 @@ export const UserPersonalData: React.FC = () => {
 
   const handleDeleteAccount = async () => {
     const confirmMessage = `Tem certeza que deseja deletar sua conta?\n\nEsta ação é IRREVERSÍVEL e irá:\n- Deletar todos os seus dados pessoais\n- Deletar todos os seus pedidos\n- Deletar todos os seus endereços\n- Deletar todos os seus tickets de suporte\n\nDigite "DELETAR" para confirmar:`;
-    
+
     const userInput = window.prompt(confirmMessage);
-    
+
     if (userInput !== 'DELETAR') {
       return;
     }
@@ -304,9 +304,9 @@ export const UserPersonalData: React.FC = () => {
       window.location.reload();
     } catch (error: any) {
       console.error('Erro ao deletar conta:', error);
-      setMessage({ 
-        type: 'error', 
-        text: error.message || 'Erro ao deletar conta. Tente novamente ou entre em contato com o suporte.' 
+      setMessage({
+        type: 'error',
+        text: error.message || 'Erro ao deletar conta. Tente novamente ou entre em contato com o suporte.'
       });
     }
   };
@@ -339,7 +339,7 @@ export const UserPersonalData: React.FC = () => {
           <div className={s['form-row']}>
             <div className={s['form-group']}>
               <label htmlFor="first_name" className={s['form-label']}>
-                Nome <span className={s.required}>*</span>
+                Nome <span className={s['required']}>*</span>
               </label>
               <input
                 type="text"
@@ -347,7 +347,7 @@ export const UserPersonalData: React.FC = () => {
                 name="first_name"
                 value={formData.first_name}
                 onChange={handleChange}
-                className={`${s['form-input']} ${errors.first_name ? s.error : ''}`}
+                className={`${s['form-input']} ${errors.first_name ? s['error'] : ''}`}
                 placeholder="Seu nome"
               />
               {errors.first_name && <span className={s['error-message']}>{errors.first_name}</span>}
@@ -355,7 +355,7 @@ export const UserPersonalData: React.FC = () => {
 
             <div className={s['form-group']}>
               <label htmlFor="last_name" className={s['form-label']}>
-                Sobrenome <span className={s.required}>*</span>
+                Sobrenome <span className={s['required']}>*</span>
               </label>
               <input
                 type="text"
@@ -363,7 +363,7 @@ export const UserPersonalData: React.FC = () => {
                 name="last_name"
                 value={formData.last_name}
                 onChange={handleChange}
-                className={`${s['form-input']} ${errors.last_name ? s.error : ''}`}
+                className={`${s['form-input']} ${errors.last_name ? s['error'] : ''}`}
                 placeholder="Seu sobrenome"
               />
               {errors.last_name && <span className={s['error-message']}>{errors.last_name}</span>}
@@ -381,7 +381,7 @@ export const UserPersonalData: React.FC = () => {
               name="email"
               value={formData.email}
               readOnly
-              className={`${s['form-input']} ${s.readonly}`}
+              className={`${s['form-input']} ${s['readonly']}`}
             />
             <p className={s['field-hint']}>
               Para alterar o e-mail, entre em contato com o suporte
@@ -392,7 +392,7 @@ export const UserPersonalData: React.FC = () => {
           <div className={s['form-row']}>
             <div className={s['form-group']}>
               <label htmlFor="phone" className={s['form-label']}>
-                Telefone <span className={s.required}>*</span>
+                Telefone <span className={s['required']}>*</span>
               </label>
               <input
                 type="text"
@@ -401,7 +401,7 @@ export const UserPersonalData: React.FC = () => {
                 value={formData.phone}
                 onChange={handleChange}
                 maxLength={15}
-                className={`${s['form-input']} ${errors.phone ? s.error : ''}`}
+                className={`${s['form-input']} ${errors.phone ? s['error'] : ''}`}
                 placeholder="(00) 00000-0000"
               />
               {errors.phone && <span className={s['error-message']}>{errors.phone}</span>}
@@ -409,7 +409,7 @@ export const UserPersonalData: React.FC = () => {
 
             <div className={s['form-group']}>
               <label htmlFor="birth_date" className={s['form-label']}>
-                Data de Nascimento <span className={s.required}>*</span>
+                Data de Nascimento <span className={s['required']}>*</span>
               </label>
               <input
                 type="date"
@@ -417,7 +417,7 @@ export const UserPersonalData: React.FC = () => {
                 name="birth_date"
                 value={formData.birth_date}
                 onChange={handleChange}
-                className={`${s['form-input']} ${errors.birth_date ? s.error : ''}`}
+                className={`${s['form-input']} ${errors.birth_date ? s['error'] : ''}`}
                 max={new Date().toISOString().split('T')[0]}
               />
               {errors.birth_date && <span className={s['error-message']}>{errors.birth_date}</span>}
@@ -435,7 +435,7 @@ export const UserPersonalData: React.FC = () => {
               name="cpf"
               value={formData.cpf}
               readOnly
-              className={`${s['form-input']} ${s.readonly}`}
+              className={`${s['form-input']} ${s['readonly']}`}
               placeholder="000.000.000-00"
             />
             <p className={s['field-hint']}>
@@ -453,7 +453,7 @@ export const UserPersonalData: React.FC = () => {
               name="gender"
               value={formData.gender}
               onChange={handleChange}
-              className={`${s['form-input']} ${errors.gender ? s.error : ''}`}
+              className={`${s['form-input']} ${errors.gender ? s['error'] : ''}`}
             >
               <option value="">Selecione</option>
               <option value="MASCULINO">Masculino</option>
@@ -624,7 +624,7 @@ export const UserPersonalData: React.FC = () => {
 
         {/* Message */}
         {message && (
-          <div className={`${s.message} ${s[message.type]}`}>
+          <div className={`${s['message']} ${s[message.type]}`}>
             {message.text}
           </div>
         )}
@@ -679,4 +679,3 @@ export const UserPersonalData: React.FC = () => {
     </div>
   );
 };
-

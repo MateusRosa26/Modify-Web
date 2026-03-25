@@ -89,7 +89,7 @@ export const UserOrderStatus: React.FC = () => {
       case 'approved':
         return {
           icon: <FaCheckCircle size={64} />,
-          className: s['status-success'],
+          className: 'status-success',
           title: 'Pedido Confirmado!',
           message: 'Seu pagamento foi aprovado com sucesso.',
           description: 'Em breve você receberá um e-mail com os detalhes do pedido e o código de rastreio.',
@@ -99,7 +99,7 @@ export const UserOrderStatus: React.FC = () => {
       case 'in_process':
         return {
           icon: <FaClock size={64} />,
-          className: s['status-pending'],
+          className: 'status-pending',
           title: 'Aguardando Pagamento',
           message: 'Seu pagamento está sendo processado.',
           description: 'Se você pagou com boleto ou Pix, pode levar até 1 dia útil para a confirmação. Assim que confirmado, seu pedido será separado automaticamente.',
@@ -108,7 +108,7 @@ export const UserOrderStatus: React.FC = () => {
       case 'rejected':
         return {
           icon: <FaTimesCircle size={64} />,
-          className: s['status-error'],
+          className: 'status-error',
           title: 'Pagamento Recusado',
           message: 'Não foi possível processar seu pagamento.',
           description: 'Verifique os dados do cartão ou tente outra forma de pagamento. Seu carrinho foi preservado.',
@@ -117,7 +117,7 @@ export const UserOrderStatus: React.FC = () => {
       case 'cancelled':
         return {
           icon: <FaExclamationCircle size={64} />,
-          className: s['status-cancelled'],
+          className: 'status-cancelled',
           title: 'Pagamento Cancelado',
           message: 'O pagamento foi cancelado.',
           description: 'Você pode voltar à loja e tentar realizar o pedido novamente.',
@@ -126,7 +126,7 @@ export const UserOrderStatus: React.FC = () => {
       default:
         return {
           icon: <FaClock size={64} />,
-          className: s['status-pending'],
+          className: 'status-pending',
           title: 'Verificando Pagamento',
           message: 'Aguarde enquanto confirmamos seu pagamento.',
           description: 'Este processo pode levar alguns instantes.',
@@ -150,7 +150,7 @@ export const UserOrderStatus: React.FC = () => {
 
   return (
     <div className={s['order-status-page']}>
-      <div className={`${s['status-container']} ${statusConfig.className}`}>
+      <div className={`${s['status-container']} ${s[statusConfig.className]}`}>
         <div className={s['status-icon']}>{statusConfig.icon}</div>
 
         <h1 className={s['status-title']}>{statusConfig.title}</h1>

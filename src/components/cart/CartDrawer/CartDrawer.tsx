@@ -24,15 +24,15 @@ function groupCartBySeller(items: CartItem[]): { sellerName: string; items: Cart
 }
 
 export const CartDrawer: React.FC = () => {
-  const { 
-    cartItems, 
-    isCartOpen, 
-    setIsCartOpen, 
-    removeFromCart, 
-    updateQuantity, 
+  const {
+    cartItems,
+    isCartOpen,
+    setIsCartOpen,
+    removeFromCart,
+    updateQuantity,
     setCheckoutScope,
-    totalPrice, 
-    totalItems 
+    totalPrice,
+    totalItems
   } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -324,4 +324,3 @@ export const CartDrawer: React.FC = () => {
     </div>
   );
 };
-

@@ -164,18 +164,18 @@ export const UserOrderDetail: React.FC = () => {
   // Obter classe CSS do status
   const getStatusClass = (status: string) => {
     const statusClassMap: Record<string, string> = {
-      'PENDING_PAYMENT': s['status-processing'],
-      'PAYMENT_CONFIRMED': s['status-confirmed'],
-      'IN_PRODUCTION': s['status-processing'],
-      'READY_TO_SHIP': s['status-ready'],
-      'SHIPPED': s['status-shipped'],
-      'DELIVERED': s['status-delivered'],
-      'COMPLETED': s['status-completed'],
-      'CANCELLED': s['status-cancelled'],
-      'REFUNDED': s['status-refunded'],
-      'DISPUTED': s['status-disputed'],
+      'PENDING_PAYMENT': 'status-processing',
+      'PAYMENT_CONFIRMED': 'status-confirmed',
+      'IN_PRODUCTION': 'status-processing',
+      'READY_TO_SHIP': 'status-ready',
+      'SHIPPED': 'status-shipped',
+      'DELIVERED': 'status-delivered',
+      'COMPLETED': 'status-completed',
+      'CANCELLED': 'status-cancelled',
+      'REFUNDED': 'status-refunded',
+      'DISPUTED': 'status-disputed',
     };
-    return statusClassMap[status] || s['status-default'];
+    return statusClassMap[status] || 'status-default';
   };
 
   // Traduzir método de pagamento
@@ -243,7 +243,7 @@ export const UserOrderDetail: React.FC = () => {
             <h2>Pedido #{formatOrderNumber(order.order_number, order.id)}</h2>
             <p className={s['order-date']}>{formatDate(order.created_at)}</p>
           </div>
-          <span className={`${s['order-status-badge']} ${getStatusClass(order.status)}`}>
+          <span className={`${s['order-status-badge']} ${s[getStatusClass(order.status)]}`}>
             {getStatusLabel(order.status)}
           </span>
         </div>
@@ -277,7 +277,7 @@ export const UserOrderDetail: React.FC = () => {
               </div>
               <button
                 type="button"
-                className={`${s['tracking-copy-btn']} ${trackingCopied ? s.copied : ''}`}
+                className={`${s['tracking-copy-btn']} ${trackingCopied ? s['copied'] : ''}`}
                 onClick={() => {
                   navigator.clipboard.writeText(order.shipment!.me_tracking_code!);
                   setTrackingCopied(true);
@@ -408,7 +408,7 @@ export const UserOrderDetail: React.FC = () => {
             </div>
           )}
           {order.discount_amount > 0 && (
-            <div className={`${s['summary-row']} ${s.discount}`}>
+            <div className={`${s['summary-row']} ${s['discount']}`}>
               <span>
                 Desconto{order.coupon_code ? (
                   <span className={s['coupon-badge']}> {order.coupon_code}</span>
@@ -417,7 +417,7 @@ export const UserOrderDetail: React.FC = () => {
               <span>- {formatCurrency(order.discount_amount)}</span>
             </div>
           )}
-          <div className={`${s['summary-row']} ${s.total}`}>
+          <div className={`${s['summary-row']} ${s['total']}`}>
             <span>Total:</span>
             <span>{formatCurrency(order.total_amount)}</span>
           </div>
@@ -549,4 +549,3 @@ export const UserOrderDetail: React.FC = () => {
     </div>
   );
 };
-

@@ -29,22 +29,32 @@
   border-radius: 0;
 }
 
+@media (min-width: 1600px) {
+  .explore-stores-banner {
+    aspect-ratio: 6 / 1;
+    max-height: none;
+  }
+}
+
 @media (max-width: 1024px) {
   .explore-stores-banner {
     aspect-ratio: 4 / 1;
     max-height: none;
+    min-height: 160px;
   }
 }
 
 @media (max-width: 768px) {
   .explore-stores-banner {
     aspect-ratio: 3 / 1;
+    min-height: 140px;
   }
 }
 
 @media (max-width: 480px) {
   .explore-stores-banner {
     aspect-ratio: 2.5 / 1;
+    min-height: 120px;
   }
 }
 

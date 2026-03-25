@@ -8,7 +8,7 @@ import s from './SignupPage.module.css';
 
 export const UserSignupPage: React.FC = () => {
   const navigate = useNavigate();
-  
+
   // SEO Meta Tags
   const seoData = usePageSEO({
     title: 'Criar Conta | Comprar na Modify',
@@ -71,4 +71,3 @@ export const UserSignupPage: React.FC = () => {
     </>
   );
 };
-

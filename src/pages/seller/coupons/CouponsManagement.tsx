@@ -175,7 +175,7 @@ export const CouponsManagement: React.FC = () => {
         {FILTERS.map(f => (
           <button
             key={f.key}
-            className={`${s['filter-btn']}${filter === f.key ? ` ${s.active}` : ''}`}
+            className={`${s['filter-btn']} ${filter === f.key ? s['active'] : ''}`}
             onClick={() => setFilter(f.key)}
           >
             {f.label}
@@ -192,14 +192,14 @@ export const CouponsManagement: React.FC = () => {
       ) : (
         <div className={s['coupons-grid']}>
           {filtered.map(coupon => (
-            <div key={coupon.id} className={`${s['coupon-card']}${!coupon.is_active ? ` ${s.inactive}` : ''}`}>
+            <div key={coupon.id} className={`${s['coupon-card']} ${!coupon.is_active ? s['inactive'] : ''}`}>
               <div className={s['coupon-card-top']}>
                 <div className={s['coupon-code']}>{coupon.code}</div>
                 <div className={s['coupon-badges']}>
-                  <span className={`${s.badge} ${coupon.is_active ? s['badge-active'] : s['badge-inactive']}`}>
+                  <span className={`${s['badge']} ${coupon.is_active ? s['badge-active'] : s['badge-inactive']}`}>
                     {coupon.is_active ? 'Ativo' : 'Inativo'}
                   </span>
-                  <span className={`${s.badge} ${coupon.is_public ? s['badge-public'] : s['badge-private']}`}>
+                  <span className={`${s['badge']} ${coupon.is_public ? s['badge-public'] : s['badge-private']}`}>
                     {coupon.is_public ? 'Público' : 'Privado'}
                   </span>
                 </div>
@@ -221,7 +221,7 @@ export const CouponsManagement: React.FC = () => {
                 <button className={`${s['btn-action']} ${s['toggle-active']}`} onClick={() => toggleActive(coupon)}>
                   {coupon.is_active ? 'Desativar' : 'Ativar'}
                 </button>
-                <button className={`${s['btn-action']} ${s.danger}`} onClick={() => handleDelete(coupon)}>
+                <button className={`${s['btn-action']} ${s['danger']}`} onClick={() => handleDelete(coupon)}>
                   <FiTrash2 size={13} />
                 </button>
               </div>
@@ -349,14 +349,14 @@ export const CouponsManagement: React.FC = () => {
                 <label>Visibilidade</label>
                 <div className={s['visibility-options']}>
                   <div
-                    className={`${s['visibility-option']}${!form.is_public ? ` ${s.selected}` : ''}`}
+                    className={`${s['visibility-option']} ${!form.is_public ? s['selected'] : ''}`}
                     onClick={() => setForm(p => ({ ...p, is_public: false }))}
                   >
                     <strong>Privado</strong>
                     <p>Apenas quem receber o código pode usar</p>
                   </div>
                   <div
-                    className={`${s['visibility-option']}${form.is_public ? ` ${s.selected}` : ''}`}
+                    className={`${s['visibility-option']} ${form.is_public ? s['selected'] : ''}`}
                     onClick={() => setForm(p => ({ ...p, is_public: true }))}
                   >
                     <strong>Público</strong>

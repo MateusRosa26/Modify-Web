@@ -70,13 +70,18 @@
 }
 
 /* Ajustes do LoginForm dentro do modal */
-/* TODO: These overrides are now inactive because .login-form and .login-button are scoped
-   CSS Module classes in LoginForm.module.css. The hashed class names cannot be targeted
-   from a sibling module. Move these overrides into LoginForm.module.css using a prop/variant,
-   or apply them via inline style / CSS custom property passed from LoginModal. */
-/* .login-modal-body .login-form input:focus { border-color: #e8aa7b; } */
-/* .login-modal-body .login-button { background: #e8aa7b; margin-top: 1.5rem; } */
-/* .login-modal-body .login-button:hover:not(:disabled) { background: #d4956b; } */
+.login-modal-body .login-form input:focus {
+  border-color: #e8aa7b;
+}
+
+.login-modal-body .login-button {
+  background: #e8aa7b;
+  margin-top: 1.5rem;
+}
+
+.login-modal-body .login-button:hover:not(:disabled) {
+  background: #d4956b;
+}
 
 /* Divisor "ou" */
 .login-modal-divider {

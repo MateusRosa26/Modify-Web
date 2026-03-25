@@ -35,7 +35,7 @@ export const CheckoutOrderSummary: React.FC = () => {
         )}
 
         {state.discountAmount > 0 && (
-          <div className={`${s['summary-item']} ${s.discount}`}>
+          <div className={`${s['summary-item']} ${s['discount']}`}>
             <span>
               Desconto {state.couponCode && `(${state.couponCode})`}
             </span>
@@ -53,4 +53,3 @@ export const CheckoutOrderSummary: React.FC = () => {
     </div>
   );
 };
-
