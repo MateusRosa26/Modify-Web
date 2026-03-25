@@ -492,7 +492,7 @@ export const SellerAnalyticsPro: React.FC = () => {
       {/* Content */}
       <div className={s['analytics-content']}>
         {/* 1. Visão Geral - KPIs Principais (SEMPRE 30 dias fixos - apenas header) */}
-        <div className={s['analytics-section']}>
+        <div className="analytics-section">
           <div className={s['overview-section']}>
             <div className="section-header">
               <div>
@@ -589,7 +589,7 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 2. Evolução do Período - 6 métricas em grid 3x2 */}
-        <div className={s['analytics-section']}>
+        <div className="analytics-section">
           <div className={s['comparison-section']}>
             <div className="section-header">
               <div>
@@ -785,7 +785,7 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 3. Analytics Avançadas - Métricas de retenção/abandono */}
-        <div className={s['analytics-section']}>
+        <div className="analytics-section">
           <div className={s['advanced-section']}>
             <div className="section-header">
               <div>
@@ -934,7 +934,7 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 4. Funil de Vendas - Jornada do cliente */}
-        <div className={s['analytics-section']}>
+        <div className="analytics-section">
           <div className={s['funnel-section']}>
             <div className="section-header">
               <div>
@@ -1056,7 +1056,7 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 5. Segmentação de Clientes - Análise por recência */}
-        <div className={s['analytics-section']}>
+        <div className="analytics-section">
           <div className={s['segmentation-section']}>
             <div className="section-header">
               <div>
@@ -1208,7 +1208,7 @@ export const SellerAnalyticsPro: React.FC = () => {
         )}
 
         {/* 6. Análise por Categoria - Performance por categoria */}
-        <div className={s['analytics-section']}>
+        <div className="analytics-section">
           <div className={s['category-section']}>
             <div className="section-header">
               <div>
@@ -1345,7 +1345,7 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 7. Produtos Mais Vendidos - O que está vendendo bem */}
-        <div className={s['analytics-section']}>
+        <div className="analytics-section">
           <div className={s['products-section']}>
             <div className="section-header">
               <h2>Produtos Mais Vendidos</h2>
@@ -1463,7 +1463,7 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 8. Horários de Pico - Dados operacionais */}
-        <div className={s['analytics-section']}>
+        <div className="analytics-section">
           <div className={s['peak-hours-section']}>
             <div className="section-header">
               <div>
@@ -1624,7 +1624,7 @@ export const SellerAnalyticsPro: React.FC = () => {
         </div>
 
         {/* 9. Exportar Dados - Ação final */}
-        <div className={s['analytics-section']}>
+        <div className="analytics-section">
           <div className={s['export-section']}>
             <div className="section-header">
               <h2>Exportar Dados</h2>

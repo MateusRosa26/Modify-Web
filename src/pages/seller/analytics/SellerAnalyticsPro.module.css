@@ -131,29 +131,6 @@
 }
 
 /* ============================================
-   SECTIONS - Todas as analytics visíveis
-   ============================================ */
-
-.analytics-section {
-  margin-bottom: 32px;
-  background: #FFFFFF; /* background-surface */
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
-  border: 1px solid #E5E5E5; /* neutral-200 */
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.analytics-section:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
-  border-color: #D4D4D4; /* neutral-300 */
-}
-
-.analytics-section:last-child {
-  margin-bottom: 0;
-}
-
-/* ============================================
    CONTENT
    ============================================ */
 
@@ -2039,12 +2016,6 @@
     flex: 1;
     min-width: 80px;
   }
-
-  .analytics-section {
-    padding: 20px;
-    margin-bottom: 32px;
-  }
-
 
   .analytics-content {
     padding: 24px;

@@ -613,3 +613,183 @@
   overflow: visible;
   text-overflow: clip;
 }
+
+
+/* =====================================================
+   EMPTY CART / RECENTLY VIEWED EMPTY
+   Source: CartDrawer.css — used by RecentlyViewedEmpty
+   ===================================================== */
+
+.empty-cart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 3rem 1rem 2rem;
+  gap: 0.75rem;
+}
+
+.empty-cart__icon {
+  color: #1a1a1a;
+  margin-bottom: 0.5rem;
+}
+
+.empty-cart__title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.empty-cart__subtitle {
+  font-size: 0.875rem;
+  color: #888;
+  margin: 0 0 0.75rem;
+  line-height: 1.45;
+  max-width: 220px;
+}
+
+.btn-continue {
+  background: #000;
+  color: #fff;
+  border: none;
+  outline: none;
+  padding: 0.75rem 1.75rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  text-decoration: none;
+}
+
+.btn-continue:hover,
+.btn-continue:focus {
+  background: #000;
+  outline: none;
+}
+
+.btn-continue:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+
+
+/* =====================================================
+   ADMIN BREADCRUMB
+   Source: AdminLayout.css — used by admin pages
+   ===================================================== */
+
+.admin-breadcrumb {
+  font-size: 0.875rem;
+  color: #666;
+  margin-bottom: 0.75rem;
+}
+
+.admin-breadcrumb a {
+  color: #e6a57e;
+  text-decoration: none;
+}
+
+.admin-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.admin-breadcrumb-sep {
+  margin: 0 0.35rem;
+  color: #999;
+}
+
+
+/* =====================================================
+   ANALYTICS SECTION
+   Source: SellerAnalyticsPro.css — used by InsightsSection
+   ===================================================== */
+
+.analytics-section {
+  margin-bottom: 32px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+  border: 1px solid #E5E5E5;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.analytics-section:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  border-color: #D4D4D4;
+}
+
+.analytics-section:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .analytics-section {
+    padding: 20px;
+    margin-bottom: 32px;
+  }
+}
+
+
+/* =====================================================
+   PASSWORD STRENGTH INDICATOR
+   Source: UserSignupForm.css — used by PasswordStrengthIndicator
+   ===================================================== */
+
+.password-strength-indicator {
+  margin-top: 12px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.password-requirements {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.password-requirement {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.password-requirement.met {
+  color: #10b981;
+}
+
+.password-requirement.unmet {
+  color: #6b7280;
+}
+
+.password-requirement .requirement-icon {
+  font-weight: bold;
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+}
+
+.password-requirement.met .requirement-icon {
+  color: #10b981;
+}
+
+.password-requirement.unmet .requirement-icon {
+  color: #9ca3af;
+}
+
+.password-strength-good {
+  margin-top: 12px;
+  padding: 10px;
+  background: #d1fae5;
+  color: #065f46;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  border: 1px solid #a7f3d0;
+}

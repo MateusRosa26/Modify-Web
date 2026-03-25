@@ -15,7 +15,7 @@ import { StockStep } from './steps/StockStep';
 import { ImageUploadStep } from './steps/ImageUploadStep';
 import { QualityStep } from './steps/QualityStep';
 import { ShippingStep } from './steps/ShippingStep';
-import s from './ProductWizard.module.css';
+import './ProductWizard.css';
 
 const queryClient = new QueryClient();
 
@@ -40,7 +40,7 @@ class WizardErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className={s['product-wizard']} style={{ padding: '20px' }}>
+        <div className="product-wizard" style={{ padding: '20px' }}>
           <div className="error-message" style={{ 
             backgroundColor: '#fee', 
             border: '1px solid #fcc', 
@@ -123,13 +123,13 @@ export const ProductWizard: React.FC = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <WizardErrorBoundary>
-        <div className={s['product-wizard']}>
+        <div className="product-wizard">
         {/* Header com progresso */}
-        <div className={s['wizard-progress']}>
-          <div className={s['progress-header']}>
-            <button 
+        <div className="wizard-progress">
+          <div className="progress-header">
+            <button
               onClick={handleBackToSite}
-              style={{ 
+              style={{
                 padding: '10px 20px',
                 backgroundColor: '#e6a57e',
                 color: 'white',
@@ -140,25 +140,25 @@ export const ProductWizard: React.FC = () => {
             >
               ← Voltar ao Site
             </button>
-            <div className={s['progress-header-center']}>
+            <div className="progress-header-center">
               <h2>Cadastro de Produto</h2>
             </div>
-            <div className={s['progress-text']}>
+            <div className="progress-text">
               Passo {state.currentStep} de {state.totalSteps}
             </div>
           </div>
-          
-          <div className={s['progress-bar']}>
-            <div 
-              className={s['progress-fill']}
+
+          <div className="progress-bar">
+            <div
+              className="progress-fill"
               style={{ width: `${(state.currentStep / state.totalSteps) * 100}%` }}
             />
           </div>
         </div>
 
         {/* Container do passo atual */}
-        <div className={s['step-container']}>
-          <div className={s['step-content']}>
+        <div className="step-container">
+          <div className="step-content">
             {(() => {
               try {
                 if (state.currentStep === 1) {
@@ -193,7 +193,7 @@ export const ProductWizard: React.FC = () => {
                       categoryName: state.data.categoryName
                     });
                     return (
-                      <div className={s['subcategory-step']}>
+                      <div className="subcategory-step">
                         <div className="step-header">
                           <h3>Subcategoria</h3>
                           <p>Por favor, selecione uma categoria primeiro</p>
@@ -342,11 +342,11 @@ export const ProductWizard: React.FC = () => {
         </div>
 
         {/* Navegação */}
-        <div className={s['wizard-navigation']}>
-          <div className={s['navigation-buttons']}>
+        <div className="wizard-navigation">
+          <div className="navigation-buttons">
             <button
               type="button"
-              className={`${s.btn} btn-secondary`}
+              className="btn btn-secondary"
               onClick={handlePrevious}
               disabled={state.currentStep === 1}
             >
@@ -355,7 +355,7 @@ export const ProductWizard: React.FC = () => {
 
             <button
               type="button"
-              className={`${s.btn} btn-outline`}
+              className="btn btn-outline"
               onClick={handleCancel}
             >
               Cancelar
@@ -363,7 +363,7 @@ export const ProductWizard: React.FC = () => {
 
             <button
               type="button"
-              className={`${s.btn} btn-primary`}
+              className="btn btn-primary"
               onClick={handleNext}
               disabled={!isStepValid(state.currentStep)}
             >

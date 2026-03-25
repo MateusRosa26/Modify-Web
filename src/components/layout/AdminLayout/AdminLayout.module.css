@@ -98,26 +98,6 @@
   padding: 1.5rem 2rem;
 }
 
-.admin-breadcrumb {
-  font-size: 0.875rem;
-  color: #666;
-  margin-bottom: 0.75rem;
-}
-
-.admin-breadcrumb a {
-  color: #e6a57e;
-  text-decoration: none;
-}
-
-.admin-breadcrumb a:hover {
-  text-decoration: underline;
-}
-
-.admin-breadcrumb-sep {
-  margin: 0 0.35rem;
-  color: #999;
-}
-
 @media (max-width: 768px) {
   .admin-sidebar {
     width: 72px;
