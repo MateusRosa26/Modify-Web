@@ -187,7 +187,13 @@
       "Bash(2)",
       "Bash(for pair:*)",
       "Bash(do git:*)",
-      "Bash(grep -rn \"import ''''.*\\\\.css''''\" src/ --include=\"*.tsx\" --include=\"*.ts\")"
+      "Bash(grep -rn \"import ''''.*\\\\.css''''\" src/ --include=\"*.tsx\" --include=\"*.ts\")",
+      "Bash(echo \"Remaining emojis: $?\")",
+      "Bash(while read:*)",
+      "Bash(do grep:*)",
+      "Bash(do echo:*)",
+      "Bash(done)",
+      "Bash(while IFS=: read f line content)"
     ]
   },
   "enableAllProjectMcpServers": true,

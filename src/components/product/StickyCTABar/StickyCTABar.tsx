@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { formatCurrency } from '@utils/formatters';
-import s from './StickyCTABar.module.css';
+import './StickyCTABar.css';
 
 export interface StickyCTABarProps {
   price: number;
@@ -9,6 +9,9 @@ export interface StickyCTABarProps {
   disabled?: boolean;
   disabledMessage?: string;
   className?: string;
+  productName?: string;
+  selectedSize?: string;
+  selectedColor?: string;
 }
 
 export const StickyCTABar: React.FC<StickyCTABarProps> = React.memo(({
@@ -17,7 +20,10 @@ export const StickyCTABar: React.FC<StickyCTABarProps> = React.memo(({
   onAddToCart,
   disabled = false,
   disabledMessage,
-  className = ''
+  className = '',
+  productName,
+  selectedSize,
+  selectedColor,
 }) => {
   const hasDiscount = useMemo(
     () => originalPrice && originalPrice > price,
@@ -25,32 +31,44 @@ export const StickyCTABar: React.FC<StickyCTABarProps> = React.memo(({
   );
 
   return (
-    <div className={`${s['sticky-cta-bar']} ${className}`}>
-      <div className={s['sticky-cta-content']}>
-        <div className={s['sticky-cta-price']}>
+    <div className={`sticky-cta-bar ${className}`}>
+      <div className="sticky-cta-content">
+        {productName && (
+          <div className="sticky-cta-info">
+            <span className="sticky-cta-name">
+              {productName}
+            </span>
+            {(selectedColor || selectedSize) && (
+              <span className="sticky-cta-variant">
+                {[selectedColor, selectedSize].filter(Boolean).join(' · ')}
+              </span>
+            )}
+          </div>
+        )}
+        <div className="sticky-cta-price">
           {hasDiscount && originalPrice ? (
             <>
-              <span className={s['sticky-cta-original-price']}>{formatCurrency(originalPrice)}</span>
-              <span className={`${s['sticky-cta-current-price']} ${s['price-discounted']}`}>{formatCurrency(price)}</span>
+              <span className="sticky-cta-original-price">{formatCurrency(originalPrice)}</span>
+              <span className="sticky-cta-current-price price-discounted">{formatCurrency(price)}</span>
             </>
           ) : (
-            <span className={s['sticky-cta-current-price']}>{formatCurrency(price)}</span>
+            <span className="sticky-cta-current-price">{formatCurrency(price)}</span>
           )}
         </div>
-
+        
         <button
-          className={`${s['sticky-cta-button']} ${disabled ? s.disabled : ''}`}
+          className={`sticky-cta-button ${disabled ? 'disabled' : ''}`}
           onClick={onAddToCart}
           disabled={disabled}
           aria-label={disabled ? disabledMessage || 'Selecione um tamanho' : 'Adicionar ao carrinho'}
           type="button"
         >
           {disabled ? (
-            <span className={s['sticky-cta-button-text']}>{disabledMessage || 'Selecione um tamanho'}</span>
+            <span className="sticky-cta-button-text">{disabledMessage || 'Selecione um tamanho'}</span>
           ) : (
             <>
-              <span className={s['sticky-cta-button-icon']}>🛒</span>
-              <span className={s['sticky-cta-button-text']}>Adicionar ao Carrinho</span>
+              <span className="sticky-cta-button-icon">🛒</span>
+              <span className="sticky-cta-button-text">Adicionar ao Carrinho</span>
             </>
           )}
         </button>

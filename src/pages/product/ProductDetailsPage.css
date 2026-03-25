@@ -479,13 +479,15 @@
 }
 
 .size-buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 .size-btn {
-  height: 45px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
   border: 1px solid #e5e5e5;
   background: #fff;
   font-size: 0.875rem;
@@ -968,6 +970,7 @@
   border-radius: 4px;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 .modal-header {
@@ -995,11 +998,24 @@
 }
 
 .close-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
   background: none;
   border: none;
-  font-size: 2rem;
+  font-size: 1.5rem;
   cursor: pointer;
   line-height: 1;
+  color: #6b7280;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  transition: background 0.15s ease, color 0.15s ease;
+  z-index: 1;
+}
+
+.close-btn:hover {
+  background: #f3f4f6;
+  color: #111827;
 }
 
 .modal-body {
@@ -1344,6 +1360,316 @@
   .product-upsell-wrapper {
     padding-top: 2rem;
     margin-bottom: 2rem;
+  }
+}
+
+/* ── Validação inline de tamanho (#1) ─────────────────────────────────── */
+
+@keyframes size-shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.size-buttons.has-error {
+  animation: size-shake 0.35s ease-in-out;
+}
+
+.size-buttons.has-error .size-btn:not(.active):not(.disabled):not(.out-of-stock) {
+  border-color: #fca5a5;
+}
+
+.size-buttons.has-error .size-btn:not(.active):not(.disabled):not(.out-of-stock):hover {
+  border-color: #ef4444;
+}
+
+.size-error-message {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+/* ── Badge Frete Grátis (#4) ───────────────────────────────────────────── */
+
+.shipping-free-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #15803d;
+  line-height: 1.4;
+}
+
+@media (max-width: 480px) {
+  .shipping-free-badge {
+    align-items: flex-start;
+    font-size: 0.8125rem;
+  }
+}
+
+/* ── Badge Estoque Baixo (#5) ──────────────────────────────────────────── */
+
+.low-stock-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #404040;
+  animation: fadeIn 0.2s ease;
+}
+
+.low-stock-bar {
+  display: inline-block;
+  width: 3px;
+  height: 1.125rem;
+  background: #e6a57e;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.low-stock-badge strong {
+  font-weight: 700;
+  color: #171717;
+}
+
+@media (max-width: 480px) {
+  .low-stock-badge {
+    align-items: flex-start;
+    font-size: 0.75rem;
+  }
+  .low-stock-bar {
+    margin-top: 0.1rem;
+  }
+}
+
+/* ── Botão de Compartilhar (#8) ────────────────────────────────────────── */
+
+.btn-share {
+  width: 56px;
+  height: 56px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.btn-share:hover {
+  border-color: #000;
+  background-color: #f9f9f9;
+  color: #000;
+}
+
+.btn-share.copied {
+  color: #15803d;
+  border-color: #bbf7d0;
+  background-color: #f0fdf4;
+}
+
+.product-share-container {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.product-share-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 0.375rem;
+  min-width: 180px;
+  z-index: 200;
+  animation: share-menu-in 0.15s ease;
+}
+
+@keyframes share-menu-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.product-share-option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.product-share-option:hover { background: #f3f4f6; }
+.product-share-option--whatsapp:hover { color: #25d366; }
+.product-share-option--facebook:hover { color: #1877f2; }
+.product-share-option--twitter:hover  { color: #000; }
+.product-share-option--copy:hover     { color: #e6a57e; }
+
+/* ── Grid responsivo para o actions-group com 4 botões (#8) ────────────── */
+
+@media (max-width: 480px) {
+  .actions-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 0.5rem;
+  }
+
+  .btn-buy {
+    grid-column: 1;
+    grid-row: 1;
+    flex: unset;
+    height: 48px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-add-cart {
+    grid-column: 2;
+    grid-row: 1;
+    flex: unset;
+    height: 48px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-wishlist {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    height: 44px;
+  }
+
+  .btn-share {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    height: 44px;
+  }
+}
+
+/* ── Skeleton Loading (#9) ──────────────────────────────────────────────── */
+
+.skeleton-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 28px;
+}
+
+@media (max-width: 992px) {
+  .skeleton-info-col {
+    padding-top: 0;
+  }
+}
+
+.skeleton-box {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e8e8e8 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: 4px;
+  display: block;
+}
+
+@keyframes skeleton-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* ── Toast de confirmação (#10) ─────────────────────────────────────────── */
+
+.cart-toast {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  background: #111;
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  animation: toast-in 0.25s ease;
+  pointer-events: none;
+}
+
+.cart-toast-icon {
+  color: #4ade80;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile: posicionar acima da StickyCTABar (~56px de altura + 1rem padding = ~72px) */
+@media (max-width: 767px) {
+  .cart-toast {
+    top: auto;
+    bottom: 5.5rem;
+    left: 1rem;
+    right: 1rem;
+    justify-content: center;
+  }
+}
+
+/* ── Out-of-stock hint para mobile (#11) ──────────────────────────────── */
+
+/* Hint estático visível em todos os tamanhos de tela como fallback para teclado e touch */
+.out-of-stock-hint {
+  display: block;
+  font-size: 0.6875rem;
+  color: #999;
+  margin-top: 0.375rem;
+  margin-bottom: 0;
+}
+
+/* Desktop: manter visível — também serve de fallback para usuários de teclado */
+@media (min-width: 993px) {
+  .out-of-stock-hint {
+    display: block;
   }
 }
 
