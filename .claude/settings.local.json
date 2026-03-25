@@ -16,7 +16,9 @@
       "Bash(curl:*)",
       "Bash(for name:*)",
       "Bash(do echo:*)",
-      "Bash(done)"
+      "Bash(done)",
+      "WebFetch(domain:tiendanube.github.io)",
+      "WebFetch(domain:dev.nuvemshop.com.br)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
