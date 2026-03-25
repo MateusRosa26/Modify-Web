@@ -151,13 +151,7 @@
   flex-wrap: wrap;
 }
 
-.badge {
-  font-size: 0.69rem;
-  padding: 2px 9px;
-  border-radius: 20px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-}
+
 .badge-active   { background: #dcfce7; color: #15803d; }
 .badge-inactive { background: #f3f4f6; color: #6b7280; }
 .badge-public   { background: #dbeafe; color: #1d4ed8; }
@@ -350,11 +344,7 @@
 .visibility-option p { font-size: 0.73rem; color: #9ca3af; margin: 0; line-height: 1.4; }
 
 /* ===== MODAL ACTIONS ===== */
-.modal-actions {
-  display: flex;
-  gap: 0.8rem;
-  margin-top: 0.5rem;
-}
+
 
 .btn-save {
   flex: 1;
@@ -431,9 +421,7 @@
     max-height: 95vh;
   }
 
-  .modal-actions {
-    flex-direction: column-reverse;
-  }
+
 
   .btn-cancel {
     width: 100%;

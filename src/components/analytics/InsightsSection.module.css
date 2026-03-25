@@ -19,11 +19,7 @@
   margin-bottom: 16px;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
+
 
 .insights-loading p {
   color: #6B7280;

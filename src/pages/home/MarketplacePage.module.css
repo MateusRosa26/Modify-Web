@@ -206,22 +206,11 @@
 }
 
 /* Loading and Empty States */
-.loading-state,
-.empty-state {
-  text-align: center;
-  padding: 4rem 1rem;
-  color: #6b7280;
-}
 
-.loading-state {
-  font-size: 1.1rem;
-}
 
-.empty-state p {
-  font-size: 1.1rem;
-  margin: 0;
-  color: #6b7280;
-}
+
+
+
 
 /* Responsive — só max-width: layout desktop permanece intocado */
 @media (max-width: 1024px) {
@@ -280,10 +269,7 @@
     padding: 1rem 0;
   }
 
-  .loading-state,
-  .empty-state {
-    padding: 3rem 1rem;
-  }
+
 }
 
 @media (max-width: 480px) {
@@ -315,11 +301,7 @@
     padding: 0.75rem 0;
   }
 
-  .loading-state,
-  .empty-state {
-    padding: 2rem 0.75rem;
-    font-size: 0.95rem;
-  }
+
 }
 
 /* Mobile muito pequeno (320px) — só responsividade, desktop intocado */
@@ -339,9 +321,5 @@
     padding: 0.5rem 0;
   }
 
-  .loading-state,
-  .empty-state {
-    padding: 1.5rem 0.5rem;
-    font-size: 0.9rem;
-  }
+
 }

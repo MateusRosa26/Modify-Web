@@ -37,59 +37,15 @@
   border: 1px solid #E5E5E5;
 }
 
-.btn-back {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #F5F5F5;
-  border: 1px solid #E5E5E5;
-  padding: 8px 18px;
-  border-radius: 12px;
-  cursor: pointer;
-  color: #404040;
-  font-weight: 600;
-  font-size: 14px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  white-space: nowrap;
-  justify-self: flex-start;
-  align-self: baseline;
-  line-height: 1.5;
-  margin: 0;
-}
 
-.btn-back:hover {
-  background: #E5E5E5;
-  border-color: #D4D4D4;
-  transform: translateX(-2px);
-  color: #171717;
-}
 
-.header-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  min-width: 200px;
-  width: 100%;
-  align-self: baseline;
-}
 
-.header-title-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  text-align: center;
-}
 
-.header-content h1 {
-  font-size: 32px;
-  font-weight: 700;
-  color: #171717;
-  margin: 0;
-  letter-spacing: -0.8px;
-  line-height: 1.2;
-}
+
+
+
+
+
 
 /* ============================================
    MENSAGENS
@@ -384,26 +340,13 @@ section h2 {
    FORMULÁRIO
    ============================================ */
 
-.form-group {
-  margin-bottom: 24px;
-}
 
-.form-group:last-child {
-  margin-bottom: 0;
-}
 
-.form-group label {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 8px;
-}
 
-.required {
-  color: #ef4444;
-  margin-left: 2px;
-}
+
+
+
+
 
 .input-with-counter,
 .textarea-with-counter {
@@ -893,20 +836,9 @@ section h2 {
   padding: 40px;
 }
 
-.loading-spinner {
-  width: 48px;
-  height: 48px;
-  border: 4px solid #f3f4f6;
-  border-top-color: #e6a57e;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
+
+
 
 .store-settings-error {
   background: white;
@@ -984,18 +916,11 @@ section h2 {
     padding: 20px 24px;
   }
 
-  .btn-back {
-    justify-self: flex-start;
-  }
 
-  .header-content {
-    justify-content: flex-start;
-  }
 
-  .header-content h1 {
-    text-align: left;
-    font-size: 28px;
-  }
+
+
+
 
   section {
     padding: 20px;
@@ -1082,9 +1007,7 @@ section h2 {
     padding: 16px 20px;
   }
 
-  .header-content h1 {
-    font-size: 24px;
-  }
+
 
   section {
     padding: 16px;

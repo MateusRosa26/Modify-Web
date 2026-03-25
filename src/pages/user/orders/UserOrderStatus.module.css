@@ -34,20 +34,9 @@
   padding: 4rem 2rem;
 }
 
-.loading-spinner {
-  width: 48px;
-  height: 48px;
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #e6a57e;
-  border-radius: 50%;
-  margin: 0 auto 1.5rem;
-  animation: spin 0.9s linear infinite;
-}
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+
+
 
 .loading-text {
   color: #6c757d;
@@ -216,27 +205,13 @@
   max-width: 360px;
 }
 
-.btn-primary {
-  background: #e6a57e;
-  color: white;
-}
 
-.btn-primary:hover {
-  background: #d4895f;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(230, 165, 126, 0.4);
-}
 
-.btn-secondary {
-  background: white;
-  color: #e6a57e;
-  border: 2px solid #e6a57e;
-}
 
-.btn-secondary:hover {
-  background: #fdf6f0;
-  transform: translateY(-1px);
-}
+
+
+
+
 
 .btn-text {
   background: transparent;

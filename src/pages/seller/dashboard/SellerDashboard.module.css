@@ -781,12 +781,7 @@
 }
 
 /* Empty State (fallback texto simples) */
-.empty-state {
-  text-align: center;
-  color: #718096;
-  font-style: italic;
-  padding: 40px 20px;
-}
+
 
 /* Loading States */
 .dashboard-loading {
@@ -798,19 +793,9 @@
   gap: 16px;
 }
 
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid #e2e8f0;
-  border-top: 4px solid #e6a57e;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+
+
 
 .dashboard-error {
   display: flex;
@@ -822,10 +807,7 @@
   color: #e53e3e;
 }
 
-.error-message {
-  color: #e53e3e;
-  font-size: 14px;
-}
+
 
 /* Responsive */
 
@@ -1073,10 +1055,7 @@
     font-size: 12px;
   }
 
-  .empty-state {
-    padding: 30px 16px;
-    font-size: 14px;
-  }
+
 }
 
 /* Extra Small Mobile (< 400px) */

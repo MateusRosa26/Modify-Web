@@ -211,10 +211,7 @@
   color: #e6a57e;
 }
 
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
+
 
 .user-verify-email-spin {
   animation: spin 1s linear infinite;

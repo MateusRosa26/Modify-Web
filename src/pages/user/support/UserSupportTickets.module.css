@@ -56,12 +56,7 @@
   color: #171717;
 }
 
-.header-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+
 
 .user-support-tickets .tickets-title {
   font-size: clamp(22px, 2.8vw, 32px);
@@ -475,14 +470,7 @@
 }
 
 /* Loading State */
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-  gap: 16px;
-}
+
 
 .user-support-tickets .loading-spinner {
   width: 40px;
@@ -493,10 +481,7 @@
   animation: spin 1s linear infinite;
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+
 
 /* Ticket Detail View */
 .user-support-tickets .ticket-detail-card {

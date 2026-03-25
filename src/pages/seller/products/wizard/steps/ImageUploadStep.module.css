@@ -28,23 +28,12 @@
 }
 
 /* Spinner Animation */
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
+
 
 /* ========== Cabeçalho ========== */
-.step-header {
-  margin-bottom: 1.5rem;
-}
 
-.step-header h3 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--color-text);
-  margin: 0 0 0.375rem 0;
-  letter-spacing: -0.02em;
-}
+
+
 
 .step-subtitle {
   font-size: 0.9375rem;
@@ -313,25 +302,11 @@
   border-top: 1px solid var(--color-border);
 }
 
-.btn-secondary,
-.btn-danger {
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-}
 
-.btn-secondary {
-  background: #f3f4f6;
-  color: #374151;
-}
 
-.btn-secondary:hover {
-  background: #e5e7eb;
-}
+
+
+
 
 .btn-secondary.active {
   background: var(--color-primary);
@@ -342,29 +317,13 @@
   background: var(--color-info);
 }
 
-.btn-danger {
-  background: #fee2e2;
-  color: #dc2626;
-}
 
-.btn-danger:hover {
-  background: #fecaca;
-}
+
+
 
 /* ========== Validação ========== */
-.validation-message {
-  padding: 1rem 1.25rem;
-  background: var(--color-warning-light);
-  border: 1px solid #fcd34d;
-  border-radius: 10px;
-  margin-top: 1rem;
-}
 
-.validation-message p {
-  margin: 0;
-  color: #92400e;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
+
+
 
 /* step-tip usa estética global definida em ProductWizard.css */

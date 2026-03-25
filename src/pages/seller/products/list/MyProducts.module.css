@@ -68,29 +68,15 @@
     padding: 20px 24px;
   }
 
-  .btn-back {
-    justify-self: flex-start;
-  }
 
-  .header-content {
-    justify-content: flex-start;
-  }
 
-  .header-content h1 {
-    text-align: left;
-    font-size: 28px;
-  }
 
-  .header-actions {
-    justify-content: flex-start;
-    width: 100%;
-    flex-wrap: wrap;
-  }
 
-  .header-actions .btn-primary {
-    width: 100%;
-    max-width: 100%;
-  }
+
+
+
+
+
 }
 
 @media (max-width: 480px) {
@@ -99,9 +85,7 @@
     gap: 14px;
   }
 
-  .header-content h1 {
-    font-size: 24px;
-  }
+
 }
 
 @media (max-width: 380px) {
@@ -110,95 +94,26 @@
     gap: 12px;
   }
 
-  .header-content h1 {
-    font-size: 22px;
-  }
+
 }
 
-.btn-back {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #F5F5F5;
-  border: 1px solid #E5E5E5;
-  padding: 8px 18px;
-  border-radius: 12px;
-  cursor: pointer;
-  color: #404040;
-  font-weight: 600;
-  font-size: 14px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  white-space: nowrap;
-  justify-self: flex-start;
-  align-self: baseline;
-  line-height: 1.5;
-  margin: 0;
-}
 
-.btn-back:hover {
-  background: #E5E5E5;
-  border-color: #D4D4D4;
-  transform: translateX(-2px);
-  color: #171717;
-}
 
-.header-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  min-width: 200px;
-  width: 100%;
-  align-self: baseline;
-}
 
-.header-title-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  text-align: center;
-}
 
-.header-content h1 {
-  font-size: 32px;
-  font-weight: 700;
-  color: #171717;
-  margin: 0;
-  letter-spacing: -0.8px;
-  line-height: 1.2;
-}
 
-.header-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  align-items: center;
-  flex-wrap: nowrap;
-  align-self: baseline;
-}
 
-.header-actions .btn-primary {
-  background: #e6a57e;
-  color: #fff;
-  border-color: #e6a57e;
-  padding: 0.75rem 1rem;
-  border-radius: 6px;
-  white-space: nowrap;
-  max-width: 260px;
-  width: auto;
-}
 
-.header-actions .btn-primary:hover:not(:disabled) {
-  background: #d4946b;
-  border-color: #d4946b;
-}
 
-.header-actions .btn-secondary {
-  padding: 0.75rem 1.5rem;
-  border-radius: 6px;
-  white-space: nowrap;
-}
+
+
+
+
+
+
+
+
+
 
 /* Stats Grid */
 .stats-grid {
@@ -1147,55 +1062,22 @@
   text-align: left;
 }
 
-.regular-price {
-  font-size: 1.125rem; /* Meio termo */
-  font-weight: 700;
-  color: #1a1a1a;
-  line-height: 1.5;
-  white-space: nowrap; /* Não quebrar preço */
-  overflow: visible; /* Permitir que apareça completo */
-  text-overflow: clip; /* Não truncar */
-}
+
 
 /* Regular Price responsivo para mobile */
 @media (max-width: 640px) {
-  .regular-price {
-    font-size: 1rem; /* Tamanho ligeiramente menor em mobile */
-    word-break: break-all; /* Permitir quebra se necessário */
-    white-space: normal; /* Permitir quebra de linha se muito longo */
-  }
+
 }
 
 
 /* Preço original riscado - meio termo */
-.original-price {
-  font-size: 1rem; /* Meio termo */
-  color: #6b7280;
-  text-decoration: line-through;
-  font-weight: 500;
-  line-height: 1.5;
-  white-space: nowrap; /* Não quebrar preço */
-  overflow: visible; /* Permitir que apareça completo */
-  text-overflow: clip; /* Não truncar */
-}
 
-.sale-price {
-  font-size: 1.125rem; /* Meio termo */
-  font-weight: 700;
-  color: #1a1a1a;
-  line-height: 1.5;
-  white-space: nowrap; /* Não quebrar preço */
-  overflow: visible; /* Permitir que apareça completo */
-  text-overflow: clip; /* Não truncar */
-}
+
+
 
 /* Sale Price responsivo para mobile */
 @media (max-width: 640px) {
-  .sale-price {
-    font-size: 1rem; /* Tamanho ligeiramente menor em mobile */
-    word-break: break-all; /* Permitir quebra se necessário */
-    white-space: normal; /* Permitir quebra de linha se muito longo */
-  }
+
 }
 
 /* Badge de desconto à direita da imagem */
@@ -1622,31 +1504,7 @@
 }
 
 /* Buttons */
-.btn-primary,
-.btn-secondary,
-.btn-danger,
-.btn-outline {
-  padding: 0.5rem 0.875rem; /* Reduzido horizontalmente para melhor ajuste */
-  border-radius: 6px;
-  font-size: 0.875rem; /* Padronizado - mesmo tamanho do Remover Desconto */
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: 1.5px solid transparent;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  height: 36px; /* Altura fixa padronizada */
-  box-sizing: border-box;
-  line-height: 1;
-  flex: 1 1 auto; /* Permitir que cresçam e encolham */
-  min-width: 0; /* Permitir que encolham abaixo do conteúdo mínimo */
-  white-space: nowrap; /* Não quebrar texto do botão */
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+
 
 /* Padronizar tamanho dos botões na área de ações; adaptam à resolução */
 .products-actions .btn-secondary,
@@ -1695,27 +1553,13 @@
   }
 }
 
-.btn-primary {
-  background: #3b82f6;
-  color: #fff;
-  border-color: #3b82f6;
-}
 
-.btn-primary:hover:not(:disabled) {
-  background: #2563eb;
-  border-color: #2563eb;
-}
 
-.btn-secondary {
-  background: #6b7280;
-  color: #fff;
-  border: 1.5px solid #6b7280;
-}
 
-.btn-secondary:hover:not(:disabled) {
-  background: #4b5563;
-  border: 1.5px solid #4b5563;
-}
+
+
+
+
 
 /* Estilo específico para Aplicar Desconto na área de produtos */
 .products-actions .btn-secondary {
@@ -1732,25 +1576,12 @@
 }
 
 /* MELHORIA 7: Botão deletar mais discreto e elegante */
-.btn-danger {
-  background: transparent !important;
-  color: #ef4444 !important; /* red-500 - tom mais neutro */
-  border: 1.5px solid #fca5a5 !important; /* Borda mais suave */
-}
 
-.btn-danger:hover:not(:disabled) {
-  background: #fef2f2 !important;
-  color: #dc2626 !important; /* red-600 */
-  border: 1.5px solid #ef4444 !important;
-}
+
+
 
 /* MELHORIA 7: Botão outline com melhor hierarquia */
-.btn-outline {
-  background: #fff;
-  color: #374151;
-  border: 1.5px solid #d1d5db;
-  font-weight: 500;
-}
+
 
 /* Padronizar cor e peso da fonte do Cancelar com Aplicar Desconto */
 .products-actions .btn-outline {
@@ -1767,18 +1598,9 @@
 }
 
 /* MELHORIA 7: Botões pequenos com melhor proporção */
-.btn-sm {
-  padding: 0.5rem 0.875rem; /* Ligeiramente maior para melhor clique */
-  font-size: 0.8125rem; /* Aumentado para melhor legibilidade */
-}
 
-.btn-primary:disabled,
-.btn-secondary:disabled,
-.btn-danger:disabled,
-.btn-outline:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+
+
 
 /* Melhoria para botões desabilitados em contexto de ações */
 .products-actions .btn-secondary:disabled,
@@ -1790,11 +1612,7 @@
 }
 
 /* Empty State */
-.empty-state {
-  text-align: center;
-  padding: 4rem 2rem;
-  color: #6b7280;
-}
+
 
 .empty-icon {
   font-size: 4rem;
@@ -1804,17 +1622,9 @@
   justify-content: center;
 }
 
-.empty-state h3 {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #374151;
-  margin: 0 0 0.5rem 0;
-}
 
-.empty-state p {
-  margin: 0 0 2rem 0;
-  line-height: 1.6;
-}
+
+
 
 /* Loading States */
 .my-products-loading,
@@ -1823,20 +1633,9 @@
   padding: 4rem 2rem;
 }
 
-.loading-spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid #f3f4f6;
-  border-top: 4px solid #3b82f6;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin: 0 auto 1rem;
-}
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+
+
 
 .my-products-error h2 {
   color: #f43f5e; /* rose-500 - mais suave para erros */
@@ -1844,69 +1643,19 @@
 }
 
 /* Modal */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 1rem;
-}
 
-.modal-content {
-  background: #fff;
-  border-radius: 12px;
-  width: 100%;
-  max-width: 500px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-}
 
-.modal-header {
-  padding: 1.5rem;
-  border-bottom: 1px solid #e5e7eb;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
 
-.modal-header h3 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #1a1a1a;
-  margin: 0;
-}
 
-.modal-close {
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  color: #6b7280;
-  cursor: pointer;
-  padding: 0;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-}
 
-.modal-close:hover {
-  background: #f3f4f6;
-  color: #374151;
-}
 
-.modal-body {
-  padding: 1.5rem;
-}
+
+
+
+
+
+
+
 
 .discount-info {
   margin-bottom: 1.5rem;
@@ -1920,21 +1669,11 @@
   font-weight: 400;
 }
 
-.form-group {
-  margin-bottom: 1.25rem;
-}
 
-.form-group:last-of-type {
-  margin-bottom: 0;
-}
 
-.form-label {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #374151;
-  margin-bottom: 0.5rem;
-}
+
+
+
 
 .optional {
   font-weight: 400;
@@ -1943,38 +1682,13 @@
 }
 
 /* Override para checkbox no modal - alinhar à esquerda e texto em linha */
-.modal-content .form-group.checkbox-form-group {
-  margin-bottom: 1.5rem;
-}
 
-.modal-content .form-group.checkbox-form-group .checkbox-label-modal {
-  display: flex !important;
-  align-items: center !important;
-  gap: 0.5rem !important;
-  cursor: pointer !important;
-  margin-bottom: 0 !important;
-  justify-content: flex-start !important;
-  flex-direction: row !important;
-  font-weight: 500 !important;
-  color: #374151 !important;
-  font-size: 0.875rem !important;
-}
 
-.modal-content .form-group.checkbox-form-group .checkbox-label-modal span {
-  white-space: nowrap !important;
-  flex-shrink: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
 
-.modal-content .form-group.checkbox-form-group .checkbox-label-modal input[type="checkbox"] {
-  flex-shrink: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  cursor: pointer !important;
-  width: auto !important;
-  height: auto !important;
-}
+
+
+
+
 
 .radio-group {
   display: flex;
@@ -2048,33 +1762,11 @@
   user-select: none;
 }
 
-.form-group input[type="date"] {
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 0.9375rem;
-  transition: all 0.2s ease;
-  background: #fff;
-  color: #1a1a1a;
-}
 
-.form-group input:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
 
-.modal-actions {
-  display: flex;
-  flex-direction: row;
-  gap: 0.75rem;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid #e5e7eb;
-}
+
+
+
 
 .modal-btn-cancel,
 .modal-btn-submit {
@@ -2098,14 +1790,9 @@
     padding: 16px;
   }
 
-  .header-content h1 {
-    font-size: 24px;
-  }
 
-  .header-actions .btn-primary {
-    width: 100%;
-    max-width: 100%;
-  }
+
+
 
   .stats-grid {
     grid-template-columns: 1fr;
@@ -2211,15 +1898,9 @@
     width: 100%;
   }
 
-  .modal-content {
-    margin: 0.5rem;
-    max-width: calc(100% - 1rem);
-  }
 
-  .modal-header,
-  .modal-body {
-    padding: 1rem;
-  }
+
+
 }
 
 /* Mobile Medium (480px - 640px) */
@@ -2234,9 +1915,7 @@
     padding: 20px;
   }
 
-  .header-content h1 {
-    font-size: 28px;
-  }
+
 
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -2372,14 +2051,7 @@
 
 /* Melhorias para acessibilidade e touch em telas pequenas */
 @media (max-width: 768px) {
-  .btn-sm,
-  .btn-primary,
-  .btn-secondary,
-  .btn-danger,
-  .btn-outline {
-    min-height: 44px;
-    padding: 0.5rem 0.75rem;
-  }
+
 
   .filter-select,
   .search-input {

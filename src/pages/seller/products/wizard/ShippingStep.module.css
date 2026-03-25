@@ -7,23 +7,11 @@
   margin: 0 auto;
 }
 
-.step-header {
-  text-align: center;
-  margin-bottom: 32px;
-}
 
-.step-header h2 {
-  font-size: 28px;
-  color: #2d3748;
-  margin-bottom: 8px;
-  font-weight: 600;
-}
 
-.step-header p {
-  color: #718096;
-  font-size: 16px;
-  margin-bottom: 4px;
-}
+
+
+
 
 .shipping-form {
   display: flex;
@@ -153,11 +141,7 @@
   vertical-align: middle;
 }
 
-.required {
-  color: #e53e3e;
-  font-weight: 700;
-  font-size: 18px;
-}
+
 
 .optional {
   color: #718096;
@@ -240,12 +224,7 @@
   margin-top: 4px;
 }
 
-.error-message {
-  color: #e53e3e;
-  font-size: 12px;
-  font-weight: 500;
-  margin-top: 4px;
-}
+
 
 /* VOLUME CALCULATION */
 .volume-calculation {
@@ -543,9 +522,7 @@
     gap: 8px;
   }
   
-  .step-header h2 {
-    font-size: 24px;
-  }
+
   
   .form-section h3 {
     font-size: 20px;
@@ -557,9 +534,7 @@
     padding: 16px;
   }
   
-  .step-header h2 {
-    font-size: 20px;
-  }
+
   
   .form-section h3 {
     font-size: 18px;
