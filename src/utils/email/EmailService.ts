@@ -216,7 +216,7 @@ export class EmailService {
       // Processar template localmente
       const templateFn = templates[emailData.template as keyof typeof templates];
       if (!templateFn) {
-        console.error(`❌ [EmailService] Template '${emailData.template}' não encontrado`);
+        console.error(`[EmailService] ERROR: Template '${emailData.template}' não encontrado`);
         return false;
       }
 
@@ -249,7 +249,7 @@ export class EmailService {
       });
 
       if (error) {
-        console.error('❌ [EmailService] Erro na Edge Function:', {
+        console.error('[EmailService] ERROR: Erro na Edge Function:', {
           error,
           message: error.message,
           details: error.details,
@@ -266,16 +266,16 @@ export class EmailService {
 
       const success = data?.success || false;
       if (!success) {
-        console.warn('⚠️ [EmailService] Edge Function retornou success=false:', data);
+        console.warn('[EmailService] WARN: Edge Function retornou success=false:', data);
         if (data?.error) {
-          console.error('❌ [EmailService] Erro detalhado:', data.error);
-          console.error('❌ [EmailService] Detalhes:', data.details);
+          console.error('[EmailService] ERROR: Erro detalhado:', data.error);
+          console.error('[EmailService] ERROR: Detalhes:', data.details);
         }
       }
 
       return success;
     } catch (error) {
-      console.error('❌ [EmailService] Erro ao enviar email (catch):', {
+      console.error('[EmailService] ERROR: Erro ao enviar email (catch):', {
         error,
         message: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined

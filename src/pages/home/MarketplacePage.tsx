@@ -25,13 +25,13 @@ import iconIntimaEHomewear from '@assets/Icons/Categorias/Intima e Homewear.svg?
 import iconPraia from '@assets/Icons/Categorias/Praia.svg?url';
 import iconInfantil from '@assets/Icons/Categorias/infantil.svg?url';
 import iconModaPet from '@assets/Icons/Categorias/moda pet.svg?url';
-import s from './MarketplacePage.module.css';
-import './marketplace/Banners.module.css';
-import './marketplace/Sections.module.css';
+import './MarketplacePage.css';
+import './marketplace/Banners.css';
+import './marketplace/Sections.css';
 import './marketplace/Products.css';
-import './marketplace/Stores.module.css';
-import './marketplace/SearchResults.module.css';
-import './marketplace/Categories.module.css';
+import './marketplace/Stores.css';
+import './marketplace/SearchResults.css';
+import './marketplace/Categories.css';
 
 export const MarketplacePage = () => {
   // SEO Meta Tags
@@ -120,8 +120,8 @@ export const MarketplacePage = () => {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <div className={s['marketplace-page']}>
-      <main className={s['marketplace-main']}>
+      <div className="marketplace-page">
+      <main className="marketplace-main">
         {/* H1 visualmente oculto para SEO */}
         <h1 style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
           Marketplace de Moda Independente - Comprar Roupas Online de Marcas Brasileiras
