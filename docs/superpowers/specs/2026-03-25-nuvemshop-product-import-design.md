@@ -63,7 +63,7 @@ Mapeamento entre produto NS e produto Modify. Impede reimportação.
 | Coluna | Tipo | Default | Propósito |
 |--------|------|---------|-----------|
 | `id` | uuid PK | `gen_random_uuid()` | |
-| `seller_id` | uuid FK | | |
+| `seller_id` | uuid FK → seller_profiles | | |
 | `integration_id` | uuid FK → seller_integrations | | |
 | `nuvemshop_product_id` | bigint NOT NULL | | ID do produto na NS |
 | `modify_product_id` | uuid FK → products | | ID do produto criado na Modify |
@@ -103,10 +103,12 @@ BEGIN
   INSERT INTO product_images (product_id, image, position, is_primary, alt_text)
   INSERT INTO product_inventory (
     product_id, size_name,
+    color_name,                -- nome legível da cor (ex: "Azul Marinho")
     standard_color_id,         -- UUID da cor padrão da Modify (não string)
     seller_custom_color_id,    -- null pra import (usa cores padrão)
     quantity,
-    size_table_id              -- FK da size table associada à subcategoria
+    size_table_id,             -- FK da size table associada à subcategoria
+    is_active                  -- true
   )
   INSERT INTO nuvemshop_product_map (seller_id, integration_id, nuvemshop_product_id, modify_product_id)
 COMMIT
@@ -153,14 +155,15 @@ Usar `pgcrypto` com `TOKENS_ENCRYPTION_KEY` (mesmo padrão do Mercado Pago):
 2. Busca `seller_id` em `pending_oauth_states` WHERE `state = {state}` AND `created_at > now() - interval '10 minutes'`
 3. Se não encontrar ou expirado → redireciona com erro
 4. Deleta o state usado (one-time use)
-3. POST `https://www.tiendanube.com/apps/authorize/token` com:
+5. POST `https://www.tiendanube.com/apps/authorize/token` com:
    ```json
    { "client_id": APP_ID, "client_secret": SECRET, "grant_type": "authorization_code", "code": "..." }
    ```
-4. Recebe `{ access_token, user_id (store_id), token_type, scope }`
-5. Busca nome da loja: `GET https://api.nuvemshop.com.br/v1/{store_id}/store` com header `Authentication: bearer {token}`
-6. Criptografa token e salva em `seller_integrations`
-7. Redireciona pra `/area-do-vendedor/configuracoes/integracoes?connected=true`
+   > **Nota:** O authorization code expira em 5 minutos (limite da NS). O TTL de 10 min do state é pro fluxo completo do seller.
+6. Recebe `{ access_token, user_id (store_id), token_type, scope }`
+7. Busca nome da loja: `GET https://api.nuvemshop.com.br/2025-03/{store_id}/store` com header `Authentication: bearer {token}`
+8. Criptografa token e salva em `seller_integrations`
+9. Redireciona pra `/area-do-vendedor/configuracoes/integracoes?connected=true`
 
 ### Tratamento de token revogado
 
@@ -188,7 +191,7 @@ Proxy paginado entre frontend e API da NS.
 **Fluxo:**
 1. Busca credenciais do seller em `seller_integrations`
 2. Decripta token
-3. GET `https://api.nuvemshop.com.br/v1/{store_id}/products?page={page}&per_page={per_page}&published=true`
+3. GET `https://api.nuvemshop.com.br/2025-03/{store_id}/products?page={page}&per_page={per_page}&published=true`
 4. Header: `Authentication: bearer {token}` (**ATENÇÃO**: é `Authentication`, NÃO `Authorization`. E `bearer` lowercase. Isso é específico da API da Nuvemshop.)
 5. Header: `User-Agent: Modify (https://www.modifybr.com.br)`
 6. Lê `x-total-count` e `x-rate-limit-remaining` dos headers de resposta
@@ -222,6 +225,17 @@ Proxy paginado entre frontend e API da NS.
 ```
 
 **Rate limiting:** Se `x-rate-limit-remaining < 5`, aguardar 1s antes de próxima chamada. Frontend controla paginação.
+
+**Normalização de dados multilíngues:** A API da NS retorna campos como objetos multilíngues. O `nuvemshop-fetch-products` deve normalizar antes de enviar pro frontend:
+- `product.name` → `product.name.pt || Object.values(product.name)[0]`
+- `product.description` → `product.description.pt || Object.values(product.description)[0]`
+- `product.attributes` → `product.attributes.map(a => a.pt || Object.values(a)[0])`
+- `variant.values` → `variant.values.map(v => v.pt || Object.values(v)[0])`
+
+**Estoque multi-inventário:** A NS está migrando de `variant.stock` para `variant.inventory_levels[]`. O fetch deve:
+1. Se `variant.inventory_levels` existir → somar `stock` de todas as localizações
+2. Senão → usar `variant.stock`
+3. Se `stock === ""` → tratar como 999 (ilimitado)
 
 ### Edge Function: `nuvemshop-import-products`
 
@@ -267,7 +281,7 @@ Processa batch de até 5 produtos.
 
 **Fluxo por produto:**
 1. Validar campos obrigatórios (nome ≥3 chars, descrição ≥10, price > 0, categoryId, subcategoryId, gender, peso > 0)
-2. Sanitizar descrição HTML (DOMPurify whitelist: `b, i, ul, ol, li, p, br, h2, h3`. Remove `img, iframe, style`)
+2. Sanitizar descrição HTML (whitelist: `b, i, ul, ol, li, p, br, h2, h3`. Remove `img, iframe, style`. Em Deno, usar `deno-dom` + sanitização manual ou `ammonia` WASM, já que DOMPurify requer DOM do browser)
 3. Extrair nome: `product.name.pt || Object.values(product.name)[0]`
 4. Calcular preço: menor preço entre variantes → `price`. Se `promotional_price > 0` → `sale_price`
 5. Calcular peso/dimensões: maior peso + maiores dimensões entre variantes
@@ -316,8 +330,8 @@ Processa batch de até 5 produtos.
 
 | Cenário | Comportamento |
 |---------|--------------|
-| 0 atributos + 1 variante | Produto "tamanho único", sem cor. Importar com stock da variante única |
-| 1 atributo (Cor) | Importar com cores, sem tamanhos. Inventário por cor. |
+| 0 atributos + 1 variante | Produto "tamanho único", sem cor. `size_name = "Tamanho Único"`, sem cor. Importar com stock da variante única |
+| 1 atributo (Cor) | Importar com cores, sem tamanhos. `size_name = "Tamanho Único"`. Inventário por cor. |
 | 1 atributo (Tamanho) | Importar com tamanhos, sem cores. Inventário por tamanho. |
 | 1 atributo (outro, ex: Material) | Flag: "atributo não suportado". Importar sem variantes, stock total somado. Aviso no relatório. |
 | 2 atributos (Cor + Tamanho) | Happy path. Auto-match + inventário matrix. |
