@@ -112,14 +112,20 @@ export function SizeTableEditor({
   // Ref para rastrear a última versão do initialState aplicada
   const lastAppliedInitialStateRef = useRef<string | null>(null);
   const stateRef = useRef(state);
-  
-  // Atualizar ref quando state muda
+  // Ref para actions — evita que mudanças internas de referência disparem o effect de sincronização
+  const actionsRef = useRef(actions);
+
+  // Atualizar refs quando mudam
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+  actionsRef.current = actions;
 
   // Sincronizar com initialState só quando o pai envia dados que ainda não temos (template, edição).
   // Não sobrescrever quando só mudou conteúdo ou quando nós estamos à frente — evita digitar 2x.
+  // IMPORTANTE: Dependência apenas em initialState, NÃO em actions. O objeto actions muda de
+  // referência a cada render interno (porque options é recriado), o que fazia este effect disparar
+  // após cada dispatch (ex: REMOVE_ROW), restaurando o estado anterior antes do pai atualizar.
   useEffect(() => {
     if (initialState && initialState.columns.length > 0 && initialState.rows.length > 0) {
       const current = stateRef.current;
@@ -153,10 +159,11 @@ export function SizeTableEditor({
 
       if (shouldApply) {
         lastAppliedInitialStateRef.current = stateSignature;
-        actions.setState(initialState);
+        actionsRef.current.setState(initialState);
       }
     }
-  }, [initialState, actions]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialState]);
 
   // Carregar defaults automaticamente
   useEffect(() => {
