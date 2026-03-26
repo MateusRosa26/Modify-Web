@@ -87,8 +87,7 @@ export interface SafeSignupResult {
  * @returns Resultado da criação
  */
 export async function safeCreateUser(
-  data: SignupData,
-  options?: { emailRedirectTo?: string }
+  data: SignupData
 ): Promise<SafeSignupResult> {
   console.log('🔐 Iniciando criação segura de usuário (ATOMICIDADE GARANTIDA)...');
   
@@ -244,6 +243,8 @@ export async function safeCreateUser(
     // ============================================
 
     // 4. Criar usuário no Auth
+    // NÃO passar emailRedirectTo — o email de verificação é enviado pelo nosso fluxo customizado
+    // (save-email-confirmation + EmailService.sendVerificationEmail), não pelo Supabase Auth nativo.
     console.log('4️⃣ Criando usuário no Auth...');
     const signUpOptions: any = {
       data: {
@@ -252,30 +253,15 @@ export async function safeCreateUser(
       },
     };
 
-    // Garantir que o emailRedirectTo esteja configurado
-    if (options?.emailRedirectTo) {
-      signUpOptions.emailRedirectTo = options.emailRedirectTo;
-    } else if (typeof window !== 'undefined') {
-      // Fallback para URL padrão se não fornecida
-      signUpOptions.emailRedirectTo = `${window.location.origin}/seller/signup/confirm-email`;
-    }
-
-    console.log('📧 Configuração de email:', {
-      email: data.email,
-      emailRedirectTo: signUpOptions.emailRedirectTo,
-    });
-
     const { error: authError, data: authData } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
       options: signUpOptions,
     });
-    
+
     console.log('📧 Resultado do signUp:', {
       error: authError?.message,
       user: authData?.user?.id,
-      emailSent: authData?.user?.email ? 'Sim' : 'Não',
-      confirmationSent: authData?.user?.email_confirmed_at ? 'Já confirmado' : 'Aguardando confirmação',
     });
 
     if (authError) {

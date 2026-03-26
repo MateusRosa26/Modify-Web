@@ -236,11 +236,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
       };
       
       // Usar safeCreateUser que envia email de verificação corretamente
-      const result = await safeCreateUser(signupData, {
-        emailRedirectTo: typeof window !== 'undefined' 
-          ? `${window.location.origin}/seller/signup/confirm-email`
-          : undefined,
-      });
+      const result = await safeCreateUser(signupData);
       
       if (!result.success) {
         setErrors({ general: result.error || 'Erro ao criar conta' });

@@ -599,9 +599,7 @@ export default function SellerSignUp() {
       };
 
       // Usar safeCreateUser com todas as validações e segurança
-      const result = await safeCreateUser(signupData, {
-        emailRedirectTo: `${window.location.origin}/seller/signup/confirm-email`,
-      });
+      const result = await safeCreateUser(signupData);
 
       if (!result.success) {
         // Se o erro for "email já existe", verificar se pode continuar
