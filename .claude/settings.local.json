@@ -196,7 +196,8 @@
       "Bash(while IFS=: read f line content)",
       "Bash(mv src/pages/seller/products/wizard/ProductWizard.module.css src/pages/seller/products/wizard/ProductWizard.css)",
       "Bash(mv src/pages/seller/products/wizard/ProductFormSinglePage.module.css src/pages/seller/products/wizard/ProductFormSinglePage.css)",
-      "Bash(perl -i -pe \"s/\\\\{s\\\\[''analytics-section''\\\\]\\\\}/\"\"analytics-section\"\"/g\" src/pages/seller/analytics/SellerAnalyticsPro.tsx)"
+      "Bash(perl -i -pe \"s/\\\\{s\\\\[''analytics-section''\\\\]\\\\}/\"\"analytics-section\"\"/g\" src/pages/seller/analytics/SellerAnalyticsPro.tsx)",
+      "Bash(PYTHONUTF8=1 python3 -c \":*)"
     ]
   },
   "enableAllProjectMcpServers": true,
