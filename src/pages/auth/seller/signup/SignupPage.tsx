@@ -10,12 +10,12 @@ import { supabase } from "@lib/supabase";
 import { usePageSEO } from "@hooks/seo";
 import { PageHelmet } from "@components/seo";
 import { KEYWORDS_BY_PAGE } from "@config/seo";
-import { 
-  FiEye, 
-  FiEyeOff, 
-  FiCheckCircle, 
-  FiAlertCircle, 
-  FiShield, 
+import {
+  FiEye,
+  FiEyeOff,
+  FiCheckCircle,
+  FiAlertCircle,
+  FiShield,
   FiCreditCard,
   FiChevronLeft
 } from "react-icons/fi";
@@ -39,7 +39,7 @@ import { safeCreateUser } from "@utils/auth/safe-signup";
 import type { SignupData } from "@utils/auth/signup-validation";
 import { AlertModal } from "@components/common/AlertModal";
 import { useAlert } from "@hooks/common/useAlert";
-import "./styles/index.css";
+import s from "./styles/SellerSignup.module.css";
 
 // Função para aplicar máscara de CNPJ/CPF (mantida para compatibilidade)
 const applyCNPJCPFMask = (value: string) => {
@@ -69,7 +69,7 @@ const clearAnyStoredData = () => {
     localStorageKeysToRemove.forEach(key => {
       localStorage.removeItem(key);
     });
-    
+
     // Limpar sessionStorage também
     const sessionStorageKeysToRemove = [
       'seller_signup_progress',
@@ -84,7 +84,7 @@ const clearAnyStoredData = () => {
     sessionStorageKeysToRemove.forEach(key => {
       sessionStorage.removeItem(key);
     });
-    
+
     // Limpar TODAS as chaves que contenham "signup", "cadastro", "seller" no nome
     // (apenas para garantir que não deixamos nada para trás)
     try {
@@ -99,7 +99,7 @@ const clearAnyStoredData = () => {
           localStorage.removeItem(key);
         }
       }
-      
+
       for (let i = 0; i < sessionStorage.length; i++) {
         const key = sessionStorage.key(i);
         if (key && (
@@ -126,7 +126,7 @@ export default function SellerSignUp() {
   const { validateForm } = useValidation();
   const { getMPOAuthURL } = useMPOAuth();
   const { alert, showAlert, closeAlert } = useAlert();
-  
+
   // SEO Meta Tags
   const seoData = usePageSEO({
     title: 'Abrir Loja de Roupas Online Grátis | Vender na Modify',
@@ -134,7 +134,7 @@ export default function SellerSignUp() {
     keywords: KEYWORDS_BY_PAGE.pricing,
     canonical: '/seller/signup',
   });
-  
+
   // Estados do formulário
   const [currentStep, setCurrentStep] = useState(1);
 
@@ -142,22 +142,22 @@ export default function SellerSignUp() {
   useEffect(() => {
     // Limpar imediatamente ao montar
     clearAnyStoredData();
-    
+
     // Limpar ao sair da página (beforeunload)
     const handleBeforeUnload = () => {
       clearAnyStoredData();
     };
-    
+
     // Limpar ao desmontar o componente (usuário sai da página)
     const handleVisibilityChange = () => {
       if (document.hidden) {
         clearAnyStoredData();
       }
     };
-    
+
     window.addEventListener('beforeunload', handleBeforeUnload);
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    
+
     return () => {
       clearAnyStoredData();
       window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -184,18 +184,18 @@ export default function SellerSignUp() {
     email: "",
     password: "",
     confirmPassword: "",
-    
+
     // Passo 2: Dados Completos + Inscrição
     fullName: "", // Razão Social
     phone: "",
     birthDate: "",
-    
+
     // Documentos (sempre CNPJ)
     cpfResponsavel: "", // CPF do responsável legal (obrigatório)
     cnpj: "",
     nomeFantasia: "",
     inscricao_estadual_municipal: "", // Inscrição estadual (opcional)
-    
+
     // Endereço (separado)
     endereco: "", // Rua, Avenida, etc. (obrigatório)
     numero: "", // Número (obrigatório)
@@ -203,16 +203,16 @@ export default function SellerSignUp() {
     cep: "",
     cidade: "",
     estado: "",
-    
+
     // Instagram (opcional - uso interno)
     instagram: "",
-    
+
     // Termos de uso
     acceptedTerms: false,
     // Política de privacidade
     acceptedPrivacy: false,
   });
-  
+
   const [formData, setFormData] = useState(getInitialFormData());
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -261,7 +261,7 @@ export default function SellerSignUp() {
               .select('mp_connected')
               .eq('id', user.id)
               .single();
-            
+
             if (userData?.mp_connected) {
               setMercadoPagoAuthorized(true);
             }
@@ -271,7 +271,7 @@ export default function SellerSignUp() {
         }
       }
     };
-    
+
     checkMercadoPagoStatus();
   }, [currentStep]);
 
@@ -315,7 +315,7 @@ export default function SellerSignUp() {
       // SEGURANÇA: Não salvamos dados sensíveis no localStorage
       return updated;
     });
-    
+
     // Limpar erro do campo quando usuário começa a digitar
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: "" }));
@@ -338,25 +338,25 @@ export default function SellerSignUp() {
   const fetchCEP = async (cep: string) => {
     const cleanCEP = cep.replace(/\D/g, '');
     if (cleanCEP.length !== 8) return;
-    
+
     // Evitar buscar novamente se já foi buscado o mesmo CEP
     if (cleanCEP === lastFetchedCEP && !isLoadingCEP) {
       return;
     }
-    
+
     setIsLoadingCEP(true);
     setLastFetchedCEP(cleanCEP);
-    
+
     try {
       const response = await fetch(`https://viacep.com.br/ws/${cleanCEP}/json/`);
       const data = await response.json();
-      
+
       if (data.erro) {
         setErrors(prev => ({ ...prev, cep: 'CEP não encontrado' }));
         setIsLoadingCEP(false);
         return;
       }
-      
+
       setFormData(prev => ({
         ...prev,
         endereco: data.logradouro || '',
@@ -364,7 +364,7 @@ export default function SellerSignUp() {
         cidade: data.localidade,
         estado: data.uf
       }));
-      
+
       // Limpar erro de CEP se houver
       setErrors(prev => {
         const newErrors = { ...prev };
@@ -387,20 +387,20 @@ export default function SellerSignUp() {
   // Função para validar campos da etapa atual
   const validateCurrentStep = () => {
     let validationFields: Record<string, { value: string; validator: (value: string) => any }> = {};
-    
+
     switch (currentStep) {
       case 1:
         // Passo 1: Email + Senha + Verificação
         validationFields = {
           email: { value: formData.email, validator: validateEmail },
           password: { value: formData.password, validator: validateStrongPassword },
-          confirmPassword: { 
-            value: formData.confirmPassword, 
+          confirmPassword: {
+            value: formData.confirmPassword,
             validator: (value: string) => validatePasswordConfirmation(formData.password, value)
           },
         };
         break;
-        
+
       case 2:
         // Passo 2: Dados Completos + Inscrição
         validationFields = {
@@ -410,7 +410,7 @@ export default function SellerSignUp() {
           cep: { value: formData.cep, validator: validateCEP },
           endereco: { value: formData.endereco, validator: validateAddress },
         };
-        
+
         // Validação para Pessoa Jurídica (CNPJ)
         validationFields.cnpj = { value: formData.cnpj, validator: validateCNPJCPF };
         // CPF do responsável legal é obrigatório
@@ -419,19 +419,19 @@ export default function SellerSignUp() {
           validationFields.nomeFantasia = { value: formData.nomeFantasia, validator: validateRazaoSocial };
         }
         // Inscrição estadual é opcional (removida validação obrigatória)
-        
+
         // Validar endereço (obrigatório)
         if (!formData.endereco || formData.endereco.trim() === '') {
           setErrors(prev => ({ ...prev, endereco: "Endereço é obrigatório" }));
           return false;
         }
-        
+
         // Validar número (obrigatório)
         if (!formData.numero || formData.numero.trim() === '') {
           setErrors(prev => ({ ...prev, numero: "Número é obrigatório" }));
           return false;
         }
-        
+
         // Validar aceite dos termos de uso
         if (!formData.acceptedTerms) {
           setErrors(prev => ({ ...prev, acceptedTerms: "Você deve aceitar os termos de uso para continuar" }));
@@ -444,7 +444,7 @@ export default function SellerSignUp() {
           return false;
         }
         break;
-        
+
       case 3:
         // Passo 3: Mercado Pago
         // TODO: implementar validação
@@ -471,7 +471,7 @@ export default function SellerSignUp() {
     }
 
     setIsRegisterLoading(true);
-    
+
     try {
       if (currentStep === 1) {
         // Passo 1: Criar usuário básico + verificação de email
@@ -497,12 +497,12 @@ export default function SellerSignUp() {
 
     // Apenas validar - NÃO criar usuário no banco
     // SEGURANÇA: Não salvamos dados sensíveis no localStorage
-    
+
     // Avançar para próxima etapa
     setCurrentStep(2);
-    
+
     showNotification(
-      "Sucesso!", 
+      "Sucesso!",
       "Dados validados! Continue preenchendo seus dados pessoais.",
       'success'
     );
@@ -517,7 +517,7 @@ export default function SellerSignUp() {
     try {
       // Verificar se usuário já está autenticado (pode ter voltado após criar)
       const { data: { user } } = await supabase.auth.getUser();
-      
+
       if (user) {
         // Verificar se já existe em public.users
         const { data: existingUser } = await supabase
@@ -525,14 +525,14 @@ export default function SellerSignUp() {
           .select('id, is_email_verified')
           .eq('id', user.id)
           .single();
-        
+
         if (existingUser) {
           console.log("✅ Usuário já existe, verificando status...");
-          
+
           if (existingUser.is_email_verified) {
             // Email já verificado, pode ir direto para passo 3
             showNotification(
-              "Info", 
+              "Info",
               "Sua conta já está criada e verificada. Redirecionando para conexão com Mercado Pago...",
               'success'
             );
@@ -544,7 +544,7 @@ export default function SellerSignUp() {
           } else {
             // Email não verificado, redirecionar para página de verificação
             showNotification(
-              "Atenção", 
+              "Atenção",
               "Sua conta já foi criada, mas o email ainda não foi verificado. Redirecionando para verificação...",
               'info'
             );
@@ -611,10 +611,10 @@ export default function SellerSignUp() {
               .select('is_email_verified')
               .eq('id', authUser.id)
               .single();
-            
+
             if (userData?.is_email_verified) {
               showNotification(
-                "Info", 
+                "Info",
                 "Sua conta já está criada e verificada. Redirecionando...",
                 'success'
               );
@@ -623,7 +623,7 @@ export default function SellerSignUp() {
               return;
             } else {
               showNotification(
-                "Atenção", 
+                "Atenção",
                 "Sua conta já foi criada, mas o email ainda não foi verificado. Redirecionando para verificação...",
                 'info'
               );
@@ -638,7 +638,7 @@ export default function SellerSignUp() {
             }
           }
         }
-        
+
         showNotification("Erro", result.error || "Erro ao criar conta", 'error');
         setIsRegisterLoading(false);
         return;
@@ -651,7 +651,7 @@ export default function SellerSignUp() {
 
       // Sucesso! Usuário criado completamente
       console.log('✅ Usuário criado, verificando se email foi enviado...');
-      
+
       // Verificar se o email foi enviado (pode demorar alguns segundos)
       setTimeout(async () => {
         const { data: { user } } = await supabase.auth.getUser();
@@ -663,34 +663,34 @@ export default function SellerSignUp() {
           });
         }
       }, 2000);
-      
+
       showNotification(
-        "Sucesso!", 
+        "Sucesso!",
         "Conta criada! Verifique seu email (incluindo a pasta de spam) para confirmar. Depois você poderá conectar com o Mercado Pago.",
         'success'
       );
-      
+
       // Tentar fazer login automaticamente após criar o usuário
       console.log("🔐 Tentando fazer login automático após criação...");
       const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: formData.email,
         password: formData.password,
       });
-      
+
       if (signInError) {
         console.warn("⚠️ Não foi possível fazer login automático:", signInError);
         // Não bloquear - usuário pode fazer login manualmente depois
       } else if (signInData?.user) {
         console.log("✅ Login automático realizado com sucesso");
       }
-      
+
       // SEGURANÇA: Limpar qualquer dado sensível ANTES de redirecionar
       clearAnyStoredData();
       // Resetar formulário completamente
       setFormData(getInitialFormData());
       setCurrentStep(1);
       setErrors({});
-      
+
       // Redirecionar para página de verificação de email
       setTimeout(() => {
         navigate('/seller/verify-email');
@@ -707,15 +707,15 @@ export default function SellerSignUp() {
   // Passo 3: Conectar Mercado Pago
   const handleStep3 = async () => {
     console.log("Passo 3: Conectando Mercado Pago");
-    
+
     // Verificar se usuário está autenticado
     // No fluxo de CADASTRO, o usuário já deve estar autenticado após o step 2
     const { data: { user }, error: userError } = await supabase.auth.getUser();
-    
+
     if (userError || !user) {
       console.error("❌ Usuário não autenticado no step 3:", userError);
       showNotification(
-        "Atenção", 
+        "Atenção",
         "Você precisa estar autenticado para conectar o Mercado Pago. Por favor, faça login primeiro.",
         'error'
       );
@@ -737,7 +737,7 @@ export default function SellerSignUp() {
     if (userDataError) {
       console.error("❌ Erro ao buscar dados do usuário:", userDataError);
       showNotification(
-        "Erro", 
+        "Erro",
         "Erro ao verificar dados do usuário. Por favor, tente novamente.",
         'error'
       );
@@ -746,7 +746,7 @@ export default function SellerSignUp() {
 
     if (!userData?.is_email_verified) {
       showNotification(
-        "Atenção", 
+        "Atenção",
         "Por favor, verifique seu email antes de conectar o Mercado Pago.",
         'error'
       );
@@ -761,7 +761,7 @@ export default function SellerSignUp() {
 
     if (userData.mp_connected) {
       showNotification(
-        "Info", 
+        "Info",
         "Mercado Pago já está conectado. Redirecionando para o dashboard...",
         'success'
       );
@@ -771,7 +771,7 @@ export default function SellerSignUp() {
       setTimeout(() => navigate('/area-do-vendedor'), 2000);
       return;
     }
-    
+
     // Obter URL de OAuth do Mercado Pago
     console.log("🔗 Obtendo URL de autorização do Mercado Pago...");
     const mpOAuthURL = await getMPOAuthURL();
@@ -784,7 +784,7 @@ export default function SellerSignUp() {
     } else {
       console.error("❌ Não foi possível obter URL de OAuth");
       showNotification(
-        "Erro", 
+        "Erro",
         "Não foi possível obter a URL de autorização do Mercado Pago. Por favor, tente novamente.",
         'error'
       );
@@ -807,10 +807,10 @@ export default function SellerSignUp() {
 
   // Renderizar Passo 1: Email e Senha
   const renderStep1 = () => (
-    <div className="seller-signup-step">
-      <h2 className="step-title">Passo 1: Email e Senha</h2>
+    <div className={s['seller-signup-step']}>
+      <h2 className={s['step-title']}>Passo 1: Email e Senha</h2>
       <p className="step-description">Vamos começar criando sua conta de vendedor</p>
-      
+
       {/* E-mail */}
       <div className="form-group">
         <label className="form-label">
@@ -818,7 +818,7 @@ export default function SellerSignUp() {
         </label>
         <input
           type="email"
-          className={`form-input ${errors.email ? 'error' : ''}`}
+          className={`form-input ${errors.email ? s['error'] : ''}`}
           placeholder="exemplo@email.com"
           value={formData.email}
           onChange={(e) => handleInputChange('email', e.target.value)}
@@ -831,17 +831,17 @@ export default function SellerSignUp() {
         <label className="form-label">
           Senha <span className="required">*</span>
         </label>
-        <div className="input-with-icon">
+        <div className={s['input-with-icon']}>
           <input
             type={showPassword ? "text" : "password"}
-            className={`form-input ${errors.password ? 'error' : ''}`}
+            className={`form-input ${errors.password ? s['error'] : ''}`}
             placeholder="Mínimo 8 caracteres"
             value={formData.password}
             onChange={(e) => handleInputChange('password', e.target.value)}
           />
           <button
             type="button"
-            className="input-icon-btn"
+            className={s['input-icon-btn']}
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
           >
@@ -856,17 +856,17 @@ export default function SellerSignUp() {
         <label className="form-label">
           Confirmar Senha <span className="required">*</span>
         </label>
-        <div className="input-with-icon">
+        <div className={s['input-with-icon']}>
           <input
             type={showConfirmPassword ? "text" : "password"}
-            className={`form-input ${errors.confirmPassword ? 'error' : ''}`}
+            className={`form-input ${errors.confirmPassword ? s['error'] : ''}`}
             placeholder="Digite a senha novamente"
             value={formData.confirmPassword}
             onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
           />
           <button
             type="button"
-            className="input-icon-btn"
+            className={s['input-icon-btn']}
             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
             aria-label={showConfirmPassword ? "Ocultar senha" : "Mostrar senha"}
           >
@@ -880,8 +880,8 @@ export default function SellerSignUp() {
 
   // Renderizar Passo 2: Dados Completos
   const renderStep2 = () => (
-    <div className="seller-signup-step">
-      <h2 className="step-title">Passo 2: Dados Completos</h2>
+    <div className={s['seller-signup-step']}>
+      <h2 className={s['step-title']}>Passo 2: Dados Completos</h2>
       <p className="step-description">Agora vamos completar suas informações</p>
 
       {/* Razão Social */}
@@ -891,7 +891,7 @@ export default function SellerSignUp() {
         </label>
         <input
           type="text"
-          className={`form-input ${errors.fullName ? 'error' : ''}`}
+          className={`form-input ${errors.fullName ? s['error'] : ''}`}
           placeholder="Razão social da empresa"
           value={formData.fullName}
           onChange={(e) => handleInputChange('fullName', e.target.value)}
@@ -906,7 +906,7 @@ export default function SellerSignUp() {
         </label>
         <input
           type="text"
-          className={`form-input ${errors.cnpj ? 'error' : ''}`}
+          className={`form-input ${errors.cnpj ? s['error'] : ''}`}
           placeholder="00.000.000/0000-00"
           value={formData.cnpj}
           onChange={(e) => handleInputChange('cnpj', e.target.value)}
@@ -922,7 +922,7 @@ export default function SellerSignUp() {
         </label>
         <input
           type="text"
-          className={`form-input ${errors.cpfResponsavel ? 'error' : ''}`}
+          className={`form-input ${errors.cpfResponsavel ? s['error'] : ''}`}
           placeholder="000.000.000-00"
           value={formData.cpfResponsavel}
           onChange={(e) => handleInputChange('cpfResponsavel', e.target.value)}
@@ -934,7 +934,7 @@ export default function SellerSignUp() {
       {/* Nome Fantasia */}
       <div className="form-group">
         <label className="form-label">
-          Nome Fantasia <span className="optional">(Opcional)</span>
+          Nome Fantasia <span className={s['optional']}>(Opcional)</span>
         </label>
         <input
           type="text"
@@ -948,11 +948,11 @@ export default function SellerSignUp() {
       {/* Inscrição Estadual */}
       <div className="form-group">
         <label className="form-label">
-          Inscrição Estadual <span className="optional">(Opcional)</span>
+          Inscrição Estadual <span className={s['optional']}>(Opcional)</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.inscricao_estadual_municipal ? 'error' : ''}`}
+          className={`form-input ${errors.inscricao_estadual_municipal ? s['error'] : ''}`}
           placeholder="Inscrição estadual (opcional)"
           value={formData.inscricao_estadual_municipal}
           onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
@@ -967,7 +967,7 @@ export default function SellerSignUp() {
         </label>
         <input
           type="tel"
-          className={`form-input ${errors.phone ? 'error' : ''}`}
+          className={`form-input ${errors.phone ? s['error'] : ''}`}
           placeholder="(11) 99999-9999"
           value={formData.phone}
           onChange={(e) => handleInputChange('phone', e.target.value)}
@@ -983,14 +983,14 @@ export default function SellerSignUp() {
         </label>
         <input
           type="text"
-          className={`form-input ${errors.birthDate ? 'error' : ''}`}
+          className={`form-input ${errors.birthDate ? s['error'] : ''}`}
           placeholder="DD/MM/AAAA"
           value={formData.birthDate}
           onChange={(e) => handleInputChange('birthDate', e.target.value)}
           maxLength={10}
         />
         {errors.birthDate && <span className="error-message">{errors.birthDate}</span>}
-        <p className="form-hint">Você deve ter pelo menos 18 anos para se cadastrar</p>
+        <p className={s['form-hint']}>Você deve ter pelo menos 18 anos para se cadastrar</p>
       </div>
 
       {/* CEP */}
@@ -999,10 +999,10 @@ export default function SellerSignUp() {
           CEP <span className="required">*</span>
           {isLoadingCEP && <span className="loading-indicator" style={{ marginLeft: '8px', fontSize: '12px', color: '#666' }}>Buscando...</span>}
         </label>
-        <div className="input-with-button">
+        <div className={s['input-with-button']}>
           <input
             type="text"
-            className={`form-input ${errors.cep ? 'error' : ''} ${isLoadingCEP ? 'loading' : ''}`}
+            className={`form-input ${errors.cep ? s['error'] : ''} ${isLoadingCEP ? 'loading' : ''}`}
             placeholder="00000-000"
             value={formData.cep}
             onChange={(e) => handleInputChange('cep', e.target.value)}
@@ -1040,7 +1040,7 @@ export default function SellerSignUp() {
         </label>
         <input
           type="text"
-          className={`form-input ${errors.endereco ? 'error' : ''}`}
+          className={`form-input ${errors.endereco ? s['error'] : ''}`}
           placeholder="Rua, Avenida, etc."
           value={formData.endereco}
           onChange={(e) => handleInputChange('endereco', e.target.value)}
@@ -1055,7 +1055,7 @@ export default function SellerSignUp() {
         </label>
         <input
           type="text"
-          className={`form-input ${errors.numero ? 'error' : ''}`}
+          className={`form-input ${errors.numero ? s['error'] : ''}`}
           placeholder="123"
           value={formData.numero}
           onChange={(e) => handleInputChange('numero', e.target.value)}
@@ -1066,11 +1066,11 @@ export default function SellerSignUp() {
       {/* Complemento */}
       <div className="form-group">
         <label className="form-label">
-          Complemento <span className="optional">(Opcional)</span>
+          Complemento <span className={s['optional']}>(Opcional)</span>
         </label>
         <input
           type="text"
-          className={`form-input ${errors.complemento ? 'error' : ''}`}
+          className={`form-input ${errors.complemento ? s['error'] : ''}`}
           placeholder="Apto, Bloco, etc. (opcional)"
           value={formData.complemento}
           onChange={(e) => handleInputChange('complemento', e.target.value)}
@@ -1081,7 +1081,7 @@ export default function SellerSignUp() {
       {/* Instagram (opcional) */}
       <div className="form-group">
         <label className="form-label">
-          Instagram <span className="optional">(Opcional - uso interno)</span>
+          Instagram <span className={s['optional']}>(Opcional - uso interno)</span>
         </label>
         <input
           type="text"
@@ -1093,7 +1093,7 @@ export default function SellerSignUp() {
       </div>
 
       {/* Checkbox de Termos de Uso - OBRIGATÓRIO */}
-      <div className="terms-checkbox-group">
+      <div className={s['terms-checkbox-group']}>
         <input
           type="checkbox"
           checked={formData.acceptedTerms}
@@ -1103,16 +1103,16 @@ export default function SellerSignUp() {
               setErrors(prev => ({ ...prev, acceptedTerms: '' }));
             }
           }}
-          style={{ 
+          style={{
             accentColor: errors.acceptedTerms ? '#ef4444' : '#e6a57e'
           }}
           required
         />
-        <span className="terms-text" onClick={() => setFormData(prev => ({ ...prev, acceptedTerms: !prev.acceptedTerms }))}>
+        <span className={s['terms-text']} onClick={() => setFormData(prev => ({ ...prev, acceptedTerms: !prev.acceptedTerms }))}>
           Eu aceito os{' '}
           <button
             type="button"
-            className="terms-link"
+            className={s['terms-link']}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -1129,7 +1129,7 @@ export default function SellerSignUp() {
       </div>
 
       {/* Checkbox de Política de Privacidade - OBRIGATÓRIO */}
-      <div className="terms-checkbox-group">
+      <div className={s['terms-checkbox-group']}>
         <input
           type="checkbox"
           checked={formData.acceptedPrivacy}
@@ -1139,16 +1139,16 @@ export default function SellerSignUp() {
               setErrors(prev => ({ ...prev, acceptedPrivacy: '' }));
             }
           }}
-          style={{ 
+          style={{
             accentColor: errors.acceptedPrivacy ? '#ef4444' : '#e6a57e'
           }}
           required
         />
-        <span className="terms-text" onClick={() => setFormData(prev => ({ ...prev, acceptedPrivacy: !prev.acceptedPrivacy }))}>
+        <span className={s['terms-text']} onClick={() => setFormData(prev => ({ ...prev, acceptedPrivacy: !prev.acceptedPrivacy }))}>
           Eu aceito a{' '}
           <button
             type="button"
-            className="terms-link"
+            className={s['terms-link']}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -1168,51 +1168,51 @@ export default function SellerSignUp() {
 
   // Renderizar Passo 3: Mercado Pago
   const renderStep3 = () => (
-    <div className="seller-signup-step">
-      <h2 className="step-title">Integração com Mercado Pago</h2>
-      
+    <div className={s['seller-signup-step']}>
+      <h2 className={s['step-title']}>Integração com Mercado Pago</h2>
+
       {/* Explicação dos benefícios */}
-      <div className="info-box info-primary">
-        <div className="info-header">
-          <FiCreditCard className="info-icon" />
-          <h3 className="info-title">Receba pagamentos automaticamente</h3>
+      <div className={`${s['info-box']} ${s['info-primary']}`}>
+        <div className={s['info-header']}>
+          <FiCreditCard className={s['info-icon']} />
+          <h3 className={s['info-title']}>Receba pagamentos automaticamente</h3>
         </div>
-        <p className="info-text">Conecte sua conta do Mercado Pago para:</p>
-        <ul className="info-list">
-          <li><FiCheckCircle className="check-icon" /> Receber pagamentos automaticamente</li>
-          <li><FiCheckCircle className="check-icon" /> Relatórios financeiros integrados</li>
-          <li><FiCheckCircle className="check-icon" /> Processamento automático de comissões</li>
-          <li><FiCheckCircle className="check-icon" /> Split de pagamentos seguro</li>
+        <p className={s['info-text']}>Conecte sua conta do Mercado Pago para:</p>
+        <ul className={s['info-list']}>
+          <li><FiCheckCircle className={s['check-icon']} /> Receber pagamentos automaticamente</li>
+          <li><FiCheckCircle className={s['check-icon']} /> Relatórios financeiros integrados</li>
+          <li><FiCheckCircle className={s['check-icon']} /> Processamento automático de comissões</li>
+          <li><FiCheckCircle className={s['check-icon']} /> Split de pagamentos seguro</li>
         </ul>
       </div>
 
       {/* Status da autorização */}
       {mercadoPagoAuthorized ? (
-        <div className="info-box info-success">
-          <div className="info-header">
-            <FiCheckCircle className="info-icon" />
-            <h3 className="info-title">Mercado Pago Autorizado</h3>
+        <div className={`${s['info-box']} ${s['info-success']}`}>
+          <div className={s['info-header']}>
+            <FiCheckCircle className={s['info-icon']} />
+            <h3 className={s['info-title']}>Mercado Pago Autorizado</h3>
           </div>
-          <p className="info-text">Sua conta está conectada e pronta para receber pagamentos!</p>
+          <p className={s['info-text']}>Sua conta está conectada e pronta para receber pagamentos!</p>
         </div>
       ) : (
-        <div className="info-box info-warning">
-          <div className="info-header">
-            <FiAlertCircle className="info-icon" />
-            <h3 className="info-title">Autorização Necessária</h3>
+        <div className={`${s['info-box']} ${s['info-warning']}`}>
+          <div className={s['info-header']}>
+            <FiAlertCircle className={s['info-icon']} />
+            <h3 className={s['info-title']}>Autorização Necessária</h3>
           </div>
-          <p className="info-text">É obrigatório conectar sua conta do Mercado Pago para finalizar o cadastro.</p>
+          <p className={s['info-text']}>É obrigatório conectar sua conta do Mercado Pago para finalizar o cadastro.</p>
         </div>
       )}
 
       {/* Informações de segurança */}
-      <div className="info-box info-neutral">
-        <div className="info-header">
-          <FiShield className="info-icon" />
-          <h3 className="info-title">Segurança Garantida</h3>
+      <div className={`${s['info-box']} ${s['info-neutral']}`}>
+        <div className={s['info-header']}>
+          <FiShield className={s['info-icon']} />
+          <h3 className={s['info-title']}>Segurança Garantida</h3>
         </div>
-        <p className="info-text">
-          Suas informações são protegidas com criptografia de ponta a ponta. 
+        <p className={s['info-text']}>
+          Suas informações são protegidas com criptografia de ponta a ponta.
           O Mercado Pago é uma plataforma segura e confiável para processamento de pagamentos.
         </p>
       </div>
@@ -1227,43 +1227,43 @@ export default function SellerSignUp() {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <div className="seller-signup-container">
-      <div className="seller-signup-content">
+      <div className={s['seller-signup-container']}>
+      <div className={s['seller-signup-content']}>
         {/* Header */}
-        <div className="signup-header">
+        <div className={s['signup-header']}>
           <button
             type="button"
-            className="signup-header-back"
+            className={s['signup-header-back']}
             onClick={() => navigate('/')}
             disabled={isRegisterLoading}
           >
             <FiChevronLeft /> Voltar
           </button>
-          <h1 className="signup-title">Criar Conta de Vendedor</h1>
-          <p className="signup-subtitle">Etapa {currentStep} de 3</p>
+          <h1 className={s['signup-title']}>Criar Conta de Vendedor</h1>
+          <p className={s['signup-subtitle']}>Etapa {currentStep} de 3</p>
         </div>
 
         {/* Indicador de Progresso */}
-        <div className="progress-indicator">
+        <div className={s['progress-indicator']}>
           {[1, 2, 3].map((step) => (
-            <div key={step} className="progress-step-wrapper">
-              <div className={`progress-step ${step <= currentStep ? 'active' : ''}`}>
+            <div key={step} className={s['progress-step-wrapper']}>
+              <div className={`${s['progress-step']} ${step <= currentStep ? s['active'] : ''}`}>
                 {step}
               </div>
               {step < 3 && (
-                <div className={`progress-line ${step < currentStep ? 'active' : ''}`} />
+                <div className={`${s['progress-line']} ${step < currentStep ? s['active'] : ''}`} />
               )}
             </div>
           ))}
         </div>
 
         {/* Formulário da Etapa Atual */}
-        <div className="step-container">
+        <div className={s['step-container']}>
           {renderStep()}
         </div>
 
         {/* Botões de Navegação */}
-        <div className="step-actions">
+        <div className={s['step-actions']}>
           {currentStep > 1 && (
             <button
               type="button"
@@ -1274,7 +1274,7 @@ export default function SellerSignUp() {
               <FiChevronLeft /> Anterior
             </button>
           )}
-          
+
           <button
             type="button"
             className="btn-primary"
@@ -1285,8 +1285,8 @@ export default function SellerSignUp() {
               <>⏳ {currentStep === 1 ? 'Criando Conta' : currentStep === 2 ? 'Atualizando Dados' : 'Conectando Mercado Pago'}...</>
             ) : (
               <>
-                {currentStep === 1 ? 'Criar Conta' : 
-                 currentStep === 2 ? 'Atualizar Dados' : 
+                {currentStep === 1 ? 'Criar Conta' :
+                 currentStep === 2 ? 'Atualizar Dados' :
                  'Conectar Mercado Pago'}
               </>
             )}
@@ -1294,11 +1294,11 @@ export default function SellerSignUp() {
         </div>
 
         {/* Link para Login */}
-        <div className="signup-footer">
-          <span className="footer-text">Já tem uma conta?</span>
+        <div className={s['signup-footer']}>
+          <span className={s['footer-text']}>Já tem uma conta?</span>
           <button
             type="button"
-            className="footer-link"
+            className={s['footer-link']}
             onClick={() => navigate('/')}
           >
             Fazer login
@@ -1308,8 +1308,8 @@ export default function SellerSignUp() {
 
       {/* Modal de Termos de Uso */}
       {showTermsModal && (
-        <div 
-          className="modal-overlay" 
+        <div
+          className="modal-overlay"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setShowTermsModal(false); }}
           style={{
             position: 'fixed',
@@ -1325,8 +1325,8 @@ export default function SellerSignUp() {
             padding: '1rem'
           }}
         >
-          <div 
-            className="modal-content" 
+          <div
+            className="modal-content"
             onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
@@ -1378,7 +1378,7 @@ export default function SellerSignUp() {
               overflowY: 'auto',
               flex: 1
             }}>
-              <div style={{ 
+              <div style={{
                 color: '#343434',
                 lineHeight: '1.6',
                 fontSize: '14px',
@@ -1439,8 +1439,8 @@ export default function SellerSignUp() {
 
       {/* Modal de Política de Privacidade */}
       {showPrivacyModal && (
-        <div 
-          className="modal-overlay" 
+        <div
+          className="modal-overlay"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setShowPrivacyModal(false); }}
           style={{
             position: 'fixed',
@@ -1456,8 +1456,8 @@ export default function SellerSignUp() {
             padding: '1rem'
           }}
         >
-          <div 
-            className="modal-content" 
+          <div
+            className="modal-content"
             onMouseDown={(e) => e.stopPropagation()}
             style={{
               backgroundColor: '#fff',
@@ -1509,7 +1509,7 @@ export default function SellerSignUp() {
               overflowY: 'auto',
               flex: 1
             }}>
-              <div style={{ 
+              <div style={{
                 color: '#343434',
                 lineHeight: '1.6',
                 fontSize: '14px',
@@ -1606,4 +1606,3 @@ export default function SellerSignUp() {
     </>
   );
 }
-

@@ -4,7 +4,7 @@ import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
 import { supabase } from '@lib/supabase';
 import { AlertModal } from '@components/common/AlertModal';
 import { FiX, FiUpload, FiFile, FiTrash2, FiDownload, FiEye } from 'react-icons/fi';
-import './InvoiceUploadModal.css';
+import s from './InvoiceUploadModal.module.css';
 
 interface InvoiceUploadModalProps {
   orderId: string;
@@ -161,21 +161,21 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
 
   const pdfViewerModal = pdfViewer ? createPortal(
     <div
-      className="invoice-pdf-viewer-overlay"
+      className={s['invoice-pdf-viewer-overlay']}
       onMouseDown={(e) => { if (e.target === e.currentTarget) closePdfViewer(); }}
     >
       <div
-        className="invoice-pdf-viewer-content"
+        className={s['invoice-pdf-viewer-content']}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="invoice-pdf-viewer-header">
+        <div className={s['invoice-pdf-viewer-header']}>
           <h3>NF-e — {pdfViewer.fileName}</h3>
-          <button type="button" className="invoice-pdf-viewer-close" onClick={closePdfViewer}>×</button>
+          <button type="button" className={s['invoice-pdf-viewer-close']} onClick={closePdfViewer}>×</button>
         </div>
-        <div className="invoice-pdf-viewer-body">
-          <div className="invoice-pdf-viewer-embed">
+        <div className={s['invoice-pdf-viewer-body']}>
+          <div className={s['invoice-pdf-viewer-embed']}>
             {pdfViewer.url === null ? (
-              <div className="invoice-pdf-viewer-loading">
+              <div className={s['invoice-pdf-viewer-loading']}>
                 Carregando PDF...
               </div>
             ) : (
@@ -184,19 +184,19 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
                   data={pdfViewer.url}
                   type="application/pdf"
                   title={`NF-e — ${pdfViewer.fileName}`}
-                  className="invoice-pdf-viewer-iframe"
+                  className={s['invoice-pdf-viewer-iframe']}
                 >
-                  <p className="invoice-pdf-viewer-fallback">
+                  <p className={s['invoice-pdf-viewer-fallback']}>
                     Não foi possível exibir o PDF aqui.{' '}
                     <a href={pdfViewer.url} target="_blank" rel="noopener noreferrer">Abrir em nova aba</a> ou{' '}
                     <a href={pdfViewer.url} download={pdfViewer.fileName}>baixar</a>.
                   </p>
                 </object>
-                <div className="invoice-pdf-viewer-actions">
-                  <a href={pdfViewer.url} target="_blank" rel="noopener noreferrer" className="btn-invoice-pdf-open">
+                <div className={s['invoice-pdf-viewer-actions']}>
+                  <a href={pdfViewer.url} target="_blank" rel="noopener noreferrer" className={s['btn-invoice-pdf-open']}>
                     Abrir em nova aba
                   </a>
-                  <a href={pdfViewer.url} download={pdfViewer.fileName} className="btn-invoice-pdf-download">
+                  <a href={pdfViewer.url} download={pdfViewer.fileName} className={s['btn-invoice-pdf-download']}>
                     Baixar PDF
                   </a>
                 </div>
@@ -210,43 +210,43 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
   ) : null;
 
   const modalNode = (
-    <div className="invoice-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="invoice-modal-content" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="invoice-modal-header">
+    <div className={s['invoice-modal-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className={s['invoice-modal-content']} onMouseDown={(e) => e.stopPropagation()}>
+        <div className={s['invoice-modal-header']}>
           <h2>Anexar NF-e - Pedido #{orderNumber}</h2>
-          <button className="invoice-modal-close" onClick={onClose}>
+          <button className={s['invoice-modal-close']} onClick={onClose}>
             <FiX />
           </button>
         </div>
 
-        <div className="invoice-modal-body">
+        <div className={s['invoice-modal-body']}>
           {/* Seção de Upload */}
-          <div className="invoice-upload-section">
+          <div className={s['invoice-upload-section']}>
             <h3>Enviar Nova NF-e</h3>
-            <div className="invoice-upload-area">
+            <div className={s['invoice-upload-area']}>
               <input
                 ref={fileInputRef}
                 type="file"
                 accept=".pdf,application/pdf"
                 onChange={handleFileSelect}
-                className="invoice-file-input"
+                className={s['invoice-file-input']}
                 id="invoice-file-input"
                 disabled={isUploading}
               />
-              <label htmlFor="invoice-file-input" className="invoice-file-label">
-                <FiUpload className="upload-icon" />
+              <label htmlFor="invoice-file-input" className={s['invoice-file-label']}>
+                <FiUpload className={s['upload-icon']} />
                 <span>
                   {selectedFile ? selectedFile.name : 'Selecione um arquivo PDF'}
                 </span>
               </label>
 
               {selectedFile && (
-                <div className="invoice-file-info">
+                <div className={s['invoice-file-info']}>
                   <FiFile />
                   <span>{selectedFile.name}</span>
-                  <span className="file-size">({formatFileSize(selectedFile.size)})</span>
+                  <span className={s['file-size']}>({formatFileSize(selectedFile.size)})</span>
                   <button
-                    className="btn-remove-file"
+                    className={s['btn-remove-file']}
                     onClick={() => {
                       setSelectedFile(null);
                       setFileError(null);
@@ -260,18 +260,18 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
                 </div>
               )}
 
-              {fileError && <div className="invoice-error">{fileError}</div>}
+              {fileError && <div className={s['invoice-error']}>{fileError}</div>}
               {uploadError && (
-                <div className="invoice-error">
+                <div className={s['invoice-error']}>
                   {uploadError instanceof Error ? uploadError.message : 'Erro ao fazer upload'}
                 </div>
               )}
 
               {isUploading && (
-                <div className="invoice-upload-progress">
-                  <div className="progress-bar">
+                <div className={s['invoice-upload-progress']}>
+                  <div className={s['progress-bar']}>
                     <div
-                      className="progress-fill"
+                      className={s['progress-fill']}
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>
@@ -280,7 +280,7 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
               )}
 
               <button
-                className="btn-upload-invoice"
+                className={s['btn-upload-invoice']}
                 onClick={handleUpload}
                 disabled={!selectedFile || isUploading}
               >
@@ -290,24 +290,24 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
           </div>
 
           {/* Lista de NF-Es Anexadas */}
-          <div className="invoice-list-section">
+          <div className={s['invoice-list-section']}>
             <h3>NF-e Anexadas ({invoices.length})</h3>
             {isLoading ? (
-              <div className="invoice-loading">Carregando...</div>
+              <div className={s['invoice-loading']}>Carregando...</div>
             ) : invoices.length === 0 ? (
-              <div className="invoice-empty">
+              <div className={s['invoice-empty']}>
                 <FiFile />
                 <p>Nenhuma NF-e anexada ainda.</p>
               </div>
             ) : (
-              <div className="invoice-list">
+              <div className={s['invoice-list']}>
                 {invoices.map((invoice) => (
-                  <div key={invoice.id} className="invoice-item">
-                    <div className="invoice-item-info">
-                      <FiFile className="invoice-icon" />
-                      <div className="invoice-details">
-                        <span className="invoice-name">{invoice.file_name}</span>
-                        <span className="invoice-meta">
+                  <div key={invoice.id} className={s['invoice-item']}>
+                    <div className={s['invoice-item-info']}>
+                      <FiFile className={s['invoice-icon']} />
+                      <div className={s['invoice-details']}>
+                        <span className={s['invoice-name']}>{invoice.file_name}</span>
+                        <span className={s['invoice-meta']}>
                           {formatFileSize(invoice.file_size)} •{' '}
                           {new Date(invoice.uploaded_at).toLocaleDateString('pt-BR', {
                             day: '2-digit',
@@ -319,23 +319,23 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
                         </span>
                       </div>
                     </div>
-                    <div className="invoice-item-actions">
+                    <div className={s['invoice-item-actions']}>
                       <button
-                        className="btn-action-icon"
+                        className={s['btn-action-icon']}
                         onClick={() => handleView(invoice.file_path, invoice.file_name)}
                         title="Visualizar"
                       >
                         <FiEye />
                       </button>
                       <button
-                        className="btn-action-icon"
+                        className={s['btn-action-icon']}
                         onClick={() => handleDownload(invoice.file_path, invoice.file_name)}
                         title="Baixar"
                       >
                         <FiDownload />
                       </button>
                       <button
-                        className="btn-action-icon btn-danger"
+                        className={`${s['btn-action-icon']} btn-danger`}
                         onClick={() => handleRemove(invoice.id)}
                         disabled={isRemoving}
                         title="Remover"
@@ -350,8 +350,8 @@ export const InvoiceUploadModal: React.FC<InvoiceUploadModalProps> = ({
           </div>
         </div>
 
-        <div className="invoice-modal-footer">
-          <button className="btn-close-modal" onClick={onClose}>
+        <div className={s['invoice-modal-footer']}>
+          <button className={s['btn-close-modal']} onClick={onClose}>
             Fechar
           </button>
         </div>

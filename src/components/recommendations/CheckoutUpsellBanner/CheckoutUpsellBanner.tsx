@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useRecommendedProducts } from '@hooks/product/recommended-products';
 import { ProductRecommendationStrip } from '../ProductRecommendationStrip/ProductRecommendationStrip';
 import type { CartItem } from '@contexts/CartContext';
-import './CheckoutUpsellBanner.css';
+import s from './CheckoutUpsellBanner.module.css';
 
 interface CheckoutUpsellBannerProps {
   cartItems: CartItem[];
@@ -30,16 +30,16 @@ export const CheckoutUpsellBanner: React.FC<CheckoutUpsellBannerProps> = ({ cart
     : 'Aproveite o frete — veja mais desta loja';
 
   return (
-    <div className="checkout-upsell-banner">
+    <div className={s['checkout-upsell-banner']}>
       <button
         type="button"
-        className="checkout-upsell-banner__toggle"
+        className={s['checkout-upsell-banner__toggle']}
         onClick={() => setIsExpanded((v) => !v)}
         aria-expanded={isExpanded}
       >
         <span>{label}</span>
         <svg
-          className={`checkout-upsell-banner__chevron${isExpanded ? ' checkout-upsell-banner__chevron--open' : ''}`}
+          className={`${s['checkout-upsell-banner__chevron']}${isExpanded ? ` ${s['checkout-upsell-banner__chevron--open']}` : ''}`}
           width="16"
           height="16"
           viewBox="0 0 24 24"
@@ -55,7 +55,7 @@ export const CheckoutUpsellBanner: React.FC<CheckoutUpsellBannerProps> = ({ cart
       </button>
 
       {isExpanded && (
-        <div className="checkout-upsell-banner__content">
+        <div className={s['checkout-upsell-banner__content']}>
           <ProductRecommendationStrip
             products={products}
             isLoading={isLoading}

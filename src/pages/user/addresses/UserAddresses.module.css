@@ -1,0 +1,279 @@
+/* User Addresses Styles */
+.user-addresses {
+  background: #f7fafc;
+  padding: 24px;
+  font-family: inherit;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.user-addresses h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 32px 0;
+}
+
+/* Page Actions */
+.page-actions {
+  margin-bottom: 32px;
+}
+
+.btn-add-address {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #e6a57e;
+  color: #ffffff;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-add-address:hover {
+  background: #d4946e;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
+}
+
+/* Addresses List */
+.addresses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.address-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
+}
+
+.address-card:hover {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+
+.address-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.address-label-section {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+}
+
+.address-icon {
+  color: #e6a57e;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  margin-top: 2px;
+}
+
+.address-label-section > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.address-label {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 4px 0;
+  line-height: 1.2;
+  padding: 0;
+}
+
+.address-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.default-badge {
+  display: inline-block;
+  background: #d1fae5;
+  color: #065f46;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-set-default-badge {
+  display: inline-block;
+  background: #e6a57e;
+  color: #ffffff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-set-default-badge:hover {
+  background: #d4946e;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(230, 165, 126, 0.3);
+}
+
+.address-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: #f7fafc;
+  color: #4a5568;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-icon:hover {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+}
+
+.btn-icon-danger {
+  color: #e53e3e;
+}
+
+.btn-icon-danger:hover {
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+
+.address-details {
+  margin-bottom: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.address-text {
+  font-size: 15px;
+  color: #4a5568;
+  line-height: 1.7;
+  margin: 0 0 10px 0;
+}
+
+.address-recipient {
+  font-size: 14px;
+  color: #718096;
+  margin: 0;
+  font-weight: 500;
+}
+
+
+/* Empty State */
+
+
+.empty-icon {
+  color: #cbd5e0;
+  margin-bottom: 24px;
+}
+
+
+
+
+
+
+
+
+
+/* Floating Action Button */
+.fab {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  width: 56px;
+  height: 56px;
+  background: #e6a57e;
+  color: #ffffff;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(230, 165, 126, 0.4);
+  transition: all 0.2s;
+  z-index: 100;
+}
+
+.fab:hover {
+  background: #d4946e;
+  box-shadow: 0 6px 16px rgba(230, 165, 126, 0.5);
+  transform: scale(1.05);
+}
+
+/* Loading State */
+
+
+
+
+
+
+/* Responsive */
+@media (max-width: 768px) {
+  .user-addresses {
+    padding: 16px;
+  }
+
+  .btn-add-address {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .address-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .address-header-right {
+    align-self: flex-end;
+  }
+
+
+  .fab {
+    bottom: 24px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .address-card {
+    padding: 20px;
+  }
+}

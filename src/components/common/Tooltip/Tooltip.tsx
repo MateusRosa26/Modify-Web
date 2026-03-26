@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import './Tooltip.css';
+import s from './Tooltip.module.css';
 
 const TOOLTIP_GAP = 8;
 
@@ -98,7 +98,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
     <>
       <span
         ref={triggerRef}
-        className="tooltip-trigger"
+        className={s['tooltip-trigger']}
         tabIndex={0}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -114,7 +114,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
           <span
             id={id}
             role="tooltip"
-            className="tooltip-bubble tooltip-bubble--portal"
+            className={`${s['tooltip-bubble']} ${s['tooltip-bubble--portal']}`}
             style={bubbleStyle}
           >
             {content}

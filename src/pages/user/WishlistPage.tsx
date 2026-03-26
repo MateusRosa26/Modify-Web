@@ -5,7 +5,7 @@ import { supabase } from '@lib/supabase';
 import { useWishlist } from '@contexts/WishlistContext';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
-import './WishlistPage.css';
+import s from './WishlistPage.module.css';
 
 const WishlistPage: React.FC = () => {
   const { wishlist, isLoading: wishlistLoading } = useWishlist();
@@ -118,20 +118,20 @@ const WishlistPage: React.FC = () => {
   };
 
   return (
-    <div className="wishlist-page">
-      <div className="wishlist-container">
-        <div className="wishlist-header">
+    <div className={s['wishlist-page']}>
+      <div className={s['wishlist-container']}>
+        <div className={s['wishlist-header']}>
           <h1>Minha Lista de Desejos</h1>
-          
-          <div className="wishlist-toggle-container">
-              <div className="wishlist-toggle" role="tablist" aria-label="Ver produtos ou lojas">
+
+          <div className={s['wishlist-toggle-container']}>
+              <div className={s['wishlist-toggle']} role="tablist" aria-label="Ver produtos ou lojas">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'product'}
                   aria-controls="wishlist-products-panel"
                   id="wishlist-tab-product"
-                  className={`wishlist-toggle-btn ${activeTab === 'product' ? 'active' : ''}`}
+                  className={`${s['wishlist-toggle-btn']} ${activeTab === 'product' ? s.active : ''}`}
                   onClick={() => setActiveTab('product')}
                 >
                   Produtos
@@ -142,7 +142,7 @@ const WishlistPage: React.FC = () => {
                   aria-selected={activeTab === 'store'}
                   aria-controls="wishlist-stores-panel"
                   id="wishlist-tab-store"
-                  className={`wishlist-toggle-btn ${activeTab === 'store' ? 'active' : ''}`}
+                  className={`${s['wishlist-toggle-btn']} ${activeTab === 'store' ? s.active : ''}`}
                   onClick={() => setActiveTab('store')}
                 >
                   Lojas
@@ -152,42 +152,42 @@ const WishlistPage: React.FC = () => {
         </div>
 
         {isLoading ? (
-            <div className="wishlist-loading">Carregando seus favoritos...</div>
+            <div className={s['wishlist-loading']}>Carregando seus favoritos...</div>
           ) : (activeTab === 'product' && updatedProducts.length === 0) || (activeTab === 'store' && updatedStores.length === 0) ? (
-            <div className="wishlist-empty">
-              <div className="empty-icon">❤️</div>
+            <div className={s['wishlist-empty']}>
+              <div className={s['empty-icon']}>❤️</div>
               <h2>
-                {filteredItems.length === 0 
+                {filteredItems.length === 0
                   ? 'Sua lista está vazia'
-                  : activeTab === 'product' 
+                  : activeTab === 'product'
                     ? 'Nenhum produto ativo na sua lista'
                     : 'Nenhuma loja disponível na sua lista'}
               </h2>
               <p>
-                {filteredItems.length === 0 
+                {filteredItems.length === 0
                   ? `Você ainda não favoritou nenhum ${activeTab === 'product' ? 'produto' : 'loja'}. Explore o marketplace e clique no coração para salvar seus itens favoritos!`
                   : activeTab === 'product'
                     ? 'Alguns produtos da sua lista podem ter sido desativados ou estão fora de estoque.'
                     : 'Algumas lojas da sua lista podem não estar mais disponíveis.'}
               </p>
-              <a href="/marketplace" className="explore-btn">Explorar Marketplace</a>
+              <a href="/marketplace" className={s['explore-btn']}>Explorar Marketplace</a>
             </div>
           ) : (
-            <div className={`wishlist-grid ${activeTab === 'product' ? 'products-grid' : 'stores-grid'}`}>
+            <div className={`${s['wishlist-grid']} ${activeTab === 'product' ? s['products-grid'] : s['stores-grid']}`}>
               {activeTab === 'product' ? (
                 updatedProducts.map(product => (
-                  <div key={product.id} className="wishlist-item-wrapper">
-                    <ProductCard 
-                      product={product} 
+                  <div key={product.id} className={s['wishlist-item-wrapper']}>
+                    <ProductCard
+                      product={product}
                       onClick={() => handleProductClick(product)}
                     />
                   </div>
                 ))
               ) : (
                 updatedStores.map(store => (
-                  <div key={store.id} className="wishlist-item-wrapper">
-                    <StoreCard 
-                      store={store} 
+                  <div key={store.id} className={s['wishlist-item-wrapper']}>
+                    <StoreCard
+                      store={store}
                       onClick={() => handleStoreClick(store)}
                     />
                   </div>

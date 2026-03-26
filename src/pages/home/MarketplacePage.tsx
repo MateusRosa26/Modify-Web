@@ -41,7 +41,7 @@ export const MarketplacePage = () => {
     keywords: KEYWORDS_BY_PAGE.home,
     canonical: '/',
   });
-  
+
   const navigate = useNavigate();
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
@@ -126,7 +126,7 @@ export const MarketplacePage = () => {
         <h1 style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
           Marketplace de Moda Independente - Comprar Roupas Online de Marcas Brasileiras
         </h1>
-        
+
         {/* Resultados da busca */}
         {showSearchResults && (
           <section className="marketplace-section search-results-section">
@@ -174,13 +174,13 @@ export const MarketplacePage = () => {
                   <div className="search-empty-suggestions">
                     <p>Sugestões:</p>
                     <div className="search-suggestion-tags">
-                      {['Vestidos', 'Camisetas', 'Jaquetas', 'Calças', 'Blusas'].map((s) => (
+                      {['Vestidos', 'Camisetas', 'Jaquetas', 'Calças', 'Blusas'].map((tag) => (
                         <button
-                          key={s}
+                          key={tag}
                           className="search-suggestion-tag"
-                          onClick={() => navigate(`/?search=${encodeURIComponent(s)}`)}
+                          onClick={() => navigate(`/?search=${encodeURIComponent(tag)}`)}
                         >
-                          {s}
+                          {tag}
                         </button>
                       ))}
                     </div>
@@ -239,7 +239,7 @@ export const MarketplacePage = () => {
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Favoritos</h2>
-                  <button 
+                  <button
                     className="section-link"
                     onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`)}
                   >
@@ -262,7 +262,7 @@ export const MarketplacePage = () => {
               <div className="container">
                 <div className="section-header">
                   <h2 className="section-title">Novo na Modify</h2>
-                  <button 
+                  <button
                     className="section-link"
                     onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=newest`)}
                   >
@@ -283,7 +283,7 @@ export const MarketplacePage = () => {
                 <div className="container">
                   <div className="section-header">
                     <h2 className="section-title">Promoções</h2>
-                    <button 
+                    <button
                       className="section-link"
                       onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`)}
                     >
@@ -417,7 +417,7 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
 
   const checkScrollButtons = React.useCallback(() => {
     if (!scrollRef.current) return;
-    
+
     const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
     setShowLeftArrow(scrollLeft > 10);
     setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 10);
@@ -427,7 +427,7 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
     const timer = setTimeout(() => {
       checkScrollButtons();
     }, 100);
-    
+
     const scrollElement = scrollRef.current;
     if (scrollElement) {
       scrollElement.addEventListener('scroll', checkScrollButtons);
@@ -444,7 +444,7 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
 
   const scroll = (direction: 'left' | 'right') => {
     if (!scrollRef.current) return;
-    
+
     // Determinar quantos produtos por linha baseado no tamanho da tela
     const getProductsPerRow = () => {
       const width = window.innerWidth;
@@ -452,22 +452,22 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
       if (width <= 1024) return 3; // Tablet
       return 5; // Desktop
     };
-    
+
     const productsPerRow = getProductsPerRow();
     const containerWidth = scrollRef.current.clientWidth;
-    
+
     // Calcular largura de um card (considerando gaps)
     // Gap é 0.75rem (12px) no desktop, 0.625rem (10px) no tablet, 0.5rem (8px) no mobile
     const gap = window.innerWidth <= 768 ? 8 : window.innerWidth <= 1024 ? 10 : 12;
     const totalGaps = gap * (productsPerRow - 1);
     const cardWidth = (containerWidth - totalGaps) / productsPerRow;
-    
+
     // Calcular scroll amount: largura de um grupo completo (productsPerRow cards + gaps)
     const scrollAmount = (cardWidth * productsPerRow) + totalGaps;
-    
-    const newScrollLeft = scrollRef.current.scrollLeft + 
+
+    const newScrollLeft = scrollRef.current.scrollLeft +
       (direction === 'right' ? scrollAmount : -scrollAmount);
-    
+
     scrollRef.current.scrollTo({
       left: newScrollLeft,
       behavior: 'smooth'

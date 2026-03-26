@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import type { StoreBannerItem } from '@hooks/store/use-store-banners';
-import './SellerBannerCarousel.css';
+import s from './SellerBannerCarousel.module.css';
 
 interface SellerBannerCarouselProps {
   banners: StoreBannerItem[];
@@ -39,7 +39,7 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
 
   return (
     <div
-      className="seller-banner-carousel"
+      className={s['seller-banner-carousel']}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -49,7 +49,7 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
           src={banner.imageUrl}
           alt=""
           aria-hidden="true"
-          className={`seller-banner-slide${i === current ? ' seller-banner-slide--active' : ''}`}
+          className={`${s['seller-banner-slide']}${i === current ? ` ${s['seller-banner-slide--active']}` : ''}`}
           loading={i === 0 ? 'eager' : 'lazy'}
           decoding="async"
         />
@@ -60,13 +60,13 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
         <>
           <button
             type="button"
-            className="seller-banner-zone seller-banner-zone--prev"
+            className={`${s['seller-banner-zone']} ${s['seller-banner-zone--prev']}`}
             onClick={() => goTo(current - 1)}
             aria-label="Banner anterior"
           />
           <button
             type="button"
-            className="seller-banner-zone seller-banner-zone--next"
+            className={`${s['seller-banner-zone']} ${s['seller-banner-zone--next']}`}
             onClick={() => goTo(current + 1)}
             aria-label="Próximo banner"
           />
@@ -78,30 +78,30 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
         <Link
           key={current}
           to={`/store/${activeBanner.storeId}`}
-          className="seller-banner-cta"
+          className={s['seller-banner-cta']}
           aria-label={`Visitar loja ${activeBanner.brandName}`}
         >
           {activeBanner.profileImage ? (
             <img
               src={activeBanner.profileImage}
               alt={activeBanner.brandName}
-              className="seller-banner-cta-avatar"
+              className={s['seller-banner-cta-avatar']}
               loading="lazy"
               decoding="async"
             />
           ) : (
-            <div className="seller-banner-cta-avatar-placeholder" aria-hidden="true">
+            <div className={s['seller-banner-cta-avatar-placeholder']} aria-hidden="true">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e6a57e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
             </div>
           )}
-          <div className="seller-banner-cta-info">
-            <span className="seller-banner-cta-name">{activeBanner.brandName}</span>
+          <div className={s['seller-banner-cta-info']}>
+            <span className={s['seller-banner-cta-name']}>{activeBanner.brandName}</span>
           </div>
           <svg
-            className="seller-banner-cta-arrow"
+            className={s['seller-banner-cta-arrow']}
             width="14"
             height="14"
             viewBox="0 0 24 24"
@@ -118,12 +118,12 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
       )}
 
       {count > 1 && (
-        <div className="seller-banner-dots">
+        <div className={s['seller-banner-dots']}>
           {banners.map((_, i) => (
             <button
               key={i}
               type="button"
-              className={`seller-banner-dot${i === current ? ' seller-banner-dot--active' : ''}`}
+              className={`${s['seller-banner-dot']}${i === current ? ` ${s['seller-banner-dot--active']}` : ''}`}
               onClick={() => goTo(i)}
               aria-label={`Ir para banner ${i + 1}`}
             />

@@ -7,7 +7,7 @@ import { InvoiceUploadModal } from './InvoiceUploadModal';
 import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
 import { FiFileText } from 'react-icons/fi';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
-import './OrderCard.css';
+import s from './OrderCard.module.css';
 import { EmailService } from '@/utils/email';
 import { AlertModal } from '@components/common/AlertModal';
 
@@ -200,11 +200,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   };
 
   return (
-    <div className="order-card">
+    <div className={s['order-card']}>
       {/* Header: Número do Pedido e Data */}
-      <div className="order-card-header">
-        <span className="order-number">Pedido #{order.order_number}</span>
-        <span className="order-date" title={order.created_at ? new Date(order.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : undefined}>
+      <div className={s['order-card-header']}>
+        <span className={s['order-number']}>Pedido #{order.order_number}</span>
+        <span className={s['order-date']} title={order.created_at ? new Date(order.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : undefined}>
           {order.created_at ? (() => {
             const relative = formatRelativeDate(order.created_at);
             const date = new Date(order.created_at);
@@ -218,41 +218,41 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       </div>
 
       {/* Body: Informações do Pedido */}
-      <div className="order-card-body">
-        <div className="order-info-group">
-          <div className="order-info-item">
-            <span className="order-info-label">Produtos</span>
-            <div className="order-products-list">
+      <div className={s['order-card-body']}>
+        <div className={s['order-info-group']}>
+          <div className={s['order-info-item']}>
+            <span className={s['order-info-label']}>Produtos</span>
+            <div className={s['order-products-list']}>
               {order.items && order.items.length > 0 ? (
                 order.items.map((item) => (
-                  <div key={item.id} className="order-product-item">
-                    <span className="product-quantity">{item.quantity}x</span>
-                    <span className="product-name">{item.product?.name || 'Produto não encontrado'}</span>
+                  <div key={item.id} className={s['order-product-item']}>
+                    <span className={s['product-quantity']}>{item.quantity}x</span>
+                    <span className={s['product-name']}>{item.product?.name || 'Produto não encontrado'}</span>
                   </div>
                 ))
               ) : (
-                <span className="order-info-value">Nenhum item</span>
+                <span className={s['order-info-value']}>Nenhum item</span>
               )}
             </div>
           </div>
         </div>
-        <div className="order-status-wrapper">
-          <span className={`order-status status-${getStatusClass(order.status || '')}`}>
+        <div className={s['order-status-wrapper']}>
+          <span className={`${s['order-status']} ${s[`status-${getStatusClass(order.status || '')}`] || ''}`}>
             {statusLabels[order.status] || order.status}
           </span>
         </div>
       </div>
 
       {/* Footer: Valor total (esquerda) + Ações (direita) */}
-      <div className="order-card-footer">
-        <div className="order-footer-total">
-          <span className="order-info-label">Valor Total</span>
-          <span className="order-info-value order-value">{formatCurrency(order.total_amount)}</span>
+      <div className={s['order-card-footer']}>
+        <div className={s['order-footer-total']}>
+          <span className={s['order-info-label']}>Valor Total</span>
+          <span className={`${s['order-info-value']} ${s['order-value']}`}>{formatCurrency(order.total_amount)}</span>
         </div>
-        <div className="order-footer-actions">
+        <div className={s['order-footer-actions']}>
         <button
           onClick={handleAttachInvoice}
-          className={`btn-attach-invoice${hasInvoiceAttached ? ' btn-attach-invoice-attached' : ''}`}
+          className={`${s['btn-attach-invoice']}${hasInvoiceAttached ? ` ${s['btn-attach-invoice-attached']}` : ''}`}
           title={hasInvoiceAttached ? 'NF-e Anexada' : 'Anexar NF-e'}
         >
           <FiFileText />
@@ -260,7 +260,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         </button>
         {hasLabelPurchased && (
           <button
-            className="btn-contextual btn-placeholder"
+            className={`${s['btn-contextual']} ${s['btn-placeholder']}`}
             onClick={handleGenerateLabel}
             disabled={isLoadingLabel}
           >
@@ -269,7 +269,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         )}
         {hasLabelPurchased && !hasInvoiceAttached && (
           <button
-            className="btn-contextual btn-placeholder"
+            className={`${s['btn-contextual']} ${s['btn-placeholder']}`}
             onClick={handleGenerateDace}
             disabled={isLoadingDace}
             title="Declaração de Conteúdo"
@@ -279,7 +279,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         )}
         {canRequestLabel && (
           <button
-            className="btn-contextual btn-placeholder"
+            className={`${s['btn-contextual']} ${s['btn-placeholder']}`}
             onClick={handlePurchaseLabel}
             disabled={isPurchasingLabel}
           >
@@ -288,7 +288,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
         )}
         <button
           onClick={() => onViewDetails(order)}
-          className="btn-view"
+          className={s['btn-view']}
         >
           Ver Detalhes
         </button>
@@ -347,38 +347,38 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       {/* Modal de Declaração de Conteúdo */}
       {daceModalOpen && createPortal(
         <div
-          className="label-modal-overlay"
+          className={s['label-modal-overlay']}
           onMouseDown={(e) => { if (e.target === e.currentTarget) handleCloseDaceModal(); }}
         >
           <div
-            className={`label-modal-content${daceIsEmbeddable ? ' label-modal-has-pdf' : ''}`}
+            className={`${s['label-modal-content']}${daceIsEmbeddable ? ` ${s['label-modal-has-pdf']}` : ''}`}
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <div className="label-modal-header">
+            <div className={s['label-modal-header']}>
               <h3>Declaração de Conteúdo — Pedido #{order.order_number}</h3>
-              <button className="label-modal-close" onClick={handleCloseDaceModal}>×</button>
+              <button className={s['label-modal-close']} onClick={handleCloseDaceModal}>×</button>
             </div>
-            <div className="label-modal-body">
+            <div className={s['label-modal-body']}>
               {daceUrl && daceIsEmbeddable ? (
-                <div className="label-modal-embed-container">
+                <div className={s['label-modal-embed-container']}>
                   <iframe
                     src={daceUrl}
                     title={`Declaração de Conteúdo — Pedido #${order.order_number}`}
-                    className="label-modal-iframe"
+                    className={s['label-modal-iframe']}
                   />
-                  <div className="label-modal-embed-actions">
-                    <a href={daceUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                  <div className={s['label-modal-embed-actions']}>
+                    <a href={daceUrl} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                       Abrir em nova aba
                     </a>
-                    <a href={daceUrl} download={`declaracao-pedido-${order.order_number}.pdf`} className="btn-label-download">
+                    <a href={daceUrl} download={`declaracao-pedido-${order.order_number}.pdf`} className={s['btn-label-download']}>
                       Baixar PDF
                     </a>
                   </div>
                 </div>
               ) : daceUrl ? (
-                <div className="label-modal-external">
-                  <p className="label-modal-hint">Declaração aberta em nova aba. Se o popup foi bloqueado, clique abaixo.</p>
-                  <a href={daceUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                <div className={s['label-modal-external']}>
+                  <p className={s['label-modal-hint']}>Declaração aberta em nova aba. Se o popup foi bloqueado, clique abaixo.</p>
+                  <a href={daceUrl} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                     Abrir Declaração de Conteúdo
                   </a>
                 </div>
@@ -392,53 +392,53 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       {/* Modal de Etiqueta de Envio — renderizado via portal para evitar problemas de stacking context */}
       {labelModalOpen && createPortal(
         <div
-          className="label-modal-overlay"
+          className={s['label-modal-overlay']}
           onMouseDown={(e) => { if (e.target === e.currentTarget) handleCloseLabelModal(); }}
         >
           <div
-            className={`label-modal-content${labelIsEmbeddable ? ' label-modal-has-pdf' : ''}`}
+            className={`${s['label-modal-content']}${labelIsEmbeddable ? ` ${s['label-modal-has-pdf']}` : ''}`}
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <div className="label-modal-header">
+            <div className={s['label-modal-header']}>
               <h3>{!hasInvoiceAttached ? 'Etiqueta + Declaração de Conteúdo' : 'Etiqueta de Envio'} — Pedido #{order.order_number}</h3>
-              <button className="label-modal-close" onClick={handleCloseLabelModal}>×</button>
+              <button className={s['label-modal-close']} onClick={handleCloseLabelModal}>×</button>
             </div>
-            <div className="label-modal-body">
+            <div className={s['label-modal-body']}>
               {labelUrl && labelIsEmbeddable ? (
-                <div className="label-modal-embed-container">
+                <div className={s['label-modal-embed-container']}>
                   <iframe
                     src={labelUrl}
                     title={`Etiqueta de Envio — Pedido #${order.order_number}`}
-                    className="label-modal-iframe"
+                    className={s['label-modal-iframe']}
                   />
-                  <div className="label-modal-embed-actions">
-                    <a href={labelUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                  <div className={s['label-modal-embed-actions']}>
+                    <a href={labelUrl} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                       Abrir em nova aba
                     </a>
-                    <a href={labelUrl} download className="btn-label-download">
+                    <a href={labelUrl} download className={s['btn-label-download']}>
                       Baixar PDF
                     </a>
                   </div>
                 </div>
               ) : labelUrl ? (
-                <div className="label-modal-external">
-                  <p className="label-modal-hint">A etiqueta foi aberta em uma nova aba. Se o popup foi bloqueado, clique no botão abaixo.</p>
-                  <a href={labelUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                <div className={s['label-modal-external']}>
+                  <p className={s['label-modal-hint']}>A etiqueta foi aberta em uma nova aba. Se o popup foi bloqueado, clique no botão abaixo.</p>
+                  <a href={labelUrl} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                     Abrir Etiqueta de Envio
                   </a>
                 </div>
               ) : labelErrorMessage ? (
-                <div className="label-modal-external">
-                  <p className="label-modal-error-msg">{labelErrorMessage}</p>
-                  <p className="label-modal-hint">Acesse o painel do Melhor Envio para baixar a etiqueta manualmente.</p>
-                  <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                <div className={s['label-modal-external']}>
+                  <p className={s['label-modal-error-msg']}>{labelErrorMessage}</p>
+                  <p className={s['label-modal-hint']}>Acesse o painel do Melhor Envio para baixar a etiqueta manualmente.</p>
+                  <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                     Abrir Melhor Envio
                   </a>
                 </div>
               ) : (
-                <div className="label-modal-external">
-                  <p className="label-modal-hint">Etiqueta de envio aberta em nova aba para impressão.</p>
-                  <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className="btn-label-open">
+                <div className={s['label-modal-external']}>
+                  <p className={s['label-modal-hint']}>Etiqueta de envio aberta em nova aba para impressão.</p>
+                  <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                     Acessar Melhor Envio
                   </a>
                 </div>

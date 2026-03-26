@@ -1,6 +1,6 @@
 import React from 'react';
 import { formatCurrency } from '@utils/formatters';
-import './FreeShippingProgressBar.css';
+import s from './FreeShippingProgressBar.module.css';
 
 const FREE_SHIPPING_THRESHOLD = 400;
 
@@ -14,14 +14,14 @@ export const FreeShippingProgressBar: React.FC<FreeShippingProgressBarProps> = (
   const achieved = remaining === 0;
 
   return (
-    <div className={`free-shipping-bar ${achieved ? 'free-shipping-bar--achieved' : ''}`}>
-      <p className="free-shipping-bar__text">
+    <div className={`${s['free-shipping-bar']} ${achieved ? s['free-shipping-bar--achieved'] : ''}`}>
+      <p className={s['free-shipping-bar__text']}>
         {achieved
           ? 'Você ganhou frete grátis! ✓'
           : `Faltam ${formatCurrency(remaining)} para frete grátis`}
       </p>
-      <div className="free-shipping-bar__track" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-        <div className="free-shipping-bar__fill" style={{ width: `${progress}%` }} />
+      <div className={s['free-shipping-bar__track']} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+        <div className={s['free-shipping-bar__fill']} style={{ width: `${progress}%` }} />
       </div>
     </div>
   );

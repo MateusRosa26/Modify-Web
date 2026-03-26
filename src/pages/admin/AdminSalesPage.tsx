@@ -6,7 +6,7 @@ import { useAdminAllSales } from '@hooks/admin/use-admin-all-sales';
 import type { AdminOrder } from '@hooks/admin/use-admin-all-sales';
 import { supabase } from '@lib/supabase';
 import { AlertModal } from '@components/common/AlertModal';
-import './AdminSalesPage.css';
+import s from './AdminSalesPage.module.css';
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING_PAYMENT: 'Pago pendente',
@@ -117,7 +117,7 @@ export const AdminSalesPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="admin-sales">
+      <div className={s['admin-sales']}>
         <Helmet>
           <title>Vendas — Admin | Modify</title>
         </Helmet>
@@ -126,17 +126,17 @@ export const AdminSalesPage: React.FC = () => {
           <span className="admin-breadcrumb-sep">/</span>
           <span>Vendas</span>
         </nav>
-        <div className="admin-sales-header">
+        <div className={s['admin-sales-header']}>
           <h1>Todas as vendas</h1>
         </div>
-        <p className="admin-sales-loading">Carregando vendas...</p>
+        <p className={s['admin-sales-loading']}>Carregando vendas...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="admin-sales">
+      <div className={s['admin-sales']}>
         <Helmet>
           <title>Vendas — Admin | Modify</title>
         </Helmet>
@@ -145,11 +145,11 @@ export const AdminSalesPage: React.FC = () => {
           <span className="admin-breadcrumb-sep">/</span>
           <span>Vendas</span>
         </nav>
-        <div className="admin-sales-header">
+        <div className={s['admin-sales-header']}>
           <h1>Todas as vendas</h1>
         </div>
-        <p className="admin-sales-error">Erro ao carregar: {String(error)}</p>
-        <button type="button" className="admin-sales-refresh" onClick={() => refetch()}>
+        <p className={s['admin-sales-error']}>Erro ao carregar: {String(error)}</p>
+        <button type="button" className={s['admin-sales-refresh']} onClick={() => refetch()}>
           Tentar novamente
         </button>
       </div>
@@ -159,7 +159,7 @@ export const AdminSalesPage: React.FC = () => {
   const totalRevenue = orders.reduce((acc, o) => acc + Number(o.total_amount), 0);
 
   return (
-    <div className="admin-sales">
+    <div className={s['admin-sales']}>
       <Helmet>
         <title>Vendas — Admin | Modify</title>
       </Helmet>
@@ -168,35 +168,35 @@ export const AdminSalesPage: React.FC = () => {
         <span className="admin-breadcrumb-sep">/</span>
         <span>Vendas</span>
       </nav>
-      <div className="admin-sales-header">
+      <div className={s['admin-sales-header']}>
         <h1>Todas as vendas</h1>
-        <button type="button" className="admin-sales-refresh" onClick={() => refetch()}>
+        <button type="button" className={s['admin-sales-refresh']} onClick={() => refetch()}>
           Atualizar
         </button>
       </div>
 
-      <div className="admin-sales-stats">
-        <div className="admin-sales-stat">
-          <span className="admin-sales-stat-value">{orders.length}</span>
-          <span className="admin-sales-stat-label">Pedidos</span>
+      <div className={s['admin-sales-stats']}>
+        <div className={s['admin-sales-stat']}>
+          <span className={s['admin-sales-stat-value']}>{orders.length}</span>
+          <span className={s['admin-sales-stat-label']}>Pedidos</span>
         </div>
-        <div className="admin-sales-stat">
-          <span className="admin-sales-stat-value">{formatMoney(totalRevenue)}</span>
-          <span className="admin-sales-stat-label">Total vendido</span>
+        <div className={s['admin-sales-stat']}>
+          <span className={s['admin-sales-stat-value']}>{formatMoney(totalRevenue)}</span>
+          <span className={s['admin-sales-stat-label']}>Total vendido</span>
         </div>
       </div>
 
       {refundError && (
-        <div className="admin-sales-refund-error" role="alert">
+        <div className={s['admin-sales-refund-error']} role="alert">
           {refundError}
-          <button type="button" className="admin-sales-refund-error-dismiss" onClick={() => setRefundError(null)}>
+          <button type="button" className={s['admin-sales-refund-error-dismiss']} onClick={() => setRefundError(null)}>
             Fechar
           </button>
         </div>
       )}
 
-      <div className="admin-sales-table-wrap">
-        <table className="admin-sales-table">
+      <div className={s['admin-sales-table-wrap']}>
+        <table className={s['admin-sales-table']}>
           <thead>
             <tr>
               <th>Data</th>
@@ -212,7 +212,7 @@ export const AdminSalesPage: React.FC = () => {
           <tbody>
             {orders.length === 0 ? (
               <tr>
-                <td colSpan={8} className="admin-sales-empty">
+                <td colSpan={8} className={s['admin-sales-empty']}>
                   Nenhuma venda registrada.
                 </td>
               </tr>
@@ -229,27 +229,27 @@ export const AdminSalesPage: React.FC = () => {
                   <React.Fragment key={order.id}>
                     <tr>
                       <td>{formatDate(order.created_at)}</td>
-                      <td className="admin-sales-cell-mono">{order.order_number ?? '—'}</td>
+                      <td className={s['admin-sales-cell-mono']}>{order.order_number ?? '—'}</td>
                       <td>
                         <span title={order.buyer?.email ?? undefined}>{buyerName}</span>
                       </td>
                       <td title={order.seller_id}>{sellerName}</td>
-                      <td className="admin-sales-cell-money">{formatMoney(Number(order.total_amount))}</td>
+                      <td className={s['admin-sales-cell-money']}>{formatMoney(Number(order.total_amount))}</td>
                       <td>
-                        <span className="admin-sales-badge admin-sales-badge--status">
+                        <span className={`${s['admin-sales-badge']} ${s['admin-sales-badge--status']}`}>
                           {STATUS_LABELS[order.status] ?? order.status}
                         </span>
                       </td>
                       <td>
-                        <span className="admin-sales-badge admin-sales-badge--payment">
+                        <span className={`${s['admin-sales-badge']} ${s['admin-sales-badge--payment']}`}>
                           {PAYMENT_STATUS_LABELS[order.payment_status] ?? order.payment_status}
                         </span>
                       </td>
                       <td>
-                        <div className="admin-sales-actions">
+                        <div className={s['admin-sales-actions']}>
                           <button
                             type="button"
-                            className="admin-sales-toggle"
+                            className={s['admin-sales-toggle']}
                             onClick={() => setExpandedId(isExpanded ? null : order.id)}
                             aria-expanded={isExpanded}
                           >
@@ -258,7 +258,7 @@ export const AdminSalesPage: React.FC = () => {
                           {canShowRefundButton(order) && (
                             <button
                               type="button"
-                              className="admin-sales-refund"
+                              className={s['admin-sales-refund']}
                               onClick={() => openRefundConfirm(order)}
                               disabled={refundingId === order.id}
                               title="Estornar pagamento via Mercado Pago"
@@ -270,11 +270,11 @@ export const AdminSalesPage: React.FC = () => {
                       </td>
                     </tr>
                     {isExpanded && order.items && order.items.length > 0 && (
-                      <tr className="admin-sales-detail-row">
+                      <tr className={s['admin-sales-detail-row']}>
                         <td colSpan={8}>
-                          <div className="admin-sales-detail">
+                          <div className={s['admin-sales-detail']}>
                             <h4>Itens do pedido</h4>
-                            <table className="admin-sales-items-table">
+                            <table className={s['admin-sales-items-table']}>
                               <thead>
                                 <tr>
                                   <th>Produto</th>

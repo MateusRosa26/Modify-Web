@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { LoginForm } from '@components/auth/LoginForm/LoginForm';
 import { ROUTES } from '@constants/routes';
-import './LoginModal.css';
+import s from './LoginModal.module.css';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -32,7 +32,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onSucce
 
   return createPortal(
     <div
-      className="login-modal-overlay"
+      className={s['login-modal-overlay']}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -41,35 +41,35 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onSucce
       aria-labelledby="login-modal-title"
     >
       <div
-        className="login-modal-content"
+        className={s['login-modal-content']}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="login-modal-header">
+        <div className={s['login-modal-header']}>
           <h2 id="login-modal-title">Entrar</h2>
           <button
             type="button"
             onClick={onClose}
-            className="login-modal-close"
+            className={s['login-modal-close']}
             aria-label="Fechar"
           >
             ×
           </button>
         </div>
-        <div className="login-modal-body">
+        <div className={s['login-modal-body']}>
           <LoginForm onSuccess={handleSuccess} onError={() => {}} />
-          <div className="login-modal-divider">
+          <div className={s['login-modal-divider']}>
             <span>ou</span>
           </div>
           <button
             type="button"
-            className="login-modal-btn login-modal-btn-secondary"
+            className={`${s['login-modal-btn']} ${s['login-modal-btn-secondary']}`}
             onClick={handleCriarConta}
           >
             Cadastrar como Usuário
           </button>
           <button
             type="button"
-            className="login-modal-btn login-modal-btn-outline"
+            className={`${s['login-modal-btn']} ${s['login-modal-btn-outline']}`}
             onClick={handleCadastrarVendedor}
           >
             Cadastrar como Vendedor

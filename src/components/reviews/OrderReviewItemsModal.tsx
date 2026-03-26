@@ -3,7 +3,7 @@ import { FiX, FiStar } from 'react-icons/fi';
 import { useOrderReviewsStatus } from '@hooks/user/use-order-reviews-status';
 import { ReviewFormModal } from './ReviewFormModal';
 import type { OrderItem } from '@hooks/user/use-user-orders';
-import './OrderReviewItemsModal.css';
+import s from './OrderReviewItemsModal.module.css';
 
 export interface OrderReviewItemsModalProps {
   isOpen: boolean;
@@ -41,28 +41,28 @@ export const OrderReviewItemsModal: React.FC<OrderReviewItemsModalProps> = ({
   return (
     <>
       <div
-        className="order-review-items-modal-overlay"
+        className={s['order-review-items-modal-overlay']}
         onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       >
-        <div className="order-review-items-modal-content" onMouseDown={(e) => e.stopPropagation()}>
-          <div className="order-review-items-modal-header">
-            <h2 className="order-review-items-modal-title">
+        <div className={s['order-review-items-modal-content']} onMouseDown={(e) => e.stopPropagation()}>
+          <div className={s['order-review-items-modal-header']}>
+            <h2 className={s['order-review-items-modal-title']}>
               Avaliar itens do pedido #{orderDisplay}
             </h2>
             <button
               type="button"
-              className="order-review-items-modal-close"
+              className={s['order-review-items-modal-close']}
               onClick={onClose}
               aria-label="Fechar"
             >
               <FiX size={24} />
             </button>
           </div>
-          <div className="order-review-items-modal-body">
+          <div className={s['order-review-items-modal-body']}>
             {uniqueItemsByProduct.length === 0 ? (
-              <p className="order-review-items-empty">Nenhum item neste pedido.</p>
+              <p className={s['order-review-items-empty']}>Nenhum item neste pedido.</p>
             ) : (
-              <ul className="order-review-items-list">
+              <ul className={s['order-review-items-list']}>
                 {uniqueItemsByProduct.map((item) => {
                   const productImage =
                     item.product?.images?.find((img: { is_primary: boolean }) => img.is_primary)
@@ -70,24 +70,24 @@ export const OrderReviewItemsModal: React.FC<OrderReviewItemsModalProps> = ({
                   const productName = item.product?.name || 'Produto';
                   const reviewed = isReviewed(item.product_id);
                   return (
-                    <li key={item.id} className="order-review-item-row">
+                    <li key={item.id} className={s['order-review-item-row']}>
                       {productImage && (
                         <img
                           src={productImage}
                           alt={productName}
-                          className="order-review-item-image"
+                          className={s['order-review-item-image']}
                         />
                       )}
-                      <div className="order-review-item-info">
-                        <span className="order-review-item-name">{productName}</span>
+                      <div className={s['order-review-item-info']}>
+                        <span className={s['order-review-item-name']}>{productName}</span>
                         {reviewed ? (
-                          <span className="order-review-item-badge order-review-item-badge-done">
+                          <span className={`${s['order-review-item-badge']} ${s['order-review-item-badge-done']}`}>
                             <FiStar size={14} /> Você já avaliou
                           </span>
                         ) : (
                           <button
                             type="button"
-                            className="order-review-item-btn"
+                            className={s['order-review-item-btn']}
                             onClick={() => setItemToReview(item)}
                           >
                             <FiStar size={14} /> Avaliar este produto

@@ -4,7 +4,7 @@ import { useStockManagement } from '@hooks/inventory/use-stock-management';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { formatCurrency, toTitleCase } from '@utils/formatters';
 import { FiPackage, FiSearch, FiDownload, FiRefreshCw, FiArrowLeft } from 'react-icons/fi';
-import './InventoryManagement.css';
+import s from './InventoryManagement.module.css';
 
 interface ProductInventoryItem {
   id: string;
@@ -264,7 +264,7 @@ export const InventoryManagement: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="inventory-loading">
+      <div className={s['inventory-loading']}>
         <div className="loading-spinner"></div>
         <p>Carregando estoque...</p>
       </div>
@@ -273,10 +273,10 @@ export const InventoryManagement: React.FC = () => {
 
   if (error) {
     return (
-      <div className="inventory-error">
+      <div className={s['inventory-error']}>
         <h2>Erro ao carregar estoque</h2>
         <p>{error}</p>
-        <button onClick={refreshInventory} className="btn-retry">
+        <button onClick={refreshInventory} className={s['btn-retry']}>
           <FiRefreshCw /> Tentar novamente
         </button>
       </div>
@@ -284,9 +284,9 @@ export const InventoryManagement: React.FC = () => {
   }
 
   return (
-    <div className="inventory-management">
+    <div className={s['inventory-management']}>
       {/* Header */}
-      <div className="inventory-header">
+      <div className={s['inventory-header']}>
           <button 
             className="btn-back"
             onClick={() => navigate('/area-do-vendedor')}
@@ -300,10 +300,10 @@ export const InventoryManagement: React.FC = () => {
             </div>
           </div>
           <div className="header-actions">
-            <button onClick={refreshInventory} className="btn-icon" title="Atualizar">
+            <button onClick={refreshInventory} className={s['btn-icon']} title="Atualizar">
               <FiRefreshCw />
             </button>
-            <button onClick={handleExport} className="btn-icon" title="Exportar CSV">
+            <button onClick={handleExport} className={s['btn-icon']} title="Exportar CSV">
               <FiDownload />
             </button>
           </div>
@@ -311,54 +311,54 @@ export const InventoryManagement: React.FC = () => {
 
         {/* Cards de resumo */}
         {stockReport && (
-        <div className="inventory-stats-section">
-          <div className="stat-card">
-            <div className="stat-label">Valor em Estoque</div>
-            <div className="stat-value stock-value-amount">{formatCurrency(stockReport.stockValue)}</div>
+        <div className={s['inventory-stats-section']}>
+          <div className={s['stat-card']}>
+            <div className={s['stat-label']}>Valor em Estoque</div>
+            <div className={`${s['stat-value']} ${s['stock-value-amount']}`}>{formatCurrency(stockReport.stockValue)}</div>
           </div>
-          <div className="stat-card">
-            <div className="stat-label">Total de Produtos</div>
-            <div className="stat-value">{stockReport.totalProducts}</div>
+          <div className={s['stat-card']}>
+            <div className={s['stat-label']}>Total de Produtos</div>
+            <div className={s['stat-value']}>{stockReport.totalProducts}</div>
           </div>
-          <div className="stat-card">
-            <div className="stat-label">Produtos Ativos</div>
-            <div className="stat-value">{stockReport.activeProducts}</div>
+          <div className={s['stat-card']}>
+            <div className={s['stat-label']}>Produtos Ativos</div>
+            <div className={s['stat-value']}>{stockReport.activeProducts}</div>
           </div>
-          <div className="stat-card">
-            <div className="stat-label">Estoque Total</div>
-            <div className="stat-value">{stockReport.totalStock}</div>
+          <div className={s['stat-card']}>
+            <div className={s['stat-label']}>Estoque Total</div>
+            <div className={s['stat-value']}>{stockReport.totalStock}</div>
           </div>
-          <div className="stat-card success">
-            <div className="stat-label">Disponível</div>
-            <div className="stat-value">{stockReport.availableStock}</div>
+          <div className={`${s['stat-card']} ${s.success}`}>
+            <div className={s['stat-label']}>Disponível</div>
+            <div className={s['stat-value']}>{stockReport.availableStock}</div>
           </div>
-          <div className="stat-card warning">
-            <div className="stat-label">Estoque Baixo</div>
-            <div className="stat-value">{stockReport.lowStockItems}</div>
+          <div className={`${s['stat-card']} ${s.warning}`}>
+            <div className={s['stat-label']}>Estoque Baixo</div>
+            <div className={s['stat-value']}>{stockReport.lowStockItems}</div>
           </div>
-          <div className="stat-card danger">
-            <div className="stat-label">Sem Estoque</div>
-            <div className="stat-value">{stockReport.outOfStockItems}</div>
+          <div className={`${s['stat-card']} ${s.danger}`}>
+            <div className={s['stat-label']}>Sem Estoque</div>
+            <div className={s['stat-value']}>{stockReport.outOfStockItems}</div>
           </div>
         </div>
         )}
 
         {/* Filtros */}
-        <div className="inventory-filters">
-        <div className="search-box">
-          <FiSearch className="search-icon" />
+        <div className={s['inventory-filters']}>
+        <div className={s['search-box']}>
+          <FiSearch className={s['search-icon']} />
           <input
             type="text"
             placeholder="Buscar por produto, tamanho ou cor..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
+            className={s['search-input']}
           />
         </div>
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="status-filter-select"
+          className={s['status-filter-select']}
         >
           <option value="all">Todos os status</option>
           <option value="ACTIVE">Ativo</option>
@@ -370,7 +370,7 @@ export const InventoryManagement: React.FC = () => {
         <select
           value={filterCategory}
           onChange={(e) => { setFilterCategory(e.target.value); setFilterSubcategory('all'); }}
-          className="category-filter-select"
+          className={s['category-filter-select']}
         >
           <option value="all">Todas as categorias</option>
           {availableCategories.map(category => (
@@ -383,7 +383,7 @@ export const InventoryManagement: React.FC = () => {
           <select
             value={filterSubcategory}
             onChange={(e) => setFilterSubcategory(e.target.value)}
-            className="category-filter-select"
+            className={s['category-filter-select']}
           >
             <option value="all">Todas as subcategorias</option>
             {availableSubcategories.map(sub => (
@@ -396,7 +396,7 @@ export const InventoryManagement: React.FC = () => {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          className="sort-filter-select"
+          className={s['sort-filter-select']}
         >
           <option value="productName">Nome</option>
           <option value="categoryName">Categoria</option>
@@ -407,12 +407,12 @@ export const InventoryManagement: React.FC = () => {
         <select
           value={sortOrder}
           onChange={(e) => setSortOrder(e.target.value)}
-          className="sort-filter-select"
+          className={s['sort-filter-select']}
         >
           <option value="asc">Crescente</option>
           <option value="desc">Decrescente</option>
         </select>
-        <label className="filter-checkbox">
+        <label className={s['filter-checkbox']}>
           <input
             type="checkbox"
             checked={filterLowStock}
@@ -423,29 +423,29 @@ export const InventoryManagement: React.FC = () => {
         </div>
 
         {/* Lista de produtos */}
-        <div className="inventory-list">
+        <div className={s['inventory-list']}>
         {sortedGroupedInventory.map((group) => (
-          <div key={group.productId} className="product-group">
-            <div className="product-group-header">
+          <div key={group.productId} className={s['product-group']}>
+            <div className={s['product-group-header']}>
               <h3>{group.productName}</h3>
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                <span className="product-variants-count">
+                <span className={s['product-variants-count']}>
                   {group.items.length} {group.items.length === 1 ? 'variação' : 'variações'}
                 </span>
-                <span className="inventory-total-qty">
+                <span className={s['inventory-total-qty']}>
                   {group.items.reduce((sum, item) => sum + item.quantity, 0)} un. total
                 </span>
-                <span className="category-badge">
+                <span className={s['category-badge']}>
                   {toTitleCase(group.categoryName) || 'Sem categoria'}
                 </span>
                 {group.subcategoryName && (
-                  <span className="subcategory-badge">
+                  <span className={s['subcategory-badge']}>
                     {toTitleCase(group.subcategoryName)}
                   </span>
                 )}
               </div>
             </div>
-            <div className="inventory-table">
+            <div className={s['inventory-table']}>
               <table>
                 <thead>
                   <tr>
@@ -467,13 +467,13 @@ export const InventoryManagement: React.FC = () => {
                       }
                     >
                       <td>
-                        <span className="variant-badge">
+                        <span className={s['variant-badge']}>
                           {item.sizeName} / {item.colorName}
                         </span>
                       </td>
                       <td>
                         {editingItem === item.id ? (
-                          <div className="quantity-edit-wrapper">
+                          <div className={s['quantity-edit-wrapper']}>
                             <input
                               type="number"
                               min="0"
@@ -500,17 +500,17 @@ export const InventoryManagement: React.FC = () => {
                                   cancelEditRef.current = false;
                                 }, 0);
                               }}
-                              className="quantity-input"
+                              className={s['quantity-input']}
                               autoFocus
                               disabled={isSaving}
                             />
                             {saveError && editingItem === item.id && (
-                              <span className="error-message-small">{saveError}</span>
+                              <span className={s['error-message-small']}>{saveError}</span>
                             )}
                           </div>
                         ) : (
                           <span 
-                            className="quantity-value"
+                            className={s['quantity-value']}
                             onClick={() => handleStartEdit(item)}
                             title="Clique para editar a quantidade"
                           >
@@ -520,11 +520,11 @@ export const InventoryManagement: React.FC = () => {
                       </td>
                       <td>
                         {item.availableQuantity === 0 ? (
-                          <span className="status-badge danger">Sem estoque</span>
+                          <span className={`status-badge ${s.danger}`}>Sem estoque</span>
                         ) : item.availableQuantity <= 5 ? (
-                          <span className="status-badge warning">Estoque baixo</span>
+                          <span className={`status-badge ${s.warning}`}>Estoque baixo</span>
                         ) : (
-                          <span className="status-badge success">Em estoque</span>
+                          <span className={`status-badge ${s.success}`}>Em estoque</span>
                         )}
                       </td>
                     </tr>
@@ -542,7 +542,7 @@ export const InventoryManagement: React.FC = () => {
             {filterLowStock && (
               <button
                 onClick={() => setFilterLowStock(false)}
-                className="btn-clear-filter"
+                className={s['btn-clear-filter']}
               >
                 Limpar filtro
               </button>

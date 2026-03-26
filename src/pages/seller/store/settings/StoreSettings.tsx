@@ -5,7 +5,7 @@ import { useSellerTags } from '@hooks/seller/use-seller-tags';
 import { FiArrowLeft } from 'react-icons/fi';
 import { AlertModal } from '@components/common/AlertModal/AlertModal';
 import { compressImage, type ImageType } from '@utils/image-compression';
-import './StoreSettings.css';
+import s from './StoreSettings.module.css';
 
 // Limite de entrada: 50MB (a compressão reduz drasticamente)
 const MAX_RAW_SIZE = 50 * 1024 * 1024;
@@ -436,8 +436,8 @@ export const StoreSettings: React.FC = () => {
 
   if (isLoadingProfile && !sellerProfile) {
     return (
-      <div className="store-settings-loading">
-        <div className="loading-spinner"></div>
+      <div className={s['store-settings-loading']}>
+        <div className={s['loading-spinner']}></div>
         <p>Carregando...</p>
       </div>
     );
@@ -445,7 +445,7 @@ export const StoreSettings: React.FC = () => {
 
   if (!isLoadingProfile && !sellerProfile) {
     return (
-      <div className="store-settings-error">
+      <div className={s['store-settings-error']}>
         <p>Perfil de vendedor não encontrado</p>
         <button onClick={() => navigate('/area-do-vendedor')}>Voltar</button>
       </div>
@@ -453,18 +453,18 @@ export const StoreSettings: React.FC = () => {
   }
 
   return (
-    <div className="store-settings">
-      <div className="store-settings-container">
+    <div className={s['store-settings']}>
+      <div className={s['store-settings-container']}>
         {/* Header */}
-        <div className="store-settings-header">
+        <div className={s['store-settings-header']}>
           <button 
-            className="btn-back"
+            className={s['btn-back']}
             onClick={() => navigate('/area-do-vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>
-          <div className="header-content">
-            <div className="header-title-group">
+          <div className={s['header-content']}>
+            <div className={s['header-title-group']}>
               <h1>Minha Loja</h1>
             </div>
           </div>
@@ -472,23 +472,23 @@ export const StoreSettings: React.FC = () => {
 
         {/* Mensagem de feedback */}
         {message && (
-          <div className={`message ${message.type}`}>
+          <div className={`${s['message']} ${s[message.type]}`}>
             {message.text}
           </div>
         )}
 
         {/* Conteúdo Principal - Grid Layout */}
-        <div className="store-settings-content">
+        <div className={s['store-settings-content']}>
           {/* Visual da Loja */}
-          <section className="store-visual-section">
+          <section className={s['store-visual-section']}>
             <h2>Visual da Loja</h2>
             
-            <div className="images-grid">
+            <div className={s['images-grid']}>
               {/* Logo da Loja */}
-              <div className="image-upload-group">
+              <div className={s['image-upload-group']}>
                 <label>Logo</label>
-                <div className="image-upload-container">
-                  <div className="avatar-preview">
+                <div className={s['image-upload-container']}>
+                  <div className={s['avatar-preview']}>
                     {avatarPreview ? (
                       <img 
                         src={avatarPreview} 
@@ -499,11 +499,11 @@ export const StoreSettings: React.FC = () => {
                         }}
                       />
                     ) : (
-                      <div className="placeholder">Sem logo</div>
+                      <div className={s['placeholder']}>Sem logo</div>
                     )}
                   </div>
                   <button
-                    className="change-image-btn"
+                    className={s['change-image-btn']}
                     onClick={() => avatarInputRef.current?.click()}
                   >
                     {avatarPreview ? 'Editar Logo' : 'Adicionar Logo'}
@@ -519,47 +519,47 @@ export const StoreSettings: React.FC = () => {
               </div>
 
               {/* Banners Horizontais (até 3 rotativos) */}
-              <div className="image-upload-group horizontal-banners-group">
+              <div className={`${s['image-upload-group']} ${s['horizontal-banners-group']}`}>
                 <label>Banners Horizontais</label>
-                <div className="horizontal-banners-row">
+                <div className={s['horizontal-banners-row']}>
                   {/* Banner 1 */}
-                  <div className="image-upload-container">
-                    <div className="cover-preview">
+                  <div className={s['image-upload-container']}>
+                    <div className={s['cover-preview']}>
                       {coverPreview ? (
                         <img src={coverPreview} alt="Banner 1" onError={() => setCoverPreview(null)} />
                       ) : (
-                        <div className="placeholder">Banner 1</div>
+                        <div className={s['placeholder']}>Banner 1</div>
                       )}
                     </div>
-                    <button className="change-image-btn" onClick={() => coverInputRef.current?.click()}>
+                    <button className={s['change-image-btn']} onClick={() => coverInputRef.current?.click()}>
                       {coverPreview ? 'Editar' : 'Adicionar'}
                     </button>
                     <input ref={coverInputRef} type="file" accept="image/*" onChange={handleCoverChange} style={{ display: 'none' }} />
                   </div>
                   {/* Banner 2 */}
-                  <div className="image-upload-container">
-                    <div className="cover-preview">
+                  <div className={s['image-upload-container']}>
+                    <div className={s['cover-preview']}>
                       {banner2Preview ? (
                         <img src={banner2Preview} alt="Banner 2" onError={() => setBanner2Preview(null)} />
                       ) : (
-                        <div className="placeholder">Banner 2</div>
+                        <div className={s['placeholder']}>Banner 2</div>
                       )}
                     </div>
-                    <button className="change-image-btn" onClick={() => banner2InputRef.current?.click()}>
+                    <button className={s['change-image-btn']} onClick={() => banner2InputRef.current?.click()}>
                       {banner2Preview ? 'Editar' : 'Adicionar'}
                     </button>
                     <input ref={banner2InputRef} type="file" accept="image/*" onChange={handleBanner2Change} style={{ display: 'none' }} />
                   </div>
                   {/* Banner 3 */}
-                  <div className="image-upload-container">
-                    <div className="cover-preview">
+                  <div className={s['image-upload-container']}>
+                    <div className={s['cover-preview']}>
                       {banner3Preview ? (
                         <img src={banner3Preview} alt="Banner 3" onError={() => setBanner3Preview(null)} />
                       ) : (
-                        <div className="placeholder">Banner 3</div>
+                        <div className={s['placeholder']}>Banner 3</div>
                       )}
                     </div>
-                    <button className="change-image-btn" onClick={() => banner3InputRef.current?.click()}>
+                    <button className={s['change-image-btn']} onClick={() => banner3InputRef.current?.click()}>
                       {banner3Preview ? 'Editar' : 'Adicionar'}
                     </button>
                     <input ref={banner3InputRef} type="file" accept="image/*" onChange={handleBanner3Change} style={{ display: 'none' }} />
@@ -568,10 +568,10 @@ export const StoreSettings: React.FC = () => {
               </div>
 
               {/* Banner Vertical (Opcional) */}
-              <div className="image-upload-group">
+              <div className={s['image-upload-group']}>
                 <label>Banner vertical</label>
-                <div className="image-upload-container">
-                  <div className="vertical-banner-preview">
+                <div className={s['image-upload-container']}>
+                  <div className={s['vertical-banner-preview']}>
                     {verticalBannerPreview ? (
                       <img 
                         src={verticalBannerPreview} 
@@ -582,11 +582,11 @@ export const StoreSettings: React.FC = () => {
                         }}
                       />
                     ) : (
-                      <div className="placeholder">Sem banner vertical</div>
+                      <div className={s['placeholder']}>Sem banner vertical</div>
                     )}
                   </div>
                   <button
-                    className="change-image-btn"
+                    className={s['change-image-btn']}
                     onClick={() => verticalBannerInputRef.current?.click()}
                   >
                     {verticalBannerPreview ? 'Editar Banner' : 'Adicionar Banner'}
@@ -604,15 +604,15 @@ export const StoreSettings: React.FC = () => {
           </section>
 
           {/* Informações Básicas */}
-          <section className="store-info-section">
+          <section className={s['store-info-section']}>
             <h2>Informações Básicas</h2>
 
             {/* Nome da Loja */}
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label htmlFor="brandName">
-                Nome da Loja <span className="required">*</span>
+                Nome da Loja <span className={s['required']}>*</span>
               </label>
-              <div className="input-with-counter">
+              <div className={s['input-with-counter']}>
                 <input
                   id="brandName"
                   type="text"
@@ -622,16 +622,16 @@ export const StoreSettings: React.FC = () => {
                   placeholder="Digite o nome da sua loja"
                   disabled={!sellerProfile}
                 />
-                <span className="char-counter">{brandName.length}/70</span>
+                <span className={s['char-counter']}>{brandName.length}/70</span>
               </div>
             </div>
 
             {/* Descrição da Loja */}
-            <div className="form-group">
+            <div className={s['form-group']}>
               <label htmlFor="bio">
-                Descrição da Loja <span className="required">*</span>
+                Descrição da Loja <span className={s['required']}>*</span>
               </label>
-              <div className="textarea-with-counter">
+              <div className={s['textarea-with-counter']}>
                 <textarea
                   id="bio"
                   value={bio}
@@ -641,25 +641,25 @@ export const StoreSettings: React.FC = () => {
                   placeholder="Descreva sua loja, seus produtos e sua proposta de valor..."
                   disabled={!sellerProfile}
                 />
-                <span className="char-counter">{bio.length}/500</span>
+                <span className={s['char-counter']}>{bio.length}/500</span>
               </div>
             </div>
           </section>
 
           {/* Tags da Loja */}
-          <section className="store-tags-section">
+          <section className={s['store-tags-section']}>
           <h2>Tags da Loja</h2>
           
           {/* Tags Selecionadas */}
-          <div className="selected-tags">
+          <div className={s['selected-tags']}>
             {selectedTags.length > 0 ? (
               selectedTags.map(tagValue => {
                 const tag = tags.find(t => t.value === tagValue);
                 return tag ? (
-                  <div key={tag.id} className="tag-item selected">
+                  <div key={tag.id} className={`${s['tag-item']} ${s['selected']}`}>
                     <span>{tag.label}</span>
                     <button
-                      className="remove-tag"
+                      className={s['remove-tag']}
                       onClick={() => toggleTag(tagValue)}
                       aria-label={`Remover tag ${tag.label}`}
                     >
@@ -669,14 +669,14 @@ export const StoreSettings: React.FC = () => {
                 ) : null;
               })
             ) : (
-              <p className="no-tags">Nenhuma tag selecionada</p>
+              <p className={s['no-tags']}>Nenhuma tag selecionada</p>
             )}
-            <span className="tag-count">{selectedTags.length}/3</span>
+            <span className={s['tag-count']}>{selectedTags.length}/3</span>
           </div>
 
           {/* Botão Gerenciar Tags */}
           <button
-            className="manage-tags-btn"
+            className={s['manage-tags-btn']}
             onClick={() => {
               console.log('🖱️ Clicou em Gerenciar tags');
               setShowTagSelector(true);
@@ -689,9 +689,9 @@ export const StoreSettings: React.FC = () => {
         </div>
 
         {/* Botão Salvar */}
-        <div className="save-section">
+        <div className={s['save-section']}>
           <button
-            className="save-button"
+            className={s['save-button']}
             onClick={handleSave}
             disabled={isUpdating || isUploading}
           >
@@ -702,19 +702,19 @@ export const StoreSettings: React.FC = () => {
 
       {/* Modal de Seleção de Tags */}
       {showTagSelector && (
-        <div className="tag-selector-modal" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowTagSelector(false); }}>
-          <div className="tag-selector-content" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="tag-selector-header">
-              <button className="cancel-btn" onClick={() => setShowTagSelector(false)}>
+        <div className={s['tag-selector-modal']} onMouseDown={(e) => { if (e.target === e.currentTarget) setShowTagSelector(false); }}>
+          <div className={s['tag-selector-content']} onMouseDown={(e) => e.stopPropagation()}>
+            <div className={s['tag-selector-header']}>
+              <button className={s['cancel-btn']} onClick={() => setShowTagSelector(false)}>
                 Cancelar
               </button>
               <h3>Escolher Tags</h3>
-              <button className="save-tags-btn" onClick={() => setShowTagSelector(false)}>
+              <button className={s['save-tags-btn']} onClick={() => setShowTagSelector(false)}>
                 Salvar
               </button>
             </div>
 
-            <div className="tag-search">
+            <div className={s['tag-search']}>
               <input
                 type="text"
                 placeholder="Buscar tags..."
@@ -725,14 +725,14 @@ export const StoreSettings: React.FC = () => {
 
             {/* Tags Selecionadas no Modal */}
             {selectedTags.length > 0 && (
-              <div className="modal-selected-tags">
+              <div className={s['modal-selected-tags']}>
                 {selectedTags.map(tagValue => {
                   const tag = tags.find(t => t.value === tagValue);
                   return tag ? (
-                    <div key={tag.id} className="modal-tag-item">
+                    <div key={tag.id} className={s['modal-tag-item']}>
                       <span>{tag.label}</span>
                       <button
-                        className="remove-tag-modal"
+                        className={s['remove-tag-modal']}
                         onClick={() => toggleTag(tagValue)}
                         aria-label={`Remover tag ${tag.label}`}
                       >
@@ -744,18 +744,18 @@ export const StoreSettings: React.FC = () => {
               </div>
             )}
 
-            <div className="tag-list">
+            <div className={s['tag-list']}>
               {isLoadingTags ? (
                 <p>Carregando tags...</p>
               ) : sortedFilteredTags.length === 0 ? (
-                <p className="no-tags-found">Nenhuma tag encontrada</p>
+                <p className={s['no-tags-found']}>Nenhuma tag encontrada</p>
               ) : (
                 sortedFilteredTags.map(tag => {
                   const isSelected = isTagSelected(tag.value);
                   return (
                     <div
                       key={tag.id}
-                      className={`tag-item-selectable ${isSelected ? 'selected' : ''}`}
+                      className={`${s['tag-item-selectable']} ${isSelected ? s['selected'] : ''}`}
                       onClick={() => {
                         console.log('🖱️ Clicou na tag:', tag.value, 'Selecionada:', isSelected);
                         toggleTag(tag.value);
@@ -767,7 +767,7 @@ export const StoreSettings: React.FC = () => {
                           <path d="M20 6L9 17l-5-5" />
                         </svg>
                       ) : selectedTags.length >= 3 ? (
-                        <span className="max-indicator">Limite atingido</span>
+                        <span className={s['max-indicator']}>Limite atingido</span>
                       ) : null}
                     </div>
                   );
@@ -776,7 +776,7 @@ export const StoreSettings: React.FC = () => {
             </div>
             
             {selectedTags.length > 0 && (
-              <div className="max-indicator" style={{ padding: '12px', textAlign: 'center', marginTop: '8px' }}>
+              <div className={s['max-indicator']} style={{ padding: '12px', textAlign: 'center', marginTop: '8px' }}>
                 {selectedTags.length}/3 tags selecionadas
               </div>
             )}

@@ -4,6 +4,12 @@ import { Tooltip } from './Tooltip';
 
 describe('Tooltip', () => {
 
+  const getTrigger = () => {
+    // CSS Modules mangles class names, so query by the wrapper span with tabIndex
+    const triggers = document.querySelectorAll('span[tabindex="0"]');
+    return triggers[0] as HTMLElement;
+  };
+
   describe('acessibilidade por teclado', () => {
 
     it('exibe o tooltip ao receber foco via teclado', () => {
@@ -12,7 +18,7 @@ describe('Tooltip', () => {
           <button disabled>P</button>
         </Tooltip>
       );
-      const trigger = document.querySelector('.tooltip-trigger') as HTMLElement;
+      const trigger = getTrigger();
       fireEvent.focus(trigger);
       expect(screen.getByRole('tooltip')).toBeInTheDocument();
     });
@@ -23,7 +29,7 @@ describe('Tooltip', () => {
           <button disabled>P</button>
         </Tooltip>
       );
-      const trigger = document.querySelector('.tooltip-trigger') as HTMLElement;
+      const trigger = getTrigger();
       fireEvent.focus(trigger);
       expect(screen.getByRole('tooltip')).toBeInTheDocument();
       fireEvent.blur(trigger);
@@ -36,7 +42,7 @@ describe('Tooltip', () => {
           <button disabled>X</button>
         </Tooltip>
       );
-      const trigger = document.querySelector('.tooltip-trigger') as HTMLElement;
+      const trigger = getTrigger();
       expect(trigger).toHaveAttribute('tabindex', '0');
     });
 

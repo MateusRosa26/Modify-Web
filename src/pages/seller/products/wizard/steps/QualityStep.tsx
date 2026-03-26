@@ -3,7 +3,7 @@ import type { WizardData } from '@/types/product/product-wizard.types';
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
 import type { ProductQualitySelection, QualityParameter } from '@/types/product/quality-system.types';
 import { groupFabricsByType, getFabricTypeCategory, FABRIC_TYPE_ORDER } from '@utils/fabric-type-mapping';
-import '../QualityStep.css';
+import s from '../QualityStep.module.css';
 
 // Import dos ícones
 import SelecaoTecidoIcon from '@assets/Icons/Qualidade/Novilho.svg?url';
@@ -274,19 +274,19 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     );
     
     return (
-      <div className="quality-section">
-        <div className="section-title-with-icon">
-          <img src={SelecaoTecidoIcon} alt="Seleção do Tecido" className="section-icon" />
+      <div className={s['quality-section']}>
+        <div className={s['section-title-with-icon']}>
+          <img src={SelecaoTecidoIcon} alt="Seleção do Tecido" className={s['section-icon']} />
           <h3>Seleção do Tecido</h3>
         </div>
         <p>Escolha o tecido principal do seu produto.</p>
         
-        <div className="fabric-dropdown-container">
-          <div className="fabric-dropdown-header">
+        <div className={s['fabric-dropdown-container']}>
+          <div className={s['fabric-dropdown-header']}>
             <h4>{showAll.fabrics ? 'Todos os Tecidos' : 'Sugestões para sua categoria'}</h4>
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className={`${s.btn} btn-primary btn-sm`}
               onClick={() => setShowAll(prev => ({ ...prev, fabrics: !prev.fabrics }))}
             >
               {showAll.fabrics ? 'Ver Sugestões' : 'Ver Todos'}
@@ -298,7 +298,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             aria-label="Selecione um tecido"
             value={selection.fabricId || ''}
             onChange={(e) => handleFabricSelect(e.target.value)}
-            className="fabric-select"
+            className={s['fabric-select']}
           >
             <option value="">Selecione um tecido</option>
             {FABRIC_TYPE_ORDER.map(type => {
@@ -317,14 +317,14 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
           </select>
           
           {currentFabric && (
-            <div className="fabric-info fabric-info--unified">
-              <div className="fabric-info__item">
-                <span className="fabric-info__label">Descrição</span>
-                <span className="fabric-info__value">{currentFabric.description}</span>
+            <div className={`${s['fabric-info']} ${s['fabric-info--unified']}`}>
+              <div className={s['fabric-info__item']}>
+                <span className={s['fabric-info__label']}>Descrição</span>
+                <span className={s['fabric-info__value']}>{currentFabric.description}</span>
               </div>
-              <div className="fabric-info__item">
-                <span className="fabric-info__label">Tipo</span>
-                <span className="fabric-info__value fabric-type">
+              <div className={s['fabric-info__item']}>
+                <span className={s['fabric-info__label']}>Tipo</span>
+                <span className={`${s['fabric-info__value']} ${s['fabric-type']}`}>
                   {(() => {
                     const fabricCategory = getFabricTypeCategory({
                       id: currentFabric.id,
@@ -346,7 +346,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
                           <img
                             src={iconSrc}
                             alt={fabricCategory}
-                            className={`fabric-type-icon${isCelulose ? ' fabric-type-icon--celulose' : ''}`}
+                            className={`${s['fabric-type-icon']}${isCelulose ? ` ${s['fabric-type-icon--celulose']}` : ''}`}
                           />
                         </span>
                         {fabricCategory}
@@ -356,9 +356,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
                 </span>
               </div>
               {currentFabric.has_grammage && (
-                <div className="fabric-info__item">
-                  <span className="fabric-info__label">Gramatura</span>
-                  <span className="fabric-info__value">Disponível</span>
+                <div className={s['fabric-info__item']}>
+                  <span className={s['fabric-info__label']}>Gramatura</span>
+                  <span className={s['fabric-info__value']}>Disponível</span>
                 </div>
               )}
             </div>
@@ -399,9 +399,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     };
 
     return (
-      <div className="quality-section">
-        <div className="section-title-with-icon">
-          <img src={iconMap[type]} alt={title} className="section-icon" />
+      <div className={s['quality-section']}>
+        <div className={s['section-title-with-icon']}>
+          <img src={iconMap[type]} alt={title} className={s['section-icon']} />
           <h3>{title}</h3>
         </div>
         <p>Selecione as características que se aplicam ao seu produto.</p>
@@ -412,13 +412,13 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
           </div>
         )}
 
-        <div className="parameter-checkboxes">
-          <div className="checkbox-header">
+        <div className={s['parameter-checkboxes']}>
+          <div className={s['checkbox-header']}>
             <h4>{showAll[type] ? `Todos os ${title}` : 'Sugestões para sua categoria'}</h4>
             {shortlist.length > 0 && allOptions.length > shortlist.length && (
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className={`${s.btn} btn-primary btn-sm`}
                 onClick={() => setShowAll(prev => ({ ...prev, [type]: !prev[type] }))}
               >
                 {showAll[type] ? 'Ver Sugestões' : 'Ver Todos'}
@@ -426,25 +426,25 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             )}
           </div>
 
-          <div className="checkbox-grid">
+          <div className={s['checkbox-grid']}>
             {optionsToDisplay.map((parameter: QualityParameter) => (
-              <div key={parameter.id} className="checkbox-item">
-                <label className="checkbox-label">
+              <div key={parameter.id} className={s['checkbox-item']}>
+                <label className={s['checkbox-label']}>
                   <input
                     type="checkbox"
                     checked={selectedIds.includes(parameter.id)}
                     onChange={() => handleParameterToggle(type, parameter.id)}
-                    className="parameter-checkbox"
+                    className={s['parameter-checkbox']}
                   />
-                  <div className="checkbox-content">
-                    <div className="parameter-header">
-                      <span className="parameter-name">
+                  <div className={s['checkbox-content']}>
+                    <div className={s['parameter-header']}>
+                      <span className={s['parameter-name']}>
                         {parameter.display_name}
                       </span>
                     </div>
-                    <p className="parameter-description">{parameter.description}</p>
+                    <p className={s['parameter-description']}>{parameter.description}</p>
                     {parameter.is_specific_to_category && parameter.specific_category && (
-                      <span className="specific-category">
+                      <span className={s['specific-category']}>
                         Acabamento de {parameter.specific_category.charAt(0).toUpperCase() + parameter.specific_category.slice(1)}
                       </span>
                     )}
@@ -461,9 +461,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
   const renderGrammageSection = () => {
     if (!grammageRule || !grammageRule.is_applicable) {
       return (
-        <div className="quality-section">
-          <div className="section-title-with-icon">
-            <img src={BalancaIcon} alt="Gramatura" className="section-icon" />
+        <div className={s['quality-section']}>
+          <div className={s['section-title-with-icon']}>
+            <img src={BalancaIcon} alt="Gramatura" className={s['section-icon']} />
             <h3>Gramatura</h3>
           </div>
           <p>Gramatura não é aplicável para este tipo de produto.</p>
@@ -472,15 +472,15 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     }
 
     return (
-      <div className="quality-section">
-        <div className="section-title-with-icon">
-          <img src={BalancaIcon} alt="Gramatura" className="section-icon" />
+      <div className={s['quality-section']}>
+        <div className={s['section-title-with-icon']}>
+          <img src={BalancaIcon} alt="Gramatura" className={s['section-icon']} />
           <h3>Gramatura - {grammageRule.display_name}</h3>
         </div>
         <p>Informe o peso do tecido utilizado</p>
 
-        <div className="grammage-inputs">
-          <div className="input-group">
+        <div className={s['grammage-inputs']}>
+          <div className={s['input-group']}>
             <label htmlFor="grammage-weight">Peso do Tecido:</label>
             <input
               id="grammage-weight"
@@ -491,18 +491,18 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
               onChange={handleGrammageChange}
               min="0"
               step="0.1"
-              className="grammage-input"
+              className={s['grammage-input']}
             />
           </div>
 
-          <div className="input-group">
+          <div className={s['input-group']}>
             <label htmlFor="grammage-unit">Unidade:</label>
             <select
               id="grammage-unit"
               name="grammageUnit"
               value={selection.grammageUnit || ''}
               onChange={handleGrammageChange}
-              className="grammage-select"
+              className={s['grammage-select']}
             >
               <option value="">Selecione a unidade</option>
               <option value="GSM">GSM</option>
@@ -523,28 +523,28 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
     const hasGrammage = selection.grammageWeight && selection.grammageUnit;
 
     return (
-      <div className="quality-summary quality-summary--unified">
-        <div className="quality-summary__item">
-          <span className="quality-summary__label">Tecido</span>
-          <span className="quality-summary__value">{selectedFabric ? selectedFabric.display_name : 'Não selecionado'}</span>
+      <div className={`${s['quality-summary']} ${s['quality-summary--unified']}`}>
+        <div className={s['quality-summary__item']}>
+          <span className={s['quality-summary__label']}>Tecido</span>
+          <span className={s['quality-summary__value']}>{selectedFabric ? selectedFabric.display_name : 'Não selecionado'}</span>
         </div>
-        <div className="quality-summary__item">
-          <span className="quality-summary__label">Acabamentos</span>
-          <span className="quality-summary__value">{finishingCount > 0 ? `${finishingCount} selecionado${finishingCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}</span>
+        <div className={s['quality-summary__item']}>
+          <span className={s['quality-summary__label']}>Acabamentos</span>
+          <span className={s['quality-summary__value']}>{finishingCount > 0 ? `${finishingCount} selecionado${finishingCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}</span>
         </div>
-        <div className="quality-summary__item">
-          <span className="quality-summary__label">Performance</span>
-          <span className="quality-summary__value">{performanceCount > 0 ? `${performanceCount} selecionado${performanceCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}</span>
+        <div className={s['quality-summary__item']}>
+          <span className={s['quality-summary__label']}>Performance</span>
+          <span className={s['quality-summary__value']}>{performanceCount > 0 ? `${performanceCount} selecionado${performanceCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}</span>
         </div>
-        <div className="quality-summary__item">
-          <span className="quality-summary__label">Confeção</span>
-          <span className="quality-summary__value">{constructionCount > 0 ? `${constructionCount} selecionado${constructionCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}</span>
+        <div className={s['quality-summary__item']}>
+          <span className={s['quality-summary__label']}>Confeção</span>
+          <span className={s['quality-summary__value']}>{constructionCount > 0 ? `${constructionCount} selecionado${constructionCount > 1 ? 's' : ''}` : 'Nenhum selecionado'}</span>
         </div>
-        <div className="quality-summary__item">
-          <span className="quality-summary__label">Peso</span>
-          <span className="quality-summary__value">{hasGrammage ? `${selection.grammageWeight} ${selection.grammageUnit}` : 'Não selecionado'}</span>
+        <div className={s['quality-summary__item']}>
+          <span className={s['quality-summary__label']}>Peso</span>
+          <span className={s['quality-summary__value']}>{hasGrammage ? `${selection.grammageWeight} ${selection.grammageUnit}` : 'Não selecionado'}</span>
         </div>
-        <p className="quality-summary__disclaimer">
+        <p className={s['quality-summary__disclaimer']}>
           Todos os campos são opcionais. Em caso de dúvidas, consulte o seu fabricante. Os dados poderão ser editados posteriormente.
         </p>
       </div>
@@ -553,9 +553,9 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
 
   if (isLoading) {
     return (
-      <div className="quality-step-container">
+      <div className={s['quality-step-container']}>
         <div className="loading-state">
-          <div className="spinner"></div>
+          <div className={s.spinner}></div>
           <p>Carregando sistema de qualidade...</p>
         </div>
       </div>
@@ -564,8 +564,8 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
 
   if (!qualitySystemData) {
     return (
-      <div className="quality-step-container">
-        <div className="error-state">
+      <div className={s['quality-step-container']}>
+        <div className={s['error-state']}>
           <p>Não foi possível carregar os dados do sistema de qualidade.</p>
         </div>
       </div>
@@ -573,7 +573,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
   }
 
   return (
-    <div className="quality-step-container">
+    <div className={s['quality-step-container']}>
       <div className="step-header">
         <h3>Sistema de Qualidade</h3>
         <p>Destaque a qualidade do seu produto com selos que educam e inspiram confiança nos compradores. Preenchimento opcional</p>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '@hooks/auth/useAuth';
 import { validateEmailForLogin, validatePasswordForLogin } from '@utils/validation';
-import './LoginForm.css';
+import s from './LoginForm.module.css';
 
 interface LoginFormProps {
   onSuccess?: () => void;
@@ -62,7 +62,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="login-form">
+    <form onSubmit={handleSubmit} className={s['login-form']}>
       <div className="form-group">
         <label htmlFor="email">Email</label>
         <input
@@ -70,13 +70,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
           id="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className={errors.email ? 'error' : ''}
+          className={errors.email ? s.error : ''}
           placeholder="seu@email.com"
           required
         />
         {errors.email && <span className="error-message">{errors.email}</span>}
       </div>
-      
+
       <div className="form-group">
         <label htmlFor="password">Senha</label>
         <input
@@ -84,23 +84,23 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
           id="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className={errors.password ? 'error' : ''}
+          className={errors.password ? s.error : ''}
           placeholder="Sua senha"
           required
         />
         {errors.password && <span className="error-message">{errors.password}</span>}
       </div>
-      
+
       {errors.general && (
-        <div className="error-message general-error">
+        <div className={`error-message ${s['general-error']}`}>
           {errors.general}
         </div>
       )}
-      
-      <button 
-        type="submit" 
+
+      <button
+        type="submit"
         disabled={loading}
-        className="login-button"
+        className={s['login-button']}
       >
         {loading ? 'Entrando...' : 'Entrar'}
       </button>

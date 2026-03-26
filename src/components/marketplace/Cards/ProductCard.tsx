@@ -4,7 +4,7 @@ import { formatCurrency } from '@utils/formatters';
 import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart, FiImage } from 'react-icons/fi';
 import { getColorHexByName, getColorDisplayName } from '@lib/colors';
-import './ProductCard.css';
+import s from './ProductCard.module.css';
 
 export interface ProductCardProps {
   product: {
@@ -94,7 +94,7 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
   return (
     <a
       href={productUrl}
-      className="product-card-marketplace"
+      className={s['product-card-marketplace']}
       onClick={handleLinkClick}
       onMouseDown={(e) => {
         // Permitir que o botão do meio funcione
@@ -104,21 +104,21 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
         }
       }}
     >
-      <div className="product-image-wrapper">
+      <div className={s['product-image-wrapper']}>
         {productThumbnail ? (
           <img
             src={productThumbnail}
             alt={product.name}
-            className="product-image"
+            className={s['product-image']}
             loading="lazy"
             decoding="async"
           />
         ) : (
-          <div className="product-image-placeholder"><FiImage size={48} /></div>
+          <div className={s['product-image-placeholder']}><FiImage size={48} /></div>
         )}
-        
-        <button 
-          className={`favorite-button ${favorited ? 'active' : ''}`}
+
+        <button
+          className={`${s['favorite-button']} ${favorited ? s['active'] : ''}`}
           onClick={handleFavoriteClick}
           aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         >
@@ -126,14 +126,14 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
         </button>
 
         {hasDiscount && (
-          <span className="discount-badge">-{discountPercentage}%</span>
+          <span className={s['discount-badge']}>-{discountPercentage}%</span>
         )}
       </div>
-      <div className="product-info">
+      <div className={s['product-info']}>
         {!hideSellerLink && product.seller?.brand_name && (
           sellerId ? (
             <span
-              className="product-seller product-seller-link"
+              className={`${s['product-seller']} ${s['product-seller-link']}`}
               onClick={handleSellerClick}
               onMouseDown={(e) => e.stopPropagation()}
               role="button"
@@ -148,29 +148,29 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
               {product.seller.brand_name}
             </span>
           ) : (
-            <p className="product-seller">{product.seller.brand_name}</p>
+            <p className={s['product-seller']}>{product.seller.brand_name}</p>
           )
         )}
-        <h3 className="product-name">{product.name}</h3>
-        <div className="product-price">
+        <h3 className={s['product-name']}>{product.name}</h3>
+        <div className={s['product-price']}>
           {hasDiscount ? (
             <>
-              <span className="price-current price-discounted">{formatCurrency(currentPrice)}</span>
-              <span className="price-original">{formatCurrency(product.price)}</span>
+              <span className={`${s['price-current']} ${s['price-discounted']}`}>{formatCurrency(currentPrice)}</span>
+              <span className={s['price-original']}>{formatCurrency(product.price)}</span>
             </>
           ) : (
-            <span className="price-current">{formatCurrency(product.price)}</span>
+            <span className={s['price-current']}>{formatCurrency(product.price)}</span>
           )}
         </div>
         {colorSwatches.length > 0 && (
-          <div className="product-color-options" aria-label="Opções de cor">
+          <div className={s['product-color-options']} aria-label="Opções de cor">
             {colorSwatches.map((swatch, index) => {
               const productUrlWithColor = `${productUrl}?color=${encodeURIComponent(swatch.name)}`;
               return (
                 <button
                   key={`${swatch.hexCode}-${index}`}
                   type="button"
-                  className={`product-color-swatch ${index === 0 ? 'selected' : ''}`}
+                  className={`${s['product-color-swatch']} ${index === 0 ? s['selected'] : ''}`}
                   style={{ backgroundColor: swatch.hexCode }}
                   title={`Cor ${getColorDisplayName(swatch.name)} - ver produto`}
                   aria-label={`Selecionar cor ${getColorDisplayName(swatch.name)}`}

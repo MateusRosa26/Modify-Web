@@ -13,7 +13,7 @@ import { SizeTableEditor, GenderConflictModal } from '../../size-tables';
 import type { SizeTableEditorState, MeasurementValue, Gender } from '../../../lib/size-tables/types';
 import { generateId } from '../../../lib/size-tables/utils/helpers';
 import { useSizeTableDefaults } from '../../../hooks/size-tables/useSizeTableDefaults';
-import './CreateSizeTableModal.css';
+import s from './CreateSizeTableModal.module.css';
 
 // Tipo SizeData (mesma estrutura de src/lib/size-tables.ts)
 interface SizeData {
@@ -920,19 +920,19 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
   if (!isOpen) return null;
 
   const modalContent = (
-    <div className="create-size-table-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) handleClose(); }}>
+    <div className={s['create-size-table-modal-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) handleClose(); }}>
       <div
-        className="create-size-table-modal-content"
+        className={s['create-size-table-modal-content']}
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="create-size-table-modal-header">
+        <div className={s['create-size-table-modal-header']}>
           <h3>
             {editingTableId ? 'Editar Tabela de Tamanhos' : 'Criar Nova Tabela de Tamanhos'}
           </h3>
           <button
             type="button"
-            className="create-size-table-modal-close"
+            className={s['create-size-table-modal-close']}
             onClick={handleClose}
             disabled={isLoading}
             aria-label="Fechar modal"
@@ -942,7 +942,7 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="create-size-table-modal-body">
+        <div className={s['create-size-table-modal-body']}>
           {error && (
             <div className="error-message" style={{ 
               padding: '0.75rem', 

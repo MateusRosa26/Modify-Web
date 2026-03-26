@@ -127,9 +127,9 @@ export const ProductWizard: React.FC = () => {
         {/* Header com progresso */}
         <div className="wizard-progress">
           <div className="progress-header">
-            <button 
+            <button
               onClick={handleBackToSite}
-              style={{ 
+              style={{
                 padding: '10px 20px',
                 backgroundColor: '#e6a57e',
                 color: 'white',
@@ -147,9 +147,9 @@ export const ProductWizard: React.FC = () => {
               Passo {state.currentStep} de {state.totalSteps}
             </div>
           </div>
-          
+
           <div className="progress-bar">
-            <div 
+            <div
               className="progress-fill"
               style={{ width: `${(state.currentStep / state.totalSteps) * 100}%` }}
             />

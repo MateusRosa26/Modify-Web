@@ -8,7 +8,7 @@ import { useDiscounts } from '@hooks/discounts/useDiscounts';
 import { formatCurrency, formatPercentage } from '@utils/formatters';
 import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart, FiX } from 'react-icons/fi';
 import { getColorHexByName, getColorDisplayName } from '@lib/colors';
-import './MyProducts.css';
+import s from './MyProducts.module.css';
 
 // Imports dos ícones
 import VisitasIcon from '@assets/Icons/Dashboard/visitas.svg?url';
@@ -133,7 +133,7 @@ export const MyProducts: React.FC = () => {
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      if (!target.closest('.filter-group')) {
+      if (!target.closest('[data-filter-group]')) {
         setShowCategoryFilter(false);
         setShowSubcategoryFilter(false);
         setShowGenderFilter(false);
@@ -359,7 +359,7 @@ export const MyProducts: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="my-products-loading" style={{ 
+      <div className={s['my-products-loading']} style={{ 
       padding: '4rem 2rem', 
       textAlign: 'center', 
       minHeight: '100vh',
@@ -391,7 +391,7 @@ export const MyProducts: React.FC = () => {
 
   if (error) {
     return (
-      <div className="my-products-error" style={{ padding: '2rem', textAlign: 'center' }}>
+      <div className={s['my-products-error']} style={{ padding: '2rem', textAlign: 'center' }}>
         <h2>Erro ao carregar produtos</h2>
         <p>{error?.message || 'Erro desconhecido'}</p>
         <button onClick={() => refetch?.()} className="btn-primary">
@@ -402,9 +402,9 @@ export const MyProducts: React.FC = () => {
   }
 
   return (
-    <div className="my-products">
+    <div className={s['my-products']}>
       {/* Header */}
-      <div className="my-products-header">
+      <div className={s['my-products-header']}>
         <button 
           className="btn-back"
           onClick={() => navigate('/area-do-vendedor')}
@@ -430,91 +430,91 @@ export const MyProducts: React.FC = () => {
 
       {/* Stats Cards */}
       {stats && (
-        <div className="stats-grid">
-          <div className="stat-card">
-            <div className="stat-icon">
+        <div className={s['stats-grid']}>
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
               <img src={DimensoesPacoteIcon} alt="Total de produtos" style={{ width: '100%', height: '100%' }} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Total de Produtos</h3>
-              <p className="stat-value">{stats.totalProducts}</p>
+              <p className={s['stat-value']}>{stats.totalProducts}</p>
             </div>
           </div>
 
-          <div className="stat-card">
-            <div className="stat-icon">
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
               <img src={PriceTagIcon} alt="Descontos" style={{ width: '100%', height: '100%' }} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Descontos</h3>
-              <p className="stat-value">{stats.productsWithDiscount}</p>
+              <p className={s['stat-value']}>{stats.productsWithDiscount}</p>
             </div>
           </div>
 
-          <div className="stat-card">
-            <div className="stat-icon">
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
               <img src={VisitasIcon} alt="Visualizações" style={{ width: '100%', height: '100%' }} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Visualizações</h3>
-              <p className="stat-value">{stats.totalViews}</p>
+              <p className={s['stat-value']}>{stats.totalViews}</p>
             </div>
           </div>
 
-          <div className="stat-card">
-            <div className="stat-icon">
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
               <FiHeart size={28} style={{ color: '#e6a57e' }} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Favoritos</h3>
-              <p className="stat-value">{stats.totalFavorites}</p>
+              <p className={s['stat-value']}>{stats.totalFavorites}</p>
             </div>
           </div>
 
-          <div className="stat-card">
-            <div className="stat-icon">
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
               <FiShoppingBag size={28} style={{ color: '#e6a57e' }} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Vendas</h3>
-              <p className="stat-value">{stats.totalSales}</p>
+              <p className={s['stat-value']}>{stats.totalSales}</p>
             </div>
           </div>
 
-          <div className="stat-card">
-            <div className="stat-icon">
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
               <FiShoppingCart size={28} style={{ color: '#e6a57e' }} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Adições ao Carrinho</h3>
-              <p className="stat-value">{stats.totalCartAdditions}</p>
+              <p className={s['stat-value']}>{stats.totalCartAdditions}</p>
             </div>
           </div>
         </div>
       )}
 
       {/* Filters and Search - cada coluna: rótulo em cima, controle embaixo */}
-      <div className="filters-section">
-        <div className="filters-grid">
+      <div className={s['filters-section']}>
+        <div className={s['filters-grid']}>
           {/* Coluna 1: Buscar */}
-          <div className="filter-cell">
-            <div className="filter-group search-filter-group">
-              <div className="search-input-container">
-                <img src={LupaIcon} alt="" className="search-icon" />
+          <div className={s['filter-cell']}>
+            <div className={`${s['filter-group']} ${s['search-filter-group']}`} data-filter-group>
+              <div className={s['search-input-container']}>
+                <img src={LupaIcon} alt="" className={s['search-icon']} />
                 <input
                   type="text"
                   placeholder="Buscar produtos..."
                   value={searchTerm}
                   onChange={(e) => handleSearch(e.target.value)}
-                  className="search-input"
+                  className={s['search-input']}
                 />
               </div>
             </div>
           </div>
           {/* Coluna 2: Status */}
-          <div className="filter-cell">
-            <label className="filter-label">Status</label>
-            <div className="filter-group">
+          <div className={s['filter-cell']}>
+            <label className={s['filter-label']}>Status</label>
+            <div className={s['filter-group']} data-filter-group>
               <select
               value={filters.status || ''}
               onChange={(e) => handleFilterChange({ status: e.target.value as any })}
@@ -523,7 +523,7 @@ export const MyProducts: React.FC = () => {
                 setShowSubcategoryFilter(false);
                 setShowGenderFilter(false);
               }}
-              className="filter-select"
+              className={s['filter-select']}
             >
               <option value="">Todos</option>
               <option value="ACTIVE">Ativos</option>
@@ -535,11 +535,11 @@ export const MyProducts: React.FC = () => {
             </div>
           </div>
           {/* Coluna 3: Gênero */}
-          <div className="filter-cell">
-            <label className="filter-label">Gênero</label>
-            <div className="filter-group" style={{ position: 'relative' }}>
+          <div className={s['filter-cell']}>
+            <label className={s['filter-label']}>Gênero</label>
+            <div className={s['filter-group']} data-filter-group style={{ position: 'relative' }}>
               <button
-              className="filter-select"
+              className={s['filter-select']}
               onClick={(e) => {
                 e.stopPropagation();
                 openGenderFilter();
@@ -552,7 +552,7 @@ export const MyProducts: React.FC = () => {
               </svg>
             </button>
             {showGenderFilter && (
-              <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '200px', maxHeight: '300px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+              <div className={s['multi-select-dropdown']} style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '200px', maxHeight: '300px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
                 {GENDERS.map(gender => (
                   <label key={gender.value} style={{ display: 'flex', alignItems: 'center', padding: '8px 12px', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
                     <input
@@ -569,11 +569,11 @@ export const MyProducts: React.FC = () => {
             </div>
           </div>
           {/* Coluna 4: Categoria */}
-          <div className="filter-cell">
-            <label className="filter-label">Categoria</label>
-            <div className="filter-group" style={{ position: 'relative' }}>
+          <div className={s['filter-cell']}>
+            <label className={s['filter-label']}>Categoria</label>
+            <div className={s['filter-group']} data-filter-group style={{ position: 'relative' }}>
               <button
-              className="filter-select"
+              className={s['filter-select']}
               onClick={(e) => {
                 e.stopPropagation();
                 openCategoryFilter();
@@ -586,7 +586,7 @@ export const MyProducts: React.FC = () => {
               </svg>
             </button>
             {showCategoryFilter && (
-              <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '200px', maxHeight: '300px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+              <div className={s['multi-select-dropdown']} style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '200px', maxHeight: '300px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
                 {allCategories.map(category => (
                   <label key={category.id} style={{ display: 'flex', alignItems: 'center', padding: '8px 12px', cursor: 'pointer', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = '#f9fafb'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
                     <input
@@ -603,11 +603,11 @@ export const MyProducts: React.FC = () => {
             </div>
           </div>
           {/* Coluna 5: Subcategoria */}
-          <div className="filter-cell">
-            <label className="filter-label">Subcategoria</label>
-            <div className="filter-group" style={{ position: 'relative' }}>
+          <div className={s['filter-cell']}>
+            <label className={s['filter-label']}>Subcategoria</label>
+            <div className={s['filter-group']} data-filter-group style={{ position: 'relative' }}>
               <button
-              className="filter-select"
+              className={s['filter-select']}
               onClick={(e) => {
                 e.stopPropagation();
                 openSubcategoryFilter();
@@ -620,7 +620,7 @@ export const MyProducts: React.FC = () => {
               </svg>
             </button>
             {showSubcategoryFilter && (
-              <div className="multi-select-dropdown" style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+              <div className={s['multi-select-dropdown']} style={{ position: 'absolute', top: '100%', left: 0, zIndex: 1000, background: '#fff', border: '1px solid #d1d5db', borderRadius: '6px', marginTop: '4px', minWidth: '250px', maxHeight: '400px', overflowY: 'auto', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
                 {subcategoriesByCategory.length > 0 ? (
                   subcategoriesByCategory.map((group, groupIndex) => (
                     <div key={group.categoryId}>
@@ -675,9 +675,9 @@ export const MyProducts: React.FC = () => {
             </div>
           </div>
           {/* Coluna 6: Ordenar por */}
-          <div className="filter-cell">
-            <label className="filter-label">Ordenar por</label>
-            <div className="filter-group">
+          <div className={s['filter-cell']}>
+            <label className={s['filter-label']}>Ordenar por</label>
+            <div className={s['filter-group']} data-filter-group>
               <select
               value={filters.sortBy || 'name'}
               onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
@@ -686,7 +686,7 @@ export const MyProducts: React.FC = () => {
                 setShowSubcategoryFilter(false);
                 setShowGenderFilter(false);
               }}
-              className="filter-select"
+              className={s['filter-select']}
             >
               <option value="name">Nome</option>
               <option value="created_at">Data de criação</option>
@@ -697,9 +697,9 @@ export const MyProducts: React.FC = () => {
             </div>
           </div>
           {/* Coluna 7: Ordem */}
-          <div className="filter-cell">
-            <label className="filter-label">Ordem</label>
-            <div className="filter-group">
+          <div className={s['filter-cell']}>
+            <label className={s['filter-label']}>Ordem</label>
+            <div className={s['filter-group']} data-filter-group>
               <select
               value={filters.sortOrder || 'desc'}
               onChange={(e) => handleFilterChange({ sortOrder: e.target.value as any })}
@@ -708,7 +708,7 @@ export const MyProducts: React.FC = () => {
                 setShowSubcategoryFilter(false);
                 setShowGenderFilter(false);
               }}
-              className="filter-select"
+              className={s['filter-select']}
             >
               <option value="desc">Decrescente</option>
               <option value="asc">Crescente</option>
@@ -719,12 +719,12 @@ export const MyProducts: React.FC = () => {
       </div>
 
       {/* Products Section with Integrated Actions */}
-      <div className="products-section" style={{ paddingTop: 0 }}>
-        <div className="products-header">
-          <div className="products-header-left">
+      <div className={s['products-section']} style={{ paddingTop: 0 }}>
+        <div className={s['products-header']}>
+          <div className={s['products-header-left']}>
             <h3>Produtos ({filteredProducts.length})</h3>
             {filteredProducts.length > 0 && (
-              <label className="select-all">
+              <label className={s['select-all']}>
                 <input
                   type="checkbox"
                   checked={selectedProducts.length === filteredProducts.length && filteredProducts.length > 0}
@@ -735,13 +735,13 @@ export const MyProducts: React.FC = () => {
             )}
           </div>
           
-          <div className="products-header-right">
+          <div className={s['products-header-right']}>
             {selectedProducts.length > 0 && (
-              <div className="selection-info">
+              <div className={s['selection-info']}>
                 <span>{selectedProducts.length} produto(s) selecionado(s)</span>
               </div>
             )}
-            <div className="products-actions">
+            <div className={s['products-actions']}>
               <button
                 className="btn-secondary"
                 onClick={() => setShowDiscountModal(true)}
@@ -772,7 +772,7 @@ export const MyProducts: React.FC = () => {
 
         {filteredProducts.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-icon">
+            <div className={s['empty-icon']}>
               <img src={CabideIcon} alt="" style={{ width: '80px', height: '80px', opacity: 0.5 }} />
             </div>
             <h3>Nenhum produto encontrado</h3>
@@ -790,7 +790,7 @@ export const MyProducts: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="products-grid">
+          <div className={s['products-grid']}>
             {filteredProducts.map((product) => (
               <ProductCard
                 key={product.id}
@@ -1065,8 +1065,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
   }
 
   return (
-    <div className={`product-card ${isSelected ? 'selected' : ''}`}>
-      <div className="product-checkbox">
+    <div className={`${s['product-card']}${isSelected ? ` ${s.selected}` : ''}`}>
+      <div className={s['product-checkbox']}>
         <input
           type="checkbox"
           checked={isSelected}
@@ -1075,31 +1075,31 @@ const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* Wrapper: Imagem ao lado de preços+badge em coluna */}
-      <div className="product-image-wrapper">
-        <div className="product-image">
+      <div className={s['product-image-wrapper']}>
+        <div className={s['product-image']}>
           {product.images && product.images.length > 0 ? (
             <img
               src={product.images.find((img: any) => img.is_primary)?.image || product.images[0].image}
               alt={product.images.find((img: any) => img.is_primary)?.alt_text || product.images[0].alt_text || product.name}
             />
           ) : (
-            <div className="no-image" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className={s['no-image']} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <img src={CabideIcon} alt="" style={{ width: '48px', height: '48px', opacity: 0.3 }} />
             </div>
           )}
         </div>
         
         {/* Coluna com preços e badge */}
-        <div className="product-price-badge-column">
-          <div className="product-pricing">
+        <div className={s['product-price-badge-column']}>
+          <div className={s['product-pricing']}>
             {product.hasDiscount ? (
               <>
-                <div className="product-pricing-discount">
+                <div className={s['product-pricing-discount']}>
                   <span className="sale-price">{formatCurrency(product.currentPrice)}</span>
                   <span className="original-price">{formatCurrency(product.originalPrice)}</span>
                 </div>
                 <button 
-                  className="remove-discount-icon"
+                  className={s['remove-discount-icon']}
                   onClick={(e) => {
                     e.stopPropagation();
                     onRemoveDiscount();
@@ -1115,16 +1115,16 @@ const ProductCard: React.FC<ProductCardProps> = ({
           </div>
           
           {product.hasDiscount && product.discount_valid_until && (
-            <div className="discount-validity">
-              <span className="discount-validity-text">
+            <div className={s['discount-validity']}>
+              <span className={s['discount-validity-text']}>
                 Válido até {new Date(product.discount_valid_until).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
               </span>
             </div>
           )}
           
           {product.hasDiscount && (
-            <div className="discount-badge-wrapper">
-              <span className="discount-badge">
+            <div className={s['discount-badge-wrapper']}>
+              <span className={s['discount-badge']}>
                 -{formatPercentage(product.discountPercentage || 0)}
               </span>
             </div>
@@ -1132,17 +1132,17 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      <div className="product-info">
-        <h4 className="product-name">{product.name}</h4>
-        <p className="product-description">{product.description}</p>
+      <div className={s['product-info']}>
+        <h4 className={s['product-name']}>{product.name}</h4>
+        <p className={s['product-description']}>{product.description}</p>
 
         {/* Opções de cor: swatches em linha (igual ao marketplace) */}
         {productColors.length > 0 && (
-          <div className="product-color-options" aria-label="Opções de cor">
+          <div className={s['product-color-options']} aria-label="Opções de cor">
             {productColors.map((color: any, index: number) => (
               <span
                 key={`${color.name}-${index}`}
-                className={`product-color-swatch ${index === 0 ? 'selected' : ''}`}
+                className={`${s['product-color-swatch']}${index === 0 ? ` ${s.selected}` : ''}`}
                 style={{ backgroundColor: color.hex }}
                 title={getColorDisplayName(color.name)}
                 aria-label={`Cor ${getColorDisplayName(color.name)}`}
@@ -1152,26 +1152,26 @@ const ProductCard: React.FC<ProductCardProps> = ({
         )}
 
         {/* Ordem: Métricas, depois badges de status */}
-        <div className="product-stats">
+        <div className={s['product-stats']}>
           {/* Primeira fileira: Visualizações e Vendas */}
-          <div className="product-stats-row-metrics-1">
-            <span className="views-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+          <div className={s['product-stats-row-metrics-1']}>
+            <span className={s['views-count']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
               <FiEye size={16} />
               {product.viewsThisMonth} visualizações
             </span>
-            <span className="sales-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+            <span className={s['sales-count']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
               <FiShoppingBag size={16} />
               {product.salesThisMonth} vendas
             </span>
           </div>
           
           {/* Segunda fileira: Favoritos e Adições ao carrinho */}
-          <div className="product-stats-row-metrics-2">
-            <span className="favorites-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+          <div className={s['product-stats-row-metrics-2']}>
+            <span className={s['favorites-count']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
               <FiHeart size={16} />
               {product.totalFavorites || 0} favoritos
             </span>
-            <span className="cart-additions-count" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+            <span className={s['cart-additions-count']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
               <FiShoppingCart size={16} />
               {product.cartAdditionsThisMonth || 0} carrinhos
             </span>
@@ -1179,15 +1179,15 @@ const ProductCard: React.FC<ProductCardProps> = ({
           
           {/* Exclusividade (mantém na mesma estrutura) */}
           {(product.exclusivityType === 'unique_piece' || product.exclusivityType === 'upcycling') && (
-            <div className="product-stats-row-exclusivity">
+            <div className={s['product-stats-row-exclusivity']}>
               {product.exclusivityType === 'unique_piece' && (
-                <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                <span className={s['exclusivity-info']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                   <img src={PecaUnicaIcon} alt="Peça única" style={{ width: '16px', height: '16px' }} />
                   Peça única
                 </span>
               )}
               {product.exclusivityType === 'upcycling' && (
-                <span className="exclusivity-info" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                <span className={s['exclusivity-info']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
                   <img src={UpcyclingIcon} alt="Upcycling" style={{ width: '16px', height: '16px' }} />
                   Upcycling
                 </span>
@@ -1196,15 +1196,15 @@ const ProductCard: React.FC<ProductCardProps> = ({
           )}
           
           {/* Segunda fileira: Badges (status primeiro, depois estoque, depois qualidade) */}
-          <div className="product-stats-row-status">
-            <span className={`status-badge status-${product.status.toLowerCase()}`}>
+          <div className={s['product-stats-row-status']}>
+            <span className={`status-badge ${product.status === 'ACTIVE' ? s['status-active'] : product.status === 'DRAFT' ? s['status-draft'] : product.status === 'DISCONTINUED' ? s['status-discontinued'] : product.status === 'ARCHIVED' ? s['status-archived'] : product.status === 'SOLD_OUT' ? s['status-sold_out'] : ''}`}>
               {product.status === 'ACTIVE' ? 'Ativo' :
                product.status === 'DISCONTINUED' ? 'Inativo' :
                product.status === 'DRAFT' ? 'Rascunho' :
                product.status === 'ARCHIVED' ? 'Arquivado' :
                product.status === 'SOLD_OUT' ? 'Esgotado' : product.status}
             </span>
-            <span className={`stock-status ${product.stockStatus}`}>
+            <span className={`${s['stock-status']} ${product.stockStatus === 'out_of_stock' ? s['out_of_stock'] : product.stockStatus === 'low_stock' ? s['low_stock'] : s['in_stock']}`}>
               {product.stockStatus === 'out_of_stock' ? (
                 'Sem estoque'
               ) : product.stockStatus === 'low_stock' ? (
@@ -1214,7 +1214,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
               )}
             </span>
             {product.qualityLevel && (
-              <span className={`quality-badge quality-${product.qualityLevel.toLowerCase()}`}>
+              <span className={`${s['quality-badge']} ${product.qualityLevel === 'basico' ? s['quality-basico'] : product.qualityLevel === 'qualidade' ? s['quality-qualidade'] : product.qualityLevel === 'premium' ? s['quality-premium'] : product.qualityLevel === 'alta_qualidade' ? s['quality-alta_qualidade'] : product.qualityLevel === 'luxo' ? s['quality-luxo'] : ''}`}>
                 {product.qualityLevel === 'basico' ? 'Básico' :
                  product.qualityLevel === 'qualidade' ? 'Qualidade' :
                  product.qualityLevel === 'premium' ? 'Premium' :
@@ -1226,7 +1226,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      <div className="product-actions">
+      <div className={s['product-actions']}>
         <button
           className="btn-sm btn-outline"
           onClick={(e) => {
@@ -1361,8 +1361,8 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
               {priceError && <p style={{ fontSize: '12px', color: '#e53e3e', marginTop: '0.25rem' }}>{priceError}</p>}
             </div>
 
-            <div className="form-group checkbox-form-group">
-              <label className="checkbox-label-modal" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+            <div className={`form-group ${s['checkbox-form-group']}`}>
+              <label className={s['checkbox-label-modal']} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
                   checked={copyImages}
@@ -1473,16 +1473,16 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
 
         <div className="modal-body">
           <form onSubmit={handleSubmit}>
-            <div className="discount-info">
-              <span className="discount-info-text">
+            <div className={s['discount-info']}>
+              <span className={s['discount-info-text']}>
                 {selectedProducts.length} {selectedProducts.length === 1 ? 'produto selecionado' : 'produtos selecionados'}
               </span>
             </div>
 
             <div className="form-group">
               <label className="form-label">Tipo de desconto</label>
-              <div className="radio-group">
-                <label className={`radio-option ${discountType === 'percentage' ? 'active' : ''}`}>
+              <div className={s['radio-group']}>
+                <label className={`${s['radio-option']}${discountType === 'percentage' ? ` ${s.active}` : ''}`}>
                   <input
                     type="radio"
                     value="percentage"
@@ -1491,7 +1491,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
                   />
                   <span>Porcentagem</span>
                 </label>
-                <label className={`radio-option ${discountType === 'fixed_amount' ? 'active' : ''}`}>
+                <label className={`${s['radio-option']}${discountType === 'fixed_amount' ? ` ${s.active}` : ''}`}>
                   <input
                     type="radio"
                     value="fixed_amount"
@@ -1507,7 +1507,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               <label className="form-label" htmlFor="discount-value">
                 {discountType === 'percentage' ? 'Porcentagem' : 'Valor'}
               </label>
-              <div className="input-with-suffix">
+              <div className={s['input-with-suffix']}>
                 <input
                   id="discount-value"
                   type="number"
@@ -1519,7 +1519,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
                   step={discountType === 'percentage' ? '1' : '0.01'}
                   required
                 />
-                <span className="input-suffix">{discountType === 'percentage' ? '%' : 'R$'}</span>
+                <span className={s['input-suffix']}>{discountType === 'percentage' ? '%' : 'R$'}</span>
               </div>
               {fixedAmountError && (
                 <p style={{ color: '#e53e3e', fontSize: '0.8rem', marginTop: '0.25rem' }}>
@@ -1530,7 +1530,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
 
             <div className="form-group">
               <label className="form-label" htmlFor="valid-until">
-                Válido até <span className="optional">(opcional)</span>
+                Válido até <span className={s.optional}>(opcional)</span>
               </label>
               <input
                 id="valid-until"
@@ -1544,7 +1544,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
             <div className="modal-actions">
               <button
                 type="button"
-                className="btn-outline modal-btn-cancel"
+                className={`btn-outline ${s['modal-btn-cancel']}`}
                 onClick={onClose}
                 disabled={isApplying}
               >
@@ -1552,7 +1552,7 @@ const DiscountModal: React.FC<DiscountModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="btn-primary modal-btn-submit"
+                className={`btn-primary ${s['modal-btn-submit']}`}
                 disabled={isApplying || !discountValue || !!fixedAmountError}
               >
                 {isApplying ? 'Aplicando...' : 'Aplicar Desconto'}

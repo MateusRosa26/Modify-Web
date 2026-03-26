@@ -2,7 +2,7 @@ import React from 'react';
 import { useShippingCalculation } from '@hooks/checkout/useShippingCalculation';
 import { useFreeShippingRule } from '@hooks/checkout/useFreeShippingRule';
 import { formatCurrency } from '@utils/formatters';
-import './CheckoutShippingSection.css';
+import s from './CheckoutShippingSection.module.css';
 
 interface CheckoutShippingSectionProps {
   selectedAddressId: string | null;
@@ -32,9 +32,9 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
 
   if (!selectedAddressId) {
     return (
-      <div className="checkout-shipping-section">
+      <div className={s['checkout-shipping-section']}>
         <h3 className="section-title">Frete</h3>
-        <p className="shipping-message">
+        <p className={s['shipping-message']}>
           Selecione um endereço de entrega para calcular o frete.
         </p>
       </div>
@@ -42,36 +42,36 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
   }
 
   return (
-    <div className="checkout-shipping-section">
+    <div className={s['checkout-shipping-section']}>
       <h3 className="section-title">Frete</h3>
 
       {isFreeShipping && (
-        <div className="shipping-free-banner">
+        <div className={s['shipping-free-banner']}>
           🎉 Parabéns! Seu pedido tem <strong>frete grátis</strong> acima de {formatCurrency(rule.minAmount)}.
         </div>
       )}
 
       {isLoading && (
-        <div className="shipping-loading">
+        <div className={s['shipping-loading']}>
           <p>Calculando opções de frete...</p>
         </div>
       )}
 
       {error && (
-        <div className="shipping-error">
+        <div className={s['shipping-error']}>
           <p>{error}</p>
         </div>
       )}
 
       {!isLoading && !error && shippingOptions.length > 0 && (
-        <div className="shipping-options">
+        <div className={s['shipping-options']}>
           {shippingOptions.map((option) => (
             <div
               key={option.id}
-              className={`shipping-option ${selectedShippingId === option.id ? 'selected' : ''}`}
+              className={`${s['shipping-option']} ${selectedShippingId === option.id ? s.selected : ''}`}
               onClick={() => handleSelect(option.id, option.price, option.name, option.company, option.estimatedDays)}
             >
-              <div className="shipping-radio">
+              <div className={s['shipping-radio']}>
                 <input
                   type="radio"
                   name="shipping-option"
@@ -79,23 +79,23 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
                   onChange={() => handleSelect(option.id, option.price, option.name, option.company, option.estimatedDays)}
                 />
               </div>
-              <div className="shipping-content">
-                <div className="shipping-header">
+              <div className={s['shipping-content']}>
+                <div className={s['shipping-header']}>
                   <div>
                     <h4>{option.name}</h4>
                     {option.company && (
-                      <p className="shipping-company">{option.company}</p>
+                      <p className={s['shipping-company']}>{option.company}</p>
                     )}
                   </div>
                   {isFreeShipping ? (
-                    <span className="shipping-price shipping-price-free">Grátis</span>
+                    <span className={`${s['shipping-price']} ${s['shipping-price-free']}`}>Grátis</span>
                   ) : (
-                    <span className="shipping-price">
+                    <span className={s['shipping-price']}>
                       {formatCurrency(option.price)}
                     </span>
                   )}
                 </div>
-                <p className="shipping-estimate">
+                <p className={s['shipping-estimate']}>
                   Entrega em até {option.estimatedDays} dias úteis
                 </p>
               </div>

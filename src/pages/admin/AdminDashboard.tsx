@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@constants/routes';
 import { useAdminSiteAccess } from '@hooks/admin/use-admin-site-access';
-import './AdminDashboard.css';
+import s from './AdminDashboard.module.css';
 
 const EVENT_LABELS: Record<string, string> = {
   product_view: 'Visualização de produto',
@@ -48,7 +48,7 @@ export const AdminDashboard: React.FC = () => {
   } = useAdminSiteAccess(0);
 
   return (
-    <div className="admin-dashboard">
+    <div className={s['admin-dashboard']}>
       <Helmet>
         <title>Dashboard — Admin | Modify</title>
       </Helmet>
@@ -57,13 +57,13 @@ export const AdminDashboard: React.FC = () => {
         <span className="admin-breadcrumb-sep">/</span>
         <span>Dashboard</span>
       </nav>
-      <header className="admin-dashboard-header">
+      <header className={s['admin-dashboard-header']}>
         <h1>Painel administrativo</h1>
-        <p className="admin-dashboard-subtitle">Área restrita ao administrador</p>
+        <p className={s['admin-dashboard-subtitle']}>Área restrita ao administrador</p>
       </header>
 
-      <section className="admin-dashboard-content">
-        <div className="admin-dashboard-card">
+      <section className={s['admin-dashboard-content']}>
+        <div className={s['admin-dashboard-card']}>
           <h2>Bem-vindo à área admin</h2>
           <p>
             Aqui você pode gerenciar configurações da plataforma, usuários e conteúdo.
@@ -71,46 +71,46 @@ export const AdminDashboard: React.FC = () => {
           </p>
         </div>
 
-        <div className="admin-dashboard-card admin-dashboard-card--access">
-          <div className="admin-dashboard-card-header">
+        <div className={`${s['admin-dashboard-card']} ${s['admin-dashboard-card--access']}`}>
+          <div className={s['admin-dashboard-card-header']}>
             <h2>Acessos do site</h2>
-            <button type="button" className="admin-dashboard-refresh" onClick={() => refetch()}>
+            <button type="button" className={s['admin-dashboard-refresh']} onClick={() => refetch()}>
               Atualizar
             </button>
           </div>
 
           {summaryError && (
-            <p className="admin-dashboard-error">Erro ao carregar resumo: {String(summaryError)}</p>
+            <p className={s['admin-dashboard-error']}>Erro ao carregar resumo: {String(summaryError)}</p>
           )}
 
           {summaryLoading ? (
-            <p className="admin-dashboard-loading">Carregando resumo...</p>
+            <p className={s['admin-dashboard-loading']}>Carregando resumo...</p>
           ) : summary ? (
             <>
-              <div className="admin-dashboard-summary">
-                <div className="admin-dashboard-stat">
-                  <span className="admin-dashboard-stat-value">{summary.totalEvents}</span>
-                  <span className="admin-dashboard-stat-label">Total de eventos</span>
+              <div className={s['admin-dashboard-summary']}>
+                <div className={s['admin-dashboard-stat']}>
+                  <span className={s['admin-dashboard-stat-value']}>{summary.totalEvents}</span>
+                  <span className={s['admin-dashboard-stat-label']}>Total de eventos</span>
                 </div>
                 {summary.dateRange && (
-                  <div className="admin-dashboard-stat">
-                    <span className="admin-dashboard-stat-label">Período</span>
-                    <span className="admin-dashboard-stat-value admin-dashboard-stat-value--small">
+                  <div className={s['admin-dashboard-stat']}>
+                    <span className={s['admin-dashboard-stat-label']}>Período</span>
+                    <span className={`${s['admin-dashboard-stat-value']} ${s['admin-dashboard-stat-value--small']}`}>
                       {formatDate(summary.dateRange.min)} até {formatDate(summary.dateRange.max)}
                     </span>
                   </div>
                 )}
               </div>
               {summary.byEventType.length > 0 && (
-                <div className="admin-dashboard-breakdown">
+                <div className={s['admin-dashboard-breakdown']}>
                   <h3>Por tipo de evento</h3>
-                  <ul className="admin-dashboard-event-types">
+                  <ul className={s['admin-dashboard-event-types']}>
                     {summary.byEventType.map(({ event_type, count }) => (
                       <li key={event_type}>
-                        <span className="admin-dashboard-event-type-name">
+                        <span className={s['admin-dashboard-event-type-name']}>
                           {EVENT_LABELS[event_type] ?? event_type}
                         </span>
-                        <span className="admin-dashboard-event-type-count">{count}</span>
+                        <span className={s['admin-dashboard-event-type-count']}>{count}</span>
                       </li>
                     ))}
                   </ul>
@@ -119,15 +119,15 @@ export const AdminDashboard: React.FC = () => {
             </>
           ) : null}
 
-          <h3 className="admin-dashboard-events-title">Últimos eventos (50)</h3>
+          <h3 className={s['admin-dashboard-events-title']}>Últimos eventos (50)</h3>
           {eventsError && (
-            <p className="admin-dashboard-error">Erro ao carregar eventos: {String(eventsError)}</p>
+            <p className={s['admin-dashboard-error']}>Erro ao carregar eventos: {String(eventsError)}</p>
           )}
           {eventsLoading ? (
-            <p className="admin-dashboard-loading">Carregando eventos...</p>
+            <p className={s['admin-dashboard-loading']}>Carregando eventos...</p>
           ) : events.length > 0 ? (
-            <div className="admin-dashboard-table-wrap">
-              <table className="admin-dashboard-table">
+            <div className={s['admin-dashboard-table-wrap']}>
+              <table className={s['admin-dashboard-table']}>
                 <thead>
                   <tr>
                     <th>Data</th>
@@ -141,26 +141,26 @@ export const AdminDashboard: React.FC = () => {
                     <tr key={ev.id}>
                       <td>{formatDate(ev.created_at)}</td>
                       <td>{EVENT_LABELS[ev.event_type] ?? ev.event_type}</td>
-                      <td className="admin-dashboard-cell-id">{ev.seller_id ?? '—'}</td>
-                      <td className="admin-dashboard-cell-id">{ev.product_id ?? '—'}</td>
+                      <td className={s['admin-dashboard-cell-id']}>{ev.seller_id ?? '—'}</td>
+                      <td className={s['admin-dashboard-cell-id']}>{ev.product_id ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <p className="admin-dashboard-empty">Nenhum evento registrado.</p>
+            <p className={s['admin-dashboard-empty']}>Nenhum evento registrado.</p>
           )}
         </div>
 
         {accessLogs.length > 0 && (
-          <div className="admin-dashboard-card">
+          <div className={s['admin-dashboard-card']}>
             <h2>Logs de acesso (access_logs)</h2>
             {accessLogsLoading ? (
-              <p className="admin-dashboard-loading">Carregando...</p>
+              <p className={s['admin-dashboard-loading']}>Carregando...</p>
             ) : (
-              <div className="admin-dashboard-table-wrap">
-                <table className="admin-dashboard-table">
+              <div className={s['admin-dashboard-table-wrap']}>
+                <table className={s['admin-dashboard-table']}>
                   <thead>
                     <tr>
                       <th>Data</th>

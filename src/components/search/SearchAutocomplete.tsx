@@ -4,7 +4,7 @@ import { FiSearch } from 'react-icons/fi';
 import { formatCurrency } from '@utils/formatters';
 import { useSearchAutocomplete } from '@hooks/search/use-search-autocomplete';
 import { ROUTES } from '@constants/routes';
-import './SearchAutocomplete.css';
+import s from './SearchAutocomplete.module.css';
 
 interface SearchAutocompleteProps {
   /** Called after any navigation — use to close mobile drawer, etc. */
@@ -117,9 +117,9 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
   };
 
   return (
-    <div className="search-autocomplete" ref={containerRef}>
+    <div className={s['search-autocomplete']} ref={containerRef}>
       <form
-        className={`search-pill${showDropdown ? ' search-pill--open' : ''}`}
+        className={`${s['search-pill']}${showDropdown ? ` ${s['search-pill--open']}` : ''}`}
         onSubmit={handleSubmit}
         onClick={() => inputRef.current?.focus()}
         role="search"
@@ -127,7 +127,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
         <input
           ref={inputRef}
           type="text"
-          className="search-pill__input"
+          className={s['search-pill__input']}
           placeholder={isMobile ? 'Buscar' : 'Buscar por peça, marca ou estilo...'}
           value={query}
           autoComplete="off"
@@ -141,50 +141,50 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
           onFocus={() => { if (query.trim().length >= 2) setIsOpen(true); }}
           onKeyDown={handleKeyDown}
         />
-        <button type="submit" className="search-pill__btn" aria-label="Buscar">
+        <button type="submit" className={s['search-pill__btn']} aria-label="Buscar">
           <FiSearch size={18} />
         </button>
       </form>
 
       {showDropdown && (
         <div
-          className="search-dropdown"
+          className={s['search-dropdown']}
           style={isMobileRef.current && dropdownTop != null ? { top: dropdownTop } : undefined}
         >
           {isLoading ? (
             <SkeletonRows />
           ) : !hasResults ? (
-            <div className="search-dropdown__empty">
+            <div className={s['search-dropdown__empty']}>
               Nenhum resultado para "{query}"
             </div>
           ) : (
             <>
               {stores.length > 0 && (
                 <>
-                  <div className="search-dropdown__section-label">Lojas</div>
+                  <div className={s['search-dropdown__section-label']}>Lojas</div>
                   {stores.map(store => (
                     <button
                       key={store.id}
                       type="button"
-                      className="search-dropdown__item"
+                      className={s['search-dropdown__item']}
                       onClick={() => handleStoreClick(store.id)}
                     >
-                      <div className={`search-dropdown__store-avatar${store.profile_image ? ' search-dropdown__store-avatar--has-logo' : ''}`}>
+                      <div className={`${s['search-dropdown__store-avatar']}${store.profile_image ? ` ${s['search-dropdown__store-avatar--has-logo']}` : ''}`}>
                         {store.profile_image ? (
                           <img
                             src={store.profile_image}
                             alt={store.brand_name}
-                            className="search-dropdown__store-avatar-img"
+                            className={s['search-dropdown__store-avatar-img']}
                           />
                         ) : (
                           (store.brand_name?.[0] ?? '?').toUpperCase()
                         )}
                       </div>
-                      <div className="search-dropdown__item-info">
-                        <div className="search-dropdown__item-name">
+                      <div className={s['search-dropdown__item-info']}>
+                        <div className={s['search-dropdown__item-name']}>
                           <HighlightMatch text={store.brand_name} query={query} />
                         </div>
-                        <div className="search-dropdown__item-sub">
+                        <div className={s['search-dropdown__item-sub']}>
                           {store.first_style_tag
                             ? `${store.first_style_tag} · ${store.product_count} produtos`
                             : `${store.product_count} produtos`}
@@ -196,35 +196,35 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
               )}
 
               {stores.length > 0 && products.length > 0 && (
-                <div className="search-dropdown__divider" />
+                <div className={s['search-dropdown__divider']} />
               )}
 
               {products.length > 0 && (
                 <>
-                  <div className="search-dropdown__section-label">Produtos</div>
+                  <div className={s['search-dropdown__section-label']}>Produtos</div>
                   {products.map(product => (
                     <button
                       key={product.id}
                       type="button"
-                      className="search-dropdown__item"
+                      className={s['search-dropdown__item']}
                       onClick={() => handleProductClick(product.slug, product.id)}
                     >
                       {product.image_url ? (
                         <img
                           src={product.image_url}
                           alt={product.name}
-                          className="search-dropdown__product-thumb"
+                          className={s['search-dropdown__product-thumb']}
                         />
                       ) : (
-                        <div className="search-dropdown__product-thumb--placeholder" />
+                        <div className={s['search-dropdown__product-thumb--placeholder']} />
                       )}
-                      <div className="search-dropdown__item-info">
-                        <div className="search-dropdown__item-name">
+                      <div className={s['search-dropdown__item-info']}>
+                        <div className={s['search-dropdown__item-name']}>
                           <HighlightMatch text={product.name} query={query} />
                         </div>
-                        <div className="search-dropdown__item-sub">{product.brand_name}</div>
+                        <div className={s['search-dropdown__item-sub']}>{product.brand_name}</div>
                       </div>
-                      <div className="search-dropdown__item-price">
+                      <div className={s['search-dropdown__item-price']}>
                         {formatCurrency(product.sale_price ?? product.price)}
                       </div>
                     </button>
@@ -232,7 +232,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
                 </>
               )}
 
-              <button type="button" className="search-dropdown__footer" onClick={handleSeeAll}>
+              <button type="button" className={s['search-dropdown__footer']} onClick={handleSeeAll}>
                 <FiSearch size={12} />
                 Ver todos os resultados para "{query}"
               </button>
@@ -248,21 +248,21 @@ function SkeletonRows() {
   return (
     <>
       {[0, 1].map(i => (
-        <div key={i} className="search-dropdown__skeleton-row">
-          <div className="search-dropdown__skel-circle" />
-          <div className="search-dropdown__skel-lines">
-            <div className="search-dropdown__skel-line" />
-            <div className="search-dropdown__skel-line search-dropdown__skel-line--short" />
+        <div key={i} className={s['search-dropdown__skeleton-row']}>
+          <div className={s['search-dropdown__skel-circle']} />
+          <div className={s['search-dropdown__skel-lines']}>
+            <div className={s['search-dropdown__skel-line']} />
+            <div className={`${s['search-dropdown__skel-line']} ${s['search-dropdown__skel-line--short']}`} />
           </div>
         </div>
       ))}
-      <div className="search-dropdown__divider" style={{ margin: '6px 0' }} />
+      <div className={s['search-dropdown__divider']} style={{ margin: '6px 0' }} />
       {[0, 1, 2].map(i => (
-        <div key={i} className="search-dropdown__skeleton-row">
-          <div className="search-dropdown__skel-rect" />
-          <div className="search-dropdown__skel-lines">
-            <div className="search-dropdown__skel-line" />
-            <div className="search-dropdown__skel-line search-dropdown__skel-line--short" />
+        <div key={i} className={s['search-dropdown__skeleton-row']}>
+          <div className={s['search-dropdown__skel-rect']} />
+          <div className={s['search-dropdown__skel-lines']}>
+            <div className={s['search-dropdown__skel-line']} />
+            <div className={`${s['search-dropdown__skel-line']} ${s['search-dropdown__skel-line--short']}`} />
           </div>
         </div>
       ))}

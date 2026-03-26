@@ -7,7 +7,7 @@ import { getColorDisplayName } from '@lib/colors';
 import { FiPackage, FiCreditCard, FiMapPin, FiStar, FiArrowLeft, FiTruck, FiCopy, FiCheck, FiClock, FiHome, FiXCircle } from 'react-icons/fi';
 import { ReviewFormModal } from '@components/reviews/ReviewFormModal';
 import { ROUTES } from '@constants/routes';
-import './UserOrderDetail.css';
+import s from './UserOrderDetail.module.css';
 
 /* ── Status Timeline ── */
 const TIMELINE_STEPS = [
@@ -34,7 +34,7 @@ interface StatusTimelineProps {
 
 const StatusTimeline: React.FC<StatusTimelineProps> = ({ status, createdAt, updatedAt }) => {
   const isSpecial = status in SPECIAL_STATUSES;
-  const currentIndex = TIMELINE_STEPS.findIndex(s => s.key === status);
+  const currentIndex = TIMELINE_STEPS.findIndex(step => step.key === status);
   // For special statuses, figure out how far along the order got.
   // We treat CANCELLED/REFUNDED/DISPUTED as interrupting right after PAYMENT_CONFIRMED at minimum.
   const activeIndex = isSpecial ? 1 : currentIndex;
@@ -46,12 +46,12 @@ const StatusTimeline: React.FC<StatusTimelineProps> = ({ status, createdAt, upda
   };
 
   return (
-    <div className="detail-section">
+    <div className={s['detail-section']}>
       <h3 className="section-title">
         <FiTruck size={20} />
         Acompanhamento do Pedido
       </h3>
-      <div className="status-timeline">
+      <div className={s['status-timeline']}>
         {TIMELINE_STEPS.map((step, index) => {
           const isActive = index <= activeIndex;
           const isCurrent = index === activeIndex;
@@ -60,21 +60,21 @@ const StatusTimeline: React.FC<StatusTimelineProps> = ({ status, createdAt, upda
           return (
             <div
               key={step.key}
-              className={`timeline-step ${isActive ? 'timeline-step--active' : ''} ${isCurrent ? 'timeline-step--current' : ''}`}
+              className={`${s['timeline-step']} ${isActive ? s['timeline-step--active'] : ''} ${isCurrent ? s['timeline-step--current'] : ''}`}
             >
               {index > 0 && (
-                <div className={`timeline-line ${isActive ? 'timeline-line--active' : ''}`} />
+                <div className={`${s['timeline-line']} ${isActive ? s['timeline-line--active'] : ''}`} />
               )}
-              <div className={`timeline-dot ${isActive ? 'timeline-dot--active' : ''} ${isCurrent ? 'timeline-dot--current' : ''}`}>
+              <div className={`${s['timeline-dot']} ${isActive ? s['timeline-dot--active'] : ''} ${isCurrent ? s['timeline-dot--current'] : ''}`}>
                 <StepIcon size={16} />
               </div>
-              <div className="timeline-content">
-                <span className="timeline-label">{step.label}</span>
+              <div className={s['timeline-content']}>
+                <span className={s['timeline-label']}>{step.label}</span>
                 {index === 0 && createdAt && (
-                  <span className="timeline-date">{formatShortDate(createdAt)}</span>
+                  <span className={s['timeline-date']}>{formatShortDate(createdAt)}</span>
                 )}
                 {isCurrent && index > 0 && updatedAt && (
-                  <span className="timeline-date">{formatShortDate(updatedAt)}</span>
+                  <span className={s['timeline-date']}>{formatShortDate(updatedAt)}</span>
                 )}
               </div>
             </div>
@@ -83,15 +83,15 @@ const StatusTimeline: React.FC<StatusTimelineProps> = ({ status, createdAt, upda
 
         {/* Special status indicator */}
         {isSpecial && (
-          <div className="timeline-step timeline-step--special">
-            <div className="timeline-line" />
-            <div className="timeline-dot timeline-dot--special">
+          <div className={`${s['timeline-step']} ${s['timeline-step--special']}`}>
+            <div className={s['timeline-line']} />
+            <div className={`${s['timeline-dot']} ${s['timeline-dot--special']}`}>
               <FiXCircle size={16} />
             </div>
-            <div className="timeline-content">
-              <span className="timeline-label timeline-label--special">{SPECIAL_STATUSES[status]}</span>
+            <div className={s['timeline-content']}>
+              <span className={`${s['timeline-label']} ${s['timeline-label--special']}`}>{SPECIAL_STATUSES[status]}</span>
               {updatedAt && (
-                <span className="timeline-date">{formatShortDate(updatedAt)}</span>
+                <span className={s['timeline-date']}>{formatShortDate(updatedAt)}</span>
               )}
             </div>
           </div>
@@ -205,7 +205,7 @@ export const UserOrderDetail: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="user-order-detail">
+      <div className={s['user-order-detail']}>
         <div className="loading-state">
           <div className="loading-spinner"></div>
           <p>Carregando detalhes do pedido...</p>
@@ -216,8 +216,8 @@ export const UserOrderDetail: React.FC = () => {
 
   if (error || !order) {
     return (
-      <div className="user-order-detail">
-        <div className="error-state">
+      <div className={s['user-order-detail']}>
+        <div className={s['error-state']}>
           <h2>Pedido não encontrado</h2>
           <p>O pedido solicitado não foi encontrado ou você não tem permissão para visualizá-lo.</p>
         </div>
@@ -226,10 +226,10 @@ export const UserOrderDetail: React.FC = () => {
   }
 
   return (
-    <div className="user-order-detail">
+    <div className={s['user-order-detail']}>
       {/* Page Header */}
-      <div className="order-detail-page-header">
-        <button className="order-detail-back-btn" onClick={() => navigate(ROUTES.USER_ORDERS)}>
+      <div className={s['order-detail-page-header']}>
+        <button className={s['order-detail-back-btn']} onClick={() => navigate(ROUTES.USER_ORDERS)}>
           <FiArrowLeft size={18} />
           Meus Pedidos
         </button>
@@ -237,13 +237,13 @@ export const UserOrderDetail: React.FC = () => {
       </div>
 
       {/* Order Info Card */}
-      <div className="order-info-card">
-        <div className="order-header">
+      <div className={s['order-info-card']}>
+        <div className={s['order-header']}>
           <div>
             <h2>Pedido #{formatOrderNumber(order.order_number, order.id)}</h2>
-            <p className="order-date">{formatDate(order.created_at)}</p>
+            <p className={s['order-date']}>{formatDate(order.created_at)}</p>
           </div>
-          <span className={`order-status-badge ${getStatusClass(order.status)}`}>
+          <span className={`${s['order-status-badge']} ${s[getStatusClass(order.status)]}`}>
             {getStatusLabel(order.status)}
           </span>
         </div>
@@ -258,26 +258,26 @@ export const UserOrderDetail: React.FC = () => {
 
       {/* Rastreio */}
       {order.shipment?.me_tracking_code && (
-        <div className="detail-section">
+        <div className={s['detail-section']}>
           <h3 className="section-title">
             <FiTruck size={20} />
             Rastreio
           </h3>
-          <div className="tracking-card">
+          <div className={s['tracking-card']}>
             {order.shipment.me_service_name && (
-              <div className="tracking-carrier">
+              <div className={s['tracking-carrier']}>
                 <label>Transportadora:</label>
                 <span>{order.shipment.me_service_name}</span>
               </div>
             )}
-            <div className="tracking-code-row">
-              <div className="tracking-code-info">
+            <div className={s['tracking-code-row']}>
+              <div className={s['tracking-code-info']}>
                 <label>Código de rastreio:</label>
-                <span className="tracking-code-value">{order.shipment.me_tracking_code}</span>
+                <span className={s['tracking-code-value']}>{order.shipment.me_tracking_code}</span>
               </div>
               <button
                 type="button"
-                className={`tracking-copy-btn ${trackingCopied ? 'copied' : ''}`}
+                className={`${s['tracking-copy-btn']} ${trackingCopied ? s['copied'] : ''}`}
                 onClick={() => {
                   navigator.clipboard.writeText(order.shipment!.me_tracking_code!);
                   setTrackingCopied(true);
@@ -293,47 +293,47 @@ export const UserOrderDetail: React.FC = () => {
       )}
 
       {/* Order Items */}
-      <div className="detail-section">
+      <div className={s['detail-section']}>
         <h3 className="section-title">
           <FiPackage size={20} />
           Itens do Pedido
         </h3>
-        <div className="items-list">
+        <div className={s['items-list']}>
           {order.items && order.items.length > 0 ? (
             order.items.map((item) => {
-              const productImage = item.product?.images?.find((img: any) => img.is_primary)?.image 
+              const productImage = item.product?.images?.find((img: any) => img.is_primary)?.image
                 || item.product?.images?.[0]?.image;
 
               return (
-                <div key={item.id} className="item-card">
+                <div key={item.id} className={s['item-card']}>
                   {productImage && (
-                    <img 
-                      src={productImage} 
+                    <img
+                      src={productImage}
                       alt={item.product?.name || 'Produto'}
-                      className="item-image"
+                      className={s['item-image']}
                       onError={(e) => {
                         (e.target as HTMLImageElement).style.display = 'none';
                       }}
                     />
                   )}
-                  <div className="item-details">
-                    <h4 className="item-name">
+                  <div className={s['item-details']}>
+                    <h4 className={s['item-name']}>
                       {item.product?.name || 'Produto não encontrado'}
                     </h4>
-                    <div className="item-specs">
+                    <div className={s['item-specs']}>
                       {item.selected_size && (
-                        <span className="spec-badge">Tamanho: {item.selected_size}</span>
+                        <span className={s['spec-badge']}>Tamanho: {item.selected_size}</span>
                       )}
                       {item.selected_color && (
-                        <span className="spec-badge">Cor: {getColorDisplayName(item.selected_color)}</span>
+                        <span className={s['spec-badge']}>Cor: {getColorDisplayName(item.selected_color)}</span>
                       )}
                     </div>
-                    <div className="item-pricing">
-                      <span className="item-quantity">Quantidade: {item.quantity}</span>
-                      <span className="item-price">{formatCurrency(item.total_price)}</span>
+                    <div className={s['item-pricing']}>
+                      <span className={s['item-quantity']}>Quantidade: {item.quantity}</span>
+                      <span className={s['item-price']}>{formatCurrency(item.total_price)}</span>
                     </div>
                     {item.customer_notes && (
-                      <p className="item-notes">
+                      <p className={s['item-notes']}>
                         <strong>Observações:</strong> {item.customer_notes}
                       </p>
                     )}
@@ -342,36 +342,36 @@ export const UserOrderDetail: React.FC = () => {
               );
             })
           ) : (
-            <p className="empty-message">Nenhum item encontrado neste pedido.</p>
+            <p className={s['empty-message']}>Nenhum item encontrado neste pedido.</p>
           )}
         </div>
       </div>
 
       {/* Avaliar itens - apenas para pedidos entregues/concluídos */}
       {canReview && uniqueItemsByProduct.length > 0 && (
-        <div className="detail-section detail-section-review">
+        <div className={`${s['detail-section']} ${s['detail-section-review']}`}>
           <h3 className="section-title">
             <FiStar size={20} />
             Avaliar itens
           </h3>
-          <div className="review-items-list">
+          <div className={s['review-items-list']}>
             {uniqueItemsByProduct.map((item) => {
               const productImage = item.product?.images?.find((img: any) => img.is_primary)?.image
                 || item.product?.images?.[0]?.image;
               const productName = item.product?.name || 'Produto';
               const reviewed = isReviewed(item.product_id);
               return (
-                <div key={item.product_id} className="review-item-row">
+                <div key={item.product_id} className={s['review-item-row']}>
                   {productImage && (
-                    <img src={productImage} alt={productName} className="review-item-thumb" />
+                    <img src={productImage} alt={productName} className={s['review-item-thumb']} />
                   )}
-                  <span className="review-item-name">{productName}</span>
+                  <span className={s['review-item-name']}>{productName}</span>
                   {reviewed ? (
-                    <span className="review-item-badge">Você já avaliou</span>
+                    <span className={s['review-item-badge']}>Você já avaliou</span>
                   ) : (
                     <button
                       type="button"
-                      className="review-item-btn"
+                      className={s['review-item-btn']}
                       onClick={() => setItemToReview(item)}
                     >
                       <FiStar size={14} /> Avaliar este produto
@@ -385,39 +385,39 @@ export const UserOrderDetail: React.FC = () => {
       )}
 
       {/* Order Summary */}
-      <div className="detail-section">
+      <div className={s['detail-section']}>
         <h3 className="section-title">
           <FiCreditCard size={20} />
           Resumo do Pedido
         </h3>
-        <div className="summary-card">
-          <div className="summary-row">
+        <div className={s['summary-card']}>
+          <div className={s['summary-row']}>
             <span>Subtotal:</span>
             <span>{formatCurrency(order.subtotal)}</span>
           </div>
           {order.shipping_cost > 0 && (
-            <div className="summary-row">
+            <div className={s['summary-row']}>
               <span>Frete:</span>
               <span>{formatCurrency(order.shipping_cost)}</span>
             </div>
           )}
           {order.tax_amount > 0 && (
-            <div className="summary-row">
+            <div className={s['summary-row']}>
               <span>Taxas:</span>
               <span>{formatCurrency(order.tax_amount)}</span>
             </div>
           )}
           {order.discount_amount > 0 && (
-            <div className="summary-row discount">
+            <div className={`${s['summary-row']} ${s['discount']}`}>
               <span>
                 Desconto{order.coupon_code ? (
-                  <span className="coupon-badge"> {order.coupon_code}</span>
+                  <span className={s['coupon-badge']}> {order.coupon_code}</span>
                 ) : null}:
               </span>
               <span>- {formatCurrency(order.discount_amount)}</span>
             </div>
           )}
-          <div className="summary-row total">
+          <div className={`${s['summary-row']} ${s['total']}`}>
             <span>Total:</span>
             <span>{formatCurrency(order.total_amount)}</span>
           </div>
@@ -425,68 +425,68 @@ export const UserOrderDetail: React.FC = () => {
       </div>
 
       {/* Endereço de Entrega - sempre exibir a seção */}
-      <div className="detail-section">
+      <div className={s['detail-section']}>
         <h3 className="section-title">
           <FiMapPin size={20} />
           Endereço de Entrega
         </h3>
         {order.shipping_address ? (
-          <div className="address-card">
+          <div className={s['address-card']}>
             {order.shipping_address.recipient_name && (
-              <div className="address-info-item">
+              <div className={s['address-info-item']}>
                 <label>Destinatário:</label>
                 <span>{order.shipping_address.recipient_name}</span>
               </div>
             )}
-            <div className="address-info-item">
+            <div className={s['address-info-item']}>
               <label>Endereço:</label>
               <span>
                 {order.shipping_address.street_address}
                 {order.shipping_address.address_line_2 && `, ${order.shipping_address.address_line_2}`}
               </span>
             </div>
-            <div className="address-info-item">
+            <div className={s['address-info-item']}>
               <label>Cidade/Estado:</label>
               <span>{order.shipping_address.city} - {order.shipping_address.state}</span>
             </div>
-            <div className="address-info-item">
+            <div className={s['address-info-item']}>
               <label>CEP:</label>
               <span>{order.shipping_address.postal_code}</span>
             </div>
             {order.shipping_address.country && (
-              <div className="address-info-item">
+              <div className={s['address-info-item']}>
                 <label>País:</label>
                 <span>{order.shipping_address.country}</span>
               </div>
             )}
           </div>
         ) : (
-          <div className="address-card address-empty">
-            <p className="address-empty-message">Endereço não registrado para este pedido.</p>
-            <p className="address-empty-hint">Pedidos antigos ou feitos antes do cadastro de endereço podem não exibir o endereço de entrega.</p>
+          <div className={`${s['address-card']} ${s['address-empty']}`}>
+            <p className={s['address-empty-message']}>Endereço não registrado para este pedido.</p>
+            <p className={s['address-empty-hint']}>Pedidos antigos ou feitos antes do cadastro de endereço podem não exibir o endereço de entrega.</p>
           </div>
         )}
       </div>
 
       {/* Payment Info */}
-      <div className="detail-section">
+      <div className={s['detail-section']}>
         <h3 className="section-title">
           <FiCreditCard size={20} />
           Informações de Pagamento
         </h3>
-        <div className="info-grid">
-          <div className="info-item">
+        <div className={s['info-grid']}>
+          <div className={s['info-item']}>
             <label>Método de Pagamento:</label>
             <span>{getPaymentMethodLabel(order.payment_method)}</span>
           </div>
-          <div className="info-item">
+          <div className={s['info-item']}>
             <label>Status do Pagamento:</label>
-            <span className={`payment-status ${order.payment_status.toLowerCase()}`}>
+            <span className={`${s['payment-status']} ${s[order.payment_status.toLowerCase()]}`}>
               {getPaymentStatusLabel(order.payment_status)}
             </span>
           </div>
           {order.order_date && (
-            <div className="info-item">
+            <div className={s['info-item']}>
               <label>Data do Pedido:</label>
               <span>{formatDate(order.order_date)}</span>
             </div>
@@ -496,19 +496,19 @@ export const UserOrderDetail: React.FC = () => {
 
       {/* Seller Info */}
       {order.seller && (
-        <div className="detail-section">
+        <div className={s['detail-section']}>
           <h3 className="section-title">
             <FiPackage size={20} />
             Vendedor
           </h3>
-          <div className="seller-card">
-            <div className="seller-info">
+          <div className={s['seller-card']}>
+            <div className={s['seller-info']}>
               <h4>{order.seller.brand_name || 'Modify Upcycle Studio'}</h4>
               {order.seller.profile_image && (
-                <img 
-                  src={order.seller.profile_image} 
+                <img
+                  src={order.seller.profile_image}
                   alt={order.seller.brand_name || 'Vendedor'}
-                  className="seller-image"
+                  className={s['seller-image']}
                 />
               )}
             </div>
@@ -530,16 +530,16 @@ export const UserOrderDetail: React.FC = () => {
 
       {/* Notes */}
       {(order.customer_notes || order.seller_notes) && (
-        <div className="detail-section">
+        <div className={s['detail-section']}>
           <h3 className="section-title">Observações</h3>
           {order.customer_notes && (
-            <div className="notes-card">
+            <div className={s['notes-card']}>
               <h4>Suas Observações:</h4>
               <p>{order.customer_notes}</p>
             </div>
           )}
           {order.seller_notes && (
-            <div className="notes-card">
+            <div className={s['notes-card']}>
               <h4>Observações do Vendedor:</h4>
               <p>{order.seller_notes}</p>
             </div>
@@ -549,4 +549,3 @@ export const UserOrderDetail: React.FC = () => {
     </div>
   );
 };
-

@@ -39,7 +39,6 @@ import { useProductSizeTables } from '@hooks/size-tables/useProductSizeTables';
 import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { QualityDiagnostics } from '@components/diagnostics/QualityDiagnostics';
 import type { ProductQualitySelection } from '@/types/product/quality-system.types';
-import './ProductWizard.css'; // Base styles dos steps (gender-option, color-option, etc.)
 import './ProductFormSinglePage.css'; // Overrides responsivos — carrega depois, maior especificidade
 
 const queryClient = new QueryClient();
@@ -999,7 +998,7 @@ export const ProductFormSinglePage: React.FC = () => {
                 {(!editingProductId || state.data.status === 'DRAFT') && (
                   <button
                     onClick={handleSaveDraft}
-                    className="btn btn-secondary"
+                    className={`btn btn-secondary`}
                     disabled={isSaving}
                   >
                     {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
@@ -1007,7 +1006,7 @@ export const ProductFormSinglePage: React.FC = () => {
                 )}
                 <button
                   onClick={handlePublish}
-                  className="btn btn-primary"
+                  className={`btn btn-primary`}
                   disabled={isSaving}
                 >
                   {isSaving
@@ -1071,7 +1070,7 @@ export const ProductFormSinglePage: React.FC = () => {
                       <li key={section.id}>
                         <button
                           onClick={() => scrollToSection(section.id)}
-                          className={`sidebar-nav-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`}
+                          className={`sidebar-nav-item${isActive ? ' active' : ''} ${isCompleted ? 'completed' : ''}`}
                         >
                           <span className="nav-icon">
                             <IconComponent size={18} />
@@ -1311,7 +1310,7 @@ export const ProductFormSinglePage: React.FC = () => {
             <div className="form-footer-content">
               <button 
                 onClick={handleCancel}
-                className="btn btn-secondary"
+                className={`btn btn-secondary`}
                 disabled={isSaving}
               >
                 Cancelar
@@ -1319,7 +1318,7 @@ export const ProductFormSinglePage: React.FC = () => {
               {(!editingProductId || state.data.status === 'DRAFT') && (
                 <button
                   onClick={handleSaveDraft}
-                  className="btn btn-secondary"
+                  className={`btn btn-secondary`}
                   disabled={isSaving}
                 >
                   {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
@@ -1327,7 +1326,7 @@ export const ProductFormSinglePage: React.FC = () => {
               )}
               <button
                 onClick={handlePublish}
-                className="btn btn-primary"
+                className={`btn btn-primary`}
                 disabled={isSaving}
               >
                 {isSaving

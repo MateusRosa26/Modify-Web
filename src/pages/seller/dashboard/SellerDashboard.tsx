@@ -21,7 +21,7 @@ import {
   FiDollarSign,
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
-import './SellerDashboard.css';
+import s from './SellerDashboard.module.css';
 
 const statusLabels: Record<string, string> = {
   PENDING_PAYMENT: 'Aguardando Pagamento',
@@ -54,11 +54,11 @@ export const SellerDashboard: React.FC = () => {
   } = useSellerAnalyticsAdapter(period);
 
   const getTrendIcon = (value: number) =>
-    value >= 0 ? <FiTrendingUp className="stat-trend-icon" /> : <FiTrendingDown className="stat-trend-icon" />;
+    value >= 0 ? <FiTrendingUp className={s['stat-trend-icon']} /> : <FiTrendingDown className={s['stat-trend-icon']} />;
 
   if (isLoading) {
     return (
-      <div className="dashboard-loading">
+      <div className={s['dashboard-loading']}>
         <div className="loading-spinner"></div>
         <h2>Carregando dashboard...</h2>
         {error && <p className="error-message">Erro: {error.message}</p>}
@@ -68,7 +68,7 @@ export const SellerDashboard: React.FC = () => {
 
   if (error) {
     return (
-      <div className="dashboard-error">
+      <div className={s['dashboard-error']}>
         <h2>Erro ao carregar dashboard</h2>
         <p>{error.message}</p>
       </div>
@@ -76,34 +76,34 @@ export const SellerDashboard: React.FC = () => {
   }
 
   return (
-    <div className="seller-dashboard">
+    <div className={s['seller-dashboard']}>
       {/* Dashboard Header */}
-      <div className="dashboard-header-simple">
-        <div className="dashboard-header-left">
-          <div className="dashboard-title-wrapper">
+      <div className={s['dashboard-header-simple']}>
+        <div className={s['dashboard-header-left']}>
+          <div className={s['dashboard-title-wrapper']}>
             <h1>Início</h1>
           </div>
         </div>
-        <div className="dashboard-header-actions">
-          <div className="period-selector">
-            <span className="period-label">Período:</span>
+        <div className={s['dashboard-header-actions']}>
+          <div className={s['period-selector']}>
+            <span className={s['period-label']}>Período:</span>
             <button
               type="button"
-              className={`period-btn ${period === '7d' ? 'active' : ''}`}
+              className={`${s['period-btn']} ${period === '7d' ? s['active'] : ''}`}
               onClick={() => setPeriod('7d')}
             >
               7 dias
             </button>
             <button
               type="button"
-              className={`period-btn ${period === '30d' ? 'active' : ''}`}
+              className={`${s['period-btn']} ${period === '30d' ? s['active'] : ''}`}
               onClick={() => setPeriod('30d')}
             >
               30 dias
             </button>
             <button
               type="button"
-              className={`period-btn ${period === '60d' ? 'active' : ''}`}
+              className={`${s['period-btn']} ${period === '60d' ? s['active'] : ''}`}
               onClick={() => setPeriod('60d')}
             >
               60 dias
@@ -111,7 +111,7 @@ export const SellerDashboard: React.FC = () => {
           </div>
           <button
             type="button"
-            className="btn-new-product"
+            className={s['btn-new-product']}
             onClick={() => navigate('/seller/products/new')}
           >
             <FiPlus size={20} />
@@ -121,209 +121,209 @@ export const SellerDashboard: React.FC = () => {
       </div>
 
       {/* Estatísticas: comparativo período anterior → atual (equivalente à página de insights) */}
-      <div className="stats-section">
-        <div className="stats-section-inner">
-          <p className="stats-section-period-label">Período anterior → Período atual</p>
-          <div className="stats-grid stats-grid-two-rows">
+      <div className={s['stats-section']}>
+        <div className={s['stats-section-inner']}>
+          <p className={s['stats-section-period-label']}>Período anterior → Período atual</p>
+          <div className={`${s['stats-grid']} ${s['stats-grid-two-rows']}`}>
           {/* Card 1: Receita total */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiDollarSign className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiDollarSign className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Receita total</h3>
-              <div className="evolution-value">{formatCurrency(stats?.totalSales)}</div>
-              <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.salesRevenue >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
+              <div className={s['evolution-value']}>{formatCurrency(stats?.totalSales)}</div>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.salesRevenue >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.salesRevenue)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.salesRevenue)) : '0,00%'}</span>
               </div>
-              <div className="evolution-transition">
-                <span className="evolution-previous">{formatCurrency(periodComparison?.previous.salesRevenue ?? 0)}</span>
-                <span className="evolution-arrow">→</span>
-                <span className="evolution-current">{formatCurrency(periodComparison?.current.salesRevenue ?? 0)}</span>
+              <div className={s['evolution-transition']}>
+                <span className={s['evolution-previous']}>{formatCurrency(periodComparison?.previous.salesRevenue ?? 0)}</span>
+                <span className={s['evolution-arrow']}>→</span>
+                <span className={s['evolution-current']}>{formatCurrency(periodComparison?.current.salesRevenue ?? 0)}</span>
               </div>
             </div>
           </div>
           {/* Card 2: Vendas */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiShoppingBag className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiShoppingBag className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Vendas</h3>
-              <div className="evolution-value">{formatNumber(stats?.totalOrders ?? 0)}</div>
-              <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.salesCount >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
+              <div className={s['evolution-value']}>{formatNumber(stats?.totalOrders ?? 0)}</div>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.salesCount >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.salesCount)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.salesCount)) : '0,00%'}</span>
               </div>
-              <div className="evolution-transition">
-                <span className="evolution-previous">{periodComparison?.previous.salesCount ?? 0}</span>
-                <span className="evolution-arrow">→</span>
-                <span className="evolution-current">{periodComparison?.current.salesCount ?? 0}</span>
+              <div className={s['evolution-transition']}>
+                <span className={s['evolution-previous']}>{periodComparison?.previous.salesCount ?? 0}</span>
+                <span className={s['evolution-arrow']}>→</span>
+                <span className={s['evolution-current']}>{periodComparison?.current.salesCount ?? 0}</span>
               </div>
             </div>
           </div>
           {/* Card 3: Taxa de Conversão */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiTrendingUp className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiTrendingUp className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Taxa de Conversão</h3>
-              <div className="evolution-value">{formatPercentage(stats?.conversion)}</div>
-              <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.conversion >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
+              <div className={s['evolution-value']}>{formatPercentage(stats?.conversion)}</div>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.conversion >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.conversion)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.conversion)) : '0,00%'}</span>
               </div>
-              <div className="evolution-transition">
-                <span className="evolution-previous">{formatPercentage(periodComparison?.previous.conversion ?? 0)}</span>
-                <span className="evolution-arrow">→</span>
-                <span className="evolution-current">{formatPercentage(periodComparison?.current.conversion ?? 0)}</span>
+              <div className={s['evolution-transition']}>
+                <span className={s['evolution-previous']}>{formatPercentage(periodComparison?.previous.conversion ?? 0)}</span>
+                <span className={s['evolution-arrow']}>→</span>
+                <span className={s['evolution-current']}>{formatPercentage(periodComparison?.current.conversion ?? 0)}</span>
               </div>
             </div>
           </div>
           {/* Card 4: Ticket Médio */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiTag className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiTag className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Ticket Médio</h3>
-              <div className="evolution-value">{formatCurrency(stats?.averageTicket)}</div>
-              <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.avgTicket >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
+              <div className={s['evolution-value']}>{formatCurrency(stats?.averageTicket)}</div>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.avgTicket >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.avgTicket)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.avgTicket)) : '0,00%'}</span>
               </div>
-              <div className="evolution-transition">
-                <span className="evolution-previous">{formatCurrency(periodComparison?.previous.avgTicket ?? 0)}</span>
-                <span className="evolution-arrow">→</span>
-                <span className="evolution-current">{formatCurrency(periodComparison?.current.avgTicket ?? 0)}</span>
+              <div className={s['evolution-transition']}>
+                <span className={s['evolution-previous']}>{formatCurrency(periodComparison?.previous.avgTicket ?? 0)}</span>
+                <span className={s['evolution-arrow']}>→</span>
+                <span className={s['evolution-current']}>{formatCurrency(periodComparison?.current.avgTicket ?? 0)}</span>
               </div>
             </div>
           </div>
           {/* Card 5: Avaliação */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiStar className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiStar className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Avaliação</h3>
-              <div className="evolution-value">{stats?.rating != null ? stats.rating.toFixed(1) : '—'}</div>
-              <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.rating >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
+              <div className={s['evolution-value']}>{stats?.rating != null ? stats.rating.toFixed(1) : '—'}</div>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.rating >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.rating)}
                 <span>{periodComparison ? (periodComparison.growthPct.rating >= 0 ? '+' : '') + periodComparison.growthPct.rating.toFixed(1) : '0,0'}</span>
               </div>
-              <div className="evolution-transition">
-                <span className="evolution-previous">{(periodComparison?.previous.rating ?? 0).toFixed(1)}</span>
-                <span className="evolution-arrow">→</span>
-                <span className="evolution-current">{(periodComparison?.current.rating ?? 0).toFixed(1)}</span>
+              <div className={s['evolution-transition']}>
+                <span className={s['evolution-previous']}>{(periodComparison?.previous.rating ?? 0).toFixed(1)}</span>
+                <span className={s['evolution-arrow']}>→</span>
+                <span className={s['evolution-current']}>{(periodComparison?.current.rating ?? 0).toFixed(1)}</span>
               </div>
             </div>
           </div>
           {/* Card 6: Favoritos */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiHeart className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiHeart className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Favoritos</h3>
-              <div className="evolution-value">{formatNumber(stats?.totalFavorites ?? 0)}</div>
-              <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.favorites >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
+              <div className={s['evolution-value']}>{formatNumber(stats?.totalFavorites ?? 0)}</div>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.favorites >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.favorites)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.favorites)) : '0,00%'}</span>
               </div>
-              <div className="evolution-transition">
-                <span className="evolution-previous">{formatNumber(periodComparison?.previous.favorites ?? 0)}</span>
-                <span className="evolution-arrow">→</span>
-                <span className="evolution-current">{formatNumber(periodComparison?.current.favorites ?? 0)}</span>
+              <div className={s['evolution-transition']}>
+                <span className={s['evolution-previous']}>{formatNumber(periodComparison?.previous.favorites ?? 0)}</span>
+                <span className={s['evolution-arrow']}>→</span>
+                <span className={s['evolution-current']}>{formatNumber(periodComparison?.current.favorites ?? 0)}</span>
               </div>
             </div>
           </div>
           {/* Card 7: Visitas à Loja */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiHome className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiHome className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Visitas à Loja</h3>
-              <div className="evolution-value">{formatNumber(stats?.storeViews ?? 0)}</div>
-              <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.storeViews >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
+              <div className={s['evolution-value']}>{formatNumber(stats?.storeViews ?? 0)}</div>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.storeViews >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.storeViews)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.storeViews)) : '0,00%'}</span>
               </div>
-              <div className="evolution-transition">
-                <span className="evolution-previous">{formatNumber(periodComparison?.previous.storeViews ?? 0)}</span>
-                <span className="evolution-arrow">→</span>
-                <span className="evolution-current">{formatNumber(periodComparison?.current.storeViews ?? 0)}</span>
+              <div className={s['evolution-transition']}>
+                <span className={s['evolution-previous']}>{formatNumber(periodComparison?.previous.storeViews ?? 0)}</span>
+                <span className={s['evolution-arrow']}>→</span>
+                <span className={s['evolution-current']}>{formatNumber(periodComparison?.current.storeViews ?? 0)}</span>
               </div>
             </div>
           </div>
           {/* Card 8: Visitas a produtos */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiEye className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiEye className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Visitas a produtos</h3>
-              <div className="evolution-value">{formatNumber(stats?.productViews ?? 0)}</div>
-              <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.productViews >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
+              <div className={s['evolution-value']}>{formatNumber(stats?.productViews ?? 0)}</div>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.productViews >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.productViews)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.productViews)) : '0,00%'}</span>
               </div>
-              <div className="evolution-transition">
-                <span className="evolution-previous">{formatNumber(periodComparison?.previous.productViews ?? 0)}</span>
-                <span className="evolution-arrow">→</span>
-                <span className="evolution-current">{formatNumber(periodComparison?.current.productViews ?? 0)}</span>
+              <div className={s['evolution-transition']}>
+                <span className={s['evolution-previous']}>{formatNumber(periodComparison?.previous.productViews ?? 0)}</span>
+                <span className={s['evolution-arrow']}>→</span>
+                <span className={s['evolution-current']}>{formatNumber(periodComparison?.current.productViews ?? 0)}</span>
               </div>
             </div>
           </div>
           {/* Card 9: Itens no Carrinho */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiShoppingCart className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiShoppingCart className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Itens no Carrinho</h3>
-              <div className="evolution-value">{formatNumber(stats?.cartAdds ?? 0)}</div>
-              <div className={`evolution-trend ${periodComparison ? (periodComparison.growthPct.cartAdds >= 0 ? 'positive' : 'negative') : 'neutral'}`}>
+              <div className={s['evolution-value']}>{formatNumber(stats?.cartAdds ?? 0)}</div>
+              <div className={`${s['evolution-trend']} ${periodComparison ? (periodComparison.growthPct.cartAdds >= 0 ? s['positive'] : s['negative']) : s['neutral']}`}>
                 {periodComparison && getTrendIcon(periodComparison.growthPct.cartAdds)}
                 <span>{periodComparison ? formatPercentage(Math.abs(periodComparison.growthPct.cartAdds)) : '0,00%'}</span>
               </div>
-              <div className="evolution-transition">
-                <span className="evolution-previous">{formatNumber(periodComparison?.previous.cartAdds ?? 0)}</span>
-                <span className="evolution-arrow">→</span>
-                <span className="evolution-current">{formatNumber(periodComparison?.current.cartAdds ?? 0)}</span>
+              <div className={s['evolution-transition']}>
+                <span className={s['evolution-previous']}>{formatNumber(periodComparison?.previous.cartAdds ?? 0)}</span>
+                <span className={s['evolution-arrow']}>→</span>
+                <span className={s['evolution-current']}>{formatNumber(periodComparison?.current.cartAdds ?? 0)}</span>
               </div>
             </div>
           </div>
           {/* Card 10: Produtos Ativos */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <RiShirtLine className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <RiShirtLine className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Produtos Ativos</h3>
-              <p className="stat-value">{formatNumber(stats?.activeProducts ?? 0)}</p>
+              <p className={s['stat-value']}>{formatNumber(stats?.activeProducts ?? 0)}</p>
             </div>
           </div>
           {/* Card 11: Estoque Total */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiBox className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiBox className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Estoque Total</h3>
-              <p className="stat-value">{formatNumber(stats?.totalStock ?? 0)}</p>
+              <p className={s['stat-value']}>{formatNumber(stats?.totalStock ?? 0)}</p>
             </div>
           </div>
           {/* Card 12: Aguardando Envio */}
-          <div className="stat-card">
-            <div className="stat-icon">
-              <FiClock className="stat-icon-react" />
+          <div className={s['stat-card']}>
+            <div className={s['stat-icon']}>
+              <FiClock className={s['stat-icon-react']} />
             </div>
-            <div className="stat-content">
+            <div className={s['stat-content']}>
               <h3>Aguardando Envio</h3>
-              <p className="stat-value">{formatNumber(stats?.pendingOrders ?? 0)}</p>
+              <p className={s['stat-value']}>{formatNumber(stats?.pendingOrders ?? 0)}</p>
             </div>
           </div>
         </div>
@@ -332,10 +332,10 @@ export const SellerDashboard: React.FC = () => {
 
       {/* Atalho: Pedidos para enviar */}
       {stats?.pendingOrders != null && stats.pendingOrders > 0 && (
-        <div className="dashboard-actions">
+        <div className={s['dashboard-actions']}>
           <button
             type="button"
-            className="btn-actions-link"
+            className={s['btn-actions-link']}
             onClick={() => navigate('/seller/orders?status=READY_TO_SHIP')}
           >
             {stats.pendingOrders} pedido(s) aguardando envio →
@@ -344,10 +344,10 @@ export const SellerDashboard: React.FC = () => {
       )}
 
       {/* Content Grid */}
-      <div className="dashboard-content">
+      <div className={s['dashboard-content']}>
         {/* Recent Orders */}
-        <div className="content-card">
-          <div className="card-header">
+        <div className={s['content-card']}>
+          <div className={s['card-header']}>
             <h3>Pedidos Recentes</h3>
             <button
               type="button"
@@ -357,9 +357,9 @@ export const SellerDashboard: React.FC = () => {
               Ver todos
             </button>
           </div>
-          <div className="card-content">
+          <div className={s['card-content']}>
             {recentOrders && recentOrders.length > 0 ? (
-              <div className="orders-list">
+              <div className={s['orders-list']}>
                 {recentOrders.map((order) => (
                   <OrderCard
                     key={order.id}
@@ -370,13 +370,13 @@ export const SellerDashboard: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="empty-state-block">
-                <FiPackage className="empty-state-icon" size={40} />
-                <p className="empty-state-title">Ainda não há pedidos</p>
-                <p className="empty-state-text">Os pedidos aparecerão aqui quando os clientes comprarem.</p>
+              <div className={s['empty-state-block']}>
+                <FiPackage className={s['empty-state-icon']} size={40} />
+                <p className={s['empty-state-title']}>Ainda não há pedidos</p>
+                <p className={s['empty-state-text']}>Os pedidos aparecerão aqui quando os clientes comprarem.</p>
                 <button
                   type="button"
-                  className="btn-empty-state"
+                  className={s['btn-empty-state']}
                   onClick={() => navigate('/seller/orders')}
                 >
                   Ver pedidos
@@ -387,8 +387,8 @@ export const SellerDashboard: React.FC = () => {
         </div>
 
         {/* Top 5 Produtos com insights (layout ProductCard) */}
-        <div className="content-card dashboard-top5">
-          <div className="card-header">
+        <div className={`${s['content-card']} ${s['dashboard-top5']}`}>
+          <div className={s['card-header']}>
             <h3>Top 5 Produtos</h3>
             <button
               type="button"
@@ -398,9 +398,9 @@ export const SellerDashboard: React.FC = () => {
               Gerenciar
             </button>
           </div>
-          <div className="card-content">
+          <div className={s['card-content']}>
             {top5Products && top5Products.length > 0 ? (
-              <div className="products-list dashboard-top5-list">
+              <div className={`${s['products-list']} ${s['dashboard-top5-list']}`}>
                 {top5Products.map((product: any) => {
                   const images = product.images ?? [];
                   const mainImage = images.find((img: any) => img.is_primary) || images[0];
@@ -413,61 +413,61 @@ export const SellerDashboard: React.FC = () => {
                       handleCardClick();
                     }
                   };
-                  const stockAlertClass = product.stockStatus === 'out_of_stock' ? 'product-card--out-of-stock' : product.stockStatus === 'low_stock' ? 'product-card--low-stock' : '';
+                  const stockAlertClass = product.stockStatus === 'out_of_stock' ? s['product-card--out-of-stock'] : product.stockStatus === 'low_stock' ? s['product-card--low-stock'] : '';
                   return (
                     <div
                       key={product.id}
-                      className={`product-card${stockAlertClass ? ` ${stockAlertClass}` : ''}`}
+                      className={`${s['product-card']}${stockAlertClass ? ` ${stockAlertClass}` : ''}`}
                       role="button"
                       tabIndex={0}
                       onClick={handleCardClick}
                       onKeyDown={handleKeyDown}
                     >
-                      <div className="product-image-wrapper">
-                        <div className="product-image">
+                      <div className={s['product-image-wrapper']}>
+                        <div className={s['product-image']}>
                           {mainImage?.image ? (
                             <img
                               src={mainImage.image}
                               alt={mainImage.alt_text || product.name}
                             />
                           ) : (
-                            <div className="no-image">
+                            <div className={s['no-image']}>
                               <FiBox size={32} style={{ opacity: 0.3 }} />
                             </div>
                           )}
                         </div>
                       </div>
-                      <div className="product-info">
-                        <h4 className="product-name">{product.name}</h4>
-                        <div className="product-stats">
-                          <span className="views-count">
+                      <div className={s['product-info']}>
+                        <h4 className={s['product-name']}>{product.name}</h4>
+                        <div className={s['product-stats']}>
+                          <span className={s['views-count']}>
                             <FiEye size={14} />
                             {formatNumber(product._views ?? product.viewsThisMonth ?? 0)}
                           </span>
-                          <span className="sales-count">
+                          <span className={s['sales-count']}>
                             <FiShoppingBag size={14} />
                             {formatNumber(product._sales ?? product.salesThisMonth ?? 0)} vendas
                           </span>
-                          <span className="product-price-inline">
+                          <span className={s['product-price-inline']}>
                             {formatCurrency(displayPrice)}
                           </span>
-                          <span className="favorites-count">
+                          <span className={s['favorites-count']}>
                             <FiHeart size={14} />
                             {product.totalFavorites ?? 0}
                           </span>
-                          <span className="cart-additions-count">
+                          <span className={s['cart-additions-count']}>
                             <FiShoppingCart size={14} />
                             {product.cartAdditionsThisMonth ?? 0}
                           </span>
-                          <span className={`stock-status ${product.stockStatus || 'in_stock'}`}>
+                          <span className={`${s['stock-status']} ${s[product.stockStatus || 'in_stock'] || ''}`}>
                             {product.stockStatus === 'out_of_stock' ? 'Sem estoque' :
                              product.stockStatus === 'low_stock' ? 'Estoque baixo' :
                              'Em estoque'}
                           </span>
                         </div>
                       </div>
-                      <div className="product-price-badge-column">
-                        <span className="revenue-count">
+                      <div className={s['product-price-badge-column']}>
+                        <span className={s['revenue-count']}>
                           {formatCurrency(product._revenue ?? 0)} vendido
                         </span>
                       </div>
@@ -476,13 +476,13 @@ export const SellerDashboard: React.FC = () => {
                 })}
               </div>
             ) : (
-              <div className="empty-state-block">
-                <FiShoppingBag className="empty-state-icon" size={40} />
-                <p className="empty-state-title">Nenhum produto cadastrado</p>
-                <p className="empty-state-text">Cadastre produtos para ver o Top 5 com desempenho no período.</p>
+              <div className={s['empty-state-block']}>
+                <FiShoppingBag className={s['empty-state-icon']} size={40} />
+                <p className={s['empty-state-title']}>Nenhum produto cadastrado</p>
+                <p className={s['empty-state-text']}>Cadastre produtos para ver o Top 5 com desempenho no período.</p>
                 <button
                   type="button"
-                  className="btn-empty-state"
+                  className={s['btn-empty-state']}
                   onClick={() => navigate('/seller/products/new')}
                 >
                   Cadastrar primeiro produto

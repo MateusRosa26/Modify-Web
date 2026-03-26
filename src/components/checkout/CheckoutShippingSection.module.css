@@ -1,0 +1,130 @@
+.checkout-shipping-section {
+  margin-bottom: 2rem;
+}
+
+.checkout-shipping-section :global(.section-title) {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.shipping-message {
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 8px;
+  color: #6b7280;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.shipping-loading {
+  padding: 2rem;
+  text-align: center;
+  color: #6b7280;
+}
+
+.shipping-error {
+  padding: 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #dc2626;
+}
+
+.shipping-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.shipping-option {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: #fff;
+}
+
+.shipping-option:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.shipping-option.selected {
+  border-color: #3b82f6;
+  background: #eff6ff;
+}
+
+.shipping-radio {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 0.25rem;
+}
+
+.shipping-radio input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.shipping-content {
+  flex: 1;
+}
+
+.shipping-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+  gap: 1rem;
+}
+
+.shipping-header > div {
+  flex: 1;
+}
+
+.shipping-company {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin: 0.25rem 0 0 0;
+}
+
+.shipping-header h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+
+.shipping-price {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.shipping-estimate {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+.shipping-free-banner {
+  padding: 0.875rem 1rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  color: #166534;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.shipping-price-free {
+  color: #16a34a;
+  font-weight: 700;
+}

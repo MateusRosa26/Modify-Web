@@ -5,7 +5,7 @@ import { supabase } from '@lib/supabase';
 import { hasValidPaymentCredentials } from '@utils/auth/check-payment-credentials';
 import { SellerSidebar } from '../SellerSidebar';
 import { FiMenu, FiX } from 'react-icons/fi';
-import './SellerLayout.css';
+import s from './SellerLayout.module.css';
 
 interface SellerLayoutProps {
   children: React.ReactNode;
@@ -21,7 +21,7 @@ export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
     const checkMercadoPagoConnection = async () => {
       try {
         const { data: { user } } = await supabase.auth.getUser();
-        
+
         if (!user) {
           console.log('⚠️ Usuário não autenticado, redirecionando para home...');
           navigate('/', { replace: true });
@@ -57,7 +57,7 @@ export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
 
         // Verificar se tem payment credentials válidas
         const hasValidCredentials = await hasValidPaymentCredentials(user.id);
-        
+
         if (!hasValidCredentials) {
           console.log('⚠️ Não tem payment credentials válidas, redirecionando para vinculação...');
           navigate('/seller/signup?step=3', { replace: true });
@@ -77,7 +77,7 @@ export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
   // Mostrar loading enquanto verifica autenticação
   if (isCheckingAuth) {
     return (
-      <div className="seller-layout-loading">
+      <div className={s['seller-layout-loading']}>
         <div className="loading-spinner"></div>
         <h2>Verificando conexão...</h2>
       </div>
@@ -89,33 +89,33 @@ export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
       <Helmet>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <div className="seller-layout">
+      <div className={s['seller-layout']}>
       {/* Mobile Header with Hamburger */}
-      <header className="seller-mobile-header">
-        <button 
-          className="mobile-menu-toggle"
+      <header className={s['seller-mobile-header']}>
+        <button
+          className={s['mobile-menu-toggle']}
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
           aria-label="Toggle menu"
         >
           {isSidebarOpen ? <FiX size={24} /> : <FiMenu size={24} />}
         </button>
-        <h1 className="mobile-header-title">MODIFY</h1>
-        <div className="mobile-header-spacer"></div>
+        <h1 className={s['mobile-header-title']}>MODIFY</h1>
+        <div className={s['mobile-header-spacer']}></div>
       </header>
 
       {/* Overlay for mobile */}
       {isSidebarOpen && (
-        <div 
-          className="sidebar-overlay"
+        <div
+          className={s['sidebar-overlay']}
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
 
-      <SellerSidebar 
+      <SellerSidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
-      <main className="seller-main-content">
+      <main className={s['seller-main-content']}>
         {children}
       </main>
     </div>

@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { safeCreateUser } from '@utils/auth/safe-signup';
 import type { SignupData } from '@utils/auth/signup-validation';
-import { 
-  validateEmail, 
-  validateStrongPassword, 
+import {
+  validateEmail,
+  validateStrongPassword,
   validatePasswordConfirmation,
   validateRazaoSocial,
   validatePhone,
   validateCPF,
   validateCNPJCPF
 } from '@utils/validation';
+import s from './SellerSignupForm.module.css';
 
 interface SellerSignupFormProps {
   onSuccess?: () => void;
@@ -282,14 +283,14 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
   };
 
   return (
-    <form onSubmit={handleSubmit} className="seller-signup-form">
-      <div className="form-progress">
-        <div className={`step ${currentStep >= 1 ? 'active' : ''}`}>1</div>
-        <div className={`step ${currentStep >= 2 ? 'active' : ''}`}>2</div>
+    <form onSubmit={handleSubmit} className={s['seller-signup-form']}>
+      <div className={s['form-progress']}>
+        <div className={`${s.step} ${currentStep >= 1 ? s.active : ''}`}>1</div>
+        <div className={`${s.step} ${currentStep >= 2 ? s.active : ''}`}>2</div>
       </div>
       
       {currentStep === 1 && (
-        <div className="form-step">
+        <div className={s['form-step']}>
           <h3>Dados Pessoais</h3>
           
           <div className="form-group">
@@ -348,14 +349,14 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
             {errors.confirmPassword && <span className="error-message">{errors.confirmPassword}</span>}
           </div>
           
-          <button type="button" onClick={handleNext} className="next-button">
+          <button type="button" onClick={handleNext} className={s['next-button']}>
             Próximo
           </button>
         </div>
       )}
       
       {currentStep === 2 && (
-        <div className="form-step">
+        <div className={s['form-step']}>
           <h3>Dados de Vendedor</h3>
           
           <div className="form-group">
@@ -562,13 +563,13 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
           </div>
           
           <div className="form-actions">
-            <button type="button" onClick={handleBack} className="back-button">
+            <button type="button" onClick={handleBack} className={s['back-button']}>
               Voltar
             </button>
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={loading}
-              className="submit-button"
+              className={s['submit-button']}
             >
               {loading ? 'Criando conta...' : 'Criar Conta'}
             </button>
@@ -577,7 +578,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
       )}
       
       {errors.general && (
-        <div className="error-message general-error">
+        <div className={s['general-error']}>
           {errors.general}
         </div>
       )}

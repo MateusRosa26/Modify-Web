@@ -7,10 +7,10 @@ import { useStoreTagsFilter } from '@hooks/store/use-store-tags-filter';
 import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 import { getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import { ROUTES } from '@constants/routes';
-import './MarketplaceNavigation.css';
+import s from './MarketplaceNavigation.module.css';
 
 const DROPDOWN_CLOSE_DELAY_MS = 280;
-/** Faixa (px) em que o painel sobrepõe o botão para evitar “vão” ao mover o mouse de baixo para cima */
+/** Faixa (px) em que o painel sobrepõe o botão para evitar "vão" ao mover o mouse de baixo para cima */
 const DROPDOWN_OVERLAP_PX = 10;
 /** Categorias ocultas no dropdown da nav (não exibidas na lista) */
 const HIDDEN_CATEGORY_NAMES = ['Moda Pet', 'Infantil'];
@@ -118,7 +118,7 @@ export const MarketplaceNavigation: React.FC = () => {
     cancelCloseTimeout();
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
-      const headerWrapper = ref.current.closest('.header-sticky-wrapper');
+      const headerWrapper = ref.current.closest('[data-header-sticky]');
       const headerBottom = headerWrapper
         ? (headerWrapper as HTMLElement).getBoundingClientRect().bottom
         : rect.bottom - DROPDOWN_OVERLAP_PX;
@@ -170,43 +170,43 @@ export const MarketplaceNavigation: React.FC = () => {
   };
 
   return (
-    <nav className="marketplace-navigation">
-      <div className="marketplace-nav-container">
+    <nav className={s['marketplace-navigation']}>
+      <div className={s['marketplace-nav-container']}>
         <button
-          className={`marketplace-nav-item${isRecomendadosActive ? ' active' : ''}`}
+          className={`${s['marketplace-nav-item']}${isRecomendadosActive ? ` ${s['active']}` : ''}`}
           onClick={handleRecomendadosClick}
         >
           Recomendados
         </button>
 
         <button
-          className={`marketplace-nav-item${isPromocoesActive ? ' active' : ''}`}
+          className={`${s['marketplace-nav-item']}${isPromocoesActive ? ` ${s['active']}` : ''}`}
           onClick={handlePromocoesClick}
         >
           Promoções
         </button>
 
         <button
-          className={`marketplace-nav-item${isMasculinoActive ? ' active' : ''}`}
+          className={`${s['marketplace-nav-item']}${isMasculinoActive ? ` ${s['active']}` : ''}`}
           onClick={() => handleGenderChange('MASCULINO')}
         >
           Masculino
         </button>
         <button
-          className={`marketplace-nav-item${isFemininoActive ? ' active' : ''}`}
+          className={`${s['marketplace-nav-item']}${isFemininoActive ? ` ${s['active']}` : ''}`}
           onClick={() => handleGenderChange('FEMININO')}
         >
           Feminino
         </button>
 
-        <div 
-          className="marketplace-nav-item-dropdown" 
+        <div
+          className={s['marketplace-nav-item-dropdown']}
           ref={categoriesRef}
           onMouseEnter={() => handleDropdownEnter('categories', categoriesRef)}
           onMouseLeave={handleDropdownLeave}
         >
           <button
-            className={`marketplace-nav-item${isCategoriasActive ? ' active' : ''}`}
+            className={`${s['marketplace-nav-item']}${isCategoriasActive ? ` ${s['active']}` : ''}`}
             aria-expanded={activeDropdown === 'categories'}
             onMouseEnter={handleDropdownPanelEnter}
           >
@@ -218,14 +218,14 @@ export const MarketplaceNavigation: React.FC = () => {
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className={`dropdown-arrow ${activeDropdown === 'categories' ? 'open' : ''}`}
+              className={`${s['dropdown-arrow']} ${activeDropdown === 'categories' ? s['open'] : ''}`}
             >
               <path d="M3 4.5L6 7.5L9 4.5" />
             </svg>
           </button>
           {activeDropdown === 'categories' && dropdownPosition && (
-            <div 
-              className="marketplace-dropdown"
+            <div
+              className={s['marketplace-dropdown']}
               style={{
                 position: 'fixed',
                 top: `${dropdownPosition.top}px`,
@@ -234,7 +234,7 @@ export const MarketplaceNavigation: React.FC = () => {
               onMouseEnter={handleDropdownPanelEnter}
               onMouseLeave={handleDropdownPanelLeave}
             >
-              <div className="marketplace-dropdown-content">
+              <div className={s['marketplace-dropdown-content']}>
                 {(() => {
                   const visibleCategories = categories
                     .filter((c) => !HIDDEN_CATEGORY_NAMES.includes(c.name))
@@ -249,14 +249,14 @@ export const MarketplaceNavigation: React.FC = () => {
                     visibleCategories.map((category) => (
                       <button
                         key={category.id}
-                        className="marketplace-dropdown-item"
+                        className={s['marketplace-dropdown-item']}
                         onClick={() => handleCategoryClick(category.id)}
                       >
                         {category.name}
                       </button>
                     ))
                   ) : (
-                    <div className="marketplace-dropdown-empty">Nenhuma categoria encontrada</div>
+                    <div className={s['marketplace-dropdown-empty']}>Nenhuma categoria encontrada</div>
                   );
                 })()}
               </div>
@@ -264,14 +264,14 @@ export const MarketplaceNavigation: React.FC = () => {
           )}
         </div>
 
-        <div 
-          className="marketplace-nav-item-dropdown" 
+        <div
+          className={s['marketplace-nav-item-dropdown']}
           ref={brandsRef}
           onMouseEnter={() => handleDropdownEnter('brands', brandsRef)}
           onMouseLeave={handleDropdownLeave}
         >
           <button
-            className={`marketplace-nav-item${isMarcasActive ? ' active' : ''}`}
+            className={`${s['marketplace-nav-item']}${isMarcasActive ? ` ${s['active']}` : ''}`}
             aria-expanded={activeDropdown === 'brands'}
             onMouseEnter={handleDropdownPanelEnter}
           >
@@ -283,14 +283,14 @@ export const MarketplaceNavigation: React.FC = () => {
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className={`dropdown-arrow ${activeDropdown === 'brands' ? 'open' : ''}`}
+              className={`${s['dropdown-arrow']} ${activeDropdown === 'brands' ? s['open'] : ''}`}
             >
               <path d="M3 4.5L6 7.5L9 4.5" />
             </svg>
           </button>
           {activeDropdown === 'brands' && dropdownPosition && (
-            <div 
-              className="marketplace-dropdown marketplace-dropdown-brands"
+            <div
+              className={`${s['marketplace-dropdown']} ${s['marketplace-dropdown-brands']}`}
               style={{
                 position: 'fixed',
                 top: `${dropdownPosition.top}px`,
@@ -299,19 +299,19 @@ export const MarketplaceNavigation: React.FC = () => {
               onMouseEnter={handleDropdownPanelEnter}
               onMouseLeave={handleDropdownPanelLeave}
             >
-              <div className="marketplace-dropdown-content">
+              <div className={s['marketplace-dropdown-content']}>
                 {brands.length > 0 ? (
                   brands.map((brand) => (
                     <button
                       key={brand.id}
-                      className="marketplace-dropdown-item"
+                      className={s['marketplace-dropdown-item']}
                       onClick={() => handleMarcaClick(brand.id)}
                     >
                       {brand.brand_name}
                     </button>
                   ))
                 ) : (
-                  <div className="marketplace-dropdown-empty">Nenhuma marca encontrada</div>
+                  <div className={s['marketplace-dropdown-empty']}>Nenhuma marca encontrada</div>
                 )}
               </div>
             </div>
@@ -319,13 +319,13 @@ export const MarketplaceNavigation: React.FC = () => {
         </div>
 
         <div
-          className="marketplace-nav-item-dropdown"
+          className={s['marketplace-nav-item-dropdown']}
           ref={stylesRef}
           onMouseEnter={() => handleDropdownEnter('styles', stylesRef)}
           onMouseLeave={handleDropdownLeave}
         >
           <button
-            className={`marketplace-nav-item${isEstilosActive ? ' active' : ''}`}
+            className={`${s['marketplace-nav-item']}${isEstilosActive ? ` ${s['active']}` : ''}`}
             aria-expanded={activeDropdown === 'styles'}
             onMouseEnter={handleDropdownPanelEnter}
           >
@@ -337,14 +337,14 @@ export const MarketplaceNavigation: React.FC = () => {
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className={`dropdown-arrow ${activeDropdown === 'styles' ? 'open' : ''}`}
+              className={`${s['dropdown-arrow']} ${activeDropdown === 'styles' ? s['open'] : ''}`}
             >
               <path d="M3 4.5L6 7.5L9 4.5" />
             </svg>
           </button>
           {activeDropdown === 'styles' && dropdownPosition && (
             <div
-              className="marketplace-dropdown marketplace-dropdown-brands"
+              className={`${s['marketplace-dropdown']} ${s['marketplace-dropdown-brands']}`}
               style={{
                 position: 'fixed',
                 top: `${dropdownPosition.top}px`,
@@ -353,19 +353,19 @@ export const MarketplaceNavigation: React.FC = () => {
               onMouseEnter={handleDropdownPanelEnter}
               onMouseLeave={handleDropdownPanelLeave}
             >
-              <div className="marketplace-dropdown-content">
+              <div className={s['marketplace-dropdown-content']}>
                 {styleTags.length > 0 ? (
                   styleTags.map((tag) => (
                     <button
                       key={tag.id}
-                      className="marketplace-dropdown-item"
+                      className={s['marketplace-dropdown-item']}
                       onClick={() => handleStyleClick(tag.value)}
                     >
                       {getStyleTagDisplayLabel(tag.label)}
                     </button>
                   ))
                 ) : (
-                  <div className="marketplace-dropdown-empty">Nenhum estilo encontrado</div>
+                  <div className={s['marketplace-dropdown-empty']}>Nenhum estilo encontrado</div>
                 )}
               </div>
             </div>

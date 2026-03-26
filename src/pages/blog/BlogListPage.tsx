@@ -9,7 +9,7 @@ import { useBlogListMeta } from '@hooks/blog/use-blog-meta';
 import { BlogCard } from '@components/blog/BlogCard';
 import { StructuredData } from '@components/seo';
 import { BASE_URL } from '@config/seo';
-import './BlogListPage.css';
+import s from './BlogListPage.module.css';
 
 export const BlogListPage: React.FC = () => {
   const { data: blogIndex, isLoading, error } = useBlogPosts();
@@ -49,13 +49,13 @@ export const BlogListPage: React.FC = () => {
   };
 
   return (
-    <div className="blog-page">
+    <div className={s['blog-page']}>
       <StructuredData data={structuredData} />
-      <main className="blog-main">
-        <section className="marketplace-section blog-list-section">
+      <main className={s['blog-main']}>
+        <section className={`marketplace-section ${s['blog-list-section']}`}>
           <div className="container">
             <h1 className="section-title">Blog</h1>
-            
+
             {isLoading && (
               <div className="loading-state">
                 <p>Carregando posts...</p>
@@ -75,7 +75,7 @@ export const BlogListPage: React.FC = () => {
             )}
 
             {blogIndex && blogIndex.posts.length > 0 && (
-              <div className="blog-grid">
+              <div className={s['blog-grid']}>
                 {blogIndex.posts.map((post) => (
                   <BlogCard key={post.slug} post={post} />
                 ))}

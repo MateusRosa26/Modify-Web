@@ -438,10 +438,10 @@ describe('ProductDetailsPage — Quick Wins', () => {
 
     it('tamanho esgotado está dentro de um elemento com tooltip content', () => {
       renderPage();
-      // O Tooltip renderiza um .tooltip-trigger wrapper
-      // Verificar que o botão G está dentro de um tooltip-trigger
+      // O Tooltip renderiza um span wrapper com tabindex
+      // Verificar que o botão G está dentro de um span com tabindex (CSS Modules)
       const btn = screen.getByRole('button', { name: 'G' });
-      expect(btn.closest('.tooltip-trigger')).toBeInTheDocument();
+      expect(btn.closest('span[tabindex="0"]')).toBeInTheDocument();
     });
 
   });

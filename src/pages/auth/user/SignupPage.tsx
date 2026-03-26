@@ -4,11 +4,11 @@ import { FiChevronLeft } from 'react-icons/fi';
 import { UserSignupForm } from '@components/auth/UserSignupForm/UserSignupForm';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
-import './SignupPage.css';
+import s from './SignupPage.module.css';
 
 export const UserSignupPage: React.FC = () => {
   const navigate = useNavigate();
-  
+
   // SEO Meta Tags
   const seoData = usePageSEO({
     title: 'Criar Conta | Comprar na Modify',
@@ -30,28 +30,28 @@ export const UserSignupPage: React.FC = () => {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <div className="signup-page">
-        <div className="auth-container">
-          <div className="auth-header">
+      <div className={s['signup-page']}>
+        <div className={s['auth-container']}>
+          <div className={s['auth-header']}>
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="signup-header-back"
+            className={s['signup-header-back']}
           >
             <FiChevronLeft /> Voltar
           </button>
           <h1>MODIFY</h1>
           <p>Marketplace de Moda Único</p>
         </div>
-        
-        <div className="auth-content">
-          <UserSignupForm 
+
+        <div className={s['auth-content']}>
+          <UserSignupForm
             onSuccess={handleSignupSuccess}
             onError={handleError}
           />
         </div>
-        
-        <div className="auth-footer">
+
+        <div className={s['auth-footer']}>
           <p>
             Já tem uma conta?{' '}
             <a href="/login">Faça login</a>
@@ -71,4 +71,3 @@ export const UserSignupPage: React.FC = () => {
     </>
   );
 };
-

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import './MaterialBadge.css';
+import s from './MaterialBadge.module.css';
 
 export interface FabricMatrix {
   id: string;
@@ -24,9 +24,9 @@ export const MaterialBadge: React.FC<MaterialBadgeProps> = React.memo(({
   );
 
   return (
-    <div className={`material-badge-primary ${className}`}>
-      <span className="material-icon" aria-hidden="true">🧶</span>
-      <span className="material-name">{displayText}</span>
+    <div className={`${s['material-badge-primary']} ${className}`}>
+      <span className={s['material-icon']} aria-hidden="true">🧶</span>
+      <span className={s['material-name']}>{displayText}</span>
     </div>
   );
 });

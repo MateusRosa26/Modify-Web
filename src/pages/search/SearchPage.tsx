@@ -6,7 +6,7 @@ import { useProductSearch } from '@hooks/homepage/use-product-search';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ROUTES } from '@constants/routes';
-import './SearchPage.css';
+import s from './SearchPage.module.css';
 
 type SearchTab = 'produtos' | 'lojas';
 
@@ -51,19 +51,19 @@ export default function SearchPage() {
         <meta name="robots" content="noindex" />
       </Helmet>
 
-      <div className="search-page">
-        <div className="search-page__header">
-          <h1 className="search-page__title">
+      <div className={s['search-page']}>
+        <div className={s['search-page__header']}>
+          <h1 className={s['search-page__title']}>
             Resultados para <em>"{q}"</em>
           </h1>
         </div>
 
         {/* Tabs */}
-        <div className="search-page__tabs" role="tablist">
+        <div className={s['search-page__tabs']} role="tablist">
           <button
             role="tab"
             aria-selected={activeTab === 'produtos'}
-            className={`search-page__tab${activeTab === 'produtos' ? ' search-page__tab--active' : ''}`}
+            className={`${s['search-page__tab']}${activeTab === 'produtos' ? ` ${s['search-page__tab--active']}` : ''}`}
             onClick={() => handleTabChange('produtos')}
           >
             Produtos
@@ -72,7 +72,7 @@ export default function SearchPage() {
           <button
             role="tab"
             aria-selected={activeTab === 'lojas'}
-            className={`search-page__tab${activeTab === 'lojas' ? ' search-page__tab--active' : ''}`}
+            className={`${s['search-page__tab']}${activeTab === 'lojas' ? ` ${s['search-page__tab--active']}` : ''}`}
             onClick={() => handleTabChange('lojas')}
           >
             Lojas
@@ -84,21 +84,21 @@ export default function SearchPage() {
         {activeTab === 'produtos' && (
           <>
             {productsLoading ? (
-              <div className="search-page__skeleton-grid" aria-busy="true" aria-label="Carregando produtos">
+              <div className={s['search-page__skeleton-grid']} aria-busy="true" aria-label="Carregando produtos">
                 {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
-                  <div key={i} className="search-page__skeleton-card" />
+                  <div key={i} className={s['search-page__skeleton-card']} />
                 ))}
               </div>
             ) : products.length > 0 ? (
-              <div className="search-page__product-grid">
+              <div className={s['search-page__product-grid']}>
                 {products.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
             ) : (
-              <div className="search-page__empty">
-                <p className="search-page__empty-title">Nenhum produto encontrado para "{q}"</p>
-                <p className="search-page__empty-hint">
+              <div className={s['search-page__empty']}>
+                <p className={s['search-page__empty-title']}>Nenhum produto encontrado para "{q}"</p>
+                <p className={s['search-page__empty-hint']}>
                   {stores.length > 0
                     ? `Encontramos ${stores.length} loja${stores.length > 1 ? 's' : ''} — experimente a aba Lojas.`
                     : 'Tente um termo diferente ou explore o marketplace.'}
@@ -112,13 +112,13 @@ export default function SearchPage() {
         {activeTab === 'lojas' && (
           <>
             {storesLoading ? (
-              <div className="search-page__store-list" aria-busy="true" aria-label="Carregando lojas">
+              <div className={s['search-page__store-list']} aria-busy="true" aria-label="Carregando lojas">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="search-page__skeleton-row" />
+                  <div key={i} className={s['search-page__skeleton-row']} />
                 ))}
               </div>
             ) : stores.length > 0 ? (
-              <div className="search-page__store-list">
+              <div className={s['search-page__store-list']}>
                 {stores.map((store) => {
                   const initial = (store.brand_name ?? 'L').charAt(0).toUpperCase();
                   const subtitle = store.style_tags && store.style_tags.length > 0
@@ -128,7 +128,7 @@ export default function SearchPage() {
                   return (
                     <div
                       key={store.id}
-                      className="search-page__store-row"
+                      className={s['search-page__store-row']}
                       role="button"
                       tabIndex={0}
                       onClick={() => handleStoreClick(store.id)}
@@ -140,7 +140,7 @@ export default function SearchPage() {
                       }}
                       aria-label={`Ver loja ${store.brand_name ?? 'Loja'}`}
                     >
-                      <div className={`search-page__store-avatar${store.profile_image ? ' search-page__store-avatar--has-logo' : ''}`}>
+                      <div className={`${s['search-page__store-avatar']}${store.profile_image ? ` ${s['search-page__store-avatar--has-logo']}` : ''}`}>
                         {store.profile_image ? (
                           <img
                             src={store.profile_image}
@@ -152,23 +152,23 @@ export default function SearchPage() {
                           initial
                         )}
                       </div>
-                      <div className="search-page__store-info">
-                        <div className="search-page__store-name">
+                      <div className={s['search-page__store-info']}>
+                        <div className={s['search-page__store-name']}>
                           {store.brand_name ?? 'Loja sem nome'}
                         </div>
                         {subtitle && (
-                          <div className="search-page__store-sub">{subtitle}</div>
+                          <div className={s['search-page__store-sub']}>{subtitle}</div>
                         )}
                       </div>
-                      <FiChevronRight size={18} className="search-page__store-arrow" />
+                      <FiChevronRight size={18} className={s['search-page__store-arrow']} />
                     </div>
                   );
                 })}
               </div>
             ) : (
-              <div className="search-page__empty">
-                <p className="search-page__empty-title">Nenhuma loja encontrada para "{q}"</p>
-                <p className="search-page__empty-hint">
+              <div className={s['search-page__empty']}>
+                <p className={s['search-page__empty-title']}>Nenhuma loja encontrada para "{q}"</p>
+                <p className={s['search-page__empty-hint']}>
                   {products.length > 0
                     ? `Encontramos ${products.length} produto${products.length > 1 ? 's' : ''} — experimente a aba Produtos.`
                     : 'Tente um termo diferente ou explore as lojas do marketplace.'}

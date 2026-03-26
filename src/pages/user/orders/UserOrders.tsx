@@ -5,7 +5,7 @@ import { useOrderReviewsStatus } from '@hooks/user/use-order-reviews-status';
 import { formatCurrency } from '@utils/formatters';
 import { FiEye, FiChevronLeft, FiChevronRight, FiHelpCircle, FiStar, FiMapPin } from 'react-icons/fi';
 import { ReviewFormModal } from '@components/reviews/ReviewFormModal';
-import './UserOrders.css';
+import s from './UserOrders.module.css';
 
 const ITEMS_PER_PAGE = 5;
 
@@ -78,18 +78,18 @@ export const UserOrders: React.FC = () => {
   // Obter classe CSS do status
   const getStatusClass = (status: string) => {
     const statusClassMap: Record<string, string> = {
-      'PENDING_PAYMENT': 'status-processing',
-      'PAYMENT_CONFIRMED': 'status-confirmed',
-      'IN_PRODUCTION': 'status-production',
-      'READY_TO_SHIP': 'status-ready',
-      'SHIPPED': 'status-shipped',
-      'DELIVERED': 'status-delivered',
-      'COMPLETED': 'status-completed',
-      'CANCELLED': 'status-cancelled',
-      'REFUNDED': 'status-refunded',
-      'DISPUTED': 'status-disputed',
+      'PENDING_PAYMENT': s['status-processing'],
+      'PAYMENT_CONFIRMED': s['status-confirmed'],
+      'IN_PRODUCTION': s['status-production'],
+      'READY_TO_SHIP': s['status-ready'],
+      'SHIPPED': s['status-shipped'],
+      'DELIVERED': s['status-delivered'],
+      'COMPLETED': s['status-completed'],
+      'CANCELLED': s['status-cancelled'],
+      'REFUNDED': s['status-refunded'],
+      'DISPUTED': s['status-disputed'],
     };
-    return statusClassMap[status] || 'status-default';
+    return statusClassMap[status] || s['status-default'];
   };
 
   // Calcular intervalo de datas
@@ -151,7 +151,7 @@ export const UserOrders: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="user-orders">
+      <div className={s['user-orders']}>
         <div className="loading-state">
           <div className="loading-spinner"></div>
           <p>Carregando pedidos...</p>
@@ -162,8 +162,8 @@ export const UserOrders: React.FC = () => {
 
   if (error) {
     return (
-      <div className="user-orders">
-        <div className="error-state">
+      <div className={s['user-orders']}>
+        <div className={s['error-state']}>
           <p>Erro ao carregar pedidos. Tente novamente mais tarde.</p>
         </div>
       </div>
@@ -171,14 +171,14 @@ export const UserOrders: React.FC = () => {
   }
 
   return (
-    <div className="user-orders">
+    <div className={s['user-orders']}>
       <h1>Meus Pedidos</h1>
 
       {/* Filters */}
-      <div className="orders-filters">
+      <div className={s['orders-filters']}>
         {/* Status */}
         <select
-          className="status-filter-select"
+          className={s['status-filter-select']}
           value={selectedStatus}
           onChange={(e) => setSelectedStatus(e.target.value)}
           aria-label="Filtrar por status"
@@ -195,12 +195,12 @@ export const UserOrders: React.FC = () => {
         </select>
 
         {/* Filtros de data */}
-        <div className="date-filter-chips" role="group" aria-label="Filtrar por período">
+        <div className={s['date-filter-chips']} role="group" aria-label="Filtrar por período">
           {DATE_PRESETS.map((preset) => (
             <button
               key={preset.value}
               type="button"
-              className={`date-chip ${dateRange === preset.value ? 'active' : ''}`}
+              className={`${s['date-chip']} ${dateRange === preset.value ? s.active : ''}`}
               onClick={() => setDateRange(preset.value)}
             >
               {preset.label}
@@ -212,50 +212,50 @@ export const UserOrders: React.FC = () => {
       {/* Orders List */}
       {filteredOrders.length > 0 ? (
         <>
-          <div className="orders-list">
+          <div className={s['orders-list']}>
             {paginatedOrders.map((order) => {
               const firstItem = order.items?.[0];
               const productImage = firstItem?.product?.images?.find((img: any) => img.is_primary)?.image
                 || firstItem?.product?.images?.[0]?.image;
 
               return (
-                <div key={order.id} className="order-card">
-                  <div className="order-header-info">
-                    <div className="order-number-date">
-                      <span className="order-number">Pedido #{formatOrderNumber(order.order_number, order.id)}</span>
-                      <span className="order-date">{formatDate(order.created_at)}</span>
+                <div key={order.id} className={s['order-card']}>
+                  <div className={s['order-header-info']}>
+                    <div className={s['order-number-date']}>
+                      <span className={s['order-number']}>Pedido #{formatOrderNumber(order.order_number, order.id)}</span>
+                      <span className={s['order-date']}>{formatDate(order.created_at)}</span>
                     </div>
-                    <div className="order-status-price">
-                      <span className={`order-status ${getStatusClass(order.status)}`}>
+                    <div className={s['order-status-price']}>
+                      <span className={`${s['order-status']} ${getStatusClass(order.status)}`}>
                         {getStatusLabel(order.status)}
                       </span>
-                      <span className="order-total">{formatCurrency(order.total_amount)}</span>
+                      <span className={s['order-total']}>{formatCurrency(order.total_amount)}</span>
                     </div>
                   </div>
 
-                  <div className="order-items">
+                  <div className={s['order-items']}>
                     {order.items?.map((item, index) => (
-                      <div key={item.id} className="order-item">
+                      <div key={item.id} className={s['order-item']}>
                         {index === 0 && productImage && (
                           <img
                             src={productImage}
                             alt={item.product?.name || 'Produto'}
-                            className="product-thumbnail"
+                            className={s['product-thumbnail']}
                             onError={(e) => {
                               (e.target as HTMLImageElement).style.display = 'none';
                             }}
                           />
                         )}
-                        <div className="item-info">
-                          <p className="item-name">
+                        <div className={s['item-info']}>
+                          <p className={s['item-name']}>
                             {item.product?.name || 'Produto não encontrado'}
                           </p>
-                          <p className="item-seller">
+                          <p className={s['item-seller']}>
                             {order.seller?.brand_name || 'Modify Upcycle Studio'} · Qtd: {item.quantity}
                           </p>
                         </div>
                         <button
-                          className="btn-help"
+                          className={s['btn-help']}
                           onClick={() => navigate(`/user/support/new?orderId=${order.id}&productId=${item.product_id}`)}
                           title="Preciso de ajuda com este produto"
                         >
@@ -267,8 +267,8 @@ export const UserOrders: React.FC = () => {
                   </div>
 
                   {order.shipping_address && (
-                    <div className="order-shipping-address">
-                      <FiMapPin size={13} className="order-shipping-icon" />
+                    <div className={s['order-shipping-address']}>
+                      <FiMapPin size={13} className={s['order-shipping-icon']} />
                       <span>
                         {order.shipping_address.street_address}, {order.shipping_address.city} — {order.shipping_address.state}
                         {order.shipping_address.postal_code ? `, ${order.shipping_address.postal_code}` : ''}
@@ -276,9 +276,9 @@ export const UserOrders: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="order-card-actions">
+                  <div className={s['order-card-actions']}>
                     <button
-                      className="btn-view-details"
+                      className={s['btn-view-details']}
                       onClick={() => navigate(`/user/orders/${order.id}`)}
                     >
                       <FiEye size={16} />
@@ -287,7 +287,7 @@ export const UserOrders: React.FC = () => {
                     {(order.status === 'DELIVERED' || order.status === 'COMPLETED') && (
                       <button
                         type="button"
-                        className="btn-review-order"
+                        className={s['btn-review-order']}
                         onClick={() => setReviewModalOrderId(order.id)}
                       >
                         <FiStar size={16} />
@@ -302,9 +302,9 @@ export const UserOrders: React.FC = () => {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="pagination-controls">
+            <div className={s['pagination-controls']}>
               <button
-                className="pagination-btn"
+                className={s['pagination-btn']}
                 onClick={handlePreviousPage}
                 disabled={currentPage === 1}
                 aria-label="Página anterior"
@@ -312,11 +312,11 @@ export const UserOrders: React.FC = () => {
                 <FiChevronLeft size={20} />
               </button>
 
-              <div className="pagination-numbers">
+              <div className={s['pagination-numbers']}>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                   <button
                     key={page}
-                    className={`pagination-number ${currentPage === page ? 'active' : ''}`}
+                    className={`${s['pagination-number']} ${currentPage === page ? s.active : ''}`}
                     onClick={() => handlePageChange(page)}
                     aria-label={`Ir para página ${page}`}
                     aria-current={currentPage === page ? 'page' : undefined}
@@ -327,7 +327,7 @@ export const UserOrders: React.FC = () => {
               </div>
 
               <button
-                className="pagination-btn"
+                className={s['pagination-btn']}
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}
                 aria-label="Próxima página"
@@ -338,7 +338,7 @@ export const UserOrders: React.FC = () => {
           )}
 
           {/* Pagination Info */}
-          <div className="pagination-info">
+          <div className={s['pagination-info']}>
             <p>
               Mostrando {((currentPage - 1) * ITEMS_PER_PAGE) + 1}–{Math.min(currentPage * ITEMS_PER_PAGE, filteredOrders.length)} de {filteredOrders.length} pedido{filteredOrders.length !== 1 ? 's' : ''}
             </p>
@@ -350,7 +350,7 @@ export const UserOrders: React.FC = () => {
           {(dateRange !== 'all' || selectedStatus !== 'all') && (
             <button
               type="button"
-              className="btn-clear-filters"
+              className={s['btn-clear-filters']}
               onClick={() => { setDateRange('all'); setSelectedStatus('all'); }}
             >
               Limpar filtros

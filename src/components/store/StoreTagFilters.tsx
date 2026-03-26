@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { FiSearch, FiChevronDown } from 'react-icons/fi';
 import { useStoreTagsFilter } from '@hooks/store/use-store-tags-filter';
 import { useDebounce } from '@hooks/utils/useDebounce';
-import './StoreTagFilters.css';
+import s from './StoreTagFilters.module.css';
 
 export type StoreSortOption = 'recommended' | 'rating' | 'az';
 
@@ -89,14 +89,14 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
   const estiloLabel = activeTagCount > 0 ? `Estilos (${activeTagCount})` : 'Estilos';
 
   return (
-    <div className="store-filters store-filters-inline">
-      <div className="store-filters-search-wrap">
-        <span className="store-filters-search-icon" aria-hidden>
+    <div className={`${s['store-filters']} ${s['store-filters-inline']}`}>
+      <div className={s['store-filters-search-wrap']}>
+        <span className={s['store-filters-search-icon']} aria-hidden>
           <FiSearch size={18} />
         </span>
         <input
           type="search"
-          className="store-filters-search"
+          className={s['store-filters-search']}
           placeholder="Buscar loja por nome..."
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
@@ -104,15 +104,15 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
         />
       </div>
 
-      <div className="store-filters-right">
-      <div className="store-filters-sort">
+      <div className={s['store-filters-right']}>
+      <div className={s['store-filters-sort']}>
         {SORT_OPTIONS.map((opt) => {
           const isSelected = (localFilters.sort ?? 'recommended') === opt.value;
           return (
             <button
               key={opt.value}
               type="button"
-              className={`store-filters-sort-pill ${isSelected ? 'active' : ''}`}
+              className={`${s['store-filters-sort-pill']} ${isSelected ? s.active : ''}`}
               onClick={() => handleSortChange(opt.value)}
             >
               {opt.label}
@@ -122,23 +122,23 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
       </div>
 
       {!isLoading && tags.length > 0 && (
-        <div className="store-filters-estilo-wrap" ref={estiloRef}>
+        <div className={s['store-filters-estilo-wrap']} ref={estiloRef}>
           <button
             type="button"
-            className={`store-filters-estilo-trigger ${estiloOpen ? 'open' : ''} ${activeTagCount > 0 ? 'has-selection' : ''}`}
+            className={`${s['store-filters-estilo-trigger']} ${estiloOpen ? s.open : ''} ${activeTagCount > 0 ? s['has-selection'] : ''}`}
             onClick={() => setEstiloOpen((v) => !v)}
             aria-expanded={estiloOpen}
             aria-haspopup="true"
           >
             <span>{estiloLabel}</span>
-            <FiChevronDown size={16} className="store-filters-estilo-chevron" />
+            <FiChevronDown size={16} className={s['store-filters-estilo-chevron']} />
           </button>
           {estiloOpen && (
-            <div className="store-filters-estilo-panel" role="group" aria-label="Filtrar por estilo">
+            <div className={s['store-filters-estilo-panel']} role="group" aria-label="Filtrar por estilo">
               {tags.map((tag) => {
                 const isSelected = localFilters.tags?.includes(tag.value) ?? false;
                 return (
-                  <label key={tag.id} className="store-filters-estilo-option">
+                  <label key={tag.id} className={s['store-filters-estilo-option']}>
                     <input
                       type="checkbox"
                       checked={isSelected}
@@ -154,7 +154,7 @@ export const StoreTagFilters: React.FC<StoreTagFiltersProps> = ({ filters, onFil
       )}
 
       {hasActiveFilters && (
-        <button type="button" className="store-filters-clear" onClick={handleClearFilters}>
+        <button type="button" className={s['store-filters-clear']} onClick={handleClearFilters}>
           Limpar filtros
         </button>
       )}

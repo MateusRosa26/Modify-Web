@@ -6,7 +6,7 @@ import { PageHelmet } from '@components/seo';
 import { supabase } from '@lib/supabase';
 import { hasValidPaymentCredentials } from '@utils/auth/check-payment-credentials';
 import { ROUTES } from '@constants/routes';
-import './LoginPage.css';
+import s from './LoginPage.module.css';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -80,37 +80,37 @@ export const LoginPage: React.FC = () => {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <div className="login-page-wrap">
-        <div className="login-page-card">
-          <div className="login-page-brand">
-            <Link to="/" className="login-page-wordmark">Modify</Link>
-            <p className="login-page-tagline">Moda autoral brasileira</p>
+      <div className={s['login-page-wrap']}>
+        <div className={s['login-page-card']}>
+          <div className={s['login-page-brand']}>
+            <Link to="/" className={s['login-page-wordmark']}>Modify</Link>
+            <p className={s['login-page-tagline']}>Moda autoral brasileira</p>
           </div>
 
-          <div className="login-page-header">
+          <div className={s['login-page-header']}>
             <h2 id="login-page-title">Entrar na conta</h2>
           </div>
 
-          <div className="login-page-body">
+          <div className={s['login-page-body']}>
             <LoginForm onSuccess={handleLoginSuccess} onError={handleError} />
-            <div className="login-page-divider">
+            <div className={s['login-page-divider']}>
               <span>Não tem conta?</span>
             </div>
-            <div className="login-page-signup-links">
-              <Link to={ROUTES.USER_SIGNUP} className="login-page-btn login-page-btn--user">
+            <div className={s['login-page-signup-links']}>
+              <Link to={ROUTES.USER_SIGNUP} className={`${s['login-page-btn']} ${s['login-page-btn--user']}`}>
                 Cadastrar como Comprador
               </Link>
-              <Link to={ROUTES.SELLER_SIGNUP} className="login-page-btn login-page-btn--seller">
+              <Link to={ROUTES.SELLER_SIGNUP} className={`${s['login-page-btn']} ${s['login-page-btn--seller']}`}>
                 Quero vender na Modify
               </Link>
             </div>
           </div>
 
-          <div className="login-page-footer">
-            <Link to="/" className="login-page-back">← Voltar ao site</Link>
-            <span className="login-page-footer-sep">·</span>
+          <div className={s['login-page-footer']}>
+            <Link to="/" className={s['login-page-back']}>← Voltar ao site</Link>
+            <span className={s['login-page-footer-sep']}>·</span>
             <Link to="/terms">Termos de Uso</Link>
-            <span className="login-page-footer-sep">·</span>
+            <span className={s['login-page-footer-sep']}>·</span>
             <Link to="/privacy">Privacidade</Link>
           </div>
         </div>

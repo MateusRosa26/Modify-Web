@@ -19,7 +19,7 @@ import {
 import { RiShirtLine } from 'react-icons/ri';
 import { BsGenderFemale, BsGenderMale } from 'react-icons/bs';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
-import './Header.css';
+import s from './Header.module.css';
 
 export const Header: React.FC = () => {
   const navigate = useNavigate();
@@ -91,17 +91,17 @@ export const Header: React.FC = () => {
     try {
       // Verificar se há sessão válida
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       // Se houver sessão, tentar logout no servidor
       if (session) {
         await supabase.auth.signOut({ scope: 'global' }).catch(() => {
           // Ignorar erros 403 (sessão já invalidada)
         });
       }
-      
+
       // Sempre fazer logout local
       await supabase.auth.signOut({ scope: 'local' });
-      
+
       // Limpar dados locais
       const keys = Object.keys(localStorage);
       keys.forEach(key => {
@@ -110,7 +110,7 @@ export const Header: React.FC = () => {
         }
       });
       sessionStorage.clear();
-      
+
       setIsProfileDropdownOpen(false);
       navigate('/');
       setTimeout(() => window.location.reload(), 100);
@@ -264,17 +264,17 @@ export const Header: React.FC = () => {
   }, []);
 
   return (
-    <header className="marketplace-header" role="banner">
+    <header className={s['marketplace-header']} role="banner">
 
       {/* ── NÍVEL 1: Promo bar — NÃO sticky ── */}
-      <div className="header-promo-bar">
-        <div className="promo-items">
-          <div className="promo-item">
+      <div className={s['header-promo-bar']}>
+        <div className={s['promo-items']}>
+          <div className={s['promo-item']}>
             <FiTruck size={13} />
             Frete grátis acima de R$400
           </div>
-          <div className="promo-sep" aria-hidden="true" />
-          <div className="promo-item">
+          <div className={s['promo-sep']} aria-hidden="true" />
+          <div className={s['promo-item']}>
             <FiTag size={13} />
             Cupom BEMVINDO10 — 10% na primeira compra
           </div>
@@ -286,27 +286,29 @@ export const Header: React.FC = () => {
 
       {/* ── NÍVEIS 2+3: Sticky wrapper ── */}
       <div
-        className={`header-sticky-wrapper${isStuck ? ' is-stuck' : ''}`}
+        className={`${s['header-sticky-wrapper']}${isStuck ? ` ${s['is-stuck']}` : ''}`}
+        data-header-sticky
       >
 
         {/* ── NÍVEL 2: Linha principal ── */}
-        <div className="header-main-row">
+        <div className={s['header-main-row']}>
 
           {/* Esquerda — logo */}
-          <div className="header-main-left">
-            <div className="marketplace-logo">
-              <Link to="/" className="marketplace-logo-link" onClick={handleLogoClick}>
+          <div className={s['header-main-left']}>
+            <div className={s['marketplace-logo']}>
+              <Link to="/" className={s['marketplace-logo-link']} onClick={handleLogoClick}>
                 <img
                   src={modifyLogo}
                   alt="MODIFY"
-                  className="logo-image"
+                  className={s['logo-image']}
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
                     target.style.display = 'none';
                     const parent = target.parentElement;
-                    if (parent && !parent.querySelector('.logo-text')) {
+                    if (parent && !parent.querySelector('[data-logo-text]')) {
                       const fallback = document.createElement('span');
-                      fallback.className = 'logo-text';
+                      fallback.className = s['logo-text'];
+                      fallback.setAttribute('data-logo-text', '');
                       fallback.textContent = 'MODIFY';
                       parent.appendChild(fallback);
                     }
@@ -320,46 +322,46 @@ export const Header: React.FC = () => {
           <SearchAutocomplete onNavigate={() => setIsMobileMenuOpen(false)} />
 
           {/* Direita — CTAs + hamburguer */}
-          <div className="header-main-right">
+          <div className={s['header-main-right']}>
             {/* CTAs — desktop */}
-            <div className="header-cta-group">
+            <div className={s['header-cta-group']}>
             {!user ? (
               /* ── A) Visitante deslogado ── */
               <>
                 {/* Botão Vender */}
                 <button
                   type="button"
-                  className="header-btn-sell"
+                  className={s['header-btn-sell']}
                   onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
                 >
                   Vender
                 </button>
 
                 {/* Divider */}
-                <div className="header-cta-divider" aria-hidden="true" />
+                <div className={s['header-cta-divider']} aria-hidden="true" />
 
                 {/* Favoritos */}
                 <button
                   type="button"
-                  className="header-cta-btn header-cta-btn--desktop-only"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
                   onClick={() => openLoginModal('/wishlist')}
                   aria-label="Favoritos"
                 >
                   <FiHeart size={20} />
-                  <span className="cta-label">Favoritos</span>
+                  <span className={s['cta-label']}>Favoritos</span>
                 </button>
 
                 {/* Carrinho */}
                 <button
                   type="button"
-                  className="header-cta-btn header-cta-btn--desktop-only"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
                   onClick={() => setIsCartOpen(true)}
                   aria-label="Carrinho"
                 >
                   <FiShoppingBag size={20} />
-                  <span className="cta-label">Carrinho</span>
+                  <span className={s['cta-label']}>Carrinho</span>
                   {totalItems > 0 && (
-                    <span className="header-cta-badge header-cta-badge--peach">
+                    <span className={`${s['header-cta-badge']} ${s['header-cta-badge--peach']}`}>
                       {totalItems > 99 ? '99+' : totalItems}
                     </span>
                   )}
@@ -368,12 +370,12 @@ export const Header: React.FC = () => {
                 {/* Entrar */}
                 <button
                   type="button"
-                  className="header-cta-btn header-cta-btn--desktop-only"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
                   onClick={() => openLoginModal()}
                   aria-label="Entrar"
                 >
                   <FiUser size={20} />
-                  <span className="cta-label">Entrar</span>
+                  <span className={s['cta-label']}>Entrar</span>
                 </button>
               </>
             ) : (
@@ -382,17 +384,17 @@ export const Header: React.FC = () => {
                 {/* Avisos */}
                 <button
                   type="button"
-                  className="header-cta-btn header-cta-btn--desktop-only"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
                   aria-label="Avisos"
                 >
                   <FiBell size={20} />
-                  <span className="cta-label">Avisos</span>
+                  <span className={s['cta-label']}>Avisos</span>
                 </button>
 
                 {/* Favoritos — ícone preenchido quando há itens */}
                 <Link
                   to="/wishlist"
-                  className={`header-cta-btn header-cta-btn--desktop-only${wishlistCount > 0 ? ' header-cta-btn--heart-active' : ''}`}
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}${wishlistCount > 0 ? ` ${s['header-cta-btn--heart-active']}` : ''}`}
                   aria-label="Favoritos"
                 >
                   {wishlistCount > 0 ? (
@@ -400,9 +402,9 @@ export const Header: React.FC = () => {
                   ) : (
                     <FiHeart size={20} />
                   )}
-                  <span className="cta-label">Favoritos</span>
+                  <span className={s['cta-label']}>Favoritos</span>
                   {wishlistCount > 0 && (
-                    <span className="header-cta-badge header-cta-badge--peach">
+                    <span className={`${s['header-cta-badge']} ${s['header-cta-badge--peach']}`}>
                       {wishlistCount > 99 ? '99+' : wishlistCount}
                     </span>
                   )}
@@ -411,38 +413,38 @@ export const Header: React.FC = () => {
                 {/* Carrinho */}
                 <button
                   type="button"
-                  className="header-cta-btn header-cta-btn--desktop-only"
+                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
                   onClick={() => setIsCartOpen(true)}
                   aria-label="Carrinho"
                 >
                   <FiShoppingBag size={20} />
-                  <span className="cta-label">Carrinho</span>
+                  <span className={s['cta-label']}>Carrinho</span>
                   {totalItems > 0 && (
-                    <span className="header-cta-badge header-cta-badge--peach">
+                    <span className={`${s['header-cta-badge']} ${s['header-cta-badge--peach']}`}>
                       {totalItems > 99 ? '99+' : totalItems}
                     </span>
                   )}
                 </button>
 
                 {/* Divider */}
-                <div className="header-cta-divider" aria-hidden="true" />
+                <div className={s['header-cta-divider']} aria-hidden="true" />
 
                 {/* Chip de perfil */}
                 <div style={{ position: 'relative' }}>
                   <button
                     ref={profileButtonRef}
                     type="button"
-                    className="header-profile-chip"
+                    className={s['header-profile-chip']}
                     onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
                     aria-label="Abrir menu do perfil"
                     aria-expanded={isProfileDropdownOpen}
                     aria-haspopup="menu"
                   >
                     {/* Avatar: logo do vendedor (ou ícone fallback), inicial para comprador */}
-                    <div className={`header-profile-avatar${isSeller ? ' header-profile-avatar--seller' : ''}${isSeller && userData?.profile_image ? ' header-profile-avatar--logo' : ''}`}>
+                    <div className={`${s['header-profile-avatar']}${isSeller ? ` ${s['header-profile-avatar--seller']}` : ''}${isSeller && userData?.profile_image ? ` ${s['header-profile-avatar--logo']}` : ''}`}>
                       {isSeller ? (
                         userData?.profile_image ? (
-                          <img src={userData.profile_image} alt={chipName} className="header-profile-avatar__img" />
+                          <img src={userData.profile_image} alt={chipName} className={s['header-profile-avatar__img']} />
                         ) : (
                           <FiHome size={14} color="#ffffff" />
                         )
@@ -450,83 +452,83 @@ export const Header: React.FC = () => {
                         chipInitial
                       )}
                     </div>
-                    <span className="header-profile-name">{chipName}</span>
+                    <span className={s['header-profile-name']}>{chipName}</span>
                     <FiChevronDown
                       size={13}
-                      className={`header-profile-chevron${isProfileDropdownOpen ? ' open' : ''}`}
+                      className={`${s['header-profile-chevron']}${isProfileDropdownOpen ? ` ${s['open']}` : ''}`}
                     />
                   </button>
 
                   {/* Profile Dropdown — mantido sem alterações visuais */}
                   {isProfileDropdownOpen && (
-                    <div className="profile-dropdown" ref={dropdownRef}>
-                      <div className="dropdown-header">
+                    <div className={s['profile-dropdown']} ref={dropdownRef}>
+                      <div className={s['dropdown-header']}>
                         <h3>Olá, {chipName}</h3>
                       </div>
-                      <div className="dropdown-menu">
+                      <div className={s['dropdown-menu']}>
                         {isAdmin ? (
                           <>
-                            <button className="dropdown-item" onClick={handleNavigateToAdminDashboard}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToAdminDashboard}>
                               <FiHome size={18} />
                               <span>Painel admin</span>
                             </button>
                           </>
                         ) : isSeller ? (
                           <>
-                            <button className="dropdown-item" onClick={handleNavigateToSellerDashboard}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerDashboard}>
                               <FiHome size={18} />
                               <span>Início</span>
                             </button>
-                            <button className="dropdown-item" onClick={handleNavigateToSellerAnalytics}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerAnalytics}>
                               <FiBarChart2 size={18} />
                               <span>Dashboard</span>
                             </button>
-                            <button className="dropdown-item" onClick={handleNavigateToSellerOrders}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerOrders}>
                               <FiShoppingBag size={18} />
                               <span>Pedidos</span>
                             </button>
-                            <button className="dropdown-item" onClick={handleNavigateToSellerReviews}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerReviews}>
                               <FiStar size={18} />
                               <span>Avaliações</span>
                             </button>
-                            <button className="dropdown-item" onClick={handleNavigateToSellerProducts}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerProducts}>
                               <RiShirtLine size={18} />
                               <span>Produtos</span>
                             </button>
-                            <button className="dropdown-item" onClick={handleNavigateToSellerGuide}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerGuide}>
                               <FiBook size={18} />
                               <span>Guia</span>
                             </button>
-                            <button className="dropdown-item" onClick={handleNavigateToSellerSupport}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSellerSupport}>
                               <FiHelpCircle size={18} />
                               <span>Suporte</span>
                             </button>
                           </>
                         ) : (
                           <>
-                            <button className="dropdown-item" onClick={handleNavigateToPersonalData}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToPersonalData}>
                               <FiUser size={18} />
                               <span>Meus dados</span>
                             </button>
-                            <button className="dropdown-item" onClick={handleNavigateToOrders}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToOrders}>
                               <FiShoppingBag size={18} />
                               <span>Pedidos</span>
                             </button>
-                            <button className="dropdown-item" onClick={handleNavigateToAddresses}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToAddresses}>
                               <FiMapPin size={18} />
                               <span>Endereços</span>
                             </button>
-                            <button className="dropdown-item" onClick={handleNavigateToGuide}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToGuide}>
                               <FiBook size={18} />
                               <span>Guia</span>
                             </button>
-                            <button className="dropdown-item" onClick={handleNavigateToSupport}>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToSupport}>
                               <FiHelpCircle size={18} />
                               <span>Ajuda</span>
                             </button>
                           </>
                         )}
-                        <button className="dropdown-item dropdown-item-logout" onClick={handleLogout}>
+                        <button className={`${s['dropdown-item']} ${s['dropdown-item-logout']}`} onClick={handleLogout}>
                           <FiLogOut size={18} />
                           <span>Sair</span>
                         </button>
@@ -541,7 +543,7 @@ export const Header: React.FC = () => {
             {/* Hamburguer — visível apenas em ≤1024px */}
             <button
               type="button"
-              className="header-hamburger"
+              className={s['header-hamburger']}
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Abrir menu"
             >
@@ -559,16 +561,16 @@ export const Header: React.FC = () => {
       {isMobileMenuOpen && createPortal(
         <>
           <div
-            className="header-drawer-overlay"
+            className={s['header-drawer-overlay']}
             onClick={() => setIsMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="header-drawer" role="dialog" aria-label="Menu">
-            <div className="header-drawer-header">
-              <span className="header-drawer-title">Menu</span>
+          <div className={s['header-drawer']} role="dialog" aria-label="Menu">
+            <div className={s['header-drawer-header']}>
+              <span className={s['header-drawer-title']}>Menu</span>
               <button
                 type="button"
-                className="header-drawer-close"
+                className={s['header-drawer-close']}
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label="Fechar menu"
               >
@@ -577,19 +579,19 @@ export const Header: React.FC = () => {
                 </svg>
               </button>
             </div>
-            <div className="header-drawer-body">
+            <div className={s['header-drawer-body']}>
               {!user ? (
                 <>
                   {/* CTAs compactos */}
-                  <div className="header-drawer-cta-row">
+                  <div className={s['header-drawer-cta-row']}>
                     <button
-                      className="header-drawer-cta header-drawer-cta--enter"
+                      className={`${s['header-drawer-cta']} ${s['header-drawer-cta--enter']}`}
                       onClick={() => { setIsMobileMenuOpen(false); openLoginModal(); }}
                     >
                       Entrar
                     </button>
                     <button
-                      className="header-drawer-cta header-drawer-cta--sell"
+                      className={`${s['header-drawer-cta']} ${s['header-drawer-cta--sell']}`}
                       onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELLER_SIGNUP); }}
                     >
                       Vender
@@ -597,67 +599,67 @@ export const Header: React.FC = () => {
                   </div>
 
                   {/* Navegação */}
-                  <p className="header-drawer-section-label">Explorar</p>
-                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?gender=MASCULINO`); }}>
-                    <BsGenderMale size={15} /><span>Masculino</span><FiChevronDown size={14} className="header-drawer-nav-chevron" />
+                  <p className={s['header-drawer-section-label']}>Explorar</p>
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?gender=MASCULINO`); }}>
+                    <BsGenderMale size={15} /><span>Masculino</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
-                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?gender=FEMININO`); }}>
-                    <BsGenderFemale size={15} /><span>Feminino</span><FiChevronDown size={14} className="header-drawer-nav-chevron" />
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?gender=FEMININO`); }}>
+                    <BsGenderFemale size={15} /><span>Feminino</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
-                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`); }}>
-                    <FiStar size={15} /><span>Recomendados</span><FiChevronDown size={14} className="header-drawer-nav-chevron" />
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`); }}>
+                    <FiStar size={15} /><span>Recomendados</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
-                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`); }}>
-                    <FiZap size={15} /><span>Promoções</span><FiChevronDown size={14} className="header-drawer-nav-chevron" />
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`); }}>
+                    <FiZap size={15} /><span>Promoções</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
-                  <button className="header-drawer-nav-item" onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.EXPLORE_STORES); }}>
-                    <FiUser size={15} /><span>Lojas</span><FiChevronDown size={14} className="header-drawer-nav-chevron" />
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.EXPLORE_STORES); }}>
+                    <FiUser size={15} /><span>Lojas</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
                 </>
               ) : (
                 <>
-                  <div className="header-drawer-user">Olá, {chipName}</div>
+                  <div className={s['header-drawer-user']}>Olá, {chipName}</div>
                   {isAdmin && (
-                    <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToAdminDashboard(); }}>
+                    <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToAdminDashboard(); }}>
                       <FiHome size={20} /> Painel admin
                     </button>
                   )}
                   {isSeller && (
                     <>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerDashboard(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerDashboard(); }}>
                         <FiHome size={20} /> Início
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerOrders(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerOrders(); }}>
                         <FiShoppingBag size={20} /> Pedidos
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerProducts(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerProducts(); }}>
                         <RiShirtLine size={20} /> Produtos
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerGuide(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerGuide(); }}>
                         <FiBook size={20} /> Guia
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerSupport(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerSupport(); }}>
                         <FiHelpCircle size={20} /> Suporte
                       </button>
                     </>
                   )}
                   {!isAdmin && !isSeller && (
                     <>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToPersonalData(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToPersonalData(); }}>
                         <FiUser size={20} /> Meus dados
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToOrders(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToOrders(); }}>
                         <FiShoppingBag size={20} /> Pedidos
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToGuide(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToGuide(); }}>
                         <FiBook size={20} /> Guia
                       </button>
-                      <button className="header-drawer-item" onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSupport(); }}>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSupport(); }}>
                         <FiHelpCircle size={20} /> Ajuda
                       </button>
                     </>
                   )}
-                  <button className="header-drawer-item logout" onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}>
+                  <button className={`${s['header-drawer-item']} ${s['logout']}`} onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}>
                     <FiLogOut size={20} /> Sair
                   </button>
                 </>
@@ -678,4 +680,3 @@ export const Header: React.FC = () => {
     </header>
   );
 };
-

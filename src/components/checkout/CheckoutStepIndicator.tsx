@@ -1,6 +1,6 @@
 import React from 'react';
 import type { CheckoutStep } from '@hooks/checkout';
-import './CheckoutStepIndicator.css';
+import s from './CheckoutStepIndicator.module.css';
 
 interface CheckoutStepIndicatorProps {
   currentStep: CheckoutStep;
@@ -19,8 +19,8 @@ export const CheckoutStepIndicator: React.FC<CheckoutStepIndicatorProps> = ({
   const steps: CheckoutStep[] = Array.from({ length: totalSteps }, (_, i) => (i + 1) as CheckoutStep);
 
   return (
-    <div className="checkout-step-indicator">
-      <div className="step-indicator-container">
+    <div className={s['checkout-step-indicator']}>
+      <div className={s['step-indicator-container']}>
         {steps.map((step, index) => {
           const isActive = step === currentStep;
           const isCompleted = step < currentStep;
@@ -28,9 +28,9 @@ export const CheckoutStepIndicator: React.FC<CheckoutStepIndicatorProps> = ({
 
           return (
             <React.Fragment key={step}>
-              <div className="step-item">
+              <div className={s['step-item']}>
                 <div
-                  className={`step-circle ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`}
+                  className={`${s['step-circle']} ${isActive ? s.active : ''} ${isCompleted ? s.completed : ''}`}
                 >
                   {isCompleted ? (
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -40,12 +40,12 @@ export const CheckoutStepIndicator: React.FC<CheckoutStepIndicatorProps> = ({
                     <span>{step}</span>
                   )}
                 </div>
-                <div className={`step-label ${isActive ? 'active' : ''}`}>
+                <div className={`${s['step-label']} ${isActive ? s.active : ''}`}>
                   {STEP_LABELS[step]}
                 </div>
               </div>
               {!isLast && (
-                <div className={`step-connector ${isCompleted ? 'completed' : ''}`} />
+                <div className={`${s['step-connector']} ${isCompleted ? s.completed : ''}`} />
               )}
             </React.Fragment>
           );

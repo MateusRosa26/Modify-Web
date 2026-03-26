@@ -8,7 +8,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@lib/supabase";
 import { FiMail, FiCheckCircle, FiAlertCircle, FiRefreshCw } from "react-icons/fi";
-import "../signup/styles/index.css";
+import s from "../signup/styles/SellerSignup.module.css";
 
 export default function VerifyEmail() {
   const navigate = useNavigate();
@@ -228,47 +228,47 @@ export default function VerifyEmail() {
   };
 
   return (
-    <div className="seller-signup-container">
-      <div className="seller-signup-content" style={{ maxWidth: '500px' }}>
-        <div className="signup-header">
-          <h1 className="signup-title">Verificar Email</h1>
-          <p className="signup-subtitle">Confirme seu endereço de email para continuar</p>
+    <div className={s['seller-signup-container']}>
+      <div className={s['seller-signup-content']} style={{ maxWidth: '500px' }}>
+        <div className={s['signup-header']}>
+          <h1 className={s['signup-title']}>Verificar Email</h1>
+          <p className={s['signup-subtitle']}>Confirme seu endereço de email para continuar</p>
         </div>
 
         {status === 'success' && (
-          <div className="info-box info-success" style={{ marginBottom: '20px' }}>
-            <div className="info-header">
-              <FiCheckCircle className="info-icon" />
-              <h3 className="info-title">Email Verificado!</h3>
+          <div className={`${s['info-box']} ${s['info-success']}`} style={{ marginBottom: '20px' }}>
+            <div className={s['info-header']}>
+              <FiCheckCircle className={s['info-icon']} />
+              <h3 className={s['info-title']}>Email Verificado!</h3>
             </div>
-            <p className="info-text">{successMessage}</p>
+            <p className={s['info-text']}>{successMessage}</p>
           </div>
         )}
 
         {status === 'error' && (
-          <div className="info-box info-warning" style={{ marginBottom: '20px' }}>
-            <div className="info-header">
-              <FiAlertCircle className="info-icon" />
-              <h3 className="info-title">Erro na Verificação</h3>
+          <div className={`${s['info-box']} ${s['info-warning']}`} style={{ marginBottom: '20px' }}>
+            <div className={s['info-header']}>
+              <FiAlertCircle className={s['info-icon']} />
+              <h3 className={s['info-title']}>Erro na Verificação</h3>
             </div>
-            <p className="info-text">{errorMessage}</p>
+            <p className={s['info-text']}>{errorMessage}</p>
           </div>
         )}
 
         {successMessage && status !== 'success' && (
-          <div className="info-box info-primary" style={{ marginBottom: '20px' }}>
-            <p className="info-text">{successMessage}</p>
+          <div className={`${s['info-box']} ${s['info-primary']}`} style={{ marginBottom: '20px' }}>
+            <p className={s['info-text']}>{successMessage}</p>
           </div>
         )}
 
         {status === 'code-required' || (!token && status !== 'success') && (
-          <div className="seller-signup-step">
-            <div className="info-box info-neutral" style={{ marginBottom: '20px' }}>
-              <div className="info-header">
-                <FiMail className="info-icon" />
-                <h3 className="info-title">Código de Verificação</h3>
+          <div className={s['seller-signup-step']}>
+            <div className={`${s['info-box']} ${s['info-neutral']}`} style={{ marginBottom: '20px' }}>
+              <div className={s['info-header']}>
+                <FiMail className={s['info-icon']} />
+                <h3 className={s['info-title']}>Código de Verificação</h3>
               </div>
-              <p className="info-text">
+              <p className={s['info-text']}>
                 Digite o código de 6 dígitos que enviamos para <strong>{email || 'seu email'}</strong>
               </p>
             </div>
@@ -286,16 +286,16 @@ export default function VerifyEmail() {
                   setErrorMessage("");
                 }}
                 maxLength={6}
-                style={{ 
-                  textAlign: 'center', 
-                  fontSize: '24px', 
+                style={{
+                  textAlign: 'center',
+                  fontSize: '24px',
                   letterSpacing: '8px',
                   fontFamily: 'monospace'
                 }}
               />
             </div>
 
-            <div className="verify-email-step-actions" style={{ marginTop: '20px' }}>
+            <div className={s['verify-email-step-actions']} style={{ marginTop: '20px' }}>
               <button
                 type="button"
                 className="btn-primary"
@@ -309,12 +309,12 @@ export default function VerifyEmail() {
         )}
 
         {status === 'verifying' && (
-          <div className="info-box info-primary" style={{ marginBottom: '20px' }}>
-            <div className="info-header">
-              <FiRefreshCw className="info-icon" style={{ animation: 'spin 1s linear infinite' }} />
-              <h3 className="info-title">Verificando...</h3>
+          <div className={`${s['info-box']} ${s['info-primary']}`} style={{ marginBottom: '20px' }}>
+            <div className={s['info-header']}>
+              <FiRefreshCw className={s['info-icon']} style={{ animation: 'spin 1s linear infinite' }} />
+              <h3 className={s['info-title']}>Verificando...</h3>
             </div>
-            <p className="info-text">Aguarde enquanto verificamos seu email.</p>
+            <p className={s['info-text']}>Aguarde enquanto verificamos seu email.</p>
           </div>
         )}
 
@@ -345,10 +345,10 @@ export default function VerifyEmail() {
           </div>
         )}
 
-        <div className="signup-footer" style={{ marginTop: '30px' }}>
+        <div className={s['signup-footer']} style={{ marginTop: '30px' }}>
           <button
             type="button"
-            className="footer-link"
+            className={s['footer-link']}
             onClick={() => navigate('/seller/signup')}
           >
             ← Voltar ao Cadastro

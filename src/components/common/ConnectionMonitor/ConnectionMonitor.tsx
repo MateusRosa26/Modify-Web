@@ -1,7 +1,7 @@
 // Componente para monitorar e exibir status de conexão
 import React, { useEffect, useState } from 'react';
 import { useConnectionMonitor } from '@hooks/common/useConnectionMonitor';
-import './ConnectionMonitor.css';
+import s from './ConnectionMonitor.module.css';
 
 export const ConnectionMonitor: React.FC = () => {
   const { isOnline, wasOffline, isSlowConnection } = useConnectionMonitor();
@@ -28,10 +28,10 @@ export const ConnectionMonitor: React.FC = () => {
 
   if (showOffline) {
     return (
-      <div className="connection-monitor offline">
-        <div className="connection-monitor-content">
-          <span className="connection-icon">⚠️</span>
-          <span className="connection-message">
+      <div className={`${s['connection-monitor']} ${s.offline}`}>
+        <div className={s['connection-monitor-content']}>
+          <span className={s['connection-icon']}>⚠️</span>
+          <span className={s['connection-message']}>
             Você está offline. Verifique sua conexão com a internet.
           </span>
         </div>
@@ -41,12 +41,12 @@ export const ConnectionMonitor: React.FC = () => {
 
   if (showWarning) {
     return (
-      <div className="connection-monitor warning">
-        <div className="connection-monitor-content">
-          <span className="connection-icon">⚡</span>
-          <span className="connection-message">
-            {wasOffline 
-              ? 'Conexão restaurada!' 
+      <div className={`${s['connection-monitor']} ${s.warning}`}>
+        <div className={s['connection-monitor-content']}>
+          <span className={s['connection-icon']}>⚡</span>
+          <span className={s['connection-message']}>
+            {wasOffline
+              ? 'Conexão restaurada!'
               : 'Conexão lenta detectada. Algumas operações podem demorar mais.'}
           </span>
         </div>
@@ -56,6 +56,3 @@ export const ConnectionMonitor: React.FC = () => {
 
   return null;
 };
-
-
-

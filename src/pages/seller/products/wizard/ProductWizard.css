@@ -253,78 +253,25 @@
 }
 
 /* Estética unificada do card de dicas (mesmo padrão do ImageUploadStep) */
-.step-tip {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  padding: 1.25rem 1.5rem;
-  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-  border: 1px solid #7dd3fc;
-  border-radius: 12px;
-}
 
-.step-tip .tip-icon {
-  font-size: 20px;
-  margin: 0;
-  margin-top: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
 
-.step-tip .tip-icon img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  opacity: 0.9;
-}
 
-.step-tip .tip-content {
-  color: #1f2937;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  text-align: left;
-}
 
-.step-tip .tip-content strong {
-  display: block;
-  font-size: 0.875rem;
-  color: #0284c7;
-  margin-bottom: 0.5rem;
-}
 
-.step-tip .tip-content p strong {
-  display: inline;
-  margin-bottom: 0;
-}
 
-.step-tip .tip-list,
-.step-tip .tip-content ul,
-.step-tip .tip-content ol {
-  margin: 0.5rem 0 0 0;
-  padding-left: 1.5rem;
-  font-size: 0.8125rem;
-  color: #1f2937;
-  line-height: 1.7;
-}
 
-.step-tip .tip-content ol.tip-list {
-  list-style-type: decimal;
-}
 
-.step-tip .tip-list li,
-.step-tip .tip-content ul li,
-.step-tip .tip-content ol li {
-  margin-bottom: 0.25rem;
-}
 
-.step-tip .tip-list li:last-child,
-.step-tip .tip-content ul li:last-child,
-.step-tip .tip-content ol li:last-child {
-  margin-bottom: 0;
-}
+
+
+
+
+
+
+
+
+
+
 
 /* =====================================================
    PASSO 2: CATEGORIA
@@ -497,26 +444,11 @@
    LOADING SPINNER
    ===================================================== */
 
-.loading-spinner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 40px;
-}
 
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid #e2e8f0;
-  border-top: 4px solid #e6a57e;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
+
+
+
 
 /* =====================================================
    NAVEGAÇÃO DO WIZARD
@@ -565,36 +497,17 @@
   justify-self: end;
 }
 
-.btn-primary {
-  background: #e6a57e;
-  color: white;
-}
 
-.btn-primary:hover:not(:disabled) {
-  background: #d4a574;
-  transform: translateY(-1px);
-}
 
-.btn-secondary {
-  background: #f7fafc;
-  color: #4a5568;
-  border: 1px solid #e2e8f0;
-}
 
-.btn-secondary:hover:not(:disabled) {
-  background: #edf2f7;
-}
 
-.btn-outline {
-  background: transparent;
-  color: #718096;
-  border: 1px solid #e2e8f0;
-}
 
-.btn-outline:hover:not(:disabled) {
-  background: #f7fafc;
-  color: #4a5568;
-}
+
+
+
+
+
+
 
 .btn:disabled {
   opacity: 0.5;
@@ -605,18 +518,9 @@
    MENSAGENS DE ERRO
    ===================================================== */
 
-.error-message {
-  background: #fed7d7;
-  color: #c53030;
-  padding: 12px;
-  border-radius: 8px;
-  margin-top: 16px;
-  font-size: 14px;
-}
 
-.error-message p {
-  margin: 0;
-}
+
+
 
 /* =====================================================
    RESPONSIVIDADE
@@ -700,9 +604,7 @@
   }
 
   /* Form-grid: 1 coluna para evitar overflow do minmax(300px) */
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
+
 
   /* Estoque responsivo */
   .stock-grid {
@@ -1113,58 +1015,21 @@
   font-weight: 400 !important;
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1rem;
-  margin: 1rem 0;
-}
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-}
+
+
 
 .form-group.full-width {
   grid-column: 1 / -1;
 }
 
-.form-label {
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 0.5rem;
-  font-size: 0.9rem;
-}
 
-.form-input,
-.form-textarea,
-.form-select {
-  padding: 0.75rem;
-  border: 2px solid #e5e7eb;
-  border-radius: 8px;
-  font-size: 1rem;
-  transition: border-color 0.2s ease;
-  background: white;
-}
 
-.form-input:focus,
-.form-textarea:focus,
-.form-select:focus {
-  outline: none;
-  border-color: #7EBFE6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
 
-.form-textarea {
-  resize: vertical;
-  min-height: 100px;
-}
 
-.form-error {
-  color: #ef4444;
-  font-size: 0.8rem;
-  margin-top: 0.25rem;
-}
+
+
+
 
 /* Size Step */
 .size-step {
@@ -1431,47 +1296,15 @@
   color: #6b7280;
 }
 
-.validation-message {
-  margin: 1.5rem 0;
-  padding: 1rem 1.5rem;
-  background: #fef2f2;
-  border: 2px solid #fecaca;
-  border-radius: 8px;
-  color: #991b1b;
-  text-align: center;
-  font-weight: 500;
-  font-size: 0.95rem;
-}
 
-.loading-spinner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 3rem;
-}
 
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid #e5e7eb;
-  border-top: 4px solid #7EBFE6;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
 
-.error-message {
-  padding: 1rem;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-  color: #dc2626;
-  text-align: center;
-}
+
+
+
+
+
 
 /* Expandir step-content para color-step e size-step (precisam de mais colunas) */
 .step-content:has(.color-step) {
@@ -1618,11 +1451,7 @@
   text-transform: uppercase;
 }
 
-.form-actions {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
-}
+
 
 .colors-selection {
   margin: 3rem 0;
@@ -2093,21 +1922,9 @@
   gap: 0.5rem;
 }
 
-.btn-link {
-  background: none;
-  border: none;
-  color: #7EBFE6;
-  font-size: 0.875rem;
-  cursor: pointer;
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color 0.15s ease;
-}
 
-.btn-link:hover {
-  color: #5BA8D1;
-}
+
+
 
 .separator {
   color: #9ca3af;
@@ -3068,16 +2885,7 @@
   min-width: 120px;
 }
 
-.spinner {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid #ffffff;
-  border-top: 2px solid transparent;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-right: 8px;
-}
+
 
 /* =====================================================
    PREVIEW STEP - LAYOUT CORRIGIDO
@@ -3555,4 +3363,3 @@
   line-height: 1.5;
   font-weight: 400 !important;
 }
-

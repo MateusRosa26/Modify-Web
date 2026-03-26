@@ -7,7 +7,7 @@ import { getColorDisplayName } from '@lib/colors';
 import { formatCPF } from '@utils/validation';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
 import { AlertModal } from '@components/common/AlertModal';
-import './OrderDetailsModal.css';
+import s from './OrderDetailsModal.module.css';
 
 interface OrderDetailsModalProps {
   order: SellerOrder;
@@ -155,9 +155,9 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   if (!isOpen) return null;
 
   const mainContent = (
-    <div className="modal-overlay order-details-modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="order-details-modal-content" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="modal-header order-details-modal-header">
+    <div className={`modal-overlay ${s['order-details-modal-overlay']}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className={s['order-details-modal-content']} onMouseDown={(e) => e.stopPropagation()}>
+        <div className={`modal-header ${s['order-details-modal-header']}`}>
           <h2>Detalhes do Pedido #{order.order_number}</h2>
           <button
             className="modal-close"
@@ -166,24 +166,24 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
             ×
           </button>
         </div>
-        
-        <div className="modal-body order-details-modal-body">
+
+        <div className={`modal-body ${s['order-details-modal-body']}`}>
           {/* Bloco: Informações do Pedido */}
-          <div className="order-details-bloco-duplo order-details-bloco-single">
-            <div className="order-detail-section order-detail-card">
+          <div className={`${s['order-details-bloco-duplo']} ${s['order-details-bloco-single']}`}>
+            <div className={`${s['order-detail-section']} ${s['order-detail-card']}`}>
               <h3>Informações do Pedido</h3>
-              <div className="detail-grid order-details-info-grid">
-                <div className="detail-item">
+              <div className={`${s['detail-grid']} ${s['order-details-info-grid']}`}>
+                <div className={s['detail-item']}>
                   <label>Status</label>
                   <span className={`status-badge status-${getStatusClass(order.status || '')}`}>
                     {statusLabels[order.status] || order.status}
                   </span>
                 </div>
-                <div className="detail-item">
+                <div className={s['detail-item']}>
                   <label>Valor total</label>
                   <span>{formatCurrency(order.total_amount)}</span>
                 </div>
-                <div className="detail-item">
+                <div className={s['detail-item']}>
                   <label>Data do pedido</label>
                   <span>
                     {new Date(order.order_date || order.created_at).toLocaleString('pt-BR', {
@@ -195,7 +195,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                     })}
                   </span>
                 </div>
-                <div className="detail-item">
+                <div className={s['detail-item']}>
                   <label>Última atualização</label>
                   <span>
                     {new Date(order.updated_at).toLocaleString('pt-BR', {
@@ -212,27 +212,27 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
           </div>
 
           {/* Cliente e Endereço de Entrega: 3 colunas (Nome/CPF | CEP/Endereço | País/Cidade) */}
-          <div className="order-detail-section order-detail-card order-details-cliente-endereco">
+          <div className={`${s['order-detail-section']} ${s['order-detail-card']} ${s['order-details-cliente-endereco']}`}>
             <h3>Informações do Cliente</h3>
-            <div className="order-details-cliente-endereco-grid">
-              <div className="order-details-col order-details-col-cliente">
-                <div className="detail-item">
+            <div className={s['order-details-cliente-endereco-grid']}>
+              <div className={`${s['order-details-col']} order-details-col-cliente`}>
+                <div className={s['detail-item']}>
                   <label>Nome</label>
                   <span>{order.customer ? `${order.customer.first_name} ${order.customer.last_name}` : 'Não informado'}</span>
                 </div>
-                <div className="detail-item">
+                <div className={s['detail-item']}>
                   <label>CPF</label>
                   <span>{order.customer?.cpf ? formatCPF(order.customer.cpf) : 'Não informado'}</span>
                 </div>
               </div>
-              <div className="order-details-col order-details-col-endereco">
+              <div className={`${s['order-details-col']} order-details-col-endereco`}>
                 {order.shipping_address ? (
                   <>
-                    <div className="detail-item">
+                    <div className={s['detail-item']}>
                       <label>CEP</label>
                       <span>{order.shipping_address.postal_code}</span>
                     </div>
-                    <div className="detail-item">
+                    <div className={s['detail-item']}>
                       <label>Endereço</label>
                       <span>
                         {order.shipping_address.street_address}
@@ -241,37 +241,37 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                     </div>
                   </>
                 ) : (
-                  <p className="empty-message">Endereço não informado.</p>
+                  <p className={s['empty-message']}>Endereço não informado.</p>
                 )}
               </div>
-              <div className="order-details-col order-details-col-localidade">
+              <div className={`${s['order-details-col']} order-details-col-localidade`}>
                 {order.shipping_address ? (
                   <>
-                    <div className="detail-item">
+                    <div className={s['detail-item']}>
                       <label>País</label>
                       <span>{order.shipping_address.country || 'Não informado'}</span>
                     </div>
-                    <div className="detail-item">
+                    <div className={s['detail-item']}>
                       <label>Cidade/Estado</label>
                       <span>{order.shipping_address.city} - {order.shipping_address.state}</span>
                     </div>
                   </>
                 ) : (
-                  <p className="empty-message">—</p>
+                  <p className={s['empty-message']}>—</p>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="order-detail-section order-detail-card">
+          <div className={`${s['order-detail-section']} ${s['order-detail-card']}`}>
             <h3>Itens do Pedido</h3>
-            <div className="order-items-list">
+            <div className={s['order-items-list']}>
               {order.items && order.items.length > 0 ? (
                 order.items.map(item => {
                   const lineTotalWithoutDiscount = item.unit_price * item.quantity;
                   const hasItemDiscount = lineTotalWithoutDiscount > item.total_price + 0.001;
                   return (
-                    <div key={item.id} className="order-item-row">
+                    <div key={item.id} className={s['order-item-row']}>
                       <div className="item-info">
                         <span className="item-name">{item.product?.name || 'Produto não encontrado'}</span>
                         {(item.selected_size || item.selected_color || item.selected_material) && (
@@ -289,40 +289,40 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                           <div className="item-subtotal">{formatCurrency(item.total_price)}</div>
                         </>
                       ) : (
-                        <div className="item-price-single">{formatCurrency(item.total_price)}</div>
+                        <div className={s['item-price-single']}>{formatCurrency(item.total_price)}</div>
                       )}
                     </div>
                   );
                 })
               ) : (
-                <p className="empty-message">Nenhum item encontrado neste pedido.</p>
+                <p className={s['empty-message']}>Nenhum item encontrado neste pedido.</p>
               )}
             </div>
           </div>
 
           {order.customer_notes && (
-            <div className="order-detail-section order-detail-card">
+            <div className={`${s['order-detail-section']} ${s['order-detail-card']}`}>
               <h3>Observações do Cliente</h3>
-              <p className="order-detail-notes">{order.customer_notes}</p>
+              <p className={s['order-detail-notes']}>{order.customer_notes}</p>
             </div>
           )}
 
-          <div className="order-detail-section order-detail-card">
+          <div className={`${s['order-detail-section']} ${s['order-detail-card']}`}>
             <h3>Resumo Financeiro</h3>
-            <div className="financial-summary">
-              <div className="summary-row">
+            <div className={s['financial-summary']}>
+              <div className={s['summary-row']}>
                 <span>Subtotal dos Produtos</span>
                 <span>{formatCurrency(order.subtotal)}</span>
               </div>
-              <div className="summary-row">
+              <div className={s['summary-row']}>
                 <span>Frete</span>
                 <span>{formatCurrency(order.shipping_cost)}</span>
               </div>
-              <div className="summary-row">
+              <div className={s['summary-row']}>
                 <span>Desconto</span>
                 <span>{order.discount_amount > 0 ? `-${formatCurrency(order.discount_amount)}` : formatCurrency(0)}</span>
               </div>
-              <div className="summary-row summary-total">
+              <div className={`${s['summary-row']} ${s['summary-total']}`}>
                 <span>Valor Total do Pedido</span>
                 <span>{formatCurrency(order.total_amount)}</span>
               </div>
@@ -331,7 +331,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
 
           {/* Ponto de Coleta Mais Próximo */}
           {hasShipment && (
-            <div className="order-detail-section order-detail-card">
+            <div className={`${s['order-detail-section']} ${s['order-detail-card']}`}>
               <h3>Ponto de Coleta Mais Próximo</h3>
               {!pickupRequested ? (
                 <button
@@ -342,31 +342,31 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                   Buscar ponto de coleta
                 </button>
               ) : pickupLoading ? (
-                <p className="pickup-loading">Buscando ponto de coleta...</p>
+                <p className={s['pickup-loading']}>Buscando ponto de coleta...</p>
               ) : pickupError ? (
-                <p className="pickup-error">{pickupError}</p>
+                <p className={s['pickup-error']}>{pickupError}</p>
               ) : pickupData ? (
-                <div className="pickup-result">
-                  <p className="pickup-carrier">
+                <div className={s['pickup-result']}>
+                  <p className={s['pickup-carrier']}>
                     <strong>Transportadora:</strong> {pickupData.carrier_name}
                     {pickupData.service_name && ` — ${pickupData.service_name}`}
                   </p>
-                  <p className="pickup-cep">
+                  <p className={s['pickup-cep']}>
                     <strong>CEP de origem:</strong> {pickupData.origin_cep}
                   </p>
 
                   {pickupData.agencies.length > 0 ? (
-                    <div className="pickup-agencies">
+                    <div className={s['pickup-agencies']}>
                       {pickupData.agencies.slice(0, 3).map((agency, idx) => {
                         const a = agency as Record<string, unknown>;
                         const addr = (a.address as Record<string, unknown>) ?? {};
                         return (
-                          <div key={idx} className="pickup-agency-card">
-                            <p className="pickup-agency-name">
+                          <div key={idx} className={s['pickup-agency-card']}>
+                            <p className={s['pickup-agency-name']}>
                               <strong>{(a.name as string) ?? `Agência ${idx + 1}`}</strong>
                             </p>
                             {addr.address ? (
-                              <p className="pickup-agency-address">
+                              <p className={s['pickup-agency-address']}>
                                 {String(addr.address)}
                                 {addr.complement ? `, ${String(addr.complement)}` : ''}
                                 {addr.city ? ` — ${String(addr.city)}` : ''}
@@ -375,7 +375,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                               </p>
                             ) : null}
                             {a.opening_hours ? (
-                              <p className="pickup-agency-hours">
+                              <p className={s['pickup-agency-hours']}>
                                 Horário: {String(a.opening_hours)}
                               </p>
                             ) : null}
@@ -384,12 +384,12 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                       })}
                     </div>
                   ) : (
-                    <p className="pickup-no-agencies">
+                    <p className={s['pickup-no-agencies']}>
                       Nenhuma agência retornada pela API. Use os links abaixo.
                     </p>
                   )}
 
-                  <div className="pickup-links">
+                  <div className={s['pickup-links']}>
                     {pickupData.fallback_url && (
                       <a
                         href={pickupData.fallback_url}
@@ -427,7 +427,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                 </button>
               )}
               {availableActions.includes('attachInvoice') && (
-                <button 
+                <button
                   className="btn-action btn-placeholder"
                   onClick={() => {
                     onAttachInvoice?.();
@@ -462,53 +462,53 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   // Isso evita conflito de stacking context com o modal pai (position: fixed aninhado)
   const labelModal = labelModalOpen && createPortal(
     <div
-      className="label-modal-overlay"
+      className={s['label-modal-overlay']}
       onMouseDown={(e) => { if (e.target === e.currentTarget) handleCloseLabelModal(); }}
     >
       <div
-        className={`label-modal-content${labelIsEmbeddable ? ' label-modal-has-pdf' : ''}`}
+        className={`${s['label-modal-content']}${labelIsEmbeddable ? ` ${s['label-modal-has-pdf']}` : ''}`}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="label-modal-header">
+        <div className={s['label-modal-header']}>
           <h3>Etiqueta de Envio — Pedido #{order.order_number}</h3>
-          <button className="label-modal-close" onClick={handleCloseLabelModal}>×</button>
+          <button className={s['label-modal-close']} onClick={handleCloseLabelModal}>×</button>
         </div>
-        <div className="label-modal-body">
+        <div className={s['label-modal-body']}>
           {labelUrl && labelIsEmbeddable ? (
-            <div className="label-modal-embed-container">
+            <div className={s['label-modal-embed-container']}>
               <iframe
                 src={labelUrl}
                 title={`Etiqueta de Envio — Pedido #${order.order_number}`}
-                className="label-modal-iframe"
+                className={s['label-modal-iframe']}
               />
-              <div className="label-modal-embed-actions">
-                <a href={labelUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
+              <div className={s['label-modal-embed-actions']}>
+                <a href={labelUrl} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                   Abrir em nova aba
                 </a>
-                <a href={labelUrl} download className="btn-label-download">
+                <a href={labelUrl} download className={s['btn-label-download']}>
                   Baixar PDF
                 </a>
               </div>
             </div>
           ) : labelUrl ? (
-            <div className="label-modal-external">
-              <p className="label-modal-hint">A etiqueta foi aberta em uma nova aba. Se o popup foi bloqueado, clique no botão abaixo.</p>
-              <a href={labelUrl} target="_blank" rel="noopener noreferrer" className="btn-label-open">
+            <div className={s['label-modal-external']}>
+              <p className={s['label-modal-hint']}>A etiqueta foi aberta em uma nova aba. Se o popup foi bloqueado, clique no botão abaixo.</p>
+              <a href={labelUrl} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                 Abrir Etiqueta de Envio
               </a>
             </div>
           ) : labelErrorMessage ? (
-            <div className="label-modal-external">
-              <p className="label-modal-error-msg">{labelErrorMessage}</p>
-              <p className="label-modal-hint">Acesse o painel do Melhor Envio para baixar a etiqueta manualmente.</p>
-              <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className="btn-label-open">
+            <div className={s['label-modal-external']}>
+              <p className={s['label-modal-error-msg']}>{labelErrorMessage}</p>
+              <p className={s['label-modal-hint']}>Acesse o painel do Melhor Envio para baixar a etiqueta manualmente.</p>
+              <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                 Abrir Melhor Envio
               </a>
             </div>
           ) : (
-            <div className="label-modal-external">
-              <p className="label-modal-hint">Etiqueta de envio aberta em nova aba para impressão.</p>
-              <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className="btn-label-open">
+            <div className={s['label-modal-external']}>
+              <p className={s['label-modal-hint']}>Etiqueta de envio aberta em nova aba para impressão.</p>
+              <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                 Acessar Melhor Envio
               </a>
             </div>

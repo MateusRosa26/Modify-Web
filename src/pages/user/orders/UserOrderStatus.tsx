@@ -5,7 +5,7 @@ import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel'
 import { supabase } from '@lib/supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { PostPurchaseRecommendations } from '@components/recommendations/PostPurchaseRecommendations/PostPurchaseRecommendations';
-import './UserOrderStatus.css';
+import s from './UserOrderStatus.module.css';
 
 const META_PURCHASE_SENT_KEY = 'meta_purchase_sent_';
 
@@ -139,46 +139,46 @@ export const UserOrderStatus: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="order-status-page">
-        <div className="status-container status-loading">
+      <div className={s['order-status-page']}>
+        <div className={`${s['status-container']} ${s['status-loading']}`}>
           <div className="loading-spinner"></div>
-          <p className="loading-text">Verificando status do pagamento...</p>
+          <p className={s['loading-text']}>Verificando status do pagamento...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="order-status-page">
-      <div className={`status-container ${statusConfig.className}`}>
-        <div className="status-icon">{statusConfig.icon}</div>
+    <div className={s['order-status-page']}>
+      <div className={`${s['status-container']} ${s[statusConfig.className]}`}>
+        <div className={s['status-icon']}>{statusConfig.icon}</div>
 
-        <h1 className="status-title">{statusConfig.title}</h1>
-        <p className="status-message">{statusConfig.message}</p>
-        <p className="status-description">{statusConfig.description}</p>
+        <h1 className={s['status-title']}>{statusConfig.title}</h1>
+        <p className={s['status-message']}>{statusConfig.message}</p>
+        <p className={s['status-description']}>{statusConfig.description}</p>
 
         {/* Próximos Passos — só para pagamento aprovado */}
         {statusConfig.showNextSteps && (
-          <div className="next-steps">
-            <h2 className="next-steps-title">Próximos Passos</h2>
-            <ol className="next-steps-list">
-              <li className="next-step-item">
-                <span className="next-step-icon" aria-hidden="true">📦</span>
-                <div className="next-step-text">
+          <div className={s['next-steps']}>
+            <h2 className={s['next-steps-title']}>Próximos Passos</h2>
+            <ol className={s['next-steps-list']}>
+              <li className={s['next-step-item']}>
+                <span className={s['next-step-icon']} aria-hidden="true">📦</span>
+                <div className={s['next-step-text']}>
                   <strong>Vendedor prepara seu pedido</strong>
                   <span>O vendedor será notificado e iniciará a preparação.</span>
                 </div>
               </li>
-              <li className="next-step-item">
-                <span className="next-step-icon" aria-hidden="true">🚚</span>
-                <div className="next-step-text">
+              <li className={s['next-step-item']}>
+                <span className={s['next-step-icon']} aria-hidden="true">🚚</span>
+                <div className={s['next-step-text']}>
                   <strong>Envio da encomenda</strong>
                   <span>Você receberá o código de rastreio por e-mail.</span>
                 </div>
               </li>
-              <li className="next-step-item">
-                <span className="next-step-icon" aria-hidden="true">🏠</span>
-                <div className="next-step-text">
+              <li className={s['next-step-item']}>
+                <span className={s['next-step-icon']} aria-hidden="true">🏠</span>
+                <div className={s['next-step-text']}>
                   <strong>Entrega na sua casa</strong>
                   <span>
                     {deliveryDays
@@ -193,17 +193,17 @@ export const UserOrderStatus: React.FC = () => {
 
         {/* Informações do pedido */}
         {(id || paymentId) && (
-          <div className="order-info">
+          <div className={s['order-info']}>
             {id && (
-              <div className="info-item">
-                <span className="info-label">ID do Pedido</span>
-                <span className="info-value">{id}</span>
+              <div className={s['info-item']}>
+                <span className={s['info-label']}>ID do Pedido</span>
+                <span className={s['info-value']}>{id}</span>
               </div>
             )}
             {paymentId && (
-              <div className="info-item">
-                <span className="info-label">ID do Pagamento</span>
-                <span className="info-value">{paymentId}</span>
+              <div className={s['info-item']}>
+                <span className={s['info-label']}>ID do Pagamento</span>
+                <span className={s['info-value']}>{paymentId}</span>
               </div>
             )}
           </div>
@@ -215,7 +215,7 @@ export const UserOrderStatus: React.FC = () => {
         )}
 
         {/* Ações */}
-        <div className="status-actions">
+        <div className={s['status-actions']}>
           <button
             onClick={() => navigate(`/user/orders/${id}`)}
             className="btn-primary"
@@ -230,7 +230,7 @@ export const UserOrderStatus: React.FC = () => {
           </button>
           <button
             onClick={() => navigate('/')}
-            className="btn-text"
+            className={s['btn-text']}
           >
             Voltar para a loja
           </button>
