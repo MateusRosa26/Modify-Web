@@ -61,4 +61,7 @@ export const ROUTES = {
   ADMIN_DASHBOARD: '/admin',
   ADMIN_PRODUCTS: '/admin/products',
   ADMIN_SALES: '/admin/sales',
+  ADMIN_SELLERS: '/admin/sellers',
+  ADMIN_USERS: '/admin/users',
+  ADMIN_COUPONS: '/admin/coupons',
 } as const;

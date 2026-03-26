@@ -1,10 +1,19 @@
 .admin-dashboard {
-  max-width: 900px;
+  max-width: 1100px;
   margin: 0 auto;
+  padding: 0 1rem;
 }
 
 .admin-dashboard-header {
   margin-bottom: 1.5rem;
+}
+
+.admin-dashboard-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .admin-dashboard-header h1 {
@@ -46,9 +55,60 @@
   margin: 0;
 }
 
-/* Acessos do site */
+/* ── Summary cards ── */
+.admin-dash-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-dash-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.admin-dash-card-label {
+  font-size: 0.8rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.admin-dash-card-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+/* ── Charts grid ── */
+.admin-dash-charts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-dash-charts .admin-dashboard-card:last-child {
+  grid-column: 1 / -1;
+}
+
+/* ── Rankings grid ── */
+.admin-dash-rankings {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Acessos do site ── */
 .admin-dashboard-card--access {
-  margin-top: 1rem;
+  margin-top: 0;
 }
 
 .admin-dashboard-card-header {
@@ -192,4 +252,29 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .admin-dash-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin-dash-charts {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-dash-rankings {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-dash-card-value {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-dash-cards {
+    grid-template-columns: 1fr;
+  }
 }

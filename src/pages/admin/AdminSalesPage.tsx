@@ -3,10 +3,10 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@constants/routes';
 import { useAdminAllSales } from '@hooks/admin/use-admin-all-sales';
-import type { AdminOrder } from '@hooks/admin/use-admin-all-sales';
+import type { AdminOrder, AdminSalesFilters } from '@hooks/admin/use-admin-all-sales';
 import { supabase } from '@lib/supabase';
 import { AlertModal } from '@components/common/AlertModal';
-import s from './AdminSalesPage.module.css';
+import './AdminSalesPage.module.css';
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING_PAYMENT: 'Pago pendente',
@@ -29,6 +29,8 @@ const PAYMENT_STATUS_LABELS: Record<string, string> = {
   PARTIALLY_REFUNDED: 'Reembolso parcial',
 };
 
+const PAGE_SIZE_OPTIONS = [20, 50, 100];
+
 function formatDate(iso: string | null) {
   if (!iso) return '—';
   return new Date(iso).toLocaleString('pt-BR', {
@@ -47,23 +49,53 @@ function formatMoney(value: number) {
   }).format(Number(value));
 }
 
-/** Pedido já está reembolsado (não pode estornar). */
 function isAlreadyRefunded(order: AdminOrder): boolean {
   return order.status === 'REFUNDED' || order.payment_status === 'REFUNDED';
 }
 
-/** Mostra o botão Estornar para pedidos pagos que ainda não foram reembolsados. */
 function canShowRefundButton(order: AdminOrder): boolean {
   if (isAlreadyRefunded(order)) return false;
   return order.payment_status === 'PAID' || order.payment_status === 'PARTIALLY_REFUNDED';
 }
 
 export const AdminSalesPage: React.FC = () => {
-  const { orders, isLoading, error, refetch } = useAdminAllSales();
+  // Filtros
+  const [filters, setFilters] = useState<AdminSalesFilters>({});
+  const [searchInput, setSearchInput] = useState('');
+
+  // Paginação
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+
+  const { orders, totalCount, totalPages, isLoading, error, refetch, sellers, updateOrderStatus, isUpdatingStatus } =
+    useAdminAllSales(filters, { page, pageSize });
+
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [refundingId, setRefundingId] = useState<string | null>(null);
   const [refundError, setRefundError] = useState<string | null>(null);
   const [refundConfirmOrder, setRefundConfirmOrder] = useState<AdminOrder | null>(null);
+  const [statusChangeConfirm, setStatusChangeConfirm] = useState<{ order: AdminOrder; newStatus: string } | null>(null);
+
+  const handleFilterChange = useCallback((key: keyof AdminSalesFilters, value: string) => {
+    setFilters(prev => ({ ...prev, [key]: value || undefined }));
+    setPage(1);
+  }, []);
+
+  const handleSearchApply = useCallback(() => {
+    setFilters(prev => ({ ...prev, search: searchInput.trim() || undefined }));
+    setPage(1);
+  }, [searchInput]);
+
+  const handleClearFilters = useCallback(() => {
+    setFilters({});
+    setSearchInput('');
+    setPage(1);
+  }, []);
+
+  const handlePageSizeChange = useCallback((newSize: number) => {
+    setPageSize(newSize);
+    setPage(1);
+  }, []);
 
   const handleRefund = useCallback(
     async (order: AdminOrder) => {
@@ -115,51 +147,22 @@ export const AdminSalesPage: React.FC = () => {
     }
   }, [refundConfirmOrder, handleRefund]);
 
-  if (isLoading) {
-    return (
-      <div className={s['admin-sales']}>
-        <Helmet>
-          <title>Vendas — Admin | Modify</title>
-        </Helmet>
-        <nav className="admin-breadcrumb" aria-label="Navegação">
-          <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
-          <span className="admin-breadcrumb-sep">/</span>
-          <span>Vendas</span>
-        </nav>
-        <div className={s['admin-sales-header']}>
-          <h1>Todas as vendas</h1>
-        </div>
-        <p className={s['admin-sales-loading']}>Carregando vendas...</p>
-      </div>
-    );
-  }
+  const handleStatusChange = useCallback(async () => {
+    if (!statusChangeConfirm) return;
+    const { order, newStatus } = statusChangeConfirm;
+    setStatusChangeConfirm(null);
+    try {
+      await updateOrderStatus({ orderId: order.id, status: newStatus });
+    } catch (e) {
+      console.error('Erro ao alterar status:', e);
+      setRefundError(`Erro ao alterar status: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }, [statusChangeConfirm, updateOrderStatus]);
 
-  if (error) {
-    return (
-      <div className={s['admin-sales']}>
-        <Helmet>
-          <title>Vendas — Admin | Modify</title>
-        </Helmet>
-        <nav className="admin-breadcrumb" aria-label="Navegação">
-          <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
-          <span className="admin-breadcrumb-sep">/</span>
-          <span>Vendas</span>
-        </nav>
-        <div className={s['admin-sales-header']}>
-          <h1>Todas as vendas</h1>
-        </div>
-        <p className={s['admin-sales-error']}>Erro ao carregar: {String(error)}</p>
-        <button type="button" className={s['admin-sales-refresh']} onClick={() => refetch()}>
-          Tentar novamente
-        </button>
-      </div>
-    );
-  }
-
-  const totalRevenue = orders.reduce((acc, o) => acc + Number(o.total_amount), 0);
+  const hasActiveFilters = !!(filters.status || filters.paymentStatus || filters.sellerId || filters.search || filters.dateFrom || filters.dateTo);
 
   return (
-    <div className={s['admin-sales']}>
+    <div className="admin-sales">
       <Helmet>
         <title>Vendas — Admin | Modify</title>
       </Helmet>
@@ -168,143 +171,289 @@ export const AdminSalesPage: React.FC = () => {
         <span className="admin-breadcrumb-sep">/</span>
         <span>Vendas</span>
       </nav>
-      <div className={s['admin-sales-header']}>
+      <div className="admin-sales-header">
         <h1>Todas as vendas</h1>
-        <button type="button" className={s['admin-sales-refresh']} onClick={() => refetch()}>
+        <button type="button" className="admin-sales-refresh" onClick={() => refetch()}>
           Atualizar
         </button>
       </div>
 
-      <div className={s['admin-sales-stats']}>
-        <div className={s['admin-sales-stat']}>
-          <span className={s['admin-sales-stat-value']}>{orders.length}</span>
-          <span className={s['admin-sales-stat-label']}>Pedidos</span>
+      {/* Filtros */}
+      <div className="admin-sales-filters">
+        <div className="admin-sales-filter-row">
+          <div className="admin-sales-filter-group">
+            <label htmlFor="sales-date-from">De</label>
+            <input
+              id="sales-date-from"
+              type="date"
+              value={filters.dateFrom ?? ''}
+              onChange={e => handleFilterChange('dateFrom', e.target.value)}
+              className="admin-sales-input"
+            />
+          </div>
+          <div className="admin-sales-filter-group">
+            <label htmlFor="sales-date-to">Até</label>
+            <input
+              id="sales-date-to"
+              type="date"
+              value={filters.dateTo ?? ''}
+              onChange={e => handleFilterChange('dateTo', e.target.value)}
+              className="admin-sales-input"
+            />
+          </div>
+          <div className="admin-sales-filter-group">
+            <label htmlFor="sales-status">Status</label>
+            <select
+              id="sales-status"
+              value={filters.status ?? ''}
+              onChange={e => handleFilterChange('status', e.target.value)}
+              className="admin-sales-select"
+            >
+              <option value="">Todos</option>
+              {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+          <div className="admin-sales-filter-group">
+            <label htmlFor="sales-payment">Pagamento</label>
+            <select
+              id="sales-payment"
+              value={filters.paymentStatus ?? ''}
+              onChange={e => handleFilterChange('paymentStatus', e.target.value)}
+              className="admin-sales-select"
+            >
+              <option value="">Todos</option>
+              {Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </div>
+          <div className="admin-sales-filter-group">
+            <label htmlFor="sales-seller">Vendedor</label>
+            <select
+              id="sales-seller"
+              value={filters.sellerId ?? ''}
+              onChange={e => handleFilterChange('sellerId', e.target.value)}
+              className="admin-sales-select"
+            >
+              <option value="">Todos</option>
+              {sellers.map(s => (
+                <option key={s.id} value={s.id}>{s.brand_name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="admin-sales-filter-group">
+            <label htmlFor="sales-search">Cliente</label>
+            <div className="admin-sales-search-row">
+              <input
+                id="sales-search"
+                type="text"
+                value={searchInput}
+                onChange={e => setSearchInput(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && handleSearchApply()}
+                placeholder="Nome ou email"
+                className="admin-sales-input"
+              />
+              <button type="button" className="admin-sales-btn" onClick={handleSearchApply}>
+                Buscar
+              </button>
+            </div>
+          </div>
         </div>
-        <div className={s['admin-sales-stat']}>
-          <span className={s['admin-sales-stat-value']}>{formatMoney(totalRevenue)}</span>
-          <span className={s['admin-sales-stat-label']}>Total vendido</span>
+        {hasActiveFilters && (
+          <button type="button" className="admin-sales-clear-filters" onClick={handleClearFilters}>
+            Limpar filtros
+          </button>
+        )}
+      </div>
+
+      <div className="admin-sales-stats">
+        <div className="admin-sales-stat">
+          <span className="admin-sales-stat-value">{totalCount}</span>
+          <span className="admin-sales-stat-label">Pedidos</span>
         </div>
       </div>
 
+      {isLoading && <p className="admin-sales-loading">Carregando vendas...</p>}
+
+      {error && (
+        <p className="admin-sales-error">
+          Erro ao carregar: {String(error)}
+          <button type="button" className="admin-sales-refresh" onClick={() => refetch()} style={{ marginLeft: 8 }}>
+            Tentar novamente
+          </button>
+        </p>
+      )}
+
       {refundError && (
-        <div className={s['admin-sales-refund-error']} role="alert">
+        <div className="admin-sales-refund-error" role="alert">
           {refundError}
-          <button type="button" className={s['admin-sales-refund-error-dismiss']} onClick={() => setRefundError(null)}>
+          <button type="button" className="admin-sales-refund-error-dismiss" onClick={() => setRefundError(null)}>
             Fechar
           </button>
         </div>
       )}
 
-      <div className={s['admin-sales-table-wrap']}>
-        <table className={s['admin-sales-table']}>
-          <thead>
-            <tr>
-              <th>Data</th>
-              <th>Nº Pedido</th>
-              <th>Comprador</th>
-              <th>Loja / Vendedor</th>
-              <th>Total</th>
-              <th>Status</th>
-              <th>Pagamento</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.length === 0 ? (
-              <tr>
-                <td colSpan={8} className={s['admin-sales-empty']}>
-                  Nenhuma venda registrada.
-                </td>
-              </tr>
-            ) : (
-              orders.map((order: AdminOrder) => {
-                const isExpanded = expandedId === order.id;
-                const buyerName =
-                  order.buyer?.first_name || order.buyer?.last_name
-                    ? [order.buyer.first_name, order.buyer.last_name].filter(Boolean).join(' ')
-                    : order.buyer?.email ?? '—';
-                const sellerName = order.seller_store?.brand_name ?? order.seller_id;
+      {!isLoading && !error && (
+        <>
+          <div className="admin-sales-table-wrap">
+            <table className="admin-sales-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Nº Pedido</th>
+                  <th>Comprador</th>
+                  <th>Loja / Vendedor</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Pagamento</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="admin-sales-empty">
+                      Nenhuma venda encontrada.
+                    </td>
+                  </tr>
+                ) : (
+                  orders.map((order: AdminOrder) => {
+                    const isExpanded = expandedId === order.id;
+                    const buyerName =
+                      order.buyer?.first_name || order.buyer?.last_name
+                        ? [order.buyer.first_name, order.buyer.last_name].filter(Boolean).join(' ')
+                        : order.buyer?.email ?? '—';
+                    const sellerName = order.seller_store?.brand_name ?? order.seller_id;
 
-                return (
-                  <React.Fragment key={order.id}>
-                    <tr>
-                      <td>{formatDate(order.created_at)}</td>
-                      <td className={s['admin-sales-cell-mono']}>{order.order_number ?? '—'}</td>
-                      <td>
-                        <span title={order.buyer?.email ?? undefined}>{buyerName}</span>
-                      </td>
-                      <td title={order.seller_id}>{sellerName}</td>
-                      <td className={s['admin-sales-cell-money']}>{formatMoney(Number(order.total_amount))}</td>
-                      <td>
-                        <span className={`${s['admin-sales-badge']} ${s['admin-sales-badge--status']}`}>
-                          {STATUS_LABELS[order.status] ?? order.status}
-                        </span>
-                      </td>
-                      <td>
-                        <span className={`${s['admin-sales-badge']} ${s['admin-sales-badge--payment']}`}>
-                          {PAYMENT_STATUS_LABELS[order.payment_status] ?? order.payment_status}
-                        </span>
-                      </td>
-                      <td>
-                        <div className={s['admin-sales-actions']}>
-                          <button
-                            type="button"
-                            className={s['admin-sales-toggle']}
-                            onClick={() => setExpandedId(isExpanded ? null : order.id)}
-                            aria-expanded={isExpanded}
-                          >
-                            {isExpanded ? 'Ocultar' : 'Itens'}
-                          </button>
-                          {canShowRefundButton(order) && (
-                            <button
-                              type="button"
-                              className={s['admin-sales-refund']}
-                              onClick={() => openRefundConfirm(order)}
-                              disabled={refundingId === order.id}
-                              title="Estornar pagamento via Mercado Pago"
+                    return (
+                      <React.Fragment key={order.id}>
+                        <tr>
+                          <td>{formatDate(order.created_at)}</td>
+                          <td className="admin-sales-cell-mono">{order.order_number ?? '—'}</td>
+                          <td>
+                            <span title={order.buyer?.email ?? undefined}>{buyerName}</span>
+                          </td>
+                          <td title={order.seller_id}>{sellerName}</td>
+                          <td className="admin-sales-cell-money">{formatMoney(Number(order.total_amount))}</td>
+                          <td>
+                            <select
+                              className="admin-sales-status-select"
+                              value={order.status}
+                              onChange={e => setStatusChangeConfirm({ order, newStatus: e.target.value })}
+                              disabled={isUpdatingStatus}
                             >
-                              {refundingId === order.id ? 'Estornando…' : 'Estornar'}
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                    {isExpanded && order.items && order.items.length > 0 && (
-                      <tr className={s['admin-sales-detail-row']}>
-                        <td colSpan={8}>
-                          <div className={s['admin-sales-detail']}>
-                            <h4>Itens do pedido</h4>
-                            <table className={s['admin-sales-items-table']}>
-                              <thead>
-                                <tr>
-                                  <th>Produto</th>
-                                  <th>Qtd</th>
-                                  <th>Preço un.</th>
-                                  <th>Total</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {order.items.map((item) => (
-                                  <tr key={item.id}>
-                                    <td>{item.product?.name ?? item.product_id}</td>
-                                    <td>{item.quantity}</td>
-                                    <td>{formatMoney(Number(item.unit_price))}</td>
-                                    <td>{formatMoney(Number(item.total_price))}</td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </React.Fragment>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+                              {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                                <option key={value} value={value}>{label}</option>
+                              ))}
+                            </select>
+                          </td>
+                          <td>
+                            <span className="admin-sales-badge admin-sales-badge--payment">
+                              {PAYMENT_STATUS_LABELS[order.payment_status] ?? order.payment_status}
+                            </span>
+                          </td>
+                          <td>
+                            <div className="admin-sales-actions">
+                              <button
+                                type="button"
+                                className="admin-sales-toggle"
+                                onClick={() => setExpandedId(isExpanded ? null : order.id)}
+                                aria-expanded={isExpanded}
+                              >
+                                {isExpanded ? 'Ocultar' : 'Itens'}
+                              </button>
+                              {canShowRefundButton(order) && (
+                                <button
+                                  type="button"
+                                  className="admin-sales-refund"
+                                  onClick={() => openRefundConfirm(order)}
+                                  disabled={refundingId === order.id}
+                                  title="Estornar pagamento via Mercado Pago"
+                                >
+                                  {refundingId === order.id ? 'Estornando…' : 'Estornar'}
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                        {isExpanded && order.items && order.items.length > 0 && (
+                          <tr className="admin-sales-detail-row">
+                            <td colSpan={8}>
+                              <div className="admin-sales-detail">
+                                <h4>Itens do pedido</h4>
+                                <table className="admin-sales-items-table">
+                                  <thead>
+                                    <tr>
+                                      <th>Produto</th>
+                                      <th>Qtd</th>
+                                      <th>Preço un.</th>
+                                      <th>Total</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {order.items.map((item) => (
+                                      <tr key={item.id}>
+                                        <td>{item.product?.name ?? item.product_id}</td>
+                                        <td>{item.quantity}</td>
+                                        <td>{formatMoney(Number(item.unit_price))}</td>
+                                        <td>{formatMoney(Number(item.total_price))}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Paginação */}
+          <div className="admin-pagination">
+            <div className="admin-pagination-info">
+              Página {page} de {totalPages} ({totalCount} pedidos)
+            </div>
+            <div className="admin-pagination-controls">
+              <button
+                type="button"
+                className="admin-pagination-btn"
+                disabled={page <= 1}
+                onClick={() => setPage(p => p - 1)}
+              >
+                ← Anterior
+              </button>
+              <button
+                type="button"
+                className="admin-pagination-btn"
+                disabled={page >= totalPages}
+                onClick={() => setPage(p => p + 1)}
+              >
+                Próxima →
+              </button>
+            </div>
+            <div className="admin-pagination-size">
+              <label htmlFor="sales-page-size">Por página:</label>
+              <select
+                id="sales-page-size"
+                value={pageSize}
+                onChange={e => handlePageSizeChange(Number(e.target.value))}
+                className="admin-pagination-select"
+              >
+                {PAGE_SIZE_OPTIONS.map(size => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </>
+      )}
 
       <AlertModal
         isOpen={!!refundConfirmOrder}
@@ -320,6 +469,22 @@ export const AdminSalesPage: React.FC = () => {
         onAction={confirmRefund}
         secondaryButtonText="Cancelar"
         onSecondaryAction={() => {}}
+      />
+
+      <AlertModal
+        isOpen={!!statusChangeConfirm}
+        type="warning"
+        title="Alterar status do pedido"
+        message={
+          statusChangeConfirm
+            ? `Alterar o pedido ${statusChangeConfirm.order.order_number ?? statusChangeConfirm.order.id} de "${STATUS_LABELS[statusChangeConfirm.order.status] ?? statusChangeConfirm.order.status}" para "${STATUS_LABELS[statusChangeConfirm.newStatus] ?? statusChangeConfirm.newStatus}"?`
+            : ''
+        }
+        onClose={() => setStatusChangeConfirm(null)}
+        buttonText="Confirmar"
+        onAction={handleStatusChange}
+        secondaryButtonText="Cancelar"
+        onSecondaryAction={() => setStatusChangeConfirm(null)}
       />
     </div>
   );
