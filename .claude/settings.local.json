@@ -18,7 +18,8 @@
       "Bash(do echo:*)",
       "Bash(done)",
       "Bash(cat /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/migrations/*.sql)",
-      "Bash(xargs -I {} git show {}:supabase/migrations/*.sql)"
+      "Bash(xargs -I {} git show {}:supabase/migrations/*.sql)",
+      "Bash(npm run:*)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",

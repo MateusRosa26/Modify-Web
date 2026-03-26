@@ -3,8 +3,6 @@
  * Serviço de envio de emails sem dependências externas
  */
 
-import type { EmailTemplate } from './layout';
-
 export interface EmailData {
   to: string;
   template: string;
@@ -223,7 +221,8 @@ export class EmailService {
       }
 
       // Gerar conteúdo do email usando o template
-      const emailContent = templateFn(templateData);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const emailContent = (templateFn as (data: any) => any)(templateData);
       
       console.log('[EmailService] Template processado:', {
         subject: emailContent.subject,

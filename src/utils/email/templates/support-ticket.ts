@@ -20,7 +20,6 @@ export interface SupportTicketEmailData {
 
 export function supportTicketTemplate(data: SupportTicketEmailData): EmailTemplate {
   const ticketNumber = escapeHtml(data.ticketNumber ?? '');
-  const subject = escapeHtml(data.subject ?? '');
   const category = escapeHtml(data.category ?? '');
   const userName = escapeHtml(data.userName ?? '');
   const userEmail = escapeHtml(data.userEmail ?? '');

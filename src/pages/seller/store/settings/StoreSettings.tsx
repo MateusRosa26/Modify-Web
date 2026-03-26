@@ -4,7 +4,13 @@ import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { useSellerTags } from '@hooks/seller/use-seller-tags';
 import { FiArrowLeft } from 'react-icons/fi';
 import { AlertModal } from '@components/common/AlertModal/AlertModal';
+import { compressImage, type ImageType } from '@utils/image-compression';
 import './StoreSettings.css';
+
+// Limite de entrada: 50MB (a compressão reduz drasticamente)
+const MAX_RAW_SIZE = 50 * 1024 * 1024;
+// Limite pós-compressão: 5MB (rede de segurança)
+const MAX_COMPRESSED_SIZE = 5 * 1024 * 1024;
 
 /** Ordem de exibição dos estilos principais (Estilos principais) */
 const STYLE_TAG_DISPLAY_ORDER = [
@@ -201,103 +207,81 @@ export const StoreSettings: React.FC = () => {
     }
   };
 
+  // Handler genérico: valida, comprime para WebP e devolve File + preview
+  const compressAndSet = async (
+    file: File,
+    compressionType: ImageType,
+    setFile: (f: File) => void,
+    setPreview: (url: string | null) => void,
+    currentPreview: string | null,
+    label: string,
+  ) => {
+    if (!file.type.startsWith('image/')) {
+      setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' });
+      return;
+    }
+
+    if (file.size > MAX_RAW_SIZE) {
+      setErrorModal({ isOpen: true, message: `A imagem deve ter no máximo ${MAX_RAW_SIZE / 1024 / 1024}MB` });
+      return;
+    }
+
+    try {
+      console.log(`[STORE SETTINGS] Comprimindo ${label}: ${(file.size / 1024 / 1024).toFixed(2)}MB...`);
+      const result = await compressImage(file, compressionType);
+      console.log(`[STORE SETTINGS] ${label} comprimido: ${(result.size / 1024 / 1024).toFixed(2)}MB (${(result.compressionRatio * 100).toFixed(0)}% do original)`);
+
+      if (result.size > MAX_COMPRESSED_SIZE) {
+        setErrorModal({ isOpen: true, message: `Mesmo após compressão, a imagem ficou com ${(result.size / 1024 / 1024).toFixed(1)}MB. Tente uma imagem menor.` });
+        return;
+      }
+
+      // Revogar Object URL anterior para evitar memory leak
+      if (currentPreview?.startsWith('blob:')) {
+        URL.revokeObjectURL(currentPreview);
+      }
+
+      setFile(result.file);
+      setPreview(result.uri);
+    } catch (error) {
+      console.error(`[STORE SETTINGS] Erro ao comprimir ${label}:`, error);
+      setErrorModal({ isOpen: true, message: `Erro ao processar imagem. Tente novamente.` });
+    }
+  };
+
   // Upload de logo
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    // Validar tipo de arquivo
-    if (!file.type.startsWith('image/')) {
-      setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' });
-      return;
-    }
-
-    // Validar tamanho (máximo 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorModal({ isOpen: true, message: 'A imagem deve ter no máximo 5MB' });
-      return;
-    }
-
-    setAvatarFile(file);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setAvatarPreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    await compressAndSet(file, 'seller_avatar', setAvatarFile, setAvatarPreview, avatarPreview, 'logo');
   };
 
-  // Upload de capa
+  // Upload de capa (banner horizontal 1)
   const handleCoverChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    // Validar tipo de arquivo
-    if (!file.type.startsWith('image/')) {
-      setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' });
-      return;
-    }
-
-    // Validar tamanho (máximo 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorModal({ isOpen: true, message: 'A imagem deve ter no máximo 5MB' });
-      return;
-    }
-
-    setCoverFile(file);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setCoverPreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    await compressAndSet(file, 'seller_cover', setCoverFile, setCoverPreview, coverPreview, 'banner 1');
   };
 
   // Upload de banner horizontal 2
   const handleBanner2Change = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) { setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' }); return; }
-    if (file.size > 5 * 1024 * 1024) { setErrorModal({ isOpen: true, message: 'A imagem deve ter no máximo 5MB' }); return; }
-    setBanner2File(file);
-    const reader = new FileReader();
-    reader.onloadend = () => setBanner2Preview(reader.result as string);
-    reader.readAsDataURL(file);
+    await compressAndSet(file, 'seller_cover', setBanner2File, setBanner2Preview, banner2Preview, 'banner 2');
   };
 
   // Upload de banner horizontal 3
   const handleBanner3Change = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) { setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' }); return; }
-    if (file.size > 5 * 1024 * 1024) { setErrorModal({ isOpen: true, message: 'A imagem deve ter no máximo 5MB' }); return; }
-    setBanner3File(file);
-    const reader = new FileReader();
-    reader.onloadend = () => setBanner3Preview(reader.result as string);
-    reader.readAsDataURL(file);
+    await compressAndSet(file, 'seller_cover', setBanner3File, setBanner3Preview, banner3Preview, 'banner 3');
   };
 
   // Upload de banner vertical
   const handleVerticalBannerChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    // Validar tipo de arquivo
-    if (!file.type.startsWith('image/')) {
-      setErrorModal({ isOpen: true, message: 'Por favor, selecione uma imagem' });
-      return;
-    }
-
-    // Validar tamanho (máximo 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorModal({ isOpen: true, message: 'A imagem deve ter no máximo 5MB' });
-      return;
-    }
-
-    setVerticalBannerFile(file);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setVerticalBannerPreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    await compressAndSet(file, 'seller_vertical_banner', setVerticalBannerFile, setVerticalBannerPreview, verticalBannerPreview, 'banner vertical');
   };
 
   // Salvar todas as alterações

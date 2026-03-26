@@ -13,7 +13,6 @@ export interface VerificationEmailData {
 }
 
 export function verificationTemplate(data: VerificationEmailData): EmailTemplate {
-  const token = escapeHtml(data.token ?? '');
   const fallbackCode = escapeHtml(data.fallbackCode ?? '');
 
   const verifyUrl = sanitizeUrl(`${APP_URL}/verify-email?token=${data.token ?? ''}`);

@@ -4,7 +4,7 @@
  */
 
 import { escapeHtml, sanitizeUrl } from '@utils/email/escape-html';
-import { wrapEmailLayout, buildCtaButton, buildInfoGrid, APP_URL } from '@utils/email/layout';
+import { wrapEmailLayout, buildCtaButton, buildInfoGrid } from '@utils/email/layout';
 import type { EmailTemplate } from '@utils/email/layout';
 
 export interface BuyerOrderShippedEmailData {
