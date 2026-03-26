@@ -14,13 +14,13 @@ vi.mock('@lib/supabase', () => ({
 // O mock abaixo é defensivo para garantir estabilidade caso o env mude.
 vi.mock('@assets/Logos/LOGO_MODIFAY_FINAL.png', () => ({ default: 'logo.png' }));
 
-describe('SellerSidebar — item Insights', () => {
-  it('exibe "Insights" mesmo quando canAccessAnalyticsPro é false', () => {
+describe('SellerSidebar — item Dashboard', () => {
+  it('exibe "Dashboard" mesmo quando canAccessAnalyticsPro é false', () => {
     render(
       <MemoryRouter>
         <SellerSidebar />
       </MemoryRouter>
     );
-    expect(screen.getByText('Insights')).toBeInTheDocument();
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
   });
 });

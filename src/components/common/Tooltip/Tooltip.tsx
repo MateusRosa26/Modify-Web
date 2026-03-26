@@ -88,8 +88,11 @@ export const Tooltip: React.FC<TooltipProps> = ({
       <span
         ref={triggerRef}
         className={s['tooltip-trigger']}
+        tabIndex={0}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
+        onFocus={handleMouseEnter}
+        onBlur={handleMouseLeave}
         aria-describedby={visible ? id : undefined}
       >
         {children}

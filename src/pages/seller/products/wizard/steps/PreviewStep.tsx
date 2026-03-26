@@ -9,7 +9,7 @@ import { useProductColors } from '@hooks/product/use-product-colors';
 import { getColorDisplayName } from '@lib/colors';
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
 import { AlertModal } from '@components/common/AlertModal';
-import s from '../ProductWizard.module.css';
+import '../ProductWizard.css';
 
 interface PreviewStepProps {
   data: WizardData;
@@ -47,8 +47,8 @@ interface ProductPreview {
   };
 }
 
-export const PreviewStep: React.FC<PreviewStepProps> = ({ 
-  data, 
+export const PreviewStep: React.FC<PreviewStepProps> = ({
+  data,
   onPrevious
 }) => {
   const navigate = useNavigate();
@@ -112,7 +112,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
   // Buscar nomes das cores com seus hex codes
   const colorDisplayList = useMemo(() => {
     if (!data.selectedColors || data.selectedColors.length === 0) return [];
-    
+
     return data.selectedColors.map(colorId => {
       const colorInfo = colorsData?.availableColors?.find(c => c.id === colorId);
       if (colorInfo) {
@@ -159,8 +159,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
     },
     shipping: {
       weight: data.shippingData?.weight || 0,
-      dimensions: data.shippingData ? 
-        `${data.shippingData.packageLength}×${data.shippingData.packageWidth}×${data.shippingData.packageHeight}cm` : 
+      dimensions: data.shippingData ?
+        `${data.shippingData.packageLength}×${data.shippingData.packageWidth}×${data.shippingData.packageHeight}cm` :
         'N/A'
     }
   };
@@ -174,16 +174,16 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
     setSubmitError(null);
 
     try {
-      // ✅ VALIDAÇÃO: Verificar se sellerId existe
+      // VALIDAÇÃO: Verificar se sellerId existe
       if (!data.sellerId) {
-        console.error('❌ Erro: sellerId não encontrado nos dados do wizard');
-        console.error('📦 Dados completos:', data);
+        console.error('Erro: sellerId não encontrado nos dados do wizard');
+        console.error('Dados completos:', data);
         setSubmitError('Erro: Vendedor não identificado. Por favor, faça login novamente e tente criar o produto.');
         setIsSubmitting(false);
         return;
       }
-      
-      console.log('✅ SellerId encontrado:', data.sellerId);
+
+      console.log('SellerId encontrado:', data.sellerId);
 
       // Validar imagens antes de criar produto (mínimo 2)
       if (!data.productImages || data.productImages.length < 2) {
@@ -199,10 +199,10 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
           setIsSubmitting(false);
           return;
         }
-        
+
         const scheduleDateTime = new Date(`${scheduleDate}T${scheduleTime}`);
         const now = new Date();
-        
+
         if (scheduleDateTime <= now) {
           setSubmitError('A data e hora da postagem agendada devem ser futuras.');
           setIsSubmitting(false);
@@ -211,8 +211,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
       }
 
       // Mapear dados do wizard para ProductData
-      const productStatus: 'DRAFT' | 'ACTIVE' | 'SOLD_OUT' | 'DISCONTINUED' | 'ARCHIVED' = 
-        publishAction === 'draft' ? 'DRAFT' : 
+      const productStatus: 'DRAFT' | 'ACTIVE' | 'SOLD_OUT' | 'DISCONTINUED' | 'ARCHIVED' =
+        publishAction === 'draft' ? 'DRAFT' :
         publishAction === 'publish' ? 'ACTIVE' : 'DRAFT';
 
       const productData = {
@@ -235,7 +235,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         packageWidth: data.shippingData?.packageWidth,
         packageHeight: data.shippingData?.packageHeight,
         status: productStatus,
-        publishDate: publishAction === 'publish' ? new Date() : 
+        publishDate: publishAction === 'publish' ? new Date() :
                      publishAction === 'schedule' ? new Date(`${scheduleDate}T${scheduleTime}`) : undefined
       };
 
@@ -243,14 +243,14 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
       // Importante: sizeName é STRING ("P", "M", "G"), não UUID
       // colorId é UUID de standard_colors OU seller_custom_colors
       // Precisamos diferenciar para salvar no campo correto
-      
+
       // Verificar cores que não foram encontradas no colorsData
       const missingColorIds = data.stockEntries?.filter(entry => {
         if (!entry.colorId) return false;
         const colorInfo = colorsData?.availableColors?.find(c => c.id === entry.colorId);
         return !colorInfo;
       }).map(e => e.colorId) || [];
-      
+
       // Se houver cores não encontradas, verificar diretamente no banco
       const customColorIds = new Set<string>();
       if (missingColorIds.length > 0 && data.sellerId) {
@@ -262,7 +262,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
             .eq('seller_id', data.sellerId)
             .in('id', missingColorIds)
             .eq('is_active', true);
-          
+
           if (customColors) {
             customColors.forEach(c => customColorIds.add(c.id));
           }
@@ -270,28 +270,28 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
           console.error('Erro ao verificar cores customizadas:', error);
         }
       }
-      
+
       const inventoryItemsRaw = data.stockEntries?.map(entry => {
         // Verificar se a cor é customizada ou padrão
         const colorInfo = colorsData?.availableColors?.find(c => c.id === entry.colorId);
-        
+
         // Se não encontrou no colorsData, verificar no Set de cores customizadas do banco
         let isCustomColor = colorInfo?.isCustom ?? false;
         if (!colorInfo && entry.colorId && customColorIds.has(entry.colorId)) {
           isCustomColor = true;
         }
-        
+
         // Se ainda não encontrou, assumir padrão (mais seguro)
         // Mas logar warning para monitoramento
         if (!colorInfo && entry.colorId && !customColorIds.has(entry.colorId)) {
-          console.warn(`⚠️ Cor ${entry.colorId} não encontrada. Assumindo padrão (standard_colors).`);
+          console.warn(`Cor ${entry.colorId} não encontrada. Assumindo padrão (standard_colors).`);
         }
-        
+
         // Garantir que quantity seja um número válido
-        const quantity = typeof entry.quantity === 'number' 
-          ? entry.quantity 
+        const quantity = typeof entry.quantity === 'number'
+          ? entry.quantity
           : (parseInt(String(entry.quantity || 0)) || 0);
-        
+
         return {
           sizeName: entry.sizeName,  // String do nome do tamanho
           colorId: entry.colorId,     // UUID da cor
@@ -304,7 +304,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         };
       }) || [];
 
-      // ✅ TAREFA 1.3: Filtrar duplicatas (melhorado para considerar sizeTableId e colorId)
+      // TAREFA 1.3: Filtrar duplicatas (melhorado para considerar sizeTableId e colorId)
       // Criar chave única baseada em: size_table_id/subcategory_size_table_id + size_name + color_id
       const inventoryItems = inventoryItemsRaw.filter((item, index, self) => {
         const sizeKey = item.sizeTableId || item.subcategorySizeTableId || item.sizeName?.trim().toLowerCase() || '';
@@ -319,7 +319,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
 
       if (inventoryItems.length !== inventoryItemsRaw.length) {
         console.warn(
-          `⚠️ PreviewStep - Duplicatas removidas: ${inventoryItemsRaw.length - inventoryItems.length} itens duplicados foram filtrados antes de salvar`
+          `PreviewStep - Duplicatas removidas: ${inventoryItemsRaw.length - inventoryItems.length} itens duplicados foram filtrados antes de salvar`
         );
       }
 
@@ -337,8 +337,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         // Fazer upload das imagens se houver
         if (data.productImages && data.productImages.length > 0) {
           try {
-            console.log('📸 Iniciando upload de imagens...');
-            
+            console.log('Iniciando upload de imagens...');
+
             // Preparar imagens com File objects
             const imageFiles = data.productImages.map(img => ({
               id: img.id,
@@ -348,7 +348,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
               colorId: img.colorId,
               colorName: img.colorName,
             }));
-            
+
             // Upload para Storage + salvar em product_images
             // A função uploadProductImages já faz tudo: upload + salvar no banco
             const uploadedImages = await uploadProductImages(
@@ -356,17 +356,17 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
               result.productId,
               data.sellerId!
             );
-            
-            console.log(`✅ ${uploadedImages.length} imagens enviadas com sucesso`);
-            
+
+            console.log(`${uploadedImages.length} imagens enviadas com sucesso`);
+
             // Verificar se todas as imagens foram enviadas com sucesso
             if (uploadedImages.length !== data.productImages.length) {
-              console.warn(`⚠️ Aviso: ${data.productImages.length - uploadedImages.length} imagem(ns) não foram enviadas com sucesso`);
+              console.warn(`Aviso: ${data.productImages.length - uploadedImages.length} imagem(ns) não foram enviadas com sucesso`);
             }
-            
-            console.log('✅ Todas as imagens processadas');
+
+            console.log('Todas as imagens processadas');
           } catch (imageError) {
-            console.error('❌ Erro ao fazer upload de imagens:', imageError);
+            console.error('Erro ao fazer upload de imagens:', imageError);
             // Não falhar o produto por causa das imagens, mas logar o erro
             hadWarning = true;
             setSuccessModal({
@@ -381,7 +381,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         // Salvar qualidade se existir seleção
         if (data.qualitySelection && data.qualitySelection.fabricId) {
           try {
-            console.log('⭐ Iniciando salvamento de qualidade...');
+            console.log('Iniciando salvamento de qualidade...');
 
             // Buscar quality_level_id pelo nome (finalQualityLevelName é o display_name, mas precisamos do name para buscar)
             let qualityLevelId: string | null = null;
@@ -394,9 +394,9 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 'Alta Qualidade': 'alta_qualidade',
                 'Luxo': 'luxo'
               };
-              
+
               const levelName = nameMap[data.qualitySelection.finalQualityLevelName] || data.qualitySelection.finalQualityLevelName.toLowerCase();
-              
+
               const { data: qualityLevel } = await supabase
                 .from('quality_levels')
                 .select('id')
@@ -407,7 +407,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
               if (qualityLevel) {
                 qualityLevelId = qualityLevel.id;
               } else {
-                console.warn(`⚠️ Nível de qualidade "${levelName}" não encontrado`);
+                console.warn(`Nível de qualidade "${levelName}" não encontrado`);
               }
             }
 
@@ -423,7 +423,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
 
               if (defaultLevel) {
                 qualityLevelId = defaultLevel.id;
-                console.warn(`⚠️ Usando nível de qualidade padrão como fallback`);
+                console.warn(`Usando nível de qualidade padrão como fallback`);
               }
             }
 
@@ -440,7 +440,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 .select('points')
                 .in('id', data.qualitySelection.finishingIds)
                 .eq('is_active', true);
-              
+
               if (finishingParams) {
                 finishingPoints = finishingParams.reduce((sum, p) => sum + (p.points || 0), 0);
                 finishingPoints = Math.min(finishingPoints, 2.0); // Máximo permitido
@@ -454,7 +454,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 .select('points')
                 .in('id', data.qualitySelection.performanceIds)
                 .eq('is_active', true);
-              
+
               if (performanceParams) {
                 performancePoints = performanceParams.reduce((sum, p) => sum + (p.points || 0), 0);
                 performancePoints = Math.min(performancePoints, 2.0); // Máximo permitido
@@ -468,7 +468,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 .select('points')
                 .in('id', data.qualitySelection.constructionIds)
                 .eq('is_active', true);
-              
+
               if (constructionParams) {
                 constructionPoints = constructionParams.reduce((sum, p) => sum + (p.points || 0), 0);
                 constructionPoints = Math.min(constructionPoints, 3.0); // Máximo permitido
@@ -489,7 +489,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 .eq('clothing_type', grammageSlug)
                 .eq('is_applicable', true)
                 .single();
-              
+
               if (grammageRule && meetsGrammageForPoints(data.qualitySelection.grammageWeight!, data.qualitySelection.grammageUnit!, grammageRule)) {
                 grammagePoints = grammageRule.points || 0;
                 grammagePoints = Math.min(grammagePoints, 1.0); // Máximo permitido
@@ -498,8 +498,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
 
             // Total dos pontos
             const totalPoints = finishingPoints + performancePoints + constructionPoints + grammagePoints;
-            
-            console.log(`📊 Pontos calculados: finishing=${finishingPoints}, performance=${performancePoints}, construction=${constructionPoints}, grammage=${grammagePoints}, total=${totalPoints}`);
+
+            console.log(`Pontos calculados: finishing=${finishingPoints}, performance=${performancePoints}, construction=${constructionPoints}, grammage=${grammagePoints}, total=${totalPoints}`);
 
             // Criar registro principal de qualidade
             const { data: productQuality, error: qualityError } = await supabase
@@ -537,9 +537,9 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 .insert(finishingData);
 
               if (finishingError) {
-                console.error('❌ Erro ao salvar finishing:', finishingError);
+                console.error('Erro ao salvar finishing:', finishingError);
               } else {
-                console.log(`✅ ${finishingData.length} finishing salvo(s)`);
+                console.log(`${finishingData.length} finishing salvo(s)`);
               }
             }
 
@@ -556,9 +556,9 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 .insert(performanceData);
 
               if (performanceError) {
-                console.error('❌ Erro ao salvar performance:', performanceError);
+                console.error('Erro ao salvar performance:', performanceError);
               } else {
-                console.log(`✅ ${performanceData.length} performance salvo(s)`);
+                console.log(`${performanceData.length} performance salvo(s)`);
               }
             }
 
@@ -575,15 +575,15 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 .insert(constructionData);
 
               if (constructionError) {
-                console.error('❌ Erro ao salvar construction:', constructionError);
+                console.error('Erro ao salvar construction:', constructionError);
               } else {
-                console.log(`✅ ${constructionData.length} construction salvo(s)`);
+                console.log(`${constructionData.length} construction salvo(s)`);
               }
             }
 
-            console.log('✅ Qualidade salva com sucesso');
+            console.log('Qualidade salva com sucesso');
           } catch (qualityError) {
-            console.error('❌ Erro ao salvar qualidade:', qualityError);
+            console.error('Erro ao salvar qualidade:', qualityError);
             // Não bloquear criação do produto se qualidade falhar
             hadWarning = true;
             setSuccessModal({
@@ -594,7 +594,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
             });
           }
         }
-        
+
         if (!hadWarning) {
           const statusLabels: Record<string, string> = {
             'draft': 'salvo como rascunho',
@@ -612,7 +612,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
       } else {
         setSubmitError(result.error || 'Erro ao salvar produto');
       }
-      
+
     } catch (error) {
       console.error('Erro ao salvar produto:', error);
       setSubmitError('Erro ao salvar o produto. Tente novamente.');
@@ -622,76 +622,76 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
   };
 
   return (
-    <div className={s['step-content']}>
+    <div className="step-content">
       <div className="step-header">
         <h3>Preview e Confirmação</h3>
         <p>Revise os dados do seu produto antes de salvar</p>
       </div>
 
-      <div className={s['preview-container']}>
-        <div className={s['preview-section']}>
+      <div className="preview-container">
+        <div className="preview-section">
           <h3>Informações Básicas</h3>
-          <div className={s['preview-grid']}>
-            <div className={s['preview-item']}>
-              <span className={s.label}>Nome:</span>
-              <span className={s.value}>{productPreview.name}</span>
+          <div className="preview-grid">
+            <div className="preview-item">
+              <span className="label">Nome:</span>
+              <span className="value">{productPreview.name}</span>
             </div>
-            <div className={s['preview-item']}>
-              <span className={s.label}>Preço:</span>
-              <span className={s.value}>R$ {productPreview.price.toFixed(2)}</span>
+            <div className="preview-item">
+              <span className="label">Preço:</span>
+              <span className="value">R$ {productPreview.price.toFixed(2)}</span>
             </div>
-            <div className={s['preview-item']}>
-              <span className={s.label}>Categoria:</span>
-              <span className={s.value}>{productPreview.category}</span>
+            <div className="preview-item">
+              <span className="label">Categoria:</span>
+              <span className="value">{productPreview.category}</span>
             </div>
-            <div className={s['preview-item']}>
-              <span className={s.label}>Subcategoria:</span>
-              <span className={s.value}>{productPreview.subcategory}</span>
+            <div className="preview-item">
+              <span className="label">Subcategoria:</span>
+              <span className="value">{productPreview.subcategory}</span>
             </div>
-            <div className={s['preview-item']}>
-              <span className={s.label}>Gênero:</span>
-              <span className={s.value}>{productPreview.gender}</span>
+            <div className="preview-item">
+              <span className="label">Gênero:</span>
+              <span className="value">{productPreview.gender}</span>
             </div>
-            <div className={s['preview-item']}>
-              <span className={s.label}>Descrição:</span>
-              <span className={s.value}>{productPreview.description}</span>
+            <div className="preview-item">
+              <span className="label">Descrição:</span>
+              <span className="value">{productPreview.description}</span>
             </div>
           </div>
         </div>
 
-        <div className={s['preview-section']}>
+        <div className="preview-section">
           <h3>Imagens ({productPreview.images.length})</h3>
-          <div className={s['images-preview']}>
+          <div className="images-preview">
             {productPreview.images.slice(0, 6).map((image, index) => (
-              <div key={image.id} className={s['image-preview']}>
+              <div key={image.id} className="image-preview">
                 <img src={image.preview} alt={`Produto ${index + 1}`} />
-                <div className={s['image-info']}>
-                  <span className={s['image-type']}>{image.isMain ? 'Principal' : 'Secundária'}</span>
+                <div className="image-info">
+                  <span className="image-type">{image.isMain ? 'Principal' : 'Secundária'}</span>
                 </div>
               </div>
             ))}
             {productPreview.images.length > 6 && (
-              <div className={`${s['image-preview']} ${s['more-images']}`}>
-                <div className={s['more-count']}>+{productPreview.images.length - 6}</div>
-                <div className={s['image-info']}>
-                  <span className={s['image-type']}>Mais imagens</span>
+              <div className="image-preview more-images">
+                <div className="more-count">+{productPreview.images.length - 6}</div>
+                <div className="image-info">
+                  <span className="image-type">Mais imagens</span>
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        <div className={s['preview-section']}>
+        <div className="preview-section">
           <h3>Especificações</h3>
-          <div className={s['preview-grid']}>
-            <div className={s['preview-item']}>
-              <span className={s.label}>Tamanhos:</span>
-              <span className={s.value}>{productPreview.sizes.join(', ')}</span>
+          <div className="preview-grid">
+            <div className="preview-item">
+              <span className="label">Tamanhos:</span>
+              <span className="value">{productPreview.sizes.join(', ')}</span>
             </div>
-            <div className={s['preview-item']}>
-              <span className={s.label}>Cores:</span>
-              <div className={s.value}>
-                <div className={s['colors-preview']} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div className="preview-item">
+              <span className="label">Cores:</span>
+              <div className="value">
+                <div className="colors-preview" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                   {colorDisplayList.length > 0 ? (
                     colorDisplayList.map((color) => (
                       <div
@@ -726,39 +726,39 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                 </div>
               </div>
             </div>
-            <div className={s['preview-item']}>
-              <span className={s.label}>Estoque Total:</span>
-              <span className={s.value}>{productPreview.stock} unidades</span>
+            <div className="preview-item">
+              <span className="label">Estoque Total:</span>
+              <span className="value">{productPreview.stock} unidades</span>
             </div>
           </div>
         </div>
 
         {data.qualitySelection && (
-          <div className={s['preview-section']}>
+          <div className="preview-section">
             <h3>Sistema de Qualidade</h3>
-            <div className={s['preview-grid']}>
+            <div className="preview-grid">
               {productPreview.quality.fabric !== 'N/A' && (
-                <div className={s['preview-item']}>
-                  <span className={s.label}>Tecido:</span>
-                  <span className={s.value}>{productPreview.quality.fabric}</span>
+                <div className="preview-item">
+                  <span className="label">Tecido:</span>
+                  <span className="value">{productPreview.quality.fabric}</span>
                 </div>
               )}
               {productPreview.quality.finishing.length > 0 && (
-                <div className={s['preview-item']}>
-                  <span className={s.label}>Acabamentos:</span>
-                  <span className={s.value}>{productPreview.quality.finishing.join(', ')}</span>
+                <div className="preview-item">
+                  <span className="label">Acabamentos:</span>
+                  <span className="value">{productPreview.quality.finishing.join(', ')}</span>
                 </div>
               )}
               {productPreview.quality.performance.length > 0 && (
-                <div className={s['preview-item']}>
-                  <span className={s.label}>Performance:</span>
-                  <span className={s.value}>{productPreview.quality.performance.join(', ')}</span>
+                <div className="preview-item">
+                  <span className="label">Performance:</span>
+                  <span className="value">{productPreview.quality.performance.join(', ')}</span>
                 </div>
               )}
               {productPreview.quality.construction.length > 0 && (
-                <div className={s['preview-item']}>
-                  <span className={s.label}>Confecção:</span>
-                  <span className={s.value}>{productPreview.quality.construction.join(', ')}</span>
+                <div className="preview-item">
+                  <span className="label">Confecção:</span>
+                  <span className="value">{productPreview.quality.construction.join(', ')}</span>
                 </div>
               )}
             </div>
@@ -766,26 +766,26 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         )}
 
         {data.shippingData && (
-          <div className={s['preview-section']}>
+          <div className="preview-section">
             <h3>Medidas de Envio</h3>
-            <div className={s['preview-grid']}>
-              <div className={s['preview-item']}>
-                <span className={s.label}>Peso:</span>
-                <span className={s.value}>{(productPreview.shipping.weight / 1000).toFixed(2)} kg</span>
+            <div className="preview-grid">
+              <div className="preview-item">
+                <span className="label">Peso:</span>
+                <span className="value">{(productPreview.shipping.weight / 1000).toFixed(2)} kg</span>
               </div>
-              <div className={s['preview-item']}>
-                <span className={s.label}>Dimensões:</span>
-                <span className={s.value}>{productPreview.shipping.dimensions}</span>
+              <div className="preview-item">
+                <span className="label">Dimensões:</span>
+                <span className="value">{productPreview.shipping.dimensions}</span>
               </div>
             </div>
           </div>
         )}
 
-        <div className={s['preview-section']}>
+        <div className="preview-section">
           <h3>Ações de Publicação</h3>
-          <div className={s['publish-actions']}>
-            <div className={s['action-options']}>
-              <label className={`${s['action-option']}${publishAction === s.draft ? s.selected : ''}`}>
+          <div className="publish-actions">
+            <div className="action-options">
+              <label className={`action-option${publishAction === 'draft' ? ' selected' : ''}`}>
                 <input
                   type="radio"
                   name="publishAction"
@@ -793,16 +793,16 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                   checked={publishAction === 'draft'}
                   onChange={() => handlePublishAction('draft')}
                 />
-                <div className={s['action-content']}>
-                  <span className={s.icon}>💾</span>
-                  <div className={s.text}>
-                    <span className={s.title}>Salvar como Rascunho</span>
-                    <span className={s.description}>Salva o produto para editar depois</span>
+                <div className="action-content">
+                  <span className="icon">💾</span>
+                  <div className="text">
+                    <span className="title">Salvar como Rascunho</span>
+                    <span className="description">Salva o produto para editar depois</span>
                   </div>
                 </div>
               </label>
 
-              <label className={`${s['action-option']}${publishAction === s.publish ? s.selected : ''}`}>
+              <label className={`action-option${publishAction === 'publish' ? ' selected' : ''}`}>
                 <input
                   type="radio"
                   name="publishAction"
@@ -810,16 +810,16 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                   checked={publishAction === 'publish'}
                   onChange={() => handlePublishAction('publish')}
                 />
-                <div className={s['action-content']}>
-                  <span className={s.icon}>🚀</span>
-                  <div className={s.text}>
-                    <span className={s.title}>Publicar Agora</span>
-                    <span className={s.description}>Torna o produto visível para clientes</span>
+                <div className="action-content">
+                  <span className="icon">🚀</span>
+                  <div className="text">
+                    <span className="title">Publicar Agora</span>
+                    <span className="description">Torna o produto visível para clientes</span>
                   </div>
                 </div>
               </label>
 
-              <label className={`${s['action-option']}${publishAction === s.schedule ? s.selected : ''}`}>
+              <label className={`action-option${publishAction === 'schedule' ? ' selected' : ''}`}>
                 <input
                   type="radio"
                   name="publishAction"
@@ -827,18 +827,18 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
                   checked={publishAction === 'schedule'}
                   onChange={() => handlePublishAction('schedule')}
                 />
-                <div className={s['action-content']}>
-                  <span className={s.icon}>⏰</span>
-                  <div className={s.text}>
-                    <span className={s.title}>Agendar Publicação</span>
-                    <span className={s.description}>Define quando o produto será publicado</span>
+                <div className="action-content">
+                  <span className="icon">⏰</span>
+                  <div className="text">
+                    <span className="title">Agendar Publicação</span>
+                    <span className="description">Define quando o produto será publicado</span>
                   </div>
                 </div>
               </label>
             </div>
 
             {publishAction === 'schedule' && (
-              <div className={s['schedule-options']}>
+              <div className="schedule-options">
                 <div className="form-group">
                   <label htmlFor="scheduleDate">Data de Publicação:</label>
                   <input
@@ -869,10 +869,10 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
               </div>
             )}
 
-            <div className={s['action-buttons']}>
+            <div className="action-buttons">
               <button
                 type="button"
-                className={`${s.btn} btn-secondary`}
+                className="btn btn-secondary"
                 onClick={onPrevious}
                 disabled={isSubmitting}
               >
@@ -881,19 +881,19 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
 
               <button
                 type="button"
-                className={`${s.btn} btn-primary`}
+                className="btn btn-primary"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
                   <>
-                    <span className={s.spinner}></span>
-                    {publishAction === 'draft' ? 'Salvando...' : 
+                    <span className="spinner"></span>
+                    {publishAction === 'draft' ? 'Salvando...' :
                      publishAction === 'publish' ? 'Publicando...' : 'Agendando...'}
                   </>
                 ) : (
                   <>
-                    {publishAction === 'draft' ? '💾 Salvar Rascunho' : 
+                    {publishAction === 'draft' ? '💾 Salvar Rascunho' :
                      publishAction === 'publish' ? '🚀 Publicar Produto' : '⏰ Agendar Publicação'}
                   </>
                 )}

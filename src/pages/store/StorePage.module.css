@@ -2063,3 +2063,15 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
+
+/* Wrapper for expanded sidebar */
+.store-sidebar-expanded-wrapper {
+  /* Layout wrapper - no extra styles needed */
+}
+
+/* Header controls container */
+.section-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
