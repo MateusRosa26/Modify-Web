@@ -1896,7 +1896,7 @@ export const StoreSections: React.FC = () => {
 
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      if (!target.closest('.filter-group')) {
+      if (!target.closest('[data-filter-group]')) {
         setShowCategoryFilter(false);
         setShowSubcategoryFilter(false);
       }
@@ -2346,7 +2346,7 @@ export const StoreSections: React.FC = () => {
             <div className="modal-body">
               {/* Filtros */}
               <div className={s['products-filters']}>
-                <div className={s['filter-group']}>
+                <div className={s['filter-group']} data-filter-group>
                   <input
                     type="text"
                     placeholder="Buscar por nome..."
@@ -2355,7 +2355,7 @@ export const StoreSections: React.FC = () => {
                     className={s['filter-input']}
                   />
                 </div>
-                <div className={s['filter-group']}>
+                <div className={s['filter-group']} data-filter-group>
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as 'ACTIVE' | 'INACTIVE' | 'ALL')}
@@ -2366,7 +2366,7 @@ export const StoreSections: React.FC = () => {
                     <option value="INACTIVE">Inativos</option>
                   </select>
                 </div>
-                <div className={s['filter-group']}>
+                <div className={s['filter-group']} data-filter-group>
                   <select
                     value={genderFilter}
                     onChange={(e) => setGenderFilter(e.target.value)}
@@ -2378,7 +2378,7 @@ export const StoreSections: React.FC = () => {
                     <option value="UNISEX">Unissex</option>
                   </select>
                 </div>
-                <div className={s['filter-group']}>
+                <div className={s['filter-group']} data-filter-group>
                   <ProductCategoryFilter
                     selectedCategories={selectedCategories}
                     onToggleCategory={(categoryId) => {
@@ -2395,7 +2395,7 @@ export const StoreSections: React.FC = () => {
                     genderFilter={genderFilter}
                   />
                 </div>
-                <div className={s['filter-group']}>
+                <div className={s['filter-group']} data-filter-group>
                   <ProductSubcategoryFilter
                     selectedCategories={selectedCategories}
                     selectedSubcategories={selectedSubcategories}
@@ -2410,7 +2410,7 @@ export const StoreSections: React.FC = () => {
                     onToggleDropdown={() => setShowSubcategoryFilter(!showSubcategoryFilter)}
                   />
                 </div>
-                <div className={s['filter-group']} style={{ marginLeft: '20px' }}>
+                <div className={s['filter-group']} data-filter-group style={{ marginLeft: '20px' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '14px', color: '#374151', whiteSpace: 'nowrap' }}>
                     <input
                       type="checkbox"
@@ -2467,7 +2467,7 @@ export const StoreSections: React.FC = () => {
                         onClick={(e) => {
                           // Se clicou diretamente no checkbox visual, não fazer nada (o onClick do checkbox já trata)
                           const target = e.target as HTMLElement;
-                          if (target.closest('.product-checkbox-right')) {
+                          if (target.closest('[data-product-checkbox-right]')) {
                             return;
                           }
                           // Se não está desabilitado, toggle seleção ao clicar no card
@@ -2531,7 +2531,7 @@ export const StoreSections: React.FC = () => {
                         </div>
                         {/* Checkbox visual à direita - funcional */}
                         <div 
-                          className={s['product-checkbox-right']}
+                          className={s['product-checkbox-right']} data-product-checkbox-right
                           onClick={(e) => {
                             e.stopPropagation();
                             if (!isSavingProducts) {

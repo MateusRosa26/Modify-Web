@@ -118,7 +118,7 @@ export const MarketplaceNavigation: React.FC = () => {
     cancelCloseTimeout();
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect();
-      const headerWrapper = ref.current.closest('.header-sticky-wrapper');
+      const headerWrapper = ref.current.closest('[data-header-sticky]');
       const headerBottom = headerWrapper
         ? (headerWrapper as HTMLElement).getBoundingClientRect().bottom
         : rect.bottom - DROPDOWN_OVERLAP_PX;

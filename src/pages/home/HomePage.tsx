@@ -128,9 +128,10 @@ export const HomePage = () => {
                   const target = e.target as HTMLImageElement;
                   target.style.display = 'none';
                   const parent = target.parentElement;
-                  if (parent && !parent.querySelector('.homepage-logo-text')) {
+                  if (parent && !parent.querySelector('[data-homepage-logo-text]')) {
                     const fallback = document.createElement('h1');
                     fallback.className = 'homepage-logo-text';
+                    fallback.setAttribute('data-homepage-logo-text', '');
                     fallback.textContent = 'MODIFY';
                     parent.appendChild(fallback);
                   }

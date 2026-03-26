@@ -287,6 +287,7 @@ export const Header: React.FC = () => {
       {/* ── NÍVEIS 2+3: Sticky wrapper ── */}
       <div
         className={`${s['header-sticky-wrapper']}${isStuck ? ` ${s['is-stuck']}` : ''}`}
+        data-header-sticky
       >
 
         {/* ── NÍVEL 2: Linha principal ── */}
@@ -304,9 +305,10 @@ export const Header: React.FC = () => {
                     const target = e.target as HTMLImageElement;
                     target.style.display = 'none';
                     const parent = target.parentElement;
-                    if (parent && !parent.querySelector('.logo-text')) {
+                    if (parent && !parent.querySelector('[data-logo-text]')) {
                       const fallback = document.createElement('span');
                       fallback.className = s['logo-text'];
+                      fallback.setAttribute('data-logo-text', '');
                       fallback.textContent = 'MODIFY';
                       parent.appendChild(fallback);
                     }

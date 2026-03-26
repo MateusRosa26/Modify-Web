@@ -136,7 +136,7 @@ const SegmentationPieChart: React.FC<SegmentationPieChartProps> = ({ data }) => 
   const handleMouseEnter = (index: number, event: React.MouseEvent<SVGPathElement>) => {
     setHoveredIndex(index);
     const svgElement = event.currentTarget.closest('svg');
-    const wrapperElement = event.currentTarget.closest('.pie-chart-wrapper');
+    const wrapperElement = event.currentTarget.closest('[data-pie-chart]');
     if (svgElement && wrapperElement && segments[index]) {
       const svgRect = svgElement.getBoundingClientRect();
       const wrapperRect = wrapperElement.getBoundingClientRect();
@@ -146,16 +146,16 @@ const SegmentationPieChart: React.FC<SegmentationPieChartProps> = ({ data }) => 
       });
     }
   };
-  
+
   const handleMouseLeave = () => {
     setHoveredIndex(null);
     setTooltipPosition(null);
   };
-  
+
   const handleMouseMove = (index: number, event: React.MouseEvent<SVGPathElement>) => {
     if (hoveredIndex === index && segments[index]) {
       const svgElement = event.currentTarget.closest('svg');
-      const wrapperElement = event.currentTarget.closest('.pie-chart-wrapper');
+      const wrapperElement = event.currentTarget.closest('[data-pie-chart]');
       if (svgElement && wrapperElement) {
         const svgRect = svgElement.getBoundingClientRect();
         const wrapperRect = wrapperElement.getBoundingClientRect();
@@ -178,7 +178,7 @@ const SegmentationPieChart: React.FC<SegmentationPieChartProps> = ({ data }) => 
   const hoveredSegment = hoveredIndex !== null ? segments[hoveredIndex] : null;
   
   return (
-    <div className={s['pie-chart-wrapper']}>
+    <div className={s['pie-chart-wrapper']} data-pie-chart>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         {segments.map((segment, index) => (
           <path

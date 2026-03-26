@@ -133,7 +133,7 @@ export const MyProducts: React.FC = () => {
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      if (!target.closest('.filter-group')) {
+      if (!target.closest('[data-filter-group]')) {
         setShowCategoryFilter(false);
         setShowSubcategoryFilter(false);
         setShowGenderFilter(false);
@@ -498,7 +498,7 @@ export const MyProducts: React.FC = () => {
         <div className={s['filters-grid']}>
           {/* Coluna 1: Buscar */}
           <div className={s['filter-cell']}>
-            <div className={`${s['filter-group']} ${s['search-filter-group']}`}>
+            <div className={`${s['filter-group']} ${s['search-filter-group']}`} data-filter-group>
               <div className={s['search-input-container']}>
                 <img src={LupaIcon} alt="" className={s['search-icon']} />
                 <input
@@ -514,7 +514,7 @@ export const MyProducts: React.FC = () => {
           {/* Coluna 2: Status */}
           <div className={s['filter-cell']}>
             <label className={s['filter-label']}>Status</label>
-            <div className={s['filter-group']}>
+            <div className={s['filter-group']} data-filter-group>
               <select
               value={filters.status || ''}
               onChange={(e) => handleFilterChange({ status: e.target.value as any })}
@@ -537,7 +537,7 @@ export const MyProducts: React.FC = () => {
           {/* Coluna 3: Gênero */}
           <div className={s['filter-cell']}>
             <label className={s['filter-label']}>Gênero</label>
-            <div className={s['filter-group']} style={{ position: 'relative' }}>
+            <div className={s['filter-group']} data-filter-group style={{ position: 'relative' }}>
               <button
               className={s['filter-select']}
               onClick={(e) => {
@@ -571,7 +571,7 @@ export const MyProducts: React.FC = () => {
           {/* Coluna 4: Categoria */}
           <div className={s['filter-cell']}>
             <label className={s['filter-label']}>Categoria</label>
-            <div className={s['filter-group']} style={{ position: 'relative' }}>
+            <div className={s['filter-group']} data-filter-group style={{ position: 'relative' }}>
               <button
               className={s['filter-select']}
               onClick={(e) => {
@@ -605,7 +605,7 @@ export const MyProducts: React.FC = () => {
           {/* Coluna 5: Subcategoria */}
           <div className={s['filter-cell']}>
             <label className={s['filter-label']}>Subcategoria</label>
-            <div className={s['filter-group']} style={{ position: 'relative' }}>
+            <div className={s['filter-group']} data-filter-group style={{ position: 'relative' }}>
               <button
               className={s['filter-select']}
               onClick={(e) => {
@@ -677,7 +677,7 @@ export const MyProducts: React.FC = () => {
           {/* Coluna 6: Ordenar por */}
           <div className={s['filter-cell']}>
             <label className={s['filter-label']}>Ordenar por</label>
-            <div className={s['filter-group']}>
+            <div className={s['filter-group']} data-filter-group>
               <select
               value={filters.sortBy || 'name'}
               onChange={(e) => handleFilterChange({ sortBy: e.target.value as any })}
@@ -699,7 +699,7 @@ export const MyProducts: React.FC = () => {
           {/* Coluna 7: Ordem */}
           <div className={s['filter-cell']}>
             <label className={s['filter-label']}>Ordem</label>
-            <div className={s['filter-group']}>
+            <div className={s['filter-group']} data-filter-group>
               <select
               value={filters.sortOrder || 'desc'}
               onChange={(e) => handleFilterChange({ sortOrder: e.target.value as any })}
