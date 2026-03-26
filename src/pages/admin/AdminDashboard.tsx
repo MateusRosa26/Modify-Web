@@ -309,8 +309,8 @@ export const AdminDashboard: React.FC = () => {
                   <tr>
                     <th>Data</th>
                     <th>Tipo</th>
-                    <th>Seller ID</th>
-                    <th>Product ID</th>
+                    <th>Vendedor</th>
+                    <th>Produto</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -318,8 +318,8 @@ export const AdminDashboard: React.FC = () => {
                     <tr key={ev.id}>
                       <td>{formatDate(ev.created_at)}</td>
                       <td>{EVENT_LABELS[ev.event_type] ?? ev.event_type}</td>
-                      <td className="admin-dashboard-cell-id">{ev.seller_id ?? '—'}</td>
-                      <td className="admin-dashboard-cell-id">{ev.product_id ?? '—'}</td>
+                      <td title={ev.seller_id ?? undefined}>{ev.seller_name ?? ev.seller_id ?? '—'}</td>
+                      <td title={ev.product_id ?? undefined}>{ev.product_name ?? ev.product_id ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>

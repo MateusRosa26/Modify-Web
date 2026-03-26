@@ -37,6 +37,9 @@ function formatMoney(value: number) {
 
 export const AdminProductsPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('');
+  const [sellerFilter, setSellerFilter] = useState<string>('');
+  const [dateFrom, setDateFrom] = useState<string>('');
+  const [dateTo, setDateTo] = useState<string>('');
   const [search, setSearch] = useState('');
   const [searchApplied, setSearchApplied] = useState('');
   const [productToToggle, setProductToToggle] = useState<AdminProduct | null>(null);
@@ -46,6 +49,9 @@ export const AdminProductsPage: React.FC = () => {
   const filters = {
     status: statusFilter || undefined,
     search: searchApplied || undefined,
+    seller_id: sellerFilter || undefined,
+    dateFrom: dateFrom || undefined,
+    dateTo: dateTo || undefined,
   };
 
   const {
@@ -57,6 +63,7 @@ export const AdminProductsPage: React.FC = () => {
     refetch,
     updateStatus,
     isUpdatingStatus,
+    sellers,
   } = useAdminAllProducts(filters, { page, pageSize });
 
   const handleApplySearch = useCallback(() => {
@@ -66,6 +73,33 @@ export const AdminProductsPage: React.FC = () => {
 
   const handleStatusFilterChange = useCallback((value: string) => {
     setStatusFilter(value);
+    setPage(1);
+  }, []);
+
+  const handleSellerFilterChange = useCallback((value: string) => {
+    setSellerFilter(value);
+    setPage(1);
+  }, []);
+
+  const handleDateFromChange = useCallback((value: string) => {
+    setDateFrom(value);
+    setPage(1);
+  }, []);
+
+  const handleDateToChange = useCallback((value: string) => {
+    setDateTo(value);
+    setPage(1);
+  }, []);
+
+  const hasActiveFilters = !!(statusFilter || sellerFilter || dateFrom || dateTo || searchApplied);
+
+  const handleClearFilters = useCallback(() => {
+    setStatusFilter('');
+    setSellerFilter('');
+    setDateFrom('');
+    setDateTo('');
+    setSearch('');
+    setSearchApplied('');
     setPage(1);
   }, []);
 
@@ -123,6 +157,40 @@ export const AdminProductsPage: React.FC = () => {
           </select>
         </div>
         <div className="admin-products-filter-group">
+          <label htmlFor="admin-products-seller">Vendedor</label>
+          <select
+            id="admin-products-seller"
+            value={sellerFilter}
+            onChange={(e) => handleSellerFilterChange(e.target.value)}
+            className="admin-products-select"
+          >
+            <option value="">Todos</option>
+            {sellers.map(s => (
+              <option key={s.id} value={s.id}>{s.brand_name}</option>
+            ))}
+          </select>
+        </div>
+        <div className="admin-products-filter-group">
+          <label htmlFor="admin-products-date-from">De</label>
+          <input
+            id="admin-products-date-from"
+            type="date"
+            value={dateFrom}
+            onChange={(e) => handleDateFromChange(e.target.value)}
+            className="admin-products-input"
+          />
+        </div>
+        <div className="admin-products-filter-group">
+          <label htmlFor="admin-products-date-to">Até</label>
+          <input
+            id="admin-products-date-to"
+            type="date"
+            value={dateTo}
+            onChange={(e) => handleDateToChange(e.target.value)}
+            className="admin-products-input"
+          />
+        </div>
+        <div className="admin-products-filter-group">
           <label htmlFor="admin-products-search">Buscar por nome</label>
           <div className="admin-products-search-row">
             <input
@@ -140,6 +208,11 @@ export const AdminProductsPage: React.FC = () => {
           </div>
         </div>
       </div>
+      {hasActiveFilters && (
+        <button type="button" className="admin-products-clear-filters" onClick={handleClearFilters}>
+          Limpar filtros
+        </button>
+      )}
 
       <div className="admin-products-stats">
         <div className="admin-products-stat">

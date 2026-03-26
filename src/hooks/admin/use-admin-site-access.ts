@@ -12,6 +12,8 @@ export interface SiteAccessEvent {
   event_type: string;
   seller_id: string | null;
   product_id: string | null;
+  seller_name?: string | null;
+  product_name?: string | null;
   event_data: Record<string, unknown> | null;
   user_agent: string | null;
   ip_address: string | null;
@@ -87,7 +89,39 @@ export function useAdminSiteAccess(page = 0) {
         .range(from, to);
 
       if (error) throw error;
-      return (data ?? []) as SiteAccessEvent[];
+      const events = (data ?? []) as SiteAccessEvent[];
+
+      // Batch lookup: seller names
+      const sellerIds = [...new Set(events.map(e => e.seller_id).filter(Boolean))] as string[];
+      const sellerMap: Record<string, string> = {};
+      if (sellerIds.length > 0) {
+        const { data: sellers } = await supabase
+          .from('seller_profiles')
+          .select('id, brand_name')
+          .in('id', sellerIds);
+        (sellers ?? []).forEach(s => {
+          if (s.brand_name) sellerMap[s.id] = s.brand_name;
+        });
+      }
+
+      // Batch lookup: product names
+      const productIds = [...new Set(events.map(e => e.product_id).filter(Boolean))] as string[];
+      const productMap: Record<string, string> = {};
+      if (productIds.length > 0) {
+        const { data: products } = await supabase
+          .from('products')
+          .select('id, name')
+          .in('id', productIds);
+        (products ?? []).forEach(p => {
+          if (p.name) productMap[p.id] = p.name;
+        });
+      }
+
+      return events.map(e => ({
+        ...e,
+        seller_name: e.seller_id ? sellerMap[e.seller_id] ?? null : null,
+        product_name: e.product_id ? productMap[e.product_id] ?? null : null,
+      }));
     },
     staleTime: 30 * 1000,
   });

@@ -17,6 +17,8 @@ export interface AdminProductsFilters {
   status?: string;
   search?: string;
   seller_id?: string;
+  dateFrom?: string;
+  dateTo?: string;
 }
 
 export interface AdminProductsPagination {
@@ -43,6 +45,8 @@ export function useAdminAllProducts(
       if (filters.status) q = q.eq('status', filters.status);
       if (filters.seller_id) q = q.eq('seller_id', filters.seller_id);
       if (filters.search?.trim()) q = q.ilike('name', `%${filters.search.trim()}%`);
+      if (filters.dateFrom) q = q.gte('created_at', `${filters.dateFrom}T00:00:00`);
+      if (filters.dateTo) q = q.lte('created_at', `${filters.dateTo}T23:59:59`);
 
       const { count, error } = await q;
       if (error) throw error;
@@ -66,6 +70,8 @@ export function useAdminAllProducts(
       if (filters.status) q = q.eq('status', filters.status);
       if (filters.seller_id) q = q.eq('seller_id', filters.seller_id);
       if (filters.search?.trim()) q = q.ilike('name', `%${filters.search.trim()}%`);
+      if (filters.dateFrom) q = q.gte('created_at', `${filters.dateFrom}T00:00:00`);
+      if (filters.dateTo) q = q.lte('created_at', `${filters.dateTo}T23:59:59`);
 
       const { data: products, error } = await q;
       if (error) throw error;
@@ -111,6 +117,20 @@ export function useAdminAllProducts(
     },
   });
 
+  // Lista de vendedores para dropdown de filtro
+  const sellersQuery = useQuery({
+    queryKey: ['admin', 'sellers-list'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('seller_profiles')
+        .select('id, brand_name')
+        .order('brand_name', { ascending: true });
+      if (error) throw error;
+      return (data ?? []).filter(s => s.brand_name);
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
   const totalCount = countQuery.data ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / pagination.pageSize));
 
@@ -126,5 +146,6 @@ export function useAdminAllProducts(
     },
     updateStatus: updateStatusMutation.mutateAsync,
     isUpdatingStatus: updateStatusMutation.isPending,
+    sellers: sellersQuery.data ?? [],
   };
 }
