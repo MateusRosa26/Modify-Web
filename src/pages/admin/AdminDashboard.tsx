@@ -150,7 +150,7 @@ export const AdminDashboard: React.FC = () => {
               <YAxis allowDecimals={false} />
               <Tooltip
                 formatter={(value) => [Number(value), 'Pedidos']}
-                labelFormatter={(label: string) => `Data: ${label}`}
+                labelFormatter={(label) => `Data: ${label}`}
               />
               <Bar dataKey="orders" fill="#e6a57e" radius={[4, 4, 0, 0]} />
             </BarChart>
@@ -164,7 +164,7 @@ export const AdminDashboard: React.FC = () => {
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" tick={{ fontSize: 12 }} />
               <YAxis tickFormatter={(v: number) => `R$${(v / 1000).toFixed(0)}k`} />
-              <Tooltip formatter={(value: number) => [formatBRL(value), 'Receita']} />
+              <Tooltip formatter={(value) => [formatBRL(Number(value)), 'Receita']} />
               <Line
                 type="monotone"
                 dataKey="revenue"
@@ -183,7 +183,7 @@ export const AdminDashboard: React.FC = () => {
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis type="number" />
               <YAxis type="category" dataKey="step" width={100} tick={{ fontSize: 13 }} />
-              <Tooltip formatter={(value: number) => [value, 'Eventos']} />
+              <Tooltip formatter={(value) => [Number(value), 'Eventos']} />
               <Bar dataKey="count" fill="#e6a57e" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
