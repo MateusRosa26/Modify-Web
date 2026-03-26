@@ -768,6 +768,9 @@
   width: 36px;
   min-width: 36px;
   max-width: 36px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
 }
 
 .loading-products,
@@ -902,6 +905,12 @@
   gap: 0.375rem;
   flex-shrink: 0;
   align-items: center;
+}
+
+.section-actions .btn-icon {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
 }
 
 .btn-icon {

@@ -74,13 +74,13 @@
   }
 }
 
-.message.success {
+.success {
   background: #d1fae5;
   color: #065f46;
   border: 1px solid #6ee7b7;
 }
 
-.message.error {
+.error {
   background: #fee2e2;
   color: #991b1b;
   border: 1px solid #fca5a5;
@@ -159,7 +159,67 @@ section h2 {
 
 
 
+/* Inputs padronizados */
+.personal-data-settings :global(.form-group) {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.personal-data-settings :global(.form-group) label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a202c;
+  margin-bottom: 8px;
+}
+
+.personal-data-settings :global(.form-group) input,
+.personal-data-settings :global(.form-group) select,
+.personal-data-settings :global(.form-group) textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #1a202c;
+  background: #ffffff;
+  transition: all 0.2s;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.personal-data-settings :global(.form-group) input:focus,
+.personal-data-settings :global(.form-group) select:focus,
+.personal-data-settings :global(.form-group) textarea:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
+}
+
+.personal-data-settings :global(.form-group) input::placeholder {
+  color: #a0aec0;
+}
+
 /* Campos somente leitura (readonly) */
+.personal-data-settings :global(.form-group) input[readonly],
+.readonly-field {
+  background: #f7fafc !important;
+  color: #718096 !important;
+  cursor: default !important;
+  border-color: #e2e8f0 !important;
+}
+
+.personal-data-settings :global(.form-group) input[readonly]:focus,
+.readonly-field:focus {
+  border-color: #e2e8f0 !important;
+  box-shadow: none !important;
+}
+
+.required {
+  color: #e53e3e;
+  font-weight: 400;
+}
 
 
 

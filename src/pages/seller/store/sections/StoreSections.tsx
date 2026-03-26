@@ -467,7 +467,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
             </div>
             <div className={s['price-input-group']}>
               <label>Por:</label>
-              <div className={`${s['price-input-wrapper']}${isDiscountEmpty ? s['has-empty-discount'] : s['has-discount']}`}>
+              <div className={`${s['price-input-wrapper']} ${isDiscountEmpty ? s['has-empty-discount'] : s['has-discount']}`}>
                 <span className={s['price-currency']}>R$</span>
                 <input
                   ref={salePriceInputRef}
@@ -476,7 +476,7 @@ const SortableProductItem: React.FC<SortableProductItemProps> = ({
                   onChange={(e) => handlePriceChange(e.target.value, 'salePrice')}
                   onBlur={() => handlePriceBlurWithFormat('salePrice')}
                   onKeyDown={(e) => handlePriceKeyDown(e, 'salePrice')}
-                  className={`${s['price-input']}${isDiscountEmpty ? s['price-input-empty-discount'] : s['price-input-discount']} ${hasDiscountValue ? s['has-price-tag'] : ''}`}
+                  className={`${s['price-input']} ${isDiscountEmpty ? s['price-input-empty-discount'] : s['price-input-discount']} ${hasDiscountValue ? s['has-price-tag'] : ''}`}
                   disabled={isSaving || isDragging}
                   placeholder="0,00"
                   title="Clique para editar o desconto"

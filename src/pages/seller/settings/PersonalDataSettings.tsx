@@ -469,7 +469,7 @@ export const PersonalDataSettings: React.FC = () => {
             ref={messageRef}
             id="personal-data-feedback"
             role="alert"
-            className={`${s.message}${message.type}`}
+            className={`${s.message} ${s[message.type]}`}
             aria-live="polite"
           >
             {message.text}
