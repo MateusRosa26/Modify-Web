@@ -39,7 +39,9 @@
       "Bash(while read:*)",
       "Bash(do if:*)",
       "Bash(then echo:*)",
-      "Bash(fi)"
+      "Bash(fi)",
+      "WebFetch(domain:tiendanube.github.io)",
+      "WebFetch(domain:dev.nuvemshop.com.br)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
