@@ -72,10 +72,16 @@ export const StockStep: React.FC<StepProps> = ({
       existingStockEntries: data.stockEntries
     });
 
-    // Verificar se há tamanhos e cores selecionados
-    if (!selectedSizes || selectedSizes.length === 0 || !selectedColors || selectedColors.length === 0 || !colorsData?.availableColors) {
-      console.log('🔍 StockStep - Condições não atendidas para criar entradas');
+    // Se tamanhos ou cores não estão selecionados, limpar entradas
+    if (!selectedSizes || selectedSizes.length === 0 || !selectedColors || selectedColors.length === 0) {
+      console.log('🔍 StockStep - Tamanhos ou cores não selecionados, limpando entradas');
       setStockEntries([]);
+      return;
+    }
+
+    // Se colorsData ainda não carregou, NÃO limpar stockEntries existentes (ex: dados de duplicação)
+    if (!colorsData?.availableColors) {
+      console.log('🔍 StockStep - Aguardando colorsData carregar, preservando entradas existentes');
       return;
     }
 

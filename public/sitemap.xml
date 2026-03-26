@@ -289,8 +289,14 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.modifybr.com.br/store/006c918b-31c2-4fe4-9a43-f605cbe8a6b8</loc>
+    <lastmod>2026-03-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.modifybr.com.br/store/2687e57b-61f4-4477-afdd-799d95fa13d9</loc>
-    <lastmod>2026-03-25</lastmod>
+    <lastmod>2026-03-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -320,12 +326,6 @@
   </url>
   <url>
     <loc>https://www.modifybr.com.br/store/c33b4f40-1ae1-4ba6-8e6c-77824293c7bf</loc>
-    <lastmod>2026-02-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.modifybr.com.br/store/006c918b-31c2-4fe4-9a43-f605cbe8a6b8</loc>
     <lastmod>2026-02-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

@@ -1061,11 +1061,13 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       productId,
       newName,
       copyImages,
+      copyStock = true,
       newPrice,
     }: {
       productId: string;
       newName: string;
       copyImages: boolean;
+      copyStock?: boolean;
       newPrice?: number;
     }) => {
       if (!user) {
@@ -1429,7 +1431,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             colorId: inv.standard_color_id || inv.seller_custom_color_id, // Usar o ID correto
             colorName: inv.color_name,
             colorHex: colorHex, // ✅ Pegar do relacionamento
-            quantity: 0, // Resetar quantidade na duplicação
+            quantity: copyStock ? (inv.quantity || 0) : 0,
             isActive: inv.is_active !== false, // Default true se não especificado
           };
         });

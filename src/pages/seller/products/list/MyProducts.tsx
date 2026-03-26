@@ -836,12 +836,13 @@ export const MyProducts: React.FC = () => {
       {showDuplicateModal && productToDuplicate && (
         <DuplicateProductModal
           product={productToDuplicate}
-          onDuplicate={async (newName, copyImages, newPrice) => {
+          onDuplicate={async (newName, copyImages, newPrice, copyStock) => {
             try {
               await prepareProductDuplication({
                 productId: productToDuplicate.id,
                 newName,
                 copyImages,
+                copyStock,
                 newPrice,
               });
               setShowDuplicateModal(false);
@@ -1277,7 +1278,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
 // Componente DuplicateProductModal
 interface DuplicateProductModalProps {
   product: any;
-  onDuplicate: (newName: string, copyImages: boolean, newPrice: number) => Promise<void>;
+  onDuplicate: (newName: string, copyImages: boolean, newPrice: number, copyStock: boolean) => Promise<void>;
   onClose: () => void;
   isDuplicating: boolean;
 }
@@ -1293,6 +1294,7 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
     product.price != null ? String(Number(product.price).toFixed(2)).replace('.', ',') : ''
   );
   const [copyImages, setCopyImages] = useState(true);
+  const [copyStock, setCopyStock] = useState(true);
   const [priceError, setPriceError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1310,7 +1312,7 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
     }
     setPriceError('');
 
-    await onDuplicate(newName.trim(), copyImages, parsedPrice);
+    await onDuplicate(newName.trim(), copyImages, parsedPrice, copyStock);
   };
 
   return (
@@ -1371,6 +1373,21 @@ const DuplicateProductModal: React.FC<DuplicateProductModalProps> = ({
               </label>
               <p style={{ fontSize: '12px', color: '#666', marginTop: '0.25rem', marginLeft: '1.5rem' }}>
                 Se marcado, as fotos serão copiadas. Se desmarcado, apenas as informações do produto serão duplicadas.
+              </p>
+            </div>
+
+            <div className="form-group checkbox-form-group">
+              <label className="checkbox-label-modal" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={copyStock}
+                  onChange={(e) => setCopyStock(e.target.checked)}
+                  disabled={isDuplicating}
+                />
+                <span style={{ whiteSpace: 'nowrap' }}>Duplicar estoque do produto</span>
+              </label>
+              <p style={{ fontSize: '12px', color: '#666', marginTop: '0.25rem', marginLeft: '1.5rem' }}>
+                Se marcado, as quantidades de estoque serão copiadas. Se desmarcado, o estoque começará zerado.
               </p>
             </div>
 
