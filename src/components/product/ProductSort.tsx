@@ -1,7 +1,7 @@
 import React from 'react';
 import { FiArrowDown, FiArrowUp, FiStar, FiTrendingUp, FiTag, FiClock, FiZap } from 'react-icons/fi';
 import type { SortOrder } from './ProductFilters';
-import s from './ProductSort.module.css';
+import './ProductSort.css';
 
 interface ProductSortProps {
   sortOrder?: SortOrder;
@@ -48,14 +48,14 @@ const SORT_OPTIONS: Array<{ value: SortOrder; label: string; icon: React.ReactNo
 
 export const ProductSort: React.FC<ProductSortProps> = ({ sortOrder, onSortChange }) => {
   return (
-    <div className={s['product-sort']}>
-      <label htmlFor="sort-select" className={s['product-sort-label']}>
+    <div className="product-sort">
+      <label htmlFor="sort-select" className="product-sort-label">
         Ordenar por:
       </label>
-      <div className={s['product-sort-select-wrapper']}>
+      <div className="product-sort-select-wrapper">
         <select
           id="sort-select"
-          className={s['product-sort-select']}
+          className="product-sort-select"
           value={sortOrder || 'trending'}
           onChange={(e) => onSortChange(e.target.value as SortOrder)}
           aria-label="Ordenar produtos"
@@ -66,7 +66,7 @@ export const ProductSort: React.FC<ProductSortProps> = ({ sortOrder, onSortChang
             </option>
           ))}
         </select>
-        <div className={s['product-sort-icon']}>
+        <div className="product-sort-icon">
           {SORT_OPTIONS.find(opt => opt.value === (sortOrder || 'trending'))?.icon}
         </div>
       </div>
