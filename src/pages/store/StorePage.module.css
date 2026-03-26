@@ -505,22 +505,22 @@
 }
 
 /* Sort component: remove margens/paddings standalone */
-.store-search-bar .product-sort {
+.store-search-bar :global(.product-sort) {
   margin-bottom: 0;
   padding: 0;
   gap: 0.375rem;
 }
 
-.store-search-bar .product-sort-label {
+.store-search-bar :global(.product-sort-label) {
   display: none;
 }
 
-.store-search-bar .product-sort-select-wrapper {
+.store-search-bar :global(.product-sort-select-wrapper) {
   max-width: 200px;
   flex: none;
 }
 
-.store-search-bar .product-sort-select {
+.store-search-bar :global(.product-sort-select) {
   font-size: 0.8125rem;
   padding: 0.5rem 2rem 0.5rem 0.625rem;
   background: #f9fafb;
@@ -538,7 +538,7 @@
     min-width: 0;
   }
 
-  .store-search-bar .product-sort-select-wrapper {
+  .store-search-bar :global(.product-sort-select-wrapper) {
     max-width: 100%;
     width: 100%;
   }
@@ -550,14 +550,14 @@
    para não afetar outros filtros que também usam .filter-option.
    ========================================== */
 
-.store-filters-sidebar .filters-content > .filter-section:first-child .filter-options {
+.store-filters-sidebar :global(.filters-content) > :global(.filter-section):first-child :global(.filter-options) {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   gap: 0.25rem;
 }
 
-.store-filters-sidebar .filters-content > .filter-section:first-child .filter-option {
+.store-filters-sidebar :global(.filters-content) > :global(.filter-section):first-child :global(.filter-option) {
   flex: 1;
   min-width: 44px;
   padding: 0.3125rem 0.25rem;
@@ -575,38 +575,38 @@
 }
 
 /* Esconde o radio button — o label inteiro é clicável */
-.store-filters-sidebar .filters-content > .filter-section:first-child .filter-option input[type="radio"] {
+.store-filters-sidebar :global(.filters-content) > :global(.filter-section):first-child :global(.filter-option) input[type="radio"] {
   display: none;
 }
 
 /* Texto do label: sem padding adicional */
-.store-filters-sidebar .filters-content > .filter-section:first-child .filter-option span {
+.store-filters-sidebar :global(.filters-content) > :global(.filter-section):first-child :global(.filter-option) span {
   flex: none;
   font-weight: 600;
   padding-top: 0;
 }
 
 /* Hover — borda e texto laranja */
-.store-filters-sidebar .filters-content > .filter-section:first-child .filter-option:hover {
+.store-filters-sidebar :global(.filters-content) > :global(.filter-section):first-child :global(.filter-option):hover {
   border-color: #e6a57e;
   color: #e6a57e;
   background: white;
 }
 
 /* Selecionado — fundo laranja, texto branco */
-.store-filters-sidebar .filters-content > .filter-section:first-child .filter-option:has(input:checked) {
+.store-filters-sidebar :global(.filters-content) > :global(.filter-section):first-child :global(.filter-option):has(input:checked) {
   background: #e6a57e;
   border-color: #e6a57e;
   color: white;
 }
 
 /* Garante que o span interno também fique branco (sobrescreve regra de ProductFilters.css) */
-.store-filters-sidebar .filters-content > .filter-section:first-child .filter-option:has(input:checked) span,
-.store-filters-sidebar .filters-content > .filter-section:first-child .filter-option input[type="radio"]:checked + span {
+.store-filters-sidebar :global(.filters-content) > :global(.filter-section):first-child :global(.filter-option):has(input:checked) span,
+.store-filters-sidebar :global(.filters-content) > :global(.filter-section):first-child :global(.filter-option) input[type="radio"]:checked + span {
   color: white;
 }
 
-.store-filters-sidebar .filters-content > .filter-section:first-child .filter-option:has(input:checked):hover {
+.store-filters-sidebar :global(.filters-content) > :global(.filter-section):first-child :global(.filter-option):has(input:checked):hover {
   background: #d4946b;
   border-color: #d4946b;
   color: white;
@@ -615,7 +615,7 @@
 /* ==========================================
    SIDEBAR — CHECKBOXES: cor brand + tick branco quando marcados
    ========================================== */
-.store-filters-sidebar .filter-checkbox input[type="checkbox"] {
+.store-filters-sidebar :global(.filter-checkbox) input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
   width: 18px;
@@ -631,16 +631,16 @@
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.store-filters-sidebar .filter-checkbox input[type="checkbox"]:hover {
+.store-filters-sidebar :global(.filter-checkbox) input[type="checkbox"]:hover {
   border-color: #e6a57e;
 }
 
-.store-filters-sidebar .filter-checkbox input[type="checkbox"]:checked {
+.store-filters-sidebar :global(.filter-checkbox) input[type="checkbox"]:checked {
   background: #e6a57e;
   border-color: #e6a57e;
 }
 
-.store-filters-sidebar .filter-checkbox input[type="checkbox"]:checked::after {
+.store-filters-sidebar :global(.filter-checkbox) input[type="checkbox"]:checked::after {
   content: '';
   position: absolute;
   left: 4px;
@@ -688,22 +688,22 @@
   min-width: 120px;
 }
 
-.store-info-search .product-sort {
+.store-info-search :global(.product-sort) {
   margin-bottom: 0;
   padding: 0;
   gap: 0;
 }
 
-.store-info-search .product-sort-label {
+.store-info-search :global(.product-sort-label) {
   display: none;
 }
 
-.store-info-search .product-sort-select-wrapper {
+.store-info-search :global(.product-sort-select-wrapper) {
   max-width: 160px;
   flex: none;
 }
 
-.store-info-search .product-sort-select {
+.store-info-search :global(.product-sort-select) {
   font-size: 0.8125rem;
   padding: 0.5rem 2rem 0.5rem 0.625rem;
   height: 36px;
@@ -1400,11 +1400,11 @@
   }
 
   /* Sort fixo */
-  .store-bar-sort .product-sort-select-wrapper {
+  .store-bar-sort :global(.product-sort-select-wrapper) {
     max-width: 160px;
   }
 
-  .store-bar-sort .product-sort {
+  .store-bar-sort :global(.product-sort) {
     margin: 0;
     padding: 0;
   }
@@ -1632,7 +1632,7 @@
    ========================================== */
 
 /* 1. Wrapper: remove padding lateral — os cards gerenciam seu próprio espaço */
-.store-filters-sidebar .filters-content {
+.store-filters-sidebar :global(.filters-content) {
   padding: 0.25rem 0 0.75rem;
   gap: 0;          /* usamos margin-bottom por card */
   max-height: none;
@@ -1640,42 +1640,42 @@
 }
 
 /* 2. Header "Filtros / Limpar" alinhado às bordas dos cards */
-.store-filters-sidebar .filters-header {
+.store-filters-sidebar :global(.filters-header) {
   padding-left: 0;
   padding-right: 0;
   padding-bottom: 0.75rem;
 }
 
 /* 3. Chips de filtros ativos: fundo transparente, sem borda extra */
-.store-filters-sidebar .active-filters-chips {
+.store-filters-sidebar :global(.active-filters-chips) {
   padding: 0.75rem 0 0.625rem;
   background: transparent;
   border-bottom: none;
   gap: 0.375rem;
 }
 
-.store-filters-sidebar .filter-chip {
+.store-filters-sidebar :global(.filter-chip) {
   font-size: 0.6875rem;
   padding: 0.25rem 0.5rem;
   gap: 0.3rem;
 }
 
-.store-filters-sidebar .filter-chip-label {
+.store-filters-sidebar :global(.filter-chip-label) {
   max-width: 140px;
 }
 
-.store-filters-sidebar .filter-chip-remove {
+.store-filters-sidebar :global(.filter-chip-remove) {
   min-width: 14px;
   min-height: 14px;
 }
 
-.store-filters-sidebar .filter-chip-remove svg {
+.store-filters-sidebar :global(.filter-chip-remove) svg {
   width: 10px;
   height: 10px;
 }
 
 /* ── 4. Cada seção = card branco ── */
-.store-filters-sidebar .filter-section {
+.store-filters-sidebar :global(.filter-section) {
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
@@ -1684,13 +1684,13 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.store-filters-sidebar .filter-section:last-child {
+.store-filters-sidebar :global(.filter-section):last-child {
   margin-bottom: 0;
 }
 
 
 /* ── 5. Header clicável (título + chevron) ── */
-.store-filters-sidebar .filter-section-header {
+.store-filters-sidebar :global(.filter-section-header) {
   padding: 0.3125rem 0.875rem;
   min-height: 30px;
   margin: 0;
@@ -1698,7 +1698,7 @@
 
 /* O .filter-section-toggle tem min-height/min-width: 44px no ProductFilters.css
    o que força o card a ser pelo menos 44px alto. Reduzimos aqui. */
-.store-filters-sidebar .filter-section-toggle {
+.store-filters-sidebar :global(.filter-section-toggle) {
   min-height: 24px;
   min-width: 24px;
   padding: 0.125rem;
@@ -1706,7 +1706,7 @@
 
 /* Cancela o efeito de margin/padding lateral que ProductFilters aplica no hover
    (margin: -0.5rem 0 / padding-left/right) para que não vaze fora do card */
-.store-filters-sidebar .filter-section-header:hover {
+.store-filters-sidebar :global(.filter-section-header):hover {
   background-color: #fafafa;
   padding-left: 0.875rem;
   padding-right: 0.875rem;
@@ -1716,18 +1716,18 @@
 }
 
 /* ProductFilters.css remove o padding-top do header do 1.º filho — restaura aqui */
-.store-filters-sidebar .filters-content > .filter-section:first-child > .filter-section-header {
+.store-filters-sidebar :global(.filters-content) > :global(.filter-section):first-child > :global(.filter-section-header) {
   padding-top: 0.5rem;
 }
 
 /* Rótulo do filtro: um toque menor e mais espaçado */
-.store-filters-sidebar .filter-title {
+.store-filters-sidebar :global(.filter-title) {
   font-size: 0.75rem;
   letter-spacing: 0.07em;
 }
 
 /* ── 6. Conteúdo expandido ── */
-.store-filters-sidebar .filter-section-content {
+.store-filters-sidebar :global(.filter-section-content) {
   /* box-shadow inset em vez de border-top: borders ficam visíveis mesmo quando
      max-height:0/overflow:hidden, inset shadows são cortados pelo overflow */
   box-shadow: inset 0 1px 0 #f3f4f6;
@@ -1737,19 +1737,19 @@
 }
 
 /* ── 7. Opções (radio / checkbox) dentro dos cards ── */
-.store-filters-sidebar .filter-option,
-.store-filters-sidebar .filter-checkbox:not(.filter-sizes .filter-checkbox) {
+.store-filters-sidebar :global(.filter-option),
+.store-filters-sidebar :global(.filter-checkbox):not(:global(.filter-sizes) :global(.filter-checkbox)) {
   padding: 0.375rem 0.5rem;
   font-size: 0.8125rem;
 }
 
 /* ── 8. Grid de tamanhos ── */
-.store-filters-sidebar .filter-sizes {
+.store-filters-sidebar :global(.filter-sizes) {
   grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
   gap: 0.375rem;
 }
 
-.store-filters-sidebar .filter-sizes .filter-checkbox {
+.store-filters-sidebar :global(.filter-sizes) :global(.filter-checkbox) {
   padding: 0.375rem 0.25rem;
   font-size: 0.75rem;
   border-radius: 6px;
@@ -1757,7 +1757,7 @@
 }
 
 /* ── 9. Inputs de preço (min/max) ── */
-.store-filters-sidebar .price-input {
+.store-filters-sidebar :global(.price-input) {
   font-size: 0.8125rem;
   min-height: 40px;
   padding-top: 0.5rem;
@@ -1765,7 +1765,7 @@
 }
 
 /* ── 10. Lista scrollável de checkboxes (ex: materiais) ── */
-.store-filters-sidebar .filter-checkboxes {
+.store-filters-sidebar :global(.filter-checkboxes) {
   max-height: 180px;
 }
 
@@ -1774,13 +1774,13 @@
    ========================================== */
 
 /* Link do vendedor: redireciona para a loja */
-.store-section .product-seller-link {
+.store-section :global(.product-seller-link) {
   color: inherit;
   text-decoration: none;
   cursor: pointer;
 }
 
-.store-section .product-card-marketplace .product-info .product-seller-link:hover {
+.store-section :global(.product-card-marketplace) :global(.product-info) :global(.product-seller-link):hover {
   text-decoration: none;
   color: #e6a57e;
 }
@@ -1933,7 +1933,7 @@
   }
 
   /* Sort na barra: ícone apenas, mobile */
-  .store-bar-sort .product-sort-select-wrapper {
+  .store-bar-sort :global(.product-sort-select-wrapper) {
     width: 36px;
     max-width: 36px;
     height: 32px;
@@ -1943,7 +1943,7 @@
     border-radius: 8px;
   }
 
-  .store-bar-sort .product-sort-select {
+  .store-bar-sort :global(.product-sort-select) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -1995,20 +1995,20 @@
 }
 
 /* Sort dentro da barra */
-.store-bar-sort .product-sort {
+.store-bar-sort :global(.product-sort) {
   margin: 0;
   padding: 0;
 }
 
-.store-bar-sort .product-sort-label {
+.store-bar-sort :global(.product-sort-label) {
   display: none;
 }
 
-.store-bar-sort .product-sort-select-wrapper {
+.store-bar-sort :global(.product-sort-select-wrapper) {
   max-width: 140px;
 }
 
-.store-bar-sort .product-sort-select {
+.store-bar-sort :global(.product-sort-select) {
   height: 36px;
   font-size: 0.8125rem;
   padding: 0.4375rem 1.75rem 0.4375rem 0.5rem;
