@@ -39,7 +39,7 @@
   transition: grid-template-columns 0.25s ease;
 }
 
-:global(.explore-products-layout):has(:global(.explore-filters-sidebar--collapsed)) {
+.explore-products-layout:has(:global(.explore-filters-sidebar--collapsed)) {
   grid-template-columns: 44px 1fr;
 }
 
@@ -228,7 +228,7 @@
     gap: 1.5rem;
   }
 
-  :global(.explore-products-layout):has(:global(.explore-filters-sidebar--collapsed)) {
+  .explore-products-layout:has(:global(.explore-filters-sidebar--collapsed)) {
     grid-template-columns: 44px 1fr;
   }
 }
