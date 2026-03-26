@@ -49,31 +49,41 @@ function isRetryableError(
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Extrai nome da transportadora de forma segura (pode vir como string ou { name: string }) */
+function extractCompanyName(company: unknown): string {
+  if (typeof company === 'string') return company;
+  if (company && typeof company === 'object' && 'name' in company) return String((company as { name?: string }).name ?? '');
+  return '';
+}
+
+/** Converte uma opção da Edge Function em ShippingOption, retornando null se inválida */
+function parseQuoteOption(option: MeQuoteOption | undefined, fallbackName: string): ShippingOption | null {
+  if (!option) return null;
+  const id = option.id ?? option.service_id;
+  if (id == null) return null;
+  return {
+    id: String(id),
+    name: option.name ?? fallbackName,
+    price: Number(option.price ?? 0),
+    estimatedDays: Number(option.delivery_time ?? 0),
+    company: extractCompanyName(option.company),
+  };
+}
+
 /** Converte resposta da Edge Function { cheapest, fastest } em ShippingOption[] */
 function mapMeQuoteToShippingOptions(data: unknown): ShippingOption[] {
   if (!data || typeof data !== 'object') return [];
   const d = data as { cheapest?: MeQuoteOption; fastest?: MeQuoteOption };
   const options: ShippingOption[] = [];
-  if (d.cheapest) {
-    options.push({
-      id: String(d.cheapest.id ?? d.cheapest.service_id),
-      name: d.cheapest.name ?? 'Entrega econômica',
-      price: Number(d.cheapest.price ?? 0),
-      estimatedDays: Number(d.cheapest.delivery_time ?? 0),
-      company: typeof d.cheapest.company === 'string' ? d.cheapest.company : (d.cheapest.company as { name?: string })?.name ?? '',
-    });
-  }
-  if (d.fastest && d.fastest.id !== d.cheapest?.id) {
-    options.push({
-      id: String(d.fastest.id ?? d.fastest.service_id),
-      name: d.fastest.name ?? 'Entrega rápida',
-      price: Number(d.fastest.price ?? 0),
-      estimatedDays: Number(d.fastest.delivery_time ?? 0),
-      company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as { name?: string })?.name ?? '',
-    });
-  }
+  const cheapest = parseQuoteOption(d.cheapest, 'Entrega econômica');
+  if (cheapest) options.push(cheapest);
+  const fastest = parseQuoteOption(d.fastest, 'Entrega rápida');
+  if (fastest && fastest.id !== cheapest?.id) options.push(fastest);
   return options;
 }
+
+// Exportados para testes unitários
+export { isRetryableError, extractCompanyName, parseQuoteOption, mapMeQuoteToShippingOptions };
 
 export const useShippingCalculation = ({
   selectedAddressId,

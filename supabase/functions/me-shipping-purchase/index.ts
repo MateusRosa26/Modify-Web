@@ -936,19 +936,16 @@ Deno.serve(async (req) => {
         const height = product.package_height || 10
         const length = product.package_length || 10
         
-        // Peso: assumir que estÃ¡ em gramas no banco, converter para kg
-        // Se product.weight for muito grande (> 1000), assumir que jÃ¡ estÃ¡ em kg
-        const rawWeight = product.weight || 0.1
-        const weightInKg = rawWeight > 1000
-          ? rawWeight * (item.quantity || 1)  // JÃ¡ estÃ¡ em kg
-          : (rawWeight / 1000) * (item.quantity || 1)  // Converter gramas para kg
+        // Peso no banco está sempre em gramas — converter para kg (consistente com me-shipping-quote)
+        const rawWeight = product.weight || 100
+        const weightInKg = (rawWeight / 1000) * (item.quantity || 1)
 
         totalWeight += weightInKg
         maxWidth = Math.max(maxWidth, width)
         maxHeight = Math.max(maxHeight, height)
         maxLength = Math.max(maxLength, length)
-        
-        console.log(`Item ${item.id}: peso=${rawWeight} (${rawWeight > 1000 ? 'kg' : 'g'}) â†’ ${weightInKg} kg`)
+
+        console.log(`Item ${item.id}: peso=${rawWeight}g → ${weightInKg} kg`)
       }
 
       // Validar e normalizar peso: Melhor Envio exige entre 0.01 e 1000 kg

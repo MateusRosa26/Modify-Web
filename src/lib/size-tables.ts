@@ -358,69 +358,23 @@ export async function createCategorySizeTable(
 ): Promise<CategorySizeTable> {
   try {
     const isDefault = data.is_default || false;
-    
-    // Verificar se já existe uma tabela com a mesma combinação (category_id, gender, is_default)
-    const { data: existingTable, error: checkError } = await supabase
-      .from('category_size_tables')
-      .select('*')
-      .eq('category_id', categoryId)
-      .eq('gender', data.gender)
-      .eq('is_default', isDefault)
-      .maybeSingle();
-    
-    if (checkError && checkError.code !== 'PGRST116') {
-      console.error('Erro ao verificar tabela existente:', checkError);
-      throw new Error('Erro ao verificar se a tabela já existe');
-    }
-    
-    // Se já existe uma tabela com a mesma combinação
-    if (existingTable) {
-      // Se for do mesmo vendedor (ou ambos são null/undefined), atualizar ao invés de criar
-      const sameSeller = (existingTable.created_by === data.created_by) || 
-                         (!existingTable.created_by && !data.created_by);
-      
-      if (sameSeller) {
-        console.log('🔄 Tabela já existe para este vendedor, atualizando ao invés de criar:', existingTable.id);
-        return await updateCategorySizeTable(existingTable.id, {
-          name: data.name,
-          description: data.description,
-          sizes: data.sizes,
-          gender: data.gender,
-          is_default: isDefault,
-        });
-      } else {
-        // Se for de outro vendedor, mostrar erro apropriado
-        throw new Error(
-          `Já existe uma tabela ${isDefault ? 'padrão' : ''} para esta categoria e gênero criada por outro vendedor. ` +
-          `Você pode criar uma nova tabela, mas não pode marcá-la como padrão se já existir uma tabela padrão.`
-        );
-      }
-    }
-    
-    // Se is_default = true, desativar outras tabelas padrão da mesma categoria/gênero
-    // (só se não for atualizar uma existente, que já foi tratado acima)
-    if (isDefault) {
-      let updateQuery = supabase
+
+    // Se is_default = true, desativar outras tabelas padrão do MESMO vendedor
+    if (isDefault && data.created_by) {
+      const { error: updateError } = await supabase
         .from('category_size_tables')
         .update({ is_default: false })
         .eq('category_id', categoryId)
         .eq('gender', data.gender)
-        .eq('is_default', true);
-      
-      // Se tem created_by, não desativar tabelas do mesmo vendedor (já serão atualizadas)
-      if (data.created_by) {
-        updateQuery = updateQuery.neq('created_by', data.created_by);
-      }
-      
-      const { error: updateError } = await updateQuery;
-      
+        .eq('is_default', true)
+        .eq('created_by', data.created_by);
+
       if (updateError) {
         console.warn('Aviso: Não foi possível desativar outras tabelas padrão:', updateError);
-        // Não falhar a criação por causa disso, apenas logar
       }
     }
-    
-    // Primeiro, inserir sem o relacionamento para evitar problemas com inner join
+
+    // Inserir nova tabela — vendedores podem ter múltiplas tabelas para a mesma categoria/gênero
     const { data: insertedData, error: insertError } = await supabase
       .from('category_size_tables')
       .insert({
@@ -439,24 +393,16 @@ export async function createCategorySizeTable(
 
     if (insertError) {
       console.error('Erro ao criar tabela de categoria:', insertError);
-      
-      // Tratamento específico para constraint única
-      if (insertError.code === '23505' || insertError.message?.includes('duplicate key') || insertError.message?.includes('unique constraint')) {
-        throw new Error(
-          `Já existe uma tabela ${isDefault ? 'padrão' : ''} para esta categoria e gênero. ` +
-          `Por favor, edite a tabela existente ou crie uma nova sem marcá-la como padrão.`
-        );
-      }
-      
+
       // Tratamento de erros de permissão e RLS
       if (insertError.code === 'PGRST116' || insertError.message?.includes('0 rows')) {
         throw new Error('Não foi possível criar a tabela. Verifique se a categoria existe e se você tem permissão para criar tabelas.');
       }
-      
+
       if (insertError.code === 'PGRST301' || insertError.message?.includes('permission') || insertError.message?.includes('RLS')) {
         throw new Error('Você não tem permissão para criar tabelas de tamanho. Verifique as políticas de segurança.');
       }
-      
+
       throw new Error(insertError.message || 'Erro ao criar tabela de categoria');
     }
 
@@ -506,69 +452,23 @@ export async function createSubcategorySizeTable(
 ): Promise<SubcategorySizeTable> {
   try {
     const isDefault = data.is_default || false;
-    
-    // Verificar se já existe uma tabela com a mesma combinação (subcategory_id, gender, is_default)
-    const { data: existingTable, error: checkError } = await supabase
-      .from('subcategory_size_tables')
-      .select('*')
-      .eq('subcategory_id', subcategoryId)
-      .eq('gender', data.gender)
-      .eq('is_default', isDefault)
-      .maybeSingle();
-    
-    if (checkError && checkError.code !== 'PGRST116') {
-      console.error('Erro ao verificar tabela existente:', checkError);
-      throw new Error('Erro ao verificar se a tabela já existe');
-    }
-    
-    // Se já existe uma tabela com a mesma combinação
-    if (existingTable) {
-      // Se for do mesmo vendedor (ou ambos são null/undefined), atualizar ao invés de criar
-      const sameSeller = (existingTable.created_by === data.created_by) || 
-                         (!existingTable.created_by && !data.created_by);
-      
-      if (sameSeller) {
-        console.log('🔄 Tabela já existe para este vendedor, atualizando ao invés de criar:', existingTable.id);
-        return await updateSubcategorySizeTable(existingTable.id, {
-          name: data.name,
-          description: data.description,
-          sizes: data.sizes,
-          gender: data.gender,
-          is_default: isDefault,
-        });
-      } else {
-        // Se for de outro vendedor, mostrar erro apropriado
-        throw new Error(
-          `Já existe uma tabela ${isDefault ? 'padrão' : ''} para esta subcategoria e gênero criada por outro vendedor. ` +
-          `Você pode criar uma nova tabela, mas não pode marcá-la como padrão se já existir uma tabela padrão.`
-        );
-      }
-    }
-    
-    // Se is_default = true, desativar outras tabelas padrão da mesma subcategoria/gênero
-    // (só se não for atualizar uma existente, que já foi tratado acima)
-    if (isDefault) {
-      let updateQuery = supabase
+
+    // Se is_default = true, desativar outras tabelas padrão do MESMO vendedor
+    if (isDefault && data.created_by) {
+      const { error: updateError } = await supabase
         .from('subcategory_size_tables')
         .update({ is_default: false })
         .eq('subcategory_id', subcategoryId)
         .eq('gender', data.gender)
-        .eq('is_default', true);
-      
-      // Se tem created_by, não desativar tabelas do mesmo vendedor (já serão atualizadas)
-      if (data.created_by) {
-        updateQuery = updateQuery.neq('created_by', data.created_by);
-      }
-      
-      const { error: updateError } = await updateQuery;
-      
+        .eq('is_default', true)
+        .eq('created_by', data.created_by);
+
       if (updateError) {
         console.warn('Aviso: Não foi possível desativar outras tabelas padrão:', updateError);
-        // Não falhar a criação por causa disso, apenas logar
       }
     }
-    
-    // Primeiro, inserir sem o relacionamento para evitar problemas com inner join
+
+    // Inserir nova tabela — vendedores podem ter múltiplas tabelas para a mesma subcategoria/gênero
     const { data: insertedData, error: insertError } = await supabase
       .from('subcategory_size_tables')
       .insert({
@@ -587,15 +487,7 @@ export async function createSubcategorySizeTable(
 
     if (insertError) {
       console.error('Erro ao criar tabela de subcategoria:', insertError);
-      
-      // Tratamento específico para constraint única
-      if (insertError.code === '23505' || insertError.message?.includes('duplicate key') || insertError.message?.includes('unique constraint')) {
-        throw new Error(
-          `Já existe uma tabela ${isDefault ? 'padrão' : ''} para esta subcategoria e gênero. ` +
-          `Por favor, edite a tabela existente ou crie uma nova sem marcá-la como padrão.`
-        );
-      }
-      
+
       // Tratamento de erros de permissão e RLS
       if (insertError.code === 'PGRST116' || insertError.message?.includes('0 rows')) {
         throw new Error('Não foi possível criar a tabela. Verifique se a subcategoria existe e se você tem permissão para criar tabelas.');

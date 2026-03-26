@@ -214,10 +214,9 @@ export const useCreateOrder = () => {
             for (const item of data.cartItems) {
               const product = products.find((p) => p.id === item.productId);
               if (product) {
+                // Peso no banco está sempre em gramas — converter para kg (consistente com me-shipping-quote)
                 const rawWeight = Number(product.weight) || 100;
-                const weightKg = rawWeight > 1000
-                  ? rawWeight * item.quantity
-                  : (rawWeight / 1000) * item.quantity;
+                const weightKg = (rawWeight / 1000) * item.quantity;
                 totalWeight += weightKg;
                 maxWidth = Math.max(maxWidth, Number(product.package_width) || 10);
                 maxHeight = Math.max(maxHeight, Number(product.package_height) || 10);
