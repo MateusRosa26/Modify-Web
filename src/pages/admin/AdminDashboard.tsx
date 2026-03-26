@@ -149,7 +149,7 @@ export const AdminDashboard: React.FC = () => {
               <XAxis dataKey="label" tick={{ fontSize: 12 }} />
               <YAxis allowDecimals={false} />
               <Tooltip
-                formatter={(value: number) => [value, 'Pedidos']}
+                formatter={(value) => [Number(value), 'Pedidos']}
                 labelFormatter={(label: string) => `Data: ${label}`}
               />
               <Bar dataKey="orders" fill="#e6a57e" radius={[4, 4, 0, 0]} />
