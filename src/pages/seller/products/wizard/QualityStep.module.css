@@ -113,28 +113,25 @@
   flex-shrink: 0;
 }
 
-.fabric-dropdown-header .btn.btn-primary,
-.checkbox-header .btn.btn-primary {
+.btn-toggle {
   flex: 0 0 auto;
   white-space: nowrap;
-  width: 150px;
-  min-width: 150px;
-  padding: 8px 20px;
-  font-size: 14px;
+  padding: 5px 14px;
+  font-size: 12px;
   font-weight: 600;
   background: linear-gradient(135deg, #7EBFE6 0%, #5BA8D1 100%);
   color: white;
   border: none;
-  border-radius: 10px;
-  box-shadow: 0 2px 4px rgba(126, 191, 230, 0.3);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(126, 191, 230, 0.25);
+  cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.fabric-dropdown-header .btn.btn-primary:hover:not(:disabled),
-.checkbox-header .btn.btn-primary:hover:not(:disabled) {
+.btn-toggle:hover:not(:disabled) {
   background: linear-gradient(135deg, #5BA8D1 0%, #4a96bd 100%);
-  box-shadow: 0 6px 12px rgba(126, 191, 230, 0.4);
-  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(126, 191, 230, 0.35);
+  transform: translateY(-1px);
 }
 
 .fabric-select {
@@ -628,10 +625,8 @@
     gap: 0.75rem 0;
   }
 
-  /* Botão "Alterar" no header do dropdown: width auto para não transbordar */
-  .fabric-dropdown-header .btn.btn-primary,
-  .checkbox-header .btn.btn-primary {
-    width: auto;
-    min-width: 0;
+  .btn-toggle {
+    padding: 4px 12px;
+    font-size: 11px;
   }
 }

@@ -286,7 +286,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             <h4>{showAll.fabrics ? 'Todos os Tecidos' : 'Sugestões para sua categoria'}</h4>
             <button
               type="button"
-              className={`${s.btn} btn-primary btn-sm`}
+              className={s['btn-toggle']}
               onClick={() => setShowAll(prev => ({ ...prev, fabrics: !prev.fabrics }))}
             >
               {showAll.fabrics ? 'Ver Sugestões' : 'Ver Todos'}
@@ -418,7 +418,7 @@ export const QualityStep: React.FC<QualityStepProps> = ({ data, onUpdate, editin
             {shortlist.length > 0 && allOptions.length > shortlist.length && (
               <button
                 type="button"
-                className={`${s.btn} btn-primary btn-sm`}
+                className={s['btn-toggle']}
                 onClick={() => setShowAll(prev => ({ ...prev, [type]: !prev[type] }))}
               >
                 {showAll[type] ? 'Ver Sugestões' : 'Ver Todos'}

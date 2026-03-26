@@ -24,16 +24,6 @@
   border: 1px solid #E5E5E5;
 }
 
-
-
-
-
-
-
-
-
-
-
 .orders-header-subtitle {
   margin: 0;
   font-size: 14px;
@@ -166,7 +156,7 @@
   transition: border-color 0.2s;
 }
 
-/* Sempre borda neutra (inclusive no focus); especificidade maior para não ser sobrescrito. */
+/* Sempre borda neutra (inclusive no focus) */
 .orders-management .search-input,
 .orders-management .search-input:hover,
 .orders-management .search-input:focus {
@@ -276,29 +266,6 @@
   border-color: #e6a57e;
 }
 
-/* Lista de Pedidos - estilos do OrderCard em OrderCard.css */
-
-.order-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.status-select-small {
-  padding: 6px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  font-size: 12px;
-  background: white;
-  cursor: pointer;
-  min-width: 150px;
-}
-
-.status-select-small:focus {
-  outline: none;
-  border-color: #e6a57e;
-}
-
 /* Guia NF-e */
 .orders-nfe-guide {
   background: #fffbf7;
@@ -375,7 +342,11 @@
 }
 
 /* Empty State */
-
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: #718096;
+}
 
 .empty-state-icon {
   font-size: 48px;
@@ -397,62 +368,6 @@
   line-height: 1.6;
 }
 
-/* Manter compatibilidade com o <p> antigo */
-
-
-/* Modal */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-.order-detail-section {
-  margin-bottom: 24px;
-}
-
-.order-detail-section h3 {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1a202c;
-  margin: 0 0 12px 0;
-}
-
-.detail-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.detail-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.detail-item label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #718096;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.detail-item span {
-  font-size: 14px;
-  color: #1a202c;
-}
-
-
-
 /* Loading States */
 .orders-loading {
   display: flex;
@@ -462,10 +377,6 @@
   min-height: 400px;
   gap: 16px;
 }
-
-
-
-
 
 .orders-error {
   display: flex;
@@ -477,167 +388,11 @@
   color: #e53e3e;
 }
 
-/* Modal Actions */
-
-
-
-
-.actions-buttons {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  margin-top: 0;
-}
-
-.btn-action {
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
-  border: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.btn-action.btn-support {
-  background: #e6a57e;
-  color: white;
-}
-
-.btn-action.btn-support:hover {
-  background: #d4946b;
-  transform: translateY(-1px);
-}
-
-.btn-action.btn-placeholder {
-  background: #f7fafc;
-  color: #4a5568;
-  border: 1px solid #e2e8f0;
-}
-
-.btn-action.btn-placeholder:hover {
-  background: #edf2f7;
-  border-color: #cbd5e0;
-  color: #2d3748;
-}
-
-.btn-action.btn-danger-outline {
-  background: transparent;
-  color: #dc2626;
-  border: 1px solid #dc2626;
-}
-
-.btn-action.btn-danger-outline:hover {
-  background: #fee2e2;
-  border-color: #b91c1c;
-  color: #b91c1c;
-}
-
-/* Order Items List */
-.order-items-list {
+/* Orders List */
+.orders-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.order-item-row {
-  display: grid;
-  grid-template-columns: 1fr auto auto auto;
-  gap: 16px;
-  padding: 16px;
-  background: #f7fafc;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  align-items: center;
-}
-
-.item-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.item-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1a202c;
-}
-
-.item-variations {
-  font-size: 12px;
-  color: #718096;
-}
-
-.item-quantity,
-.item-price,
-.item-subtotal {
-  font-size: 14px;
-  font-weight: 500;
-  color: #1a202c;
-  text-align: right;
-}
-
-.item-subtotal {
-  font-weight: 600;
-}
-
-.empty-message {
-  text-align: center;
-  padding: 32px 20px;
-  color: #718096;
-  font-size: 14px;
-}
-
-/* Financial Summary */
-.financial-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.summary-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.summary-row:last-child {
-  border-bottom: none;
-}
-
-.summary-row span:first-child {
-  font-size: 14px;
-  color: #4a5568;
-}
-
-.summary-row span:last-child {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1a202c;
-}
-
-.summary-row.summary-total {
-  padding-top: 16px;
-  border-top: 2px solid #e2e8f0;
-  margin-top: 8px;
-}
-
-.summary-row.summary-total span:first-child {
-  font-size: 16px;
-  font-weight: 700;
-  color: #1a202c;
-}
-
-.summary-row.summary-total span:last-child {
-  font-size: 18px;
-  font-weight: 700;
-  color: #1a202c;
 }
 
 /* Responsive */
@@ -652,26 +407,18 @@
   .orders-management {
     padding: 16px;
   }
-  
+
   .orders-header {
     grid-template-columns: 1fr;
     gap: 16px;
     padding: 20px 24px;
   }
-  
 
-  
-
-  
-
-  
-
-  
   .orders-stats {
     justify-content: flex-start;
     width: 100%;
   }
-  
+
   .orders-nfe-guide {
     grid-template-columns: 1fr;
     gap: 12px 0;
@@ -699,70 +446,4 @@
   .status-filter {
     min-width: unset;
   }
-  
-  .order-card-body {
-    flex-direction: column;
-    gap: 16px;
-  }
-  
-  .order-status-wrapper {
-    align-self: flex-start;
-  }
-  
-  .order-products-list {
-    gap: 8px;
-  }
-  
-  .order-product-item {
-    font-size: 13px;
-  }
-  
-  .order-card-footer {
-    flex-direction: column;
-    width: 100%;
-  }
-  
-  .order-card-footer .btn-attach-invoice,
-  .order-card-footer .btn-contextual,
-  .order-card-footer .btn-view {
-    width: 100%;
-  }
-  
-  .detail-grid {
-    grid-template-columns: 1fr;
-  }
-  
-
-  
-  .order-item-row {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  
-  .item-quantity,
-  .item-price,
-  .item-subtotal {
-    text-align: left;
-  }
-  
-  .actions-buttons {
-    flex-direction: column;
-  }
-  
-  .btn-action {
-    width: 100%;
-  }
-}
-
-/* Address Info Styles */
-.address-info {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.address-info .detail-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }

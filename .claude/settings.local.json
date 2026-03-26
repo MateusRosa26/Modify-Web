@@ -39,7 +39,12 @@
       "Bash(while read:*)",
       "Bash(do if:*)",
       "Bash(then echo:*)",
-      "Bash(fi)"
+      "Bash(fi)",
+      "Bash(grep -E \"\\\\.css$\")",
+      "Bash(/tmp/check_css_coverage.sh:*)",
+      "Bash(bash /tmp/check_css_coverage.sh)",
+      "Bash(/tmp/check_classes.py:*)",
+      "Bash(python3 /tmp/check_classes.py)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",

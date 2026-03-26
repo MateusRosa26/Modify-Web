@@ -406,6 +406,161 @@
   }
 }
 
+/* Itens do pedido (dentro do modal) */
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.item-variations {
+  font-size: 12px;
+  color: #718096;
+}
+
+.item-quantity,
+.item-price,
+.item-subtotal {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a202c;
+  text-align: right;
+}
+
+.item-subtotal {
+  font-weight: 600;
+}
+
+/* Botões de ação do modal */
+.actions-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  margin-top: 0;
+}
+
+.btn-action {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-action.btn-support {
+  background: #e6a57e;
+  color: white;
+}
+
+.btn-action.btn-support:hover {
+  background: #d4946b;
+  transform: translateY(-1px);
+}
+
+.btn-action.btn-placeholder {
+  background: #f7fafc;
+  color: #4a5568;
+  border: 1px solid #e2e8f0;
+}
+
+.btn-action.btn-placeholder:hover {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+  color: #2d3748;
+}
+
+.btn-action.btn-danger-outline {
+  background: transparent;
+  color: #dc2626;
+  border: 1px solid #dc2626;
+}
+
+.btn-action.btn-danger-outline:hover {
+  background: #fee2e2;
+  border-color: #b91c1c;
+  color: #b91c1c;
+}
+
+/* Status badges (cores) */
+.status-pending_payment {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-payment_confirmed {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-label_generated {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-label_expired {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status-shipped {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.status-completed {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-refunded {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.status-disputed {
+  background: #fce7f3;
+  color: #9f1239;
+}
+
+.status-in_production {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.status-cancelled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Responsivo: itens e ações do modal */
+@media (max-width: 768px) {
+  .item-quantity,
+  .item-price,
+  .item-subtotal {
+    text-align: left;
+  }
+
+  .actions-buttons {
+    flex-direction: column;
+  }
+
+  .btn-action {
+    width: 100%;
+  }
+}
+
 /* Modal de Etiqueta de Envio (reutilizado também em OrderCard) */
 .label-modal-overlay {
   position: fixed;

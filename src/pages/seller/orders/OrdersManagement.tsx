@@ -4,7 +4,7 @@ import { useSellerOrders, type SellerOrder } from '@hooks/seller/use-seller-orde
 import { FiArrowLeft, FiSearch } from 'react-icons/fi';
 import { OrderCard } from '@components/orders/OrderCard';
 import { OrderDetailsModal } from '@components/orders/OrderDetailsModal';
-import './OrdersManagement.css';
+import s from './OrdersManagement.module.css';
 
 const statusOptions = [
   { value: 'all', label: 'Todos os Pedidos' },
@@ -157,7 +157,7 @@ export const OrdersManagement: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="orders-loading">
+      <div className={s['orders-loading']}>
         <div className="loading-spinner"></div>
         <h2>Carregando pedidos...</h2>
       </div>
@@ -166,7 +166,7 @@ export const OrdersManagement: React.FC = () => {
 
   if (error) {
     return (
-      <div className="orders-error">
+      <div className={s['orders-error']}>
         <h2>Erro ao carregar pedidos</h2>
         <p>{error.message}</p>
       </div>
@@ -174,10 +174,10 @@ export const OrdersManagement: React.FC = () => {
   }
 
   return (
-    <div className="orders-management">
+    <div className={s['orders-management']}>
       {/* Header */}
-      <div className="orders-header">
-        <button 
+      <div className={s['orders-header']}>
+        <button
           className="btn-back"
           onClick={() => navigate('/area-do-vendedor')}
         >
@@ -186,84 +186,84 @@ export const OrdersManagement: React.FC = () => {
         <div className="header-content">
           <div className="header-title-group">
             <h1>Gerenciamento de Pedidos</h1>
-            <p className="orders-header-subtitle">Anexe a NF-e do pedido para liberar a etiqueta de envio</p>
+            <p className={s['orders-header-subtitle']}>Anexe a NF-e do pedido para liberar a etiqueta de envio</p>
           </div>
         </div>
-        <div className="orders-stats">
+        <div className={s['orders-stats']}>
           <span>Total: {orders?.length || 0}</span>
           <span>Filtrados: {filteredOrders.length}</span>
         </div>
       </div>
 
       {/* Fluxo de pedidos */}
-      <div className="orders-workflow-banner">
-        <span className="workflow-step workflow-step--confirmed">Pagamento Confirmado</span>
-        <span className="workflow-arrow">→</span>
-        <span className="workflow-step workflow-step--invoice">Anexe a NF-e</span>
-        <span className="workflow-arrow">→</span>
-        <span className="workflow-step workflow-step--label">Etiqueta Gerada</span>
-        <span className="workflow-arrow">→</span>
-        <span className="workflow-step workflow-step--shipped">Poste o Pedido</span>
-        <span className="workflow-arrow">→</span>
-        <span className="workflow-step workflow-step--done">Concluído</span>
+      <div className={s['orders-workflow-banner']}>
+        <span className={`${s['workflow-step']} ${s['workflow-step--confirmed']}`}>Pagamento Confirmado</span>
+        <span className={s['workflow-arrow']}>→</span>
+        <span className={`${s['workflow-step']} ${s['workflow-step--invoice']}`}>Anexe a NF-e</span>
+        <span className={s['workflow-arrow']}>→</span>
+        <span className={`${s['workflow-step']} ${s['workflow-step--label']}`}>Etiqueta Gerada</span>
+        <span className={s['workflow-arrow']}>→</span>
+        <span className={`${s['workflow-step']} ${s['workflow-step--shipped']}`}>Poste o Pedido</span>
+        <span className={s['workflow-arrow']}>→</span>
+        <span className={`${s['workflow-step']} ${s['workflow-step--done']}`}>Concluído</span>
       </div>
 
       {/* Guia rápido de NF-e */}
-      <div className="orders-nfe-guide">
-        <div className="nfe-guide-icon" aria-hidden="true">📄</div>
-        <div className="nfe-guide-body">
-          <h3 className="nfe-guide-title">O que fazer quando receber um pedido?</h3>
-          <ol className="nfe-guide-steps">
+      <div className={s['orders-nfe-guide']}>
+        <div className={s['nfe-guide-icon']} aria-hidden="true">📄</div>
+        <div className={s['nfe-guide-body']}>
+          <h3 className={s['nfe-guide-title']}>O que fazer quando receber um pedido?</h3>
+          <ol className={s['nfe-guide-steps']}>
             <li>Ao ver <strong>Pagamento Confirmado</strong>, prepare o produto e emita a <strong>Nota Fiscal Eletrônica (NF-e)</strong> no portal da SEFAZ do seu estado.</li>
             <li>Clique em <strong>"Anexar NF-e"</strong> no pedido e faça upload do arquivo XML ou PDF.</li>
             <li>A etiqueta de envio é gerada automaticamente pelo Melhor Envio após o upload.</li>
             <li>Imprima a etiqueta, cole na embalagem e poste nos Correios ou transportadora indicada.</li>
           </ol>
         </div>
-        <div className="nfe-guide-alert">
-          <span className="nfe-guide-alert-icon">⏱</span>
+        <div className={s['nfe-guide-alert']}>
+          <span className={s['nfe-guide-alert-icon']}>⏱</span>
           <span>Emita em até <strong>3 dias úteis</strong> após o pagamento para não prejudicar a entrega.</span>
         </div>
       </div>
 
       {/* Filtros e Busca */}
-      <div className="orders-filters">
-        <div className="search-box">
-          <FiSearch className="search-icon" aria-hidden />
+      <div className={s['orders-filters']}>
+        <div className={s['search-box']}>
+          <FiSearch className={s['search-icon']} aria-hidden />
           <input
             type="text"
             placeholder="Buscar por número, produto, cliente ou e-mail..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
+            className={s['search-input']}
           />
         </div>
 
-        <div className="date-filter">
-          <div className="date-range">
+        <div className={s['date-filter']}>
+          <div className={s['date-range']}>
             <input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="date-input"
+              className={s['date-input']}
               aria-label="Data inicial"
               title="Data inicial"
             />
-            <span className="date-filter-sep">até</span>
+            <span className={s['date-filter-sep']}>até</span>
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="date-input"
+              className={s['date-input']}
               aria-label="Data final"
               title="Data final"
             />
           </div>
-          <div className="date-presets">
+          <div className={s['date-presets']}>
             <select
               value={datePreset}
               onChange={(e) => handleDatePresetChange(e.target.value)}
-              className="date-preset-select"
+              className={s['date-preset-select']}
               aria-label="Período predefinido"
             >
               {datePresetOptions.map(opt => (
@@ -273,11 +273,11 @@ export const OrdersManagement: React.FC = () => {
           </div>
         </div>
 
-        <div className="status-filter">
+        <div className={s['status-filter']}>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="status-select"
+            className={s['status-select']}
           >
             {statusOptions.map(option => (
               <option key={option.value} value={option.value}>
@@ -289,7 +289,7 @@ export const OrdersManagement: React.FC = () => {
       </div>
 
       {/* Lista de Pedidos */}
-      <div className="orders-list">
+      <div className={s['orders-list']}>
         {filteredOrders.length > 0 ? (
           filteredOrders.map(order => (
             <OrderCard
@@ -300,10 +300,10 @@ export const OrdersManagement: React.FC = () => {
             />
           ))
         ) : (
-          <div className="empty-state">
-            <div className="empty-state-icon" aria-hidden="true">📦</div>
-            <h2 className="empty-state-title">Nenhum pedido encontrado</h2>
-            <p className="empty-state-desc">
+          <div className={s['empty-state']}>
+            <div className={s['empty-state-icon']} aria-hidden="true">📦</div>
+            <h2 className={s['empty-state-title']}>Nenhum pedido encontrado</h2>
+            <p className={s['empty-state-desc']}>
               {searchTerm || statusFilter !== 'all' || datePreset !== 'all'
                 ? 'Nenhum pedido corresponde aos filtros selecionados. Tente ajustar a busca.'
                 : 'Seus pedidos aparecerão aqui assim que um comprador finalizar uma compra na sua loja.'}

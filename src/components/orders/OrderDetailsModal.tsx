@@ -175,7 +175,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               <div className={`${s['detail-grid']} ${s['order-details-info-grid']}`}>
                 <div className={s['detail-item']}>
                   <label>Status</label>
-                  <span className={`status-badge status-${getStatusClass(order.status || '')}`}>
+                  <span className={`status-badge ${s[`status-${getStatusClass(order.status || '')}`] || ''}`}>
                     {statusLabels[order.status] || order.status}
                   </span>
                 </div>
@@ -272,21 +272,21 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                   const hasItemDiscount = lineTotalWithoutDiscount > item.total_price + 0.001;
                   return (
                     <div key={item.id} className={s['order-item-row']}>
-                      <div className="item-info">
-                        <span className="item-name">{item.product?.name || 'Produto não encontrado'}</span>
+                      <div className={s['item-info']}>
+                        <span className={s['item-name']}>{item.product?.name || 'Produto não encontrado'}</span>
                         {(item.selected_size || item.selected_color || item.selected_material) && (
-                          <span className="item-variations">
+                          <span className={s['item-variations']}>
                             {[item.selected_size, item.selected_color ? getColorDisplayName(item.selected_color) : null, item.selected_material]
                               .filter(Boolean)
                               .join(' · ')}
                           </span>
                         )}
                       </div>
-                      <div className="item-quantity">{item.quantity}x</div>
+                      <div className={s['item-quantity']}>{item.quantity}x</div>
                       {hasItemDiscount ? (
                         <>
-                          <div className="item-price">{formatCurrency(item.unit_price)}</div>
-                          <div className="item-subtotal">{formatCurrency(item.total_price)}</div>
+                          <div className={s['item-price']}>{formatCurrency(item.unit_price)}</div>
+                          <div className={s['item-subtotal']}>{formatCurrency(item.total_price)}</div>
                         </>
                       ) : (
                         <div className={s['item-price-single']}>{formatCurrency(item.total_price)}</div>
@@ -335,7 +335,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               <h3>Ponto de Coleta Mais Próximo</h3>
               {!pickupRequested ? (
                 <button
-                  className="btn-action btn-placeholder"
+                  className={`${s['btn-action']} ${s['btn-placeholder']}`}
                   onClick={handleLoadPickupPoints}
                   disabled={pickupLoading}
                 >
@@ -395,7 +395,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                         href={pickupData.fallback_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-action btn-placeholder"
+                        className={`${s['btn-action']} ${s['btn-placeholder']}`}
                       >
                         {pickupData.fallback_label}
                       </a>
@@ -404,7 +404,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                       href={pickupData.maps_search_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-action btn-placeholder"
+                      className={`${s['btn-action']} ${s['btn-placeholder']}`}
                     >
                       Ver no Google Maps
                     </a>
@@ -416,10 +416,10 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
 
           <div className="modal-actions">
             <h3>Ações Disponíveis</h3>
-            <div className="actions-buttons">
+            <div className={s['actions-buttons']}>
               {availableActions.includes('generateLabel') && (
                 <button
-                  className="btn-action btn-placeholder"
+                  className={`${s['btn-action']} ${s['btn-placeholder']}`}
                   onClick={handleGenerateLabel}
                   disabled={isLoadingLabel}
                 >
@@ -428,7 +428,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               )}
               {availableActions.includes('attachInvoice') && (
                 <button
-                  className="btn-action btn-placeholder"
+                  className={`${s['btn-action']} ${s['btn-placeholder']}`}
                   onClick={() => {
                     onAttachInvoice?.();
                     onClose();
@@ -439,14 +439,14 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
               )}
               {availableActions.includes('cancel') && (
                 <button
-                  className="btn-action btn-danger-outline"
+                  className={`${s['btn-action']} ${s['btn-danger-outline']}`}
                   onClick={handleCancelOrder}
                 >
                   Cancelar Pedido
                 </button>
               )}
               {availableActions.includes('support') && (
-                <button className="btn-action btn-support" onClick={handleSupport}>
+                <button className={`${s['btn-action']} ${s['btn-support']}`} onClick={handleSupport}>
                   Suporte
                 </button>
               )}
