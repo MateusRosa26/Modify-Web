@@ -5,7 +5,7 @@ import {
   validateEmail, 
   validateStrongPassword, 
   validatePasswordConfirmation,
-  validateFullName,
+  validateRazaoSocial,
   validatePhone,
   validateCPF,
   validateCNPJCPF
@@ -91,7 +91,7 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
     const newErrors: Record<string, string> = {};
     
     if (step === 1) {
-      const nameValidation = validateFullName(formData.fullName);
+      const nameValidation = validateRazaoSocial(formData.fullName);
       if (!nameValidation.isValid) {
         newErrors.fullName = nameValidation.error || 'Nome inválido';
       }

@@ -21,7 +21,6 @@ import {
 } from "react-icons/fi";
 import {
   validateEmail,
-  validateFullName,
   validatePhone,
   validateCNPJCPF,
   validateCPF,
@@ -405,7 +404,7 @@ export default function SellerSignUp() {
       case 2:
         // Passo 2: Dados Completos + Inscrição
         validationFields = {
-          fullName: { value: formData.fullName, validator: validateFullName },
+          fullName: { value: formData.fullName, validator: validateRazaoSocial },
           phone: { value: formData.phone, validator: validatePhone },
           birthDate: { value: formData.birthDate, validator: validateBirthDateDDMMYYYY },
           cep: { value: formData.cep, validator: validateCEP },
