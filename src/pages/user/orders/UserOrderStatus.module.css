@@ -204,8 +204,14 @@
   background: transparent;
   color: #9ca3af;
   padding: 0.5rem 1rem;
+  border-radius: 10px;
   font-size: 0.875rem;
   font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  width: 100%;
+  max-width: 360px;
 }
 
 .btn-text:hover {

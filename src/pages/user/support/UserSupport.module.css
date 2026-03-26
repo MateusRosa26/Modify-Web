@@ -719,6 +719,16 @@
   flex-wrap: wrap;
 }
 
+.category-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
 
 .ticket-actions {
   display: flex;

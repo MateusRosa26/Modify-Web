@@ -2,7 +2,14 @@
   margin-bottom: 2rem;
 }
 
-
+.checkout-coupon-section :global(.section-title) {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #e5e7eb;
+}
 
 .coupon-input-group {
   display: flex;
