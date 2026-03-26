@@ -868,7 +868,11 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         packageType: originalProduct.package_type,
         fragility: originalProduct.fragility,
         shippingInstructions: originalProduct.shipping_instructions,
-        
+
+        // Sob demanda
+        isOnDemand: originalProduct.is_on_demand || false,
+        productionDays: originalProduct.production_days ?? undefined,
+
         // Qualidade
         qualityLevel: null,
         fabricId: null,
@@ -1301,7 +1305,11 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         packageType: originalProduct.package_type,
         fragility: originalProduct.fragility,
         shippingInstructions: originalProduct.shipping_instructions,
-        
+
+        // Sob demanda
+        isOnDemand: originalProduct.is_on_demand || false,
+        productionDays: originalProduct.production_days ?? undefined,
+
         // Qualidade - Inicializar campos (serão preenchidos depois)
         qualityLevel: null,
         fabricId: null,

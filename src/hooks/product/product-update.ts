@@ -62,6 +62,8 @@ export function useProductUpdate() {
         package_length: productData.packageLength,
         package_width: productData.packageWidth,
         package_height: productData.packageHeight,
+        is_on_demand: productData.isOnDemand ?? false,
+        production_days: productData.isOnDemand ? (productData.productionDays ?? 7) : null,
         published_at: productData.publishDate?.toISOString(),
         updated_at: new Date().toISOString()
       };

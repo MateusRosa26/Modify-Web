@@ -43,6 +43,8 @@ const INITIAL_DATA: WizardData = {
   packageLength: null,
   packageWidth: null,
   packageHeight: null,
+  isOnDemand: false,
+  productionDays: undefined,
   
   // Passo 9: Qualidade
   qualityLevel: null,

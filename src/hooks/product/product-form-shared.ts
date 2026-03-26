@@ -27,6 +27,8 @@ export interface ProductData {
   packageHeight?: number;
   packageType?: string;
   fragility?: string;
+  isOnDemand?: boolean;
+  productionDays?: number;
   qualityLevel?: 'basico' | 'qualidade' | 'premium' | 'alta_qualidade' | 'luxo';
   fabricId?: string;
   finishingIds?: string[];

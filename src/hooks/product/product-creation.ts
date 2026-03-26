@@ -105,8 +105,11 @@ export function useProductCreation(): UseProductCreationReturn {
           discount_value: null,
           discount_valid_until: null,
           discount_created_at: null,
-          // tags - Tags são do vendedor, não do produto
-          
+
+          // Sob demanda
+          is_on_demand: productData.isOnDemand || false,
+          production_days: productData.isOnDemand ? (productData.productionDays ?? 7) : null,
+
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         })

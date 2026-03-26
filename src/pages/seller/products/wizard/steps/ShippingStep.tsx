@@ -272,6 +272,45 @@ export const ShippingStep: React.FC<ShippingStepProps> = ({
         )}
       </div>
 
+      {/* Sob demanda */}
+      <div className={s['on-demand-section']}>
+        <label className={s['on-demand-toggle']}>
+          <input
+            type="checkbox"
+            checked={data.isOnDemand || false}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              onUpdate({
+                isOnDemand: checked,
+                productionDays: checked ? (data.productionDays || 7) : undefined,
+              });
+            }}
+          />
+          <span className={s['on-demand-toggle__track']} />
+          <span className={s['on-demand-toggle__label']}>Produto sob demanda</span>
+        </label>
+        <p className={s['on-demand-desc']}>
+          Ative se o produto é feito sob encomenda após a compra
+        </p>
+        {data.isOnDemand && (
+          <div className={s['on-demand-days']}>
+            <label htmlFor="production-days">Tempo médio de produção (dias)</label>
+            <input
+              id="production-days"
+              type="number"
+              min="1"
+              max="90"
+              value={data.productionDays ?? 7}
+              onChange={(e) => {
+                const val = parseInt(e.target.value) || 1;
+                onUpdate({ productionDays: Math.max(1, Math.min(90, val)) });
+              }}
+              placeholder="Ex: 7"
+            />
+          </div>
+        )}
+      </div>
+
       {/* Dica */}
       <div className="step-tip">
         <div className="tip-icon">

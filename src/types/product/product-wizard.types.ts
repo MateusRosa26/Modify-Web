@@ -85,7 +85,11 @@ export interface WizardData {
   packageLength: number | null;            // products.package_length (cm)
   packageWidth: number | null;              // products.package_width (cm)
   packageHeight: number | null;             // products.package_height (cm)
-  
+
+  // Sob demanda
+  isOnDemand?: boolean;
+  productionDays?: number;
+
   // Passo 8: Qualidade (Beta) - tabelas de qualidade
   qualityLevel: WizardQualityLevel | null;
   fabricId: string | null;

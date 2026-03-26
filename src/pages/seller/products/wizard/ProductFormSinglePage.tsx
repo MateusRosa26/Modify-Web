@@ -465,6 +465,8 @@ export const ProductFormSinglePage: React.FC = () => {
         packageLength: state.data.packageLength ?? state.data.shippingData?.packageLength ?? undefined,
         packageWidth: state.data.packageWidth ?? state.data.shippingData?.packageWidth ?? undefined,
         packageHeight: state.data.packageHeight ?? state.data.shippingData?.packageHeight ?? undefined,
+        isOnDemand: state.data.isOnDemand || false,
+        productionDays: state.data.isOnDemand ? (state.data.productionDays ?? 7) : undefined,
         status: status,
         colorImages: Array.isArray(state.data.colorImages) ? state.data.colorImages : [],
         colorVariants: Array.isArray(state.data.colorVariants) ? state.data.colorVariants : [],

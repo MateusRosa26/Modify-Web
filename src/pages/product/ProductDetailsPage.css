@@ -1460,6 +1460,47 @@
   }
 }
 
+/* ── Badge Sob Demanda ──────────────────────────────────────────── */
+
+.on-demand-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #dc2626;
+  animation: fadeIn 0.2s ease;
+}
+
+.on-demand-bar {
+  display: inline-block;
+  width: 3px;
+  height: 1.125rem;
+  background: #dc2626;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.on-demand-badge strong {
+  font-weight: 700;
+  color: #dc2626;
+}
+
+@media (max-width: 480px) {
+  .on-demand-badge {
+    align-items: flex-start;
+    font-size: 0.75rem;
+  }
+  .on-demand-bar {
+    margin-top: 0.1rem;
+  }
+}
+
 /* ── Botão de Compartilhar (#8) ────────────────────────────────────────── */
 
 .btn-share {

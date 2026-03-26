@@ -897,6 +897,14 @@ export const ProductDetailsPage: React.FC = () => {
                   ⚠ Selecione um tamanho para continuar
                 </p>
               )}
+              {product.is_on_demand && selectedSize && selectedColor && (
+                <p className="on-demand-badge">
+                  <span className="on-demand-bar" aria-hidden="true" />
+                  <span>
+                    <strong>Produto sob demanda</strong> — produção em até {product.production_days || '?'} dias
+                  </span>
+                </p>
+              )}
               {showLowStock && selectedItemStock !== null && (
                 <p className="low-stock-badge">
                   <span className="low-stock-bar" aria-hidden="true" />

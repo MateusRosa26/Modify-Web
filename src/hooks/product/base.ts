@@ -45,6 +45,10 @@ export interface ProductBase {
   exclusivity_data?: any;
   exclusivity_metadata?: any;
   
+  // Sob demanda
+  is_on_demand?: boolean | null;
+  production_days?: number | null;
+
   // Campos de desconto
   discount_type?: string | null;
   discount_value?: number | null;
