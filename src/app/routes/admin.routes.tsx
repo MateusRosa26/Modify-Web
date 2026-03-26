@@ -4,6 +4,9 @@ import { AdminLayout } from '@components/layout/AdminLayout';
 import { AdminDashboard } from '@pages/admin/AdminDashboard';
 import { AdminProductsPage } from '@pages/admin/AdminProductsPage';
 import { AdminSalesPage } from '@pages/admin/AdminSalesPage';
+import { AdminSellersPage } from '@pages/admin/AdminSellersPage';
+import { AdminUsersPage } from '@pages/admin/AdminUsersPage';
+import { AdminCouponsPage } from '@pages/admin/AdminCouponsPage';
 import { ROUTES } from '@constants/routes';
 
 /**
@@ -37,6 +40,36 @@ export const adminRoutes = (
         <AdminProtectedRoute>
           <AdminLayout>
             <AdminSalesPage />
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
+      path={ROUTES.ADMIN_SELLERS}
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <AdminSellersPage />
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
+      path={ROUTES.ADMIN_USERS}
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <AdminUsersPage />
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
+      path={ROUTES.ADMIN_COUPONS}
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <AdminCouponsPage />
           </AdminLayout>
         </AdminProtectedRoute>
       }

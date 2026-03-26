@@ -1,8 +1,20 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import {
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
 import { ROUTES } from '@constants/routes';
 import { useAdminSiteAccess } from '@hooks/admin/use-admin-site-access';
+import { useAdminDashboardStats } from '@hooks/admin/use-admin-dashboard-stats';
 import './AdminDashboard.css';
 
 const EVENT_LABELS: Record<string, string> = {
@@ -34,6 +46,15 @@ function formatDate(iso: string) {
   });
 }
 
+function formatBRL(value: number): string {
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function formatDateShort(dateStr: string): string {
+  const parts = dateStr.split('-');
+  return `${parts[2]}/${parts[1]}`;
+}
+
 export const AdminDashboard: React.FC = () => {
   const {
     summary,
@@ -44,39 +65,195 @@ export const AdminDashboard: React.FC = () => {
     eventsError,
     accessLogs,
     accessLogsLoading,
-    refetch,
+    refetch: refetchAccess,
   } = useAdminSiteAccess(0);
+
+  const {
+    summaryCards,
+    dailySales,
+    monthlyRevenue,
+    funnel,
+    topProducts,
+    topSellers,
+    isLoading: statsLoading,
+    refetch: refetchStats,
+  } = useAdminDashboardStats();
+
+  const handleRefresh = () => {
+    refetchAccess();
+    refetchStats();
+  };
+
+  const dailySalesFormatted = dailySales.map((d) => ({
+    ...d,
+    label: formatDateShort(d.date),
+  }));
 
   return (
     <div className="admin-dashboard">
       <Helmet>
         <title>Dashboard — Admin | Modify</title>
       </Helmet>
+
       <nav className="admin-breadcrumb" aria-label="Navegação">
         <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
         <span className="admin-breadcrumb-sep">/</span>
         <span>Dashboard</span>
       </nav>
+
       <header className="admin-dashboard-header">
-        <h1>Painel administrativo</h1>
-        <p className="admin-dashboard-subtitle">Área restrita ao administrador</p>
+        <div className="admin-dashboard-header-row">
+          <div>
+            <h1>Painel administrativo</h1>
+            <p className="admin-dashboard-subtitle">Área restrita ao administrador</p>
+          </div>
+          <button type="button" className="admin-dashboard-refresh" onClick={handleRefresh}>
+            Atualizar
+          </button>
+        </div>
       </header>
 
-      <section className="admin-dashboard-content">
+      {/* ── Summary Cards ── */}
+      <section className="admin-dash-cards">
+        {statsLoading ? (
+          <p className="admin-dashboard-loading">Carregando resumo...</p>
+        ) : summaryCards ? (
+          <>
+            <div className="admin-dash-card">
+              <span className="admin-dash-card-label">Total Vendas (mês)</span>
+              <span className="admin-dash-card-value">{summaryCards.totalOrders}</span>
+            </div>
+            <div className="admin-dash-card">
+              <span className="admin-dash-card-label">Receita (mês)</span>
+              <span className="admin-dash-card-value">{formatBRL(summaryCards.totalRevenue)}</span>
+            </div>
+            <div className="admin-dash-card">
+              <span className="admin-dash-card-label">Novos Usuários (mês)</span>
+              <span className="admin-dash-card-value">{summaryCards.newUsers}</span>
+            </div>
+            <div className="admin-dash-card">
+              <span className="admin-dash-card-label">Ticket Médio</span>
+              <span className="admin-dash-card-value">{formatBRL(summaryCards.averageTicket)}</span>
+            </div>
+          </>
+        ) : null}
+      </section>
+
+      {/* ── Charts ── */}
+      <section className="admin-dash-charts">
         <div className="admin-dashboard-card">
-          <h2>Bem-vindo à área admin</h2>
-          <p>
-            Aqui você pode gerenciar configurações da plataforma, usuários e conteúdo.
-            Use a seção &quot;Acessos do site&quot; para ver todos os eventos de analytics.
-          </p>
+          <h2>Vendas por dia (últimos 30 dias)</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={dailySalesFormatted}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+              <YAxis allowDecimals={false} />
+              <Tooltip
+                formatter={(value: number) => [value, 'Pedidos']}
+                labelFormatter={(label: string) => `Data: ${label}`}
+              />
+              <Bar dataKey="orders" fill="#e6a57e" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
 
+        <div className="admin-dashboard-card">
+          <h2>Receita mensal (últimos 6 meses)</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={monthlyRevenue}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+              <YAxis tickFormatter={(v: number) => `R$${(v / 1000).toFixed(0)}k`} />
+              <Tooltip formatter={(value: number) => [formatBRL(value), 'Receita']} />
+              <Line
+                type="monotone"
+                dataKey="revenue"
+                stroke="#1a1a2e"
+                strokeWidth={2}
+                dot={{ r: 4 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div className="admin-dashboard-card">
+          <h2>Funil de conversão (últimos 30 dias)</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={funnel} layout="vertical">
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis type="number" />
+              <YAxis type="category" dataKey="step" width={100} tick={{ fontSize: 13 }} />
+              <Tooltip formatter={(value: number) => [value, 'Eventos']} />
+              <Bar dataKey="count" fill="#e6a57e" radius={[0, 4, 4, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+
+      {/* ── Rankings ── */}
+      <section className="admin-dash-rankings">
+        <div className="admin-dashboard-card">
+          <h2>Top 5 Produtos</h2>
+          {topProducts.length > 0 ? (
+            <div className="admin-dashboard-table-wrap">
+              <table className="admin-dashboard-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nome</th>
+                    <th>Qtd vendida</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topProducts.map((p, i) => (
+                    <tr key={p.name}>
+                      <td>{i + 1}</td>
+                      <td>{p.name}</td>
+                      <td>{p.quantity}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="admin-dashboard-empty">Sem dados no período.</p>
+          )}
+        </div>
+
+        <div className="admin-dashboard-card">
+          <h2>Top 5 Vendedores</h2>
+          {topSellers.length > 0 ? (
+            <div className="admin-dashboard-table-wrap">
+              <table className="admin-dashboard-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Loja</th>
+                    <th>Receita</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topSellers.map((s, i) => (
+                    <tr key={s.name}>
+                      <td>{i + 1}</td>
+                      <td>{s.name}</td>
+                      <td>{formatBRL(s.revenue)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="admin-dashboard-empty">Sem dados no período.</p>
+          )}
+        </div>
+      </section>
+
+      {/* ── Events table (existing) ── */}
+      <section className="admin-dashboard-content">
         <div className="admin-dashboard-card admin-dashboard-card--access">
           <div className="admin-dashboard-card-header">
             <h2>Acessos do site</h2>
-            <button type="button" className="admin-dashboard-refresh" onClick={() => refetch()}>
-              Atualizar
-            </button>
           </div>
 
           {summaryError && (

@@ -15,6 +15,8 @@ const STATUS_LABELS: Record<string, string> = {
   SOLD_OUT: 'Esgotado',
 };
 
+const PAGE_SIZE_OPTIONS = [20, 50, 100];
+
 function formatDate(iso: string | null) {
   if (!iso) return '—';
   return new Date(iso).toLocaleString('pt-BR', {
@@ -38,6 +40,8 @@ export const AdminProductsPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [searchApplied, setSearchApplied] = useState('');
   const [productToToggle, setProductToToggle] = useState<AdminProduct | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const filters = {
     status: statusFilter || undefined,
@@ -46,16 +50,29 @@ export const AdminProductsPage: React.FC = () => {
 
   const {
     products,
+    totalCount,
+    totalPages,
     isLoading,
     error,
     refetch,
     updateStatus,
     isUpdatingStatus,
-  } = useAdminAllProducts(filters);
+  } = useAdminAllProducts(filters, { page, pageSize });
 
   const handleApplySearch = useCallback(() => {
     setSearchApplied(search.trim() || '');
+    setPage(1);
   }, [search]);
+
+  const handleStatusFilterChange = useCallback((value: string) => {
+    setStatusFilter(value);
+    setPage(1);
+  }, []);
+
+  const handlePageSizeChange = useCallback((newSize: number) => {
+    setPageSize(newSize);
+    setPage(1);
+  }, []);
 
   const handleToggleStatus = useCallback(
     async (product: AdminProduct) => {
@@ -70,47 +87,6 @@ export const AdminProductsPage: React.FC = () => {
     },
     [updateStatus]
   );
-
-  if (isLoading) {
-    return (
-      <div className="admin-products">
-        <Helmet>
-          <title>Produtos — Admin | Modify</title>
-        </Helmet>
-        <nav className="admin-breadcrumb" aria-label="Navegação">
-          <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
-          <span className="admin-breadcrumb-sep">/</span>
-          <span>Produtos</span>
-        </nav>
-        <div className="admin-products-header">
-          <h1>Gestão de produtos</h1>
-        </div>
-        <p className="admin-products-loading">Carregando produtos...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="admin-products">
-        <Helmet>
-          <title>Produtos — Admin | Modify</title>
-        </Helmet>
-        <nav className="admin-breadcrumb" aria-label="Navegação">
-          <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
-          <span className="admin-breadcrumb-sep">/</span>
-          <span>Produtos</span>
-        </nav>
-        <div className="admin-products-header">
-          <h1>Gestão de produtos</h1>
-        </div>
-        <p className="admin-products-error">Erro ao carregar: {String(error)}</p>
-        <button type="button" className="admin-products-refresh" onClick={() => refetch()}>
-          Tentar novamente
-        </button>
-      </div>
-    );
-  }
 
   return (
     <div className="admin-products">
@@ -135,7 +111,7 @@ export const AdminProductsPage: React.FC = () => {
           <select
             id="admin-products-status"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => handleStatusFilterChange(e.target.value)}
             className="admin-products-select"
           >
             <option value="">Todos</option>
@@ -167,96 +143,149 @@ export const AdminProductsPage: React.FC = () => {
 
       <div className="admin-products-stats">
         <div className="admin-products-stat">
-          <span className="admin-products-stat-value">{products.length}</span>
+          <span className="admin-products-stat-value">{totalCount}</span>
           <span className="admin-products-stat-label">Produtos</span>
         </div>
       </div>
 
-      <div className="admin-products-table-wrap">
-        <table className="admin-products-table">
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Preço</th>
-              <th>Loja</th>
-              <th>Status</th>
-              <th>Criado em</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="admin-products-empty">
-                  Nenhum produto encontrado.
-                </td>
-              </tr>
-            ) : (
-              products.map((product) => (
-                <tr key={product.id}>
-                  <td>
-                    <Link
-                      to={`/product/${product.slug || product.id}`}
-                      className="admin-products-link"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {product.name}
-                    </Link>
-                  </td>
-                  <td className="admin-products-cell-money">
-                    {formatMoney(Number(product.price))}
-                    {product.sale_price != null && (
-                      <span className="admin-products-sale">
-                        {' '}
-                        (promo: {formatMoney(Number(product.sale_price))})
-                      </span>
-                    )}
-                  </td>
-                  <td title={product.seller_id ?? undefined}>
-                    {product.seller_store?.brand_name ?? product.seller_id ?? '—'}
-                  </td>
-                  <td>
-                    <span className="admin-products-badge admin-products-badge--status">
-                      {STATUS_LABELS[product.status] ?? product.status}
-                    </span>
-                  </td>
-                  <td>{formatDate(product.created_at)}</td>
-                  <td>
-                    <div className="admin-products-actions">
-                      <Link
-                        to={`/product/${product.slug || product.id}`}
-                        className="admin-products-btn admin-products-btn--small"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Ver
-                      </Link>
-                      <button
-                        type="button"
-                        className={
-                          product.status === 'ACTIVE'
-                            ? 'admin-products-btn admin-products-btn--danger admin-products-btn--small'
-                            : 'admin-products-btn admin-products-btn--success admin-products-btn--small'
-                        }
-                        onClick={() => setProductToToggle(product)}
-                        disabled={isUpdatingStatus}
-                        title={
-                          product.status === 'ACTIVE'
-                            ? 'Desativar produto (status: Descontinuado)'
-                            : 'Reativar produto (status: Ativo)'
-                        }
-                      >
-                        {product.status === 'ACTIVE' ? 'Desativar' : 'Reativar'}
-                      </button>
-                    </div>
-                  </td>
+      {isLoading && <p className="admin-products-loading">Carregando produtos...</p>}
+
+      {error && (
+        <p className="admin-products-error">
+          Erro ao carregar: {String(error)}
+          <button type="button" className="admin-products-refresh" onClick={() => refetch()} style={{ marginLeft: 8 }}>
+            Tentar novamente
+          </button>
+        </p>
+      )}
+
+      {!isLoading && !error && (
+        <>
+          <div className="admin-products-table-wrap">
+            <table className="admin-products-table">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Preço</th>
+                  <th>Loja</th>
+                  <th>Status</th>
+                  <th>Criado em</th>
+                  <th>Ações</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+              <tbody>
+                {products.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="admin-products-empty">
+                      Nenhum produto encontrado.
+                    </td>
+                  </tr>
+                ) : (
+                  products.map((product) => (
+                    <tr key={product.id}>
+                      <td>
+                        <Link
+                          to={`/product/${product.slug || product.id}`}
+                          className="admin-products-link"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {product.name}
+                        </Link>
+                      </td>
+                      <td className="admin-products-cell-money">
+                        {formatMoney(Number(product.price))}
+                        {product.sale_price != null && (
+                          <span className="admin-products-sale">
+                            {' '}
+                            (promo: {formatMoney(Number(product.sale_price))})
+                          </span>
+                        )}
+                      </td>
+                      <td title={product.seller_id ?? undefined}>
+                        {product.seller_store?.brand_name ?? product.seller_id ?? '—'}
+                      </td>
+                      <td>
+                        <span className="admin-products-badge admin-products-badge--status">
+                          {STATUS_LABELS[product.status] ?? product.status}
+                        </span>
+                      </td>
+                      <td>{formatDate(product.created_at)}</td>
+                      <td>
+                        <div className="admin-products-actions">
+                          <Link
+                            to={`/product/${product.slug || product.id}`}
+                            className="admin-products-btn admin-products-btn--small"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Ver
+                          </Link>
+                          <button
+                            type="button"
+                            className={
+                              product.status === 'ACTIVE'
+                                ? 'admin-products-btn admin-products-btn--danger admin-products-btn--small'
+                                : 'admin-products-btn admin-products-btn--success admin-products-btn--small'
+                            }
+                            onClick={() => setProductToToggle(product)}
+                            disabled={isUpdatingStatus}
+                            title={
+                              product.status === 'ACTIVE'
+                                ? 'Desativar produto (status: Descontinuado)'
+                                : 'Reativar produto (status: Ativo)'
+                            }
+                          >
+                            {product.status === 'ACTIVE' ? 'Desativar' : 'Reativar'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Paginação */}
+          <div className="admin-pagination">
+            <div className="admin-pagination-info">
+              Página {page} de {totalPages} ({totalCount} produtos)
+            </div>
+            <div className="admin-pagination-controls">
+              <button
+                type="button"
+                className="admin-pagination-btn"
+                disabled={page <= 1}
+                onClick={() => setPage(p => p - 1)}
+              >
+                ← Anterior
+              </button>
+              <button
+                type="button"
+                className="admin-pagination-btn"
+                disabled={page >= totalPages}
+                onClick={() => setPage(p => p + 1)}
+              >
+                Próxima →
+              </button>
+            </div>
+            <div className="admin-pagination-size">
+              <label htmlFor="products-page-size">Por página:</label>
+              <select
+                id="products-page-size"
+                value={pageSize}
+                onChange={e => handlePageSizeChange(Number(e.target.value))}
+                className="admin-pagination-select"
+              >
+                {PAGE_SIZE_OPTIONS.map(size => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </>
+      )}
 
       <AlertModal
         isOpen={!!productToToggle}

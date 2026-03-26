@@ -19,37 +19,60 @@ export interface AdminProductsFilters {
   seller_id?: string;
 }
 
+export interface AdminProductsPagination {
+  page: number;
+  pageSize: number;
+}
+
 /**
- * Lista todos os produtos da plataforma para o admin.
- * Requer user_type = 'ADMIN' (RLS deve permitir SELECT em products e seller_profiles).
+ * Lista todos os produtos da plataforma para o admin com paginação server-side.
  */
-export function useAdminAllProducts(filters: AdminProductsFilters = {}) {
+export function useAdminAllProducts(
+  filters: AdminProductsFilters = {},
+  pagination: AdminProductsPagination = { page: 1, pageSize: 20 }
+) {
   const queryClient = useQueryClient();
 
+  const countQuery = useQuery({
+    queryKey: ['admin', 'products-count', filters],
+    queryFn: async (): Promise<number> => {
+      let q = supabase
+        .from('products')
+        .select('id', { count: 'exact', head: true });
+
+      if (filters.status) q = q.eq('status', filters.status);
+      if (filters.seller_id) q = q.eq('seller_id', filters.seller_id);
+      if (filters.search?.trim()) q = q.ilike('name', `%${filters.search.trim()}%`);
+
+      const { count, error } = await q;
+      if (error) throw error;
+      return count ?? 0;
+    },
+    staleTime: 60 * 1000,
+  });
+
   const query = useQuery({
-    queryKey: ['admin', 'all-products', filters],
+    queryKey: ['admin', 'all-products', filters, pagination],
     queryFn: async (): Promise<AdminProduct[]> => {
+      const from = (pagination.page - 1) * pagination.pageSize;
+      const to = from + pagination.pageSize - 1;
+
       let q = supabase
         .from('products')
         .select('id, name, slug, price, sale_price, status, created_at, seller_id')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .range(from, to);
 
-      if (filters.status) {
-        q = q.eq('status', filters.status);
-      }
-      if (filters.seller_id) {
-        q = q.eq('seller_id', filters.seller_id);
-      }
-      if (filters.search?.trim()) {
-        q = q.ilike('name', `%${filters.search.trim()}%`);
-      }
+      if (filters.status) q = q.eq('status', filters.status);
+      if (filters.seller_id) q = q.eq('seller_id', filters.seller_id);
+      if (filters.search?.trim()) q = q.ilike('name', `%${filters.search.trim()}%`);
 
       const { data: products, error } = await q;
-
       if (error) throw error;
+
       const list = (products ?? []) as Omit<AdminProduct, 'seller_store'>[];
 
-      const sellerIds = [...new Set(list.map((p) => p.seller_id).filter(Boolean))] as string[];
+      const sellerIds = [...new Set(list.map(p => p.seller_id).filter(Boolean))] as string[];
       const storeMap: Record<string, string | null> = {};
 
       if (sellerIds.length > 0) {
@@ -58,13 +81,13 @@ export function useAdminAllProducts(filters: AdminProductsFilters = {}) {
           .select('id, brand_name')
           .in('id', sellerIds);
         if (stores) {
-          stores.forEach((s) => {
+          stores.forEach(s => {
             storeMap[s.id] = s.brand_name ?? null;
           });
         }
       }
 
-      return list.map((p) => ({
+      return list.map(p => ({
         ...p,
         seller_store: p.seller_id
           ? { brand_name: storeMap[p.seller_id] ?? null }
@@ -75,13 +98,7 @@ export function useAdminAllProducts(filters: AdminProductsFilters = {}) {
   });
 
   const updateStatusMutation = useMutation({
-    mutationFn: async ({
-      productId,
-      status,
-    }: {
-      productId: string;
-      status: string;
-    }) => {
+    mutationFn: async ({ productId, status }: { productId: string; status: string }) => {
       const { error } = await supabase
         .from('products')
         .update({ status, updated_at: new Date().toISOString() })
@@ -90,14 +107,23 @@ export function useAdminAllProducts(filters: AdminProductsFilters = {}) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'all-products'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'products-count'] });
     },
   });
 
+  const totalCount = countQuery.data ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pagination.pageSize));
+
   return {
     products: query.data ?? [],
+    totalCount,
+    totalPages,
     isLoading: query.isLoading,
     error: query.error,
-    refetch: query.refetch,
+    refetch: () => {
+      query.refetch();
+      countQuery.refetch();
+    },
     updateStatus: updateStatusMutation.mutateAsync,
     isUpdatingStatus: updateStatusMutation.isPending,
   };

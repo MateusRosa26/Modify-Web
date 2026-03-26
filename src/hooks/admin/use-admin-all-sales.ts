@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 
 export interface AdminOrderItem {
@@ -36,15 +36,58 @@ export interface AdminOrder {
   seller_store?: { brand_name: string } | null;
 }
 
+export interface AdminSalesFilters {
+  status?: string;
+  paymentStatus?: string;
+  sellerId?: string;
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
+export interface AdminSalesPagination {
+  page: number;
+  pageSize: number;
+}
+
 /**
- * Lista todas as vendas do site para o admin.
- * Requer user_type = 'ADMIN' (RLS permite SELECT em orders e order_items).
+ * Lista vendas do site para o admin com paginação server-side e filtros.
+ * Batch lookup para buyers/sellers (elimina N+1).
  */
-export function useAdminAllSales() {
+const ALL_SALES_KEY = ['admin', 'all-sales'];
+const SALES_COUNT_KEY = ['admin', 'sales-count'];
+
+export function useAdminAllSales(
+  filters: AdminSalesFilters = {},
+  pagination: AdminSalesPagination = { page: 1, pageSize: 20 }
+) {
+  const countQuery = useQuery({
+    queryKey: ['admin', 'sales-count', filters],
+    queryFn: async (): Promise<number> => {
+      let q = supabase
+        .from('orders')
+        .select('id', { count: 'exact', head: true });
+
+      if (filters.status) q = q.eq('status', filters.status);
+      if (filters.paymentStatus) q = q.eq('payment_status', filters.paymentStatus);
+      if (filters.sellerId) q = q.eq('seller_id', filters.sellerId);
+      if (filters.dateFrom) q = q.gte('created_at', `${filters.dateFrom}T00:00:00`);
+      if (filters.dateTo) q = q.lte('created_at', `${filters.dateTo}T23:59:59`);
+
+      const { count, error } = await q;
+      if (error) throw error;
+      return count ?? 0;
+    },
+    staleTime: 60 * 1000,
+  });
+
   const query = useQuery({
-    queryKey: ['admin', 'all-sales'],
+    queryKey: ['admin', 'all-sales', filters, pagination],
     queryFn: async (): Promise<AdminOrder[]> => {
-      const { data: ordersData, error: ordersError } = await supabase
+      const from = (pagination.page - 1) * pagination.pageSize;
+      const to = from + pagination.pageSize - 1;
+
+      let q = supabase
         .from('orders')
         .select(`
           id,
@@ -76,56 +119,125 @@ export function useAdminAllSales() {
             product:products(id, name, slug, price, sale_price)
           )
         `)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .range(from, to);
 
+      if (filters.status) q = q.eq('status', filters.status);
+      if (filters.paymentStatus) q = q.eq('payment_status', filters.paymentStatus);
+      if (filters.sellerId) q = q.eq('seller_id', filters.sellerId);
+      if (filters.dateFrom) q = q.gte('created_at', `${filters.dateFrom}T00:00:00`);
+      if (filters.dateTo) q = q.lte('created_at', `${filters.dateTo}T23:59:59`);
+
+      const { data: ordersData, error: ordersError } = await q;
       if (ordersError) throw ordersError;
+
       const orders = (ordersData ?? []) as unknown as (AdminOrder & { items?: AdminOrderItem[] })[];
 
-      const enriched: AdminOrder[] = await Promise.all(
-        orders.map(async (order) => {
-          let buyer: AdminOrder['buyer'] = null;
-          if (order.user_id) {
-            const { data: userData } = await supabase
-              .from('users')
-              .select('id, first_name, last_name, email')
-              .eq('id', order.user_id)
-              .maybeSingle();
-            if (userData) {
-              buyer = {
-                id: userData.id,
-                first_name: userData.first_name ?? '',
-                last_name: userData.last_name ?? '',
-                email: userData.email ?? '',
-              };
-            }
-          }
+      // Batch lookup: buyers
+      const userIds = [...new Set(orders.map(o => o.user_id).filter(Boolean))];
+      const buyerMap: Record<string, AdminOrder['buyer']> = {};
+      if (userIds.length > 0) {
+        const { data: usersData } = await supabase
+          .from('users')
+          .select('id, first_name, last_name, email')
+          .in('id', userIds);
+        if (usersData) {
+          usersData.forEach(u => {
+            buyerMap[u.id] = {
+              id: u.id,
+              first_name: u.first_name ?? '',
+              last_name: u.last_name ?? '',
+              email: u.email ?? '',
+            };
+          });
+        }
+      }
 
-          let seller_store: { brand_name: string } | null = null;
-          const { data: storeData } = await supabase
-            .from('seller_profiles')
-            .select('brand_name')
-            .eq('id', order.seller_id)
-            .maybeSingle();
-          if (storeData?.brand_name) seller_store = { brand_name: storeData.brand_name };
+      // Batch lookup: sellers
+      const sellerIds = [...new Set(orders.map(o => o.seller_id).filter(Boolean))];
+      const sellerMap: Record<string, string> = {};
+      if (sellerIds.length > 0) {
+        const { data: sellersData } = await supabase
+          .from('seller_profiles')
+          .select('id, brand_name')
+          .in('id', sellerIds);
+        if (sellersData) {
+          sellersData.forEach(s => {
+            if (s.brand_name) sellerMap[s.id] = s.brand_name;
+          });
+        }
+      }
 
-          return {
-            ...order,
-            items: order.items ?? [],
-            buyer,
-            seller_store,
-          };
-        })
-      );
+      let enriched: AdminOrder[] = orders.map(order => ({
+        ...order,
+        items: order.items ?? [],
+        buyer: buyerMap[order.user_id] ?? null,
+        seller_store: sellerMap[order.seller_id]
+          ? { brand_name: sellerMap[order.seller_id] }
+          : null,
+      }));
+
+      // Filtro client-side por nome/email do comprador
+      if (filters.search?.trim()) {
+        const term = filters.search.trim().toLowerCase();
+        enriched = enriched.filter(o => {
+          if (!o.buyer) return false;
+          const fullName = `${o.buyer.first_name} ${o.buyer.last_name}`.toLowerCase();
+          return fullName.includes(term) || o.buyer.email.toLowerCase().includes(term);
+        });
+      }
 
       return enriched;
     },
-    staleTime: 60 * 1000,
+    staleTime: 30 * 1000,
   });
+
+  // Lista de vendedores para dropdown de filtro
+  const sellersQuery = useQuery({
+    queryKey: ['admin', 'sellers-list'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('seller_profiles')
+        .select('id, brand_name')
+        .order('brand_name', { ascending: true });
+      if (error) throw error;
+      return (data ?? []).filter(s => s.brand_name);
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const queryClient = useQueryClient();
+
+  // Mutation: alterar status do pedido (override admin)
+  const updateOrderStatusMutation = useMutation({
+    mutationFn: async ({ orderId, status }: { orderId: string; status: string }) => {
+      const { error } = await supabase
+        .from('orders')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', orderId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ALL_SALES_KEY });
+      queryClient.invalidateQueries({ queryKey: SALES_COUNT_KEY });
+    },
+  });
+
+  const totalCount = countQuery.data ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pagination.pageSize));
 
   return {
     orders: query.data ?? [],
+    totalCount,
+    totalPages,
     isLoading: query.isLoading,
     error: query.error,
-    refetch: query.refetch,
+    refetch: () => {
+      query.refetch();
+      countQuery.refetch();
+    },
+    sellers: sellersQuery.data ?? [],
+    updateOrderStatus: updateOrderStatusMutation.mutateAsync,
+    isUpdatingStatus: updateOrderStatusMutation.isPending,
   };
 }

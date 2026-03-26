@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ROUTES } from '@constants/routes';
-import { FiHome, FiShoppingBag, FiLogOut, FiPackage } from 'react-icons/fi';
+import { FiHome, FiShoppingBag, FiLogOut, FiPackage, FiUsers, FiUser, FiTag } from 'react-icons/fi';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import { supabase } from '@lib/supabase';
 import { AlertModal } from '@components/common/AlertModal';
@@ -72,6 +72,27 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           >
             <FiShoppingBag size={20} />
             <span>Vendas</span>
+          </NavLink>
+          <NavLink
+            to={ROUTES.ADMIN_SELLERS}
+            className={({ isActive }) => `admin-sidebar-link${isActive ? ' active' : ''}`}
+          >
+            <FiUsers size={20} />
+            <span>Vendedores</span>
+          </NavLink>
+          <NavLink
+            to={ROUTES.ADMIN_USERS}
+            className={({ isActive }) => `admin-sidebar-link${isActive ? ' active' : ''}`}
+          >
+            <FiUser size={20} />
+            <span>Usuários</span>
+          </NavLink>
+          <NavLink
+            to={ROUTES.ADMIN_COUPONS}
+            className={({ isActive }) => `admin-sidebar-link${isActive ? ' active' : ''}`}
+          >
+            <FiTag size={20} />
+            <span>Cupons</span>
           </NavLink>
         </nav>
         <div className="admin-sidebar-footer">

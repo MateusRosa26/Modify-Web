@@ -19,7 +19,19 @@
       "Bash(done)",
       "Bash(cat /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/migrations/*.sql)",
       "Bash(xargs -I {} git show {}:supabase/migrations/*.sql)",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(npm ls:*)",
+      "Bash(npm install:*)",
+      "Bash(ls:*)",
+      "Bash(grep -r \"order_status\\\\|payment_status\" src/pages/seller/orders/ --include=*.ts --include=*.tsx)",
+      "Bash(grep -r \"updateOrder\\\\|updateItemStatus\\\\|status.*mutation\" src/components/orders/ --include=*.tsx)",
+      "Bash(grep -r \"PENDING_PAYMENT\\\\|PAYMENT_CONFIRMED\\\\|IN_PRODUCTION\\\\|READY_TO_SHIP\" supabase/migrations/*.sql)",
+      "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web log --all --oneline -- supabase/migrations/*orders*)",
+      "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web log --all --oneline -- supabase/migrations/*.sql)",
+      "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web show --name-only HEAD:supabase/migrations)",
+      "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web log --all --name-only -- supabase/migrations/*)",
+      "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web log --all --reverse --name-only -- supabase/migrations/*.sql)",
+      "Bash(grep -r \"buyer\\\\|customer\" src/hooks/buyer/ --include=*.ts)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
