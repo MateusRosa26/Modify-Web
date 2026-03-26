@@ -16,7 +16,8 @@
       "Bash(curl:*)",
       "Bash(for name:*)",
       "Bash(do echo:*)",
-      "Bash(done)"
+      "Bash(done)",
+      "Bash(npm run:*)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",

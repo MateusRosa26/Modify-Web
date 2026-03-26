@@ -53,6 +53,14 @@ export const COMPRESSION_CONFIG = {
     useWebWorker: true,
   },
   
+  // Vendedor - Banner Vertical (3:4, exibido max 240×320 no ExploreStoresPage)
+  seller_vertical_banner: {
+    maxWidthOrHeight: 800,
+    quality: 0.85,
+    fileType: 'image/webp',
+    useWebWorker: true,
+  },
+
   // Admin - Logo
   admin_logo: {
     maxWidthOrHeight: 200,
@@ -98,6 +106,7 @@ export type ThumbnailSize = keyof typeof THUMBNAIL_CONFIG;
 
 // Interface para resultado de compressão
 export interface CompressionResult {
+  file: File;
   uri: string;
   width: number;
   height: number;
@@ -146,22 +155,30 @@ export async function compressImage(
       useWebWorker: config.useWebWorker,
     };
     
-    const compressedFile = await imageCompression(imageFile, compressionOptions);
-    
+    const compressedBlob = await imageCompression(imageFile, compressionOptions);
+
+    // Criar File com nome .webp para garantir content-type correto no upload
+    const webpName = imageFile.name.replace(/\.[^.]+$/, '.webp');
+    const compressedFile = new File([compressedBlob], webpName, {
+      type: 'image/webp',
+      lastModified: Date.now(),
+    });
+
     // Criar URL para o arquivo comprimido
     const uri = URL.createObjectURL(compressedFile);
-    
+
     // Obter dimensões da imagem
     const dimensions = await getImageDimensions(compressedFile);
-    
+
     const processingTime = Date.now() - startTime;
-    
+
     // Calcular ratio de compressão
     const originalSize = imageFile.size;
     const compressedSize = compressedFile.size;
     const compressionRatio = originalSize > 0 ? compressedSize / originalSize : 1;
-    
+
     return {
+      file: compressedFile,
       uri,
       width: dimensions.width,
       height: dimensions.height,
@@ -188,18 +205,25 @@ export async function generateThumbnails(
     const promises = sizes.map(async (size) => {
       const config = THUMBNAIL_CONFIG[size];
       
-      const compressedFile = await imageCompression(imageFile, {
+      const compressedBlob = await imageCompression(imageFile, {
         maxWidthOrHeight: config.maxWidthOrHeight,
         fileType: config.fileType,
         useWebWorker: config.useWebWorker,
       });
-      
+
+      const webpName = imageFile.name.replace(/\.[^.]+$/, `.${size}.webp`);
+      const compressedFile = new File([compressedBlob], webpName, {
+        type: 'image/webp',
+        lastModified: Date.now(),
+      });
+
       const uri = URL.createObjectURL(compressedFile);
       const dimensions = await getImageDimensions(compressedFile);
-      
+
       return {
         size,
         result: {
+          file: compressedFile,
           uri,
           width: dimensions.width,
           height: dimensions.height,
@@ -229,11 +253,16 @@ export async function generateThumbnails(
 async function getImageDimensions(file: File): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    const url = URL.createObjectURL(file);
     img.onload = () => {
+      URL.revokeObjectURL(url);
       resolve({ width: img.naturalWidth, height: img.naturalHeight });
     };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Falha ao carregar imagem para obter dimensões'));
+    };
+    img.src = url;
   });
 }
 
