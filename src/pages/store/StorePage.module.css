@@ -1129,7 +1129,7 @@
 
 
 
-.store-page .store-section .section-header {
+.store-page .store-section :global(.section-header) {
   margin-bottom: 1.75rem;
   padding-bottom: 0;
 }
