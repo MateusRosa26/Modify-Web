@@ -1043,6 +1043,224 @@
   font-weight: 600;
 }
 
+/* Configuração de estoque — grid, entries, controles */
+.product-form-single-page .stock-configuration {
+  margin: 1.5rem 0;
+  width: 100%;
+}
+
+.product-form-single-page .stock-configuration h4 {
+  margin: 0 0 1rem 0;
+  color: #374151;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.product-form-single-page .stock-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.product-form-single-page .stock-color-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.product-form-single-page .color-group-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.product-form-single-page .color-group-preview {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 2px solid #e5e7eb;
+  flex-shrink: 0;
+}
+
+.product-form-single-page .color-group-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.product-form-single-page .stock-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.product-form-single-page .stock-entry {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+  background: white;
+  transition: all 0.2s ease;
+}
+
+.product-form-single-page .stock-entry:hover {
+  border-color: #7EBFE6;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+}
+
+.product-form-single-page .entry-info {
+  margin-bottom: 0.75rem;
+}
+
+.product-form-single-page .size-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem;
+  background: #f3f4f6;
+  border-radius: 6px;
+}
+
+.product-form-single-page .size-label {
+  font-size: 0.9rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.product-form-single-page .size-value {
+  font-size: 1rem;
+  color: #374151;
+  font-weight: 600;
+}
+
+.product-form-single-page .quantity-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.product-form-single-page .quantity-control label {
+  font-size: 0.9rem;
+  color: #374151;
+  font-weight: 500;
+}
+
+.product-form-single-page .quantity-input-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.product-form-single-page .quantity-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d1d5db;
+  background: white;
+  color: #374151;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.product-form-single-page .quantity-btn:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.product-form-single-page .quantity-btn:disabled {
+  background: #f9fafb;
+  color: #d1d5db;
+  cursor: not-allowed;
+}
+
+.product-form-single-page .quantity-input {
+  width: 80px;
+  height: 32px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 0 0.5rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.product-form-single-page .quantity-input:focus {
+  outline: none;
+  border-color: #7EBFE6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Estado vazio — sem tamanhos/cores */
+.product-form-single-page .no-stock-message {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 2px dashed #d1d5db;
+  width: 100%;
+}
+
+.product-form-single-page .no-stock-message .message-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.product-form-single-page .no-stock-message .message-icon img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.product-form-single-page .no-stock-message h4 {
+  margin: 0 0 0.5rem 0;
+  color: #374151;
+  font-size: 1.2rem;
+}
+
+.product-form-single-page .no-stock-message p {
+  margin: 0;
+  color: #6b7280;
+}
+
+/* Validação */
+.product-form-single-page .validation-message {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #dc2626;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Responsivo — stock grid */
+@media (max-width: 900px) {
+  .product-form-single-page .stock-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .product-form-single-page .stock-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* =====================================================
    EXCLUSIVITY STEP - Completamente Isolado
    ===================================================== */
@@ -1366,6 +1584,8 @@
   font-size: 20px;
   margin: 0;
   flex-shrink: 0;
+  width: 20px;
+  height: 20px;
 }
 
 .product-form-single-page .step-tip .tip-content p {

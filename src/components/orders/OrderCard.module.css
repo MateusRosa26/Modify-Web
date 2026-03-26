@@ -304,8 +304,30 @@
   color: #991b1b;
 }
 
-/* Responsivo: botões do footer em coluna em telas pequenas */
+/* Responsivo: layout do card e botões em coluna em telas pequenas */
 @media (max-width: 768px) {
+  .order-card-body {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .order-status-wrapper {
+    align-self: flex-start;
+  }
+
+  .order-products-list {
+    gap: 8px;
+  }
+
+  .order-product-item {
+    font-size: 13px;
+  }
+
+  .order-card-footer {
+    flex-direction: column;
+    width: 100%;
+  }
+
   .order-footer-actions {
     width: 100%;
     flex-direction: column;

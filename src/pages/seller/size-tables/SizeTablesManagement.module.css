@@ -57,11 +57,11 @@
 /* Filtros - largura total da área de conteúdo */
 .filters-section {
   background: #fff;
-  border: none;
-  border-radius: 12px;
-  padding: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 20px 24px;
   margin-bottom: 2rem;
-  box-shadow: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -247,10 +247,10 @@
 
 /* Lista de Tabelas - largura total da área de conteúdo */
 .tables-section {
-  background: #fff;
-  border-radius: 12px;
-  padding: 1.5rem 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;

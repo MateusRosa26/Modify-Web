@@ -184,25 +184,25 @@ export const CouponsManagement: React.FC = () => {
       </div>
 
       {/* Recuperação de Carrinho Abandonado */}
-      <div className="bg-[#fdf4ee] border border-[#e6a57e]/30 rounded-xl p-6 mb-6">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[#e6a57e]/20 rounded-lg flex items-center justify-center">
-              <FiShoppingCart className="w-5 h-5 text-[#e6a57e]" />
+      <div className={s['cart-recovery']}>
+        <div className={s['cart-recovery-top']}>
+          <div className={s['cart-recovery-info']}>
+            <div className={s['cart-recovery-icon']}>
+              <FiShoppingCart />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-gray-800">Recuperação de Carrinho Abandonado</h3>
+              <div className={s['cart-recovery-title']}>
+                <h3>Recuperação de Carrinho Abandonado</h3>
                 {!sellerProfile?.abandoned_cart_coupon_enabled && (
-                  <span className="text-xs bg-[#e6a57e] text-white px-2 py-0.5 rounded-full">Novo</span>
+                  <span className={s['cart-recovery-badge']}>Novo</span>
                 )}
               </div>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className={s['cart-recovery-desc']}>
                 Recupere vendas enviando cupons automáticos para clientes que deixaram produtos no carrinho
               </p>
             </div>
           </div>
-          <label className="relative inline-flex items-center cursor-pointer">
+          <label className={s['toggle-switch']}>
             <input
               type="checkbox"
               checked={abandonedCartEnabled}
@@ -218,18 +218,15 @@ export const CouponsManagement: React.FC = () => {
                   abandoned_cart_coupon_id: enabled ? selectedCouponId : null,
                 });
               }}
-              className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:bg-[#e6a57e] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full" />
+            <div className={s['toggle-track']} />
           </label>
         </div>
 
         {abandonedCartEnabled && (
-          <div className="mt-4 ml-13">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Cupom para enviar automaticamente:
-            </label>
-            <div className="flex gap-3">
+          <div className={s['cart-recovery-config']}>
+            <label>Cupom para enviar automaticamente:</label>
+            <div className={s['cart-recovery-select-row']}>
               <select
                 value={selectedCouponId || ''}
                 onChange={async (e) => {
@@ -242,7 +239,7 @@ export const CouponsManagement: React.FC = () => {
                     });
                   }
                 }}
-                className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-[#e6a57e] focus:border-[#e6a57e]"
+                className={s['cart-recovery-select']}
               >
                 <option value="">Selecione um cupom...</option>
                 {coupons?.filter(c => c.is_active).map(c => (
@@ -254,29 +251,29 @@ export const CouponsManagement: React.FC = () => {
               </select>
               <button
                 onClick={() => { setModalOpen(true); setModalMode('create'); }}
-                className="text-sm text-[#e6a57e] hover:text-[#d4945e] font-medium whitespace-nowrap"
+                className={s['btn-create-coupon-link']}
               >
                 + Criar novo cupom
               </button>
             </div>
             {abandonedCartEnabled && !selectedCouponId && (
-              <p className="text-sm text-amber-600 mt-2">Selecione um cupom para ativar a recuperação de carrinho</p>
+              <p className={s['cart-recovery-warning']}>Selecione um cupom para ativar a recuperação de carrinho</p>
             )}
             {selectedCouponId && (() => {
               const selected = coupons?.find(c => c.id === selectedCouponId);
               if (!selected) return null;
               const isExpired = selected.valid_until && new Date(selected.valid_until) < new Date();
               return (
-                <div className={`mt-3 p-3 rounded-lg border ${isExpired ? 'bg-red-50 border-red-200' : 'bg-white border-gray-200'}`}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">{selected.code}</span>
-                    <span className="text-sm text-gray-500">
-                      {selected.discount_type === 'percentage' ? `${selected.discount_value}% de desconto` : `R$ ${selected.discount_value} de desconto`}
-                    </span>
+                <div className={`${s['cart-recovery-selected']} ${isExpired ? s['cart-recovery-selected--expired'] : ''}`}>
+                  <div>
+                    <span className={s['cart-recovery-selected-code']}>{selected.code}</span>
+                    {isExpired && (
+                      <p className={s['cart-recovery-expired-msg']}>Este cupom está expirado. O email será enviado sem cupom.</p>
+                    )}
                   </div>
-                  {isExpired && (
-                    <p className="text-xs text-red-600 mt-1">Este cupom está expirado. O email será enviado sem cupom.</p>
-                  )}
+                  <span className={s['cart-recovery-selected-discount']}>
+                    {selected.discount_type === 'percentage' ? `${selected.discount_value}% de desconto` : `R$ ${selected.discount_value} de desconto`}
+                  </span>
                 </div>
               );
             })()}

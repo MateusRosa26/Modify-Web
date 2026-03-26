@@ -1283,6 +1283,15 @@
 .message-icon {
   font-size: 3rem;
   margin-bottom: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.message-icon img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
 }
 
 .no-sizes-message h4 {
@@ -1879,13 +1888,13 @@
 .color-group__header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 0.5rem;
 }
 
 .color-group--custom {
-  margin-top: 0.5rem;
-  padding-top: 1rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
   border-top: 1px solid #e5e7eb;
 }
 
