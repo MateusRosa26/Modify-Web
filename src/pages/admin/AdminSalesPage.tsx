@@ -6,7 +6,7 @@ import { useAdminAllSales } from '@hooks/admin/use-admin-all-sales';
 import type { AdminOrder, AdminSalesFilters } from '@hooks/admin/use-admin-all-sales';
 import { supabase } from '@lib/supabase';
 import { AlertModal } from '@components/common/AlertModal';
-import './AdminSalesPage.module.css';
+import s from './AdminSalesPage.module.css';
 
 const STATUS_LABELS: Record<string, string> = {
   PENDING_PAYMENT: 'Pago pendente',
@@ -162,7 +162,7 @@ export const AdminSalesPage: React.FC = () => {
   const hasActiveFilters = !!(filters.status || filters.paymentStatus || filters.sellerId || filters.search || filters.dateFrom || filters.dateTo);
 
   return (
-    <div className="admin-sales">
+    <div className={s['admin-sales']}>
       <Helmet>
         <title>Vendas — Admin | Modify</title>
       </Helmet>
@@ -171,43 +171,43 @@ export const AdminSalesPage: React.FC = () => {
         <span className="admin-breadcrumb-sep">/</span>
         <span>Vendas</span>
       </nav>
-      <div className="admin-sales-header">
+      <div className={s['admin-sales-header']}>
         <h1>Todas as vendas</h1>
-        <button type="button" className="admin-sales-refresh" onClick={() => refetch()}>
+        <button type="button" className={s['admin-sales-refresh']} onClick={() => refetch()}>
           Atualizar
         </button>
       </div>
 
       {/* Filtros */}
-      <div className="admin-sales-filters">
-        <div className="admin-sales-filter-row">
-          <div className="admin-sales-filter-group">
+      <div className={s['admin-sales-filters']}>
+        <div className={s['admin-sales-filter-row']}>
+          <div className={s['admin-sales-filter-group']}>
             <label htmlFor="sales-date-from">De</label>
             <input
               id="sales-date-from"
               type="date"
               value={filters.dateFrom ?? ''}
               onChange={e => handleFilterChange('dateFrom', e.target.value)}
-              className="admin-sales-input"
+              className={s['admin-sales-input']}
             />
           </div>
-          <div className="admin-sales-filter-group">
+          <div className={s['admin-sales-filter-group']}>
             <label htmlFor="sales-date-to">Até</label>
             <input
               id="sales-date-to"
               type="date"
               value={filters.dateTo ?? ''}
               onChange={e => handleFilterChange('dateTo', e.target.value)}
-              className="admin-sales-input"
+              className={s['admin-sales-input']}
             />
           </div>
-          <div className="admin-sales-filter-group">
+          <div className={s['admin-sales-filter-group']}>
             <label htmlFor="sales-status">Status</label>
             <select
               id="sales-status"
               value={filters.status ?? ''}
               onChange={e => handleFilterChange('status', e.target.value)}
-              className="admin-sales-select"
+              className={s['admin-sales-select']}
             >
               <option value="">Todos</option>
               {Object.entries(STATUS_LABELS).map(([value, label]) => (
@@ -215,13 +215,13 @@ export const AdminSalesPage: React.FC = () => {
               ))}
             </select>
           </div>
-          <div className="admin-sales-filter-group">
+          <div className={s['admin-sales-filter-group']}>
             <label htmlFor="sales-payment">Pagamento</label>
             <select
               id="sales-payment"
               value={filters.paymentStatus ?? ''}
               onChange={e => handleFilterChange('paymentStatus', e.target.value)}
-              className="admin-sales-select"
+              className={s['admin-sales-select']}
             >
               <option value="">Todos</option>
               {Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => (
@@ -229,13 +229,13 @@ export const AdminSalesPage: React.FC = () => {
               ))}
             </select>
           </div>
-          <div className="admin-sales-filter-group">
+          <div className={s['admin-sales-filter-group']}>
             <label htmlFor="sales-seller">Vendedor</label>
             <select
               id="sales-seller"
               value={filters.sellerId ?? ''}
               onChange={e => handleFilterChange('sellerId', e.target.value)}
-              className="admin-sales-select"
+              className={s['admin-sales-select']}
             >
               <option value="">Todos</option>
               {sellers.map(s => (
@@ -243,9 +243,9 @@ export const AdminSalesPage: React.FC = () => {
               ))}
             </select>
           </div>
-          <div className="admin-sales-filter-group">
+          <div className={s['admin-sales-filter-group']}>
             <label htmlFor="sales-search">Cliente</label>
-            <div className="admin-sales-search-row">
+            <div className={s['admin-sales-search-row']}>
               <input
                 id="sales-search"
                 type="text"
@@ -253,43 +253,43 @@ export const AdminSalesPage: React.FC = () => {
                 onChange={e => setSearchInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSearchApply()}
                 placeholder="Nome ou email"
-                className="admin-sales-input"
+                className={s['admin-sales-input']}
               />
-              <button type="button" className="admin-sales-btn" onClick={handleSearchApply}>
+              <button type="button" className={s['admin-sales-btn']} onClick={handleSearchApply}>
                 Buscar
               </button>
             </div>
           </div>
         </div>
         {hasActiveFilters && (
-          <button type="button" className="admin-sales-clear-filters" onClick={handleClearFilters}>
+          <button type="button" className={s['admin-sales-clear-filters']} onClick={handleClearFilters}>
             Limpar filtros
           </button>
         )}
       </div>
 
-      <div className="admin-sales-stats">
-        <div className="admin-sales-stat">
-          <span className="admin-sales-stat-value">{totalCount}</span>
-          <span className="admin-sales-stat-label">Pedidos</span>
+      <div className={s['admin-sales-stats']}>
+        <div className={s['admin-sales-stat']}>
+          <span className={s['admin-sales-stat-value']}>{totalCount}</span>
+          <span className={s['admin-sales-stat-label']}>Pedidos</span>
         </div>
       </div>
 
-      {isLoading && <p className="admin-sales-loading">Carregando vendas...</p>}
+      {isLoading && <p className={s['admin-sales-loading']}>Carregando vendas...</p>}
 
       {error && (
-        <p className="admin-sales-error">
+        <p className={s['admin-sales-error']}>
           Erro ao carregar: {String(error)}
-          <button type="button" className="admin-sales-refresh" onClick={() => refetch()} style={{ marginLeft: 8 }}>
+          <button type="button" className={s['admin-sales-refresh']} onClick={() => refetch()} style={{ marginLeft: 8 }}>
             Tentar novamente
           </button>
         </p>
       )}
 
       {refundError && (
-        <div className="admin-sales-refund-error" role="alert">
+        <div className={s['admin-sales-refund-error']} role="alert">
           {refundError}
-          <button type="button" className="admin-sales-refund-error-dismiss" onClick={() => setRefundError(null)}>
+          <button type="button" className={s['admin-sales-refund-error-dismiss']} onClick={() => setRefundError(null)}>
             Fechar
           </button>
         </div>
@@ -297,8 +297,8 @@ export const AdminSalesPage: React.FC = () => {
 
       {!isLoading && !error && (
         <>
-          <div className="admin-sales-table-wrap">
-            <table className="admin-sales-table">
+          <div className={s['admin-sales-table-wrap']}>
+            <table className={s['admin-sales-table']}>
               <thead>
                 <tr>
                   <th>Data</th>
@@ -314,7 +314,7 @@ export const AdminSalesPage: React.FC = () => {
               <tbody>
                 {orders.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="admin-sales-empty">
+                    <td colSpan={8} className={s['admin-sales-empty']}>
                       Nenhuma venda encontrada.
                     </td>
                   </tr>
@@ -331,15 +331,15 @@ export const AdminSalesPage: React.FC = () => {
                       <React.Fragment key={order.id}>
                         <tr>
                           <td>{formatDate(order.created_at)}</td>
-                          <td className="admin-sales-cell-mono">{order.order_number ?? '—'}</td>
+                          <td className={s['admin-sales-cell-mono']}>{order.order_number ?? '—'}</td>
                           <td>
                             <span title={order.buyer?.email ?? undefined}>{buyerName}</span>
                           </td>
                           <td title={order.seller_id}>{sellerName}</td>
-                          <td className="admin-sales-cell-money">{formatMoney(Number(order.total_amount))}</td>
+                          <td className={s['admin-sales-cell-money']}>{formatMoney(Number(order.total_amount))}</td>
                           <td>
                             <select
-                              className="admin-sales-status-select"
+                              className={s['admin-sales-status-select']}
                               value={order.status}
                               onChange={e => setStatusChangeConfirm({ order, newStatus: e.target.value })}
                               disabled={isUpdatingStatus}
@@ -350,15 +350,15 @@ export const AdminSalesPage: React.FC = () => {
                             </select>
                           </td>
                           <td>
-                            <span className="admin-sales-badge admin-sales-badge--payment">
+                            <span className={`${s['admin-sales-badge']} ${s['admin-sales-badge--payment']}`}>
                               {PAYMENT_STATUS_LABELS[order.payment_status] ?? order.payment_status}
                             </span>
                           </td>
                           <td>
-                            <div className="admin-sales-actions">
+                            <div className={s['admin-sales-actions']}>
                               <button
                                 type="button"
-                                className="admin-sales-toggle"
+                                className={s['admin-sales-toggle']}
                                 onClick={() => setExpandedId(isExpanded ? null : order.id)}
                                 aria-expanded={isExpanded}
                               >
@@ -367,7 +367,7 @@ export const AdminSalesPage: React.FC = () => {
                               {canShowRefundButton(order) && (
                                 <button
                                   type="button"
-                                  className="admin-sales-refund"
+                                  className={s['admin-sales-refund']}
                                   onClick={() => openRefundConfirm(order)}
                                   disabled={refundingId === order.id}
                                   title="Estornar pagamento via Mercado Pago"
@@ -379,11 +379,11 @@ export const AdminSalesPage: React.FC = () => {
                           </td>
                         </tr>
                         {isExpanded && order.items && order.items.length > 0 && (
-                          <tr className="admin-sales-detail-row">
+                          <tr className={s['admin-sales-detail-row']}>
                             <td colSpan={8}>
-                              <div className="admin-sales-detail">
+                              <div className={s['admin-sales-detail']}>
                                 <h4>Itens do pedido</h4>
-                                <table className="admin-sales-items-table">
+                                <table className={s['admin-sales-items-table']}>
                                   <thead>
                                     <tr>
                                       <th>Produto</th>
@@ -416,14 +416,14 @@ export const AdminSalesPage: React.FC = () => {
           </div>
 
           {/* Paginação */}
-          <div className="admin-pagination">
-            <div className="admin-pagination-info">
+          <div className={s['admin-pagination']}>
+            <div className={s['admin-pagination-info']}>
               Página {page} de {totalPages} ({totalCount} pedidos)
             </div>
-            <div className="admin-pagination-controls">
+            <div className={s['admin-pagination-controls']}>
               <button
                 type="button"
-                className="admin-pagination-btn"
+                className={s['admin-pagination-btn']}
                 disabled={page <= 1}
                 onClick={() => setPage(p => p - 1)}
               >
@@ -431,20 +431,20 @@ export const AdminSalesPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                className="admin-pagination-btn"
+                className={s['admin-pagination-btn']}
                 disabled={page >= totalPages}
                 onClick={() => setPage(p => p + 1)}
               >
                 Próxima →
               </button>
             </div>
-            <div className="admin-pagination-size">
+            <div className={s['admin-pagination-size']}>
               <label htmlFor="sales-page-size">Por página:</label>
               <select
                 id="sales-page-size"
                 value={pageSize}
                 onChange={e => handlePageSizeChange(Number(e.target.value))}
-                className="admin-pagination-select"
+                className={s['admin-pagination-select']}
               >
                 {PAGE_SIZE_OPTIONS.map(size => (
                   <option key={size} value={size}>{size}</option>

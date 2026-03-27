@@ -395,7 +395,11 @@ describe('AdminSalesPage', () => {
         <AdminSalesPage />
       </MemoryRouter>,
     );
-    const statusSelects = document.querySelectorAll('.admin-sales-status-select');
+    // CSS Modules hashes class names, so query by attribute selector that contains the class name substring
+    const allSelects = document.querySelectorAll('select');
+    const statusSelects = Array.from(allSelects).filter(
+      (el) => el.className.includes('admin-sales-status-select')
+    );
     expect(statusSelects.length).toBeGreaterThan(0);
     expect(statusSelects[0].tagName).toBe('SELECT');
   });

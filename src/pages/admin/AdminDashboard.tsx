@@ -15,7 +15,7 @@ import {
 import { ROUTES } from '@constants/routes';
 import { useAdminSiteAccess } from '@hooks/admin/use-admin-site-access';
 import { useAdminDashboardStats } from '@hooks/admin/use-admin-dashboard-stats';
-import './AdminDashboard.module.css';
+import css from './AdminDashboard.module.css';
 
 const EVENT_LABELS: Record<string, string> = {
   product_view: 'Visualização de produto',
@@ -90,7 +90,7 @@ export const AdminDashboard: React.FC = () => {
   }));
 
   return (
-    <div className="admin-dashboard">
+    <div className={css['admin-dashboard']}>
       <Helmet>
         <title>Dashboard — Admin | Modify</title>
       </Helmet>
@@ -101,47 +101,47 @@ export const AdminDashboard: React.FC = () => {
         <span>Dashboard</span>
       </nav>
 
-      <header className="admin-dashboard-header">
-        <div className="admin-dashboard-header-row">
+      <header className={css['admin-dashboard-header']}>
+        <div className={css['admin-dashboard-header-row']}>
           <div>
             <h1>Painel administrativo</h1>
-            <p className="admin-dashboard-subtitle">Área restrita ao administrador</p>
+            <p className={css['admin-dashboard-subtitle']}>Área restrita ao administrador</p>
           </div>
-          <button type="button" className="admin-dashboard-refresh" onClick={handleRefresh}>
+          <button type="button" className={css['admin-dashboard-refresh']} onClick={handleRefresh}>
             Atualizar
           </button>
         </div>
       </header>
 
       {/* ── Summary Cards ── */}
-      <section className="admin-dash-cards">
+      <section className={css['admin-dash-cards']}>
         {statsLoading ? (
-          <p className="admin-dashboard-loading">Carregando resumo...</p>
+          <p className={css['admin-dashboard-loading']}>Carregando resumo...</p>
         ) : summaryCards ? (
           <>
-            <div className="admin-dash-card">
-              <span className="admin-dash-card-label">Total Vendas (mês)</span>
-              <span className="admin-dash-card-value">{summaryCards.totalOrders}</span>
+            <div className={css['admin-dash-card']}>
+              <span className={css['admin-dash-card-label']}>Total Vendas (mês)</span>
+              <span className={css['admin-dash-card-value']}>{summaryCards.totalOrders}</span>
             </div>
-            <div className="admin-dash-card">
-              <span className="admin-dash-card-label">Receita (mês)</span>
-              <span className="admin-dash-card-value">{formatBRL(summaryCards.totalRevenue)}</span>
+            <div className={css['admin-dash-card']}>
+              <span className={css['admin-dash-card-label']}>Receita (mês)</span>
+              <span className={css['admin-dash-card-value']}>{formatBRL(summaryCards.totalRevenue)}</span>
             </div>
-            <div className="admin-dash-card">
-              <span className="admin-dash-card-label">Novos Usuários (mês)</span>
-              <span className="admin-dash-card-value">{summaryCards.newUsers}</span>
+            <div className={css['admin-dash-card']}>
+              <span className={css['admin-dash-card-label']}>Novos Usuários (mês)</span>
+              <span className={css['admin-dash-card-value']}>{summaryCards.newUsers}</span>
             </div>
-            <div className="admin-dash-card">
-              <span className="admin-dash-card-label">Ticket Médio</span>
-              <span className="admin-dash-card-value">{formatBRL(summaryCards.averageTicket)}</span>
+            <div className={css['admin-dash-card']}>
+              <span className={css['admin-dash-card-label']}>Ticket Médio</span>
+              <span className={css['admin-dash-card-value']}>{formatBRL(summaryCards.averageTicket)}</span>
             </div>
           </>
         ) : null}
       </section>
 
       {/* ── Charts ── */}
-      <section className="admin-dash-charts">
-        <div className="admin-dashboard-card">
+      <section className={css['admin-dash-charts']}>
+        <div className={css['admin-dashboard-card']}>
           <h2>Vendas por dia (últimos 30 dias)</h2>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={dailySalesFormatted}>
@@ -157,7 +157,7 @@ export const AdminDashboard: React.FC = () => {
           </ResponsiveContainer>
         </div>
 
-        <div className="admin-dashboard-card">
+        <div className={css['admin-dashboard-card']}>
           <h2>Receita mensal (últimos 6 meses)</h2>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={monthlyRevenue}>
@@ -176,7 +176,7 @@ export const AdminDashboard: React.FC = () => {
           </ResponsiveContainer>
         </div>
 
-        <div className="admin-dashboard-card">
+        <div className={css['admin-dashboard-card']}>
           <h2>Funil de conversão (últimos 30 dias)</h2>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={funnel} layout="vertical">
@@ -191,12 +191,12 @@ export const AdminDashboard: React.FC = () => {
       </section>
 
       {/* ── Rankings ── */}
-      <section className="admin-dash-rankings">
-        <div className="admin-dashboard-card">
+      <section className={css['admin-dash-rankings']}>
+        <div className={css['admin-dashboard-card']}>
           <h2>Top 5 Produtos</h2>
           {topProducts.length > 0 ? (
-            <div className="admin-dashboard-table-wrap">
-              <table className="admin-dashboard-table">
+            <div className={css['admin-dashboard-table-wrap']}>
+              <table className={css['admin-dashboard-table']}>
                 <thead>
                   <tr>
                     <th>#</th>
@@ -216,15 +216,15 @@ export const AdminDashboard: React.FC = () => {
               </table>
             </div>
           ) : (
-            <p className="admin-dashboard-empty">Sem dados no período.</p>
+            <p className={css['admin-dashboard-empty']}>Sem dados no período.</p>
           )}
         </div>
 
-        <div className="admin-dashboard-card">
+        <div className={css['admin-dashboard-card']}>
           <h2>Top 5 Vendedores</h2>
           {topSellers.length > 0 ? (
-            <div className="admin-dashboard-table-wrap">
-              <table className="admin-dashboard-table">
+            <div className={css['admin-dashboard-table-wrap']}>
+              <table className={css['admin-dashboard-table']}>
                 <thead>
                   <tr>
                     <th>#</th>
@@ -244,50 +244,50 @@ export const AdminDashboard: React.FC = () => {
               </table>
             </div>
           ) : (
-            <p className="admin-dashboard-empty">Sem dados no período.</p>
+            <p className={css['admin-dashboard-empty']}>Sem dados no período.</p>
           )}
         </div>
       </section>
 
       {/* ── Events table (existing) ── */}
-      <section className="admin-dashboard-content">
-        <div className="admin-dashboard-card admin-dashboard-card--access">
-          <div className="admin-dashboard-card-header">
+      <section className={css['admin-dashboard-content']}>
+        <div className={`${css['admin-dashboard-card']} ${css['admin-dashboard-card--access']}`}>
+          <div className={css['admin-dashboard-card-header']}>
             <h2>Acessos do site</h2>
           </div>
 
           {summaryError && (
-            <p className="admin-dashboard-error">Erro ao carregar resumo: {String(summaryError)}</p>
+            <p className={css['admin-dashboard-error']}>Erro ao carregar resumo: {String(summaryError)}</p>
           )}
 
           {summaryLoading ? (
-            <p className="admin-dashboard-loading">Carregando resumo...</p>
+            <p className={css['admin-dashboard-loading']}>Carregando resumo...</p>
           ) : summary ? (
             <>
-              <div className="admin-dashboard-summary">
-                <div className="admin-dashboard-stat">
-                  <span className="admin-dashboard-stat-value">{summary.totalEvents}</span>
-                  <span className="admin-dashboard-stat-label">Total de eventos</span>
+              <div className={css['admin-dashboard-summary']}>
+                <div className={css['admin-dashboard-stat']}>
+                  <span className={css['admin-dashboard-stat-value']}>{summary.totalEvents}</span>
+                  <span className={css['admin-dashboard-stat-label']}>Total de eventos</span>
                 </div>
                 {summary.dateRange && (
-                  <div className="admin-dashboard-stat">
-                    <span className="admin-dashboard-stat-label">Período</span>
-                    <span className="admin-dashboard-stat-value admin-dashboard-stat-value--small">
+                  <div className={css['admin-dashboard-stat']}>
+                    <span className={css['admin-dashboard-stat-label']}>Período</span>
+                    <span className={`${css['admin-dashboard-stat-value']} ${css['admin-dashboard-stat-value--small']}`}>
                       {formatDate(summary.dateRange.min)} até {formatDate(summary.dateRange.max)}
                     </span>
                   </div>
                 )}
               </div>
               {summary.byEventType.length > 0 && (
-                <div className="admin-dashboard-breakdown">
+                <div className={css['admin-dashboard-breakdown']}>
                   <h3>Por tipo de evento</h3>
-                  <ul className="admin-dashboard-event-types">
+                  <ul className={css['admin-dashboard-event-types']}>
                     {summary.byEventType.map(({ event_type, count }) => (
                       <li key={event_type}>
-                        <span className="admin-dashboard-event-type-name">
+                        <span className={css['admin-dashboard-event-type-name']}>
                           {EVENT_LABELS[event_type] ?? event_type}
                         </span>
-                        <span className="admin-dashboard-event-type-count">{count}</span>
+                        <span className={css['admin-dashboard-event-type-count']}>{count}</span>
                       </li>
                     ))}
                   </ul>
@@ -296,15 +296,15 @@ export const AdminDashboard: React.FC = () => {
             </>
           ) : null}
 
-          <h3 className="admin-dashboard-events-title">Últimos eventos (50)</h3>
+          <h3 className={css['admin-dashboard-events-title']}>Últimos eventos (50)</h3>
           {eventsError && (
-            <p className="admin-dashboard-error">Erro ao carregar eventos: {String(eventsError)}</p>
+            <p className={css['admin-dashboard-error']}>Erro ao carregar eventos: {String(eventsError)}</p>
           )}
           {eventsLoading ? (
-            <p className="admin-dashboard-loading">Carregando eventos...</p>
+            <p className={css['admin-dashboard-loading']}>Carregando eventos...</p>
           ) : events.length > 0 ? (
-            <div className="admin-dashboard-table-wrap">
-              <table className="admin-dashboard-table">
+            <div className={css['admin-dashboard-table-wrap']}>
+              <table className={css['admin-dashboard-table']}>
                 <thead>
                   <tr>
                     <th>Data</th>
@@ -326,18 +326,18 @@ export const AdminDashboard: React.FC = () => {
               </table>
             </div>
           ) : (
-            <p className="admin-dashboard-empty">Nenhum evento registrado.</p>
+            <p className={css['admin-dashboard-empty']}>Nenhum evento registrado.</p>
           )}
         </div>
 
         {accessLogs.length > 0 && (
-          <div className="admin-dashboard-card">
+          <div className={css['admin-dashboard-card']}>
             <h2>Logs de acesso (access_logs)</h2>
             {accessLogsLoading ? (
-              <p className="admin-dashboard-loading">Carregando...</p>
+              <p className={css['admin-dashboard-loading']}>Carregando...</p>
             ) : (
-              <div className="admin-dashboard-table-wrap">
-                <table className="admin-dashboard-table">
+              <div className={css['admin-dashboard-table-wrap']}>
+                <table className={css['admin-dashboard-table']}>
                   <thead>
                     <tr>
                       <th>Data</th>
