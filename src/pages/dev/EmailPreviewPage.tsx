@@ -31,6 +31,9 @@ const TEMPLATE_KEYS = [
   'seller_ticket_resolved',
   'buyer_ticket_resolved',
   'buyer_reengagement',
+  'buyer_pix_pending',
+  'buyer_pix_expired',
+  'buyer_abandoned_cart',
 ] as const;
 
 const MOCK_DATA: Record<string, Record<string, unknown>> = {
@@ -190,6 +193,34 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     nome_cliente: 'João',
     exploreUrl: 'https://www.modifybr.com/explore/products?sort=newest',
   },
+  buyer_pix_pending: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-003',
+    valor_total: '149,90',
+    pix_qr_code: '00020126580014br.gov.bcb.pix0136a1b2c3d4-e5f6-7890-abcd-ef1234567890520400005303986540514990055802BR5925MODIFY COMERCIO LTDA6009SAO PAULO62070503***6304ABCD',
+    pix_ticket_url: 'https://www.mercadopago.com.br/payments/123456/ticket',
+    pix_expires_at: new Date(Date.now() + 1800000).toISOString(),
+    pix_page_url: 'https://www.modifybr.com.br/pedido/abc-123/pix?token=token-exemplo',
+  },
+  buyer_pix_expired: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-003',
+    valor_total: '149,90',
+    pix_page_url: 'https://www.modifybr.com.br/pedido/abc-123/pix?token=token-exemplo',
+  },
+  buyer_abandoned_cart: {
+    nome_cliente: 'Maria',
+    items: [
+      { product_name: 'Vestido Floral Midi', product_image: 'https://placehold.co/120x120/e6a57e/fff?text=Vestido', price: 189.9, seller_name: 'Loja Florescer', color_name: 'Rosa', size: 'M', quantity: 1 },
+      { product_name: 'Calça Wide Leg Jeans', product_image: 'https://placehold.co/120x120/1a1a1a/fff?text=Calca', price: 159.9, seller_name: 'Jeans & Co', size: '38', quantity: 1 },
+      { product_name: 'Blusa Cropped Canelada', product_image: 'https://placehold.co/120x120/525252/fff?text=Blusa', price: 69.9, seller_name: 'Loja Florescer', color_name: 'Branco', size: 'P', quantity: 2 },
+    ],
+    coupons: [
+      { seller_name: 'Loja Florescer', code: 'VOLTA10', discount_type: 'percentage', discount_value: 10 },
+      { seller_name: 'Jeans & Co', code: 'FRETE20', discount_type: 'fixed', discount_value: 20, min_purchase_amount: 150 },
+    ],
+    recovery_url: 'https://www.modifybr.com.br/?recover=token-exemplo-123',
+  },
 };
 
 const TEMPLATE_LABELS: Record<string, string> = {
@@ -217,6 +248,9 @@ const TEMPLATE_LABELS: Record<string, string> = {
   seller_ticket_resolved: '[Suporte] Ticket resolvido seller',
   buyer_ticket_resolved: '[Suporte] Ticket resolvido buyer',
   buyer_reengagement: '[Novidades] Reengajamento (45d)',
+  buyer_pix_pending: '[Pagamento] PIX Pendente',
+  buyer_pix_expired: '[Pagamento] PIX Expirado',
+  buyer_abandoned_cart: '[Carrinho] Carrinho Abandonado',
 };
 
 export function EmailPreviewPage() {
@@ -349,7 +383,7 @@ export function EmailPreviewPage() {
                 margin: '0 auto',
                 display: 'block',
               }}
-              sandbox="allow-same-origin"
+              sandbox="allow-same-origin allow-scripts"
             />
           ) : (
             <div style={{ padding: 24 }}>Selecione um template.</div>

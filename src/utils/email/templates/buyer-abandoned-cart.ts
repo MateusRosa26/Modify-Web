@@ -11,6 +11,7 @@ export interface AbandonedCartItem {
   product_name: string;
   product_image: string;
   price: number;
+  seller_name: string;
   color_name?: string;
   size?: string;
   quantity: number;
@@ -48,7 +49,8 @@ function buildItemsHtml(items: AbandonedCartItem[]): string {
         <img src="${escapeHtml(item.product_image || '')}" alt="${escapeHtml(item.product_name)}" width="60" height="60" style="border-radius:6px;object-fit:cover;display:block;" />
       </td>
       <td style="padding:12px;border-bottom:1px solid #f0f0f0;vertical-align:middle;">
-        <p style="margin:0 0 4px;font-weight:600;color:#1a1a1a;font-size:14px;">${escapeHtml(item.product_name)}</p>
+        <p style="margin:0 0 2px;font-weight:600;color:#1a1a1a;font-size:14px;">${escapeHtml(item.product_name)}</p>
+        <p style="margin:0 0 2px;color:#a3a3a3;font-size:11px;">${escapeHtml(item.seller_name)}</p>
         <p style="margin:0;color:#737373;font-size:12px;">${details.join(' · ')}</p>
       </td>
       <td style="padding:12px;border-bottom:1px solid #f0f0f0;vertical-align:middle;text-align:right;white-space:nowrap;">
@@ -115,7 +117,7 @@ export function buyerAbandonedCartTemplate(data: BuyerAbandonedCartEmailData): E
   });
 
   let text = `Olá, ${nome_cliente}!\n\nVocê deixou itens no seu carrinho:\n\n`;
-  text += items.map((i) => `- ${i.product_name} (${i.quantity}x) - R$ ${formatPrice(i.price)}`).join('\n');
+  text += items.map((i) => `- ${i.product_name} (${i.seller_name}) — ${i.quantity}x — R$ ${formatPrice(i.price)}`).join('\n');
   if (coupons.length > 0) {
     text += '\n\n';
     text += coupons.map((c) => {

@@ -176,8 +176,8 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
   buyer_abandoned_cart: {
     nome_cliente: 'Maria',
     items: [
-      { product_name: 'Camiseta Básica', product_image: 'https://exemplo.com/img.jpg', price: 89.9, color_name: 'Branco', size: 'M', quantity: 1 },
-      { product_name: 'Calça Jeans', product_image: 'https://exemplo.com/img2.jpg', price: 159.9, quantity: 2 },
+      { product_name: 'Camiseta Básica', product_image: 'https://exemplo.com/img.jpg', price: 89.9, seller_name: 'Loja Demo', color_name: 'Branco', size: 'M', quantity: 1 },
+      { product_name: 'Calça Jeans', product_image: 'https://exemplo.com/img2.jpg', price: 159.9, seller_name: 'Loja Demo', quantity: 2 },
     ],
     coupons: [
       { seller_name: 'Loja Demo', code: 'VOLTA10', discount_type: 'percentage', discount_value: 10 },

@@ -88,6 +88,7 @@ serve(async (req) => {
           product_name: item.product_name,
           product_image: item.product_image || '',
           price: Number(item.price),
+          seller_name: item.seller_name || '',
           color_name: item.color_name || undefined,
           size: item.size || undefined,
           quantity: item.quantity,

@@ -18,7 +18,9 @@
       "Bash(do echo:*)",
       "Bash(done)",
       "Bash(git -C /c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web log --all --oneline --grep=mensageria)",
-      "Bash(xargs -I {} basename {})"
+      "Bash(xargs -I {} basename {})",
+      "Bash(npm run:*)",
+      "Bash(npm install:*)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",

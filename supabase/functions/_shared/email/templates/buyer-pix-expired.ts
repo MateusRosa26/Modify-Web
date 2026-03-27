@@ -33,7 +33,7 @@ export function buyerPixExpiredTemplate(data: BuyerPixExpiredEmailData): EmailTe
     title: `PIX Expirado — Pedido #${numero_pedido}`,
     preheader: `O PIX do pedido #${numero_pedido} expirou. Gere um novo código.`,
     categoryTag: 'Pagamento',
-    badge: { text: 'PIX EXPIRADO', bgColor: '#FBE9E7', textColor: '#BF360C' },
+    badge: { text: 'PIX EXPIRADO', bgColor: '#F5EFEB', textColor: '#8B5E3C' },
     contentHtml,
     footerContext: 'buyer',
     isMarketing: false,

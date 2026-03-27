@@ -39,7 +39,7 @@ export function buyerPixPendingTemplate(data: BuyerPixPendingEmailData): EmailTe
 
     <div style="background:#fff8f0;border:2px solid #e6a57e;border-radius:8px;padding:20px;margin:20px 0;">
       <p style="margin:0 0 8px 0;font-weight:600;color:#1a1a1a;">Valor: R$ ${escapeHtml(valor_total)}</p>
-      <p style="margin:0;font-weight:600;color:#c0392b;">⏰ Pague até ${expiry}</p>
+      <p style="margin:0;font-weight:600;color:#c0392b;">Código válido até ${expiry}</p>
     </div>
 
     <p style="font-weight:600;color:#1a1a1a;">Código PIX (copia e cola):</p>
@@ -62,7 +62,7 @@ export function buyerPixPendingTemplate(data: BuyerPixPendingEmailData): EmailTe
     title: `PIX Pendente — Pedido #${numero_pedido}`,
     preheader: `Finalize seu pagamento PIX de R$ ${valor_total} para o pedido #${numero_pedido}.`,
     categoryTag: 'Pagamento',
-    badge: { text: 'PIX PENDENTE', bgColor: '#FFF3E0', textColor: '#E65100' },
+    badge: { text: 'PIX PENDENTE', bgColor: '#FDF5F0', textColor: '#B8885E' },
     contentHtml,
     footerContext: 'buyer',
     isMarketing: false,
