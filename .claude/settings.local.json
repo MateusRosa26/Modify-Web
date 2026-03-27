@@ -32,7 +32,8 @@
       "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web log --all --name-only -- supabase/migrations/*)",
       "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web log --all --reverse --name-only -- supabase/migrations/*.sql)",
       "Bash(grep -r \"buyer\\\\|customer\" src/hooks/buyer/ --include=*.ts)",
-      "Bash(npx eslint:*)"
+      "Bash(npx eslint:*)",
+      "Bash(python3 .claude/skills/ui-ux-pro-max/scripts/search.py \"fashion marketplace coupon discount elegant warm\" --domain style -n 5)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
