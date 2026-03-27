@@ -17,8 +17,8 @@
       "Bash(for name:*)",
       "Bash(do echo:*)",
       "Bash(done)",
-      "Bash(cat /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/migrations/*.sql)",
-      "Bash(xargs -I {} git show {}:supabase/migrations/*.sql)",
+      "Bash(git -C /c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web log --all --oneline --grep=mensageria)",
+      "Bash(xargs -I {} basename {})",
       "Bash(npm run:*)",
       "Bash(npm ls:*)",
       "Bash(npm install:*)",
@@ -32,10 +32,12 @@
       "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web log --all --name-only -- supabase/migrations/*)",
       "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web log --all --reverse --name-only -- supabase/migrations/*.sql)",
       "Bash(grep -r \"buyer\\\\|customer\" src/hooks/buyer/ --include=*.ts)",
-      "mcp__supabase__list_tables"
+      "mcp__supabase__list_tables",
+      "Bash(git add:*)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
+      "mcp__supabase__apply_migration",
       "mcp__supabase__deploy_edge_function"
     ]
   },

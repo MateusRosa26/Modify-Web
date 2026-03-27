@@ -60,3 +60,11 @@ export type { SellerTicketResolvedData } from './templates/seller-ticket-resolve
 export { buyerTicketResolvedTemplate } from './templates/buyer-ticket-resolved.ts';
 export type { BuyerTicketResolvedData } from './templates/buyer-ticket-resolved.ts';
 
+export { buyerPixPendingTemplate } from './templates/buyer-pix-pending.ts';
+export type { BuyerPixPendingEmailData } from './templates/buyer-pix-pending.ts';
+
+export { buyerPixExpiredTemplate } from './templates/buyer-pix-expired.ts';
+export type { BuyerPixExpiredEmailData } from './templates/buyer-pix-expired.ts';
+
+export { buyerAbandonedCartTemplate } from './templates/buyer-abandoned-cart.ts';
+export type { BuyerAbandonedCartEmailData, AbandonedCartItem, AbandonedCartCoupon } from './templates/buyer-abandoned-cart.ts';

@@ -7,6 +7,8 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { buyerPixExpiredTemplate } from '../_shared/email/templates/buyer-pix-expired.ts';
+import { APP_URL } from '../_shared/email/layout.ts';
 
 const MP_PAYMENTS_URL = "https://api.mercadopago.com/v1/payments";
 
@@ -150,8 +152,6 @@ Deno.serve(async (req) => {
 
     console.log(`Webhook: payment ${paymentIdStr} status=${mpPayment.status} detail=${mpPayment.status_detail}`);
 
-    const appUrl = Deno.env.get("VITE_APP_URL") || Deno.env.get("APP_URL") || "https://www.modifybr.com.br";
-
     if (mpPayment.status === "approved") {
       // PIX was paid! Update order
       await supabaseAdmin
@@ -232,17 +232,19 @@ Deno.serve(async (req) => {
           .single();
 
         if (buyer?.email) {
-          const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
           const nome = [buyer.first_name, buyer.last_name].filter(Boolean).join(" ") || "Cliente";
-          const numPedido = order.order_number;
           const valor = Number(order.total_amount).toFixed(2).replace(".", ",");
-          const pixPageUrl = `${appUrl}/pedido/${order.id}/pix?token=${order.pix_access_token}`;
+          const pixPageUrl = `${APP_URL}/pedido/${order.id}/pix?token=${order.pix_access_token}`;
 
-          const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>PIX Expirado</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p style="font-size:18px;font-weight:600;margin:0;">PIX Expirado</p><p style="color:#666;margin:4px 0 0;">Pedido #${esc(numPedido)}</p></div><div class="content"><h2>Olá, ${esc(nome)}!</h2><p>O prazo do PIX para o pedido <strong>#${esc(numPedido)}</strong> no valor de <strong>R$ ${esc(valor)}</strong> expirou.</p><p>Mas não se preocupe! Você pode gerar um novo código PIX e finalizar sua compra.</p><div style="text-align:center;margin:28px 0;"><a href="${esc(pixPageUrl)}" style="display:inline-block;background:#e6a57e;color:white !important;padding:14px 28px;text-decoration:none;border-radius:6px;font-weight:600;">Gerar novo PIX</a></div><p style="color:#666;font-size:14px;">Se já pagou por outro meio, desconsidere este email.</p></div><div class="footer"><p>© ${new Date().getFullYear()} Modify</p></div></div></body></html>`;
-          const text = `Olá, ${nome}! O prazo do PIX para o pedido #${numPedido} (R$ ${valor}) expirou. Gere um novo PIX: ${pixPageUrl}. Equipe Modify`;
+          const { subject, html, text } = buyerPixExpiredTemplate({
+            nome_cliente: nome,
+            numero_pedido: order.order_number,
+            valor_total: valor,
+            pix_page_url: pixPageUrl,
+          });
 
           await supabaseAdmin.functions.invoke("send-email", {
-            body: { to: buyer.email, subject: `PIX Expirado — Pedido #${numPedido}`, html, text },
+            body: { to: buyer.email, subject, html, text },
           });
         }
       } catch (e) {

@@ -158,13 +158,39 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     nome_cliente: 'João',
     exploreUrl: 'https://www.modifybr.com/explore/products?sort=newest',
   },
+  buyer_pix_pending: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-003',
+    valor_total: '149,90',
+    pix_qr_code: '00020126580014br.gov.bcb.pix0136exemplo',
+    pix_ticket_url: 'https://www.mercadopago.com.br/payments/123/ticket',
+    pix_expires_at: new Date(Date.now() + 1800000).toISOString(),
+    pix_page_url: 'https://www.modifybr.com.br/pedido/123/pix?token=abc',
+  },
+  buyer_pix_expired: {
+    nome_cliente: 'João',
+    numero_pedido: 'ORD-2024-003',
+    valor_total: '149,90',
+    pix_page_url: 'https://www.modifybr.com.br/pedido/123/pix?token=abc',
+  },
+  buyer_abandoned_cart: {
+    nome_cliente: 'Maria',
+    items: [
+      { product_name: 'Camiseta Básica', product_image: 'https://exemplo.com/img.jpg', price: 89.9, seller_name: 'Loja Demo', color_name: 'Branco', size: 'M', quantity: 1 },
+      { product_name: 'Calça Jeans', product_image: 'https://exemplo.com/img2.jpg', price: 159.9, seller_name: 'Loja Demo', quantity: 2 },
+    ],
+    coupons: [
+      { seller_name: 'Loja Demo', code: 'VOLTA10', discount_type: 'percentage', discount_value: 10 },
+    ],
+    recovery_url: 'https://www.modifybr.com.br/?recover=token-123',
+  },
 };
 
 describe('Email templates smoke tests', () => {
   const templateKeys = Object.keys(templates);
 
-  it('has exactly 26 templates', () => {
-    expect(templateKeys).toHaveLength(26);
+  it('has exactly 27 templates', () => {
+    expect(templateKeys).toHaveLength(27);
   });
 
   templateKeys.forEach((key) => {
@@ -192,7 +218,7 @@ describe('Email templates smoke tests', () => {
         const fn = templates[key as keyof typeof templates];
         const data = MOCK_DATA[key] ?? {};
         const result = fn(data as never);
-        const tags = ['Conta', 'Suporte', 'Pedido', 'Envio', 'Vendas', 'Sua Loja', 'Novidades'];
+        const tags = ['Conta', 'Suporte', 'Pedido', 'Envio', 'Vendas', 'Sua Loja', 'Novidades', 'Pagamento', 'Carrinho'];
         const hasTag = tags.some((tag) => result.html.includes(tag));
         expect(hasTag).toBe(true);
       });
