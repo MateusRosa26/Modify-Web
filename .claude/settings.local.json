@@ -38,7 +38,8 @@
       "Bash(for class:*)",
       "Bash(do if:*)",
       "Bash(then echo:*)",
-      "Bash(fi)"
+      "Bash(fi)",
+      "Bash(grep -v \":0$\")"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
