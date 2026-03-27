@@ -28,6 +28,7 @@ interface CouponFormState {
   valid_from: string;
   valid_until: string;
   is_active: boolean;
+  is_public: boolean;
   applicable_product_ids: string;
   applicable_seller_ids: string[];
 }
@@ -43,6 +44,7 @@ const emptyForm = (): CouponFormState => ({
   valid_from: '',
   valid_until: '',
   is_active: true,
+  is_public: false,
   applicable_product_ids: '',
   applicable_seller_ids: [],
 });
@@ -102,6 +104,7 @@ export const AdminCouponsPage: React.FC = () => {
       valid_from: coupon.valid_from ? coupon.valid_from.slice(0, 10) : '',
       valid_until: coupon.valid_until ? coupon.valid_until.slice(0, 10) : '',
       is_active: coupon.is_active,
+      is_public: coupon.is_public,
       applicable_product_ids: coupon.applicable_product_ids
         ? coupon.applicable_product_ids.join(', ')
         : '',
@@ -147,6 +150,7 @@ export const AdminCouponsPage: React.FC = () => {
       valid_from: form.valid_from || null,
       valid_until: form.valid_until || null,
       is_active: form.is_active,
+      is_public: form.is_public,
       applicable_product_ids: form.applicable_product_ids
         ? form.applicable_product_ids
             .split(',')
@@ -260,6 +264,11 @@ export const AdminCouponsPage: React.FC = () => {
                     className={`admin-coupons-badge ${coupon.is_active ? 'badge-active' : 'badge-inactive'}`}
                   >
                     {coupon.is_active ? 'Ativo' : 'Inativo'}
+                  </span>
+                  <span
+                    className={`admin-coupons-badge ${coupon.is_public ? 'badge-public' : 'badge-private'}`}
+                  >
+                    {coupon.is_public ? 'Publico' : 'Privado'}
                   </span>
                 </div>
               </div>
@@ -515,6 +524,24 @@ export const AdminCouponsPage: React.FC = () => {
                     {getSellerNames(form.applicable_seller_ids)}
                   </span>
                 )}
+              </div>
+
+              {/* Visibilidade */}
+              <div className="admin-coupons-form-field">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={form.is_public}
+                    onChange={(e) => setForm((p) => ({ ...p, is_public: e.target.checked }))}
+                    style={{ marginRight: '0.4rem' }}
+                  />
+                  Cupom publico
+                </label>
+                <span className="admin-coupons-field-hint">
+                  {form.is_public
+                    ? 'Visivel para compradores nas paginas das lojas e produtos'
+                    : 'Somente quem receber o codigo podera usar'}
+                </span>
               </div>
 
               {/* Status (edit only) */}

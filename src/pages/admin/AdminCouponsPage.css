@@ -165,6 +165,14 @@
   background: rgba(156, 163, 175, 0.15);
   color: #9ca3af;
 }
+.admin-coupons-badge.badge-public {
+  background: rgba(230, 165, 126, 0.15);
+  color: #e6a57e;
+}
+.admin-coupons-badge.badge-private {
+  background: rgba(107, 114, 128, 0.1);
+  color: #6b7280;
+}
 
 /* ===== META INFO ===== */
 .admin-coupons-meta {

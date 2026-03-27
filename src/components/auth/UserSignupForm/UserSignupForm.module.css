@@ -1,95 +1,132 @@
-/* User Signup Form Styles */
+/* =====================================================
+   ESTILOS DO FORMULÁRIO DE CADASTRO DE USUÁRIO
+   Redesign v2: Section cards, grid forms, seller match
+   ===================================================== */
+
+/* =====================================================
+   FORM CONTAINER
+   ===================================================== */
+
 .user-signup-form {
   width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 20px;
 }
 
-.user-signup-form h2 {
-  font-size: 28px;
-  font-weight: 600;
-  margin-bottom: 30px;
-  color: #343434;
-  text-align: center;
-}
+/* =====================================================
+   GENERAL ERROR
+   ===================================================== */
 
-.user-signup-form .form-section {
-  margin-bottom: 40px;
-  padding: 25px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  border: 1px solid #e9ecef;
-}
-
-.user-signup-form .form-section h3 {
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 20px;
-  color: #343434;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #e6a57e;
-}
-
-.user-signup-form .form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-.user-signup-form .form-group {
-  margin-bottom: 20px;
-}
-
-.user-signup-form .form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 500;
-  color: #343434;
-  font-size: 14px;
-}
-
-.user-signup-form .form-group input,
-.user-signup-form .form-group select {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: all 0.3s ease;
-  box-sizing: border-box;
-}
-
-.user-signup-form .form-group input:focus,
-.user-signup-form .form-group select:focus {
-  outline: none;
-  border-color: #e6a57e;
-  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
-}
-
-.user-signup-form .form-group input.error,
-.user-signup-form .form-group select.error {
-  border-color: #ef4444;
-}
-
-.user-signup-form .error-message {
-  display: block;
-  color: #ef4444;
-  font-size: 12px;
-  margin-top: 6px;
-}
-
-.user-signup-form .general-error {
+.general-error {
   background: #fee2e2;
   color: #991b1b;
   padding: 12px 16px;
   border-radius: 8px;
   margin-bottom: 20px;
   border: 1px solid #fecaca;
+  font-size: 14px;
 }
 
-.user-signup-form .loading-indicator {
+/* =====================================================
+   SECTION CARDS
+   ===================================================== */
+
+.section-card {
+  background: #f8fafb;
+  border: 1px solid #e8ecf1;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e6a57e;
+}
+
+/* =====================================================
+   FORM GRID
+   ===================================================== */
+
+.form-row {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.form-row:last-child {
+  margin-bottom: 0;
+}
+
+.cols-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.cols-2-1 {
+  grid-template-columns: 2fr 1fr;
+}
+
+.cols-1 {
+  grid-template-columns: 1fr;
+}
+
+/* =====================================================
+   FORMULÁRIO - LABELS
+   ===================================================== */
+
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #4a5568;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.optional {
+  color: #a0aec0;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+/* =====================================================
+   FORMULÁRIO - INPUTS
+   ===================================================== */
+
+.form-input {
+  padding: 10px 14px;
+  border: 1px solid #d2d6dc;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #2d3748;
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
+}
+
+.form-input-error {
+  border-color: #e53e3e;
+}
+
+.form-hint {
+  font-size: 11px;
+  color: #a0aec0;
+  margin-top: 4px;
+}
+
+/* =====================================================
+   LOADING INDICATOR (CEP)
+   ===================================================== */
+
+.loading-indicator {
   display: inline-block;
   color: #e6a57e;
   font-size: 12px;
@@ -97,29 +134,33 @@
   font-style: italic;
 }
 
-.user-signup-form .submit-button {
-  width: 100%;
-  padding: 16px;
+/* =====================================================
+   BOTÃO SUBMIT
+   ===================================================== */
+
+.btn-primary {
+  padding: 12px 32px;
   background: #e6a57e;
   color: white;
   border: none;
-  border-radius: 8px;
-  font-size: 16px;
+  border-radius: 10px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
-  margin-top: 20px;
+  transition: background 0.2s, transform 0.15s;
+  width: 100%;
+  margin-top: 8px;
 }
 
-.user-signup-form .submit-button:hover:not(:disabled) {
-  background: #d4956b;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(230, 165, 126, 0.3);
+.btn-primary:hover:not(:disabled) {
+  background: #d4946e;
+  transform: translateY(-1px);
 }
 
-.user-signup-form .submit-button:disabled {
-  opacity: 0.6;
+.btn-primary:disabled {
+  opacity: 0.7;
   cursor: not-allowed;
+  transform: none;
 }
 
 /* =====================================================
@@ -131,7 +172,7 @@
   flex-direction: row;
   align-items: center;
   gap: 0;
-  margin: 20px 0;
+  margin: 0;
   padding: 0;
 }
 
@@ -140,22 +181,19 @@
   padding: 0;
   flex-shrink: 0;
   cursor: pointer;
-  width: 18px;
-  height: 18px;
 }
 
-.terms-checkbox-group .terms-text {
+.terms-text {
   font-size: 14px;
   line-height: 1.5;
-  white-space: normal;
+  white-space: nowrap;
   margin: 0;
   padding: 0;
   padding-left: 10px;
   cursor: pointer;
-  color: #343434;
 }
 
-.terms-checkbox-group .terms-link {
+.terms-link {
   background: none;
   border: none;
   color: #e6a57e;
@@ -165,55 +203,71 @@
   font-size: 14px;
   display: inline;
   margin: 0;
-  font-weight: 500;
 }
 
-.terms-checkbox-group .terms-link:hover {
+.terms-link:hover {
   color: #d4946e;
 }
 
-.terms-checkbox-group .required {
-  color: #ef4444;
-  font-weight: bold;
+.terms-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  margin-bottom: 8px;
 }
 
-.terms-checkbox-group .error-message {
-  display: block;
-  width: 100%;
-  margin-top: 6px;
-  margin-left: 28px;
-}
+/* =====================================================
+   RESPONSIVIDADE - TABLET (≤ 768px)
+   ===================================================== */
 
-/* Responsive */
 @media (max-width: 768px) {
-  .user-signup-form .form-row {
+  .cols-2,
+  .cols-2-1 {
     grid-template-columns: 1fr;
   }
-  
-  .user-signup-form {
-    padding: 15px;
-  }
-  
-  .user-signup-form .form-section {
+
+  .section-card {
     padding: 20px;
   }
 
-  .terms-checkbox-group .terms-text {
+  .btn-primary {
+    width: 100%;
+    text-align: center;
+  }
+
+  .terms-text {
     font-size: 13px;
   }
-  
-  .terms-checkbox-group .terms-link {
+
+  .terms-link {
     font-size: 13px;
   }
 }
 
+/* =====================================================
+   RESPONSIVIDADE - MOBILE (≤ 480px)
+   ===================================================== */
+
 @media (max-width: 480px) {
-  .terms-checkbox-group .terms-text {
+  .section-card {
+    padding: 16px;
+  }
+
+  .section-title {
+    font-size: 14px;
+  }
+
+  .form-input {
+    font-size: 16px;
+  }
+
+  .terms-text {
     font-size: 12px;
     padding-left: 2px;
   }
-  
-  .terms-checkbox-group .terms-link {
+
+  .terms-link {
     font-size: 12px;
   }
 }

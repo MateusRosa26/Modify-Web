@@ -6,6 +6,8 @@ import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } 
 import { PRICE_RANGE_CONFIG, LOCAL_STORAGE_EXPANDED_KEY } from '@components/product/ProductFilters.constants';
 import { usePublicStore } from '@hooks/store/use-public-store';
 import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
+import { usePublicCoupons } from '@hooks/coupons/use-public-coupons';
+import { StoreCouponsModal } from '@components/coupons/StoreCouponsModal';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
@@ -155,6 +157,7 @@ export const StorePage: React.FC = () => {
   const [isFollowing, setIsFollowing] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [isCouponsModalOpen, setIsCouponsModalOpen] = useState(false);
   const shareMenuRef = useRef<HTMLDivElement>(null);
   const [sectionFilteredCounts, setSectionFilteredCounts] = useState<Record<string, number>>({});
   const { trackStoreView } = useAnalyticsUnified();
@@ -162,7 +165,7 @@ export const StorePage: React.FC = () => {
 
   const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
-
+  const { sellerCoupons: storeSellerCoupons, platformCoupons: storePlatformCoupons, count: couponsCount } = usePublicCoupons(store?.id ?? null);
 
   // Fecha o menu ao clicar fora ou pressionar ESC
   useEffect(() => {
@@ -473,6 +476,16 @@ export const StorePage: React.FC = () => {
             {/* CTAs + Busca — coluna à direita, dentro do card de info */}
             <div className={s['store-info-actions']}>
               <div className={s['store-info-actions-btns']}>
+              {couponsCount > 0 && (
+                <button
+                  className={`${s['store-action-btn']} ${s['store-action-btn--coupons']}`}
+                  onClick={() => setIsCouponsModalOpen(true)}
+                  aria-label={`Ver ${couponsCount} cupons disponíveis`}
+                >
+                  Cupons
+                  <span className={s['coupons-badge']}>{couponsCount}</span>
+                </button>
+              )}
               <button
                 className={`${s['store-action-btn']} ${s['store-action-btn--follow']}${isFollowing ? ` ${s['is-following']}` : ''}`}
                 onClick={() => setIsFollowing(prev => !prev)}
@@ -795,6 +808,13 @@ export const StorePage: React.FC = () => {
         isOpen={isReviewsModalOpen}
         onClose={() => setIsReviewsModalOpen(false)}
         sellerId={store?.id || null}
+      />
+      <StoreCouponsModal
+        isOpen={isCouponsModalOpen}
+        onClose={() => setIsCouponsModalOpen(false)}
+        sellerCoupons={storeSellerCoupons}
+        platformCoupons={storePlatformCoupons}
+        storeName={displayName}
       />
     </div>
     </>

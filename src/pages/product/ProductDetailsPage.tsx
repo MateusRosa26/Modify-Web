@@ -20,6 +20,7 @@ import { supabase } from '@lib/supabase';
 import { useAuth } from '@contexts/AuthContext';
 // Component imports - using direct paths to avoid Vite cache issues
 import { ImageGallery } from '@components/product/ImageGallery';
+import { ProductCouponBanner } from '@components/coupons/ProductCouponBanner';
 import { ProductReviews } from '@components/product/ProductReviews';
 import { StickyCTABar } from '@components/product/StickyCTABar';
 import { FiHeart, FiShare2, FiCheck, FiLink } from 'react-icons/fi';
@@ -803,7 +804,7 @@ export const ProductDetailsPage: React.FC = () => {
                 )}
               </div>
             </div>
-            
+
             <div className="product-meta">
               <div 
                 className="rating clickable-rating"
@@ -892,11 +893,6 @@ export const ProductDetailsPage: React.FC = () => {
                   Tamanhos riscados estão esgotados no momento
                 </p>
               )}
-              {sizeError && (
-                <p className="size-error-message" role="alert">
-                  ⚠ Selecione um tamanho para continuar
-                </p>
-              )}
               {product.is_on_demand && selectedSize && selectedColor && (
                 <p className="on-demand-badge">
                   <span className="on-demand-bar" aria-hidden="true" />
@@ -970,6 +966,13 @@ export const ProductDetailsPage: React.FC = () => {
                 </div>
               )}
             </div>
+
+            {product.seller_id && (
+              <ProductCouponBanner
+                sellerId={product.seller_id}
+                productId={product.id}
+              />
+            )}
 
             <div className="actions-group">
               <button className="btn-buy" onClick={handleBuy} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
