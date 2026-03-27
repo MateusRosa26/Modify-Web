@@ -9,16 +9,11 @@
   gap: 0.75rem;
 }
 
-.topRow {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
+.discountSection { display: flex; align-items: center; }
 .discountValue { font-size: 1.125rem; font-weight: 700; color: #b45309; }
 
 .infoSection { display: flex; flex-direction: column; gap: 0.5rem; }
+.codeRow { display: flex; align-items: center; gap: 0.5rem; }
 
 .code {
   background: #fff;
