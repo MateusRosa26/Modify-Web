@@ -5,7 +5,7 @@ import { ROUTES } from '@constants/routes';
 import { useAdminSellers } from '@hooks/admin/use-admin-sellers';
 import type { AdminSeller } from '@hooks/admin/use-admin-sellers';
 import { AlertModal } from '@components/common/AlertModal';
-import './AdminSellersPage.css';
+import s from './AdminSellersPage.module.css';
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100];
 
@@ -74,7 +74,7 @@ export const AdminSellersPage: React.FC = () => {
   );
 
   return (
-    <div className="admin-sellers">
+    <div className={s['admin-sellers']}>
       <Helmet>
         <title>Vendedores — Admin | Modify</title>
       </Helmet>
@@ -83,30 +83,30 @@ export const AdminSellersPage: React.FC = () => {
         <span className="admin-breadcrumb-sep">/</span>
         <span>Vendedores</span>
       </nav>
-      <div className="admin-sellers-header">
+      <div className={s['admin-sellers-header']}>
         <h1>Gestão de vendedores</h1>
-        <button type="button" className="admin-sellers-refresh" onClick={() => refetch()}>
+        <button type="button" className={s['admin-sellers-refresh']} onClick={() => refetch()}>
           Atualizar
         </button>
       </div>
 
-      <div className="admin-sellers-filters">
-        <div className="admin-sellers-filter-group">
+      <div className={s['admin-sellers-filters']}>
+        <div className={s['admin-sellers-filter-group']}>
           <label htmlFor="admin-sellers-status">Status</label>
           <select
             id="admin-sellers-status"
             value={statusFilter}
             onChange={(e) => handleStatusFilterChange(e.target.value)}
-            className="admin-sellers-select"
+            className={s['admin-sellers-select']}
           >
             <option value="">Todos</option>
             <option value="active">Ativo</option>
             <option value="inactive">Inativo</option>
           </select>
         </div>
-        <div className="admin-sellers-filter-group">
+        <div className={s['admin-sellers-filter-group']}>
           <label htmlFor="admin-sellers-search">Buscar por loja</label>
-          <div className="admin-sellers-search-row">
+          <div className={s['admin-sellers-search-row']}>
             <input
               id="admin-sellers-search"
               type="text"
@@ -114,28 +114,28 @@ export const AdminSellersPage: React.FC = () => {
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleApplySearch()}
               placeholder="Nome da loja"
-              className="admin-sellers-input"
+              className={s['admin-sellers-input']}
             />
-            <button type="button" className="admin-sellers-btn" onClick={handleApplySearch}>
+            <button type="button" className={s['admin-sellers-btn']} onClick={handleApplySearch}>
               Buscar
             </button>
           </div>
         </div>
       </div>
 
-      <div className="admin-sellers-stats">
-        <div className="admin-sellers-stat">
-          <span className="admin-sellers-stat-value">{totalCount}</span>
-          <span className="admin-sellers-stat-label">Vendedores</span>
+      <div className={s['admin-sellers-stats']}>
+        <div className={s['admin-sellers-stat']}>
+          <span className={s['admin-sellers-stat-value']}>{totalCount}</span>
+          <span className={s['admin-sellers-stat-label']}>Vendedores</span>
         </div>
       </div>
 
-      {isLoading && <p className="admin-sellers-loading">Carregando vendedores...</p>}
+      {isLoading && <p className={s['admin-sellers-loading']}>Carregando vendedores...</p>}
 
       {error && (
-        <p className="admin-sellers-error">
+        <p className={s['admin-sellers-error']}>
           Erro ao carregar: {String(error)}
-          <button type="button" className="admin-sellers-refresh" onClick={() => refetch()} style={{ marginLeft: 8 }}>
+          <button type="button" className={s['admin-sellers-refresh']} onClick={() => refetch()} style={{ marginLeft: 8 }}>
             Tentar novamente
           </button>
         </p>
@@ -143,8 +143,8 @@ export const AdminSellersPage: React.FC = () => {
 
       {!isLoading && !error && (
         <>
-          <div className="admin-sellers-table-wrap">
-            <table className="admin-sellers-table">
+          <div className={s['admin-sellers-table-wrap']}>
+            <table className={s['admin-sellers-table']}>
               <thead>
                 <tr>
                   <th>Loja</th>
@@ -160,7 +160,7 @@ export const AdminSellersPage: React.FC = () => {
               <tbody>
                 {sellers.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="admin-sellers-empty">
+                    <td colSpan={8} className={s['admin-sellers-empty']}>
                       Nenhum vendedor encontrado.
                     </td>
                   </tr>
@@ -168,19 +168,19 @@ export const AdminSellersPage: React.FC = () => {
                   sellers.map((seller) => (
                     <tr key={seller.id}>
                       <td>
-                        <div className="admin-sellers-store-cell">
+                        <div className={s['admin-sellers-store-cell']}>
                           {seller.profile_image ? (
                             <img
                               src={seller.profile_image}
                               alt={seller.brand_name ?? 'Loja'}
-                              className="admin-sellers-avatar"
+                              className={s['admin-sellers-avatar']}
                             />
                           ) : (
-                            <span className="admin-sellers-avatar-placeholder">
+                            <span className={s['admin-sellers-avatar-placeholder']}>
                               {(seller.brand_name ?? '?').charAt(0).toUpperCase()}
                             </span>
                           )}
-                          <span className="admin-sellers-brand-name">
+                          <span className={s['admin-sellers-brand-name']}>
                             {seller.brand_name ?? '—'}
                           </span>
                         </div>
@@ -192,24 +192,16 @@ export const AdminSellersPage: React.FC = () => {
                       <td>{formatDate(seller.created_at)}</td>
                       <td>
                         <span
-                          className={`admin-sellers-badge ${
-                            seller.is_active
-                              ? 'admin-sellers-badge--active'
-                              : 'admin-sellers-badge--inactive'
-                          }`}
+                          className={`${s['admin-sellers-badge']} ${s[seller.is_active ? 'admin-sellers-badge--active' : 'admin-sellers-badge--inactive']}`}
                         >
                           {seller.is_active ? 'Ativo' : 'Inativo'}
                         </span>
                       </td>
                       <td>
-                        <div className="admin-sellers-actions">
+                        <div className={s['admin-sellers-actions']}>
                           <button
                             type="button"
-                            className={
-                              seller.is_active
-                                ? 'admin-sellers-btn admin-sellers-btn--danger admin-sellers-btn--small'
-                                : 'admin-sellers-btn admin-sellers-btn--success admin-sellers-btn--small'
-                            }
+                            className={`${s['admin-sellers-btn']} ${s[seller.is_active ? 'admin-sellers-btn--danger' : 'admin-sellers-btn--success']} ${s['admin-sellers-btn--small']}`}
                             onClick={() => setSellerToToggle(seller)}
                             disabled={isTogglingActive}
                             title={
@@ -230,14 +222,14 @@ export const AdminSellersPage: React.FC = () => {
           </div>
 
           {/* Paginação */}
-          <div className="admin-pagination">
-            <div className="admin-pagination-info">
+          <div className={s['admin-pagination']}>
+            <div className={s['admin-pagination-info']}>
               Página {page} de {totalPages} ({totalCount} vendedores)
             </div>
-            <div className="admin-pagination-controls">
+            <div className={s['admin-pagination-controls']}>
               <button
                 type="button"
-                className="admin-pagination-btn"
+                className={s['admin-pagination-btn']}
                 disabled={page <= 1}
                 onClick={() => setPage(p => p - 1)}
               >
@@ -245,20 +237,20 @@ export const AdminSellersPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                className="admin-pagination-btn"
+                className={s['admin-pagination-btn']}
                 disabled={page >= totalPages}
                 onClick={() => setPage(p => p + 1)}
               >
                 Próxima →
               </button>
             </div>
-            <div className="admin-pagination-size">
+            <div className={s['admin-pagination-size']}>
               <label htmlFor="sellers-page-size">Por página:</label>
               <select
                 id="sellers-page-size"
                 value={pageSize}
                 onChange={e => handlePageSizeChange(Number(e.target.value))}
-                className="admin-pagination-select"
+                className={s['admin-pagination-select']}
               >
                 {PAGE_SIZE_OPTIONS.map(size => (
                   <option key={size} value={size}>{size}</option>

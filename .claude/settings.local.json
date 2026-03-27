@@ -33,7 +33,21 @@
       "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web log --all --reverse --name-only -- supabase/migrations/*.sql)",
       "Bash(grep -r \"buyer\\\\|customer\" src/hooks/buyer/ --include=*.ts)",
       "mcp__supabase__list_tables",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(grep -n \"css\" vite.config.*)",
+      "Bash(grep -n \"css\" vitest.config.*)",
+      "Bash(grep -rn \"css\" src/test-setup*)",
+      "Bash(ls src/pages/__tests__/*.test.*)",
+      "Bash(git commit:*)",
+      "Bash(for f:*)",
+      "Bash(do)",
+      "Bash(echo \"=== $f ===\")",
+      "Read(//mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/**)",
+      "Bash(rm -f /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/.git/index.lock)",
+      "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web add src/components/product/ProductReviews/__tests__/star-rating.test.tsx src/components/product/ProductReviews/ProductReviews.module.css src/pages/seller/reviews/ProductReviews.tsx)",
+      "Bash(git -C:*)",
+      "Bash(node:*)",
+      "Bash(diffstat)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
