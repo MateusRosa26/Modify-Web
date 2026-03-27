@@ -56,11 +56,11 @@
   margin: 0 0 24px 0;
 }
 
-.user-new-ticket .form-group {
+.user-new-ticket :global(.form-group) {
   margin-bottom: 24px;
 }
 
-.user-new-ticket .form-group label {
+.user-new-ticket :global(.form-group) label {
   display: block;
   font-size: 14px;
   font-weight: 600;
@@ -97,7 +97,7 @@
   color: #171717;
 }
 
-.user-new-ticket .required {
+.user-new-ticket :global(.required) {
   color: #E53E3E;
 }
 
@@ -222,9 +222,9 @@
 }
 
 /* Form Inputs */
-.user-new-ticket .form-group input,
-.user-new-ticket .form-group textarea,
-.user-new-ticket .form-group select {
+.user-new-ticket :global(.form-group) input,
+.user-new-ticket :global(.form-group) textarea,
+.user-new-ticket :global(.form-group) select {
   width: 100%;
   padding: 12px 16px;
   border: 2px solid #E5E5E5;
@@ -236,29 +236,29 @@
   background: #FFFFFF;
 }
 
-.user-new-ticket .form-group input:focus,
-.user-new-ticket .form-group textarea:focus,
-.user-new-ticket .form-group select:focus {
+.user-new-ticket :global(.form-group) input:focus,
+.user-new-ticket :global(.form-group) textarea:focus,
+.user-new-ticket :global(.form-group) select:focus {
   outline: none;
   border-color: #E6A57E;
 }
 
-.user-new-ticket .form-group textarea {
+.user-new-ticket :global(.form-group) textarea {
   resize: vertical;
   min-height: 120px;
 }
 
-.user-new-ticket .form-group input.error,
-.user-new-ticket .form-group textarea.error {
+.user-new-ticket :global(.form-group) input.error,
+.user-new-ticket :global(.form-group) textarea.error {
   border-color: #E53E3E;
 }
 
-.user-new-ticket .form-group input::placeholder,
-.user-new-ticket .form-group textarea::placeholder {
+.user-new-ticket :global(.form-group) input::placeholder,
+.user-new-ticket :global(.form-group) textarea::placeholder {
   color: #737373;
 }
 
-.user-new-ticket .error-message {
+.user-new-ticket :global(.error-message) {
   display: block;
   font-size: 12px;
   color: #E53E3E;
@@ -281,7 +281,7 @@
 }
 
 /* Form Actions */
-.user-new-ticket .form-actions {
+.user-new-ticket :global(.form-actions) {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
@@ -365,7 +365,7 @@
     max-width: 100%;
   }
 
-  .user-new-ticket .form-actions {
+  .user-new-ticket :global(.form-actions) {
     flex-direction: column;
   }
 

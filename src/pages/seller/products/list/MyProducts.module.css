@@ -648,9 +648,9 @@
     gap: 0.5rem;
   }
 
-  .products-actions .btn-secondary,
-  .products-actions .btn-danger,
-  .products-actions .btn-outline {
+  .products-actions :global(.btn-secondary),
+  .products-actions :global(.btn-danger),
+  .products-actions :global(.btn-outline) {
     width: 100%;
     justify-content: center;
   }
@@ -1351,7 +1351,7 @@
 }
 
 /* Badge de status padronizada - Estilo minimalista (fundo branco, borda preta, texto preto) */
-.my-products .status-badge {
+.my-products :global(.status-badge) {
   padding: 0.375rem 0.625rem; /* Mesmo padding que stock-status */
   border-radius: 9999px; /* Formato pill/arredondado */
   font-size: 0.75rem; /* Mesmo tamanho de fonte */
@@ -1372,7 +1372,7 @@
 
 /* Status Badge responsivo para mobile */
 @media (max-width: 640px) {
-  .my-products .status-badge {
+  .my-products :global(.status-badge) {
     padding: 0.3125rem 0.5rem; /* Padding reduzido */
     font-size: 0.6875rem; /* Fonte ligeiramente menor */
     white-space: normal; /* Permitir quebra se necessário */
@@ -1380,25 +1380,25 @@
   }
 }
 
-.my-products .status-badge.status-active {
+.my-products :global(.status-badge).status-active {
   background: #ffffff;
   color: #000000;
   border: 1px solid #000000;
 }
 
-.my-products .status-badge.status-inactive {
+.my-products :global(.status-badge).status-inactive {
   background: #ffffff;
   color: #000000;
   border: 1px solid #000000;
 }
 
-.my-products .status-badge.status-draft {
+.my-products :global(.status-badge).status-draft {
   background: #ffffff;
   color: #000000;
   border: 1px solid #000000;
 }
 
-.my-products .status-badge.status-archived {
+.my-products :global(.status-badge).status-archived {
   background: #ffffff;
   color: #000000;
   border: 1px solid #000000;
@@ -1423,7 +1423,7 @@
 }
 
 /* Padronizar largura visual dos badges de status/estoque/qualidade */
-.my-products .status-badge,
+.my-products :global(.status-badge),
 .my-products .stock-status,
 .my-products .quality-badge {
   min-width: 110px;
@@ -1484,7 +1484,7 @@
     margin-top: 0.25rem;
   }
 
-  .product-actions .btn-sm {
+  .product-actions :global(.btn-sm) {
     width: 100%;
     justify-content: center;
     padding: 0.5rem 0.75rem; /* Padding adequado para toque */
@@ -1497,7 +1497,7 @@
     gap: 0.5rem;
   }
 
-  .product-actions .btn-sm {
+  .product-actions :global(.btn-sm) {
     flex: 1 1 calc(50% - 0.25rem);
     min-width: 0;
   }
@@ -1507,9 +1507,9 @@
 
 
 /* Padronizar tamanho dos botões na área de ações; adaptam à resolução */
-.products-actions .btn-secondary,
-.products-actions .btn-danger,
-.products-actions .btn-outline {
+.products-actions :global(.btn-secondary),
+.products-actions :global(.btn-danger),
+.products-actions :global(.btn-outline) {
   font-size: 0.875rem;
   min-width: 140px;
   height: 36px;
@@ -1518,9 +1518,9 @@
 }
 
 @media (max-width: 1200px) {
-  .products-actions .btn-secondary,
-  .products-actions .btn-danger,
-  .products-actions .btn-outline {
+  .products-actions :global(.btn-secondary),
+  .products-actions :global(.btn-danger),
+  .products-actions :global(.btn-outline) {
     font-size: 0.8125rem;
     min-width: 110px;
     height: 34px;
@@ -1534,9 +1534,9 @@
 }
 
 @media (max-width: 992px) {
-  .products-actions .btn-secondary,
-  .products-actions .btn-danger,
-  .products-actions .btn-outline {
+  .products-actions :global(.btn-secondary),
+  .products-actions :global(.btn-danger),
+  .products-actions :global(.btn-outline) {
     font-size: 0.75rem;
     min-width: 90px;
     height: 32px;
@@ -1562,14 +1562,14 @@
 
 
 /* Estilo específico para Aplicar Desconto na área de produtos */
-.products-actions .btn-secondary {
+.products-actions :global(.btn-secondary) {
   background: #fff;
   color: #374151;
   border: 1.5px solid #d1d5db;
   font-weight: 600;
 }
 
-.products-actions .btn-secondary:hover:not(:disabled) {
+.products-actions :global(.btn-secondary):hover:not(:disabled) {
   background: #f9fafb;
   border-color: #9ca3af;
   color: #1f2937;
@@ -1584,14 +1584,14 @@
 
 
 /* Padronizar cor e peso da fonte do Cancelar com Aplicar Desconto */
-.products-actions .btn-outline {
+.products-actions :global(.btn-outline) {
   background: #fff; /* Mesmo fundo do btn-secondary (Aplicar Desconto) */
   color: #374151; /* Mesma cor de texto do btn-secondary (Aplicar Desconto) - gray-700 */
   border: 1.5px solid #d1d5db; /* Mesma borda do btn-secondary (Aplicar Desconto) */
   font-weight: 600; /* Negrito como os outros botões */
 }
 
-.products-actions .btn-outline:hover:not(:disabled) {
+.products-actions :global(.btn-outline):hover:not(:disabled) {
   background: #f9fafb; /* Mesmo hover do btn-secondary */
   border-color: #9ca3af; /* Mesma borda no hover */
   color: #1f2937; /* Mesma cor no hover */
@@ -1603,8 +1603,8 @@
 
 
 /* Melhoria para botões desabilitados em contexto de ações */
-.products-actions .btn-secondary:disabled,
-.products-actions .btn-danger:disabled {
+.products-actions :global(.btn-secondary):disabled,
+.products-actions :global(.btn-danger):disabled {
   opacity: 0.4;
   background: #f3f4f6;
   color: #9ca3af;
@@ -1854,9 +1854,9 @@
     gap: 0.5rem;
   }
 
-  .products-actions .btn-secondary,
-  .products-actions .btn-danger,
-  .products-actions .btn-outline {
+  .products-actions :global(.btn-secondary),
+  .products-actions :global(.btn-danger),
+  .products-actions :global(.btn-outline) {
     width: 100%;
   }
 
@@ -1894,7 +1894,7 @@
     flex-direction: column;
   }
 
-  .product-actions .btn-sm {
+  .product-actions :global(.btn-sm) {
     width: 100%;
   }
 
@@ -2074,7 +2074,7 @@
     gap: 0.5rem;
   }
 
-  .product-actions .btn-sm {
+  .product-actions :global(.btn-sm) {
     min-width: 0;
     flex: 1 1 auto;
   }

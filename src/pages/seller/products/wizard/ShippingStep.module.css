@@ -91,7 +91,7 @@
   box-sizing: border-box;
 }
 
-.dimensions-form-grid .input-group .error-message {
+.dimensions-form-grid .input-group :global(.error-message) {
   min-height: 20px;
 }
 

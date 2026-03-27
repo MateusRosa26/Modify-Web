@@ -1900,7 +1900,7 @@
     display: none;
   }
 
-  .store-page .store-section .section-header {
+  .store-page .store-section :global(.section-header) {
     margin-bottom: 0.5rem;
   }
 

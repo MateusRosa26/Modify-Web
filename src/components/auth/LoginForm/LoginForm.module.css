@@ -2,7 +2,7 @@
   width: 100%;
 }
 
-.login-form .form-group {
+.login-form :global(.form-group) {
   margin-bottom: 20px;
 }
 
@@ -34,14 +34,14 @@
   border-color: #ef4444;
 }
 
-.login-form .error-message {
+.login-form :global(.error-message) {
   display: block;
   margin-top: 6px;
   font-size: 14px;
   color: #ef4444;
 }
 
-.login-form .error-message.general-error {
+.login-form :global(.error-message).general-error {
   text-align: center;
   padding: 12px;
   background: #fef2f2;

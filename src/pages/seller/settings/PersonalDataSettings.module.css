@@ -135,15 +135,15 @@ section h2 {
 
 
 
-.form-row .form-group {
+.form-row :global(.form-group) {
   margin-bottom: 0;
 }
 
-.form-group.flex-1 {
+:global(.form-group).flex-1 {
   flex: 1;
 }
 
-.form-group.flex-2 {
+:global(.form-group).flex-2 {
   flex: 2;
 }
 
@@ -412,7 +412,7 @@ section h2 {
     gap: 0;
   }
 
-  .form-row .form-group {
+  .form-row :global(.form-group) {
     margin-bottom: 20px;
   }
 

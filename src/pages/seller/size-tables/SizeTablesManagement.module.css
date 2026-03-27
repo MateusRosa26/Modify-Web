@@ -340,7 +340,7 @@
   color: #374151;
 }
 
-.btn-icon.btn-danger:hover {
+.btn-icon:global(.btn-danger):hover {
   background: #fee2e2;
   color: #dc2626;
   border-color: #fca5a5;
@@ -563,7 +563,7 @@
   border-left: 4px solid #F59E0B;
 }
 
-.modal-warning .modal-header h3 {
+.modal-warning :global(.modal-header) h3 {
   color: #1a1a1a;
 }
 

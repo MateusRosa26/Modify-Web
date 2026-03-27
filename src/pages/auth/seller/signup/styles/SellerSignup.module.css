@@ -176,7 +176,7 @@
   box-sizing: border-box;
 }
 
-.seller-signup-step .verify-email-step-actions .btn-primary {
+.seller-signup-step .verify-email-step-actions :global(.btn-primary) {
   width: 100%;
   max-width: 100%;
 }
@@ -203,7 +203,7 @@
 
 
 /* Override para checkbox de termos - deve ficar em linha */
-.form-group.terms-checkbox-group {
+:global(.form-group):global(.terms-checkbox-group) {
   flex-direction: row;
 }
 
@@ -221,7 +221,7 @@
 
 
 
-.form-input.error {
+:global(.form-input).error {
   border-color: #e53e3e;
 }
 
@@ -243,7 +243,7 @@
   align-items: center;
 }
 
-.input-with-icon .form-input {
+.input-with-icon :global(.form-input) {
   padding-right: 48px;
 }
 
@@ -275,12 +275,12 @@
   align-items: stretch;
 }
 
-.input-with-button .form-input {
+.input-with-button :global(.form-input) {
   flex: 1;
 }
 
 /* Botão na mesma altura do input (ex.: CEP + Buscar) */
-.input-with-button .btn-secondary {
+.input-with-button :global(.btn-secondary) {
   height: 48px;
   min-height: 48px;
   padding-top: 0;
@@ -499,7 +499,7 @@
 
 
 /* Garantir que o botão primário seja centralizado dentro de step-actions */
-.seller-signup-content .step-actions .btn-primary {
+.seller-signup-content .step-actions :global(.btn-primary) {
   flex: 0 0 auto;
   margin: 0;
 }
@@ -603,22 +603,22 @@
 
 /* Responsividade */
 @media (max-width: 768px) {
-  .terms-checkbox-group .terms-text {
+  :global(.terms-checkbox-group) .terms-text {
     font-size: 13px;
   }
 
-  .terms-checkbox-group .terms-link {
+  :global(.terms-checkbox-group) .terms-link {
     font-size: 13px;
   }
 }
 
 @media (max-width: 480px) {
-  .terms-checkbox-group .terms-text {
+  :global(.terms-checkbox-group) .terms-text {
     font-size: 12px;
     padding-left: 2px;
   }
 
-  .terms-checkbox-group .terms-link {
+  :global(.terms-checkbox-group) .terms-link {
     font-size: 12px;
   }
 }

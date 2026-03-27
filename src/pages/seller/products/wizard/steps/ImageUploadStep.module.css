@@ -308,12 +308,12 @@
 
 
 
-.btn-secondary.active {
+:global(.btn-secondary).active {
   background: var(--color-primary);
   color: white;
 }
 
-.btn-secondary.active:hover {
+:global(.btn-secondary).active:hover {
   background: var(--color-info);
 }
 

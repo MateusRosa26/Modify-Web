@@ -51,7 +51,7 @@
   margin-bottom: 0;
 }
 
-.form-row .user-personal-data .form-group {
+.form-row .user-personal-data :global(.form-group) {
   margin-bottom: 24px;
 }
 
@@ -66,17 +66,17 @@
 
 
 /* Form Group */
-.user-personal-data .form-group {
+.user-personal-data :global(.form-group) {
   display: block;
   margin-bottom: 24px;
   text-align: left;
 }
 
-.user-personal-data .form-group:last-child {
+.user-personal-data :global(.form-group):last-child {
   margin-bottom: 0;
 }
 
-.user-personal-data .form-label {
+.user-personal-data :global(.form-label) {
   display: block;
   font-size: 14px;
   font-weight: 600;
@@ -87,7 +87,7 @@
 
 
 
-.user-personal-data .form-input {
+.user-personal-data :global(.form-input) {
   width: 100%;
   padding: 12px 16px;
   border: 1px solid #e2e8f0;
@@ -100,7 +100,7 @@
   text-align: left;
 }
 
-.user-personal-data select.form-input {
+.user-personal-data select:global(.form-input) {
   cursor: pointer;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234a5568' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
@@ -110,23 +110,23 @@
   text-align: left;
 }
 
-.user-personal-data .form-input:focus {
+.user-personal-data :global(.form-input):focus {
   outline: none;
   border-color: #e6a57e;
   box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
 }
 
-.user-personal-data .form-input::placeholder {
+.user-personal-data :global(.form-input)::placeholder {
   color: #a0aec0;
 }
 
-.user-personal-data .form-input.readonly {
+.user-personal-data :global(.form-input).readonly {
   background: #f7fafc;
   color: #718096;
   cursor: not-allowed;
 }
 
-.user-personal-data .form-input.error {
+.user-personal-data :global(.form-input).error {
   border-color: #e53e3e;
 }
 
@@ -156,7 +156,7 @@
   font-family: inherit;
 }
 
-.measurements-toggle .section-header {
+.measurements-toggle :global(.section-header) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -186,13 +186,13 @@
 }
 
 /* Hide number input spinners for cleaner look */
-.measurements-content .form-input[type="number"]::-webkit-outer-spin-button,
-.measurements-content .form-input[type="number"]::-webkit-inner-spin-button {
+.measurements-content :global(.form-input)[type="number"]::-webkit-outer-spin-button,
+.measurements-content :global(.form-input)[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-.measurements-content .form-input[type="number"] {
+.measurements-content :global(.form-input)[type="number"] {
   -moz-appearance: textfield;
 }
 

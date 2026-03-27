@@ -85,7 +85,7 @@
   margin-bottom: 0.5rem;
 }
 
-.review-form-field label .required {
+.review-form-field label :global(.required) {
   color: #dc2626;
 }
 

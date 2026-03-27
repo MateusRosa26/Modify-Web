@@ -31,7 +31,7 @@
   border: 1px solid #E5E5E5;
 }
 
-.user-support-tickets .btn-back {
+.user-support-tickets :global(.btn-back) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -49,7 +49,7 @@
   margin: 0;
 }
 
-.user-support-tickets .btn-back:hover {
+.user-support-tickets :global(.btn-back):hover {
   background: #E5E5E5;
   border-color: #D4D4D4;
   transform: translateX(-2px);
@@ -400,7 +400,7 @@
 }
 
 /* Empty State */
-.user-support-tickets .empty-state {
+.user-support-tickets :global(.empty-state) {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -416,13 +416,13 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.user-support-tickets .empty-state p {
+.user-support-tickets :global(.empty-state) p {
   font-size: 18px;
   color: #737373;
   margin: 0 0 24px 0;
 }
 
-.user-support-tickets .user-support-tickets .btn-primary {
+.user-support-tickets .user-support-tickets :global(.btn-primary) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -438,7 +438,7 @@
   box-shadow: 0 4px 12px rgba(230, 165, 126, 0.3);
 }
 
-.user-support-tickets .btn-primary:hover {
+.user-support-tickets :global(.btn-primary):hover {
   background: #D4946B;
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(230, 165, 126, 0.4);
@@ -472,7 +472,7 @@
 /* Loading State */
 
 
-.user-support-tickets .loading-spinner {
+.user-support-tickets :global(.loading-spinner) {
   width: 40px;
   height: 40px;
   border: 4px solid #E5E5E5;
