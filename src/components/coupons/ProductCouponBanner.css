@@ -1,7 +1,10 @@
+/* ══════════════════════════════════════════════════════
+   ProductCouponBanner — collapsible banner on product page
+   ══════════════════════════════════════════════════════ */
+
 .product-coupons-banner {
-  margin-top: 0.75rem;
+  margin-top: 0.875rem;
   border-radius: 10px;
-  overflow: hidden;
 }
 
 .product-coupons-toggle {
@@ -9,19 +12,33 @@
   align-items: center;
   gap: 0.5rem;
   width: 100%;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid #fde8d8;
+  padding: 0.625rem 0.875rem;
+  border: none;
   border-radius: 10px;
-  background: #fdf8f4;
+  background: linear-gradient(135deg, rgba(230, 165, 126, 0.1) 0%, rgba(230, 165, 126, 0.04) 100%);
   cursor: pointer;
   transition: background 0.15s;
   color: #92400e;
   font-size: 0.8125rem;
   font-weight: 500;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Left accent bar */
+.product-coupons-toggle::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #e6a57e 0%, #d4946b 100%);
+  border-radius: 3px 0 0 3px;
 }
 
 .product-coupons-toggle:hover {
-  background: #fdf0e6;
+  background: linear-gradient(135deg, rgba(230, 165, 126, 0.15) 0%, rgba(230, 165, 126, 0.06) 100%);
 }
 
 .product-coupons-icon {
@@ -38,5 +55,5 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.5rem 0 0;
+  padding: 0.625rem 0 0;
 }

@@ -100,17 +100,17 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact
         <div className={s.codeRow}>
           <code className={s.code}>{coupon.code}</code>
           <button className={s.btnCopy} onClick={handleCopy} title="Copiar código">
-            {copied ? <><FiCheck size={14} /> Copiado</> : <><FiCopy size={14} /> Copiar</>}
+            {copied ? <><FiCheck size={12} /> Copiado</> : <><FiCopy size={12} /> Copiar</>}
           </button>
         </div>
         <div className={s.conditions}>
           {minPurchase && <span className={s.condition}>{minPurchase}</span>}
           {validity && <span className={s.condition}>{validity}</span>}
         </div>
+        <button className={`${s.btnApplyFull}${applied ? ` ${s.btnAppliedFull}` : ''}`} onClick={handleApply} disabled={applied}>
+          {applied ? <><FiCheck size={14} /> Aplicado</> : <><FiShoppingCart size={14} /> Usar cupom</>}
+        </button>
       </div>
-      <button className={`${s.btnApplyFull}${applied ? ` ${s.btnAppliedFull}` : ''}`} onClick={handleApply} disabled={applied}>
-        {applied ? <><FiCheck size={16} /> Cupom será aplicado no checkout</> : <><FiShoppingCart size={16} /> Aplicar no carrinho</>}
-      </button>
     </div>
   );
 };
