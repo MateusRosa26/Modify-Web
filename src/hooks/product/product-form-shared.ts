@@ -62,7 +62,7 @@ export function validateProductData(productData: ProductData): { isValid: boolea
   if (!productData.name || productData.name.trim().length < 3) {
     errors.push('Nome do produto deve ter pelo menos 3 caracteres');
   }
-  if (!productData.description || productData.description.trim().length < 10) {
+  if (productData.description && productData.description.trim().length > 0 && productData.description.trim().length < 10) {
     errors.push('Descrição deve ter pelo menos 10 caracteres');
   }
   if (!productData.price || productData.price <= 0) {
