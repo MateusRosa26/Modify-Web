@@ -46,8 +46,8 @@ export function useNuvemshopIntegration() {
     staleTime: 30_000,
   });
 
-  // Start OAuth flow
-  const startOAuth = async () => {
+  // Start OAuth flow (popup)
+  const startOAuth = async (): Promise<{ connected: boolean; error?: string }> => {
     const { data, error } = await supabase.functions.invoke('nuvemshop-oauth-start', {
       body: {},
     });
@@ -56,7 +56,57 @@ export function useNuvemshopIntegration() {
       throw new Error(data?.error || 'Erro ao iniciar conexão com Nuvemshop');
     }
 
-    window.location.href = data.auth_url;
+    // Open OAuth in a centered popup
+    const width = 600;
+    const height = 700;
+    const left = window.screenX + (window.outerWidth - width) / 2;
+    const top = window.screenY + (window.outerHeight - height) / 2;
+    const popup = window.open(
+      data.auth_url,
+      'nuvemshop-oauth',
+      `popup,width=${width},height=${height},left=${left},top=${top}`,
+    );
+
+    if (!popup) {
+      // Fallback to redirect if popup is blocked
+      window.location.href = data.auth_url;
+      return { connected: false };
+    }
+
+    // Poll the popup URL for the callback redirect
+    return new Promise<{ connected: boolean; error?: string }>((resolve) => {
+      const interval = setInterval(() => {
+        try {
+          if (popup.closed) {
+            clearInterval(interval);
+            // Popup was closed — refetch integration status to check if it worked
+            queryClient.invalidateQueries({ queryKey: ['nuvemshop-integration'] });
+            resolve({ connected: false, error: 'Janela fechada antes de completar a conexão' });
+            return;
+          }
+          // Check if popup navigated back to our domain
+          const popupUrl = popup.location.href;
+          if (popupUrl.includes('/seller/integrations')) {
+            clearInterval(interval);
+            const url = new URL(popupUrl);
+            const connected = url.searchParams.get('connected') === 'true';
+            const oauthError = url.searchParams.get('error');
+            popup.close();
+            queryClient.invalidateQueries({ queryKey: ['nuvemshop-integration'] });
+            resolve({ connected, error: oauthError || undefined });
+          }
+        } catch {
+          // Cross-origin — popup is still on Nuvemshop domain, keep polling
+        }
+      }, 500);
+
+      // Timeout after 5 minutes
+      setTimeout(() => {
+        clearInterval(interval);
+        if (!popup.closed) popup.close();
+        resolve({ connected: false, error: 'Tempo limite excedido' });
+      }, 5 * 60 * 1000);
+    });
   };
 
   // Disconnect

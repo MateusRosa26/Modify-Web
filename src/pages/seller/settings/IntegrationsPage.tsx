@@ -42,12 +42,23 @@ export const IntegrationsPage: React.FC = () => {
   const handleConnect = async () => {
     setConnectLoading(true);
     setConnectError(null);
+    setAlert(null);
     try {
-      await startOAuth();
-      // page redirects — no further action needed
+      const result = await startOAuth();
+      if (result.connected) {
+        setAlert({ type: 'success', text: 'Loja Nuvemshop conectada com sucesso!' });
+      } else if (result.error) {
+        const messages: Record<string, string> = {
+          access_denied: 'Você cancelou a conexão com a Nuvemshop.',
+          invalid_state: 'Erro de segurança na conexão. Tente novamente.',
+          token_exchange_failed: 'Falha ao obter credenciais da Nuvemshop. Tente novamente.',
+        };
+        setConnectError(messages[result.error] ?? result.error);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao conectar. Tente novamente.';
       setConnectError(msg);
+    } finally {
       setConnectLoading(false);
     }
   };
@@ -184,7 +195,7 @@ export const IntegrationsPage: React.FC = () => {
                   onClick={handleConnect}
                   disabled={connectLoading}
                 >
-                  {connectLoading ? 'Redirecionando...' : 'Conectar Nuvemshop'}
+                  {connectLoading ? 'Conectando...' : 'Conectar Nuvemshop'}
                 </button>
               </div>
             </>
