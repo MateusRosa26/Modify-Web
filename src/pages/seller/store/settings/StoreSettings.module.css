@@ -101,7 +101,7 @@
    SEÇÕES
    ============================================ */
 
-section {
+.store-settings section {
   background: white;
   border-radius: 12px;
   padding: 24px;
@@ -109,11 +109,11 @@ section {
   transition: box-shadow 0.2s;
 }
 
-section:hover {
+.store-settings section:hover {
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
 }
 
-section h2 {
+.store-settings section h2 {
   font-size: 20px;
   font-weight: 600;
   color: #111827;
@@ -922,11 +922,11 @@ section h2 {
 
 
 
-  section {
+  .store-settings section {
     padding: 20px;
   }
 
-  section h2 {
+  .store-settings section h2 {
     font-size: 18px;
     margin-bottom: 20px;
   }
@@ -1009,7 +1009,7 @@ section h2 {
 
 
 
-  section {
+  .store-settings section {
     padding: 16px;
   }
 
