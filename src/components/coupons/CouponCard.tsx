@@ -23,13 +23,14 @@ interface CouponCardProps {
 
 function formatDiscount(coupon: PublicCoupon): string {
   if (coupon.discount_type === 'percentage') {
-    const pct = `${coupon.discount_value}% OFF`;
-    if (coupon.max_discount_amount) {
-      return `${pct} (max ${formatCurrency(coupon.max_discount_amount)})`;
-    }
-    return pct;
+    return `${coupon.discount_value}% OFF`;
   }
   return `${formatCurrency(coupon.discount_value)} OFF`;
+}
+
+function formatMaxDiscount(coupon: PublicCoupon): string | null {
+  if (coupon.discount_type !== 'percentage' || !coupon.max_discount_amount) return null;
+  return `Desconto de até ${formatCurrency(coupon.max_discount_amount)}`;
 }
 
 function formatValidity(validUntil: string | null): string | null {
@@ -68,6 +69,7 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact
   }, [coupon.code, onApply]);
 
   const discount = formatDiscount(coupon);
+  const maxDiscount = formatMaxDiscount(coupon);
   const validity = formatValidity(coupon.valid_until);
   const minPurchase = formatMinPurchase(coupon.min_purchase_amount);
 
@@ -77,6 +79,7 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact
         <div className={s.compactLeft}>
           <span className={s.discountBadge}>{discount}</span>
           <span className={s.codeText}>{coupon.code}</span>
+          {maxDiscount && <span className={s.conditionText}>{maxDiscount}</span>}
           {minPurchase && <span className={s.conditionText}>{minPurchase}</span>}
         </div>
         <div className={s.compactActions}>
@@ -104,6 +107,7 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact
           </button>
         </div>
         <div className={s.conditions}>
+          {maxDiscount && <span className={s.condition}>{maxDiscount}</span>}
           {minPurchase && <span className={s.condition}>{minPurchase}</span>}
           {validity && <span className={s.condition}>{validity}</span>}
         </div>
