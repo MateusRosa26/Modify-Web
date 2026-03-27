@@ -8,6 +8,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buyerPixExpiredTemplate } from '../_shared/email/templates/buyer-pix-expired.ts';
+import { APP_URL } from '../_shared/email/layout.ts';
 
 const MP_PAYMENTS_URL = "https://api.mercadopago.com/v1/payments";
 
@@ -151,8 +152,6 @@ Deno.serve(async (req) => {
 
     console.log(`Webhook: payment ${paymentIdStr} status=${mpPayment.status} detail=${mpPayment.status_detail}`);
 
-    const appUrl = Deno.env.get("VITE_APP_URL") || Deno.env.get("APP_URL") || "https://www.modifybr.com.br";
-
     if (mpPayment.status === "approved") {
       // PIX was paid! Update order
       await supabaseAdmin
@@ -235,7 +234,7 @@ Deno.serve(async (req) => {
         if (buyer?.email) {
           const nome = [buyer.first_name, buyer.last_name].filter(Boolean).join(" ") || "Cliente";
           const valor = Number(order.total_amount).toFixed(2).replace(".", ",");
-          const pixPageUrl = `${appUrl}/pedido/${order.id}/pix?token=${order.pix_access_token}`;
+          const pixPageUrl = `${APP_URL}/pedido/${order.id}/pix?token=${order.pix_access_token}`;
 
           const { subject, html, text } = buyerPixExpiredTemplate({
             nome_cliente: nome,

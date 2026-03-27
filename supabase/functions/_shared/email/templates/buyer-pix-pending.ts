@@ -67,7 +67,7 @@ export function buyerPixPendingTemplate(data: BuyerPixPendingEmailData): EmailTe
     isMarketing: false,
   });
 
-  const text = `Olá, ${nome_cliente}!\n\nSeu pedido #${numero_pedido} foi criado. Finalize o pagamento via PIX.\n\nValor: R$ ${valor_total}\nPague até: ${expiry}\n\nCódigo PIX (copia e cola):\n${pix_qr_code}\n\nVer QR Code: ${pix_ticket_url}\nAcompanhar pagamento: ${pix_page_url}\n\nEquipe Modify`;
+  const text = `Olá, ${nome_cliente}!\n\nSeu pedido #${numero_pedido} foi criado. Finalize o pagamento via PIX.\n\nValor: R$ ${valor_total}\nCódigo válido até: ${expiry}\n\nCódigo PIX (copia e cola):\n${pix_qr_code}\n\nVer QR Code: ${pix_ticket_url}\nAcompanhar pagamento: ${pix_page_url}\n\nEquipe Modify`;
 
   return { subject: `PIX Pendente — Pedido #${numero_pedido}`, html, text };
 }
