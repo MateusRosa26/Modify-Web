@@ -60,3 +60,6 @@ export type { SellerTicketResolvedData } from './templates/seller-ticket-resolve
 export { buyerTicketResolvedTemplate } from './templates/buyer-ticket-resolved.ts';
 export type { BuyerTicketResolvedData } from './templates/buyer-ticket-resolved.ts';
 
+export { buyerPixPendingTemplate } from './templates/buyer-pix-pending.ts';
+export type { BuyerPixPendingEmailData } from './templates/buyer-pix-pending.ts';
+
