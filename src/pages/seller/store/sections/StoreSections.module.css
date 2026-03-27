@@ -116,16 +116,16 @@
     -webkit-tap-highlight-color: rgba(230, 165, 126, 0.1);
   }
 
-  button,
-  a,
-  [role="button"] {
+  .store-sections button,
+  .store-sections a,
+  .store-sections [role="button"] {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
-  input,
-  textarea,
-  select {
+  .store-sections input,
+  .store-sections textarea,
+  .store-sections select {
     font-size: 16px !important; /* Previne zoom no iOS */
   }
 
@@ -1810,7 +1810,7 @@
 
 /* Botão danger para modais - NÃO afeta os btn-icon */
 .modal-actions :global(.btn-danger),
-button:global(.btn-danger):not(.btn-icon) {
+.store-sections button:global(.btn-danger):not(.btn-icon) {
   background: #e53e3e;
   color: white;
   border: none;
@@ -1826,7 +1826,7 @@ button:global(.btn-danger):not(.btn-icon) {
 }
 
 .modal-actions :global(.btn-danger) img,
-button:global(.btn-danger):not(.btn-icon) img {
+.store-sections button:global(.btn-danger):not(.btn-icon) img {
   width: 18px;
   height: 18px;
   object-fit: contain;
@@ -1835,14 +1835,14 @@ button:global(.btn-danger):not(.btn-icon) img {
 }
 
 .modal-actions :global(.btn-danger):hover:not(:disabled),
-button:global(.btn-danger):not(.btn-icon):hover:not(:disabled) {
+.store-sections button:global(.btn-danger):not(.btn-icon):hover:not(:disabled) {
   background: #c53030;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
 }
 
 .modal-actions :global(.btn-danger):disabled,
-button:global(.btn-danger):not(.btn-icon):disabled {
+.store-sections button:global(.btn-danger):not(.btn-icon):disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
