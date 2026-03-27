@@ -454,15 +454,15 @@
   cursor: pointer;
   position: relative;
   transition: transform 0.2s, box-shadow 0.2s;
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.12), 0 0 0 1.5px #d1d5db;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.2), 0 0 0 0 transparent;
 }
 
 .swatch:hover {
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.12), 0 0 0 1.5px #9ca3af;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.25), 0 0 0 1.5px #9ca3af;
 }
 
 .swatch.active {
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.12), 0 0 0 2px #1f2937;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.2), 0 0 0 2px #1f2937;
 }
 
 .swatch::after {
