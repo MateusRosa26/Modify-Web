@@ -47,7 +47,10 @@
       "Bash(git -C /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web add src/components/product/ProductReviews/__tests__/star-rating.test.tsx src/components/product/ProductReviews/ProductReviews.module.css src/pages/seller/reviews/ProductReviews.tsx)",
       "Bash(git -C:*)",
       "Bash(node:*)",
-      "Bash(diffstat)"
+      "Bash(diffstat)",
+      "WebSearch",
+      "WebFetch(domain:dev.nuvemshop.com.br)",
+      "WebFetch(domain:tiendanube.github.io)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
