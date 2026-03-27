@@ -47,34 +47,6 @@ function isInsideGlobal(line: string, matchIndex: number, className: string): bo
   return false;
 }
 
-/**
- * Check if a class is the ONLY top-level selector (i.e., it's being defined
- * locally, not used as a descendant/compound reference).
- *
- * A class is a "standalone definition" if the entire selector is just that
- * class, possibly with pseudo-classes or pseudo-elements, or compound with
- * local classes. We flag it only when it appears as a DESCENDANT of another
- * selector or in a compound with another selector.
- */
-function isStandaloneDefinition(line: string, className: string): boolean {
-  // Trim the line and remove everything after {
-  const selectorPart = line.split('{')[0].trim();
-  if (!selectorPart) return false;
-
-  // If the selector is just this class (possibly with pseudo/attribute selectors), it's a definition
-  // e.g. `.btn-primary { ... }` or `.btn-primary:hover { ... }`
-  const standaloneRe = new RegExp(`^\\s*\\.${escapeRegex(className)}(\\s*[:[]|\\s*$|\\s*\\{)`);
-  if (standaloneRe.test(selectorPart)) {
-    return true;
-  }
-
-  return false;
-}
-
-function escapeRegex(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 function isInsideComment(lines: string[], lineIndex: number): boolean {
   const line = lines[lineIndex].trim();
   // Single-line comment patterns
