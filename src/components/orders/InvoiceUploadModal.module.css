@@ -314,11 +314,11 @@
   color: #111827;
 }
 
-.btn-action-icon.btn-danger {
+.btn-action-icon:global(.btn-danger) {
   color: #ef4444;
 }
 
-.btn-action-icon.btn-danger:hover:not(:disabled) {
+.btn-action-icon:global(.btn-danger):hover:not(:disabled) {
   background: #fef2f2;
   color: #dc2626;
 }

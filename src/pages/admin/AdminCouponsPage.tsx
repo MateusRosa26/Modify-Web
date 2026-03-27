@@ -5,7 +5,7 @@ import { ROUTES } from '@constants/routes';
 import { FiPlus, FiEdit2, FiTrash2, FiTag, FiX } from 'react-icons/fi';
 import { useAdminCoupons } from '@hooks/admin/use-admin-coupons';
 import type { PlatformCoupon } from '@hooks/admin/use-admin-coupons';
-import './AdminCouponsPage.css';
+import s from './AdminCouponsPage.module.css';
 
 type FilterKey = 'all' | 'active' | 'inactive';
 
@@ -154,7 +154,7 @@ export const AdminCouponsPage: React.FC = () => {
       applicable_product_ids: form.applicable_product_ids
         ? form.applicable_product_ids
             .split(',')
-            .map((s) => s.trim())
+            .map((v) => v.trim())
             .filter(Boolean)
         : null,
       applicable_seller_ids:
@@ -189,28 +189,28 @@ export const AdminCouponsPage: React.FC = () => {
   const getSellerNames = (ids: string[] | null): string => {
     if (!ids || ids.length === 0) return '';
     const names = ids
-      .map((id) => sellers.find((s) => s.id === id)?.brand_name)
+      .map((id) => sellers.find((sl) => sl.id === id)?.brand_name)
       .filter(Boolean);
     return names.join(', ');
   };
 
-  const filteredSellers = sellers.filter((s) =>
-    s.brand_name.toLowerCase().includes(sellerSearch.toLowerCase()),
+  const filteredSellers = sellers.filter((sl) =>
+    sl.brand_name.toLowerCase().includes(sellerSearch.toLowerCase()),
   );
 
   if (isLoading) {
     return (
-      <div className="admin-coupons-page">
+      <div className={s['admin-coupons-page']}>
         <Helmet>
           <title>Cupons da Plataforma | Admin - Modify</title>
         </Helmet>
-        <div className="admin-coupons-loading">Carregando cupons...</div>
+        <div className={s['admin-coupons-loading']}>Carregando cupons...</div>
       </div>
     );
   }
 
   return (
-    <div className="admin-coupons-page">
+    <div className={s['admin-coupons-page']}>
       <Helmet>
         <title>Cupons da Plataforma | Admin - Modify</title>
       </Helmet>
@@ -223,19 +223,19 @@ export const AdminCouponsPage: React.FC = () => {
       </nav>
 
       {/* Header */}
-      <div className="admin-coupons-header">
+      <div className={s['admin-coupons-header']}>
         <h1>Cupons da Plataforma</h1>
-        <button className="admin-coupons-btn-new" onClick={openCreate}>
+        <button className={s['admin-coupons-btn-new']} onClick={openCreate}>
           <FiPlus size={16} /> Novo Cupom
         </button>
       </div>
 
       {/* Filters */}
-      <div className="admin-coupons-filters">
+      <div className={s['admin-coupons-filters']}>
         {FILTERS.map((f) => (
           <button
             key={f.key}
-            className={`admin-coupons-filter-btn ${filter === f.key ? 'active' : ''}`}
+            className={`${s['admin-coupons-filter-btn']} ${filter === f.key ? s.active : ''}`}
             onClick={() => setFilter(f.key)}
           >
             {f.label}
@@ -245,23 +245,23 @@ export const AdminCouponsPage: React.FC = () => {
 
       {/* Coupon Grid */}
       {filtered.length === 0 ? (
-        <div className="admin-coupons-empty">
+        <div className={s['admin-coupons-empty']}>
           <FiTag size={40} color="#e6a57e" />
           <h3>Nenhum cupom encontrado</h3>
           <p>Crie o primeiro cupom da plataforma para oferecer descontos aos compradores.</p>
         </div>
       ) : (
-        <div className="admin-coupons-grid">
+        <div className={s['admin-coupons-grid']}>
           {filtered.map((coupon) => (
             <div
               key={coupon.id}
-              className={`admin-coupons-card ${!coupon.is_active ? 'inactive' : ''}`}
+              className={`${s['admin-coupons-card']} ${!coupon.is_active ? s.inactive : ''}`}
             >
-              <div className="admin-coupons-card-top">
-                <div className="admin-coupons-code">{coupon.code}</div>
-                <div className="admin-coupons-badges">
+              <div className={s['admin-coupons-card-top']}>
+                <div className={s['admin-coupons-code']}>{coupon.code}</div>
+                <div className={s['admin-coupons-badges']}>
                   <span
-                    className={`admin-coupons-badge ${coupon.is_active ? 'badge-active' : 'badge-inactive'}`}
+                    className={`${s['admin-coupons-badge']} ${coupon.is_active ? s['badge-active'] : s['badge-inactive']}`}
                   >
                     {coupon.is_active ? 'Ativo' : 'Inativo'}
                   </span>
@@ -272,8 +272,8 @@ export const AdminCouponsPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <div className="admin-coupons-discount">{formatDiscount(coupon)}</div>
-              <div className="admin-coupons-meta">
+              <div className={s['admin-coupons-discount']}>{formatDiscount(coupon)}</div>
+              <div className={s['admin-coupons-meta']}>
                 <span>
                   {coupon.current_uses} usos
                   {coupon.max_uses ? ` / max. ${coupon.max_uses}` : ''}
@@ -289,24 +289,24 @@ export const AdminCouponsPage: React.FC = () => {
                   </span>
                 )}
                 {coupon.applicable_seller_ids && coupon.applicable_seller_ids.length > 0 && (
-                  <span className="admin-coupons-seller-indicator">
+                  <span className={s['admin-coupons-seller-indicator']}>
                     {coupon.applicable_seller_ids.length} vendedor
                     {coupon.applicable_seller_ids.length > 1 ? 'es' : ''}
                   </span>
                 )}
               </div>
-              <div className="admin-coupons-actions">
-                <button className="admin-coupons-btn-action" onClick={() => openEdit(coupon)}>
+              <div className={s['admin-coupons-actions']}>
+                <button className={s['admin-coupons-btn-action']} onClick={() => openEdit(coupon)}>
                   <FiEdit2 size={13} /> Editar
                 </button>
                 <button
-                  className="admin-coupons-btn-action toggle-active"
+                  className={`${s['admin-coupons-btn-action']} ${s['toggle-active']}`}
                   onClick={() => toggleActive(coupon)}
                 >
                   {coupon.is_active ? 'Desativar' : 'Ativar'}
                 </button>
                 <button
-                  className="admin-coupons-btn-action danger"
+                  className={`${s['admin-coupons-btn-action']} ${s.danger}`}
                   onClick={() => handleDelete(coupon)}
                 >
                   <FiTrash2 size={13} />
@@ -320,27 +320,27 @@ export const AdminCouponsPage: React.FC = () => {
       {/* Modal */}
       {modalOpen && (
         <div
-          className="admin-coupons-modal-overlay"
+          className={s['admin-coupons-modal-overlay']}
           onClick={(e) => {
             if (e.target === e.currentTarget) setModalOpen(false);
           }}
         >
-          <div className="admin-coupons-modal">
-            <div className="admin-coupons-modal-header">
+          <div className={s['admin-coupons-modal']}>
+            <div className={s['admin-coupons-modal-header']}>
               <h2>{modalMode === 'create' ? 'Novo Cupom' : 'Editar Cupom'}</h2>
               <button
-                className="admin-coupons-modal-close"
+                className={s['admin-coupons-modal-close']}
                 onClick={() => setModalOpen(false)}
                 aria-label="Fechar"
               >
                 <FiX />
               </button>
             </div>
-            <div className="admin-coupons-modal-form">
+            <div className={s['admin-coupons-modal-form']}>
               {/* Codigo */}
-              <div className="admin-coupons-form-field">
+              <div className={s['admin-coupons-form-field']}>
                 <label>Codigo do cupom *</label>
-                <div className="admin-coupons-code-row">
+                <div className={s['admin-coupons-code-row']}>
                   <input
                     value={form.code}
                     onChange={(e) => {
@@ -353,19 +353,19 @@ export const AdminCouponsPage: React.FC = () => {
                   {modalMode === 'create' && (
                     <button
                       type="button"
-                      className="admin-coupons-btn-generate"
+                      className={s['admin-coupons-btn-generate']}
                       onClick={handleGenerate}
                     >
                       Gerar
                     </button>
                   )}
                 </div>
-                {codeError && <span className="admin-coupons-field-error">{codeError}</span>}
+                {codeError && <span className={s['admin-coupons-field-error']}>{codeError}</span>}
               </div>
 
               {/* Tipo + Valor */}
-              <div className="admin-coupons-form-row">
-                <div className="admin-coupons-form-field">
+              <div className={s['admin-coupons-form-row']}>
+                <div className={s['admin-coupons-form-field']}>
                   <label>Tipo de desconto *</label>
                   <select
                     value={form.discount_type}
@@ -380,7 +380,7 @@ export const AdminCouponsPage: React.FC = () => {
                     <option value="fixed">Fixo (R$)</option>
                   </select>
                 </div>
-                <div className="admin-coupons-form-field">
+                <div className={s['admin-coupons-form-field']}>
                   <label>Valor *</label>
                   <input
                     type="number"
@@ -394,8 +394,8 @@ export const AdminCouponsPage: React.FC = () => {
               </div>
 
               {/* Minimo + Teto */}
-              <div className="admin-coupons-form-row">
-                <div className="admin-coupons-form-field">
+              <div className={s['admin-coupons-form-row']}>
+                <div className={s['admin-coupons-form-field']}>
                   <label>Compra minima (R$)</label>
                   <input
                     type="number"
@@ -408,7 +408,7 @@ export const AdminCouponsPage: React.FC = () => {
                     }
                   />
                 </div>
-                <div className="admin-coupons-form-field">
+                <div className={s['admin-coupons-form-field']}>
                   <label>Desconto maximo (R$)</label>
                   <input
                     type="number"
@@ -424,8 +424,8 @@ export const AdminCouponsPage: React.FC = () => {
               </div>
 
               {/* Usos */}
-              <div className="admin-coupons-form-row">
-                <div className="admin-coupons-form-field">
+              <div className={s['admin-coupons-form-row']}>
+                <div className={s['admin-coupons-form-field']}>
                   <label>Limite total de usos</label>
                   <input
                     type="number"
@@ -436,7 +436,7 @@ export const AdminCouponsPage: React.FC = () => {
                     onChange={(e) => setForm((p) => ({ ...p, max_uses: e.target.value }))}
                   />
                 </div>
-                <div className="admin-coupons-form-field">
+                <div className={s['admin-coupons-form-field']}>
                   <label>Usos por comprador</label>
                   <input
                     type="number"
@@ -451,8 +451,8 @@ export const AdminCouponsPage: React.FC = () => {
               </div>
 
               {/* Validade */}
-              <div className="admin-coupons-form-row">
-                <div className="admin-coupons-form-field">
+              <div className={s['admin-coupons-form-row']}>
+                <div className={s['admin-coupons-form-field']}>
                   <label>Valido a partir de</label>
                   <input
                     type="date"
@@ -460,7 +460,7 @@ export const AdminCouponsPage: React.FC = () => {
                     onChange={(e) => setForm((p) => ({ ...p, valid_from: e.target.value }))}
                   />
                 </div>
-                <div className="admin-coupons-form-field">
+                <div className={s['admin-coupons-form-field']}>
                   <label>Valido ate</label>
                   <input
                     type="date"
@@ -471,7 +471,7 @@ export const AdminCouponsPage: React.FC = () => {
               </div>
 
               {/* Restricao de produtos */}
-              <div className="admin-coupons-form-field">
+              <div className={s['admin-coupons-form-field']}>
                 <label>Restringir a produtos especificos (opcional)</label>
                 <input
                   placeholder="IDs dos produtos separados por virgula (deixe vazio para todos)"
@@ -480,15 +480,15 @@ export const AdminCouponsPage: React.FC = () => {
                     setForm((p) => ({ ...p, applicable_product_ids: e.target.value }))
                   }
                 />
-                <span className="admin-coupons-field-hint">
+                <span className={s['admin-coupons-field-hint']}>
                   Deixe em branco para aplicar a todos os produtos
                 </span>
               </div>
 
               {/* Restricao de vendedores */}
-              <div className="admin-coupons-form-field">
+              <div className={s['admin-coupons-form-field']}>
                 <label>Restringir a vendedores (opcional)</label>
-                <span className="admin-coupons-field-hint">
+                <span className={s['admin-coupons-field-hint']}>
                   Marque os vendedores onde o cupom sera valido. Sem selecao = todos os vendedores.
                 </span>
                 {sellers.length > 5 && (
@@ -497,15 +497,15 @@ export const AdminCouponsPage: React.FC = () => {
                     placeholder="Buscar vendedor..."
                     value={sellerSearch}
                     onChange={(e) => setSellerSearch(e.target.value)}
-                    className="admin-coupons-seller-search"
+                    className={s['admin-coupons-seller-search']}
                   />
                 )}
-                <div className="admin-coupons-seller-list">
+                <div className={s['admin-coupons-seller-list']}>
                   {filteredSellers.length === 0 ? (
-                    <span className="admin-coupons-field-hint">Nenhum vendedor encontrado</span>
+                    <span className={s['admin-coupons-field-hint']}>Nenhum vendedor encontrado</span>
                   ) : (
                     filteredSellers.map((seller) => (
-                      <label key={seller.id} className="admin-coupons-seller-checkbox">
+                      <label key={seller.id} className={s['admin-coupons-seller-checkbox']}>
                         <input
                           type="checkbox"
                           checked={form.applicable_seller_ids.includes(seller.id)}
@@ -517,7 +517,7 @@ export const AdminCouponsPage: React.FC = () => {
                   )}
                 </div>
                 {form.applicable_seller_ids.length > 0 && (
-                  <span className="admin-coupons-field-hint">
+                  <span className={s['admin-coupons-field-hint']}>
                     {form.applicable_seller_ids.length} vendedor
                     {form.applicable_seller_ids.length > 1 ? 'es' : ''} selecionado
                     {form.applicable_seller_ids.length > 1 ? 's' : ''}:{' '}
@@ -546,7 +546,7 @@ export const AdminCouponsPage: React.FC = () => {
 
               {/* Status (edit only) */}
               {modalMode === 'edit' && (
-                <div className="admin-coupons-form-field">
+                <div className={s['admin-coupons-form-field']}>
                   <label>
                     <input
                       type="checkbox"
@@ -559,15 +559,15 @@ export const AdminCouponsPage: React.FC = () => {
                 </div>
               )}
 
-              <div className="admin-coupons-modal-actions">
+              <div className={s['admin-coupons-modal-actions']}>
                 <button
-                  className="admin-coupons-btn-cancel"
+                  className={s['admin-coupons-btn-cancel']}
                   onClick={() => setModalOpen(false)}
                 >
                   Cancelar
                 </button>
                 <button
-                  className="admin-coupons-btn-save"
+                  className={s['admin-coupons-btn-save']}
                   onClick={handleSave}
                   disabled={saving || !form.code || !form.discount_value}
                 >

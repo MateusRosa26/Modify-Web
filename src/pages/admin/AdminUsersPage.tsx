@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES } from '@constants/routes';
 import { supabase } from '@lib/supabase';
 import { useAdminUsers } from '@hooks/admin/use-admin-users';
-import './AdminUsersPage.css';
+import s from './AdminUsersPage.module.css';
 
 const USER_TYPE_LABELS: Record<string, string> = {
   BUYER: 'Comprador',
@@ -124,7 +124,7 @@ export const AdminUsersPage: React.FC = () => {
   }, [expandedUserId]);
 
   return (
-    <div className="admin-users">
+    <div className={s['admin-users']}>
       <Helmet>
         <title>Usuarios --- Admin | Modify</title>
       </Helmet>
@@ -133,21 +133,21 @@ export const AdminUsersPage: React.FC = () => {
         <span className="admin-breadcrumb-sep">/</span>
         <span>Usuarios</span>
       </nav>
-      <div className="admin-users-header">
+      <div className={s['admin-users-header']}>
         <h1>Gestao de usuarios</h1>
-        <button type="button" className="admin-users-refresh" onClick={() => refetch()}>
+        <button type="button" className={s['admin-users-refresh']} onClick={() => refetch()}>
           Atualizar
         </button>
       </div>
 
-      <div className="admin-users-filters">
-        <div className="admin-users-filter-group">
+      <div className={s['admin-users-filters']}>
+        <div className={s['admin-users-filter-group']}>
           <label htmlFor="admin-users-type">Tipo</label>
           <select
             id="admin-users-type"
             value={userTypeFilter}
             onChange={(e) => handleUserTypeFilterChange(e.target.value)}
-            className="admin-users-select"
+            className={s['admin-users-select']}
           >
             <option value="">Todos</option>
             <option value="BUYER">Comprador</option>
@@ -155,9 +155,9 @@ export const AdminUsersPage: React.FC = () => {
             <option value="ADMIN">Admin</option>
           </select>
         </div>
-        <div className="admin-users-filter-group">
+        <div className={s['admin-users-filter-group']}>
           <label htmlFor="admin-users-search">Buscar por nome ou email</label>
-          <div className="admin-users-search-row">
+          <div className={s['admin-users-search-row']}>
             <input
               id="admin-users-search"
               type="text"
@@ -165,28 +165,28 @@ export const AdminUsersPage: React.FC = () => {
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleApplySearch()}
               placeholder="Nome ou email"
-              className="admin-users-input"
+              className={s['admin-users-input']}
             />
-            <button type="button" className="admin-users-btn" onClick={handleApplySearch}>
+            <button type="button" className={s['admin-users-btn']} onClick={handleApplySearch}>
               Buscar
             </button>
           </div>
         </div>
       </div>
 
-      <div className="admin-users-stats">
-        <div className="admin-users-stat">
-          <span className="admin-users-stat-value">{totalCount}</span>
-          <span className="admin-users-stat-label">Usuarios</span>
+      <div className={s['admin-users-stats']}>
+        <div className={s['admin-users-stat']}>
+          <span className={s['admin-users-stat-value']}>{totalCount}</span>
+          <span className={s['admin-users-stat-label']}>Usuarios</span>
         </div>
       </div>
 
-      {isLoading && <p className="admin-users-loading">Carregando usuarios...</p>}
+      {isLoading && <p className={s['admin-users-loading']}>Carregando usuarios...</p>}
 
       {error && (
-        <p className="admin-users-error">
+        <p className={s['admin-users-error']}>
           Erro ao carregar: {String(error)}
-          <button type="button" className="admin-users-refresh" onClick={() => refetch()} style={{ marginLeft: 8 }}>
+          <button type="button" className={s['admin-users-refresh']} onClick={() => refetch()} style={{ marginLeft: 8 }}>
             Tentar novamente
           </button>
         </p>
@@ -194,8 +194,8 @@ export const AdminUsersPage: React.FC = () => {
 
       {!isLoading && !error && (
         <>
-          <div className="admin-users-table-wrap">
-            <table className="admin-users-table">
+          <div className={s['admin-users-table-wrap']}>
+            <table className={s['admin-users-table']}>
               <thead>
                 <tr>
                   <th>Nome</th>
@@ -209,7 +209,7 @@ export const AdminUsersPage: React.FC = () => {
               <tbody>
                 {users.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="admin-users-empty">
+                    <td colSpan={6} className={s['admin-users-empty']}>
                       Nenhum usuario encontrado.
                     </td>
                   </tr>
@@ -221,11 +221,11 @@ export const AdminUsersPage: React.FC = () => {
                     return (
                       <React.Fragment key={user.id}>
                         <tr>
-                          <td className="admin-users-cell-name">{fullName}</td>
+                          <td className={s['admin-users-cell-name']}>{fullName}</td>
                           <td>{user.email}</td>
                           <td>
                             <span
-                              className={`admin-users-badge admin-users-badge--${user.user_type?.toLowerCase() ?? 'buyer'}`}
+                              className={`${s['admin-users-badge']} ${s[`admin-users-badge--${user.user_type?.toLowerCase() ?? 'buyer'}`]}`}
                             >
                               {USER_TYPE_LABELS[user.user_type] ?? user.user_type}
                             </span>
@@ -234,32 +234,32 @@ export const AdminUsersPage: React.FC = () => {
                             {user.order_count > 0 ? (
                               <button
                                 type="button"
-                                className="admin-users-toggle"
+                                className={s['admin-users-toggle']}
                                 onClick={() => handleToggleExpand(user.id)}
                                 aria-expanded={isExpanded}
                               >
                                 {isExpanded ? 'Ocultar' : `${user.order_count} pedido${user.order_count > 1 ? 's' : ''}`}
                               </button>
                             ) : (
-                              <span className="admin-users-no-orders">0</span>
+                              <span className={s['admin-users-no-orders']}>0</span>
                             )}
                           </td>
-                          <td className="admin-users-cell-money">
+                          <td className={s['admin-users-cell-money']}>
                             {user.total_spent > 0 ? formatMoney(user.total_spent) : '---'}
                           </td>
                           <td>{formatDate(user.created_at)}</td>
                         </tr>
                         {isExpanded && (
-                          <tr className="admin-users-detail-row">
+                          <tr className={s['admin-users-detail-row']}>
                             <td colSpan={6}>
-                              <div className="admin-users-detail">
+                              <div className={s['admin-users-detail']}>
                                 <h4>Ultimos pedidos</h4>
                                 {expandedLoading ? (
-                                  <p className="admin-users-detail-loading">Carregando pedidos...</p>
+                                  <p className={s['admin-users-detail-loading']}>Carregando pedidos...</p>
                                 ) : expandedOrders.length === 0 ? (
-                                  <p className="admin-users-detail-empty">Nenhum pedido encontrado.</p>
+                                  <p className={s['admin-users-detail-empty']}>Nenhum pedido encontrado.</p>
                                 ) : (
-                                  <table className="admin-users-orders-table">
+                                  <table className={s['admin-users-orders-table']}>
                                     <thead>
                                       <tr>
                                         <th>N. Pedido</th>
@@ -271,15 +271,15 @@ export const AdminUsersPage: React.FC = () => {
                                     <tbody>
                                       {expandedOrders.map((order) => (
                                         <tr key={order.id}>
-                                          <td className="admin-users-cell-mono">
+                                          <td className={s['admin-users-cell-mono']}>
                                             {order.order_number ?? '---'}
                                           </td>
                                           <td>{formatDate(order.created_at)}</td>
-                                          <td className="admin-users-cell-money">
+                                          <td className={s['admin-users-cell-money']}>
                                             {formatMoney(Number(order.total_amount))}
                                           </td>
                                           <td>
-                                            <span className="admin-users-badge admin-users-badge--status">
+                                            <span className={`${s['admin-users-badge']} ${s['admin-users-badge--status']}`}>
                                               {STATUS_LABELS[order.status] ?? order.status}
                                             </span>
                                           </td>
@@ -301,14 +301,14 @@ export const AdminUsersPage: React.FC = () => {
           </div>
 
           {/* Paginacao */}
-          <div className="admin-pagination">
-            <div className="admin-pagination-info">
+          <div className={s['admin-pagination']}>
+            <div className={s['admin-pagination-info']}>
               Pagina {page} de {totalPages} ({totalCount} usuarios)
             </div>
-            <div className="admin-pagination-controls">
+            <div className={s['admin-pagination-controls']}>
               <button
                 type="button"
-                className="admin-pagination-btn"
+                className={s['admin-pagination-btn']}
                 disabled={page <= 1}
                 onClick={() => setPage(p => p - 1)}
               >
@@ -316,20 +316,20 @@ export const AdminUsersPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                className="admin-pagination-btn"
+                className={s['admin-pagination-btn']}
                 disabled={page >= totalPages}
                 onClick={() => setPage(p => p + 1)}
               >
                 Proxima →
               </button>
             </div>
-            <div className="admin-pagination-size">
+            <div className={s['admin-pagination-size']}>
               <label htmlFor="users-page-size">Por pagina:</label>
               <select
                 id="users-page-size"
                 value={pageSize}
                 onChange={e => handlePageSizeChange(Number(e.target.value))}
-                className="admin-pagination-select"
+                className={s['admin-pagination-select']}
               >
                 {PAGE_SIZE_OPTIONS.map(size => (
                   <option key={size} value={size}>{size}</option>

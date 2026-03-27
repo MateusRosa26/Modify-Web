@@ -234,24 +234,24 @@
   cursor: not-allowed;
 }
 
-.action-buttons .btn-secondary {
+.action-buttons :global(.btn-secondary) {
   background: #f7fafc;
   color: #4a5568;
   border: 2px solid #e2e8f0;
 }
 
-.action-buttons .btn-secondary:hover:not(:disabled) {
+.action-buttons :global(.btn-secondary):hover:not(:disabled) {
   background: #edf2f7;
   border-color: #cbd5e0;
 }
 
-.action-buttons .btn-primary {
+.action-buttons :global(.btn-primary) {
   background: linear-gradient(135deg, #e6a57e 0%, #d69e2e 100%);
   color: white;
   box-shadow: 0 4px 12px rgba(230, 165, 126, 0.3);
 }
 
-.action-buttons .btn-primary:hover:not(:disabled) {
+.action-buttons :global(.btn-primary):hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(230, 165, 126, 0.4);
 }

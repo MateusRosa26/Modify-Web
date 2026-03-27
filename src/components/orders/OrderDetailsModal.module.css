@@ -121,7 +121,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.order-details-modal-content .order-detail-section .detail-item span.status-badge {
+.order-details-modal-content .order-detail-section .detail-item span:global(.status-badge) {
   align-self: flex-start;
 }
 
@@ -296,7 +296,7 @@
 }
 
 /* Ações - rodapé do modal */
-.order-details-modal-content .modal-actions {
+.order-details-modal-content :global(.modal-actions) {
   margin-top: 8px;
   padding-top: 24px;
   border-top: 1px solid #e8ecf0;
@@ -308,7 +308,7 @@
   border-radius: 0 0 12px 12px;
 }
 
-.order-details-modal-content .modal-actions h3 {
+.order-details-modal-content :global(.modal-actions) h3 {
   font-size: 14px;
   font-weight: 600;
   color: #2d3748;
@@ -370,7 +370,7 @@
     padding: 20px 20px 28px;
   }
 
-  .order-details-modal-content .modal-actions {
+  .order-details-modal-content :global(.modal-actions) {
     margin-left: -20px;
     margin-right: -20px;
     margin-bottom: -28px;
@@ -399,7 +399,7 @@
     padding: 16px 18px;
   }
 
-  .order-details-modal-content .modal-actions {
+  .order-details-modal-content :global(.modal-actions) {
     margin-left: -16px;
     margin-right: -16px;
     padding: 16px;

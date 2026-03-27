@@ -100,7 +100,7 @@
    SEÇÕES
    ============================================ */
 
-section {
+.personal-data-settings section {
   background: #FFFFFF;
   border-radius: 20px;
   padding: 24px;
@@ -109,11 +109,11 @@ section {
   transition: box-shadow 0.2s;
 }
 
-section:hover {
+.personal-data-settings section:hover {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-section h2 {
+.personal-data-settings section h2 {
   font-size: 20px;
   font-weight: 600;
   color: #111827;
@@ -135,15 +135,15 @@ section h2 {
 
 
 
-.form-row .form-group {
+.form-row :global(.form-group) {
   margin-bottom: 0;
 }
 
-.form-group.flex-1 {
+:global(.form-group).flex-1 {
   flex: 1;
 }
 
-.form-group.flex-2 {
+:global(.form-group).flex-2 {
   flex: 2;
 }
 
@@ -371,7 +371,7 @@ section h2 {
     padding: 24px;
   }
 
-  section {
+  .personal-data-settings section {
     padding: 20px;
   }
 }
@@ -398,11 +398,11 @@ section h2 {
 
 
 
-  section {
+  .personal-data-settings section {
     padding: 20px;
   }
 
-  section h2 {
+  .personal-data-settings section h2 {
     font-size: 18px;
     margin-bottom: 20px;
   }
@@ -412,7 +412,7 @@ section h2 {
     gap: 0;
   }
 
-  .form-row .form-group {
+  .form-row :global(.form-group) {
     margin-bottom: 20px;
   }
 
@@ -434,7 +434,7 @@ section h2 {
 
 
 
-  section {
+  .personal-data-settings section {
     padding: 16px;
   }
 

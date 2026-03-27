@@ -75,21 +75,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           </NavLink>
           <NavLink
             to={ROUTES.ADMIN_SELLERS}
-            className={({ isActive }) => `admin-sidebar-link${isActive ? ' active' : ''}`}
+            className={({ isActive }) => `${s['admin-sidebar-link']}${isActive ? ` ${s.active}` : ''}`}
           >
             <FiUsers size={20} />
             <span>Vendedores</span>
           </NavLink>
           <NavLink
             to={ROUTES.ADMIN_USERS}
-            className={({ isActive }) => `admin-sidebar-link${isActive ? ' active' : ''}`}
+            className={({ isActive }) => `${s['admin-sidebar-link']}${isActive ? ` ${s.active}` : ''}`}
           >
             <FiUser size={20} />
             <span>Usuários</span>
           </NavLink>
           <NavLink
             to={ROUTES.ADMIN_COUPONS}
-            className={({ isActive }) => `admin-sidebar-link${isActive ? ' active' : ''}`}
+            className={({ isActive }) => `${s['admin-sidebar-link']}${isActive ? ` ${s.active}` : ''}`}
           >
             <FiTag size={20} />
             <span>Cupons</span>

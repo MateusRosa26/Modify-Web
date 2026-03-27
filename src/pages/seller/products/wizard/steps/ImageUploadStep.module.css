@@ -308,12 +308,12 @@
 
 
 
-.btn-secondary.active {
+:global(.btn-secondary).active {
   background: var(--color-primary);
   color: white;
 }
 
-.btn-secondary.active:hover {
+:global(.btn-secondary).active:hover {
   background: var(--color-info);
 }
 
@@ -327,3 +327,8 @@
 
 
 /* step-tip usa estética global definida em ProductWizard.css */
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

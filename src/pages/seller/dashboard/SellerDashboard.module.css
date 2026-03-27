@@ -423,7 +423,7 @@
   margin: 0;
 }
 
-.card-header .btn-link {
+.card-header :global(.btn-link) {
   background: none !important;
   border: none !important;
   color: #1a202c !important;
@@ -434,7 +434,7 @@
   transition: all 0.2s;
 }
 
-.card-header .btn-link:hover {
+.card-header :global(.btn-link):hover {
   background: #e6a57e !important;
   color: white !important;
 }
@@ -714,7 +714,7 @@
   font-size: inherit;
 }
 
-.dashboard-top5 .product-info .status-badge,
+.dashboard-top5 .product-info :global(.status-badge),
 .dashboard-top5 .product-info .stock-status {
   padding: 0.2rem 0.5rem;
   border-radius: 9999px;
@@ -952,7 +952,7 @@
     font-size: 16px;
   }
 
-  .card-header .btn-link {
+  .card-header :global(.btn-link) {
     font-size: 14px;
     padding: 6px 10px;
   }

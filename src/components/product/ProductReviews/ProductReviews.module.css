@@ -209,6 +209,17 @@
   background: #f9f9f9;
 }
 
+.star {
+  font-size: 1.25rem;
+  color: #d1d5db;
+  cursor: default;
+  transition: color 0.15s ease;
+}
+
+.star.filled {
+  color: #f59e0b;
+}
+
 @media (max-width: 768px) {
   .reviews-summary {
     flex-direction: column;

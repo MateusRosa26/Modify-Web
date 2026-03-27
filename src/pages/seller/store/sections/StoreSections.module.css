@@ -116,16 +116,16 @@
     -webkit-tap-highlight-color: rgba(230, 165, 126, 0.1);
   }
 
-  button,
-  a,
-  [role="button"] {
+  .store-sections button,
+  .store-sections a,
+  .store-sections [role="button"] {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
 
-  input,
-  textarea,
-  select {
+  .store-sections input,
+  .store-sections textarea,
+  .store-sections select {
     font-size: 16px !important; /* Previne zoom no iOS */
   }
 
@@ -1075,16 +1075,16 @@
 
 
 
-.section-detail-modal .modal-content {
+.section-detail-modal :global(.modal-content) {
   overflow: visible;
 }
 
-.section-detail-modal .modal-content .modal-header {
+.section-detail-modal :global(.modal-content) :global(.modal-header) {
   overflow: visible;
 }
 
 /* Garantir que o botão de fechar seja sempre visível no modal de detalhes */
-.section-detail-modal .modal-header .btn-close {
+.section-detail-modal :global(.modal-header) .btn-close {
   flex-shrink: 0 !important;
   margin-left: 1rem !important;
   z-index: 100 !important;
@@ -1104,15 +1104,15 @@
   border-radius: 6px !important;
 }
 
-.section-detail-modal .modal-header .btn-close:hover {
+.section-detail-modal :global(.modal-header) .btn-close:hover {
   color: #1a202c !important;
   background: #edf2f7 !important;
   border-color: #cbd5e0 !important;
   transform: scale(1.05);
 }
 
-.section-detail-modal .modal-header .btn-close svg,
-.section-detail-modal .modal-header .btn-close .fi-x {
+.section-detail-modal :global(.modal-header) .btn-close svg,
+.section-detail-modal :global(.modal-header) .btn-close .fi-x {
   display: block !important;
   width: 20px !important;
   height: 20px !important;
@@ -1125,7 +1125,7 @@
 }
 
 /* Garantir que todos os ícones dentro do botão sejam visíveis */
-.section-detail-modal .modal-header .btn-close * {
+.section-detail-modal :global(.modal-header) .btn-close * {
   display: block !important;
   opacity: 1 !important;
   visibility: visible !important;
@@ -1586,13 +1586,13 @@
   margin-bottom: 1rem;
 }
 
-.add-products-modal .selection-controls .btn-primary {
+.add-products-modal .selection-controls :global(.btn-primary) {
   background: #e6a57e; /* cor brand */
   color: white;
   border-color: #e6a57e;
 }
 
-.add-products-modal .selection-controls .btn-primary:hover:not(:disabled) {
+.add-products-modal .selection-controls :global(.btn-primary):hover:not(:disabled) {
   background: #d4946b; /* cor brand hover */
   border-color: #d4946b;
 }
@@ -1622,7 +1622,7 @@
   min-height: 600px;
 }
 
-.add-products-modal .modal-content.modal-content-large {
+.add-products-modal :global(.modal-content).modal-content-large {
   max-width: calc(100% - 320px);
   width: calc(100% - 320px);
 }
@@ -1809,8 +1809,8 @@
 }
 
 /* Botão danger para modais - NÃO afeta os btn-icon */
-.modal-actions .btn-danger,
-button.btn-danger:not(.btn-icon) {
+.modal-actions :global(.btn-danger),
+.store-sections button:global(.btn-danger):not(.btn-icon) {
   background: #e53e3e;
   color: white;
   border: none;
@@ -1825,8 +1825,8 @@ button.btn-danger:not(.btn-icon) {
   justify-content: center;
 }
 
-.modal-actions .btn-danger img,
-button.btn-danger:not(.btn-icon) img {
+.modal-actions :global(.btn-danger) img,
+.store-sections button:global(.btn-danger):not(.btn-icon) img {
   width: 18px;
   height: 18px;
   object-fit: contain;
@@ -1834,15 +1834,15 @@ button.btn-danger:not(.btn-icon) img {
   filter: brightness(0) invert(1);
 }
 
-.modal-actions .btn-danger:hover:not(:disabled),
-button.btn-danger:not(.btn-icon):hover:not(:disabled) {
+.modal-actions :global(.btn-danger):hover:not(:disabled),
+.store-sections button:global(.btn-danger):not(.btn-icon):hover:not(:disabled) {
   background: #c53030;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
 }
 
-.modal-actions .btn-danger:disabled,
-button.btn-danger:not(.btn-icon):disabled {
+.modal-actions :global(.btn-danger):disabled,
+.store-sections button:global(.btn-danger):not(.btn-icon):disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -2094,7 +2094,7 @@ button.btn-danger:not(.btn-icon):disabled {
     margin-left: auto;
   }
 
-  .add-products-modal .modal-content.modal-content-large {
+  .add-products-modal :global(.modal-content).modal-content-large {
     max-width: calc(100% - 160px);
     width: calc(100% - 160px);
   }
@@ -2488,13 +2488,13 @@ button.btn-danger:not(.btn-icon):disabled {
     width: 100%;
   }
 
-  .selection-controls .btn-primary {
+  .selection-controls :global(.btn-primary) {
     width: 100%;
   }
 
 
 
-  .add-products-modal .modal-content.modal-content-large {
+  .add-products-modal :global(.modal-content).modal-content-large {
     max-width: 100%;
     width: 100%;
     min-height: auto;
@@ -2506,11 +2506,11 @@ button.btn-danger:not(.btn-icon):disabled {
     padding: 0;
   }
 
-  .add-products-modal .modal-body {
+  .add-products-modal :global(.modal-body) {
     padding: 1rem;
   }
 
-  .add-products-modal .modal-header {
+  .add-products-modal :global(.modal-header) {
     padding: 1.25rem 1rem;
   }
 
@@ -2936,7 +2936,7 @@ button.btn-danger:not(.btn-icon):disabled {
   width: 100%;
 }
 
-.confirm-remove-modal .modal-header {
+.confirm-remove-modal :global(.modal-header) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2944,14 +2944,14 @@ button.btn-danger:not(.btn-icon):disabled {
   border-bottom: 1px solid #e2e8f0;
 }
 
-.confirm-remove-modal .modal-header h2 {
+.confirm-remove-modal :global(.modal-header) h2 {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
   color: #1a202c;
 }
 
-.confirm-remove-modal .modal-body {
+.confirm-remove-modal :global(.modal-body) {
   padding: 1.5rem;
 }
 
