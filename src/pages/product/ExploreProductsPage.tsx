@@ -268,7 +268,7 @@ export const ExploreProductsPage: React.FC = () => {
         <div className={`${s['explore-products-container']} ${s['explore-products-container--below-banner']}`}>
           <div className={s['explore-products-layout']}>
             {/* Sidebar de Filtros — recolhível */}
-            <aside className={`explore-filters-sidebar${isSidebarCollapsed ? ' explore-filters-sidebar--collapsed' : ''}`}>
+            <aside className={`${s['explore-filters-sidebar']}${isSidebarCollapsed ? ' explore-filters-sidebar--collapsed' : ''}`}>
               {isSidebarCollapsed ? (
                 <>
                   <button
