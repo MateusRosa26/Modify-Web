@@ -4,6 +4,17 @@ import type { PublicCoupon } from '@hooks/coupons/use-public-coupons';
 import { formatCurrency } from '@utils/formatters';
 import s from './CouponCard.module.css';
 
+export const PENDING_COUPON_KEY = 'pending_coupon_code';
+
+/** Save coupon code to localStorage so CheckoutCouponSection auto-applies it */
+export function savePendingCoupon(code: string): void {
+  try {
+    localStorage.setItem(PENDING_COUPON_KEY, code.toUpperCase());
+  } catch {
+    // storage full or blocked
+  }
+}
+
 interface CouponCardProps {
   coupon: PublicCoupon;
   onApply?: (code: string) => void;
@@ -34,6 +45,7 @@ function formatMinPurchase(min: number | null): string | null {
 
 export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact = false }) => {
   const [copied, setCopied] = useState(false);
+  const [applied, setApplied] = useState(false);
 
   const handleCopy = useCallback(async () => {
     try {
@@ -44,6 +56,16 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact
       // fallback silencioso
     }
   }, [coupon.code]);
+
+  const handleApply = useCallback(() => {
+    if (onApply) {
+      onApply(coupon.code);
+    } else {
+      savePendingCoupon(coupon.code);
+    }
+    setApplied(true);
+    setTimeout(() => setApplied(false), 3000);
+  }, [coupon.code, onApply]);
 
   const discount = formatDiscount(coupon);
   const validity = formatValidity(coupon.valid_until);
@@ -61,12 +83,9 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact
           <button className={s.btnCopy} onClick={handleCopy} title="Copiar código">
             {copied ? <FiCheck size={14} /> : <FiCopy size={14} />}
           </button>
-          {onApply && (
-            <button className={s.btnApply} onClick={() => onApply(coupon.code)} title="Aplicar cupom">
-              <FiShoppingCart size={14} />
-              <span>Aplicar</span>
-            </button>
-          )}
+          <button className={`${s.btnApply}${applied ? ` ${s.btnApplied}` : ''}`} onClick={handleApply} title="Aplicar cupom" disabled={applied}>
+            {applied ? <><FiCheck size={14} /> <span>Salvo</span></> : <><FiShoppingCart size={14} /> <span>Aplicar</span></>}
+          </button>
         </div>
       </div>
     );
@@ -89,12 +108,9 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact
           {validity && <span className={s.condition}>{validity}</span>}
         </div>
       </div>
-      {onApply && (
-        <button className={s.btnApplyFull} onClick={() => onApply(coupon.code)}>
-          <FiShoppingCart size={16} />
-          Aplicar no carrinho
-        </button>
-      )}
+      <button className={`${s.btnApplyFull}${applied ? ` ${s.btnAppliedFull}` : ''}`} onClick={handleApply} disabled={applied}>
+        {applied ? <><FiCheck size={16} /> Cupom será aplicado no checkout</> : <><FiShoppingCart size={16} /> Aplicar no carrinho</>}
+      </button>
     </div>
   );
 };

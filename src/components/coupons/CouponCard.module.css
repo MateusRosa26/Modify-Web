@@ -62,6 +62,13 @@
   transition: background 0.15s, color 0.15s;
 }
 .btnApplyFull:hover { background: #e6a57e; color: #fff; }
+.btnAppliedFull {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #059669;
+  cursor: default;
+}
+.btnAppliedFull:hover { background: #ecfdf5; color: #059669; }
 
 /* ── Compact Card (product page version) ──────────── */
 .cardCompact {
@@ -110,6 +117,13 @@
   white-space: nowrap;
 }
 .btnApply:hover { background: #e6a57e; color: #fff; }
+.btnApplied {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #059669;
+  cursor: default;
+}
+.btnApplied:hover { background: #ecfdf5; color: #059669; }
 
 /* ── Responsive ───────────────────────────────────── */
 @media (max-width: 480px) {
