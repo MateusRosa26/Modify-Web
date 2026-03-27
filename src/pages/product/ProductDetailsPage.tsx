@@ -20,6 +20,7 @@ import { supabase } from '@lib/supabase';
 import { useAuth } from '@contexts/AuthContext';
 // Component imports - using direct paths to avoid Vite cache issues
 import { ImageGallery } from '@components/product/ImageGallery';
+import { ProductCouponBanner } from '@components/coupons/ProductCouponBanner';
 import { ProductReviews } from '@components/product/ProductReviews';
 import { StickyCTABar } from '@components/product/StickyCTABar';
 import { FiHeart, FiShare2, FiCheck, FiLink } from 'react-icons/fi';
@@ -803,7 +804,14 @@ export const ProductDetailsPage: React.FC = () => {
                 )}
               </div>
             </div>
-            
+
+            {product.seller_id && (
+              <ProductCouponBanner
+                sellerId={product.seller_id}
+                productId={product.id}
+              />
+            )}
+
             <div className="product-meta">
               <div 
                 className="rating clickable-rating"
