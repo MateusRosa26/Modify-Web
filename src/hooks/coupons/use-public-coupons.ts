@@ -77,7 +77,7 @@ export const usePublicCoupons = (sellerId: string | null, productId?: string) =>
         .eq('is_public', true)
         .order('discount_value', { ascending: false });
       if (error) throw error;
-      return (data ?? []) as RawCouponRow[];
+      return (data ?? []) as unknown as RawCouponRow[];
     },
   });
 
@@ -95,7 +95,7 @@ export const usePublicCoupons = (sellerId: string | null, productId?: string) =>
         .eq('is_public', true)
         .order('discount_value', { ascending: false });
       if (error) throw error;
-      return (data ?? []) as RawCouponRow[];
+      return (data ?? []) as unknown as RawCouponRow[];
     },
   });
 
