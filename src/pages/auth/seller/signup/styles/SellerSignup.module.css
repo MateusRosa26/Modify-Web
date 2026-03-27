@@ -59,7 +59,7 @@
   transition: all 0.2s;
 }
 
-.back-arrow:hover {
+.back-arrow:hover:not(:disabled) {
   color: #718096;
   background: #f7fafc;
 }
@@ -111,7 +111,7 @@
 }
 
 /* Separadores verticais */
-.tab-step + .tab-step::before {
+.tab-step-separator::before {
   content: '';
   position: absolute;
   left: 0;
@@ -123,17 +123,17 @@
 }
 
 /* Estados */
-.tab-step.completed {
+.tab-step-completed {
   border-bottom-color: #d4b8a0;
   background: #fdfaf7;
 }
 
-.tab-step.active {
+.tab-step-active {
   border-bottom-color: #e6a57e;
   background: #fffcf9;
 }
 
-.tab-step.inactive {
+.tab-step-inactive {
   background: #fafbfc;
 }
 
@@ -151,17 +151,17 @@
   transition: all 0.3s;
 }
 
-.tab-step.completed .tab-step-circle {
+.tab-step-completed .tab-step-circle {
   background: #d4b8a0;
   color: white;
 }
 
-.tab-step.active .tab-step-circle {
+.tab-step-active .tab-step-circle {
   background: #e6a57e;
   color: white;
 }
 
-.tab-step.inactive .tab-step-circle {
+.tab-step-inactive .tab-step-circle {
   background: #e2e8f0;
   color: #a0aec0;
 }
@@ -173,15 +173,15 @@
   transition: color 0.3s;
 }
 
-.tab-step.completed .tab-step-label {
+.tab-step-completed .tab-step-label {
   color: #b8956f;
 }
 
-.tab-step.active .tab-step-label {
+.tab-step-active .tab-step-label {
   color: #c2784a;
 }
 
-.tab-step.inactive .tab-step-label {
+.tab-step-inactive .tab-step-label {
   color: #a0aec0;
   font-weight: 500;
 }
@@ -303,7 +303,7 @@
   box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
 }
 
-.form-input.error {
+.form-input-error {
   border-color: #e53e3e;
 }
 
@@ -317,11 +317,6 @@
   color: #718096;
   font-weight: normal;
   font-size: 12px;
-}
-
-/* Override para checkbox de termos - deve ficar em linha */
-.form-group.terms-checkbox-group {
-  flex-direction: row;
 }
 
 /* =====================================================
@@ -420,7 +415,7 @@
   background: #fef9f5;
 }
 
-.radio-option.active {
+.radio-option-active {
   border-color: #e6a57e;
   background: #fef9f5;
 }
@@ -850,7 +845,7 @@
   }
 
   /* Remove vertical separators in column layout */
-  .tab-step + .tab-step::before {
+  .tab-step-separator::before {
     display: none;
   }
 

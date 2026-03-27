@@ -814,12 +814,12 @@ export default function SellerSignUp() {
 
       {/* E-mail */}
       <div className="form-group">
-        <label className="form-label">
+        <label className={s['form-label']}>
           E-mail de Cadastro <span className="required">*</span>
         </label>
         <input
           type="email"
-          className={`form-input ${errors.email ? s['error'] : ''}`}
+          className={`${s['form-input']} ${errors.email ? s['form-input-error'] : ''}`}
           placeholder="exemplo@email.com"
           value={formData.email}
           onChange={(e) => handleInputChange('email', e.target.value)}
@@ -829,13 +829,13 @@ export default function SellerSignUp() {
 
       {/* Senha */}
       <div className="form-group">
-        <label className="form-label">
+        <label className={s['form-label']}>
           Senha <span className="required">*</span>
         </label>
         <div className={s['input-with-icon']}>
           <input
             type={showPassword ? "text" : "password"}
-            className={`form-input ${errors.password ? s['error'] : ''}`}
+            className={`${s['form-input']} ${errors.password ? s['form-input-error'] : ''}`}
             placeholder="Mínimo 8 caracteres"
             value={formData.password}
             onChange={(e) => handleInputChange('password', e.target.value)}
@@ -854,13 +854,13 @@ export default function SellerSignUp() {
 
       {/* Confirmar Senha */}
       <div className="form-group">
-        <label className="form-label">
+        <label className={s['form-label']}>
           Confirmar Senha <span className="required">*</span>
         </label>
         <div className={s['input-with-icon']}>
           <input
             type={showConfirmPassword ? "text" : "password"}
-            className={`form-input ${errors.confirmPassword ? s['error'] : ''}`}
+            className={`${s['form-input']} ${errors.confirmPassword ? s['form-input-error'] : ''}`}
             placeholder="Digite a senha novamente"
             value={formData.confirmPassword}
             onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
@@ -897,7 +897,7 @@ export default function SellerSignUp() {
             </label>
             <input
               type="text"
-              className={`${s['form-input']} ${errors.fullName ? s['error'] : ''}`}
+              className={`${s['form-input']} ${errors.fullName ? s['form-input-error'] : ''}`}
               placeholder="Razão social da empresa"
               value={formData.fullName}
               onChange={(e) => handleInputChange('fullName', e.target.value)}
@@ -926,7 +926,7 @@ export default function SellerSignUp() {
             </label>
             <input
               type="text"
-              className={`${s['form-input']} ${errors.cnpj ? s['error'] : ''}`}
+              className={`${s['form-input']} ${errors.cnpj ? s['form-input-error'] : ''}`}
               placeholder="00.000.000/0000-00"
               value={formData.cnpj}
               onChange={(e) => handleInputChange('cnpj', e.target.value)}
@@ -940,7 +940,7 @@ export default function SellerSignUp() {
             </label>
             <input
               type="text"
-              className={`${s['form-input']} ${errors.inscricao_estadual_municipal ? s['error'] : ''}`}
+              className={`${s['form-input']} ${errors.inscricao_estadual_municipal ? s['form-input-error'] : ''}`}
               placeholder="Inscrição estadual (opcional)"
               value={formData.inscricao_estadual_municipal}
               onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
@@ -979,7 +979,7 @@ export default function SellerSignUp() {
             </label>
             <input
               type="text"
-              className={`${s['form-input']} ${errors.cpfResponsavel ? s['error'] : ''}`}
+              className={`${s['form-input']} ${errors.cpfResponsavel ? s['form-input-error'] : ''}`}
               placeholder="000.000.000-00"
               value={formData.cpfResponsavel}
               onChange={(e) => handleInputChange('cpfResponsavel', e.target.value)}
@@ -993,7 +993,7 @@ export default function SellerSignUp() {
             </label>
             <input
               type="tel"
-              className={`${s['form-input']} ${errors.phone ? s['error'] : ''}`}
+              className={`${s['form-input']} ${errors.phone ? s['form-input-error'] : ''}`}
               placeholder="(11) 99999-9999"
               value={formData.phone}
               onChange={(e) => handleInputChange('phone', e.target.value)}
@@ -1011,7 +1011,7 @@ export default function SellerSignUp() {
             </label>
             <input
               type="text"
-              className={`${s['form-input']} ${errors.birthDate ? s['error'] : ''}`}
+              className={`${s['form-input']} ${errors.birthDate ? s['form-input-error'] : ''}`}
               placeholder="DD/MM/AAAA"
               value={formData.birthDate}
               onChange={(e) => handleInputChange('birthDate', e.target.value)}
@@ -1038,7 +1038,7 @@ export default function SellerSignUp() {
             <div className={s['input-with-button']}>
               <input
                 type="text"
-                className={`${s['form-input']} ${errors.cep ? s['error'] : ''} ${isLoadingCEP ? 'loading' : ''}`}
+                className={`${s['form-input']} ${errors.cep ? s['form-input-error'] : ''} ${isLoadingCEP ? 'loading' : ''}`}
                 placeholder="00000-000"
                 value={formData.cep}
                 onChange={(e) => handleInputChange('cep', e.target.value)}
@@ -1078,7 +1078,7 @@ export default function SellerSignUp() {
             </label>
             <input
               type="text"
-              className={`${s['form-input']} ${errors.endereco ? s['error'] : ''}`}
+              className={`${s['form-input']} ${errors.endereco ? s['form-input-error'] : ''}`}
               placeholder="Rua, Avenida, etc."
               value={formData.endereco}
               onChange={(e) => handleInputChange('endereco', e.target.value)}
@@ -1091,7 +1091,7 @@ export default function SellerSignUp() {
             </label>
             <input
               type="text"
-              className={`${s['form-input']} ${errors.numero ? s['error'] : ''}`}
+              className={`${s['form-input']} ${errors.numero ? s['form-input-error'] : ''}`}
               placeholder="123"
               value={formData.numero}
               onChange={(e) => handleInputChange('numero', e.target.value)}
@@ -1108,7 +1108,7 @@ export default function SellerSignUp() {
             </label>
             <input
               type="text"
-              className={`${s['form-input']} ${errors.complemento ? s['error'] : ''}`}
+              className={`${s['form-input']} ${errors.complemento ? s['form-input-error'] : ''}`}
               placeholder="Apto, Bloco, etc. (opcional)"
               value={formData.complemento}
               onChange={(e) => handleInputChange('complemento', e.target.value)}
@@ -1276,8 +1276,10 @@ export default function SellerSignUp() {
             { step: 3, label: 'Pagamento' },
           ].map(({ step, label }) => (
             <div key={step} className={`${s['tab-step']} ${
-              step < currentStep ? s['completed'] : step === currentStep ? s['active'] : s['inactive']
-            }`}>
+              step < currentStep ? s['tab-step-completed'] :
+              step === currentStep ? s['tab-step-active'] :
+              s['tab-step-inactive']
+            }${step > 1 ? ` ${s['tab-step-separator']}` : ''}`}>
               <span className={s['tab-step-circle']}>
                 {step < currentStep ? <FiCheck size={14} /> : step}
               </span>
