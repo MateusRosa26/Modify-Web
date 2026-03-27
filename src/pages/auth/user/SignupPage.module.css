@@ -64,6 +64,11 @@
   background: #f7fafc;
 }
 
+.back-arrow:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .signup-title {
   font-size: 26px;
   font-weight: 700;

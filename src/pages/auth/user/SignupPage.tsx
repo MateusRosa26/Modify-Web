@@ -36,6 +36,7 @@ export const UserSignupPage: React.FC = () => {
                 type="button"
                 onClick={() => navigate('/')}
                 className={s['back-arrow']}
+                aria-label="Voltar"
               >
                 <FiChevronLeft size={20} />
               </button>

@@ -584,7 +584,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         </div>
 
         {/* Row 3: Número | Complemento */}
-        <div className={`${s['form-row']} ${s['cols-2-1']}`}>
+        <div className={`${s['form-row']} ${s['cols-2']}`}>
           <div className="form-group">
             <label htmlFor="number" className={s['form-label']}>Número <span className="required">*</span></label>
             <input

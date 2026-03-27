@@ -86,9 +86,8 @@
 
 .optional {
   color: #a0aec0;
-  font-weight: normal;
-  font-size: 11px;
-  margin-left: 4px;
+  font-weight: 400;
+  font-size: 12px;
 }
 
 /* =====================================================
