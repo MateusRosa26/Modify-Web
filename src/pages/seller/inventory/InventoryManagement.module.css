@@ -1190,3 +1190,8 @@
     min-width: calc(50% - 0.5rem);
   }
 }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
