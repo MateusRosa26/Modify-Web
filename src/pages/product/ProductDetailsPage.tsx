@@ -893,11 +893,6 @@ export const ProductDetailsPage: React.FC = () => {
                   Tamanhos riscados estão esgotados no momento
                 </p>
               )}
-              {sizeError && (
-                <p className="size-error-message" role="alert">
-                  ⚠ Selecione um tamanho para continuar
-                </p>
-              )}
               {product.is_on_demand && selectedSize && selectedColor && (
                 <p className="on-demand-badge">
                   <span className="on-demand-bar" aria-hidden="true" />
