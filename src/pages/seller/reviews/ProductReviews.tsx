@@ -134,7 +134,7 @@ export const ProductReviews: React.FC = () => {
     return Array.from({ length: 5 }, (_, i) => (
       <FiStar
         key={i}
-        className={i < rating ? 'star filled' : 'star'}
+        className={`${s.star} ${i < rating ? s.filled : ''}`}
         size={16}
       />
     ));
