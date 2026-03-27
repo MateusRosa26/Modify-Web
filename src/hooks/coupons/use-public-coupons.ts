@@ -110,8 +110,8 @@ export const usePublicCoupons = (sellerId: string | null, productId?: string) =>
     .filter(c => {
       if (!isValid(c) || !matchesProduct(c, productId)) return false;
       const sellerIds: string[] | null = c.applicable_seller_ids ?? null;
-      if (sellerIds && sellerIds.length > 0 && sellerId) {
-        return sellerIds.includes(sellerId);
+      if (sellerIds && sellerIds.length > 0) {
+        return sellerId ? sellerIds.includes(sellerId) : false;
       }
       return true;
     })

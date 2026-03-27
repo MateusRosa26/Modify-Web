@@ -186,4 +186,39 @@ describe('usePublicCoupons', () => {
     expect(codes).toContain('UNIVERSAL');
     expect(codes).not.toContain('NOMATCH');
   });
+
+  it('filtra cupons da plataforma por applicable_seller_ids', async () => {
+    const matchingPlatform = makePlatformCoupon({
+      id: 'pc-match',
+      code: 'MODIFY_MATCH',
+      applicable_seller_ids: ['seller-1', 'seller-2'],
+    });
+    const nonMatchingPlatform = makePlatformCoupon({
+      id: 'pc-no-match',
+      code: 'MODIFY_NOMATCH',
+      applicable_seller_ids: ['seller-99'],
+    });
+    const universalPlatform = makePlatformCoupon({
+      id: 'pc-universal',
+      code: 'MODIFY_ALL',
+      applicable_seller_ids: null,
+    });
+
+    fromMock
+      .mockImplementationOnce(() => buildChain({ data: [], error: null }))
+      .mockImplementationOnce(() =>
+        buildChain({ data: [matchingPlatform, nonMatchingPlatform, universalPlatform], error: null })
+      );
+
+    const { result } = renderHook(() => usePublicCoupons('seller-1'), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    const codes = result.current.platformCoupons.map(c => c.code);
+    expect(codes).toContain('MODIFY_MATCH');
+    expect(codes).toContain('MODIFY_ALL');
+    expect(codes).not.toContain('MODIFY_NOMATCH');
+  });
 });

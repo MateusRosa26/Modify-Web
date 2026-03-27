@@ -40,8 +40,8 @@ export const StoreCouponsModal: React.FC<StoreCouponsModalProps> = ({
   const totalCoupons = sellerCoupons.length + platformCoupons.length;
 
   return (
-    <div className={s.overlay} onClick={onClose} role="dialog" aria-modal="true" aria-label={`Cupons de ${storeName}`}>
-      <div className={s.modal} onClick={e => e.stopPropagation()}>
+    <div className={s.overlay} onClick={onClose}>
+      <div className={s.modal} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={`Cupons de ${storeName}`}>
         <div className={s.header}>
           <h2 className={s.title}>Cupons disponíveis</h2>
           <button className={s.closeBtn} onClick={onClose} aria-label="Fechar">
