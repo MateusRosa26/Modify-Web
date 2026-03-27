@@ -805,13 +805,6 @@ export const ProductDetailsPage: React.FC = () => {
               </div>
             </div>
 
-            {product.seller_id && (
-              <ProductCouponBanner
-                sellerId={product.seller_id}
-                productId={product.id}
-              />
-            )}
-
             <div className="product-meta">
               <div 
                 className="rating clickable-rating"
@@ -978,6 +971,13 @@ export const ProductDetailsPage: React.FC = () => {
                 </div>
               )}
             </div>
+
+            {product.seller_id && (
+              <ProductCouponBanner
+                sellerId={product.seller_id}
+                productId={product.id}
+              />
+            )}
 
             <div className="actions-group">
               <button className="btn-buy" onClick={handleBuy} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
