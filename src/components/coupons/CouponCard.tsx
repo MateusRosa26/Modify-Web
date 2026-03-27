@@ -76,20 +76,26 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact
   if (compact) {
     return (
       <div className={s.cardCompact}>
-        <div className={s.compactLeft}>
-          <span className={s.discountBadge}>{discount}</span>
-          <span className={s.codeText}>{coupon.code}</span>
-          {maxDiscount && <span className={s.conditionText}>{maxDiscount}</span>}
-          {minPurchase && <span className={s.conditionText}>{minPurchase}</span>}
+        <div className={s.compactMain}>
+          <div className={s.compactLeft}>
+            <span className={s.discountBadge}>{discount}</span>
+            <span className={s.codeText}>{coupon.code}</span>
+          </div>
+          <div className={s.compactActions}>
+            <button className={s.btnCopy} onClick={handleCopy} title="Copiar código">
+              {copied ? <FiCheck size={14} /> : <FiCopy size={14} />}
+            </button>
+            <button className={`${s.btnApply}${applied ? ` ${s.btnApplied}` : ''}`} onClick={handleApply} title="Aplicar cupom" disabled={applied}>
+              {applied ? <><FiCheck size={14} /> <span>Salvo</span></> : <><FiShoppingCart size={14} /> <span>Aplicar</span></>}
+            </button>
+          </div>
         </div>
-        <div className={s.compactActions}>
-          <button className={s.btnCopy} onClick={handleCopy} title="Copiar código">
-            {copied ? <FiCheck size={14} /> : <FiCopy size={14} />}
-          </button>
-          <button className={`${s.btnApply}${applied ? ` ${s.btnApplied}` : ''}`} onClick={handleApply} title="Aplicar cupom" disabled={applied}>
-            {applied ? <><FiCheck size={14} /> <span>Salvo</span></> : <><FiShoppingCart size={14} /> <span>Aplicar</span></>}
-          </button>
-        </div>
+        {(maxDiscount || minPurchase) && (
+          <div className={s.compactConditions}>
+            {maxDiscount && <span className={s.conditionText}>{maxDiscount}</span>}
+            {minPurchase && <span className={s.conditionText}>{minPurchase}</span>}
+          </div>
+        )}
       </div>
     );
   }

@@ -73,16 +73,22 @@
 /* ── Compact Card (product page version) ──────────── */
 .cardCompact {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 0.25rem;
   border: 1px dashed #e6a57e;
   border-radius: 8px;
   padding: 0.5rem 0.75rem;
   background: #fdf8f4;
 }
 
-.compactLeft { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; min-width: 0; }
+.compactMain {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.compactLeft { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .discountBadge { font-size: 0.8125rem; font-weight: 700; color: #b45309; white-space: nowrap; }
 
 .codeText {
@@ -95,6 +101,12 @@
   border-radius: 4px;
   padding: 0.125rem 0.375rem;
   letter-spacing: 0.03em;
+}
+
+.compactConditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.625rem;
 }
 
 .conditionText { font-size: 0.6875rem; color: #9ca3af; white-space: nowrap; }
@@ -130,6 +142,6 @@
   .card { padding: 0.75rem; }
   .discountValue { font-size: 1rem; }
   .btnApplyFull { font-size: 0.75rem; padding: 0.4375rem; }
-  .cardCompact { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-  .compactActions { width: 100%; justify-content: flex-end; }
+  .compactMain { flex-wrap: wrap; }
+  .compactActions { margin-left: auto; }
 }
