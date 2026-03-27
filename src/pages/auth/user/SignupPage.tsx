@@ -18,56 +18,51 @@ export const UserSignupPage: React.FC = () => {
   });
 
   const handleSignupSuccess = () => {
-    // Após cadastro, redirecionar para verificação de email (igual ao fluxo do vendedor)
     navigate('/user/verify-email', { replace: true });
   };
 
   const handleError = (error: string) => {
     console.error('Signup error:', error);
-    // Aqui você pode mostrar um toast ou modal de erro
   };
 
   return (
     <>
       <PageHelmet seoData={seoData} />
-      <div className={s['signup-page']}>
-        <div className={s['auth-container']}>
-          <div className={s['auth-header']}>
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className={s['signup-header-back']}
-          >
-            <FiChevronLeft /> Voltar
-          </button>
-          <h1>MODIFY</h1>
-          <p>Marketplace de Moda Único</p>
-        </div>
+      <div className={s['signup-container']}>
+        <div className={s['signup-content']}>
+          <div className={s['signup-header']}>
+            <div className={s['signup-title-row']}>
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className={s['back-arrow']}
+              >
+                <FiChevronLeft size={20} />
+              </button>
+              <h1 className={s['signup-title']}>MODIFY</h1>
+            </div>
+            <p className={s['signup-subtitle']}>Marketplace de Moda Único</p>
+          </div>
 
-        <div className={s['auth-content']}>
-          <UserSignupForm
-            onSuccess={handleSignupSuccess}
-            onError={handleError}
-          />
-        </div>
+          <div className={s['signup-body']}>
+            <UserSignupForm
+              onSuccess={handleSignupSuccess}
+              onError={handleError}
+            />
+          </div>
 
-        <div className={s['auth-footer']}>
-          <p>
-            Já tem uma conta?{' '}
-            <a href="/login">Faça login</a>
-          </p>
-          <p>
-            É vendedor?{' '}
-            <a href="/seller/signup">Cadastre-se como vendedor</a>
-          </p>
-          <p>
-            Ao continuar, você concorda com nossos{' '}
-            <a href="/terms">Termos de Uso</a> e{' '}
-            <a href="/privacy">Política de Privacidade</a>
-          </p>
+          <div className={s['signup-footer']}>
+            <div className={s['footer-row']}>
+              <span className={s['footer-text']}>Já tem uma conta?</span>
+              <a href="/login" className={s['footer-link']}>Faça login</a>
+            </div>
+            <div className={s['footer-row']}>
+              <span className={s['footer-text']}>É vendedor?</span>
+              <a href="/seller/signup" className={s['footer-link']}>Cadastre-se como vendedor</a>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
     </>
   );
 };
