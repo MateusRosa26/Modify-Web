@@ -672,6 +672,23 @@
   flex-direction: row;
   gap: 0.5rem;
   align-items: center;
+  width: 100%;
+}
+
+/* Cupons + Seguir crescem juntos para alinhar com a busca abaixo */
+.store-action-btn--coupons,
+.store-action-btn--follow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Compartilhar alinha com o ordenar abaixo */
+.store-share-container {
+  flex: 0 0 160px;
+}
+.store-share-container .store-action-btn--share {
+  width: 100%;
+  justify-content: center;
 }
 
 /* Busca + sort dentro da store-info, alinhados à direita */
@@ -679,12 +696,11 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  justify-content: flex-end;
   width: 100%;
 }
 
 .store-info-search .store-search-wrapper {
-  flex: 0 1 220px;
+  flex: 1 1 0;
   min-width: 120px;
 }
 
@@ -699,8 +715,7 @@
 }
 
 .store-info-search :global(.product-sort-select-wrapper) {
-  max-width: 160px;
-  flex: none;
+  flex: 0 0 160px;
 }
 
 .store-info-search :global(.product-sort-select) {
