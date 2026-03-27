@@ -51,7 +51,11 @@ export function buyerPixPendingTemplate(data: BuyerPixPendingEmailData): EmailTe
       ${buildCtaButton('Ver QR Code no Mercado Pago', pix_ticket_url, '#e6a57e')}
     </div>
 
-    <p style="color:#737373;font-size:14px;text-align:center;">Ou acesse a <a href="${escapeHtml(pix_page_url)}" style="color:#e6a57e;font-weight:600;">página do seu pagamento</a> para copiar o código ou gerar um novo PIX caso expire.</p>
+    <p style="text-align:center;margin:12px 0 24px 0;">
+      <a href="${escapeHtml(pix_page_url)}" style="color:#e6a57e;font-weight:600;font-size:14px;text-decoration:none;border:2px solid #e6a57e;border-radius:8px;padding:10px 24px;display:inline-block;">Acompanhar pagamento PIX</a>
+    </p>
+
+    <p style="color:#737373;font-size:14px;text-align:center;">Se você já realizou o pagamento, aguarde a confirmação automática.</p>
   `;
 
   const html = wrapEmailLayout({
