@@ -109,6 +109,7 @@ export const publicRoutes = (
     <Route path="/user/verify-email" element={<UserVerifyEmailPage />} />
     <Route path="/login" element={<LoginPage />} />
     <Route path="/dev/email-preview" element={<EmailPreviewPage />} />
+    <Route path="/dev/signup-preview" element={<SignupPreviewPage />} />
     <Route path="/pedido/:orderId/pix" element={<Suspense fallback={<PageFallback />}><PixPaymentPage /></Suspense>} />
   </>
 )
