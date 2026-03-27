@@ -96,16 +96,14 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact
 
   return (
     <div className={s.card}>
-      <div className={s.discountSection}>
+      <div className={s.topRow}>
         <span className={s.discountValue}>{discount}</span>
+        <code className={s.code}>{coupon.code}</code>
+        <button className={s.btnCopy} onClick={handleCopy} title="Copiar código">
+          {copied ? <><FiCheck size={14} /> Copiado</> : <><FiCopy size={14} /> Copiar</>}
+        </button>
       </div>
       <div className={s.infoSection}>
-        <div className={s.codeRow}>
-          <code className={s.code}>{coupon.code}</code>
-          <button className={s.btnCopy} onClick={handleCopy} title="Copiar código">
-            {copied ? <><FiCheck size={14} /> Copiado</> : <><FiCopy size={14} /> Copiar</>}
-          </button>
-        </div>
         <div className={s.conditions}>
           {maxDiscount && <span className={s.condition}>{maxDiscount}</span>}
           {minPurchase && <span className={s.condition}>{minPurchase}</span>}
