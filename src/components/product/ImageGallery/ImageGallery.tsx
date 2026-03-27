@@ -29,9 +29,13 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
-  // Ordenar imagens por order
+  // Ordenar imagens: principal primeiro, depois por order
   const sortedImages = React.useMemo(() => {
-    return [...images].sort((a, b) => (a.order || 0) - (b.order || 0));
+    return [...images].sort((a, b) => {
+      if (a.is_primary && !b.is_primary) return -1;
+      if (!a.is_primary && b.is_primary) return 1;
+      return (a.order || 0) - (b.order || 0);
+    });
   }, [images]);
 
   // Atualizar índice selecionado quando initialImageIndex mudar
