@@ -75,6 +75,9 @@ export const StoreCouponsModal: React.FC<StoreCouponsModalProps> = ({
               )}
             </>
           )}
+          {totalCoupons > 0 && (
+            <p className={s.disclaimer}>Os cupons não são cumulativos. Apenas um cupom pode ser utilizado por pedido.</p>
+          )}
         </div>
       </div>
     </div>
