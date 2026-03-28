@@ -36,13 +36,16 @@
   border: none;
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
-  padding: 0.625rem 1rem;
+  padding: 0.75rem 1rem;
   font-size: 0.9rem;
   font-weight: 500;
   color: #718096;
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s;
   border-radius: 4px 4px 0 0;
+  min-height: 44px;
+  flex: 1;
+  text-align: center;
 }
 
 .ct-payment__tab--active {
@@ -73,7 +76,7 @@
 }
 
 .ct-card-type__btn {
-  padding: 0.5rem 1.25rem;
+  padding: 0.625rem 1.25rem;
   font-size: 0.875rem;
   font-weight: 500;
   background: #f7fafc;
@@ -81,6 +84,7 @@
   color: #718096;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
+  min-height: 44px;
 }
 
 .ct-card-type__btn:first-child {
@@ -121,13 +125,14 @@
 .ct-input {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  padding: 0.625rem 0.875rem;
-  font-size: 0.9375rem;
+  padding: 0.75rem 0.875rem;
+  font-size: 1rem;
   color: #2d3748;
   background: #fff;
   transition: border-color 0.2s;
   width: 100%;
   box-sizing: border-box;
+  min-height: 48px;
 }
 
 .ct-input:focus {
@@ -446,30 +451,115 @@
   margin: 0;
 }
 
-@media (max-width: 480px) {
+/* ── Responsive: Tablet (≤ 768px) ── */
+@media (max-width: 768px) {
+  .ct-payment {
+    gap: 1.25rem;
+  }
+
+  .ct-payment__tabs {
+    gap: 0.25rem;
+  }
+
+  .ct-payment__tab {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.8125rem;
+  }
+
   .ct-form-row {
     grid-template-columns: 1fr;
   }
+
   .ct-payment__navigation {
     flex-direction: column-reverse;
     gap: 0.75rem;
   }
+
   .ct-payment__navigation .btn-secondary,
   .ct-payment__navigation .btn-payment {
     width: 100%;
     flex: none;
+  }
+
+  .ct-payment__navigation .btn-secondary,
+  .ct-payment__navigation .btn-primary {
+    padding: 0.875rem 1rem;
+    min-height: 48px;
+  }
+
+  .ct-result {
+    padding: 1rem 0;
+    min-height: auto;
+  }
+
+  .ct-result__card {
+    padding: 1.75rem 1.25rem;
+    border-radius: 12px;
+  }
+
+  .ct-result__title {
+    font-size: 1.25rem;
+  }
+
+  .ct-result__desc {
+    font-size: 0.875rem;
+  }
+
+  .ct-result__qr {
+    width: 180px;
+    height: 180px;
+  }
+
+  .ct-result__btn {
+    min-height: 48px;
   }
 }
 
-@media (max-width: 768px) {
-  .ct-payment__navigation {
-    flex-direction: column-reverse;
-    gap: 0.75rem;
+/* ── Responsive: Mobile pequeno (≤ 480px) ── */
+@media (max-width: 480px) {
+  .ct-payment__header h2 {
+    font-size: 1.125rem;
   }
-  .ct-payment__navigation .btn-secondary,
-  .ct-payment__navigation .btn-payment {
+
+  .ct-payment__tab {
+    padding: 0.625rem 0.375rem;
+    font-size: 0.75rem;
+  }
+
+  .ct-card-type {
     width: 100%;
-    flex: none;
+  }
+
+  .ct-card-type__btn {
+    flex: 1;
+  }
+
+  .ct-result__card {
+    padding: 1.5rem 1rem;
+  }
+
+  .ct-result__icon-wrap {
+    width: 56px;
+    height: 56px;
+  }
+
+  .ct-result__icon-wrap svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ct-result__title {
+    font-size: 1.125rem;
+  }
+
+  .ct-result__code {
+    font-size: 0.625rem;
+    padding: 0.5rem;
+  }
+
+  .ct-payment__error {
+    font-size: 0.8125rem;
+    padding: 0.625rem 0.75rem;
   }
 }
 
@@ -523,4 +613,15 @@
   border: none;
   border-radius: 8px;
   flex: 1;
+}
+
+@media (max-width: 480px) {
+  .tds-modal__container {
+    padding: 16px;
+    border-radius: 8px;
+  }
+
+  .tds-modal__iframe {
+    min-height: 350px;
+  }
 }

@@ -99,7 +99,9 @@
   }
 
   .step-label {
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
+    white-space: normal;
+    line-height: 1.2;
   }
 
   .step-connector {
@@ -108,13 +110,23 @@
   }
 }
 
-@media (max-width: 640px) {
-  .step-label {
-    display: none;
-  }
-
+@media (max-width: 480px) {
   .step-indicator-container {
     gap: 0.5rem;
+  }
+
+  .step-label {
+    font-size: 0.625rem;
+  }
+
+  .step-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8125rem;
+  }
+
+  .step-connector {
+    min-width: 16px;
   }
 }
 

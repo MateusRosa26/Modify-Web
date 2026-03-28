@@ -1,6 +1,7 @@
 // src/components/checkout/CheckoutPaymentStepV2.tsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useCart } from '@contexts/CartContext';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCheckout } from '@hooks/checkout';
@@ -40,6 +41,21 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     error: paymentError,
   } = useTransparentPayment();
 
+  // Buscar CPF e nome do cadastro do usuário para pré-preencher
+  const { data: userData } = useQuery({
+    queryKey: ['checkout-user-identity', user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('users')
+        .select('cpf, first_name, last_name')
+        .eq('id', user!.id)
+        .single();
+      return data;
+    },
+    staleTime: Infinity,
+    enabled: !!user?.id,
+  });
+
   // Dados do cartão (inputs normais — sem iframes)
   const [cardType, setCardType] = useState<'credit' | 'debit'>('credit');
   const [cardNumber, setCardNumber] = useState('');
@@ -57,6 +73,19 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const [payerCpf, setPayerCpf] = useState('');
   const [payerFirstName, setPayerFirstName] = useState('');
   const [payerLastName, setPayerLastName] = useState('');
+
+  // Pré-preencher campos com dados do cadastro
+  useEffect(() => {
+    if (!userData) return;
+    if (userData.cpf) {
+      const d = userData.cpf.replace(/\D/g, '');
+      const formatted = d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+      if (!payerCpf) setPayerCpf(formatted);
+      if (!cardCpf) setCardCpf(formatted);
+    }
+    if (userData.first_name && !payerFirstName) setPayerFirstName(userData.first_name);
+    if (userData.last_name && !payerLastName) setPayerLastName(userData.last_name);
+  }, [userData]);
 
   // Controle: pedido criado antes de processar pagamento
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
