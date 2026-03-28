@@ -74,6 +74,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const [loadingInstallments, setLoadingInstallments] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('Processando...');
   const loadingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const brandDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [activeTab, setActiveTab] = useState<PaymentTab>('credit_card');
   const [customerNotes, setCustomerNotes] = useState('');
@@ -521,23 +522,26 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                 setCardNumber(digits.replace(/(.{4})/g, '$1 ').trim());
                 // Detecção instantânea por BIN local
                 setDetectedBrand(detectBrandFromBin(digits));
-                // Confirmação via API do Mercado Pago a partir de 6 dígitos
+                // Confirmação via API do Mercado Pago a partir de 6 dígitos (com debounce)
+                if (brandDebounceRef.current) clearTimeout(brandDebounceRef.current);
                 if (digits.length >= 6) {
-                  getCardBrand(digits.slice(0, 8)).then(result => {
-                    if (result?.brand) {
-                      setDetectedBrand(detectBrandFromBin(result.brand) !== 'unknown'
-                        ? detectBrandFromBin(result.brand)
-                        : detectBrandFromBin(digits));
-                    }
-                  });
-                  if (cardType === 'credit') {
-                    setLoadingInstallments(true);
-                    getInstallmentOptions(digits.slice(0, 8), total).then(options => {
-                      setInstallmentOptions(options);
-                      setSelectedInstallments(1);
-                      setLoadingInstallments(false);
+                  brandDebounceRef.current = setTimeout(() => {
+                    const bin = digits.slice(0, 8);
+                    getCardBrand(bin).then(result => {
+                      if (result?.brand) {
+                        const known: CardBrand[] = ['visa', 'master', 'elo', 'amex', 'hipercard'];
+                        setDetectedBrand(known.includes(result.brand as CardBrand) ? result.brand as CardBrand : detectBrandFromBin(digits));
+                      }
                     });
-                  }
+                    if (cardType === 'credit') {
+                      setLoadingInstallments(true);
+                      getInstallmentOptions(bin, total).then(options => {
+                        setInstallmentOptions(options);
+                        setSelectedInstallments(1);
+                        setLoadingInstallments(false);
+                      });
+                    }
+                  }, 500);
                 } else {
                   setInstallmentOptions([]);
                   setSelectedInstallments(1);

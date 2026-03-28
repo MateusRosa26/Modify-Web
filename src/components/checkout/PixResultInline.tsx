@@ -24,12 +24,22 @@ export const PixResultInline: React.FC<PixResultInlineProps> = ({ result, total,
     enabled: true,
   });
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!result.qr_code) return;
-    navigator.clipboard.writeText(result.qr_code).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 3000);
-    });
+    try {
+      await navigator.clipboard.writeText(result.qr_code);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = result.qr_code;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 3000);
   };
 
   // Success screen — payment detected via polling
