@@ -7,6 +7,7 @@ import { UserVerifyEmailPage } from '@pages/auth/user/VerifyEmailPage'
 import { LoginPage } from '@pages/auth/login/LoginPage'
 import { EmailPreviewPage } from '@pages/dev/EmailPreviewPage'
 import { CheckoutPreviewPage } from '@pages/dev/CheckoutPreviewPage'
+import { CheckoutLayoutMockup } from '@pages/dev/CheckoutLayoutMockup'
 import { MarketplaceLayout } from '@components/layout/MarketplaceLayout'
 import { BlogErrorBoundary } from '@components/blog/BlogErrorBoundary'
 import { FAQPage } from '@pages/faq/FAQPage'
@@ -79,6 +80,7 @@ export const PublicRoutes = () => {
       {/* Dev: preview de templates de email (só em desenvolvimento) */}
       <Route path="/dev/email-preview" element={<EmailPreviewPage />} />
       <Route path="/dev/checkout-preview" element={<CheckoutPreviewPage />} />
+      <Route path="/dev/checkout-mockup" element={<CheckoutLayoutMockup />} />
     </>
   )
 }
@@ -112,6 +114,7 @@ export const publicRoutes = (
     <Route path="/login" element={<LoginPage />} />
     <Route path="/dev/email-preview" element={<EmailPreviewPage />} />
     <Route path="/dev/checkout-preview" element={<CheckoutPreviewPage />} />
+      <Route path="/dev/checkout-mockup" element={<CheckoutLayoutMockup />} />
     <Route path="/pedido/:orderId/pix" element={<Suspense fallback={<PageFallback />}><PixPaymentPage /></Suspense>} />
   </>
 )

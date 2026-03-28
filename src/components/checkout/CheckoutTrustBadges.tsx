@@ -13,7 +13,7 @@ export const CheckoutTrustBadges: React.FC = () => (
     </div>
     <div className="ct-trust__item">
       <FiRefreshCw size={16} />
-      <span>Troca em ate 7 dias</span>
+      <span>Troca em 7 dias</span>
     </div>
   </div>
 );
