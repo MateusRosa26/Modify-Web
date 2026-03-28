@@ -191,6 +191,20 @@
   outline: none;
 }
 
+.ct-input--error {
+  border-color: #fc8181;
+}
+.ct-input--error:focus {
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.15);
+}
+.ct-field-error {
+  font-size: 0.75rem;
+  color: #e53e3e;
+  margin-top: 0.125rem;
+  display: block;
+}
+
 .ct-payment__security {
   font-size: 0.75rem;
   color: #718096;

@@ -474,7 +474,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
             <label htmlFor="ct-card-number">Número do cartão</label>
             <input
               id="ct-card-number"
-              className="ct-input"
+              className={`ct-input ${fieldErrors.cardNumber ? 'ct-input--error' : ''}`}
               type="text"
               inputMode="numeric"
               placeholder="0000 0000 0000 0000"
@@ -507,8 +507,15 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                   setSelectedInstallments(1);
                 }
               }}
+              onBlur={() => validateField('cardNumber', cardNumber)}
+              aria-invalid={!!fieldErrors.cardNumber}
+              aria-describedby={fieldErrors.cardNumber ? 'ct-card-number-error' : undefined}
+              autoComplete="cc-number"
               disabled={!isSdkLoaded}
             />
+            {fieldErrors.cardNumber && (
+              <span id="ct-card-number-error" className="ct-field-error" role="alert">{fieldErrors.cardNumber}</span>
+            )}
             <CardBrandDisplay detectedBrand={detectedBrand} />
           </div>
           <div className="ct-form-row">
@@ -516,7 +523,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
               <label htmlFor="ct-expiry">Validade</label>
               <input
                 id="ct-expiry"
-                className="ct-input"
+                className={`ct-input ${fieldErrors.expiry ? 'ct-input--error' : ''}`}
                 type="text"
                 inputMode="numeric"
                 placeholder="MM/AA"
@@ -526,41 +533,62 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                   const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
                   setExpiry(digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits);
                 }}
+                onBlur={() => validateField('expiry', expiry)}
+                aria-invalid={!!fieldErrors.expiry}
+                aria-describedby={fieldErrors.expiry ? 'ct-expiry-error' : undefined}
+                autoComplete="cc-exp"
                 disabled={!isSdkLoaded}
               />
+              {fieldErrors.expiry && (
+                <span id="ct-expiry-error" className="ct-field-error" role="alert">{fieldErrors.expiry}</span>
+              )}
             </div>
             <div className="ct-form-group">
               <label htmlFor="ct-cvv">CVV</label>
               <input
                 id="ct-cvv"
-                className="ct-input"
+                className={`ct-input ${fieldErrors.cvv ? 'ct-input--error' : ''}`}
                 type="text"
                 inputMode="numeric"
                 placeholder="123"
                 maxLength={4}
                 value={cvv}
                 onChange={e => setCvv(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                onBlur={() => validateField('cvv', cvv)}
+                aria-invalid={!!fieldErrors.cvv}
+                aria-describedby={fieldErrors.cvv ? 'ct-cvv-error' : undefined}
+                autoComplete="cc-csc"
                 disabled={!isSdkLoaded}
               />
+              {fieldErrors.cvv && (
+                <span id="ct-cvv-error" className="ct-field-error" role="alert">{fieldErrors.cvv}</span>
+              )}
             </div>
           </div>
           <div className="ct-form-group">
             <label htmlFor="ct-cardholder-name">Nome no cartão</label>
             <input
               id="ct-cardholder-name"
-              className="ct-input"
+              className={`ct-input ${fieldErrors.cardholderName ? 'ct-input--error' : ''}`}
               type="text"
               placeholder="Nome como no cartão"
               value={cardholderName}
               onChange={e => setCardholderName(e.target.value.toUpperCase())}
+              onBlur={() => validateField('cardholderName', cardholderName)}
+              aria-invalid={!!fieldErrors.cardholderName}
+              aria-describedby={fieldErrors.cardholderName ? 'ct-cardholder-name-error' : undefined}
+              autoComplete="cc-name"
               disabled={!isSdkLoaded}
             />
+            {fieldErrors.cardholderName && (
+              <span id="ct-cardholder-name-error" className="ct-field-error" role="alert">{fieldErrors.cardholderName}</span>
+            )}
           </div>
           <div className="ct-form-group">
             <label htmlFor="ct-card-cpf">CPF do titular</label>
             <input
               id="ct-card-cpf"
-              className="ct-input"
+              className={`ct-input ${fieldErrors.cardCpf ? 'ct-input--error' : ''}`}
               type="text"
               inputMode="numeric"
               placeholder="000.000.000-00"
@@ -573,8 +601,15 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                             .replace(/(\d{3})(\d{3})/, '$1.$2')
                             .replace(/(\d{3})/, '$1'));
               }}
+              onBlur={() => validateField('cardCpf', cardCpf)}
+              aria-invalid={!!fieldErrors.cardCpf}
+              aria-describedby={fieldErrors.cardCpf ? 'ct-card-cpf-error' : undefined}
+              autoComplete="off"
               disabled={!isSdkLoaded}
             />
+            {fieldErrors.cardCpf && (
+              <span id="ct-card-cpf-error" className="ct-field-error" role="alert">{fieldErrors.cardCpf}</span>
+            )}
           </div>
           {cardType === 'credit' && (
             <InstallmentSelector
@@ -599,13 +634,20 @@ export const CheckoutPaymentStepV2: React.FC = () => {
             <label htmlFor="ct-payer-cpf-pix">CPF</label>
             <input
               id="ct-payer-cpf-pix"
-              className="ct-input"
+              className={`ct-input ${fieldErrors.payerCpf ? 'ct-input--error' : ''}`}
               type="text"
               placeholder="000.000.000-00"
               value={payerCpf}
               onChange={e => setPayerCpf(e.target.value)}
+              onBlur={() => validateField('payerCpf', payerCpf)}
+              aria-invalid={!!fieldErrors.payerCpf}
+              aria-describedby={fieldErrors.payerCpf ? 'ct-payer-cpf-pix-error' : undefined}
+              autoComplete="off"
               maxLength={14}
             />
+            {fieldErrors.payerCpf && (
+              <span id="ct-payer-cpf-pix-error" className="ct-field-error" role="alert">{fieldErrors.payerCpf}</span>
+            )}
           </div>
         </div>
       )}
@@ -621,6 +663,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
           placeholder="Instruções especiais para o pedido..."
           rows={3}
           maxLength={500}
+          autoComplete="off"
         />
       </div>
 
