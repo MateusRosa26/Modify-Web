@@ -1,6 +1,6 @@
 .checkout-page {
   min-height: 100vh;
-  background: #f9fafb;
+  background: #F5F4EF;
   padding: 2rem 0;
 }
 
@@ -62,27 +62,14 @@
 }
 
 .checkout-main {
-  background: #fff;
-  border-radius: 8px;
-  padding: 2rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.checkout-step-content {
-  min-height: 400px;
-  padding: 2rem 0;
-}
-
-.checkout-step-content h2 {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #111827;
-  margin-bottom: 1rem;
-}
-
-.checkout-step-content p {
-  color: #6b7280;
-  line-height: 1.6;
+.checkout-mobile-summary {
+  display: none;
+  margin-bottom: 16px;
 }
 
 .checkout-navigation {
@@ -161,8 +148,11 @@
   }
 
   .checkout-sidebar {
-    position: static;
-    order: -1;
+    display: none;
+  }
+
+  .checkout-mobile-summary {
+    display: block;
   }
 }
 
@@ -178,16 +168,6 @@
   .checkout-title {
     font-size: 1.5rem;
     margin-bottom: 1rem;
-  }
-
-  .checkout-main {
-    padding: 1.25rem;
-    border-radius: 8px;
-  }
-
-  .checkout-step-content {
-    min-height: 300px;
-    padding: 1rem 0;
   }
 
   .checkout-header {
@@ -230,12 +210,6 @@
 
   .checkout-container {
     padding: 0 0.5rem;
-  }
-
-  .checkout-main {
-    padding: 1rem;
-    border-radius: 6px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   }
 
   .checkout-title {
