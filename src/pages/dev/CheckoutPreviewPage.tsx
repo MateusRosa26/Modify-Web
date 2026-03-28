@@ -7,8 +7,8 @@ import s from '@pages/checkout/CheckoutPage.module.css';
 import sIndicator from '@components/checkout/CheckoutStepIndicator.module.css';
 import sSummary from '@components/checkout/CheckoutOrderSummary.module.css';
 
-type PaymentTab = 'credit_card' | 'pix' | 'boleto';
-type PreviewScreen = 'form' | 'success' | 'pending_pix' | 'pending_boleto' | 'pending_card' | 'rejected';
+type PaymentTab = 'credit_card' | 'pix';
+type PreviewScreen = 'form' | 'success' | 'pending_pix' | 'pending_card' | 'rejected';
 
 const MOCK = {
   subtotal: 139.0,
@@ -21,7 +21,6 @@ const SCREENS: { key: PreviewScreen; label: string }[] = [
   { key: 'form', label: 'Formulario' },
   { key: 'success', label: 'Sucesso' },
   { key: 'pending_pix', label: 'Pix' },
-  { key: 'pending_boleto', label: 'Boleto' },
   { key: 'pending_card', label: 'Em Analise' },
   { key: 'rejected', label: 'Recusado' },
 ];
@@ -78,13 +77,13 @@ const PaymentFormPreview: React.FC = () => {
       </div>
 
       <div className="ct-payment__tabs">
-        {(['credit_card', 'pix', 'boleto'] as PaymentTab[]).map(tab => (
+        {(['credit_card', 'pix'] as PaymentTab[]).map(tab => (
           <button
             key={tab}
             className={`ct-payment__tab ${activeTab === tab ? 'ct-payment__tab--active' : ''}`}
             onClick={() => setActiveTab(tab)}
           >
-            {tab === 'credit_card' ? 'Cartao' : tab === 'pix' ? 'Pix' : 'Boleto'}
+            {tab === 'credit_card' ? 'Cartao' : 'Pix'}
           </button>
         ))}
       </div>
@@ -131,26 +130,6 @@ const PaymentFormPreview: React.FC = () => {
         </div>
       )}
 
-      {activeTab === 'boleto' && (
-        <div className="ct-payment__boleto-form">
-          <p className="ct-payment__boleto-info">Boleto com vencimento em 3 dias uteis. A confirmacao pode levar ate 2 dias uteis apos o pagamento.</p>
-          <div className="ct-form-row">
-            <div className="ct-form-group">
-              <label>Nome</label>
-              <input className="ct-input" type="text" placeholder="Nome" />
-            </div>
-            <div className="ct-form-group">
-              <label>Sobrenome</label>
-              <input className="ct-input" type="text" placeholder="Sobrenome" />
-            </div>
-          </div>
-          <div className="ct-form-group">
-            <label>CPF</label>
-            <input className="ct-input" type="text" placeholder="000.000.000-00" maxLength={14} />
-          </div>
-        </div>
-      )}
-
       <div className="ct-payment__notes">
         <label>Observacoes (opcional)</label>
         <textarea className="ct-textarea" placeholder="Instrucoes especiais para o pedido..." rows={3} maxLength={500} />
@@ -159,7 +138,7 @@ const PaymentFormPreview: React.FC = () => {
       <div className="ct-payment__navigation">
         <button className="btn-secondary">Voltar</button>
         <button className="btn-primary btn-payment">
-          {activeTab === 'credit_card' ? 'Pagar com Cartao' : activeTab === 'pix' ? 'Gerar Pix' : 'Gerar Boleto'} · {formatCurrency(MOCK.total)}
+          {activeTab === 'credit_card' ? 'Pagar com Cartao' : 'Gerar Pix'} · {formatCurrency(MOCK.total)}
         </button>
       </div>
     </div>
@@ -202,25 +181,6 @@ const ResultPreview: React.FC<{ screen: PreviewScreen }> = ({ screen }) => (
           <button className="ct-result__btn ct-result__btn--secondary">Copiar codigo Pix</button>
         </div>
         <p className="ct-result__hint">O Pix expira em 1 hora.</p>
-        <button className="ct-result__btn ct-result__btn--ghost">Meus Pedidos</button>
-      </div>
-    )}
-
-    {screen === 'pending_boleto' && (
-      <div className="ct-result__card ct-result__card--boleto">
-        <div className="ct-result__icon-wrap ct-result__icon-wrap--boleto">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>
-          </svg>
-        </div>
-        <h2 className="ct-result__title">Boleto Gerado</h2>
-        <p className="ct-result__desc">Vencimento em 3 dias uteis. A confirmacao pode levar ate 2 dias uteis apos o pagamento.</p>
-        <button className="ct-result__btn ct-result__btn--primary">Abrir Boleto</button>
-        <div className="ct-result__copy-box">
-          <code className="ct-result__code">23793.38128 60000.000003 00000.000402 1 84340000015044</code>
-          <button className="ct-result__btn ct-result__btn--secondary">Copiar codigo de barras</button>
-        </div>
         <button className="ct-result__btn ct-result__btn--ghost">Meus Pedidos</button>
       </div>
     )}

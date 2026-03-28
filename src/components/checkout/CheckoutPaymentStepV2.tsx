@@ -158,14 +158,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     }
   }, [userData]);
 
-  // Beforeunload warning during payment processing
-  useEffect(() => {
-    if (!isLoading) return;
-    const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
-    window.addEventListener('beforeunload', handler);
-    return () => window.removeEventListener('beforeunload', handler);
-  }, [isLoading]);
-
   // Controle: pedido criado antes de processar pagamento
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
   const [createdOrderNumber, setCreatedOrderNumber] = useState<string | null>(null);
@@ -175,6 +167,16 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
   const subtotal = totalPrice;
   const total = subtotal + state.shippingCost - state.discountAmount;
+
+  const isLoading = isCreatingOrder || isProcessing || isPreparingOrder;
+
+  // Beforeunload warning during payment processing
+  useEffect(() => {
+    if (!isLoading) return;
+    const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [isLoading]);
 
 
   const handleTabChange = (tab: PaymentTab) => {
@@ -340,7 +342,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     setPaymentResult({ type: 'pending_card', data: { payment_id: 0, status: 'pending', order_id: createdOrderId ?? '' } });
   };
 
-  const isLoading = isCreatingOrder || isProcessing || isPreparingOrder;
   // M-5: checar também carrinho não vazio e total > 0
   const canPay = !!state.selectedAddressId && !!state.selectedShippingId && cartItems.length > 0 && total > 0;
 
