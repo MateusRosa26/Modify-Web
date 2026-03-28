@@ -17,10 +17,10 @@ import './CheckoutPaymentStepV2.css';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-type PaymentTab = 'credit_card' | 'pix' | 'boleto';
+type PaymentTab = 'credit_card' | 'pix';
 
 interface PaymentResult {
-  type: 'success' | 'pending_pix' | 'pending_boleto' | 'pending_card' | 'rejected';
+  type: 'success' | 'pending_pix' | 'pending_card' | 'rejected';
   data: TransparentPaymentResult;
 }
 
@@ -36,7 +36,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     isSdkLoaded,
     processCardPayment,
     processPixPayment,
-    processBoletoPayment,
     isProcessing,
     error: paymentError,
   } = useTransparentPayment();
@@ -69,10 +68,8 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const [paymentResult, setPaymentResult] = useState<PaymentResult | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Dados do pagador para Pix/Boleto
+  // Dados do pagador para Pix
   const [payerCpf, setPayerCpf] = useState('');
-  const [payerFirstName, setPayerFirstName] = useState('');
-  const [payerLastName, setPayerLastName] = useState('');
 
   // Pré-preencher campos com dados do cadastro
   useEffect(() => {
@@ -83,8 +80,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       if (!payerCpf) setPayerCpf(formatted);
       if (!cardCpf) setCardCpf(formatted);
     }
-    if (userData.first_name && !payerFirstName) setPayerFirstName(userData.first_name);
-    if (userData.last_name && !payerLastName) setPayerLastName(userData.last_name);
   }, [userData]);
 
   // Controle: pedido criado antes de processar pagamento
@@ -216,37 +211,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     }
   };
 
-  // Handler: Boleto
-  const handleBoletoPayment = async () => {
-    if (!user?.email) {
-      setFormError('Sua sessão expirou. Faça login novamente.');
-      return;
-    }
-    if (!payerCpf || payerCpf.replace(/\D/g, '').length !== 11) {
-      setFormError('CPF inválido.');
-      return;
-    }
-    if (!payerFirstName || !payerLastName) {
-      setFormError('Nome e sobrenome são obrigatórios para boleto.');
-      return;
-    }
-    setFormError(null);
-    try {
-      const orderId = await prepareOrder();
-      const result = await processBoletoPayment({
-        orderId,
-        payerEmail: user.email,
-        payerCpf,
-        payerFirstName,
-        payerLastName,
-      });
-      setPaymentResult({ type: 'pending_boleto', data: result });
-    } catch (err) {
-      setCreatedOrderId(null);
-      setFormError(err instanceof Error ? err.message : 'Erro ao gerar boleto');
-    }
-  };
-
   const handleChallengeComplete = async () => {
     setThreeDsInfo(null);
     if (!createdOrderId) return;
@@ -338,35 +302,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
           </div>
         )}
 
-        {paymentResult.type === 'pending_boleto' && (
-          <div className="ct-result__card ct-result__card--boleto">
-            <div className="ct-result__icon-wrap ct-result__icon-wrap--boleto">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>
-              </svg>
-            </div>
-            <h2 className="ct-result__title">Boleto Gerado</h2>
-            <p className="ct-result__desc">Vencimento em 3 dias úteis. A confirmação pode levar até 2 dias úteis após o pagamento.</p>
-            {paymentResult.data.ticket_url && (
-              <a href={paymentResult.data.ticket_url} target="_blank" rel="noopener noreferrer" className="ct-result__btn ct-result__btn--primary">
-                Abrir Boleto
-              </a>
-            )}
-            {paymentResult.data.barcode && (
-              <div className="ct-result__copy-box">
-                <code className="ct-result__code">{paymentResult.data.barcode}</code>
-                <button className="ct-result__btn ct-result__btn--secondary" onClick={() => navigator.clipboard.writeText(paymentResult.data.barcode!)}>
-                  Copiar código de barras
-                </button>
-              </div>
-            )}
-            <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/user/orders')}>
-              Meus Pedidos
-            </button>
-          </div>
-        )}
-
         {paymentResult.type === 'pending_card' && (
           <div className="ct-result__card ct-result__card--pending">
             <div className="ct-result__icon-wrap ct-result__icon-wrap--pending">
@@ -431,14 +366,14 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
       {/* Tabs de método de pagamento */}
       <div className="ct-payment__tabs">
-        {(['credit_card', 'pix', 'boleto'] as PaymentTab[]).map(tab => (
+        {(['credit_card', 'pix'] as PaymentTab[]).map(tab => (
           <button
             key={tab}
             className={`ct-payment__tab ${activeTab === tab ? 'ct-payment__tab--active' : ''}`}
             onClick={() => handleTabChange(tab)}
             disabled={isLoading}
           >
-            {tab === 'credit_card' ? '💳 Cartão' : tab === 'pix' ? '📱 Pix' : '📄 Boleto'}
+            {tab === 'credit_card' ? 'Cartao' : 'Pix'}
           </button>
         ))}
       </div>
@@ -570,51 +505,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         </div>
       )}
 
-      {/* ── Boleto ── */}
-      {activeTab === 'boleto' && (
-        <div className="ct-payment__boleto-form">
-          <p className="ct-payment__boleto-info">
-            Boleto com vencimento em 3 dias úteis. A confirmação pode levar até 2 dias úteis após o pagamento.
-          </p>
-          <div className="ct-form-row">
-            <div className="ct-form-group">
-              <label htmlFor="ct-first-name">Nome</label>
-              <input
-                id="ct-first-name"
-                className="ct-input"
-                type="text"
-                placeholder="Nome"
-                value={payerFirstName}
-                onChange={e => setPayerFirstName(e.target.value)}
-              />
-            </div>
-            <div className="ct-form-group">
-              <label htmlFor="ct-last-name">Sobrenome</label>
-              <input
-                id="ct-last-name"
-                className="ct-input"
-                type="text"
-                placeholder="Sobrenome"
-                value={payerLastName}
-                onChange={e => setPayerLastName(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="ct-form-group">
-            <label htmlFor="ct-payer-cpf-boleto">CPF</label>
-            <input
-              id="ct-payer-cpf-boleto"
-              className="ct-input"
-              type="text"
-              placeholder="000.000.000-00"
-              value={payerCpf}
-              onChange={e => setPayerCpf(e.target.value)}
-              maxLength={14}
-            />
-          </div>
-        </div>
-      )}
-
       {/* Observações */}
       <div className="ct-payment__notes">
         <label htmlFor="ct-customer-notes">Observações (opcional)</label>
@@ -637,16 +527,12 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         <button
           className="btn-primary btn-payment"
           disabled={isLoading || !canPay}
-          onClick={
-            activeTab === 'credit_card' ? handleCardPayment
-            : activeTab === 'pix' ? handlePixPayment
-            : handleBoletoPayment
-          }
+          onClick={activeTab === 'credit_card' ? handleCardPayment : handlePixPayment}
         >
           {isLoading ? (
             <><span className="spinner" /> Processando...</>
           ) : (
-            <>{activeTab === 'credit_card' ? 'Pagar com Cartão' : activeTab === 'pix' ? 'Gerar Pix' : 'Gerar Boleto'} · {formatCurrency(total)}</>
+            <>{activeTab === 'credit_card' ? 'Pagar com Cartao' : 'Gerar Pix'} · {formatCurrency(total)}</>
           )}
         </button>
       </div>

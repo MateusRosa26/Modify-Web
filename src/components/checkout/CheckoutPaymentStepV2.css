@@ -121,7 +121,7 @@
   gap: 1rem;
 }
 
-/* Inputs nativos (Cartão/Pix/Boleto) */
+/* Inputs nativos (Cartão/Pix) */
 .ct-input {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -147,9 +147,8 @@
   text-align: center;
 }
 
-/* ── Pix / Boleto info ── */
-.ct-payment__pix-info,
-.ct-payment__boleto-info {
+/* ── Pix info ── */
+.ct-payment__pix-info {
   font-size: 0.875rem;
   color: #4a5568;
   background: #f7fafc;
@@ -157,8 +156,7 @@
   padding: 0.75rem 1rem;
 }
 
-.ct-payment__pix-form,
-.ct-payment__boleto-form {
+.ct-payment__pix-form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -323,12 +321,6 @@
   background: #ebf8ff;
   color: #2b6cb0;
   border: 2px solid #bee3f8;
-}
-
-.ct-result__icon-wrap--boleto {
-  background: #f0f4ff;
-  color: #3c4fe0;
-  border: 2px solid #c3cffe;
 }
 
 .ct-result__title {

@@ -61,13 +61,6 @@ export interface UseTransparentPaymentReturn {
     payerEmail: string;
     payerCpf: string;
   }) => Promise<TransparentPaymentResult>;
-  processBoletoPayment: (params: {
-    orderId: string;
-    payerEmail: string;
-    payerCpf: string;
-    payerFirstName: string;
-    payerLastName: string;
-  }) => Promise<TransparentPaymentResult>;
   isProcessing: boolean;
   error: string | null;
 }
@@ -264,32 +257,5 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
     }
   }, [invokeEdgeFunction]);
 
-  const processBoletoPayment = useCallback(async ({ orderId, payerEmail, payerCpf, payerFirstName, payerLastName }: {
-    orderId: string;
-    payerEmail: string;
-    payerCpf: string;
-    payerFirstName: string;
-    payerLastName: string;
-  }): Promise<TransparentPaymentResult> => {
-    setIsProcessing(true);
-    setError(null);
-    try {
-      return await invokeEdgeFunction({
-        order_id: orderId,
-        payment_type: 'boleto',
-        payer_email: payerEmail,
-        payer_cpf: payerCpf,
-        payer_first_name: payerFirstName,
-        payer_last_name: payerLastName,
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Erro ao gerar boleto';
-      setError(msg);
-      throw err;
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [invokeEdgeFunction]);
-
-  return { isSdkLoaded, processCardPayment, processPixPayment, processBoletoPayment, isProcessing, error };
+  return { isSdkLoaded, processCardPayment, processPixPayment, isProcessing, error };
 };
