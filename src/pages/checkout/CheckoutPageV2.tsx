@@ -13,6 +13,7 @@ import { PageHelmet } from '@components/seo';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { supabase } from '@lib/supabase';
 import { CheckoutStepIndicator, CheckoutReviewStep, CheckoutOrderSummary } from '@components/checkout';
+import { MobileStickyTotal } from '@components/checkout/MobileStickyTotal';
 import { CheckoutPaymentStepV2 } from '@components/checkout/CheckoutPaymentStepV2';
 import { AlertModal } from '@components/common/AlertModal';
 import { ROUTES } from '@constants/routes';

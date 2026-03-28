@@ -1,5 +1,31 @@
 /* src/components/checkout/CheckoutPaymentStepV2.css */
 
+/* Trust badges */
+.ct-trust {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid #f0f0f0;
+  flex-wrap: wrap;
+}
+.ct-trust__item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: #718096;
+}
+.ct-trust__item svg {
+  color: #48bb78;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .ct-trust { gap: 1rem; }
+  .ct-trust__item { font-size: 0.6875rem; }
+}
+
 /* ── Installment selector ── */
 .ct-select {
   appearance: none;

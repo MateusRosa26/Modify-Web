@@ -16,6 +16,7 @@ import { supabase } from '@lib/supabase';
 import { ThreeDsChallengeModal } from './ThreeDsChallengeModal';
 import { CardBrandDisplay, detectBrandFromBin, type CardBrand } from './CardBrandIcon';
 import { PixResultInline } from './PixResultInline';
+import { CheckoutTrustBadges, CheckoutProcessorBadge } from './CheckoutTrustBadges';
 import './CheckoutPaymentStepV2.css';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -505,7 +506,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
               disabled={!isSdkLoaded}
             />
           )}
-          <p className="ct-payment__security">🔒 Dados tokenizados pelo Mercado Pago (PCI DSS)</p>
+          <CheckoutProcessorBadge />
         </div>
       )}
 
@@ -543,6 +544,9 @@ export const CheckoutPaymentStepV2: React.FC = () => {
           maxLength={500}
         />
       </div>
+
+      {/* Trust badges */}
+      <CheckoutTrustBadges />
 
       {/* Navegação */}
       <div className="ct-payment__navigation">
