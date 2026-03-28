@@ -383,6 +383,33 @@
   transform: rotate(180deg);
 }
 
+/* ── Ícones mobile (carrinho + favoritos, visíveis ≤1024px) ── */
+.header-mobile-icons {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-mobile-icon-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-decoration: none;
+}
+
+.header-mobile-icon-btn:hover {
+  background: #f0f0f0;
+}
+
 /* ── Hamburguer (mobile) ── */
 .header-hamburger {
   display: none;
@@ -753,7 +780,11 @@
     display: none !important;
   }
 
-  /* Mostrar hamburguer */
+  /* Mostrar ícones mobile + hamburguer */
+  .header-mobile-icons {
+    display: flex;
+  }
+
   .header-hamburger {
     display: flex;
   }
