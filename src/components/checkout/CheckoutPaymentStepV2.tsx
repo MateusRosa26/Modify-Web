@@ -6,7 +6,8 @@ import { useCart } from '@contexts/CartContext';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCheckout } from '@hooks/checkout';
 import { useCreateOrder } from '@hooks/checkout/useCreateOrder';
-import { useTransparentPayment, type TransparentPaymentResult, type CardInputs } from '@hooks/checkout/useTransparentPayment';
+import { useTransparentPayment, type TransparentPaymentResult, type CardInputs, type InstallmentOption } from '@hooks/checkout/useTransparentPayment';
+import { InstallmentSelector } from './InstallmentSelector';
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
@@ -38,6 +39,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     processCardPayment,
     processPixPayment,
     getCardBrand,
+    getInstallmentOptions,
     isProcessing,
     error: paymentError,
   } = useTransparentPayment();
@@ -65,6 +67,9 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const [cvv, setCvv] = useState('');
   const [cardCpf, setCardCpf] = useState('');
   const [detectedBrand, setDetectedBrand] = useState<CardBrand>('unknown');
+  const [installmentOptions, setInstallmentOptions] = useState<InstallmentOption[]>([]);
+  const [selectedInstallments, setSelectedInstallments] = useState(1);
+  const [loadingInstallments, setLoadingInstallments] = useState(false);
 
   const [activeTab, setActiveTab] = useState<PaymentTab>('credit_card');
   const [customerNotes, setCustomerNotes] = useState('');
@@ -176,7 +181,12 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
     try {
       const orderId = await prepareOrder();
-      const result = await processCardPayment({ orderId, payerEmail: user.email, cardInputs: inputs });
+      const result = await processCardPayment({
+        orderId,
+        payerEmail: user.email,
+        cardInputs: inputs,
+        installments: cardType === 'credit' ? selectedInstallments : 1,
+      });
 
       if (result.status === 'approved') {
         handleSuccess(result);
@@ -396,7 +406,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
             <button
               type="button"
               className={`ct-card-type__btn ${cardType === 'debit' ? 'ct-card-type__btn--active' : ''}`}
-              onClick={() => setCardType('debit')}
+              onClick={() => { setCardType('debit'); setInstallmentOptions([]); setSelectedInstallments(1); }}
             >
               Débito
             </button>
@@ -425,6 +435,17 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                         : detectBrandFromBin(digits));
                     }
                   });
+                  if (cardType === 'credit') {
+                    setLoadingInstallments(true);
+                    getInstallmentOptions(digits.slice(0, 8), total).then(options => {
+                      setInstallmentOptions(options);
+                      setSelectedInstallments(1);
+                      setLoadingInstallments(false);
+                    });
+                  }
+                } else {
+                  setInstallmentOptions([]);
+                  setSelectedInstallments(1);
                 }
               }}
               disabled={!isSdkLoaded}
@@ -496,6 +517,15 @@ export const CheckoutPaymentStepV2: React.FC = () => {
               disabled={!isSdkLoaded}
             />
           </div>
+          {cardType === 'credit' && (
+            <InstallmentSelector
+              options={installmentOptions}
+              selected={selectedInstallments}
+              onChange={setSelectedInstallments}
+              loading={loadingInstallments}
+              disabled={!isSdkLoaded}
+            />
+          )}
           <p className="ct-payment__security">🔒 Dados tokenizados pelo Mercado Pago (PCI DSS)</p>
         </div>
       )}

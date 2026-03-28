@@ -22,6 +22,31 @@ interface MPInstance {
   getPaymentMethods: (options: { bin: string }) => Promise<{
     results: Array<{ id: string; payment_type_id: string; issuer: { id: string } | null }>;
   }>;
+  getInstallments: (options: {
+    amount: string;
+    bin: string;
+    payment_type_id?: string;
+  }) => Promise<Array<{
+    payment_method_id: string;
+    payment_type_id: string;
+    issuer: { id: string; name: string };
+    payer_costs: Array<{
+      installments: number;
+      installment_rate: number;
+      installment_amount: number;
+      total_amount: number;
+      labels: string[];
+      recommended_message: string;
+    }>;
+  }>>;
+}
+
+export interface InstallmentOption {
+  installments: number;
+  installmentAmount: number;
+  totalAmount: number;
+  interestFree: boolean;
+  label: string;
 }
 
 export interface CardInputs {
@@ -55,6 +80,7 @@ export interface UseTransparentPaymentReturn {
     orderId: string;
     payerEmail: string;
     cardInputs: CardInputs;
+    installments?: number;
   }) => Promise<TransparentPaymentResult>;
   processPixPayment: (params: {
     orderId: string;
@@ -62,6 +88,7 @@ export interface UseTransparentPaymentReturn {
     payerCpf: string;
   }) => Promise<TransparentPaymentResult>;
   getCardBrand: (bin: string) => Promise<{ brand: string; issuerId: string | null } | null>;
+  getInstallmentOptions: (bin: string, amount: number) => Promise<InstallmentOption[]>;
   isProcessing: boolean;
   error: string | null;
 }
@@ -137,10 +164,11 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
     return data as TransparentPaymentResult;
   }, [user]);
 
-  const processCardPayment = useCallback(async ({ orderId, payerEmail, cardInputs }: {
+  const processCardPayment = useCallback(async ({ orderId, payerEmail, cardInputs, installments = 1 }: {
     orderId: string;
     payerEmail: string;
     cardInputs: CardInputs;
+    installments?: number;
   }): Promise<TransparentPaymentResult> => {
     if (!mpInstanceRef.current) throw new Error('SDK de pagamento não carregado.');
     setIsProcessing(true);
@@ -218,7 +246,7 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
         payment_type: method.payment_type_id,
         token: tokenResponse.id,
         payment_method_id: method.id,
-        installments: 1,
+        installments,
         payer_email: payerEmail,
       };
       // Só incluir issuer_id se existir — MP rejeita null explícito (422)
@@ -258,6 +286,26 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
     }
   }, [invokeEdgeFunction]);
 
+  const getInstallmentOptions = useCallback(async (bin: string, amount: number): Promise<InstallmentOption[]> => {
+    if (!mpInstanceRef.current || bin.length < 6) return [];
+    try {
+      const result = await mpInstanceRef.current.getInstallments({
+        amount: amount.toFixed(2),
+        bin,
+      });
+      if (!result.length || !result[0].payer_costs) return [];
+      return result[0].payer_costs.map(cost => ({
+        installments: cost.installments,
+        installmentAmount: cost.installment_amount,
+        totalAmount: cost.total_amount,
+        interestFree: cost.installment_rate === 0,
+        label: cost.recommended_message,
+      }));
+    } catch {
+      return [];
+    }
+  }, []);
+
   const getCardBrand = useCallback(async (bin: string): Promise<{ brand: string; issuerId: string | null } | null> => {
     if (!mpInstanceRef.current || bin.length < 6) return null;
     try {
@@ -270,5 +318,5 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
     }
   }, []);
 
-  return { isSdkLoaded, processCardPayment, processPixPayment, getCardBrand, isProcessing, error };
+  return { isSdkLoaded, processCardPayment, processPixPayment, getCardBrand, getInstallmentOptions, isProcessing, error };
 };
