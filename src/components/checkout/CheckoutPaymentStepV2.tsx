@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useCart } from '@contexts/CartContext';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
-import { useCheckout } from '@hooks/checkout';
 import { useCreateOrder } from '@hooks/checkout/useCreateOrder';
 import { useTransparentPayment, type TransparentPaymentResult, type CardInputs, type InstallmentOption } from '@hooks/checkout/useTransparentPayment';
 import { InstallmentSelector } from './InstallmentSelector';
@@ -31,7 +30,6 @@ interface PaymentResult {
 export const CheckoutPaymentStepV2: React.FC = () => {
   const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice, removeFromCart, setCheckoutScope } = useCart();
   const { state } = useCheckoutContext();
-  const { previousStep } = useCheckout();
   const { user } = useAuthSupabase();
   const canTrackMetaPixel = useCanTrackMetaPixel();
   const navigate = useNavigate();
@@ -710,23 +708,18 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       {/* Trust badges */}
       <CheckoutTrustBadges />
 
-      {/* Navegação */}
-      <div className="ct-payment__navigation">
-        <button className="btn-secondary" onClick={previousStep} disabled={isLoading}>
-          Voltar
-        </button>
-        <button
-          className="btn-primary btn-payment"
-          disabled={isLoading || !canPay}
-          onClick={activeTab === 'credit_card' ? handleCardPayment : handlePixPayment}
-        >
-          {isLoading ? (
-            <><span className="spinner" /> {loadingMessage}</>
-          ) : (
-            <>{activeTab === 'credit_card' ? 'Pagar com Cartao' : 'Gerar Pix'} · {formatCurrency(total)}</>
-          )}
-        </button>
-      </div>
+      {/* CTA */}
+      <button
+        className="ct-payment__cta"
+        disabled={isLoading || !canPay}
+        onClick={activeTab === 'credit_card' ? handleCardPayment : handlePixPayment}
+      >
+        {isLoading ? (
+          <><span className="spinner" /> {loadingMessage}</>
+        ) : (
+          <>Finalizar Compra · {formatCurrency(total)}</>
+        )}
+      </button>
 
       {threeDsInfo && (
         <ThreeDsChallengeModal
