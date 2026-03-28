@@ -157,6 +157,7 @@
 @media (max-width: 1024px) {
   .checkout-content {
     grid-template-columns: 1fr;
+    padding-bottom: 4rem;
   }
 
   .checkout-sidebar {

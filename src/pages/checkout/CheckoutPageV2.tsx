@@ -151,6 +151,7 @@ const CheckoutPageV2Content: React.FC = () => {
           </div>
         </div>
       </div>
+      <MobileStickyTotal />
     </div>
   );
 };

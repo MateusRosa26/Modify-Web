@@ -715,3 +715,42 @@
     min-height: 350px;
   }
 }
+
+/* Mobile sticky total */
+.ct-mobile-sticky {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .ct-mobile-sticky {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+    padding: 0.75rem 1rem;
+    z-index: 40;
+    justify-content: center;
+  }
+  .ct-mobile-sticky__total {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 1200px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .ct-mobile-sticky__label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #4a5568;
+  }
+  .ct-mobile-sticky__value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1a202c;
+  }
+}

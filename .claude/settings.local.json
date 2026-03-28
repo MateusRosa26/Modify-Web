@@ -82,7 +82,9 @@
       "mcp__21st-dev__21st_magic_component_refiner",
       "mcp__21st-dev__logo_search",
       "Bash(find /c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/src/assets -type f \\\\\\(-name *visa* -o -name *mastercard* -o -name *elo* -o -name *pix* -o -name *payment* -o -name *card* -o -name *badge* -o -name *security* \\\\\\))",
-      "Bash(cd:*)"
+      "Bash(cd:*)",
+      "Read(//</div>$/ && /checkout-content/ { \n  print; \n  getline; \n  if \\(/^      </div>$/\\) {\n    print;\n    print \"\"\"\"      <MobileStickyTotal /**)",
+      "Bash(mv /tmp/temp.tsx src/pages/checkout/CheckoutPageV2.tsx)"
     ],
     "deny": [
       "Bash(rm -rf:*)",
