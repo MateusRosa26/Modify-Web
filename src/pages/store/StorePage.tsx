@@ -13,7 +13,7 @@ import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
-import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2 } from 'react-icons/fi';
+import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2, FiHeart } from 'react-icons/fi';
 import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
@@ -483,15 +483,16 @@ export const StorePage: React.FC = () => {
                   aria-label={`Ver ${couponsCount} cupons disponíveis`}
                 >
                   Cupons
-                  <span className={s['coupons-badge']}>{couponsCount}</span>
                 </button>
               )}
               <button
                 className={`${s['store-action-btn']} ${s['store-action-btn--follow']}${isFollowing ? ` ${s['is-following']}` : ''}`}
                 onClick={() => setIsFollowing(prev => !prev)}
+                aria-label={isFollowing ? 'Deixar de seguir' : 'Seguir loja'}
                 aria-pressed={isFollowing}
               >
-                {isFollowing ? 'Seguindo' : 'Seguir'}
+                <FiHeart size={14} className={s['btn-icon-mobile']} fill={isFollowing ? 'currentColor' : 'none'} />
+                <span className={s['btn-text-desktop']}>{isFollowing ? 'Seguindo' : 'Seguir'}</span>
               </button>
               <div className={s['store-share-container']} ref={shareMenuRef}>
                 <button
