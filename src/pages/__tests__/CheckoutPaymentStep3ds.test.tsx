@@ -78,7 +78,7 @@ async function fillCardFormAndSubmit() {
   await userEvent.type(screen.getByLabelText(/cvv/i), '123');
   await userEvent.type(screen.getByLabelText(/nome no cartão/i), 'JOAO SILVA');
   await userEvent.type(screen.getByLabelText(/cpf do titular/i), '12345678909');
-  await userEvent.click(screen.getByRole('button', { name: /pagar com cart/i }));
+  await userEvent.click(screen.getByRole('button', { name: /finalizar compra/i }));
 }
 
 describe('CheckoutPaymentStepV2 — 3DS flow', () => {
