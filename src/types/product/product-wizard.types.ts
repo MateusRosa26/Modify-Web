@@ -64,6 +64,7 @@ export interface WizardData {
   }>;
   colorImages?: any[];           // products.color_images
   colorVariants?: any[];         // products.color_variants
+  colorImageOrder?: Record<string, number[]>; // Mapeamento cor -> ordem das imagens no carrossel
   
   // Passo 7: Estoque (tabela product_inventory)
   inventory: Array<{

@@ -469,6 +469,7 @@ export const ProductFormSinglePage: React.FC = () => {
         productionDays: state.data.isOnDemand ? (state.data.productionDays ?? 7) : undefined,
         status: status,
         colorImages: Array.isArray(state.data.colorImages) ? state.data.colorImages : [],
+        colorImageOrder: state.data.colorImageOrder || undefined,
         colorVariants: Array.isArray(state.data.colorVariants) ? state.data.colorVariants : [],
       };
 

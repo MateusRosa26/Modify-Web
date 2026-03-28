@@ -21,6 +21,7 @@ export interface ProductData {
   customColors?: Array<{ id: string; name: string; hex: string }>;
   colorImages?: any[];
   colorVariants?: any[];
+  colorImageOrder?: Record<string, number[]>;
   weight?: number;
   packageLength?: number;
   packageWidth?: number;

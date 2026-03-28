@@ -481,9 +481,10 @@ export const ProductDetailsPage: React.FC = () => {
     const colorName = standardColor?.name || customColor?.name || item.color_name?.trim() || 'Cor';
     const hex = standardColor?.hex_code || customColor?.hex_code || getColorHexByName(colorName);
     const capitalizedColorName = capitalizeFirstLetter(colorName);
+    const colorId = item.standard_color_id || item.seller_custom_color_id || '';
 
     if (!acc.find((c: any) => c.name === capitalizedColorName)) {
-      acc.push({ name: capitalizedColorName, hex });
+      acc.push({ name: capitalizedColorName, hex, id: colorId });
     }
     return acc;
   }, []) || [];
@@ -728,6 +729,8 @@ export const ProductDetailsPage: React.FC = () => {
                   ? product.images.findIndex(img => img.is_primary)
                   : 0
               }
+              selectedColor={selectedColor ? (colors.find((c: any) => c.name === selectedColor)?.id || undefined) : undefined}
+              colorImageOrder={product.color_images as Record<string, number[]> | null}
             />
           ) : (
             <div className="product-gallery">

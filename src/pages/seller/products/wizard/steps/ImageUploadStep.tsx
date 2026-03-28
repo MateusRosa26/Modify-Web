@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { compressProductImage, needsCompression, formatFileSize } from '@utils/image-compressor';
+import { useProductColors } from '@hooks/product/use-product-colors';
 import s from './ImageUploadStep.module.css';
 
 // Import dos ícones
@@ -24,6 +25,12 @@ interface UploadedImage {
   colorName?: string;
 }
 
+interface ColorInfo {
+  id: string;
+  name: string;
+  hex: string;
+}
+
 export const ImageUploadStep: React.FC<StepProps> = ({
   data,
   onUpdate
@@ -37,298 +44,239 @@ export const ImageUploadStep: React.FC<StepProps> = ({
   const [compressionProgress, setCompressionProgress] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Pill de cor ativa: 'default' ou colorId
+  const [activePill, setActivePill] = useState<string>('default');
+
+  // Ordem das imagens por cor: { default: [0,1,2,3], colorId: [2,0,1,3] }
+  const [colorImageOrder, setColorImageOrder] = useState<Record<string, number[]>>(
+    data.colorImageOrder || {}
+  );
+
+  // Drag-and-drop reorder state
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  // Buscar cores disponíveis
+  const { colorsData } = useProductColors(data.sellerId);
+
+  // Resolver cores selecionadas com nome e hex
+  const selectedColorInfos: ColorInfo[] = React.useMemo(() => {
+    if (!data.selectedColors || !Array.isArray(data.selectedColors) || data.selectedColors.length === 0) {
+      return [];
+    }
+    if (!colorsData?.availableColors) return [];
+
+    return data.selectedColors
+      .map((colorId: string) => {
+        const color = colorsData.availableColors.find((c: any) => c.id === colorId);
+        if (!color) return null;
+        return { id: color.id, name: color.displayName || color.name, hex: color.hexCode };
+      })
+      .filter(Boolean) as ColorInfo[];
+  }, [data.selectedColors, colorsData]);
+
+  // Obter a ordem atual das imagens para a pill ativa
+  const getCurrentOrder = useCallback((): number[] => {
+    const imageCount = uploadedImages.length;
+    if (imageCount === 0) return [];
+
+    const defaultOrder = Array.from({ length: imageCount }, (_, i) => i);
+
+    if (activePill === 'default') {
+      return colorImageOrder['default'] || defaultOrder;
+    }
+
+    return colorImageOrder[activePill] || colorImageOrder['default'] || defaultOrder;
+  }, [activePill, colorImageOrder, uploadedImages.length]);
+
+  // Imagens ordenadas conforme a pill ativa
+  const orderedImages = React.useMemo(() => {
+    const order = getCurrentOrder();
+    return order
+      .filter(idx => idx < uploadedImages.length)
+      .map(idx => ({ ...uploadedImages[idx], originalIndex: idx }));
+  }, [getCurrentOrder, uploadedImages]);
+
   // Sincronizar estado local com dados do wizard quando mudarem
   React.useEffect(() => {
     if (data.productImages) {
-      // Sempre sincronizar quando os dados do wizard mudarem
       setUploadedImages(data.productImages);
-      console.log('🔄 ImageUploadStep - Sincronizando imagens:', data.productImages.length);
     }
   }, [data.productImages]);
 
+  // Sincronizar colorImageOrder do wizard
+  React.useEffect(() => {
+    if (data.colorImageOrder) {
+      setColorImageOrder(data.colorImageOrder);
+    }
+  }, [data.colorImageOrder]);
+
   // Carregar imagens duplicadas se existirem (apenas uma vez)
   const hasLoadedDuplicationImages = React.useRef(false);
-  
+
   React.useEffect(() => {
-    // ✅ CORREÇÃO: Verificar primeiro se há imagens no wizard state
     let imagesToLoad = data.duplicationImages;
-    
-    console.log('🔍 ImageUploadStep - Verificando imagens:', {
-      duplicationImages: data.duplicationImages?.length || 0,
-      uploadedImages: uploadedImages.length,
-      hasLoaded: hasLoadedDuplicationImages.current
-    });
-    
-    // Se não há imagens no wizard state, verificar localStorage
+
     if ((!imagesToLoad || imagesToLoad.length === 0) && !hasLoadedDuplicationImages.current) {
       const localStorageImages = localStorage.getItem('product_duplication_images');
       if (localStorageImages) {
         try {
           imagesToLoad = JSON.parse(localStorageImages);
-          console.log('📦 Imagens encontradas no localStorage:', imagesToLoad.length, imagesToLoad);
         } catch (error) {
           console.error('Erro ao parsear imagens do localStorage:', error);
         }
       }
     }
-    
+
     if (
-      imagesToLoad && 
-      Array.isArray(imagesToLoad) && 
-      imagesToLoad.length > 0 && 
+      imagesToLoad &&
+      Array.isArray(imagesToLoad) &&
+      imagesToLoad.length > 0 &&
       uploadedImages.length === 0 &&
       !hasLoadedDuplicationImages.current
     ) {
       hasLoadedDuplicationImages.current = true;
-      
-      console.log('🚀 Iniciando carregamento de imagens de edição:', imagesToLoad.length);
-      
+
       const loadDuplicationImages = async () => {
         const loadedImages: UploadedImage[] = [];
-        
-        // ✅ CORREÇÃO: Encontrar qual imagem deve ser principal ANTES de processar
-        // Priorizar a que já está marcada como principal no banco, senão usar a primeira
+
         let primaryIndex = -1;
         for (let i = 0; i < imagesToLoad.length; i++) {
           if (imagesToLoad[i].isPrimary === true) {
             primaryIndex = i;
-            break; // Usar a primeira que encontrar marcada como principal
+            break;
           }
         }
-        // Se nenhuma estiver marcada como principal, usar a primeira
-        if (primaryIndex === -1) {
-          primaryIndex = 0;
-        }
-        
-        console.log(`🎯 Imagem principal definida: índice ${primaryIndex}`);
-        
+        if (primaryIndex === -1) primaryIndex = 0;
+
         for (let i = 0; i < imagesToLoad.length; i++) {
           const imgData = imagesToLoad[i];
           try {
-            // Validar URL
-            if (!imgData.url || typeof imgData.url !== 'string') {
-              console.warn(`⚠️ Imagem ${i + 1} sem URL válida:`, imgData);
-              continue;
-            }
-            
-            console.log(`📥 Baixando imagem ${i + 1}/${imagesToLoad.length}:`, imgData.url);
-            
-            // Baixar imagem da URL
+            if (!imgData.url || typeof imgData.url !== 'string') continue;
+
             const response = await fetch(imgData.url);
-            if (!response.ok) {
-              console.warn(`❌ Erro ao baixar imagem ${i + 1}:`, response.status, response.statusText);
-              continue;
-            }
-            
+            if (!response.ok) continue;
+
             const blob = await response.blob();
             const file = new File([blob], `copied_${Date.now()}_${i}.jpg`, { type: blob.type || 'image/jpeg' });
-            
-            // Criar preview
             const preview = URL.createObjectURL(file);
-            
-            // ✅ CORREÇÃO: Marcar como principal apenas se for o índice definido
             const isMain = i === primaryIndex;
-            
+
             loadedImages.push({
               id: `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-              file: file,
-              preview: preview,
-              isMain: isMain,
+              file,
+              preview,
+              isMain,
             });
-            
-            console.log(`✅ Imagem ${i + 1} carregada com sucesso${isMain ? ' (PRINCIPAL)' : ''}`);
           } catch (error) {
-            console.error(`❌ Erro ao carregar imagem duplicada ${i + 1}:`, error);
+            console.error(`Erro ao carregar imagem duplicada ${i + 1}:`, error);
           }
         }
-        
+
         if (loadedImages.length > 0) {
           setUploadedImages(loadedImages);
           onUpdate({ productImages: loadedImages });
-          // Limpar duplicationImages após carregar
           onUpdate({ duplicationImages: undefined });
-          // Limpar localStorage após carregar
           localStorage.removeItem('product_duplication_images');
-          console.log('✅ Imagens de edição carregadas com sucesso:', {
-            total: loadedImages.length,
-            principais: loadedImages.filter(img => img.isMain).length
-          });
-        } else {
-          console.warn('⚠️ Nenhuma imagem foi carregada com sucesso');
         }
       };
-      
+
       loadDuplicationImages();
     }
-  }, [data.duplicationImages, uploadedImages.length, onUpdate]); // Executar quando duplicationImages mudar ou quando não há imagens carregadas
+  }, [data.duplicationImages, uploadedImages.length, onUpdate]);
 
-  // NÃO revogar URLs de blob aqui - elas são necessárias no PreviewStep
-  // As URLs serão revogadas apenas quando o produto for criado ou o wizard cancelado
-  // Removido o cleanup que estava revogando as URLs prematuramente
+  const MAX_IMAGES = 4;
+  const MIN_IMAGES = 2;
 
-  // Calcular máximo de imagens (fixo em 4)
-  function calculateMaxImages(): number {
-    return 4; // Máximo fixo de 4 imagens
-  }
-
-  // Calcular mínimo de imagens
-  function calculateMinImages(): number {
-    return 2; // Mínimo obrigatório de 2 imagens
-  }
-
-
-  // Verificar se pode prosseguir
-  const canProceed = uploadedImages.length >= calculateMinImages() && 
-                    uploadedImages.length <= calculateMaxImages();
+  const canProceed = uploadedImages.length >= MIN_IMAGES && uploadedImages.length <= MAX_IMAGES;
 
   // Preparar imagem localmente (sem upload para o banco)
   const handleImageUpload = async (files: FileList) => {
-    console.log('🚀 handleImageUpload chamado com', files.length, 'arquivo(s)');
     const fileArray = Array.from(files);
-    console.log('📋 Arquivos a processar:', fileArray.map(f => ({ name: f.name, size: f.size, type: f.type })));
     setIsCompressing(true);
-    
-    // ✅ CORREÇÃO: Processar todas as imagens primeiro, depois adicionar ao estado de uma vez
-    // Isso garante que apenas a primeira imagem seja marcada como principal
+
     const newImages: UploadedImage[] = [];
     const currentImagesCount = uploadedImages.length;
     const hasExistingMain = uploadedImages.some(img => img.isMain);
-    console.log('📊 Estado atual:', { currentImagesCount, hasExistingMain });
-    
+
     for (let i = 0; i < fileArray.length; i++) {
       const file = fileArray[i];
-      
-      if (currentImagesCount + newImages.length >= calculateMaxImages()) {
-        alert(`Máximo de ${calculateMaxImages()} imagens atingido`);
+
+      if (currentImagesCount + newImages.length >= MAX_IMAGES) {
+        alert(`Maximo de ${MAX_IMAGES} imagens atingido`);
         break;
       }
 
       try {
-        // Validar tipo de arquivo
         if (!file.type.startsWith('image/')) {
           alert('Por favor, selecione apenas arquivos de imagem');
           continue;
         }
 
-        // Validar tamanho máximo (50MB - limite do bucket)
-        const maxSize = 50 * 1024 * 1024; // 50MB
+        const maxSize = 50 * 1024 * 1024;
         if (file.size > maxSize) {
-          alert(`Arquivo muito grande: ${formatFileSize(file.size)}. Máximo permitido: 50MB`);
+          alert(`Arquivo muito grande: ${formatFileSize(file.size)}. Maximo permitido: 50MB`);
           continue;
         }
 
         setCompressionProgress(`Processando imagem ${i + 1} de ${fileArray.length}...`);
 
         let processedFile = file;
-        const originalSize = file.size;
-        
-        // Comprimir se necessário (> 2MB)
+
         if (needsCompression(file, 2)) {
-          console.log(`🗜️ Comprimindo ${file.name} (${formatFileSize(file.size)}) - Tipo: ${file.type}`);
-          
           try {
             const result = await compressProductImage(file, {
               maxSizeMB: 2,
               maxWidthOrHeight: 2048,
               quality: 0.85
             });
-            
             processedFile = result.compressedFile;
-            console.log(`✅ Comprimido: ${formatFileSize(originalSize)} → ${formatFileSize(result.compressedSize)} (${result.compressionRatio.toFixed(1)}% redução)`);
-            console.log(`🔍 Tipo MIME após compressão: ${processedFile.type}`);
-            
-            // VALIDAÇÃO CRÍTICA: Verificar se o tipo MIME está correto
             if (!processedFile.type || !processedFile.type.startsWith('image/')) {
-              console.error('❌ Tipo MIME inválido após compressão!', processedFile.type);
-              throw new Error('Tipo MIME perdido na compressão');
+              throw new Error('Tipo MIME perdido na compressao');
             }
-          } catch (compressionError) {
-            console.warn('⚠️ Falha na compressão, usando arquivo original:', compressionError);
-            // Continuar com arquivo original se compressão falhar
+          } catch {
             processedFile = file;
           }
-        } else {
-          console.log(`✅ Arquivo já está otimizado (${formatFileSize(file.size)}) - Tipo: ${file.type}`);
-          processedFile = file;
         }
 
-        // VALIDAÇÃO FINAL antes de adicionar ao estado
-        console.log('🔍 VALIDAÇÃO FINAL antes de adicionar ao estado:', {
-          fileName: processedFile.name,
-          fileType: processedFile.type,
-          fileSize: processedFile.size,
-          isValidType: processedFile.type && processedFile.type.startsWith('image/')
-        });
-        
-        // Se o tipo estiver vazio, criar novo File com tipo correto
         let finalFile = processedFile;
         if (!processedFile.type || !processedFile.type.startsWith('image/')) {
-          console.warn('⚠️ Tipo MIME vazio ou inválido! Recriando File...');
-          
-          // Detectar tipo pela extensão
           const ext = file.name.split('.').pop()?.toLowerCase();
-          const mimeType = ext === 'png' ? 'image/png' : 
+          const mimeType = ext === 'png' ? 'image/png' :
                           ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' :
                           ext === 'webp' ? 'image/webp' :
                           ext === 'gif' ? 'image/gif' : 'image/jpeg';
-          
-          finalFile = new File([processedFile], processedFile.name, {
-            type: mimeType,
-            lastModified: Date.now()
-          });
-          
-          console.log('✅ File recriado com tipo:', finalFile.type);
+          finalFile = new File([processedFile], processedFile.name, { type: mimeType, lastModified: Date.now() });
         }
-        
-        // Criar preview local
+
         const preview = URL.createObjectURL(finalFile);
-        
-        // ✅ CORREÇÃO: Apenas a primeira imagem do batch será principal
-        // Se já existe uma imagem principal nas imagens existentes, nenhuma nova será principal
-        // Se não existe imagem principal, apenas a primeira do batch será principal
         const isMain = !hasExistingMain && newImages.length === 0 && currentImagesCount === 0;
-        
-        const newImage: UploadedImage = {
+
+        newImages.push({
           id: `temp_${Date.now()}_${i}_${Math.random().toString(36).substr(2, 9)}`,
           file: finalFile,
-          preview: preview,
-          isMain: isMain,
-        };
-
-        newImages.push(newImage);
-        console.log(`📸 Imagem ${i + 1}/${fileArray.length} processada: ${file.name} (Principal: ${isMain})`);
+          preview,
+          isMain,
+        });
       } catch (error) {
-        console.error(`❌ Erro ao processar imagem ${i + 1} (${file.name}):`, error);
-        // Continuar processando outras imagens mesmo se uma falhar
-        // Não mostrar alert para cada erro individual para não interromper o fluxo
+        console.error(`Erro ao processar imagem ${i + 1}:`, error);
       }
     }
-    
-    // ✅ CORREÇÃO: Adicionar todas as novas imagens ao estado de uma vez
+
     if (newImages.length > 0) {
-      console.log(`📦 Preparando para adicionar ${newImages.length} imagem(ns) ao estado`);
       setUploadedImages(prev => {
         const updatedImages = [...prev, ...newImages];
-        console.log(`✅ ${newImages.length} imagem(ns) adicionada(s) ao estado. Total agora: ${updatedImages.length}`);
-        console.log('📋 Todas as imagens no estado:', updatedImages.map((img, idx) => ({
-          index: idx,
-          id: img.id,
-          hasFile: !!img.file,
-          isMain: img.isMain,
-          fileName: img.file?.name,
-          size: formatFileSize(img.file?.size || 0)
-        })));
-        // Atualizar wizard
-        onUpdate({ productImages: updatedImages });
+        // Atualizar ordem default para incluir novas imagens
+        const newDefaultOrder = Array.from({ length: updatedImages.length }, (_, i) => i);
+        const newColorImageOrder = { ...colorImageOrder, default: newDefaultOrder };
+        setColorImageOrder(newColorImageOrder);
+        onUpdate({ productImages: updatedImages, colorImageOrder: newColorImageOrder });
         return updatedImages;
       });
-    } else {
-      console.warn('⚠️ Nenhuma imagem foi processada com sucesso. Verifique os erros acima.');
-      if (fileArray.length > 0) {
-        alert('Nenhuma imagem pôde ser processada. Verifique se os arquivos são imagens válidas.');
-      }
+    } else if (fileArray.length > 0) {
+      alert('Nenhuma imagem pode ser processada. Verifique se os arquivos sao imagens validas.');
     }
-    
+
     setIsCompressing(false);
     setCompressionProgress('');
   };
@@ -339,15 +287,31 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     if (imageToRemove && imageToRemove.preview.startsWith('blob:')) {
       URL.revokeObjectURL(imageToRemove.preview);
     }
-    
+
     setUploadedImages(prev => {
+      const removedIndex = prev.findIndex(img => img.id === imageId);
       const updatedImages = prev.filter(img => img.id !== imageId);
-      onUpdate({ productImages: updatedImages });
+
+      // Recalcular todas as ordens removendo o indice e ajustando
+      const newColorImageOrder: Record<string, number[]> = {};
+      for (const [key, order] of Object.entries(colorImageOrder)) {
+        newColorImageOrder[key] = order
+          .filter(idx => idx !== removedIndex)
+          .map(idx => idx > removedIndex ? idx - 1 : idx);
+      }
+
+      // Garantir default atualizado
+      if (!newColorImageOrder['default']) {
+        newColorImageOrder['default'] = Array.from({ length: updatedImages.length }, (_, i) => i);
+      }
+
+      setColorImageOrder(newColorImageOrder);
+      onUpdate({ productImages: updatedImages, colorImageOrder: newColorImageOrder });
       return updatedImages;
     });
   };
 
-  // Definir imagem principal
+  // Definir imagem principal (sempre na ordem default, posicao 1)
   const handleSetMainImage = (imageId: string) => {
     setUploadedImages(prev => {
       const updatedImages = prev.map(img => ({
@@ -359,8 +323,48 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     });
   };
 
-  // Drag and drop handlers
-  const handleDrag = (e: React.DragEvent) => {
+  // --- Drag-and-drop para reordenar ---
+  const handleReorderDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+    // Necessario para Firefox
+    e.dataTransfer.setData('text/plain', String(index));
+  };
+
+  const handleReorderDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setDragOverIndex(index);
+  };
+
+  const handleReorderDrop = (e: React.DragEvent, dropIndex: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === dropIndex) {
+      setDraggedIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    const currentOrder = getCurrentOrder();
+    const newOrder = [...currentOrder];
+    const [movedItem] = newOrder.splice(draggedIndex, 1);
+    newOrder.splice(dropIndex, 0, movedItem);
+
+    const newColorImageOrder = { ...colorImageOrder, [activePill]: newOrder };
+    setColorImageOrder(newColorImageOrder);
+    onUpdate({ colorImageOrder: newColorImageOrder });
+
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const handleReorderDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  // File drop handlers (para upload)
+  const handleFileDrag = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.type === "dragenter" || e.type === "dragover") {
@@ -370,52 +374,55 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     }
   };
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handleFileDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleImageUpload(e.dataTransfer.files);
     }
   };
 
-  // File input handler
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      console.log(`📤 Arquivos selecionados: ${e.target.files.length}`);
       handleImageUpload(e.target.files);
     }
   };
 
-  // Handler para clique na área de upload
   const handleUploadAreaClick = () => {
     if (fileInputRef.current) {
       fileInputRef.current.click();
     }
   };
 
-
+  // Verificar se uma pill de cor tem ordem customizada
+  const hasCustomOrder = (pillId: string): boolean => {
+    if (pillId === 'default') return false;
+    const order = colorImageOrder[pillId];
+    if (!order) return false;
+    const defaultOrder = colorImageOrder['default'] || Array.from({ length: uploadedImages.length }, (_, i) => i);
+    return JSON.stringify(order) !== JSON.stringify(defaultOrder);
+  };
 
   return (
     <div className={s['image-upload-step']}>
-      {/* Cabeçalho */}
+      {/* Cabecalho */}
       <div className="step-header">
         <h3>Fotos do Produto</h3>
         <p className={s['step-subtitle']}>Selecione suas melhores imagens para destacar seu produto</p>
       </div>
 
-      {/* Card único com requisitos e dicas */}
+      {/* Card unico com requisitos e dicas */}
       <div className={s['info-card-unified']}>
         <div className={s['info-card-unified__item']}>
           <span className={s['info-card-unified__label']}>Quantidade</span>
           <span className={s['info-card-unified__value']}>
-            Mín. {calculateMinImages()} • Máx. {calculateMaxImages()} fotos
+            Min. {MIN_IMAGES} / Max. {MAX_IMAGES} fotos
           </span>
         </div>
         <div className={s['info-card-unified__item']}>
-          <span className={s['info-card-unified__label']}>Foto de capa</span>
-          <span className={s['info-card-unified__value']}>Escolha uma imagem como principal</span>
+          <span className={s['info-card-unified__label']}>Ordenar</span>
+          <span className={s['info-card-unified__value']}>Segure e arraste para mudar a ordem</span>
         </div>
         <div className={s['info-card-unified__item']}>
           <span className={s['info-card-unified__label']}>Limite por arquivo</span>
@@ -423,7 +430,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         </div>
       </div>
 
-      {/* Indicador de Compressão */}
+      {/* Indicador de Compressao */}
       {isCompressing && (
         <div className={s['compression-indicator']}>
           <div className={s['compression-indicator__spinner']} />
@@ -433,14 +440,14 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         </div>
       )}
 
-      {/* Área de Upload */}
-      <div 
+      {/* Area de Upload */}
+      <div
         className={`${s['upload-area']}${dragActive ? ` ${s['drag-active']}` : ''}`}
         onClick={handleUploadAreaClick}
-        onDragEnter={handleDrag}
-        onDragLeave={handleDrag}
-        onDragOver={handleDrag}
-        onDrop={handleDrop}
+        onDragEnter={handleFileDrag}
+        onDragLeave={handleFileDrag}
+        onDragOver={handleFileDrag}
+        onDrop={handleFileDrop}
       >
         <div className={s['upload-content']}>
           <div className={s['upload-icon']}>
@@ -460,43 +467,120 @@ export const ImageUploadStep: React.FC<StepProps> = ({
         </div>
       </div>
 
-
-      {/* Galeria de Imagens */}
+      {/* Secao de ordenacao com pills */}
       {uploadedImages.length > 0 && (
-        <div className={s['image-gallery']}>
-          <div className={s['gallery-grid']}>
-            {uploadedImages.map((image, index) => (
-              <div key={image.id} className={s['image-item']}>
-                <div className={s['image-preview']}>
-                  <img src={image.preview} alt={`Produto ${index + 1}`} />
+        <div className={s['reorder-section']}>
+          <div className={s['reorder-header']}>
+            <span className={s['reorder-title']}>Ordem do carrossel</span>
+            {selectedColorInfos.length > 0 && (
+              <span className={s['reorder-hint']}>Selecione uma cor para personalizar a ordem</span>
+            )}
+          </div>
+
+          {/* Pills */}
+          <div className={s['pills-row']}>
+            <button
+              type="button"
+              className={`${s['pill']} ${activePill === 'default' ? s['pill--active'] : ''}`}
+              onClick={() => setActivePill('default')}
+            >
+              Padrao
+            </button>
+            {selectedColorInfos.map((color) => (
+              <button
+                key={color.id}
+                type="button"
+                className={`${s['pill']} ${activePill === color.id ? s['pill--active'] : ''} ${hasCustomOrder(color.id) ? s['pill--customized'] : ''}`}
+                onClick={() => setActivePill(color.id)}
+              >
+                <span
+                  className={s['pill-color-dot']}
+                  style={{ backgroundColor: color.hex }}
+                />
+                {color.name}
+              </button>
+            ))}
+          </div>
+
+          {/* Grid de imagens arrastáveis */}
+          <div className={s['reorder-grid']}>
+            {orderedImages.map((image, displayIndex) => (
+              <div
+                key={image.id}
+                className={`${s['reorder-item']} ${image.isMain && activePill === 'default' ? s['reorder-item--cover'] : ''} ${draggedIndex === displayIndex ? s['reorder-item--dragging'] : ''} ${dragOverIndex === displayIndex ? s['reorder-item--drag-over'] : ''}`}
+                draggable
+                onDragStart={(e) => handleReorderDragStart(e, displayIndex)}
+                onDragOver={(e) => handleReorderDragOver(e, displayIndex)}
+                onDrop={(e) => handleReorderDrop(e, displayIndex)}
+                onDragEnd={handleReorderDragEnd}
+              >
+                {/* Grip handle - indicador visual de arrastar */}
+                <div className={s['drag-handle']}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <circle cx="5" cy="3" r="1.5" />
+                    <circle cx="11" cy="3" r="1.5" />
+                    <circle cx="5" cy="8" r="1.5" />
+                    <circle cx="11" cy="8" r="1.5" />
+                    <circle cx="5" cy="13" r="1.5" />
+                    <circle cx="11" cy="13" r="1.5" />
+                  </svg>
                 </div>
-                <div className={s['image-actions']}>
+
+                {/* Badge de posicao */}
+                <div className={`${s['position-badge']} ${displayIndex === 0 ? s['position-badge--first'] : ''}`}>
+                  {displayIndex + 1}
+                </div>
+
+                {/* Imagem */}
+                <div className={s['reorder-image-wrapper']}>
+                  <img src={image.preview} alt={`Produto ${displayIndex + 1}`} />
+
+                  {/* Overlay de capa */}
+                  {activePill === 'default' && (
+                    <div
+                      className={`${s['cover-overlay']} ${image.isMain ? s['cover-overlay--active'] : ''}`}
+                      onClick={() => handleSetMainImage(image.id)}
+                    >
+                      {image.isMain ? (
+                        <span className={s['cover-label']}>Capa</span>
+                      ) : (
+                        <span className={s['cover-label-hover']}>Definir como capa</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Botao remover */}
+                {activePill === 'default' && (
                   <button
                     type="button"
-                    className={`btn-secondary ${s.small}${image.isMain ? s.active : ''}`}
-                    onClick={() => handleSetMainImage(image.id)}
-                  >
-                    {image.isMain ? '✓ Principal' : 'Definir como Principal'}
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn-danger ${s.small}`}
+                    className={s['remove-btn']}
                     onClick={() => handleRemoveImage(image.id)}
+                    title="Remover imagem"
                   >
-                    Remover
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <line x1="3" y1="3" x2="11" y2="11" />
+                      <line x1="11" y1="3" x2="3" y2="11" />
+                    </svg>
                   </button>
-                </div>
+                )}
               </div>
             ))}
           </div>
+
+          <p className={s['reorder-instruction']}>
+            {activePill === 'default'
+              ? 'Segure e arraste para reordenar. Clique na foto para defini-la como capa.'
+              : 'Segure e arraste para definir a ordem quando o comprador selecionar esta cor.'}
+          </p>
         </div>
       )}
 
-      {/* Validação */}
+      {/* Validacao */}
       {!canProceed && uploadedImages.length > 0 && (
         <div className="validation-message">
           <p>
-            Adicione pelo menos {calculateMinImages()} imagens para continuar. 
+            Adicione pelo menos {MIN_IMAGES} imagens para continuar.
             Atual: {uploadedImages.length} imagens.
           </p>
         </div>
@@ -512,11 +596,10 @@ export const ImageUploadStep: React.FC<StepProps> = ({
           <ul className={s['tip-list']}>
             <li>Use luz natural ou ambiente bem iluminado</li>
             <li>Mostre detalhes, texturas e acabamentos</li>
-            <li>Fotos nítidas vendem mais (mín. 600×800px)</li>
+            <li>Fotos nitidas vendem mais (min. 600x800px)</li>
           </ul>
         </div>
       </div>
-
     </div>
   );
 };
