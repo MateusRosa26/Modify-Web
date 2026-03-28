@@ -13,6 +13,7 @@ import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { formatCurrency } from '@utils/formatters';
 import { supabase } from '@lib/supabase';
 import { ThreeDsChallengeModal } from './ThreeDsChallengeModal';
+import { CardBrandDisplay, detectBrandFromBin, type CardBrand } from './CardBrandIcon';
 import './CheckoutPaymentStepV2.css';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -36,6 +37,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     isSdkLoaded,
     processCardPayment,
     processPixPayment,
+    getCardBrand,
     isProcessing,
     error: paymentError,
   } = useTransparentPayment();
@@ -62,6 +64,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const [expiry, setExpiry] = useState('');
   const [cvv, setCvv] = useState('');
   const [cardCpf, setCardCpf] = useState('');
+  const [detectedBrand, setDetectedBrand] = useState<CardBrand>('unknown');
 
   const [activeTab, setActiveTab] = useState<PaymentTab>('credit_card');
   const [customerNotes, setCustomerNotes] = useState('');
@@ -411,9 +414,22 @@ export const CheckoutPaymentStepV2: React.FC = () => {
               onChange={e => {
                 const digits = e.target.value.replace(/\D/g, '').slice(0, 16);
                 setCardNumber(digits.replace(/(.{4})/g, '$1 ').trim());
+                // Detecção instantânea por BIN local
+                setDetectedBrand(detectBrandFromBin(digits));
+                // Confirmação via API do Mercado Pago a partir de 6 dígitos
+                if (digits.length >= 6) {
+                  getCardBrand(digits.slice(0, 8)).then(result => {
+                    if (result?.brand) {
+                      setDetectedBrand(detectBrandFromBin(result.brand) !== 'unknown'
+                        ? detectBrandFromBin(result.brand)
+                        : detectBrandFromBin(digits));
+                    }
+                  });
+                }
               }}
               disabled={!isSdkLoaded}
             />
+            <CardBrandDisplay detectedBrand={detectedBrand} />
           </div>
           <div className="ct-form-row">
             <div className="ct-form-group">

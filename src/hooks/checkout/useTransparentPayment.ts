@@ -61,6 +61,7 @@ export interface UseTransparentPaymentReturn {
     payerEmail: string;
     payerCpf: string;
   }) => Promise<TransparentPaymentResult>;
+  getCardBrand: (bin: string) => Promise<{ brand: string; issuerId: string | null } | null>;
   isProcessing: boolean;
   error: string | null;
 }
@@ -257,5 +258,17 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
     }
   }, [invokeEdgeFunction]);
 
-  return { isSdkLoaded, processCardPayment, processPixPayment, isProcessing, error };
+  const getCardBrand = useCallback(async (bin: string): Promise<{ brand: string; issuerId: string | null } | null> => {
+    if (!mpInstanceRef.current || bin.length < 6) return null;
+    try {
+      const pm = await mpInstanceRef.current.getPaymentMethods({ bin });
+      const method = pm.results.find(r => r.payment_type_id === 'credit_card') || pm.results[0];
+      if (!method) return null;
+      return { brand: method.id, issuerId: method.issuer?.id ?? null };
+    } catch {
+      return null;
+    }
+  }, []);
+
+  return { isSdkLoaded, processCardPayment, processPixPayment, getCardBrand, isProcessing, error };
 };
