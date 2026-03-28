@@ -60,7 +60,7 @@ const CheckoutPageV2Content: React.FC = () => {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate(ROUTES.USER_LOGIN, { state: { from: '/checkout-v2' }, replace: true });
+      navigate(ROUTES.USER_LOGIN, { state: { from: ROUTES.CHECKOUT }, replace: true });
     }
   }, [user, authLoading, navigate]);
 
