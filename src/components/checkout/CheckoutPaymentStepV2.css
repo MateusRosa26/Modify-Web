@@ -647,6 +647,29 @@
   50% { opacity: 0.3; }
 }
 
+.ct-result__order-number {
+  font-size: 0.875rem;
+  color: #718096;
+  margin: -0.5rem 0 0.5rem;
+  font-weight: 500;
+}
+
+.ct-pix-suggestion {
+  width: 100%;
+  background: #ebf8ff;
+  border: 1px solid #bee3f8;
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+.ct-pix-suggestion p {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #2b6cb0;
+  margin: 0 0 0.75rem;
+}
+
 /* ── Copy button feedback ── */
 .ct-result__btn--copied {
   background: #c6f6d5 !important;

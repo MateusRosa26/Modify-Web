@@ -77,6 +77,51 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const [customerNotes, setCustomerNotes] = useState('');
   const [paymentResult, setPaymentResult] = useState<PaymentResult | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const validateField = (name: string, value: string) => {
+    let error = '';
+    switch (name) {
+      case 'cardNumber': {
+        const digits = value.replace(/\D/g, '');
+        if (digits.length > 0 && digits.length < 13) error = 'Numero incompleto';
+        break;
+      }
+      case 'expiry': {
+        if (value.length > 0 && value.length < 5) {
+          error = 'Use o formato MM/AA';
+        } else if (value.length === 5) {
+          const [mm, yy] = value.split('/');
+          const month = parseInt(mm, 10);
+          const year = parseInt(`20${yy}`, 10);
+          const now = new Date();
+          if (month < 1 || month > 12) error = 'Mes invalido';
+          else if (year < now.getFullYear() || (year === now.getFullYear() && month < now.getMonth() + 1))
+            error = 'Cartao expirado';
+        }
+        break;
+      }
+      case 'cvv':
+        if (value.length > 0 && value.length < 3) error = 'CVV incompleto';
+        break;
+      case 'cardholderName':
+        if (value.length > 0 && value.trim().length < 3) error = 'Nome muito curto';
+        break;
+      case 'cardCpf':
+      case 'payerCpf': {
+        const digits = value.replace(/\D/g, '');
+        if (digits.length > 0 && digits.length < 11) error = 'CPF incompleto';
+        else if (digits.length === 11 && /^(\d)\1{10}$/.test(digits)) error = 'CPF invalido';
+        break;
+      }
+    }
+    setFieldErrors(prev => {
+      if (error) return { ...prev, [name]: error };
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
+  };
 
   // Dados do pagador para Pix
   const [payerCpf, setPayerCpf] = useState('');
@@ -94,6 +139,8 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
   // Controle: pedido criado antes de processar pagamento
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
+  const [createdOrderNumber, setCreatedOrderNumber] = useState<string | null>(null);
+  const [cardFailCount, setCardFailCount] = useState(0);
   const [isPreparingOrder, setIsPreparingOrder] = useState(false);
   const [threeDsInfo, setThreeDsInfo] = useState<{ external_resource_url: string } | null>(null);
 
@@ -126,6 +173,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         customerNotes,
       });
       setCreatedOrderId(order.id);
+      setCreatedOrderNumber(order.order_number);
       return order.id;
     } finally {
       setIsPreparingOrder(false);
@@ -284,6 +332,9 @@ export const CheckoutPaymentStepV2: React.FC = () => {
               </svg>
             </div>
             <h2 className="ct-result__title">Pedido Confirmado!</h2>
+            {createdOrderNumber && (
+              <p className="ct-result__order-number">Pedido #{createdOrderNumber}</p>
+            )}
             <p className="ct-result__desc">Seu pagamento foi aprovado. Você receberá a confirmação por e-mail em breve.</p>
             <div className="ct-result__summary">
               <span className="ct-result__summary-label">Total pago</span>
@@ -303,6 +354,9 @@ export const CheckoutPaymentStepV2: React.FC = () => {
               </svg>
             </div>
             <h2 className="ct-result__title">Pagamento em Análise</h2>
+            {createdOrderNumber && (
+              <p className="ct-result__order-number">Pedido #{createdOrderNumber}</p>
+            )}
             <p className="ct-result__desc">Seu pagamento está sendo processado. Você receberá a confirmação por e-mail assim que for aprovado.</p>
             <button className="ct-result__btn ct-result__btn--primary" onClick={() => navigate(`/user/orders/${paymentResult.data.order_id}`)}>
               Acompanhar Pedido
@@ -329,7 +383,32 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                 ? 'CVV incorreto. Confira os dados e tente novamente.'
                 : 'Seu pagamento foi recusado. Verifique os dados ou tente outro cartão.'}
             </p>
-            <button className="ct-result__btn ct-result__btn--primary" onClick={() => { setPaymentResult(null); setCreatedOrderId(null); }}>
+            {cardFailCount >= 2 && (
+              <div className="ct-pix-suggestion">
+                <p>Pague com Pix para aprovacao imediata!</p>
+                <button
+                  className="ct-result__btn ct-result__btn--primary"
+                  onClick={() => {
+                    setPaymentResult(null);
+                    setCreatedOrderId(null);
+                    setCreatedOrderNumber(null);
+                    setActiveTab('pix');
+                  }}
+                >
+                  Pagar com Pix
+                </button>
+              </div>
+            )}
+            <button
+              className="ct-result__btn ct-result__btn--primary"
+              onClick={() => {
+                setPaymentResult(null);
+                setCreatedOrderId(null);
+                setCreatedOrderNumber(null);
+                setCardFailCount(prev => prev + 1);
+                // Don't clear card form fields — user can retry with same or edited data
+              }}
+            >
               Tentar Novamente
             </button>
             <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/user/orders')}>
