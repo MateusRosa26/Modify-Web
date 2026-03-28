@@ -57,13 +57,14 @@ interface CardBrandDisplayProps {
 }
 
 export const CardBrandDisplay: React.FC<CardBrandDisplayProps> = ({ detectedBrand }) => {
-  const allActive = detectedBrand === 'unknown';
+  const noneDetected = detectedBrand === 'unknown';
+  const detected = !noneDetected;
 
   return (
     <div className="ct-brand-display">
       {BRANDS.map(brand => {
         const { label, color } = BRAND_META[brand];
-        const isActive = allActive || detectedBrand === brand;
+        const isMatch = detected && detectedBrand === brand;
 
         return (
           <span
@@ -75,12 +76,13 @@ export const CardBrandDisplay: React.FC<CardBrandDisplayProps> = ({ detectedBran
               width: 48,
               height: 24,
               borderRadius: 4,
-              border: `1.5px solid ${isActive ? color : '#cbd5e0'}`,
-              color: isActive ? color : '#a0aec0',
+              border: `1.5px solid ${isMatch ? color : '#e2e8f0'}`,
+              color: isMatch ? color : '#a0aec0',
+              background: isMatch ? `${color}08` : 'transparent',
               fontSize: 8,
               fontWeight: 700,
               letterSpacing: '0.02em',
-              opacity: isActive ? 1 : 0.4,
+              opacity: detected && !isMatch ? 0.35 : 0.7,
               transition: 'opacity 0.2s, border-color 0.2s, color 0.2s',
               userSelect: 'none',
             }}

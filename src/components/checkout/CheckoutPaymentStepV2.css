@@ -57,13 +57,6 @@
   gap: 1.5rem;
 }
 
-.ct-payment__header h2 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #2d3748;
-  margin: 0 0 0.25rem;
-}
-
 .ct-payment__error {
   background: #fff5f5;
   border: 1px solid #fc8181;
@@ -99,8 +92,9 @@
 }
 
 .ct-payment__tab--active {
-  color: #e6a57e;
-  border-bottom-color: #e6a57e;
+  color: #2B2B2B;
+  border-bottom-color: #2B2B2B;
+  font-weight: 600;
 }
 
 .ct-payment__tab:disabled {
@@ -142,7 +136,7 @@
 }
 
 .ct-card-type__btn--active {
-  background: #e6a57e;
+  background: #2B2B2B;
   color: #fff;
 }
 

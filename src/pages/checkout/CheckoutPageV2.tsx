@@ -123,7 +123,7 @@ const CheckoutPageV2Content: React.FC = () => {
     ctxSetAddress(addressId);
     // Fetch address details for the summary line
     const { data } = await supabase
-      .from('user_addresses')
+      .from('addresses')
       .select('street_address, address_line_2, city, state, postal_code')
       .eq('id', addressId)
       .single();

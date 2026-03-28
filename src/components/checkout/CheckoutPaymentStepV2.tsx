@@ -459,11 +459,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   // ── Formulário principal ──────────────────────────────────────────────────
   return (
     <div className="ct-payment">
-      <div className="ct-payment__header">
-        <h2>Pagamento</h2>
-        <p>Total: <strong>{formatCurrency(total)}</strong></p>
-      </div>
-
       {/* Erros */}
       {(orderError || paymentError || formError) && (
         <div className="ct-payment__error">
