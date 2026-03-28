@@ -191,7 +191,7 @@ export const StorePage: React.FC = () => {
     if (isTouchDevice && navigator.share) {
       const url = window.location.href;
       const title = store?.brand_name || 'Loja';
-      const text = `Confira a loja ${store?.brand_name || ''} na Modify! Moda independente brasileira`;
+      const text = `Confira a loja ${store?.brand_name || ''} na Modify!`;
       try {
         await navigator.share({ title, text, url });
       } catch (err) {
@@ -221,7 +221,9 @@ export const StorePage: React.FC = () => {
   const storeDescription = store?.bio
     ? `${store.bio.substring(0, 150)}...`
     : `Conheça ${brandName} no marketplace Modify. Moda independente brasileira com transparência em materiais e qualidade.`;
-  const storeImage = store?.cover_image || store?.profile_image;
+  // Só usar cover_image como og:image — profile_image (logo) pode ser PNG transparente
+  // e fica invisível no dark mode do WhatsApp/redes sociais
+  const storeImage = store?.cover_image || undefined;
 
   const showStoreNotFound = !isLoadingStore && (!store || !store.is_active || !store.is_accepting_orders);
   const seoData = usePageSEO({
@@ -229,7 +231,7 @@ export const StorePage: React.FC = () => {
     description: storeDescription,
     keywords: KEYWORDS_BY_PAGE.store,
     canonical: `/store/${id}`,
-    image: storeImage != null ? storeImage : undefined,
+    image: storeImage,
     noIndex: showStoreNotFound,
   });
 
@@ -237,7 +239,7 @@ export const StorePage: React.FC = () => {
   const storeSchema = store ? createLocalBusinessSchema(
     store.brand_name ?? 'Loja',
     `${BASE_URL}/store/${id}`,
-    storeImage != null ? storeImage : undefined,
+    storeImage,
     store.bio || storeDescription,
     (store.average_rating && store.total_reviews) ? { value: store.average_rating, count: store.total_reviews } : undefined
   ) : null;
@@ -508,7 +510,7 @@ export const StorePage: React.FC = () => {
                   <div className={s['store-share-menu']} role="menu">
                     {(() => {
                       const url = encodeURIComponent(window.location.href);
-                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify! Moda independente brasileira`);
+                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify!`);
                       return (
                         <>
                           <a
