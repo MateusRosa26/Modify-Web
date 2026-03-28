@@ -40,7 +40,7 @@ const CheckoutPageV2Content: React.FC = () => {
   const { trackEvent } = useAnalyticsUnified();
   const hasTrackedStart = useRef(false);
 
-  const { state: checkoutState, setAddress, setShipping } = useCheckoutContext();
+  const { state: checkoutState, setAddress: ctxSetAddress, setShipping: ctxSetShipping } = useCheckoutContext();
   const {
     completeSection,
     reopenSection,
@@ -118,40 +118,30 @@ const CheckoutPageV2Content: React.FC = () => {
     }
   }, [authLoading, user, checkoutItems, totalPrice, totalItems, trackEvent]);
 
-  // Auto-complete address section when address is selected
-  useEffect(() => {
-    if (checkoutState.selectedAddressId && getSectionState('address') === 'active') {
-      const fetchAndComplete = async () => {
-        const { data } = await supabase
-          .from('user_addresses')
-          .select('street_address, address_line_2, city, state, postal_code, label')
-          .eq('id', checkoutState.selectedAddressId)
-          .single();
-        if (data) {
-          const parts = [data.street_address];
-          if (data.address_line_2) parts[0] += ` - ${data.address_line_2}`;
-          parts.push(`${data.city}/${data.state}`);
-          parts.push(data.postal_code);
-          completeSection('address', parts.join(' · '));
-        }
-      };
-      const timer = setTimeout(fetchAndComplete, 400);
-      return () => clearTimeout(timer);
+  // Handle address selection — update context AND complete accordion section
+  const handleAddressSelect = async (addressId: string) => {
+    ctxSetAddress(addressId);
+    // Fetch address details for the summary line
+    const { data } = await supabase
+      .from('user_addresses')
+      .select('street_address, address_line_2, city, state, postal_code')
+      .eq('id', addressId)
+      .single();
+    if (data) {
+      const parts = [data.street_address];
+      if (data.address_line_2) parts[0] += ` - ${data.address_line_2}`;
+      parts.push(`${data.city}/${data.state}`);
+      parts.push(data.postal_code);
+      setTimeout(() => completeSection('address', parts.join(' · ')), 300);
     }
-  }, [checkoutState.selectedAddressId]);
+  };
 
-  // Auto-complete shipping section when shipping is selected
-  useEffect(() => {
-    if (checkoutState.selectedShippingId && getSectionState('shipping') === 'active') {
-      const summary = formatShippingSummary(
-        checkoutState.selectedShippingName,
-        checkoutState.shippingEstimatedDays,
-        checkoutState.shippingCost,
-      );
-      const timer = setTimeout(() => completeSection('shipping', summary), 400);
-      return () => clearTimeout(timer);
-    }
-  }, [checkoutState.selectedShippingId]);
+  // Handle shipping selection — update context AND complete accordion section
+  const handleShippingSelect = (shippingId: string, cost: number, name?: string, estimatedDays?: number) => {
+    ctxSetShipping(shippingId, cost, name, estimatedDays);
+    const summary = formatShippingSummary(name ?? null, estimatedDays, cost);
+    setTimeout(() => completeSection('shipping', summary), 300);
+  };
 
   if (authLoading) return <div className={s['checkout-loading']}><p>Carregando...</p></div>;
   if (!user) return null;
@@ -205,7 +195,7 @@ const CheckoutPageV2Content: React.FC = () => {
             >
               <CheckoutAddressSection
                 selectedAddressId={checkoutState.selectedAddressId}
-                onAddressSelect={setAddress}
+                onAddressSelect={handleAddressSelect}
               />
             </CheckoutAccordionSection>
 
@@ -220,7 +210,7 @@ const CheckoutPageV2Content: React.FC = () => {
                 selectedAddressId={checkoutState.selectedAddressId}
                 selectedShippingId={checkoutState.selectedShippingId}
                 subtotal={totalPrice}
-                onShippingSelect={setShipping}
+                onShippingSelect={handleShippingSelect}
               />
             </CheckoutAccordionSection>
 
