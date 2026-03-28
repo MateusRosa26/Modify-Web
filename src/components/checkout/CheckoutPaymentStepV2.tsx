@@ -1,5 +1,5 @@
 // src/components/checkout/CheckoutPaymentStepV2.tsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useCart } from '@contexts/CartContext';
@@ -72,12 +72,33 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const [installmentOptions, setInstallmentOptions] = useState<InstallmentOption[]>([]);
   const [selectedInstallments, setSelectedInstallments] = useState(1);
   const [loadingInstallments, setLoadingInstallments] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState('Processando...');
+  const loadingTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [activeTab, setActiveTab] = useState<PaymentTab>('credit_card');
   const [customerNotes, setCustomerNotes] = useState('');
   const [paymentResult, setPaymentResult] = useState<PaymentResult | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const startLoadingMessages = () => {
+    setLoadingMessage('Processando...');
+    let step = 0;
+    loadingTimerRef.current = setInterval(() => {
+      step++;
+      if (step === 1) setLoadingMessage('Comunicando com a operadora...');
+      else if (step === 2) setLoadingMessage('Quase la, aguarde...');
+      else setLoadingMessage('Ainda processando, nao feche esta pagina...');
+    }, 4000);
+  };
+
+  const stopLoadingMessages = () => {
+    if (loadingTimerRef.current) {
+      clearInterval(loadingTimerRef.current);
+      loadingTimerRef.current = null;
+    }
+    setLoadingMessage('Processando...');
+  };
 
   const validateField = (name: string, value: string) => {
     let error = '';
@@ -136,6 +157,14 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       if (!cardCpf) setCardCpf(formatted);
     }
   }, [userData]);
+
+  // Beforeunload warning during payment processing
+  useEffect(() => {
+    if (!isLoading) return;
+    const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [isLoading]);
 
   // Controle: pedido criado antes de processar pagamento
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
@@ -230,6 +259,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     const inputs: CardInputs = { cardNumber, cardholderName, expiry, cvv, cpf: cardCpf, cardType };
 
     try {
+      startLoadingMessages();
       const orderId = await prepareOrder();
       const result = await processCardPayment({
         orderId,
@@ -250,6 +280,8 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     } catch (err) {
       setCreatedOrderId(null); // reset so a new order is created on retry
       setFormError(err instanceof Error ? err.message : 'Erro ao processar pagamento');
+    } finally {
+      stopLoadingMessages();
     }
   };
 
@@ -265,12 +297,15 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     }
     setFormError(null);
     try {
+      startLoadingMessages();
       const orderId = await prepareOrder();
       const result = await processPixPayment({ orderId, payerEmail: user.email, payerCpf });
       setPaymentResult({ type: 'pending_pix', data: result });
     } catch (err) {
       setCreatedOrderId(null);
       setFormError(err instanceof Error ? err.message : 'Erro ao gerar Pix');
+    } finally {
+      stopLoadingMessages();
     }
   };
 
@@ -681,7 +716,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
           onClick={activeTab === 'credit_card' ? handleCardPayment : handlePixPayment}
         >
           {isLoading ? (
-            <><span className="spinner" /> Processando...</>
+            <><span className="spinner" /> {loadingMessage}</>
           ) : (
             <>{activeTab === 'credit_card' ? 'Pagar com Cartao' : 'Gerar Pix'} · {formatCurrency(total)}</>
           )}
