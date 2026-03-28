@@ -15,6 +15,7 @@ import { formatCurrency } from '@utils/formatters';
 import { supabase } from '@lib/supabase';
 import { ThreeDsChallengeModal } from './ThreeDsChallengeModal';
 import { CardBrandDisplay, detectBrandFromBin, type CardBrand } from './CardBrandIcon';
+import { PixResultInline } from './PixResultInline';
 import './CheckoutPaymentStepV2.css';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -261,6 +262,16 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
   // ── Tela de resultado ──────────────────────────────────────────────────────
   if (paymentResult) {
+    if (paymentResult.type === 'pending_pix') {
+      return (
+        <PixResultInline
+          result={paymentResult.data}
+          total={total}
+          onSuccessNavigate={handleSuccessNavigate}
+        />
+      );
+    }
+
     return (
       <div className="ct-result">
 
@@ -279,38 +290,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
             </div>
             <button className="ct-result__btn ct-result__btn--primary" onClick={() => handleSuccessNavigate(paymentResult.data.order_id)}>
               Ver Meu Pedido
-            </button>
-          </div>
-        )}
-
-        {paymentResult.type === 'pending_pix' && (
-          <div className="ct-result__card ct-result__card--pix">
-            <div className="ct-result__icon-wrap ct-result__icon-wrap--pix">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-                <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/>
-              </svg>
-            </div>
-            <h2 className="ct-result__title">Pague com Pix</h2>
-            <p className="ct-result__desc">Escaneie o QR Code ou copie o código. O pedido é confirmado automaticamente após o pagamento.</p>
-            {paymentResult.data.qr_code_base64 && (
-              <img
-                src={`data:image/png;base64,${paymentResult.data.qr_code_base64}`}
-                alt="QR Code Pix"
-                className="ct-result__qr"
-              />
-            )}
-            {paymentResult.data.qr_code && (
-              <div className="ct-result__copy-box">
-                <code className="ct-result__code">{paymentResult.data.qr_code}</code>
-                <button className="ct-result__btn ct-result__btn--secondary" onClick={() => navigator.clipboard.writeText(paymentResult.data.qr_code!)}>
-                  Copiar código Pix
-                </button>
-              </div>
-            )}
-            <p className="ct-result__hint">O Pix expira em 1 hora.</p>
-            <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/user/orders')}>
-              Meus Pedidos
             </button>
           </div>
         )}
