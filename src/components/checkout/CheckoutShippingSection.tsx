@@ -2,6 +2,7 @@ import React from 'react';
 import { useShippingCalculation } from '@hooks/checkout/useShippingCalculation';
 import { useFreeShippingRule } from '@hooks/checkout/useFreeShippingRule';
 import { formatCurrency } from '@utils/formatters';
+import { formatDeliveryDate } from './CheckoutDeliveryDate';
 import s from './CheckoutShippingSection.module.css';
 
 interface CheckoutShippingSectionProps {
@@ -96,7 +97,7 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
                   )}
                 </div>
                 <p className={s['shipping-estimate']}>
-                  Entrega em até {option.estimatedDays} dias úteis
+                  {formatDeliveryDate(option.estimatedDays)}
                 </p>
               </div>
             </div>
