@@ -446,7 +446,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
             >
               Tentar Novamente
             </button>
-            <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/user/orders')}>
+            <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/minha-conta/pedidos')}>
               Ver Meus Pedidos
             </button>
           </div>
