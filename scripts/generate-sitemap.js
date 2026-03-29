@@ -26,15 +26,18 @@ const BUILD_DATE = new Date().toISOString().split('T')[0];
 // URLs estáticas do site (sem páginas de auth que não geram ranking)
 const STATIC_URLS = [
   { url: '/', changefreq: 'daily', priority: '1.0', lastmod: BUILD_DATE },
-  { url: '/marketplace', changefreq: 'daily', priority: '0.9', lastmod: BUILD_DATE },
-  { url: '/explore/products', changefreq: 'weekly', priority: '0.9', lastmod: BUILD_DATE },
-  { url: '/explore/products/trending', changefreq: 'daily', priority: '0.8', lastmod: BUILD_DATE },
-  { url: '/explore/products/new', changefreq: 'daily', priority: '0.8', lastmod: BUILD_DATE },
-  { url: '/explore/products/promotions', changefreq: 'weekly', priority: '0.8', lastmod: BUILD_DATE },
-  { url: '/explore/stores', changefreq: 'weekly', priority: '0.9', lastmod: BUILD_DATE },
-  { url: '/sobre', changefreq: 'monthly', priority: '0.7', lastmod: BUILD_DATE },
+  { url: '/moda-feminina', changefreq: 'daily', priority: '0.9', lastmod: BUILD_DATE },
+  { url: '/moda-masculina', changefreq: 'daily', priority: '0.9', lastmod: BUILD_DATE },
+  { url: '/moda-unisex', changefreq: 'daily', priority: '0.9', lastmod: BUILD_DATE },
+  { url: '/lojas', changefreq: 'weekly', priority: '0.9', lastmod: BUILD_DATE },
+  { url: '/novidades', changefreq: 'daily', priority: '0.8', lastmod: BUILD_DATE },
+  { url: '/tendencias', changefreq: 'daily', priority: '0.8', lastmod: BUILD_DATE },
+  { url: '/promocoes', changefreq: 'weekly', priority: '0.8', lastmod: BUILD_DATE },
   { url: '/blog', changefreq: 'weekly', priority: '0.8', lastmod: BUILD_DATE },
-  { url: '/seller/signup', changefreq: 'monthly', priority: '0.7', lastmod: BUILD_DATE },
+  { url: '/sobre', changefreq: 'monthly', priority: '0.7', lastmod: BUILD_DATE },
+  { url: '/faq', changefreq: 'monthly', priority: '0.7', lastmod: BUILD_DATE },
+  { url: '/contato', changefreq: 'monthly', priority: '0.6', lastmod: BUILD_DATE },
+  { url: '/politica-de-trocas', changefreq: 'monthly', priority: '0.6', lastmod: BUILD_DATE },
 ];
 
 /**
@@ -70,27 +73,31 @@ function generateSitemapXML(urls) {
  */
 async function fetchProducts() {
   console.log('📦 Buscando produtos publicados...');
-  
+
   const { data: products, error } = await supabase
     .from('products')
-    .select('id, slug, updated_at, published_at, status')
+    .select('id, slug, short_id, updated_at, published_at, status')
     .eq('status', 'ACTIVE')
     .order('updated_at', { ascending: false })
     .limit(1000); // Limitar a 1000 para não sobrecarregar
-  
+
   if (error) {
     console.error('❌ Erro ao buscar produtos:', error);
     return [];
   }
-  
+
   console.log(`✅ ${products?.length || 0} produtos encontrados`);
-  
-  return (products || []).map(product => ({
-    url: `/product/${product.slug || product.id}`,
-    lastmod: product.updated_at || product.published_at,
-    changefreq: 'weekly',
-    priority: '0.8',
-  }));
+
+  return (products || []).map(product => {
+    const shortId = product.short_id || product.id.slice(0, 8);
+    const slug = product.slug || product.id;
+    return {
+      url: `/produto/${slug}-${shortId}`,
+      lastmod: product.updated_at || product.published_at,
+      changefreq: 'weekly',
+      priority: '0.8',
+    };
+  });
 }
 
 /**
@@ -123,21 +130,21 @@ function fetchBlogPosts() {
  */
 async function fetchStores() {
   console.log('🏪 Buscando lojas ativas...');
-  
+
   const { data: stores, error } = await supabase
     .from('seller_profiles')
-    .select('id, updated_at, created_at')
+    .select('id, slug, updated_at, created_at')
     .order('updated_at', { ascending: false });
-  
+
   if (error) {
     console.error('❌ Erro ao buscar lojas:', error);
     return [];
   }
-  
+
   console.log(`✅ ${stores?.length || 0} lojas encontradas`);
-  
+
   return (stores || []).map(store => ({
-    url: `/store/${store.id}`,
+    url: `/loja/${store.slug || store.id}`,
     lastmod: store.updated_at || store.created_at,
     changefreq: 'weekly',
     priority: '0.8',
