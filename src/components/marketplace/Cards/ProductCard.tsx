@@ -63,7 +63,7 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
     e.stopPropagation();
     e.preventDefault();
     if (sellerId) {
-      navigate(buildStoreUrl((product as any).seller_profiles?.slug || sellerId));
+      navigate(buildStoreUrl((product as any).seller?.slug || (product as any).seller_profiles?.slug || sellerId));
     }
   };
 

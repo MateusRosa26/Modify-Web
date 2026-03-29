@@ -53,6 +53,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
           ),
           seller:seller_profiles(
             id,
+            slug,
             brand_name,
             profile_image
           ),
@@ -160,7 +161,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
             slug, seller_id, category_id, subcategory_id, color_data, gender,
             discount_type, discount_value, discount_valid_until,
             images:product_images(id, image, alt_text, is_primary, order),
-            seller:seller_profiles(id, brand_name, profile_image),
+            seller:seller_profiles(id, slug, brand_name, profile_image),
             product_categories!category_id(id, name, slug)
           `)
           .eq('status', 'ACTIVE')
@@ -192,7 +193,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
             slug, seller_id, category_id, subcategory_id, color_data, gender,
             discount_type, discount_value, discount_valid_until,
             images:product_images(id, image, alt_text, is_primary, order),
-            seller:seller_profiles(id, brand_name, profile_image),
+            seller:seller_profiles(id, slug, brand_name, profile_image),
             product_categories!category_id(id, name, slug)
           `)
           .eq('status', 'ACTIVE')

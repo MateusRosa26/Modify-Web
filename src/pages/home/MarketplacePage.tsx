@@ -230,7 +230,7 @@ export const MarketplacePage = () => {
                       <StoreCard
                         key={store.id}
                         store={store}
-                        onClick={() => handleStoreClick(store.id, (store as any).slug)}
+                        onClick={() => handleStoreClick(store.id, store.slug)}
                       />
                     ))}
                   </div>

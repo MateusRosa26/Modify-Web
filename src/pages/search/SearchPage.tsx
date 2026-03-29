@@ -132,11 +132,11 @@ export default function SearchPage() {
                       className={s['search-page__store-row']}
                       role="button"
                       tabIndex={0}
-                      onClick={() => handleStoreClick(store.id, (store as any).slug)}
+                      onClick={() => handleStoreClick(store.id, store.slug)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          handleStoreClick(store.id, (store as any).slug);
+                          handleStoreClick(store.id, store.slug);
                         }
                       }}
                       aria-label={`Ver loja ${store.brand_name ?? 'Loja'}`}

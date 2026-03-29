@@ -5,6 +5,7 @@ import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 export interface StoreBannerItem {
   imageUrl: string;
   storeId: string;
+  storeSlug: string | null;
   brandName: string;
   profileImage: string | null;
 }
@@ -27,7 +28,7 @@ export function useStoreBanners() {
 
       const { data, error } = await supabase
         .from('seller_profiles')
-        .select('id, brand_name, profile_image, cover_image')
+        .select('id, slug, brand_name, profile_image, cover_image')
         .eq('is_active', true)
         .eq('is_accepting_orders', true)
         .in('id', sellerIds)
@@ -37,6 +38,7 @@ export function useStoreBanners() {
 
       const items: StoreBannerItem[] = (data as Array<{
         id: string;
+        slug: string | null;
         brand_name: string | null;
         profile_image: string | null;
         cover_image: string;
@@ -45,6 +47,7 @@ export function useStoreBanners() {
         .map((s) => ({
           imageUrl: s.cover_image,
           storeId: s.id,
+          storeSlug: s.slug ?? null,
           brandName: s.brand_name ?? 'Loja',
           profileImage: s.profile_image,
         }));

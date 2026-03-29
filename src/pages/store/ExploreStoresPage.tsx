@@ -143,7 +143,7 @@ export const ExploreStoresPage: React.FC = () => {
                 <div
                   key={store.id}
                   className={s['store-card-horizontal']}
-                  onClick={() => handleStoreClick(store.id, (store as any).slug)}
+                  onClick={() => handleStoreClick(store.id, store.slug)}
                 >
                   {/* Store Image - Left Side */}
                   <div className={s['store-image-section']}>

@@ -5,6 +5,7 @@ import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 
 export interface StoreWithProducts {
   id: string;
+  slug: string | null;
   brand_name: string | null;
   bio: string | null;
   profile_image: string | null;
@@ -61,6 +62,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
         .from('seller_profiles')
         .select(`
           id,
+          slug,
           brand_name,
           bio,
           profile_image,

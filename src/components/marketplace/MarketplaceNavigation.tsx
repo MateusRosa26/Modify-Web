@@ -33,6 +33,7 @@ const CATEGORY_DISPLAY_ORDER = [
 
 interface Brand {
   id: string;
+  slug: string | null;
   brand_name: string;
 }
 
@@ -78,7 +79,7 @@ export const MarketplaceNavigation: React.FC = () => {
 
       const { data, error } = await supabase
         .from('seller_profiles')
-        .select('id, brand_name')
+        .select('id, slug, brand_name')
         .eq('is_active', true)
         .eq('is_accepting_orders', true)
         .in('id', sellerIds)
@@ -151,7 +152,7 @@ export const MarketplaceNavigation: React.FC = () => {
   };
 
   const handleMarcaClick = (brand: { id: string; slug?: string | null }) => {
-    navigate(buildStoreUrl((brand as any).slug || brand.id));
+    navigate(buildStoreUrl(brand.slug || brand.id));
     setActiveDropdown(null);
   };
 

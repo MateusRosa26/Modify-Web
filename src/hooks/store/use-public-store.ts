@@ -4,6 +4,7 @@ import { supabase } from '@lib/supabase';
 export interface PublicStore {
   id: string;
   user_id: string | null;
+  slug: string | null;
   brand_name: string | null;
   bio: string | null;
   profile_image: string | null;
@@ -27,17 +28,23 @@ export interface PublicStore {
   };
 }
 
-export function usePublicStore(storeId: string | null) {
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function usePublicStore(storeIdOrSlug: string | null) {
   const { data: store, isLoading, error, refetch } = useQuery({
-    queryKey: ['public-store', storeId],
+    queryKey: ['public-store', storeIdOrSlug],
     queryFn: async (): Promise<PublicStore | null> => {
-      if (!storeId) return null;
+      if (!storeIdOrSlug) return null;
+
+      const isUuid = UUID_RE.test(storeIdOrSlug);
+      const filterColumn = isUuid ? 'id' : 'slug';
 
       const { data, error: queryError } = await supabase
         .from('seller_profiles')
         .select(`
           id,
           user_id,
+          slug,
           brand_name,
           bio,
           profile_image,
@@ -59,7 +66,7 @@ export function usePublicStore(storeId: string | null) {
             color
           )
         `)
-        .eq('id', storeId)
+        .eq(filterColumn, storeIdOrSlug)
         .eq('is_active', true)
         .single();
 

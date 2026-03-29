@@ -92,6 +92,7 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
           ),
           seller:seller_profiles(
             id,
+            slug,
             brand_name,
             profile_image
           ),

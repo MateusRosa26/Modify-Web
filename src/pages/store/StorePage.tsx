@@ -121,7 +121,7 @@ const SidebarIconStrip: React.FC<SidebarIconStripProps> = ({ filters, onExpand }
 SidebarIconStrip.displayName = 'SidebarIconStrip';
 
 export const StorePage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
@@ -164,7 +164,7 @@ export const StorePage: React.FC = () => {
   const { trackStoreView } = useAnalyticsUnified();
   const hasTrackedView = useRef(false);
 
-  const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
+  const { store, isLoading: isLoadingStore } = usePublicStore(slug || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
   const { sellerCoupons: storeSellerCoupons, platformCoupons: storePlatformCoupons, count: couponsCount } = usePublicCoupons(store?.id ?? null);
 
@@ -231,7 +231,7 @@ export const StorePage: React.FC = () => {
     title: `${brandName} | Comprar Roupas na Modify`,
     description: storeDescription,
     keywords: KEYWORDS_BY_PAGE.store,
-    canonical: `/store/${id}`,
+    canonical: `/loja/${slug}`,
     image: storeImage,
     noIndex: showStoreNotFound,
   });
@@ -239,7 +239,7 @@ export const StorePage: React.FC = () => {
   // JSON-LD Schema para Rich Results (LocalBusiness/Store)
   const storeSchema = store ? createLocalBusinessSchema(
     store.brand_name ?? 'Loja',
-    `${BASE_URL}/store/${id}`,
+    `${BASE_URL}/loja/${slug}`,
     storeImage,
     store.bio || storeDescription,
     (store.average_rating && store.total_reviews) ? { value: store.average_rating, count: store.total_reviews } : undefined
@@ -281,7 +281,7 @@ export const StorePage: React.FC = () => {
     const queryString = searchParams.toString();
     navigate(`${location.pathname}${queryString ? `?${queryString}` : ''}`, { replace: true });
     setFilters(newFilters);
-  }, [id, navigate]);
+  }, [slug, navigate]);
 
   const activeStoreFiltersCount = useMemo(() => {
     let count = 0;
