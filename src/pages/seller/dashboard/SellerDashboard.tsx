@@ -112,7 +112,7 @@ export const SellerDashboard: React.FC = () => {
           <button
             type="button"
             className={s['btn-new-product']}
-            onClick={() => navigate('/seller/products/new')}
+            onClick={() => navigate('/vendedor/produtos/novo')}
           >
             <FiPlus size={20} />
             Novo Produto
@@ -336,7 +336,7 @@ export const SellerDashboard: React.FC = () => {
           <button
             type="button"
             className={s['btn-actions-link']}
-            onClick={() => navigate('/seller/orders?status=READY_TO_SHIP')}
+            onClick={() => navigate('/vendedor/pedidos?status=READY_TO_SHIP')}
           >
             {stats.pendingOrders} pedido(s) aguardando envio →
           </button>
@@ -352,7 +352,7 @@ export const SellerDashboard: React.FC = () => {
             <button
               type="button"
               className="btn-link"
-              onClick={() => navigate('/seller/orders')}
+              onClick={() => navigate('/vendedor/pedidos')}
             >
               Ver todos
             </button>
@@ -364,7 +364,7 @@ export const SellerDashboard: React.FC = () => {
                   <OrderCard
                     key={order.id}
                     order={order as SellerOrder}
-                    onViewDetails={(o) => navigate(`/seller/orders?orderId=${o.id}`)}
+                    onViewDetails={(o) => navigate(`/vendedor/pedidos?orderId=${o.id}`)}
                     statusLabels={statusLabels}
                   />
                 ))}
@@ -377,7 +377,7 @@ export const SellerDashboard: React.FC = () => {
                 <button
                   type="button"
                   className={s['btn-empty-state']}
-                  onClick={() => navigate('/seller/orders')}
+                  onClick={() => navigate('/vendedor/pedidos')}
                 >
                   Ver pedidos
                 </button>
@@ -393,7 +393,7 @@ export const SellerDashboard: React.FC = () => {
             <button
               type="button"
               className="btn-link"
-              onClick={() => navigate('/seller/products')}
+              onClick={() => navigate('/vendedor/produtos')}
             >
               Gerenciar
             </button>
@@ -406,7 +406,7 @@ export const SellerDashboard: React.FC = () => {
                   const mainImage = images.find((img: any) => img.is_primary) || images[0];
                   const hasDiscount = product.sale_price != null && product.sale_price > 0 && product.sale_price < (product.price ?? 0);
                   const displayPrice = hasDiscount ? product.sale_price : (product.price ?? 0);
-                  const handleCardClick = () => navigate('/seller/products');
+                  const handleCardClick = () => navigate('/vendedor/produtos');
                   const handleKeyDown = (e: React.KeyboardEvent) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
@@ -483,7 +483,7 @@ export const SellerDashboard: React.FC = () => {
                 <button
                   type="button"
                   className={s['btn-empty-state']}
-                  onClick={() => navigate('/seller/products/new')}
+                  onClick={() => navigate('/vendedor/produtos/novo')}
                 >
                   Cadastrar primeiro produto
                 </button>

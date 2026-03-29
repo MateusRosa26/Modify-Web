@@ -270,7 +270,7 @@ export const MyProducts: React.FC = () => {
       console.log('🔵 MyProducts: prepareProductForEdit retornou:', result);
       
       // Redirecionar para página de edição (URL com ID mantém modo edição mesmo após refresh)
-      navigate(`/seller/products/edit/${productId}`);
+      navigate(`/vendedor/produtos/editar/${productId}`);
     } catch (error) {
       console.error('❌ MyProducts: Erro ao preparar produto para edição:', error);
       alert('Erro ao carregar produto para edição. Tente novamente.');
@@ -407,7 +407,7 @@ export const MyProducts: React.FC = () => {
       <div className={s['my-products-header']}>
         <button 
           className="btn-back"
-          onClick={() => navigate('/area-do-vendedor')}
+          onClick={() => navigate('/vendedor')}
         >
           <FiArrowLeft /> Voltar
         </button>
@@ -420,7 +420,7 @@ export const MyProducts: React.FC = () => {
           <button 
             className="btn-primary"
             onClick={() => {
-              navigate('/seller/products/new');
+              navigate('/vendedor/produtos/novo');
             }}
           >
             + Novo Produto
@@ -783,7 +783,7 @@ export const MyProducts: React.FC = () => {
             </p>
             <button
               className="btn-primary"
-              onClick={() => navigate('/seller/products/new')}
+              onClick={() => navigate('/vendedor/produtos/novo')}
               style={{ margin: '0 auto' }}
             >
               + Criar Primeiro Produto
@@ -848,7 +848,7 @@ export const MyProducts: React.FC = () => {
               setShowDuplicateModal(false);
               setProductToDuplicate(null);
               // Redirecionar para página de criação
-              navigate('/seller/products/new');
+              navigate('/vendedor/produtos/novo');
             } catch (error) {
               console.error('Erro ao preparar duplicação:', error);
               alert('Erro ao preparar duplicação. Tente novamente.');

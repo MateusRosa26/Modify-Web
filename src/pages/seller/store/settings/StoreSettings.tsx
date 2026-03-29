@@ -447,7 +447,7 @@ export const StoreSettings: React.FC = () => {
     return (
       <div className={s['store-settings-error']}>
         <p>Perfil de vendedor não encontrado</p>
-        <button onClick={() => navigate('/area-do-vendedor')}>Voltar</button>
+        <button onClick={() => navigate('/vendedor')}>Voltar</button>
       </div>
     );
   }
@@ -459,7 +459,7 @@ export const StoreSettings: React.FC = () => {
         <div className={s['store-settings-header']}>
           <button 
             className={s['btn-back']}
-            onClick={() => navigate('/area-do-vendedor')}
+            onClick={() => navigate('/vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>
@@ -792,7 +792,7 @@ export const StoreSettings: React.FC = () => {
         message={successModal.message}
         onClose={() => {
           setSuccessModal({ isOpen: false, message: '' });
-          navigate('/area-do-vendedor');
+          navigate('/vendedor');
         }}
         buttonText="OK"
         autoClose={false}

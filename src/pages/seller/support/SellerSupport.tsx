@@ -433,7 +433,7 @@ export const SellerSupport: React.FC = () => {
             {tickets.length > 0 && (
               <button 
                 className={s['btn-view-all']}
-                onClick={() => navigate('/seller/support/tickets')}
+                onClick={() => navigate('/vendedor/suporte/tickets')}
               >
                 <FiList size={16} />
                 Ver Todos
