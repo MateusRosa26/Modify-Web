@@ -21,131 +21,131 @@ import { CheckoutPageV2 } from '@pages/checkout/CheckoutPageV2'
 export const UserRoutes = () => {
   return (
     <>
-      {/* Redirect /user to /user/personal-data */}
-      <Route 
-        path="/user" 
-        element={<Navigate to="/user/personal-data" replace />} 
+      {/* Redirect /minha-conta to /minha-conta/dados-pessoais */}
+      <Route
+        path="/minha-conta"
+        element={<Navigate to="/minha-conta/dados-pessoais" replace />}
       />
-      <Route 
-        path="/user/orders" 
+      <Route
+        path="/minha-conta/pedidos"
         element={
           <UserProtectedRoute>
             <UserLayout>
               <UserOrders />
             </UserLayout>
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/user/orders/:id" 
+      <Route
+        path="/minha-conta/pedidos/:id"
         element={
           <UserProtectedRoute>
             <UserLayout>
               <UserOrderDetail />
             </UserLayout>
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/user/orders/:id/status" 
+      <Route
+        path="/minha-conta/pedidos/:id/status"
         element={
           <UserProtectedRoute>
             <UserOrderStatus />
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/user/addresses" 
+      <Route
+        path="/minha-conta/enderecos"
         element={
           <UserProtectedRoute>
             <UserLayout>
               <UserAddresses />
             </UserLayout>
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/user/addresses/new" 
+      <Route
+        path="/minha-conta/enderecos/novo"
         element={
           <UserProtectedRoute>
             <UserLayout>
               <UserAddressForm />
             </UserLayout>
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/user/addresses/edit/:id" 
+      <Route
+        path="/minha-conta/enderecos/editar/:id"
         element={
           <UserProtectedRoute>
             <UserLayout>
               <UserAddressForm />
             </UserLayout>
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/user/personal-data" 
+      <Route
+        path="/minha-conta/dados-pessoais"
         element={
           <UserProtectedRoute>
             <UserLayout>
               <UserPersonalData />
             </UserLayout>
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/user/support" 
+      <Route
+        path="/minha-conta/suporte"
         element={
           <UserProtectedRoute>
             <UserLayout>
               <UserSupport />
             </UserLayout>
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/user/support/tickets" 
+      <Route
+        path="/minha-conta/suporte/tickets"
         element={
           <UserProtectedRoute>
             <UserLayout>
               <UserSupportTickets />
             </UserLayout>
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/user/support/new" 
+      <Route
+        path="/minha-conta/suporte/novo"
         element={
           <UserProtectedRoute>
             <UserLayout>
               <UserNewTicket />
             </UserLayout>
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/user/guide" 
+      <Route
+        path="/minha-conta/guia"
         element={
           <UserProtectedRoute>
             <UserLayout>
               <UserGuide />
             </UserLayout>
           </UserProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/wishlist" 
+      <Route
+        path="/minha-conta/favoritos"
         element={
           <AuthProtectedRoute>
             <UserLayout>
               <WishlistPage />
             </UserLayout>
           </AuthProtectedRoute>
-        } 
+        }
       />
       <Route
-        path="/checkout"
+        path="/finalizar-compra"
         element={
           <AuthProtectedRoute>
             <CheckoutPageV2 />
@@ -159,130 +159,130 @@ export const UserRoutes = () => {
 // Exporta os elementos das rotas para uso direto
 export const userRoutes = (
   <>
-    <Route 
-      path="/user" 
-      element={<Navigate to="/user/personal-data" replace />} 
+    <Route
+      path="/minha-conta"
+      element={<Navigate to="/minha-conta/dados-pessoais" replace />}
     />
-    <Route 
-      path="/user/orders" 
+    <Route
+      path="/minha-conta/pedidos"
       element={
         <UserProtectedRoute>
           <UserLayout>
             <UserOrders />
           </UserLayout>
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/user/orders/:id" 
+    <Route
+      path="/minha-conta/pedidos/:id"
       element={
         <UserProtectedRoute>
           <UserLayout>
             <UserOrderDetail />
           </UserLayout>
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/user/orders/:id/status" 
+    <Route
+      path="/minha-conta/pedidos/:id/status"
       element={
         <UserProtectedRoute>
           <UserOrderStatus />
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/user/addresses" 
+    <Route
+      path="/minha-conta/enderecos"
       element={
         <UserProtectedRoute>
           <UserLayout>
             <UserAddresses />
           </UserLayout>
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/user/addresses/new" 
+    <Route
+      path="/minha-conta/enderecos/novo"
       element={
         <UserProtectedRoute>
           <UserLayout>
             <UserAddressForm />
           </UserLayout>
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/user/addresses/edit/:id" 
+    <Route
+      path="/minha-conta/enderecos/editar/:id"
       element={
         <UserProtectedRoute>
           <UserLayout>
             <UserAddressForm />
           </UserLayout>
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/user/personal-data" 
+    <Route
+      path="/minha-conta/dados-pessoais"
       element={
         <UserProtectedRoute>
           <UserLayout>
             <UserPersonalData />
           </UserLayout>
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/user/support" 
+    <Route
+      path="/minha-conta/suporte"
       element={
         <UserProtectedRoute>
           <UserLayout>
             <UserSupport />
           </UserLayout>
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/user/support/tickets" 
+    <Route
+      path="/minha-conta/suporte/tickets"
       element={
         <UserProtectedRoute>
           <UserLayout>
             <UserSupportTickets />
           </UserLayout>
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/user/support/new" 
+    <Route
+      path="/minha-conta/suporte/novo"
       element={
         <UserProtectedRoute>
           <UserLayout>
             <UserNewTicket />
           </UserLayout>
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/user/guide" 
+    <Route
+      path="/minha-conta/guia"
       element={
         <UserProtectedRoute>
           <UserLayout>
             <UserGuide />
           </UserLayout>
         </UserProtectedRoute>
-      } 
+      }
     />
-    <Route 
-      path="/wishlist" 
+    <Route
+      path="/minha-conta/favoritos"
       element={
         <AuthProtectedRoute>
           <UserLayout>
             <WishlistPage />
           </UserLayout>
         </AuthProtectedRoute>
-      } 
+      }
     />
     <Route
-      path="/checkout"
+      path="/finalizar-compra"
       element={
         <AuthProtectedRoute>
           <CheckoutPageV2 />
@@ -291,4 +291,3 @@ export const userRoutes = (
     />
   </>
 )
-
