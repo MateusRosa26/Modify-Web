@@ -10,9 +10,9 @@ export const AuthRoutes = () => {
   return (
     <>
       {/* Seller Routes - Public (signup flow) */}
-      <Route path="/seller/signup" element={<SellerSignUp />} />
-      <Route path="/seller/signup/callback" element={<MercadoPagoCallback />} />
-      <Route path="/seller/verify-email" element={<VerifyEmail />} />
+      <Route path="/vender" element={<SellerSignUp />} />
+      <Route path="/vender/callback" element={<MercadoPagoCallback />} />
+      <Route path="/vender/verificar-email" element={<VerifyEmail />} />
     </>
   )
 }
@@ -20,9 +20,8 @@ export const AuthRoutes = () => {
 // Exporta os elementos das rotas para uso direto
 export const authRoutes = (
   <>
-    <Route path="/seller/signup" element={<SellerSignUp />} />
-    <Route path="/seller/signup/callback" element={<MercadoPagoCallback />} />
-    <Route path="/seller/verify-email" element={<VerifyEmail />} />
+    <Route path="/vender" element={<SellerSignUp />} />
+    <Route path="/vender/callback" element={<MercadoPagoCallback />} />
+    <Route path="/vender/verificar-email" element={<VerifyEmail />} />
   </>
 )
-
