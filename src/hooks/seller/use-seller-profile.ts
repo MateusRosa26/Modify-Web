@@ -7,13 +7,14 @@ export interface SellerProfile {
   user_id: string;
   brand_name: string;
   bio: string;
+  slug?: string;
   profile_image?: string;
   cover_image?: string;
   banner_2?: string;
   banner_3?: string;
   vertical_banner?: string;
   lead_time_days: number;
-  specializations: string[];                                                          
+  specializations: string[];
   average_rating: number;
   total_orders: number;
   completed_orders: number;
@@ -31,6 +32,7 @@ export interface SellerProfile {
 export interface UpdateSellerProfileData {
   brand_name?: string;
   bio?: string;
+  slug?: string;
   profile_image?: string;
   cover_image?: string;
   banner_2?: string;
@@ -142,6 +144,7 @@ export const useSellerProfile = () => {
 
       if (updates.brand_name !== undefined) updateData.brand_name = updates.brand_name;
       if (updates.bio !== undefined) updateData.bio = updates.bio;
+      if (updates.slug !== undefined) updateData.slug = updates.slug;
       if (updates.profile_image !== undefined) updateData.profile_image = updates.profile_image;
       if (updates.cover_image !== undefined) updateData.cover_image = updates.cover_image;
       if (updates.vertical_banner !== undefined) updateData.vertical_banner = updates.vertical_banner;
