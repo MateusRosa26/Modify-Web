@@ -7,6 +7,7 @@ import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { formatCurrency } from '@utils/formatters';
+import { buildProductUrl, buildStoreUrl } from '@utils/url';
 import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
 import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
@@ -71,16 +72,19 @@ export const ExploreStoresPage: React.FC = () => {
     return result;
   }, [stores]);
 
-  const handleStoreClick = (storeId: string) => {
-    navigate(`/store/${storeId}`);
+  const handleStoreClick = (storeId: string, storeSlug?: string | null) => {
+    navigate(buildStoreUrl(storeSlug ?? storeId));
   };
 
-  const handleProductClick = (productId: string, slug?: string | null) => {
-    if (slug) {
-      navigate(`/product/${slug}`);
-    } else {
-      navigate(`/product/${productId}`);
-    }
+  const handleProductClick = (productId: string, slug?: string | null, product?: any) => {
+    const url = buildProductUrl(
+      (product as any)?.gender ?? '',
+      (product as any)?.categories?.slug ?? '',
+      (product as any)?.subcategories?.slug ?? '',
+      slug ?? productId,
+      (product as any)?.short_id ?? ''
+    );
+    navigate(url);
   };
 
   const handleFavoriteStore = (e: React.MouseEvent, storeId: string, store: (typeof stores)[0]) => {
@@ -139,7 +143,7 @@ export const ExploreStoresPage: React.FC = () => {
                 <div
                   key={store.id}
                   className={s['store-card-horizontal']}
-                  onClick={() => handleStoreClick(store.id)}
+                  onClick={() => handleStoreClick(store.id, (store as any).slug)}
                 >
                   {/* Store Image - Left Side */}
                   <div className={s['store-image-section']}>
@@ -242,7 +246,7 @@ export const ExploreStoresPage: React.FC = () => {
                               className={s['product-preview-item']}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                handleProductClick(product.id, product.slug);
+                                handleProductClick(product.id, product.slug, product);
                               }}
                             >
                               {primaryImage ? (

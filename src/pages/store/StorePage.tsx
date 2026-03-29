@@ -13,6 +13,7 @@ import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
+import { buildProductUrl, buildStoreUrl } from '@utils/url';
 import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2, FiHeart } from 'react-icons/fi';
 import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
@@ -278,7 +279,7 @@ export const StorePage: React.FC = () => {
     if (newFilters.fabricIds?.length) searchParams.set('fabricIds', newFilters.fabricIds.join(','));
     if (newFilters.qualityLevels?.length) searchParams.set('qualityLevels', newFilters.qualityLevels.join(','));
     const queryString = searchParams.toString();
-    navigate(`/store/${id}${queryString ? `?${queryString}` : ''}`, { replace: true });
+    navigate(`${location.pathname}${queryString ? `?${queryString}` : ''}`, { replace: true });
     setFilters(newFilters);
   }, [id, navigate]);
 
@@ -318,12 +319,15 @@ export const StorePage: React.FC = () => {
   }, []);
 
   // Handler de clique no produto (memoizado)
-  const handleProductClick = useCallback((product: { id: string; slug: string | null }) => {
-    if (product.slug) {
-      navigate(`/product/${product.slug}`);
-    } else {
-      navigate(`/product/${product.id}`);
-    }
+  const handleProductClick = useCallback((product: { id: string; slug: string | null; [key: string]: any }) => {
+    const url = buildProductUrl(
+      (product as any)?.gender ?? '',
+      (product as any)?.categories?.slug ?? '',
+      (product as any)?.subcategories?.slug ?? '',
+      product.slug ?? product.id,
+      (product as any)?.short_id ?? ''
+    );
+    navigate(url);
   }, [navigate]);
 
   // Reset contagem por seção quando a lista de seções mudar
