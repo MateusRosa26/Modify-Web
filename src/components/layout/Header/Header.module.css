@@ -817,15 +817,51 @@
 @media (max-width: 768px) {
   .header-main-row {
     padding: 8px 12px;
-    gap: 8px;
+    gap: 6px;
   }
 
   .marketplace-logo-link .logo-image {
-    max-width: 95px;
+    max-width: 80px;
+    height: auto;
+    vertical-align: middle;
+  }
+
+  .marketplace-logo {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Busca menor no mobile */
+  .header-search-pill {
+    height: 34px;
+    border-radius: 18px;
+    padding: 0 6px 0 14px;
+  }
+
+  .header-search-input {
+    font-size: 12px;
+  }
+
+  /* Icones mobile menores */
+  .header-mobile-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header-mobile-icon-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Hamburguer nao cortado */
+  .header-hamburger {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
   }
 
   .header-promo-bar {
-    /* Esconde promo no mobile para economizar espaço */
     display: none;
   }
 }
@@ -833,12 +869,41 @@
 /* Mobile pequeno ≤480px */
 @media (max-width: 480px) {
   .header-main-row {
-    padding: 7px 10px;
-    gap: 6px;
+    padding: 6px 8px;
+    gap: 4px;
   }
 
   .marketplace-logo-link .logo-image {
-    max-width: 80px;
+    max-width: 70px;
+  }
+
+  .header-search-pill {
+    height: 32px;
+    padding: 0 4px 0 12px;
+  }
+
+  .header-search-input {
+    font-size: 11px;
+  }
+
+  .header-mobile-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .header-mobile-icon-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .header-hamburger {
+    width: 32px;
+    height: 32px;
+  }
+
+  .header-hamburger svg {
+    width: 20px;
+    height: 20px;
   }
 }
 
