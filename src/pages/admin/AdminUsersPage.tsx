@@ -129,7 +129,7 @@ export const AdminUsersPage: React.FC = () => {
         <title>Usuarios --- Admin | Modify</title>
       </Helmet>
       <nav className="admin-breadcrumb" aria-label="Navegacao">
-        <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
+        <Link to={ROUTES.ADMIN}>Admin</Link>
         <span className="admin-breadcrumb-sep">/</span>
         <span>Usuarios</span>
       </nav>

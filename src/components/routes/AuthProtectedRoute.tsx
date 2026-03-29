@@ -29,7 +29,7 @@ export const AuthProtectedRoute: React.FC<AuthProtectedRouteProps> = ({ children
   }
 
   if (!user) {
-    return <Navigate to={ROUTES.USER_LOGIN} replace />;
+    return <Navigate to={ROUTES.LOGIN} replace />;
   }
 
   return <>{children}</>;

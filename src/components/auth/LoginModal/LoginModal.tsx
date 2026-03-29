@@ -20,12 +20,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onSucce
 
   const handleCriarConta = () => {
     onClose();
-    navigate(ROUTES.USER_SIGNUP);
+    navigate(ROUTES.SIGNUP);
   };
 
   const handleCadastrarVendedor = () => {
     onClose();
-    navigate(ROUTES.SELLER_SIGNUP);
+    navigate(ROUTES.SELL);
   };
 
   if (!isOpen) return null;

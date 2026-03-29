@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { useMemo } from 'react';
-import { BreadcrumbItem } from '@components/ui/Breadcrumb';
+import type { BreadcrumbItem } from '@components/ui/Breadcrumb';
 
 const GENDER_LABELS: Record<string, string> = {
   'moda-feminina': 'Moda Feminina',

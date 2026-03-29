@@ -72,7 +72,7 @@ const CheckoutPageV2Content: React.FC = () => {
   // Auth redirect
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate(ROUTES.USER_LOGIN, { state: { from: ROUTES.CHECKOUT }, replace: true });
+      navigate(ROUTES.LOGIN, { state: { from: ROUTES.CHECKOUT }, replace: true });
     }
   }, [user, authLoading, navigate]);
 
@@ -156,7 +156,7 @@ const CheckoutPageV2Content: React.FC = () => {
         buttonText="Voltar"
         onAction={() => navigate(ROUTES.HOME, { replace: true })}
         secondaryButtonText="Criar conta de comprador"
-        onSecondaryAction={() => navigate(ROUTES.USER_SIGNUP)}
+        onSecondaryAction={() => navigate(ROUTES.SIGNUP)}
       />
     );
   }

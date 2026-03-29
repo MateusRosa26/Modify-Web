@@ -55,7 +55,7 @@ export const UserSignupPage: React.FC = () => {
           <div className={s['signup-footer']}>
             <div className={s['footer-row']}>
               <span className={s['footer-text']}>Já tem uma conta?</span>
-              <a href="/login" className={s['footer-link']}>Faça login</a>
+              <a href="/entrar" className={s['footer-link']}>Faça login</a>
             </div>
             <div className={s['footer-row']}>
               <span className={s['footer-text']}>É vendedor?</span>

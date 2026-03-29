@@ -135,7 +135,7 @@ export const CheckoutPaymentStep: React.FC = () => {
             order_id: order.id,
             items: itemsWithDiscount,
             // Base com barra final: edge function monta back_urls como {base}{order_id}/status
-            redirect_uri: `${window.location.origin}${ROUTES.USER_ORDER_STATUS_CALLBACK_BASE}`,
+            redirect_uri: `${window.location.origin}${ROUTES.ACCOUNT_ORDER_STATUS}`,
             shipping_amount: state.shippingCost,
           },
         }

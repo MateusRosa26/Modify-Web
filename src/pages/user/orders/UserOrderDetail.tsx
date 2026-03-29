@@ -229,7 +229,7 @@ export const UserOrderDetail: React.FC = () => {
     <div className={s['user-order-detail']}>
       {/* Page Header */}
       <div className={s['order-detail-page-header']}>
-        <button className={s['order-detail-back-btn']} onClick={() => navigate(ROUTES.USER_ORDERS)}>
+        <button className={s['order-detail-back-btn']} onClick={() => navigate(ROUTES.ACCOUNT_ORDERS)}>
           <FiArrowLeft size={18} />
           Meus Pedidos
         </button>

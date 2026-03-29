@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import { Breadcrumb, BreadcrumbItem } from '../Breadcrumb';
+import { Breadcrumb } from '../Breadcrumb';
+import type { BreadcrumbItem } from '../Breadcrumb';
 
 function renderWithProviders(items: BreadcrumbItem[], jsonLd = false) {
   return render(

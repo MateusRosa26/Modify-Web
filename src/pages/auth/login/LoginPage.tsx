@@ -45,13 +45,13 @@ export const LoginPage: React.FC = () => {
     }
 
     if (userData?.user_type === 'ADMIN') {
-      navigate(ROUTES.ADMIN_DASHBOARD, { replace: true });
+      navigate(ROUTES.ADMIN, { replace: true });
       return;
     }
 
     if (userData?.user_type === 'SELLER') {
       if (!userData.is_email_verified) {
-        navigate(ROUTES.SELLER_VERIFY_EMAIL, { replace: true });
+        navigate(ROUTES.SELL_VERIFY, { replace: true });
         return;
       }
       const hasValidCredentials = await hasValidPaymentCredentials(user.id);
@@ -59,13 +59,13 @@ export const LoginPage: React.FC = () => {
         navigate('/vender?step=3', { replace: true });
         return;
       }
-      navigate(ROUTES.SELLER_DASHBOARD, { replace: true });
+      navigate(ROUTES.SELLER, { replace: true });
       return;
     }
 
     if (userData?.user_type === 'CLIENT' || !userData?.user_type) {
       if (!userData?.is_email_verified) {
-        navigate(ROUTES.USER_VERIFY_EMAIL, { replace: true });
+        navigate(ROUTES.SIGNUP_VERIFY, { replace: true });
         return;
       }
     }
@@ -97,10 +97,10 @@ export const LoginPage: React.FC = () => {
               <span>Não tem conta?</span>
             </div>
             <div className={s['login-page-signup-links']}>
-              <Link to={ROUTES.USER_SIGNUP} className={`${s['login-page-btn']} ${s['login-page-btn--user']}`}>
+              <Link to={ROUTES.SIGNUP} className={`${s['login-page-btn']} ${s['login-page-btn--user']}`}>
                 Cadastrar como Comprador
               </Link>
-              <Link to={ROUTES.SELLER_SIGNUP} className={`${s['login-page-btn']} ${s['login-page-btn--seller']}`}>
+              <Link to={ROUTES.SELL} className={`${s['login-page-btn']} ${s['login-page-btn--seller']}`}>
                 Quero vender na Modify
               </Link>
             </div>

@@ -53,7 +53,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         </div>
         <nav className={s['admin-sidebar-nav']}>
           <NavLink
-            to={ROUTES.ADMIN_DASHBOARD}
+            to={ROUTES.ADMIN}
             className={({ isActive }) => `${s['admin-sidebar-link']}${isActive ? ` ${s.active}` : ''}`}
           >
             <FiHome size={20} />

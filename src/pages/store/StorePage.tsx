@@ -13,7 +13,7 @@ import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
-import { buildProductUrl, buildStoreUrl } from '@utils/url';
+import { buildProductUrl } from '@utils/url';
 import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2, FiHeart } from 'react-icons/fi';
 import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
@@ -710,7 +710,7 @@ export const StorePage: React.FC = () => {
                 <p className={s['store-empty-description']}>
                   O vendedor ainda não adicionou produtos. Volte em breve ou explore outras lojas da Modify.
                 </p>
-                <a href="/explore/stores" className={s['store-empty-link']}>
+                <a href="/lojas" className={s['store-empty-link']}>
                   Explorar outras lojas →
                 </a>
               </div>

@@ -15,7 +15,7 @@ import { ROUTES } from '@constants/routes';
 export const adminRoutes = (
   <>
     <Route
-      path={ROUTES.ADMIN_DASHBOARD}
+      path={ROUTES.ADMIN}
       element={
         <AdminProtectedRoute>
           <AdminLayout>

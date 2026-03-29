@@ -249,7 +249,7 @@ export const UserVerifyEmailPage: React.FC = () => {
           <button
             type="button"
             className={s['user-verify-email-link']}
-            onClick={() => navigate(ROUTES.USER_LOGIN)}
+            onClick={() => navigate(ROUTES.LOGIN)}
           >
             Já tenho conta - Entrar
           </button>

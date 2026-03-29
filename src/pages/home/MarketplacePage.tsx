@@ -217,7 +217,7 @@ export const MarketplacePage = () => {
                   <h2 className="section-title">Lojas</h2>
                   <button
                     className="section-link"
-                    onClick={() => navigate(ROUTES.EXPLORE_STORES)}
+                    onClick={() => navigate(ROUTES.STORES)}
                   >
                     Ver todos
                   </button>
@@ -245,7 +245,7 @@ export const MarketplacePage = () => {
                   <h2 className="section-title">Favoritos</h2>
                   <button
                     className="section-link"
-                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`)}
+                    onClick={() => navigate(`${ROUTES.NEWS}?sort=trending`)}
                   >
                     Ver todos
                   </button>
@@ -268,7 +268,7 @@ export const MarketplacePage = () => {
                   <h2 className="section-title">Novo na Modify</h2>
                   <button
                     className="section-link"
-                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=newest`)}
+                    onClick={() => navigate(`${ROUTES.NEWS}?sort=newest`)}
                   >
                     Ver todos
                   </button>
@@ -289,7 +289,7 @@ export const MarketplacePage = () => {
                     <h2 className="section-title">Promoções</h2>
                     <button
                       className="section-link"
-                      onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`)}
+                      onClick={() => navigate(`${ROUTES.NEWS}?sort=discount_desc`)}
                     >
                       Ver todos
                     </button>
@@ -307,7 +307,7 @@ export const MarketplacePage = () => {
                     <h2 className="section-title">Categorias</h2>
                     <button
                       className="section-link"
-                      onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
+                      onClick={() => navigate(ROUTES.NEWS)}
                     >
                       Ver todas
                     </button>
@@ -318,7 +318,7 @@ export const MarketplacePage = () => {
                         key={cat.id}
                         type="button"
                         className="category-card"
-                        onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?category=${cat.id}`)}
+                        onClick={() => navigate(`${ROUTES.NEWS}?category=${cat.id}`)}
                       >
                         <img
                           src={getCategoryIcon(cat.name) || iconModaPet}
