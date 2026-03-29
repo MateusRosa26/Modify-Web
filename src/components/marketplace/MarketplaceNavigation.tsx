@@ -6,6 +6,7 @@ import { useProductCategories } from '@hooks/product/use-product-categories';
 import { useStoreTagsFilter } from '@hooks/store/use-store-tags-filter';
 import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 import { getStyleTagDisplayLabel } from '@/data/style-tooltips';
+import { buildStoreUrl } from '@utils/url';
 import { ROUTES } from '@constants/routes';
 import s from './MarketplaceNavigation.module.css';
 
@@ -42,14 +43,14 @@ export const MarketplaceNavigation: React.FC = () => {
 
   // Active states derivados da URL — sem estado manual
   const isRecomendadosActive = searchParams.get('sort') === 'trending';
-  const isPromocoesActive    = searchParams.get('sort') === 'discount_desc';
-  const isMasculinoActive    = searchParams.get('gender') === 'MASCULINO';
-  const isFemininoActive     = searchParams.get('gender') === 'FEMININO';
+  const isPromocoesActive    = location.pathname === ROUTES.PROMOTIONS;
+  const isMasculinoActive    = location.pathname.startsWith('/moda-masculina');
+  const isFemininoActive     = location.pathname.startsWith('/moda-feminina');
   const isCategoriasActive   = searchParams.has('category');
-  const isMarcasActive       = location.pathname.startsWith('/store/');
+  const isMarcasActive       = location.pathname.startsWith('/loja/');
   const isEstilosActive      = searchParams.has('tags');
 
-  // Gênero para filtrar categorias no dropdown — derivado da URL
+  // Gênero para filtrar categorias no dropdown — derivado da URL (path-based)
   const selectedGender = isMasculinoActive ? 'MASCULINO' : 'FEMININO';
 
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -142,30 +143,31 @@ export const MarketplaceNavigation: React.FC = () => {
   };
 
   const handlePromocoesClick = () => {
-    navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`);
+    navigate(`${ROUTES.PROMOTIONS}`);
   };
 
   const handleRecomendadosClick = () => {
-    navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`);
+    navigate(`${ROUTES.HOME}?sort=trending`);
   };
 
-  const handleMarcaClick = (storeId: string) => {
-    navigate(`/store/${storeId}`);
+  const handleMarcaClick = (brand: { id: string; slug?: string | null }) => {
+    navigate(buildStoreUrl((brand as any).slug || brand.id));
     setActiveDropdown(null);
   };
 
   const handleGenderChange = (gender: string) => {
-    navigate(`/explore/products?gender=${gender}`);
+    const genderSlug = gender === 'MASCULINO' ? 'moda-masculina' : 'moda-feminina';
+    navigate(`/${genderSlug}`);
     setActiveDropdown(null);
   };
 
   const handleCategoryClick = (categoryId: string) => {
-    navigate(`${ROUTES.EXPLORE_PRODUCTS}?category=${encodeURIComponent(categoryId)}`);
+    navigate(`${ROUTES.HOME}?category=${encodeURIComponent(categoryId)}`);
     setActiveDropdown(null);
   };
 
   const handleStyleClick = (styleValue: string) => {
-    navigate(`${ROUTES.EXPLORE_STORES}?tags=${encodeURIComponent(styleValue)}`);
+    navigate(`${ROUTES.STORES}?tags=${encodeURIComponent(styleValue)}`);
     setActiveDropdown(null);
   };
 
@@ -305,7 +307,7 @@ export const MarketplaceNavigation: React.FC = () => {
                     <button
                       key={brand.id}
                       className={s['marketplace-dropdown-item']}
-                      onClick={() => handleMarcaClick(brand.id)}
+                      onClick={() => handleMarcaClick(brand)}
                     >
                       {brand.brand_name}
                     </button>

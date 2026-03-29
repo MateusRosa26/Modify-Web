@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@utils/formatters';
+import { buildProductUrl, buildStoreUrl, genderToSlug, slugify } from '@utils/url';
 import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart, FiImage } from 'react-icons/fi';
 import { getColorHexByName, getColorDisplayName } from '@lib/colors';
@@ -62,7 +63,7 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
     e.stopPropagation();
     e.preventDefault();
     if (sellerId) {
-      navigate(`/store/${sellerId}`);
+      navigate(buildStoreUrl((product as any).seller_profiles?.slug || sellerId));
     }
   };
 
@@ -78,7 +79,13 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
     : (product.image || null);
 
   // Construir URL do produto
-  const productUrl = product.slug ? `/product/${product.slug}` : `/product/${product.id}`;
+  const productUrl = buildProductUrl(
+    genderToSlug((product as any).categories?.gender || 'FEMININO'),
+    (product as any).categories?.slug || '',
+    (product as any).subcategories?.slug || '',
+    product.slug || slugify(product.name),
+    (product as any).short_id || ''
+  );
 
   // ID do vendedor para link da loja (seller.id ou seller_id)
   const sellerId = product.seller?.id ?? product.seller_id;
