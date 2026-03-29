@@ -29,6 +29,11 @@ ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key19;
 ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key20;
 ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key21;
 
+-- Também remover index UNIQUE que pode existir com nome diferente
+DROP INDEX IF EXISTS products_slug;
+DROP INDEX IF EXISTS products_slug_idx;
+DROP INDEX IF EXISTS idx_products_slug;
+
 -- 2. Contar quantos produtos estão sem slug (antes)
 DO $$
 DECLARE
