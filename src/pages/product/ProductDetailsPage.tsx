@@ -8,6 +8,8 @@ import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createProductSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { formatCurrency } from '@utils/formatters';
+import { buildStoreUrl } from '@utils/url';
+import { ROUTES } from '@constants/routes';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
@@ -652,7 +654,7 @@ export const ProductDetailsPage: React.FC = () => {
 
   const handleBuy = () => {
     const success = handleAddToCart();
-    if (success) navigate('/checkout');
+    if (success) navigate(ROUTES.CHECKOUT);
   };
 
   return (
@@ -743,12 +745,12 @@ export const ProductDetailsPage: React.FC = () => {
             <div className="brand-header">
               <div className="brand-header-left">
                 {product.seller?.brand_name && product.seller_id ? (
-                  <a 
-                    href={`/store/${product.seller_id}`}
+                  <a
+                    href={buildStoreUrl((product as any).seller?.slug ?? product.seller_id)}
                     className="brand-name brand-name-link"
                     onClick={(e) => {
                       e.preventDefault();
-                      navigate(`/store/${product.seller_id}`);
+                      navigate(buildStoreUrl((product as any).seller?.slug ?? product.seller_id));
                     }}
                   >
                     {product.seller.brand_name}

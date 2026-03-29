@@ -5,6 +5,7 @@ import {
   FiSearch, FiX
 } from 'react-icons/fi';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { buildProductUrl } from '@utils/url';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
 import { PRICE_RANGE_CONFIG, LOCAL_STORAGE_EXPANDED_KEY } from '@components/product/ProductFilters.constants';
@@ -212,12 +213,15 @@ export const ExploreProductsPage: React.FC = () => {
     isManualChange.current = false;
   }, [location.pathname, location.search]);
 
-  const handleProductClick = (productId: string, slug?: string) => {
-    if (slug) {
-      navigate(`/product/${slug}`);
-    } else {
-      navigate(`/product/${productId}`);
-    }
+  const handleProductClick = (productId: string, slug?: string, product?: any) => {
+    const url = buildProductUrl(
+      (product as any)?.gender ?? '',
+      (product as any)?.categories?.slug ?? '',
+      (product as any)?.subcategories?.slug ?? '',
+      slug ?? productId,
+      (product as any)?.short_id ?? ''
+    );
+    navigate(url);
   };
 
   const handleFiltersChange = (newFilters: ProductFiltersData) => {
@@ -238,7 +242,7 @@ export const ExploreProductsPage: React.FC = () => {
     if (newFilters.qualityLevels?.length) searchParams.set('qualityLevels', newFilters.qualityLevels.join(','));
 
     const queryString = searchParams.toString();
-    navigate(`/explore/products${queryString ? `?${queryString}` : ''}`, { replace: true });
+    navigate(`${location.pathname}${queryString ? `?${queryString}` : ''}`, { replace: true });
     setFilters(newFilters);
   };
 
@@ -389,7 +393,7 @@ export const ExploreProductsPage: React.FC = () => {
                     <ProductCard
                       key={product.id}
                       product={product}
-                      onClick={() => handleProductClick(product.id, product.slug)}
+                      onClick={() => handleProductClick(product.id, product.slug, product)}
                     />
                   ))}
                 </div>
