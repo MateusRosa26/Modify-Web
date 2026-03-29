@@ -4,47 +4,32 @@
 
 BEGIN;
 
--- 1. Remover TODAS as constraints UNIQUE que existam no campo slug
--- (busca dinamicamente — não depende do nome da constraint)
-DO $$
-DECLARE
-  constraint_name TEXT;
-BEGIN
-  FOR constraint_name IN
-    SELECT con.conname
-    FROM pg_constraint con
-    JOIN pg_attribute att ON att.attnum = ANY(con.conkey)
-      AND att.attrelid = con.conrelid
-    WHERE con.conrelid = 'products'::regclass
-      AND att.attname = 'slug'
-      AND con.contype = 'u'  -- 'u' = UNIQUE constraint
-  LOOP
-    RAISE NOTICE 'Removendo constraint UNIQUE no slug: %', constraint_name;
-    EXECUTE format('ALTER TABLE products DROP CONSTRAINT %I', constraint_name);
-  END LOOP;
-END $$;
+-- 1. Remover as 22 constraints UNIQUE duplicadas no campo slug
+-- (criadas acidentalmente por tentativas anteriores da migration)
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key1;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key2;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key3;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key4;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key5;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key6;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key7;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key8;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key9;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key10;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key11;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key12;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key13;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key14;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key15;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key16;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key17;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key18;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key19;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key20;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key21;
 
--- 2. Também remover indexes UNIQUE no slug (podem existir sem constraint)
-DO $$
-DECLARE
-  index_name TEXT;
-BEGIN
-  FOR index_name IN
-    SELECT i.relname
-    FROM pg_index ix
-    JOIN pg_class i ON i.oid = ix.indexrelid
-    JOIN pg_attribute a ON a.attrelid = ix.indrelid AND a.attnum = ANY(ix.indkey)
-    WHERE ix.indrelid = 'products'::regclass
-      AND a.attname = 'slug'
-      AND ix.indisunique = true
-      AND NOT ix.indisprimary
-  LOOP
-    RAISE NOTICE 'Removendo index UNIQUE no slug: %', index_name;
-    EXECUTE format('DROP INDEX IF EXISTS %I', index_name);
-  END LOOP;
-END $$;
-
--- 3. Contar quantos produtos estão sem slug (antes)
+-- 2. Contar quantos produtos estão sem slug (antes)
 DO $$
 DECLARE
   missing_count INTEGER;
@@ -53,7 +38,7 @@ BEGIN
   RAISE NOTICE 'Produtos sem slug antes da migration: %', missing_count;
 END $$;
 
--- 4. Popular slug a partir do nome do produto
+-- 3. Popular slug a partir do nome do produto
 UPDATE products
 SET slug = LOWER(
   REGEXP_REPLACE(
@@ -73,12 +58,12 @@ SET slug = LOWER(
 )
 WHERE (slug IS NULL OR TRIM(slug) = '') AND name IS NOT NULL AND TRIM(name) != '';
 
--- 5. Para produtos sem nome (edge case), gerar slug a partir do ID
+-- 4. Para produtos sem nome (edge case), gerar slug a partir do ID
 UPDATE products
 SET slug = 'produto-' || LEFT(id::TEXT, 8)
 WHERE slug IS NULL OR TRIM(slug) = '';
 
--- 6. Verificação final
+-- 5. Verificação final
 DO $$
 DECLARE
   total INTEGER;
