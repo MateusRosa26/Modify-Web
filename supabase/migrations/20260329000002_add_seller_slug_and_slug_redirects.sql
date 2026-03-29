@@ -9,7 +9,10 @@ BEGIN;
 -- PARTE A: seller slug
 -- =====================
 
--- 1. Adicionar coluna (nullable inicialmente)
+-- 1. Garantir extensão unaccent disponível
+CREATE EXTENSION IF NOT EXISTS unaccent;
+
+-- 2. Adicionar coluna (nullable inicialmente)
 ALTER TABLE seller_profiles ADD COLUMN IF NOT EXISTS slug TEXT;
 
 -- 2. Popular slug a partir do brand_name (para sellers que têm brand_name)
@@ -18,11 +21,7 @@ SET slug = LOWER(
   REGEXP_REPLACE(
     REGEXP_REPLACE(
       REGEXP_REPLACE(
-        TRANSLATE(
-          LOWER(COALESCE(brand_name, '')),
-          'àáâãäåèéêëìíîïòóôõöùúûüýÿñçÀÁÂÃÄÅÈÉÊËÌÍÎÏÒÓÔÕÖÙÚÛÜÝŸÑÇ',
-          'aaaaaaeeeeiiiioooooouuuuyyncaaaaaaeeeeiiiioooooouuuuyync'
-        ),
+        unaccent(LOWER(COALESCE(brand_name, ''))),
         '[^a-z0-9]+', '-', 'g'
       ),
       '^-+|-+$', '', 'g'

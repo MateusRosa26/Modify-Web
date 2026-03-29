@@ -49,11 +49,7 @@ SET slug = LOWER(
   REGEXP_REPLACE(
     REGEXP_REPLACE(
       REGEXP_REPLACE(
-        TRANSLATE(
-          LOWER(COALESCE(name, '')),
-          'àáâãäåèéêëìíîïòóôõöùúûüýÿñçÀÁÂÃÄÅÈÉÊËÌÍÎÏÒÓÔÕÖÙÚÛÜÝŸÑÇ',
-          'aaaaaaeeeeiiiioooooouuuuyyncaaaaaaeeeeiiiioooooouuuuyync'
-        ),
+        unaccent(LOWER(COALESCE(name, ''))),
         '[^a-z0-9]+', '-', 'g'
       ),
       '^-+|-+$', '', 'g'
