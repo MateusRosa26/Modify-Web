@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthSupabase } from './use-auth-supabase';
 import { supabase } from '@lib/supabase';
+import { ROUTES } from '@constants/routes';
 
 interface AuthNavigationOptions {
   requireAuth?: boolean;
@@ -72,27 +73,27 @@ export const useAuthNavigation = () => {
       if (error) {
         console.error('❌ Erro ao buscar tipo de usuário:', error);
         // Em caso de erro, tentar redirecionar para dados pessoais do usuário
-        navigate("/user/personal-data");
+        navigate(ROUTES.ACCOUNT_PERSONAL);
         return;
       }
 
       // Redirecionar baseado no tipo de usuário
       if (userProfile?.user_type === "SELLER") {
-        navigate("/area-do-vendedor");
+        navigate(ROUTES.SELLER);
       } else {
-        navigate("/user/personal-data");
+        navigate(ROUTES.ACCOUNT_PERSONAL);
       }
     } catch (error) {
-      navigate("/user/personal-data");
+      navigate(ROUTES.ACCOUNT_PERSONAL);
     }
   };
 
   const navigateToOrders = () => {
-    navigateWithAuth('/user/orders', { requireAuth: true });
+    navigateWithAuth(ROUTES.ACCOUNT_ORDERS, { requireAuth: true });
   };
 
   const navigateToWishlist = () => {
-    navigateWithAuth('/wishlist', { requireAuth: true });
+    navigateWithAuth(ROUTES.ACCOUNT_WISHLIST, { requireAuth: true });
   };
 
   const navigateToCart = () => {
@@ -100,15 +101,11 @@ export const useAuthNavigation = () => {
   };
 
   const navigateToCheckout = () => {
-    navigateWithAuth('/checkout', { requireAuth: true });
-  };
-
-  const navigateToChats = () => {
-    navigateWithAuth('/user/chats', { requireAuth: true });
+    navigateWithAuth(ROUTES.CHECKOUT, { requireAuth: true });
   };
 
   const navigateToAddresses = () => {
-    navigateWithAuth('/user/addresses', { requireAuth: true });
+    navigateWithAuth(ROUTES.ACCOUNT_ADDRESSES, { requireAuth: true });
   };
 
   // Função para navegar sem login
@@ -130,7 +127,6 @@ export const useAuthNavigation = () => {
     navigateToWishlist,
     navigateToCart,
     navigateToCheckout,
-    navigateToChats,
     navigateToAddresses,
     navigateWithoutLogin,
     
