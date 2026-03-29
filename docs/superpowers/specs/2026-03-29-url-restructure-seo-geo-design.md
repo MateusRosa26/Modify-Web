@@ -254,14 +254,22 @@ Breadcrumbs antigos em `ProductDetailsPage.tsx`, `BlogPostPage.tsx` e páginas a
 - **Input:** UUID do produto (ex: `ca576163-a207-4489-9d9f-9c51a98c219e`)
 - **Processo:** `SHA-256(uuid).substring(0, 8)` — 8 chars hexadecimais
 - **Output:** ex: `a7b3c1f2`
-- **Onde gerar:** Computado a partir do UUID. Não precisa de coluna nova.
+- **Onde gerar:** Computado via Web Crypto API (`crypto.subtle.digest('SHA-256', ...)`) no frontend. A função é async.
+- **Armazenamento:** Salvar como coluna computada `short_id` na tabela `products` para permitir lookup direto no DB sem recomputar. Coluna populada por trigger SQL ou pela migration inicial.
 - **Segurança:** Não reversível ao UUID. Não permite enumeração sequencial. 4.294.967.296 combinações.
 
 ### 5.2 Detecção produto vs listagem
 
-Regex no último segmento da URL: `/^.+-[a-f0-9]{8}$/`
-- Match → é produto
-- Não match → é listagem
+Regex no último segmento da URL: `/^(.+)-([a-f0-9]{8})$/`
+- Match → é produto. Grupo 1 = slug textual, Grupo 2 = short ID.
+- Não match → é listagem.
+
+**Fluxo de lookup do produto:**
+1. Extrair short ID do último segmento da URL via regex
+2. Query ao DB: `SELECT * FROM products WHERE short_id = '{shortId}'`
+3. Validar que o produto pertence à categoria/subcategoria/gênero indicados na URL
+4. Se não pertencer → 404 (evita URLs fabricadas com categoria errada)
+5. Se pertencer → renderizar página de produto
 
 ### 5.3 Geração de slugs de produto
 
@@ -270,6 +278,7 @@ Regex no último segmento da URL: `/^.+-[a-f0-9]{8}$/`
 - Validação de segurança: sanitizar contra injection
 - Salvo na coluna `slug` existente
 - Slug anterior armazenado na tabela `slug_redirects` para redirect 301
+- **O slug na URL é apenas cosmético para SEO** — o lookup real é feito pelo short ID. Isso significa que mesmo se o slug textual mudar, o short ID garante que o produto é encontrado.
 
 ### 5.4 Slugs de loja
 
@@ -303,8 +312,10 @@ Já existem no DB (`product_categories.slug`, `product_subcategories.slug`). Nen
 1. **Gênero:** deve estar no mapa estático (3 valores). Senão → 404.
 2. **Categoria slug:** regex `/^[a-z0-9]+(-[a-z0-9]+)*$/` + existir no DB para aquele gênero. Senão → 404.
 3. **Subcategoria slug:** mesma validação + pertencer à categoria. Senão → 404.
-4. **Produto slug:** regex do short ID + lookup no DB. Senão → 404.
-5. **Nenhum segmento usado diretamente em queries SQL** — sempre resolvido para ID via lookup por slug.
+4. **Produto slug:** regex do short ID + lookup no DB por `short_id`. Senão → 404.
+5. **Nenhum segmento usado diretamente em queries SQL** — sempre resolvido para ID via lookup por slug ou short_id.
+
+**Nota sobre unicidade de categoria por gênero:** Uma mesma categoria (ex: "Vestidos") pode existir para gêneros diferentes. O lookup de categoria deve filtrar por `gender` correspondente ao slug de gênero na URL. Exemplo: `/moda-feminina/vestidos` busca `WHERE slug = 'vestidos' AND gender IN ('FEMININO', 'UNISEX')`.
 
 ### 5.8 Blocklist de slugs reservados
 
@@ -339,7 +350,7 @@ const RESERVED_SLUGS = [
 | `/explore/products/new` | `/novidades` |
 | `/explore/products/promotions` | `/promocoes` |
 | `/explore/stores` | `/lojas` |
-| `/search` | `/busca` |
+| `/search` | `/busca` (Vercel preserva query params automaticamente) |
 | `/wishlist` | `/minha-conta/favoritos` |
 | `/checkout` | `/finalizar-compra` |
 | `/user/orders` | `/minha-conta/pedidos` |
@@ -535,7 +546,57 @@ Trocar author de Organization para Person schema:
 
 ---
 
-## 8. Constante ROUTES e Utilitários
+## 8. Mapeamento de páginas — novas URLs para componentes existentes
+
+As novas URLs não exigem páginas novas na maioria dos casos. O mapeamento é:
+
+| Nova URL | Componente existente | Comportamento |
+|---|---|---|
+| `/{genero}` | `ExploreProductsPage` | Pré-filtra por gênero via param da URL |
+| `/{genero}/{cat}` | `ExploreProductsPage` | Pré-filtra por gênero + categoria |
+| `/{genero}/{cat}/{subcat}` | `ExploreProductsPage` | Pré-filtra por gênero + cat + subcat |
+| `/{genero}/{cat}/{subcat}/{slug}-{id}` | `ProductDetailsPage` | Lookup por short_id |
+| `/lojas` | `ExploreStoresPage` | Sem filtro |
+| `/lojas/{estilo}` | `ExploreStoresPage` | Pré-filtra por estilo/tag |
+| `/loja/{slug}` | `StorePage` | Lookup por slug da loja |
+| `/loja/{slug}/{cat}` | `StorePage` | Pré-filtra por categoria dentro da loja |
+| `/loja/{slug}/{cat}/{subcat}` | `StorePage` | Pré-filtra por cat + subcat dentro da loja |
+| `/novidades` | `ExploreProductsPage` | Pré-filtra por "novidades" (equivale ao antigo `/explore/products/new`) |
+| `/tendencias` | `ExploreProductsPage` | Pré-filtra por "trending" |
+| `/promocoes` | `ExploreProductsPage` | Pré-filtra por "promoções" |
+| `/busca` | `SearchPage` | Usa `?q=` como hoje |
+
+**Componentes que precisam de adaptação** (mas não são páginas novas):
+- `ExploreProductsPage`: receber filtros dos params da URL em vez de query params
+- `ExploreStoresPage`: receber filtro de estilo do param da URL
+- `StorePage`: receber filtro de categoria dos params da URL
+- `ProductDetailsPage`: resolver produto por short_id em vez de UUID
+
+---
+
+## 9. Ordem de prioridade no React Router
+
+Como rotas dinâmicas (`/:gender`) estão na raiz, o React Router precisa priorizar rotas estáticas. Ordem de definição:
+
+```
+// 1. Rotas estáticas primeiro (match exato)
+/lojas, /loja/:slug, /busca, /blog, /sobre, /faq, /contato,
+/novidades, /tendencias, /promocoes, /politica-de-trocas,
+/entrar, /cadastro, /vender, /finalizar-compra, /pedido/:id/pix,
+/minha-conta/*, /vendedor/*, /admin/*
+
+// 2. Rotas dinâmicas de catálogo por último (catch genérico)
+/:gender
+/:gender/:category
+/:gender/:category/:subcategory
+/:gender/:category/:subcategory/:productSlug
+```
+
+O React Router v6 faz matching por especificidade automaticamente, mas as rotas de catálogo devem ser definidas por último como safety net. Além disso, um guard no componente de catálogo valida que o primeiro segmento é um gênero válido — se não for, renderiza 404.
+
+---
+
+## 10. Constante ROUTES e Utilitários
 
 ### 8.1 ROUTES (`src/constants/routes.ts`)
 
@@ -665,7 +726,7 @@ Aplicada na validação de slugs de loja e qualquer slug editável pelo usuário
 
 ---
 
-## 9. Feature: Edição de slug da loja no StoreSettings
+## 11. Feature: Edição de slug da loja no StoreSettings
 
 ### Localização
 
@@ -692,16 +753,19 @@ No fluxo de cadastro do vendedor (`/vender`), após o vendedor preencher `brand_
 
 ---
 
-## 10. Escopo de Implementação
+## 12. Escopo de Implementação
 
 ### Criar
 
-- `src/utils/url.ts` — utilitários de URL
+- `src/utils/url.ts` — utilitários de URL (slugify, generateShortId, builders, validação)
 - `src/components/ui/Breadcrumb.tsx` — componente reutilizável
 - `src/hooks/use-breadcrumbs.ts` — hook de resolução automática
 - `middleware.ts` — Vercel Edge Middleware para redirects dinâmicos
 - Tabela `slug_redirects` no Supabase
+- Coluna `short_id` (char(8)) na tabela `products` — computada via SHA-256 truncado do UUID
+- Coluna `slug` na tabela `seller_profiles` (se não existir) — slug da loja
 - Campo de edição de slug no StoreSettings
+- Script de migration para popular `short_id` e slugs existentes
 
 ### Refatorar
 
@@ -713,8 +777,18 @@ No fluxo de cadastro do vendedor (`/vender`), após o vendedor preencher `brand_
 - `public/robots.txt` — novas regras de bloqueio
 - `scripts/generate-sitemap.js` — geração dinâmica com sitemap-index
 - `vercel.json` — redirects 301 + trailingSlash config
-- Todas as páginas/componentes que geram links internos (ProductCard, SearchAutocomplete, navegação, sidebar, etc.)
 - Blog: author de Organization para Person
+- Todas as páginas/componentes que geram links internos (ver estratégia abaixo)
+
+### Estratégia para atualizar links internos
+
+Para garantir que nenhum link fique quebrado, seguir esta abordagem:
+
+1. **Buscar todos os usos da constante ROUTES:** grep por `ROUTES.` em todo o codebase — esses são atualizados automaticamente ao mudar a constante
+2. **Buscar links hardcoded:** grep por patterns como `to="/product`, `to="/store`, `to="/user`, `to="/seller`, `to="/explore`, `href="/`, `navigate("/`, `push("/` — esses precisam ser convertidos para usar as funções builder de `url.ts`
+3. **Buscar em componentes de navegação:** sidebar menus, header links, footer links, mobile navigation
+4. **Buscar em hooks e utils:** qualquer arquivo que monte URLs dinamicamente (ex: `ProductCard.tsx`, `SearchAutocomplete.tsx`, hooks de navegação)
+5. **Validação final:** rodar a aplicação e navegar por todas as áreas verificando que nenhum link aponta para URL antiga
 
 ### Remover
 
@@ -749,13 +823,16 @@ Lojas existentes que não têm slug:
 
 ---
 
-## 11. Riscos e Mitigações
+## 13. Riscos e Mitigações
 
 | Risco | Mitigação |
 |---|---|
 | Queda temporária de tráfego orgânico | Redirects 301 preservam ~95% da autoridade. Monitorar GSC por 90 dias. |
-| Colisão de short IDs | SHA-256 truncado 8 chars = 4 bilhões de combinações. Probabilidade negligível. Verificação de colisão no lookup. |
+| Colisão de short IDs | SHA-256 truncado 8 chars = 4 bilhões de combinações. Probabilidade negligível. Constraint UNIQUE na coluna `short_id` detecta colisões no insert. |
 | Vendedor escolhe slug conflitante | Blocklist de termos reservados + validação de unicidade no DB. |
-| Links internos quebrados | Atualizar todos os links no código. Redirects como safety net. |
+| Links internos quebrados | Estratégia de grep em 5 etapas (seção 12). Redirects como safety net. |
 | Edge Middleware sobrecarregando DB | Cache de 24h no edge. Só intercepta `/product/*` e `/store/*` antigos. |
 | Cadeias de redirects | Tabela `slug_redirects` sempre aponta direto ao slug mais recente. |
+| Rotas dinâmicas conflitam com estáticas | Rotas estáticas definidas primeiro no React Router. Guard valida gênero no componente de catálogo (seção 9). |
+| Breadcrumb mostra slug antes de resolver nome | Hook `useBreadcrumbs` usa cache do React Query. Categorias são cacheadas globalmente no app load, então labels resolvem instantaneamente. Para produto/loja, o breadcrumb renderiza junto com os dados da página (mesma query). |
+| Produto acessado com categoria errada na URL | Validação cruzada: após lookup por short_id, verificar que o produto pertence à categoria/gênero da URL. Se não → 404. |
