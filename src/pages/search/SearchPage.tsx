@@ -6,6 +6,7 @@ import { useProductSearch } from '@hooks/homepage/use-product-search';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ROUTES } from '@constants/routes';
+import { buildStoreUrl } from '@utils/url';
 import s from './SearchPage.module.css';
 
 type SearchTab = 'produtos' | 'lojas';
@@ -38,8 +39,8 @@ export default function SearchPage() {
     setSearchParams({ q, tab }, { replace: false });
   }
 
-  function handleStoreClick(storeId: string) {
-    navigate(`/store/${storeId}`);
+  function handleStoreClick(storeId: string, storeSlug?: string | null) {
+    navigate(buildStoreUrl(storeSlug ?? storeId));
   }
 
   const pageTitle = `Resultados para "${q}" | Modify`;
@@ -131,11 +132,11 @@ export default function SearchPage() {
                       className={s['search-page__store-row']}
                       role="button"
                       tabIndex={0}
-                      onClick={() => handleStoreClick(store.id)}
+                      onClick={() => handleStoreClick(store.id, (store as any).slug)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          handleStoreClick(store.id);
+                          handleStoreClick(store.id, (store as any).slug);
                         }
                       }}
                       aria-label={`Ver loja ${store.brand_name ?? 'Loja'}`}

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useWishlist } from '@contexts/WishlistContext';
+import { buildProductUrl, buildStoreUrl } from '@utils/url';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import s from './WishlistPage.module.css';
@@ -110,11 +111,18 @@ const WishlistPage: React.FC = () => {
   const isLoading = wishlistLoading || productsLoading || storesLoading;
 
   const handleProductClick = (product: any) => {
-    navigate(`/product/${product.slug || product.id}`);
+    const url = buildProductUrl(
+      (product as any)?.gender ?? '',
+      (product as any)?.categories?.slug ?? '',
+      (product as any)?.subcategories?.slug ?? '',
+      product.slug ?? product.id,
+      (product as any)?.short_id ?? ''
+    );
+    navigate(url);
   };
 
   const handleStoreClick = (store: any) => {
-    navigate(`/store/${store.id}`);
+    navigate(buildStoreUrl((store as any).slug ?? store.id));
   };
 
   return (
