@@ -8,6 +8,8 @@ BEGIN;
 -- Produtos com mesmo nome podem ter mesmo slug, pois a URL inclui o short_id para diferenciar
 -- Ex: /moda-feminina/vestidos/camisa-branca-a7b3c1f2 vs /moda-feminina/vestidos/camisa-branca-e9d4f2a1
 ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_key1;
+ALTER TABLE products DROP CONSTRAINT IF EXISTS products_slug_unique;
 
 -- 2. Contar quantos produtos estão sem slug (antes)
 DO $$
