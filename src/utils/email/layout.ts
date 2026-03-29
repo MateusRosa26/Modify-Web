@@ -72,17 +72,17 @@ function buildFooterLinks(
 
   if (context === 'buyer') {
     links = [
-      `<a href="${APP_URL}/user/orders" style="${linkStyle}">Minha conta</a>`,
+      `<a href="${APP_URL}/minha-conta/pedidos" style="${linkStyle}">Minha conta</a>`,
       `<span style="${separatorStyle}">·</span>`,
-      `<a href="${APP_URL}/user/support" style="${linkStyle}">Suporte</a>`,
+      `<a href="${APP_URL}/minha-conta/suporte" style="${linkStyle}">Suporte</a>`,
       `<span style="${separatorStyle}">·</span>`,
       `<a href="${APP_URL}" style="${linkStyle}">modifybr.com.br</a>`,
     ].join('');
   } else if (context === 'seller') {
     links = [
-      `<a href="${APP_URL}/area-do-vendedor" style="${linkStyle}">Minha loja</a>`,
+      `<a href="${APP_URL}/vendedor" style="${linkStyle}">Minha loja</a>`,
       `<span style="${separatorStyle}">·</span>`,
-      `<a href="${APP_URL}/seller/support" style="${linkStyle}">Suporte</a>`,
+      `<a href="${APP_URL}/vendedor/suporte" style="${linkStyle}">Suporte</a>`,
       `<span style="${separatorStyle}">·</span>`,
       `<a href="${APP_URL}" style="${linkStyle}">modifybr.com.br</a>`,
     ].join('');

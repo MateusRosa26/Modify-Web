@@ -20,7 +20,7 @@ export interface SellerActivationNudgeData {
 
 export function sellerActivationNudgeTemplate(data: SellerActivationNudgeData): EmailTemplate {
   const { nome_seller, addProductUrl } = data;
-  const url = sanitizeUrl(addProductUrl || `${APP_URL}/seller/products/new`);
+  const url = sanitizeUrl(addProductUrl || `${APP_URL}/vendedor/produtos/novo`);
 
   const stepsGrid = buildInfoGrid([
     { label: 'Passo 1', value: 'Adicionar fotos e descrição' },

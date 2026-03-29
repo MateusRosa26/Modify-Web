@@ -83,7 +83,7 @@ export function buyerOrderConfirmationTemplate(data: BuyerOrderConfirmationEmail
     nome_produto,
   } = data;
 
-  const url = trackOrderUrl || `${APP_URL}/user/orders`;
+  const url = trackOrderUrl || `${APP_URL}/minha-conta/pedidos`;
 
   const itemsBlock = items?.length ? buildItemsHtml(items) : '';
   const produtoFallback =

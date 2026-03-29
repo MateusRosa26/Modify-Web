@@ -22,7 +22,7 @@ export interface SellerOrderDeliveredData {
 
 export function sellerOrderDeliveredTemplate(data: SellerOrderDeliveredData): EmailTemplate {
   const { nome_seller, numero_pedido, nome_cliente, data_entrega, salesUrl } = data;
-  const url = sanitizeUrl(salesUrl || `${APP_URL}/seller/orders`);
+  const url = sanitizeUrl(salesUrl || `${APP_URL}/vendedor/pedidos`);
 
   const infoGrid = buildInfoGrid([
     { label: 'Pedido', value: `#${numero_pedido}` },

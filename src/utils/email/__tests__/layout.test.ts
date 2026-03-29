@@ -73,15 +73,15 @@ describe('wrapEmailLayout', () => {
   it('renders buyer footer links', () => {
     const html = wrapEmailLayout({ ...minimal, footerContext: 'buyer' });
     expect(html).toContain('Minha conta');
-    expect(html).toContain('/user/orders');
-    expect(html).toContain('/user/support');
+    expect(html).toContain('/minha-conta/pedidos');
+    expect(html).toContain('/minha-conta/suporte');
   });
 
   it('renders seller footer links', () => {
     const html = wrapEmailLayout({ ...minimal, footerContext: 'seller' });
     expect(html).toContain('Minha loja');
-    expect(html).toContain('/area-do-vendedor');
-    expect(html).toContain('/seller/support');
+    expect(html).toContain('/vendedor');
+    expect(html).toContain('/vendedor/suporte');
   });
 
   it('renders unsubscribe link for marketing emails', () => {

@@ -122,7 +122,7 @@ export function sellerNewSaleTemplate(data: SellerNewSaleEmailData): EmailTempla
     minute: '2-digit',
   });
 
-  const rawUrl = orderUrl || `${APP_URL}/seller/orders`;
+  const rawUrl = orderUrl || `${APP_URL}/vendedor/pedidos`;
   const url = sanitizeUrl(rawUrl);
 
   // Value highlight using buildInfoGrid (single item = 100% width)

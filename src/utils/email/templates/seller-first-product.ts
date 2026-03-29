@@ -20,7 +20,7 @@ export interface SellerFirstProductData {
 
 export function sellerFirstProductTemplate(data: SellerFirstProductData): EmailTemplate {
   const { nome_seller, addProductUrl } = data;
-  const url = sanitizeUrl(addProductUrl || `${APP_URL}/seller/products/new`);
+  const url = sanitizeUrl(addProductUrl || `${APP_URL}/vendedor/produtos/novo`);
 
   const tipsGrid = buildInfoGrid([
     { label: 'Fotos', value: 'Fundo neutro e boa iluminação — pelo menos 3 fotos por produto' },

@@ -17,7 +17,7 @@ export interface BuyerOrderUpdateCancellationData {
 export function buyerOrderUpdateCancellationTemplate(data: BuyerOrderUpdateCancellationData): EmailTemplate {
   const { nome_cliente, numero_pedido, tipo_evento, trackOrderUrl } = data;
 
-  const rawUrl = trackOrderUrl || `${APP_URL}/user/orders`;
+  const rawUrl = trackOrderUrl || `${APP_URL}/minha-conta/pedidos`;
   const url = sanitizeUrl(rawUrl);
   const isCancellation = tipo_evento === 'Cancelado';
 

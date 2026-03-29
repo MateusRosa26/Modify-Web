@@ -18,9 +18,9 @@ export interface BuyerOrderDeliveredEmailData {
 export function buyerOrderDeliveredTemplate(data: BuyerOrderDeliveredEmailData): EmailTemplate {
   const { nome_cliente, numero_pedido, nome_marca, reviewUrl, storeUrl } = data;
 
-  const rawUrl = reviewUrl || `${APP_URL}/user/orders`;
+  const rawUrl = reviewUrl || `${APP_URL}/minha-conta/pedidos`;
   const url = sanitizeUrl(rawUrl);
-  const rawStoreUrl = storeUrl || `${APP_URL}/explore/products`;
+  const rawStoreUrl = storeUrl || `${APP_URL}/moda-feminina`;
   const safeStoreUrl = sanitizeUrl(rawStoreUrl);
 
   const contentHtml = `
