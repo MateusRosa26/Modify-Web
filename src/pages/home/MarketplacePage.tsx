@@ -10,6 +10,7 @@ import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { useStoreBanners } from '@hooks/store/use-store-banners';
 import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import { ROUTES } from '@constants/routes';
+import { buildProductUrl, buildStoreUrl } from '@utils/url';
 // Ícones SVG das categorias
 import iconVestidos from '@assets/Icons/Categorias/Vestidos.svg?url';
 import iconSaias from '@assets/Icons/Categorias/Saias.svg?url';
@@ -86,16 +87,19 @@ export const MarketplacePage = () => {
     enabled: searchQuery.trim().length > 0,
   });
 
-  const handleProductClick = (productId: string, slug?: string) => {
-    if (slug) {
-      navigate(`/product/${slug}`);
-    } else {
-      navigate(`/product/${productId}`);
-    }
+  const handleProductClick = (productId: string, slug?: string, product?: any) => {
+    const url = buildProductUrl(
+      (product as any)?.gender ? (product as any).gender : '',
+      (product as any)?.categories?.slug ?? '',
+      (product as any)?.subcategories?.slug ?? '',
+      slug ?? productId,
+      (product as any)?.short_id ?? ''
+    );
+    navigate(url);
   };
 
-  const handleStoreClick = (storeId: string) => {
-    navigate(`/store/${storeId}`);
+  const handleStoreClick = (storeId: string, storeSlug?: string) => {
+    navigate(buildStoreUrl(storeSlug ?? storeId));
   };
 
   // Carregar seções below-the-fold quando o usuário rolar até perto delas (Intersection Observer)
@@ -160,7 +164,7 @@ export const MarketplacePage = () => {
                     <ProductCard
                       key={product.id}
                       product={product}
-                      onClick={() => handleProductClick(product.id, product.slug)}
+                      onClick={() => handleProductClick(product.id, product.slug, product)}
                     />
                   ))}
                 </div>
@@ -226,7 +230,7 @@ export const MarketplacePage = () => {
                       <StoreCard
                         key={store.id}
                         store={store}
-                        onClick={() => handleStoreClick(store.id)}
+                        onClick={() => handleStoreClick(store.id, (store as any).slug)}
                       />
                     ))}
                   </div>
@@ -407,7 +411,7 @@ const StoresSkeleton: React.FC = () => (
 // Componente de Carrossel de Produtos com Setas
 interface ProductsCarouselProps {
   products: any[];
-  onProductClick: (productId: string, slug?: string) => void;
+  onProductClick: (productId: string, slug?: string, product?: any) => void;
 }
 
 const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProductClick }) => {
@@ -492,7 +496,7 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
           <ProductCard
             key={product.id}
             product={product}
-            onClick={() => onProductClick(product.id, product.slug)}
+            onClick={() => onProductClick(product.id, product.slug, product)}
           />
         ))}
       </div>

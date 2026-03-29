@@ -54,7 +54,7 @@ export const HomePage = () => {
   const handleAuthButtonClick = () => {
     if (user) {
       // Se estiver logado, navegar para dados pessoais
-      navigate('/user/personal-data');
+      navigate('/minha-conta/dados-pessoais');
     } else {
       // Se não estiver logado, mostrar modal de login
       setShowLogin(!showLogin);
